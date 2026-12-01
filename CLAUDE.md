@@ -95,6 +95,13 @@
 - [ ] **Referral do DeBank:** não foi encontrado programa público que pague por indicação de links de perfil. Se o dono conseguir um código/link de indicação na conta dele, acrescentar ao link em `scripts/galaxy.py` e `scripts/mandy_links.py`.
 - Código: `scripts/galaxy.py` (aplicado pelo `build_site.py`).
 
+### Fase D4: voz e presença da Mandy (feito em 01/12/2026)
+- [x] Celular: áudio e voz destravados no toque que abre o terminal e no envio (exigência do iOS); botão de microfone sempre visível (sem reconhecimento de fala no navegador → abre o teclado para ditar; microfone bloqueado → avisa).
+- [x] Sem falas repetidas: 12 saudações (com hora do dia), 6 "bem-vindo de volta" e dicas de tela variadas, sem repetir as últimas (guardado no navegador); pose aleatória.
+- [x] Voz do navegador mais natural (tom 1.03 em vez de 1.22) e leitura de valores ("$319K" → "319 thousand dollars", "x3.7" → "3.7 times").
+- [ ] **Voz neural nas respostas** (código pronto em `api/tts.js`): o dono coloca na Vercel → Settings → Environment Variables **`AZURE_SPEECH_KEY`** + **`AZURE_SPEECH_REGION`** (as gravações da Mandy estão no formato padrão das vozes neurais da Microsoft: 24 kHz, 48 kbps) **ou** **`OPENAI_API_KEY`**. Opcional `TTS_VOICE` para escolher a voz mais parecida com as gravações (Azure padrão `en-US-AvaMultilingualNeural`; OpenAI padrão `nova`). Depois de salvar, fazer um novo deploy. Sem chave, responde 503 e o site usa a voz do navegador.
+- Frases com gravação (150 MP3 em `assets/vo/`, chave = hash FNV do texto) continuam tocando a voz original. Código: `scripts/mandy_voice.py` (aplicado pelo `build_site.py`).
+
 ### Fase H: tirar o que ainda é demonstração
 - [ ] Gráfico **Accumulation Timeline** (barras aleatórias) → acumulação real por dia
 - [ ] Linhas pequenas de histórico (aleatórias) → histórico real
@@ -181,6 +188,7 @@
 
 ```
 index.html, assets/, og.jpg, LEIA-ME.txt   → o site (servido pela Vercel)
+api/tts.js                                → voz neural da Mandy (função da Vercel; precisa de chave)
 data/                                     → listas geradas pela análise (não públicas; vazia no momento)
 scripts/pipeline/                         → análise on-chain usada para achar as wallets
 scripts/build_site.py                     → injeta data/nexora_wallets.json no index.html (rótulo da rede: NEXORA_CHAIN_LABEL)
