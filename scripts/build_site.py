@@ -225,6 +225,8 @@ import mandy_voice
 s=mandy_voice.apply(s)
 import radio
 s=radio.apply(s)
+import perf
+s=perf.apply(s)
 open(OUT,'w').write(s)
 print('ok wallets',len(ee),'tokens',len(te),[ (t['sym'],t['s'],t['sig']) for t in te])
 print('scores',ee[0]['s'],ee[-1]['s'])

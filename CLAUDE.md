@@ -110,6 +110,15 @@
 - [ ] Mostrar "tocando agora" com nome da faixa ao trocar de música (como no jogo).
 - [ ] Possível ampliar com faixas reais (só com licença: royalty-free/CC0 ou músicas próprias), além das estações geradas.
 
+### Fase K: otimização de desempenho (feita em 01/12/2026)
+Medido com Playwright + CDP (celular simulado, CPU 4x mais lenta + rede 4G; scripts de medição não ficam no repositório).
+- Diagnóstico: rede já era leve (~0,2 MB, vozes sob demanda). O gargalo era a CPU com a página parada (64% no celular), quase todo trabalho de desenho do navegador; o maior culpado era o canvas de poeira de tela cheia (#dust), seguido do gráfico SVG (5.945 elementos) e de 4 loops de animação pedindo quadros 60×/s.
+- [x] `vercel.json`: `/assets/*` com `Cache-Control: public, max-age=31536000, immutable` (nomes têm hash; antes era max-age=0 e tudo era revalidado a cada visita). O `index.html` continua sem cache longo (atualizações aparecem na hora).
+- [x] `scripts/perf.py`: poeira mais leve no celular (6 manchas/50 partículas), ligações wallet↔token criadas sob demanda (−2.220 elementos SVG), `content-visibility:auto` nas seções abaixo do gráfico, e no celular todas as animações agrupadas e limitadas a ~30 qps (computador segue a 60).
+- Resultado (celular simulado): CPU parada 3.178 → ~1.800 ms a cada 5 s (−43%); travadas no carregamento 3.092 → ~900 ms; elementos na página 7.397 → 5.177. Computador: travadas no carregamento 553 → ~80 ms.
+- [ ] Próximo gargalo do carregamento: o cenário de fundo é gerado na hora como SVG com vários desfoques (filtros) de 1600×900. Opção: pré-renderizar em WebP no build (troca CPU por ~100–200 KB de rede).
+- Referências: web.dev (canvas performance, content-visibility), MDN (Optimizing canvas), docs da Vercel (cache-control headers).
+
 ### Fase H: tirar o que ainda é demonstração
 - [ ] Gráfico **Accumulation Timeline** (barras aleatórias) → acumulação real por dia
 - [ ] Linhas pequenas de histórico (aleatórias) → histórico real
@@ -197,6 +206,7 @@
 ```
 index.html, assets/, og.jpg, LEIA-ME.txt   → o site (servido pela Vercel)
 api/tts.js                                → voz neural da Mandy (função da Vercel; precisa de chave)
+vercel.json                               → cabeçalhos de cache (assets imutáveis por 1 ano)
 data/                                     → listas geradas pela análise (não públicas; vazia no momento)
 scripts/pipeline/                         → análise on-chain usada para achar as wallets
 scripts/build_site.py                     → injeta data/nexora_wallets.json no index.html (rótulo da rede: NEXORA_CHAIN_LABEL)
