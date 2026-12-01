@@ -2,6 +2,7 @@ import json,math,re,time,sys,shutil,os
 W=os.environ.get('NEXORA_WORK',os.path.join(os.path.dirname(__file__),'pipeline'))
 DATA=os.environ.get('NEXORA_DATA',os.path.join(os.path.dirname(__file__),'..','data'))
 SRC=sys.argv[1]; OUT=sys.argv[2]
+CHAIN_LABEL=os.environ.get('NEXORA_CHAIN_LABEL','BASE')
 main=json.load(open(DATA+'/nexora_wallets.json'))['wallets']
 R=json.load(open(W+'/res2.json')); SEL={w['token']:w for w in json.load(open(W+'/sel.json'))}
 NOW=time.time()
@@ -35,7 +36,7 @@ for i,w in enumerate(main):
     fdv=w['entry_fdv_usd'];risk='HIGH' if fdv<300_000 else 'MEDIUM' if fdv<2_000_000 else 'LOW'
     x,y=pos[i]
     ee.append(dict(id=f"w{i+1}",a=short(w['address']),full=w['address'],s=s,c=c,win=round(w['best_multiple'],1),pnl=pnl,ae=fdv,risk=risk,
-        early=1 if w['hours_after_launch']<=6 else 0,age=f"{w['tx_count']:,} TX",cat="MEMES · BSC",x=x,y=y))
+        early=1 if w['hours_after_launch']<=6 else 0,age=f"{w['tx_count']:,} TX",cat="MEMES · "+CHAIN_LABEL,x=x,y=y))
     st=start.get(w['best_token_address'],NOW); ets=st+w['hours_after_launch']*3600
     d=-round((NOW-ets)/86400,1)
     rc=round(clamp(w['holding_usd']/max(1,w['holding_usd']+w['realized_usd']),0.15,1),2)
@@ -55,7 +56,7 @@ for a in order:
     s=round(sum(c*w for c,w in zip(comp,re_w)),1)
     sig='BULLISH' if holdshare>=0.6 else 'ACCUMULATING' if holdshare>=0.35 else 'DISTRIBUTING'
     lastw=max(ws,key=lambda x:x[1][7])
-    name=R['bsc:'+a]['name'].split(' /')[0]; sym='$'+(name.upper() if name.isascii() else name)
+    name=next(v['name'] for k,v in R.items() if k.endswith(':'+a)).split(' /')[0]; sym='$'+(name.upper() if name.isascii() else name)
     te.append(dict(id=tid[a],sym=sym,full=a,s=s,nw=0,net=round(sum(h['holding_usd'] for h in hold)),risk='HIGH' if liq<100_000 else 'MEDIUM' if liq<500_000 else 'LOW',
         liq=round(liq),sig=sig,c=round(min(.95,.4+.05*n),2),last=f"{lastw[0]['a']} · {ago(lastw[1][7])}",cl=None,px=px,x=0,y=0,comp=comp))
 tot=sum(t['s']*len([1 for x in ne if x[1]==t['id']]) for t in te)
@@ -119,9 +120,9 @@ rep('Ask me about a token like $NXR, a wallet like wallet 3','Ask me about a tok
 rep('Try a token like $COVE, a wallet like wallet 2','Try a token name, a wallet like wallet 2')
 rep(r'Example: <strong>\$FUSE</strong>.*?ranks last at \$\{se\.fuse\.s\}\.',lambda m:'Wallets flagged as cabals (coordinated groups, bundles and sybil farms) are kept off this ranking.',regex=True)
 # honesty texts
-rep('Everything here is fictional demo data, marked DEMO DATA on every panel. No real wallets, prices or partners.','Wallets here are real BNB Chain addresses from the Nexora scan. Scores, PnL and risk are estimates from on-chain transfers, and this is a static snapshot, not live data yet.')
-rep('This preview runs on fictional demo data, so it is not reading a live chain yet. Everything you see shows how the analysis will look.','This preview shows a static snapshot of real BNB Chain wallets. It is not reading the chain live yet.')
-rep('All figures are fictional demo data.','Real BSC wallets · metrics are estimates from a static snapshot.')
+rep('Everything here is fictional demo data, marked DEMO DATA on every panel. No real wallets, prices or partners.','Wallets here are real '+CHAIN_LABEL+' addresses from the Nexora scan.'+' Scores, PnL and risk are estimates from on-chain transfers, and this is a static snapshot, not live data yet.')
+rep('This preview runs on fictional demo data, so it is not reading a live chain yet. Everything you see shows how the analysis will look.','This preview shows a static snapshot of real '+CHAIN_LABEL+' wallets. It is not reading the chain live yet.')
+rep('All figures are fictional demo data.','Real '+CHAIN_LABEL+' wallets · metrics are estimates from a static snapshot.')
 rep('DEMO DATA','SNAPSHOT DATA','all')
 rep('<td class="n">+${((e.s-74)/28).toFixed(2)}</td>','<td class="n">+${e.c.toFixed(2)}</td>')
 rep('pe=e=>"$"+(e<.01?e.toFixed(5)','pe=e=>"$"+(e<1e-4?e.toPrecision(3):e<.01?e.toFixed(5)')

@@ -2,10 +2,9 @@ import json,time,urllib.request,datetime
 from gk import get
 NOW=datetime.datetime(2026,12,1,tzinfo=datetime.timezone.utc).timestamp()
 Q={'base':{'0x4200000000000000000000000000000000000006','0x833589fcd6edb6e08f4c7c32d4f71b54bda02913'},
- 'bsc':{'0xbb4cdb9cbd36b01bd1cbaebf2de08d9173bc095c','0x55d398326f99059ff775485246999027b3197955','0x8ac76a51cc950d9822d68b83fe1ad97b32cd580d','0x8d0d000ee44948fc98c9b98a4fa4921476f08b0d'},
  'eth':{'0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2','0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48','0xdac17f958d2ee523a2206206994597c13d6a9945'}}
 pools={}
-for net in ['base','bsc','eth']:
+for net in ['base','eth']:
     urls=[f"https://api.geckoterminal.com/api/v2/networks/{net}/trending_pools?duration={d}&page={p}" for d in ['1h','6h','24h'] for p in range(1,6)]
     urls+=[f"https://api.geckoterminal.com/api/v2/networks/{net}/pools?sort=h24_volume_usd_desc&page={p}" for p in range(1,11)]
     for u in urls:

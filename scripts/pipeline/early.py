@@ -79,7 +79,7 @@ def analyze(w,window_days=5):
     return dict(token=w,supply=sup,n_events=len(ev),wallets=out)
 if __name__=='__main__':
     W=json.load(open('sel.json'))
-    sel=[w for w in W if w['mult_peak']>=float(sys.argv[1]) and w['net'] in ('base','bsc','eth')][:int(sys.argv[2])]
+    sel=[w for w in W if w['mult_peak']>=float(sys.argv[1]) and w['net'] in ('base','eth')][:int(sys.argv[2])]
     res=json.load(open('early.json')) if os.path.exists('early.json') else {}
     for w in sel:
         k=w['net']+':'+w['token']

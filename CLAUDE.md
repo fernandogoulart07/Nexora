@@ -5,6 +5,8 @@
 > Ele está no `.vercelignore` e não fica público no site.
 > O dono do projeto fala português: responda sempre em português.
 > Última atualização: 01/12/2026
+>
+> **DECISÃO DO DONO (01/12/2026): BNB Chain está FORA do projeto.** Não usar BNB/BSC em nada: sem wallets, tokens, cabalas, RPCs ou análises da BNB.
 
 ---
 
@@ -12,13 +14,10 @@
 
 | Item | Situação |
 |---|---|
-| Site | Raiz do repositório (`index.html`, `assets/`, `og.jpg`): v0.5.2 com as 50 wallets reais no lugar das 10 de demonstração. Estático, sem servidor. Os dados estão embutidos no `index.html` (listas `ee`, `te`, `ne`). |
-| Lista principal | `data/nexora_wallets.json` / `.csv`: 50 wallets da BNB **sem cabala** |
-| Reserva | `data/nexora_reserve.json`: wallets limpas que ficaram fora só pelo limite por token (candidatas da rotação) |
-| Pacote de cabalas | `data/nexora_cabals.json` / `.csv`: 210 grupos, 2.912 wallets, com a **principal** de cada grupo marcada |
-| Tokens no site | 7 tokens da BNB em que as 50 wallets compraram: 闪身步, 雪球2027, Pine Drama, Pikachu, JAGENT, DSH, SpaceXSI |
-| Repositório GitHub | `fernandogoulart07/nexora`, branch `main` |
-| Dados | Snapshot de 01/12/2026, feito com RPC público gratuito (só BNB). Não atualiza sozinho. |
+| Site | Raiz do repositório (`index.html`, `assets/`, `og.jpg`): v0.5.2 com os **dados de demonstração originais** (10 wallets e 5 tokens fictícios, marcados "DEMO DATA"). Estático, sem servidor. Os dados ficam embutidos no `index.html` (listas `ee`, `te`, `ne`). |
+| Wallets reais | **Nenhuma no momento.** As 50 wallets, a reserva e as 210 cabalas encontradas antes eram todas da BNB e foram removidas. |
+| Repositório GitHub | `fernandogoulart07/nexora`, branch `main`, publicado pela Vercel a cada push |
+| Próximo passo | Encontrar as 50 wallets nas redes que ficaram (Base, Ethereum, Robinhood, Elysium e Solana, com foco em EVM). Depende da chave do provedor de dados (seção 2). |
 
 ---
 
@@ -28,7 +27,8 @@
 - [ ] Apagar `wojack` e `Dromedary` (Settings → Danger Zone), se ainda quiser
 - [ ] Conectar o repositório na **Vercel**, para cada commit publicar o site sozinho
 - [ ] Criar contas e me passar as chaves pelo formulário seguro (nunca pelo chat):
-  - [ ] **Alchemy** ou **QuickNode**: dados das redes EVM e webhooks de transações
+  - [ ] **Moralis** (recomendado): tokens de cada wallet com preço e liquidez, histórico de compras/vendas decodificado, Base/Ethereum + Solana. Nome da variável na Vercel: `MORALIS_API_KEY`
+  - [ ] (alternativa) **Alchemy** ou **QuickNode**: RPC e webhooks das redes EVM
   - [ ] **Helius**: dados da Solana
   - [ ] **Supabase**: banco de dados e atualização ao vivo no site
   - [ ] (opcional) **Etherscan API v2**: histórico de transações das redes EVM
@@ -38,7 +38,7 @@
 ## 3. Tarefas (eu faço quando o servidor existir)
 
 ### Fase A: colocar o projeto no ar
-- [x] Subir a v0.5.2 + as 50 wallets para o repositório
+- [x] Subir a v0.5.2 para o repositório (as 50 wallets da BNB foram removidas depois)
 - [x] Adicionar `CLAUDE.md` (este arquivo), `.vercelignore`, `data/` e `scripts/`
 - [ ] Confirmar o deploy na Vercel (framework "Other", sem build, diretório raiz `/`)
 
@@ -49,7 +49,6 @@
 - [ ] Trocar os dados fixos do `index.html` (listas `ee`, `te`, `ne`) por leitura da API/banco
 
 ### Fase C: redes (foco em EVM)
-- [ ] **BNB Chain**: já é a base atual
 - [ ] **Base**
 - [ ] **Ethereum**: o RPC público falhou, precisa de provedor pago
 - [ ] **Robinhood Chain** e **Elysium**: verificar suporte do provedor. Se não houver, ler direto do RPC da rede a cada 1 ou 2 minutos.
@@ -67,11 +66,12 @@
 - [ ] Trocar "Last sync" por "Next rotation" (contagem regressiva)
 
 ### Fase F: página de cabalas
-- [ ] Nova página listando os grupos de `nexora_cabals.json`, com a **wallet principal** em destaque
+- [ ] Nova página listando os grupos de cabala detectados, com a **wallet principal** em destaque
 - [ ] Cada grupo mostra o tipo, o token, o tamanho, o padrão, os totais e a lista de membros
 - [ ] O detector de cabalas roda de novo a cada atualização de dados
 
 ### Fase G: tokens
+- [ ] Trocar a seção de tokens por um **Top 100**, montado com os tokens que as 50 wallets estão segurando, ordenado por **assimetria** (seção 4)
 - [ ] Você manda o **CA** no chat → eu adiciono o token
 - [ ] O score do token é calculado pelas wallets que estão segurando ele (seção 4)
 
@@ -115,6 +115,14 @@
   - **Entre tokens:** 3 ou mais wallets que entram juntas (até 120 s de diferença) em 2 ou mais tokens.
 - Cada grupo tem uma **wallet principal**: a de mais pontos.
 
+### Assimetria do token (proposta, aguardando confirmação do dono)
+- Quanto maior a assimetria, melhor para comprar. **Assimetria = Convicção × Espaço para subir × Saída segura × Momento**
+- **Convicção:** soma do score das wallets que seguram o token, pesada pela fatia da carteira de cada uma nele.
+- **Espaço para subir:** quanto menor o FDV, maior a nota (US$ 100 mil = 3; 1 milhão = 2; 10 milhões = 1; acima de 100 milhões = 0).
+- **Saída segura:** liquidez pequena demais para o tamanho do token derruba a nota. Possível honeypot é excluído.
+- **Momento:** wallets boas entrando nas últimas horas somam pontos; várias boas segurando há muito tempo também contam.
+- Fora do ranking: stablecoins, ETH/WETH, BTC, SOL e outras grandes (sem assimetria), além de airdrops e poeira abaixo de US$ 20.
+
 ### Página inicial
 - Exatamente **50 wallets**, todas sem cabala.
 - Hoje há um limite de 12 wallets por token, para a lista não ficar concentrada num token só.
@@ -153,9 +161,9 @@
 
 ```
 index.html, assets/, og.jpg, LEIA-ME.txt   → o site (servido pela Vercel)
-data/                                     → listas geradas pela análise (não públicas)
+data/                                     → listas geradas pela análise (não públicas; vazia no momento)
 scripts/pipeline/                         → análise on-chain usada para achar as wallets
-scripts/build_site.py                     → injeta data/nexora_wallets.json no index.html
+scripts/build_site.py                     → injeta data/nexora_wallets.json no index.html (rótulo da rede: NEXORA_CHAIN_LABEL)
 CLAUDE.md                                 → este arquivo
 ```
 
@@ -166,4 +174,4 @@ CLAUDE.md                                 → este arquivo
 4. `split.py`: pontos, detecção de cabalas, 50 sem cabala, reserva → `data/`
 5. `python3 scripts/build_site.py ORIGEM/index.html index.html`: monta o site a partir de um `index.html` original da v0.5.2 (com os dados de demonstração)
 
-Limitações conhecidas: RPC público lento e com limite; a Ethereum devolveu logs vazios no nó gratuito; datas do GeckoTerminal às vezes vêm erradas (por isso o `fetch.py` procura o início real na blockchain). No servidor, trocar por Alchemy/QuickNode.
+Limitações conhecidas: RPC público lento e com limite; nós públicos não permitem consultar todas as transferências de uma wallet (só por token); a Ethereum devolveu logs vazios no nó gratuito; datas do GeckoTerminal às vezes vêm erradas (por isso o `fetch.py` procura o início real na blockchain). No servidor, trocar por Alchemy/QuickNode.

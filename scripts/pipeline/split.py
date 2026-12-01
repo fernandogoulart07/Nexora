@@ -67,7 +67,7 @@ import os
 NC=json.load(open('nonce.json')) if os.path.exists('nonce.json') else {}
 need=[a for a in pre if a not in NC]
 with ThreadPoolExecutor(8) as ex:
-    for a,n in zip(need,ex.map(lambda a:(int(call('bsc','eth_getTransactionCount',[a,'latest']),16) if True else 0) ,need)): NC[a]=n
+    for a,n in zip(need,ex.map(lambda a:int(call(tok[hits[a][0]['t']]['chain'],'eth_getTransactionCount',[a,'latest']),16) ,need)): NC[a]=n
 json.dump(NC,open('nonce.json','w'))
 E=[(a,h) for a in pre for h in hits[a] if h['buy']>=500 and NC.get(a,-1)>=0]
 par={}
@@ -130,7 +130,8 @@ print('fingerprint groups',fp,'sniper groups',sum(1 for m in sn.values() if len(
 def points(a):
     H=hits[a];win=[h for h in H if h['mult']>1.5]
     return sum(h['s'] for h in H)*(1+0.5*max(0,len(win)-1)),len(win)
-def nonce(a,net='bsc'):
+def nonce(a,net=None):
+    net=net or tok[hits[a][0]['t']]['chain']
     try: return int(call(net,'eth_getTransactionCount',[a,'latest']),16)
     except Exception: return -1
 def row(a,rank=None):
@@ -195,7 +196,7 @@ for gid,mem in groups.items():
 cab.sort(key=lambda g:-(g['total_realized_usd']+g['total_holding_usd']-g['total_bought_usd']))
 for i,g in enumerate(cab,1): g['rank']=i
 assert not set(r['address'] for r in main_rows)&{m['address'] for g in cab for m in g['members']}
-META=dict(generated_at='2026-12-01',chains=['bsc'],tokens_scanned=list(tok.values()),
+META=dict(generated_at='2026-12-01',chains=sorted({t['chain'] for t in tok.values()}),tokens_scanned=list(tok.values()),
   method='Compradores iniciais de memecoins vencedoras. Pontos = log2(multiplo de PnL) x tamanho da posicao x bonus de entrada cedo/barata. Minimo US$20; bots (>100 trades no token ou >30k tx) e contratos excluidos.')
 json.dump(dict(META,list='principal',wallets=main_rows),open(DATA+'/nexora_wallets.json','w'),indent=1,ensure_ascii=False)
 json.dump(dict(META,list='cabalas',cabal_rule='>=4 wallets com o mesmo padrao de compras/vendas e tamanho parecido no mesmo token, ou >=3 wallets que entram juntas (<=120s) em 2+ tokens',groups=cab),open(DATA+'/nexora_cabals.json','w'),indent=1,ensure_ascii=False)

@@ -1,5 +1,5 @@
 import json,urllib.request,time
-RPCS={'base':['https://base-rpc.publicnode.com','https://mainnet.base.org'],'bsc':['https://bsc-rpc.publicnode.com','https://bsc-dataseed.bnbchain.org'],'eth':['https://ethereum-rpc.publicnode.com']}
+RPCS={'base':['https://base-rpc.publicnode.com','https://mainnet.base.org'],'eth':['https://ethereum-rpc.publicnode.com']}
 TRANSFER='0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef'
 _id=[0]
 def call(net,method,params,tries=10):
