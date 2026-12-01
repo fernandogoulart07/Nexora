@@ -116,7 +116,9 @@ Medido com Playwright + CDP (celular simulado, CPU 4x mais lenta + rede 4G; scri
 - [x] `vercel.json`: `/assets/*` com `Cache-Control: public, max-age=31536000, immutable` (nomes têm hash; antes era max-age=0 e tudo era revalidado a cada visita). O `index.html` continua sem cache longo (atualizações aparecem na hora).
 - [x] `scripts/perf.py`: poeira mais leve no celular (6 manchas/50 partículas), ligações wallet↔token criadas sob demanda (−2.220 elementos SVG), `content-visibility:auto` nas seções abaixo do gráfico, e no celular todas as animações agrupadas e limitadas a ~30 qps (computador segue a 60).
 - Resultado (celular simulado): CPU parada 3.178 → ~1.800 ms a cada 5 s (−43%); travadas no carregamento 3.092 → ~900 ms; elementos na página 7.397 → 5.177. Computador: travadas no carregamento 553 → ~80 ms.
-- [ ] Próximo gargalo do carregamento: o cenário de fundo é gerado na hora como SVG com vários desfoques (filtros) de 1600×900. Opção: pré-renderizar em WebP no build (troca CPU por ~100–200 KB de rede).
+- Testado e descartado: pré-renderizar o cenário de fundo (SVG com desfoques) não muda o carregamento de forma mensurável.
+- Verificado no ar: 2ª visita carrega todos os arquivos do cache sem consultar o servidor; com o limite de 30 qps o conteúdo aparece no mesmo tempo (834 ms vs 873 ms sem limite). O LCP alto que aparece em testes automáticos (~9 s) é efeito de cliques simulados; para visitante real o LCP é o logo, ~0,9 s.
+- Ideias futuras: `prefers-reduced-data`/modo econômico de bateria desligando a poeira; carregar os tokens além do Top 100 só ao abrir uma wallet.
 - Referências: web.dev (canvas performance, content-visibility), MDN (Optimizing canvas), docs da Vercel (cache-control headers).
 
 ### Fase H: tirar o que ainda é demonstração
