@@ -17,7 +17,8 @@
 |---|---|
 | Site | Raiz do repositório (`index.html`, `assets/`, `og.jpg`): v0.5.2 com **50 wallets reais da Elysium** (snapshot de 01/12/2026), os tokens que elas negociaram e os botões da Mandy. Estático, sem servidor. Os dados ficam embutidos no `index.html` (listas `ee`, `te`, `ne`), gerados por `scripts/build_site.py`. |
 | Wallets reais | `data/nexora_wallets.json`: 50 wallets da **Elysium**, sem cabala, a partir de 24.000 trades públicos (80 pools). `data/nexora_cabals.json`: 92 grupos (1.246 wallets). `data/nexora_reserve.json`: reserva para a rotação. Robinhood e Base foram coletadas mas ainda não entraram. |
-| Repositório GitHub | `fernandogoulart07/nexora`, branch `main`, publicado pela Vercel a cada push |
+| Repositório GitHub | `fernandogoulart07/nexora`, branch `main`. A **Vercel está conectada**: cada push no `main` publica sozinho em segundos. |
+| Site público | **https://nexora-nu-ruby-30.vercel.app** (também `nexora-fernandogoulart07s-projects.vercel.app`) |
 | Próximo passo | Ligar o servidor (seção 2) para atualizar em tempo real; tokens do Top 50 por saldo atual (Fase G). |
 
 ---
@@ -26,7 +27,7 @@
 
 - [x] Criar o repositório **`nexora`**
 - [ ] Apagar `wojack` e `Dromedary` (Settings → Danger Zone), se ainda quiser
-- [ ] Conectar o repositório na **Vercel**, para cada commit publicar o site sozinho
+- [x] Conectar o repositório na **Vercel** (feito: cada push no `main` publica sozinho)
 - [ ] Criar contas e me passar as chaves pelo formulário seguro (nunca pelo chat):
   - [ ] **Moralis** (recomendado): tokens de cada wallet com preço e liquidez, histórico de compras/vendas decodificado, Base/Ethereum + Solana. Nome da variável na Vercel: `MORALIS_API_KEY`
   - [ ] (alternativa) **Alchemy** ou **QuickNode**: RPC e webhooks das redes EVM
@@ -41,7 +42,7 @@
 ### Fase A: colocar o projeto no ar
 - [x] Subir a v0.5.2 para o repositório (as 50 wallets da BNB foram removidas depois)
 - [x] Adicionar `CLAUDE.md` (este arquivo), `.vercelignore`, `data/` e `scripts/`
-- [ ] Confirmar o deploy na Vercel (framework "Other", sem build, diretório raiz `/`)
+- [x] Confirmar o deploy na Vercel (framework "Other", sem build, diretório raiz `/`)
 
 ### Fase B: backend e banco de dados
 - [ ] Criar as tabelas no Supabase: `wallets`, `tokens`, `holdings`, `trades`, `cabals`, `cabal_members`, `scan_candidates`, `rotation_log`
