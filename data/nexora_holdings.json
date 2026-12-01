@@ -1,0 +1,1895 @@
+{
+ "generated_at": 1796159648,
+ "source": "Elysium RPC (eth_getLogs + balanceOf) + DexScreener",
+ "min_position_usd": 20,
+ "wallets": {
+  "0x4209c625915000a1c52aeac6f7bf31c4e67ffb56": [
+   {
+    "token": "0xed683cb8e19382dbd0966be2499a929f712fe45b",
+    "symbol": "CLU",
+    "amount": 14580494.369269442,
+    "value_usd": 812.86,
+    "first_in_ts": 1796142916,
+    "hours_after_launch": 0.72,
+    "transfers_in": 14,
+    "transfers_out": 0
+   },
+   {
+    "token": "0x56e1e08fe536de0f18dcee008f57068788d61d33",
+    "symbol": "SENDU",
+    "amount": 28009040.626910884,
+    "value_usd": 475.03,
+    "first_in_ts": 1796132019,
+    "hours_after_launch": 526.3,
+    "transfers_in": 5,
+    "transfers_out": 0
+   },
+   {
+    "token": "0x4d853f4434ff5177de363413e3723dcd3ec4e8db",
+    "symbol": "LYCHEE",
+    "amount": 24900392.773462337,
+    "value_usd": 269.92,
+    "first_in_ts": 1796146041,
+    "hours_after_launch": 54.87,
+    "transfers_in": 4,
+    "transfers_out": 2
+   },
+   {
+    "token": "0xa7844f32e5e00ee42e69eb5c688d2905ca58868c",
+    "symbol": "BMC",
+    "amount": 22093206.59960335,
+    "value_usd": 156.2,
+    "first_in_ts": 1795722040,
+    "hours_after_launch": 401.67,
+    "transfers_in": 2,
+    "transfers_out": 0
+   },
+   {
+    "token": "0x70b20a4610f8b26f31a3e0406c34b76b175bc904",
+    "symbol": "ARDENT",
+    "amount": 32378253.30099289,
+    "value_usd": 127.57,
+    "first_in_ts": 1796042956,
+    "hours_after_launch": 3.59,
+    "transfers_in": 1,
+    "transfers_out": 0
+   },
+   {
+    "token": "0xaaa3319e68380546fab646e3c91d7b9ced653d28",
+    "symbol": "KCAT",
+    "amount": 6804626.270506363,
+    "value_usd": 109.83,
+    "first_in_ts": 1796140873,
+    "hours_after_launch": 2.91,
+    "transfers_in": 1,
+    "transfers_out": 0
+   },
+   {
+    "token": "0x69aae8ca24cf9d1ccc4a5ba9ed4f42b74f964d8f",
+    "symbol": "BIRB",
+    "amount": 2194633.19500567,
+    "value_usd": 68.67,
+    "first_in_ts": 1796135086,
+    "hours_after_launch": 63.16,
+    "transfers_in": 4,
+    "transfers_out": 11
+   },
+   {
+    "token": "0x17a90bd323625256e1c8ab16815d5a624a073199",
+    "symbol": "AI",
+    "amount": 1989497.6764877466,
+    "value_usd": 40.37,
+    "first_in_ts": 785800306,
+    "hours_after_launch": -280001.29,
+    "transfers_in": 8,
+    "transfers_out": 11
+   },
+   {
+    "token": "0xe45a355d9e9cad2ad85f2d03e3ee3102a036acf0",
+    "symbol": "KNTQ",
+    "amount": 127.57015754331862,
+    "value_usd": 34.04,
+    "first_in_ts": 1008787558,
+    "hours_after_launch": -218255.51,
+    "transfers_in": 162,
+    "transfers_out": 1
+   },
+   {
+    "token": "0xd2df9f2ed128cbbde1975497db76adac8bac273f",
+    "symbol": "tod",
+    "amount": 6834278.256995036,
+    "value_usd": 31.66,
+    "first_in_ts": 897391700,
+    "hours_after_launch": -249006.36,
+    "transfers_in": 2,
+    "transfers_out": 5
+   }
+  ],
+  "0x0a995975b5beff6dddf826338b267eda8554611f": [
+   {
+    "token": "0xbcc394c07ffcc7387ed5fc1a5ef3503de13fc635",
+    "symbol": "MCAT",
+    "amount": 24054111.869263038,
+    "value_usd": 158.06,
+    "first_in_ts": 1796124821,
+    "hours_after_launch": 2.02,
+    "transfers_in": 1,
+    "transfers_out": 0
+   },
+   {
+    "token": "0xe45a355d9e9cad2ad85f2d03e3ee3102a036acf0",
+    "symbol": "KNTQ",
+    "amount": 76.65852630781838,
+    "value_usd": 20.45,
+    "first_in_ts": 1794223531,
+    "hours_after_launch": -78.85,
+    "transfers_in": 37,
+    "transfers_out": 0
+   }
+  ],
+  "0xf7925b994934d3f83de77596dd2178c369bd575d": [
+   {
+    "token": "0x890e1a2ce7ebf4a33532de43d6b51572b0af8fb9",
+    "symbol": "MARKETS",
+    "amount": 1525833.850001024,
+    "value_usd": 707.38,
+    "first_in_ts": 1796154407,
+    "hours_after_launch": 0.14,
+    "transfers_in": 1,
+    "transfers_out": 0
+   },
+   {
+    "token": "0x231e303fc99f8ff35fb089c707981e3767d4e6b7",
+    "symbol": "PERP",
+    "amount": 3466030.917627093,
+    "value_usd": 409.68,
+    "first_in_ts": 1795121749,
+    "hours_after_launch": -2.08,
+    "transfers_in": 2,
+    "transfers_out": 4
+   },
+   {
+    "token": "0x108a9db83d20710c75ea2f81e5d940731313adce",
+    "symbol": "PERPIUMCAT",
+    "amount": 12566186.423156992,
+    "value_usd": 61.64,
+    "first_in_ts": 1795123749,
+    "hours_after_launch": -2.31,
+    "transfers_in": 4,
+    "transfers_out": 0
+   },
+   {
+    "token": "0xaaa3319e68380546fab646e3c91d7b9ced653d28",
+    "symbol": "KCAT",
+    "amount": 2797322.5199993625,
+    "value_usd": 45.15,
+    "first_in_ts": 1796140864,
+    "hours_after_launch": 2.91,
+    "transfers_in": 1,
+    "transfers_out": 0
+   },
+   {
+    "token": "0x748c9b8164688ac693db28e73c40c7fd8bbd3494",
+    "symbol": "MATRIX",
+    "amount": 1823755.6415799756,
+    "value_usd": 40.62,
+    "first_in_ts": 1796136974,
+    "hours_after_launch": 0.01,
+    "transfers_in": 8,
+    "transfers_out": 10
+   }
+  ],
+  "0x9395c27ec15a163091aab3e56fc0111ba28c7883": [
+   {
+    "token": "0xd12609ddb1cd18280c7c14fb2cb5091cfea37f2d",
+    "symbol": "LiquidV",
+    "amount": 856757.8440451109,
+    "value_usd": 1975.68,
+    "first_in_ts": 1795657644,
+    "hours_after_launch": 382.06,
+    "transfers_in": 44,
+    "transfers_out": 0
+   },
+   {
+    "token": "0x21436b58f67724025a53c396f796dcd50c6d4f44",
+    "symbol": "PORTED",
+    "amount": 3074766.1324356436,
+    "value_usd": 1710.8,
+    "first_in_ts": 1796116862,
+    "hours_after_launch": 16.01,
+    "transfers_in": 1,
+    "transfers_out": 0
+   },
+   {
+    "token": "0x5ded55d1b995088658fd9cd7c4df7d7005a8d877",
+    "symbol": "CLOAK",
+    "amount": 15889102.42448456,
+    "value_usd": 1390.61,
+    "first_in_ts": 1796126857,
+    "hours_after_launch": 0.18,
+    "transfers_in": 6,
+    "transfers_out": 1
+   },
+   {
+    "token": "0x236feecd909ff562e775318c77781f4946c33b3b",
+    "symbol": "TESTICLES",
+    "amount": 7411546860.235345,
+    "value_usd": 1345.2,
+    "first_in_ts": 1795963296,
+    "hours_after_launch": 570.66,
+    "transfers_in": 1,
+    "transfers_out": 0
+   },
+   {
+    "token": "0xb96ece0cfa2c9dfed18e26a2f16d60a1be480755",
+    "symbol": "ELYSIAN",
+    "amount": 6996948.646073475,
+    "value_usd": 1250.35,
+    "first_in_ts": 1796118857,
+    "hours_after_launch": 9.37,
+    "transfers_in": 1,
+    "transfers_out": 1
+   },
+   {
+    "token": "0xa0d3c65d7de62931c1a0cf62fb9bbdac7af29215",
+    "symbol": "CORPUS",
+    "amount": 2349273.0085770884,
+    "value_usd": 1220.45,
+    "first_in_ts": 1796051362,
+    "hours_after_launch": 0.21,
+    "transfers_in": 13,
+    "transfers_out": 11
+   },
+   {
+    "token": "0x6f53f9833a9da0590b301f17cf3155282bbb2852",
+    "symbol": "SENTINEL",
+    "amount": 11420293.450961504,
+    "value_usd": 1004.64,
+    "first_in_ts": 1796056146,
+    "hours_after_launch": -0.31,
+    "transfers_in": 4,
+    "transfers_out": 1
+   },
+   {
+    "token": "0x8df4f39d592de2aaee15838b265c2392d19a4128",
+    "symbol": "e/acc",
+    "amount": 427631.4082687319,
+    "value_usd": 986.12,
+    "first_in_ts": 1795835207,
+    "hours_after_launch": 562.29,
+    "transfers_in": 9,
+    "transfers_out": 0
+   },
+   {
+    "token": "0x597e37295e8ee74d55969def5007dd5afb3a6b2a",
+    "symbol": "Troy",
+    "amount": 1967976.1222431047,
+    "value_usd": 920.03,
+    "first_in_ts": 1795916694,
+    "hours_after_launch": 38.79,
+    "transfers_in": 33,
+    "transfers_out": 3
+   },
+   {
+    "token": "0xfcd09d66de0092c2f9112458a55737bf4e5a98fd",
+    "symbol": "ETHEL",
+    "amount": 8638679.288563173,
+    "value_usd": 864.73,
+    "first_in_ts": 1795746144,
+    "hours_after_launch": 419.97,
+    "transfers_in": 2,
+    "transfers_out": 0
+   },
+   {
+    "token": "0x32193afd14c53f12c45a4c04eca9f7ba98e3ec71",
+    "symbol": "EACCAT",
+    "amount": 679170.8972947907,
+    "value_usd": 786.48,
+    "first_in_ts": 1795980839,
+    "hours_after_launch": 576.41,
+    "transfers_in": 44,
+    "transfers_out": 0
+   },
+   {
+    "token": "0xd4aa52a5617b0114ead787accf5200ff6506dd5a",
+    "symbol": "VONSPEED",
+    "amount": 39999999.571413256,
+    "value_usd": 704.4,
+    "first_in_ts": 1795654558,
+    "hours_after_launch": 394.78,
+    "transfers_in": 14,
+    "transfers_out": 2
+   },
+   {
+    "token": "0xb97b1a77c2039addc78b594300c4f69ebbcba3e2",
+    "symbol": "M10",
+    "amount": 2882809.362541057,
+    "value_usd": 560.42,
+    "first_in_ts": 1795977924,
+    "hours_after_launch": 39.55,
+    "transfers_in": 1,
+    "transfers_out": 0
+   },
+   {
+    "token": "0x547a2a9c5af6e4372ead794e80eaf3f42dbbaaac",
+    "symbol": "BLOB",
+    "amount": 313929.5476691411,
+    "value_usd": 468.07,
+    "first_in_ts": 1795454886,
+    "hours_after_launch": 342.18,
+    "transfers_in": 62,
+    "transfers_out": 6
+   },
+   {
+    "token": "0x0f79931689af199e7cf868ed1107bba2c83c68f7",
+    "symbol": "VOLTA",
+    "amount": 561688.9286046962,
+    "value_usd": 459.01,
+    "first_in_ts": 1796129279,
+    "hours_after_launch": 672.93,
+    "transfers_in": 1,
+    "transfers_out": 0
+   },
+   {
+    "token": "0x121823db1a41d59f6491cf418740b90bdb7dc401",
+    "symbol": "COCOA",
+    "amount": 33822163.23921001,
+    "value_usd": 194.58,
+    "first_in_ts": 1796137014,
+    "hours_after_launch": 1.57,
+    "transfers_in": 4,
+    "transfers_out": 0
+   },
+   {
+    "token": "0x5a614150bdb6ee403b3f002cbcd3621a7240adc4",
+    "symbol": "burn",
+    "amount": 13433122.127594525,
+    "value_usd": 175.97,
+    "first_in_ts": 1796153991,
+    "hours_after_launch": 3.05,
+    "transfers_in": 1,
+    "transfers_out": 0
+   },
+   {
+    "token": "0x9d2dffc015fdc70eaab7e57e8a8cd574ed01f51f",
+    "symbol": "SHORTCAT",
+    "amount": 11012369.624295034,
+    "value_usd": 90.08,
+    "first_in_ts": 1796122037,
+    "hours_after_launch": 20.78,
+    "transfers_in": 1,
+    "transfers_out": 0
+   }
+  ],
+  "0x6df08eb71267010d800a0f407c25467f88519519": [
+   {
+    "token": "0xdb032cef54d63a35eb325824dc099eb360f4cf72",
+    "symbol": "BROCCOLI",
+    "amount": 31311978.77834847,
+    "value_usd": 236.62,
+    "first_in_ts": 1795704812,
+    "hours_after_launch": 471.71,
+    "transfers_in": 5,
+    "transfers_out": 3
+   },
+   {
+    "token": "0x9eb09e63ebd711db46026697d10d9bccf35ad023",
+    "symbol": "PEG",
+    "amount": 3113813.249929584,
+    "value_usd": 209.5,
+    "first_in_ts": 1795861059,
+    "hours_after_launch": 23.51,
+    "transfers_in": 6,
+    "transfers_out": 7
+   },
+   {
+    "token": "0xfbfebe4a904f4101f3f8b82f52ca91a583fe45c4",
+    "symbol": "KAIJA",
+    "amount": 8159900.390335586,
+    "value_usd": 150.96,
+    "first_in_ts": 1796063741,
+    "hours_after_launch": 47.07,
+    "transfers_in": 5,
+    "transfers_out": 2
+   },
+   {
+    "token": "0xfcaa052b6c6823007c8c339f1c7b5c70c1fb075b",
+    "symbol": "MACC",
+    "amount": 2140199.9672821527,
+    "value_usd": 126.16,
+    "first_in_ts": 1795748578,
+    "hours_after_launch": 26.04,
+    "transfers_in": 7,
+    "transfers_out": 11
+   },
+   {
+    "token": "0xa7844f32e5e00ee42e69eb5c688d2905ca58868c",
+    "symbol": "BMC",
+    "amount": 13979249.749881933,
+    "value_usd": 98.83,
+    "first_in_ts": 1795704974,
+    "hours_after_launch": 396.93,
+    "transfers_in": 5,
+    "transfers_out": 9
+   },
+   {
+    "token": "0x15f8cf3857f51ba903e248c7e0ed54ac39f12d01",
+    "symbol": "WORTH",
+    "amount": 8387363.451565221,
+    "value_usd": 93.1,
+    "first_in_ts": 1795751122,
+    "hours_after_launch": 420.0,
+    "transfers_in": 2,
+    "transfers_out": 4
+   }
+  ],
+  "0x05e05beea5baaea4886229e1eb4e6ad593febc57": [
+   {
+    "token": "0x47d8d66f84f1ca6466a201822aa59471f568e499",
+    "symbol": "KAI",
+    "amount": 17158716065.238401,
+    "value_usd": 710.54,
+    "first_in_ts": 1796100020,
+    "hours_after_launch": 8.87,
+    "transfers_in": 5,
+    "transfers_out": 6
+   },
+   {
+    "token": "0x23e65c8a6fde43045673ff60f6d48fa73d41fe6d",
+    "symbol": "ISOB",
+    "amount": 14341263.392808633,
+    "value_usd": 195.33,
+    "first_in_ts": 1796103292,
+    "hours_after_launch": 0.75,
+    "transfers_in": 5,
+    "transfers_out": 3
+   },
+   {
+    "token": "0x121823db1a41d59f6491cf418740b90bdb7dc401",
+    "symbol": "COCOA",
+    "amount": 27186139.78028592,
+    "value_usd": 156.4,
+    "first_in_ts": 1796131321,
+    "hours_after_launch": -0.01,
+    "transfers_in": 3,
+    "transfers_out": 1
+   },
+   {
+    "token": "0xe45a355d9e9cad2ad85f2d03e3ee3102a036acf0",
+    "symbol": "KNTQ",
+    "amount": 167.82187762148536,
+    "value_usd": 44.77,
+    "first_in_ts": 1795737310,
+    "hours_after_launch": 341.65,
+    "transfers_in": 60,
+    "transfers_out": 0
+   }
+  ],
+  "0x7c82829ed1e48cb293203cc9e1773ccb045ad43e": [
+   {
+    "token": "0x732c38304ad5ee6d7104206dec0fb54c16c2365e",
+    "symbol": "ELHOOKR",
+    "amount": 39601165.85404393,
+    "value_usd": 317.8,
+    "first_in_ts": 1795759560,
+    "hours_after_launch": 399.94,
+    "transfers_in": 8,
+    "transfers_out": 3
+   }
+  ],
+  "0x4e99600ed14897b5f6e2a14a8eb456a7a768bc67": [
+   {
+    "token": "0x890e1a2ce7ebf4a33532de43d6b51572b0af8fb9",
+    "symbol": "MARKETS",
+    "amount": 5954991.636582775,
+    "value_usd": 2760.73,
+    "first_in_ts": 1796154515,
+    "hours_after_launch": 0.17,
+    "transfers_in": 2,
+    "transfers_out": 0
+   },
+   {
+    "token": "0x6d1523348ad84210ee51d08676618ff5dd2b2819",
+    "symbol": "UNSEEN",
+    "amount": 300023.19656032993,
+    "value_usd": 614.45,
+    "first_in_ts": 1795799990,
+    "hours_after_launch": 0.11,
+    "transfers_in": 49,
+    "transfers_out": 21
+   },
+   {
+    "token": "0xd31b21cb80e431ac996269dec31a40fcf048b77f",
+    "symbol": "VOID",
+    "amount": 3136623.137861597,
+    "value_usd": 568.36,
+    "first_in_ts": 1796157963,
+    "hours_after_launch": 649.36,
+    "transfers_in": 2,
+    "transfers_out": 0
+   },
+   {
+    "token": "0x65b67f72cc85cb04ee2594884547871a807507f2",
+    "symbol": "M9",
+    "amount": 2000000.009355018,
+    "value_usd": 467.8,
+    "first_in_ts": 1796138527,
+    "hours_after_launch": 13.9,
+    "transfers_in": 4,
+    "transfers_out": 1
+   },
+   {
+    "token": "0xb97b1a77c2039addc78b594300c4f69ebbcba3e2",
+    "symbol": "M10",
+    "amount": 2000000.0011081318,
+    "value_usd": 388.8,
+    "first_in_ts": 1796004773,
+    "hours_after_launch": 47.01,
+    "transfers_in": 7,
+    "transfers_out": 7
+   }
+  ],
+  "0xad766d57966e93038976d90b392e56e618cdb74e": [
+   {
+    "token": "0xb96ece0cfa2c9dfed18e26a2f16d60a1be480755",
+    "symbol": "ELYSIAN",
+    "amount": 4911687.195438175,
+    "value_usd": 877.72,
+    "first_in_ts": 1796148560,
+    "hours_after_launch": 17.62,
+    "transfers_in": 2,
+    "transfers_out": 0
+   },
+   {
+    "token": "0x7f4f3b9770648262fe5133b9cb8a2155173be0d4",
+    "symbol": "EVERMOR",
+    "amount": 1068781.5139327317,
+    "value_usd": 546.47,
+    "first_in_ts": 1796072157,
+    "hours_after_launch": 555.87,
+    "transfers_in": 1,
+    "transfers_out": 0
+   },
+   {
+    "token": "0xbb5629257e6a28fe3dbd8f9eb032129fe238d7b6",
+    "symbol": "LONGCAT",
+    "amount": 370419.58988747624,
+    "value_usd": 482.66,
+    "first_in_ts": 1796068708,
+    "hours_after_launch": 7.29,
+    "transfers_in": 1,
+    "transfers_out": 2
+   },
+   {
+    "token": "0x597e37295e8ee74d55969def5007dd5afb3a6b2a",
+    "symbol": "Troy",
+    "amount": 1000000.0,
+    "value_usd": 467.5,
+    "first_in_ts": 1795856365,
+    "hours_after_launch": 22.03,
+    "transfers_in": 2,
+    "transfers_out": 5
+   },
+   {
+    "token": "0xe2b8bcb648a842127efe2a5a773b2628c11f0a2b",
+    "symbol": "TOKOS",
+    "amount": 1941007.398134494,
+    "value_usd": 464.68,
+    "first_in_ts": 1796114419,
+    "hours_after_launch": 110.19,
+    "transfers_in": 1,
+    "transfers_out": 1
+   },
+   {
+    "token": "0x5bc7c1f1afc2d1c51a0bdfc241cb525bc4b02fc9",
+    "symbol": "TANGENT",
+    "amount": 1110753.9201453552,
+    "value_usd": 281.8,
+    "first_in_ts": 1795856871,
+    "hours_after_launch": 2.11,
+    "transfers_in": 2,
+    "transfers_out": 2
+   }
+  ],
+  "0xfcb6a183f0846d0b23d280861461af00f80aad60": [
+   {
+    "token": "0x5c390de2b2d3a2b47da636d84c699f2a53999209",
+    "symbol": "SEED",
+    "amount": 14360952.599362517,
+    "value_usd": 284.63,
+    "first_in_ts": 1796142751,
+    "hours_after_launch": 17.94,
+    "transfers_in": 3,
+    "transfers_out": 1
+   },
+   {
+    "token": "0x067d37c945f53af8f6e17a64f9f6ac110220486d",
+    "symbol": "Leyora",
+    "amount": 14663070.444167271,
+    "value_usd": 263.06,
+    "first_in_ts": 1796146661,
+    "hours_after_launch": 21.81,
+    "transfers_in": 2,
+    "transfers_out": 0
+   },
+   {
+    "token": "0xfe01996ac68a3edca03156c6579b972865689e6d",
+    "symbol": "RBTQ",
+    "amount": 13109175.537901366,
+    "value_usd": 165.18,
+    "first_in_ts": 1796089430,
+    "hours_after_launch": 22.92,
+    "transfers_in": 7,
+    "transfers_out": 2
+   },
+   {
+    "token": "0xdad882b03383d61049295dfbcece8e0a839d9ca2",
+    "symbol": "VERDICT",
+    "amount": 19092071.82954627,
+    "value_usd": 158.22,
+    "first_in_ts": 1795872511,
+    "hours_after_launch": 10.09,
+    "transfers_in": 29,
+    "transfers_out": 7
+   }
+  ],
+  "0x79fd65f252656d0f511e712e269415c09d269c85": [
+   {
+    "token": "0x2da1c11a65e1583a84054079e5e24e40f6c36eef",
+    "symbol": "Bound",
+    "amount": 107413.3300860555,
+    "value_usd": 68.29,
+    "first_in_ts": 1796137626,
+    "hours_after_launch": 0.18,
+    "transfers_in": 1,
+    "transfers_out": 0
+   },
+   {
+    "token": "0x063f7cc5339f92a5fd7baf3d22233044fda1f327",
+    "symbol": "MONTRA",
+    "amount": 1548.8401934132369,
+    "value_usd": 52.41,
+    "first_in_ts": 1795978165,
+    "hours_after_launch": 474.21,
+    "transfers_in": 9,
+    "transfers_out": 3
+   },
+   {
+    "token": "0xe45a355d9e9cad2ad85f2d03e3ee3102a036acf0",
+    "symbol": "KNTQ",
+    "amount": 138.92348806932802,
+    "value_usd": 37.06,
+    "first_in_ts": 1796137788,
+    "hours_after_launch": 452.89,
+    "transfers_in": 4,
+    "transfers_out": 0
+   }
+  ],
+  "0xe03235c4a8f5d96cbbca55e2a4a87c8fdc522843": [
+   {
+    "token": "0xed683cb8e19382dbd0966be2499a929f712fe45b",
+    "symbol": "CLU",
+    "amount": 5188998.157022223,
+    "value_usd": 289.29,
+    "first_in_ts": 1796144336,
+    "hours_after_launch": 1.11,
+    "transfers_in": 14,
+    "transfers_out": 1
+   },
+   {
+    "token": "0x0577e76eb820855bcacb336fc2fe9a6b689b565f",
+    "symbol": "ORL",
+    "amount": 6750119.289186763,
+    "value_usd": 133.04,
+    "first_in_ts": 1795986427,
+    "hours_after_launch": -0.03,
+    "transfers_in": 35,
+    "transfers_out": 17
+   },
+   {
+    "token": "0x9b8a9bd15f2828a7ba802462b5059e1184c03b9d",
+    "symbol": "AGARTHA",
+    "amount": 3228167.380382481,
+    "value_usd": 87.26,
+    "first_in_ts": 1796144444,
+    "hours_after_launch": 553.07,
+    "transfers_in": 3,
+    "transfers_out": 0
+   }
+  ],
+  "0x9fef651b0c9ea4608f5d08cba731796bcf4a7ae3": [
+   {
+    "token": "0xe2b8bcb648a842127efe2a5a773b2628c11f0a2b",
+    "symbol": "TOKOS",
+    "amount": 338063.1249103003,
+    "value_usd": 80.93,
+    "first_in_ts": 1796101497,
+    "hours_after_launch": 106.6,
+    "transfers_in": 1,
+    "transfers_out": 0
+   },
+   {
+    "token": "0xb56c064e833f3b24a85a3e7322b6096d19510a41",
+    "symbol": "BALLAST",
+    "amount": 546012.198463509,
+    "value_usd": 57.55,
+    "first_in_ts": 1796007244,
+    "hours_after_launch": 74.19,
+    "transfers_in": 4,
+    "transfers_out": 1
+   },
+   {
+    "token": "0x15f8cf3857f51ba903e248c7e0ed54ac39f12d01",
+    "symbol": "WORTH",
+    "amount": 3003962.850021634,
+    "value_usd": 33.34,
+    "first_in_ts": 1796096044,
+    "hours_after_launch": 515.81,
+    "transfers_in": 1,
+    "transfers_out": 0
+   },
+   {
+    "token": "0x0577e76eb820855bcacb336fc2fe9a6b689b565f",
+    "symbol": "ORL",
+    "amount": 1402124.7307987956,
+    "value_usd": 27.64,
+    "first_in_ts": 1796100602,
+    "hours_after_launch": 31.69,
+    "transfers_in": 1,
+    "transfers_out": 0
+   }
+  ],
+  "0x1790da4161d17ee314eb34726a613b17a3603727": [
+   {
+    "token": "0xb96ece0cfa2c9dfed18e26a2f16d60a1be480755",
+    "symbol": "ELYSIAN",
+    "amount": 6043440.964502913,
+    "value_usd": 1079.96,
+    "first_in_ts": 1796148444,
+    "hours_after_launch": 17.59,
+    "transfers_in": 1,
+    "transfers_out": 0
+   },
+   {
+    "token": "0x6d1523348ad84210ee51d08676618ff5dd2b2819",
+    "symbol": "UNSEEN",
+    "amount": 500000.1851486693,
+    "value_usd": 1024.0,
+    "first_in_ts": 1796062312,
+    "hours_after_launch": 72.98,
+    "transfers_in": 7,
+    "transfers_out": 3
+   },
+   {
+    "token": "0x50406a751c7daf490b38e4ca118243c2e3b6fafc",
+    "symbol": "IMG",
+    "amount": 805821.6984344376,
+    "value_usd": 404.44,
+    "first_in_ts": 1796149626,
+    "hours_after_launch": 22.49,
+    "transfers_in": 1,
+    "transfers_out": 0
+   }
+  ],
+  "0x22492896a3bf29d5ab9ca2d71b16a3350cd1290d": [
+   {
+    "token": "0xb96ece0cfa2c9dfed18e26a2f16d60a1be480755",
+    "symbol": "ELYSIAN",
+    "amount": 20199271.22403752,
+    "value_usd": 3609.61,
+    "first_in_ts": 1796139967,
+    "hours_after_launch": 15.24,
+    "transfers_in": 7,
+    "transfers_out": 0
+   },
+   {
+    "token": "0x50406a751c7daf490b38e4ca118243c2e3b6fafc",
+    "symbol": "IMG",
+    "amount": 7174991.666747369,
+    "value_usd": 3601.13,
+    "first_in_ts": 1796093639,
+    "hours_after_launch": 6.94,
+    "transfers_in": 9,
+    "transfers_out": 5
+   }
+  ],
+  "0x71da0947605ff234083465184ce692ae4cd3278e": [
+   {
+    "token": "0xdf32566a166f17d24983efdef11ba4e62ce70288",
+    "symbol": "EINU",
+    "amount": 40866548.57915687,
+    "value_usd": 1474.06,
+    "first_in_ts": 1796117211,
+    "hours_after_launch": 0.38,
+    "transfers_in": 1,
+    "transfers_out": 0
+   }
+  ],
+  "0x2c475b27b9fce32f0730c227b3e3e8e94599fdb5": [
+   {
+    "token": "0xbcc394c07ffcc7387ed5fc1a5ef3503de13fc635",
+    "symbol": "MCAT",
+    "amount": 32991863.919353772,
+    "value_usd": 216.79,
+    "first_in_ts": 1796124493,
+    "hours_after_launch": 1.93,
+    "transfers_in": 1,
+    "transfers_out": 0
+   }
+  ],
+  "0x06e6e96baafc6b9022484acd919c42b03fd8e6c3": [
+   {
+    "token": "0xbcc394c07ffcc7387ed5fc1a5ef3503de13fc635",
+    "symbol": "MCAT",
+    "amount": 20708245.404887244,
+    "value_usd": 136.07,
+    "first_in_ts": 1796124765,
+    "hours_after_launch": 2.0,
+    "transfers_in": 1,
+    "transfers_out": 0
+   }
+  ],
+  "0x845f11de0498e72f693deb6256aaec2024793981": [
+   {
+    "token": "0xbcc394c07ffcc7387ed5fc1a5ef3503de13fc635",
+    "symbol": "MCAT",
+    "amount": 31470078.68607103,
+    "value_usd": 206.79,
+    "first_in_ts": 1796124786,
+    "hours_after_launch": 2.01,
+    "transfers_in": 1,
+    "transfers_out": 0
+   }
+  ],
+  "0x70e7e2675765cfe1ec8ae94df8cc28f8826f4a34": [
+   {
+    "token": "0xbcc394c07ffcc7387ed5fc1a5ef3503de13fc635",
+    "symbol": "MCAT",
+    "amount": 23586691.325185724,
+    "value_usd": 154.99,
+    "first_in_ts": 1796124908,
+    "hours_after_launch": 2.04,
+    "transfers_in": 2,
+    "transfers_out": 1
+   }
+  ],
+  "0x7a55c6826bb0d2b289193c0cbe140f8b20bd57f3": [
+   {
+    "token": "0xbcc394c07ffcc7387ed5fc1a5ef3503de13fc635",
+    "symbol": "MCAT",
+    "amount": 23058465.46771368,
+    "value_usd": 151.52,
+    "first_in_ts": 1796124950,
+    "hours_after_launch": 2.05,
+    "transfers_in": 1,
+    "transfers_out": 0
+   }
+  ],
+  "0x5fa57e2fbfd362e5a0caac9bfdfd8478635e076c": [
+   {
+    "token": "0x2da1c11a65e1583a84054079e5e24e40f6c36eef",
+    "symbol": "Bound",
+    "amount": 123619.79466225966,
+    "value_usd": 78.6,
+    "first_in_ts": 1796137656,
+    "hours_after_launch": 0.19,
+    "transfers_in": 1,
+    "transfers_out": 0
+   }
+  ],
+  "0x488562065662ea752bf6dfebc688e8ceddc1bdbf": [
+   {
+    "token": "0x2da1c11a65e1583a84054079e5e24e40f6c36eef",
+    "symbol": "Bound",
+    "amount": 191077.72857254551,
+    "value_usd": 121.49,
+    "first_in_ts": 1796137682,
+    "hours_after_launch": 0.2,
+    "transfers_in": 1,
+    "transfers_out": 0
+   }
+  ],
+  "0x2a1f5f85c431ba7b581074f9564035fd85200c44": [
+   {
+    "token": "0x2da1c11a65e1583a84054079e5e24e40f6c36eef",
+    "symbol": "Bound",
+    "amount": 203710.7109692192,
+    "value_usd": 129.52,
+    "first_in_ts": 1796137796,
+    "hours_after_launch": 0.23,
+    "transfers_in": 1,
+    "transfers_out": 0
+   }
+  ],
+  "0x15ad5533860562b09bf743dd4887d0ce9c841d50": [
+   {
+    "token": "0xe911bf98aee26d55fa90d48b4f1c5c8e82f679bf",
+    "symbol": "RATE",
+    "amount": 4347100.185109861,
+    "value_usd": 108.11,
+    "first_in_ts": 1796141754,
+    "hours_after_launch": 0.48,
+    "transfers_in": 2,
+    "transfers_out": 0
+   }
+  ],
+  "0xb175a92ae65fd383376c7dc55cb2a42434b805e4": [
+   {
+    "token": "0x732720a922ea6a9195f338003ad558c9ae0a1793",
+    "symbol": "ELEND",
+    "amount": 788995.5840846401,
+    "value_usd": 102.65,
+    "first_in_ts": 1796149156,
+    "hours_after_launch": 1.31,
+    "transfers_in": 2,
+    "transfers_out": 0
+   },
+   {
+    "token": "0x69aae8ca24cf9d1ccc4a5ba9ed4f42b74f964d8f",
+    "symbol": "BIRB",
+    "amount": 1781611.8863300954,
+    "value_usd": 55.75,
+    "first_in_ts": 1796147259,
+    "hours_after_launch": 66.54,
+    "transfers_in": 1,
+    "transfers_out": 0
+   },
+   {
+    "token": "0xe3ef2f06a1cc59c027507817a0270ab6f2dd3ea2",
+    "symbol": "BASALT",
+    "amount": 2107826.394677451,
+    "value_usd": 54.47,
+    "first_in_ts": 1796152132,
+    "hours_after_launch": 28.9,
+    "transfers_in": 1,
+    "transfers_out": 0
+   }
+  ],
+  "0x619011f1f81c1b60cea2f50f10bbe6d93849cb37": [
+   {
+    "token": "0x6589c762981bb93d2a6c74d72c64dfff9c82839e",
+    "symbol": "HEDGED",
+    "amount": 10782072.565107962,
+    "value_usd": 170.14,
+    "first_in_ts": 1796148569,
+    "hours_after_launch": 0.05,
+    "transfers_in": 2,
+    "transfers_out": 7
+   }
+  ],
+  "0x2a8e740b5623c33d98f1e6f136f222cad5b3c431": [
+   {
+    "token": "0xd52e8cdbc90ce005bdf7716cf8fca37e6d510ec8",
+    "symbol": "BUGCAT",
+    "amount": 9690136.947298957,
+    "value_usd": 700.02,
+    "first_in_ts": 1796154533,
+    "hours_after_launch": 5.28,
+    "transfers_in": 1,
+    "transfers_out": 0
+   }
+  ],
+  "0xe7633a9efed7b43a4d48bd693d512015083a50e9": [
+   {
+    "token": "0xd52e8cdbc90ce005bdf7716cf8fca37e6d510ec8",
+    "symbol": "BUGCAT",
+    "amount": 9902550.305952743,
+    "value_usd": 715.36,
+    "first_in_ts": 1796154996,
+    "hours_after_launch": 5.41,
+    "transfers_in": 1,
+    "transfers_out": 0
+   }
+  ],
+  "0x7fb24dc3a326a1bc3cbc530b3a02c40af8375b8b": [
+   {
+    "token": "0xd52e8cdbc90ce005bdf7716cf8fca37e6d510ec8",
+    "symbol": "BUGCAT",
+    "amount": 8369979.162324739,
+    "value_usd": 604.65,
+    "first_in_ts": 1796154996,
+    "hours_after_launch": 5.41,
+    "transfers_in": 1,
+    "transfers_out": 0
+   }
+  ]
+ },
+ "tokens": {
+  "0xdb032cef54d63a35eb325824dc099eb360f4cf72": {
+   "sym": "BROCCOLI",
+   "name": "broccoli",
+   "price": 7.557e-06,
+   "fdv": 7558.0,
+   "liq": 6454.16,
+   "created": 1794006672.0,
+   "chg24": -0.43,
+   "pair": "0xe0c85ce168c98e097a845ba25e72a958152f414a7ef81a1cd35acb100f819b8f",
+   "url": "https://dexscreener.com/elysium/0xe0c85ce168c98e097a845ba25e72a958152f414a7ef81a1cd35acb100f819b8f",
+   "vol24": 8925.16,
+   "address": "0xdb032cef54d63a35eb325824dc099eb360f4cf72",
+   "chain": "elysium"
+  },
+  "0xbcc394c07ffcc7387ed5fc1a5ef3503de13fc635": {
+   "sym": "MCAT",
+   "name": "M/CAT",
+   "price": 6.571e-06,
+   "fdv": 6572.0,
+   "liq": 5833.92,
+   "created": 1796117561.0,
+   "chg24": 10.79,
+   "pair": "0x01c143bc1ad62cfaaee2cc64634868b8d51b2ca511feaa935147208c7ddd2707",
+   "url": "https://dexscreener.com/elysium/0x01c143bc1ad62cfaaee2cc64634868b8d51b2ca511feaa935147208c7ddd2707",
+   "vol24": 169059.24,
+   "address": "0xbcc394c07ffcc7387ed5fc1a5ef3503de13fc635",
+   "chain": "elysium"
+  },
+  "0x69aae8ca24cf9d1ccc4a5ba9ed4f42b74f964d8f": {
+   "sym": "BIRB",
+   "name": "birb",
+   "price": 3.129e-05,
+   "fdv": 31292.0,
+   "liq": 19602.19,
+   "created": 1795907724.0,
+   "chg24": 591.0,
+   "pair": "0x30d4d73966a3836539e862e2ed3744b13dc3b03c3adffbe2d72fd5a030e5df0d",
+   "url": "https://dexscreener.com/elysium/0x30d4d73966a3836539e862e2ed3744b13dc3b03c3adffbe2d72fd5a030e5df0d",
+   "vol24": 245858.0,
+   "address": "0x69aae8ca24cf9d1ccc4a5ba9ed4f42b74f964d8f",
+   "chain": "elysium"
+  },
+  "0x6f53f9833a9da0590b301f17cf3155282bbb2852": {
+   "sym": "SENTINEL",
+   "name": "Sentinel",
+   "price": 8.797e-05,
+   "fdv": 84610.0,
+   "liq": 28963.66,
+   "created": 1796057266.0,
+   "chg24": -6.04,
+   "pair": "0xefd43ca39a0fc5375592b74d748ad6901e9c3d0887de8d6eb37bb2a0ea52c759",
+   "url": "https://dexscreener.com/elysium/0xefd43ca39a0fc5375592b74d748ad6901e9c3d0887de8d6eb37bb2a0ea52c759",
+   "vol24": 61184.75,
+   "address": "0x6f53f9833a9da0590b301f17cf3155282bbb2852",
+   "chain": "elysium"
+  },
+  "0xfcd09d66de0092c2f9112458a55737bf4e5a98fd": {
+   "sym": "ETHEL",
+   "name": "ETHEL",
+   "price": 0.0001001,
+   "fdv": 100132.0,
+   "liq": 28332.93,
+   "created": 1794234235.0,
+   "chg24": 45.57,
+   "pair": "0x9f5d657b1c1e88c3f09d154b5750e99b366d7d792157f74fa3368eabbc774d0c",
+   "url": "https://dexscreener.com/elysium/0x9f5d657b1c1e88c3f09d154b5750e99b366d7d792157f74fa3368eabbc774d0c",
+   "vol24": 66706.01,
+   "address": "0xfcd09d66de0092c2f9112458a55737bf4e5a98fd",
+   "chain": "elysium"
+  },
+  "0xbb5629257e6a28fe3dbd8f9eb032129fe238d7b6": {
+   "sym": "LONGCAT",
+   "name": "LONGCAT",
+   "price": 0.001303,
+   "fdv": 1287326.0,
+   "liq": 121501.05,
+   "created": 1796042480.0,
+   "chg24": 255.0,
+   "pair": "0xea5ce625c5dc4d657755d526ca8ef16936ca1ba13d60cfe653c38048631f35f7",
+   "url": "https://dexscreener.com/elysium/0xea5ce625c5dc4d657755d526ca8ef16936ca1ba13d60cfe653c38048631f35f7",
+   "vol24": 1543613.8,
+   "address": "0xbb5629257e6a28fe3dbd8f9eb032129fe238d7b6",
+   "chain": "elysium"
+  },
+  "0xaaa3319e68380546fab646e3c91d7b9ced653d28": {
+   "sym": "KCAT",
+   "name": "Kinetiq Cat",
+   "price": 1.614e-05,
+   "fdv": 16144.0,
+   "liq": 11064.57,
+   "created": 1796130402.0,
+   "chg24": 225.0,
+   "pair": "0xc7340d7eb39e9f97cc9f53edefe85368a80133203bcef6f7f6b30db73545927a",
+   "url": "https://dexscreener.com/elysium/0xc7340d7eb39e9f97cc9f53edefe85368a80133203bcef6f7f6b30db73545927a",
+   "vol24": 70217.14,
+   "address": "0xaaa3319e68380546fab646e3c91d7b9ced653d28",
+   "chain": "elysium"
+  },
+  "0x50406a751c7daf490b38e4ca118243c2e3b6fafc": {
+   "sym": "IMG",
+   "name": "Infinite Montra Glitch",
+   "price": 0.0005019,
+   "fdv": 475399.0,
+   "liq": 106049.73,
+   "created": 1796068657.0,
+   "chg24": 170.0,
+   "pair": "0x15c3f0d94c662f2776e6cbea0a51b711d0b02b303ce6d86a23095a1a4ded4777",
+   "url": "https://dexscreener.com/elysium/0x15c3f0d94c662f2776e6cbea0a51b711d0b02b303ce6d86a23095a1a4ded4777",
+   "vol24": 894803.67,
+   "address": "0x50406a751c7daf490b38e4ca118243c2e3b6fafc",
+   "chain": "elysium"
+  },
+  "0xe3ef2f06a1cc59c027507817a0270ab6f2dd3ea2": {
+   "sym": "BASALT",
+   "name": "Basalt",
+   "price": 2.584e-05,
+   "fdv": 25304.0,
+   "liq": 14382.29,
+   "created": 1796048096.0,
+   "chg24": 216.0,
+   "pair": "0x727a020f62535fa716854929b5720afa40985fb0305cc8592c9a154d76c47a96",
+   "url": "https://dexscreener.com/elysium/0x727a020f62535fa716854929b5720afa40985fb0305cc8592c9a154d76c47a96",
+   "vol24": 302611.45,
+   "address": "0xe3ef2f06a1cc59c027507817a0270ab6f2dd3ea2",
+   "chain": "elysium"
+  },
+  "0xd52e8cdbc90ce005bdf7716cf8fca37e6d510ec8": {
+   "sym": "BUGCAT",
+   "name": "bugcat capoo",
+   "price": 7.224e-05,
+   "fdv": 72245.0,
+   "liq": 26773.54,
+   "created": 1796135509.0,
+   "chg24": 2149.0,
+   "pair": "0x9aA0A3838d942545Ed46c154cE1244D0E8418792",
+   "url": "https://dexscreener.com/elysium/0x9aa0a3838d942545ed46c154ce1244d0e8418792",
+   "vol24": 516927.8,
+   "address": "0xd52e8cdbc90ce005bdf7716cf8fca37e6d510ec8",
+   "chain": "elysium"
+  },
+  "0xfe01996ac68a3edca03156c6579b972865689e6d": {
+   "sym": "RBTQ",
+   "name": "Rebatiq",
+   "price": 1.26e-05,
+   "fdv": 12251.0,
+   "liq": 9174.2,
+   "created": 1796006906.0,
+   "chg24": -13.51,
+   "pair": "0x1a4e0a5c77be7abea713d66f771c6af6cf36ff3cb99cd54cf892107d54349963",
+   "url": "https://dexscreener.com/elysium/0x1a4e0a5c77be7abea713d66f771c6af6cf36ff3cb99cd54cf892107d54349963",
+   "vol24": 56191.08,
+   "address": "0xfe01996ac68a3edca03156c6579b972865689e6d",
+   "chain": "elysium"
+  },
+  "0x9b8a9bd15f2828a7ba802462b5059e1184c03b9d": {
+   "sym": "AGARTHA",
+   "name": "Agartha",
+   "price": 2.703e-05,
+   "fdv": 27036.0,
+   "liq": 13030.42,
+   "created": 1794153391.0,
+   "chg24": 6.47,
+   "pair": "0xe732b52461e616034f5657cce83a195da609993069bf81a2afd538db7f5c481c",
+   "url": "https://dexscreener.com/elysium/0xe732b52461e616034f5657cce83a195da609993069bf81a2afd538db7f5c481c",
+   "vol24": 16882.62,
+   "address": "0x9b8a9bd15f2828a7ba802462b5059e1184c03b9d",
+   "chain": "elysium"
+  },
+  "0x597e37295e8ee74d55969def5007dd5afb3a6b2a": {
+   "sym": "Troy",
+   "name": "Troy Protocol",
+   "price": 0.0004675,
+   "fdv": 449387.0,
+   "liq": 73552.11,
+   "created": 1795777058.0,
+   "chg24": -20.17,
+   "pair": "0x24063109d94aeb152bf89c14a6f5a2e98a4a8b7e3270f6fc012692f77065169f",
+   "url": "https://dexscreener.com/elysium/0x24063109d94aeb152bf89c14a6f5a2e98a4a8b7e3270f6fc012692f77065169f",
+   "vol24": 178736.13,
+   "address": "0x597e37295e8ee74d55969def5007dd5afb3a6b2a",
+   "chain": "elysium"
+  },
+  "0x732c38304ad5ee6d7104206dec0fb54c16c2365e": {
+   "sym": "ELHOOKR",
+   "name": "ELHOOKR",
+   "price": 8.025e-06,
+   "fdv": 7670.0,
+   "liq": 6770.01,
+   "created": 1794319793.0,
+   "chg24": -33.2,
+   "pair": "0x07a3141aa12f33883224a32c6d10933d0d1ed4282bcfcd341a6372d877cd6241",
+   "url": "https://dexscreener.com/elysium/0x07a3141aa12f33883224a32c6d10933d0d1ed4282bcfcd341a6372d877cd6241",
+   "vol24": 3799.98,
+   "address": "0x732c38304ad5ee6d7104206dec0fb54c16c2365e",
+   "chain": "elysium"
+  },
+  "0x4d853f4434ff5177de363413e3723dcd3ec4e8db": {
+   "sym": "LYCHEE",
+   "name": "Lychee",
+   "price": 1.084e-05,
+   "fdv": 10845.0,
+   "liq": 8298.88,
+   "created": 1795948506.0,
+   "chg24": 10.69,
+   "pair": "0xf3c0684c206ddf04f74b984c70f0b7027fd14c5c109ccee2d83b0dece33187f8",
+   "url": "https://dexscreener.com/elysium/0xf3c0684c206ddf04f74b984c70f0b7027fd14c5c109ccee2d83b0dece33187f8",
+   "vol24": 49051.9,
+   "address": "0x4d853f4434ff5177de363413e3723dcd3ec4e8db",
+   "chain": "elysium"
+  },
+  "0x067d37c945f53af8f6e17a64f9f6ac110220486d": {
+   "sym": "Leyora",
+   "name": "Leyora",
+   "price": 1.794e-05,
+   "fdv": 17205.0,
+   "liq": 11494.86,
+   "created": 1796068160.0,
+   "chg24": -19.77,
+   "pair": "0x565242e3ac01990469264adb4797b75a5f8792404a7ceba06e4b196bc67b097b",
+   "url": "https://dexscreener.com/elysium/0x565242e3ac01990469264adb4797b75a5f8792404a7ceba06e4b196bc67b097b",
+   "vol24": 84244.01,
+   "address": "0x067d37c945f53af8f6e17a64f9f6ac110220486d",
+   "chain": "elysium"
+  },
+  "0x108a9db83d20710c75ea2f81e5d940731313adce": {
+   "sym": "PERPIUMCAT",
+   "name": "Perpium CAT",
+   "price": 4.905e-06,
+   "fdv": 4906.0,
+   "liq": 4860.42,
+   "created": 1795132082.0,
+   "chg24": -0.34,
+   "pair": "0xab85008e9a2d7d5051f6e927a03d21568a2be9f503a15e9cfad2beedb82f1727",
+   "url": "https://dexscreener.com/elysium/0xab85008e9a2d7d5051f6e927a03d21568a2be9f503a15e9cfad2beedb82f1727",
+   "vol24": 14.99,
+   "address": "0x108a9db83d20710c75ea2f81e5d940731313adce",
+   "chain": "elysium"
+  },
+  "0x32193afd14c53f12c45a4c04eca9f7ba98e3ec71": {
+   "sym": "EACCAT",
+   "name": "eaccat",
+   "price": 0.001158,
+   "fdv": 1140242.0,
+   "liq": 148688.97,
+   "created": 1793905762.0,
+   "chg24": -37.45,
+   "pair": "0x35bd0e6a8b82e0e18b0381757d97ba01cde11a02740f006132dd40395ffc8ce2",
+   "url": "https://dexscreener.com/elysium/0x35bd0e6a8b82e0e18b0381757d97ba01cde11a02740f006132dd40395ffc8ce2",
+   "vol24": 241626.25,
+   "address": "0x32193afd14c53f12c45a4c04eca9f7ba98e3ec71",
+   "chain": "elysium"
+  },
+  "0xd12609ddb1cd18280c7c14fb2cb5091cfea37f2d": {
+   "sym": "LiquidV",
+   "name": "LiquidV",
+   "price": 0.002306,
+   "fdv": 2296689.0,
+   "liq": 253021.56,
+   "created": 1794282234.0,
+   "chg24": -12.19,
+   "pair": "0xf8fd4b7062bba1c01d8d981e982cc80a8598a787280ce0c4ef08fee659a5217a",
+   "url": "https://dexscreener.com/elysium/0xf8fd4b7062bba1c01d8d981e982cc80a8598a787280ce0c4ef08fee659a5217a",
+   "vol24": 561488.79,
+   "address": "0xd12609ddb1cd18280c7c14fb2cb5091cfea37f2d",
+   "chain": "elysium"
+  },
+  "0xe45a355d9e9cad2ad85f2d03e3ee3102a036acf0": {
+   "sym": "KNTQ",
+   "name": "Kinetiq Governance Token",
+   "price": 0.2668,
+   "fdv": 8715506.0,
+   "liq": 1295136.45,
+   "created": 1794507385.0,
+   "chg24": 15.53,
+   "pair": "0xa3f234a829d1c4a980e9776ccddf4b0c12070e03a0558d1eed2e9c0090d3cd7a",
+   "url": "https://dexscreener.com/elysium/0xa3f234a829d1c4a980e9776ccddf4b0c12070e03a0558d1eed2e9c0090d3cd7a",
+   "vol24": 3791760.55,
+   "address": "0xe45a355d9e9cad2ad85f2d03e3ee3102a036acf0",
+   "chain": "elysium"
+  },
+  "0xd2df9f2ed128cbbde1975497db76adac8bac273f": {
+   "sym": "tod",
+   "name": "tod da wizord",
+   "price": 4.632e-06,
+   "fdv": 4632.0,
+   "liq": 4510.3,
+   "created": 1793814598.0,
+   "chg24": 8.91,
+   "pair": "0x2bb74305502b28760bc3445df06c5222a34f08862dc80edb7db0406017656724",
+   "url": "https://dexscreener.com/elysium/0x2bb74305502b28760bc3445df06c5222a34f08862dc80edb7db0406017656724",
+   "vol24": 888.67,
+   "address": "0xd2df9f2ed128cbbde1975497db76adac8bac273f",
+   "chain": "elysium"
+  },
+  "0x9eb09e63ebd711db46026697d10d9bccf35ad023": {
+   "sym": "PEG",
+   "name": "Pegisium (3,3)",
+   "price": 6.728e-05,
+   "fdv": 66109.0,
+   "liq": 24947.46,
+   "created": 1795776434.0,
+   "chg24": 76.56,
+   "pair": "0x76323a720774aab3c7a309d5aa374cd09ac38caf500947ea4626649cf8a01b76",
+   "url": "https://dexscreener.com/elysium/0x76323a720774aab3c7a309d5aa374cd09ac38caf500947ea4626649cf8a01b76",
+   "vol24": 117892.47,
+   "address": "0x9eb09e63ebd711db46026697d10d9bccf35ad023",
+   "chain": "elysium"
+  },
+  "0x231e303fc99f8ff35fb089c707981e3767d4e6b7": {
+   "sym": "PERP",
+   "name": "Perpium",
+   "price": 0.0001182,
+   "fdv": 118295.0,
+   "liq": 36064.41,
+   "created": 1795129224.0,
+   "chg24": -21.72,
+   "pair": "0x90d5ca6077cc9651f02859f2aef47e8b7eeab03dd490e21f42540552574e3234",
+   "url": "https://dexscreener.com/elysium/0x90d5ca6077cc9651f02859f2aef47e8b7eeab03dd490e21f42540552574e3234",
+   "vol24": 25656.16,
+   "address": "0x231e303fc99f8ff35fb089c707981e3767d4e6b7",
+   "chain": "elysium"
+  },
+  "0x9d2dffc015fdc70eaab7e57e8a8cd574ed01f51f": {
+   "sym": "SHORTCAT",
+   "name": "SHORT CAT",
+   "price": 8.18e-06,
+   "fdv": 8180.0,
+   "liq": 6828.83,
+   "created": 1796047240.0,
+   "chg24": 183.0,
+   "pair": "0x7de325537b4d92bb76e0d1eeb1b2e3c82c0df488f13b50ced56a9f7e715f9c29",
+   "url": "https://dexscreener.com/elysium/0x7de325537b4d92bb76e0d1eeb1b2e3c82c0df488f13b50ced56a9f7e715f9c29",
+   "vol24": 53987.2,
+   "address": "0x9d2dffc015fdc70eaab7e57e8a8cd574ed01f51f",
+   "chain": "elysium"
+  },
+  "0xdad882b03383d61049295dfbcece8e0a839d9ca2": {
+   "sym": "VERDICT",
+   "name": "Verdict Markets",
+   "price": 8.287e-06,
+   "fdv": 8033.0,
+   "liq": 6892.29,
+   "created": 1795836197.0,
+   "chg24": -51.74,
+   "pair": "0x32528f24da8108817694b9dabed2559c70bfff05f6500fa190e1dfa3ae6479b2",
+   "url": "https://dexscreener.com/elysium/0x32528f24da8108817694b9dabed2559c70bfff05f6500fa190e1dfa3ae6479b2",
+   "vol24": 19561.83,
+   "address": "0xdad882b03383d61049295dfbcece8e0a839d9ca2",
+   "chain": "elysium"
+  },
+  "0x6589c762981bb93d2a6c74d72c64dfff9c82839e": {
+   "sym": "HEDGED",
+   "name": "Hedged",
+   "price": 1.578e-05,
+   "fdv": 15789.0,
+   "liq": 10401.65,
+   "created": 1796148389.0,
+   "chg24": 459.0,
+   "pair": "0x66f11f620ed963ec46b3a7a3ce44656659269a930a9ce93d087e6414b6b89e90",
+   "url": "https://dexscreener.com/elysium/0x66f11f620ed963ec46b3a7a3ce44656659269a930a9ce93d087e6414b6b89e90",
+   "vol24": 152486.65,
+   "address": "0x6589c762981bb93d2a6c74d72c64dfff9c82839e",
+   "chain": "elysium"
+  },
+  "0xb97b1a77c2039addc78b594300c4f69ebbcba3e2": {
+   "sym": "M10",
+   "name": "Montra Index",
+   "price": 0.0001944,
+   "fdv": 186723.0,
+   "liq": 44597.49,
+   "created": 1795835534.0,
+   "chg24": -42.93,
+   "pair": "0xc14ad6da01e39123631472a905943cadc2783afda6915724a543706c79d3212d",
+   "url": "https://dexscreener.com/elysium/0xc14ad6da01e39123631472a905943cadc2783afda6915724a543706c79d3212d",
+   "vol24": 155640.17,
+   "address": "0xb97b1a77c2039addc78b594300c4f69ebbcba3e2",
+   "chain": "elysium"
+  },
+  "0x0f79931689af199e7cf868ed1107bba2c83c68f7": {
+   "sym": "VOLTA",
+   "name": "Volta",
+   "price": 0.0008172,
+   "fdv": 709371.0,
+   "liq": 91773.22,
+   "created": 1793706723.0,
+   "chg24": 37.14,
+   "pair": "0x7b182abb748bae25e2c73abd8b4cf3157d8d35a47e4b36d1ee5565ade94c3c27",
+   "url": "https://dexscreener.com/elysium/0x7b182abb748bae25e2c73abd8b4cf3157d8d35a47e4b36d1ee5565ade94c3c27",
+   "vol24": 93135.15,
+   "address": "0x0f79931689af199e7cf868ed1107bba2c83c68f7",
+   "chain": "elysium"
+  },
+  "0x5c390de2b2d3a2b47da636d84c699f2a53999209": {
+   "sym": "SEED",
+   "name": "HyperSeed",
+   "price": 1.982e-05,
+   "fdv": 19407.0,
+   "liq": 12230.75,
+   "created": 1796078164.0,
+   "chg24": 562.0,
+   "pair": "0x2cd2f5c56f858d4cf59ca39683b57f5cd0b2ee55f28921a927fcbb6211a5dfff",
+   "url": "https://dexscreener.com/elysium/0x2cd2f5c56f858d4cf59ca39683b57f5cd0b2ee55f28921a927fcbb6211a5dfff",
+   "vol24": 142599.36,
+   "address": "0x5c390de2b2d3a2b47da636d84c699f2a53999209",
+   "chain": "elysium"
+  },
+  "0xe2b8bcb648a842127efe2a5a773b2628c11f0a2b": {
+   "sym": "TOKOS",
+   "name": "Tokos Rates",
+   "price": 0.0002394,
+   "fdv": 235325.0,
+   "liq": 49693.22,
+   "created": 1795717727.0,
+   "chg24": -25.38,
+   "pair": "0xaf3de72410e2851b7368c0529ef8b92c501f5ff47afce53d6bd879d5a5f532d7",
+   "url": "https://dexscreener.com/elysium/0xaf3de72410e2851b7368c0529ef8b92c501f5ff47afce53d6bd879d5a5f532d7",
+   "vol24": 299377.06,
+   "address": "0xe2b8bcb648a842127efe2a5a773b2628c11f0a2b",
+   "chain": "elysium"
+  },
+  "0xfcaa052b6c6823007c8c339f1c7b5c70c1fb075b": {
+   "sym": "MACC",
+   "name": "m/acc",
+   "price": 5.895e-05,
+   "fdv": 58951.0,
+   "liq": 51466.42,
+   "created": 1795654836.0,
+   "chg24": 28.22,
+   "pair": "0x27fd598294e5539085175770bb12eac89e1c7e5646af2dd51eea18c287b52768",
+   "url": "https://dexscreener.com/elysium/0x27fd598294e5539085175770bb12eac89e1c7e5646af2dd51eea18c287b52768",
+   "vol24": 15183.84,
+   "address": "0xfcaa052b6c6823007c8c339f1c7b5c70c1fb075b",
+   "chain": "elysium"
+  },
+  "0xe911bf98aee26d55fa90d48b4f1c5c8e82f679bf": {
+   "sym": "RATE",
+   "name": "RateMarket",
+   "price": 2.487e-05,
+   "fdv": 24621.0,
+   "liq": 14052.01,
+   "created": 1796140032.0,
+   "chg24": 693.0,
+   "pair": "0x3631694415d907eb15384f05e5fb03dc250dffac6a94eb2d2fc8e44ffde75534",
+   "url": "https://dexscreener.com/elysium/0x3631694415d907eb15384f05e5fb03dc250dffac6a94eb2d2fc8e44ffde75534",
+   "vol24": 155331.47,
+   "address": "0xe911bf98aee26d55fa90d48b4f1c5c8e82f679bf",
+   "chain": "elysium"
+  },
+  "0x70b20a4610f8b26f31a3e0406c34b76b175bc904": {
+   "sym": "ARDENT",
+   "name": "Ardent",
+   "price": 3.94e-06,
+   "fdv": 3684.0,
+   "liq": 3861.72,
+   "created": 1796030038.0,
+   "chg24": -53.49,
+   "pair": "0x216e41ff9d94f0244648268d7d3b17aee46429eec77fd1f0b406c1ac7e14a616",
+   "url": "https://dexscreener.com/elysium/0x216e41ff9d94f0244648268d7d3b17aee46429eec77fd1f0b406c1ac7e14a616",
+   "vol24": 31530.56,
+   "address": "0x70b20a4610f8b26f31a3e0406c34b76b175bc904",
+   "chain": "elysium"
+  },
+  "0x7f4f3b9770648262fe5133b9cb8a2155173be0d4": {
+   "sym": "EVERMOR",
+   "name": "Evermor",
+   "price": 0.0005113,
+   "fdv": 458244.0,
+   "liq": 64718.82,
+   "created": 1794071024.0,
+   "chg24": 169.0,
+   "pair": "0x86f78d51b32c78bf2fa4b27893528036bfcac4f77a00e6213696ce16ab3a40ac",
+   "url": "https://dexscreener.com/elysium/0x86f78d51b32c78bf2fa4b27893528036bfcac4f77a00e6213696ce16ab3a40ac",
+   "vol24": 208692.0,
+   "address": "0x7f4f3b9770648262fe5133b9cb8a2155173be0d4",
+   "chain": "elysium"
+  },
+  "0x23e65c8a6fde43045673ff60f6d48fa73d41fe6d": {
+   "sym": "ISOB",
+   "name": "Isobath",
+   "price": 1.362e-05,
+   "fdv": 13188.0,
+   "liq": 10725.38,
+   "created": 1796100575.0,
+   "chg24": 215.0,
+   "pair": "0x27af494ff661ec7820b2bc75b4f92258aa3ced53f21f7815ba3566b7685bd9b2",
+   "url": "https://dexscreener.com/elysium/0x27af494ff661ec7820b2bc75b4f92258aa3ced53f21f7815ba3566b7685bd9b2",
+   "vol24": 69255.21,
+   "address": "0x23e65c8a6fde43045673ff60f6d48fa73d41fe6d",
+   "chain": "elysium"
+  },
+  "0x890e1a2ce7ebf4a33532de43d6b51572b0af8fb9": {
+   "sym": "MARKETS",
+   "name": "Markets.xyz",
+   "price": 0.0004636,
+   "fdv": 430349.0,
+   "liq": 0.0,
+   "created": 1796153902.0,
+   "chg24": 4354.0,
+   "pair": "0xb10bb1199fc90d8eed253df8977ddfb59d5a4e0e56828d9a1b575c608f42b61a",
+   "url": "https://dexscreener.com/elysium/0xb10bb1199fc90d8eed253df8977ddfb59d5a4e0e56828d9a1b575c608f42b61a",
+   "vol24": 264798.06,
+   "address": "0x890e1a2ce7ebf4a33532de43d6b51572b0af8fb9",
+   "chain": "elysium"
+  },
+  "0xed683cb8e19382dbd0966be2499a929f712fe45b": {
+   "sym": "CLU",
+   "name": "CLU THE CHOW",
+   "price": 5.575e-05,
+   "fdv": 55759.0,
+   "liq": 25090.2,
+   "created": 1796140324.0,
+   "chg24": 1234.0,
+   "pair": "0xeb4dcb71291024b44ca15fd67e820f43f75b1bb8fd6ce9627f53a4386d2f0ffa",
+   "url": "https://dexscreener.com/elysium/0xeb4dcb71291024b44ca15fd67e820f43f75b1bb8fd6ce9627f53a4386d2f0ffa",
+   "vol24": 322147.35,
+   "address": "0xed683cb8e19382dbd0966be2499a929f712fe45b",
+   "chain": "elysium"
+  },
+  "0x65b67f72cc85cb04ee2594884547871a807507f2": {
+   "sym": "M9",
+   "name": "Mezzanine",
+   "price": 0.0002339,
+   "fdv": 233936.0,
+   "liq": 49022.39,
+   "created": 1796088489.0,
+   "chg24": -8.9,
+   "pair": "0xc12e69f5b05194e0d017556a4c7f2605fa1799197762791839d4d409d1c503bb",
+   "url": "https://dexscreener.com/elysium/0xc12e69f5b05194e0d017556a4c7f2605fa1799197762791839d4d409d1c503bb",
+   "vol24": 346510.78,
+   "address": "0x65b67f72cc85cb04ee2594884547871a807507f2",
+   "chain": "elysium"
+  },
+  "0x47d8d66f84f1ca6466a201822aa59471f568e499": {
+   "sym": "KAI",
+   "name": "KAI",
+   "price": 4.141e-08,
+   "fdv": 41413.0,
+   "liq": 23345.6,
+   "created": 1796068083.0,
+   "chg24": 26.59,
+   "pair": "0x74b5dbc1d88e7f5d9e7a18e1cd268cbc6de6c004c0340bb8002e7354b8360599",
+   "url": "https://dexscreener.com/elysium/0x74b5dbc1d88e7f5d9e7a18e1cd268cbc6de6c004c0340bb8002e7354b8360599",
+   "vol24": 281111.04,
+   "address": "0x47d8d66f84f1ca6466a201822aa59471f568e499",
+   "chain": "elysium"
+  },
+  "0x236feecd909ff562e775318c77781f4946c33b3b": {
+   "sym": "TESTICLES",
+   "name": "TESTICLES",
+   "price": 1.815e-07,
+   "fdv": 179959.0,
+   "liq": 43585.16,
+   "created": 1793908932.0,
+   "chg24": 43.55,
+   "pair": "0x99fa00161622c5005522c7cc94546b3a482b3e20f3098f5bab0eaa05ee5943ad",
+   "url": "https://dexscreener.com/elysium/0x99fa00161622c5005522c7cc94546b3a482b3e20f3098f5bab0eaa05ee5943ad",
+   "vol24": 138090.52,
+   "address": "0x236feecd909ff562e775318c77781f4946c33b3b",
+   "chain": "elysium"
+  },
+  "0x21436b58f67724025a53c396f796dcd50c6d4f44": {
+   "sym": "PORTED",
+   "name": "Ported",
+   "price": 0.0005564,
+   "fdv": 556292.0,
+   "liq": 77224.26,
+   "created": 1796059236.0,
+   "chg24": 75.59,
+   "pair": "0xdfe53a16858e37e5b202a173e45874326f6d097518eb9122d13e66177f9b9108",
+   "url": "https://dexscreener.com/elysium/0xdfe53a16858e37e5b202a173e45874326f6d097518eb9122d13e66177f9b9108",
+   "vol24": 391822.08,
+   "address": "0x21436b58f67724025a53c396f796dcd50c6d4f44",
+   "chain": "elysium"
+  },
+  "0xb56c064e833f3b24a85a3e7322b6096d19510a41": {
+   "sym": "BALLAST",
+   "name": "Ballast",
+   "price": 0.0001054,
+   "fdv": 105412.0,
+   "liq": 31991.23,
+   "created": 1795740147.0,
+   "chg24": -8.41,
+   "pair": "0xec645f6c3e4977b394e44a0196c6c38b3219d8a6dd90a9796dae6e0e8b96831f",
+   "url": "https://dexscreener.com/elysium/0xec645f6c3e4977b394e44a0196c6c38b3219d8a6dd90a9796dae6e0e8b96831f",
+   "vol24": 124706.58,
+   "address": "0xb56c064e833f3b24a85a3e7322b6096d19510a41",
+   "chain": "elysium"
+  },
+  "0xa0d3c65d7de62931c1a0cf62fb9bbdac7af29215": {
+   "sym": "CORPUS",
+   "name": "Corpus",
+   "price": 0.0005195,
+   "fdv": 519549.0,
+   "liq": 74604.01,
+   "created": 1796050590.0,
+   "chg24": 227.0,
+   "pair": "0xc0f1360ab8a3f8067704f6cecd24c73071353cd4eea6a2b1085f8260c553c9e6",
+   "url": "https://dexscreener.com/elysium/0xc0f1360ab8a3f8067704f6cecd24c73071353cd4eea6a2b1085f8260c553c9e6",
+   "vol24": 1062701.35,
+   "address": "0xa0d3c65d7de62931c1a0cf62fb9bbdac7af29215",
+   "chain": "elysium"
+  },
+  "0x15f8cf3857f51ba903e248c7e0ed54ac39f12d01": {
+   "sym": "WORTH",
+   "name": "one life, it's worth an attempt",
+   "price": 1.11e-05,
+   "fdv": 11100.0,
+   "liq": 7866.41,
+   "created": 1794239126.0,
+   "chg24": 88.47,
+   "pair": "0x40217ab309b1921eedd515dddcd5b0627ba619fc3ac849870aba5e40c418c6e0",
+   "url": "https://dexscreener.com/elysium/0x40217ab309b1921eedd515dddcd5b0627ba619fc3ac849870aba5e40c418c6e0",
+   "vol24": 34428.49,
+   "address": "0x15f8cf3857f51ba903e248c7e0ed54ac39f12d01",
+   "chain": "elysium"
+  },
+  "0x17a90bd323625256e1c8ab16815d5a624a073199": {
+   "sym": "AI",
+   "name": "AI",
+   "price": 2.029e-05,
+   "fdv": 20297.0,
+   "liq": 11023.37,
+   "created": 1793804936.0,
+   "chg24": 27.99,
+   "pair": "0xf9e622cec726bd6e141b903dc770bb3be378ca29f19225d2bdddf1dae0c8710c",
+   "url": "https://dexscreener.com/elysium/0xf9e622cec726bd6e141b903dc770bb3be378ca29f19225d2bdddf1dae0c8710c",
+   "vol24": 1156.07,
+   "address": "0x17a90bd323625256e1c8ab16815d5a624a073199",
+   "chain": "elysium"
+  },
+  "0xd4aa52a5617b0114ead787accf5200ff6506dd5a": {
+   "sym": "VONSPEED",
+   "name": "Andrea Von Speed",
+   "price": 1.761e-05,
+   "fdv": 16921.0,
+   "liq": 10555.18,
+   "created": 1794233356.0,
+   "chg24": 39.79,
+   "pair": "0xd1ac1c0cdc82a806fcaedd7496bd3ee089a714ec7243f392b4a94299aab8ecb0",
+   "url": "https://dexscreener.com/elysium/0xd1ac1c0cdc82a806fcaedd7496bd3ee089a714ec7243f392b4a94299aab8ecb0",
+   "vol24": 45240.14,
+   "address": "0xd4aa52a5617b0114ead787accf5200ff6506dd5a",
+   "chain": "elysium"
+  },
+  "0x2da1c11a65e1583a84054079e5e24e40f6c36eef": {
+   "sym": "Bound",
+   "name": "BOUND",
+   "price": 0.0006358,
+   "fdv": 589479.0,
+   "liq": 0.0,
+   "created": 1796136977.0,
+   "chg24": 5983.0,
+   "pair": "0xb641d21b63e502f01480cb3c595e9e49669e353d0cffd40ac3d94b9369132d3d",
+   "url": "https://dexscreener.com/elysium/0xb641d21b63e502f01480cb3c595e9e49669e353d0cffd40ac3d94b9369132d3d",
+   "vol24": 615747.27,
+   "address": "0x2da1c11a65e1583a84054079e5e24e40f6c36eef",
+   "chain": "elysium"
+  },
+  "0xfbfebe4a904f4101f3f8b82f52ca91a583fe45c4": {
+   "sym": "KAIJA",
+   "name": "Kaija Protocol",
+   "price": 1.85e-05,
+   "fdv": 17995.0,
+   "liq": 11737.14,
+   "created": 1795894281.0,
+   "chg24": -54.0,
+   "pair": "0x5a99475585214a1c84593ebed8e9123080be54d6413e0f82369d4e79ecb34a68",
+   "url": "https://dexscreener.com/elysium/0x5a99475585214a1c84593ebed8e9123080be54d6413e0f82369d4e79ecb34a68",
+   "vol24": 45884.79,
+   "address": "0xfbfebe4a904f4101f3f8b82f52ca91a583fe45c4",
+   "chain": "elysium"
+  },
+  "0x6d1523348ad84210ee51d08676618ff5dd2b2819": {
+   "sym": "UNSEEN",
+   "name": "unseen",
+   "price": 0.002048,
+   "fdv": 2045466.0,
+   "liq": 151193.27,
+   "created": 1795799589.0,
+   "chg24": 8.26,
+   "pair": "0xc405f5a1878e005804ee20b3b0007860aefb552f58cb54b056ecbb8c39ca6d89",
+   "url": "https://dexscreener.com/elysium/0xc405f5a1878e005804ee20b3b0007860aefb552f58cb54b056ecbb8c39ca6d89",
+   "vol24": 1807942.48,
+   "address": "0x6d1523348ad84210ee51d08676618ff5dd2b2819",
+   "chain": "elysium"
+  },
+  "0x5a614150bdb6ee403b3f002cbcd3621a7240adc4": {
+   "sym": "burn",
+   "name": "burncoin",
+   "price": 1.31e-05,
+   "fdv": 10653.0,
+   "liq": 9404.28,
+   "created": 1796142999.0,
+   "chg24": 297.0,
+   "pair": "0xbcea0d848924f7eb7e63b52a620226dcef8e638a1e1c62db5f1720eeaeda3ca1",
+   "url": "https://dexscreener.com/elysium/0xbcea0d848924f7eb7e63b52a620226dcef8e638a1e1c62db5f1720eeaeda3ca1",
+   "vol24": 48810.85,
+   "address": "0x5a614150bdb6ee403b3f002cbcd3621a7240adc4",
+   "chain": "elysium"
+  },
+  "0xd31b21cb80e431ac996269dec31a40fcf048b77f": {
+   "sym": "VOID",
+   "name": "voidcash",
+   "price": 0.0001812,
+   "fdv": 170761.0,
+   "liq": 41768.28,
+   "created": 1793820280.0,
+   "chg24": 67.54,
+   "pair": "0xe488e93cba1cbbb1493d898a4f352571d0d96ddc4902f5449d07ad33ee34ee08",
+   "url": "https://dexscreener.com/elysium/0xe488e93cba1cbbb1493d898a4f352571d0d96ddc4902f5449d07ad33ee34ee08",
+   "vol24": 257438.76,
+   "address": "0xd31b21cb80e431ac996269dec31a40fcf048b77f",
+   "chain": "elysium"
+  },
+  "0x063f7cc5339f92a5fd7baf3d22233044fda1f327": {
+   "sym": "MONTRA",
+   "name": "Montra",
+   "price": 0.03384,
+   "fdv": 30210256.0,
+   "liq": 1464880.31,
+   "created": 1794271004.0,
+   "chg24": 15.63,
+   "pair": "0x3e373dfe40db272433dca58527abac38dbd7acb0b6c92090c202a1eac7272a1d",
+   "url": "https://dexscreener.com/elysium/0x3e373dfe40db272433dca58527abac38dbd7acb0b6c92090c202a1eac7272a1d",
+   "vol24": 2816105.39,
+   "address": "0x063f7cc5339f92a5fd7baf3d22233044fda1f327",
+   "chain": "elysium"
+  },
+  "0x748c9b8164688ac693db28e73c40c7fd8bbd3494": {
+   "sym": "MATRIX",
+   "name": "Matrix",
+   "price": 2.227e-05,
+   "fdv": 22277.0,
+   "liq": 13150.25,
+   "created": 1796136928.0,
+   "chg24": 65.19,
+   "pair": "0x969ecee6a389b5aa488494655fc3ab80b3283fdca71b62f151d35c1dfb66c025",
+   "url": "https://dexscreener.com/elysium/0x969ecee6a389b5aa488494655fc3ab80b3283fdca71b62f151d35c1dfb66c025",
+   "vol24": 351841.35,
+   "address": "0x748c9b8164688ac693db28e73c40c7fd8bbd3494",
+   "chain": "elysium"
+  },
+  "0x5bc7c1f1afc2d1c51a0bdfc241cb525bc4b02fc9": {
+   "sym": "TANGENT",
+   "name": "Tangent",
+   "price": 0.0002537,
+   "fdv": 236449.0,
+   "liq": 51153.91,
+   "created": 1795849279.0,
+   "chg24": 196.0,
+   "pair": "0xe64d116dc41cb07b7865828c629d0c02d3dde7833f06213badd381c07bf91be2",
+   "url": "https://dexscreener.com/elysium/0xe64d116dc41cb07b7865828c629d0c02d3dde7833f06213badd381c07bf91be2",
+   "vol24": 263199.06,
+   "address": "0x5bc7c1f1afc2d1c51a0bdfc241cb525bc4b02fc9",
+   "chain": "elysium"
+  },
+  "0x56e1e08fe536de0f18dcee008f57068788d61d33": {
+   "sym": "SENDU",
+   "name": "SENDU",
+   "price": 1.696e-05,
+   "fdv": 16967.0,
+   "liq": 10333.36,
+   "created": 1794237337.0,
+   "chg24": 48.48,
+   "pair": "0x658c4c9aebdf7bb995fb9ddbe38dcf634e5decbe45f168d7efd2482f451b6ccb",
+   "url": "https://dexscreener.com/elysium/0x658c4c9aebdf7bb995fb9ddbe38dcf634e5decbe45f168d7efd2482f451b6ccb",
+   "vol24": 28730.42,
+   "address": "0x56e1e08fe536de0f18dcee008f57068788d61d33",
+   "chain": "elysium"
+  },
+  "0xb96ece0cfa2c9dfed18e26a2f16d60a1be480755": {
+   "sym": "ELYSIAN",
+   "name": "Elysian",
+   "price": 0.0001787,
+   "fdv": 178740.0,
+   "liq": 42511.36,
+   "created": 1796085111.0,
+   "chg24": 5925.0,
+   "pair": "0xe92b8649a9cfa4248bef314862afccf1968150adb1b9ee1a9163662f38aad4f8",
+   "url": "https://dexscreener.com/elysium/0xe92b8649a9cfa4248bef314862afccf1968150adb1b9ee1a9163662f38aad4f8",
+   "vol24": 339508.88,
+   "address": "0xb96ece0cfa2c9dfed18e26a2f16d60a1be480755",
+   "chain": "elysium"
+  },
+  "0x0577e76eb820855bcacb336fc2fe9a6b689b565f": {
+   "sym": "ORL",
+   "name": "Oryal",
+   "price": 1.971e-05,
+   "fdv": 19495.0,
+   "liq": 12192.6,
+   "created": 1795986532.0,
+   "chg24": -50.19,
+   "pair": "0xfdf4bb9fb2828acbbb4af28465cb03a8bb84bea37ad671a5e9934be509ff999a",
+   "url": "https://dexscreener.com/elysium/0xfdf4bb9fb2828acbbb4af28465cb03a8bb84bea37ad671a5e9934be509ff999a",
+   "vol24": 121663.43,
+   "address": "0x0577e76eb820855bcacb336fc2fe9a6b689b565f",
+   "chain": "elysium"
+  },
+  "0x547a2a9c5af6e4372ead794e80eaf3f42dbbaaac": {
+   "sym": "BLOB",
+   "name": "Blob",
+   "price": 0.001491,
+   "fdv": 1488087.0,
+   "liq": 120534.72,
+   "created": 1794223028.0,
+   "chg24": 23.6,
+   "pair": "0xc638eead649de5e701e1534549206483207aac6fc849e8c2203122ee349070de",
+   "url": "https://dexscreener.com/elysium/0xc638eead649de5e701e1534549206483207aac6fc849e8c2203122ee349070de",
+   "vol24": 904962.54,
+   "address": "0x547a2a9c5af6e4372ead794e80eaf3f42dbbaaac",
+   "chain": "elysium"
+  },
+  "0x121823db1a41d59f6491cf418740b90bdb7dc401": {
+   "sym": "COCOA",
+   "name": "cocoa",
+   "price": 5.753e-06,
+   "fdv": 5753.0,
+   "liq": 5270.88,
+   "created": 1796131367.0,
+   "chg24": 86.19,
+   "pair": "0x498fe5acd13a2e940eb692a7315d2cf7959d14588163b8d9ee8ef2f47f57d980",
+   "url": "https://dexscreener.com/elysium/0x498fe5acd13a2e940eb692a7315d2cf7959d14588163b8d9ee8ef2f47f57d980",
+   "vol24": 66221.48,
+   "address": "0x121823db1a41d59f6491cf418740b90bdb7dc401",
+   "chain": "elysium"
+  },
+  "0xdf32566a166f17d24983efdef11ba4e62ce70288": {
+   "sym": "EINU",
+   "name": "Encrypted Inu",
+   "price": 3.607e-05,
+   "fdv": 36070.0,
+   "liq": 0.0,
+   "created": 1796115830.0,
+   "chg24": 411.0,
+   "pair": "0xddbbeb71764ae6f0b89d6814dfaae09f6895876571fd51eb92058dc27bf8c274",
+   "url": "https://dexscreener.com/elysium/0xddbbeb71764ae6f0b89d6814dfaae09f6895876571fd51eb92058dc27bf8c274",
+   "vol24": 211530.87,
+   "address": "0xdf32566a166f17d24983efdef11ba4e62ce70288",
+   "chain": "elysium"
+  },
+  "0x732720a922ea6a9195f338003ad558c9ae0a1793": {
+   "sym": "ELEND",
+   "name": "Elend",
+   "price": 0.0001301,
+   "fdv": 126739.0,
+   "liq": 52968.03,
+   "created": 1796144456.0,
+   "chg24": 505.0,
+   "pair": "0x0fd852543bc5ba161df477c04eb4948b9b4385878e64cbf639fb96def43aa33c",
+   "url": "https://dexscreener.com/elysium/0x0fd852543bc5ba161df477c04eb4948b9b4385878e64cbf639fb96def43aa33c",
+   "vol24": 629906.76,
+   "address": "0x732720a922ea6a9195f338003ad558c9ae0a1793",
+   "chain": "elysium"
+  },
+  "0x8df4f39d592de2aaee15838b265c2392d19a4128": {
+   "sym": "e/acc",
+   "name": "e/acc",
+   "price": 0.002306,
+   "fdv": 2306767.0,
+   "liq": 169945.15,
+   "created": 1793810957.0,
+   "chg24": -5.25,
+   "pair": "0xc0be17156606216257c638d839c1dd6d43955a565e0b3d6c568d79ebe82cf84c",
+   "url": "https://dexscreener.com/elysium/0xc0be17156606216257c638d839c1dd6d43955a565e0b3d6c568d79ebe82cf84c",
+   "vol24": 61856.48,
+   "address": "0x8df4f39d592de2aaee15838b265c2392d19a4128",
+   "chain": "elysium"
+  },
+  "0x5ded55d1b995088658fd9cd7c4df7d7005a8d877": {
+   "sym": "CLOAK",
+   "name": "Cloak",
+   "price": 8.752e-05,
+   "fdv": 87521.0,
+   "liq": 28883.57,
+   "created": 1796126200.0,
+   "chg24": 2808.0,
+   "pair": "0xe7b54685ab653ace76253da797c738405b17768f4642c9a5e91d2ef7bd72e156",
+   "url": "https://dexscreener.com/elysium/0xe7b54685ab653ace76253da797c738405b17768f4642c9a5e91d2ef7bd72e156",
+   "vol24": 404287.75,
+   "address": "0x5ded55d1b995088658fd9cd7c4df7d7005a8d877",
+   "chain": "elysium"
+  },
+  "0xa7844f32e5e00ee42e69eb5c688d2905ca58868c": {
+   "sym": "BMC",
+   "name": "Big Mac Coin",
+   "price": 7.07e-06,
+   "fdv": 7071.0,
+   "liq": 5818.54,
+   "created": 1794276032.0,
+   "chg24": 16.91,
+   "pair": "0xe6bf314858402febdebd469ed39e0e6dbd23badfe9365e1f3d31292265b396bc",
+   "url": "https://dexscreener.com/elysium/0xe6bf314858402febdebd469ed39e0e6dbd23badfe9365e1f3d31292265b396bc",
+   "vol24": 6811.64,
+   "address": "0xa7844f32e5e00ee42e69eb5c688d2905ca58868c",
+   "chain": "elysium"
+  }
+ }
+}
