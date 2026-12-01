@@ -87,6 +87,14 @@
 - [x] Embaixo de cada resposta da Mandy há botões: token/wallet do site → abre a visão de bolhas; token fora do site → DexScreener (rede descoberta pela API); wallet fora do site → DeBank e Basescan. Código: `scripts/mandy_links.py` (o `build_site.py` aplica sozinho).
 - [ ] Quando o scan for real, o texto do scan simulado ("scanned on Base") deve dizer a rede verdadeira.
 
+### Fase D3: galáxia e relevância (feito em 01/12/2026)
+- [x] Cada wallet mostra os **12 tokens mais relevantes**; "SHOW MORE" abre um 2º anel com até **30**; "SHOW LESS" volta. Token aberto: 16 wallets → até 60.
+- [x] Relevância: **seguro hoje** = 10 + 2·log10(valor) + qualidade (liquidez/volume) + consenso (quantas das 50 wallets estão no token); **negociado** = qualidade + consenso + recência. Tokens mortos (sem volume e sem liquidez) saem.
+- [x] Sem ruído: poeira (< US$20), stablecoins, KNTQ/MONTRA/WHYPE como ponte, clones de símbolo e clones por homóglifo (ex.: "Pеrp" com "е" cirílico). HYPE/WHYPE/KNTQ entram quando a posição passa de US$ 1.000.
+- [x] Zoom/arrastar no gráfico (+ − ⟲, Ctrl+roda/pinça do trackpad, pinça no celular), contador "12 / 30 TOKENS" e link **"FULL PORTFOLIO · DEBANK ↗"** (o DeBank suporta a Elysium, id `elysium`; Robinhood = `hood`). Visão de tokens mostra só o Top 100.
+- [ ] **Referral do DeBank:** não foi encontrado programa público que pague por indicação de links de perfil. Se o dono conseguir um código/link de indicação na conta dele, acrescentar ao link em `scripts/galaxy.py` e `scripts/mandy_links.py`.
+- Código: `scripts/galaxy.py` (aplicado pelo `build_site.py`).
+
 ### Fase H: tirar o que ainda é demonstração
 - [ ] Gráfico **Accumulation Timeline** (barras aleatórias) → acumulação real por dia
 - [ ] Linhas pequenas de histórico (aleatórias) → histórico real

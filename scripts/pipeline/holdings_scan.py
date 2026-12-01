@@ -16,7 +16,11 @@ UA = {'content-type': 'application/json', 'user-agent': 'nexora-research/0.1'}
 T = '0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef'
 MIN_USD = 20
 MIN_LIQ = 1000
-SKIP_SYMBOLS = {'WHYPE', 'HYPE', 'USDC', 'USDT', 'USDT0', 'USD₮0', 'USDE', 'USDH', 'DAI', 'USDG', 'FEUSD', 'USDHL'}
+SKIP_SYMBOLS = {'USDC', 'USDT', 'USDT0', 'USD₮0', 'USDE', 'USDH', 'DAI', 'USDG', 'FEUSD', 'USDHL'}  # stablecoins: nunca
+MAJORS = {'WHYPE', 'HYPE', 'KNTQ'}  # ativos grandes da rede: só posições grandes
+MAJOR_MIN_USD = 1000
+ROUTE = {'WHYPE', 'HYPE', 'KNTQ', 'MONTRA'}  # usados como ponte nas trocas: não contam como 'negociado'
+is_stable = lambda sym: 'USD' in sym.upper() or sym.upper() in SKIP_SYMBOLS
 CHUNK = 1_000_000
 
 
@@ -143,11 +147,21 @@ def main():
     if os.path.exists('trades_raw.json'):
         known = {k.split(':', 1)[1] for k, v in json.load(open('trades_raw.json'))['pools'].items() if v['net'] == 'elysium'}
     real = lambda t: PX[t]['liq'] >= MIN_LIQ or (PX[t]['liq'] == 0 and (PX[t]['vol24'] >= 1000 or t in known))
-    good = [t for t in held_toks if t in PX and PX[t]['sym'].upper() not in SKIP_SYMBOLS and PX[t]['price'] > 0 and real(t)]
+    good = [t for t in held_toks if t in PX and not is_stable(PX[t]['sym']) and PX[t]['price'] > 0 and real(t)]
     print('tokens com preço e liquidez real', len(good), flush=True)
     dec = batch([('eth_call', [{'to': t, 'data': '0x313ce567'}, 'latest']) for t in good])
     DEC = {t: int(d, 16) for t, d in zip(good, dec) if d and d != '0x' and len(d) <= 66}
     cand = [(w, t) for (w, t) in pairs if t in DEC and (agg[(w, t)]['inn'] - agg[(w, t)]['out']) / 10 ** DEC[t] * PX[t]['price'] >= MIN_USD]
+    # HYPE nativo (gás) entra somado ao WHYPE
+    whype = next((t for t in PX if PX[t]['sym'].upper() == 'WHYPE'), None)
+    native = {}
+    if whype:
+        nb = batch([('eth_getBalance', [w, 'latest']) for w in wallets])
+        native = {w: int(b, 16) / 1e18 for w, b in zip(wallets, nb) if b}
+        if whype in DEC:
+            for w in wallets:  # wallet só com HYPE nativo (sem WHYPE) também entra se a posição for grande
+                if native.get(w, 0) * PX[whype]['price'] >= MAJOR_MIN_USD and (w, whype) not in cand:
+                    cand.append((w, whype))
     bal = batch([('eth_call', [{'to': t, 'data': '0x70a08231' + '0' * 24 + w[2:]}, 'latest']) for w, t in cand])
     BAL = {}
     for p_, b in zip(cand, bal):
@@ -165,8 +179,10 @@ def main():
         if t not in DEC:
             continue
         amt = b / 10 ** DEC[t]
+        if t == whype:
+            amt += native.get(w, 0)
         usd = amt * P['price']
-        if usd < MIN_USD:
+        if usd < (MAJOR_MIN_USD if P['sym'].upper() in MAJORS else MIN_USD):
             continue
         r = agg[(w, t)]
         ts = bts(r['first_in']) if r['first_in'] is not None else None
@@ -182,14 +198,14 @@ def main():
         if r['inn'] <= 0 or (w, t) in held_set or t not in PX:
             continue
         P = PX[t]
-        if P['sym'].upper() in SKIP_SYMBOLS or P['price'] <= 0 or not real(t):
+        if is_stable(P['sym']) or P['sym'].upper() in ROUTE or P['price'] <= 0 or not real(t):
             continue
         ts = bts(r['first_in']) if r['first_in'] is not None else None
         traded[w].append(dict(token=t, symbol=P['sym'], last_ts=int(bts(r['last'])), first_in_ts=int(ts) if ts else None,
                               hours_after_launch=round((ts - P['created']) / 3600, 2) if ts and P['created'] else None,
                               transfers_in=r['n_in'], transfers_out=r['n_out']))
     for w in list(traded):
-        traded[w] = sorted(traded[w], key=lambda x: -x['last_ts'])[:max(0, 12 - len(out.get(w, [])))]
+        traded[w] = sorted(traded[w], key=lambda x: -x['last_ts'])[:40]
     used = {h['token'] for L in out.values() for h in L} | {h['token'] for L in traded.values() for h in L}
     tokens = {t: dict(PX[t], address=t, chain='elysium') for t in used}
     json.dump(dict(generated_at=int(time.time()), source='Elysium RPC (eth_getLogs + balanceOf) + DexScreener',

@@ -1,4 +1,4 @@
-import json,math,re,time,sys,os
+import json,math,re,time,sys,os,collections
 DATA=os.environ.get('NEXORA_DATA',os.path.join(os.path.dirname(__file__),'..','data'))
 SRC=sys.argv[1]; OUT=sys.argv[2]
 main=json.load(open(DATA+'/nexora_wallets.json'))['wallets']
@@ -17,13 +17,36 @@ BEST_BY_SYM={}
 for t,v in TOK.items():
     k=v['symbol'].upper(); score=(v.get('liquidity_usd') or 0)+(v.get('volume_24h_usd') or 0)
     if k not in BEST_BY_SYM or score>BEST_BY_SYM[k][1]: BEST_BY_SYM[k]=(t,score)
+import unicodedata
+def mixed_script(sym):
+    """clone por homóglifo: mistura letras latinas com cirílicas/gregas (ex.: 'Pеrp' com 'е' cirílico)"""
+    sc=set()
+    for ch in sym:
+        if ch.isalpha():
+            n=unicodedata.name(ch,'')
+            sc.add('LATIN' if 'LATIN' in n else 'CYRILLIC' if 'CYRILLIC' in n else 'GREEK' if 'GREEK' in n else 'OTHER')
+    return 'LATIN' in sc and bool(sc & {'CYRILLIC','GREEK'})
 def ok_token(t,held):
     v=TOK.get(t)
     if not v: return False
+    if mixed_script(v['symbol']): return False
     sym=v['symbol'].upper()
     if is_stable(sym) or BEST_BY_SYM[sym][0]!=t: return False
     if not held and sym in ROUTE: return False
     return True
+# consenso: quantas das 50 wallets estão ligadas ao token (saldo ou negociação)
+CONS=collections.Counter()
+for _w in main:
+    _a=_w['address'].lower()
+    for _t in {h['token'] for h in HOLD.get(_a,[])}|{h['token'] for h in TRADED.get(_a,[])}: CONS[_t]+=1
+def quality(t):
+    v=TOK[t]; return math.log10((v.get('liquidity_usd') or 0)+1e3)+0.5*math.log10((v.get('volume_24h_usd') or 0)+1e2)
+def dead(t):
+    v=TOK[t]; return (v.get('volume_24h_usd') or 0)<100 and (v.get('liquidity_usd') or 0)<2000
+def relevance(p):
+    q=quality(p['token_address']); c=1.5*math.log2(1+CONS[p['token_address']])
+    if p['held']: return 10+2*math.log10(max(p['value'],1))+q+c
+    days=max(0,(NOW-p.get('last',p['first']))/86400); return q+c+2/(1+days)
 def wallet_positions(w):
     """tokens que a wallet segura hoje (>= US$20); se não segura nada, os tokens que negociou (ligação fraca)"""
     tr={p['token_address']:p for p in w['positions']}
@@ -34,16 +57,20 @@ def wallet_positions(w):
         for h in trad:
             p=tr.get(h['token'])
             hl=h['hours_after_launch'] if h['hours_after_launch'] is not None else (p['hours_after_launch'] if p else 999)
-            out.append(dict(token_address=h['token'],value=0,held=False,first=h['first_in_ts'] or h['last_ts'],hl=hl,mult=p['multiple'] if p else None))
+            if dead(h['token']): continue
+            out.append(dict(token_address=h['token'],value=0,held=False,first=h['first_in_ts'] or h['last_ts'],last=h['last_ts'],hl=hl,mult=p['multiple'] if p else None))
         for h in hold:
             p=tr.get(h['token'])
             hl=h['hours_after_launch'] if h['hours_after_launch'] is not None else (p['hours_after_launch'] if p else 999)
             out.append(dict(token_address=h['token'],value=h['value_usd'],held=True,first=h['first_in_ts'] or (p['first_buy_ts'] if p else NOW),
                             hl=hl,mult=p['multiple'] if p else None))
-        out.sort(key=lambda x:(not x['held'],-x['value']))   # saldo atual primeiro, depois negociados
-        return out[:12]
-    return [dict(token_address=p['token_address'],value=0,held=False,first=p['first_buy_ts'],hl=p['hours_after_launch'],mult=p['multiple'])
+        for x in out: x['rv']=round(relevance(x),3)
+        out.sort(key=lambda x:-x['rv'])   # mais relevantes primeiro (saldo atual pesa mais)
+        return out[:30]
+    out=[dict(token_address=p['token_address'],value=0,held=False,first=p['first_buy_ts'],hl=p['hours_after_launch'],mult=p['multiple'])
             for p in w['positions'] if ok_token(p['token_address'],False)]
+    for x in out: x['rv']=round(relevance(x),3)
+    return sorted(out,key=lambda x:-x['rv'])[:30]
 CAB=json.load(open(DATA+'/nexora_cabals.json'))['groups']
 N_CABAL=sum(g['size'] for g in CAB)
 NOW=time.time()
@@ -100,7 +127,7 @@ for i,w in enumerate(main):
         rc=1.0 if p['held'] else 0.15
         d=-round((NOW-p['first'])/86400,1)
         ch=round((p['mult']-1)*100,1) if p['mult'] else round(TOK[p['token_address']].get('change_24h_pct',0),1)
-        ne.append([f"w{i+1}",tid[p['token_address']],al,rc,d,ch,round(p['hl'],2),p['first'],i,p['value']])
+        ne.append([f"w{i+1}",tid[p['token_address']],al,rc,d,ch,round(p['hl'],2),p['first'],i,p['value'],p['rv']])
 # ---- tokens: score = soma ponderada do score das wallets que seguram (regra do projeto)
 re_w=[.35,.2,.2,.15,.1]
 te=[]
@@ -121,7 +148,8 @@ for a in order:
 tot=sum(t['s']*len([1 for x in ne if x[1]==t['id']]) for t in te) or 1
 for t in te: t['nw']=round(t['s']*len([1 for x in ne if x[1]==t['id']])/tot,3)
 te.sort(key=lambda t:-t['s'])
-for t,(x,y) in zip(te,ring_layout(len(te))): t['x'],t['y']=x,y
+for t,(x,y) in zip(te,ring_layout(min(len(te),100))): t['x'],t['y']=x,y
+for t in te[100:]: t['x'],t['y']=500,280
 for t in te:
     lw=max([x for x in ne if x[1]==t['id']],key=lambda x:x[7]); t['last']=f"{ee[lw[8]]['a']} · {ago(lw[7])}"; del t['lastTs']
 # ---- sinais reais: entradas mais recentes
@@ -135,7 +163,7 @@ J=lambda o:json.dumps(o,ensure_ascii=False,separators=(',',':'))
 def jsobj(d): return '{'+','.join(f'{k}:{J(v)}' for k,v in d.items())+'}'
 ee_js='['+','.join(jsobj(e) for e in ee)+']'
 te_js='['+','.join(jsobj(t) for t in te)+']'
-ne_js=J([x[:7] for x in ne])
+ne_js=J([x[:7]+[x[10]] for x in ne])
 pos_js='{'+','.join([f'{e["id"]}:[{e["x"]},{e["y"]}]' for e in ee]+[f'{t["id"]}:[{t["x"]},{t["y"]}]' for t in te])+'}'
 ge_js=J(ge)
 # ---- patch
@@ -151,7 +179,7 @@ def rep(old,new,count=1,regex=False):
     if regex and n==0: raise SystemExit('NOT FOUND (re): '+old[:90])
     s=s2; return n
 rep(r'const ee=\[\{id:"w1".*?\}\],te=\[\{id:"nxr".*?\}\],ne=\[\["w1".*?\]\]\.map\(\(\[e,t,n,a,s,i\]\)=>\(\{w:e,t:t,al:n,rc:a,d:s,ch:i\}\)\)',
-    lambda m:f'const ee={ee_js},te={te_js},ne={ne_js}.map(([e,t,n,a,s,i,h])=>({{w:e,t:t,al:n,rc:a,d:s,ch:i,hl:h}}))',regex=True)
+    lambda m:f'const ee={ee_js},te={te_js},ne={ne_js}.map(([e,t,n,a,s,i,h,v])=>({{w:e,t:t,al:n,rc:a,d:s,ch:i,hl:h,rv:v}}))',regex=True)
 rep(r'ie=\{w1:[^}]*\}',lambda m:'ie={}',regex=True)
 rep(r'ge=\[\["2M AGO".*?"t:orbit"\]\]',lambda m:'ge='+ge_js,regex=True)
 rep(r'const _e=\{w1:\[.*?\};',lambda m:'const _e='+pos_js+';',regex=True)
@@ -191,6 +219,8 @@ rep('<td class="n">${J(o)}</td><td><span class="pill ${i}">${s}</span></td>','<t
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 import mandy_links
 s=mandy_links.apply(s)
+import galaxy
+s=galaxy.apply(s)
 open(OUT,'w').write(s)
 print('ok wallets',len(ee),'tokens',len(te),[ (t['sym'],t['s'],t['sig']) for t in te])
 print('scores',ee[0]['s'],ee[-1]['s'])
