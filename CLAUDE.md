@@ -7,6 +7,7 @@
 > Última atualização: 01/12/2026
 >
 > **DECISÃO DO DONO (01/12/2026): BNB Chain está FORA do projeto.** Não usar BNB/BSC em nada: sem wallets, tokens, cabalas, RPCs ou análises da BNB.
+> **Foco: rede Elysium**, depois as outras EVM (Robinhood, Base, Ethereum). Solana fica para depois.
 
 ---
 
@@ -51,7 +52,9 @@
 ### Fase C: redes (foco em EVM)
 - [ ] **Base**
 - [ ] **Ethereum**: o RPC público falhou, precisa de provedor pago
-- [ ] **Robinhood Chain** e **Elysium**: verificar suporte do provedor. Se não houver, ler direto do RPC da rede a cada 1 ou 2 minutos.
+- [ ] **Elysium** (FOCO): L2 da Kinetiq ligada à Hyperliquid, chain ID **99901**, mainnet desde 09/11/2026, gás em HYPE. RPC oficial `https://rpc.elysium.kinetiq.xyz`; explorador `https://elysium.kinetiq.xyz/explorer` (atrás da proteção anti-robô da Vercel). IDs: GeckoTerminal `elysium`, DexScreener `elysium`. Tokens nascem em launchpads (Montra, Ascend, Eleos) com pools estilo Uniswap v4. **Não confundir** com a Elysium antiga da Vulcan Forged (chain ID 1338/1339).
+  - Os RPCs da Elysium recusaram conexões vindas do ambiente do Claude (403). Pelo navegador ou pelo servidor devem funcionar. Provedores com RPC: QuickNode, Dwellir, Chainstack; dados de trades: Bitquery.
+- [ ] **Robinhood Chain**: chain ID **4663**. RPC `https://robinhood-rpc.publicnode.com`; explorador Blockscout `https://robinhoodchain.blockscout.com`. IDs: GeckoTerminal `robinhood`, DexScreener `robinhood`.
 - [ ] **Solana**: endereços próprios, via Helius
 - Lembrete: nas redes EVM o mesmo endereço vale em todas, então uma wallet é vigiada em todas as redes de uma vez.
 
@@ -74,6 +77,10 @@
 - [ ] Trocar a seção de tokens por um **Top 100**, montado com os tokens que as 50 wallets estão segurando, ordenado por **assimetria** (seção 4)
 - [ ] Você manda o **CA** no chat → eu adiciono o token
 - [ ] O score do token é calculado pelas wallets que estão segurando ele (seção 4)
+
+### Fase D2: Mandy com links (feito em 01/12/2026)
+- [x] Embaixo de cada resposta da Mandy há botões: token/wallet do site → abre a visão de bolhas; token fora do site → DexScreener (rede descoberta pela API); wallet fora do site → DeBank e Basescan. Código: `scripts/mandy_links.py` (o `build_site.py` aplica sozinho).
+- [ ] Quando o scan for real, o texto do scan simulado ("scanned on Base") deve dizer a rede verdadeira.
 
 ### Fase H: tirar o que ainda é demonstração
 - [ ] Gráfico **Accumulation Timeline** (barras aleatórias) → acumulação real por dia
@@ -173,5 +180,11 @@ CLAUDE.md                                 → este arquivo
 3. `analyze2.py`: compradores iniciais, PnL estimado (preço por hora do GeckoTerminal), descarta tokens manipulados → `res2.json`
 4. `split.py`: pontos, detecção de cabalas, 50 sem cabala, reserva → `data/`
 5. `python3 scripts/build_site.py ORIGEM/index.html index.html`: monta o site a partir de um `index.html` original da v0.5.2 (com os dados de demonstração)
+
+### Método atual (sem chave de provedor): trades públicos do GeckoTerminal
+1. `trades_scan.py [redes] [idade máx em dias] [pools por rede]`: lista pools de tokens recentes e baixa os **últimos 300 trades** de cada pool (≥ US$ 20), com a wallet que assinou a transação → `trades_raw.json`, `trades_ledger.json`. Use `GK_SPACING=6.5` para não levar bloqueio (limite do GeckoTerminal).
+2. `score_trades.py`: pontos, robôs/agregadores, cabalas (mesmo padrão, entrada sincronizada, entre tokens), 50 sem cabala com a **Elysium preenchendo primeiro** (`NEXORA_FOCUS`), reserva → `data/` (`nexora_wallets.json` com as posições de cada wallet, `nexora_tokens.json`, `nexora_cabals.json`, `nexora_reserve.json`)
+3. `python3 scripts/build_site.py ORIGEM/index.html index.html`: injeta os dados no site (várias redes e várias posições por wallet)
+- Limite: só os trades mais recentes de cada pool (em tokens muito negociados, ~1 hora). Rodando de forma contínua no servidor, o histórico se acumula.
 
 Limitações conhecidas: RPC público lento e com limite; nós públicos não permitem consultar todas as transferências de uma wallet (só por token); a Ethereum devolveu logs vazios no nó gratuito; datas do GeckoTerminal às vezes vêm erradas (por isso o `fetch.py` procura o início real na blockchain). No servidor, trocar por Alchemy/QuickNode.

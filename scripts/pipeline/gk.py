@@ -1,10 +1,11 @@
 import json,time,urllib.request,urllib.error,hashlib,os
+SPACING=float(os.environ.get('GK_SPACING','2.2'))
 _last=[0]
 def get(u,cache=True):
     f='cache/'+hashlib.md5(u.encode()).hexdigest()+'.json'
     if cache and os.path.exists(f): return json.load(open(f))
     for i in range(8):
-        w=2.2-(time.time()-_last[0])
+        w=SPACING-(time.time()-_last[0])
         if w>0: time.sleep(w)
         _last[0]=time.time()
         try:

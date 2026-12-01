@@ -1,11 +1,14 @@
-import json,math,re,time,sys,shutil,os
-W=os.environ.get('NEXORA_WORK',os.path.join(os.path.dirname(__file__),'pipeline'))
+import json,math,re,time,sys,os
 DATA=os.environ.get('NEXORA_DATA',os.path.join(os.path.dirname(__file__),'..','data'))
 SRC=sys.argv[1]; OUT=sys.argv[2]
-CHAIN_LABEL=os.environ.get('NEXORA_CHAIN_LABEL','BASE')
 main=json.load(open(DATA+'/nexora_wallets.json'))['wallets']
-R=json.load(open(W+'/res2.json')); SEL={w['token']:w for w in json.load(open(W+'/sel.json'))}
+TOK={t['address']:t for t in json.load(open(DATA+'/nexora_tokens.json'))['tokens']}
+CAB=json.load(open(DATA+'/nexora_cabals.json'))['groups']
+N_CABAL=sum(g['size'] for g in CAB)
 NOW=time.time()
+NETL={'elysium':'ELYSIUM','robinhood':'ROBINHOOD','base':'BASE','eth':'ETHEREUM'}
+chains=sorted({w['chain'] for w in main},key=lambda c:(c!='elysium',c))
+CHAIN_LABEL='EVM ('+', '.join(NETL.get(c,c.upper()).title() for c in chains)+')'
 clamp=lambda x,a,b:max(a,min(b,x))
 short=lambda a:'0x'+a[2:6].upper()+'...'+a[-4:].upper()
 def ago(ts):
@@ -14,62 +17,76 @@ def ago(ts):
     h=m//60
     if h<24: return f"{h}H {m%60:02d}M"
     return f"{h//24}D {h%24:02d}H"
-# ---- tokens present in the list
-order=[];
+def ring_layout(n,rx_max=430,ry_max=236):
+    """posições em anéis elípticos dentro de 1000x560 (centro 500,280)"""
+    if n<=0: return []
+    caps=[1];
+    while sum(caps)<n: caps.append(6*len(caps)+ (len(caps)>2)*len(caps)*2)
+    k=len(caps)-1; out=[]
+    for ri,cap in enumerate(caps):
+        m=min(cap,n-len(out))
+        if m<=0: break
+        f=ri/max(1,k); rx,ry=rx_max*f,ry_max*f
+        for j in range(m):
+            a=-math.pi/2+ri*0.45+2*math.pi*j/max(1,m)
+            out.append((round(500+rx*math.cos(a)),round(280+ry*math.sin(a))))
+    return out
+# ---- tokens: todos os que aparecem nas posições das 50 wallets
+order=[]
 for w in main:
-    if w['best_token_address'] not in order: order.append(w['best_token_address'])
+    for p in w['positions']:
+        if p['token_address'] in TOK and p['token_address'] not in order: order.append(p['token_address'])
 tid={a:f"t{i+1}" for i,a in enumerate(order)}
-start={k.split(':')[1]:v['start_ts'] for k,v in R.items() if 'start_ts' in v}
 # ---- wallets
 P=[w['points'] for w in main]; lo,hi=math.log(min(P)),math.log(max(P))
-score=lambda p:round(61+35*(math.log(p)-lo)/(hi-lo),1)
-rings=[(0,0,1),(110,60,6),(215,118,11),(320,176,15),(425,234,17)]
-pos=[];k=0
-for ri,(rx,ry,n) in enumerate(rings):
-    for j in range(n):
-        a=-math.pi/2+ri*0.45+2*math.pi*j/n
-        pos.append((round(500+rx*math.cos(a)),round(280+ry*math.sin(a))))
-ee=[];ne=[];
+score=lambda p:round(61+35*(math.log(p)-lo)/max(1e-9,(hi-lo)),1)
+pos=ring_layout(len(main))
+ee=[];ne=[]
 for i,w in enumerate(main):
-    s=score(w['points']);pnl=max(1,round(w['realized_usd']+w['holding_usd']-w['bought_usd']))
-    c=round(clamp(0.3+0.13*math.log10(max(w['bought_usd'],10)),0.35,0.95),2)
+    s_=score(w['points'])
+    tot_b=sum(p['bought_usd'] for p in w['positions'])
+    tot_h=sum(p['holding_usd'] for p in w['positions']); tot_r=sum(p['realized_usd'] for p in w['positions'])
+    pnl=max(1,round(tot_r+tot_h-tot_b))
+    c=round(clamp(0.3+0.13*math.log10(max(tot_b,10)),0.35,0.95),2)
     fdv=w['entry_fdv_usd'];risk='HIGH' if fdv<300_000 else 'MEDIUM' if fdv<2_000_000 else 'LOW'
     x,y=pos[i]
-    ee.append(dict(id=f"w{i+1}",a=short(w['address']),full=w['address'],s=s,c=c,win=round(w['best_multiple'],1),pnl=pnl,ae=fdv,risk=risk,
-        early=1 if w['hours_after_launch']<=6 else 0,age=f"{w['tx_count']:,} TX",cat="MEMES · "+CHAIN_LABEL,x=x,y=y))
-    st=start.get(w['best_token_address'],NOW); ets=st+w['hours_after_launch']*3600
-    d=-round((NOW-ets)/86400,1)
-    rc=round(clamp(w['holding_usd']/max(1,w['holding_usd']+w['realized_usd']),0.15,1),2)
-    ne.append([f"w{i+1}",tid[w['best_token_address']],100.0,rc,d,round((w['best_multiple']-1)*100,1),round(w['hours_after_launch'],2),ets])
-# ---- tokens
+    ee.append(dict(id=f"w{i+1}",a=short(w['address']),full=w['address'],s=s_,c=c,win=round(w['best_multiple'],1),pnl=pnl,ae=fdv,risk=risk,
+        early=sum(1 for p in w['positions'] if p['hours_after_launch']<=6),age=f"{w['tx_count']:,} TRADES",cat="MEMES · "+NETL.get(w['chain'],w['chain'].upper()),x=x,y=y))
+    for p in w['positions']:
+        if p['token_address'] not in tid: continue
+        al=round(100*p['bought_usd']/max(1,tot_b),1)
+        rc=round(clamp(p['holding_usd']/max(1,p['holding_usd']+p['realized_usd']),0.15,1),2)
+        d=-round((NOW-p['first_buy_ts'])/86400,1)
+        ne.append([f"w{i+1}",tid[p['token_address']],al,rc,d,round((p['multiple']-1)*100,1),round(p['hours_after_launch'],2),p['first_buy_ts'],i])
+# ---- tokens: score = soma ponderada do score das wallets que seguram (regra do projeto)
 re_w=[.35,.2,.2,.15,.1]
 te=[]
 for a in order:
-    ws=[(e,ne[i]) for i,e in enumerate(ee) if ne[i][1]==tid[a]]
-    sc=sorted([e['s'] for e,_ in ws],reverse=True)
-    q=sum(sc[:3])/len(sc[:3]); n=len(ws)
-    hold=[main[int(e['id'][1:])-1] for e,_ in ws]
-    holdshare=sum(1 for h in hold if h['holding_usd']>h['realized_usd'])/n
-    hrs=sorted(h['hours_after_launch'] for h in hold); sync=sum(1 for x in hrs if x<=hrs[0]+2)/n
-    sel=SEL.get(a,{}); liq=sel.get('liq',0); px=sel.get('cur',0) or 0
-    comp=[round(q,1),round(60+36*min(1,n/12),1),round(60+36*holdshare,1),round(60+36*sync,1),round(clamp(60+12*math.log10(max(liq,1e3)/1e4),55,96),1)]
-    s=round(sum(c*w for c,w in zip(comp,re_w)),1)
+    L=[x for x in ne if x[1]==tid[a]]; T=TOK[a]
+    held=[x for x in L if x[3]>0.5]
+    q=sum(sorted([ee[x[8]]['s'] for x in L],reverse=True)[:3])/max(1,len(L[:3])); n=len(L)
+    holdshare=len(held)/max(1,n)
+    hrs=sorted(x[6] for x in L); sync=sum(1 for h in hrs if h<=hrs[0]+2)/max(1,n)
+    liq=T['liquidity_usd']; px=T['price_usd']
+    comp=[round(q,1),round(60+36*min(1,n/8),1),round(60+36*holdshare,1),round(60+36*sync,1),round(clamp(60+12*math.log10(max(liq,1e3)/1e4),55,96),1)]
+    s_=round(sum(c*w for c,w in zip(comp,re_w)),1)
     sig='BULLISH' if holdshare>=0.6 else 'ACCUMULATING' if holdshare>=0.35 else 'DISTRIBUTING'
-    lastw=max(ws,key=lambda x:x[1][7])
-    name=next(v['name'] for k,v in R.items() if k.endswith(':'+a)).split(' /')[0]; sym='$'+(name.upper() if name.isascii() else name)
-    te.append(dict(id=tid[a],sym=sym,full=a,s=s,nw=0,net=round(sum(h['holding_usd'] for h in hold)),risk='HIGH' if liq<100_000 else 'MEDIUM' if liq<500_000 else 'LOW',
-        liq=round(liq),sig=sig,c=round(min(.95,.4+.05*n),2),last=f"{lastw[0]['a']} · {ago(lastw[1][7])}",cl=None,px=px,x=0,y=0,comp=comp))
-tot=sum(t['s']*len([1 for x in ne if x[1]==t['id']]) for t in te)
+    sym='$'+(T['symbol'].upper() if T['symbol'].isascii() else T['symbol'])
+    te.append(dict(id=tid[a],sym=sym,full=a,chain=T['chain'],s=s_,nw=0,net=round(sum(main[x[8]]['positions'][[pp['token_address'] for pp in main[x[8]]['positions']].index(a)]['holding_usd'] for x in L)),
+        risk='HIGH' if liq<50_000 else 'MEDIUM' if liq<250_000 else 'LOW',liq=round(liq),sig=sig,c=round(min(.95,.4+.06*n),2),
+        last="",lastTs=max(x[7] for x in L),cl=None,px=px,x=0,y=0,comp=comp))
+tot=sum(t['s']*len([1 for x in ne if x[1]==t['id']]) for t in te) or 1
 for t in te: t['nw']=round(t['s']*len([1 for x in ne if x[1]==t['id']])/tot,3)
 te.sort(key=lambda t:-t['s'])
-tpos=[(500,280)]+[(round(500+260*math.cos(-math.pi/2+2*math.pi*j/(len(te)-1))),round(280+165*math.sin(-math.pi/2+2*math.pi*j/(len(te)-1)))) for j in range(len(te)-1)]
-for t,(x,y) in zip(te,tpos): t['x'],t['y']=x,y
-# ---- signals (real, most recent entries + scan notes)
+for t,(x,y) in zip(te,ring_layout(len(te))): t['x'],t['y']=x,y
+for t in te:
+    lw=max([x for x in ne if x[1]==t['id']],key=lambda x:x[7]); t['last']=f"{ee[lw[8]]['a']} · {ago(lw[7])}"; del t['lastTs']
+# ---- sinais reais: entradas mais recentes
 SY={t['id']:t['sym'] for t in te}
-ev=sorted(range(len(ne)),key=lambda i:-ne[i][7])[:6]
-ge=[[ago(ne[i][7]),"ENTRY",f"{ee[i]['a']} entered {SY[ne[i][1]]} at ${main[i]['entry_fdv_usd']:,} FDV, {ne[i][6]:.1f}H after launch",f"w:{ee[i]['id']}"] for i in ev]
-ge.insert(0,["SCAN","SCORE",f"{ee[0]['a']} ranks #1 with a Nexora Score of {ee[0]['s']} · best trade {ee[0]['win']}x on {SY[ne[0][1]]}","w:w1"])
-ge.insert(1,["SCAN","FILTER","2,912 wallets flagged as cabals (coordinated groups) were kept off this ranking",f"t:{te[0]['id']}"])
+ev=sorted(ne,key=lambda x:-x[7])[:6]
+ge=[[ago(x[7]),"ENTRY",f"{ee[x[8]]['a']} entered {SY[x[1]]} {x[6]:.1f}H after launch · now {x[5]/100+1:.1f}x",f"w:{ee[x[8]]['id']}"] for x in ev]
+ge.insert(0,["SCAN","SCORE",f"{ee[0]['a']} ranks #1 with a Nexora Score of {ee[0]['s']} · best trade {ee[0]['win']}x","w:w1"])
+ge.insert(1,["SCAN","FILTER",f"{N_CABAL:,} wallets flagged as cabals (coordinated groups) were kept off this ranking",f"t:{te[0]['id']}"])
 ge=ge[:8]
 J=lambda o:json.dumps(o,ensure_ascii=False,separators=(',',':'))
 def jsobj(d): return '{'+','.join(f'{k}:{J(v)}' for k,v in d.items())+'}'
@@ -96,7 +113,8 @@ rep(r'ie=\{w1:[^}]*\}',lambda m:'ie={}',regex=True)
 rep(r'ge=\[\["2M AGO".*?"t:orbit"\]\]',lambda m:'ge='+ge_js,regex=True)
 rep(r'const _e=\{w1:\[.*?\};',lambda m:'const _e='+pos_js+';',regex=True)
 # sizes for many nodes
-rep('("w"===t?34+1.9*(e.d.s-74):30+1.6*(e.d.s-65))','("w"===t?(ee.length>12?12+.6*(e.d.s-60):34+1.9*(e.d.s-74)):30+1.6*(e.d.s-65))')
+rep('("w"===t?34+1.9*(e.d.s-74):30+1.6*(e.d.s-65))','("w"===t?(ee.length>12?12+.6*(e.d.s-60):34+1.9*(e.d.s-74)):(te.length>12?10+.45*(e.d.s-60):30+1.6*(e.d.s-65)))')
+rep('N("text",{class:"sym","font-size":Math.max(12,.38*n)},a)','N("text",{class:"sym","font-size":Math.max(te.length>12?7:12,.38*n)},a)')
 rep('const o=Math.max(10,.29*n);','const o=Math.max(ee.length>12?7:10,.29*n);')
 # entry timing label from hours after launch
 rep('de(e.d)','(e.hl<=2?"EARLY":e.hl<=12?"STANDARD":"LATE")','all')
@@ -120,7 +138,7 @@ rep('Ask me about a token like $NXR, a wallet like wallet 3','Ask me about a tok
 rep('Try a token like $COVE, a wallet like wallet 2','Try a token name, a wallet like wallet 2')
 rep(r'Example: <strong>\$FUSE</strong>.*?ranks last at \$\{se\.fuse\.s\}\.',lambda m:'Wallets flagged as cabals (coordinated groups, bundles and sybil farms) are kept off this ranking.',regex=True)
 # honesty texts
-rep('Everything here is fictional demo data, marked DEMO DATA on every panel. No real wallets, prices or partners.','Wallets here are real '+CHAIN_LABEL+' addresses from the Nexora scan.'+' Scores, PnL and risk are estimates from on-chain transfers, and this is a static snapshot, not live data yet.')
+rep('Everything here is fictional demo data, marked DEMO DATA on every panel. No real wallets, prices or partners.','Wallets here are real '+CHAIN_LABEL+' addresses from the Nexora scan of public DEX trades. Scores, PnL and risk are estimates, and this is a static snapshot, not live data yet.')
 rep('This preview runs on fictional demo data, so it is not reading a live chain yet. Everything you see shows how the analysis will look.','This preview shows a static snapshot of real '+CHAIN_LABEL+' wallets. It is not reading the chain live yet.')
 rep('All figures are fictional demo data.','Real '+CHAIN_LABEL+' wallets · metrics are estimates from a static snapshot.')
 rep('DEMO DATA','SNAPSHOT DATA','all')
