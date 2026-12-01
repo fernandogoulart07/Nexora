@@ -10,11 +10,25 @@ if os.path.exists(DATA+'/nexora_holdings.json'):
     for t,v in _h['tokens'].items():
         TOK.setdefault(t,dict(chain=v['chain'],address=t,symbol=v['sym'],name=v['name'],created_ts=int(v['created'] or 0),
             fdv_usd=round(v['fdv']),liquidity_usd=round(v['liq']),price_usd=v['price'],volume_24h_usd=round(v.get('vol24',0)),change_24h_pct=v['chg24']))
+# ruído: stablecoins, ativos-ponte das trocas e clones com o mesmo símbolo
+ROUTE={'KNTQ','MONTRA'}
+is_stable=lambda sym:'USD' in sym.upper()
+BEST_BY_SYM={}
+for t,v in TOK.items():
+    k=v['symbol'].upper(); score=(v.get('liquidity_usd') or 0)+(v.get('volume_24h_usd') or 0)
+    if k not in BEST_BY_SYM or score>BEST_BY_SYM[k][1]: BEST_BY_SYM[k]=(t,score)
+def ok_token(t,held):
+    v=TOK.get(t)
+    if not v: return False
+    sym=v['symbol'].upper()
+    if is_stable(sym) or BEST_BY_SYM[sym][0]!=t: return False
+    if not held and sym in ROUTE: return False
+    return True
 def wallet_positions(w):
     """tokens que a wallet segura hoje (>= US$20); se não segura nada, os tokens que negociou (ligação fraca)"""
     tr={p['token_address']:p for p in w['positions']}
-    hold=[h for h in HOLD.get(w['address'].lower(),[]) if h['token'] in TOK]
-    trad=[h for h in TRADED.get(w['address'].lower(),[]) if h['token'] in TOK]
+    hold=[h for h in HOLD.get(w['address'].lower(),[]) if ok_token(h['token'],True)]
+    trad=[h for h in TRADED.get(w['address'].lower(),[]) if ok_token(h['token'],False)]
     if hold or trad:
         out=[]
         for h in trad:
@@ -29,7 +43,7 @@ def wallet_positions(w):
         out.sort(key=lambda x:(not x['held'],-x['value']))   # saldo atual primeiro, depois negociados
         return out[:12]
     return [dict(token_address=p['token_address'],value=0,held=False,first=p['first_buy_ts'],hl=p['hours_after_launch'],mult=p['multiple'])
-            for p in w['positions'] if p['token_address'] in TOK]
+            for p in w['positions'] if ok_token(p['token_address'],False)]
 CAB=json.load(open(DATA+'/nexora_cabals.json'))['groups']
 N_CABAL=sum(g['size'] for g in CAB)
 NOW=time.time()
