@@ -3,10 +3,10 @@ DATA=os.environ.get('NEXORA_DATA',os.path.join(os.path.dirname(__file__),'..','d
 SRC=sys.argv[1]; OUT=sys.argv[2]
 main=json.load(open(DATA+'/nexora_wallets.json'))['wallets']
 TOK={t['address']:t for t in json.load(open(DATA+'/nexora_tokens.json'))['tokens']}
-HOLD={}
+HOLD={};TRADED={}
 if os.path.exists(DATA+'/nexora_holdings.json'):
     _h=json.load(open(DATA+'/nexora_holdings.json'))
-    HOLD=_h['wallets']
+    HOLD=_h['wallets'];TRADED=_h.get('traded',{})
     for t,v in _h['tokens'].items():
         TOK.setdefault(t,dict(chain=v['chain'],address=t,symbol=v['sym'],name=v['name'],created_ts=int(v['created'] or 0),
             fdv_usd=round(v['fdv']),liquidity_usd=round(v['liq']),price_usd=v['price'],volume_24h_usd=round(v.get('vol24',0)),change_24h_pct=v['chg24']))
@@ -14,14 +14,20 @@ def wallet_positions(w):
     """tokens que a wallet segura hoje (>= US$20); se não segura nada, os tokens que negociou (ligação fraca)"""
     tr={p['token_address']:p for p in w['positions']}
     hold=[h for h in HOLD.get(w['address'].lower(),[]) if h['token'] in TOK]
-    if hold:
+    trad=[h for h in TRADED.get(w['address'].lower(),[]) if h['token'] in TOK]
+    if hold or trad:
         out=[]
+        for h in trad:
+            p=tr.get(h['token'])
+            hl=h['hours_after_launch'] if h['hours_after_launch'] is not None else (p['hours_after_launch'] if p else 999)
+            out.append(dict(token_address=h['token'],value=0,held=False,first=h['first_in_ts'] or h['last_ts'],hl=hl,mult=p['multiple'] if p else None))
         for h in hold:
             p=tr.get(h['token'])
             hl=h['hours_after_launch'] if h['hours_after_launch'] is not None else (p['hours_after_launch'] if p else 999)
             out.append(dict(token_address=h['token'],value=h['value_usd'],held=True,first=h['first_in_ts'] or (p['first_buy_ts'] if p else NOW),
                             hl=hl,mult=p['multiple'] if p else None))
-        return out
+        out.sort(key=lambda x:(not x['held'],-x['value']))   # saldo atual primeiro, depois negociados
+        return out[:12]
     return [dict(token_address=p['token_address'],value=0,held=False,first=p['first_buy_ts'],hl=p['hours_after_launch'],mult=p['multiple'])
             for p in w['positions'] if p['token_address'] in TOK]
 CAB=json.load(open(DATA+'/nexora_cabals.json'))['groups']

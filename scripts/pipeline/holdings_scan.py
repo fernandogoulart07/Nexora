@@ -92,7 +92,7 @@ def main():
                 return anchors[b0] + (b - b0) * (anchors[b1] - anchors[b0]) / max(1, b1 - b0)
         return anchors[ab[-1]]
 
-    agg = collections.defaultdict(lambda: dict(inn=0, out=0, first_in=None, n_in=0, n_out=0))
+    agg = collections.defaultdict(lambda: dict(inn=0, out=0, first_in=None, n_in=0, n_out=0, last=0))
     for s in range(0, head + 1, CHUNK):
         e = min(head, s + CHUNK - 1)
         for direction, topics in (('in', [T, None, pad]), ('out', [T, pad])):
@@ -103,6 +103,7 @@ def main():
                 tok = x['address'].lower()
                 w = ('0x' + x['topics'][2 if direction == 'in' else 1][-40:]).lower()
                 r = agg[(w, tok)]
+                r['last'] = max(r['last'], int(x['blockNumber'], 16))
                 if direction == 'in':
                     r['inn'] += v; r['n_in'] += 1
                     b = int(x['blockNumber'], 16)
@@ -114,7 +115,7 @@ def main():
 
     # saldo pelas transferências (entradas - saídas); confirmado no contrato só para as posições finais
     pairs = [k for k, r in agg.items() if r['inn'] - r['out'] > 0]
-    held_toks = sorted({t for _, t in pairs})
+    held_toks = sorted({t for (_, t), r in agg.items() if r['inn'] > 0})  # todos os tokens tocados (preço p/ saldo e p/ negociados)
     print('pares com saldo pelas transferências', len(pairs), '| tokens', len(held_toks), flush=True)
 
     # preços pelo DexScreener (até 30 tokens por chamada)
@@ -174,12 +175,29 @@ def main():
                            transfers_in=r['n_in'], transfers_out=r['n_out']))
     for w in out:
         out[w].sort(key=lambda x: -x['value_usd'])
-    used = {h['token'] for L in out.values() for h in L}
+    # tokens negociados recentemente (já vendidos ou < US$20), reais, mais recentes primeiro — até completar 12 por wallet
+    traded = collections.defaultdict(list)
+    held_set = {(w, h['token']) for w, L in out.items() for h in L}
+    for (w, t), r in agg.items():
+        if r['inn'] <= 0 or (w, t) in held_set or t not in PX:
+            continue
+        P = PX[t]
+        if P['sym'].upper() in SKIP_SYMBOLS or P['price'] <= 0 or not real(t):
+            continue
+        ts = bts(r['first_in']) if r['first_in'] is not None else None
+        traded[w].append(dict(token=t, symbol=P['sym'], last_ts=int(bts(r['last'])), first_in_ts=int(ts) if ts else None,
+                              hours_after_launch=round((ts - P['created']) / 3600, 2) if ts and P['created'] else None,
+                              transfers_in=r['n_in'], transfers_out=r['n_out']))
+    for w in list(traded):
+        traded[w] = sorted(traded[w], key=lambda x: -x['last_ts'])[:max(0, 12 - len(out.get(w, [])))]
+    used = {h['token'] for L in out.values() for h in L} | {h['token'] for L in traded.values() for h in L}
     tokens = {t: dict(PX[t], address=t, chain='elysium') for t in used}
     json.dump(dict(generated_at=int(time.time()), source='Elysium RPC (eth_getLogs + balanceOf) + DexScreener',
-                   min_position_usd=MIN_USD, wallets=out, tokens=tokens), open(f'{DATA}/nexora_holdings.json', 'w'), indent=1, ensure_ascii=False)
+                   min_position_usd=MIN_USD, wallets=out, traded=traded, tokens=tokens), open(f'{DATA}/nexora_holdings.json', 'w'), indent=1, ensure_ascii=False)
     dist = collections.Counter(len(out.get(w, [])) for w in wallets)
     print('tokens por wallet (>= US$20):', dict(sorted(dist.items())), '| tokens únicos:', len(used), flush=True)
+    dist2 = collections.Counter(len(out.get(w, [])) + len(traded.get(w, [])) for w in wallets)
+    print('conexões por wallet (saldo + negociados):', dict(sorted(dist2.items())), flush=True)
 
 
 if __name__ == '__main__':
