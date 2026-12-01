@@ -134,9 +134,15 @@ def main():
             if t not in PX or liq > PX[t]['liq']:
                 PX[t] = dict(sym=p['baseToken']['symbol'], name=p['baseToken']['name'], price=float(p.get('priceUsd') or 0),
                              fdv=float(p.get('fdv') or 0), liq=liq, created=(p.get('pairCreatedAt') or 0) / 1000,
-                             chg24=float((p.get('priceChange') or {}).get('h24') or 0), pair=p['pairAddress'], url=p.get('url'))
+                             chg24=float((p.get('priceChange') or {}).get('h24') or 0), pair=p['pairAddress'], url=p.get('url'),
+                             vol24=float((p.get('volume') or {}).get('h24') or 0))
         time.sleep(0.4)
-    good = [t for t in held_toks if t in PX and PX[t]['sym'].upper() not in SKIP_SYMBOLS and PX[t]['liq'] >= MIN_LIQ and PX[t]['price'] > 0]
+    # tokens de launchpad (curva de bonding) não informam liquidez: valem se tiverem volume ou estiverem nos pools conhecidos
+    known = set()
+    if os.path.exists('trades_raw.json'):
+        known = {k.split(':', 1)[1] for k, v in json.load(open('trades_raw.json'))['pools'].items() if v['net'] == 'elysium'}
+    real = lambda t: PX[t]['liq'] >= MIN_LIQ or (PX[t]['liq'] == 0 and (PX[t]['vol24'] >= 1000 or t in known))
+    good = [t for t in held_toks if t in PX and PX[t]['sym'].upper() not in SKIP_SYMBOLS and PX[t]['price'] > 0 and real(t)]
     print('tokens com preço e liquidez real', len(good), flush=True)
     dec = batch([('eth_call', [{'to': t, 'data': '0x313ce567'}, 'latest']) for t in good])
     DEC = {t: int(d, 16) for t, d in zip(good, dec) if d and d != '0x' and len(d) <= 66}
@@ -155,7 +161,7 @@ def main():
         if b <= 0 or t not in PX:
             continue
         P = PX[t]
-        if P['sym'].upper() in SKIP_SYMBOLS or P['liq'] < MIN_LIQ or P['price'] <= 0:
+        if t not in DEC:
             continue
         amt = b / 10 ** DEC[t]
         usd = amt * P['price']

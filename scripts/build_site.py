@@ -3,6 +3,27 @@ DATA=os.environ.get('NEXORA_DATA',os.path.join(os.path.dirname(__file__),'..','d
 SRC=sys.argv[1]; OUT=sys.argv[2]
 main=json.load(open(DATA+'/nexora_wallets.json'))['wallets']
 TOK={t['address']:t for t in json.load(open(DATA+'/nexora_tokens.json'))['tokens']}
+HOLD={}
+if os.path.exists(DATA+'/nexora_holdings.json'):
+    _h=json.load(open(DATA+'/nexora_holdings.json'))
+    HOLD=_h['wallets']
+    for t,v in _h['tokens'].items():
+        TOK.setdefault(t,dict(chain=v['chain'],address=t,symbol=v['sym'],name=v['name'],created_ts=int(v['created'] or 0),
+            fdv_usd=round(v['fdv']),liquidity_usd=round(v['liq']),price_usd=v['price'],volume_24h_usd=round(v.get('vol24',0)),change_24h_pct=v['chg24']))
+def wallet_positions(w):
+    """tokens que a wallet segura hoje (>= US$20); se não segura nada, os tokens que negociou (ligação fraca)"""
+    tr={p['token_address']:p for p in w['positions']}
+    hold=[h for h in HOLD.get(w['address'].lower(),[]) if h['token'] in TOK]
+    if hold:
+        out=[]
+        for h in hold:
+            p=tr.get(h['token'])
+            hl=h['hours_after_launch'] if h['hours_after_launch'] is not None else (p['hours_after_launch'] if p else 999)
+            out.append(dict(token_address=h['token'],value=h['value_usd'],held=True,first=h['first_in_ts'] or (p['first_buy_ts'] if p else NOW),
+                            hl=hl,mult=p['multiple'] if p else None))
+        return out
+    return [dict(token_address=p['token_address'],value=0,held=False,first=p['first_buy_ts'],hl=p['hours_after_launch'],mult=p['multiple'])
+            for p in w['positions'] if p['token_address'] in TOK]
 CAB=json.load(open(DATA+'/nexora_cabals.json'))['groups']
 N_CABAL=sum(g['size'] for g in CAB)
 NOW=time.time()
@@ -33,9 +54,10 @@ def ring_layout(n,rx_max=430,ry_max=236):
     return out
 # ---- tokens: todos os que aparecem nas posições das 50 wallets
 order=[]
+POS={w['address']:wallet_positions(w) for w in main}
 for w in main:
-    for p in w['positions']:
-        if p['token_address'] in TOK and p['token_address'] not in order: order.append(p['token_address'])
+    for p in POS[w['address']]:
+        if p['token_address'] not in order: order.append(p['token_address'])
 tid={a:f"t{i+1}" for i,a in enumerate(order)}
 # ---- wallets
 P=[w['points'] for w in main]; lo,hi=math.log(min(P)),math.log(max(P))
@@ -52,12 +74,13 @@ for i,w in enumerate(main):
     x,y=pos[i]
     ee.append(dict(id=f"w{i+1}",a=short(w['address']),full=w['address'],s=s_,c=c,win=round(w['best_multiple'],1),pnl=pnl,ae=fdv,risk=risk,
         early=sum(1 for p in w['positions'] if p['hours_after_launch']<=6),age=f"{w['tx_count']:,} TRADES",cat="MEMES · "+NETL.get(w['chain'],w['chain'].upper()),net=w['chain'],x=x,y=y))
-    for p in w['positions']:
-        if p['token_address'] not in tid: continue
-        al=round(100*p['bought_usd']/max(1,tot_b),1)
-        rc=round(clamp(p['holding_usd']/max(1,p['holding_usd']+p['realized_usd']),0.15,1),2)
-        d=-round((NOW-p['first_buy_ts'])/86400,1)
-        ne.append([f"w{i+1}",tid[p['token_address']],al,rc,d,round((p['multiple']-1)*100,1),round(p['hours_after_launch'],2),p['first_buy_ts'],i])
+    PS=POS[w['address']]; totv=sum(p['value'] for p in PS)
+    for p in PS:
+        al=round(100*p['value']/totv,1) if totv>0 else 0.0
+        rc=1.0 if p['held'] else 0.15
+        d=-round((NOW-p['first'])/86400,1)
+        ch=round((p['mult']-1)*100,1) if p['mult'] else round(TOK[p['token_address']].get('change_24h_pct',0),1)
+        ne.append([f"w{i+1}",tid[p['token_address']],al,rc,d,ch,round(p['hl'],2),p['first'],i,p['value']])
 # ---- tokens: score = soma ponderada do score das wallets que seguram (regra do projeto)
 re_w=[.35,.2,.2,.15,.1]
 te=[]
@@ -72,7 +95,7 @@ for a in order:
     s_=round(sum(c*w for c,w in zip(comp,re_w)),1)
     sig='BULLISH' if holdshare>=0.6 else 'ACCUMULATING' if holdshare>=0.35 else 'DISTRIBUTING'
     sym='$'+(T['symbol'].upper() if T['symbol'].isascii() else T['symbol'])
-    te.append(dict(id=tid[a],sym=sym,full=a,chain=T['chain'],s=s_,nw=0,net=round(sum(main[x[8]]['positions'][[pp['token_address'] for pp in main[x[8]]['positions']].index(a)]['holding_usd'] for x in L)),
+    te.append(dict(id=tid[a],sym=sym,full=a,chain=T['chain'],s=s_,nw=0,net=round(sum(x[9] for x in L)),
         risk='HIGH' if liq<50_000 else 'MEDIUM' if liq<250_000 else 'LOW',liq=round(liq),sig=sig,c=round(min(.95,.4+.06*n),2),
         last="",lastTs=max(x[7] for x in L),cl=None,px=px,x=0,y=0,comp=comp))
 tot=sum(t['s']*len([1 for x in ne if x[1]==t['id']]) for t in te) or 1
