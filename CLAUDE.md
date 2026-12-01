@@ -102,6 +102,14 @@
 - [ ] **Voz neural nas respostas** (código pronto em `api/tts.js`): o dono coloca na Vercel → Settings → Environment Variables **`AZURE_SPEECH_KEY`** + **`AZURE_SPEECH_REGION`** (as gravações da Mandy estão no formato padrão das vozes neurais da Microsoft: 24 kHz, 48 kbps) **ou** **`OPENAI_API_KEY`**. Opcional `TTS_VOICE` para escolher a voz mais parecida com as gravações (Azure padrão `en-US-AvaMultilingualNeural`; OpenAI padrão `nova`). Depois de salvar, fazer um novo deploy. Sem chave, responde 503 e o site usa a voz do navegador.
 - Frases com gravação (150 MP3 em `assets/vo/`, chave = hash FNV do texto) continuam tocando a voz original. Código: `scripts/mandy_voice.py` (aplicado pelo `build_site.py`).
 
+### Fase D5: rádio (feito em 01/12/2026)
+- [x] Widget "‹ RADIO · ESTAÇÃO ›" na barra de cima (no celular vira uma faixa abaixo do menu). 5 estações geradas ao vivo pelo navegador, sem arquivos e sem direitos autorais: **NEXORA FM** (a original, 66 BPM), **LO-FI BEATS** (78), **SYNTHWAVE** (100), **DEEP AMBIENT** (56), **BOOM BAP** (90). Transição suave e estação lembrada no navegador. Código: `scripts/radio.py`.
+
+### Fase J: página de músicas estilo Def Jam (FUTURO, pedido do dono)
+- [ ] Uma página/tela de **configurações de música** inspirada no menu de músicas do Def Jam (PS2): lista de faixas/estações, a faixa tocando agora em destaque, botões para pular, escolher e ligar/desligar faixas da rotação.
+- [ ] Mostrar "tocando agora" com nome da faixa ao trocar de música (como no jogo).
+- [ ] Possível ampliar com faixas reais (só com licença: royalty-free/CC0 ou músicas próprias), além das estações geradas.
+
 ### Fase H: tirar o que ainda é demonstração
 - [ ] Gráfico **Accumulation Timeline** (barras aleatórias) → acumulação real por dia
 - [ ] Linhas pequenas de histórico (aleatórias) → histórico real

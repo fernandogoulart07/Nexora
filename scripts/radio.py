@@ -1,0 +1,38 @@
+"""Rádio do Nexora: troca de estação da música de fundo (gerada ao vivo no navegador, sem arquivos).
+
+Estações: NEXORA FM (a original), LO-FI BEATS, SYNTHWAVE, DEEP AMBIENT, BOOM BAP.
+Widget "‹ RADIO · ESTAÇÃO ›" na barra superior, ao lado de MUSIC. Lembra a última estação no navegador.
+Aplicado pelo scripts/build_site.py. Idempotente.
+"""
+MARK = '/*nx-radio*/'
+
+CSS = (MARK + '#nxradio{gap:2px;padding:0 4px}#nxradio .nxr-b{background:none;border:0;color:inherit;font:inherit;font-size:18px;line-height:1;'
+       'padding:6px 8px;cursor:pointer;opacity:.75;transition:opacity .2s,transform .2s}#nxradio .nxr-b:hover,#nxradio .nxr-b:focus-visible'
+       '{opacity:1;outline:none;transform:scale(1.15)}#nxradio .nxr-n{display:flex;align-items:center;gap:8px;min-width:10.8em;justify-content:center;'
+       'white-space:nowrap}#nxradio .nxr-n small{font-size:.72em;letter-spacing:.24em;opacity:.6}#nxradio.flash .nxr-n b{animation:nxrf .9s ease}'
+       '@keyframes nxrf{0%{opacity:0;letter-spacing:.45em}100%{opacity:1}}'
+       '#nxradio{pointer-events:auto}#nxradio.mob{display:flex;width:100%;margin-top:12px;height:40px;justify-content:space-between;padding:0 6px;font-size:12px}'
+       '#nxradio.mob .nxr-n{min-width:0;font-size:12px}#nxradio.mob .nxr-b{font-size:20px;padding:6px 12px}')
+
+HTML = ('<div class="tbtn" id="nxradio" role="group" aria-label="Radio station"><button type="button" class="nxr-b" data-d="-1" '
+        'aria-label="Previous station">‹</button><span class="nxr-n"><small>RADIO</small><b id="nxrname">NEXORA FM</b></span>'
+        '<button type="button" class="nxr-b" data-d="1" aria-label="Next station">›</button></div> ')
+
+JS = (MARK + r'''const NXR={i:0,st:[]};function nxF(m){return 440*2**((m-69)/12)}function nxTone(type,f,t,dur,g,o){o=o||{};const c=we.ctx,x=c.createOscillator(),G=c.createGain();x.type=type;x.frequency.setValueAtTime(f,t);o.to&&x.frequency.exponentialRampToValueAtTime(o.to,t+(o.tt||dur));let nd=x;if(o.lp){const F=c.createBiquadFilter();F.type="lowpass";F.frequency.setValueAtTime(o.lp,t);o.lp2&&F.frequency.exponentialRampToValueAtTime(o.lp2,t+dur);F.Q.value=o.q||.8;x.connect(F);nd=F}const a=o.a||.005;G.gain.setValueAtTime(1e-4,t);G.gain.exponentialRampToValueAtTime(g,t+a);if(o.sus){G.gain.setValueAtTime(g,t+Math.max(a,dur-.1));G.gain.exponentialRampToValueAtTime(1e-4,t+dur+.5)}else G.gain.exponentialRampToValueAtTime(1e-4,t+dur);nd.connect(G);G.connect(xe.bus);o.rv&&G.connect(xe.rv);o.dl&&G.connect(xe.dl);x.start(t);x.stop(t+dur+.6)}function nxNoise(t,dur,g,type,f,q,o){o=o||{};if(!we.nb)return;const c=we.ctx,s=c.createBufferSource(),F=c.createBiquadFilter(),G=c.createGain();s.buffer=we.nb;F.type=type;F.frequency.value=f;F.Q.value=q||.8;G.gain.setValueAtTime(g,t);G.gain.exponentialRampToValueAtTime(1e-4,t+dur);s.connect(F).connect(G);G.connect(xe.bus);o.rv&&G.connect(xe.rv);s.start(t,Math.random()*1.4);s.stop(t+dur+.05)}function nxChord(N,t,dur,g,type,o){N.forEach(m=>nxTone(type||"triangle",nxF(m),t,dur,g,o))}const NXD={kick:(t,g=.34)=>nxTone("sine",150,t,.45,g,{to:42,tt:.22,a:.002}),snare:(t,g=.13)=>{nxNoise(t,.2,g,"bandpass",1900,.7,{rv:1});nxTone("triangle",185,t,.12,g*.6)},hat:(t,g=.035)=>nxNoise(t,.045,g,"highpass",7800,.7),ohat:(t,g=.03)=>nxNoise(t,.25,g,"highpass",6800,.7),clap:(t,g=.09)=>{[0,.011,.023].forEach(q=>nxNoise(t+q,.09,g,"bandpass",1300,1.1,{rv:1}))},crackle:t=>nxNoise(t,.012,.012,"highpass",3200,.6)};NXR.st=[{n:"NEXORA FM",e:null,sw:1.1,f:null},{n:"LO-FI BEATS",e:60/78/4,sw:1.2,f:(s,t)=>{const bar=s>>4,b=s%16,C=[[62,65,69,72,76],[55,59,62,65,69],[60,64,67,71,74],[57,60,64,67,72]][bar%4],R=[50,43,48,45][bar%4];if(b===0){nxChord(C,t,3,.016,"sine",{a:.04,sus:1,rv:1});nxChord(C.slice(0,3).map(m=>m+12),t,2.6,.006,"triangle",{a:.06,sus:1})}if(b===0||b===10)nxTone("sine",nxF(R-12),t,.55,.2,{a:.01});if(b===0||b===7||b===10)NXD.kick(t,.3);if(b===4||b===12)NXD.snare(t,.11);if(b%2===0)NXD.hat(t,b%4?.022:.032);Math.random()<.25&&NXD.crackle(t);b===14&&Math.random()<.5&&nxTone("sine",nxF(C[4]+12),t,.5,.02,{rv:1,dl:1})}},{n:"SYNTHWAVE",e:60/100/4,sw:1,f:(s,t)=>{const bar=s>>4,b=s%16,R=[57,53,48,55][bar%4],C=(bar%4===0?[0,3,7]:[0,4,7]).map(x=>R+x);b%2===0&&nxTone("sawtooth",nxF(R-24),t,.17,.06,{lp:900,lp2:300});nxTone("square",nxF(C[b%3]+12+(b%6>2?12:0)),t,.11,.012,{lp:2600,dl:1});b===0&&nxChord(C.map(m=>m+12),t,3.6,.008,"sawtooth",{a:.3,sus:1,lp:1800,rv:1});b%4===0&&NXD.kick(t,.32);(b===4||b===12)&&NXD.snare(t,.14);b%4===2&&NXD.ohat(t,.025)}},{n:"DEEP AMBIENT",e:60/56/4,sw:1,f:(s,t)=>{const b=s%32,C=[[50,57,62,66,69],[47,54,59,62,66],[43,50,55,59,62],[45,52,57,61,64]][(s>>5)%4];if(b===0){nxChord(C,t,9,.011,"sine",{a:2.4,sus:1,rv:1});nxChord(C.slice(1,4).map(m=>m+12),t+1.2,8,.005,"triangle",{a:3,sus:1,rv:1})}b%4===0&&Math.random()<.22&&nxTone("sine",nxF(C[Math.random()*5|0]+24),t,2.4,.014,{rv:1,dl:1,a:.01});b===16&&nxNoise(t,4,.006,"bandpass",500,.5,{rv:1})}},{n:"BOOM BAP",e:60/90/4,sw:1.14,f:(s,t)=>{const bar=s>>4,b=s%16,R=[48,53,44,43][bar%4],C=[[60,63,67],[60,65,68],[60,63,68],[59,62,67]][bar%4];(b===0||b===6)&&nxChord(C,t,.45,.02,"triangle",{a:.004});b===8&&bar%2&&nxChord(C.map(m=>m+12),t,.3,.012,"triangle");[0,3,8,11].includes(b)&&nxTone("sine",nxF(R-12),t,.42,.22,{a:.01,lp:500});(b===0||b===7||(b===8&&bar%2===0))&&NXD.kick(t,.36);(b===4||b===12)&&(NXD.snare(t,.15),NXD.clap(t,.05));b%2===0&&NXD.hat(t,b%4===2?.04:.025);b===15&&Math.random()<.4&&NXD.hat(t,.02)}}];try{const v=parseInt(localStorage.getItem("nx_radio"),10);v>=0&&v<NXR.st.length&&(NXR.i=v)}catch(e){}function nxRName(){const el=X("#nxrname");el&&(el.textContent=NXR.st[NXR.i].n)}function nxRadio(dir){try{n()}catch(e){}if(!we.ctx)return;NXR.i=(NXR.i+dir+NXR.st.length)%NXR.st.length;try{localStorage.setItem("nx_radio",NXR.i)}catch(e){}nxRName();const w=X("#nxradio");w&&(w.classList.remove("flash"),void w.offsetWidth,w.classList.add("flash"));if(!we.on){const sb=X("#snd");sb&&sb.click()}if(!xe.on){const mb=X("#mus");mb&&mb.click();return}const c=we.ctx;if(xe.run&&xe.g){xe.g.gain.cancelScheduledValues(c.currentTime);xe.g.gain.setTargetAtTime(1e-4,c.currentTime,.12);setTimeout(()=>{xe.step=0;xe.t=c.currentTime+.08;xe.g.gain.setTargetAtTime(Ht.spk?.2:.55,c.currentTime,.6)},380)}else d()}(function(){const w=document.getElementById("nxradio");if(!w)return;w.addEventListener("click",ev=>{const b=ev.target.closest("[data-d]");b&&(ev.stopPropagation(),nxRadio(+b.dataset.d))});nxRName();const mq=matchMedia("(max-width:860px)"),home=w.parentNode,place=()=>{const nav=document.querySelector("#hud nav");if(mq.matches&&nav){nav.after(w);w.classList.add("mob")}else if(w.parentNode!==home){home.insertBefore(w,document.getElementById("mus"));w.classList.remove("mob")}};place();mq.addEventListener?mq.addEventListener("change",place):mq.addListener(place)})();''')
+
+
+def apply(html: str) -> str:
+    if MARK in html:
+        return html
+    def once(old, new):
+        nonlocal html
+        if html.count(old) != 1:
+            raise SystemExit(f'radio: ponto de inserção não encontrado/ambíguo: {old[:70]}')
+        html = html.replace(old, new)
+    once('</style>', CSS + '</style>')
+    once('<button class="tbtn" id="mus"', HTML + '<button class="tbtn" id="mus"')
+    once('function P(e,t,n=!0,a){', JS + 'function P(e,t,n=!0,a){')
+    # o agendador da música usa a estação escolhida (ritmo, swing e instrumentos)
+    once('function c(){const e=we.ctx;for(;xe.t<e.currentTime+.3;)r(xe.step,xe.t),xe.step++,xe.t+=Ee*(xe.step%2?1.1:.9)}',
+         'function c(){const e=we.ctx,S=NXR.st[NXR.i]||NXR.st[0],T=S.e||Ee,W=S.sw||1.1;for(;xe.t<e.currentTime+.3;)(S.f?S.f(xe.step,xe.t):r(xe.step,xe.t)),xe.step++,xe.t+=T*(xe.step%2?W:2-W)}')
+    return html
