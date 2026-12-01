@@ -15,10 +15,10 @@
 
 | Item | Situação |
 |---|---|
-| Site | Raiz do repositório (`index.html`, `assets/`, `og.jpg`): v0.5.2 com os **dados de demonstração originais** (10 wallets e 5 tokens fictícios, marcados "DEMO DATA"). Estático, sem servidor. Os dados ficam embutidos no `index.html` (listas `ee`, `te`, `ne`). |
-| Wallets reais | **Nenhuma no momento.** As 50 wallets, a reserva e as 210 cabalas encontradas antes eram todas da BNB e foram removidas. |
+| Site | Raiz do repositório (`index.html`, `assets/`, `og.jpg`): v0.5.2 com **50 wallets reais da Elysium** (snapshot de 01/12/2026), os tokens que elas negociaram e os botões da Mandy. Estático, sem servidor. Os dados ficam embutidos no `index.html` (listas `ee`, `te`, `ne`), gerados por `scripts/build_site.py`. |
+| Wallets reais | `data/nexora_wallets.json`: 50 wallets da **Elysium**, sem cabala, a partir de 24.000 trades públicos (80 pools). `data/nexora_cabals.json`: 92 grupos (1.246 wallets). `data/nexora_reserve.json`: reserva para a rotação. Robinhood e Base foram coletadas mas ainda não entraram. |
 | Repositório GitHub | `fernandogoulart07/nexora`, branch `main`, publicado pela Vercel a cada push |
-| Próximo passo | Encontrar as 50 wallets nas redes que ficaram (Base, Ethereum, Robinhood, Elysium e Solana, com foco em EVM). Depende da chave do provedor de dados (seção 2). |
+| Próximo passo | Ligar o servidor (seção 2) para atualizar em tempo real; tokens do Top 50 por saldo atual (Fase G). |
 
 ---
 
@@ -73,8 +73,12 @@
 - [ ] Cada grupo mostra o tipo, o token, o tamanho, o padrão, os totais e a lista de membros
 - [ ] O detector de cabalas roda de novo a cada atualização de dados
 
-### Fase G: tokens
-- [ ] Trocar a seção de tokens por um **Top 100**, montado com os tokens que as 50 wallets estão segurando, ordenado por **assimetria** (seção 4)
+### Fase G: tokens (fazer quando o servidor estiver ligado; pedido do dono em 01/12/2026)
+- [ ] Os tokens do site vêm **das wallets do Top 50**: o que elas estão **segurando agora** (saldo atual), **sem poeira** (posição abaixo de US$ 20 não conta).
+- [ ] Em cada token: **quantas das 50 wallets estão ligadas nele**.
+- [ ] Em cada wallet: **quantos tokens estão ligados nela** (só posições acima de US$ 20).
+- [ ] Ordenar os tokens por **assimetria** (seção 4), formando um **Top 100**.
+- Até lá, o site mostra os tokens que aparecem nos trades das 50 wallets (do snapshot), sem esforço extra nessa parte.
 - [ ] Você manda o **CA** no chat → eu adiciono o token
 - [ ] O score do token é calculado pelas wallets que estão segurando ele (seção 4)
 

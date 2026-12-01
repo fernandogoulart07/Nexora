@@ -51,7 +51,7 @@ for i,w in enumerate(main):
     fdv=w['entry_fdv_usd'];risk='HIGH' if fdv<300_000 else 'MEDIUM' if fdv<2_000_000 else 'LOW'
     x,y=pos[i]
     ee.append(dict(id=f"w{i+1}",a=short(w['address']),full=w['address'],s=s_,c=c,win=round(w['best_multiple'],1),pnl=pnl,ae=fdv,risk=risk,
-        early=sum(1 for p in w['positions'] if p['hours_after_launch']<=6),age=f"{w['tx_count']:,} TRADES",cat="MEMES · "+NETL.get(w['chain'],w['chain'].upper()),x=x,y=y))
+        early=sum(1 for p in w['positions'] if p['hours_after_launch']<=6),age=f"{w['tx_count']:,} TRADES",cat="MEMES · "+NETL.get(w['chain'],w['chain'].upper()),net=w['chain'],x=x,y=y))
     for p in w['positions']:
         if p['token_address'] not in tid: continue
         al=round(100*p['bought_usd']/max(1,tot_b),1)
@@ -145,6 +145,9 @@ rep('DEMO DATA','SNAPSHOT DATA','all')
 rep('<td class="n">+${((e.s-74)/28).toFixed(2)}</td>','<td class="n">+${e.c.toFixed(2)}</td>')
 rep('pe=e=>"$"+(e<.01?e.toFixed(5)','pe=e=>"$"+(e<1e-4?e.toPrecision(3):e<.01?e.toFixed(5)')
 rep('<td class="n">${J(o)}</td><td><span class="pill ${i}">${s}</span></td>','<td class="n">${J(e.ch)}</td><td><span class="pill ${i}">${s}</span></td>')
+sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
+import mandy_links
+s=mandy_links.apply(s)
 open(OUT,'w').write(s)
 print('ok wallets',len(ee),'tokens',len(te),[ (t['sym'],t['s'],t['sig']) for t in te])
 print('scores',ee[0]['s'],ee[-1]['s'])

@@ -1,0 +1,1281 @@
+cabal_id,tipo,rede,token,tamanho,principal,address,points,mult_mediano
+CABALA-001,multi-token + single-token-bundle + synchronized-entry,elysium,BOUND,73,SIM,0x4273d21a9185f6c109c8a41df6160f6a656bd64e,3.21,1.25
+CABALA-001,multi-token + single-token-bundle + synchronized-entry,elysium,BOUND,73,,0xc58fc630819a4b12d51bf77a929cf8370b8720ee,2.86,1.25
+CABALA-001,multi-token + single-token-bundle + synchronized-entry,elysium,BOUND,73,,0x5fe52be8a8eae8c39b9b104fe6fe19f715e1a96d,2.39,1.25
+CABALA-001,multi-token + single-token-bundle + synchronized-entry,elysium,BOUND,73,,0x09dbda697be27829b9e0bbcaed6b950b328c97a8,2.38,1.25
+CABALA-001,multi-token + single-token-bundle + synchronized-entry,elysium,BOUND,73,,0x7ffa19a1a3ddfaa4af01a8909aeef9aafc186c70,2.34,1.25
+CABALA-001,multi-token + single-token-bundle + synchronized-entry,elysium,BOUND,73,,0x9adfb1155fa7d58de3b5fcb3ddeb82d28d78ba2e,2.31,1.25
+CABALA-001,multi-token + single-token-bundle + synchronized-entry,elysium,BOUND,73,,0x2f793bf62b488763216c5fe4070e6211ec6432fc,2.3,1.25
+CABALA-001,multi-token + single-token-bundle + synchronized-entry,elysium,BOUND,73,,0x5105bd73257ce9628ac0a42ae8c693b4ae05961c,2.28,1.25
+CABALA-001,multi-token + single-token-bundle + synchronized-entry,elysium,BOUND,73,,0xe4a5f9dadcb5f2ff9a6265b1c3f10fc27b39bff7,2.27,1.25
+CABALA-001,multi-token + single-token-bundle + synchronized-entry,elysium,BOUND,73,,0x9cb7baa622742d12fac23657a155999aafd25532,2.18,1.25
+CABALA-001,multi-token + single-token-bundle + synchronized-entry,elysium,BOUND,73,,0x73f7b82fee151c36882ae94e16a1ab037940d7f3,2.02,1.25
+CABALA-001,multi-token + single-token-bundle + synchronized-entry,elysium,BOUND,73,,0x466cac01ab7b5f090a5fa12b73a107386425f6d3,2.02,1.25
+CABALA-001,multi-token + single-token-bundle + synchronized-entry,elysium,BOUND,73,,0x0b60442b34f0f612eb7b95a213c23623f13da7be,1.9,1.25
+CABALA-001,multi-token + single-token-bundle + synchronized-entry,elysium,BOUND,73,,0x23f339c51d147ad3712ca1772faad30e41717418,1.86,1.25
+CABALA-001,multi-token + single-token-bundle + synchronized-entry,elysium,BOUND,73,,0x991ffe1ad2441d56c8c5e74753f02ef4d7639f39,1.86,1.25
+CABALA-001,multi-token + single-token-bundle + synchronized-entry,elysium,BOUND,73,,0xeefb158a6a0a9e86d8c8e98532f0760be20852dc,1.71,1.25
+CABALA-001,multi-token + single-token-bundle + synchronized-entry,elysium,BOUND,73,,0x2fcb0671e7d997d306479dba60a1d54edbb14a15,1.66,1.25
+CABALA-001,multi-token + single-token-bundle + synchronized-entry,elysium,BOUND,73,,0xf87244444d796aa9bdde464e7b8e902fd4a30543,1.63,1.25
+CABALA-001,multi-token + single-token-bundle + synchronized-entry,elysium,BOUND,73,,0xa1a8f0532be5660db871298ca1700fa148b1438a,1.58,1.25
+CABALA-001,multi-token + single-token-bundle + synchronized-entry,elysium,BOUND,73,,0x64bf3df655e67873880aa9fc4af4a68259c9ee7f,1.57,1.25
+CABALA-001,multi-token + single-token-bundle + synchronized-entry,elysium,BOUND,73,,0xa44d55118975e4a9f4f5071c652559671da448d6,1.49,1.25
+CABALA-001,multi-token + single-token-bundle + synchronized-entry,elysium,BOUND,73,,0x3585a64e599fdd56df9290d08198b2ade56b85e9,1.47,1.25
+CABALA-001,multi-token + single-token-bundle + synchronized-entry,elysium,BOUND,73,,0xf1d7d426e9f6ec80ef7aefdfbd43cc913e2435ff,1.43,1.25
+CABALA-001,multi-token + single-token-bundle + synchronized-entry,elysium,BOUND,73,,0xdcc37aa40a3468a3852d1bd0580790850d6c5f97,1.36,1.25
+CABALA-001,multi-token + single-token-bundle + synchronized-entry,elysium,BOUND,73,,0xf36749ba428fd1939398b02aec669b0e565decdb,1.26,1.25
+CABALA-001,multi-token + single-token-bundle + synchronized-entry,elysium,BOUND,73,,0x1628b9fe5c97495ceb189dd272d1f440359b36a4,1.23,1.25
+CABALA-001,multi-token + single-token-bundle + synchronized-entry,elysium,BOUND,73,,0xac01870df5d0fa299c8fe94e529df0086b91227a,1.22,1.25
+CABALA-001,multi-token + single-token-bundle + synchronized-entry,elysium,BOUND,73,,0x2428ef16cab715b8c34e4a62842b0f79dc9092ca,1.17,1.25
+CABALA-001,multi-token + single-token-bundle + synchronized-entry,elysium,BOUND,73,,0xc131b5875e6fb6500e115978d2133262615155d5,1.17,1.25
+CABALA-001,multi-token + single-token-bundle + synchronized-entry,elysium,BOUND,73,,0x8edc54a1a694b570ec855ccecd2ffe1f406dcd2d,1.11,1.25
+CABALA-001,multi-token + single-token-bundle + synchronized-entry,elysium,BOUND,73,,0xc2f0ca28f558851f28ead6bfae844deef30f935c,0.96,1.25
+CABALA-001,multi-token + single-token-bundle + synchronized-entry,elysium,BOUND,73,,0x658ac88088639a1caa6986da28dab9cf8aa06c1a,0.89,1.25
+CABALA-001,multi-token + single-token-bundle + synchronized-entry,elysium,BOUND,73,,0x0fb6a3a67d5c233e883928ac40556df62708fcf9,0.81,1.25
+CABALA-001,multi-token + single-token-bundle + synchronized-entry,elysium,BOUND,73,,0xb066f49a7ffc19dd01db3808a18709f7da95b06c,0.77,1.25
+CABALA-001,multi-token + single-token-bundle + synchronized-entry,elysium,BOUND,73,,0x4dca53f27f145c6b9bd63efe28d72a6b16842165,0.76,1.25
+CABALA-001,multi-token + single-token-bundle + synchronized-entry,elysium,BOUND,73,,0x19ce38a67fb29cfd2e54a7225d0f3a5e0a104478,0.71,1.25
+CABALA-001,multi-token + single-token-bundle + synchronized-entry,elysium,BOUND,73,,0xec4779c262019187707d71806eec246382921cdd,0.71,1.25
+CABALA-001,multi-token + single-token-bundle + synchronized-entry,elysium,BOUND,73,,0xba0c871f4bb808fb1c934a241bd41bbbfd8afb22,0.71,1.25
+CABALA-001,multi-token + single-token-bundle + synchronized-entry,elysium,BOUND,73,,0x064890f3b87bc33be1a42b5b1b26bfb65468038b,0.67,1.25
+CABALA-001,multi-token + single-token-bundle + synchronized-entry,elysium,BOUND,73,,0x50a5b5997f987fb63a48f2d0405f5debcc9ba25e,0.66,1.25
+CABALA-001,multi-token + single-token-bundle + synchronized-entry,elysium,BOUND,73,,0x0080521b19978ad31d5c66c2de90e0133fed85c1,0.65,1.25
+CABALA-001,multi-token + single-token-bundle + synchronized-entry,elysium,BOUND,73,,0xca745b764973b1399108379d2e0f496840cbfbe2,0.58,1.25
+CABALA-001,multi-token + single-token-bundle + synchronized-entry,elysium,BOUND,73,,0x91ecc971d7cdbc5c33f2a674d6b539fbb66df176,0.56,1.25
+CABALA-001,multi-token + single-token-bundle + synchronized-entry,elysium,BOUND,73,,0xd7516156b4ec5a9e812baa031f011e76cb0d1844,0.51,1.25
+CABALA-001,multi-token + single-token-bundle + synchronized-entry,elysium,BOUND,73,,0xf3c484e00a5918338d6166c46d65ef3e33194336,0.46,1.25
+CABALA-001,multi-token + single-token-bundle + synchronized-entry,elysium,BOUND,73,,0xc72bf62dbef7c42a97263afccd8226584e1621eb,0.41,1.25
+CABALA-001,multi-token + single-token-bundle + synchronized-entry,elysium,BOUND,73,,0x6f5b264afaa4ad2eb775ad31d7987e297788e75d,0.39,1.25
+CABALA-001,multi-token + single-token-bundle + synchronized-entry,elysium,BOUND,73,,0xd25c0dcd8c3c43a0c2def55900eed464d68b4c12,0.35,1.25
+CABALA-001,multi-token + single-token-bundle + synchronized-entry,elysium,BOUND,73,,0x8595180ca584c61e2208ad28a0d61c0122962863,0.33,1.25
+CABALA-001,multi-token + single-token-bundle + synchronized-entry,elysium,BOUND,73,,0x3118ffa107858082b714583c39e8b45c0c8150c9,0.27,1.25
+CABALA-001,multi-token + single-token-bundle + synchronized-entry,elysium,BOUND,73,,0x6db95fdfdc12164ef44270679a9c9320515115ad,0.27,1.25
+CABALA-001,multi-token + single-token-bundle + synchronized-entry,elysium,BOUND,73,,0x4ed4c6fc968b5585cc4a910571cb68641798a97a,0.26,1.25
+CABALA-001,multi-token + single-token-bundle + synchronized-entry,elysium,BOUND,73,,0x13a12510ef3af7c9135f8cda20cdaa4dfeb91c9d,0.24,1.25
+CABALA-001,multi-token + single-token-bundle + synchronized-entry,elysium,BOUND,73,,0xa3a8c27362ebd8d3b8278679f75c4c84f3115784,0.21,1.25
+CABALA-001,multi-token + single-token-bundle + synchronized-entry,elysium,BOUND,73,,0x4abaf250748ba6c88991850e4b9f50dd0a7fcc76,0.16,1.25
+CABALA-001,multi-token + single-token-bundle + synchronized-entry,elysium,BOUND,73,,0x4599ed7603faa6c047d6dc2f1b9468dc9d7955b2,0.14,1.25
+CABALA-001,multi-token + single-token-bundle + synchronized-entry,elysium,BOUND,73,,0xcb1f5c05c123407cbab600732b8078819039c96e,0.13,1.25
+CABALA-001,multi-token + single-token-bundle + synchronized-entry,elysium,BOUND,73,,0x26e0326075789b3a232ed10bb35bc67145ecde2c,0.1,1.25
+CABALA-001,multi-token + single-token-bundle + synchronized-entry,elysium,BOUND,73,,0x75eddeecd06a09877e3ca4e729699a15cfdb0f53,0.04,1.25
+CABALA-001,multi-token + single-token-bundle + synchronized-entry,elysium,BOUND,73,,0x336e77e0c76ed2e61e183a99958399aa56dd5192,0.01,1.25
+CABALA-001,multi-token + single-token-bundle + synchronized-entry,elysium,BOUND,73,,0xa2eb6be3bde7e99a8e68e6252e006ced620ff02f,0.0,1.25
+CABALA-001,multi-token + single-token-bundle + synchronized-entry,elysium,BOUND,73,,0xdf6f7cba4ca0f0776f79891819b2fc8ca1642b0a,-0.02,1.25
+CABALA-001,multi-token + single-token-bundle + synchronized-entry,elysium,BOUND,73,,0x135796df0020f7b1766bb22613e5c7fed05bf523,-0.02,1.25
+CABALA-001,multi-token + single-token-bundle + synchronized-entry,elysium,BOUND,73,,0x6a305d9c886c8dcd726e0f9c1d7106632c4f6cfa,-0.02,1.25
+CABALA-001,multi-token + single-token-bundle + synchronized-entry,elysium,BOUND,73,,0xb2765578fa26d477b4533e3cbf1b66851df7aae2,-0.05,1.25
+CABALA-001,multi-token + single-token-bundle + synchronized-entry,elysium,BOUND,73,,0xf38a23f48f419f6082881f11ef5fc72736b0846f,-0.05,1.25
+CABALA-001,multi-token + single-token-bundle + synchronized-entry,elysium,BOUND,73,,0x31c8705463a022a747b88e06e19d27ef39c71a5d,-0.08,1.25
+CABALA-001,multi-token + single-token-bundle + synchronized-entry,elysium,BOUND,73,,0xb5ee2d7d04ae3972a628eebcc9fee642e2b2f492,-0.08,1.25
+CABALA-001,multi-token + single-token-bundle + synchronized-entry,elysium,BOUND,73,,0x0a309e2defe8fea41c9f03743a399a43f6478fec,-0.08,1.25
+CABALA-001,multi-token + single-token-bundle + synchronized-entry,elysium,BOUND,73,,0x6ec31cdf62cdb17456a2de35ea9d4897cc248bff,-0.12,1.25
+CABALA-001,multi-token + single-token-bundle + synchronized-entry,elysium,BOUND,73,,0xd26e52395f1ae899eb20041a08bc5fa2d2586d62,-0.12,1.25
+CABALA-001,multi-token + single-token-bundle + synchronized-entry,elysium,BOUND,73,,0xa918c176f85b704d35ac365ecde03ce76ccd11dd,-0.15,1.25
+CABALA-001,multi-token + single-token-bundle + synchronized-entry,elysium,BOUND,73,,0x6dafaba50e604e906b52050414d5bedda866e5dc,-0.21,1.25
+CABALA-002,same-pattern + single-token-bundle + synchronized-entry,elysium,MARKETS,51,SIM,0x4f1f88232bae3187bfa4d7b568e4961b9cc4603b,1.88,1.2
+CABALA-002,same-pattern + single-token-bundle + synchronized-entry,elysium,MARKETS,51,,0x54de33badf832e45828e2e7476f1a545d56b6390,1.61,1.2
+CABALA-002,same-pattern + single-token-bundle + synchronized-entry,elysium,MARKETS,51,,0x1d91fa63f6550f3a769929aec3c44cca5462e919,1.54,1.2
+CABALA-002,same-pattern + single-token-bundle + synchronized-entry,elysium,MARKETS,51,,0x2ecf836ed12fe50b4fa6fea0bfd14d404b7f37db,1.52,1.2
+CABALA-002,same-pattern + single-token-bundle + synchronized-entry,elysium,MARKETS,51,,0x49dc7fef3afe03bd772895c7f55531662991d6c3,1.47,1.2
+CABALA-002,same-pattern + single-token-bundle + synchronized-entry,elysium,MARKETS,51,,0x75eb4152fd0c338f055c1f3b93754e3f740c4392,1.35,1.2
+CABALA-002,same-pattern + single-token-bundle + synchronized-entry,elysium,MARKETS,51,,0x553e9e692ffb223363f9bc4a840b10aafdbeb0e8,1.33,1.2
+CABALA-002,same-pattern + single-token-bundle + synchronized-entry,elysium,MARKETS,51,,0x852f9c36b89b3352e0cfb3b612ac094c8177c62d,1.31,1.2
+CABALA-002,same-pattern + single-token-bundle + synchronized-entry,elysium,MARKETS,51,,0xde4248e8e4f4813bab06805b7c26f60637b84195,1.31,1.2
+CABALA-002,same-pattern + single-token-bundle + synchronized-entry,elysium,MARKETS,51,,0xc1dc3a01feee6fa363be8702f3f6282cff501760,1.25,1.2
+CABALA-002,same-pattern + single-token-bundle + synchronized-entry,elysium,MARKETS,51,,0x6c13c806c55a74c186cda407f38cbd5ae6294a36,1.09,1.2
+CABALA-002,same-pattern + single-token-bundle + synchronized-entry,elysium,MARKETS,51,,0xd5f4f372f659e9260a86a721592165861a8b5535,1.06,1.2
+CABALA-002,same-pattern + single-token-bundle + synchronized-entry,elysium,MARKETS,51,,0xf2c90578c2c461e051f0a259173e95435a528aef,1.02,1.2
+CABALA-002,same-pattern + single-token-bundle + synchronized-entry,elysium,MARKETS,51,,0x3fb40cfc13fb5103e1090c0d9c2f1b122a37361f,0.99,1.2
+CABALA-002,same-pattern + single-token-bundle + synchronized-entry,elysium,MARKETS,51,,0xace05f60c67b467ddac718efe9bd4e17d920a2b3,0.96,1.2
+CABALA-002,same-pattern + single-token-bundle + synchronized-entry,elysium,MARKETS,51,,0x44e734f3a168fc1a0ec08980a2b17db1911b01de,0.9,1.2
+CABALA-002,same-pattern + single-token-bundle + synchronized-entry,elysium,MARKETS,51,,0xfc840817bc46f9008305e6b80d419c8a16ece2b7,0.9,1.2
+CABALA-002,same-pattern + single-token-bundle + synchronized-entry,elysium,MARKETS,51,,0x654235c13fb10c7c72a5be6b01c53ce85483a4ee,0.9,1.2
+CABALA-002,same-pattern + single-token-bundle + synchronized-entry,elysium,MARKETS,51,,0x5281dc5d3ae501e430ee2193d6ea1706a14aaa9e,0.86,1.2
+CABALA-002,same-pattern + single-token-bundle + synchronized-entry,elysium,MARKETS,51,,0xbbd0a49910bea75fc4d81b4b03ebaef20c6d99f7,0.84,1.2
+CABALA-002,same-pattern + single-token-bundle + synchronized-entry,elysium,MARKETS,51,,0xfd441e8f0c61e5ddf0a49f616d15b5d5a948a29d,0.83,1.2
+CABALA-002,same-pattern + single-token-bundle + synchronized-entry,elysium,MARKETS,51,,0xfde8fd7b3d971538309a2fd5a9ec37e571a4a666,0.83,1.2
+CABALA-002,same-pattern + single-token-bundle + synchronized-entry,elysium,MARKETS,51,,0x49929006ed0e0f63d51290dab5c9a5a62fd16a28,0.72,1.2
+CABALA-002,same-pattern + single-token-bundle + synchronized-entry,elysium,MARKETS,51,,0xfcaf1126042081697cb0ae800bf2e166054b9950,0.71,1.2
+CABALA-002,same-pattern + single-token-bundle + synchronized-entry,elysium,MARKETS,51,,0x4c392e322d644f085e8ea4ca36e68d2e8bf694cd,0.68,1.2
+CABALA-002,same-pattern + single-token-bundle + synchronized-entry,elysium,MARKETS,51,,0xf8b04d4ea3f548f703d4d8be9f37863269a36756,0.68,1.2
+CABALA-002,same-pattern + single-token-bundle + synchronized-entry,elysium,MARKETS,51,,0x2a0d16380aefe8c98c353eecea975aba404769ba,0.66,1.2
+CABALA-002,same-pattern + single-token-bundle + synchronized-entry,elysium,MARKETS,51,,0x150b38964f7a6b1ced8d4588ca20be9fa88381c7,0.64,1.2
+CABALA-002,same-pattern + single-token-bundle + synchronized-entry,elysium,MARKETS,51,,0x31ec14bfc5d94f4eb2fafd6c1512aecef4a6b252,0.62,1.2
+CABALA-002,same-pattern + single-token-bundle + synchronized-entry,elysium,MARKETS,51,,0xeefb191ecdd20dc3b146b20a72c57fe980296cda,0.6,1.2
+CABALA-002,same-pattern + single-token-bundle + synchronized-entry,elysium,MARKETS,51,,0x87394095659b84a01efc17e2e8ee0dfcdc88f164,0.54,1.2
+CABALA-002,same-pattern + single-token-bundle + synchronized-entry,elysium,MARKETS,51,,0x39df6ff4dd8d68749b0760119dd34f5cb308049c,0.52,1.2
+CABALA-002,same-pattern + single-token-bundle + synchronized-entry,elysium,MARKETS,51,,0x1b9039e874f63e15d6d19f6cbec597c6ca89f92e,0.47,1.2
+CABALA-002,same-pattern + single-token-bundle + synchronized-entry,elysium,MARKETS,51,,0xc718584e0fdb616df098ab6e93aa9b070e9982b0,0.43,1.2
+CABALA-002,same-pattern + single-token-bundle + synchronized-entry,elysium,MARKETS,51,,0xbc660abcaba89c144674be63c4bde4af50aa157c,0.4,1.2
+CABALA-002,same-pattern + single-token-bundle + synchronized-entry,elysium,MARKETS,51,,0x1a040fa2e52138f7ac5b4f662d2791cda8d784a6,0.4,1.2
+CABALA-002,same-pattern + single-token-bundle + synchronized-entry,elysium,MARKETS,51,,0xbb7a8babc7d6736269c18d910e3da35339121ee4,0.4,1.2
+CABALA-002,same-pattern + single-token-bundle + synchronized-entry,elysium,MARKETS,51,,0x36e610115ebffccea537c18e77ea34fe033471ba,0.4,1.2
+CABALA-002,same-pattern + single-token-bundle + synchronized-entry,elysium,MARKETS,51,,0x9915bd05e5fbde9a0e5b1a76b5e861896806e56c,0.39,1.2
+CABALA-002,same-pattern + single-token-bundle + synchronized-entry,elysium,MARKETS,51,,0xa2e2be2b776c6e0573d7520924b39d585028b150,0.25,1.2
+CABALA-002,same-pattern + single-token-bundle + synchronized-entry,elysium,MARKETS,51,,0xf3169afbe64e50a1121d875386fed117cddcade9,0.22,1.2
+CABALA-002,same-pattern + single-token-bundle + synchronized-entry,elysium,MARKETS,51,,0x5c850b7a86fab6340ab9174ad123f5b039419111,0.04,1.2
+CABALA-002,same-pattern + single-token-bundle + synchronized-entry,elysium,MARKETS,51,,0xed869fbd65e857ac54cca322c88fcc98eeb499f0,0.02,1.2
+CABALA-002,same-pattern + single-token-bundle + synchronized-entry,elysium,MARKETS,51,,0xb814b64ade7e387553ba5498a0a8ee78026861b0,-0.0,1.2
+CABALA-002,same-pattern + single-token-bundle + synchronized-entry,elysium,MARKETS,51,,0x5c11ca25eea45c170a0626c0982e1fb502bef3cc,-0.0,1.2
+CABALA-002,same-pattern + single-token-bundle + synchronized-entry,elysium,MARKETS,51,,0xb7a302cf53fc620456f33cfb770b727e4aa64476,-0.01,1.2
+CABALA-002,same-pattern + single-token-bundle + synchronized-entry,elysium,MARKETS,51,,0x74b8d75786755bf5949ab848a14a30321da69bae,-0.02,1.2
+CABALA-002,same-pattern + single-token-bundle + synchronized-entry,elysium,MARKETS,51,,0x0c209cd79a61f2f4af5a4e1730380f7b8111c665,-0.03,1.2
+CABALA-002,same-pattern + single-token-bundle + synchronized-entry,elysium,MARKETS,51,,0x7af12cfa656a5ac5c99890f931a943d83926cc66,-0.04,1.2
+CABALA-002,same-pattern + single-token-bundle + synchronized-entry,elysium,MARKETS,51,,0x3b8f0918b9282e8a13d34679a6f28976fec82730,-0.09,1.2
+CABALA-002,same-pattern + single-token-bundle + synchronized-entry,elysium,MARKETS,51,,0x95ae85e282809c0b4c941532b2a563681522a436,-0.09,1.2
+CABALA-003,multi-token + same-pattern + single-token-bundle + synchronized-entry,elysium,"CEDENT, CLU, GENE, GENESYS, MATRIX, MIST, MONTRA, PI, SHIFT",114,SIM,0x96bbd8ff9983817d7df6132f0ef7d473631ff896,3.59,1.1
+CABALA-003,multi-token + same-pattern + single-token-bundle + synchronized-entry,elysium,"CEDENT, CLU, GENE, GENESYS, MATRIX, MIST, MONTRA, PI, SHIFT",114,,0x9ac402d7ecc5b60b2b5d469d0346291d4056eb13,1.25,1.1
+CABALA-003,multi-token + same-pattern + single-token-bundle + synchronized-entry,elysium,"CEDENT, CLU, GENE, GENESYS, MATRIX, MIST, MONTRA, PI, SHIFT",114,,0x97c3a7a6d55511adcbb489e760ad45cd24f3a7f8,1.18,1.1
+CABALA-003,multi-token + same-pattern + single-token-bundle + synchronized-entry,elysium,"CEDENT, CLU, GENE, GENESYS, MATRIX, MIST, MONTRA, PI, SHIFT",114,,0x241b364e55e0eaad38525e4634b7215ce4d9a011,1.15,1.1
+CABALA-003,multi-token + same-pattern + single-token-bundle + synchronized-entry,elysium,"CEDENT, CLU, GENE, GENESYS, MATRIX, MIST, MONTRA, PI, SHIFT",114,,0x9ae0a7cd80112451ee827ebbd76a782ab628d2e5,0.95,1.1
+CABALA-003,multi-token + same-pattern + single-token-bundle + synchronized-entry,elysium,"CEDENT, CLU, GENE, GENESYS, MATRIX, MIST, MONTRA, PI, SHIFT",114,,0xdeb594c3fd33d25ddb42e2c05d30a63a1dbf825b,0.92,1.1
+CABALA-003,multi-token + same-pattern + single-token-bundle + synchronized-entry,elysium,"CEDENT, CLU, GENE, GENESYS, MATRIX, MIST, MONTRA, PI, SHIFT",114,,0x9be539f09aaca6d615a665120bf8ae5934b3608c,0.92,1.1
+CABALA-003,multi-token + same-pattern + single-token-bundle + synchronized-entry,elysium,"CEDENT, CLU, GENE, GENESYS, MATRIX, MIST, MONTRA, PI, SHIFT",114,,0xa19aeebee130dc6d05281834d6a5e835def5b41a,0.92,1.1
+CABALA-003,multi-token + same-pattern + single-token-bundle + synchronized-entry,elysium,"CEDENT, CLU, GENE, GENESYS, MATRIX, MIST, MONTRA, PI, SHIFT",114,,0xf54c64ef34d219f891b3f96a4b0a40c72f7ab26a,0.89,1.1
+CABALA-003,multi-token + same-pattern + single-token-bundle + synchronized-entry,elysium,"CEDENT, CLU, GENE, GENESYS, MATRIX, MIST, MONTRA, PI, SHIFT",114,,0x9c6719d6544b7888ef37c91f30d08fc4d5ee266c,0.87,1.1
+CABALA-003,multi-token + same-pattern + single-token-bundle + synchronized-entry,elysium,"CEDENT, CLU, GENE, GENESYS, MATRIX, MIST, MONTRA, PI, SHIFT",114,,0xda2818f6d8e8ecec3551c68275d93a1ec430c508,0.8,1.1
+CABALA-003,multi-token + same-pattern + single-token-bundle + synchronized-entry,elysium,"CEDENT, CLU, GENE, GENESYS, MATRIX, MIST, MONTRA, PI, SHIFT",114,,0xb435ef5518ae944f9a69d2e3ad909ae0b4126e39,0.77,1.1
+CABALA-003,multi-token + same-pattern + single-token-bundle + synchronized-entry,elysium,"CEDENT, CLU, GENE, GENESYS, MATRIX, MIST, MONTRA, PI, SHIFT",114,,0xae3b418293a75269d49be3a38dfaa92d654d209a,0.76,1.1
+CABALA-003,multi-token + same-pattern + single-token-bundle + synchronized-entry,elysium,"CEDENT, CLU, GENE, GENESYS, MATRIX, MIST, MONTRA, PI, SHIFT",114,,0xabdac6888fc9ab056c7308802de3d760dbebe67b,0.75,1.1
+CABALA-003,multi-token + same-pattern + single-token-bundle + synchronized-entry,elysium,"CEDENT, CLU, GENE, GENESYS, MATRIX, MIST, MONTRA, PI, SHIFT",114,,0xb31a3edb396170c8a881a9516f7516fd0169dd72,0.74,1.1
+CABALA-003,multi-token + same-pattern + single-token-bundle + synchronized-entry,elysium,"CEDENT, CLU, GENE, GENESYS, MATRIX, MIST, MONTRA, PI, SHIFT",114,,0xade0c9821e1c375549af99567563c6761d324a25,0.71,1.1
+CABALA-003,multi-token + same-pattern + single-token-bundle + synchronized-entry,elysium,"CEDENT, CLU, GENE, GENESYS, MATRIX, MIST, MONTRA, PI, SHIFT",114,,0x93c28cc5a6d3a6647a45651bd543a463796031c8,0.63,1.1
+CABALA-003,multi-token + same-pattern + single-token-bundle + synchronized-entry,elysium,"CEDENT, CLU, GENE, GENESYS, MATRIX, MIST, MONTRA, PI, SHIFT",114,,0x5d658cc6dad45dab4af9651101e314bca7c1f2ab,0.61,1.1
+CABALA-003,multi-token + same-pattern + single-token-bundle + synchronized-entry,elysium,"CEDENT, CLU, GENE, GENESYS, MATRIX, MIST, MONTRA, PI, SHIFT",114,,0xc13565b2cc3ce0a986bdd3e47852552c0d5656cc,0.6,1.1
+CABALA-003,multi-token + same-pattern + single-token-bundle + synchronized-entry,elysium,"CEDENT, CLU, GENE, GENESYS, MATRIX, MIST, MONTRA, PI, SHIFT",114,,0x92c4122bd83d57daa9fb2286cfbf98cca3c2c232,0.6,1.1
+CABALA-003,multi-token + same-pattern + single-token-bundle + synchronized-entry,elysium,"CEDENT, CLU, GENE, GENESYS, MATRIX, MIST, MONTRA, PI, SHIFT",114,,0x3de1914a65a66274d78c0e2805a4f4f3934e50a7,0.58,1.1
+CABALA-003,multi-token + same-pattern + single-token-bundle + synchronized-entry,elysium,"CEDENT, CLU, GENE, GENESYS, MATRIX, MIST, MONTRA, PI, SHIFT",114,,0x8e6357bd9fd65a4d09d3b2abe52d841899f6f992,0.57,1.1
+CABALA-003,multi-token + same-pattern + single-token-bundle + synchronized-entry,elysium,"CEDENT, CLU, GENE, GENESYS, MATRIX, MIST, MONTRA, PI, SHIFT",114,,0xd906c45ca67eb61d7b377955292099f5315f720e,0.57,1.1
+CABALA-003,multi-token + same-pattern + single-token-bundle + synchronized-entry,elysium,"CEDENT, CLU, GENE, GENESYS, MATRIX, MIST, MONTRA, PI, SHIFT",114,,0x9376e2e535b4056622055012bea0bd8a9fecc013,0.56,1.1
+CABALA-003,multi-token + same-pattern + single-token-bundle + synchronized-entry,elysium,"CEDENT, CLU, GENE, GENESYS, MATRIX, MIST, MONTRA, PI, SHIFT",114,,0xba0fa68cf99b4140ac06b16c220f185238b7fb73,0.52,1.1
+CABALA-003,multi-token + same-pattern + single-token-bundle + synchronized-entry,elysium,"CEDENT, CLU, GENE, GENESYS, MATRIX, MIST, MONTRA, PI, SHIFT",114,,0x91c778894edf3db5babd46ab8f04b8e1154748be,0.52,1.1
+CABALA-003,multi-token + same-pattern + single-token-bundle + synchronized-entry,elysium,"CEDENT, CLU, GENE, GENESYS, MATRIX, MIST, MONTRA, PI, SHIFT",114,,0xebe17d4520eeaef526e39822c10a5db730f72e44,0.51,1.1
+CABALA-003,multi-token + same-pattern + single-token-bundle + synchronized-entry,elysium,"CEDENT, CLU, GENE, GENESYS, MATRIX, MIST, MONTRA, PI, SHIFT",114,,0x1f6e5fc8d849d6173925dd125930c36a49115aad,0.51,1.1
+CABALA-003,multi-token + same-pattern + single-token-bundle + synchronized-entry,elysium,"CEDENT, CLU, GENE, GENESYS, MATRIX, MIST, MONTRA, PI, SHIFT",114,,0x922d3a74a506ada23ec7073f142aa42bc68b72bd,0.51,1.1
+CABALA-003,multi-token + same-pattern + single-token-bundle + synchronized-entry,elysium,"CEDENT, CLU, GENE, GENESYS, MATRIX, MIST, MONTRA, PI, SHIFT",114,,0x93c4fa0c15de40f9a6c2712f2e6b6200d8fd0f01,0.5,1.1
+CABALA-003,multi-token + same-pattern + single-token-bundle + synchronized-entry,elysium,"CEDENT, CLU, GENE, GENESYS, MATRIX, MIST, MONTRA, PI, SHIFT",114,,0x90865c4115625d013ebcefd1916345a8de70474f,0.5,1.1
+CABALA-003,multi-token + same-pattern + single-token-bundle + synchronized-entry,elysium,"CEDENT, CLU, GENE, GENESYS, MATRIX, MIST, MONTRA, PI, SHIFT",114,,0xa85cd8428c33fda06794bb764efa3b2f91e6101d,0.49,1.1
+CABALA-003,multi-token + same-pattern + single-token-bundle + synchronized-entry,elysium,"CEDENT, CLU, GENE, GENESYS, MATRIX, MIST, MONTRA, PI, SHIFT",114,,0xa2036514a9b35256f0c8070d89475c424d701293,0.48,1.1
+CABALA-003,multi-token + same-pattern + single-token-bundle + synchronized-entry,elysium,"CEDENT, CLU, GENE, GENESYS, MATRIX, MIST, MONTRA, PI, SHIFT",114,,0xe16158b7265cdad53b9760934e59597d3c0747cd,0.46,1.1
+CABALA-003,multi-token + same-pattern + single-token-bundle + synchronized-entry,elysium,"CEDENT, CLU, GENE, GENESYS, MATRIX, MIST, MONTRA, PI, SHIFT",114,,0x8b00cce7cacd9602595045957e7f11185175c30a,0.46,1.1
+CABALA-003,multi-token + same-pattern + single-token-bundle + synchronized-entry,elysium,"CEDENT, CLU, GENE, GENESYS, MATRIX, MIST, MONTRA, PI, SHIFT",114,,0xea913519ae26abf267decbc04284fe34ef436012,0.45,1.1
+CABALA-003,multi-token + same-pattern + single-token-bundle + synchronized-entry,elysium,"CEDENT, CLU, GENE, GENESYS, MATRIX, MIST, MONTRA, PI, SHIFT",114,,0xe79d156339e22d22328681b96561f518b517d4db,0.45,1.1
+CABALA-003,multi-token + same-pattern + single-token-bundle + synchronized-entry,elysium,"CEDENT, CLU, GENE, GENESYS, MATRIX, MIST, MONTRA, PI, SHIFT",114,,0xe65b4096fe2131e3844ec7c34a7618026a26a6eb,0.45,1.1
+CABALA-003,multi-token + same-pattern + single-token-bundle + synchronized-entry,elysium,"CEDENT, CLU, GENE, GENESYS, MATRIX, MIST, MONTRA, PI, SHIFT",114,,0xfaa21efee73547ad0dc23cae6cbc57c7f5dcca5f,0.45,1.1
+CABALA-003,multi-token + same-pattern + single-token-bundle + synchronized-entry,elysium,"CEDENT, CLU, GENE, GENESYS, MATRIX, MIST, MONTRA, PI, SHIFT",114,,0xebde0cce7b8368a6c111d44494555a27e2404a2a,0.45,1.1
+CABALA-003,multi-token + same-pattern + single-token-bundle + synchronized-entry,elysium,"CEDENT, CLU, GENE, GENESYS, MATRIX, MIST, MONTRA, PI, SHIFT",114,,0xc7cbaa9c2ddecb4da7be4338bbb8d6b9167735cb,0.43,1.1
+CABALA-003,multi-token + same-pattern + single-token-bundle + synchronized-entry,elysium,"CEDENT, CLU, GENE, GENESYS, MATRIX, MIST, MONTRA, PI, SHIFT",114,,0xf90b4bb5e6e6466b82a1ead3b6fbede3dd412ff5,0.42,1.1
+CABALA-003,multi-token + same-pattern + single-token-bundle + synchronized-entry,elysium,"CEDENT, CLU, GENE, GENESYS, MATRIX, MIST, MONTRA, PI, SHIFT",114,,0xd3d4b5212d2f997587c60a9842549a981b466300,0.42,1.1
+CABALA-003,multi-token + same-pattern + single-token-bundle + synchronized-entry,elysium,"CEDENT, CLU, GENE, GENESYS, MATRIX, MIST, MONTRA, PI, SHIFT",114,,0x881cca80596915be6c952c0af3f392fbe14b7c55,0.42,1.1
+CABALA-003,multi-token + same-pattern + single-token-bundle + synchronized-entry,elysium,"CEDENT, CLU, GENE, GENESYS, MATRIX, MIST, MONTRA, PI, SHIFT",114,,0xdfb0e9884e409b9a524cfb564755767b4fde3ff4,0.41,1.1
+CABALA-003,multi-token + same-pattern + single-token-bundle + synchronized-entry,elysium,"CEDENT, CLU, GENE, GENESYS, MATRIX, MIST, MONTRA, PI, SHIFT",114,,0xdc75a168ee8e5fe88e9e5d7d4ccbc861e6fa0ed5,0.39,1.1
+CABALA-003,multi-token + same-pattern + single-token-bundle + synchronized-entry,elysium,"CEDENT, CLU, GENE, GENESYS, MATRIX, MIST, MONTRA, PI, SHIFT",114,,0x868717553fb38ce8f46769118894b10b1ddddd27,0.38,1.1
+CABALA-003,multi-token + same-pattern + single-token-bundle + synchronized-entry,elysium,"CEDENT, CLU, GENE, GENESYS, MATRIX, MIST, MONTRA, PI, SHIFT",114,,0xdb55d90b6b2d908c5a1a58d8349cef6ac42ee598,0.38,1.1
+CABALA-003,multi-token + same-pattern + single-token-bundle + synchronized-entry,elysium,"CEDENT, CLU, GENE, GENESYS, MATRIX, MIST, MONTRA, PI, SHIFT",114,,0xd6d25e464f94ccb0d81617b0ad2454735a58dcee,0.38,1.1
+CABALA-003,multi-token + same-pattern + single-token-bundle + synchronized-entry,elysium,"CEDENT, CLU, GENE, GENESYS, MATRIX, MIST, MONTRA, PI, SHIFT",114,,0xd3e7a98d0abc751fd52c7b9d55ca2367b2ec371d,0.38,1.1
+CABALA-003,multi-token + same-pattern + single-token-bundle + synchronized-entry,elysium,"CEDENT, CLU, GENE, GENESYS, MATRIX, MIST, MONTRA, PI, SHIFT",114,,0xfb8280e3aea787a577e3faa8fbce00f315083979,0.37,1.1
+CABALA-003,multi-token + same-pattern + single-token-bundle + synchronized-entry,elysium,"CEDENT, CLU, GENE, GENESYS, MATRIX, MIST, MONTRA, PI, SHIFT",114,,0xeb6acdbe87e429c33148e42166dd7b8c6d4133f9,0.36,1.1
+CABALA-003,multi-token + same-pattern + single-token-bundle + synchronized-entry,elysium,"CEDENT, CLU, GENE, GENESYS, MATRIX, MIST, MONTRA, PI, SHIFT",114,,0xd5c1c9e9707ebf3e63b95e6696827af32c00d890,0.36,1.1
+CABALA-003,multi-token + same-pattern + single-token-bundle + synchronized-entry,elysium,"CEDENT, CLU, GENE, GENESYS, MATRIX, MIST, MONTRA, PI, SHIFT",114,,0x8651c2dd9d67cc969f9187214e1848ae93dafdfe,0.35,1.1
+CABALA-003,multi-token + same-pattern + single-token-bundle + synchronized-entry,elysium,"CEDENT, CLU, GENE, GENESYS, MATRIX, MIST, MONTRA, PI, SHIFT",114,,0xd1d74ca2b9833aadef4a70778253cdbac4bdf444,0.35,1.1
+CABALA-003,multi-token + same-pattern + single-token-bundle + synchronized-entry,elysium,"CEDENT, CLU, GENE, GENESYS, MATRIX, MIST, MONTRA, PI, SHIFT",114,,0xd25ffef4db0d0b125853d2e54dca999dadd88fda,0.35,1.1
+CABALA-003,multi-token + same-pattern + single-token-bundle + synchronized-entry,elysium,"CEDENT, CLU, GENE, GENESYS, MATRIX, MIST, MONTRA, PI, SHIFT",114,,0x56422498efdf8619d2f07f0e238766446beddad2,0.35,1.1
+CABALA-003,multi-token + same-pattern + single-token-bundle + synchronized-entry,elysium,"CEDENT, CLU, GENE, GENESYS, MATRIX, MIST, MONTRA, PI, SHIFT",114,,0x045cc77a6cadf0b2f000fb78524fa56fe755ab34,0.34,1.1
+CABALA-003,multi-token + same-pattern + single-token-bundle + synchronized-entry,elysium,"CEDENT, CLU, GENE, GENESYS, MATRIX, MIST, MONTRA, PI, SHIFT",114,,0xb4f05d07dbb87f2bbbdab1f85d937842f4646cab,0.34,1.1
+CABALA-003,multi-token + same-pattern + single-token-bundle + synchronized-entry,elysium,"CEDENT, CLU, GENE, GENESYS, MATRIX, MIST, MONTRA, PI, SHIFT",114,,0xc16f65b92bc7a4105b1cbcc1c12a2a2b73abc96e,0.34,1.1
+CABALA-003,multi-token + same-pattern + single-token-bundle + synchronized-entry,elysium,"CEDENT, CLU, GENE, GENESYS, MATRIX, MIST, MONTRA, PI, SHIFT",114,,0x1b78cd2947427f968670a79ee07b930c5e76685b,0.29,1.1
+CABALA-003,multi-token + same-pattern + single-token-bundle + synchronized-entry,elysium,"CEDENT, CLU, GENE, GENESYS, MATRIX, MIST, MONTRA, PI, SHIFT",114,,0xc680e02de85b712d08c64848fae539a256d7175a,0.28,1.1
+CABALA-003,multi-token + same-pattern + single-token-bundle + synchronized-entry,elysium,"CEDENT, CLU, GENE, GENESYS, MATRIX, MIST, MONTRA, PI, SHIFT",114,,0xe93eb3cff980ccf7d042318643c953919e4180d7,0.26,1.1
+CABALA-003,multi-token + same-pattern + single-token-bundle + synchronized-entry,elysium,"CEDENT, CLU, GENE, GENESYS, MATRIX, MIST, MONTRA, PI, SHIFT",114,,0x7be8ca26b2abaaa65084618206bd3c8bd96a2a83,0.25,1.1
+CABALA-003,multi-token + same-pattern + single-token-bundle + synchronized-entry,elysium,"CEDENT, CLU, GENE, GENESYS, MATRIX, MIST, MONTRA, PI, SHIFT",114,,0xc576d3eaf8e3e00869fa8067071681eecad8350b,0.25,1.1
+CABALA-003,multi-token + same-pattern + single-token-bundle + synchronized-entry,elysium,"CEDENT, CLU, GENE, GENESYS, MATRIX, MIST, MONTRA, PI, SHIFT",114,,0xbe7ee3190b9667a4b564efa01d95a28cdf373c81,0.25,1.1
+CABALA-003,multi-token + same-pattern + single-token-bundle + synchronized-entry,elysium,"CEDENT, CLU, GENE, GENESYS, MATRIX, MIST, MONTRA, PI, SHIFT",114,,0x5295b2dbce1daa99b9905ea67dae44dafc01da8d,0.23,1.1
+CABALA-003,multi-token + same-pattern + single-token-bundle + synchronized-entry,elysium,"CEDENT, CLU, GENE, GENESYS, MATRIX, MIST, MONTRA, PI, SHIFT",114,,0xc22d9ae745b9deb77c67452ad0b1ccd740e44d9d,0.23,1.1
+CABALA-003,multi-token + same-pattern + single-token-bundle + synchronized-entry,elysium,"CEDENT, CLU, GENE, GENESYS, MATRIX, MIST, MONTRA, PI, SHIFT",114,,0x86a15cf16adf6357dcc89a8047c96d1026941e41,0.23,1.1
+CABALA-003,multi-token + same-pattern + single-token-bundle + synchronized-entry,elysium,"CEDENT, CLU, GENE, GENESYS, MATRIX, MIST, MONTRA, PI, SHIFT",114,,0xdb831de96e46f54d843c5d9118a471545ab8daa4,0.22,1.1
+CABALA-003,multi-token + same-pattern + single-token-bundle + synchronized-entry,elysium,"CEDENT, CLU, GENE, GENESYS, MATRIX, MIST, MONTRA, PI, SHIFT",114,,0x30ede96936f8f5cea4e896aefe132af2bdd77991,0.21,1.1
+CABALA-003,multi-token + same-pattern + single-token-bundle + synchronized-entry,elysium,"CEDENT, CLU, GENE, GENESYS, MATRIX, MIST, MONTRA, PI, SHIFT",114,,0x87ae9a8745e2aa482fc86f20de7f37b51a97ffca,0.21,1.1
+CABALA-003,multi-token + same-pattern + single-token-bundle + synchronized-entry,elysium,"CEDENT, CLU, GENE, GENESYS, MATRIX, MIST, MONTRA, PI, SHIFT",114,,0x7a5f6b6a33d20ef8f933ce109c5466acf9c21b00,0.2,1.1
+CABALA-003,multi-token + same-pattern + single-token-bundle + synchronized-entry,elysium,"CEDENT, CLU, GENE, GENESYS, MATRIX, MIST, MONTRA, PI, SHIFT",114,,0x56458971132910e45d228284568ac9218f9c1ce1,0.2,1.1
+CABALA-003,multi-token + same-pattern + single-token-bundle + synchronized-entry,elysium,"CEDENT, CLU, GENE, GENESYS, MATRIX, MIST, MONTRA, PI, SHIFT",114,,0x5a986336ba993260274c14dbc61435d6198a2ec0,0.19,1.1
+CABALA-003,multi-token + same-pattern + single-token-bundle + synchronized-entry,elysium,"CEDENT, CLU, GENE, GENESYS, MATRIX, MIST, MONTRA, PI, SHIFT",114,,0x8122f593f5556f8ec3b0e2b6262fe17870a950e1,0.18,1.1
+CABALA-003,multi-token + same-pattern + single-token-bundle + synchronized-entry,elysium,"CEDENT, CLU, GENE, GENESYS, MATRIX, MIST, MONTRA, PI, SHIFT",114,,0x02aebaa90a653813fb16437732f66965f7dd9a01,0.17,1.1
+CABALA-003,multi-token + same-pattern + single-token-bundle + synchronized-entry,elysium,"CEDENT, CLU, GENE, GENESYS, MATRIX, MIST, MONTRA, PI, SHIFT",114,,0x290949bf047b5c654d1d46d888c808ceb8e1d060,0.17,1.1
+CABALA-003,multi-token + same-pattern + single-token-bundle + synchronized-entry,elysium,"CEDENT, CLU, GENE, GENESYS, MATRIX, MIST, MONTRA, PI, SHIFT",114,,0x0643f3c665a6374a3ce982aa1caba9074148518c,0.16,1.1
+CABALA-003,multi-token + same-pattern + single-token-bundle + synchronized-entry,elysium,"CEDENT, CLU, GENE, GENESYS, MATRIX, MIST, MONTRA, PI, SHIFT",114,,0x73976a95bc1746cd5b3c1fadd0ea35860693bedd,0.16,1.1
+CABALA-003,multi-token + same-pattern + single-token-bundle + synchronized-entry,elysium,"CEDENT, CLU, GENE, GENESYS, MATRIX, MIST, MONTRA, PI, SHIFT",114,,0x1d84d4070ca111abfa12470097a9a193a113d7fe,0.15,1.1
+CABALA-003,multi-token + same-pattern + single-token-bundle + synchronized-entry,elysium,"CEDENT, CLU, GENE, GENESYS, MATRIX, MIST, MONTRA, PI, SHIFT",114,,0xd6e4086aba3f940b393ca92fd99f23734f4b9806,0.15,1.1
+CABALA-003,multi-token + same-pattern + single-token-bundle + synchronized-entry,elysium,"CEDENT, CLU, GENE, GENESYS, MATRIX, MIST, MONTRA, PI, SHIFT",114,,0xcba4b61badf2f74948ff2115ffa2c2ce6c06ce7c,0.15,1.1
+CABALA-003,multi-token + same-pattern + single-token-bundle + synchronized-entry,elysium,"CEDENT, CLU, GENE, GENESYS, MATRIX, MIST, MONTRA, PI, SHIFT",114,,0x40f33e9c47a2f3883f6d5bbc52f034f258c1e50a,0.12,1.1
+CABALA-003,multi-token + same-pattern + single-token-bundle + synchronized-entry,elysium,"CEDENT, CLU, GENE, GENESYS, MATRIX, MIST, MONTRA, PI, SHIFT",114,,0x6ffe4fe2924fe1c2da533450fa7a310ca1b2ce5e,0.11,1.1
+CABALA-003,multi-token + same-pattern + single-token-bundle + synchronized-entry,elysium,"CEDENT, CLU, GENE, GENESYS, MATRIX, MIST, MONTRA, PI, SHIFT",114,,0x18490fc1e48a8c2a917b340fca8ddef5af0dd0fa,0.11,1.1
+CABALA-003,multi-token + same-pattern + single-token-bundle + synchronized-entry,elysium,"CEDENT, CLU, GENE, GENESYS, MATRIX, MIST, MONTRA, PI, SHIFT",114,,0x28194931f51a18b46994f390f24b0ca4e3442b7d,0.1,1.1
+CABALA-003,multi-token + same-pattern + single-token-bundle + synchronized-entry,elysium,"CEDENT, CLU, GENE, GENESYS, MATRIX, MIST, MONTRA, PI, SHIFT",114,,0x68634e035322376a824b69af143fb087ea214d55,0.08,1.1
+CABALA-003,multi-token + same-pattern + single-token-bundle + synchronized-entry,elysium,"CEDENT, CLU, GENE, GENESYS, MATRIX, MIST, MONTRA, PI, SHIFT",114,,0xaa29d5de54541009e012d89f7940ae1124000b51,0.08,1.1
+CABALA-003,multi-token + same-pattern + single-token-bundle + synchronized-entry,elysium,"CEDENT, CLU, GENE, GENESYS, MATRIX, MIST, MONTRA, PI, SHIFT",114,,0xe9f8afabc259e5880048096bd0e6cbf970560e3b,0.08,1.1
+CABALA-003,multi-token + same-pattern + single-token-bundle + synchronized-entry,elysium,"CEDENT, CLU, GENE, GENESYS, MATRIX, MIST, MONTRA, PI, SHIFT",114,,0xe3c0bd82df0cbc41dcfd273a92f0dccfe196d706,0.07,1.1
+CABALA-003,multi-token + same-pattern + single-token-bundle + synchronized-entry,elysium,"CEDENT, CLU, GENE, GENESYS, MATRIX, MIST, MONTRA, PI, SHIFT",114,,0xe3de9b9d624257367661246e8c05896f56f130e1,0.03,1.1
+CABALA-003,multi-token + same-pattern + single-token-bundle + synchronized-entry,elysium,"CEDENT, CLU, GENE, GENESYS, MATRIX, MIST, MONTRA, PI, SHIFT",114,,0x2c5d0aa1208dd3eb4414a72a2c8aa8be970b75c9,0.02,1.1
+CABALA-003,multi-token + same-pattern + single-token-bundle + synchronized-entry,elysium,"CEDENT, CLU, GENE, GENESYS, MATRIX, MIST, MONTRA, PI, SHIFT",114,,0xf557db3280444a99c34ba9214958a1df661cdc39,0.01,1.1
+CABALA-003,multi-token + same-pattern + single-token-bundle + synchronized-entry,elysium,"CEDENT, CLU, GENE, GENESYS, MATRIX, MIST, MONTRA, PI, SHIFT",114,,0x2f5eb3f35df41a6bfbd17faaf0130b3d4228759e,0.01,1.1
+CABALA-003,multi-token + same-pattern + single-token-bundle + synchronized-entry,elysium,"CEDENT, CLU, GENE, GENESYS, MATRIX, MIST, MONTRA, PI, SHIFT",114,,0x893abf0112217a131b5f03df26085ddc0ac91ec7,0.0,1.1
+CABALA-003,multi-token + same-pattern + single-token-bundle + synchronized-entry,elysium,"CEDENT, CLU, GENE, GENESYS, MATRIX, MIST, MONTRA, PI, SHIFT",114,,0x611731e5c0d454f3c5e361c8c7308e1c063f020a,0.0,1.1
+CABALA-003,multi-token + same-pattern + single-token-bundle + synchronized-entry,elysium,"CEDENT, CLU, GENE, GENESYS, MATRIX, MIST, MONTRA, PI, SHIFT",114,,0x36f987da605928f41b799231b22e53a0eda30f79,-0.0,1.1
+CABALA-003,multi-token + same-pattern + single-token-bundle + synchronized-entry,elysium,"CEDENT, CLU, GENE, GENESYS, MATRIX, MIST, MONTRA, PI, SHIFT",114,,0xf1fff1556e6e3551b02e42023751dbc6cf2ae33e,-0.01,1.1
+CABALA-003,multi-token + same-pattern + single-token-bundle + synchronized-entry,elysium,"CEDENT, CLU, GENE, GENESYS, MATRIX, MIST, MONTRA, PI, SHIFT",114,,0xc1d81315f2f3c022dd67a365b7268509c82df452,-0.01,1.1
+CABALA-003,multi-token + same-pattern + single-token-bundle + synchronized-entry,elysium,"CEDENT, CLU, GENE, GENESYS, MATRIX, MIST, MONTRA, PI, SHIFT",114,,0xdf3ceaeb11298a10d182a0f130d571fa0f45c797,-0.02,1.1
+CABALA-003,multi-token + same-pattern + single-token-bundle + synchronized-entry,elysium,"CEDENT, CLU, GENE, GENESYS, MATRIX, MIST, MONTRA, PI, SHIFT",114,,0x30ceffc65db513db01d28b066d9e247754c3b900,-0.02,1.1
+CABALA-003,multi-token + same-pattern + single-token-bundle + synchronized-entry,elysium,"CEDENT, CLU, GENE, GENESYS, MATRIX, MIST, MONTRA, PI, SHIFT",114,,0xeffa998eee2a51627a9c7e3297cf990cadead056,-0.04,1.1
+CABALA-003,multi-token + same-pattern + single-token-bundle + synchronized-entry,elysium,"CEDENT, CLU, GENE, GENESYS, MATRIX, MIST, MONTRA, PI, SHIFT",114,,0xec3ee17aa58a3b18e358ae29093a5f7a51e08b0e,-0.04,1.1
+CABALA-003,multi-token + same-pattern + single-token-bundle + synchronized-entry,elysium,"CEDENT, CLU, GENE, GENESYS, MATRIX, MIST, MONTRA, PI, SHIFT",114,,0x60f0aad014d647aaeef19786e5c4a73ad101db04,-0.05,1.1
+CABALA-003,multi-token + same-pattern + single-token-bundle + synchronized-entry,elysium,"CEDENT, CLU, GENE, GENESYS, MATRIX, MIST, MONTRA, PI, SHIFT",114,,0xbfbc73e6d3cf384f0d87a1eefdd207e49dc425eb,-0.08,1.1
+CABALA-003,multi-token + same-pattern + single-token-bundle + synchronized-entry,elysium,"CEDENT, CLU, GENE, GENESYS, MATRIX, MIST, MONTRA, PI, SHIFT",114,,0xd95dda2741ea19e9dccb6a365ef70c2a915aa67b,-0.09,1.1
+CABALA-003,multi-token + same-pattern + single-token-bundle + synchronized-entry,elysium,"CEDENT, CLU, GENE, GENESYS, MATRIX, MIST, MONTRA, PI, SHIFT",114,,0x1cefd355c59fec0419e8b78f4eaa768bf40c73e6,-0.11,1.1
+CABALA-003,multi-token + same-pattern + single-token-bundle + synchronized-entry,elysium,"CEDENT, CLU, GENE, GENESYS, MATRIX, MIST, MONTRA, PI, SHIFT",114,,0xf01071f4c40ba0c70c9765d819b5598285bd8465,-0.11,1.1
+CABALA-003,multi-token + same-pattern + single-token-bundle + synchronized-entry,elysium,"CEDENT, CLU, GENE, GENESYS, MATRIX, MIST, MONTRA, PI, SHIFT",114,,0x8a301f8974687874052da9f4f9394ff5434498b8,-0.12,1.1
+CABALA-003,multi-token + same-pattern + single-token-bundle + synchronized-entry,elysium,"CEDENT, CLU, GENE, GENESYS, MATRIX, MIST, MONTRA, PI, SHIFT",114,,0xb21f320d8f24d6d81276551cd2ac2e7d07248b6d,-0.13,1.1
+CABALA-003,multi-token + same-pattern + single-token-bundle + synchronized-entry,elysium,"CEDENT, CLU, GENE, GENESYS, MATRIX, MIST, MONTRA, PI, SHIFT",114,,0xf56445ab7f213d08214afeed897d4a59f449d24c,-0.13,1.1
+CABALA-003,multi-token + same-pattern + single-token-bundle + synchronized-entry,elysium,"CEDENT, CLU, GENE, GENESYS, MATRIX, MIST, MONTRA, PI, SHIFT",114,,0x51a89b8d7789befd497809549afb829d89888898,-0.2,1.1
+CABALA-003,multi-token + same-pattern + single-token-bundle + synchronized-entry,elysium,"CEDENT, CLU, GENE, GENESYS, MATRIX, MIST, MONTRA, PI, SHIFT",114,,0x16fce61298711f6909221d61267686cdee526588,-0.52,1.1
+CABALA-004,synchronized-entry,elysium,CEDENT,6,SIM,0xe047613d6af008ef069a4139be1ba5aa67a17455,11.41,6.83
+CABALA-004,synchronized-entry,elysium,CEDENT,6,,0x5f0b5a211d5cec4b7e2cca843beb4ad1bc1a72a1,6.71,6.83
+CABALA-004,synchronized-entry,elysium,CEDENT,6,,0xd5d78f657f0d417d2ac72fbbb046f92c860adf8a,6.24,6.83
+CABALA-004,synchronized-entry,elysium,CEDENT,6,,0x037b1522d133fb79dcf3257e718e7e326b6780d6,6.11,6.83
+CABALA-004,synchronized-entry,elysium,CEDENT,6,,0xdd087f821cbda6beea0ba5d98f5ec7db2cd65f90,0.73,6.83
+CABALA-004,synchronized-entry,elysium,CEDENT,6,,0x86b04f74e0b12e6008680cef0dd2c50f77452545,0.49,6.83
+CABALA-005,single-token-bundle + synchronized-entry,elysium,EINU,88,SIM,0xb879684baa65c02a7fa1a39ad068c287c8044d93,5.27,1.07
+CABALA-005,single-token-bundle + synchronized-entry,elysium,EINU,88,,0x4ebfc752c2536105cc5359d76ae6ef976839ebfd,4.77,1.07
+CABALA-005,single-token-bundle + synchronized-entry,elysium,EINU,88,,0x0ca6be90d4f72bcd2624c52f8c29bb7520f12a37,3.02,1.07
+CABALA-005,single-token-bundle + synchronized-entry,elysium,EINU,88,,0x2b6e59f08335b7ae8afb2281ff6359b7bd8cde52,2.87,1.07
+CABALA-005,single-token-bundle + synchronized-entry,elysium,EINU,88,,0x545ae28244d6c5e06437b783f19bb9685ed212c4,2.37,1.07
+CABALA-005,single-token-bundle + synchronized-entry,elysium,EINU,88,,0x8f19a206993d0071f327f6a8f7a8751301fb9f93,2.33,1.07
+CABALA-005,single-token-bundle + synchronized-entry,elysium,EINU,88,,0x26bbebfe09d3451d56f45fd92bb1014ba74a1bae,2.25,1.07
+CABALA-005,single-token-bundle + synchronized-entry,elysium,EINU,88,,0xf14d103688dd8f36148998a2a3a7b1570c88b58f,2.18,1.07
+CABALA-005,single-token-bundle + synchronized-entry,elysium,EINU,88,,0x91f40d6e279286707136e2ee27f6a8358f67d20b,2.05,1.07
+CABALA-005,single-token-bundle + synchronized-entry,elysium,EINU,88,,0x86dd8a5b7ceb55a7458b729e5c40e7bc70e43dfc,1.89,1.07
+CABALA-005,single-token-bundle + synchronized-entry,elysium,EINU,88,,0x7258abec1767df70a9dcee9b5c4adfcaded9cde4,1.76,1.07
+CABALA-005,single-token-bundle + synchronized-entry,elysium,EINU,88,,0xb499872263e588cd4c07b8664faca3fd452e333d,1.72,1.07
+CABALA-005,single-token-bundle + synchronized-entry,elysium,EINU,88,,0xdbae070062faa92ac635d8bc7d2856b93f29d935,1.53,1.07
+CABALA-005,single-token-bundle + synchronized-entry,elysium,EINU,88,,0xfe167490561449a8138ed5e7b062a9583ed14a43,1.46,1.07
+CABALA-005,single-token-bundle + synchronized-entry,elysium,EINU,88,,0xb3b95da3a62c182e80739a4e779df3d2757fc7b3,1.44,1.07
+CABALA-005,single-token-bundle + synchronized-entry,elysium,EINU,88,,0xb36f2315ab183996040dd45880f7037f81908f03,1.25,1.07
+CABALA-005,single-token-bundle + synchronized-entry,elysium,EINU,88,,0x957f9b349f92db4ccfa5e6c70bb7ec35ed336734,1.18,1.07
+CABALA-005,single-token-bundle + synchronized-entry,elysium,EINU,88,,0x6145e828f80d5911e167a8f001deb1ecd2709f08,1.13,1.07
+CABALA-005,single-token-bundle + synchronized-entry,elysium,EINU,88,,0xea8b7d4e05c69f30ad04ad18fe136324f4b879cd,1.02,1.07
+CABALA-005,single-token-bundle + synchronized-entry,elysium,EINU,88,,0x2bc49e45f18e620fb0e3a91e3a8f9f8631cdad1d,0.93,1.07
+CABALA-005,single-token-bundle + synchronized-entry,elysium,EINU,88,,0xdf85f1aa42c06b613817282fa6848c0e7c418524,0.92,1.07
+CABALA-005,single-token-bundle + synchronized-entry,elysium,EINU,88,,0x1a3ec17df2bd50ab5d40e0c36fd5587dfef6756b,0.79,1.07
+CABALA-005,single-token-bundle + synchronized-entry,elysium,EINU,88,,0xdc1adbf04ed4b306034d2ed96f192d0b6a3795c6,0.79,1.07
+CABALA-005,single-token-bundle + synchronized-entry,elysium,EINU,88,,0x17cbc596374f686059393f07ab6a17bbe4d80d78,0.79,1.07
+CABALA-005,single-token-bundle + synchronized-entry,elysium,EINU,88,,0xf5f4fd2c0b3a7b6b88cdb587c0fdfeaf4fc22a7a,0.75,1.07
+CABALA-005,single-token-bundle + synchronized-entry,elysium,EINU,88,,0x407e5ba27d4bf717b9b04bddec5f5e6a8ea3b89c,0.75,1.07
+CABALA-005,single-token-bundle + synchronized-entry,elysium,EINU,88,,0xac463176123aeb8ac1673ea0d4935bb354359f00,0.69,1.07
+CABALA-005,single-token-bundle + synchronized-entry,elysium,EINU,88,,0xc4b1c4564a8410a3dcafefc604460f4685570b45,0.68,1.07
+CABALA-005,single-token-bundle + synchronized-entry,elysium,EINU,88,,0x6d728850280af26987bf87d24ffaf609c0619724,0.63,1.07
+CABALA-005,single-token-bundle + synchronized-entry,elysium,EINU,88,,0x7e524abed2a90922e13c5b32f281cbb86b256c0d,0.63,1.07
+CABALA-005,single-token-bundle + synchronized-entry,elysium,EINU,88,,0x45e9d8383e126808dbb13a5ba97a321b7ee1a852,0.57,1.07
+CABALA-005,single-token-bundle + synchronized-entry,elysium,EINU,88,,0xe3c57a95bf132c6e7d5ef0df635514fd0a35195a,0.56,1.07
+CABALA-005,single-token-bundle + synchronized-entry,elysium,EINU,88,,0xce63a08d7dc8dcae19ef6551a1d39e0460c3b1a7,0.53,1.07
+CABALA-005,single-token-bundle + synchronized-entry,elysium,EINU,88,,0x5f715f68436100351d630ea3d0fa963245ff3a53,0.46,1.07
+CABALA-005,single-token-bundle + synchronized-entry,elysium,EINU,88,,0xac6aac83727cab86e093bee62c2dba1fc2020adb,0.41,1.07
+CABALA-005,single-token-bundle + synchronized-entry,elysium,EINU,88,,0x56945677b23097db57e3c1e8ce7fe9b9a3bcef4b,0.38,1.07
+CABALA-005,single-token-bundle + synchronized-entry,elysium,EINU,88,,0x2737d69ca247d4e85cbd3797d4ddad6134e532da,0.35,1.07
+CABALA-005,single-token-bundle + synchronized-entry,elysium,EINU,88,,0xc76ded6bd4666dc1778474c1da1d2d04223b1985,0.33,1.07
+CABALA-005,single-token-bundle + synchronized-entry,elysium,EINU,88,,0xfa4de9821f71fe5cf989f60853a64826d65565a6,0.32,1.07
+CABALA-005,single-token-bundle + synchronized-entry,elysium,EINU,88,,0xb37489e137fde94fb9d02a15e5d3d7ec58e2e941,0.27,1.07
+CABALA-005,single-token-bundle + synchronized-entry,elysium,EINU,88,,0xa8644736d8959ffbcb1c94051acc0bb2f4018392,0.24,1.07
+CABALA-005,single-token-bundle + synchronized-entry,elysium,EINU,88,,0x0d0a1de6252351c2403c00c642994dc4a838c366,0.23,1.07
+CABALA-005,single-token-bundle + synchronized-entry,elysium,EINU,88,,0x10476abfdf68ada0fd56a0b4cf4cfe13a92b062c,0.22,1.07
+CABALA-005,single-token-bundle + synchronized-entry,elysium,EINU,88,,0x9c4eb38b3290a0bf05dba34d71e3792b00b12dc7,0.22,1.07
+CABALA-005,single-token-bundle + synchronized-entry,elysium,EINU,88,,0x3414350606a1d29456854635a5a45f04183d4cb8,0.17,1.07
+CABALA-005,single-token-bundle + synchronized-entry,elysium,EINU,88,,0x26571dabbcdf8d429d8ebbef815ab2ba64858213,0.14,1.07
+CABALA-005,single-token-bundle + synchronized-entry,elysium,EINU,88,,0xed52fd88e81cce430ca91effbad9171594e8e2ee,0.14,1.07
+CABALA-005,single-token-bundle + synchronized-entry,elysium,EINU,88,,0x8b7f78213752d469909e0f33bb77760a46531327,0.1,1.07
+CABALA-005,single-token-bundle + synchronized-entry,elysium,EINU,88,,0xbeca00bf2cffa7b7877cbe8c6ff100d228717b3d,0.07,1.07
+CABALA-005,single-token-bundle + synchronized-entry,elysium,EINU,88,,0xe5ec8b61e09c19741e9133d79f554c910931dd94,0.0,1.07
+CABALA-005,single-token-bundle + synchronized-entry,elysium,EINU,88,,0xd4b561dc6fc503e6afa3d5e633cb62f14683e794,0.0,1.07
+CABALA-005,single-token-bundle + synchronized-entry,elysium,EINU,88,,0x2703e9ee184fa80211655c7615fa9fe213d78026,-0.0,1.07
+CABALA-005,single-token-bundle + synchronized-entry,elysium,EINU,88,,0x4db10f9a3c75e1989ec1e04c6da953d06231c0a1,-0.01,1.07
+CABALA-005,single-token-bundle + synchronized-entry,elysium,EINU,88,,0xdd3887deef5b552f2385d749ba31943cf800c424,-0.01,1.07
+CABALA-005,single-token-bundle + synchronized-entry,elysium,EINU,88,,0xf08830fe2b2f1b5a8df99c4d5c70d4728a855ffd,-0.01,1.07
+CABALA-005,single-token-bundle + synchronized-entry,elysium,EINU,88,,0xd01d3abb5cd6682691f0eb5d1a3e061d8fc37a37,-0.01,1.07
+CABALA-005,single-token-bundle + synchronized-entry,elysium,EINU,88,,0xaabfe2002e74418e3258400883f459783b03177f,-0.03,1.07
+CABALA-005,single-token-bundle + synchronized-entry,elysium,EINU,88,,0x832544a2b7ce049814af0ee107f029db3d9d7f83,-0.04,1.07
+CABALA-005,single-token-bundle + synchronized-entry,elysium,EINU,88,,0x1017f83c0383fbf6dafb824d437e335f2190ae03,-0.04,1.07
+CABALA-005,single-token-bundle + synchronized-entry,elysium,EINU,88,,0x61aaa6d6acc83f6f5497b6a1bacecbc3a0dda51c,-0.05,1.07
+CABALA-005,single-token-bundle + synchronized-entry,elysium,EINU,88,,0x38b054a89cb0c348ec13a2848afb1d4ca67065ee,-0.05,1.07
+CABALA-005,single-token-bundle + synchronized-entry,elysium,EINU,88,,0x4f8fc4df893142fd16fdc87ee2978aa31ef0b57f,-0.05,1.07
+CABALA-005,single-token-bundle + synchronized-entry,elysium,EINU,88,,0xb29bfa9db9496b63376edac7dca198b91e894ba3,-0.05,1.07
+CABALA-005,single-token-bundle + synchronized-entry,elysium,EINU,88,,0x86aeaa55d5dc45389a8963cc6fcd6fd7447e76e7,-0.06,1.07
+CABALA-005,single-token-bundle + synchronized-entry,elysium,EINU,88,,0xe428155e8868821a6c90088677df50ed705c8c20,-0.06,1.07
+CABALA-005,single-token-bundle + synchronized-entry,elysium,EINU,88,,0x7e8ffecbf467bfd11d212aff84a08acb4020237e,-0.06,1.07
+CABALA-005,single-token-bundle + synchronized-entry,elysium,EINU,88,,0xeb2478a6f8994c408622b672c9d1d401b2b0c4ae,-0.06,1.07
+CABALA-005,single-token-bundle + synchronized-entry,elysium,EINU,88,,0x3111bb105423b14a76837e8c5b54b4704fbf4fc5,-0.07,1.07
+CABALA-005,single-token-bundle + synchronized-entry,elysium,EINU,88,,0x6d9a1cd7c94c328f165ff7d54aec7a94fdbea069,-0.07,1.07
+CABALA-005,single-token-bundle + synchronized-entry,elysium,EINU,88,,0x775d2b1b7911fe805866d6d4c18d8b835551da88,-0.08,1.07
+CABALA-005,single-token-bundle + synchronized-entry,elysium,EINU,88,,0x2cd2f652cc718b7f008f9f77d67144652bf69356,-0.09,1.07
+CABALA-005,single-token-bundle + synchronized-entry,elysium,EINU,88,,0xb35459b9e5c16ed6b2d614459d23e9d3384798b8,-0.09,1.07
+CABALA-005,single-token-bundle + synchronized-entry,elysium,EINU,88,,0x5f514200951b4356fc95970c6e4e1cc854d4cb87,-0.09,1.07
+CABALA-005,single-token-bundle + synchronized-entry,elysium,EINU,88,,0xeb814c1d822bfa1006262b6370403faea2e6658a,-0.09,1.07
+CABALA-005,single-token-bundle + synchronized-entry,elysium,EINU,88,,0x38672157a2cf390c7627dab3d105797c71c5bb8e,-0.09,1.07
+CABALA-005,single-token-bundle + synchronized-entry,elysium,EINU,88,,0x4c51317f70d9e266bb0cf78169f79d30d9ea1832,-0.1,1.07
+CABALA-005,single-token-bundle + synchronized-entry,elysium,EINU,88,,0xae9a0fed755d2912c89bdc451d52cb9c7e9616fa,-0.11,1.07
+CABALA-005,single-token-bundle + synchronized-entry,elysium,EINU,88,,0x36fbda19f307113701b1805e2c71ee77d5648bf0,-0.12,1.07
+CABALA-005,single-token-bundle + synchronized-entry,elysium,EINU,88,,0x03d6e8777706e5f0ac7f0c7db5cf33405fee3e88,-0.14,1.07
+CABALA-005,single-token-bundle + synchronized-entry,elysium,EINU,88,,0x96b613810e1d037c67200f11db7eac9bf189e667,-0.14,1.07
+CABALA-005,single-token-bundle + synchronized-entry,elysium,EINU,88,,0x278156fa7567ea14ce3dec936a05ea280862ef9a,-0.15,1.07
+CABALA-005,single-token-bundle + synchronized-entry,elysium,EINU,88,,0xaff149e439be74439ed80e11be50e98c595ce597,-0.17,1.07
+CABALA-005,single-token-bundle + synchronized-entry,elysium,EINU,88,,0x1dbe72cc1c588f2d795f2378b56ac777766c1a2b,-0.18,1.07
+CABALA-005,single-token-bundle + synchronized-entry,elysium,EINU,88,,0xca102d552e1ede62eaf71dbd6398f16ae4054fbb,-0.19,1.07
+CABALA-005,single-token-bundle + synchronized-entry,elysium,EINU,88,,0xcc32556fbd2b83441afb786b321a63ab6510386c,-0.2,1.07
+CABALA-005,single-token-bundle + synchronized-entry,elysium,EINU,88,,0x016da54531a1fefa76eb7a34aacc7298f4706df3,-0.23,1.07
+CABALA-005,single-token-bundle + synchronized-entry,elysium,EINU,88,,0xd56acbe6adecba38bbd668c5e2a2a87416062cc4,-0.24,1.07
+CABALA-005,single-token-bundle + synchronized-entry,elysium,EINU,88,,0x3781e8025cca040ad5beba135c80c300c2e2838e,-0.33,1.07
+CABALA-006,multi-token + same-pattern + single-token-bundle + synchronized-entry,elysium,"CEDENT, CLU, ELY5, HOKU, MIST, OVA",60,SIM,0x037b1522d133fb79dcf3257e718e7e326b6780d6,6.11,0.84
+CABALA-006,multi-token + same-pattern + single-token-bundle + synchronized-entry,elysium,"CEDENT, CLU, ELY5, HOKU, MIST, OVA",60,,0x90f4f7e18dfaab4a3b2d0f358078590c8f1cc4e4,1.12,0.84
+CABALA-006,multi-token + same-pattern + single-token-bundle + synchronized-entry,elysium,"CEDENT, CLU, ELY5, HOKU, MIST, OVA",60,,0x51ba3957b7b13bf1ef5598ed323e46dd0f2d210d,1.06,0.84
+CABALA-006,multi-token + same-pattern + single-token-bundle + synchronized-entry,elysium,"CEDENT, CLU, ELY5, HOKU, MIST, OVA",60,,0x878f208d979d16f7997552d1abfb1d82c10ec23c,1.01,0.84
+CABALA-006,multi-token + same-pattern + single-token-bundle + synchronized-entry,elysium,"CEDENT, CLU, ELY5, HOKU, MIST, OVA",60,,0x3d6d9189a038f5d852622c4ddce1a8b63545bdd0,0.79,0.84
+CABALA-006,multi-token + same-pattern + single-token-bundle + synchronized-entry,elysium,"CEDENT, CLU, ELY5, HOKU, MIST, OVA",60,,0xc690e33957aec0354b71e05d1eccda6d7aecff92,0.58,0.84
+CABALA-006,multi-token + same-pattern + single-token-bundle + synchronized-entry,elysium,"CEDENT, CLU, ELY5, HOKU, MIST, OVA",60,,0xf907877022b1e61232aca00661d6fb629b356d4c,0.55,0.84
+CABALA-006,multi-token + same-pattern + single-token-bundle + synchronized-entry,elysium,"CEDENT, CLU, ELY5, HOKU, MIST, OVA",60,,0xbb89cab2e3dc55a31a889cbe48e4ec6c50f16128,0.45,0.84
+CABALA-006,multi-token + same-pattern + single-token-bundle + synchronized-entry,elysium,"CEDENT, CLU, ELY5, HOKU, MIST, OVA",60,,0x3831fe5ec6766b15667e4515e0b1f4070204f0bd,0.44,0.84
+CABALA-006,multi-token + same-pattern + single-token-bundle + synchronized-entry,elysium,"CEDENT, CLU, ELY5, HOKU, MIST, OVA",60,,0x41aff775a45a08ed474c8ede913e2b5dfac2db9d,0.44,0.84
+CABALA-006,multi-token + same-pattern + single-token-bundle + synchronized-entry,elysium,"CEDENT, CLU, ELY5, HOKU, MIST, OVA",60,,0xbbfeec53bb1a2bf0b4e410b85db3353777570f4f,0.34,0.84
+CABALA-006,multi-token + same-pattern + single-token-bundle + synchronized-entry,elysium,"CEDENT, CLU, ELY5, HOKU, MIST, OVA",60,,0x6e57d0f76f07a966017b46d319fe93dd84989bed,0.27,0.84
+CABALA-006,multi-token + same-pattern + single-token-bundle + synchronized-entry,elysium,"CEDENT, CLU, ELY5, HOKU, MIST, OVA",60,,0xe4976dfd198c56823bb938642158225b3dfe66e4,0.21,0.84
+CABALA-006,multi-token + same-pattern + single-token-bundle + synchronized-entry,elysium,"CEDENT, CLU, ELY5, HOKU, MIST, OVA",60,,0x7b56c9b9ab86c9cfbca05cf19ff77a9c5497f61a,0.2,0.84
+CABALA-006,multi-token + same-pattern + single-token-bundle + synchronized-entry,elysium,"CEDENT, CLU, ELY5, HOKU, MIST, OVA",60,,0x0b7e96d05b43b6696e225b32b2dc9b5261b8a370,0.2,0.84
+CABALA-006,multi-token + same-pattern + single-token-bundle + synchronized-entry,elysium,"CEDENT, CLU, ELY5, HOKU, MIST, OVA",60,,0xa26893401ad13cfffb76dd10767a3329ae1be666,0.13,0.84
+CABALA-006,multi-token + same-pattern + single-token-bundle + synchronized-entry,elysium,"CEDENT, CLU, ELY5, HOKU, MIST, OVA",60,,0x4d286924a4e2398d6f2926dc6e098f37e69b435e,0.09,0.84
+CABALA-006,multi-token + same-pattern + single-token-bundle + synchronized-entry,elysium,"CEDENT, CLU, ELY5, HOKU, MIST, OVA",60,,0x346451da23c6887c11051c39b39b8afe2082b042,0.0,0.84
+CABALA-006,multi-token + same-pattern + single-token-bundle + synchronized-entry,elysium,"CEDENT, CLU, ELY5, HOKU, MIST, OVA",60,,0x77555455a3e73536039f71a291a03d98ebeda665,-0.01,0.84
+CABALA-006,multi-token + same-pattern + single-token-bundle + synchronized-entry,elysium,"CEDENT, CLU, ELY5, HOKU, MIST, OVA",60,,0xafec1ea35d0018840e0e0cbfcd8e15ba7a9844fa,-0.01,0.84
+CABALA-006,multi-token + same-pattern + single-token-bundle + synchronized-entry,elysium,"CEDENT, CLU, ELY5, HOKU, MIST, OVA",60,,0xfcc971f45d944f380c9986585cd65ff9e001a518,-0.02,0.84
+CABALA-006,multi-token + same-pattern + single-token-bundle + synchronized-entry,elysium,"CEDENT, CLU, ELY5, HOKU, MIST, OVA",60,,0x6812b8f0744c8d1a73ccab8dfe76a74e878a1774,-0.02,0.84
+CABALA-006,multi-token + same-pattern + single-token-bundle + synchronized-entry,elysium,"CEDENT, CLU, ELY5, HOKU, MIST, OVA",60,,0x4acb03d57afc0e88ca9a0711a992845bd1eebe1a,-0.02,0.84
+CABALA-006,multi-token + same-pattern + single-token-bundle + synchronized-entry,elysium,"CEDENT, CLU, ELY5, HOKU, MIST, OVA",60,,0x46dfe6868cb463f098a3aa5bf50fc33f761c256f,-0.02,0.84
+CABALA-006,multi-token + same-pattern + single-token-bundle + synchronized-entry,elysium,"CEDENT, CLU, ELY5, HOKU, MIST, OVA",60,,0x1418a606f1fe333d94eb9c7532d54aef56d92dff,-0.02,0.84
+CABALA-006,multi-token + same-pattern + single-token-bundle + synchronized-entry,elysium,"CEDENT, CLU, ELY5, HOKU, MIST, OVA",60,,0xfe60e443258b8fdd5acc6b496e14bb370ee682fd,-0.03,0.84
+CABALA-006,multi-token + same-pattern + single-token-bundle + synchronized-entry,elysium,"CEDENT, CLU, ELY5, HOKU, MIST, OVA",60,,0x5e456b35574edfd4404e64c08a03c6fe6c24f3cb,-0.04,0.84
+CABALA-006,multi-token + same-pattern + single-token-bundle + synchronized-entry,elysium,"CEDENT, CLU, ELY5, HOKU, MIST, OVA",60,,0xbe7fa52c66e475df3da1e829149be9b313adb017,-0.05,0.84
+CABALA-006,multi-token + same-pattern + single-token-bundle + synchronized-entry,elysium,"CEDENT, CLU, ELY5, HOKU, MIST, OVA",60,,0x4d2152512d6dbd6d2a75486fe5657b213f8d8e66,-0.06,0.84
+CABALA-006,multi-token + same-pattern + single-token-bundle + synchronized-entry,elysium,"CEDENT, CLU, ELY5, HOKU, MIST, OVA",60,,0x007b7e25d59080d4a983e400aae037bcb520faf9,-0.08,0.84
+CABALA-006,multi-token + same-pattern + single-token-bundle + synchronized-entry,elysium,"CEDENT, CLU, ELY5, HOKU, MIST, OVA",60,,0xaec3567433756c4a797ed7313e94eb60da91ddcd,-0.08,0.84
+CABALA-006,multi-token + same-pattern + single-token-bundle + synchronized-entry,elysium,"CEDENT, CLU, ELY5, HOKU, MIST, OVA",60,,0x0056ab399897fc4d555ef7da974625dece281258,-0.12,0.84
+CABALA-006,multi-token + same-pattern + single-token-bundle + synchronized-entry,elysium,"CEDENT, CLU, ELY5, HOKU, MIST, OVA",60,,0x009044a477df4dcfc3ca64b150e3d9af325296ed,-0.12,0.84
+CABALA-006,multi-token + same-pattern + single-token-bundle + synchronized-entry,elysium,"CEDENT, CLU, ELY5, HOKU, MIST, OVA",60,,0x343e11c06f02da940db39e7038779968a0de78be,-0.12,0.84
+CABALA-006,multi-token + same-pattern + single-token-bundle + synchronized-entry,elysium,"CEDENT, CLU, ELY5, HOKU, MIST, OVA",60,,0x4a25048de834c2e36ad588b6d477989fa2e838e5,-0.13,0.84
+CABALA-006,multi-token + same-pattern + single-token-bundle + synchronized-entry,elysium,"CEDENT, CLU, ELY5, HOKU, MIST, OVA",60,,0xfc0519883007966610f9ca4762e8e3381d915a80,-0.14,0.84
+CABALA-006,multi-token + same-pattern + single-token-bundle + synchronized-entry,elysium,"CEDENT, CLU, ELY5, HOKU, MIST, OVA",60,,0x07e6bcbc8d5343c10fa810568f4b7a8169584988,-0.15,0.84
+CABALA-006,multi-token + same-pattern + single-token-bundle + synchronized-entry,elysium,"CEDENT, CLU, ELY5, HOKU, MIST, OVA",60,,0x63c76c933992ebdf30c2ab14301c9dc4f42d00ba,-0.16,0.84
+CABALA-006,multi-token + same-pattern + single-token-bundle + synchronized-entry,elysium,"CEDENT, CLU, ELY5, HOKU, MIST, OVA",60,,0x2a063224a654dc1f8ccf367333c4c4ce3aa2162c,-0.16,0.84
+CABALA-006,multi-token + same-pattern + single-token-bundle + synchronized-entry,elysium,"CEDENT, CLU, ELY5, HOKU, MIST, OVA",60,,0xcdc578bfe40bba4fe940a82a2948982639847b34,-0.17,0.84
+CABALA-006,multi-token + same-pattern + single-token-bundle + synchronized-entry,elysium,"CEDENT, CLU, ELY5, HOKU, MIST, OVA",60,,0x7dee0f1477abbc627c9402120f7cd45b80a36895,-0.17,0.84
+CABALA-006,multi-token + same-pattern + single-token-bundle + synchronized-entry,elysium,"CEDENT, CLU, ELY5, HOKU, MIST, OVA",60,,0x33a0063b0c02cdd7bd0ee4216901202c6c8e42a7,-0.17,0.84
+CABALA-006,multi-token + same-pattern + single-token-bundle + synchronized-entry,elysium,"CEDENT, CLU, ELY5, HOKU, MIST, OVA",60,,0x38beac7846a3a7cc61db8bf7f6ec35dad57825a9,-0.18,0.84
+CABALA-006,multi-token + same-pattern + single-token-bundle + synchronized-entry,elysium,"CEDENT, CLU, ELY5, HOKU, MIST, OVA",60,,0x4b24fe6c37ad31569e9979f688ee7f704cf22efc,-0.2,0.84
+CABALA-006,multi-token + same-pattern + single-token-bundle + synchronized-entry,elysium,"CEDENT, CLU, ELY5, HOKU, MIST, OVA",60,,0xe6f4d45295c0d55ed0d7b784c9b633134bc97110,-0.21,0.84
+CABALA-006,multi-token + same-pattern + single-token-bundle + synchronized-entry,elysium,"CEDENT, CLU, ELY5, HOKU, MIST, OVA",60,,0x4c8e679eb00e74cfa7fe50841aa2e448c7f7a97f,-0.21,0.84
+CABALA-006,multi-token + same-pattern + single-token-bundle + synchronized-entry,elysium,"CEDENT, CLU, ELY5, HOKU, MIST, OVA",60,,0x5182ab1c468d43c43e2d226433086046c65e61c6,-0.24,0.84
+CABALA-006,multi-token + same-pattern + single-token-bundle + synchronized-entry,elysium,"CEDENT, CLU, ELY5, HOKU, MIST, OVA",60,,0x999557b4702cabc012526728a5d56f1b70199999,-0.26,0.84
+CABALA-006,multi-token + same-pattern + single-token-bundle + synchronized-entry,elysium,"CEDENT, CLU, ELY5, HOKU, MIST, OVA",60,,0x4ded5d00b918de62fb81da33cc7073fdb1f44427,-0.26,0.84
+CABALA-006,multi-token + same-pattern + single-token-bundle + synchronized-entry,elysium,"CEDENT, CLU, ELY5, HOKU, MIST, OVA",60,,0x17e54ffb4c1ce41566c04a5b62b9e2c76502ab75,-0.3,0.84
+CABALA-006,multi-token + same-pattern + single-token-bundle + synchronized-entry,elysium,"CEDENT, CLU, ELY5, HOKU, MIST, OVA",60,,0x2d7ea6468ee049f1cac0217f7a0e46c7943058b3,-0.32,0.84
+CABALA-006,multi-token + same-pattern + single-token-bundle + synchronized-entry,elysium,"CEDENT, CLU, ELY5, HOKU, MIST, OVA",60,,0x9beee5f677b95cb334b60962e89346c8f00f9161,-0.32,0.84
+CABALA-006,multi-token + same-pattern + single-token-bundle + synchronized-entry,elysium,"CEDENT, CLU, ELY5, HOKU, MIST, OVA",60,,0x2b1da1bcb741d53068da3478163bf005722e75f5,-0.32,0.84
+CABALA-006,multi-token + same-pattern + single-token-bundle + synchronized-entry,elysium,"CEDENT, CLU, ELY5, HOKU, MIST, OVA",60,,0x57fce1e162a0385bc006656783de4b21aba5fb9a,-0.32,0.84
+CABALA-006,multi-token + same-pattern + single-token-bundle + synchronized-entry,elysium,"CEDENT, CLU, ELY5, HOKU, MIST, OVA",60,,0xfb89df9261c60a69b8c8976b0fc02a40f6cca6cb,-0.32,0.84
+CABALA-006,multi-token + same-pattern + single-token-bundle + synchronized-entry,elysium,"CEDENT, CLU, ELY5, HOKU, MIST, OVA",60,,0x0a813f9dce31edbb14773596e08d1826d1e90135,-0.32,0.84
+CABALA-006,multi-token + same-pattern + single-token-bundle + synchronized-entry,elysium,"CEDENT, CLU, ELY5, HOKU, MIST, OVA",60,,0x9816ad6df455c7fd1ba0084ca9b2ebdfc925082c,-0.32,0.84
+CABALA-006,multi-token + same-pattern + single-token-bundle + synchronized-entry,elysium,"CEDENT, CLU, ELY5, HOKU, MIST, OVA",60,,0x6e8ab4854c3bf74f52f0fe419e98d661eb7fc749,-0.38,0.84
+CABALA-006,multi-token + same-pattern + single-token-bundle + synchronized-entry,elysium,"CEDENT, CLU, ELY5, HOKU, MIST, OVA",60,,0xfb85ee85558edf18aebf53b9750b75dbebe74474,-0.43,0.84
+CABALA-006,multi-token + same-pattern + single-token-bundle + synchronized-entry,elysium,"CEDENT, CLU, ELY5, HOKU, MIST, OVA",60,,0xaa65d22f2cc0252b800b7413963939968705c4a6,-0.69,0.84
+CABALA-007,multi-token + synchronized-entry,elysium,"CEDENT, CLOAK, CLU, CORPUS, EACCAT, ELEND, HYDRA, ICE, IMG, JELLY, KAI, LEASH, LIQUIDV, MEM, NECTAR, TAIL, TANGENT, TOKOS, VOID",42,SIM,0x547dd6e4b0296446837d15776e1d9318ba20824f,1.89,1.14
+CABALA-007,multi-token + synchronized-entry,elysium,"CEDENT, CLOAK, CLU, CORPUS, EACCAT, ELEND, HYDRA, ICE, IMG, JELLY, KAI, LEASH, LIQUIDV, MEM, NECTAR, TAIL, TANGENT, TOKOS, VOID",42,,0x0020bcf62719262f32555cdb6e24a0bc9c598df1,1.33,1.14
+CABALA-007,multi-token + synchronized-entry,elysium,"CEDENT, CLOAK, CLU, CORPUS, EACCAT, ELEND, HYDRA, ICE, IMG, JELLY, KAI, LEASH, LIQUIDV, MEM, NECTAR, TAIL, TANGENT, TOKOS, VOID",42,,0x7c8e6628f2701c036f6ce5ccc285b94d0a268aca,0.95,1.14
+CABALA-007,multi-token + synchronized-entry,elysium,"CEDENT, CLOAK, CLU, CORPUS, EACCAT, ELEND, HYDRA, ICE, IMG, JELLY, KAI, LEASH, LIQUIDV, MEM, NECTAR, TAIL, TANGENT, TOKOS, VOID",42,,0xd783d6d9bd066bddbcf0c5f8fce603c01f2f7ad9,0.79,1.14
+CABALA-007,multi-token + synchronized-entry,elysium,"CEDENT, CLOAK, CLU, CORPUS, EACCAT, ELEND, HYDRA, ICE, IMG, JELLY, KAI, LEASH, LIQUIDV, MEM, NECTAR, TAIL, TANGENT, TOKOS, VOID",42,,0x2eb128a83bdf61cba4afc35bc73566e07ab9234f,0.75,1.14
+CABALA-007,multi-token + synchronized-entry,elysium,"CEDENT, CLOAK, CLU, CORPUS, EACCAT, ELEND, HYDRA, ICE, IMG, JELLY, KAI, LEASH, LIQUIDV, MEM, NECTAR, TAIL, TANGENT, TOKOS, VOID",42,,0xb801454b0bc6a774effca51a28ddfe6d60514904,0.66,1.14
+CABALA-007,multi-token + synchronized-entry,elysium,"CEDENT, CLOAK, CLU, CORPUS, EACCAT, ELEND, HYDRA, ICE, IMG, JELLY, KAI, LEASH, LIQUIDV, MEM, NECTAR, TAIL, TANGENT, TOKOS, VOID",42,,0xb35740ad879a1b97f786c5fdde0e02ec8b98c66b,0.56,1.14
+CABALA-007,multi-token + synchronized-entry,elysium,"CEDENT, CLOAK, CLU, CORPUS, EACCAT, ELEND, HYDRA, ICE, IMG, JELLY, KAI, LEASH, LIQUIDV, MEM, NECTAR, TAIL, TANGENT, TOKOS, VOID",42,,0xb7ca6868175db8e4bd39fd27b39f50c38d7f007a,0.55,1.14
+CABALA-007,multi-token + synchronized-entry,elysium,"CEDENT, CLOAK, CLU, CORPUS, EACCAT, ELEND, HYDRA, ICE, IMG, JELLY, KAI, LEASH, LIQUIDV, MEM, NECTAR, TAIL, TANGENT, TOKOS, VOID",42,,0x9d980535cd23340358bbf348d5084a9fce79ccc3,0.53,1.14
+CABALA-007,multi-token + synchronized-entry,elysium,"CEDENT, CLOAK, CLU, CORPUS, EACCAT, ELEND, HYDRA, ICE, IMG, JELLY, KAI, LEASH, LIQUIDV, MEM, NECTAR, TAIL, TANGENT, TOKOS, VOID",42,,0x82c95fb0e5efd106b1f88c6a5b27c29a6115a074,0.52,1.14
+CABALA-007,multi-token + synchronized-entry,elysium,"CEDENT, CLOAK, CLU, CORPUS, EACCAT, ELEND, HYDRA, ICE, IMG, JELLY, KAI, LEASH, LIQUIDV, MEM, NECTAR, TAIL, TANGENT, TOKOS, VOID",42,,0xdf3ccf4d3d2afc2a8f35226ea23ef2799c05650e,0.46,1.14
+CABALA-007,multi-token + synchronized-entry,elysium,"CEDENT, CLOAK, CLU, CORPUS, EACCAT, ELEND, HYDRA, ICE, IMG, JELLY, KAI, LEASH, LIQUIDV, MEM, NECTAR, TAIL, TANGENT, TOKOS, VOID",42,,0x821f4b065060016d8271b4cb64721b738b31782b,0.42,1.14
+CABALA-007,multi-token + synchronized-entry,elysium,"CEDENT, CLOAK, CLU, CORPUS, EACCAT, ELEND, HYDRA, ICE, IMG, JELLY, KAI, LEASH, LIQUIDV, MEM, NECTAR, TAIL, TANGENT, TOKOS, VOID",42,,0x59dd2e89756745329cf1549cd1ff79eb42db93b1,0.4,1.14
+CABALA-007,multi-token + synchronized-entry,elysium,"CEDENT, CLOAK, CLU, CORPUS, EACCAT, ELEND, HYDRA, ICE, IMG, JELLY, KAI, LEASH, LIQUIDV, MEM, NECTAR, TAIL, TANGENT, TOKOS, VOID",42,,0x33da17898fc445cd0dd57731937f2426226e6f9b,0.36,1.14
+CABALA-007,multi-token + synchronized-entry,elysium,"CEDENT, CLOAK, CLU, CORPUS, EACCAT, ELEND, HYDRA, ICE, IMG, JELLY, KAI, LEASH, LIQUIDV, MEM, NECTAR, TAIL, TANGENT, TOKOS, VOID",42,,0x880c493a4edff7b98e7a2bad4eb48cb3e16e020d,0.32,1.14
+CABALA-007,multi-token + synchronized-entry,elysium,"CEDENT, CLOAK, CLU, CORPUS, EACCAT, ELEND, HYDRA, ICE, IMG, JELLY, KAI, LEASH, LIQUIDV, MEM, NECTAR, TAIL, TANGENT, TOKOS, VOID",42,,0xd97abf461e4cc6e7e5c3d4417446bf9ca444b852,0.22,1.14
+CABALA-007,multi-token + synchronized-entry,elysium,"CEDENT, CLOAK, CLU, CORPUS, EACCAT, ELEND, HYDRA, ICE, IMG, JELLY, KAI, LEASH, LIQUIDV, MEM, NECTAR, TAIL, TANGENT, TOKOS, VOID",42,,0xf509b96f38d6eca53f561741c109066db04306bf,0.22,1.14
+CABALA-007,multi-token + synchronized-entry,elysium,"CEDENT, CLOAK, CLU, CORPUS, EACCAT, ELEND, HYDRA, ICE, IMG, JELLY, KAI, LEASH, LIQUIDV, MEM, NECTAR, TAIL, TANGENT, TOKOS, VOID",42,,0xad159fe06f327426028efb6ad9ac700f72d4676e,0.21,1.14
+CABALA-007,multi-token + synchronized-entry,elysium,"CEDENT, CLOAK, CLU, CORPUS, EACCAT, ELEND, HYDRA, ICE, IMG, JELLY, KAI, LEASH, LIQUIDV, MEM, NECTAR, TAIL, TANGENT, TOKOS, VOID",42,,0xd63db203772b19bb2c7bd8b27c7f582ac104a7be,0.2,1.14
+CABALA-007,multi-token + synchronized-entry,elysium,"CEDENT, CLOAK, CLU, CORPUS, EACCAT, ELEND, HYDRA, ICE, IMG, JELLY, KAI, LEASH, LIQUIDV, MEM, NECTAR, TAIL, TANGENT, TOKOS, VOID",42,,0xcf10f9b79c0b9b51db439e9fb7649f3420eeebd7,0.15,1.14
+CABALA-007,multi-token + synchronized-entry,elysium,"CEDENT, CLOAK, CLU, CORPUS, EACCAT, ELEND, HYDRA, ICE, IMG, JELLY, KAI, LEASH, LIQUIDV, MEM, NECTAR, TAIL, TANGENT, TOKOS, VOID",42,,0xae4574440b16ef503c62a19e0fad76ae545e8184,0.14,1.14
+CABALA-007,multi-token + synchronized-entry,elysium,"CEDENT, CLOAK, CLU, CORPUS, EACCAT, ELEND, HYDRA, ICE, IMG, JELLY, KAI, LEASH, LIQUIDV, MEM, NECTAR, TAIL, TANGENT, TOKOS, VOID",42,,0xff27970b33bfe2da7fd02819348c3ad37264e3b9,0.12,1.14
+CABALA-007,multi-token + synchronized-entry,elysium,"CEDENT, CLOAK, CLU, CORPUS, EACCAT, ELEND, HYDRA, ICE, IMG, JELLY, KAI, LEASH, LIQUIDV, MEM, NECTAR, TAIL, TANGENT, TOKOS, VOID",42,,0xf4efc353b73df5c4a12775f9e1bc218bdf97ad89,0.1,1.14
+CABALA-007,multi-token + synchronized-entry,elysium,"CEDENT, CLOAK, CLU, CORPUS, EACCAT, ELEND, HYDRA, ICE, IMG, JELLY, KAI, LEASH, LIQUIDV, MEM, NECTAR, TAIL, TANGENT, TOKOS, VOID",42,,0x1fad4045d4756a8532e1113632111a8c7b47341e,0.08,1.14
+CABALA-007,multi-token + synchronized-entry,elysium,"CEDENT, CLOAK, CLU, CORPUS, EACCAT, ELEND, HYDRA, ICE, IMG, JELLY, KAI, LEASH, LIQUIDV, MEM, NECTAR, TAIL, TANGENT, TOKOS, VOID",42,,0xcc90cf56e5bd645974326111a86fd05da8ec2a2c,0.07,1.14
+CABALA-007,multi-token + synchronized-entry,elysium,"CEDENT, CLOAK, CLU, CORPUS, EACCAT, ELEND, HYDRA, ICE, IMG, JELLY, KAI, LEASH, LIQUIDV, MEM, NECTAR, TAIL, TANGENT, TOKOS, VOID",42,,0xb656f5e6a0ee91b1f5f8a87af8e93aeed16d3890,0.06,1.14
+CABALA-007,multi-token + synchronized-entry,elysium,"CEDENT, CLOAK, CLU, CORPUS, EACCAT, ELEND, HYDRA, ICE, IMG, JELLY, KAI, LEASH, LIQUIDV, MEM, NECTAR, TAIL, TANGENT, TOKOS, VOID",42,,0x9dfc840576e285ee2d08358098d26cb02c0782cc,0.05,1.14
+CABALA-007,multi-token + synchronized-entry,elysium,"CEDENT, CLOAK, CLU, CORPUS, EACCAT, ELEND, HYDRA, ICE, IMG, JELLY, KAI, LEASH, LIQUIDV, MEM, NECTAR, TAIL, TANGENT, TOKOS, VOID",42,,0xe6e8e610368ce27f2e3cef0922168e59ecda48c6,0.05,1.14
+CABALA-007,multi-token + synchronized-entry,elysium,"CEDENT, CLOAK, CLU, CORPUS, EACCAT, ELEND, HYDRA, ICE, IMG, JELLY, KAI, LEASH, LIQUIDV, MEM, NECTAR, TAIL, TANGENT, TOKOS, VOID",42,,0x537b74feb975d333909089fb382147b129671b40,0.04,1.14
+CABALA-007,multi-token + synchronized-entry,elysium,"CEDENT, CLOAK, CLU, CORPUS, EACCAT, ELEND, HYDRA, ICE, IMG, JELLY, KAI, LEASH, LIQUIDV, MEM, NECTAR, TAIL, TANGENT, TOKOS, VOID",42,,0xfc435202311f1bcbe34ca47e1db501922a21cb4e,0.04,1.14
+CABALA-007,multi-token + synchronized-entry,elysium,"CEDENT, CLOAK, CLU, CORPUS, EACCAT, ELEND, HYDRA, ICE, IMG, JELLY, KAI, LEASH, LIQUIDV, MEM, NECTAR, TAIL, TANGENT, TOKOS, VOID",42,,0x39099aaf04c84472b753f7273c56e1c3993014f8,0.04,1.14
+CABALA-007,multi-token + synchronized-entry,elysium,"CEDENT, CLOAK, CLU, CORPUS, EACCAT, ELEND, HYDRA, ICE, IMG, JELLY, KAI, LEASH, LIQUIDV, MEM, NECTAR, TAIL, TANGENT, TOKOS, VOID",42,,0x5c67a11ad9473d973e74c40578c19cd2c2c07f0e,0.03,1.14
+CABALA-007,multi-token + synchronized-entry,elysium,"CEDENT, CLOAK, CLU, CORPUS, EACCAT, ELEND, HYDRA, ICE, IMG, JELLY, KAI, LEASH, LIQUIDV, MEM, NECTAR, TAIL, TANGENT, TOKOS, VOID",42,,0x668fc39656a1de8f9349d5c249454a6b8467d1a1,0.02,1.14
+CABALA-007,multi-token + synchronized-entry,elysium,"CEDENT, CLOAK, CLU, CORPUS, EACCAT, ELEND, HYDRA, ICE, IMG, JELLY, KAI, LEASH, LIQUIDV, MEM, NECTAR, TAIL, TANGENT, TOKOS, VOID",42,,0x4def9c5a47171885f6d6c669bee41e7272988e6e,0.01,1.14
+CABALA-007,multi-token + synchronized-entry,elysium,"CEDENT, CLOAK, CLU, CORPUS, EACCAT, ELEND, HYDRA, ICE, IMG, JELLY, KAI, LEASH, LIQUIDV, MEM, NECTAR, TAIL, TANGENT, TOKOS, VOID",42,,0x672ca0ab084dd2f16c6c36f305b46c0223a80b36,0.01,1.14
+CABALA-007,multi-token + synchronized-entry,elysium,"CEDENT, CLOAK, CLU, CORPUS, EACCAT, ELEND, HYDRA, ICE, IMG, JELLY, KAI, LEASH, LIQUIDV, MEM, NECTAR, TAIL, TANGENT, TOKOS, VOID",42,,0xafec1ea35d0018840e0e0cbfcd8e15ba7a9844fa,-0.01,1.14
+CABALA-007,multi-token + synchronized-entry,elysium,"CEDENT, CLOAK, CLU, CORPUS, EACCAT, ELEND, HYDRA, ICE, IMG, JELLY, KAI, LEASH, LIQUIDV, MEM, NECTAR, TAIL, TANGENT, TOKOS, VOID",42,,0x00013346c1615d994cf05d385abaeebb7f0956a1,-0.02,1.14
+CABALA-007,multi-token + synchronized-entry,elysium,"CEDENT, CLOAK, CLU, CORPUS, EACCAT, ELEND, HYDRA, ICE, IMG, JELLY, KAI, LEASH, LIQUIDV, MEM, NECTAR, TAIL, TANGENT, TOKOS, VOID",42,,0x1af8ad038eb80496436a0defe93ab92c62cc9ce3,-0.05,1.14
+CABALA-007,multi-token + synchronized-entry,elysium,"CEDENT, CLOAK, CLU, CORPUS, EACCAT, ELEND, HYDRA, ICE, IMG, JELLY, KAI, LEASH, LIQUIDV, MEM, NECTAR, TAIL, TANGENT, TOKOS, VOID",42,,0x103576d1dbb5d9434bcb8628adf50fc6b329547e,-0.05,1.14
+CABALA-007,multi-token + synchronized-entry,elysium,"CEDENT, CLOAK, CLU, CORPUS, EACCAT, ELEND, HYDRA, ICE, IMG, JELLY, KAI, LEASH, LIQUIDV, MEM, NECTAR, TAIL, TANGENT, TOKOS, VOID",42,,0x0bb279b1150055c3f4b98ff6d493719d53bc46b0,-0.06,1.14
+CABALA-007,multi-token + synchronized-entry,elysium,"CEDENT, CLOAK, CLU, CORPUS, EACCAT, ELEND, HYDRA, ICE, IMG, JELLY, KAI, LEASH, LIQUIDV, MEM, NECTAR, TAIL, TANGENT, TOKOS, VOID",42,,0x83113fd5e8475a555f131bd014202edf49504a00,-0.1,1.14
+CABALA-007,multi-token + synchronized-entry,elysium,"CEDENT, CLOAK, CLU, CORPUS, EACCAT, ELEND, HYDRA, ICE, IMG, JELLY, KAI, LEASH, LIQUIDV, MEM, NECTAR, TAIL, TANGENT, TOKOS, VOID",42,,0x72f051ea6ef6cf1afe96edb8d9ac72f3d90d1b68,-0.2,1.14
+CABALA-008,synchronized-entry,elysium,KEK,22,SIM,0x43d04e6a13b11fbef9d853f0ca0409a5ade92aa6,0.04,0.02
+CABALA-008,synchronized-entry,elysium,KEK,22,,0x20de4b8225d50f0b80413b4ce526b841fc497653,0.0,0.02
+CABALA-008,synchronized-entry,elysium,KEK,22,,0x573188068e5202c974f98e979ad559c751cc3684,-0.03,0.02
+CABALA-008,synchronized-entry,elysium,KEK,22,,0x3f3c5ecb8db8b2ec91fba6490234d69bce18596c,-0.04,0.02
+CABALA-008,synchronized-entry,elysium,KEK,22,,0x3ed62c8e04a026877c2cbc96aea5b48980c3d25d,-0.06,0.02
+CABALA-008,synchronized-entry,elysium,KEK,22,,0xf6768b28602f3651d7a5f40f5e3a221594669d74,-0.08,0.02
+CABALA-008,synchronized-entry,elysium,KEK,22,,0xa28a5d4150477f1cf002af0e0fce4641db025756,-0.1,0.02
+CABALA-008,synchronized-entry,elysium,KEK,22,,0xb23604cd1b9800834c6e0b5d191cb1300195e525,-0.13,0.02
+CABALA-008,synchronized-entry,elysium,KEK,22,,0xe6e4af612c86e8eb7c9491d80c5e6d645fa3c49e,-0.18,0.02
+CABALA-008,synchronized-entry,elysium,KEK,22,,0x1539d6ae3beee3d661bee4a8213d853ed8cf4d65,-0.19,0.02
+CABALA-008,synchronized-entry,elysium,KEK,22,,0x66b4ec45805abf4d55738e024a662324917ca0a9,-0.24,0.02
+CABALA-008,synchronized-entry,elysium,KEK,22,,0xeedd2b844bcee041891b0743b8c5afe25ae6bba5,-0.25,0.02
+CABALA-008,synchronized-entry,elysium,KEK,22,,0x6c77d6570d92681e99cfc3e8638a9d9558328e29,-0.27,0.02
+CABALA-008,synchronized-entry,elysium,KEK,22,,0x43e96c35ea0904fd627c9fd7ae347e614ce3a0b0,-0.28,0.02
+CABALA-008,synchronized-entry,elysium,KEK,22,,0xddaec8da0ff348866dfb1c54de45710fee002ee2,-0.31,0.02
+CABALA-008,synchronized-entry,elysium,KEK,22,,0x37aaa642b79a88a9471ee20da47b866590f4cd41,-0.32,0.02
+CABALA-008,synchronized-entry,elysium,KEK,22,,0x081da014718a18668b64cb9eeaad4fdf6ab70f14,-0.32,0.02
+CABALA-008,synchronized-entry,elysium,KEK,22,,0x4914fa65deecdcd9e51837e24ddf9e385c38566c,-0.33,0.02
+CABALA-008,synchronized-entry,elysium,KEK,22,,0xdd84ffed482e3e1737b0a6eca5389769eb608e08,-0.33,0.02
+CABALA-008,synchronized-entry,elysium,KEK,22,,0x20542a36bb2e20a4e2ac23f256f15d92e00438c3,-0.34,0.02
+CABALA-008,synchronized-entry,elysium,KEK,22,,0xd3b591cd1efafb750201ae73585dc294ad4e02a0,-0.35,0.02
+CABALA-008,synchronized-entry,elysium,KEK,22,,0x1bf389654191a72256fbc3647db858c6be327e40,-0.36,0.02
+CABALA-009,multi-token + synchronized-entry,elysium,"BOUND, CLU, HOKU, MONTRA, SHIFT",11,SIM,0x9d25330c8a17c91342741cf25673698844d5f937,3.1,1.21
+CABALA-009,multi-token + synchronized-entry,elysium,"BOUND, CLU, HOKU, MONTRA, SHIFT",11,,0x98c43da65205b7c53a857d79f3d1f6fbc0b76fa5,0.62,1.21
+CABALA-009,multi-token + synchronized-entry,elysium,"BOUND, CLU, HOKU, MONTRA, SHIFT",11,,0x8e475c32b532af231464a5621a2d23036c1974fa,0.61,1.21
+CABALA-009,multi-token + synchronized-entry,elysium,"BOUND, CLU, HOKU, MONTRA, SHIFT",11,,0x95ac994247490c4a4c76beffdf422a741be58bb4,0.39,1.21
+CABALA-009,multi-token + synchronized-entry,elysium,"BOUND, CLU, HOKU, MONTRA, SHIFT",11,,0x89b121d18e40a4c4a198739171e0e74112ba7fc0,0.37,1.21
+CABALA-009,multi-token + synchronized-entry,elysium,"BOUND, CLU, HOKU, MONTRA, SHIFT",11,,0x4a30496554ef401e4b687189f7df6efe4b3e0249,0.36,1.21
+CABALA-009,multi-token + synchronized-entry,elysium,"BOUND, CLU, HOKU, MONTRA, SHIFT",11,,0x03bd15af445a1c292558394c8480fd2848ea4142,0.18,1.21
+CABALA-009,multi-token + synchronized-entry,elysium,"BOUND, CLU, HOKU, MONTRA, SHIFT",11,,0x1df3160f73fd6c1bec394c51fc20b7b2a91d6330,0.12,1.21
+CABALA-009,multi-token + synchronized-entry,elysium,"BOUND, CLU, HOKU, MONTRA, SHIFT",11,,0x060fc56d0ca5a63d4f0c4fbf448fa9bac9f79694,0.05,1.21
+CABALA-009,multi-token + synchronized-entry,elysium,"BOUND, CLU, HOKU, MONTRA, SHIFT",11,,0xda4abaf92b8f718d62a59eb3deab8e8c4effe2b2,0.02,1.21
+CABALA-009,multi-token + synchronized-entry,elysium,"BOUND, CLU, HOKU, MONTRA, SHIFT",11,,0xd9e97e48295790b0fbcd230966a6f0a68adf8a89,-0.01,1.21
+CABALA-010,multi-token,elysium,BOUND,3,SIM,0xfca6e9e4de2dcb9f3065692a629027961230bc80,1.91,2.74
+CABALA-010,multi-token,elysium,BOUND,3,,0x7ff811f22d8d08bd470098d0d7da8e6a02b93d7b,1.9,2.74
+CABALA-010,multi-token,elysium,BOUND,3,,0xc4d3cd3e327ea0d21b1a4349f91b7f04e7165fc5,1.87,2.74
+CABALA-011,synchronized-entry,elysium,"BLOB, TANGENT",4,SIM,0xdf3ccf4d3d2afc2a8f35226ea23ef2799c05650e,0.46,1.53
+CABALA-011,synchronized-entry,elysium,"BLOB, TANGENT",4,,0x4943e52722d8903a0420cac3a0822427a1f021d0,0.32,1.53
+CABALA-011,synchronized-entry,elysium,"BLOB, TANGENT",4,,0xe5a90f27a7f8a4d6adb94ed0ef55e124e9025ebc,0.26,1.53
+CABALA-011,synchronized-entry,elysium,"BLOB, TANGENT",4,,0x679b9ee673b3bab1ca1f19fc783e3e2503b3bd5c,0.07,1.53
+CABALA-012,synchronized-entry,elysium,"CEDENT, EM",7,SIM,0xa7cdbb8009375adbe268cc5006bc878bf08b1cd0,4.3,0.96
+CABALA-012,synchronized-entry,elysium,"CEDENT, EM",7,,0x1e4a8a9ed9e823ea8871ea88e350ea10501a835b,0.18,0.96
+CABALA-012,synchronized-entry,elysium,"CEDENT, EM",7,,0x81b8669d9e21a9e15c5a6d19aad846ccb25a0f54,0.05,0.96
+CABALA-012,synchronized-entry,elysium,"CEDENT, EM",7,,0x3a42c464b4140b189cf71cbbbc88ea4ae0849aaa,-0.01,0.96
+CABALA-012,synchronized-entry,elysium,"CEDENT, EM",7,,0x355a69a99039f7db14e1c12af5fd516e2add5247,-0.03,0.96
+CABALA-012,synchronized-entry,elysium,"CEDENT, EM",7,,0xe1c47d0ce00f2e3809b7096abf51194011c81bcd,-0.05,0.96
+CABALA-012,synchronized-entry,elysium,"CEDENT, EM",7,,0x81d1c67ada3bde258bcf8f7c2f64ba4b246b72ec,-0.06,0.96
+CABALA-013,multi-token + same-pattern + synchronized-entry,elysium,"BIRB, CLU, SEED",10,SIM,0xf7db6e83df1ec83694a9126eb3f5433af33d7953,0.71,1.13
+CABALA-013,multi-token + same-pattern + synchronized-entry,elysium,"BIRB, CLU, SEED",10,,0x354f5a9d47eb1b4a6342d5da948f82b8357282f0,0.51,1.13
+CABALA-013,multi-token + same-pattern + synchronized-entry,elysium,"BIRB, CLU, SEED",10,,0x7419d7f96c513cb6daee5e2b517f8c7b3b42a92b,0.35,1.13
+CABALA-013,multi-token + same-pattern + synchronized-entry,elysium,"BIRB, CLU, SEED",10,,0x6272e1c5a133023b53a3bd4a1ba60948af0e5b6d,0.28,1.13
+CABALA-013,multi-token + same-pattern + synchronized-entry,elysium,"BIRB, CLU, SEED",10,,0xa8a35143cb770c36fd6a097b933d8a7934195fe4,0.24,1.13
+CABALA-013,multi-token + same-pattern + synchronized-entry,elysium,"BIRB, CLU, SEED",10,,0xc5557917af76ef8ad7221c3a27eda16b15e7764d,0.07,1.13
+CABALA-013,multi-token + same-pattern + synchronized-entry,elysium,"BIRB, CLU, SEED",10,,0xeb88df52dc26ba4983939214bcbd3fcb2c511fbd,0.06,1.13
+CABALA-013,multi-token + same-pattern + synchronized-entry,elysium,"BIRB, CLU, SEED",10,,0x1db3c47997df9dcf9361c99fd95ca6a2c229bf10,0.06,1.13
+CABALA-013,multi-token + same-pattern + synchronized-entry,elysium,"BIRB, CLU, SEED",10,,0x0d3f171bfbdb3f5acb1d2b5c8088c83365382b51,-0.04,1.13
+CABALA-013,multi-token + same-pattern + synchronized-entry,elysium,"BIRB, CLU, SEED",10,,0x6571509287896121f2247d645438b552853752ed,-0.12,1.13
+CABALA-014,multi-token,elysium,"AITEKS, MEM, OVA",3,SIM,0xfc4a9458f1a7be26be1a80535919748883ade1d4,0.97,1.24
+CABALA-014,multi-token,elysium,"AITEKS, MEM, OVA",3,,0x8ef8c599813e963f36ffa1a99dbdbf6e0f5ceb70,0.62,1.24
+CABALA-014,multi-token,elysium,"AITEKS, MEM, OVA",3,,0x7086048bdab4695a5c42940a26612f4ca82f1813,0.11,1.24
+CABALA-015,multi-token + synchronized-entry,elysium,"OVA, SHIFT",8,SIM,0x7d902ca447db89caebb8a5935f5d1f7f13a7d75b,0.88,1.45
+CABALA-015,multi-token + synchronized-entry,elysium,"OVA, SHIFT",8,,0xf21968ba364f2366a161c7f4e3dba2e8389e57a8,0.85,1.45
+CABALA-015,multi-token + synchronized-entry,elysium,"OVA, SHIFT",8,,0x2429d3248b0123b7483e498151be1eedcc389981,0.83,1.45
+CABALA-015,multi-token + synchronized-entry,elysium,"OVA, SHIFT",8,,0x6371b009862f822043a6d0aa7c5ac81b866180a3,0.77,1.45
+CABALA-015,multi-token + synchronized-entry,elysium,"OVA, SHIFT",8,,0x4d286924a4e2398d6f2926dc6e098f37e69b435e,0.09,1.45
+CABALA-015,multi-token + synchronized-entry,elysium,"OVA, SHIFT",8,,0xee605fc80f35391661058f8fac7cc4cc44ce3eb9,0.08,1.45
+CABALA-015,multi-token + synchronized-entry,elysium,"OVA, SHIFT",8,,0x1793979b17b65ad61be7716b4c1ca364eb90593a,-0.02,1.45
+CABALA-015,multi-token + synchronized-entry,elysium,"OVA, SHIFT",8,,0x3d8217327443e957082b0fa1657d0208c2b0144b,-0.02,1.45
+CABALA-016,synchronized-entry,elysium,ELY5,4,SIM,0x736cd7e4f5b7b34adfa366e8173f1242c3e10be4,-0.02,0.91
+CABALA-016,synchronized-entry,elysium,ELY5,4,,0x587dfe31d633f2b4890a91176806b3962bdfd767,-0.12,0.91
+CABALA-016,synchronized-entry,elysium,ELY5,4,,0xbc9b33e23a6b644801b6ec81547c08ec2814291a,-0.13,0.91
+CABALA-016,synchronized-entry,elysium,ELY5,4,,0x33a0063b0c02cdd7bd0ee4216901202c6c8e42a7,-0.17,0.91
+CABALA-017,synchronized-entry,elysium,"HEDGED, KAI, SCHLONG, SHIFT",4,SIM,0x68dc629350717bb10ffd37582edcaedb8b233aff,0.47,1.14
+CABALA-017,synchronized-entry,elysium,"HEDGED, KAI, SCHLONG, SHIFT",4,,0xc931d820cb2d0f0d161129c9b2983525a63ec846,0.2,1.14
+CABALA-017,synchronized-entry,elysium,"HEDGED, KAI, SCHLONG, SHIFT",4,,0x186fbf3cfd1fb780db937752df79bd409598b077,0.1,1.14
+CABALA-017,synchronized-entry,elysium,"HEDGED, KAI, SCHLONG, SHIFT",4,,0xb543896a3650fc34f086847bc735acabeb57af6f,0.02,1.14
+CABALA-018,synchronized-entry,elysium,KEK,5,SIM,0x96cc055723c45807d4087935e47245e00ee9fff2,0.48,0.07
+CABALA-018,synchronized-entry,elysium,KEK,5,,0xc25aae2ab5d689a39cbb0daf1d9ab9c486a5f759,-0.27,0.07
+CABALA-018,synchronized-entry,elysium,KEK,5,,0xe53322a0f93d3ce74f1965924938283df0454855,-0.29,0.07
+CABALA-018,synchronized-entry,elysium,KEK,5,,0xc3471cbe8e607168b4c8431deeda63225c8aa1e4,-0.3,0.07
+CABALA-018,synchronized-entry,elysium,KEK,5,,0xe79d5f6337803e543603ea86aebe3a077a633ea4,-0.3,0.07
+CABALA-019,synchronized-entry,elysium,SCHLONG,4,SIM,0x913c5e5767e2f4bcf4437eb03f41dfdd39d3d524,0.18,0.99
+CABALA-019,synchronized-entry,elysium,SCHLONG,4,,0x833a6983d02110e0585dbdd8484b6b0f52952b83,-0.0,0.99
+CABALA-019,synchronized-entry,elysium,SCHLONG,4,,0x473e8b5adb9666b43c2b1789b5bdf2ce7e71299b,-0.01,0.99
+CABALA-019,synchronized-entry,elysium,SCHLONG,4,,0xa01cd23350f54949bf55825b1b8e9268f2d5b0a6,-0.04,0.99
+CABALA-020,synchronized-entry,elysium,BOZO,6,SIM,0xb03cee45f8526e36e8cab73d653523914d0e17ea,0.46,1.37
+CABALA-020,synchronized-entry,elysium,BOZO,6,,0x7eb360c823733e8cf627d91b724a90b6e76c4297,0.44,1.37
+CABALA-020,synchronized-entry,elysium,BOZO,6,,0xc3cec3f2a349ffb066c775763e3e8a1e3216371b,0.38,1.37
+CABALA-020,synchronized-entry,elysium,BOZO,6,,0xc6b8aa294737e865e7abb6e82f200acf577b8176,0.37,1.37
+CABALA-020,synchronized-entry,elysium,BOZO,6,,0x2c3f2c63a1ca937b2e7f76df20d08eeab0a884b0,0.35,1.37
+CABALA-020,synchronized-entry,elysium,BOZO,6,,0x8e1652433ce4b3d5f4e716f18e6fe4627a27f344,0.28,1.37
+CABALA-021,same-pattern + synchronized-entry,elysium,BOZO,7,SIM,0x788bb12fe24968170116e6c037fc7be0e14b719a,0.23,1.05
+CABALA-021,same-pattern + synchronized-entry,elysium,BOZO,7,,0x7bb0e0469052dfe71bb32b2a26b78a3a619be738,0.17,1.05
+CABALA-021,same-pattern + synchronized-entry,elysium,BOZO,7,,0xd0efcc5d2c756efe7fd3fab6ecde1f5803f84aa3,0.13,1.05
+CABALA-021,same-pattern + synchronized-entry,elysium,BOZO,7,,0xf932acb32d0ace692e2703b56ea17063f0832039,0.12,1.05
+CABALA-021,same-pattern + synchronized-entry,elysium,BOZO,7,,0xc4613551544c3f0c7e326ae21a1e1863c1f78c76,0.03,1.05
+CABALA-021,same-pattern + synchronized-entry,elysium,BOZO,7,,0x0411f54be57d0e8dd6520c5962a80d884a93db32,-0.01,1.05
+CABALA-021,same-pattern + synchronized-entry,elysium,BOZO,7,,0xc30b2e18645d4b156cb78647ca351222e10f6e83,-0.03,1.05
+CABALA-022,multi-token,elysium,"LAVACAT, SMOKINGKAT",12,SIM,0x1e451f0175294bebd68718c751b70fc44a3ea803,0.43,1.01
+CABALA-022,multi-token,elysium,"LAVACAT, SMOKINGKAT",12,,0x65d55088bc405d61ebb0972dea9f658f0d22fc38,0.4,1.01
+CABALA-022,multi-token,elysium,"LAVACAT, SMOKINGKAT",12,,0xe6cdea7726dd1ae0dc3d99b49032d4499f2eebdb,0.1,1.01
+CABALA-022,multi-token,elysium,"LAVACAT, SMOKINGKAT",12,,0x15c0222c246d540f68f56baf150f3055bc2cac42,0.01,1.01
+CABALA-022,multi-token,elysium,"LAVACAT, SMOKINGKAT",12,,0xeaf6ac54ae8d0da2a3e7861867d9a9926e68c281,0.01,1.01
+CABALA-022,multi-token,elysium,"LAVACAT, SMOKINGKAT",12,,0x42027e9c2653f67ec1c6e6246cf83dd3900a5e3e,-0.07,1.01
+CABALA-022,multi-token,elysium,"LAVACAT, SMOKINGKAT",12,,0x9b89c11fbd6b65ba4c88c7b9ecb25553bf571599,-0.07,1.01
+CABALA-022,multi-token,elysium,"LAVACAT, SMOKINGKAT",12,,0x20e5a28a695c9e4be051d2f11e6e415dc02c4166,-0.1,1.01
+CABALA-022,multi-token,elysium,"LAVACAT, SMOKINGKAT",12,,0xb47a2b1f1dcd1f7f37ef8f8a27641e74894a10de,-0.12,1.01
+CABALA-022,multi-token,elysium,"LAVACAT, SMOKINGKAT",12,,0x5e021f3487e997726867d3f0f7fde0084cfa76d4,-0.17,1.01
+CABALA-022,multi-token,elysium,"LAVACAT, SMOKINGKAT",12,,0x6e0f63e749c25fa3b0baf26d84f0c3c476f857b9,-0.2,1.01
+CABALA-022,multi-token,elysium,"LAVACAT, SMOKINGKAT",12,,0x69fe4d7b070e8acb7ad32a0d88cbcf3a490a8c44,-0.23,1.01
+CABALA-023,synchronized-entry,elysium,M9,5,SIM,0x05583a1597de1b5589f0b151e7b93d0f489e01b8,0.34,1.05
+CABALA-023,synchronized-entry,elysium,M9,5,,0x8d867c57520dd10558231354495c804f38317485,0.24,1.05
+CABALA-023,synchronized-entry,elysium,M9,5,,0x1fd77b6cf11929392f5885023707fdff3faacb82,0.06,1.05
+CABALA-023,synchronized-entry,elysium,M9,5,,0x50eefc4ea11f1a909bd6f14b336519c109a8acc0,0.06,1.05
+CABALA-023,synchronized-entry,elysium,M9,5,,0x906165b76b61555cdd69f20341b59897738e7262,0.03,1.05
+CABALA-024,synchronized-entry,elysium,"CLOAK, CORPUS",4,SIM,0xfa5287b6efd536d1e6101ef65942e1c012230186,0.63,1.03
+CABALA-024,synchronized-entry,elysium,"CLOAK, CORPUS",4,,0xceac58ee82815b0a5bdfd698d1cc63094f9693bc,0.08,1.03
+CABALA-024,synchronized-entry,elysium,"CLOAK, CORPUS",4,,0xb24b3dd721769fc7056ce1d83f955eb311011581,-0.0,1.03
+CABALA-024,synchronized-entry,elysium,"CLOAK, CORPUS",4,,0xbd60ce01e6cf712bdfb48a4634be27b34d40f647,-0.4,1.03
+CABALA-025,synchronized-entry,elysium,LONGCAT,5,SIM,0x6ded5347630ffc51e142df486cb12a3f326a58a6,0.09,1.13
+CABALA-025,synchronized-entry,elysium,LONGCAT,5,,0xdc6b8b596f858200589edeb49984939079db7a17,0.08,1.13
+CABALA-025,synchronized-entry,elysium,LONGCAT,5,,0xe52f55b9ba96917fbb9af52e746480487e527a6c,0.08,1.13
+CABALA-025,synchronized-entry,elysium,LONGCAT,5,,0x3e0de5a40fc2b9ceaee5e58e7ec0c3f0e13786ce,0.07,1.13
+CABALA-025,synchronized-entry,elysium,LONGCAT,5,,0x0c5c54836c84918f16af2e2e7d2b3c96a115dd9f,-0.0,1.13
+CABALA-026,synchronized-entry,elysium,MONTRA,4,SIM,0x9f9f506abd3d1a0cc69b1f3062ecda61766e5e9b,0.02,1.07
+CABALA-026,synchronized-entry,elysium,MONTRA,4,,0xfae9e5a545bea1f90e715165b002150d04a28c41,0.02,1.07
+CABALA-026,synchronized-entry,elysium,MONTRA,4,,0x8610faf43f1d903d0cfd085452ff649b7a34da6d,0.02,1.07
+CABALA-026,synchronized-entry,elysium,MONTRA,4,,0x37a2cfc91e376123f9ba17a41bc2f02ca55c52f4,-0.37,1.07
+CABALA-027,synchronized-entry,elysium,BOZO,4,SIM,0x36d980ab2b34bca554fe823048b6b2c3599e9042,0.14,1.1
+CABALA-027,synchronized-entry,elysium,BOZO,4,,0x680aeeeef70f72d99782c21401d8a76b1c859b8e,0.11,1.1
+CABALA-027,synchronized-entry,elysium,BOZO,4,,0x94a9ed5645632106251fa2ea77287cd7acd72388,-0.01,1.1
+CABALA-027,synchronized-entry,elysium,BOZO,4,,0x36617e491a4e5904b043579ad842a6305301d53f,-0.02,1.1
+CABALA-028,multi-token + same-pattern + synchronized-entry,elysium,"LAVACAT, SMOKINGKAT",51,SIM,0xc61ff7e1b9dd7c0a11965bf6f6cb91f5062f1be8,0.42,1.0
+CABALA-028,multi-token + same-pattern + synchronized-entry,elysium,"LAVACAT, SMOKINGKAT",51,,0xa6d7455b7fb1f28c6455a13adeb68623bc9cfbe7,0.22,1.0
+CABALA-028,multi-token + same-pattern + synchronized-entry,elysium,"LAVACAT, SMOKINGKAT",51,,0xe5cb4d4b2935017b9eb983a4549aef429ea01c29,0.22,1.0
+CABALA-028,multi-token + same-pattern + synchronized-entry,elysium,"LAVACAT, SMOKINGKAT",51,,0x4c4871f4fb58b0862fe6e89e52abb43a5878c3da,0.14,1.0
+CABALA-028,multi-token + same-pattern + synchronized-entry,elysium,"LAVACAT, SMOKINGKAT",51,,0xbc0f5adbae3d08d3c1e328f1c7df7527656ccee9,0.11,1.0
+CABALA-028,multi-token + same-pattern + synchronized-entry,elysium,"LAVACAT, SMOKINGKAT",51,,0x52c7dc813005c2655300274ea50f6e2f1687eb9f,0.08,1.0
+CABALA-028,multi-token + same-pattern + synchronized-entry,elysium,"LAVACAT, SMOKINGKAT",51,,0x3487f677046d30f4b41d63a10a1ddea0fe14ef48,0.06,1.0
+CABALA-028,multi-token + same-pattern + synchronized-entry,elysium,"LAVACAT, SMOKINGKAT",51,,0xdb73be1709ff5275c6a2c500fb6cfcd68f93be98,0.05,1.0
+CABALA-028,multi-token + same-pattern + synchronized-entry,elysium,"LAVACAT, SMOKINGKAT",51,,0x4ad33fa4f7ee05d7141fad58267da0f11ff58f4e,0.05,1.0
+CABALA-028,multi-token + same-pattern + synchronized-entry,elysium,"LAVACAT, SMOKINGKAT",51,,0x5fd29669f33dc41e68932d521adcf69f11088dcc,0.03,1.0
+CABALA-028,multi-token + same-pattern + synchronized-entry,elysium,"LAVACAT, SMOKINGKAT",51,,0x78eec7e99151dd71600d217c6854191a0229d893,0.02,1.0
+CABALA-028,multi-token + same-pattern + synchronized-entry,elysium,"LAVACAT, SMOKINGKAT",51,,0x15c0222c246d540f68f56baf150f3055bc2cac42,0.01,1.0
+CABALA-028,multi-token + same-pattern + synchronized-entry,elysium,"LAVACAT, SMOKINGKAT",51,,0x5e79d54dd870e9029d92e0c46e379e0fbf75d742,0.01,1.0
+CABALA-028,multi-token + same-pattern + synchronized-entry,elysium,"LAVACAT, SMOKINGKAT",51,,0xb064853f1ebeba885ae965a5d086a7e61069b26c,0.01,1.0
+CABALA-028,multi-token + same-pattern + synchronized-entry,elysium,"LAVACAT, SMOKINGKAT",51,,0xfa3c25775430377a9ee4620d6eb3908d74d0bb1a,0.01,1.0
+CABALA-028,multi-token + same-pattern + synchronized-entry,elysium,"LAVACAT, SMOKINGKAT",51,,0x9ab2b1ebd000f4c25f05ba3356e7d4ae33795643,0.0,1.0
+CABALA-028,multi-token + same-pattern + synchronized-entry,elysium,"LAVACAT, SMOKINGKAT",51,,0x2e23215b38efe4ebbedee7b6aebcca9eb8157094,0.0,1.0
+CABALA-028,multi-token + same-pattern + synchronized-entry,elysium,"LAVACAT, SMOKINGKAT",51,,0x81b5f51289669b119410e48f3ea5e096ecdc78af,0.0,1.0
+CABALA-028,multi-token + same-pattern + synchronized-entry,elysium,"LAVACAT, SMOKINGKAT",51,,0x1fe3f030c55a9114a27ea6ba08b9beaa8c02ebf7,-0.0,1.0
+CABALA-028,multi-token + same-pattern + synchronized-entry,elysium,"LAVACAT, SMOKINGKAT",51,,0x2845f6d0582e15044f02a62eeaedcdefd1235a85,-0.0,1.0
+CABALA-028,multi-token + same-pattern + synchronized-entry,elysium,"LAVACAT, SMOKINGKAT",51,,0x43ee402d7f5319a6f4600d160bf526878faeb53a,-0.01,1.0
+CABALA-028,multi-token + same-pattern + synchronized-entry,elysium,"LAVACAT, SMOKINGKAT",51,,0xa96e072a80e826c7f0f9412009049f5299a756ec,-0.01,1.0
+CABALA-028,multi-token + same-pattern + synchronized-entry,elysium,"LAVACAT, SMOKINGKAT",51,,0x14dbb73d4133be3c1539cbf7bbe901427904962e,-0.01,1.0
+CABALA-028,multi-token + same-pattern + synchronized-entry,elysium,"LAVACAT, SMOKINGKAT",51,,0xce311d86eef2ac899f44ac4906f30e051b7bc929,-0.02,1.0
+CABALA-028,multi-token + same-pattern + synchronized-entry,elysium,"LAVACAT, SMOKINGKAT",51,,0xbc57863c662df61a3d414ca9e7a83094dde56945,-0.02,1.0
+CABALA-028,multi-token + same-pattern + synchronized-entry,elysium,"LAVACAT, SMOKINGKAT",51,,0xf8d1bd2705743681a271e3be23dbebabff15ae53,-0.02,1.0
+CABALA-028,multi-token + same-pattern + synchronized-entry,elysium,"LAVACAT, SMOKINGKAT",51,,0x6e52e8cf76f051c31f0bb9a2889a2719f97fc4ca,-0.03,1.0
+CABALA-028,multi-token + same-pattern + synchronized-entry,elysium,"LAVACAT, SMOKINGKAT",51,,0x98db6cadf8e068d9e708ded6a55e35bce3c940ee,-0.03,1.0
+CABALA-028,multi-token + same-pattern + synchronized-entry,elysium,"LAVACAT, SMOKINGKAT",51,,0xcda7d17435d35295bd546b410304a1df8f22a8d3,-0.03,1.0
+CABALA-028,multi-token + same-pattern + synchronized-entry,elysium,"LAVACAT, SMOKINGKAT",51,,0x2771b27e6735b5f0a15853b08b56d56befc79053,-0.03,1.0
+CABALA-028,multi-token + same-pattern + synchronized-entry,elysium,"LAVACAT, SMOKINGKAT",51,,0x401680119211107d681764ca512a7784ec7c8339,-0.03,1.0
+CABALA-028,multi-token + same-pattern + synchronized-entry,elysium,"LAVACAT, SMOKINGKAT",51,,0x4d6b508ffe3b704226431ca35f08dc1f2d256217,-0.03,1.0
+CABALA-028,multi-token + same-pattern + synchronized-entry,elysium,"LAVACAT, SMOKINGKAT",51,,0x5bbae59a94cc99aaf7a53527d8c04e3b86de1c2f,-0.04,1.0
+CABALA-028,multi-token + same-pattern + synchronized-entry,elysium,"LAVACAT, SMOKINGKAT",51,,0xd03206fc31c5c8e31f67857ef710d47d42148b74,-0.04,1.0
+CABALA-028,multi-token + same-pattern + synchronized-entry,elysium,"LAVACAT, SMOKINGKAT",51,,0xdc810d607d8db7f44bd855fe8bc352a155cc6545,-0.04,1.0
+CABALA-028,multi-token + same-pattern + synchronized-entry,elysium,"LAVACAT, SMOKINGKAT",51,,0x20370407d5ac7f20d815a6a5749ae99a3bb39900,-0.04,1.0
+CABALA-028,multi-token + same-pattern + synchronized-entry,elysium,"LAVACAT, SMOKINGKAT",51,,0xbd3a6518c95ced51c529c9f584c63489957516d0,-0.05,1.0
+CABALA-028,multi-token + same-pattern + synchronized-entry,elysium,"LAVACAT, SMOKINGKAT",51,,0xdaf8a50996625d4b552a76022ceaa9a4d632aab9,-0.05,1.0
+CABALA-028,multi-token + same-pattern + synchronized-entry,elysium,"LAVACAT, SMOKINGKAT",51,,0xbee9d6fa4a4405f9712d285f1deb8894deded508,-0.05,1.0
+CABALA-028,multi-token + same-pattern + synchronized-entry,elysium,"LAVACAT, SMOKINGKAT",51,,0x794c2f82769e2bc4f65bf6a257e772fac6878df6,-0.05,1.0
+CABALA-028,multi-token + same-pattern + synchronized-entry,elysium,"LAVACAT, SMOKINGKAT",51,,0x8ff5795e82734ca06212112637d4526b0adffb19,-0.05,1.0
+CABALA-028,multi-token + same-pattern + synchronized-entry,elysium,"LAVACAT, SMOKINGKAT",51,,0xa3217bb93c46ac992c4dd9323d738c911d53ab92,-0.06,1.0
+CABALA-028,multi-token + same-pattern + synchronized-entry,elysium,"LAVACAT, SMOKINGKAT",51,,0xe4670c03ecf3dc2c20f434902a92efa9c0786af1,-0.06,1.0
+CABALA-028,multi-token + same-pattern + synchronized-entry,elysium,"LAVACAT, SMOKINGKAT",51,,0x3aaf343f8b1f3542bffcc67792f17647583f124b,-0.06,1.0
+CABALA-028,multi-token + same-pattern + synchronized-entry,elysium,"LAVACAT, SMOKINGKAT",51,,0x42027e9c2653f67ec1c6e6246cf83dd3900a5e3e,-0.07,1.0
+CABALA-028,multi-token + same-pattern + synchronized-entry,elysium,"LAVACAT, SMOKINGKAT",51,,0x1c2770cfe961fc67a98c0cd818e3978c82f7d7b7,-0.07,1.0
+CABALA-028,multi-token + same-pattern + synchronized-entry,elysium,"LAVACAT, SMOKINGKAT",51,,0xfd437ea0ee14a0119807210a00b1eb2a945726cb,-0.07,1.0
+CABALA-028,multi-token + same-pattern + synchronized-entry,elysium,"LAVACAT, SMOKINGKAT",51,,0x680737edb222b1761e77c24aed660635b88d0470,-0.1,1.0
+CABALA-028,multi-token + same-pattern + synchronized-entry,elysium,"LAVACAT, SMOKINGKAT",51,,0xa49ee720e8aa819e57d3a5b1bce320ba91055707,-0.1,1.0
+CABALA-028,multi-token + same-pattern + synchronized-entry,elysium,"LAVACAT, SMOKINGKAT",51,,0x9f7de568d0f985ca513dff8da35ae598b951ae9f,-0.11,1.0
+CABALA-028,multi-token + same-pattern + synchronized-entry,elysium,"LAVACAT, SMOKINGKAT",51,,0x4766b175c9c0569e3738ee81d236228409ef5962,-0.14,1.0
+CABALA-029,multi-token + synchronized-entry,elysium,HYDE,4,SIM,0xbc6a143893e407e05e3720642906573fa37be56d,0.05,1.27
+CABALA-029,multi-token + synchronized-entry,elysium,HYDE,4,,0x80460167c62ed1bf684d0165b0a5baf861fae1ec,0.05,1.27
+CABALA-029,multi-token + synchronized-entry,elysium,HYDE,4,,0x8b44842574483c4df3465862f53929c6528a15e2,0.04,1.27
+CABALA-029,multi-token + synchronized-entry,elysium,HYDE,4,,0xc5a442c9e0ae2d187fa919bd1c4c78b2a6b6e78d,0.01,1.27
+CABALA-030,multi-token + synchronized-entry,elysium,"BLOB, CORPUS",4,SIM,0xbd9389ca4d45e62164b9ad2ddcffdbe3fe2457b8,0.09,1.08
+CABALA-030,multi-token + synchronized-entry,elysium,"BLOB, CORPUS",4,,0xf518a6e747a549398fd3978af67956f155cd42c5,0.05,1.08
+CABALA-030,multi-token + synchronized-entry,elysium,"BLOB, CORPUS",4,,0x92a8d5ce2ecc201be0d707f4922ab6484bb50d61,0.04,1.08
+CABALA-030,multi-token + synchronized-entry,elysium,"BLOB, CORPUS",4,,0xd923a8949024aaad1fc43dbb47f2f8652b7665ab,-0.02,1.08
+CABALA-031,same-pattern,elysium,"LAVACAT, SMOKINGKAT",6,SIM,0x65d55088bc405d61ebb0972dea9f658f0d22fc38,0.4,1.06
+CABALA-031,same-pattern,elysium,"LAVACAT, SMOKINGKAT",6,,0xb94ff1c72f2378eb0bdb44d5b751c8a0c93a5635,0.13,1.06
+CABALA-031,same-pattern,elysium,"LAVACAT, SMOKINGKAT",6,,0xd6706946e6d19d06cbd47f5e660761256dbbd1d1,0.12,1.06
+CABALA-031,same-pattern,elysium,"LAVACAT, SMOKINGKAT",6,,0x241843dc8ace59a2669c9a2388ba67de19428e9a,0.11,1.06
+CABALA-031,same-pattern,elysium,"LAVACAT, SMOKINGKAT",6,,0x2e5e15b3508611b4ed03b674f76d10167c872258,0.04,1.06
+CABALA-031,same-pattern,elysium,"LAVACAT, SMOKINGKAT",6,,0xe4670c03ecf3dc2c20f434902a92efa9c0786af1,-0.06,1.06
+CABALA-032,same-pattern,elysium,AKA,4,SIM,0x642902464a10c84fa22e8f86481e9c2b083f4610,-0.02,0.72
+CABALA-032,same-pattern,elysium,AKA,4,,0x15b5484658c19922d90cd498e7ffd4b228251147,-0.06,0.72
+CABALA-032,same-pattern,elysium,AKA,4,,0x4bfae3ce8f037a8313fae8530c5ca7917f5ac344,-0.06,0.72
+CABALA-032,same-pattern,elysium,AKA,4,,0xb6f253130822b93bd3ea992856ca8c745e85c5e0,-0.07,0.72
+CABALA-033,multi-token + synchronized-entry,elysium,"LONGCAT, VOLTA, ƸӜƷ",6,SIM,0x3b5dfcf3c7a7486a7a3a2b2227ba9623e1702d65,0.13,1.14
+CABALA-033,multi-token + synchronized-entry,elysium,"LONGCAT, VOLTA, ƸӜƷ",6,,0x2e1a92d493e5e4252b055d94c778b60c3bd733f2,0.05,1.14
+CABALA-033,multi-token + synchronized-entry,elysium,"LONGCAT, VOLTA, ƸӜƷ",6,,0x00693b3dce182635d551b00dec38626d39df283c,0.01,1.14
+CABALA-033,multi-token + synchronized-entry,elysium,"LONGCAT, VOLTA, ƸӜƷ",6,,0x2cee23808dbadd08e0775b6b655a912c0e128107,0.01,1.14
+CABALA-033,multi-token + synchronized-entry,elysium,"LONGCAT, VOLTA, ƸӜƷ",6,,0x6636c9606f8ac37bf53da67a29ddc452fbc1c7a3,-0.01,1.14
+CABALA-033,multi-token + synchronized-entry,elysium,"LONGCAT, VOLTA, ƸӜƷ",6,,0x998fe08550db9afe198c53fb2a1ecfc47de0bcbe,-0.03,1.14
+CABALA-034,same-pattern,elysium,INFINITE,4,SIM,0xddc4984ccfcf425a2c57429c229681d987fa9d3f,0.08,0.99
+CABALA-034,same-pattern,elysium,INFINITE,4,,0x235c57077c91a241364d4f53a748cbfb521b06a9,-0.0,0.99
+CABALA-034,same-pattern,elysium,INFINITE,4,,0x9eccf543e10c9d27364f661429dfae7e49f7afe4,-0.01,0.99
+CABALA-034,same-pattern,elysium,INFINITE,4,,0xa99b4af43c8bb6829ac53c0833f88c35426bc3b9,-0.01,0.99
+CABALA-035,synchronized-entry,elysium,SCHLONG,4,SIM,0xe52ecc0b8cb032a200301e0e5f79276af77201bd,0.29,1.11
+CABALA-035,synchronized-entry,elysium,SCHLONG,4,,0xd14e05370edfe71810d3df04184f1e086ad5154a,0.2,1.11
+CABALA-035,synchronized-entry,elysium,SCHLONG,4,,0xc3b4509eb659433ee78f61ef6f235f92e20940c7,0.12,1.11
+CABALA-035,synchronized-entry,elysium,SCHLONG,4,,0x4839284b5238b5ff9cc8621837291f863d684a40,0.04,1.11
+CABALA-036,synchronized-entry,elysium,RUNG,4,SIM,0xaf9fa9ee7cc52d7b2fe9cd3fadf1dd9e9b1d61b0,0.01,0.58
+CABALA-036,synchronized-entry,elysium,RUNG,4,,0x7d06a24f0e7ca794920713770a3d3b7593eead45,-0.09,0.58
+CABALA-036,synchronized-entry,elysium,RUNG,4,,0xc22b12693da2895b9b335cf96085e929891ba61b,-0.09,0.58
+CABALA-036,synchronized-entry,elysium,RUNG,4,,0x9415eefb444e05e93d832ba62478b139bd5e00a6,-0.09,0.58
+CABALA-037,synchronized-entry,elysium,LAVACAT,7,SIM,0xe6cdea7726dd1ae0dc3d99b49032d4499f2eebdb,0.1,1.03
+CABALA-037,synchronized-entry,elysium,LAVACAT,7,,0xc096708380f00256f72393c89bf1e758c0eacfee,0.09,1.03
+CABALA-037,synchronized-entry,elysium,LAVACAT,7,,0x5d175cd6381c23dd43c60730ff053a21d6ac9502,0.05,1.03
+CABALA-037,synchronized-entry,elysium,LAVACAT,7,,0xe22cb2a28a0754845cb16517efdd2bd7593e3441,0.03,1.03
+CABALA-037,synchronized-entry,elysium,LAVACAT,7,,0xc81cab910e6c45859834766c5927976e84c616c5,0.03,1.03
+CABALA-037,synchronized-entry,elysium,LAVACAT,7,,0xd30889b95862b1ff2cdc02229302a78aff8d544d,0.0,1.03
+CABALA-037,synchronized-entry,elysium,LAVACAT,7,,0x9b89c11fbd6b65ba4c88c7b9ecb25553bf571599,-0.07,1.03
+CABALA-038,same-pattern,elysium,BUGCAT,7,SIM,0xebf3559409e4e6c1bc6b4279c55ddb5c4cad6eac,0.38,1.04
+CABALA-038,same-pattern,elysium,BUGCAT,7,,0xde7003f571805add34df718f9723886f1e04de3e,0.38,1.04
+CABALA-038,same-pattern,elysium,BUGCAT,7,,0x7624ec9098c34823b9e4f7cd2e3b380b0e7c8d8d,0.21,1.04
+CABALA-038,same-pattern,elysium,BUGCAT,7,,0x7f2a7dc2a41197ec57d697ea7333c3aa37d20264,0.12,1.04
+CABALA-038,same-pattern,elysium,BUGCAT,7,,0x320a830f2dab57b92a5dd187c31d899c2861785a,-0.01,1.04
+CABALA-038,same-pattern,elysium,BUGCAT,7,,0x63da653af428c617a5915a54b65799e4b747403d,-0.01,1.04
+CABALA-038,same-pattern,elysium,BUGCAT,7,,0xe1d58209da311f82c0850ac479453e7b3768b39e,-0.21,1.04
+CABALA-039,synchronized-entry,elysium,LAVACAT,4,SIM,0x3f3304fe9a35bb79edb94098ad37eb797594d356,0.09,1.07
+CABALA-039,synchronized-entry,elysium,LAVACAT,4,,0xc69bb97cc70c4da983da4df9f7983f12689eb806,0.09,1.07
+CABALA-039,synchronized-entry,elysium,LAVACAT,4,,0x3a359d8a26722d8b146121f4cc1bc9fc3a3e8bce,0.09,1.07
+CABALA-039,synchronized-entry,elysium,LAVACAT,4,,0x3487f677046d30f4b41d63a10a1ddea0fe14ef48,0.06,1.07
+CABALA-040,synchronized-entry,elysium,LAVACAT,5,SIM,0x0ac18dc215be0c15a9af2e0a1aa8f75ee79365e5,0.09,1.04
+CABALA-040,synchronized-entry,elysium,LAVACAT,5,,0x225814fc1bbbdb8c4a703305dc8bbb68dd6250ca,0.08,1.04
+CABALA-040,synchronized-entry,elysium,LAVACAT,5,,0x618eca53c1e56ee20123c4094d02c0d162af22e0,0.06,1.04
+CABALA-040,synchronized-entry,elysium,LAVACAT,5,,0x5aee608fc8bae1dc4b71243b01e713f42b75e991,0.05,1.04
+CABALA-040,synchronized-entry,elysium,LAVACAT,5,,0x79b160cab1127a6bbb237fa30deebd53efca55cb,0.03,1.04
+CABALA-041,synchronized-entry,elysium,HEDGED,4,SIM,0x4ba13319e29b96439f361a8e1c3b52fb59164645,0.1,1.08
+CABALA-041,synchronized-entry,elysium,HEDGED,4,,0xbf681909d27202fb9ae59448bad3fc20d17008e4,0.1,1.08
+CABALA-041,synchronized-entry,elysium,HEDGED,4,,0x81f0659039637b11a323a2bcba0337c876ad9f99,0.09,1.08
+CABALA-041,synchronized-entry,elysium,HEDGED,4,,0xa2b37a8acbeb99cc310cb6788cc630737290f1bf,0.08,1.08
+CABALA-042,same-pattern,elysium,LAVACAT,4,SIM,0x5eb53393c4599b1f6f99b2ed48cc064e3a58a1e3,0.08,1.01
+CABALA-042,same-pattern,elysium,LAVACAT,4,,0x3da777fc6ff03955b5920f819f5e888d380dad7e,0.01,1.01
+CABALA-042,same-pattern,elysium,LAVACAT,4,,0xc08298c2a9ae4dbcd543eafa43dc6fb09ae4be58,-0.01,1.01
+CABALA-042,same-pattern,elysium,LAVACAT,4,,0x3aaf343f8b1f3542bffcc67792f17647583f124b,-0.06,1.01
+CABALA-043,multi-token + synchronized-entry,elysium,"BUGCAT, INFINITE",10,SIM,0x4d0cb5507aa71a99d35dff99c23a5df7883fb047,0.32,1.0
+CABALA-043,multi-token + synchronized-entry,elysium,"BUGCAT, INFINITE",10,,0xb9a53c57a0c7d0507830b5aba0ad7463940f357a,0.08,1.0
+CABALA-043,multi-token + synchronized-entry,elysium,"BUGCAT, INFINITE",10,,0x16e298b344ded7bd2b516519577c5d8dc90d6506,0.0,1.0
+CABALA-043,multi-token + synchronized-entry,elysium,"BUGCAT, INFINITE",10,,0x6c04d2b07c232b1765e00bc6b8dab7261802db7c,-0.01,1.0
+CABALA-043,multi-token + synchronized-entry,elysium,"BUGCAT, INFINITE",10,,0x474f42d0baae3a618a46d8c22a1369a526a34086,-0.01,1.0
+CABALA-043,multi-token + synchronized-entry,elysium,"BUGCAT, INFINITE",10,,0x3318678751b99c00a54578f43c5b91276d9290b2,-0.03,1.0
+CABALA-043,multi-token + synchronized-entry,elysium,"BUGCAT, INFINITE",10,,0x5fe38e00a9b86df0b225e59cfa5fe4bfd5390eb1,-0.08,1.0
+CABALA-043,multi-token + synchronized-entry,elysium,"BUGCAT, INFINITE",10,,0x43291a6425c4013c60b1d2f080f2a46db91de79b,-0.08,1.0
+CABALA-043,multi-token + synchronized-entry,elysium,"BUGCAT, INFINITE",10,,0x1e05b8ac638faeb0d5c84a5208fd5494a49eee10,-0.11,1.0
+CABALA-043,multi-token + synchronized-entry,elysium,"BUGCAT, INFINITE",10,,0x003ebc3411fb8cd190150a2cdca87f6aa5c9aea5,-0.32,1.0
+CABALA-044,synchronized-entry,elysium,SMOKINGKAT,8,SIM,0xd82ac9b23a42ed4e0d64c247349b15434dea374e,0.14,1.04
+CABALA-044,synchronized-entry,elysium,SMOKINGKAT,8,,0xc27971549284c21defd52ea80133f92f36e88675,0.14,1.04
+CABALA-044,synchronized-entry,elysium,SMOKINGKAT,8,,0x62056c9aa393db7bd9cd7a0212c6c454c7712d7f,0.08,1.04
+CABALA-044,synchronized-entry,elysium,SMOKINGKAT,8,,0xffae923198e78ea1643b3aabdd8d10a40cb43b27,0.06,1.04
+CABALA-044,synchronized-entry,elysium,SMOKINGKAT,8,,0xfb1ee7187da8f54718f3f3ec8a2cf2cf2d970c6f,0.04,1.04
+CABALA-044,synchronized-entry,elysium,SMOKINGKAT,8,,0xb71181d1dc9853ee3d10a349cb87e0872665cc70,0.0,1.04
+CABALA-044,synchronized-entry,elysium,SMOKINGKAT,8,,0x808ebdcdff4b962cd903d89652d0e9d2387c178e,-0.04,1.04
+CABALA-044,synchronized-entry,elysium,SMOKINGKAT,8,,0xeebb9c71da8ca5b3e0b0b0015282ad72ff034549,-0.05,1.04
+CABALA-045,synchronized-entry,elysium,KEK,6,SIM,0x4424d0d4b9dc4d09c099fde8ef5275325df052dc,0.04,0.77
+CABALA-045,synchronized-entry,elysium,KEK,6,,0x5f80c8834401fa7668b63749df1a58d402093e22,0.0,0.77
+CABALA-045,synchronized-entry,elysium,KEK,6,,0x29b77935870be7569480f6806732bf2fac5f2e19,-0.04,0.77
+CABALA-045,synchronized-entry,elysium,KEK,6,,0xe0916550f27ac0b0a4cb7699b53f377e9bc3a88a,-0.11,0.77
+CABALA-045,synchronized-entry,elysium,KEK,6,,0xd1f53393d8c102b2f0ddc249762de90a38c61ba6,-0.17,0.77
+CABALA-045,synchronized-entry,elysium,KEK,6,,0xda7ab02dff2accdad642bffb38aa5252e9b595e6,-0.24,0.77
+CABALA-046,synchronized-entry,elysium,"LAVACAT, SMOKINGKAT",7,SIM,0xc2397bfb2f5ac2e7541b0b9568da05ee6364851a,-0.01,0.91
+CABALA-046,synchronized-entry,elysium,"LAVACAT, SMOKINGKAT",7,,0x5dba593c35f71f22ef162e6af242f6d3116d30b8,-0.02,0.91
+CABALA-046,synchronized-entry,elysium,"LAVACAT, SMOKINGKAT",7,,0xe31586e57cbd140bf33b81ec007deb1f1b24f25d,-0.02,0.91
+CABALA-046,synchronized-entry,elysium,"LAVACAT, SMOKINGKAT",7,,0x71f313a5738d0f3cc6ce9cf6c5b463df073269c2,-0.02,0.91
+CABALA-046,synchronized-entry,elysium,"LAVACAT, SMOKINGKAT",7,,0x9d0d50a32d0499f471286524d70f180bfbdf6a9f,-0.03,0.91
+CABALA-046,synchronized-entry,elysium,"LAVACAT, SMOKINGKAT",7,,0x4d6b508ffe3b704226431ca35f08dc1f2d256217,-0.03,0.91
+CABALA-046,synchronized-entry,elysium,"LAVACAT, SMOKINGKAT",7,,0x97abb30be88c0db147d53c61cd80f2b296a5d677,-0.04,0.91
+CABALA-047,synchronized-entry,elysium,"BUGCAT, INFINITE",5,SIM,0x13d4c03e499ead63a990262f27d2d1c323f226c2,0.1,0.88
+CABALA-047,synchronized-entry,elysium,"BUGCAT, INFINITE",5,,0x235c57077c91a241364d4f53a748cbfb521b06a9,-0.0,0.88
+CABALA-047,synchronized-entry,elysium,"BUGCAT, INFINITE",5,,0xe5719b64bea815f4de4a31bb9569b320ef59b7f4,-0.03,0.88
+CABALA-047,synchronized-entry,elysium,"BUGCAT, INFINITE",5,,0x1ccde98a0229493d9b298132679ea02e0fd8d700,-0.04,0.88
+CABALA-047,synchronized-entry,elysium,"BUGCAT, INFINITE",5,,0xda4a225da8ecc659a4297e5edb38d5007d87979f,-0.11,0.88
+CABALA-048,multi-token + synchronized-entry,elysium,"BUGCAT, INFINITE",8,SIM,0x501559cf840c1bbe962c814208a08f7d92421645,-0.0,0.95
+CABALA-048,multi-token + synchronized-entry,elysium,"BUGCAT, INFINITE",8,,0x235c57077c91a241364d4f53a748cbfb521b06a9,-0.0,0.95
+CABALA-048,multi-token + synchronized-entry,elysium,"BUGCAT, INFINITE",8,,0x23098671bed6adcce8a498694d02e6461670421b,-0.01,0.95
+CABALA-048,multi-token + synchronized-entry,elysium,"BUGCAT, INFINITE",8,,0xc8a73d295ff2581c9202a62bbf2098f3fc73ef41,-0.06,0.95
+CABALA-048,multi-token + synchronized-entry,elysium,"BUGCAT, INFINITE",8,,0x1f9136a374a78647da06aca5e64f2c3c6c07af2e,-0.06,0.95
+CABALA-048,multi-token + synchronized-entry,elysium,"BUGCAT, INFINITE",8,,0x6f90483b0526ed6632e983913cca474b9b913ec6,-0.07,0.95
+CABALA-048,multi-token + synchronized-entry,elysium,"BUGCAT, INFINITE",8,,0x085900961564ef8a64c527d0b149827a83ee352d,-0.09,0.95
+CABALA-048,multi-token + synchronized-entry,elysium,"BUGCAT, INFINITE",8,,0xda4a225da8ecc659a4297e5edb38d5007d87979f,-0.11,0.95
+CABALA-049,synchronized-entry,elysium,REEE,4,SIM,0x5638cb527d65e54fcc8e6b196b4c2b3e463b3ff1,-0.01,0.22
+CABALA-049,synchronized-entry,elysium,REEE,4,,0x26eb314bbabe716d911c0ac796a562ff6638807d,-0.16,0.22
+CABALA-049,synchronized-entry,elysium,REEE,4,,0x191d6dcf2c0abe53917cb5e307fa3b4117108ae7,-0.16,0.22
+CABALA-049,synchronized-entry,elysium,REEE,4,,0x343c235ab9dab74168298310ebdb37410ad3963a,-0.2,0.22
+CABALA-050,synchronized-entry,elysium,HYDE,4,SIM,0xf32b200c33c6114d0239276bea56e1902519bcc5,0.02,0.98
+CABALA-050,synchronized-entry,elysium,HYDE,4,,0xd8b14324768daf3491973a91e8530fc380ec1f62,-0.01,0.98
+CABALA-050,synchronized-entry,elysium,HYDE,4,,0x22545f811a6d5355dfae8b7374c4e9379732146e,-0.03,0.98
+CABALA-050,synchronized-entry,elysium,HYDE,4,,0xb4c1a54f8da27c89b2296b1812303670a6c4b79c,-0.04,0.98
+CABALA-051,synchronized-entry,elysium,REEE,4,SIM,0xa4fc4318c154165ac7754ffbae1953e46725750d,-0.04,0.15
+CABALA-051,synchronized-entry,elysium,REEE,4,,0xebdf1e417830af586a467d14070e5414d2732abb,-0.17,0.15
+CABALA-051,synchronized-entry,elysium,REEE,4,,0xa94e4635cecea1a633ec674ae4a2d41cee9e22bd,-0.2,0.15
+CABALA-051,synchronized-entry,elysium,REEE,4,,0xa79f04280c62c01d0db8a724744e8077cf5320ff,-0.23,0.15
+CABALA-052,synchronized-entry,elysium,LIQUIDV,4,SIM,0xd08205da8c2d11be1e60b5a4956f2f9d68a81e72,-0.02,0.95
+CABALA-052,synchronized-entry,elysium,LIQUIDV,4,,0x84e2006f874c635a14bc3cd9b435801ee31d6fb8,-0.02,0.95
+CABALA-052,synchronized-entry,elysium,LIQUIDV,4,,0xe2c72b09965aa1aaf3aa063a2356eb765f1f69aa,-0.03,0.95
+CABALA-052,synchronized-entry,elysium,LIQUIDV,4,,0xfb199ad3dbd8c27bcb82cceca65c1ce04f4b7047,-0.03,0.95
+CABALA-053,synchronized-entry,elysium,MCAT,5,SIM,0x8e4b8e8420aba3362a29653d6667774abb821944,0.08,0.66
+CABALA-053,synchronized-entry,elysium,MCAT,5,,0xa772c9c729d32a87526ad90c1ec22f0a99e98075,-0.04,0.66
+CABALA-053,synchronized-entry,elysium,MCAT,5,,0x04c9345dba3100385e6c7375cf0cf2fb5dd12c39,-0.08,0.66
+CABALA-053,synchronized-entry,elysium,MCAT,5,,0x129cef9237f6bcbd198a882b448705ec985bee1d,-0.27,0.66
+CABALA-053,synchronized-entry,elysium,MCAT,5,,0xe10c807de34b7b5b7fbae8a61212b1d0b7b4840f,-0.27,0.66
+CABALA-054,same-pattern,elysium,KEK,4,SIM,0xd73c39645a29016e6f61c4c87098316bb713dfb4,0.17,1.08
+CABALA-054,same-pattern,elysium,KEK,4,,0xc189b9c1b9d25c10a124da0f2218ba3e402485c1,0.15,1.08
+CABALA-054,same-pattern,elysium,KEK,4,,0x375af53a2d8050da619729d81fc8063dbdb62828,-0.16,1.08
+CABALA-054,same-pattern,elysium,KEK,4,,0x32defc5a01339a31b693e9fb19e0cf27488e090e,-0.36,1.08
+CABALA-055,synchronized-entry,elysium,LIQUIDV,4,SIM,0x7d4dbe41ead252f1f161365487583d2aa1d7dc24,-0.03,0.93
+CABALA-055,synchronized-entry,elysium,LIQUIDV,4,,0x9f7d1af73a396859dadfedee46ca89b98757fc8c,-0.04,0.93
+CABALA-055,synchronized-entry,elysium,LIQUIDV,4,,0xb0f8b647007bc6d6d3f5aece24e351c240ccb8aa,-0.04,0.93
+CABALA-055,synchronized-entry,elysium,LIQUIDV,4,,0x5a27abf57cb5980a09ed358f66ef77e0838cada9,-0.04,0.93
+CABALA-056,synchronized-entry,elysium,MCAT,4,SIM,0xab110af4cdcdd0a9da7a5caa966e908eee9446a1,-0.05,0.57
+CABALA-056,synchronized-entry,elysium,MCAT,4,,0x2d787d67a07d4aafefd3c312fa57d39f5681bde6,-0.12,0.57
+CABALA-056,synchronized-entry,elysium,MCAT,4,,0x87ecf2425e4fcac4121950f8d7bdeaaa65b20c39,-0.29,0.57
+CABALA-056,synchronized-entry,elysium,MCAT,4,,0x4a38c3750a1fbeaa2f1066228e209708477a55d0,-0.32,0.57
+CABALA-057,same-pattern,elysium,BUGCAT,4,SIM,0x8f6cda9b76c0e8861ab24a2abaf9e946fc17de05,0.03,1.0
+CABALA-057,same-pattern,elysium,BUGCAT,4,,0xfc4938c4c313e1372d38823a9186a5fe62959f18,-0.0,1.0
+CABALA-057,same-pattern,elysium,BUGCAT,4,,0x279fa90a485dd72d4fb6dce8cb582dd3e99cbf5e,-0.01,1.0
+CABALA-057,same-pattern,elysium,BUGCAT,4,,0xd0b1863dcc65a877735484dc797fc3523492cc67,-0.31,1.0
+CABALA-058,synchronized-entry,elysium,KEK,4,SIM,0x1449f87d1d4caafc555085b698484588b6103eaa,-0.07,0.7
+CABALA-058,synchronized-entry,elysium,KEK,4,,0x6b831146fcebab52a282a04209089cc4a4da9f7f,-0.08,0.7
+CABALA-058,synchronized-entry,elysium,KEK,4,,0x0c02a630271d14014c45ff7ac34630d81a2668ec,-0.27,0.7
+CABALA-058,synchronized-entry,elysium,KEK,4,,0x682363d7002a43a4260e678edf25d634ac3c1493,-0.33,0.7
+CABALA-059,synchronized-entry,elysium,"BASALT, CLU",4,SIM,0x8731836e5e293204f0a046e869f1a8010a341a1a,0.05,0.53
+CABALA-059,synchronized-entry,elysium,"BASALT, CLU",4,,0x433a1bb2d781fb3241fa1943434c78b4c7d3f622,-0.19,0.53
+CABALA-059,synchronized-entry,elysium,"BASALT, CLU",4,,0xd8222670b20761708d32a6a9b5e2f3a266d9673d,-0.19,0.53
+CABALA-059,synchronized-entry,elysium,"BASALT, CLU",4,,0xd04dd0194eb5b7246d83be5fc5d7464d5fabacb2,-0.19,0.53
+CABALA-060,synchronized-entry,elysium,"LAVACAT, SMOKINGKAT",10,SIM,0xdaf8a50996625d4b552a76022ceaa9a4d632aab9,-0.05,0.76
+CABALA-060,synchronized-entry,elysium,"LAVACAT, SMOKINGKAT",10,,0xb8e0baddc6826e1bec6c2379bbf799db122a3b68,-0.06,0.76
+CABALA-060,synchronized-entry,elysium,"LAVACAT, SMOKINGKAT",10,,0xb08d0a94fe645bfe65a5637518c301df545802cc,-0.06,0.76
+CABALA-060,synchronized-entry,elysium,"LAVACAT, SMOKINGKAT",10,,0xfb2bac88e54d7321226ccc09030a3a301ba9954f,-0.06,0.76
+CABALA-060,synchronized-entry,elysium,"LAVACAT, SMOKINGKAT",10,,0x9f7de568d0f985ca513dff8da35ae598b951ae9f,-0.11,0.76
+CABALA-060,synchronized-entry,elysium,"LAVACAT, SMOKINGKAT",10,,0x7298a8baa4e150fb9f6514dab8687cbd014e54be,-0.11,0.76
+CABALA-060,synchronized-entry,elysium,"LAVACAT, SMOKINGKAT",10,,0x0fd88089fbda1370b3c892aea950a226cb201f19,-0.12,0.76
+CABALA-060,synchronized-entry,elysium,"LAVACAT, SMOKINGKAT",10,,0x7f941fb60d2a4c737b4d5c2b352fe5fc559a15f4,-0.12,0.76
+CABALA-060,synchronized-entry,elysium,"LAVACAT, SMOKINGKAT",10,,0xe9aac34fe7f3de301edae098a900b0be32b877e6,-0.15,0.76
+CABALA-060,synchronized-entry,elysium,"LAVACAT, SMOKINGKAT",10,,0x9a10eb743fbd2a3f3f2b14e374572fa09f0ac2a6,-0.16,0.76
+CABALA-061,synchronized-entry,elysium,"LAVACAT, SMOKINGKAT",9,SIM,0xbbd3c5e1aaef920171dcb1c7d201b3ecc4e35d1b,-0.07,0.68
+CABALA-061,synchronized-entry,elysium,"LAVACAT, SMOKINGKAT",9,,0xb3e2fac067d411f2e84d9bd7a253538d525975cc,-0.09,0.68
+CABALA-061,synchronized-entry,elysium,"LAVACAT, SMOKINGKAT",9,,0xf6553327d4f97b2c28dbe5689c4dae52dec97fde,-0.09,0.68
+CABALA-061,synchronized-entry,elysium,"LAVACAT, SMOKINGKAT",9,,0xfd65648b7063f2231302ea5c6d16cdbb1e5cd1a9,-0.11,0.68
+CABALA-061,synchronized-entry,elysium,"LAVACAT, SMOKINGKAT",9,,0x4cd6d1d83a2704ab998e0d70873beb3ff25868be,-0.15,0.68
+CABALA-061,synchronized-entry,elysium,"LAVACAT, SMOKINGKAT",9,,0xf945c4b40b3314b896f83b99adaf2ac3d2e08c6f,-0.16,0.68
+CABALA-061,synchronized-entry,elysium,"LAVACAT, SMOKINGKAT",9,,0x5e021f3487e997726867d3f0f7fde0084cfa76d4,-0.17,0.68
+CABALA-061,synchronized-entry,elysium,"LAVACAT, SMOKINGKAT",9,,0x6e0f63e749c25fa3b0baf26d84f0c3c476f857b9,-0.2,0.68
+CABALA-061,synchronized-entry,elysium,"LAVACAT, SMOKINGKAT",9,,0x19f3593246da0a891e1a707b378d0a948c868f72,-0.2,0.68
+CABALA-062,synchronized-entry,elysium,ƸӜƷ,4,SIM,0xe8a0f2631249ff368a630c2297e29defcd530431,-0.26,0.18
+CABALA-062,synchronized-entry,elysium,ƸӜƷ,4,,0xc2ad3378fdf269d66e1d1bdbcd270490b3197dfa,-0.27,0.18
+CABALA-062,synchronized-entry,elysium,ƸӜƷ,4,,0x9ea258f9198ab4030393864a6d7bc097512c927a,-0.31,0.18
+CABALA-062,synchronized-entry,elysium,ƸӜƷ,4,,0xa60a2f1e98b42f0415b2348d86b7d942815ad9b5,-0.31,0.18
+CABALA-063,synchronized-entry,elysium,MCAT,6,SIM,0x24f779494eddb5502bf58d7af4791e1934a0f416,-0.1,0.08
+CABALA-063,synchronized-entry,elysium,MCAT,6,,0x87a34cca04c7e93d948585da65fb6c530427af75,-0.13,0.08
+CABALA-063,synchronized-entry,elysium,MCAT,6,,0x69b9cf1d623c118a11e54587b1f0497b64de873a,-0.21,0.08
+CABALA-063,synchronized-entry,elysium,MCAT,6,,0x9bf06ea32babab514a878a1fdcf46c36eeaac311,-0.23,0.08
+CABALA-063,synchronized-entry,elysium,MCAT,6,,0x0299dddded52787b18b737ec9273b696f6e90503,-0.26,0.08
+CABALA-063,synchronized-entry,elysium,MCAT,6,,0x6769f592725ea84da23ef81b36bbb9657a0081b8,-0.26,0.08
+CABALA-064,synchronized-entry,elysium,KEK,4,SIM,0xb36c06d1976b3366aca0c5f376ea5c30d371b2d5,-0.25,0.02
+CABALA-064,synchronized-entry,elysium,KEK,4,,0xc6feadf12c2266c5fac4bc87622888c8924dbc8a,-0.25,0.02
+CABALA-064,synchronized-entry,elysium,KEK,4,,0xcd398b6fb2b000a4759d84c7564396ed501902aa,-0.28,0.02
+CABALA-064,synchronized-entry,elysium,KEK,4,,0x310515a6ca308a32e94c2cfea19a835d07151b7b,-0.31,0.02
+CABALA-065,synchronized-entry,elysium,EM,9,SIM,0x77f6197ee416367244489069c8d18259ca0938b8,-0.04,0.13
+CABALA-065,synchronized-entry,elysium,EM,9,,0x139b875120cdc469ccb67cfa3d85045c5b2df18e,-0.08,0.13
+CABALA-065,synchronized-entry,elysium,EM,9,,0x3d08c84a1f58b3731a17b1d35330407e2b792c29,-0.1,0.13
+CABALA-065,synchronized-entry,elysium,EM,9,,0x3f280076dd8e40a1a40dc8773aed7b16fbcb7d44,-0.29,0.13
+CABALA-065,synchronized-entry,elysium,EM,9,,0xb962d81e10f56102d48e0b947e1464eae6d72f41,-0.29,0.13
+CABALA-065,synchronized-entry,elysium,EM,9,,0x201b9de62d0f82832651e3c98671587204cdf7f3,-0.3,0.13
+CABALA-065,synchronized-entry,elysium,EM,9,,0xff380e767afaa7170025de377ff56a29df414610,-0.35,0.13
+CABALA-065,synchronized-entry,elysium,EM,9,,0xbe60e9d3fabf08e8caa64ad3290cc90cf7fc6d29,-0.38,0.13
+CABALA-065,synchronized-entry,elysium,EM,9,,0x0c9155e11e676e78d45665df55dbb5a6859179a4,-0.4,0.13
+CABALA-066,synchronized-entry,elysium,KEK,4,SIM,0x590d3bdc62d09c9f8aa2e4b094df438e1ddcf4b4,-0.25,0.02
+CABALA-066,synchronized-entry,elysium,KEK,4,,0x4a8b252cff9c3f71588a7075690a59d0d13f5411,-0.28,0.02
+CABALA-066,synchronized-entry,elysium,KEK,4,,0x8d108170247b42ff8c8e45364d2df538a5f6c5df,-0.28,0.02
+CABALA-066,synchronized-entry,elysium,KEK,4,,0x418a720bc13acbc43731f24039ade31756a037ac,-0.29,0.02
+CABALA-067,synchronized-entry,elysium,ELYANT,18,SIM,0x768ef51255ab74083ec575b4c7ef1f66af62ce2a,0.16,0.86
+CABALA-067,synchronized-entry,elysium,ELYANT,18,,0x68f0eade585f8b6f65a1e42a16dec33ff474a08d,0.1,0.86
+CABALA-067,synchronized-entry,elysium,ELYANT,18,,0x5718e06eced1d568e7da66ddf66d63f7e92bf60f,0.09,0.86
+CABALA-067,synchronized-entry,elysium,ELYANT,18,,0xa35888ec8ca582890e7a850c79261d2a80087f0a,0.04,0.86
+CABALA-067,synchronized-entry,elysium,ELYANT,18,,0x64acb14723fdae70235fa5a2c7ba7b1092a8f53c,-0.01,0.86
+CABALA-067,synchronized-entry,elysium,ELYANT,18,,0x8fe75ef0ba5432f6d16239fc5f7c458f114a49cb,-0.01,0.86
+CABALA-067,synchronized-entry,elysium,ELYANT,18,,0xbc31ace32a958138eaa632671cfc56ff5e00e8d8,-0.02,0.86
+CABALA-067,synchronized-entry,elysium,ELYANT,18,,0xef26403d28e999fd199c4a3bddb7b6d9a4262ad1,-0.03,0.86
+CABALA-067,synchronized-entry,elysium,ELYANT,18,,0x49269f3da281247f81951d4fb7bf67fc1b82766c,-0.03,0.86
+CABALA-067,synchronized-entry,elysium,ELYANT,18,,0x5830771a70efe124278cd2b3619196c73934a24c,-0.04,0.86
+CABALA-067,synchronized-entry,elysium,ELYANT,18,,0xdd6fbaf0f28688e0e2abb014a8ec2fe79338738e,-0.05,0.86
+CABALA-067,synchronized-entry,elysium,ELYANT,18,,0x431f6641adeab22a370490e7e1f6b4ea735b602d,-0.06,0.86
+CABALA-067,synchronized-entry,elysium,ELYANT,18,,0x5adfff3c88ba28d20b8e0f35547d9ef9609783ce,-0.11,0.86
+CABALA-067,synchronized-entry,elysium,ELYANT,18,,0x07765756e12e63274f3ba11708621b58463bc758,-0.12,0.86
+CABALA-067,synchronized-entry,elysium,ELYANT,18,,0x69b63c953369169eef23cbdd8f0c784747fa7ad1,-0.15,0.86
+CABALA-067,synchronized-entry,elysium,ELYANT,18,,0xa77c2cbf72eb6b369d4caec6578e2c7d310c2535,-0.2,0.86
+CABALA-067,synchronized-entry,elysium,ELYANT,18,,0x894ebb5b003c7be44df6732d3024856c7b0d9f68,-0.24,0.86
+CABALA-067,synchronized-entry,elysium,ELYANT,18,,0x48f53a2d4e0f479442d2bfe7f0c4753f2a1d1045,-0.24,0.86
+CABALA-068,same-pattern,elysium,BUGCAT,4,SIM,0xbba64f92ab8e72558b3f6d6c2b6b0bfa271b3725,0.23,1.03
+CABALA-068,same-pattern,elysium,BUGCAT,4,,0x513c930623488476ee724da2fde276acce2aba1a,0.1,1.03
+CABALA-068,same-pattern,elysium,BUGCAT,4,,0xdacd36083eeb5901efcbb7623524d4d6839135d0,0.04,1.03
+CABALA-068,same-pattern,elysium,BUGCAT,4,,0x1cfd263012697d6ed3ccf0e4e31c019d03e0cd79,-0.37,1.03
+CABALA-069,multi-token,elysium,FEMTOS,4,SIM,0x47b6c46477a54c566ac0cd6824296fda5efdf47c,-0.64,0.04
+CABALA-069,multi-token,elysium,FEMTOS,4,,0x4aecf23d586f15c7eca93bca65f0b7525b1e1105,-0.68,0.04
+CABALA-069,multi-token,elysium,FEMTOS,4,,0xf1e69d959ec32717af9c2b76cd688316950937b4,-0.8,0.04
+CABALA-069,multi-token,elysium,FEMTOS,4,,0xe9887f76bce13f3c6b815807899bea090e3f8562,-0.97,0.04
+CABALA-070,synchronized-entry,elysium,LIQUIDV,13,SIM,0x002a7700c815de00288f81227ee48a838fff8705,-0.02,0.94
+CABALA-070,synchronized-entry,elysium,LIQUIDV,13,,0xbfb39a64ef91611f1fa764b0ae21a498c9e0fc7c,-0.02,0.94
+CABALA-070,synchronized-entry,elysium,LIQUIDV,13,,0x277f29cb6ea86fe8f755656fd7051acbaf3abc51,-0.02,0.94
+CABALA-070,synchronized-entry,elysium,LIQUIDV,13,,0x7db2cd6afd514bce6519b509026f5b1383c3c25b,-0.03,0.94
+CABALA-070,synchronized-entry,elysium,LIQUIDV,13,,0xfa9615f0c8459a2c196fde90d91e299166a9e13e,-0.03,0.94
+CABALA-070,synchronized-entry,elysium,LIQUIDV,13,,0xcca571c7072a3d57b0ac2125237a59f274104ff3,-0.03,0.94
+CABALA-070,synchronized-entry,elysium,LIQUIDV,13,,0xfe9e18ffa5113ef07446dd7cdc3fa931b6914c27,-0.03,0.94
+CABALA-070,synchronized-entry,elysium,LIQUIDV,13,,0x4d080f8d7b8050fc72428ef2639c1b5b6cd377ad,-0.04,0.94
+CABALA-070,synchronized-entry,elysium,LIQUIDV,13,,0x75cca79259025603fc6a237d493bc05c1ce516ec,-0.04,0.94
+CABALA-070,synchronized-entry,elysium,LIQUIDV,13,,0x47a353aefbcea13132d1a92dbb078f677543112a,-0.04,0.94
+CABALA-070,synchronized-entry,elysium,LIQUIDV,13,,0x44f20a07e96a4f840f56bb4ab4d24fcff473d0f6,-0.04,0.94
+CABALA-070,synchronized-entry,elysium,LIQUIDV,13,,0xc4979079b868b478a18e8a0a2228ce31cda6061f,-0.04,0.94
+CABALA-070,synchronized-entry,elysium,LIQUIDV,13,,0xfbc01c4400104c90828ae28625b7e35187c309fa,-0.05,0.94
+CABALA-071,synchronized-entry,elysium,ELYANT,15,SIM,0xe5c107e35c40472ea02147201e5a5dd5ffabe765,-0.05,0.18
+CABALA-071,synchronized-entry,elysium,ELYANT,15,,0x3215a74abc85675d93da79d99ae219e88bdb5542,-0.12,0.18
+CABALA-071,synchronized-entry,elysium,ELYANT,15,,0x88c3d4ceebb22acafeb970cb3711a57b66cbe19b,-0.13,0.18
+CABALA-071,synchronized-entry,elysium,ELYANT,15,,0x2ee61872f336386355cc1b19dac8a45efb078833,-0.16,0.18
+CABALA-071,synchronized-entry,elysium,ELYANT,15,,0x558ea0e79bbe1aa3832431e98de9b4288b007f6c,-0.17,0.18
+CABALA-071,synchronized-entry,elysium,ELYANT,15,,0xe406359cf3e0b7163861a942cb17b0e637b3e43d,-0.18,0.18
+CABALA-071,synchronized-entry,elysium,ELYANT,15,,0x5dc881d3cdcf30f3657109e02ecd1d4d037bf488,-0.19,0.18
+CABALA-071,synchronized-entry,elysium,ELYANT,15,,0x537a2c4cec2d971836bd71171d7bbb404f3d1d54,-0.19,0.18
+CABALA-071,synchronized-entry,elysium,ELYANT,15,,0xca80032f197844c3420f21a6fdce8a760e597773,-0.19,0.18
+CABALA-071,synchronized-entry,elysium,ELYANT,15,,0x6dd0a3997cd55d79f5d2db4af5b1d863268e5104,-0.19,0.18
+CABALA-071,synchronized-entry,elysium,ELYANT,15,,0x753aee5dc357fc67a370384d75f3a072e082d9a9,-0.2,0.18
+CABALA-071,synchronized-entry,elysium,ELYANT,15,,0xb05c6887e7f3cb014a74b53cbfca2b9b1e33f987,-0.21,0.18
+CABALA-071,synchronized-entry,elysium,ELYANT,15,,0xfa38fc0df193706342581cbfe1b76f0ffcc7a0f2,-0.21,0.18
+CABALA-071,synchronized-entry,elysium,ELYANT,15,,0x43b10f593669763f5cf854567c74060b0944bb29,-0.22,0.18
+CABALA-071,synchronized-entry,elysium,ELYANT,15,,0xd231d78c7e6ce4878de3903c942b6322df93dc6d,-0.23,0.18
+CABALA-072,same-pattern + synchronized-entry,elysium,ELYANT,10,SIM,0xe4037a485db393ca5d60653fc44698eff1a80ac6,-0.04,0.4
+CABALA-072,same-pattern + synchronized-entry,elysium,ELYANT,10,,0x306f8a1cb26a9beb50d614d9af666ca7b192bea6,-0.13,0.4
+CABALA-072,same-pattern + synchronized-entry,elysium,ELYANT,10,,0xe05f69d1770454a01f82e71157e8b3514fb6f828,-0.16,0.4
+CABALA-072,same-pattern + synchronized-entry,elysium,ELYANT,10,,0x77e9349a3964bcacc933a18f8f14e6f8a99f649f,-0.19,0.4
+CABALA-072,same-pattern + synchronized-entry,elysium,ELYANT,10,,0xc3edee97970266b48815195fbb3705828f3a8441,-0.21,0.4
+CABALA-072,same-pattern + synchronized-entry,elysium,ELYANT,10,,0x0034f8e8e551b12ff6c4c678774bc64ccf13aab8,-0.22,0.4
+CABALA-072,same-pattern + synchronized-entry,elysium,ELYANT,10,,0x0ce83c59ed4ebdb0ee60c828fc00ef02950e70a6,-0.23,0.4
+CABALA-072,same-pattern + synchronized-entry,elysium,ELYANT,10,,0xb33372796d7182ef033ded4a6034bb97ba9b8e58,-0.27,0.4
+CABALA-072,same-pattern + synchronized-entry,elysium,ELYANT,10,,0xc1f0f379789d581c98a6c13fb079a3615d3ffbfb,-0.29,0.4
+CABALA-072,same-pattern + synchronized-entry,elysium,ELYANT,10,,0x225b37701dc8c1c9ca8c8f66fc19e33e2579b773,-0.37,0.4
+CABALA-073,synchronized-entry,elysium,ƸӜƷ,4,SIM,0x3df64d908a68fb72a0c32cf8c10d150c293a36b9,0.13,0.9
+CABALA-073,synchronized-entry,elysium,ƸӜƷ,4,,0x52723f751223e4da4c24c481a33821e136819e88,-0.06,0.9
+CABALA-073,synchronized-entry,elysium,ƸӜƷ,4,,0x63aa4e1fea0179ea68a3dd6737bb6218759127ba,-0.12,0.9
+CABALA-073,synchronized-entry,elysium,ƸӜƷ,4,,0xc754539dd6558a3883936057800a15f4bdc3911b,-0.15,0.9
+CABALA-074,synchronized-entry,elysium,KEK,11,SIM,0xf99e174683e2da83752131ddde105cb1be3ccb87,0.02,0.02
+CABALA-074,synchronized-entry,elysium,KEK,11,,0xa6cdc09dbd0329d5de9844912f9dde94b76f3986,-0.12,0.02
+CABALA-074,synchronized-entry,elysium,KEK,11,,0xb50e6fd43ce853bc4f5303322c8a308472fbeb71,-0.17,0.02
+CABALA-074,synchronized-entry,elysium,KEK,11,,0x2cbfc106852ec425f32bb75ffafd3dec05455e76,-0.18,0.02
+CABALA-074,synchronized-entry,elysium,KEK,11,,0x8adc068c66595463ba9728093c16447eaa3e9e1d,-0.2,0.02
+CABALA-074,synchronized-entry,elysium,KEK,11,,0xa969bf6d1025095b730ac335a3412773dff2437e,-0.2,0.02
+CABALA-074,synchronized-entry,elysium,KEK,11,,0x5bc58ab4caf08732dd3a8005c71cd90b9c132d25,-0.24,0.02
+CABALA-074,synchronized-entry,elysium,KEK,11,,0xf132cc314e8ef14a609a6af65180f5b8395179ea,-0.3,0.02
+CABALA-074,synchronized-entry,elysium,KEK,11,,0x4df8e994da20a5cd08b9587dacb9e326e1aac61a,-0.3,0.02
+CABALA-074,synchronized-entry,elysium,KEK,11,,0x352f490fbf4132d521f4edaed5384c343d2d6a43,-0.3,0.02
+CABALA-074,synchronized-entry,elysium,KEK,11,,0x65eadea7c0e236f22deffb15f5050cd953e2cbaf,-0.3,0.02
+CABALA-075,synchronized-entry,elysium,ELEND,4,SIM,0xead3f93ff737a1be0c8a11529f3c034b44549bb1,-0.09,0.8
+CABALA-075,synchronized-entry,elysium,ELEND,4,,0xb0b8a1ec009684a5739f94b7378aaeb55be09698,-0.11,0.8
+CABALA-075,synchronized-entry,elysium,ELEND,4,,0x976a1e9c697aff4178836008c8bf68f72ab6ecc9,-0.13,0.8
+CABALA-075,synchronized-entry,elysium,ELEND,4,,0x568033d6207c0f4f935850968c1e923c43f0f629,-0.14,0.8
+CABALA-076,same-pattern,elysium,ƸӜƷ,7,SIM,0x3dbd836cb9a3180dcb22bdea71a1940933173184,0.15,0.98
+CABALA-076,same-pattern,elysium,ƸӜƷ,7,,0xdb2af52020c83d86f68536e17ae394e7f0aacaea,-0.01,0.98
+CABALA-076,same-pattern,elysium,ƸӜƷ,7,,0x863e3f25fe3191e73edeec68ffbfc9a7051bd5ca,-0.01,0.98
+CABALA-076,same-pattern,elysium,ƸӜƷ,7,,0x9d6d217cb240bd9db28234e177dc88ad4c27469d,-0.01,0.98
+CABALA-076,same-pattern,elysium,ƸӜƷ,7,,0x6683e7578f5374f9f78d0b8fbc95819beb111d5e,-0.01,0.98
+CABALA-076,same-pattern,elysium,ƸӜƷ,7,,0x63aa4e1fea0179ea68a3dd6737bb6218759127ba,-0.12,0.98
+CABALA-076,same-pattern,elysium,ƸӜƷ,7,,0x37000b9d347e7ee1333046f222ec3033663e3838,-0.29,0.98
+CABALA-077,synchronized-entry,elysium,KEK,7,SIM,0x5cf27727557f647a1dcdcfe281911c31ca116f7b,-0.28,0.02
+CABALA-077,synchronized-entry,elysium,KEK,7,,0x0f1d2a6076fa99bceeeccd2c53e01a49d5296eaa,-0.29,0.02
+CABALA-077,synchronized-entry,elysium,KEK,7,,0xe24fb5df96b7b9799f4a6abfe6fa780d6dc99be3,-0.29,0.02
+CABALA-077,synchronized-entry,elysium,KEK,7,,0xeb398faea2ff0a1fdbe2712b77ab58c0af54fc5b,-0.31,0.02
+CABALA-077,synchronized-entry,elysium,KEK,7,,0xc0cd185f0ab1d62b4c6153edb7f15f0559152e64,-0.32,0.02
+CABALA-077,synchronized-entry,elysium,KEK,7,,0xf501a82b621b2cc8a774c2d99ff9243cc542de32,-0.32,0.02
+CABALA-077,synchronized-entry,elysium,KEK,7,,0xe9b40920956fbceba9d9773da97890fff7bf9fe3,-0.36,0.02
+CABALA-078,synchronized-entry,elysium,FEMTOS,4,SIM,0x265bf14a0aaeeb96605a39f7dc5c4c68f4adf5ca,-0.37,0.06
+CABALA-078,synchronized-entry,elysium,FEMTOS,4,,0x6de79ace910562100153c5d8647534a0ab9c2816,-0.42,0.06
+CABALA-078,synchronized-entry,elysium,FEMTOS,4,,0xab2ac102403286b57815e49841127c48f7adb274,-0.44,0.06
+CABALA-078,synchronized-entry,elysium,FEMTOS,4,,0x3a020b76a052e4750577311233f2937468dae426,-0.45,0.06
+CABALA-079,synchronized-entry,elysium,VELE,26,SIM,0xc55497199860bfc9d01b13cbcd9a07dc1482219a,0.06,0.53
+CABALA-079,synchronized-entry,elysium,VELE,26,,0xe816a60b41818c657a5289173b2429e81f413182,0.05,0.53
+CABALA-079,synchronized-entry,elysium,VELE,26,,0xbd3959181e16d9504c9ae5b0951ae3dc93441649,0.02,0.53
+CABALA-079,synchronized-entry,elysium,VELE,26,,0x4d7c6c5b188ad4e6b9e50547631f8fa39d6a826a,0.0,0.53
+CABALA-079,synchronized-entry,elysium,VELE,26,,0x6ab5fe64a4b6f6ecf1fb06fa54270e8a690a932d,0.0,0.53
+CABALA-079,synchronized-entry,elysium,VELE,26,,0x54688dcff57e6367ac81d069181d415dc289f96c,-0.02,0.53
+CABALA-079,synchronized-entry,elysium,VELE,26,,0xf0e3eb1ac90e7da938b281cccd0aebe8a794dd17,-0.05,0.53
+CABALA-079,synchronized-entry,elysium,VELE,26,,0x7905fabc517cc61eec4e0cb936871a91321954ef,-0.06,0.53
+CABALA-079,synchronized-entry,elysium,VELE,26,,0x72c76d0c06ccddf573ebe22d84701b7958fad66d,-0.08,0.53
+CABALA-079,synchronized-entry,elysium,VELE,26,,0x3be58f036109930fd92e7b4d88edce46a5a7e0ae,-0.08,0.53
+CABALA-079,synchronized-entry,elysium,VELE,26,,0xca4a329524a5f5126d72fa6f535186d0ca34ce74,-0.11,0.53
+CABALA-079,synchronized-entry,elysium,VELE,26,,0x0d8670ffa254ed0cb0ce5dd43d29f784d6bf6a4d,-0.12,0.53
+CABALA-079,synchronized-entry,elysium,VELE,26,,0x15373b8073e3e061c319b2a7497ce9664cfd84c8,-0.13,0.53
+CABALA-079,synchronized-entry,elysium,VELE,26,,0x776f3a605c26b3e2a095c111db21e28b89e6564d,-0.17,0.53
+CABALA-079,synchronized-entry,elysium,VELE,26,,0xec0fee19674ec427a0ccf774329cb4480ca297db,-0.2,0.53
+CABALA-079,synchronized-entry,elysium,VELE,26,,0x2dab5705f38087b7429dd57b0ba2b7046c1a8754,-0.2,0.53
+CABALA-079,synchronized-entry,elysium,VELE,26,,0x9fbbfc2d1401676bc5e6aa84db6c8c66c77001e2,-0.2,0.53
+CABALA-079,synchronized-entry,elysium,VELE,26,,0x6dc00a88d2e45a690ed98de4ee6e982f228b5c9f,-0.22,0.53
+CABALA-079,synchronized-entry,elysium,VELE,26,,0xfa37c4dcf9dc0fd1ec57e29f8a46e46801eb6be8,-0.23,0.53
+CABALA-079,synchronized-entry,elysium,VELE,26,,0xfa33cc1e3eb3113cefe97a5a4c85becd93c9237b,-0.24,0.53
+CABALA-079,synchronized-entry,elysium,VELE,26,,0xbe08bb5a714f8e155718a5254f3d59c48dd96bb8,-0.24,0.53
+CABALA-079,synchronized-entry,elysium,VELE,26,,0x7c01dcbdf31d81a1b5c2d7f4e070c80ca59cb231,-0.25,0.53
+CABALA-079,synchronized-entry,elysium,VELE,26,,0x5ae12a1a382b18ae6d345acd7362a8997fb08a98,-0.25,0.53
+CABALA-079,synchronized-entry,elysium,VELE,26,,0xf6d2e52f2547244415d67217e5d6cdcde232a422,-0.26,0.53
+CABALA-079,synchronized-entry,elysium,VELE,26,,0xf9cf221719e38c44006f2f962da0a2e8e2708f90,-0.27,0.53
+CABALA-079,synchronized-entry,elysium,VELE,26,,0x869e1615c3c9576a514c8d9c24ff512e3b17c545,-0.28,0.53
+CABALA-080,synchronized-entry,elysium,EM,16,SIM,0x8f8031d0704a598f91b52cdfc1707bcb7ac3ec92,-0.17,0.09
+CABALA-080,synchronized-entry,elysium,EM,16,,0x940c5dedf0dde8074386e75dc0d38cbdc74c581a,-0.17,0.09
+CABALA-080,synchronized-entry,elysium,EM,16,,0xc394c44339ee8a3a29767645f07ff961802ffb38,-0.19,0.09
+CABALA-080,synchronized-entry,elysium,EM,16,,0x1e24c7a5eba0992e7fb1a3465f60d29c0dcf0421,-0.2,0.09
+CABALA-080,synchronized-entry,elysium,EM,16,,0x920bdc750e1f184d74a77345e02b054bc6def1a0,-0.21,0.09
+CABALA-080,synchronized-entry,elysium,EM,16,,0x302195b4fb8a25295caff503bd597733c4acd6bc,-0.21,0.09
+CABALA-080,synchronized-entry,elysium,EM,16,,0x043bb2ddd9b2e09972f3a244d42c27f5fb9df3e4,-0.22,0.09
+CABALA-080,synchronized-entry,elysium,EM,16,,0x871d806c95526689a578f700204c8d74030a5a03,-0.23,0.09
+CABALA-080,synchronized-entry,elysium,EM,16,,0x1c4c897f0ef6e8ccf5b096a034e829d7085be626,-0.23,0.09
+CABALA-080,synchronized-entry,elysium,EM,16,,0x6bf7913025568f463f055f07279897d12226de4a,-0.23,0.09
+CABALA-080,synchronized-entry,elysium,EM,16,,0x70b7d867a8c954e349e2098c53f62c6d1d420c7a,-0.23,0.09
+CABALA-080,synchronized-entry,elysium,EM,16,,0x8c3fbe793e1bd81878ec89e780a9baad75ee8e80,-0.24,0.09
+CABALA-080,synchronized-entry,elysium,EM,16,,0xa5ae4f151afcda4feaad46be4cd4f8ca1de3caee,-0.24,0.09
+CABALA-080,synchronized-entry,elysium,EM,16,,0x1e613111e23aaa357ce240090c5adf1e05e8da15,-0.24,0.09
+CABALA-080,synchronized-entry,elysium,EM,16,,0xede65f858e7a194bb51285ad891aebf3ede9b031,-0.24,0.09
+CABALA-080,synchronized-entry,elysium,EM,16,,0xbe08a43dc452cdc38b0b7fee6ee537fc41be3c7f,-0.5,0.09
+CABALA-081,synchronized-entry,elysium,MCAT,16,SIM,0x2398e9a2a0193be11e0f5fbdf7fd6e9f6f57e687,-0.07,0.15
+CABALA-081,synchronized-entry,elysium,MCAT,16,,0xea5986fb49a2b0e8a50209a9a949a096e6d770af,-0.07,0.15
+CABALA-081,synchronized-entry,elysium,MCAT,16,,0x2aa7c5ed470fc547396706632b2090ba843581e2,-0.11,0.15
+CABALA-081,synchronized-entry,elysium,MCAT,16,,0x7fe6ef30cf15a017029fb871a5152bd7d14b4872,-0.19,0.15
+CABALA-081,synchronized-entry,elysium,MCAT,16,,0x894a0bd20ac080e71e3d9f2393ebd68606dac353,-0.2,0.15
+CABALA-081,synchronized-entry,elysium,MCAT,16,,0xdd4dfbfb3fff559ece49def9a6edda9be4869880,-0.21,0.15
+CABALA-081,synchronized-entry,elysium,MCAT,16,,0x900e3afbf3829e8d6f8f4d791bd96c4419871487,-0.21,0.15
+CABALA-081,synchronized-entry,elysium,MCAT,16,,0xeb3b9b165de0642919ce63a46878e6c018ce0870,-0.22,0.15
+CABALA-081,synchronized-entry,elysium,MCAT,16,,0x8d8f854051d3c052ebb1ccf5025d30450f8c348c,-0.25,0.15
+CABALA-081,synchronized-entry,elysium,MCAT,16,,0xc38ecdbdf98c6079b617a1ade62fe773c32ac17f,-0.25,0.15
+CABALA-081,synchronized-entry,elysium,MCAT,16,,0x911c8874a85326bffbf8816be3da63978e68bc22,-0.25,0.15
+CABALA-081,synchronized-entry,elysium,MCAT,16,,0x2a1199f6169dd3530b65c566c9371182da742d1b,-0.25,0.15
+CABALA-081,synchronized-entry,elysium,MCAT,16,,0x8b07d3c1de9deb9cf0830c10b4b36b60379d2bc9,-0.27,0.15
+CABALA-081,synchronized-entry,elysium,MCAT,16,,0xb8ca20ca5fc4b5643c48b823e40bcf3bdb05d379,-0.29,0.15
+CABALA-081,synchronized-entry,elysium,MCAT,16,,0x4215c8f5a8899e10083574b81d47fde673b17bfc,-0.31,0.15
+CABALA-081,synchronized-entry,elysium,MCAT,16,,0x5aa1c42f7af8d2ccef5bb9bcbb1a1e23ba16fc27,-0.31,0.15
+CABALA-082,synchronized-entry,elysium,ƸӜƷ,14,SIM,0x904ee48643b7a05ed7dbcc4cca0c73959d6c7415,-0.14,0.28
+CABALA-082,synchronized-entry,elysium,ƸӜƷ,14,,0xf668824b5984fd00158d0a217ac7a997ea585046,-0.16,0.28
+CABALA-082,synchronized-entry,elysium,ƸӜƷ,14,,0x08a344396c3f845e26eb75432db6415e41add8de,-0.16,0.28
+CABALA-082,synchronized-entry,elysium,ƸӜƷ,14,,0xc22e3bb7bcdd85ef34858bf4d0273716caa03dc4,-0.16,0.28
+CABALA-082,synchronized-entry,elysium,ƸӜƷ,14,,0x277588f0aa3a8a8fdcf54f8817116f70e773761b,-0.17,0.28
+CABALA-082,synchronized-entry,elysium,ƸӜƷ,14,,0xe79d2a0479ee81b61c5d6d01171dac6d21fdfa76,-0.19,0.28
+CABALA-082,synchronized-entry,elysium,ƸӜƷ,14,,0x9ef9d5fbe495ca96e2d5802585d36cfc9d59f1ae,-0.2,0.28
+CABALA-082,synchronized-entry,elysium,ƸӜƷ,14,,0x1fd79249c2aa51caaa6054a756ac448cd975a5fe,-0.3,0.28
+CABALA-082,synchronized-entry,elysium,ƸӜƷ,14,,0xa60a2f1e98b42f0415b2348d86b7d942815ad9b5,-0.31,0.28
+CABALA-082,synchronized-entry,elysium,ƸӜƷ,14,,0xd452a9aa8904262642810edcfa332e269d8127ce,-0.34,0.28
+CABALA-082,synchronized-entry,elysium,ƸӜƷ,14,,0x4749a4fe6be59de3dc2c62313bb4766d279fef85,-0.34,0.28
+CABALA-082,synchronized-entry,elysium,ƸӜƷ,14,,0x9d124574f186ada6fc1094fd73df8156b5fba4bc,-0.35,0.28
+CABALA-082,synchronized-entry,elysium,ƸӜƷ,14,,0x8219b8b84540abf4e2a007fa541d6a73d36f8b99,-0.38,0.28
+CABALA-082,synchronized-entry,elysium,ƸӜƷ,14,,0xc1f0d74e461f9dced2110b30fc30184c4bee7962,-0.38,0.28
+CABALA-083,synchronized-entry,elysium,ELYANT,13,SIM,0x2f6a7e8b3c1627706644cb2286583b4e70960f3b,-0.14,0.1
+CABALA-083,synchronized-entry,elysium,ELYANT,13,,0x11427ef33507c6b3e50238db386319670aa3acf6,-0.15,0.1
+CABALA-083,synchronized-entry,elysium,ELYANT,13,,0xdde045e730538022a2d098a7e595c216f9a1b4ad,-0.24,0.1
+CABALA-083,synchronized-entry,elysium,ELYANT,13,,0x319d7aa82865bde7e4385ded87230f34b1435009,-0.24,0.1
+CABALA-083,synchronized-entry,elysium,ELYANT,13,,0xd7581b65f81c852e5ee49d0770630819847bf382,-0.25,0.1
+CABALA-083,synchronized-entry,elysium,ELYANT,13,,0x80b18f4dd863af9da8aa2d3b0aa8ef296863ccdf,-0.26,0.1
+CABALA-083,synchronized-entry,elysium,ELYANT,13,,0xf27fe5cc1218c58dee0df3f1b09e234cdf9d1169,-0.26,0.1
+CABALA-083,synchronized-entry,elysium,ELYANT,13,,0x9fa5b031524a12a3634c81b19b56fbf241250531,-0.27,0.1
+CABALA-083,synchronized-entry,elysium,ELYANT,13,,0x0a73dfcf231d5219568d0acf4feab196e169d8ea,-0.27,0.1
+CABALA-083,synchronized-entry,elysium,ELYANT,13,,0x00171a68afeafba266e64a8cd5203c60bf6bb194,-0.28,0.1
+CABALA-083,synchronized-entry,elysium,ELYANT,13,,0xdd7ebd82c59eaf2ee7ba9d0e929a5b6549eacdc6,-0.3,0.1
+CABALA-083,synchronized-entry,elysium,ELYANT,13,,0x27fbcee75558424358333e6353a2f6bb5a83ab48,-0.31,0.1
+CABALA-083,synchronized-entry,elysium,ELYANT,13,,0xcaec63353fe8b44b2045ccaf22676050cf4ad57f,-0.35,0.1
+CABALA-084,same-pattern,elysium,CORPUS,7,SIM,0x2cb4acc3a8c9bb1bf756652521338c268745be5a,-0.38,0.05
+CABALA-084,same-pattern,elysium,CORPUS,7,,0x4ee16629d8f71dd9721fb2a32ecdfcca56d42604,-0.38,0.05
+CABALA-084,same-pattern,elysium,CORPUS,7,,0xbb324569f5eb1c5c357f2041cb4b32c0951e577d,-0.41,0.05
+CABALA-084,same-pattern,elysium,CORPUS,7,,0xe796653ccb8154aadd5437c8667aaf44aec53ab5,-0.41,0.05
+CABALA-084,same-pattern,elysium,CORPUS,7,,0x5c8801910921d57d372dc61f6d132c243d48d115,-0.41,0.05
+CABALA-084,same-pattern,elysium,CORPUS,7,,0x19c8cf6056b81a45ff94c79e4f547394b855f547,-0.42,0.05
+CABALA-084,same-pattern,elysium,CORPUS,7,,0xa1deb997518cf8b13edb94006f97bf325b2a8be8,-0.42,0.05
+CABALA-085,same-pattern,elysium,REEE,6,SIM,0x745a9c7f9731bddda9dfe120d107585e41de4c32,0.96,0.86
+CABALA-085,same-pattern,elysium,REEE,6,,0xdda9f155f7902485184e7223b15cda19162e50eb,-0.07,0.86
+CABALA-085,same-pattern,elysium,REEE,6,,0xb55ea9c37820b81b2ca846d6bcf3293ebbeaa1d2,-0.09,0.86
+CABALA-085,same-pattern,elysium,REEE,6,,0xd30ef3957b242229b2839011247cfefd03152f07,-0.35,0.86
+CABALA-085,same-pattern,elysium,REEE,6,,0xbd4be1521265dc08ef78f18f83f193d9dc5c4f0f,-0.39,0.86
+CABALA-085,same-pattern,elysium,REEE,6,,0xbaa170b2b3181c584d707980bd94ce5d3b3e0530,-0.44,0.86
+CABALA-086,same-pattern,elysium,REEE,5,SIM,0x2ca2d3a0a687f4dfa62374037dbc1668d89b5dc3,0.25,0.92
+CABALA-086,same-pattern,elysium,REEE,5,,0x459ab795d13654f043e785019bfee857da47cada,-0.02,0.92
+CABALA-086,same-pattern,elysium,REEE,5,,0x3855ee1f85c0dc1931457e9112e62ce47f6f6818,-0.06,0.92
+CABALA-086,same-pattern,elysium,REEE,5,,0x4ed5ba636b095da81b07c8680b2e44399eb56440,-0.22,0.92
+CABALA-086,same-pattern,elysium,REEE,5,,0xf6ad9473cb4bbb252d89d672773d36cb441af9c1,-0.53,0.92
+CABALA-087,multi-token + same-pattern + synchronized-entry,elysium,"CEDENT, EM, FEMTOS, MCAT",82,SIM,0xa7cdbb8009375adbe268cc5006bc878bf08b1cd0,4.3,0.15
+CABALA-087,multi-token + same-pattern + synchronized-entry,elysium,"CEDENT, EM, FEMTOS, MCAT",82,,0x9b23455178ca4beb049664f6b3b5e9d15cc12189,0.78,0.15
+CABALA-087,multi-token + same-pattern + synchronized-entry,elysium,"CEDENT, EM, FEMTOS, MCAT",82,,0x20c7835ef663e502caada22de5bbac94c29003de,0.69,0.15
+CABALA-087,multi-token + same-pattern + synchronized-entry,elysium,"CEDENT, EM, FEMTOS, MCAT",82,,0x1d7b2e49aa0a329e46de26a2d0fed13138bea09c,0.62,0.15
+CABALA-087,multi-token + same-pattern + synchronized-entry,elysium,"CEDENT, EM, FEMTOS, MCAT",82,,0xdc0142ad90d943ed0f888afd24c40cbdfee4be5e,0.51,0.15
+CABALA-087,multi-token + same-pattern + synchronized-entry,elysium,"CEDENT, EM, FEMTOS, MCAT",82,,0x28e11310b766e08f1b2b40c35dd96da5ac54f9d4,0.46,0.15
+CABALA-087,multi-token + same-pattern + synchronized-entry,elysium,"CEDENT, EM, FEMTOS, MCAT",82,,0xa4a1798b3ba959106c591692436225a4cff232ee,0.45,0.15
+CABALA-087,multi-token + same-pattern + synchronized-entry,elysium,"CEDENT, EM, FEMTOS, MCAT",82,,0xa017a88116ee8c0769ec50353e6e49f43c69e384,0.43,0.15
+CABALA-087,multi-token + same-pattern + synchronized-entry,elysium,"CEDENT, EM, FEMTOS, MCAT",82,,0x8dc56b2c7c76494bf92d6fea43eba5dd384d6d89,0.43,0.15
+CABALA-087,multi-token + same-pattern + synchronized-entry,elysium,"CEDENT, EM, FEMTOS, MCAT",82,,0xfd8ab97a754aa4770ec5e384d026c52aeb16db24,0.39,0.15
+CABALA-087,multi-token + same-pattern + synchronized-entry,elysium,"CEDENT, EM, FEMTOS, MCAT",82,,0x6030e1dc8f1bd656716ff5014d78fe72326e3e1e,0.39,0.15
+CABALA-087,multi-token + same-pattern + synchronized-entry,elysium,"CEDENT, EM, FEMTOS, MCAT",82,,0x4d2f432818a017e1b39fe2153b43af2164858870,0.35,0.15
+CABALA-087,multi-token + same-pattern + synchronized-entry,elysium,"CEDENT, EM, FEMTOS, MCAT",82,,0x0cfd7f02d8c387ccc530ed50b811d6de36618eaf,0.2,0.15
+CABALA-087,multi-token + same-pattern + synchronized-entry,elysium,"CEDENT, EM, FEMTOS, MCAT",82,,0x22d8f84e36d9e14bbd0e570dc216790744bdb848,0.18,0.15
+CABALA-087,multi-token + same-pattern + synchronized-entry,elysium,"CEDENT, EM, FEMTOS, MCAT",82,,0xcb59fccaa05d869691cc7ce6bc3fb5a7afceca5d,0.11,0.15
+CABALA-087,multi-token + same-pattern + synchronized-entry,elysium,"CEDENT, EM, FEMTOS, MCAT",82,,0x2a111f4b2fff23e69ba612cf2a474a02a568cff6,-0.01,0.15
+CABALA-087,multi-token + same-pattern + synchronized-entry,elysium,"CEDENT, EM, FEMTOS, MCAT",82,,0xbd3e8b322623e56bc3585caaa0c459e1e7ebddf2,-0.01,0.15
+CABALA-087,multi-token + same-pattern + synchronized-entry,elysium,"CEDENT, EM, FEMTOS, MCAT",82,,0xcee0899ce0acdddf611c817dad5c056cb7c742ac,-0.01,0.15
+CABALA-087,multi-token + same-pattern + synchronized-entry,elysium,"CEDENT, EM, FEMTOS, MCAT",82,,0xd56add411274c381e1bfc1e8dbb9f38206f35504,-0.01,0.15
+CABALA-087,multi-token + same-pattern + synchronized-entry,elysium,"CEDENT, EM, FEMTOS, MCAT",82,,0xdc270d0fbdf7bb5e84bb57a33fb8084479ab930d,-0.01,0.15
+CABALA-087,multi-token + same-pattern + synchronized-entry,elysium,"CEDENT, EM, FEMTOS, MCAT",82,,0x44edecdb922d8cc3e9dfa436a035a662c9f0ec66,-0.02,0.15
+CABALA-087,multi-token + same-pattern + synchronized-entry,elysium,"CEDENT, EM, FEMTOS, MCAT",82,,0x899e7b3a63bb97038b77779cc0441122d7ab5041,-0.02,0.15
+CABALA-087,multi-token + same-pattern + synchronized-entry,elysium,"CEDENT, EM, FEMTOS, MCAT",82,,0x0047a2f5107e16957c1d66b50992ba6ccf3c05f3,-0.02,0.15
+CABALA-087,multi-token + same-pattern + synchronized-entry,elysium,"CEDENT, EM, FEMTOS, MCAT",82,,0x90e9115072dc25056294ec95332c867d8d9f1a8f,-0.03,0.15
+CABALA-087,multi-token + same-pattern + synchronized-entry,elysium,"CEDENT, EM, FEMTOS, MCAT",82,,0x968f7e17818c898f95bcf9ecf6e465da4e25b2b8,-0.03,0.15
+CABALA-087,multi-token + same-pattern + synchronized-entry,elysium,"CEDENT, EM, FEMTOS, MCAT",82,,0x53f55f00f03f3c6c4c6ac597add0b586a30276dd,-0.04,0.15
+CABALA-087,multi-token + same-pattern + synchronized-entry,elysium,"CEDENT, EM, FEMTOS, MCAT",82,,0x8e2b795198503e952e62d14d9a72ac85325188d3,-0.04,0.15
+CABALA-087,multi-token + same-pattern + synchronized-entry,elysium,"CEDENT, EM, FEMTOS, MCAT",82,,0x76e5861ee69c470c0b2643e10674a0b318849cab,-0.05,0.15
+CABALA-087,multi-token + same-pattern + synchronized-entry,elysium,"CEDENT, EM, FEMTOS, MCAT",82,,0xaad121e70c8cdb3bf7bc004bafbc1fa0351a4bdc,-0.05,0.15
+CABALA-087,multi-token + same-pattern + synchronized-entry,elysium,"CEDENT, EM, FEMTOS, MCAT",82,,0x489c4dee14c405a9072006793444847b2c1cf103,-0.06,0.15
+CABALA-087,multi-token + same-pattern + synchronized-entry,elysium,"CEDENT, EM, FEMTOS, MCAT",82,,0xf39a6da7bf1010b325dca1497c67169cd470668f,-0.06,0.15
+CABALA-087,multi-token + same-pattern + synchronized-entry,elysium,"CEDENT, EM, FEMTOS, MCAT",82,,0xa453830dc067d1e4903e3a6fd916abab70413efc,-0.08,0.15
+CABALA-087,multi-token + same-pattern + synchronized-entry,elysium,"CEDENT, EM, FEMTOS, MCAT",82,,0x4c050dc9917625ffb6bc013b4985307cae7428da,-0.09,0.15
+CABALA-087,multi-token + same-pattern + synchronized-entry,elysium,"CEDENT, EM, FEMTOS, MCAT",82,,0x7151a38d369584cc6563d9ba3e2aa9608c53c4dd,-0.09,0.15
+CABALA-087,multi-token + same-pattern + synchronized-entry,elysium,"CEDENT, EM, FEMTOS, MCAT",82,,0x2b6ee6b212323479a9a0f90ba773ef8c24cc9c0c,-0.1,0.15
+CABALA-087,multi-token + same-pattern + synchronized-entry,elysium,"CEDENT, EM, FEMTOS, MCAT",82,,0xa151e4e77281f882447824480343be5726b6a07c,-0.11,0.15
+CABALA-087,multi-token + same-pattern + synchronized-entry,elysium,"CEDENT, EM, FEMTOS, MCAT",82,,0xb844eaf58db5e79207eae22fc913b4a20efae2cd,-0.11,0.15
+CABALA-087,multi-token + same-pattern + synchronized-entry,elysium,"CEDENT, EM, FEMTOS, MCAT",82,,0x3ecb859ac1d3e9877815dac82e61b3a8db85cd4d,-0.18,0.15
+CABALA-087,multi-token + same-pattern + synchronized-entry,elysium,"CEDENT, EM, FEMTOS, MCAT",82,,0xc394c44339ee8a3a29767645f07ff961802ffb38,-0.19,0.15
+CABALA-087,multi-token + same-pattern + synchronized-entry,elysium,"CEDENT, EM, FEMTOS, MCAT",82,,0xc3dba9f52cfe12319aa3c34e9ec8f56571b467f8,-0.2,0.15
+CABALA-087,multi-token + same-pattern + synchronized-entry,elysium,"CEDENT, EM, FEMTOS, MCAT",82,,0x863595ab9977c250dfa079df976d3e2db5ba7ee9,-0.2,0.15
+CABALA-087,multi-token + same-pattern + synchronized-entry,elysium,"CEDENT, EM, FEMTOS, MCAT",82,,0xf96e0ca73a4bf7702be5674a16d7971a307a2d52,-0.2,0.15
+CABALA-087,multi-token + same-pattern + synchronized-entry,elysium,"CEDENT, EM, FEMTOS, MCAT",82,,0xd7d43ea7d8c0e15fc04d2c0d2f5bf967e30f0ff0,-0.2,0.15
+CABALA-087,multi-token + same-pattern + synchronized-entry,elysium,"CEDENT, EM, FEMTOS, MCAT",82,,0x698e251d8979e0e9ce5814225a2dc57f2556ea44,-0.21,0.15
+CABALA-087,multi-token + same-pattern + synchronized-entry,elysium,"CEDENT, EM, FEMTOS, MCAT",82,,0xcc32e597520190cf5f56e4c3524486d5e816921d,-0.21,0.15
+CABALA-087,multi-token + same-pattern + synchronized-entry,elysium,"CEDENT, EM, FEMTOS, MCAT",82,,0x871d806c95526689a578f700204c8d74030a5a03,-0.23,0.15
+CABALA-087,multi-token + same-pattern + synchronized-entry,elysium,"CEDENT, EM, FEMTOS, MCAT",82,,0x1e813de1bfc82ef658d6ebc2f440d3a5192a3268,-0.23,0.15
+CABALA-087,multi-token + same-pattern + synchronized-entry,elysium,"CEDENT, EM, FEMTOS, MCAT",82,,0x6bf7913025568f463f055f07279897d12226de4a,-0.23,0.15
+CABALA-087,multi-token + same-pattern + synchronized-entry,elysium,"CEDENT, EM, FEMTOS, MCAT",82,,0x4c70d3c13dafe08a937bf686e3655b9666de94db,-0.24,0.15
+CABALA-087,multi-token + same-pattern + synchronized-entry,elysium,"CEDENT, EM, FEMTOS, MCAT",82,,0xf2ac78cb4dea7c87f4c460b69002e904e35b40d0,-0.24,0.15
+CABALA-087,multi-token + same-pattern + synchronized-entry,elysium,"CEDENT, EM, FEMTOS, MCAT",82,,0x7ea2a1620a435271573a605442d3de980e132ab0,-0.24,0.15
+CABALA-087,multi-token + same-pattern + synchronized-entry,elysium,"CEDENT, EM, FEMTOS, MCAT",82,,0x52a1466787991a4088899dc1ab0999f0176e0aea,-0.24,0.15
+CABALA-087,multi-token + same-pattern + synchronized-entry,elysium,"CEDENT, EM, FEMTOS, MCAT",82,,0xbbc511ce5d620edc63508ea80ebddd989049b08e,-0.24,0.15
+CABALA-087,multi-token + same-pattern + synchronized-entry,elysium,"CEDENT, EM, FEMTOS, MCAT",82,,0x490ffeefa472110276acfabba7226e6f3224a433,-0.24,0.15
+CABALA-087,multi-token + same-pattern + synchronized-entry,elysium,"CEDENT, EM, FEMTOS, MCAT",82,,0x7fe6ddb0f39c031d068e06bea83972284f716fd4,-0.26,0.15
+CABALA-087,multi-token + same-pattern + synchronized-entry,elysium,"CEDENT, EM, FEMTOS, MCAT",82,,0xd61c3a902c8f04db26e023015e653a89e72db74a,-0.27,0.15
+CABALA-087,multi-token + same-pattern + synchronized-entry,elysium,"CEDENT, EM, FEMTOS, MCAT",82,,0x97186aaae1c06b5ee5b51c59d9455b39e57d3bce,-0.28,0.15
+CABALA-087,multi-token + same-pattern + synchronized-entry,elysium,"CEDENT, EM, FEMTOS, MCAT",82,,0xc4a81b0fd415757e0960e1c8b24c53ba9cd43946,-0.28,0.15
+CABALA-087,multi-token + same-pattern + synchronized-entry,elysium,"CEDENT, EM, FEMTOS, MCAT",82,,0x237e903573054076fa43ee861b40330921607bdc,-0.3,0.15
+CABALA-087,multi-token + same-pattern + synchronized-entry,elysium,"CEDENT, EM, FEMTOS, MCAT",82,,0xe8400d3b25b42dfa7af581c4cb65dbc855276a71,-0.3,0.15
+CABALA-087,multi-token + same-pattern + synchronized-entry,elysium,"CEDENT, EM, FEMTOS, MCAT",82,,0xb5552e1e726ab7481db0e31307ce8e6d7932fd23,-0.31,0.15
+CABALA-087,multi-token + same-pattern + synchronized-entry,elysium,"CEDENT, EM, FEMTOS, MCAT",82,,0xf0ac4ac3dcb9a8041562cf8c4b9f812200eae555,-0.31,0.15
+CABALA-087,multi-token + same-pattern + synchronized-entry,elysium,"CEDENT, EM, FEMTOS, MCAT",82,,0x8020274f0cc7c747898ac239421ccd3a1662e7a6,-0.31,0.15
+CABALA-087,multi-token + same-pattern + synchronized-entry,elysium,"CEDENT, EM, FEMTOS, MCAT",82,,0x6ee4b4644a62067e4e4e80095db154cf25a14fba,-0.31,0.15
+CABALA-087,multi-token + same-pattern + synchronized-entry,elysium,"CEDENT, EM, FEMTOS, MCAT",82,,0xcb7977de85cc2b2cbcf9bbd8bd7422f2febcff4d,-0.32,0.15
+CABALA-087,multi-token + same-pattern + synchronized-entry,elysium,"CEDENT, EM, FEMTOS, MCAT",82,,0xf91e34e6170615e3315aaffea4dd8378924626eb,-0.32,0.15
+CABALA-087,multi-token + same-pattern + synchronized-entry,elysium,"CEDENT, EM, FEMTOS, MCAT",82,,0x224b505e4435727afe002858b807d5bec18a0878,-0.32,0.15
+CABALA-087,multi-token + same-pattern + synchronized-entry,elysium,"CEDENT, EM, FEMTOS, MCAT",82,,0x4b1c06a4922fea91bae639bc22e31d59e064475c,-0.34,0.15
+CABALA-087,multi-token + same-pattern + synchronized-entry,elysium,"CEDENT, EM, FEMTOS, MCAT",82,,0xb04a5e5828dab0c69c2bd8b2462b98f72fdab82b,-0.35,0.15
+CABALA-087,multi-token + same-pattern + synchronized-entry,elysium,"CEDENT, EM, FEMTOS, MCAT",82,,0x7685667298421677c7c1d8f39bd5ba337cdfe3b3,-0.39,0.15
+CABALA-087,multi-token + same-pattern + synchronized-entry,elysium,"CEDENT, EM, FEMTOS, MCAT",82,,0x0c9155e11e676e78d45665df55dbb5a6859179a4,-0.4,0.15
+CABALA-087,multi-token + same-pattern + synchronized-entry,elysium,"CEDENT, EM, FEMTOS, MCAT",82,,0x93daca97118cc5a6679f2a52090a65c722353c16,-0.4,0.15
+CABALA-087,multi-token + same-pattern + synchronized-entry,elysium,"CEDENT, EM, FEMTOS, MCAT",82,,0x2215d016d6129940ae9094ca714447d2d9e7869b,-0.4,0.15
+CABALA-087,multi-token + same-pattern + synchronized-entry,elysium,"CEDENT, EM, FEMTOS, MCAT",82,,0x994b24c021110a3c0fea03cc980d73e6a661cbe3,-0.41,0.15
+CABALA-087,multi-token + same-pattern + synchronized-entry,elysium,"CEDENT, EM, FEMTOS, MCAT",82,,0x0f93accf5a9cb6e759aea833f3ac72ceed8903c5,-0.41,0.15
+CABALA-087,multi-token + same-pattern + synchronized-entry,elysium,"CEDENT, EM, FEMTOS, MCAT",82,,0xbb4b117c8515ceae543247dc26dca921a9bc4629,-0.41,0.15
+CABALA-087,multi-token + same-pattern + synchronized-entry,elysium,"CEDENT, EM, FEMTOS, MCAT",82,,0x5eab36e4a5959a2f28e49beb9a02ddb6bf8fd5ee,-0.42,0.15
+CABALA-087,multi-token + same-pattern + synchronized-entry,elysium,"CEDENT, EM, FEMTOS, MCAT",82,,0x524f900237cd57b71e18ee4582022d36cf7eb1f3,-0.42,0.15
+CABALA-087,multi-token + same-pattern + synchronized-entry,elysium,"CEDENT, EM, FEMTOS, MCAT",82,,0xafbd6470d13ebc2b3a7f70a595ce795433f9fb3d,-0.43,0.15
+CABALA-087,multi-token + same-pattern + synchronized-entry,elysium,"CEDENT, EM, FEMTOS, MCAT",82,,0xb41d3c4e7f91153e32c83070625a6f83c899c92b,-0.44,0.15
+CABALA-087,multi-token + same-pattern + synchronized-entry,elysium,"CEDENT, EM, FEMTOS, MCAT",82,,0xec3db936b31a2e4a88e2c187b889484621d22145,-0.47,0.15
+CABALA-087,multi-token + same-pattern + synchronized-entry,elysium,"CEDENT, EM, FEMTOS, MCAT",82,,0x47b6c46477a54c566ac0cd6824296fda5efdf47c,-0.64,0.15
+CABALA-088,synchronized-entry,elysium,ELYANT,23,SIM,0x6076d44bb7bdfcd8d669c991a1fd5c6b9c5405ef,-0.17,0.07
+CABALA-088,synchronized-entry,elysium,ELYANT,23,,0x61b0a9769eae2a8d5d1641e45de53d957413a963,-0.17,0.07
+CABALA-088,synchronized-entry,elysium,ELYANT,23,,0xb831203aaa8eee69be55bc42f517ee89a1f28ff7,-0.19,0.07
+CABALA-088,synchronized-entry,elysium,ELYANT,23,,0xbb69646a67b692948c9cd3d93cd64ed087e878a7,-0.19,0.07
+CABALA-088,synchronized-entry,elysium,ELYANT,23,,0x4a1d7d1e71ac5b14cfb4795e8450744408fcb03e,-0.2,0.07
+CABALA-088,synchronized-entry,elysium,ELYANT,23,,0xfdf40a2f2bf761ec09eeac30ea28cd800ae1f48a,-0.2,0.07
+CABALA-088,synchronized-entry,elysium,ELYANT,23,,0x93df50baea6b9eb8267b0d8174ca494d5948473c,-0.21,0.07
+CABALA-088,synchronized-entry,elysium,ELYANT,23,,0xaa3da47c510267f9c7fed90e18f7a970116f4d10,-0.23,0.07
+CABALA-088,synchronized-entry,elysium,ELYANT,23,,0xc0992722bf3ea707af48d33c026268a5cdd63d14,-0.23,0.07
+CABALA-088,synchronized-entry,elysium,ELYANT,23,,0x8e7a12cbeccb6d1f5de2c38620f89a7619fb9b9c,-0.25,0.07
+CABALA-088,synchronized-entry,elysium,ELYANT,23,,0xd2543b5c7901ec39849a5214e83780c776a11df8,-0.27,0.07
+CABALA-088,synchronized-entry,elysium,ELYANT,23,,0xf413f8eefd460efa8c842d069ff86896c1c84344,-0.27,0.07
+CABALA-088,synchronized-entry,elysium,ELYANT,23,,0x0a73dfcf231d5219568d0acf4feab196e169d8ea,-0.27,0.07
+CABALA-088,synchronized-entry,elysium,ELYANT,23,,0x60d821a65b1c165058360d9748429e2d9dd554da,-0.27,0.07
+CABALA-088,synchronized-entry,elysium,ELYANT,23,,0x415dedfacd9d03fdb96a700c9f7cb2c480ebcd73,-0.28,0.07
+CABALA-088,synchronized-entry,elysium,ELYANT,23,,0x8d45346a8fd191662ef11b322c10dee7b8aa5026,-0.29,0.07
+CABALA-088,synchronized-entry,elysium,ELYANT,23,,0xe142a1ea640319e974d04d35aab54e5edd85a73a,-0.3,0.07
+CABALA-088,synchronized-entry,elysium,ELYANT,23,,0x5949e540d272edc3b600b42ef8cb948e39dd59f2,-0.31,0.07
+CABALA-088,synchronized-entry,elysium,ELYANT,23,,0x51babe9c73830d72774958a556006efb21d9740c,-0.32,0.07
+CABALA-088,synchronized-entry,elysium,ELYANT,23,,0xb3d3498a310e7d66315710d2e0eca8213368cea8,-0.34,0.07
+CABALA-088,synchronized-entry,elysium,ELYANT,23,,0x7e74a9bf269ea3109d5f949e9088db590e87e9d4,-0.34,0.07
+CABALA-088,synchronized-entry,elysium,ELYANT,23,,0x75c15adb95831101e3fd4f67ec062fc9376a9680,-0.34,0.07
+CABALA-088,synchronized-entry,elysium,ELYANT,23,,0xfa68755b3307f58db5d24948ebdfa03405835367,-0.35,0.07
+CABALA-089,synchronized-entry,elysium,CHAMELEON,4,SIM,0x70d3f1932dfd1afee9ebe49b290cc82177222021,-0.26,0.61
+CABALA-089,synchronized-entry,elysium,CHAMELEON,4,,0xcbdeab37fac42036dddef3438e72a9438e06ba8f,-0.28,0.61
+CABALA-089,synchronized-entry,elysium,CHAMELEON,4,,0xa13359423af4cc7198d69246c41a751c7c6e622b,-0.29,0.61
+CABALA-089,synchronized-entry,elysium,CHAMELEON,4,,0xcd0a8cdeaae370a98dd0343721e6477174429040,-0.3,0.61
+CABALA-090,synchronized-entry,elysium,"EM, FEMTOS, LEASH",26,SIM,0x0a23e2d3e29d537f6f9e08c14066263894c096f3,-0.03,0.05
+CABALA-090,synchronized-entry,elysium,"EM, FEMTOS, LEASH",26,,0xe9ce46259e3922b0755644d25fd85afe8b7dec0d,-0.27,0.05
+CABALA-090,synchronized-entry,elysium,"EM, FEMTOS, LEASH",26,,0x611f53375ca0f5d4d1da774bfa997385a0c5fc7a,-0.28,0.05
+CABALA-090,synchronized-entry,elysium,"EM, FEMTOS, LEASH",26,,0x3ec0005b322a4e1f3eb340a50fda65ded10274fa,-0.29,0.05
+CABALA-090,synchronized-entry,elysium,"EM, FEMTOS, LEASH",26,,0x53fbc09ee98335c142f441cc8992e9ad990460d9,-0.3,0.05
+CABALA-090,synchronized-entry,elysium,"EM, FEMTOS, LEASH",26,,0x851b5810c2a0be884b1580b6131208bac18137fd,-0.3,0.05
+CABALA-090,synchronized-entry,elysium,"EM, FEMTOS, LEASH",26,,0xa2e0fe964b4a9e91ec79d5a03f13861a35a599bc,-0.3,0.05
+CABALA-090,synchronized-entry,elysium,"EM, FEMTOS, LEASH",26,,0xb01c61ec541f04fb14e51d9d454796d45e47f5e2,-0.34,0.05
+CABALA-090,synchronized-entry,elysium,"EM, FEMTOS, LEASH",26,,0xc4e2c70744e67db235b767b1dc42be6c6a7af4ca,-0.36,0.05
+CABALA-090,synchronized-entry,elysium,"EM, FEMTOS, LEASH",26,,0xe362d4a7f7bbc3db9ca2a7d0988354a29be01e80,-0.36,0.05
+CABALA-090,synchronized-entry,elysium,"EM, FEMTOS, LEASH",26,,0xd64ae0e116b98920bfaf5a39b94c24e481c2152f,-0.37,0.05
+CABALA-090,synchronized-entry,elysium,"EM, FEMTOS, LEASH",26,,0x24b542f0d1cd1ed3ab828eecfa6e6123455d71f0,-0.38,0.05
+CABALA-090,synchronized-entry,elysium,"EM, FEMTOS, LEASH",26,,0x10d5be0e765882283b4fe3f85768819a606aa7fa,-0.39,0.05
+CABALA-090,synchronized-entry,elysium,"EM, FEMTOS, LEASH",26,,0xf98ecf4194f2bb56fc06bd2a78b1ecc19f1a53ac,-0.42,0.05
+CABALA-090,synchronized-entry,elysium,"EM, FEMTOS, LEASH",26,,0x504f52b75a7c29dcc1f7520a6869f2a9698a4f52,-0.42,0.05
+CABALA-090,synchronized-entry,elysium,"EM, FEMTOS, LEASH",26,,0x1895f913f062eb37354206d353bcc7c48e1556f0,-0.43,0.05
+CABALA-090,synchronized-entry,elysium,"EM, FEMTOS, LEASH",26,,0x51a404a425fb7fa3bfc1536249366e96fc3d62e1,-0.44,0.05
+CABALA-090,synchronized-entry,elysium,"EM, FEMTOS, LEASH",26,,0x653c46d84508f3559e90f2cb93a32c845a374742,-0.44,0.05
+CABALA-090,synchronized-entry,elysium,"EM, FEMTOS, LEASH",26,,0x68f6bbe2928e805d773cbae1bc6fee4b2ac44d17,-0.45,0.05
+CABALA-090,synchronized-entry,elysium,"EM, FEMTOS, LEASH",26,,0x4bf5abea608df9ae8c13b49f242842b2903b57b3,-0.45,0.05
+CABALA-090,synchronized-entry,elysium,"EM, FEMTOS, LEASH",26,,0xbe08a43dc452cdc38b0b7fee6ee537fc41be3c7f,-0.5,0.05
+CABALA-090,synchronized-entry,elysium,"EM, FEMTOS, LEASH",26,,0x58d5e7d8ff0d46f2340c39c02245108fbfd204fc,-0.51,0.05
+CABALA-090,synchronized-entry,elysium,"EM, FEMTOS, LEASH",26,,0xabef762970c59e5ed9df9aa1fe4ca4038b7e008c,-0.52,0.05
+CABALA-090,synchronized-entry,elysium,"EM, FEMTOS, LEASH",26,,0xc0908a64a963f77a8a8c669c22192d5a0a6896ef,-0.53,0.05
+CABALA-090,synchronized-entry,elysium,"EM, FEMTOS, LEASH",26,,0x04d279ef09739adff14c078de327f04ab268d7c5,-0.57,0.05
+CABALA-090,synchronized-entry,elysium,"EM, FEMTOS, LEASH",26,,0xe9887f76bce13f3c6b815807899bea090e3f8562,-0.97,0.05
+CABALA-091,synchronized-entry,elysium,REEE,8,SIM,0xdda9f155f7902485184e7223b15cda19162e50eb,-0.07,0.16
+CABALA-091,synchronized-entry,elysium,REEE,8,,0xc523c49e89b4e8986ae898473ee0a82ca7ecae2b,-0.11,0.16
+CABALA-091,synchronized-entry,elysium,REEE,8,,0xf6ad9473cb4bbb252d89d672773d36cb441af9c1,-0.53,0.16
+CABALA-091,synchronized-entry,elysium,REEE,8,,0x143f8b005e8ef1c18f6f7cebcd39a63ea1e547ba,-0.81,0.16
+CABALA-091,synchronized-entry,elysium,REEE,8,,0x66dc14ba39d6e400928264fe3d148428853d332e,-0.81,0.16
+CABALA-091,synchronized-entry,elysium,REEE,8,,0x438978b468ff5dbe792bc7c8b4754cc8a9f52359,-0.83,0.16
+CABALA-091,synchronized-entry,elysium,REEE,8,,0xdb3142a72e90e5d5b5d0042002aa336fc8c62f7f,-0.83,0.16
+CABALA-091,synchronized-entry,elysium,REEE,8,,0x68120cd690484cdc2e5b20ee1522366327db5839,-0.86,0.16
+CABALA-092,multi-token + single-token-bundle + synchronized-entry,elysium,"FEMTOS, MCAT, VELE",114,SIM,0xa49f3ba9c2e72b1d6bca106f306c191a42270ab2,0.08,0.38
+CABALA-092,multi-token + single-token-bundle + synchronized-entry,elysium,"FEMTOS, MCAT, VELE",114,,0xf35b3def266ff666d9de18675f95cfd0408957e2,0.05,0.38
+CABALA-092,multi-token + single-token-bundle + synchronized-entry,elysium,"FEMTOS, MCAT, VELE",114,,0x2196ca90e77d4dec02ac28f269135e0be13d361e,0.02,0.38
+CABALA-092,multi-token + single-token-bundle + synchronized-entry,elysium,"FEMTOS, MCAT, VELE",114,,0x6c1cd4a1e0f8977bed567197701575018e73ae04,0.02,0.38
+CABALA-092,multi-token + single-token-bundle + synchronized-entry,elysium,"FEMTOS, MCAT, VELE",114,,0xde96b8ccc6c982a2471e8762f190602934c20f83,0.01,0.38
+CABALA-092,multi-token + single-token-bundle + synchronized-entry,elysium,"FEMTOS, MCAT, VELE",114,,0xf409c580650c9c887747386bfa5dc4d405f6ded5,0.01,0.38
+CABALA-092,multi-token + single-token-bundle + synchronized-entry,elysium,"FEMTOS, MCAT, VELE",114,,0xfedfc18905764e8e3910c17e422523278396a35d,0.0,0.38
+CABALA-092,multi-token + single-token-bundle + synchronized-entry,elysium,"FEMTOS, MCAT, VELE",114,,0x5e9c5706350aafaef463f7b95020628886693898,0.0,0.38
+CABALA-092,multi-token + single-token-bundle + synchronized-entry,elysium,"FEMTOS, MCAT, VELE",114,,0xe640ee66c0372df31017f12c82fc7428b179c35c,-0.0,0.38
+CABALA-092,multi-token + single-token-bundle + synchronized-entry,elysium,"FEMTOS, MCAT, VELE",114,,0x7743b7a318180ad04f804c843a7e6d869efa5664,-0.0,0.38
+CABALA-092,multi-token + single-token-bundle + synchronized-entry,elysium,"FEMTOS, MCAT, VELE",114,,0xbff66ff76e17b60ee12b9fc885ff20ca28df6220,-0.0,0.38
+CABALA-092,multi-token + single-token-bundle + synchronized-entry,elysium,"FEMTOS, MCAT, VELE",114,,0x2c12ec6205fdbfc09d1f5ec126d319479078e63f,-0.0,0.38
+CABALA-092,multi-token + single-token-bundle + synchronized-entry,elysium,"FEMTOS, MCAT, VELE",114,,0xff5269bade65ff6569777791593af9c5b353ec2e,-0.0,0.38
+CABALA-092,multi-token + single-token-bundle + synchronized-entry,elysium,"FEMTOS, MCAT, VELE",114,,0x732378def348d0b8de38b7c16fb87ac9aacd0cab,-0.01,0.38
+CABALA-092,multi-token + single-token-bundle + synchronized-entry,elysium,"FEMTOS, MCAT, VELE",114,,0x99b5341525edc3ba6e618210ed95a15cf5df15af,-0.02,0.38
+CABALA-092,multi-token + single-token-bundle + synchronized-entry,elysium,"FEMTOS, MCAT, VELE",114,,0xdf66ce820f43a47884165f0ca8984fb07fcd5524,-0.03,0.38
+CABALA-092,multi-token + single-token-bundle + synchronized-entry,elysium,"FEMTOS, MCAT, VELE",114,,0xa8b25b23b07cf125110fe1b0a66dc4d4467c6fb6,-0.04,0.38
+CABALA-092,multi-token + single-token-bundle + synchronized-entry,elysium,"FEMTOS, MCAT, VELE",114,,0xb5d9e4780402e84d3a4b4741d68e59f9aa6f2378,-0.04,0.38
+CABALA-092,multi-token + single-token-bundle + synchronized-entry,elysium,"FEMTOS, MCAT, VELE",114,,0xd1331e3e28dccd8f9a8dd2841b9700fb0162a8e0,-0.05,0.38
+CABALA-092,multi-token + single-token-bundle + synchronized-entry,elysium,"FEMTOS, MCAT, VELE",114,,0xca420d3ea142fd519e6435bda9bcfd578a8dacd8,-0.06,0.38
+CABALA-092,multi-token + single-token-bundle + synchronized-entry,elysium,"FEMTOS, MCAT, VELE",114,,0xa7d97bc2d5e78243631b19d03eafff742383ad1b,-0.06,0.38
+CABALA-092,multi-token + single-token-bundle + synchronized-entry,elysium,"FEMTOS, MCAT, VELE",114,,0xdfbcb55364029ad64aa80eb28383ca8fb3474412,-0.06,0.38
+CABALA-092,multi-token + single-token-bundle + synchronized-entry,elysium,"FEMTOS, MCAT, VELE",114,,0x75a171bcca53cacc2a0afebcf3f0107ebf81eaaa,-0.08,0.38
+CABALA-092,multi-token + single-token-bundle + synchronized-entry,elysium,"FEMTOS, MCAT, VELE",114,,0xceafe0066887a322167994268a51d5cdefed5c90,-0.08,0.38
+CABALA-092,multi-token + single-token-bundle + synchronized-entry,elysium,"FEMTOS, MCAT, VELE",114,,0x73399b2643e1abb8ddea11aa1271714332973c8a,-0.08,0.38
+CABALA-092,multi-token + single-token-bundle + synchronized-entry,elysium,"FEMTOS, MCAT, VELE",114,,0xe1f3481de3dadc3f10f99d618bfe36b422275159,-0.09,0.38
+CABALA-092,multi-token + single-token-bundle + synchronized-entry,elysium,"FEMTOS, MCAT, VELE",114,,0x35949e1add0d3f9df14c53b9bf4faa0018bdaf0e,-0.09,0.38
+CABALA-092,multi-token + single-token-bundle + synchronized-entry,elysium,"FEMTOS, MCAT, VELE",114,,0xdccd4608914f3a1c3948a5141cf808123986be7c,-0.1,0.38
+CABALA-092,multi-token + single-token-bundle + synchronized-entry,elysium,"FEMTOS, MCAT, VELE",114,,0x6cae2d809b5c39dabe1459b006ca3b7e8d301b1a,-0.14,0.38
+CABALA-092,multi-token + single-token-bundle + synchronized-entry,elysium,"FEMTOS, MCAT, VELE",114,,0x90c39114efecb7c103ccd309d50bdf037dbb606d,-0.15,0.38
+CABALA-092,multi-token + single-token-bundle + synchronized-entry,elysium,"FEMTOS, MCAT, VELE",114,,0x952ef3f6fafa7a16517abbbab02168d1fd716c2e,-0.15,0.38
+CABALA-092,multi-token + single-token-bundle + synchronized-entry,elysium,"FEMTOS, MCAT, VELE",114,,0xdefbd4b3ab1527a6e630ee7e7e71fcd45e953934,-0.15,0.38
+CABALA-092,multi-token + single-token-bundle + synchronized-entry,elysium,"FEMTOS, MCAT, VELE",114,,0x72f1ba5f27461e45fa5f524b3ba7730da519434e,-0.16,0.38
+CABALA-092,multi-token + single-token-bundle + synchronized-entry,elysium,"FEMTOS, MCAT, VELE",114,,0x08f083a37e2a9224d8b9d40b9c1ef40fe5c9af0f,-0.16,0.38
+CABALA-092,multi-token + single-token-bundle + synchronized-entry,elysium,"FEMTOS, MCAT, VELE",114,,0x5ef14d66df074bc411eb29097559dfc6bbd40216,-0.17,0.38
+CABALA-092,multi-token + single-token-bundle + synchronized-entry,elysium,"FEMTOS, MCAT, VELE",114,,0xc1e3cfaea0f65d2ad3b2887d19ba1e5c616c906f,-0.17,0.38
+CABALA-092,multi-token + single-token-bundle + synchronized-entry,elysium,"FEMTOS, MCAT, VELE",114,,0xed4d0d03dcc91a60aeeb04ef0bc6bf49bcae3f40,-0.17,0.38
+CABALA-092,multi-token + single-token-bundle + synchronized-entry,elysium,"FEMTOS, MCAT, VELE",114,,0xa03fe6ab78198687e1b59a33c5ef665a679bf091,-0.19,0.38
+CABALA-092,multi-token + single-token-bundle + synchronized-entry,elysium,"FEMTOS, MCAT, VELE",114,,0x57c62eb1dd20e0c3b989e07d8f5ab30660ae73f3,-0.2,0.38
+CABALA-092,multi-token + single-token-bundle + synchronized-entry,elysium,"FEMTOS, MCAT, VELE",114,,0x4e26cc8ef7c3aea82f9e7f0837eda009b8c9a7cb,-0.21,0.38
+CABALA-092,multi-token + single-token-bundle + synchronized-entry,elysium,"FEMTOS, MCAT, VELE",114,,0x311b840e46fd0eeff485385d5f2db6192745ccec,-0.21,0.38
+CABALA-092,multi-token + single-token-bundle + synchronized-entry,elysium,"FEMTOS, MCAT, VELE",114,,0x4c5a78aa7c2a885b6d37343607001fc95f0a1a85,-0.21,0.38
+CABALA-092,multi-token + single-token-bundle + synchronized-entry,elysium,"FEMTOS, MCAT, VELE",114,,0x8d79c34948ad0ff6bdccf475e7e6505e3b5433cc,-0.21,0.38
+CABALA-092,multi-token + single-token-bundle + synchronized-entry,elysium,"FEMTOS, MCAT, VELE",114,,0x89ed445294c26d7cdf792c46ab5347fe050bba7f,-0.21,0.38
+CABALA-092,multi-token + single-token-bundle + synchronized-entry,elysium,"FEMTOS, MCAT, VELE",114,,0x110c8fc98e1eee11267137f19958636726dff1b2,-0.22,0.38
+CABALA-092,multi-token + single-token-bundle + synchronized-entry,elysium,"FEMTOS, MCAT, VELE",114,,0x71876c6c894e32732981696c82449cbb02c03ef9,-0.22,0.38
+CABALA-092,multi-token + single-token-bundle + synchronized-entry,elysium,"FEMTOS, MCAT, VELE",114,,0xc780c3b3cc5b63bfed30485e1000e0b7d6f1d29a,-0.22,0.38
+CABALA-092,multi-token + single-token-bundle + synchronized-entry,elysium,"FEMTOS, MCAT, VELE",114,,0xae045dd345957173db7b9353c4dcc3a84322e474,-0.22,0.38
+CABALA-092,multi-token + single-token-bundle + synchronized-entry,elysium,"FEMTOS, MCAT, VELE",114,,0x9d0f11b87a38272b0b3895e131b9ddedcd1555a6,-0.22,0.38
+CABALA-092,multi-token + single-token-bundle + synchronized-entry,elysium,"FEMTOS, MCAT, VELE",114,,0xc532dbf38445a5319d50bc83b50bc58bfae84904,-0.23,0.38
+CABALA-092,multi-token + single-token-bundle + synchronized-entry,elysium,"FEMTOS, MCAT, VELE",114,,0x9b30e9501efd83dcac6e4173220d2fd2e56fab5e,-0.23,0.38
+CABALA-092,multi-token + single-token-bundle + synchronized-entry,elysium,"FEMTOS, MCAT, VELE",114,,0x0cffd36231a4edffe95b39ee88d93d7d0c55c086,-0.23,0.38
+CABALA-092,multi-token + single-token-bundle + synchronized-entry,elysium,"FEMTOS, MCAT, VELE",114,,0xd3bf68f4f66f827ceca70187332f03981a5216ad,-0.24,0.38
+CABALA-092,multi-token + single-token-bundle + synchronized-entry,elysium,"FEMTOS, MCAT, VELE",114,,0x3d143fbb66c402b46304afac618997a9f9396669,-0.24,0.38
+CABALA-092,multi-token + single-token-bundle + synchronized-entry,elysium,"FEMTOS, MCAT, VELE",114,,0x5815721d54980412de56951ea6ae7e3dc058b6dc,-0.24,0.38
+CABALA-092,multi-token + single-token-bundle + synchronized-entry,elysium,"FEMTOS, MCAT, VELE",114,,0xa84a2c562fc4477e416f239029aac394983dfb67,-0.24,0.38
+CABALA-092,multi-token + single-token-bundle + synchronized-entry,elysium,"FEMTOS, MCAT, VELE",114,,0x187a382777e70d6fbfbee9b721d4a705da752e39,-0.24,0.38
+CABALA-092,multi-token + single-token-bundle + synchronized-entry,elysium,"FEMTOS, MCAT, VELE",114,,0xf44d146184b2c5afab16288cceef4d1dbae3c63f,-0.25,0.38
+CABALA-092,multi-token + single-token-bundle + synchronized-entry,elysium,"FEMTOS, MCAT, VELE",114,,0xbcecace9a47944a0d4640708f1b0fdc044a3f830,-0.25,0.38
+CABALA-092,multi-token + single-token-bundle + synchronized-entry,elysium,"FEMTOS, MCAT, VELE",114,,0x1ccad8fb96029a448bdddbd48bfb21b40563ecb0,-0.25,0.38
+CABALA-092,multi-token + single-token-bundle + synchronized-entry,elysium,"FEMTOS, MCAT, VELE",114,,0x15f21f86acb1370c02bd30d1a5f15a56632427db,-0.25,0.38
+CABALA-092,multi-token + single-token-bundle + synchronized-entry,elysium,"FEMTOS, MCAT, VELE",114,,0x6a9a41f9ba35ca43ea05301afc0b2605c4e918bb,-0.25,0.38
+CABALA-092,multi-token + single-token-bundle + synchronized-entry,elysium,"FEMTOS, MCAT, VELE",114,,0xf5ba65b226703219dd4fb66f1d484991cc8f3f7d,-0.27,0.38
+CABALA-092,multi-token + single-token-bundle + synchronized-entry,elysium,"FEMTOS, MCAT, VELE",114,,0xa0c4179bfe9f90e9ad705cb1132706b4741539f0,-0.27,0.38
+CABALA-092,multi-token + single-token-bundle + synchronized-entry,elysium,"FEMTOS, MCAT, VELE",114,,0xdb68112fbb69dabd587ade24574a7d1870b5cc30,-0.28,0.38
+CABALA-092,multi-token + single-token-bundle + synchronized-entry,elysium,"FEMTOS, MCAT, VELE",114,,0x68277cb6ee1644d57d2926c01e2670dbc154f5e5,-0.29,0.38
+CABALA-092,multi-token + single-token-bundle + synchronized-entry,elysium,"FEMTOS, MCAT, VELE",114,,0xe587f1c795be1b315122b7f0e44dd4697a7d37be,-0.3,0.38
+CABALA-092,multi-token + single-token-bundle + synchronized-entry,elysium,"FEMTOS, MCAT, VELE",114,,0x26d38fd5f0748156f30fd1c440d344ef4a3c5bca,-0.31,0.38
+CABALA-092,multi-token + single-token-bundle + synchronized-entry,elysium,"FEMTOS, MCAT, VELE",114,,0xdba323e14998228519ad6650dff6d558470c5ea6,-0.32,0.38
+CABALA-092,multi-token + single-token-bundle + synchronized-entry,elysium,"FEMTOS, MCAT, VELE",114,,0xe04245cef6d7a9586cbd9fd6308ea4d50ac5058a,-0.32,0.38
+CABALA-092,multi-token + single-token-bundle + synchronized-entry,elysium,"FEMTOS, MCAT, VELE",114,,0xf3beda91e868e808504af68ad3d07cced75b4e5a,-0.34,0.38
+CABALA-092,multi-token + single-token-bundle + synchronized-entry,elysium,"FEMTOS, MCAT, VELE",114,,0x47a9ba351bd626b6e7d47a7de6ec8839d3630b01,-0.36,0.38
+CABALA-092,multi-token + single-token-bundle + synchronized-entry,elysium,"FEMTOS, MCAT, VELE",114,,0x28f91efbb3b2fc4448b06311b78de362aa77ac26,-0.37,0.38
+CABALA-092,multi-token + single-token-bundle + synchronized-entry,elysium,"FEMTOS, MCAT, VELE",114,,0x4f9cc7a5899696baad59f3534a158f0f7c932e19,-0.37,0.38
+CABALA-092,multi-token + single-token-bundle + synchronized-entry,elysium,"FEMTOS, MCAT, VELE",114,,0x8335bdbcc0d1db8239bbbe8976696b4227bed5fc,-0.38,0.38
+CABALA-092,multi-token + single-token-bundle + synchronized-entry,elysium,"FEMTOS, MCAT, VELE",114,,0xa49596bf967bb839cb66842a409b2c9f0877fd22,-0.38,0.38
+CABALA-092,multi-token + single-token-bundle + synchronized-entry,elysium,"FEMTOS, MCAT, VELE",114,,0x20decf890429043050c2b5dd27bfbccf196dc7fb,-0.38,0.38
+CABALA-092,multi-token + single-token-bundle + synchronized-entry,elysium,"FEMTOS, MCAT, VELE",114,,0xc5d72124e257138b18b0d8ab59b1eabf8705012e,-0.4,0.38
+CABALA-092,multi-token + single-token-bundle + synchronized-entry,elysium,"FEMTOS, MCAT, VELE",114,,0x479f5e9e74d62ec53a69e24eb793f9391a1059c9,-0.43,0.38
+CABALA-092,multi-token + single-token-bundle + synchronized-entry,elysium,"FEMTOS, MCAT, VELE",114,,0xd1b1c538acdde9e23d941eee6a9c51b2ed8dfae0,-0.45,0.38
+CABALA-092,multi-token + single-token-bundle + synchronized-entry,elysium,"FEMTOS, MCAT, VELE",114,,0x7d7008e0ff9df47525ba6d72ee45e94c2aa0bc62,-0.46,0.38
+CABALA-092,multi-token + single-token-bundle + synchronized-entry,elysium,"FEMTOS, MCAT, VELE",114,,0x4f2b411aa5ca284bd28224e2c82c564eb54d8cc3,-0.47,0.38
+CABALA-092,multi-token + single-token-bundle + synchronized-entry,elysium,"FEMTOS, MCAT, VELE",114,,0x7e63db947b5dc084c2cb213315ec24e2f7ffc04a,-0.47,0.38
+CABALA-092,multi-token + single-token-bundle + synchronized-entry,elysium,"FEMTOS, MCAT, VELE",114,,0x1993256a2847aec3861b97428dd37574b995502f,-0.48,0.38
+CABALA-092,multi-token + single-token-bundle + synchronized-entry,elysium,"FEMTOS, MCAT, VELE",114,,0x8ce7954d2501a49ebd543f1dd369f0534191bd3f,-0.5,0.38
+CABALA-092,multi-token + single-token-bundle + synchronized-entry,elysium,"FEMTOS, MCAT, VELE",114,,0x94475bebe617216aa954f1c3b53807e05d3594e6,-0.52,0.38
+CABALA-092,multi-token + single-token-bundle + synchronized-entry,elysium,"FEMTOS, MCAT, VELE",114,,0xea8b1afc2aae839afc265f5c46d639de571f7472,-0.53,0.38
+CABALA-092,multi-token + single-token-bundle + synchronized-entry,elysium,"FEMTOS, MCAT, VELE",114,,0x8ef07d0a62f4621389c41f6cf80c06738109bed6,-0.53,0.38
+CABALA-092,multi-token + single-token-bundle + synchronized-entry,elysium,"FEMTOS, MCAT, VELE",114,,0xcfdaf84beb9a36e8d4f419089dd8d8ec2122d559,-0.53,0.38
+CABALA-092,multi-token + single-token-bundle + synchronized-entry,elysium,"FEMTOS, MCAT, VELE",114,,0x95bb593c4994394215a859be64e4d87cdcfe3ce6,-0.53,0.38
+CABALA-092,multi-token + single-token-bundle + synchronized-entry,elysium,"FEMTOS, MCAT, VELE",114,,0xc9ea666fc842ae78ef4c0c701697468c9f1d8a85,-0.54,0.38
+CABALA-092,multi-token + single-token-bundle + synchronized-entry,elysium,"FEMTOS, MCAT, VELE",114,,0xdbda1d77fa74392a6851061227e48bb9432218f4,-0.55,0.38
+CABALA-092,multi-token + single-token-bundle + synchronized-entry,elysium,"FEMTOS, MCAT, VELE",114,,0x0ef2559c0dbd76e0481592e82e3fd13664b847ca,-0.55,0.38
+CABALA-092,multi-token + single-token-bundle + synchronized-entry,elysium,"FEMTOS, MCAT, VELE",114,,0xfce708a386d9716f7c83abbd7dd23dd842e1f0ff,-0.56,0.38
+CABALA-092,multi-token + single-token-bundle + synchronized-entry,elysium,"FEMTOS, MCAT, VELE",114,,0x0055a28cdcbc007510cddd6ab2a6fc9119693588,-0.56,0.38
+CABALA-092,multi-token + single-token-bundle + synchronized-entry,elysium,"FEMTOS, MCAT, VELE",114,,0xeaa1070d12e6cb5cc8d9693974567cf942cf65b4,-0.56,0.38
+CABALA-092,multi-token + single-token-bundle + synchronized-entry,elysium,"FEMTOS, MCAT, VELE",114,,0x6663e3255e9de959944dabe3bd6059cd8c07c6ca,-0.58,0.38
+CABALA-092,multi-token + single-token-bundle + synchronized-entry,elysium,"FEMTOS, MCAT, VELE",114,,0xbb62e3ccc06241403c0f3baea8dc205e9a95aea1,-0.58,0.38
+CABALA-092,multi-token + single-token-bundle + synchronized-entry,elysium,"FEMTOS, MCAT, VELE",114,,0x60edbefc09ef32d8f21df5eab53c60d7ed288105,-0.58,0.38
+CABALA-092,multi-token + single-token-bundle + synchronized-entry,elysium,"FEMTOS, MCAT, VELE",114,,0x37d397ed1b4056851d66225699b8de30f3e4c690,-0.59,0.38
+CABALA-092,multi-token + single-token-bundle + synchronized-entry,elysium,"FEMTOS, MCAT, VELE",114,,0xbf600db30c24e8f8e09c0dab4f43f0eaf98c05dc,-0.6,0.38
+CABALA-092,multi-token + single-token-bundle + synchronized-entry,elysium,"FEMTOS, MCAT, VELE",114,,0x0c15818b7174c4c97c9c3dce3ba715c7ac54b989,-0.61,0.38
+CABALA-092,multi-token + single-token-bundle + synchronized-entry,elysium,"FEMTOS, MCAT, VELE",114,,0x7ca617efe6f46c4286f75c908567b868216de166,-0.62,0.38
+CABALA-092,multi-token + single-token-bundle + synchronized-entry,elysium,"FEMTOS, MCAT, VELE",114,,0xe3a41406313a2c89dbee2868d060700f4112a995,-0.63,0.38
+CABALA-092,multi-token + single-token-bundle + synchronized-entry,elysium,"FEMTOS, MCAT, VELE",114,,0x7b0f9e72418db35b7102f5f9d504b15fe7d67b55,-0.64,0.38
+CABALA-092,multi-token + single-token-bundle + synchronized-entry,elysium,"FEMTOS, MCAT, VELE",114,,0xb1e347a21e0b5da0c8385977e474888bca897b63,-0.64,0.38
+CABALA-092,multi-token + single-token-bundle + synchronized-entry,elysium,"FEMTOS, MCAT, VELE",114,,0x70e8ea898a86950096c27b279db2f82519775487,-0.65,0.38
+CABALA-092,multi-token + single-token-bundle + synchronized-entry,elysium,"FEMTOS, MCAT, VELE",114,,0x961d59cf9a29da9903537573bc9d1031d3c64115,-0.66,0.38
+CABALA-092,multi-token + single-token-bundle + synchronized-entry,elysium,"FEMTOS, MCAT, VELE",114,,0x29fcc11b271f4764feab129ac3a06a4362a13d14,-0.73,0.38
+CABALA-092,multi-token + single-token-bundle + synchronized-entry,elysium,"FEMTOS, MCAT, VELE",114,,0x7cbc775518450eb46e928e90374eccc9fae72458,-0.74,0.38
+CABALA-092,multi-token + single-token-bundle + synchronized-entry,elysium,"FEMTOS, MCAT, VELE",114,,0xc4be858f2a3f0c3d40f9945fd25693db2c96a3b9,-0.84,0.38
+CABALA-092,multi-token + single-token-bundle + synchronized-entry,elysium,"FEMTOS, MCAT, VELE",114,,0xe59e619d3ca9ffbfec22f3cfb499c1013a4e3a76,-0.9,0.38
+CABALA-092,multi-token + single-token-bundle + synchronized-entry,elysium,"FEMTOS, MCAT, VELE",114,,0xce13bb9dcbe9c9c49889d5da11ea322e9a71388a,-0.94,0.38
+CABALA-092,multi-token + single-token-bundle + synchronized-entry,elysium,"FEMTOS, MCAT, VELE",114,,0x5c7b12a074ede7edb9ddd4ecd7aad30075a61b33,-1.04,0.38

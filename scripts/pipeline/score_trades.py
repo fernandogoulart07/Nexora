@@ -73,6 +73,13 @@ for t, mem in by_tok.items():
             sim = [m[0] for m in win if 0.7 <= m[1]['buy'] / med <= 1.3]
             if len(sim) >= 4:
                 groups[f"SYNC|{t}|{int(srt[i][1]['first'] // 60)}"] |= set(sim)
+    # bundle de carteiras de um token só
+    # (sniper de lançamento: nenhuma outra atividade, entrada nos primeiros 30 min, >=5 em até 120 s)
+    solo = sorted([m for m in mem if len(led[m[0]]) == 1 and m[1]['h'] <= 0.5], key=lambda m: m[1]['first'])
+    for i in range(len(solo)):
+        win = [solo[i]] + [m for m in solo[i + 1:] if m[1]['first'] - solo[i][1]['first'] <= 120]
+        if len(win) >= 5:
+            groups[f"FRESH|{t}|{int(solo[i][1]['first'] // 120)}"] |= {m[0] for m in win}
 # entre tokens: pares que entram juntos (<=120 s) em >=2 tokens
 pair = collections.Counter()
 multi = {w for w, H in hits.items() if len(H) >= 2}
@@ -159,7 +166,7 @@ for r, ws in merged.items():
     ws = sorted(ws, key=lambda w: -points(w)[0]); lead = ws[0]
     hs = [max(hits[w], key=lambda x: x['s']) for w in ws]
     toks = sorted({P[x['t']]['sym'] for x in hs})
-    cab.append(dict(type=' + '.join(sorted({'PATTERN': 'same-pattern', 'SYNC': 'synchronized-entry', 'MULTI': 'multi-token'}[k] for k in kinds[r])),
+    cab.append(dict(type=' + '.join(sorted({'PATTERN': 'same-pattern', 'SYNC': 'synchronized-entry', 'MULTI': 'multi-token', 'FRESH': 'single-token-bundle'}[k] for k in kinds[r])),
                     chain=sorted({P[x['t']]['net'] for x in hs}), token=', '.join(toks), size=len(ws),
                     total_bought_usd=round(sum(x['buy'] for x in hs)), total_realized_usd=round(sum(x['sell'] for x in hs)),
                     total_holding_usd=round(sum(x['held'] for x in hs)),

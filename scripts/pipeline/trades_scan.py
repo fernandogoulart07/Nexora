@@ -10,9 +10,10 @@ Uso: python3 trades_scan.py [redes separadas por vírgula] [dias de idade máx] 
 import json, sys, time, datetime, os
 from gk import get
 
-NETS = (sys.argv[1] if len(sys.argv) > 1 else 'elysium,robinhood,base').split(',')
-MAX_AGE_DAYS = float(sys.argv[2]) if len(sys.argv) > 2 else 30
-POOLS_PER_NET = {k: int(v) for k, v in (x.split('=') for x in (sys.argv[3] if len(sys.argv) > 3 else 'elysium=80,robinhood=30,base=30').split(','))}
+ARGS = [a for a in sys.argv[1:] if not a.startswith('--')]
+NETS = (ARGS[0] if len(ARGS) > 0 else 'elysium,robinhood,base').split(',')
+MAX_AGE_DAYS = float(ARGS[1]) if len(ARGS) > 1 else 30
+POOLS_PER_NET = {k: int(v) for k, v in (x.split('=') for x in (ARGS[2] if len(ARGS) > 2 else 'elysium=80,robinhood=30,base=30').split(','))}
 MIN_TRADE_USD = 20  # regra do projeto: ignorar poeira/airdrop abaixo de US$ 20
 NOW = time.time()
 API = 'https://api.geckoterminal.com/api/v2/networks'
@@ -90,7 +91,10 @@ def main():
             raw['trades'][key] = raw['trades'].get(key, []) + [t for t in tr if t['tx'] + t['w'] not in old]
             json.dump(raw, open('trades_raw.json', 'w'))
         print(net, 'ok', flush=True)
-    # ---- ledger por wallet/token
+    build_ledger(raw)
+
+
+def build_ledger(raw):
     led = {}
     for key, trs in raw['trades'].items():
         p = raw['pools'][key]
@@ -122,4 +126,7 @@ def main():
 
 
 if __name__ == '__main__':
-    main()
+    if '--ledger-only' in sys.argv:
+        build_ledger(json.load(open('trades_raw.json')))
+    else:
+        main()
