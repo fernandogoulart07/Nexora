@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+scripts/pipeline/cache/
+scripts/pipeline/raw/
+scripts/pipeline/*.json
+.DS_Store
+.vercel

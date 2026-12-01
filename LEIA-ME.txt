@@ -1,0 +1,12 @@
+NEXORA v0.5.2 (prévia), mesma versão publicada no link do site.
+
+Para abrir no Mac (a voz da Mandy só funciona servindo a pasta, não com duplo clique):
+1. Abra o Terminal
+2. cd ~/Downloads/nexora_site     (ou o caminho onde você extraiu)
+3. python3 -m http.server 8000
+4. Abra no navegador: http://localhost:8000
+
+Conteúdo:
+- index.html: site completo (código, estilos e terminal da Mandy em um arquivo só)
+- assets/: fontes, poses da Mandy (AVIF + WebP), terminal (18 poses) e vozes (150 falas em MP3)
+- og.jpg: imagem de preview para redes sociais
