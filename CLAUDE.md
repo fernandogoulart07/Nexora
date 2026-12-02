@@ -4,7 +4,7 @@
 > Este arquivo é o `CLAUDE.md` do repositório e é lido automaticamente no início de cada sessão.
 > Ele está no `.vercelignore` e não fica público no site.
 > O dono do projeto fala português: responda sempre em português.
-> Última atualização: 01/12/2026
+> Última atualização: 02/12/2026
 >
 > **DECISÃO DO DONO (01/12/2026): BNB Chain está FORA do projeto.** Não usar BNB/BSC em nada: sem wallets, tokens, cabalas, RPCs ou análises da BNB.
 > **Foco: rede Elysium**, depois as outras EVM (Robinhood, Base, Ethereum). Solana fica para depois.
@@ -121,6 +121,23 @@ Medido com Playwright + CDP (celular simulado, CPU 4x mais lenta + rede 4G; scri
 - Ideias futuras: `prefers-reduced-data`/modo econômico de bateria desligando a poeira; carregar os tokens além do Top 100 só ao abrir uma wallet.
 - Referências: web.dev (canvas performance, content-visibility), MDN (Optimizing canvas), docs da Vercel (cache-control headers).
 
+### Fase L: polimento visual (feito em 02/12/2026; PODE SER DESFEITO, ver abaixo)
+Pedido do dono: deixar o site mais polido (cores, formas, sombras, a Mandy com mais sombra), **sem mudar a estrutura nem a identidade** e sem pesar. O terminal da Mandy ficou como estava.
+- **Checkpoint de antes do polimento:** branch `checkpoint-antes-design-2026-12-02` = commit `38a4ff5`.
+- **Para desfazer (se o dono pedir "volta pro checkpoint"):** fazer um commit de reversão do polimento no `main` (`git revert` do commit "Polimento visual…") ou restaurar os arquivos do checkpoint (`git checkout 38a4ff5 -- index.html scripts/build_site.py` + apagar `scripts/polish.py`) e dar push. Não usar force-push no `main`.
+- Código: `scripts/polish.py` (CSS estático, aplicado por último pelo `build_site.py`). O que mudou:
+  - sombras em camadas tingidas de azul-marinho, com luz vinda de cima, nos painéis, botões, TVs laterais e no painel da Mandy;
+  - filete de luz no topo de cada painel; bordas um pouco mais suaves;
+  - tabelas com números alinhados, hover com barra azul à esquerda;
+  - pílula "Strongest signal" sem estourar a lateral;
+  - Mandy no computador: sombra de contato nos pés, poça de luz azul no chão e sombra projetada. A luz de recorte original (fria à esquerda, quente à direita) foi mantida;
+  - barra de rolagem, seleção de texto e foco do teclado no tom do site.
+- **Cuidados (aprendidos):**
+  - No modo normal (FX · HIGH) os painéis são **vidro translúcido com desfoque** e deixam passar a luz azul do cenário; não deixar o fundo opaco. Só no modo `lite` eles são opacos (regras `.lite …` próprias).
+  - Nos testes automáticos o site cai sozinho para `lite` (FPS baixo). Para avaliar o visual, forçar HIGH clicando em `#fxb`.
+- Medido: desempenho igual ao de antes (CPU parada e travadas dentro do ruído, computador e celular); +5 KB de CSS.
+- Referências: Josh W. Comeau, "Designing Beautiful Shadows in CSS"; Tobias Ahlin, "Smoother & sharper shadows with layered box-shadows"; estética FUI/HUD (bordas finas luminosas, brilho só no que importa).
+
 ### Fase H: tirar o que ainda é demonstração
 - [ ] Gráfico **Accumulation Timeline** (barras aleatórias) → acumulação real por dia
 - [ ] Linhas pequenas de histórico (aleatórias) → histórico real
@@ -212,6 +229,7 @@ vercel.json                               → cabeçalhos de cache (assets imut�
 data/                                     → listas geradas pela análise (não públicas; vazia no momento)
 scripts/pipeline/                         → análise on-chain usada para achar as wallets
 scripts/build_site.py                     → injeta data/nexora_wallets.json no index.html (rótulo da rede: NEXORA_CHAIN_LABEL)
+scripts/polish.py, perf.py, galaxy.py…    → ajustes aplicados pelo build_site.py (polimento visual, desempenho, galáxia, Mandy, rádio)
 CLAUDE.md                                 → este arquivo
 ```
 

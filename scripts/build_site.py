@@ -227,6 +227,8 @@ import radio
 s=radio.apply(s)
 import perf
 s=perf.apply(s)
+import polish
+s=polish.apply(s)
 open(OUT,'w').write(s)
 print('ok wallets',len(ee),'tokens',len(te),[ (t['sym'],t['s'],t['sig']) for t in te])
 print('scores',ee[0]['s'],ee[-1]['s'])
