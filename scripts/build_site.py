@@ -3,10 +3,11 @@ DATA=os.environ.get('NEXORA_DATA',os.path.join(os.path.dirname(__file__),'..','d
 SRC=sys.argv[1]; OUT=sys.argv[2]
 main=json.load(open(DATA+'/nexora_wallets.json'))['wallets']
 TOK={t['address']:t for t in json.load(open(DATA+'/nexora_tokens.json'))['tokens']}
-HOLD={};TRADED={}
+HOLD={};TRADED={};SNAP=None
 if os.path.exists(DATA+'/nexora_holdings.json'):
     _h=json.load(open(DATA+'/nexora_holdings.json'))
     HOLD=_h['wallets'];TRADED=_h.get('traded',{})
+    SNAP=_h.get('generated_at')
     for t,v in _h['tokens'].items():
         TOK.setdefault(t,dict(chain=v['chain'],address=t,symbol=v['sym'],name=v['name'],created_ts=int(v['created'] or 0),
             fdv_usd=round(v['fdv']),liquidity_usd=round(v['liq']),price_usd=v['price'],volume_24h_usd=round(v.get('vol24',0)),change_24h_pct=v['chg24']))
@@ -73,7 +74,8 @@ def wallet_positions(w):
     return sorted(out,key=lambda x:-x['rv'])[:30]
 CAB=json.load(open(DATA+'/nexora_cabals.json'))['groups']
 N_CABAL=sum(g['size'] for g in CAB)
-NOW=time.time()
+# relógio do build = hora do snapshot (build reproduzível: refazer o site não muda dados nem 'há X horas')
+NOW=float(os.environ.get('NEXORA_NOW') or SNAP or time.time())
 NETL={'elysium':'ELYSIUM','robinhood':'ROBINHOOD','base':'BASE','eth':'ETHEREUM'}
 chains=sorted({w['chain'] for w in main},key=lambda c:(c!='elysium',c))
 CHAIN_LABEL='EVM ('+', '.join(NETL.get(c,c.upper()).title() for c in chains)+')'

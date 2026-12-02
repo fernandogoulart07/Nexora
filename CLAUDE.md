@@ -92,6 +92,14 @@
 - [x] Relevância: **seguro hoje** = 10 + 2·log10(valor) + qualidade (liquidez/volume) + consenso (quantas das 50 wallets estão no token); **negociado** = qualidade + consenso + recência. Tokens mortos (sem volume e sem liquidez) saem.
 - [x] Sem ruído: poeira (< US$20), stablecoins, KNTQ/MONTRA/WHYPE como ponte, clones de símbolo e clones por homóglifo (ex.: "Pеrp" com "е" cirílico). HYPE/WHYPE/KNTQ entram quando a posição passa de US$ 1.000.
 - [x] Zoom/arrastar no gráfico (+ − ⟲, Ctrl+roda/pinça do trackpad, pinça no celular), contador "12 / 30 TOKENS" e link **"FULL PORTFOLIO · DEBANK ↗"** (o DeBank suporta a Elysium, id `elysium`; Robinhood = `hood`). Visão de tokens mostra só o Top 100.
+- [x] **Navegação com zoom (02/12/2026, pedido do dono: "ao aproximar, as wallets saem do quadro"):**
+  - Causa: o SVG do gráfico tem `overflow: visible`, então com zoom as bolhas eram desenhadas por cima da página toda.
+  - Agora, com zoom, o gráfico fica recortado no quadro, com bordas esfumadas.
+  - Navegar: arrastar, roda do mouse ou dois dedos no trackpad, setas do teclado (com o gráfico em foco), setas na tela (◀ ▲ ▼ ▶ e ⟲) e **minimapa** no canto (clicar ou arrastar).
+  - Zoom: botões + − ⟲ (suaves), Ctrl/⌘ + roda ou pinça no ponto do mouse, duplo clique ou duplo toque (no máximo, volta ao início), pinça no celular, teclas + − 0. Nível visível (ex.: "2.6×"), até 5×.
+  - Sem zoom, a roda rola a página normalmente e aparece uma dica de como dar zoom (no máximo 4 vezes).
+  - A partir de ~1.8×, cada wallet ganha um rótulo extra com os 2 tokens principais e quantos mais tem (ex.: "$CLU · $ORL +28").
+  - Cuidado: já existe uma função `nxHint` (dicas da Mandy); a da galáxia se chama `nxGHint`. As teclas que o gráfico usa param a propagação (senão o atalho de setas do menu rouba o foco).
 - [ ] **Referral do DeBank:** não foi encontrado programa público que pague por indicação de links de perfil. Se o dono conseguir um código/link de indicação na conta dele, acrescentar ao link em `scripts/galaxy.py` e `scripts/mandy_links.py`.
 - Código: `scripts/galaxy.py` (aplicado pelo `build_site.py`).
 
@@ -271,7 +279,7 @@ api/tts.js                                → voz neural da Mandy (função da V
 vercel.json                               → cabeçalhos de cache (assets imutáveis por 1 ano)
 data/                                     → listas geradas pela análise (não públicas; vazia no momento)
 scripts/pipeline/                         → análise on-chain usada para achar as wallets
-scripts/build_site.py                     → injeta data/nexora_wallets.json no index.html (rótulo da rede: NEXORA_CHAIN_LABEL)
+scripts/build_site.py                     → injeta data/nexora_wallets.json no index.html (rótulo da rede: NEXORA_CHAIN_LABEL; relógio = hora do snapshot, `generated_at` do holdings, ou NEXORA_NOW)
 scripts/polish.py, perf.py, galaxy.py…    → ajustes aplicados pelo build_site.py (polimento visual, desempenho, galáxia, Mandy, rádio)
 scripts/base_index.html                   → index.html original da v0.5.2 (base de todo build: build_site.py base_index.html index.html)
 scripts/mandy_loops.py, mandy_video.py    → Mandy em vídeo: conversor dos loops e tocador do site (Fase M)
