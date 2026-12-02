@@ -229,6 +229,8 @@ import perf
 s=perf.apply(s)
 import polish
 s=polish.apply(s)
+import mandy_video
+s=mandy_video.apply(s)  # Mandy em vídeo (só age se houver data/mandy_loops.json)
 open(OUT,'w').write(s)
 print('ok wallets',len(ee),'tokens',len(te),[ (t['sym'],t['s'],t['sig']) for t in te])
 print('scores',ee[0]['s'],ee[-1]['s'])

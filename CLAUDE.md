@@ -138,6 +138,49 @@ Pedido do dono: deixar o site mais polido (cores, formas, sombras, a Mandy com m
 - Medido: desempenho igual ao de antes (CPU parada e travadas dentro do ruído, computador e celular); +5 KB de CSS.
 - Referências: Josh W. Comeau, "Designing Beautiful Shadows in CSS"; Tobias Ahlin, "Smoother & sharper shadows with layered box-shadows"; estética FUI/HUD (bordas finas luminosas, brilho só no que importa).
 
+### Fase M: Mandy em vídeo (preparado em 02/12/2026; esperando os vídeos do dono)
+Pedido do dono: a Mandy vai virar animações curtas em loop (~6 s). O site já está pronto; **enquanto não houver vídeos, nada muda no site**.
+- **Como o dono manda:** um vídeo por pose, com o nome da pose (`idle.mp4`, `wave.mp4`…).
+  - A única obrigatória é `idle` (parada). As outras podem chegar aos poucos: pose sem vídeo continua com a imagem parada.
+- **Poses** (os nomes são os do código):
+  - Figura principal: `wave` (aceno), `present` (apresentando), `count` (contando), `point` (apontando), `arms_crossed` (braços cruzados), `finger_up` (dedo para cima), `invite` (convidando), `idle` (parada).
+  - O terminal usa também: `thinking`, `listening`, `explaining`, `point_left`, `present_left`, `excited`, `thumbs_up`, `shrug`, `caution`, `thanks`.
+- **Formato pedido:** corpo inteiro, câmera parada, 5–8 s, 24–30 qps, fundo **verde liso** ou transparente (ProRes 4444, WebM com alfa ou pasta de PNGs).
+  - Não usar fundo azul: o moletom é azul.
+  - O mais fácil é animar as imagens do kit: `python3 scripts/mandy_loops.py --kit PASTA` gera as 8 poses atuais em fundo verde, 1080×1920.
+  - Figura com mais de ~1300 px de altura deixa o busto do terminal nítido.
+- **Converter e publicar:**
+  1. `python3 scripts/mandy_loops.py PASTA_DOS_VIDEOS` → grava `assets/mandy/` e `data/mandy_loops.json`.
+  2. `python3 scripts/build_site.py scripts/base_index.html index.html`.
+  3. Conferir, fazer o commit e dar push.
+  - Para tirar uma pose: `--remove nome`. Para ver o que está no site: `--list`.
+- **O que o conversor faz:**
+  - tira o verde e o reflexo verde;
+  - encaixa no molde das imagens atuais (cabeça em y=5, pés em y=1083, centro dos pés por pose), então as poses ficam alinhadas e as sombras no lugar;
+  - emenda o fim no começo (0,5 s), para o loop não pular;
+  - gera três recortes: corpo 732×1100, busto do terminal 1152×804 e rosto do celular 240×308;
+  - grava em AV1 e H.264 no formato "alfa empilhado" (cor em cima, transparência embaixo).
+  - Tamanho nos testes: corpo ~170–230 KB (AV1) / ~340–460 KB (H.264) por pose; rosto ~50 KB.
+- **No site** (`scripts/mandy_video.py`, aplicado pelo `build_site.py` só se houver loops):
+  - desenha num canvas WebGL; a luz de recorte e a cor ficam no shader, e o brilho e as sombras são CSS fixo (sem filtro por quadro);
+  - usa AV1 quando o aparelho decodifica bem, senão H.264 (Safari/iPhone);
+  - carrega só com a Mandy ligada e pausa quando não está à vista (a figura pausa com o terminal aberto);
+  - no computador, baixa as outras poses da figura em segundo plano.
+  - Fica a imagem parada com: "reduzir movimento", economia de dados, sem WebGL, **WebGL por software (sem GPU)** ou autoplay bloqueado (modo de pouca energia do iPhone).
+- **Testes:**
+  - O Chromium dos testes não tem GPU (SwiftShader), então o vídeo se desliga sozinho. Para testar, abrir com `?mvforce`.
+  - Esse Chromium não toca H.264, só AV1.
+  - O `python3 -m http.server` não atende Range; use um servidor com Range, como a Vercel.
+- **Medido** (teste com loops sintéticos, que não foram publicados):
+  - decodificar o AV1 custa ~+135 ms a cada 5 s no computador;
+  - o resto do custo no teste é a GPU emulada; em GPU real é cópia de textura;
+  - desenhar no tamanho da tela cortou ~80% do desenho.
+- **Referências:**
+  - Jake Archibald, "Video with alpha transparency on the web" (2024): alfa empilhado e WebGL.
+  - Rotato, "How to use transparent videos on the web" (ago/2026): Safari ainda sem WebM com alfa.
+- [ ] Receber os vídeos, converter, conferir no navegador e publicar.
+- [ ] (Se vierem com fundo comum, não verde) acrescentar remoção de fundo por IA ao conversor (ex.: RobustVideoMatting).
+
 ### Fase H: tirar o que ainda é demonstração
 - [ ] Gráfico **Accumulation Timeline** (barras aleatórias) → acumulação real por dia
 - [ ] Linhas pequenas de histórico (aleatórias) → histórico real
@@ -230,6 +273,8 @@ data/                                     → listas geradas pela análise (não
 scripts/pipeline/                         → análise on-chain usada para achar as wallets
 scripts/build_site.py                     → injeta data/nexora_wallets.json no index.html (rótulo da rede: NEXORA_CHAIN_LABEL)
 scripts/polish.py, perf.py, galaxy.py…    → ajustes aplicados pelo build_site.py (polimento visual, desempenho, galáxia, Mandy, rádio)
+scripts/base_index.html                   → index.html original da v0.5.2 (base de todo build: build_site.py base_index.html index.html)
+scripts/mandy_loops.py, mandy_video.py    → Mandy em vídeo: conversor dos loops e tocador do site (Fase M)
 CLAUDE.md                                 → este arquivo
 ```
 
@@ -238,13 +283,13 @@ CLAUDE.md                                 → este arquivo
 2. `fetch.py`: acha a primeira transferência real de cada token e baixa 3 dias de transferências via RPC público (limite de 50 mil blocos por consulta) → `raw/`
 3. `analyze2.py`: compradores iniciais, PnL estimado (preço por hora do GeckoTerminal), descarta tokens manipulados → `res2.json`
 4. `split.py`: pontos, detecção de cabalas, 50 sem cabala, reserva → `data/`
-5. `python3 scripts/build_site.py ORIGEM/index.html index.html`: monta o site a partir de um `index.html` original da v0.5.2 (com os dados de demonstração)
+5. `python3 scripts/build_site.py scripts/base_index.html index.html`: monta o site a partir do `index.html` original da v0.5.2 (guardado em `scripts/base_index.html`)
 
 ### Método atual (sem chave de provedor): trades públicos do GeckoTerminal
 1. `trades_scan.py [redes] [idade máx em dias] [pools por rede]`: lista pools de tokens recentes e baixa os **últimos 300 trades** de cada pool (≥ US$ 20), com a wallet que assinou a transação → `trades_raw.json`, `trades_ledger.json`. Use `GK_SPACING=6.5` para não levar bloqueio (limite do GeckoTerminal).
 2. `score_trades.py`: pontos, robôs/agregadores, cabalas (mesmo padrão, entrada sincronizada, entre tokens), 50 sem cabala com a **Elysium preenchendo primeiro** (`NEXORA_FOCUS`), reserva → `data/` (`nexora_wallets.json` com as posições de cada wallet, `nexora_tokens.json`, `nexora_cabals.json`, `nexora_reserve.json`)
 3. `holdings_scan.py`: tokens de cada wallet direto da blockchain da Elysium. Lê todas as transferências das 50 wallets desde o início da rede (o RPC oficial aceita consulta por wallet em blocos de 1 milhão), confirma o saldo no contrato e pega preço/liquidez no DexScreener → `data/nexora_holdings.json` (`wallets` = saldo atual ≥ US$20; `traded` = tokens reais negociados recentemente). O RPC tem limite de ritmo: lotes pequenos com nova tentativa. Tokens de launchpad não informam liquidez: valem se tiverem volume.
-4. `python3 scripts/build_site.py ORIGEM/index.html index.html`: injeta os dados no site. Cada wallet mostra até 12 tokens: **forte** = segura hoje (≥ US$20), **fraca** = negociou recentemente. Ficam fora stablecoins, KNTQ/MONTRA como ponte e clones de símbolo.
+4. `python3 scripts/build_site.py scripts/base_index.html index.html`: injeta os dados no site. Cada wallet mostra até 12 tokens: **forte** = segura hoje (≥ US$20), **fraca** = negociou recentemente. Ficam fora stablecoins, KNTQ/MONTRA como ponte e clones de símbolo.
 - Limite dos trades: só os mais recentes de cada pool (~1 hora nos mais negociados). Rodando de forma contínua no servidor, o histórico se acumula.
 - O RPC da Elysium bloqueia a identificação padrão do Python (urllib): use um User-Agent próprio (`nexora-research/0.1`).
 
