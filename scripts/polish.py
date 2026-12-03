@@ -73,6 +73,8 @@ CSS = MARK + (
     '@media (max-width:860px){#plinth{box-shadow:var(--nx-hl),0 -14px 30px rgba(0,0,0,.55),var(--nx-sh)}}'
     # modo leve: sombras simples
     '.lite .frame,.lite #plinth{box-shadow:var(--nx-hl),0 12px 30px rgba(0,0,0,.55)}'
+    # telas estreitas (iPhone SE, 320-374 px): os botões fixos do topo cobriam o logo; o logo desce abaixo deles
+    '@media (max-width:374px){#hud .logo{padding-top:42px}#mstat{display:none}}'
 )
 
 
