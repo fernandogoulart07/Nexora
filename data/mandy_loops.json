@@ -1,0 +1,61 @@
+{
+ "v": 1,
+ "loops": {
+  "idle": {
+   "full": {
+    "w": 732,
+    "h": 1100,
+    "av1": "assets/mandy/idle-full.b25b4a0f.av1.mp4",
+    "av1_kb": 192,
+    "avc": "assets/mandy/idle-full.ee20387e.avc.mp4",
+    "avc_kb": 335
+   },
+   "bust": {
+    "w": 1152,
+    "h": 804,
+    "av1": "assets/mandy/idle-bust.a679ad84.av1.mp4",
+    "av1_kb": 160,
+    "avc": "assets/mandy/idle-bust.73490ef3.avc.mp4",
+    "avc_kb": 296
+   },
+   "face": {
+    "w": 240,
+    "h": 308,
+    "av1": "assets/mandy/idle-face.8f66eca2.av1.mp4",
+    "av1_kb": 54,
+    "avc": "assets/mandy/idle-face.6e7d743e.avc.mp4",
+    "avc_kb": 90
+   },
+   "fps": 24.0,
+   "dur": 5.54
+  },
+  "listening": {
+   "full": {
+    "w": 732,
+    "h": 1100,
+    "av1": "assets/mandy/listening-full.9bc0726f.av1.mp4",
+    "av1_kb": 193,
+    "avc": "assets/mandy/listening-full.459f46b6.avc.mp4",
+    "avc_kb": 328
+   },
+   "bust": {
+    "w": 1152,
+    "h": 804,
+    "av1": "assets/mandy/listening-bust.fdbcc880.av1.mp4",
+    "av1_kb": 158,
+    "avc": "assets/mandy/listening-bust.1e2ddb88.avc.mp4",
+    "avc_kb": 291
+   },
+   "face": {
+    "w": 240,
+    "h": 308,
+    "av1": "assets/mandy/listening-face.4a75d3c6.av1.mp4",
+    "av1_kb": 50,
+    "avc": "assets/mandy/listening-face.2afc1ba7.avc.mp4",
+    "avc_kb": 85
+   },
+   "fps": 24.0,
+   "dur": 5.54
+  }
+ }
+}

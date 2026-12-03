@@ -186,7 +186,9 @@ Pedido do dono: a Mandy vai virar animações curtas em loop (~6 s). O site já 
 - **Referências:**
   - Jake Archibald, "Video with alpha transparency on the web" (2024): alfa empilhado e WebGL.
   - Rotato, "How to use transparent videos on the web" (ago/2026): Safari ainda sem WebM com alfa.
-- [ ] Receber os vídeos, converter, conferir no navegador e publicar.
+- [ ] Receber os vídeos, converter, conferir no navegador e publicar. **Em andamento (03/12/2026):** o dono manda um
+  vídeo por vez (nome tipo `1_em_repouso.mp4`; o nome da pose vem do texto). Prontos: `idle`, `listening`.
+  Os vídeos chegaram em 720×1280 (busto do terminal um pouco suave); 1080×1920 é o ideal.
 - [ ] (Se vierem com fundo comum, não verde) acrescentar remoção de fundo por IA ao conversor (ex.: RobustVideoMatting).
 
 ### Fase H: tirar o que ainda é demonstração
