@@ -104,6 +104,11 @@ def apply(html: str) -> str:
     once('</style>', CSS + '</style>')
     # pose da figura/rosto: avisa o tocador a cada troca de pose
     once('Se.cur=e,n.style.backgroundPosition=', 'Se.cur=e,window.nxMV&&nxMV.pose(e,t),n.style.backgroundPosition=')
+    # figura: depois de falar, volta para a pose parada (idle), para o loop de repouso aparecer.
+    # Espera o texto e a voz terminarem (~70 ms por letra + 4 s); uma fala nova cancela a volta.
+    once('const t=X("#say"),n=X("#plinth");clearInterval(Ae);let a=0;',
+         'const t=X("#say"),n=X("#plinth");clearInterval(Ae);let a=0;clearTimeout(Se.it);'
+         'Se.it=setTimeout(()=>{Oe.on&&Se.cur!==7&&f(7)},4e3+70*e.length);')
     # pose do busto no terminal
     once('function Le(e){e>=0&&e<=17||(e=7),clearTimeout(S)',
          'function Le(e){e>=0&&e<=17||(e=7),window.nxMV&&nxMV.bust(e),clearTimeout(S)')
