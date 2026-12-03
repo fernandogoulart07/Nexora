@@ -26,7 +26,7 @@ Saída: assets/mandy/*.mp4 (nomes com hash, cache imutável) + data/mandy_loops.
 """
 import argparse, glob, hashlib, json, os, subprocess, sys, time
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageFilter
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, 'assets', 'mandy')
@@ -165,6 +165,17 @@ def place(frame_pm, s, ox, oy, rect, out):
     return np.asarray(im)
 
 
+def refine_edge(f, erode=1, feather=0.7):
+    """Borda limpa: encolhe a transparência ~1 px (tira o fio verde/escuro que o chromakey deixa) e esfuma de leve."""
+    im = Image.fromarray(np.ascontiguousarray(f[..., 3]), 'L')
+    if erode:
+        im = im.filter(ImageFilter.MinFilter(2 * erode + 1))
+    if feather:
+        im = im.filter(ImageFilter.GaussianBlur(feather))
+    a = np.minimum(np.asarray(im), f[..., 3])
+    return np.concatenate([f[..., :3], a[..., None]], axis=2)
+
+
 def premultiply(f):
     a = f[..., 3:4].astype(np.uint16)
     rgb = (f[..., :3].astype(np.uint16) * a + 127) // 255
@@ -258,8 +269,8 @@ def convert(src, name, blend_s):
     print(f'  {len(frames)} quadros {info["w"]}x{info["h"]} @ {fps:g} qps; escala {s:.3f} (busto com '
           f'{"boa" if 1 / s >= 0.9 * 1152 / 922 else "pouca"} resolução)')
     n = int(round(blend_s * fps))
-    for i in range(len(frames)):  # pré-multiplica no lugar (libera o original)
-        frames[i] = premultiply(frames[i])
+    for i in range(len(frames)):  # borda limpa + pré-multiplica no lugar (libera o original)
+        frames[i] = premultiply(refine_edge(frames[i]))
     entry = {}
     os.makedirs(OUT, exist_ok=True)
     for pl, (rect, out) in PLACES.items():

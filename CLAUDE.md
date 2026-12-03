@@ -107,7 +107,7 @@
 - [x] Celular: áudio e voz destravados no toque que abre o terminal e no envio (exigência do iOS); botão de microfone sempre visível (sem reconhecimento de fala no navegador → abre o teclado para ditar; microfone bloqueado → avisa).
 - [x] Sem falas repetidas: 12 saudações (com hora do dia), 6 "bem-vindo de volta" e dicas de tela variadas, sem repetir as últimas (guardado no navegador); pose aleatória.
 - [x] Voz do navegador mais natural (tom 1.03 em vez de 1.22) e leitura de valores ("$319K" → "319 thousand dollars", "x3.7" → "3.7 times").
-- [ ] **Voz neural nas respostas** (código pronto em `api/tts.js`): o dono coloca na Vercel → Settings → Environment Variables **`AZURE_SPEECH_KEY`** + **`AZURE_SPEECH_REGION`** (as gravações da Mandy estão no formato padrão das vozes neurais da Microsoft: 24 kHz, 48 kbps) **ou** **`OPENAI_API_KEY`**. Opcional `TTS_VOICE` para escolher a voz mais parecida com as gravações (Azure padrão `en-US-AvaMultilingualNeural`; OpenAI padrão `nova`). Depois de salvar, fazer um novo deploy. Sem chave, responde 503 e o site usa a voz do navegador.
+- [ ] **Voz nas respostas com dados** (código pronto em `api/tts.js`, ElevenLabs, ver Fase N): falta o dono colocar **`ELEVENLABS_API_KEY`** na Vercel.
 - Frases com gravação (150 MP3 em `assets/vo/`, chave = hash FNV do texto) continuam tocando a voz original. Código: `scripts/mandy_voice.py` (aplicado pelo `build_site.py`).
 
 ### Fase D5: rádio (feito em 01/12/2026)
@@ -192,6 +192,9 @@ Pedido do dono: a Mandy vai virar animações curtas em loop (~6 s). O site já 
   - Achado: na figura principal a pose `idle` só era usada com a Mandy desligada (ligada, ela sorteia 0,1,2,3,5,6),
     então o loop `idle` nunca aparecia. Agora, depois de cada fala, ela volta ao `idle` (`mandy_video.py`, `Se.it`).
     No terminal: `idle` (7) quando parado, `listening` (9) ao digitar, `thinking` (8) ao enviar.
+- **Contorno (03/12/2026):** a linha clara de 1 px em volta da Mandy vinha da luz de recorte do shader, desenhada *fora*
+  da silhueta. Agora a luz fica *dentro* do corpo (mais fraca) e a borda do alfa é suavizada (média com os vizinhos e leve
+  encolhimento). O conversor também encolhe o alfa 1 px e esfuma (`refine_edge`) nos próximos vídeos.
 - [ ] (Se vierem com fundo comum, não verde) acrescentar remoção de fundo por IA ao conversor (ex.: RobustVideoMatting).
 
 ### Fase N: idiomas (feito em 03/12/2026, pedido do dono)
@@ -204,14 +207,21 @@ Pedido do dono: a Mandy vai virar animações curtas em loop (~6 s). O site já 
   baixado só por quem escolhe português. Frase longa sem tradução exata é traduzida frase por frase.
 - A tela é traduzida no lugar (guardando o original para voltar ao inglês); um MutationObserver traduz o que o site
   desenhar depois e **só fica ligado fora do inglês** (quem usa inglês não paga nada de desempenho).
-- **Vozes (decisão do dono, 03/12/2026):** inglês = **Brittney** (ElevenLabs `kPzsL2i3teMYv0FxEYQ6`), português = **Jessica**
-  (`cgSgspJ2msm6clMCkdW9`), modelo `eleven_multilingual_v2`. Gravar/atualizar: `python3 scripts/mandy_tts.py en|pt`
+- **Vozes:** inglês = **Brittney** (ElevenLabs `kPzsL2i3teMYv0FxEYQ6`, tag `bt1`), português = **Raquel** (`GDzHdQOi6jjf8zaXhCYD`,
+  tag `rq1`, voz **nativa brasileira**, guardada na conta como "Mandy PT - Raquel"), modelo `eleven_multilingual_v2`.
+  - **Regra do dono: nunca português de Portugal.** A Jessica (americana) às vezes soava lusitana; trocada pela Raquel em 03/12/2026,
+    sem `language_code` (o sotaque vem da voz). Outras brasileiras testadas: Roberta `RGymW84CSmfVugnA5tvA`, Amanda Kelly
+    `oi8rgjIfLgJRsQ6rbZh3`, Keren `33B4UnXyTNbgLmdEDh5P`, Marianne `iScHbNW8K33gNo3lGgbo`. Gravar/atualizar: `python3 scripts/mandy_tts.py en|pt`
   (grava só o que falta; `--dry` mostra o custo) → `assets/vo/<idioma>/<hash>.<voz>.mp3` + `data/voice_lines.json`.
   Trocar de voz = trocar a `tag` em `VOICES` (o nome do arquivo muda e o cache imutável não toca a voz velha).
-  - **Opção A:** só as falas fixas têm voz; respostas com dados (scores, nomes de tokens) ficam só em texto, sem voz ao vivo,
-    para não ter custo contínuo. As 150 gravações antigas (voz anterior, muitas de dados velhos) foram apagadas.
-  - Conta ElevenLabs no plano **Creator** (~126 mil caracteres/mês, clonagem liberada). A chave fica nos segredos do
-    ambiente do Claude (cabeçalho `xi-api-key`), não na Vercel. Gravar as 83 falas dos dois idiomas custa ~13 mil caracteres.
+  - **Respostas com dados (pedido do dono: "quero ouvir ela falando muito"):** `api/tts.js` gera a voz na hora com as mesmas
+    vozes (modelo `eleven_flash_v2_5`, metade dos créditos; `ELEVEN_TTS_MODEL` troca) e a CDN da Vercel guarda cada frase por
+    1 ano. **Precisa de `ELEVENLABS_API_KEY` nas variáveis da Vercel** (+ novo deploy); sem ela responde 503 e fica só o texto.
+    Texto longo é dividido em frases (≤ 300 caracteres), baixadas em paralelo e tocadas em sequência (antes a fala cortava
+    em 480 caracteres e as respostas com dados ficavam mudas: era o "às vezes ela para de falar"). Números lidos em
+    português pelo `nxSayPT` ("$319K" → "319 mil dólares", "x3.7" → "3,7 vezes").
+  - Conta ElevenLabs no plano **Creator** (~126 mil caracteres/mês, clonagem liberada). Para gravar, a chave fica nos segredos do
+    ambiente do Claude (cabeçalho `xi-api-key`); para a voz ao vivo, também na Vercel (`ELEVENLABS_API_KEY`). Gravar as 83 falas dos dois idiomas custa ~13 mil caracteres.
 - Como acrescentar um idioma: criar `scripts/i18n/<código>.py` no mesmo formato, pôr em `LANGS` (`i18n_site.py`) e em
   `VOICES` (`mandy_tts.py`), gravar as vozes e rodar o build.
 - Ficam em inglês: a fala que o usuário digita, endereços, símbolos de tokens e as linhas de "log" do terminal.

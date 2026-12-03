@@ -16,15 +16,20 @@ Cole isto no começo da nova conversa: "Leia CONTINUAR.md e CLAUDE.md do repo fe
   Gravar: `python3 scripts/mandy_tts.py en|pt [--dry]`. A chave da API fica nos segredos do ambiente (o proxy injeta), nunca no chat.
 - **Limite do terminal: 100 perguntas/hora (provisório)** e contador zerado (chave `nx_q1` → `nx_q2`), em `scripts/limits.py`.
 
-## Pendente (último pedido do dono)
-1. **Nunca usar português de Portugal.** A Jessica às vezes soa lusitana. Testar: tirar o `language_code`, ou usar o modelo eleven_v3 com indicação de sotaque brasileiro, ou outra voz brasileira; depois regravar as falas PT (mudar a tag `js1` para uma nova, por causa do cache imutável).
-2. **Suavizar o contorno feio em volta da Mandy.** Causa vista no print: o "rim light" do shader desenha uma linha clara de 1 px em volta do corpo.
-   - Em `scripts/mandy_video.py`: baixar ou zerar os alfas de `rc`/`rw` no `LOOK` (hoje .4 a .95) e suavizar a borda do alfa (média dos vizinhos).
-   - Em `scripts/mandy_loops.py`: depois do chromakey, encolher o alfa 1 px e borrar de leve (feather), e reconverter os 4 vídeos.
-   - Vídeos originais: o dono precisa reenviar (1_em_repouso, 2_saudação, 3_escuta, 4_indicação), já que os uploads ficam nesta sessão.
-3. **"Quero ouvir ela falando muito, e às vezes ela para de falar."** Hoje só as frases gravadas têm voz; as respostas dinâmicas do terminal ficam mudas.
-   Ideia: função `api/tts.js` na Vercel chamando a ElevenLabs com cache na CDN (o dono põe `ELEVENLABS_API_KEY` nas variáveis da Vercel). Investigar também por que a fala corta no meio.
-4. Seguir trocando as outras poses por vídeo conforme o dono enviar; levar o preview para o site oficial só quando ele aprovar.
+## Feito em 03/12/2026 (2ª sessão)
+- Sotaque: PT agora é a **Raquel**, voz nativa brasileira (tag `rq1`), sem `language_code`; 83 falas regravadas.
+- Contorno: luz de recorte do shader passou para dentro da silhueta + borda do alfa suavizada (`mandy_video.py`);
+  conversor com `refine_edge` (encolhe 1 px + esfuma) para os próximos vídeos.
+- Voz nas respostas com dados: `api/tts.js` com ElevenLabs (mesmas vozes, cache na CDN), texto longo dividido em frases.
+
+## Pendente
+1. **Dono:** pôr `ELEVENLABS_API_KEY` em Vercel → Settings → Environment Variables e fazer um novo deploy (sem isso,
+   as respostas com dados continuam só em texto). Atenção ao gasto do plano Creator (~126 mil créditos/mês).
+2. Se o dono não gostar da Raquel: amostras de outras brasileiras no CLAUDE.md (Fase N); trocar `id`/`tag` em
+   `scripts/mandy_tts.py` e `TTS_VOICE_PT` (ou o padrão em `api/tts.js`), e regravar.
+3. Seguir trocando as outras poses por vídeo conforme o dono enviar (reconverter as 4 atuais se ele reenviar os
+   originais, para pegar o `refine_edge`); levar o preview para o site oficial só quando ele aprovar.
 
 ## Testes
-- Servidor local com suporte a Range, Playwright com `?mvforce`, clicar na página para iniciar, `#mtog` liga a Mandy, `#mandy` abre o terminal.
+- Servidor local com suporte a Range que também rode `api/tts.js` (Node: `NODE_USE_ENV_PROXY=1`, chave falsa: o proxy injeta),
+  Playwright com `?mvforce`, clicar na página para iniciar, `#mtog` liga a Mandy, `#mandy` abre o terminal, `#mtin` pergunta.

@@ -3,7 +3,7 @@
 
 Uso:
   python3 scripts/mandy_tts.py en         grava as falas em inglês (voz da Brittney)
-  python3 scripts/mandy_tts.py pt         grava as falas em português (voz da Jessica)
+  python3 scripts/mandy_tts.py pt         grava as falas em português (voz da Raquel, brasileira)
   python3 scripts/mandy_tts.py pt --dry   só mostra quantas falas e caracteres faltam
 
 As falas vêm de scripts/i18n/pt.py (SAY: chave = inglês, valor = português).
@@ -24,8 +24,10 @@ VOICES = {
     # tag curta entra no nome do arquivo; trocar a voz = trocar a tag
     'en': dict(tag='bt1', name='Brittney', id='kPzsL2i3teMYv0FxEYQ6', model='eleven_multilingual_v2',
                settings=dict(stability=0.45, similarity_boost=0.8, style=0.15, use_speaker_boost=True)),
-    'pt': dict(tag='js1', name='Jessica', id='cgSgspJ2msm6clMCkdW9', model='eleven_multilingual_v2',
-               settings=dict(stability=0.45, similarity_boost=0.8, style=0.15, use_speaker_boost=True)),
+    # PT: voz nativa brasileira (a Jessica, americana, às vezes soava portuguesa de Portugal). Sem language_code:
+    # o sotaque vem da própria voz. Pedido do dono: nunca português de Portugal.
+    'pt': dict(tag='rq1', name='Raquel', id='GDzHdQOi6jjf8zaXhCYD', model='eleven_multilingual_v2', lc=None,
+               settings=dict(stability=0.5, similarity_boost=0.8, style=0.1, use_speaker_boost=True)),
 }
 
 
@@ -64,7 +66,11 @@ def main():
         return
     key = os.environ.get('ELEVENLABS_API_KEY', 'proxy-injected')
     for i, (text, rel) in enumerate(todo, 1):
-        body = json.dumps({'text': text, 'model_id': v['model'], 'language_code': lang, 'voice_settings': v['settings']}).encode()
+        b = {'text': text, 'model_id': v['model'], 'voice_settings': v['settings']}
+        lc = v.get('lc', lang)
+        if lc:
+            b['language_code'] = lc
+        body = json.dumps(b).encode()
         req = urllib.request.Request(f'https://api.elevenlabs.io/v1/text-to-speech/{v["id"]}?output_format=mp3_44100_128',
                                      data=body, headers={'xi-api-key': key, 'Content-Type': 'application/json'})
         try:

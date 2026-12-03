@@ -106,9 +106,9 @@ def apply(html: str) -> str:
     once('<button class="tbtn" id="mus"', BTN + ' <button class="tbtn" id="mus"')
     # Mandy: traduz a frase antes de mostrar (o pose já foi escolhido pelo texto em inglês)
     once('function(e){if(Ht.open)return void Ht.say(e,Se.cur);', 'function(e){e=nxT(e);if(Ht.open)return void Ht.say(e,Se.cur);')
-    # voz: frase traduzida, gravação do idioma; sem gravação = só texto
+    # voz: frase traduzida, gravação do idioma; sem gravação = voz gerada (/api/tts), ou só texto sem chave
     once('const s=Ht.sayAs||e;', 'const s=nxT(Ht.sayAs||e);')
-    once('if(!VO.h.has(k))return void nxTTS(s,id,left);', 'if(!nxVoH(k))return void h(0);')
+    once('if(!VO.h.has(k))return void nxTTS(s,id,left);', 'if(!nxVoH(k))return void nxTTS(s,id,left);')
     once('new Audio("assets/vo/"+k+".mp3")', 'new Audio(nxVoU(k))')
     once('fetch("assets/vo/"+k+".mp3")', 'fetch(nxVoU(k))')
     js = (JS.replace('__V__', json.dumps(voices, separators=(',', ':')))
