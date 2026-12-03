@@ -188,6 +188,14 @@ SAY = {
 
 # textos que só aparecem na tela (sem voz)
 UI = {
+    # menu de estações do rádio (scripts/radio.py)
+    "RADIO STATIONS": "ESTAÇÕES DE RÁDIO",
+    "Tap a station to play it. Starred stations show up on the arrows.": "Toque numa estação para tocar. As estações com estrela aparecem nas setinhas.",
+    "ORIGINAL": "ORIGINAL",
+    "@title:All stations": "Todas as estações",
+    "@title:Add to favorites": "Favoritar",
+    "@title:Remove from favorites": "Desfavoritar",
+    "@aria-label:Radio stations": "Estações de rádio",
     "CTRL / ⌘ + SCROLL · DOUBLE-CLICK · + TO ZOOM": "CTRL / ⌘ + RODA · DUPLO CLIQUE · + PARA ZOOM",
     "DRAG TO MOVE · PINCH TO ZOOM": "ARRASTE PARA MOVER · PINCE PARA ZOOM",
     "DRAG · SCROLL · ARROWS TO MOVE": "ARRASTE · RODA · SETAS PARA MOVER",

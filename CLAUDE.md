@@ -113,8 +113,15 @@
   **não chama mais** `/api/tts` (o arquivo segue no repositório, desligado).
 - Frases gravadas: `assets/vo/en/*.bt1.mp3` e `assets/vo/pt/*.js2.mp3` (chave = hash FNV do texto), 175 por idioma. Código: `scripts/mandy_voice.py` (aplicado pelo `build_site.py`).
 
-### Fase D5: rádio (feito em 01/12/2026)
-- [x] Widget "‹ RADIO · ESTAÇÃO ›" na barra de cima (no celular vira uma faixa abaixo do menu). 5 estações geradas ao vivo pelo navegador, sem arquivos e sem direitos autorais: **NEXORA FM** (a original, 66 BPM), **LO-FI BEATS** (78), **SYNTHWAVE** (100), **DEEP AMBIENT** (56), **BOOM BAP** (90). Transição suave e estação lembrada no navegador. Código: `scripts/radio.py`.
+### Fase D5: rádio (feito em 01/12/2026; menu e favoritas em 03/12/2026)
+- [x] Widget "‹ RADIO · ESTAÇÃO ›" na barra de cima (no celular vira uma faixa abaixo do menu). Estações geradas ao vivo pelo navegador, sem arquivos e sem direitos autorais. Código: `scripts/radio.py`.
+- [x] **16 estações:** NEXORA FM (a original), LO-FI BEATS, SYNTHWAVE, DEEP AMBIENT, BOOM BAP (as 5 favoritas de fábrica) +
+  CHILLHOP, JAZZ LOUNGE, DEEP HOUSE, TECHNO, DRUM & BASS, TRAP, CITY POP, DOWNTEMPO, RETRO 8-BIT, SPACE DRIFT e **NU METAL** (pedido do dono).
+- [x] **Setinhas ‹ › = só as favoritas** (sem nenhuma favorita, passam por todas). Tocar no **nome da estação** abre o menu com
+  todas: tocar uma estação, ★ favoritar / ☆ desfavoritar, BPM de cada uma, equalizador animado na que está tocando.
+  Favoritas e estação atual ficam guardadas no navegador (`nx_rfav` pelos nomes, `nx_radio`). Fecha com ✕, ESC ou clique fora.
+- Nova estação = item em `NXR.st.push(...)` (`n` nome, `e` segundos por semicolcheia = 60/BPM/4, `sw` swing, `f(passo, tempo)`
+  usando `nxTone`/`nxNoise`/`nxChord`/`NXD`). A Fase J (tela estilo Def Jam) pode partir desse menu.
 
 ### Fase J: página de músicas estilo Def Jam (FUTURO, pedido do dono)
 - [ ] Uma página/tela de **configurações de música** inspirada no menu de músicas do Def Jam (PS2): lista de faixas/estações, a faixa tocando agora em destaque, botões para pular, escolher e ligar/desligar faixas da rotação.
