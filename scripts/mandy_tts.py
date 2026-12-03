@@ -1,0 +1,89 @@
+#!/usr/bin/env python3
+"""Grava as falas fixas da Mandy com vozes da ElevenLabs (Fase N do CLAUDE.md).
+
+Uso:
+  python3 scripts/mandy_tts.py en         grava as falas em inglês (voz da Brittney)
+  python3 scripts/mandy_tts.py pt         grava as falas em português (voz da Jessica)
+  python3 scripts/mandy_tts.py pt --dry   só mostra quantas falas e caracteres faltam
+
+As falas vêm de scripts/i18n/pt.py (SAY: chave = inglês, valor = português).
+Cada arquivo se chama assets/vo/<idioma>/<hash>.<voz>.mp3, onde <hash> é o mesmo hash FNV que o site usa
+(vk) para achar a gravação de uma frase. Trocar de voz muda <voz> no nome, então o cache imutável dos
+navegadores não toca a voz antiga. Saída em MP3 mono 24 kHz 48 kbps (mesmo formato das gravações antigas).
+A chave fica em ELEVENLABS_API_KEY; no ambiente do Claude, o proxy injeta a chave sozinho.
+Manifesto: data/voice_lines.json (lido por scripts/i18n_site.py).
+"""
+import json, os, subprocess, sys, urllib.request, urllib.error
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(ROOT, 'scripts', 'i18n'))
+import pt  # noqa: E402
+
+MANIFEST = os.path.join(ROOT, 'data', 'voice_lines.json')
+VOICES = {
+    # tag curta entra no nome do arquivo; trocar a voz = trocar a tag
+    'en': dict(tag='bt1', name='Brittney', id='kPzsL2i3teMYv0FxEYQ6', model='eleven_multilingual_v2',
+               settings=dict(stability=0.45, similarity_boost=0.8, style=0.15, use_speaker_boost=True)),
+    'pt': dict(tag='js1', name='Jessica', id='cgSgspJ2msm6clMCkdW9', model='eleven_multilingual_v2',
+               settings=dict(stability=0.45, similarity_boost=0.8, style=0.15, use_speaker_boost=True)),
+}
+
+
+def vk(s):
+    """Mesmo hash do site: FNV-1a 32 bits sobre as unidades UTF-16 do texto normalizado."""
+    s = ' '.join(s.split())
+    b = s.encode('utf-16-le')
+    t = 2166136261
+    for i in range(0, len(b), 2):
+        t = ((t ^ int.from_bytes(b[i:i + 2], 'little')) * 16777619) & 0xffffffff
+    return '%08x' % t
+
+
+def lines(lang):
+    return sorted(set(pt.SAY.keys() if lang == 'en' else pt.SAY.values()))
+
+
+def main():
+    lang = sys.argv[1] if len(sys.argv) > 1 else ''
+    if lang not in VOICES:
+        raise SystemExit(__doc__)
+    v = VOICES[lang]
+    out_dir = os.path.join(ROOT, 'assets', 'vo', lang)
+    os.makedirs(out_dir, exist_ok=True)
+    man = json.load(open(MANIFEST)) if os.path.exists(MANIFEST) else {}
+    files = {}
+    todo = []
+    for text in lines(lang):
+        k = vk(text)
+        rel = f'assets/vo/{lang}/{k}.{v["tag"]}.mp3'
+        files[k] = rel
+        if not os.path.exists(os.path.join(ROOT, rel)):
+            todo.append((text, rel))
+    print(f'{lang}: {len(files)} falas, faltam {len(todo)} ({sum(len(t) for t, _ in todo)} caracteres), voz {v["name"]}')
+    if '--dry' in sys.argv:
+        return
+    key = os.environ.get('ELEVENLABS_API_KEY', 'proxy-injected')
+    for i, (text, rel) in enumerate(todo, 1):
+        body = json.dumps({'text': text, 'model_id': v['model'], 'language_code': lang, 'voice_settings': v['settings']}).encode()
+        req = urllib.request.Request(f'https://api.elevenlabs.io/v1/text-to-speech/{v["id"]}?output_format=mp3_44100_128',
+                                     data=body, headers={'xi-api-key': key, 'Content-Type': 'application/json'})
+        try:
+            raw = urllib.request.urlopen(req, timeout=120).read()
+        except urllib.error.HTTPError as e:
+            raise SystemExit(f'erro {e.code} em "{text[:50]}": {e.read()[:200]}')
+        dst = os.path.join(ROOT, rel)
+        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', '-', '-ac', '1', '-ar', '24000', '-b:a', '48k', dst],
+                       input=raw, check=True)
+        print(f'  [{i}/{len(todo)}] {rel}')
+    # remove gravações velhas desta língua (voz antiga ou frase que saiu)
+    keep = set(files.values())
+    for fn in os.listdir(out_dir):
+        if f'assets/vo/{lang}/{fn}' not in keep:
+            os.remove(os.path.join(out_dir, fn))
+    man[lang] = {'voice': v['name'], 'voice_id': v['id'], 'model': v['model'], 'files': files}
+    json.dump(man, open(MANIFEST, 'w'), indent=1, sort_keys=True)
+    print('manifesto:', os.path.relpath(MANIFEST, ROOT))
+
+
+if __name__ == '__main__':
+    main()

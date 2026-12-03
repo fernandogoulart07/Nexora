@@ -4,7 +4,7 @@
 > Este arquivo é o `CLAUDE.md` do repositório e é lido automaticamente no início de cada sessão.
 > Ele está no `.vercelignore` e não fica público no site.
 > O dono do projeto fala português: responda sempre em português.
-> Última atualização: 02/12/2026
+> Última atualização: 03/12/2026
 >
 > **DECISÃO DO DONO (01/12/2026): BNB Chain está FORA do projeto.** Não usar BNB/BSC em nada: sem wallets, tokens, cabalas, RPCs ou análises da BNB.
 > **Foco: rede Elysium**, depois as outras EVM (Robinhood, Base, Ethereum). Solana fica para depois.
@@ -194,17 +194,27 @@ Pedido do dono: a Mandy vai virar animações curtas em loop (~6 s). O site já 
     No terminal: `idle` (7) quando parado, `listening` (9) ao digitar, `thinking` (8) ao enviar.
 - [ ] (Se vierem com fundo comum, não verde) acrescentar remoção de fundo por IA ao conversor (ex.: RobustVideoMatting).
 
-### Fase N: idiomas (começou em 03/12/2026, pedido do dono)
-- [ ] Seletor de idioma no topo; troca sem recarregar a página (arquivo de texto por idioma, baixado só quando escolhido).
-- [ ] Estilo da transição ao trocar de idioma: aguardando o dono escolher (instantânea / HUD de ~1 s / loading completo).
-- **Voz em português (decisão do dono, 03/12/2026): opção A.** Falas fixas pré-gravadas com a voz **Jessica** da ElevenLabs
-  (`cgSgspJ2msm6clMCkdW9`, modelo `eleven_multilingual_v2`, stability 0.45, similarity 0.8, style 0.15) e respostas ao vivo do
-  terminal **só em texto**, para não ter custo contínuo. Depois, com movimento no site: modelo Flash (metade do custo) ou limite por visitante.
-  - A chave da ElevenLabs está nos segredos do ambiente do Claude (cabeçalho `xi-api-key`), não na Vercel. Conta no plano gratuito
-    (10 mil caracteres/mês; sem clonagem e sem vozes da biblioteca pela API).
-  - 28 falas já traduzidas e geradas (saudações, volta, dicas, explicações, navegação, avisos): ~2.600 caracteres.
-  - Só 24 das 150 gravações em inglês ainda batem com falas do site; as outras são dos dados antigos da demonstração.
-  - Tradução no tom do público cripto brasileiro: wallet, token, score e smart wallet ficam em inglês.
+### Fase N: idiomas (feito em 03/12/2026, pedido do dono)
+- [x] Seletor de idioma no topo (globo, entre RÁDIO e MÚSICA): English / Português. Troca **sem recarregar**: transição
+  estilo HUD (~1 s, "LOADING LANGUAGE · PORTUGUÊS") e a Mandy confirma no idioma novo. Escolha lembrada no navegador;
+  na 1ª visita segue o idioma do navegador. Música, Mandy e o que estiver aberto continuam como estavam.
+- Código: `scripts/i18n_site.py` (aplicado por último pelo `build_site.py`) + textos em `scripts/i18n/pt.py`:
+  `SAY` = falas fixas da Mandy (chave em inglês → português), `UI` = textos da tela (`@title:`/`@placeholder:`/`@aria-label:`
+  para atributos), `RE` = moldes de frases com números (regex de frase inteira). O build grava `assets/i18n/pt.<hash>.json`,
+  baixado só por quem escolhe português. Frase longa sem tradução exata é traduzida frase por frase.
+- A tela é traduzida no lugar (guardando o original para voltar ao inglês); um MutationObserver traduz o que o site
+  desenhar depois e **só fica ligado fora do inglês** (quem usa inglês não paga nada de desempenho).
+- **Vozes (decisão do dono, 03/12/2026):** inglês = **Brittney** (ElevenLabs `kPzsL2i3teMYv0FxEYQ6`), português = **Jessica**
+  (`cgSgspJ2msm6clMCkdW9`), modelo `eleven_multilingual_v2`. Gravar/atualizar: `python3 scripts/mandy_tts.py en|pt`
+  (grava só o que falta; `--dry` mostra o custo) → `assets/vo/<idioma>/<hash>.<voz>.mp3` + `data/voice_lines.json`.
+  Trocar de voz = trocar a `tag` em `VOICES` (o nome do arquivo muda e o cache imutável não toca a voz velha).
+  - **Opção A:** só as falas fixas têm voz; respostas com dados (scores, nomes de tokens) ficam só em texto, sem voz ao vivo,
+    para não ter custo contínuo. As 150 gravações antigas (voz anterior, muitas de dados velhos) foram apagadas.
+  - Conta ElevenLabs no plano **Creator** (~126 mil caracteres/mês, clonagem liberada). A chave fica nos segredos do
+    ambiente do Claude (cabeçalho `xi-api-key`), não na Vercel. Gravar as 83 falas dos dois idiomas custa ~13 mil caracteres.
+- Como acrescentar um idioma: criar `scripts/i18n/<código>.py` no mesmo formato, pôr em `LANGS` (`i18n_site.py`) e em
+  `VOICES` (`mandy_tts.py`), gravar as vozes e rodar o build.
+- Ficam em inglês: a fala que o usuário digita, endereços, símbolos de tokens e as linhas de "log" do terminal.
 
 ### Fase H: tirar o que ainda é demonstração
 - [ ] Gráfico **Accumulation Timeline** (barras aleatórias) → acumulação real por dia
