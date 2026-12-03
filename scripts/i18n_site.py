@@ -35,7 +35,7 @@ BTN = ('<button class="tbtn" id="nxlang" title="Language" aria-haspopup="menu" a
        '<span class="tx" id="nxll">EN</span></button>')
 
 JS = MARK + r'''var NXI={lang:"en",d:null,re:[],m:{},v:__V__,u:__U__,L:__L__,O:new WeakMap,W:new WeakMap,A:new WeakMap,mo:null,k:null};
-function nxT1(s){const d=NXI.d;if(!d)return null;const v=d[s];if(v!=null)return v;for(const[r,t]of NXI.re)if(r.test(s))return s.replace(r,t);return null}
+function nxT1(s){const d=NXI.d;if(!d)return null;const v=d[s];if(v!=null)return v;for(const[r,t]of NXI.re)if(r.test(s)){let o=nxW(s.replace(r,t));const m=o.match(/^(.*?: )(.+?)\.$/);if(m&&m[2].length<s.length){const y=nxT1(m[2]);if(y)o=m[1]+y.replace(/\.$/,"")+"."}return o}return null}function nxW(s){const w=NXI.w;return w?s.replace(/(^|[^$\w])([A-Z]{3,})(?![\w])/g,(m,a,b)=>a+(w[b]||b)):s}
 function nxT(s){if(NXI.lang==="en"||!NXI.d||typeof s!=="string")return s;const k=s.replace(/\s+/g," ").trim();if(!k||!/[A-Za-z]{2}/.test(k))return s;let v=nxT1(k);if(v!=null)return v;
 const p=k.replace(/([.!?])\s+(?=[A-Z$])/g,"$1\u0001").split("\u0001");if(p.length<2)return s;let ch=0;v=p.map(x=>{const y=nxT1(x);return y!=null?(ch=1,y):x}).join(" ");return ch?v:s}
 function nxTw(o){const m=/^(\s*)([\s\S]*?)(\s*)$/.exec(o);if(!m[2])return o;const t=nxT(m[2]);return t===m[2]?o:m[1]+t+m[3]}
@@ -47,9 +47,9 @@ const els=root.querySelectorAll("[placeholder],[title],[aria-label]");NXAT.forEa
 function nxObs(on){if(!on){NXI.mo&&NXI.mo.disconnect();return}NXI.mo||(NXI.mo=new MutationObserver(rs=>{for(const r of rs){if(r.type==="characterData"){NXI.W.get(r.target)!==r.target.data&&nxTN(r.target)}else if(r.type==="attributes"){nxTA(r.target,r.attributeName)}else r.addedNodes.forEach(nxWalk)}}));
 NXI.mo.observe(document.body,{subtree:!0,childList:!0,characterData:!0,attributes:!0,attributeFilter:NXAT})}
 function nxVoH(k){const m=NXI.v[NXI.lang];return!!(m&&m[k])}function nxVoU(k){const m=NXI.v[NXI.lang];return m&&m[k]||"assets/vo/"+k+".mp3"}
-function nxLoad(l){if(l==="en")return Promise.resolve();if(NXI.m[l])return Promise.resolve(NXI.m[l]);return fetch(NXI.u[l]).then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>(NXI.m[l]={d:j.d,re:j.re.map(([a,b])=>[new RegExp(a),b])}))}
+function nxLoad(l){if(l==="en")return Promise.resolve();if(NXI.m[l])return Promise.resolve(NXI.m[l]);return fetch(NXI.u[l]).then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>(NXI.m[l]={d:j.d,w:j.w||null,re:j.re.map(([a,b])=>[new RegExp(a),b])}))}
 function nxSet(l,quiet){if(!NXI.u[l]&&l!=="en")l="en";const h=X("#nxlhud"),info=NXI.L.find(x=>x[0]===l)||NXI.L[0];if(!quiet&&h){h.querySelector(".n").textContent=info[1];h.classList.remove("on");h.offsetWidth;h.classList.add("on")}const t0=performance.now();
-nxLoad(l).then(()=>{const go=()=>{const pk=NXI.m[l];NXI.lang=l;NXI.d=pk?pk.d:null;NXI.re=pk?pk.re:[];document.documentElement.lang=l==="pt"?"pt-BR":"en";try{localStorage.setItem("nx_lang",l)}catch(e){}
+nxLoad(l).then(()=>{const go=()=>{const pk=NXI.m[l];NXI.lang=l;NXI.d=pk?pk.d:null;NXI.re=pk?pk.re:[];NXI.w=pk?pk.w:null;document.documentElement.lang=l==="pt"?"pt-BR":"en";try{localStorage.setItem("nx_lang",l)}catch(e){}
 nxObs(!1);nxWalk(document.body);l!=="en"&&nxObs(!0);const b=X("#nxll");b&&(b.textContent=info[2]);document.querySelectorAll("#nxlm button").forEach(x=>x.setAttribute("aria-checked",x.dataset.l===l?"true":"false"));
 if(!quiet){setTimeout(()=>{h&&h.classList.remove("on");Oe.on&&m("Done! NEXORA is now in English.")},250)}};quiet?go():setTimeout(go,Math.max(0,620-(performance.now()-t0)))}).catch(()=>{h&&h.classList.remove("on")})}
 (function(){const b=X("#nxlang");if(!b)return;const mn=document.createElement("div");mn.id="nxlm";mn.hidden=!0;mn.setAttribute("role","menu");mn.innerHTML=NXI.L.map(x=>`<button type="button" role="menuitemradio" data-l="${x[0]}" aria-checked="${x[0]==="en"}">${x[1]}<span></span></button>`).join("");b.after(mn);
@@ -67,7 +67,7 @@ def load_lang(code):
     for k, v in list(mod.SAY.items()) + list(mod.UI.items()):
         d[' '.join(k.split()) if not k.startswith('@') else k] = v
     rx = [[p, re.sub(r'\\(\d)', r'$\1', r)] for p, r in mod.RE]
-    return {'d': d, 're': rx}
+    return {'d': d, 're': rx, 'w': getattr(mod, 'WORDS', {})}
 
 
 def write_pack(code, pack):

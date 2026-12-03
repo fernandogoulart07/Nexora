@@ -4,7 +4,7 @@
 > Este arquivo é o `CLAUDE.md` do repositório e é lido automaticamente no início de cada sessão.
 > Ele está no `.vercelignore` e não fica público no site.
 > O dono do projeto fala português: responda sempre em português.
-> Última atualização: 03/12/2026 (respostas padrão da Mandy)
+> Última atualização: 03/12/2026 (NU METAL STUDIO, NU METAL final, estações ORCHESTRAL e NY)
 >
 > **DECISÃO DO DONO (01/12/2026): BNB Chain está FORA do projeto.** Não usar BNB/BSC em nada: sem wallets, tokens, cabalas, RPCs ou análises da BNB.
 > **Foco: rede Elysium**, depois as outras EVM (Robinhood, Base, Ethereum). Solana fica para depois.
@@ -107,11 +107,42 @@
 - [x] Celular: áudio e voz destravados no toque que abre o terminal e no envio (exigência do iOS); botão de microfone sempre visível (sem reconhecimento de fala no navegador → abre o teclado para ditar; microfone bloqueado → avisa).
 - [x] Sem falas repetidas: 12 saudações (com hora do dia), 6 "bem-vindo de volta" e dicas de tela variadas, sem repetir as últimas (guardado no navegador); pose aleatória.
 - [x] Voz do navegador mais natural (tom 1.03 em vez de 1.22) e leitura de valores ("$319K" → "319 thousand dollars", "x3.7" → "3.7 times").
-- [ ] **Voz nas respostas com dados** (código pronto em `api/tts.js`, ElevenLabs, ver Fase N): falta o dono colocar **`ELEVENLABS_API_KEY`** na Vercel.
-- Frases com gravação (150 MP3 em `assets/vo/`, chave = hash FNV do texto) continuam tocando a voz original. Código: `scripts/mandy_voice.py` (aplicado pelo `build_site.py`).
+- [x] **Voz nas respostas com dados SEM API (03/12/2026, pedido do dono: "a API da fala é muito cara"):** quando a resposta não tem
+  gravação (nomes de tokens, carteiras, scores), ela fala uma frase curta gravada ("Aqui está essa carteira. O score e as
+  posições estão na tela.") e os dados ficam escritos. Frases em `NXF` (`mandy_voice.py`): carteira, token e geral. O site
+  **não chama mais** `/api/tts` (o arquivo segue no repositório, desligado).
+- Frases gravadas: `assets/vo/en/*.bt1.mp3` e `assets/vo/pt/*.js2.mp3` (chave = hash FNV do texto), 175 por idioma. Código: `scripts/mandy_voice.py` (aplicado pelo `build_site.py`).
 
-### Fase D5: rádio (feito em 01/12/2026)
-- [x] Widget "‹ RADIO · ESTAÇÃO ›" na barra de cima (no celular vira uma faixa abaixo do menu). 5 estações geradas ao vivo pelo navegador, sem arquivos e sem direitos autorais: **NEXORA FM** (a original, 66 BPM), **LO-FI BEATS** (78), **SYNTHWAVE** (100), **DEEP AMBIENT** (56), **BOOM BAP** (90). Transição suave e estação lembrada no navegador. Código: `scripts/radio.py`.
+### Fase D5: rádio (feito em 01/12/2026; menu e favoritas em 03/12/2026)
+- [x] Widget "‹ RADIO · ESTAÇÃO ›" na barra de cima (no celular vira uma faixa abaixo do menu). Estações geradas ao vivo pelo navegador, sem arquivos e sem direitos autorais. Código: `scripts/radio.py`.
+- [x] **19 estações** (17 + ORCHESTRAL e NY, ver abaixo): NEXORA FM (a original), LO-FI BEATS, SYNTHWAVE, DEEP AMBIENT, BOOM BAP, CHILLHOP, JAZZ LOUNGE, DEEP HOUSE,
+  TECHNO, DRUM & BASS, TRAP, CITY POP, DOWNTEMPO, RETRO 8-BIT, SPACE DRIFT, **NU METAL** e **AKU AKU BEAT** (pedidos do dono).
+  - **Favoritas de fábrica:** as 5 originais + DEEP HOUSE, TECHNO, NU METAL e AKU AKU BEAT. Quem já tinha favoritas salvas
+    ganha essas 4 uma vez (`nx_rfv=2`).
+  - **NU METAL:** guitarra com distorção de verdade (WaveShaper → corte de graves → "caixa" com lowpass e médio cavado; `nxTone`
+    aceita `o.out` para mandar o som ao pedal), riffs A/B em afinação drop D com notas da escala frígia, música de 16 compassos:
+    riff + harmonia sombria (1–8), solo distorcido com eco (9–15, com segunda voz em 13–15), quebra com acordes longos (16) e scratch.
+  - **AKU AKU BEAT:** música **original** no clima das fases tribais/ilha do Crash Bandicoot Warped (marimba, bongôs, chocalho,
+    baixo funkeado, metais curtos, assobio na melodia). Não copia a melodia do jogo (direitos autorais). O nome usa um personagem
+    da franquia; se um dia for problema, trocar o nome (ex.: "TIKI BEAT").
+  - Volumes medidos e equilibrados (RMS ~0,02–0,05; NU METAL um pouco acima, de propósito).
+- [x] **Setinhas ‹ › = só as favoritas** (sem nenhuma favorita, passam por todas). Tocar no **nome da estação** abre o menu com
+  todas: tocar uma estação, ★ favoritar / ☆ desfavoritar, BPM de cada uma, equalizador animado na que está tocando.
+  Favoritas e estação atual ficam guardadas no navegador (`nx_rfav` pelos nomes, `nx_radio`). Fecha com ✕, ESC ou clique fora.
+- **NU METAL STUDIO (03/12/2026)** — `scripts/studio.py` gera a página do estúdio (grade de 16 passos, compassos, notas, 8 variações de
+  guitarra, versões de timbre). **Fica fora do site** (pedido do dono: "quero aqui no chat"): é publicada como artifact privado no
+  chat (https://claude.ai/artifact/Gc98ZArw6BrdhyxHtLWyjW). O dono copia o código `NXNM1:...` (base64 do JSON) e cola no chat.
+  - Motor compartilhado: `scripts/numetal.py` (`NM_JS`: `nmStep`, kits de timbre `NMK` = metal, ind, orq, k1–k4).
+  - A estação **NU METAL do site toca `data/numetal_song.json`** = a música escolhida pelo dono (versão **INDUSTRIAL**, kit `ind`,
+    100 BPM, swing 1,09). Para trocar: decodificar o código novo para esse arquivo e rodar o build.
+- **ORCHESTRAL** (PT: ORQUESTRAL) e **NY** (03/12/2026, pedidos do dono): estações compostas do zero, originais.
+  - ORCHESTRAL: 84 BPM, Ré menor, 16 compassos (cordas em ostinato, contrabaixo, coro, trompas, tímpanos, taikô, melodia de violinos
+    a partir do compasso 9, dobrada uma oitava abaixo no 13).
+  - NY: rap de Nova York no clima dos jogos de luta de rap dos anos 2000 (90 BPM, swing 1,16): piano sombrio dissonante, baixo grave,
+    bateria boom bap pesada, orquestra hit e scratch a cada 4 compassos. Não copia nenhuma música.
+  - As duas entram nas favoritas de fábrica (quem já tinha favoritas ganha as duas uma vez, `nx_rfv=3`).
+- Nova estação = item em `NXR.st.push(...)` (`n` nome, `e` segundos por semicolcheia = 60/BPM/4, `sw` swing, `f(passo, tempo)`
+  usando `nxTone`/`nxNoise`/`nxChord`/`NXD`). A Fase J (tela estilo Def Jam) pode partir desse menu.
 
 ### Fase J: página de músicas estilo Def Jam (FUTURO, pedido do dono)
 - [ ] Uma página/tela de **configurações de música** inspirada no menu de músicas do Def Jam (PS2): lista de faixas/estações, a faixa tocando agora em destaque, botões para pular, escolher e ligar/desligar faixas da rotação.
@@ -207,14 +238,14 @@ Pedido do dono: a Mandy vai virar animações curtas em loop (~6 s). O site já 
   baixado só por quem escolhe português. Frase longa sem tradução exata é traduzida frase por frase.
 - A tela é traduzida no lugar (guardando o original para voltar ao inglês); um MutationObserver traduz o que o site
   desenhar depois e **só fica ligado fora do inglês** (quem usa inglês não paga nada de desempenho).
-- **Vozes:** inglês = **Brittney** (ElevenLabs `kPzsL2i3teMYv0FxEYQ6`, tag `bt1`), português = **Raquel** (`GDzHdQOi6jjf8zaXhCYD`,
-  tag `rq1`, voz **nativa brasileira**, guardada na conta como "Mandy PT - Raquel"), modelo `eleven_multilingual_v2`.
-  - **Regra do dono: nunca português de Portugal.** A Jessica (americana) às vezes soava lusitana; trocada pela Raquel em 03/12/2026,
-    sem `language_code` (o sotaque vem da voz). Outras brasileiras testadas: Roberta `RGymW84CSmfVugnA5tvA`, Amanda Kelly
+- **Vozes:** inglês = **Brittney** (ElevenLabs `kPzsL2i3teMYv0FxEYQ6`, tag `bt1`), português = **Jessica** (`cgSgspJ2msm6clMCkdW9`,
+  tag `js2`), gravada primeiro pela **Raquel** (`GDzHdQOi6jjf8zaXhCYD`, brasileira nativa) e convertida para o timbre da Jessica
+  (speech-to-speech), modelo `eleven_multilingual_v2`. Se o dono achar que ainda soa estrangeira, voltar para a Raquel pura.
+  - **Regra do dono: nunca português de Portugal.** A Jessica pura (americana) às vezes soava lusitana; por isso a conversão a partir da Raquel. Outras brasileiras testadas: Roberta `RGymW84CSmfVugnA5tvA`, Amanda Kelly
     `oi8rgjIfLgJRsQ6rbZh3`, Keren `33B4UnXyTNbgLmdEDh5P`, Marianne `iScHbNW8K33gNo3lGgbo`. Gravar/atualizar: `python3 scripts/mandy_tts.py en|pt`
   (grava só o que falta; `--dry` mostra o custo) → `assets/vo/<idioma>/<hash>.<voz>.mp3` + `data/voice_lines.json`.
   Trocar de voz = trocar a `tag` em `VOICES` (o nome do arquivo muda e o cache imutável não toca a voz velha).
-  - **Respostas com dados (pedido do dono: "quero ouvir ela falando muito"):** `api/tts.js` gera a voz na hora com as mesmas
+  - **(DESLIGADO em 03/12/2026, custo alto; ver Fase D4)** Respostas com dados (pedido do dono: "quero ouvir ela falando muito"): `api/tts.js` gera a voz na hora com as mesmas
     vozes (modelo `eleven_flash_v2_5`, metade dos créditos; `ELEVEN_TTS_MODEL` troca) e a CDN da Vercel guarda cada frase por
     1 ano. **Precisa de `ELEVENLABS_API_KEY` nas variáveis da Vercel** (+ novo deploy); sem ela responde 503 e fica só o texto.
     Texto longo é dividido em frases (≤ 300 caracteres), baixadas em paralelo e tocadas em sequência (antes a fala cortava
@@ -224,6 +255,17 @@ Pedido do dono: a Mandy vai virar animações curtas em loop (~6 s). O site já 
     ambiente do Claude (cabeçalho `xi-api-key`); para a voz ao vivo, também na Vercel (`ELEVENLABS_API_KEY`). Gravar as 83 falas dos dois idiomas custa ~13 mil caracteres.
 - Como acrescentar um idioma: criar `scripts/i18n/<código>.py` no mesmo formato, pôr em `LANGS` (`i18n_site.py`) e em
   `VOICES` (`mandy_tts.py`), gravar as vozes e rodar o build.
+- **Banco de falas (03/12/2026, pedido do dono: "ela sempre responde algo sem gastar API"):** `scripts/mandy_chat.py`
+  - `BANK` (≈35 temas: o que é a NEXORA, como funciona, grátis, quem criou, atualização/rotação, redes, Hyperliquid/HYPE,
+    launchpads, FDV, liquidez, risco, PnL, airdrop, robôs, golpe/honeypot, links DexScreener/DeBank, bolhas, scan, rádio,
+    idioma, carteira inteligente, sinal, "não entendi", "e agora?", e conversa: idade, cor, solteira, triste, piadas…);
+  - `EXACT` (frase inteira: não, ok, kkkk), `YES` ("sim/quero" abre a melhor carteira, que é o que as falas oferecem);
+  - `DATA_JS`: perguntas com dados que o motor original não sabia: top N carteiras/tokens, melhor operação, token com mais
+    carteiras, entrada mais cedo, risco e liquidez de um token, "repete".
+  - Correções no motor: tokens achados pelo **nome** (antes só pelo id `t3`, então "me fala do AGARTHA" nunca funcionava;
+    nomes que são palavras comuns, como SCORE/EARLY/HOLD, só valem com `$`), carteiras 1 a 50 (antes 1 a 10), "maior
+    posição" = a de maior fatia (sem posição aberta → diz isso).
+  - Nova resposta = item em `BANK` + tradução em `SAY` + `python3 scripts/mandy_tts.py en` e `pt`.
 - **Respostas padrão (03/12/2026, pedido do dono: "até ter o Haiku, respostas padrão para saber como está a voz"):**
   `scripts/mandy_chat.py` responde sozinho a conversa casual: tudo bem?, teste de voz / fala alguma coisa (3 falas em
   rodízio), piada (3), você é real?, de onde você é, que rede é essa, o que é cabala, te amo, legal/show, canta, token
@@ -234,6 +276,8 @@ Pedido do dono: a Mandy vai virar animações curtas em loop (~6 s). O site já 
   `[idioma]['files']`.
 - **Cérebro da Mandy (`api/mandy.js`, Claude Haiku):** só recebe o que o motor local não entendeu. Precisa de
   `ANTHROPIC_API_KEY` na Vercel; sem ela, tudo continua local.
+- Tradução das respostas com dados: moldes `RE` + `WORDS` (BULLISH → EM ALTA, HIGH → ALTO…, aplicadas depois dos moldes;
+  `$TOKEN` nunca é traduzido). Frase com "Rótulo: frase" traduz também o pedaço depois dos dois pontos.
 - Ficam em inglês: a fala que o usuário digita, endereços, símbolos de tokens e as linhas de "log" do terminal.
 
 ### Fase H: tirar o que ainda é demonstração
