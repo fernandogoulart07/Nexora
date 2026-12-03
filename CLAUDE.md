@@ -187,7 +187,7 @@ Pedido do dono: a Mandy vai virar animações curtas em loop (~6 s). O site já 
   - Jake Archibald, "Video with alpha transparency on the web" (2024): alfa empilhado e WebGL.
   - Rotato, "How to use transparent videos on the web" (ago/2026): Safari ainda sem WebM com alfa.
 - [ ] Receber os vídeos, converter, conferir no navegador e publicar. **Em andamento (03/12/2026):** o dono manda um
-  vídeo por vez (nome tipo `1_em_repouso.mp4`; o nome da pose vem do texto). Prontos: `idle`, `listening`.
+  vídeo por vez (nome tipo `1_em_repouso.mp4`; o nome da pose vem do texto). Prontos: `idle`, `listening`, `wave`.
   Os vídeos chegaram em 720×1280 (busto do terminal um pouco suave); 1080×1920 é o ideal.
   - Achado: na figura principal a pose `idle` só era usada com a Mandy desligada (ligada, ela sorteia 0,1,2,3,5,6),
     então o loop `idle` nunca aparecia. Agora, depois de cada fala, ela volta ao `idle` (`mandy_video.py`, `Se.it`).
