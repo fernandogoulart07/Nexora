@@ -90,4 +90,8 @@ def apply(html: str) -> str:
     once('}(t),a=E.nextPose;E.nextCtx=null', '}(E.en||t),a=E.nextPose;E.nextCtx=null')
     once('return/fictional|demo data|not available|not reading/i.test(e)?5:e.length>130?10:12}(t,n)),',
          'return/fictional|demo data|not available|not reading/i.test(e)?5:e.length>130?10:12}(E.en||t,n)),E.en="",')
+    # voz de reserva do navegador (quando o áudio gravado falha): seguia Oe.lang, que o motor local sempre põe em "en",
+    # então lia o português com voz inglesa (sotaque inglês). Agora segue o idioma do site e prefere voz pt-BR.
+    once('return n.find(e=>/google|natural|neural|premium/i.test(e.name))||n[0]||ke}catch(e){return ke}}(Oe.lang);',
+         'return n.find(e=>/pt-br/i.test(e.lang.replace("_","-"))&&/google|natural|neural|premium|luciana|francisca/i.test(e.name))||n.find(e=>/pt-br/i.test(e.lang.replace("_","-")))||n.find(e=>/google|natural|neural|premium/i.test(e.name))||n[0]||ke}catch(e){return ke}}(typeof NXI!=="undefined"&&NXI.lang==="pt"?"pt-BR":Oe.lang);')
     return html
