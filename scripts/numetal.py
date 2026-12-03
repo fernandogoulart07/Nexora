@@ -25,9 +25,13 @@ G.gain.setValueAtTime(1e-4,t);G.gain.exponentialRampToValueAtTime(.3*v,t+.05);G.
 pre.connect(sh).connect(bp).connect(lp).connect(G).connect(xe.bus);G.connect(xe.rv);
 let L=null;if(wob>0){L=c.createOscillator();const LG=c.createGain();L.frequency.value=wob;LG.gain.value=300*vw+150;L.connect(LG).connect(bp.frequency);L.start(t);L.stop(end+.3)}
 [[1,"sawtooth"],[1.006,"sawtooth"],[.5,"square"]].forEach(([mul,ty])=>{const x=c.createOscillator();x.type=ty;const f=f0*mul;if(mode==="rise"){x.frequency.setValueAtTime(f/2,t);x.frequency.exponentialRampToValueAtTime(f,t+Math.min(.5*dur,.9))}else if(mode==="dive"){x.frequency.setValueAtTime(f,t);x.frequency.setValueAtTime(f,t+.3*dur);x.frequency.exponentialRampToValueAtTime(f/2,end)}else x.frequency.setValueAtTime(f,t);x.connect(pre);x.start(t);x.stop(end+.3)})}
+function nmLead(m,dur,t,g,k){const c=we.ctx,f=nxF(m),end=t+dur;if(!NM.lc||NM.lk!==k){const N=2048;NM.lc=new Float32Array(N);for(let i=0;i<N;i++)NM.lc[i]=Math.tanh((i/N*2-1)*k*1.6);NM.lk=k}const sh=c.createWaveShaper();sh.curve=NM.lc;sh.oversample="2x";const hp=c.createBiquadFilter(),pk=c.createBiquadFilter(),lp=c.createBiquadFilter(),G=c.createGain(),pre=c.createGain();pre.gain.value=.7;hp.type="highpass";hp.frequency.value=180;pk.type="peaking";pk.frequency.value=1500;pk.gain.value=5;pk.Q.value=.9;lp.type="lowpass";lp.frequency.value=4600;
+G.gain.setValueAtTime(1e-4,t);G.gain.exponentialRampToValueAtTime(g,t+.008);G.gain.setValueAtTime(g,Math.max(t+.01,end-.06));G.gain.exponentialRampToValueAtTime(1e-4,end+.18);pre.connect(hp).connect(sh).connect(pk).connect(lp).connect(G);G.connect(xe.bus);G.connect(xe.dl);G.connect(xe.rv);
+const os=[[1,"sawtooth"],[1.004,"sawtooth"],[.5,"square"]].map(([mu,ty])=>{const x=c.createOscillator();x.type=ty;const ff=f*mu;x.frequency.setValueAtTime(ff*.94,t);x.frequency.exponentialRampToValueAtTime(ff,t+.045);x.connect(pre);x.start(t);x.stop(end+.25);return x});
+if(dur>.35){const L=c.createOscillator(),LG=c.createGain();L.frequency.value=5.6;LG.gain.setValueAtTime(0,t);LG.gain.setValueAtTime(0,t+.22);LG.gain.linearRampToValueAtTime(f*.012,t+.45);L.connect(LG);os.forEach(x=>LG.connect(x.frequency));L.start(t);L.stop(end+.25)}}
 function nmStep(S,s,t){const n=S.bars&&S.bars.length;if(!n)return;const B=S.bars[(s>>4)%n],b=s%16,e=60/(S.bpm||100)/4,V=S.vol||{},M=S.mute||{},on=k=>!M[k]&&(V[k]==null?1:V[k])>0,v=k=>V[k]==null?1:+V[k],D=nmDist(S.dist||26),at=k=>B[k]&&B[k][b];
-let c=at("gtr");if(c&&on("gtr")){const[m,l,ac]=c,dur=Math.max(.09,l*e*.95),g=(ac?.3:.25)*v("gtr");nxTone("sawtooth",nxF(m),t,dur,g,{out:D,a:.003});nxTone("sawtooth",nxF(m)*1.004,t,dur,g*.8,{out:D,a:.003});nxTone("sawtooth",nxF(m+7),t,dur,g*.75,{out:D,a:.003});nxTone("sawtooth",nxF(m+12),t,dur,g*.45,{out:D,a:.003});S.bassFollow!==false&&nxTone("sawtooth",nxF(m-12),t,dur,.08*v("gtr"),{lp:280,a:.004})}
-c=at("lead");if(c&&on("lead")){const[m,l,h]=c,dur=Math.max(.12,l*e*.95),g=v("lead");nxTone("sawtooth",nxF(m),t,dur,.05*g,{out:D,a:.006});nxTone("square",nxF(m),t,dur,.007*g,{lp:2600,dl:1,rv:1});h&&nxTone("square",nxF(m+3),t,dur,.006*g,{lp:2400,dl:1})}
+let c=at("gtr");if(c&&on("gtr")){const[m,l,ac]=c,dur=Math.max(.09,l*e*.95),g=(ac?.3:.25)*v("gtr");const su=l>=4?1:0,dd=su?dur-.35:dur;nxTone("sawtooth",nxF(m),t,dd,g,{out:D,a:.003,sus:su});nxTone("sawtooth",nxF(m)*1.004,t,dd,g*.8,{out:D,a:.003,sus:su});nxTone("sawtooth",nxF(m+7),t,dd,g*.75,{out:D,a:.003,sus:su});nxTone("sawtooth",nxF(m+12),t,dd,g*.45,{out:D,a:.003,sus:su});S.bassFollow!==false&&nxTone("sawtooth",nxF(m-12),t,dd,.08*v("gtr"),{lp:280,a:.004,sus:su})}
+c=at("lead");if(c&&on("lead")){const[m,l,h]=c,dur=Math.max(.14,l*e*.95),g=v("lead");nmLead(m,dur,t,.03*g,S.dist||26);h&&nmLead(m+3,dur,t,.018*g,S.dist||26)}
 c=at("pad");if(c&&on("pad")){const[m,l,ch]=c,CH={menor:[0,3,7],sombrio:[0,7,13],power:[0,7,12],maior:[0,4,7],sus2:[0,2,7]},I=CH[NMCH[ch|0]]||CH[S.padChord]||CH.sombrio,dur=Math.max(.3,l*e);nxChord(I.map(x=>m+x),t,dur,.007*v("pad")*1.4,"sawtooth",{a:Math.max(.005,Math.min(S.padAtk==null?.25:+S.padAtk,dur*.5)),sus:1,lp:1300,rv:1})}
 c=at("uom");c&&on("uom")&&nmUom(S,c[0],Math.max(.2,c[1]*e),t,v("uom"));
 const d=k=>{const x=at(k);return x&&on(k)?(x===2?1.3:1)*v(k):0};let q;
@@ -120,19 +124,16 @@ PAD_NEW = [
 
 # 4 variações da guitarra (pedido do dono: "durações maiores e cadenciada, às vezes sem guitarra e às vezes com 1, 2, 3 ou
 # 4 compassos com notas diferentes, para ficar pesado"). Cada uma = 16 compassos; [] = compasso sem guitarra.
-# (passo, nota, duração, acento)  notas em drop D: 38 Ré, 39 Mib, 41 Fá, 43 Sol, 44 Láb, 46 Sib
-_A = [[(0, 38, 6, 0), (6, 38, 6, 0), (12, 41, 4, 1)], [(0, 39, 16, 1)], [(0, 38, 4, 0), (4, 38, 4, 0), (8, 44, 8, 1)], []]
-_B = [[(0, 38, 12, 1)], [], [(0, 43, 8, 1), (8, 41, 8, 0)], [], [(0, 38, 4, 0), (6, 38, 4, 0), (12, 39, 4, 1)], [(0, 38, 16, 1)], [], [(0, 44, 8, 1), (8, 43, 8, 0)]]
-_C = [[(0, 38, 8, 0), (8, 39, 8, 1)], [(0, 41, 6, 0), (6, 39, 6, 0), (12, 38, 4, 0)], [(0, 38, 16, 1)], [(0, 46, 8, 1), (8, 44, 8, 0)],
-      [], [(8, 38, 8, 1)], [(0, 44, 8, 1), (8, 43, 8, 0)], [(0, 38, 16, 1)]]
-_D3 = [[(0, 38, 3, 0), (3, 38, 3, 0), (6, 38, 2, 0), (8, 41, 4, 1), (12, 39, 4, 0)],
-       [(0, 38, 3, 0), (3, 38, 3, 0), (6, 38, 2, 0), (8, 44, 8, 1)],
-       [(0, 43, 8, 1), (8, 41, 4, 0), (12, 39, 4, 0)], []]
+# (passo, nota, duração em passos (32 = 2 compassos), acento)  notas em drop D: 38 Ré, 39 Mib, 41 Fá, 43 Sol, 44 Láb, 46 Sib
+_A = [[(0, 38, 16, 1)], [(0, 39, 8, 1), (8, 41, 8, 0)], [(0, 38, 32, 1)], []]
+_B = [[(0, 38, 16, 1)], [], [(0, 43, 16, 1)], [], [(0, 38, 8, 1), (8, 39, 8, 0)], [(0, 38, 16, 1)], [], [(0, 44, 16, 1)]]
+_C = [[(0, 38, 32, 1)], [], [(0, 41, 16, 1)], [(0, 39, 8, 1), (8, 38, 8, 0)], [(0, 46, 32, 1)], [], [(0, 44, 16, 1)], [(0, 38, 16, 1)]]
+_D3 = [[(0, 38, 4, 1), (4, 38, 4, 0), (8, 41, 8, 1)], [(0, 44, 16, 1)], [(0, 43, 8, 1), (8, 39, 8, 0)], []]
 GTR_VARS = {
-    'A': ('MURALHA', 'riff de 3 compassos com notas longas + 1 compasso sem guitarra', (_A * 4)[:15] + [[(0, 38, 16, 1)]]),
-    'B': ('PANCADA', 'golpes de 1 compasso, com vários compassos vazios no meio', _B * 2),
-    'C': ('ARRASTO', 'riffs lentos de 2 compassos (estilo doom), notas de meio e de 1 compasso inteiro', _C * 2),
-    'D': ('GALOPE', 'riff de 3 compassos mais rápido no começo e longo no fim + 1 vazio', (_D3 * 4)[:15] + [[(0, 38, 16, 1)]]),
+    'A': ('MURALHA', '1 compasso inteiro, 2 meias, 1 nota de 2 compassos', _A * 4),
+    'B': ('PANCADA', 'notas de 1 compasso inteiro com compassos vazios no meio', _B * 2),
+    'C': ('ARRASTO', 'notas de 2 compassos (estilo doom), arrastadas e pesadas', _C * 2),
+    'D': ('GALOPE', 'o mais movimentado: começa com 1/4 e termina em notas longas + 1 vazio', (_D3 * 4)[:15] + [[(0, 38, 16, 1)]]),
 }
 
 
