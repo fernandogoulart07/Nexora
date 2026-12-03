@@ -15,7 +15,7 @@ import sys
 MARK = '/*nx-mandy-links*/'
 
 CSS = (MARK + '.mt-acts{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 2px}'
-       '.mt-act-b{font:inherit;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:#c9d4ff;'
+       '.mt-act-b{font:inherit;font-size:10.5px;letter-spacing:.14em;color:#c9d4ff;'
        'background:rgba(79,109,255,.10);border:1px solid rgba(143,163,255,.42);padding:7px 11px;border-radius:2px;'
        'cursor:pointer;text-decoration:none;line-height:1.2;transition:background .2s,color .2s,border-color .2s}'
        '.mt-act-b:hover,.mt-act-b:focus-visible{background:rgba(79,109,255,.28);color:#fff;border-color:#c9d4ff;outline:none}'
