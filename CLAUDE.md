@@ -217,7 +217,7 @@ Pedido do dono: a Mandy vai virar animações curtas em loop (~6 s). O site já 
     `oi8rgjIfLgJRsQ6rbZh3`, Keren `33B4UnXyTNbgLmdEDh5P`, Marianne `iScHbNW8K33gNo3lGgbo`. Gravar/atualizar: `python3 scripts/mandy_tts.py en|pt`
   (grava só o que falta; `--dry` mostra o custo) → `assets/vo/<idioma>/<hash>.<voz>.mp3` + `data/voice_lines.json`.
   Trocar de voz = trocar a `tag` em `VOICES` (o nome do arquivo muda e o cache imutável não toca a voz velha).
-  - **Respostas com dados (pedido do dono: "quero ouvir ela falando muito"):** `api/tts.js` gera a voz na hora com as mesmas
+  - **(DESLIGADO em 03/12/2026, custo alto; ver Fase D4)** Respostas com dados (pedido do dono: "quero ouvir ela falando muito"): `api/tts.js` gera a voz na hora com as mesmas
     vozes (modelo `eleven_flash_v2_5`, metade dos créditos; `ELEVEN_TTS_MODEL` troca) e a CDN da Vercel guarda cada frase por
     1 ano. **Precisa de `ELEVENLABS_API_KEY` nas variáveis da Vercel** (+ novo deploy); sem ela responde 503 e fica só o texto.
     Texto longo é dividido em frases (≤ 300 caracteres), baixadas em paralelo e tocadas em sequência (antes a fala cortava
