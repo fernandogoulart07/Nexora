@@ -194,6 +194,18 @@ Pedido do dono: a Mandy vai virar animações curtas em loop (~6 s). O site já 
     No terminal: `idle` (7) quando parado, `listening` (9) ao digitar, `thinking` (8) ao enviar.
 - [ ] (Se vierem com fundo comum, não verde) acrescentar remoção de fundo por IA ao conversor (ex.: RobustVideoMatting).
 
+### Fase N: idiomas (começou em 03/12/2026, pedido do dono)
+- [ ] Seletor de idioma no topo; troca sem recarregar a página (arquivo de texto por idioma, baixado só quando escolhido).
+- [ ] Estilo da transição ao trocar de idioma: aguardando o dono escolher (instantânea / HUD de ~1 s / loading completo).
+- **Voz em português (decisão do dono, 03/12/2026): opção A.** Falas fixas pré-gravadas com a voz **Jessica** da ElevenLabs
+  (`cgSgspJ2msm6clMCkdW9`, modelo `eleven_multilingual_v2`, stability 0.45, similarity 0.8, style 0.15) e respostas ao vivo do
+  terminal **só em texto**, para não ter custo contínuo. Depois, com movimento no site: modelo Flash (metade do custo) ou limite por visitante.
+  - A chave da ElevenLabs está nos segredos do ambiente do Claude (cabeçalho `xi-api-key`), não na Vercel. Conta no plano gratuito
+    (10 mil caracteres/mês; sem clonagem e sem vozes da biblioteca pela API).
+  - 28 falas já traduzidas e geradas (saudações, volta, dicas, explicações, navegação, avisos): ~2.600 caracteres.
+  - Só 24 das 150 gravações em inglês ainda batem com falas do site; as outras são dos dados antigos da demonstração.
+  - Tradução no tom do público cripto brasileiro: wallet, token, score e smart wallet ficam em inglês.
+
 ### Fase H: tirar o que ainda é demonstração
 - [ ] Gráfico **Accumulation Timeline** (barras aleatórias) → acumulação real por dia
 - [ ] Linhas pequenas de histórico (aleatórias) → histórico real
