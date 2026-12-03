@@ -29,6 +29,34 @@
    "fps": 24.0,
    "dur": 5.54
   },
+  "point": {
+   "full": {
+    "w": 732,
+    "h": 1100,
+    "av1": "assets/mandy/point-full.cc5c77d9.av1.mp4",
+    "av1_kb": 242,
+    "avc": "assets/mandy/point-full.a4d6bf69.avc.mp4",
+    "avc_kb": 406
+   },
+   "bust": {
+    "w": 1152,
+    "h": 804,
+    "av1": "assets/mandy/point-bust.e2c53b17.av1.mp4",
+    "av1_kb": 202,
+    "avc": "assets/mandy/point-bust.387b6c0c.avc.mp4",
+    "avc_kb": 363
+   },
+   "face": {
+    "w": 240,
+    "h": 308,
+    "av1": "assets/mandy/point-face.d859268f.av1.mp4",
+    "av1_kb": 59,
+    "avc": "assets/mandy/point-face.5161531a.avc.mp4",
+    "avc_kb": 98
+   },
+   "fps": 24.0,
+   "dur": 5.54
+  },
   "idle": {
    "full": {
     "w": 732,
