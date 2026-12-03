@@ -1,0 +1,93 @@
+"""Mandy conversando de verdade, gastando pouco (pedido do dono, 03/12/2026). Aplicado pelo scripts/build_site.py.
+
+Como funciona:
+1. O motor local do site (palavras-chave, grátis e instantâneo) responde primeiro.
+2. Só quando ele cai em "não entendi" a pergunta vai para /api/mandy (Claude Haiku, resposta curta).
+   Antes, com o cérebro ligado, TODA pergunta ia para a IA levando todos os dados do site (50 wallets + 369
+   tokens) a cada vez. Agora o site manda só a pergunta, a tela atual, 4 falas de histórico e o idioma; os
+   dados ficam no servidor (api/_mandy_data.json, gerado aqui) e entram no cache de prompt.
+3. Sem ANTHROPIC_API_KEY na Vercel, o servidor diz ready:false e tudo continua como antes (só respostas locais).
+"""
+import json
+import os
+import re
+
+MARK = '/*nx-ai*/'
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+OUT = os.path.join(ROOT, 'api', '_mandy_data.json')
+
+
+def status(s):
+    return 'elite' if s >= 90 else 'strong' if s >= 80 else 'watch'
+
+
+def money(v):
+    v = float(v or 0)
+    for d, u in ((1e9, 'B'), (1e6, 'M'), (1e3, 'K')):
+        if abs(v) >= d:
+            return f'${v / d:.1f}{u}'
+    return f'${v:.0f}'
+
+
+def export(ee, te, ne, top_tokens=80):
+    """Resumo compacto (texto) dos dados do site para o prompt da Mandy no servidor."""
+    sym = {t['id']: t['sym'] for t in te}
+    rows = ['WALLETS:']
+    for i, w in enumerate(ee, 1):
+        pos = sorted((x for x in ne if x[0] == w['id'] and x[2] > 0), key=lambda x: -x[2])[:3]
+        held = ', '.join(f'{sym.get(x[1], "?")} {x[2]:.0f}%' for x in pos) or 'no open position'
+        rows.append(f'[{w["id"]}] #{i} {w["a"]} score {w["s"]} {status(w["s"])}, best trade {w["win"]}x, '
+                    f'risk {w["risk"].lower()}, holds {held}')
+    rows.append(f'TOKENS (top {min(top_tokens, len(te))} of {len(te)}):')
+    for i, t in enumerate(te[:top_tokens], 1):
+        n = sum(1 for x in ne if x[1] == t['id'])
+        rows.append(f'[{t["id"]}] #{i} {t["sym"]} score {t["s"]} {t["sig"].lower()}, {n} smart wallets, '
+                    f'liquidity {money(t["liq"])}, risk {t["risk"].lower()}')
+    os.makedirs(os.path.dirname(OUT), exist_ok=True)
+    with open(OUT, 'w') as f:
+        json.dump({'text': '\n'.join(rows)}, f, ensure_ascii=False)
+        f.write('\n')
+
+
+def apply(html: str) -> str:
+    if MARK in html:
+        return html
+
+    def once(old, new):
+        nonlocal html
+        if html.count(old) != 1:
+            raise SystemExit(f'mandy_ai: ponto de inserção não encontrado/ambíguo: {old[:70]}')
+        html = html.replace(old, new)
+
+    once('const Pe={endpoint:"",timeout:15e3,history:6}', MARK + 'const Pe={endpoint:"/api/mandy",timeout:12e3,history:4}')
+    # só vai para a IA o que o motor local não entendeu (I.f = pedido do motor local)
+    once('!Be.ready||Ye(Fe(e)))return L(e);', '!Be.ready||Ye(Fe(e))||!I.f)return I.f=0,L(e);I.f=0;')
+    # não manda mais todos os dados a cada pergunta: o servidor já tem; manda o idioma
+    m = re.search(r',data:Be\.snap\|\|\(Be\.snap=\{wallets:.*?signals:ge\.slice\(0,6\)\.map\(e=>e\[0\]\+": "\+e\[2\]\)\}\)', html)
+    if not m:
+        raise SystemExit('mandy_ai: envio dos dados não encontrado')
+    html = html[:m.start()] + ',lang:typeof NXI!=="undefined"?NXI.lang:"en"' + html[m.end():]
+    # "não entendi" do motor local → pergunta para a IA
+    once("""{text:"I didn't catch that. Try a token name, a wallet like wallet 2, or paste a CA or wallet address."}}(e);t.act?""",
+         """{text:"I didn't catch that. Try a token name, a wallet like wallet 2, or paste a CA or wallet address."}}(e);if(Be.ready&&!L.na&&/^I didn't catch that/.test(t.text))return void(I.f=1,I(e));t.act?""")
+    # a resposta genérica "o que é..." passa a ir para a IA (fica local só quando falam de NEXORA)
+    once('return De(t,"nexora","what is","o que e","about","sobre","how does","como funciona")?',
+         'return(Be.ready&&!L.na?qe(t,"nexora"):De(t,"nexora","what is","o que e","about","sobre","how does","como funciona"))?')
+    # se a IA falhar, resposta local (sem voltar para a IA)
+    once('catch(t){S(!1),Oe.on&&L(e)}', 'catch(t){S(!1),Oe.on&&(L.na=1,L(e),L.na=0)}')
+    # histórico para a IA no idioma da conversa (o motor local responde em inglês e o site traduz)
+    once('t.act?t.act(t.text):m(t.text),M(e,t.text)}', 't.act?t.act(t.text):m(t.text),M(e,typeof nxT=="function"?nxT(t.text):t.text)}')
+    # comandos de voz em português que não eram reconhecidos ("voz desligada", "ativar a voz"...)
+    for old, new in (('"sem voz","desliga a voz"', '"sem voz","voz desligada","desligar voz","desativa a voz","desativar a voz","desliga a voz"'),
+                     ('"com voz","liga a voz"', '"com voz","voz ligada","ligar voz","ativa a voz","ativar a voz","liga a voz"')):
+        if html.count(old) != 2:
+            raise SystemExit(f'mandy_ai: esperava 2 ocorrências de {old}')
+        html = html.replace(old, new)
+    # botões embaixo da resposta: conversa social (oi, tchau, nome, voz...) não ganha botões da tela atual
+    once('const n=E.nextCtx||function(e){if(/Token Intelligence Score weighs/i.test(e))',
+         'const n=E.nextCtx||function(e){if(window.NXC&&NXC.has(e)||/^(Hi\\b|Hello|Hey|Anytime|See you|I\'m Mandy|Voice o|Okay|Going back|We are already|I didn\'t)/.test(e))return{k:"network"};if(/Token Intelligence Score weighs/i.test(e))')
+    # contexto e pose decididos pela frase original em inglês (E.en), não pela traduzida
+    once('}(t),a=E.nextPose;E.nextCtx=null', '}(E.en||t),a=E.nextPose;E.nextCtx=null')
+    once('return/fictional|demo data|not available|not reading/i.test(e)?5:e.length>130?10:12}(t,n)),',
+         'return/fictional|demo data|not available|not reading/i.test(e)?5:e.length>130?10:12}(E.en||t,n)),E.en="",')
+    return html

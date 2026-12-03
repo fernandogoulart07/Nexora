@@ -1,10 +1,10 @@
 // Voz da Mandy nas respostas que não têm gravação (respostas com dados, nomes de tokens, scores...).
 // Usa a ElevenLabs com as MESMAS vozes das falas gravadas (scripts/mandy_tts.py):
-//   en = Brittney, pt = Raquel (brasileira nativa; nunca português de Portugal).
+//   en = Brittney (eleven_flash_v2_5: rápido, metade dos créditos);
+//   pt = Jessica com sotaque BRASILEIRO (eleven_v4_turbo + marcação de sotaque; nunca português de Portugal).
 //
 // Para ligar: Vercel → Settings → Environment Variables → ELEVENLABS_API_KEY (depois, um novo deploy).
-// Opcional: ELEVEN_TTS_MODEL (padrão eleven_flash_v2_5: rápido e gasta metade dos créditos),
-//           TTS_VOICE_EN / TTS_VOICE_PT (ids de voz), TTS_ALLOWED_HOSTS (padrão ".vercel.app,localhost").
+// Opcional: TTS_VOICE_EN / TTS_VOICE_PT (ids de voz), TTS_ALLOWED_HOSTS (padrão ".vercel.app,localhost").
 // Sem chave: responde 503 e o site fica só no texto (sem voz robótica do navegador).
 //
 // Custo: cada frase diferente é gerada uma vez; a resposta fica no cache da CDN da Vercel por 1 ano
@@ -12,8 +12,9 @@
 
 const MAX = 420;
 const VOICES = {
-  en: { id: process.env.TTS_VOICE_EN || 'kPzsL2i3teMYv0FxEYQ6', lc: 'en' },
-  pt: { id: process.env.TTS_VOICE_PT || 'GDzHdQOi6jjf8zaXhCYD', lc: null }, // sem language_code: sotaque da própria voz
+  en: { id: process.env.TTS_VOICE_EN || 'kPzsL2i3teMYv0FxEYQ6', lc: 'en', model: 'eleven_flash_v2_5', pre: '' },
+  // a marcação entre colchetes orienta o sotaque e não é lida em voz alta
+  pt: { id: process.env.TTS_VOICE_PT || 'cgSgspJ2msm6clMCkdW9', lc: 'pt', model: 'eleven_v4_turbo', pre: '[Brazilian Portuguese accent] ' },
 };
 
 function allowed(req) {
@@ -38,8 +39,8 @@ module.exports = async (req, res) => {
   }
   try {
     const body = {
-      text,
-      model_id: process.env.ELEVEN_TTS_MODEL || 'eleven_flash_v2_5',
+      text: v.pre + text,
+      model_id: v.model,
       voice_settings: { stability: 0.5, similarity_boost: 0.8, style: 0.1, use_speaker_boost: true },
     };
     if (v.lc) body.language_code = v.lc;

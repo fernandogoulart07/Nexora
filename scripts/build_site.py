@@ -233,6 +233,11 @@ import polish
 s=polish.apply(s)
 import mandy_video
 s=mandy_video.apply(s)  # Mandy em vídeo (só age se houver data/mandy_loops.json)
+import mandy_chat
+s=mandy_chat.apply(s)  # respostas padrão (conversa casual, teste de voz), gravadas nas duas vozes
+import mandy_ai
+mandy_ai.export(ee,te,ne)  # dados compactos para o cérebro da Mandy no servidor (api/_mandy_data.json)
+s=mandy_ai.apply(s)  # Mandy conversa: motor local primeiro, IA (/api/mandy) só no que ele não entender
 import i18n_site
 s=i18n_site.apply(s)  # idiomas: seletor no topo, tradução e voz por idioma (Fase N)
 import limits

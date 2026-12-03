@@ -4,7 +4,7 @@
 > Este arquivo é o `CLAUDE.md` do repositório e é lido automaticamente no início de cada sessão.
 > Ele está no `.vercelignore` e não fica público no site.
 > O dono do projeto fala português: responda sempre em português.
-> Última atualização: 03/12/2026
+> Última atualização: 03/12/2026 (respostas padrão da Mandy)
 >
 > **DECISÃO DO DONO (01/12/2026): BNB Chain está FORA do projeto.** Não usar BNB/BSC em nada: sem wallets, tokens, cabalas, RPCs ou análises da BNB.
 > **Foco: rede Elysium**, depois as outras EVM (Robinhood, Base, Ethereum). Solana fica para depois.
@@ -224,6 +224,16 @@ Pedido do dono: a Mandy vai virar animações curtas em loop (~6 s). O site já 
     ambiente do Claude (cabeçalho `xi-api-key`); para a voz ao vivo, também na Vercel (`ELEVENLABS_API_KEY`). Gravar as 83 falas dos dois idiomas custa ~13 mil caracteres.
 - Como acrescentar um idioma: criar `scripts/i18n/<código>.py` no mesmo formato, pôr em `LANGS` (`i18n_site.py`) e em
   `VOICES` (`mandy_tts.py`), gravar as vozes e rodar o build.
+- **Respostas padrão (03/12/2026, pedido do dono: "até ter o Haiku, respostas padrão para saber como está a voz"):**
+  `scripts/mandy_chat.py` responde sozinho a conversa casual: tudo bem?, teste de voz / fala alguma coisa (3 falas em
+  rodízio), piada (3), você é real?, de onde você é, que rede é essa, o que é cabala, te amo, legal/show, canta, token
+  favorito. Todas estão no `SAY` e gravadas nas duas vozes (inglês Brittney `bt1`, português Jessica `js2`), então tocam a
+  voz de verdade sem chave nenhuma na Vercel. Nova resposta = item em `GROUPS` + tradução em `SAY` + `mandy_tts.py en|pt`.
+- **Voz PT atual: Jessica** (`cgSgspJ2msm6clMCkdW9`, tag `js2`): gravada primeiro com a Raquel e convertida para o timbre da
+  Jessica (speech-to-speech), assim o sotaque é brasileiro. O manifesto `data/voice_lines.json` guarda os arquivos em
+  `[idioma]['files']`.
+- **Cérebro da Mandy (`api/mandy.js`, Claude Haiku):** só recebe o que o motor local não entendeu. Precisa de
+  `ANTHROPIC_API_KEY` na Vercel; sem ela, tudo continua local.
 - Ficam em inglês: a fala que o usuário digita, endereços, símbolos de tokens e as linhas de "log" do terminal.
 
 ### Fase H: tirar o que ainda é demonstração

@@ -3,7 +3,7 @@
 
 Uso:
   python3 scripts/mandy_tts.py en         grava as falas em inglês (voz da Brittney)
-  python3 scripts/mandy_tts.py pt         grava as falas em português (voz da Raquel, brasileira)
+  python3 scripts/mandy_tts.py pt         grava as falas em português (Jessica com pronúncia brasileira)
   python3 scripts/mandy_tts.py pt --dry   só mostra quantas falas e caracteres faltam
 
 As falas vêm de scripts/i18n/pt.py (SAY: chave = inglês, valor = português).
@@ -13,7 +13,7 @@ navegadores não toca a voz antiga. Saída em MP3 mono 24 kHz 48 kbps (mesmo for
 A chave fica em ELEVENLABS_API_KEY; no ambiente do Claude, o proxy injeta a chave sozinho.
 Manifesto: data/voice_lines.json (lido por scripts/i18n_site.py).
 """
-import json, os, subprocess, sys, urllib.request, urllib.error
+import json, os, subprocess, sys, urllib.request, urllib.error, uuid
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, 'scripts', 'i18n'))
@@ -24,9 +24,11 @@ VOICES = {
     # tag curta entra no nome do arquivo; trocar a voz = trocar a tag
     'en': dict(tag='bt1', name='Brittney', id='kPzsL2i3teMYv0FxEYQ6', model='eleven_multilingual_v2',
                settings=dict(stability=0.45, similarity_boost=0.8, style=0.15, use_speaker_boost=True)),
-    # PT: voz nativa brasileira (a Jessica, americana, às vezes soava portuguesa de Portugal). Sem language_code:
-    # o sotaque vem da própria voz. Pedido do dono: nunca português de Portugal.
-    'pt': dict(tag='rq1', name='Raquel', id='GDzHdQOi6jjf8zaXhCYD', model='eleven_multilingual_v2', lc=None,
+    # PT: Jessica (escolha do dono) com sotaque BRASILEIRO garantido: a fala é gravada primeiro pela Raquel (voz nativa
+    # brasileira, tag rq1) e convertida para o timbre da Jessica (speech-to-speech): a pronúncia vem da falante
+    # brasileira. Regra do dono: nunca português de Portugal.
+    'pt': dict(tag='js2', name='Jessica', id='cgSgspJ2msm6clMCkdW9', model='eleven_multilingual_v2', lc=None,
+               sts=dict(src_tag='rq1', src_id='GDzHdQOi6jjf8zaXhCYD', model='eleven_multilingual_sts_v2'),
                settings=dict(stability=0.5, similarity_boost=0.8, style=0.1, use_speaker_boost=True)),
 }
 
@@ -39,6 +41,34 @@ def vk(s):
     for i in range(0, len(b), 2):
         t = ((t ^ int.from_bytes(b[i:i + 2], 'little')) * 16777619) & 0xffffffff
     return '%08x' % t
+
+
+def _post(req, what):
+    try:
+        return urllib.request.urlopen(req, timeout=180).read()
+    except urllib.error.HTTPError as e:
+        raise SystemExit(f'erro {e.code} em {what}: {e.read()[:200]}')
+
+
+def tts(key, vid, model, lc, settings, text):
+    b = {'text': text, 'model_id': model, 'voice_settings': settings}
+    if lc:
+        b['language_code'] = lc
+    req = urllib.request.Request(f'https://api.elevenlabs.io/v1/text-to-speech/{vid}?output_format=mp3_44100_128',
+                                 data=json.dumps(b).encode(), headers={'xi-api-key': key, 'Content-Type': 'application/json'})
+    return _post(req, f'"{text[:50]}"')
+
+
+def speech_to_speech(key, vid, model, audio):
+    bd = uuid.uuid4().hex
+    vs = json.dumps(dict(stability=0.5, similarity_boost=0.9, style=0.0, use_speaker_boost=True))
+    body = (f'--{bd}\r\nContent-Disposition: form-data; name="model_id"\r\n\r\n{model}\r\n'
+            f'--{bd}\r\nContent-Disposition: form-data; name="voice_settings"\r\n\r\n{vs}\r\n'
+            f'--{bd}\r\nContent-Disposition: form-data; name="audio"; filename="a.mp3"\r\nContent-Type: audio/mpeg\r\n\r\n'
+            ).encode() + audio + f'\r\n--{bd}--\r\n'.encode()
+    req = urllib.request.Request(f'https://api.elevenlabs.io/v1/speech-to-speech/{vid}?output_format=mp3_44100_128',
+                                 data=body, headers={'xi-api-key': key, 'Content-Type': 'multipart/form-data; boundary=' + bd})
+    return _post(req, 'speech-to-speech')
 
 
 def lines(lang):
@@ -66,17 +96,13 @@ def main():
         return
     key = os.environ.get('ELEVENLABS_API_KEY', 'proxy-injected')
     for i, (text, rel) in enumerate(todo, 1):
-        b = {'text': text, 'model_id': v['model'], 'voice_settings': v['settings']}
-        lc = v.get('lc', lang)
-        if lc:
-            b['language_code'] = lc
-        body = json.dumps(b).encode()
-        req = urllib.request.Request(f'https://api.elevenlabs.io/v1/text-to-speech/{v["id"]}?output_format=mp3_44100_128',
-                                     data=body, headers={'xi-api-key': key, 'Content-Type': 'application/json'})
-        try:
-            raw = urllib.request.urlopen(req, timeout=120).read()
-        except urllib.error.HTTPError as e:
-            raise SystemExit(f'erro {e.code} em "{text[:50]}": {e.read()[:200]}')
+        sts = v.get('sts')
+        if sts:
+            src = os.path.join(ROOT, rel.replace('.' + v['tag'] + '.', '.' + sts['src_tag'] + '.'))
+            base = open(src, 'rb').read() if os.path.exists(src) else tts(key, sts['src_id'], v['model'], None, v['settings'], text)
+            raw = speech_to_speech(key, v['id'], sts['model'], base)
+        else:
+            raw = tts(key, v['id'], v['model'], v.get('lc', lang), v['settings'], text)
         dst = os.path.join(ROOT, rel)
         subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', '-', '-ac', '1', '-ar', '24000', '-b:a', '48k', dst],
                        input=raw, check=True)

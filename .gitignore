@@ -5,3 +5,4 @@ scripts/pipeline/raw/
 scripts/pipeline/*.json
 .DS_Store
 .vercel
+node_modules/
