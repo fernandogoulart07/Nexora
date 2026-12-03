@@ -115,8 +115,17 @@
 
 ### Fase D5: rádio (feito em 01/12/2026; menu e favoritas em 03/12/2026)
 - [x] Widget "‹ RADIO · ESTAÇÃO ›" na barra de cima (no celular vira uma faixa abaixo do menu). Estações geradas ao vivo pelo navegador, sem arquivos e sem direitos autorais. Código: `scripts/radio.py`.
-- [x] **16 estações:** NEXORA FM (a original), LO-FI BEATS, SYNTHWAVE, DEEP AMBIENT, BOOM BAP (as 5 favoritas de fábrica) +
-  CHILLHOP, JAZZ LOUNGE, DEEP HOUSE, TECHNO, DRUM & BASS, TRAP, CITY POP, DOWNTEMPO, RETRO 8-BIT, SPACE DRIFT e **NU METAL** (pedido do dono).
+- [x] **17 estações:** NEXORA FM (a original), LO-FI BEATS, SYNTHWAVE, DEEP AMBIENT, BOOM BAP, CHILLHOP, JAZZ LOUNGE, DEEP HOUSE,
+  TECHNO, DRUM & BASS, TRAP, CITY POP, DOWNTEMPO, RETRO 8-BIT, SPACE DRIFT, **NU METAL** e **AKU AKU BEAT** (pedidos do dono).
+  - **Favoritas de fábrica:** as 5 originais + DEEP HOUSE, TECHNO, NU METAL e AKU AKU BEAT. Quem já tinha favoritas salvas
+    ganha essas 4 uma vez (`nx_rfv=2`).
+  - **NU METAL:** guitarra com distorção de verdade (WaveShaper → corte de graves → "caixa" com lowpass e médio cavado; `nxTone`
+    aceita `o.out` para mandar o som ao pedal), riffs A/B em afinação drop D com notas da escala frígia, música de 16 compassos:
+    riff + harmonia sombria (1–8), solo distorcido com eco (9–15, com segunda voz em 13–15), quebra com acordes longos (16) e scratch.
+  - **AKU AKU BEAT:** música **original** no clima das fases tribais/ilha do Crash Bandicoot Warped (marimba, bongôs, chocalho,
+    baixo funkeado, metais curtos, assobio na melodia). Não copia a melodia do jogo (direitos autorais). O nome usa um personagem
+    da franquia; se um dia for problema, trocar o nome (ex.: "TIKI BEAT").
+  - Volumes medidos e equilibrados (RMS ~0,02–0,05; NU METAL um pouco acima, de propósito).
 - [x] **Setinhas ‹ › = só as favoritas** (sem nenhuma favorita, passam por todas). Tocar no **nome da estação** abre o menu com
   todas: tocar uma estação, ★ favoritar / ☆ desfavoritar, BPM de cada uma, equalizador animado na que está tocando.
   Favoritas e estação atual ficam guardadas no navegador (`nx_rfav` pelos nomes, `nx_radio`). Fecha com ✕, ESC ou clique fora.
