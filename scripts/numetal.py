@@ -48,6 +48,14 @@ metal:{gtr(m,l,ac,t,e,g,S,D,v){const pm=ac===2,dur=pm?Math.min(.13,l*e*.9):Math.
  lead(m,dur,t,g,S){nmLead(m,dur,t,.012*g,S.dist||26)},
  pad(N,dur,t,g,a){nxChord(N,t,dur,.0098*g,"sawtooth",{a,sus:1,lp:1300,rv:1})},
  kick:(t,q)=>NXD.kick(t,.26*q),snare:(t,q)=>NXD.snare(t,.15*q),hat:(t,q)=>NXD.hat(t,.016*q),ride:(t,q)=>nxNoise(t,.3,.026*q,"highpass",6200,.6,{rv:1}),crash:(t,q)=>nxNoise(t,1.4,.045*q,"highpass",4500,.4,{rv:1}),scratch:(t,q)=>{nxNoise(t,.12,.06*q,"bandpass",900,4);nxNoise(t+.1,.1,.05*q,"bandpass",1700,4)}},
+ind:{gtr(m,l,ac,t,e,g,S,D,v){const pm=ac===2,dur=pm?Math.min(.1,l*e*.8):Math.max(.08,l*e*.92),su=l>=4&&!pm?1:0,dd=su?dur-.3:dur;g*=pm?.15:.18;nxTone("square",nxF(m),t,dd,g,{out:D,a:.002,sus:su,lp:pm?500:1600});nxTone("square",nxF(m+12)*1.01,t,dd,g*.6,{out:D,a:.002,sus:su,lp:pm?500:2200});ac===3&&nxTone("square",nxF(m+36),t,.25,g*.25,{out:D,to:nxF(m+24),tt:.25});S.bassFollow!==false&&nxTone("sine",nxF(m-12),t,dd,.12*v,{a:.003,sus:su})},
+ lead(m,dur,t,g){nxTone("sawtooth",nxF(m),t,Math.max(.12,dur),.032*g,{lp:3200,lp2:380,q:14,a:.004,dl:1});nxTone("square",nxF(m-12),t,Math.max(.12,dur),.008*g,{lp:900})},
+ pad(N,dur,t,g,a){nxChord(N,t,dur,.011*g,"sine",{a,sus:1,rv:1});nxChord(N.map(x=>x+12),t,dur,.0045*g,"triangle",{a:a*1.5,sus:1,lp:2400,rv:1})},
+ kick:(t,q)=>{nxTone("triangle",170,t,.28,.34*q,{to:38,tt:.09,a:.001});nxNoise(t,.025,.09*q,"highpass",2500,.7)},snare:(t,q)=>{nxNoise(t,.16,.13*q,"bandpass",3300,2.5,{rv:1});nxTone("square",360,t,.06,.03*q,{to:180,tt:.06,lp:2500})},hat:(t,q)=>nxNoise(t,.025,.03*q,"highpass",9500,.8),ride:(t,q)=>{nxTone("square",1230,t,.09,.008*q,{lp:6000});nxTone("square",1780,t,.07,.006*q,{lp:6000})},crash:(t,q)=>{nxNoise(t,1.2,.05*q,"highpass",3000,.5,{rv:1});nxTone("sawtooth",80,t,.8,.04*q,{to:40,tt:.8,lp:600})},scratch:(t,q)=>nxTone("sawtooth",320,t,.22,.035*q,{to:1500,tt:.2,lp:3500})},
+orq:{gtr(m,l,ac,t,e,g,S,D,v){const pm=ac===2,dur=pm?Math.min(.14,l*e*.9):Math.max(.12,l*e*.95),su=l>=4&&!pm?1:0,a=pm?.006:.03;g*=pm?.05:.045;[0,7,12].forEach((x,i)=>{nxTone("sawtooth",nxF(m+x+12),t,dur,g*(i?.7:1),{lp:pm?900:1700,a,sus:su,rv:1});nxTone("sawtooth",nxF(m+x+12)*1.005,t,dur,g*(i?.6:.8),{lp:pm?900:1700,a,sus:su})});S.bassFollow!==false&&nxTone("sawtooth",nxF(m),t,dur,.05*v,{lp:420,a,sus:su});ac===3&&nxTone("sine",nxF(m+36),t,.5,g*1.4,{to:nxF(m+38),tt:.4,rv:1})},
+ lead(m,dur,t,g){const d=Math.min(1.6,Math.max(.5,dur*2.2));nxTone("triangle",nxF(m),t,d,.05*g,{a:.002,rv:1});nxTone("sine",nxF(m+12),t,d*.6,.014*g,{a:.002});nxTone("sine",nxF(m+19),t,d*.35,.005*g,{a:.002})},
+ pad(N,dur,t,g,a){nxChord(N,t,dur,.0075*g,"sawtooth",{a:Math.max(a,.18),sus:1,lp:1900,rv:1});nxChord(N.map(x=>x+.08),t,dur,.0065*g,"sawtooth",{a:Math.max(a,.22),sus:1,lp:1700})},
+ kick:(t,q)=>{nxTone("sine",95,t,.7,.25*q,{to:48,tt:.45,a:.002,rv:1});nxNoise(t,.12,.06*q,"lowpass",320,.7,{rv:1})},snare:(t,q)=>{nxNoise(t,.22,.11*q,"bandpass",2300,.8,{rv:1});nxTone("triangle",210,t,.12,.05*q,{rv:1})},hat:(t,q)=>nxNoise(t,.06,.014*q,"bandpass",6200,2),ride:(t,q)=>{nxTone("sine",2650,t,.9,.006*q,{rv:1});nxTone("sine",3970,t,.6,.003*q)},crash:(t,q)=>{nxNoise(t,2.2,.045*q,"highpass",5200,.3,{rv:1});nxTone("sine",62,t,1.4,.15*q,{to:55,tt:1.4,rv:1})},scratch:(t,q)=>nxChord([50,57,62],t,.28,.022*q,"sawtooth",{lp:1600,a:.015,rv:1})},
 k1:{tr:-3,gtr(m,l,ac,t,e,g,S,D,v){nmGtr(m,l,ac,t,e,g,S,v,nmA("k1"),{})},lead(m,dur,t,g,S){nmLead(m,dur,t,.011*g,S.dist||26);nmLead(m+12,dur,t,.004*g,S.dist||26)},pad(N,dur,t,g,a){nxChord(N,t,dur,.009*g,"sawtooth",{a,sus:1,lp:1200,rv:1})},
  kick:(t,q)=>{NXD.kick(t,.24*q);nxNoise(t,.015,.05*q,"highpass",4000,.7)},snare:(t,q)=>{NXD.snare(t,.16*q);nxTone("triangle",240,t,.08,.04*q)},hat:(t,q)=>NXD.hat(t,.016*q),ride:(t,q)=>nxNoise(t,.3,.024*q,"highpass",6500,.6,{rv:1}),crash:(t,q)=>nxNoise(t,1.5,.045*q,"highpass",4300,.4,{rv:1}),scratch:(t,q)=>{nxNoise(t,.1,.06*q,"bandpass",1000,5);nxNoise(t+.09,.12,.05*q,"bandpass",2000,5)}},
 k2:{tr:0,gtr(m,l,ac,t,e,g,S,D,v){nmGtr(m,l,ac,t,e,g,S,v,nmA("k2"),{bass:"square"})},lead(m,dur,t,g,S){nmLead(m,dur,t,.012*g,(S.dist||26)*.8)},pad(N,dur,t,g,a){nxChord(N,t,dur,.008*g,"sawtooth",{a,sus:1,lp:1000,rv:1})},
@@ -58,7 +66,7 @@ k3:{tr:-3,bar(t,e){nxNoise(t,e*16,.006,"bandpass",420,.5,{rv:1})},gtr(m,l,ac,t,e
 k4:{tr:-2,gtr(m,l,ac,t,e,g,S,D,v){nmGtr(m,l,ac,t,e,g,S,v,nmA("k4"),{oct:1,fb:1,wah:1,pmlp:380})},lead(m,dur,t,g,S){nmLead(m,dur,t,.012*g,S.dist||26,.5)},pad(N,dur,t,g,a){nxChord(N,t,dur,.0085*g,"sawtooth",{a,sus:1,lp:1500,rv:1})},
  kick:(t,q)=>NXD.kick(t,.25*q),snare:(t,q)=>NXD.snare(t,.15*q),hat:(t,q)=>NXD.hat(t,.016*q),ride:(t,q)=>NXD.ohat(t,.02*q),crash:(t,q)=>nxNoise(t,1.6,.048*q,"highpass",4200,.4,{rv:1}),scratch:(t,q)=>{nxNoise(t,.12,.06*q,"bandpass",900,4);nxNoise(t+.1,.1,.05*q,"bandpass",1700,4)}}
 };
-function nmStep(S,s,t){const n=S.bars&&S.bars.length;if(!n)return;const B=S.bars[(s>>4)%n],b=s%16,e=60/(S.bpm||100)/4,V=S.vol||{},M=S.mute||{},on=k=>!M[k]&&(V[k]==null?1:V[k])>0,v=k=>V[k]==null?1:+V[k],K=NMK[S.kit]||NMK.metal,D=nmDist(S.dist||26),at=k=>B[k]&&B[k][b];
+function nmStep(S,s,t){const n=S.bars&&S.bars.length;if(!n)return;const B=S.bars[(s>>4)%n],b=s%16,e=60/(S.bpm||100)/4,V=S.vol||{},M=S.mute||{},on=k=>!M[k]&&(V[k]==null?1:V[k])>0,v=k=>V[k]==null?1:+V[k],K=NMK[S.kit]||NMK.metal,D=S.kit==="ind"?nmDist(55,.058):nmDist(S.dist||26),at=k=>B[k]&&B[k][b];
 const tr=K.tr||0;b===0&&K.bar&&K.bar(t,e);let c=at("gtr");c&&on("gtr")&&K.gtr(c[0]+tr,c[1],c[2],t,e,v("gtr"),S,D,v("gtr"));
 c=at("lead");if(c&&on("lead")){const[m0,l,h]=c,m=m0+tr,dur=Math.max(.14,l*e*.95),g=v("lead");K.lead(m,dur,t,g,S);h&&K.lead(m+3,dur,t,g*.55,S)}
 c=at("pad");if(c&&on("pad")){const[m,l,ch]=c,CH={menor:[0,3,7],sombrio:[0,7,13],power:[0,7,12],maior:[0,4,7],sus2:[0,2,7]},I=CH[NMCH[ch|0]]||CH[S.padChord]||CH.sombrio,dur=Math.max(.3,l*e);K.pad(I.map(x=>m+tr+x),dur,t,v("pad"),Math.max(.005,Math.min(S.padAtk==null?.25:+S.padAtk,dur*.5)))}
@@ -266,19 +274,19 @@ MELODY = ([_mel_long((0, 74, 6), (6, 72, 2), (8, 74, 8)), _mel_long((0, 77, 6), 
 
 
 def final_song():
-    """A música escolhida pelo dono (data/numetal_song.json) com a melodia constante."""
+    """A música escolhida pelo dono (data/numetal_song.json, versão INDUSTRIAL): é a que toca na estação NU METAL do site."""
     here = os.path.dirname(os.path.abspath(__file__))
     with open(os.path.join(here, '..', 'data', 'numetal_song.json')) as f:
-        s = json.load(f)
-    for i, B in enumerate(s['bars']):
-        B['lead'] = [None if c is None else [c[0], c[1], 1 if 12 <= i <= 14 else 0] for c in MELODY[i % 16]]
-        B['uom'] = [None] * 16
-    s['name'] = 'NU METAL (final)'
-    s['kit'] = 'k1'
-    return s
+        return json.load(f)
+
+
+def song_json():
+    return json.dumps(final_song(), separators=(',', ':'))
 
 
 KITS = {
+    'ind': ('INDUSTRIAL', 'guitarra sintética cortante, solo ácido (303), coro gelado e bateria de metal batido (escolhida pelo dono)'),
+    'orq': ('ORQUESTRAL', 'cordas em staccato, contrabaixo, piano, naipe de cordas, tímpanos, taikô e triângulo'),
     'k1': ('RETIFICADOR', 'afinação em Si (bem grave), ganho alto com médios cavados, duas guitarras (esquerda e direita), solo com oitava acima'),
     'k2': ('BARRIL', 'fuzz mais sujo em Ré, percussão de barril de metal na caixa e no prato, bumbo duplo nos golpes fortes'),
     'k3': ('SAMPLER', 'guitarra com gate picotado e trítono dissonante, solo com modulador em anel, ruído de fundo e scratch de DJ'),

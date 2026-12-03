@@ -4,7 +4,7 @@
 > Este arquivo é o `CLAUDE.md` do repositório e é lido automaticamente no início de cada sessão.
 > Ele está no `.vercelignore` e não fica público no site.
 > O dono do projeto fala português: responda sempre em português.
-> Última atualização: 03/12/2026 (banco de falas da Mandy, voz sem API, pente fino)
+> Última atualização: 03/12/2026 (NU METAL STUDIO, NU METAL final, estações ORCHESTRAL e NY)
 >
 > **DECISÃO DO DONO (01/12/2026): BNB Chain está FORA do projeto.** Não usar BNB/BSC em nada: sem wallets, tokens, cabalas, RPCs ou análises da BNB.
 > **Foco: rede Elysium**, depois as outras EVM (Robinhood, Base, Ethereum). Solana fica para depois.
@@ -115,7 +115,7 @@
 
 ### Fase D5: rádio (feito em 01/12/2026; menu e favoritas em 03/12/2026)
 - [x] Widget "‹ RADIO · ESTAÇÃO ›" na barra de cima (no celular vira uma faixa abaixo do menu). Estações geradas ao vivo pelo navegador, sem arquivos e sem direitos autorais. Código: `scripts/radio.py`.
-- [x] **17 estações:** NEXORA FM (a original), LO-FI BEATS, SYNTHWAVE, DEEP AMBIENT, BOOM BAP, CHILLHOP, JAZZ LOUNGE, DEEP HOUSE,
+- [x] **19 estações** (17 + ORCHESTRAL e NY, ver abaixo): NEXORA FM (a original), LO-FI BEATS, SYNTHWAVE, DEEP AMBIENT, BOOM BAP, CHILLHOP, JAZZ LOUNGE, DEEP HOUSE,
   TECHNO, DRUM & BASS, TRAP, CITY POP, DOWNTEMPO, RETRO 8-BIT, SPACE DRIFT, **NU METAL** e **AKU AKU BEAT** (pedidos do dono).
   - **Favoritas de fábrica:** as 5 originais + DEEP HOUSE, TECHNO, NU METAL e AKU AKU BEAT. Quem já tinha favoritas salvas
     ganha essas 4 uma vez (`nx_rfv=2`).
@@ -129,6 +129,18 @@
 - [x] **Setinhas ‹ › = só as favoritas** (sem nenhuma favorita, passam por todas). Tocar no **nome da estação** abre o menu com
   todas: tocar uma estação, ★ favoritar / ☆ desfavoritar, BPM de cada uma, equalizador animado na que está tocando.
   Favoritas e estação atual ficam guardadas no navegador (`nx_rfav` pelos nomes, `nx_radio`). Fecha com ✕, ESC ou clique fora.
+- **NU METAL STUDIO (03/12/2026)** — `scripts/studio.py` gera a página do estúdio (grade de 16 passos, compassos, notas, 8 variações de
+  guitarra, versões de timbre). **Fica fora do site** (pedido do dono: "quero aqui no chat"): é publicada como artifact privado no
+  chat (https://claude.ai/artifact/Gc98ZArw6BrdhyxHtLWyjW). O dono copia o código `NXNM1:...` (base64 do JSON) e cola no chat.
+  - Motor compartilhado: `scripts/numetal.py` (`NM_JS`: `nmStep`, kits de timbre `NMK` = metal, ind, orq, k1–k4).
+  - A estação **NU METAL do site toca `data/numetal_song.json`** = a música escolhida pelo dono (versão **INDUSTRIAL**, kit `ind`,
+    100 BPM, swing 1,09). Para trocar: decodificar o código novo para esse arquivo e rodar o build.
+- **ORCHESTRAL** (PT: ORQUESTRAL) e **NY** (03/12/2026, pedidos do dono): estações compostas do zero, originais.
+  - ORCHESTRAL: 84 BPM, Ré menor, 16 compassos (cordas em ostinato, contrabaixo, coro, trompas, tímpanos, taikô, melodia de violinos
+    a partir do compasso 9, dobrada uma oitava abaixo no 13).
+  - NY: rap de Nova York no clima dos jogos de luta de rap dos anos 2000 (90 BPM, swing 1,16): piano sombrio dissonante, baixo grave,
+    bateria boom bap pesada, orquestra hit e scratch a cada 4 compassos. Não copia nenhuma música.
+  - As duas entram nas favoritas de fábrica (quem já tinha favoritas ganha as duas uma vez, `nx_rfv=3`).
 - Nova estação = item em `NXR.st.push(...)` (`n` nome, `e` segundos por semicolcheia = 60/BPM/4, `sw` swing, `f(passo, tempo)`
   usando `nxTone`/`nxNoise`/`nxChord`/`NXD`). A Fase J (tela estilo Def Jam) pode partir desse menu.
 

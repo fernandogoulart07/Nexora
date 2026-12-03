@@ -190,6 +190,7 @@ SAY = {
 UI = {
     # menu de estações do rádio (scripts/radio.py)
     "RADIO STATIONS": "ESTAÇÕES DE RÁDIO",
+    "ORCHESTRAL": "ORQUESTRAL",
     "Tap a station to play it. Starred stations show up on the arrows.": "Toque numa estação para tocar. As estações com estrela aparecem nas setinhas.",
     "ORIGINAL": "ORIGINAL",
     "@title:All stations": "Todas as estações",
