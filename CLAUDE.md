@@ -4,7 +4,7 @@
 > Este arquivo é o `CLAUDE.md` do repositório e é lido automaticamente no início de cada sessão.
 > Ele está no `.vercelignore` e não fica público no site.
 > O dono do projeto fala português: responda sempre em português.
-> Última atualização: 03/12/2026 (NU METAL removido; nova estação METAL no estilo dos games antigos; ORCHESTRAL e NY)
+> Última atualização: 04/12/2026 (novo fundo do site: PALCO, escolhido no editor de fundos; só no link de teste)
 >
 > **DECISÃO DO DONO (01/12/2026): BNB Chain está FORA do projeto.** Não usar BNB/BSC em nada: sem wallets, tokens, cabalas, RPCs ou análises da BNB.
 > **Foco: rede Elysium**, depois as outras EVM (Robinhood, Base, Ethereum). Solana fica para depois.
@@ -277,6 +277,26 @@ Pedido do dono: a Mandy vai virar animações curtas em loop (~6 s). O site já 
   `$TOKEN` nunca é traduzido). Frase com "Rótulo: frase" traduz também o pedaço depois dos dois pontos.
 - Ficam em inglês: a fala que o usuário digita, endereços, símbolos de tokens e as linhas de "log" do terminal.
 
+### Fase O: fundo do site escolhido no editor (04/12/2026, pedido do dono)
+Pedido: novas opções de fundo, só amostras, com um jeito intuitivo de editar. A intro e o fundo do terminal da Mandy **não mudam**.
+- **Editor de fundos:** artifact "Fundos NEXORA" no chat (código em `scripts/bg_studio.html`). 8 cenas (PALCO, SALÃO, CIDADE,
+  OBSERVATÓRIO, AURORA…), cada uma com cores, luz, neblina, estrelas, luz na Mandy, velocidade, vinheta, granulado e opções
+  próprias, com a interface real do site por cima (captura) para ver como fica. "Copiar código" gera um texto `NXBG1:` + JSON em base64.
+- **Como aplicar um código que o dono colar:** decodificar o base64 para `data/site_bg.json`, rodar o build, conferir e publicar
+  primeiro no link de teste (`mandy-video`); `main` só com autorização.
+- **Escolhido: PALCO** (holofote em cima da Mandy, anéis no chão, horizonte e grade em perspectiva). Config em `data/site_bg.json`.
+- Código: `scripts/bgstage.py` (aplicado por último pelo `build_site.py`). Sem `data/site_bg.json`, volta o salão antigo.
+  - Desenha na hora no tamanho real da tela: `#P1` = céu/chão/grade (mexe com o mouse como o cenário antigo; `#P2`/`#P3` ficam
+    vazios só porque o código de paralaxe procura os três); `#nxstg` = holofote, anéis, luz e sombra presos aos pés da Mandy
+    (medidos na tela; escala = altura da Mandy / 353). Redesenha ao redimensionar e quando a Mandy liga/desliga (ela muda de tamanho).
+  - Sem o canvas de poeira (`#dust`) e sem o `#grade`; vinheta e granulado com os valores do editor; a poça de luz e a sombra
+    do `polish.py` dão lugar às da cena. 2 animações só de transform/opacity, paradas no modo lite e com "reduzir movimento".
+  - Celular (≤ 860 px): só céu, chão e grade (a Mandy não aparece no celular).
+  - Medido (computador, 1440×900, FX HIGH): processador com a página parada ~365 → ~235 ms a cada 5 s (cerca de 35% a menos).
+- Só PALCO foi levado ao site. Se o dono escolher outra cena, portar o desenho dela de `scripts/bg_studio.html` (objeto `S`)
+  para o `bgstage.py` (hoje ele recusa no build qualquer cena que não seja PALCO).
+- [ ] Publicar no `main` (aguardando autorização do dono).
+
 ### Fase H: tirar o que ainda é demonstração
 - [ ] Gráfico **Accumulation Timeline** (barras aleatórias) → acumulação real por dia
 - [ ] Linhas pequenas de histórico (aleatórias) → histórico real
@@ -369,6 +389,7 @@ data/                                     → listas geradas pela análise (não
 scripts/pipeline/                         → análise on-chain usada para achar as wallets
 scripts/build_site.py                     → injeta data/nexora_wallets.json no index.html (rótulo da rede: NEXORA_CHAIN_LABEL; relógio = hora do snapshot, `generated_at` do holdings, ou NEXORA_NOW)
 scripts/polish.py, perf.py, galaxy.py…    → ajustes aplicados pelo build_site.py (polimento visual, desempenho, galáxia, Mandy, rádio)
+scripts/bgstage.py, bg_studio.html        → fundo do site (cena escolhida, data/site_bg.json) e o editor de fundos (Fase O)
 scripts/base_index.html                   → index.html original da v0.5.2 (base de todo build: build_site.py base_index.html index.html)
 scripts/mandy_loops.py, mandy_video.py    → Mandy em vídeo: conversor dos loops e tocador do site (Fase M)
 CLAUDE.md                                 → este arquivo
