@@ -1,0 +1,7 @@
+cap/
+mandy/
+prev/
+out/
+audio/mix_*
+audio/raw_*
+__pycache__/

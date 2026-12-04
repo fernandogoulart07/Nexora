@@ -4,7 +4,7 @@
 > Este arquivo é o `CLAUDE.md` do repositório e é lido automaticamente no início de cada sessão.
 > Ele está no `.vercelignore` e não fica público no site.
 > O dono do projeto fala português: responda sempre em português.
-> Última atualização: 04/12/2026 (fundo PALCO e animação Portal na troca de idioma; os dois só no link de teste)
+> Última atualização: 04/12/2026 (fundo PALCO e animação Portal só no link de teste; vídeos BasedBot/Altcoinist prontos, botão Trade esperando os links de indicação)
 >
 > **DECISÃO DO DONO (01/12/2026): BNB Chain está FORA do projeto.** Não usar BNB/BSC em nada: sem wallets, tokens, cabalas, RPCs ou análises da BNB.
 > **Foco: rede Elysium**, depois as outras EVM (Robinhood, Base, Ethereum). Solana fica para depois.
@@ -311,6 +311,22 @@ e vídeos que ele usa ficaram só no artifact). O dono escolheu **Portal, veloci
 - Código: `scripts/lang_portal.py` (aplicado logo depois do `i18n_site.py`); ele também expõe `M`, `GL` e `LOOK` no `window.nxMV`.
 - [ ] Publicar no `main` (aguardando autorização do dono).
 
+### Fase Q: indicação no BasedBot e no Altcoinist (04/12/2026, pedido do dono)
+Pedido: ganhar a **comissão de indicação** (sem cobrar taxa própria). Cada botão abre o bot do Telegram **já no token** e
+**sempre com o código de indicação do dono**:
+- quem ainda não tem conta se cadastra com o código do dono;
+- quem já tem conta com outro código cai direto no token, e a indicação não conta.
+- **Vídeos promocionais** (prontos, em inglês, voz Brittney, música original): `NEXORA_x_basedbot.mp4` e `NEXORA_x_altcoinist.mp4`, 1920×1080, ~36 s.
+  - Mostram: site → token → TRADE → "Trade on BasedBot/Altcoinist" → bot no token → compra em um toque → Mandy com NEXORA × logo do bot.
+  - A tela do bot é uma simulação estilizada (marcada "ILLUSTRATIVE SIMULATION").
+  - Código e como gerar de novo: `scripts/promo/` (README lá dentro). Os MP4 não ficam no repositório.
+- [ ] **Botão TRADE no site** (só no link de teste primeiro): ao lado do DEXSCREENER na visão do token, um menu com:
+  - "Trade on BasedBot" e "Trade on Altcoinist" (estilo da lista de bots do DexScreener; mesmo visual do vídeo);
+  - nas wallets: abre o bot com o código e copia o endereço;
+  - verificação no build: nenhum link sai sem o código.
+  - **Falta o dono mandar:** o link "Shill" do BasedBot (formato `telegram.me/based_eth_bot?start=r_<código>_b_<token>`) e um link de token do Altcoinist (`@altcoinist_trenchbot`) com o código dele.
+- Dados: BasedBot paga ~25% das taxas dos indicados (uma fonte fala em até 40%) e suporta HyperEVM. **Suporte à Elysium não confirmado** nos dois bots: testar com um CA da Elysium antes de publicar.
+
 ### Fase H: tirar o que ainda é demonstração
 - [ ] Gráfico **Accumulation Timeline** (barras aleatórias) → acumulação real por dia
 - [ ] Linhas pequenas de histórico (aleatórias) → histórico real
@@ -405,6 +421,7 @@ scripts/build_site.py                     → injeta data/nexora_wallets.json no
 scripts/polish.py, perf.py, galaxy.py…    → ajustes aplicados pelo build_site.py (polimento visual, desempenho, galáxia, Mandy, rádio)
 scripts/bgstage.py, bg_studio.html        → fundo do site (cena escolhida, data/site_bg.json) e o editor de fundos (Fase O)
 scripts/lang_portal.py, lang_proto.html   → animação Portal ao trocar de idioma e o protótipo das 5 opções (Fase P)
+scripts/promo/                            → vídeos promocionais NEXORA × BasedBot / Altcoinist (Fase Q)
 scripts/base_index.html                   → index.html original da v0.5.2 (base de todo build: build_site.py base_index.html index.html)
 scripts/mandy_loops.py, mandy_video.py    → Mandy em vídeo: conversor dos loops e tocador do site (Fase M)
 CLAUDE.md                                 → este arquivo
