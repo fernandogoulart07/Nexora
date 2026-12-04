@@ -4,7 +4,7 @@
 > Este arquivo é o `CLAUDE.md` do repositório e é lido automaticamente no início de cada sessão.
 > Ele está no `.vercelignore` e não fica público no site.
 > O dono do projeto fala português: responda sempre em português.
-> Última atualização: 04/12/2026 (novo fundo do site: PALCO, escolhido no editor de fundos; só no link de teste)
+> Última atualização: 04/12/2026 (fundo PALCO e animação Portal na troca de idioma; os dois só no link de teste)
 >
 > **DECISÃO DO DONO (01/12/2026): BNB Chain está FORA do projeto.** Não usar BNB/BSC em nada: sem wallets, tokens, cabalas, RPCs ou análises da BNB.
 > **Foco: rede Elysium**, depois as outras EVM (Robinhood, Base, Ethereum). Solana fica para depois.
@@ -297,6 +297,20 @@ Pedido: novas opções de fundo, só amostras, com um jeito intuitivo de editar.
   para o `bgstage.py` (hoje ele recusa no build qualquer cena que não seja PALCO).
 - [ ] Publicar no `main` (aguardando autorização do dono).
 
+### Fase P: animação ao trocar de idioma — PORTAL (04/12/2026, pedido do dono)
+Pedido: "ao alterar um idioma, crie uma animação mais legal, algo com a animação 1 da Mandy (repouso)". Foram feitos 5 protótipos
+(Holograma, Varredura, Portal, Cartão, Palco) num artifact no chat; código do protótipo em `scripts/lang_proto.html` (as imagens
+e vídeos que ele usa ficaram só no artifact). O dono escolheu **Portal, velocidade 1×** (código `NXLG1:` = {"a":"portal","spd":1}).
+- Como funciona (~3,1 s): o globo sai do botão de idioma (`#nxlang`), abre no meio da tela com a Mandy dentro (vídeo de repouso
+  do busto, mesmo shader do `mandy_video.py`), o nome do idioma se decodifica, gira num clarão, o site troca de idioma e o globo
+  volta para o botão. A Mandy confirma falando no idioma novo (se a voz estiver ligada). Sons: swoosh, chime, swoosh (efeitos do site).
+- O idioma só troca depois que o pacote do idioma chegou; se demorar, o globo espera no meio (desiste em 9 s e o site fica como estava).
+- Sem vídeo (GPU por software, modo lite, sem codec, sem WebGL): a Mandy aparece como imagem parada (`assets/mt/b07.*.webp`).
+- "Reduzir movimento" no sistema: continua a transição antiga (HUD "Loading language" do `i18n_site.py`).
+- Clique na tela depois da troca encerra a animação na hora. O vídeo começa a carregar quando o menu de idiomas abre.
+- Código: `scripts/lang_portal.py` (aplicado logo depois do `i18n_site.py`); ele também expõe `M`, `GL` e `LOOK` no `window.nxMV`.
+- [ ] Publicar no `main` (aguardando autorização do dono).
+
 ### Fase H: tirar o que ainda é demonstração
 - [ ] Gráfico **Accumulation Timeline** (barras aleatórias) → acumulação real por dia
 - [ ] Linhas pequenas de histórico (aleatórias) → histórico real
@@ -390,6 +404,7 @@ scripts/pipeline/                         → análise on-chain usada para achar
 scripts/build_site.py                     → injeta data/nexora_wallets.json no index.html (rótulo da rede: NEXORA_CHAIN_LABEL; relógio = hora do snapshot, `generated_at` do holdings, ou NEXORA_NOW)
 scripts/polish.py, perf.py, galaxy.py…    → ajustes aplicados pelo build_site.py (polimento visual, desempenho, galáxia, Mandy, rádio)
 scripts/bgstage.py, bg_studio.html        → fundo do site (cena escolhida, data/site_bg.json) e o editor de fundos (Fase O)
+scripts/lang_portal.py, lang_proto.html   → animação Portal ao trocar de idioma e o protótipo das 5 opções (Fase P)
 scripts/base_index.html                   → index.html original da v0.5.2 (base de todo build: build_site.py base_index.html index.html)
 scripts/mandy_loops.py, mandy_video.py    → Mandy em vídeo: conversor dos loops e tocador do site (Fase M)
 CLAUDE.md                                 → este arquivo

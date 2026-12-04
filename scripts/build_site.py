@@ -240,6 +240,8 @@ mandy_ai.export(ee,te,ne)  # dados compactos para o cérebro da Mandy no servido
 s=mandy_ai.apply(s)  # Mandy conversa: motor local primeiro, IA (/api/mandy) só no que ele não entender
 import i18n_site
 s=i18n_site.apply(s)  # idiomas: seletor no topo, tradução e voz por idioma (Fase N)
+import lang_portal
+s=lang_portal.apply(s)  # troca de idioma com a animação Portal (Fase P)
 import limits
 s=limits.apply(s)  # limite provisório: 100 perguntas/hora, contador zerado
 import bgstage
