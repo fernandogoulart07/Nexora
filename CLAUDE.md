@@ -354,8 +354,10 @@ detalhado no roadmap". O dono aprovou a simulação ("pode ser assim mesmo").
     não for do x.com/twitter.com.
 - Testado numa cópia com dados fictícios: 10 tamanhos de tela (1920×1080 até 320×568), inglês e português, cópia real para a
   área de transferência, setas do teclado; 0 erros e 0 requisições externas.
-- [ ] **Falta o dono mandar:** link do X, link da página do token na Pons, CA e ticker. Depois: preencher `TOKEN`, rodar o
-  build, conferir e publicar no link de teste.
+- [x] **X da NEXORA: @nexora_Pons** (https://x.com/nexora_Pons, enviado pelo dono em 07/12/2026). Já está na faixa, que por
+  enquanto mostra só o botão do X. Serve também para as legendas dos vídeos.
+- [ ] **Falta o dono mandar:** link da página do token na Pons, CA e ticker. Depois: preencher `TOKEN`, rodar o build,
+  conferir e publicar no link de teste.
 - [ ] Quando o token estiver no ar, atualizar a resposta da Mandy "NEXORA is coming soon on Pons" para apontar a faixa.
 - **Desfazer:** apagar as 2 linhas `import token_bar` / `s=token_bar.apply(s)` do `build_site.py` e rodar o build.
 - `main` só com autorização do dono.

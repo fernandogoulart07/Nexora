@@ -17,7 +17,7 @@ MARK = '/*nx-tokbar*/'
 # Preencha com os dados reais do dono. Nunca coloque aqui chave, seed phrase ou dado privado.
 TOKEN = {
     'ca': '',      # contrato do token, endereço completo (ex.: 0x + 40 caracteres)
-    'x': '',       # link do perfil da NEXORA no X (https://x.com/...)
+    'x': 'https://x.com/nexora_Pons',  # perfil da NEXORA no X (@nexora_Pons, enviado pelo dono em 07/12/2026)
     'pons': '',    # link da página do token na Pons (https://...)
     'ticker': '',  # ticker sem o $, para a seção do roadmap (próxima fase)
 }
