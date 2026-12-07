@@ -4,7 +4,7 @@
 > Este arquivo é o `CLAUDE.md` do repositório e é lido automaticamente no início de cada sessão.
 > Ele está no `.vercelignore` e não fica público no site.
 > O dono do projeto fala português: responda sempre em português.
-> Última atualização: 07/12/2026 (bolhas de vidro do Bubble Lab no gráfico, só no link de teste; antes: fundo PALCO e animação Portal só no link de teste; vídeos BasedBot/Altcoinist prontos, botão Trade esperando os links de indicação)
+> Última atualização: 07/12/2026 (faixa do token com CA/X/Pons e item 03 ROADMAP, esperando os dados do dono; bolhas de vidro do Bubble Lab no gráfico; os dois só no link de teste; antes: fundo PALCO e animação Portal só no link de teste; vídeos BasedBot/Altcoinist prontos, botão Trade esperando os links de indicação)
 >
 > **DECISÃO DO DONO (01/12/2026): BNB Chain está FORA do projeto.** Não usar BNB/BSC em nada: sem wallets, tokens, cabalas, RPCs ou análises da BNB.
 > **Foco: rede Elysium**, depois as outras EVM (Robinhood, Base, Ethereum). Solana fica para depois.
@@ -339,6 +339,27 @@ SCORE dentro**, sempre visíveis.
 - **Desfazer:** apagar as 2 linhas `import bubble_skin` / `s=bubble_skin.apply(s)` do `build_site.py` e rodar o build.
 - `main` só com autorização do dono.
 
+### Fase S: faixa do token e item ROADMAP (07/12/2026, pedido do dono; só no link de teste)
+Pedido: link do X, página do token na Pons e o CA para copiar "na interface principal de maneira discreta e futuramente mais
+detalhado no roadmap". O dono aprovou a simulação ("pode ser assim mesmo").
+- Faixa fina logo abaixo de "AI WALLET INTELLIGENCE", no computador e no celular: `CA 0x12…ab8f ⧉ · 𝕏 · PONS ↗`.
+  - Clicar no CA copia o endereço completo e mostra "COPIED"/"COPIADO" por 1,6 s (com aviso para leitor de tela). Sem https,
+    copia pelo caminho alternativo (textarea + execCommand).
+  - X e Pons abrem em nova aba (`noopener noreferrer`).
+- O 1º item "..." bloqueado do menu virou **"03  ROADMAP"** com o selo "SOON"/"EM BREVE"; clicar só pisca o selo. A seção
+  detalhada (CA completo, rede, Pons, X, etapas) é a próxima fase.
+- Código: `scripts/token_bar.py` (aplicado pelo `build_site.py` depois do `bubble_skin.py`). Dados em `TOKEN`, no próprio arquivo:
+  `ca`, `x`, `pons`, `ticker`. Campo vazio = item escondido; com os três vazios, a faixa não aparece (o ROADMAP aparece sempre).
+  - O build para se o CA não tiver formato de endereço (0x + 40 hex, ou base58), se um link não for https ou se o link do X
+    não for do x.com/twitter.com.
+- Testado numa cópia com dados fictícios: 10 tamanhos de tela (1920×1080 até 320×568), inglês e português, cópia real para a
+  área de transferência, setas do teclado; 0 erros e 0 requisições externas.
+- [ ] **Falta o dono mandar:** link do X, link da página do token na Pons, CA e ticker. Depois: preencher `TOKEN`, rodar o
+  build, conferir e publicar no link de teste.
+- [ ] Quando o token estiver no ar, atualizar a resposta da Mandy "NEXORA is coming soon on Pons" para apontar a faixa.
+- **Desfazer:** apagar as 2 linhas `import token_bar` / `s=token_bar.apply(s)` do `build_site.py` e rodar o build.
+- `main` só com autorização do dono.
+
 ### Fase H: tirar o que ainda é demonstração
 - [ ] Gráfico **Accumulation Timeline** (barras aleatórias) → acumulação real por dia
 - [ ] Linhas pequenas de histórico (aleatórias) → histórico real
@@ -434,6 +455,7 @@ scripts/polish.py, perf.py, galaxy.py…    → ajustes aplicados pelo build_sit
 scripts/bgstage.py, bg_studio.html        → fundo do site (cena escolhida, data/site_bg.json) e o editor de fundos (Fase O)
 scripts/lang_portal.py, lang_proto.html   → animação Portal ao trocar de idioma e o protótipo das 5 opções (Fase P)
 scripts/promo/                            → vídeos promocionais NEXORA × BasedBot / Altcoinist (Fase Q)
+scripts/bubble_skin.py, token_bar.py      → bolhas de vidro do gráfico (Fase R) e faixa do token com CA/X/Pons + item ROADMAP (Fase S)
 scripts/base_index.html                   → index.html original da v0.5.2 (base de todo build: build_site.py base_index.html index.html)
 scripts/mandy_loops.py, mandy_video.py    → Mandy em vídeo: conversor dos loops e tocador do site (Fase M)
 CLAUDE.md                                 → este arquivo

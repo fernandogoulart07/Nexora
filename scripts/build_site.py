@@ -248,6 +248,8 @@ import bgstage
 s=bgstage.apply(s)  # fundo escolhido no editor de fundos (só age se houver data/site_bg.json)
 import bubble_skin
 s=bubble_skin.apply(s)  # pele de vidro do gráfico de bolhas (preset escolhido no Bubble Lab)
+import token_bar
+s=token_bar.apply(s)  # faixa do token (CA para copiar, X, Pons) e item 03 ROADMAP no menu
 open(OUT,'w').write(s)
 print('ok wallets',len(ee),'tokens',len(te),[ (t['sym'],t['s'],t['sig']) for t in te])
 print('scores',ee[0]['s'],ee[-1]['s'])
