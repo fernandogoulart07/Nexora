@@ -246,6 +246,8 @@ import limits
 s=limits.apply(s)  # limite provisório: 100 perguntas/hora, contador zerado
 import bgstage
 s=bgstage.apply(s)  # fundo escolhido no editor de fundos (só age se houver data/site_bg.json)
+import bubble_skin
+s=bubble_skin.apply(s)  # pele de vidro do gráfico de bolhas (preset escolhido no Bubble Lab)
 open(OUT,'w').write(s)
 print('ok wallets',len(ee),'tokens',len(te),[ (t['sym'],t['s'],t['sig']) for t in te])
 print('scores',ee[0]['s'],ee[-1]['s'])

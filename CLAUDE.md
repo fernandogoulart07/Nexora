@@ -4,7 +4,7 @@
 > Este arquivo é o `CLAUDE.md` do repositório e é lido automaticamente no início de cada sessão.
 > Ele está no `.vercelignore` e não fica público no site.
 > O dono do projeto fala português: responda sempre em português.
-> Última atualização: 04/12/2026 (fundo PALCO e animação Portal só no link de teste; vídeos BasedBot/Altcoinist prontos, botão Trade esperando os links de indicação)
+> Última atualização: 07/12/2026 (bolhas de vidro do Bubble Lab no gráfico, só no link de teste; antes: fundo PALCO e animação Portal só no link de teste; vídeos BasedBot/Altcoinist prontos, botão Trade esperando os links de indicação)
 >
 > **DECISÃO DO DONO (01/12/2026): BNB Chain está FORA do projeto.** Não usar BNB/BSC em nada: sem wallets, tokens, cabalas, RPCs ou análises da BNB.
 > **Foco: rede Elysium**, depois as outras EVM (Robinhood, Base, Ethereum). Solana fica para depois.
@@ -326,6 +326,18 @@ Pedido: ganhar a **comissão de indicação** (sem cobrar taxa própria). Cada b
   - verificação no build: nenhum link sai sem o código.
   - **Falta o dono mandar:** o link "Shill" do BasedBot (formato `telegram.me/based_eth_bot?start=r_<código>_b_<token>`) e um link de token do Altcoinist (`@altcoinist_trenchbot`) com o código dele.
 - Dados: BasedBot paga ~25% das taxas dos indicados (uma fonte fala em até 40%) e suporta HyperEVM. **Suporte à Elysium não confirmado** nos dois bots: testar com um CA da Elysium antes de publicar.
+
+### Fase R: bolhas de vidro no gráfico (07/12/2026, pedido do dono; só no link de teste)
+Escolhidas no **NEXORA Bubble Lab** (laboratório isolado, fora do repo): preset **"Escolhido"** = C · Quiet Orbit com movimento
+"sutil" (efeito no anel externo ao clicar em SHOW MORE). Ajuste do dono depois da escolha: **toda bolha de carteira mostra nome e
+SCORE dentro**, sempre visíveis.
+- Código: `scripts/bubble_skin.py` (aplicado por último pelo `build_site.py`). O preset fica no próprio arquivo (`PRESET`, mesmo
+  formato do JSON exportado pelo laboratório) e o ajuste em `AJUSTES`.
+- Troca só a aparência do `#g`: bolhas de vidro (carteira com nome/score, token com ícone), anéis-guia que seguem os raios do
+  layout, linhas finas sem tracejado animado, TRADED tracejado, relação da wallet selecionada em âmbar, bolhas 3% menores.
+  **Não mexe** em layout, câmera, zoom, SHOW MORE, limites, dados, score, tooltip, cliques, âncoras nem links.
+- **Desfazer:** apagar as 2 linhas `import bubble_skin` / `s=bubble_skin.apply(s)` do `build_site.py` e rodar o build.
+- `main` só com autorização do dono.
 
 ### Fase H: tirar o que ainda é demonstração
 - [ ] Gráfico **Accumulation Timeline** (barras aleatórias) → acumulação real por dia
