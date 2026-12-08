@@ -1,0 +1,50 @@
+1
+00:00:00,470 --> 00:00:02,817
+I followed one swap on Base.
+
+2
+00:00:03,006 --> 00:00:04,730
+Here's where it led.
+
+3
+00:00:05,570 --> 00:00:10,310
+I opened this wallet
+and selected the swap for VIRTUAL.
+
+4
+00:00:11,920 --> 00:00:13,921
+The wallet called a router,
+
+5
+00:00:13,981 --> 00:00:16,940
+and the swap went through Aerodrome.
+
+6
+00:00:19,470 --> 00:00:24,630
+The same receipt shows what left the wallet
+and what came back.
+
+7
+00:00:27,870 --> 00:00:30,255
+Wrapped ether went to the pool.
+
+8
+00:00:30,582 --> 00:00:35,160
+A little under 133 VIRTUAL came back.
+
+9
+00:00:37,120 --> 00:00:40,600
+Both movements share one transaction hash.
+
+10
+00:00:40,696 --> 00:00:42,910
+Open it to check the amounts.
+
+11
+00:00:45,570 --> 00:00:48,600
+Pick a wallet. Follow a swap.
+
+12
+00:00:48,775 --> 00:00:50,470
+Open the evidence.
+

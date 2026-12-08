@@ -1,0 +1,43 @@
+1
+00:00:00,370 --> 00:00:02,463
+I opened one PONS pool.
+
+2
+00:00:02,523 --> 00:00:05,060
+Here are the two numbers I checked.
+
+3
+00:00:05,620 --> 00:00:10,182
+This is PONS paired with wrapped ether
+on Robinhood Chain.
+
+4
+00:00:12,270 --> 00:00:17,220
+Volume adds up the trades
+in the previous 24 hours.
+
+5
+00:00:18,820 --> 00:00:25,516
+The same pool showed $1.16 million
+in liquidity at the snapshot.
+
+6
+00:00:27,220 --> 00:00:29,391
+Volume covers a window.
+
+7
+00:00:29,479 --> 00:00:33,540
+Liquidity is a reading at one point in time.
+
+8
+00:00:35,020 --> 00:00:37,136
+Open the source to check the network,
+
+9
+00:00:37,196 --> 00:00:41,040
+the token contract, and the exact pool.
+
+10
+00:00:43,170 --> 00:00:46,190
+Which number would you check first?
+

@@ -1,0 +1,87 @@
+{
+ "network": "Base Mainnet",
+ "chain_id": 8453,
+ "block": 67669145,
+ "utc": "2026-12-08 10:03:24",
+ "hash": "0x4d120a4fa967fde2e0eed9bc131657300f1f6197a7da99b17e56c9e982144723",
+ "hash_short": "0x4d120a\u2026144723",
+ "status": "SUCCESS",
+ "wallet": "0x0f0067cd819cb8f20bda62046daff7a2b5c88280",
+ "wallet_short": "0x0F00\u20268280",
+ "router": "0x0b0b18effe597714da672faf5c5f8736532c0a7e",
+ "router_short": "0x0b0b\u20260a7e",
+ "pool": "0x21594b992f68495dd28d605834b58889d0a727c7",
+ "pool_short": "0x2159\u202627c7",
+ "virtual_ca": "0x0b3e328455c4059EEb9e3f84b5543F74E24e7E1b",
+ "dex": "AERODROME",
+ "pair": "VIRTUAL / WETH",
+ "transfers": [
+  {
+   "token": "0x4200000000000000000000000000000000000006",
+   "frm": "0x0f0067cd819cb8f20bda62046daff7a2b5c88280",
+   "to": "0x21594b992f68495dd28d605834b58889d0a727c7",
+   "raw": "24908000000000000",
+   "sym": "WETH",
+   "amount": "0.024908"
+  },
+  {
+   "token": "0x0b3e328455c4059eeb9e3f84b5543f74e24e7e1b",
+   "frm": "0x21594b992f68495dd28d605834b58889d0a727c7",
+   "to": "0x0f0067cd819cb8f20bda62046daff7a2b5c88280",
+   "raw": "132909005250568767026",
+   "sym": "VIRTUAL",
+   "amount": "132.909005250568767026"
+  },
+  {
+   "token": "0x4200000000000000000000000000000000000006",
+   "frm": "0x21594b992f68495dd28d605834b58889d0a727c7",
+   "to": "0x561e3c8e194eca3d3f5f6df4fdbb8e6669bb6237",
+   "raw": "249080000000000",
+   "sym": "WETH",
+   "amount": "0.00024908"
+  }
+ ],
+ "basescan": "https://basescan.org/tx/0x4d120a4fa967fde2e0eed9bc131657300f1f6197a7da99b17e56c9e982144723",
+ "checks": [
+  {
+   "name": "status sucesso",
+   "ok": true
+  },
+  {
+   "name": "bloco 67,669,145",
+   "ok": true
+  },
+  {
+   "name": "hor\u00e1rio 2026-12-08 10:03:24 UTC",
+   "ok": true
+  },
+  {
+   "name": "remetente = wallet",
+   "ok": true
+  },
+  {
+   "name": "chamada ao router",
+   "ok": true
+  },
+  {
+   "name": "WETH wallet \u2192 pool 0.024908",
+   "ok": true
+  },
+  {
+   "name": "VIRTUAL pool \u2192 wallet 132.909005250568767026",
+   "ok": true
+  },
+  {
+   "name": "3\u00ba movimento WETH pool \u2192 outro 0.00024908",
+   "ok": true
+  },
+  {
+   "name": "mesmo endere\u00e7o na sa\u00edda e na entrada",
+   "ok": true
+  },
+  {
+   "name": "CA do VIRTUAL",
+   "ok": true
+  }
+ ]
+}
