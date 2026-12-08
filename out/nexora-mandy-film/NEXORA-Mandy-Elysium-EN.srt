@@ -1,0 +1,67 @@
+1
+00:00:00,470 --> 00:00:03,028
+Fifty wallets. One question.
+
+2
+00:00:03,088 --> 00:00:04,560
+Who actually bought?
+
+3
+00:00:05,570 --> 00:00:11,040
+Nexora maps scored Elysium wallets
+and links them to the tokens they touched.
+
+4
+00:00:12,120 --> 00:00:15,080
+Gold marks positions
+worth at least $20.
+
+5
+00:00:15,140 --> 00:00:17,761
+Blue traces recorded activity.
+
+6
+00:00:19,970 --> 00:00:21,860
+Nineteen wallets held it.
+
+7
+00:00:21,920 --> 00:00:24,576
+I checked where the tokens came from.
+
+8
+00:00:25,920 --> 00:00:28,323
+One sender. Identical transfers.
+
+9
+00:00:28,383 --> 00:00:31,100
+A distribution had taken the top spot.
+
+10
+00:00:33,370 --> 00:00:35,184
+Five factors shaped the ranking.
+
+11
+00:00:35,244 --> 00:00:37,960
+Wallet quality carried the most weight.
+
+12
+00:00:40,120 --> 00:00:46,786
+After the check, $MANT3L ranked first
+with a Nexora Score of 81.1.
+
+13
+00:00:47,220 --> 00:00:49,754
+Wallet #12 held the qualifying position.
+
+14
+00:00:49,814 --> 00:00:51,770
+Liquidity risk was high.
+
+15
+00:00:51,920 --> 00:00:53,272
+Open the link.
+
+16
+00:00:53,448 --> 00:00:55,650
+See the wallet behind the score.
+

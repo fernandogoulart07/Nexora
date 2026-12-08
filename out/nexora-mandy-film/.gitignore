@@ -1,0 +1,12 @@
+# gerados ou copiados (refazer com os scripts; ver NOTA-DE-ENTREGA.md)
+mandy/
+assets/
+data/
+scripts/
+promo_ref/
+prev/
+verify/
+ref/
+out/
+audio/*.wav
+__pycache__/
