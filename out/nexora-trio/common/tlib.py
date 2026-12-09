@@ -56,8 +56,8 @@ def write_srt(path, cues):
 
 
 def save(fd, S, V, cues, E, SFX, extra=None):
-    write_srt(os.path.join(fd, S.NAME + '.en.srt'), cues)
-    tl = dict(fps=S.FPS, duration=S.DURATION, frames=S.FRAMES,
+    write_srt(os.path.join(fd, S.NAME + '.' + getattr(S, 'SRT', 'en') + '.srt'), cues)
+    tl = dict(lang=getattr(S, 'LANG', 'en'), fps=S.FPS, duration=S.DURATION, frames=S.FRAMES,
               scenes=[dict(n=s['n'], img=s['img'], vo=s['vo'], mode=s['mode']) for s in S.SCENES],
               words=V['words'], cues=cues, E=E, sfx=SFX, takes=V['takes'], **(extra or {}))
     json.dump(tl, open(os.path.join(fd, 'tl.json'), 'w'), indent=1)

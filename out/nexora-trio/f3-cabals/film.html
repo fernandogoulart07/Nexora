@@ -17,6 +17,25 @@ const V = {bg: '#06050b', vio: '150,122,255', gold: '240,200,120', base: '86,128
 const IDS = Array.from({length: 12}, (_, i) => 'W-' + String(i + 1).padStart(2, '0'));
 const LN = ['A', 'B', 'C'], NETS = ['BASE', 'ROBINHOOD CHAIN', 'BASE'], NRGB = [V.base, V.hood, V.base];
 let FX, REC;
+// idioma (tl.json → lang); inglês fica igual ao original
+let LANG = 'en';
+const PT = {
+  'CABALS · CONCEPT PREVIEW': 'CABALAS · PRÉVIA DE CONCEITO', 'SIMULATED DATA': 'DADOS SIMULADOS', 'LAUNCH': 'LANÇAMENTO',
+  'EARLY ENTRIES': 'ENTRADAS INICIAIS', '0–8s WINDOW': 'JANELA 0–8s', 'FIRST ENTRY AFTER OPEN': 'PRIMEIRA ENTRADA APÓS A ABERTURA',
+  'LATER ENTRIES →': 'ENTRADAS TARDIAS →', 'FIRST ENTRY AFTER OPEN · SAME SCALE': 'PRIMEIRA ENTRADA APÓS A ABERTURA · MESMA ESCALA',
+  'LAUNCH A · EARLY': 'LANÇAMENTO A · INICIAIS', '6 RECURRING WALLETS · 3 LAUNCHES': '6 CARTEIRAS RECORRENTES · 3 LANÇAMENTOS',
+  'Overview': 'Visão geral', 'Wallets': 'Carteiras', 'Tokens': 'Tokens', 'Cabals': 'Cabalas', 'Timeline': 'Linha do tempo',
+  'WALLETS THAT ENTER TOGETHER · PROTOTYPE': 'CARTEIRAS QUE ENTRAM JUNTAS · PROTÓTIPO', '12 WALLETS': '12 CARTEIRAS',
+  'SIMULATED MARKET': 'MERCADO SIMULADO', 'CLUSTER REVIEW': 'REVISÃO DE GRUPO', 'CABALS · CONCEPT': 'CABALAS · CONCEITO',
+  'POTENTIAL CLUSTER · REVIEW': 'POSSÍVEL GRUPO · REVISAR', '6 WALLETS · 3 LAUNCHES': '6 CARTEIRAS · 3 LANÇAMENTOS',
+  'REPEATED EARLY ENTRY TIMING': 'TEMPO DE ENTRADA INICIAL REPETIDO',
+  'SIGNAL OBSERVED: TIMING ONLY · REVIEW BEFORE ANY CONCLUSION': 'SINAL OBSERVADO: SÓ O TEMPO · REVISE ANTES DE CONCLUIR',
+  'OPEN EVIDENCE  ↗': 'ABRIR EVIDÊNCIAS  ↗', '3 / 3 LAUNCHES': '3 / 3 LANÇAMENTOS', 'ENTRY RECORDS · SIMULATED': 'REGISTROS DE ENTRADA · SIMULADOS',
+  'SELECT A WALLET TO OPEN ITS RECORDS': 'SELECIONE UMA CARTEIRA PARA ABRIR OS REGISTROS', 'FIRST ENTRY': 'PRIMEIRA ENTRADA',
+  'AFTER OPEN (T0)': 'APÓS A ABERTURA (T0)', 'VIEW SWAP RECORD ↗': 'VER REGISTRO DO SWAP ↗',
+  'W-04 · FIRST ENTRY BY LAUNCH': 'W-04 · PRIMEIRA ENTRADA POR LANÇAMENTO',
+};
+const T = s => LANG === 'pt' ? (PT[s] ?? s) : s;
 // vista de um lançamento: eixo 0–8 s comum + extensão para entradas tardias
 const G3 = {L: 150, R: 1770, top: 228, bot: 905, x0: 330, pps: 120, ex0: 1380, ex1: 1690, y0: 352, dy: 42, ax: 836};
 const xs = f => f <= 8 ? G3.x0 + f * G3.pps : G3.ex0 + Math.min(1, (f - 8) / 92) * (G3.ex1 - G3.ex0);
@@ -46,9 +65,9 @@ function hud(t) {
   const a = eout(seg(t, E.label[0], E.label[1])) * out;
   if (a <= 0) return;
   X.save(); const gb = X.createLinearGradient(0, 0, 0, 150); gb.addColorStop(0, `rgba(6,5,11,${.55 * a})`); gb.addColorStop(1, 'rgba(6,5,11,0)'); X.fillStyle = gb; X.fillRect(0, 0, W, 150); X.restore();
-  pill(96, 52, 'CABALS · CONCEPT PREVIEW', {a, size: 14, ls: 3.6, h: 32});
+  pill(96, 52, T('CABALS · CONCEPT PREVIEW'), {a, size: 14, ls: 3.6, h: 32});
   const s = eout(seg(t, E.sim, E.sim + .5)) * out;
-  if (s > 0) { const w = measure('SIMULATED DATA', {size: 14, ls: 3.6}) + 28; pill(1824 - w, 52, 'SIMULATED DATA', {a: s * .95, size: 14, ls: 3.6, h: 32, rgb: '243,230,204', fill: .06, stroke: .38, c: '#f1e7d2'}); }
+  if (s > 0) { const w = measure(T('SIMULATED DATA'), {size: 14, ls: 3.6}) + 28; pill(1824 - w, 52, T('SIMULATED DATA'), {a: s * .95, size: 14, ls: 3.6, h: 32, rgb: '243,230,204', fill: .06, stroke: .38, c: '#f1e7d2'}); }
 }
 // chip = bolha de vidro no instante exato + ID ao lado (+ tempo)
 function chip(x, y, id, o) {
@@ -103,14 +122,14 @@ function dataView(t, o = {}) {
   }
   const s1 = 1 - kS;
   // ---- cabeçalho do lançamento atual (vai para a trilha C no empilhamento)
-  const lbl = `LAUNCH ${LN[L]} · ${NETS[L]}`;
+  const lbl = `${T('LAUNCH')} ${LN[L]} · ${NETS[L]}`;
   const hx = lerp(190, C3.x[2], kS), hy = lerp(248, 270, kS);
   const ha = (o.hdr ?? 1) * (1 - .5 * fade(t, E.toB[0], E.toB[0] + .25, E.toB[0] + .3, E.toB[0] + .6)) * (1 - .5 * fade(t, E.toC[0], E.toC[0] + .25, E.toC[0] + .3, E.toC[0] + .6));
   pill(hx, hy, lbl, {a: ha * (o.hdrA ?? 1), size: lerp(15, 13, kS), ls: 3.4, h: lerp(34, 28, kS), rgb: NRGB[L], fill: .16, stroke: .7, c: '#eef2ff'});
   // contagem
   let n = 0; for (const id of IDS) if (wState(id, t).early) n++;
   const ca = s1 * seg(t, E.sweep0 + .6, E.sweep0 + 1.0) * (o.count ?? 1);
-  txt(`${n} EARLY ENTRIES`, xs(8), 300, {f: 'BC', w: 500, size: 30, ls: 3, c: '#f1edff', align: 'right', a: ca});
+  txt(`${n} ${T('EARLY ENTRIES')}`, xs(8), 300, {f: 'BC', w: 500, size: 30, ls: 3, c: '#f1edff', align: 'right', a: ca});
   // ---- faixa 0–8 s
   const bk = eout(seg(t, E.band[0], E.band[1])) * (o.band ?? 1), hl = Math.exp(-Math.pow((t - E.hl - .25) / .45, 2));
   if (bk > 0) {
@@ -125,7 +144,7 @@ function dataView(t, o = {}) {
       X.strokeStyle = `rgba(${V.vio},${.35 + .4 * hl})`; X.lineWidth = 1; X.strokeRect(a0 + .5, 318.5, a1 - a0 - 1, 503);
       X.restore();
     }
-    txt('0–8s WINDOW', xs(0) + 10, 306 + 14, {size: 13, ls: 3, c: '#cdbfff', a: bk * s1 * .9, base: 'bottom'});
+    txt(T('0–8s WINDOW'), xs(0) + 10, 306 + 14, {size: 13, ls: 3, c: '#cdbfff', a: bk * s1 * .9, base: 'bottom'});
   }
   // ---- eixo
   const axA = (o.axis ?? 1) * s1;
@@ -140,8 +159,8 @@ function dataView(t, o = {}) {
     X.restore();
     for (let s = 0; s <= 8; s++) txt(s + 's', xs(s), G3.ax + 24, {size: 13, ls: 1, c: V.dim, align: 'center', a: axA * .9});
     for (const s of [20, 60, 100]) txt(s + 's', xs(s), G3.ax + 24, {size: 13, ls: 1, c: V.dim, align: 'center', a: axA * .7});
-    txt('FIRST ENTRY AFTER OPEN', xs(0), G3.ax + 52, {size: 13, ls: 3.4, c: '#cbc3e6', a: axA});
-    txt('LATER ENTRIES →', G3.ex0 - 18, G3.ax + 52, {size: 12, ls: 2.6, c: V.dim, a: axA * .75});
+    txt(T('FIRST ENTRY AFTER OPEN'), xs(0), G3.ax + 52, {size: 13, ls: 3.4, c: '#cbc3e6', a: axA});
+    txt(T('LATER ENTRIES →'), G3.ex0 - 18, G3.ax + 52, {size: 12, ls: 2.6, c: V.dim, a: axA * .75});
     // linha do zero (abertura do mercado)
     X.save(); X.globalAlpha = axA * .6; X.strokeStyle = 'rgba(230,222,255,.4)'; X.setLineDash([3, 5]); X.beginPath(); X.moveTo(xs(0) + .5, 322); X.lineTo(xs(0) + .5, G3.ax); X.stroke(); X.restore();
     txt('OPEN', xs(0), G3.ax - 14 + 40 - 40, {size: 11, ls: 2.4, c: V.dim, align: 'center', a: 0});
@@ -150,7 +169,7 @@ function dataView(t, o = {}) {
   if (kS > 0) {
     for (let c = 0; c < 3; c++) {
       const a = c === 2 ? kS : kS * seg(t, E.stack[0] + .15 * c, E.stack[1] + .1);
-      if (c < 2) pill(C3.x[c], 270, `LAUNCH ${LN[c]} · ${NETS[c]}`, {a, size: 13, ls: 3.4, h: 28, rgb: NRGB[c], fill: .16, stroke: .7, c: '#eef2ff'});
+      if (c < 2) pill(C3.x[c], 270, `${T('LAUNCH')} ${LN[c]} · ${NETS[c]}`, {a, size: 13, ls: 3.4, h: 28, rgb: NRGB[c], fill: .16, stroke: .7, c: '#eef2ff'});
       // amplitude dentro dos seis, pequena ao lado do lançamento
       const sa = seg(t, E.spans[0] + .12 * c, E.spans[1] + .12 * c) * (o.spans ?? 1);
       txt(`${FX.span[LN[c]].toFixed(1)}s`, C3.x[c] + 436, 290, {f: 'BC', w: 500, size: 22, ls: 1, c: '#f3dca8', align: 'right', a: sa});
@@ -165,7 +184,7 @@ function dataView(t, o = {}) {
       X.stroke(); X.restore();
       for (const s of [0, 4, 8]) txt(s + 's', xc(c, s), G3.ax + 24, {size: 13, ls: 1, c: V.dim, align: 'center', a: a * .9});
     }
-    txt('FIRST ENTRY AFTER OPEN · SAME SCALE', C3.x[0] + 24, G3.ax + 52, {size: 13, ls: 3.4, c: '#cbc3e6', a: kS * (1 - seg(t, E.band6[0] - .25, E.band6[0] + .1))});
+    txt(T('FIRST ENTRY AFTER OPEN · SAME SCALE'), C3.x[0] + 24, G3.ax + 52, {size: 13, ls: 3.4, c: '#cbc3e6', a: kS * (1 - seg(t, E.band6[0] - .25, E.band6[0] + .1))});
   }
   // ---- faixa dourada nas seis linhas recorrentes
   if (kg > 0) {
@@ -209,7 +228,7 @@ function dataView(t, o = {}) {
   const ma = fade(t, E.miniA[0], E.miniA[1], E.clearB[0], E.clearB[1]);
   if (ma > 0) {
     const ord = [...FX.in_window.A], mx = j => 600 + j * 98, my = 180;
-    txt('LAUNCH A · EARLY', 330, my + 6, {size: 13, ls: 3, c: '#bcd0ff', a: ma});
+    txt(T('LAUNCH A · EARLY'), LANG === 'pt' ? 296 : 330, my + 6, {size: 13, ls: 3, c: '#bcd0ff', a: ma});
     ord.forEach((id, j) => {
       const aa = ma * seg(t, E.miniA[0] + .07 * j, E.miniA[0] + .07 * j + .35);
       chip(mx(j), my, id, {a: aa, kind: 'vi', glow: REC.has(id) ? breathe : .45, r: 8, size: 18, c: REC.has(id) ? V.ink : '#bfb3ff'});
@@ -229,7 +248,7 @@ function dataView(t, o = {}) {
   // ---- faixa única: seis recorrentes, três lançamentos
   const b6 = eout(seg(t, E.band6[0], E.band6[1])) * (o.b6 ?? 1);
   if (b6 > 0) {
-    const s = '6 RECURRING WALLETS · 3 LAUNCHES', w = measure(s, {f: 'BC', w: 500, size: 26, ls: 4}) + 56, x = 960 - w / 2, y = G3.ax + 28;
+    const s = T('6 RECURRING WALLETS · 3 LAUNCHES'), w = measure(s, {f: 'BC', w: 500, size: 26, ls: 4}) + 56, x = 960 - w / 2, y = G3.ax + 28;
     X.save(); X.globalAlpha = b6; rrect(x, y, w, 46, 23); X.fillStyle = `rgba(${V.gold},.1)`; X.fill(); X.strokeStyle = `rgba(${V.gold},.65)`; X.lineWidth = 1.2; X.stroke(); X.restore();
     txt(s, 960, y + 32, {f: 'BC', w: 500, size: 26, ls: 4, c: '#f6e3b8', align: 'center', a: b6});
   }
@@ -309,7 +328,7 @@ function protoUI(t) {
       const y = 350 + k * 56, on = m === 'Cabals' ? cs : 0, hov = m === 'Cabals' ? seg(t, E.cab - .6, E.cab - .1) : 0;
       if (on > 0 || hov > 0) { X.save(); rrect(172, y - 30, 210, 44, 8); X.fillStyle = `rgba(${V.vio},${.1 * hov + .16 * on})`; X.fill(); X.restore();
         X.fillStyle = `rgba(${V.vio},${on})`; X.fillRect(172, y - 26, 3, 36); }
-      txt(m, 196, y, {f: 'BC', w: on > .5 ? 500 : 400, size: 24, ls: 1, c: on > .5 ? '#ffffff' : (m === 'Timeline' ? '#cbc3e6' : '#9e98b8')});
+      txt(T(m), 196, y, {f: 'BC', w: on > .5 ? 500 : 400, size: 24, ls: 1, c: on > .5 ? '#ffffff' : (m === 'Timeline' ? '#cbc3e6' : '#9e98b8')});
     });
     tap(260, 350 + 3 * 56 - 8, t, E.cab, {c: 'rgba(205,190,255,1)'});
     X.restore();
@@ -317,7 +336,7 @@ function protoUI(t) {
   // tela anterior (Overview) até a seleção de Cabals
   const ov = (1 - seg(t, E.cab, E.cab + .3)) * sideA;
   if (ov > 0) {
-    txt('Overview', 470, 300, {f: 'BC', w: 300, size: 44, ls: 1, c: '#d8d2ec', a: ov * .8});
+    txt(T('Overview'), 470, 300, {f: 'BC', w: 300, size: 44, ls: 1, c: '#d8d2ec', a: ov * .8});
     X.save(); X.globalAlpha = ov;
     for (let k = 0; k < 3; k++) { rrect(470 + k * 420, 372, 380, 150, 12); X.fillStyle = 'rgba(255,255,255,.035)'; X.fill(); X.strokeStyle = 'rgba(190,175,255,.14)'; X.stroke();
       X.fillStyle = 'rgba(200,190,255,.12)'; X.fillRect(500 + k * 420, 410, 140, 10); X.fillRect(500 + k * 420, 446, 260, 22); X.fillRect(500 + k * 420, 486, 200, 8); }
@@ -328,9 +347,9 @@ function protoUI(t) {
   }
   // cabeçalho da área principal
   const hA = seg(t, E.cab + .1, E.cab + .5) * sideA;
-  txt('Cabals', 470, 300, {f: 'BC', w: 300, size: 44, ls: 1, c: '#f4f0ff', a: hA, mask: seg(t, E.cab + .1, E.cab + .6)});
-  txt('WALLETS THAT ENTER TOGETHER · PROTOTYPE', 472, 330, {size: 12, ls: 3, c: V.dim, a: hA});
-  txt('12 WALLETS', 1730, 300, {f: 'BC', w: 500, size: 24, ls: 3, c: '#e9e3ff', align: 'right', a: seg(t, E.grid[0], E.grid[1]) * sideA});
+  txt(T('Cabals'), 470, 300, {f: 'BC', w: 300, size: 44, ls: 1, c: '#f4f0ff', a: hA, mask: seg(t, E.cab + .1, E.cab + .6)});
+  txt(T('WALLETS THAT ENTER TOGETHER · PROTOTYPE'), 472, 330, {size: 12, ls: 3, c: V.dim, a: hA});
+  txt(T('12 WALLETS'), 1730, 300, {f: 'BC', w: 500, size: 24, ls: 3, c: '#e9e3ff', align: 'right', a: seg(t, E.grid[0], E.grid[1]) * sideA});
   // 12 wallets: grade → coluna no zero do eixo
   IDS.forEach((id, i) => {
     const ga = eout(seg(t, E.grid[0] + .07 * i, E.grid[0] + .07 * i + .35));
@@ -351,15 +370,16 @@ function protoUI(t) {
     if (a > 0) {
       X.save(); X.globalAlpha = a; rrect(cx, cy, 380, 112, 12); X.fillStyle = `rgba(${NRGB[c]},${.05 + .07 * selk})`; X.fill();
       X.strokeStyle = `rgba(${NRGB[c]},${.35 + .45 * selk})`; X.lineWidth = 1.2 + selk; X.stroke(); X.restore();
-      txt(`LAUNCH ${LN[c]}`, cx + 26, cy + 50, {f: 'BC', w: 400, size: 32, ls: 4, c: '#f2f0fb', a});
+      txt(`${T('LAUNCH')} ${LN[c]}`, cx + 26, cy + 50, {f: 'BC', w: 400, size: 32, ls: 4, c: '#f2f0fb', a});
       pill(cx + 24, cy + 66, NETS[c], {a, size: 12, ls: 3, h: 26, rgb: NRGB[c], fill: .16, stroke: .7, c: '#eef2ff'});
-      txt('SIMULATED MARKET', cx + 354, cy + 50, {size: 11, ls: 2.4, c: V.dim, align: 'right', a: a * .8});
+      if (LANG === 'pt') txt(T('SIMULATED MARKET'), cx + 354, cy + 84, {size: 10, ls: 2, c: V.dim, align: 'right', a: a * .8});
+      else txt('SIMULATED MARKET', cx + 354, cy + 50, {size: 11, ls: 2.4, c: V.dim, align: 'right', a: a * .8});
     }
   }
   tap(cardPos(0)[0] + 300, cardPos(0)[1] + 56, t, E.selA, {c: 'rgba(190,210,255,1)'});
   // o cartão A vira o cabeçalho da vista
   const hk = seg(t, E.toRows[0] + .2, E.toRows[1]);
-  if (hk > 0) pill(190, 248, 'LAUNCH A · BASE', {a: hk, size: 15, ls: 3.4, h: 34, rgb: V.base, fill: .16, stroke: .7, c: '#eef2ff'});
+  if (hk > 0) pill(190, 248, `${T('LAUNCH')} A · BASE`, {a: hk, size: 15, ls: 3.4, h: 34, rgb: V.base, fill: .16, stroke: .7, c: '#eef2ff'});
   // eixo do tempo
   const ax = eout(seg(t, E.axis[0], E.axis[1]));
   if (ax > 0) {
@@ -367,7 +387,7 @@ function protoUI(t) {
     X.moveTo(xs(0), G3.ax); X.lineTo(lerp(xs(0), xs(8) + 22, ax), G3.ax);
     for (let s = 0; s <= 8; s++) if (xs(s) <= lerp(xs(0), xs(8) + 22, ax)) { X.moveTo(xs(s) + .5, G3.ax - (s % 4 ? 4 : 8)); X.lineTo(xs(s) + .5, G3.ax + 4); }
     X.stroke(); X.restore();
-    txt('FIRST ENTRY AFTER OPEN', xs(0), G3.ax + 52, {size: 13, ls: 3.4, c: '#cbc3e6', a: ax, mask: ax});
+    txt(T('FIRST ENTRY AFTER OPEN'), xs(0), G3.ax + 52, {size: 13, ls: 3.4, c: '#cbc3e6', a: ax, mask: ax});
     for (let s = 0; s <= 8; s++) txt(s + 's', xs(s), G3.ax + 24, {size: 13, ls: 1, c: V.dim, align: 'center', a: ax * .9 * seg(t, E.axis[0] + .06 * s, E.axis[0] + .06 * s + .3)});
     X.save(); X.globalAlpha = ax * .6; X.strokeStyle = 'rgba(230,222,255,.4)'; X.setLineDash([3, 5]); X.beginPath(); X.moveTo(xs(0) + .5, 322); X.lineTo(xs(0) + .5, G3.ax); X.stroke(); X.restore();
   }
@@ -400,21 +420,21 @@ function evidenceCard(t, a) {
   const x = 1120, y = 292, w = 610, h = 470;
   panel(x, y, w, h, a, {g0: 'rgba(24,19,44,.9)', g1: 'rgba(10,9,20,.94)', border: 'rgba(190,172,255,.26)', top: 'rgba(214,202,255,.55)'});
   X.save(); X.globalAlpha = a;
-  txt('CLUSTER REVIEW', x + 36, y + 50, {size: 13, ls: 3.6, c: '#cbc3e6'});
-  txt('CABALS · CONCEPT', x + w - 36, y + 50, {size: 11, ls: 2.6, c: V.dim, align: 'right'});
+  txt(T('CLUSTER REVIEW'), x + 36, y + 50, {size: 13, ls: 3.6, c: '#cbc3e6'});
+  txt(T('CABALS · CONCEPT'), x + w - 36, y + 50, {size: 11, ls: 2.6, c: V.dim, align: 'right'});
   X.fillStyle = 'rgba(190,175,255,.14)'; X.fillRect(x + 36, y + 70, w - 72, 1);
   // estado: seleção depois de OPEN EVIDENCE
   const sel = eout(seg(t, E.sel6, E.sel6 + .35));
-  pill(x + 36, y + 94, 'POTENTIAL CLUSTER · REVIEW', {size: 15, ls: 3, h: 36, rgb: sel > .5 ? V.gold : V.vio, fill: .08 + .14 * sel, stroke: .45 + .4 * sel, c: sel > .5 ? '#f8e8c4' : '#ddd4ff'});
-  txt('6 WALLETS · 3 LAUNCHES', x + 36, y + 182, {f: 'BC', w: 500, size: 34, ls: 2, c: '#f4f0ff'});
+  pill(x + 36, y + 94, T('POTENTIAL CLUSTER · REVIEW'), {size: 15, ls: 3, h: 36, rgb: sel > .5 ? V.gold : V.vio, fill: .08 + .14 * sel, stroke: .45 + .4 * sel, c: sel > .5 ? '#f8e8c4' : '#ddd4ff'});
+  txt(T('6 WALLETS · 3 LAUNCHES'), x + 36, y + 182, {f: 'BC', w: 500, size: LANG === 'pt' ? 31 : 34, ls: 2, c: '#f4f0ff'});
   [...REC].forEach((id, j) => chip(x + 48 + j * 92, y + 222, id, {kind: 'go', glow: .35, r: 7, size: 18, a: .9}));
   const d = seg(t, E.desc6[0], E.desc6[1]);
-  txt('REPEATED EARLY ENTRY TIMING', x + 36, y + 290, {size: 18, ls: 3.2, c: '#f3e6cc', a: d, mask: d});
-  txt('SIGNAL OBSERVED: TIMING ONLY · REVIEW BEFORE ANY CONCLUSION', x + 36, y + 320, {size: 11, ls: 1.8, c: V.dim, a: .85});
+  txt(T('REPEATED EARLY ENTRY TIMING'), x + 36, y + 290, {size: 18, ls: 3.2, c: '#f3e6cc', a: d, mask: d});
+  txt(T('SIGNAL OBSERVED: TIMING ONLY · REVIEW BEFORE ANY CONCLUSION'), x + 36, y + 320, {size: 11, ls: 1.8, c: V.dim, a: .85});
   // OPEN EVIDENCE
-  const bx = x + 36, by = y + 372, bw = 300, hov = seg(t, E.cursor6[0], E.cursor6[1]), pr = Math.exp(-Math.pow((t - E.open6 - .05) / .12, 2));
+  const bx = x + 36, by = y + 372, bw = LANG === 'pt' ? 340 : 300, hov = seg(t, E.cursor6[0], E.cursor6[1]), pr = Math.exp(-Math.pow((t - E.open6 - .05) / .12, 2));
   rrect(bx, by, bw, 58, 10); X.fillStyle = `rgba(${V.vio},${.12 + .14 * hov + .2 * pr})`; X.fill(); X.strokeStyle = `rgba(${V.vio},${.5 + .4 * hov})`; X.lineWidth = 1.4; X.stroke();
-  txt('OPEN EVIDENCE  ↗', bx + bw / 2, by + 37, {size: 17, ls: 3.6, c: '#ffffff', align: 'center'});
+  txt(T('OPEN EVIDENCE  ↗'), bx + bw / 2, by + 37, {size: 17, ls: 3.6, c: '#ffffff', align: 'center'});
   X.restore();
   tap(bx + bw / 2, by + 29, t, E.open6, {c: 'rgba(214,202,255,1)'});
 }
@@ -441,38 +461,46 @@ function scene7(t) {
   // grupo
   const sel = eout(seg(t, E.sel7, E.sel7 + .3));
   panel(150, 220, 500, 650, 1, {g0: 'rgba(22,17,40,.88)', g1: 'rgba(10,9,20,.93)', border: 'rgba(190,172,255,.22)', top: 'rgba(214,202,255,.5)'});
-  pill(180, 250, 'POTENTIAL CLUSTER · REVIEW', {size: 13, ls: 2.8, h: 30, rgb: V.gold, fill: .14, stroke: .7, c: '#f8e8c4'});
-  txt('REPEATED EARLY ENTRY TIMING', 182, 318, {size: 13, ls: 2.6, c: '#cbc3e6'});
+  pill(180, 250, T('POTENTIAL CLUSTER · REVIEW'), {size: 13, ls: 2.8, h: 30, rgb: V.gold, fill: .14, stroke: .7, c: '#f8e8c4'});
+  txt(T('REPEATED EARLY ENTRY TIMING'), 182, 318, {size: 13, ls: 2.6, c: '#cbc3e6'});
   [...REC].forEach((id, j) => {
     const y = 380 + j * 74, on = id === FX.selected ? sel : 0;
     if (on > 0) { rrect(172, y - 32, 456, 64, 10); X.fillStyle = `rgba(${V.vio},${.2 * on})`; X.fill(); X.strokeStyle = `rgba(${V.vio},${.7 * on})`; X.lineWidth = 1.4; X.stroke(); }
     chip(204, y, id, {kind: 'go', glow: on ? .7 : .35, r: 10, size: 26, a: 1});
-    txt('3 / 3 LAUNCHES', 604, y + 6, {size: 13, ls: 2, c: on > .5 ? '#f3e6cc' : V.dim, align: 'right'});
+    txt(T('3 / 3 LAUNCHES'), 604, y + 6, {size: 13, ls: 2, c: on > .5 ? '#f3e6cc' : V.dim, align: 'right'});
   });
   tap(300, 380 + 3 * 74, t, E.sel7, {c: 'rgba(214,202,255,1)'});
   // registros (fechado → aberto ao selecionar)
   const op = eout(seg(t, E.open7[0], E.open7[1]));
   panel(690, 220, 1080, 368, 1, {g0: 'rgba(22,17,40,.88)', g1: 'rgba(10,9,20,.93)', border: 'rgba(190,172,255,.22)', top: 'rgba(214,202,255,.5)'});
-  txt('ENTRY RECORDS · SIMULATED', 726, 268, {size: 14, ls: 3.6, c: '#ddd4ff'});
+  txt(T('ENTRY RECORDS · SIMULATED'), 726, 268, {size: 14, ls: 3.6, c: '#ddd4ff'});
   txt('W-04', 1734, 270, {f: 'BC', w: 500, size: 28, ls: 2, c: '#f6e3b8', align: 'right', a: sel});
   X.fillStyle = 'rgba(190,175,255,.14)'; X.fillRect(726, 292, 1008, 1);
-  txt('SELECT A WALLET TO OPEN ITS RECORDS', 1230, 420, {size: 14, ls: 3, c: V.dim, align: 'center', a: 1 - op});
+  txt(T('SELECT A WALLET TO OPEN ITS RECORDS'), 1230, 420, {size: 14, ls: 3, c: V.dim, align: 'center', a: 1 - op});
   for (let c = 0; c < 3; c++) {
     const ra = eout(seg(t, E.rows7 + .3 * c, E.rows7 + .3 * c + .4)) * op, y = 344 + c * 78;
     if (ra <= 0) continue;
     X.save(); X.globalAlpha = ra; X.translate(0, 10 * (1 - ra));
-    pill(726, y - 20, `LAUNCH ${LN[c]} · ${NETS[c]}`, {size: 12, ls: 3, h: 28, rgb: NRGB[c], fill: .16, stroke: .7, c: '#eef2ff'});
-    txt('FIRST ENTRY', 1060, y, {size: 12, ls: 3, c: V.dim});
-    txt(fs(FX.times['W-04'][c]), 1200, y + 8, {f: 'BC', w: 500, size: 38, ls: 1, c: '#f6e3b8'});
-    txt('AFTER OPEN (T0)', 1290, y + 2, {size: 11, ls: 2.2, c: V.dim});
-    rrect(1520, y - 20, 214, 34, 8); X.strokeStyle = 'rgba(190,175,255,.4)'; X.lineWidth = 1; X.stroke();
-    txt('VIEW SWAP RECORD ↗', 1627, y + 2, {size: 11, ls: 2.4, c: '#e6defc', align: 'center'});
+    pill(726, y - 20, `${T('LAUNCH')} ${LN[c]} · ${NETS[c]}`, {size: 12, ls: 3, h: 28, rgb: NRGB[c], fill: .16, stroke: .7, c: '#eef2ff'});
+    if (LANG === 'pt') {     // rótulos empilhados: as frases em português são mais longas
+      txt(T('FIRST ENTRY'), 1092, y - 8, {size: 11, ls: 2.4, c: V.dim});
+      txt(T('AFTER OPEN (T0)'), 1092, y + 12, {size: 11, ls: 2.2, c: V.dim});
+      txt(fs(FX.times['W-04'][c]), 1300, y + 10, {f: 'BC', w: 500, size: 38, ls: 1, c: '#f6e3b8'});
+      rrect(1496, y - 20, 238, 34, 8); X.strokeStyle = 'rgba(190,175,255,.4)'; X.lineWidth = 1; X.stroke();
+      txt(T('VIEW SWAP RECORD ↗'), 1615, y + 2, {size: 11, ls: 2.2, c: '#e6defc', align: 'center'});
+    } else {
+      txt('FIRST ENTRY', 1060, y, {size: 12, ls: 3, c: V.dim});
+      txt(fs(FX.times['W-04'][c]), 1200, y + 8, {f: 'BC', w: 500, size: 38, ls: 1, c: '#f6e3b8'});
+      txt('AFTER OPEN (T0)', 1290, y + 2, {size: 11, ls: 2.2, c: V.dim});
+      rrect(1520, y - 20, 214, 34, 8); X.strokeStyle = 'rgba(190,175,255,.4)'; X.lineWidth = 1; X.stroke();
+      txt('VIEW SWAP RECORD ↗', 1627, y + 2, {size: 11, ls: 2.4, c: '#e6defc', align: 'center'});
+    }
     if (c < 2) { X.fillStyle = 'rgba(190,175,255,.08)'; X.fillRect(726, y + 36, 1008, 1); }
     X.restore();
   }
   // gráfico: uma linha de movimento por lançamento; os outros cinco em segundo plano
   panel(690, 612, 1080, 258, 1, {g0: 'rgba(18,14,34,.86)', g1: 'rgba(9,8,18,.92)', border: 'rgba(190,172,255,.18)', top: 'rgba(214,202,255,.4)'});
-  txt('W-04 · FIRST ENTRY BY LAUNCH', 726, 648, {size: 12, ls: 3, c: '#cbc3e6'});
+  txt(T('W-04 · FIRST ENTRY BY LAUNCH'), 726, 648, {size: 12, ls: 3, c: '#cbc3e6'});
   const X0 = 960, PP = 92, gx = f => X0 + f * PP;
   for (let c = 0; c < 3; c++) {
     const y = 700 + c * 54;
@@ -512,7 +540,7 @@ function scene8(t) {
   mandy('idle', t, sh, {s: lerp(1.7, 1.78, sine(seg(t, 55.4, 60.5))), ax: 250, ay: 92, sx: 960, sy: 318, a: mi * (1 - out), blur: (1 - mi) * 6 + out * 8, rim: .5, rimc: '#d4caff',
     spot: {x: 960, y: 318 + 290 * 1.7, r: 190, rgb: V.gold, a: .12}});
   vignette(.55);
-  lockup(t, E.lockup[0], E.lockup[1], 540, {sub: 'CABALS · CONCEPT PREVIEW', sub2: 'SIMULATED DATA', glow: 'rgba(170,150,255,.45)', line: '#f2cf86'});
+  lockup(t, E.lockup[0], E.lockup[1], 540, {sub: T('CABALS · CONCEPT PREVIEW'), sub2: T('SIMULATED DATA'), glow: 'rgba(170,150,255,.45)', line: '#f2cf86'});
 }
 
 // ============================================================================================
@@ -533,7 +561,7 @@ function R(t) {
 
 async function init() {
   await loadCommon();
-  FX = TL.fx; REC = new Set(FX.intersection);
+  FX = TL.fx; REC = new Set(FX.intersection); LANG = TL.lang || 'en';
   SPR.vi = sprite('rgba(140,112,255,.9)', 'rgba(240,234,255,.98)', 'rgba(60,40,140,.85)'); SPR.g_vi = glowSprite(V.vio);
   SPR.go = sprite('rgba(232,190,110,.92)', 'rgba(255,246,222,.98)', 'rgba(120,86,30,.85)'); SPR.g_go = glowSprite(V.gold);
   SPR.dm = sprite('rgba(104,98,134,.75)', 'rgba(200,196,222,.85)', 'rgba(40,36,62,.75)'); SPR.g_dm = glowSprite('120,114,150');

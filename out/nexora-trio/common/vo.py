@@ -1,7 +1,7 @@
-"""Grava as falas da Mandy (Brittney, eleven_multilingual_v2) com tempos por caractere, uma tomada por fala.
+"""Grava as falas da Mandy com tempos por caractere, uma tomada por fala (inglês: Brittney; português: Raquel convertida para a Jessica).
 Uso: python3 ../common/vo.py PASTA_DO_FILME [cena ...] [--speed=1.0] [--tag=a] [--seed=0]
 A chave da ElevenLabs é injetada pelo proxy do ambiente (o cabeçalho abaixo leva um valor falso)."""
-import base64, importlib.util, json, os, subprocess, sys, urllib.request
+import base64, importlib.util, json, os, subprocess, sys, urllib.request, uuid
 
 FD = os.path.abspath(sys.argv[1])
 spec = importlib.util.spec_from_file_location('script', os.path.join(FD, 'script.py'))
@@ -14,6 +14,20 @@ opts = dict(a[2:].split('=', 1) for a in sys.argv[2:] if a.startswith('--') and 
 speed = float(opts.get('speed', 1.0)); tag = opts.get('tag', 'a'); seed0 = int(opts.get('seed', 0))
 only = {int(a) for a in args}
 SETTINGS = dict(stability=0.55, similarity_boost=0.8, style=0.08, use_speaker_boost=True, speed=speed)
+STS = VOICE.get('sts')
+if STS: SETTINGS.update(STS.get('settings', {}))
+
+
+def sts(audio):
+    bd = uuid.uuid4().hex
+    vs = json.dumps(dict(stability=0.5, similarity_boost=0.9, style=0.0, use_speaker_boost=True))
+    body = (f'--{bd}\r\nContent-Disposition: form-data; name="model_id"\r\n\r\n{STS["model"]}\r\n'
+            f'--{bd}\r\nContent-Disposition: form-data; name="voice_settings"\r\n\r\n{vs}\r\n'
+            f'--{bd}\r\nContent-Disposition: form-data; name="audio"; filename="a.mp3"\r\nContent-Type: audio/mpeg\r\n\r\n'
+            ).encode() + audio + f'\r\n--{bd}--\r\n'.encode()
+    req = urllib.request.Request(f"https://api.elevenlabs.io/v1/speech-to-speech/{VOICE['id']}?output_format=mp3_44100_192", data=body,
+                                 headers={'xi-api-key': 'proxy-injected', 'Content-Type': 'multipart/form-data; boundary=' + bd})
+    return urllib.request.urlopen(req, timeout=180).read()
 
 
 def words_from_alignment(al):
@@ -37,11 +51,15 @@ for i, sc in enumerate(SCENES):
     if i: body['previous_text'] = SCENES[i - 1]['say']
     if i + 1 < len(SCENES): body['next_text'] = SCENES[i + 1]['say']
     req = urllib.request.Request(
-        f"https://api.elevenlabs.io/v1/text-to-speech/{VOICE['id']}/with-timestamps?output_format=mp3_44100_192",
+        f"https://api.elevenlabs.io/v1/text-to-speech/{STS['src_id'] if STS else VOICE['id']}/with-timestamps?output_format=mp3_44100_192",
         data=json.dumps(body).encode(), headers={'Content-Type': 'application/json', 'xi-api-key': 'proxy-injected'})
     r = json.load(urllib.request.urlopen(req, timeout=120))
     base = os.path.join(OUT, f'vo{sc["n"]}_{tag}')
-    open(base + '.mp3', 'wb').write(base64.b64decode(r['audio_base64']))
+    audio = base64.b64decode(r['audio_base64'])
+    if STS:   # pronúncia da voz de origem (brasileira), timbre da voz final; os tempos são os da origem
+        open(base + '.src.mp3', 'wb').write(audio)
+        audio = sts(audio)
+    open(base + '.mp3', 'wb').write(audio)
     # uma tomada WAV por fala (48 kHz, mono)
     subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', base + '.mp3', '-ar', '48000', '-ac', '1', '-c:a', 'pcm_s24le', base + '.wav'], check=True)
     al = r.get('alignment') or r.get('normalized_alignment')
