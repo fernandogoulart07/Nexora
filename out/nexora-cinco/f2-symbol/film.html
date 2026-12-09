@@ -11,9 +11,10 @@
 // O plano opaco do símbolo esconde a boca da Mandy durante as três falas em quadro (não há take com sincronia labial).
 // ============================================================================================
 const SHOTS = [
-  {pose: 'idle', t0: 0.0, t1: 6.1, f0: 22, lo: 13, hi: 132},
-  {pose: 'idle', t0: 19.8, t1: 29.1, f0: 30, lo: 13, hi: 132},
-  {pose: 'idle', t0: 36.8, t1: 46.0, f0: 13, lo: 13, hi: 132},
+  // trecho neutro do loop (quadros 28–74): olhos e boca em altura estável, para o plano do símbolo cobrir só a boca
+  {pose: 'idle', t0: 0.0, t1: 6.1, f0: 40, lo: 28, hi: 74},
+  {pose: 'idle', t0: 19.8, t1: 29.1, f0: 30, lo: 28, hi: 74},
+  {pose: 'idle', t0: 36.8, t1: 46.0, f0: 60, lo: 28, hi: 74},
 ];
 function shotFrame(sh, t) {
   const m = MM[sh.pose], lo = sh.lo ?? 13, hi = sh.hi ?? m.n - 1, span = hi - lo;
@@ -22,10 +23,12 @@ function shotFrame(sh, t) {
 }
 const NETC = {base: '0,82,255', hood: '112,150,124'};     // Base: azul saturado · Robinhood Chain: verde dessaturado
 let FXD, MOUTH;
-const FW = 1000, FH = 640, F = 1900;                       // face do cartão (unidades) e distância focal
+const FW = 1000, FH = 640, F = 1900, IW0 = 1180, PT = 16;   // PT: topo do plano opaco do símbolo na face                       // face do cartão (unidades) e distância focal
 const FACE = mk(FW, FH), FX_ = FACE.getContext('2d');
 const BG = mk(W, H), BGX = BG.getContext('2d');
 const LAY = mk(W, H), LAYX = LAY.getContext('2d');
+const REF = mk(W, H), REFX = REF.getContext('2d');      // cópia do quadro para a refração do vidro
+const SNAP = mk(W, H), SNAPX = SNAP.getContext('2d');   // cena anterior na fusão
 let CAS = 36;                                              // corpo do endereço na face (cabe em 920 unidades)
 
 // ---------------------------------------------------------------- oclusão da boca (verificação automática)
@@ -88,14 +91,20 @@ function face(key, st) {
   rrectC(g, 2, 2, FW - 4, FH - 4, 30);
   let gr = g.createLinearGradient(0, 0, FW, FH); gr.addColorStop(0, 'rgba(255,255,255,.34)'); gr.addColorStop(.5, 'rgba(236,242,250,.16)'); gr.addColorStop(1, 'rgba(255,255,255,.28)');
   g.fillStyle = gr; g.fill();
+  g.fillStyle = key === 'base' ? 'rgba(0,82,255,.10)' : 'rgba(96,140,110,.13)'; g.fill();
+  g.save(); g.clip();
+  gr = g.createLinearGradient(0, 0, FW, FH * .7); gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(.42, 'rgba(255,255,255,0)'); gr.addColorStop(.5, 'rgba(255,255,255,.32)'); gr.addColorStop(.56, 'rgba(255,255,255,0)'); gr.addColorStop(.64, 'rgba(255,255,255,.14)'); gr.addColorStop(.68, 'rgba(255,255,255,0)');
+  g.fillStyle = gr; g.fillRect(0, 0, FW, FH);
+  g.restore();
   g.lineWidth = 5; g.strokeStyle = 'rgba(255,255,255,.95)'; g.stroke();
+  rrectC(g, 12, 12, FW - 24, FH - 24, 22); g.lineWidth = 1.5; g.strokeStyle = key === 'base' ? 'rgba(0,82,255,.35)' : 'rgba(96,140,110,.45)'; g.stroke();
   rrectC(g, 7, 7, FW - 14, FH - 14, 26); g.lineWidth = 2; g.strokeStyle = 'rgba(70,80,96,.28)'; g.stroke();
   // plano opaco do símbolo
   const lit = st.lit || [0, 0, 0];
-  rrectC(g, 36, 34, FW - 72, 196, 16); g.fillStyle = '#fbfbfc'; g.fill(); g.lineWidth = 1.5; g.strokeStyle = 'rgba(20,24,30,.14)'; g.stroke();
-  litPatch(g, 36, 34, FW - 72, 196, lit[0]);
-  g.font = '500 150px BC'; g.letterSpacing = '6px'; g.fillStyle = '#0d0f12'; g.textBaseline = 'alphabetic'; g.fillText('WETH', 74, 190);
-  g.font = '400 17px PM'; g.letterSpacing = '5px'; g.fillStyle = 'rgba(13,15,18,.55)'; g.fillText('SYMBOL', FW - 74 - 96, 78);
+  rrectC(g, 36, PT, FW - 72, 196, 16); g.fillStyle = '#fbfbfc'; g.fill(); g.lineWidth = 1.5; g.strokeStyle = 'rgba(20,24,30,.14)'; g.stroke();
+  litPatch(g, 36, PT, FW - 72, 196, lit[0]);
+  g.font = '500 150px BC'; g.letterSpacing = '6px'; g.fillStyle = '#0d0f12'; g.textBaseline = 'alphabetic'; g.fillText('WETH', 74, PT + 156);
+  g.font = '400 17px PM'; g.letterSpacing = '5px'; g.fillStyle = 'rgba(13,15,18,.55)'; g.fillText('SYMBOL', FW - 74 - 96, PT + 44);
   // etiqueta de rede
   const ta = st.tag ?? 0;
   if (ta > 0) {
@@ -116,7 +125,7 @@ function face(key, st) {
     rrectC(g, 36, y, FW - 72, 116, 14); g.fillStyle = '#f2f4f7'; g.fill(); g.lineWidth = 1.5; g.strokeStyle = 'rgba(20,24,30,.12)'; g.stroke();
     litPatch(g, 36, y, FW - 72, 116, lit[2]);
     g.font = '400 16px PM'; g.letterSpacing = '4px'; g.fillStyle = 'rgba(13,15,18,.58)'; g.fillText('TOKEN CONTRACT', 64, y + 36);
-    g.font = `400 ${CAS}px PM`; g.letterSpacing = '0px'; g.fillStyle = '#0d0f12'; g.fillText(d.ca, 64 - 6, y + 90);
+    g.font = `400 ${CAS * (st.caScale || 1)}px PM`; g.letterSpacing = '0px'; g.fillStyle = '#0d0f12'; g.fillText(d.ca, 64 - 6, y + 90 - (1 - (st.caScale || 1)) * 14);
     g.restore();
   }
   // botão de cópia / confirmação
@@ -158,6 +167,7 @@ function card(key, st, c) {
   const a = c.a ?? 1; if (a <= .003) return;
   const fc = face(key, st), h = c.w * FH / FW, N = 90, q = quad(c);
   if (Math.abs(q[1][0] - q[0][0]) < 2) return;
+  REFX.setTransform(1, 0, 0, 1, 0, 0); REFX.clearRect(0, 0, W, H); REFX.drawImage(cv, 0, 0);
   const tgt = c.blur > .3 ? LAYX : X;
   if (c.blur > .3) { LAYX.setTransform(1, 0, 0, 1, 0, 0); LAYX.clearRect(0, 0, W, H); }
   // sombra fina no chão (projeção para a direita, longe da janela)
@@ -169,23 +179,23 @@ function card(key, st, c) {
     tgt.restore();
   }
   // refração: o fundo visto através do vidro, deslocado
-  tgt.save(); tgt.globalAlpha = a; tgt.beginPath(); tgt.moveTo(...q[0]); tgt.lineTo(...q[1]); tgt.lineTo(...q[2]); tgt.lineTo(...q[3]); tgt.closePath(); tgt.clip();
-  tgt.drawImage(BG, -14, -6, W * 1.012, H * 1.012);
-  if (c.under) c.under(tgt);
-  tgt.restore();
+  // vidro plano: o que está atrás continua nítido (só deslocado); o desfoque vale para as bordas e o texto do cartão
+  X.save(); X.globalAlpha = a; X.beginPath(); X.moveTo(...q[0]); X.lineTo(...q[1]); X.lineTo(...q[2]); X.lineTo(...q[3]); X.closePath(); X.clip();
+  X.drawImage(REF, -5, -2, W * 1.005, H * 1.005);
+  X.restore();
   tgt.save(); tgt.globalAlpha = a;
   for (let i = 0; i < N; i++) {
-    const u0 = i / N, u1 = (i + 1) / N, [xa, sa] = proj(c, u0), [xb] = proj(c, u1);
-    const hh = h * sa, y0 = 540 + (c.y - h / 2 - 540) * sa;
-    const wx = xb - xa; if (Math.abs(wx) < .05) continue;
-    tgt.drawImage(fc, u0 * FW, 0, FW / N + .6, FH, Math.min(xa, xb), y0, Math.abs(wx) + .7, hh);
+    const u0 = i / N, u1 = (i + 1) / N, [xa] = proj(c, u0), [xb] = proj(c, u1), [, sm] = proj(c, (u0 + u1) / 2);
+    const hh = h * sm, y0 = 540 + (c.y - h / 2 - 540) * sm;
+    const ia = Math.round(xa), ib = Math.round(xb), wx = Math.abs(ib - ia); if (wx < 1) continue;
+    tgt.drawImage(fc, u0 * FW, 0, FW / N, FH, Math.min(ia, ib), y0, wx, hh);
   }
   tgt.restore();
   if (c.blur > .3) { X.save(); X.filter = `blur(${c.blur}px)`; X.drawImage(LAY, 0, 0); X.restore(); }
   // área opaca do plano do símbolo para a verificação da boca
   if (a > .97) {
     const P = (u, v) => { const [x, s] = proj(c, u); return [x, 540 + (c.y - h / 2 + v * h - 540) * s]; };
-    const u0 = 36 / FW, u1 = (FW - 36) / FW, v0 = 34 / FH, v1 = 230 / FH, m = (c.blur || 0) * 1.4 + 4;
+    const u0 = 36 / FW, u1 = (FW - 36) / FW, v0 = PT / FH, v1 = (PT + 196) / FH, m = (c.blur || 0) * 1.4 + 4;
     const A = P(u0, v0), B = P(u1, v0), C = P(u1, v1), D = P(u0, v1);
     OCC.push(p => inQuad(p, A, B, C, D, m));
   }
@@ -220,12 +230,13 @@ function captionsL(t) {
 function scene1(t) {
   const cam = lerp(-10, 6, sine(seg(t, 0, 6)));
   lab(t, {cam});
-  drawMandy(SHOTS[0], t, {s: 1.55, ax: 257, ay: 92, sx: 960 + cam, sy: 290, a: 1 - seg(t, 5.5, 6.0), rim: .22, rimc: '#ffffff'});
+  drawMandy(SHOTS[0], t, {s: 1.6, ax: 257, ay: 92, sx: 960 + cam, sy: 286, a: 1 - seg(t, 5.3, 5.9), rim: .22, rimc: '#ffffff'});
   const tk = eout(seg(t, E.turn[0], E.turn[1])), go = eio(seg(t, E.go2[0], E.go2[1]));
   const lit = [Math.exp(-Math.pow((t - E.sym - .35) / .5, 2)), 0, 0];
   const cin = eout(seg(t, E.cards1[0], E.cards1[1]));
-  card('hood', {lit: [0, 0, 0]}, {x: 1012 + cam * 1.6 + 300 * go, y: 497 - 40 * go, w: 720, th: lerp(-62, -12, tk), pivot: 'c', z: 30, a: cin * (1 - go)});
-  card('base', {lit}, {x: 958 + cam * 1.6 - 40 * go, y: 521 - 60 * go, w: lerp(720, 1180, go), th: lerp(-58, 6, tk) + 8 * go, pivot: 'c', a: cin, blur: 0});
+  card('hood', {lit: [0, 0, 0]}, {x: 1016 + cam * 1.6 + 420 * go, y: 548 + 30 * go, w: 720, th: lerp(-62, -10, tk), pivot: 'c', z: 30, a: cin * (1 - go)});
+  // no fim, o cartão da Base chega exatamente à posição inicial do insert (centro 960, 38°, recuado 363)
+  card('base', {lit}, {x: lerp(958 + cam * 1.6, 960, go), y: lerp(531, 470, go), w: lerp(720, IW0, go), th: lerp(lerp(-58, 6, tk), 38, go), pivot: 'c', z: IW0 / 2 * Math.sin(38 * Math.PI / 180) * go, a: cin, blur: 0});
 }
 
 // ---------------------------------------------------------------- cenas 2 e 3 · inserts a 45°: Base; depois Robinhood Chain (encaixe de bordas)
@@ -237,16 +248,20 @@ function insert(t) {
   const lit2 = [seg(t, E.litSym[0], E.litSym[0] + .4) * (1 - seg(t, E.litTag[0], E.litTag[0] + .4)),
     seg(t, E.litTag[0], E.litTag[0] + .4) * (1 - seg(t, E.litCa[0], E.litCa[0] + .4)), seg(t, E.litCa[0], E.litCa[0] + .4) * (1 - seg(t, E.litCa[1], E.litCa[1] + .6))];
   const lit3 = [0, seg(t, E.tag3, E.tag3 + .4) * (1 - seg(t, E.litCa3[0], E.litCa3[0] + .4)), seg(t, E.litCa3[0], E.litCa3[0] + .4) * (1 - seg(t, E.litCa3[1], E.litCa3[1] + .6))];
-  const L = 960 - 1180 / 2 * Math.cos(thR * Math.PI / 180);
-  const fy = 540 + (470 + 1180 * FH / FW / 2 - 540) + 34;
-  // Base: gira pela borda esquerda e sai; Robinhood entra pela mesma borda
-  card('base', {tag: seg(t, E.tag2, E.tag2 + .4), ca: seg(t, E.ca2, E.ca2 + .45), lit: lit2},
-    {x: L, y: 470, w: 1180, th: thR + 100 * hk, pivot: 'l', a: lerp(.0, 1, ins) * (1 - seg(hk, .8, 1)), shadow: fy});
-  if (hk > 0) card('hood', {tag: seg(t, E.tag3, E.tag3 + .4), ca: seg(t, E.ca3, E.ca3 + .45), lit: lit3},
-    {x: L, y: 470, w: 1180, th: thR - 100 * (1 - hk), pivot: 'l', a: seg(hk, .05, .3), shadow: fy});
+  // aproximação da câmera quando o endereço aparece: o contrato inteiro fica grande o bastante para ler no celular
+  const zk = eio(seg(t, E.ca2 - .3, E.ca2 + 1.1)), iw = lerp(IW0, 1500, zk), iy = lerp(470, 492, zk);
+  const L = 960 - iw / 2 * Math.cos(thR * Math.PI / 180) + 40 * zk;
+  const fy = iy + iw * FH / FW / 2 + 34;
+  const hkR = seg(t, E.hinge[0], E.hinge[1]), kA = eio(seg(hkR, 0, .5)), kB = eout(seg(hkR, .5, 1));
+  if (hkR < .5) card('base', {tag: seg(t, E.tag2, E.tag2 + .4), ca: seg(t, E.ca2, E.ca2 + .45), lit: lit2},
+    {x: L, y: iy, w: iw, th: lerp(thR, 89.5, kA), pivot: 'l', a: 1, shadow: fy});
+  else card('hood', {tag: seg(t, E.tag3, E.tag3 + .4), ca: seg(t, E.ca3, E.ca3 + .45), lit: lit3},
+    {x: L, y: iy, w: iw, th: lerp(89.5, thR, kB), pivot: 'l', a: 1, shadow: fy});
+  // aresta luminosa da dobradiça (encaixe de borda)
+  const eg = Math.exp(-Math.pow((hkR - .5) / .12, 2)) * (hkR > 0 && hkR < 1 ? 1 : 0);
+  if (eg > .01) { const h = iw * FH / FW; X.save(); X.globalAlpha = eg; X.fillStyle = '#ffffff'; X.shadowColor = 'rgba(255,255,255,.9)'; X.shadowBlur = 24; X.fillRect(L - 2, iy - h / 2, 4, h); X.restore(); }
 }
 function scene2(t) {
-  if (t < E.ins2[1]) { scene1(Math.min(t, 5.999)); X.save(); X.globalAlpha = eio(seg(t, E.ins2[0], E.ins2[1])); insert(t); X.restore(); return; }
   insert(t);
 }
 
@@ -255,10 +270,11 @@ function scene4(t) {
   const cam = lerp(8, -8, sine(seg(t, 20, 29))), mi = eout(seg(t, E.m4[0], E.m4[1])), out = seg(t, E.out4[0], E.out4[1]);
   const fk = eio(seg(t, E.focus4[0], E.focus4[1]));
   lab(t, {cam});
-  drawMandy(SHOTS[1], t, {s: 1.5, ax: 257, ay: 92, sx: 960 + cam, sy: 250, a: mi, blur: lerp(2.2, 0, fk), rim: .22, rimc: '#ffffff'});
-  const st = k => ({tag: 1, ca: 1, lit: [0, 0, .5 * Math.sin(Math.PI * seg(t, E.cmp4[0], E.cmp4[1]))]});
-  card('base', st('base'), {x: 548 + cam * 1.8, y: 520, w: 840, th: 14, pivot: 'c', a: mi, blur: 6 * fk});
-  card('hood', st('hood'), {x: 1372 + cam * 1.8, y: 520, w: 840, th: -14, pivot: 'c', a: mi, blur: 6 * fk, z: -12});
+  drawMandy(SHOTS[1], t, {s: 1.6, ax: 257, ay: 92, sx: 960 + cam, sy: 246, a: mi, blur: lerp(2.2, 0, fk), rim: .22, rimc: '#ffffff'});
+  // endereço um pouco menor: o fim do CA da Base termina antes da borda do cartão da Robinhood (início e fim comparáveis)
+  const st = k => ({tag: 1, ca: 1, caScale: .86, lit: [0, 0, .5 * Math.sin(Math.PI * seg(t, E.cmp4[0], E.cmp4[1]))]});
+  card('base', st('base'), {x: 602 + cam * 1.8, y: 518, w: 840, th: 14, pivot: 'c', a: mi, blur: 6 * fk});
+  card('hood', st('hood'), {x: 1314 + cam * 1.8, y: 518, w: 840, th: -14, pivot: 'c', a: mi, blur: 6 * fk, z: -12});
   if (out > 0) { X.fillStyle = `rgba(246,247,248,${eio(out)})`; X.fillRect(0, 0, W, H); }
 }
 
@@ -291,8 +307,8 @@ function scene5(t) {
 function scene6(t) {
   const cam = lerp(-6, 6, sine(seg(t, 37, 43))), mi = eout(seg(t, E.m6[0], E.m6[1])), dn = eio(seg(t, E.down6[0], E.down6[1]));
   lab(t, {cam});
-  drawMandy(SHOTS[2], t, {s: 1.6, ax: 257, ay: 92, sx: 960 + cam, sy: 280, a: mi, rim: .22, rimc: '#ffffff'});
-  card('base', {tag: 1, ca: 1}, {x: 900 + cam * 2, y: 520 + 560 * dn, w: 920, th: 10, pivot: 'c', a: mi, blur: 7});
+  drawMandy(SHOTS[2], t, {s: 1.7, ax: 257, ay: 92, sx: 960 + cam, sy: 272, a: mi, rim: .22, rimc: '#ffffff'});
+  card('base', {tag: 1, ca: 1}, {x: 900 + cam * 2, y: 584 + 560 * dn, w: 920, th: 8, pivot: 'c', a: mi, blur: 5});
   // reflexo do vidro: faixa diagonal que vira uma faixa branca e o fundo claro do logo
   const gk = seg(t, E.glint[0], E.glint[1]), bk = eio(seg(t, E.band[0], E.band[1]));
   if (gk > 0) {

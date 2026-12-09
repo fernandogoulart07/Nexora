@@ -1,0 +1,17 @@
+Both cards say WETH. Mandy opens the Base and Robinhood Chain contracts side by side.
+
+Which detail do you check first?
+
+@base @ponsdotfamily #NEXORA #Pons #Base #RobinhoodChain #OnChain #DeFi
+
+---
+
+Comentário fixado
+
+WETH contracts shown in the film
+
+Base
+0x4200000000000000000000000000000000000006
+
+Robinhood Chain
+0x0Bd7D308f8E1639FAb988df18A8011f41EAcAD73
