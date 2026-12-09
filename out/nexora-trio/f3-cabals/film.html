@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>NEXORA · Cabals · Concept preview</title>
+<style>html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:#000}canvas{display:block}</style>
+</head><body><canvas id="c" width="1920" height="1080"></canvas>
+<script src="../common/lib.js"></script>
+<script>
+'use strict';
+// ============================================================================================
+// Cabals · A Pattern Worth Reviewing · 62 s · R(t) determinística. Prévia de conceito com DADOS SIMULADOS (fixture.json).
+// ============================================================================================
+const SHOTS = [
+  {pose: 'idle', t0: 0.0, t1: 6.0, f0: 40},
+  {pose: 'listening', t0: 37.3, t1: 47.4, f0: 20},
+  {pose: 'idle', t0: 55.2, t1: 62.0, f0: 70},
+];
+const V = {bg: '#06050b', vio: '150,122,255', gold: '240,200,120', base: '86,128,255', hood: '128,178,152', ink: '#efeaf9', dim: '#8e88a8', warm: '#f3e6cc'};
+const IDS = Array.from({length: 12}, (_, i) => 'W-' + String(i + 1).padStart(2, '0'));
+const LN = ['A', 'B', 'C'], NETS = ['BASE', 'ROBINHOOD CHAIN', 'BASE'], NRGB = [V.base, V.hood, V.base];
+let FX, REC;
+// vista de um lançamento: eixo 0–8 s comum + extensão para entradas tardias
+const G3 = {L: 150, R: 1770, top: 228, bot: 905, x0: 330, pps: 120, ex0: 1380, ex1: 1690, y0: 352, dy: 42, ax: 836};
+const xs = f => f <= 8 ? G3.x0 + f * G3.pps : G3.ex0 + Math.min(1, (f - 8) / 92) * (G3.ex1 - G3.ex0);
+const ly = i => G3.y0 + i * G3.dy;
+// três trilhas lado a lado, mesma escala
+const C3 = {x: [300, 790, 1280], pps: 47, late: 438};
+const xc = (c, f) => f <= 8 ? C3.x[c] + 24 + f * C3.pps : C3.x[c] + C3.late;
+const fs = f => '+' + f.toFixed(1) + 's';
+
+function bgV(t, k = 1, hx = 1300, hy = 430, ha = .2, grid = .5) {
+  background(t, k, hx, hy, ha, '46,30,96', V.bg);
+  if (k <= 0 || grid <= 0) return;
+  X.save(); X.globalAlpha = k * grid; X.strokeStyle = 'rgba(170,150,255,.07)'; X.lineWidth = 1; X.beginPath();
+  for (let x = 32; x <= W; x += 64) { X.moveTo(x + .5, 0); X.lineTo(x + .5, H); }
+  for (let y = 28; y <= H; y += 64) { X.moveTo(0, y + .5); X.lineTo(W, y + .5); }
+  X.stroke(); X.restore();
+}
+function pill(x, y, label, o = {}) {
+  const sz = o.size || 13, w = measure(label, {size: sz, ls: o.ls ?? 3}) + 28, a = o.a ?? 1; if (a <= 0) return w;
+  const rgb = o.rgb || V.vio, h = o.h || 28;
+  X.save(); X.globalAlpha = a; rrect(x, y, w, h, h / 2); X.fillStyle = `rgba(${rgb},${o.fill ?? .14})`; X.fill(); X.strokeStyle = `rgba(${rgb},${o.stroke ?? .6})`; X.lineWidth = 1.2; X.stroke(); X.restore();
+  txt(label, x + w / 2, y + h / 2 + sz * .36, {size: sz, ls: o.ls ?? 3, c: o.c || '#e6defc', align: 'center', a});
+  return w;
+}
+function hud(t) {
+  const out = 1 - seg(t, E.lockup[0] - .35, E.lockup[0] + .15);
+  const a = eout(seg(t, E.label[0], E.label[1])) * out;
+  if (a <= 0) return;
+  X.save(); const gb = X.createLinearGradient(0, 0, 0, 150); gb.addColorStop(0, `rgba(6,5,11,${.55 * a})`); gb.addColorStop(1, 'rgba(6,5,11,0)'); X.fillStyle = gb; X.fillRect(0, 0, W, 150); X.restore();
+  pill(96, 52, 'CABALS · CONCEPT PREVIEW', {a, size: 14, ls: 3.6, h: 32});
+  const s = eout(seg(t, E.sim, E.sim + .5)) * out;
+  if (s > 0) { const w = measure('SIMULATED DATA', {size: 14, ls: 3.6}) + 28; pill(1824 - w, 52, 'SIMULATED DATA', {a: s * .95, size: 14, ls: 3.6, h: 32, rgb: '243,230,204', fill: .06, stroke: .38, c: '#f1e7d2'}); }
+}
+// chip = bolha de vidro no instante exato + ID ao lado (+ tempo)
+function chip(x, y, id, o) {
+  const a = o.a ?? 1; if (a <= .003) return;
+  const r = o.r || 11, sz = o.size || 22;
+  if (o.gold > 0 && o.gold < 1) { bubble('vi', x, y, r, a * (1 - o.gold), o.glow ?? .6); bubble('go', x, y, r, a * o.gold, o.glow ?? .6); }
+  else bubble(o.gold >= 1 ? 'go' : (o.kind || 'vi'), x, y, r, a, o.glow ?? .6);
+  const la = a * (o.la ?? 1);
+  const c = o.gold > .5 ? '#f6e3b8' : (o.c || V.ink);
+  const wd = txt(id, x + r + 9, y + sz * .34, {f: 'BC', w: 500, size: sz, ls: .8, c, a: la});
+  if (o.time) txt(o.time, x + r + 9 + wd + 9, y + 5, {size: 13, ls: 1, c: V.dim, a: la * (o.ta ?? 1)});
+}
+
+// ---------------------------------------------------------------- estado das wallets no bloco de dados (13.6–37.6)
+function arrA(id) { const f = FX.times[id][0]; return f <= 8 ? E.sweep0 + f * E.sweepK : E.sweep0 + 8 * E.sweepK + (f - 8) / 92 * .6; }
+function sched(id, L) {   // início e duração da troca de lançamento (B: L=1, C: L=2)
+  const m0 = L === 1 ? E.morphB : E.morphC, out = L === 1 ? E.outB : E.outC, inn = L === 1 ? E.inB : E.inC;
+  const leaving = L === 1 ? 'W-07' : 'W-08', coming = L === 1 ? 'W-08' : 'W-09';
+  if (REC.has(id)) { const ord = [...REC].sort((a, b) => FX.times[a][L] - FX.times[b][L]); return [m0 + .12 * ord.indexOf(id), .45]; }
+  if (id === leaving) return [out, .8];
+  if (id === coming) return [inn, .7];
+  return [m0 + .9, .6];
+}
+function wState(id, t) {
+  const tm = FX.times[id], ta = arrA(id);
+  const kA = eout(seg(t, ta, ta + .35));
+  let x = lerp(xs(0), xs(tm[0]), kA), f = tm[0], arrived = t >= ta;
+  const [sB, dB] = sched(id, 1), kB = eio(seg(t, sB, sB + dB));
+  if (kB > 0) { x = lerp(xs(tm[0]), xs(tm[1]), kB); f = kB < .5 ? tm[0] : tm[1]; }
+  const [sC, dC] = sched(id, 2), kC = eio(seg(t, sC, sC + dC));
+  if (kC > 0) { x = lerp(xs(tm[1]), xs(tm[2]), kC); f = kC < .5 ? tm[1] : tm[2]; }
+  const moving = (kB > 0 && kB < 1) || (kC > 0 && kC < 1);
+  return {x, f, arrived, early: arrived && x <= xs(8) + 1, moving};
+}
+function curLaunch(t) { return t < E.toB[0] + .3 ? 0 : t < E.toC[0] + .3 ? 1 : 2; }
+
+// ---------------------------------------------------------------- vista de dados (painel único → três trilhas)
+function dataView(t, o = {}) {
+  const goldK = o.goldK ?? 1;
+  const kS = eio(seg(t, E.stack[0], E.stack[1]));                 // 0 = um lançamento, 1 = A, B e C lado a lado
+  const kg = eio(seg(t, E.gold[0], E.gold[1])) * goldK;
+  const breathe = .5 + .16 * Math.sin(2 * Math.PI * t / 2.6);      // brilho idêntico para os seis recorrentes
+  panel(G3.L, G3.top, G3.R - G3.L, G3.bot - G3.top, o.a ?? 1, {g0: 'rgba(20,16,38,.86)', g1: 'rgba(9,8,18,.92)', border: 'rgba(180,160,255,.2)', top: 'rgba(210,198,255,.5)'});
+  const L = curLaunch(t);
+  // reflexo da rede ao trocar de lançamento
+  for (const [tw, rgb] of [[E.toB, V.hood], [E.toC, V.base]]) {
+    const k = seg(t, tw[0], tw[1] + .3); if (k <= 0 || k >= 1) continue;
+    const xm = lerp(G3.L - 300, G3.R + 300, eio(k));
+    X.save(); rrect(G3.L, G3.top, G3.R - G3.L, G3.bot - G3.top, 10); X.clip();
+    const g = X.createLinearGradient(xm - 260, 0, xm + 260, 0); g.addColorStop(0, `rgba(${rgb},0)`); g.addColorStop(.5, `rgba(${rgb},${.16 * Math.sin(Math.PI * k)})`); g.addColorStop(1, `rgba(${rgb},0)`);
+    X.fillStyle = g; X.fillRect(G3.L, G3.top, G3.R - G3.L, G3.bot - G3.top); X.restore();
+  }
+  const s1 = 1 - kS;
+  // ---- cabeçalho do lançamento atual (vai para a trilha C no empilhamento)
+  const lbl = `LAUNCH ${LN[L]} · ${NETS[L]}`;
+  const hx = lerp(190, C3.x[2], kS), hy = lerp(248, 270, kS);
+  const ha = (o.hdr ?? 1) * (1 - .5 * fade(t, E.toB[0], E.toB[0] + .25, E.toB[0] + .3, E.toB[0] + .6)) * (1 - .5 * fade(t, E.toC[0], E.toC[0] + .25, E.toC[0] + .3, E.toC[0] + .6));
+  pill(hx, hy, lbl, {a: ha * (o.hdrA ?? 1), size: lerp(15, 13, kS), ls: 3.4, h: lerp(34, 28, kS), rgb: NRGB[L], fill: .16, stroke: .7, c: '#eef2ff'});
+  // contagem
+  let n = 0; for (const id of IDS) if (wState(id, t).early) n++;
+  const ca = s1 * seg(t, E.sweep0 + .6, E.sweep0 + 1.0) * (o.count ?? 1);
+  txt(`${n} EARLY ENTRIES`, xs(8), 300, {f: 'BC', w: 500, size: 30, ls: 3, c: '#f1edff', align: 'right', a: ca});
+  // ---- faixa 0–8 s
+  const bk = eout(seg(t, E.band[0], E.band[1])) * (o.band ?? 1), hl = Math.exp(-Math.pow((t - E.hl - .25) / .45, 2));
+  if (bk > 0) {
+    const bands = s1 > 0 ? [[xs(0), xs(8), s1]] : [];
+    for (let c = 0; c < 3; c++) if (kS > 0) bands.push([xc(c, 0), xc(c, 8), c === 2 ? kS : kS * seg(t, E.stack[0] + .2 * c, E.stack[1])]);
+    if (s1 > 0 && kS > 0) bands[0] = [lerp(xs(0), xc(2, 0), kS), lerp(xs(8), xc(2, 8), kS), 1 - kS * 0];   // a faixa única vira a de C
+    for (const [a0, a1, al] of bands) {
+      if (al <= 0) continue;
+      X.save(); X.globalAlpha = bk * al;
+      const g = X.createLinearGradient(0, 318, 0, 822); g.addColorStop(0, `rgba(${V.vio},${.13 + .1 * hl})`); g.addColorStop(1, `rgba(${V.vio},${.05 + .05 * hl})`);
+      X.fillStyle = g; X.fillRect(a0, 318, a1 - a0, 504);
+      X.strokeStyle = `rgba(${V.vio},${.35 + .4 * hl})`; X.lineWidth = 1; X.strokeRect(a0 + .5, 318.5, a1 - a0 - 1, 503);
+      X.restore();
+    }
+    txt('0–8s WINDOW', xs(0) + 10, 306 + 14, {size: 13, ls: 3, c: '#cdbfff', a: bk * s1 * .9, base: 'bottom'});
+  }
+  // ---- eixo
+  const axA = (o.axis ?? 1) * s1;
+  if (axA > 0) {
+    X.save(); X.globalAlpha = axA; X.strokeStyle = 'rgba(210,200,255,.35)'; X.lineWidth = 1;
+    X.beginPath(); X.moveTo(xs(0), G3.ax); X.lineTo(xs(8) + 22, G3.ax); X.moveTo(G3.ex0 - 18, G3.ax); X.lineTo(G3.ex1 + 10, G3.ax);
+    for (let s = 0; s <= 8; s++) { X.moveTo(xs(s) + .5, G3.ax - (s % 4 ? 4 : 8)); X.lineTo(xs(s) + .5, G3.ax + 4); }
+    for (const s of [20, 40, 60, 80, 100]) { X.moveTo(xs(s) + .5, G3.ax - 4); X.lineTo(xs(s) + .5, G3.ax + 4); }
+    X.stroke();
+    // corte do eixo
+    X.beginPath(); X.moveTo(xs(8) + 30, G3.ax + 7); X.lineTo(xs(8) + 38, G3.ax - 7); X.moveTo(xs(8) + 40, G3.ax + 7); X.lineTo(xs(8) + 48, G3.ax - 7); X.stroke();
+    X.restore();
+    for (let s = 0; s <= 8; s++) txt(s + 's', xs(s), G3.ax + 24, {size: 13, ls: 1, c: V.dim, align: 'center', a: axA * .9});
+    for (const s of [20, 60, 100]) txt(s + 's', xs(s), G3.ax + 24, {size: 13, ls: 1, c: V.dim, align: 'center', a: axA * .7});
+    txt('FIRST ENTRY AFTER OPEN', xs(0), G3.ax + 52, {size: 13, ls: 3.4, c: '#cbc3e6', a: axA});
+    txt('LATER ENTRIES →', G3.ex0 - 18, G3.ax + 52, {size: 12, ls: 2.6, c: V.dim, a: axA * .75});
+    // linha do zero (abertura do mercado)
+    X.save(); X.globalAlpha = axA * .6; X.strokeStyle = 'rgba(230,222,255,.4)'; X.setLineDash([3, 5]); X.beginPath(); X.moveTo(xs(0) + .5, 322); X.lineTo(xs(0) + .5, G3.ax); X.stroke(); X.restore();
+    txt('OPEN', xs(0), G3.ax - 14 + 40 - 40, {size: 11, ls: 2.4, c: V.dim, align: 'center', a: 0});
+  }
+  // ---- cabeçalhos e eixos das três trilhas
+  if (kS > 0) {
+    for (let c = 0; c < 3; c++) {
+      const a = c === 2 ? kS : kS * seg(t, E.stack[0] + .15 * c, E.stack[1] + .1);
+      if (c < 2) pill(C3.x[c], 270, `LAUNCH ${LN[c]} · ${NETS[c]}`, {a, size: 13, ls: 3.4, h: 28, rgb: NRGB[c], fill: .16, stroke: .7, c: '#eef2ff'});
+      // amplitude dentro dos seis, pequena ao lado do lançamento
+      const sa = seg(t, E.spans[0] + .12 * c, E.spans[1] + .12 * c) * (o.spans ?? 1);
+      txt(`${FX.span[LN[c]].toFixed(1)}s`, C3.x[c] + 436, 290, {f: 'BC', w: 500, size: 22, ls: 1, c: '#f3dca8', align: 'right', a: sa});
+      if (sa > 0) {     // colchete da amplitude acima da primeira linha
+        const six = [...REC].map(id => FX.times[id][c]), b0 = xc(c, Math.min(...six)), b1 = xc(c, Math.max(...six)), by = ly(0) - 44;
+        X.save(); X.globalAlpha = sa * .85; X.strokeStyle = `rgba(${V.gold},.8)`; X.lineWidth = 1.4;
+        X.beginPath(); X.moveTo(b0, by + 6); X.lineTo(b0, by); X.lineTo(lerp(b0, b1, eout(sa)), by); if (sa > .95) { X.lineTo(b1, by); X.lineTo(b1, by + 6); } X.stroke(); X.restore();
+      }
+      X.save(); X.globalAlpha = a * .8; X.strokeStyle = 'rgba(210,200,255,.35)'; X.lineWidth = 1; X.beginPath();
+      X.moveTo(xc(c, 0), G3.ax); X.lineTo(xc(c, 8), G3.ax);
+      for (const s of [0, 4, 8]) { X.moveTo(xc(c, s) + .5, G3.ax - 6); X.lineTo(xc(c, s) + .5, G3.ax + 4); }
+      X.stroke(); X.restore();
+      for (const s of [0, 4, 8]) txt(s + 's', xc(c, s), G3.ax + 24, {size: 13, ls: 1, c: V.dim, align: 'center', a: a * .9});
+    }
+    txt('FIRST ENTRY AFTER OPEN · SAME SCALE', C3.x[0] + 24, G3.ax + 52, {size: 13, ls: 3.4, c: '#cbc3e6', a: kS * (1 - seg(t, E.band6[0] - .25, E.band6[0] + .1))});
+  }
+  // ---- faixa dourada nas seis linhas recorrentes
+  if (kg > 0) {
+    X.save(); X.globalAlpha = kg;
+    const y0 = ly(0) - 19, y1 = ly(5) + 19, g = X.createLinearGradient(260, 0, 1750, 0);
+    g.addColorStop(0, `rgba(${V.gold},0)`); g.addColorStop(.12, `rgba(${V.gold},.075)`); g.addColorStop(.88, `rgba(${V.gold},.075)`); g.addColorStop(1, `rgba(${V.gold},0)`);
+    X.fillStyle = g; X.fillRect(260, y0, 1490, y1 - y0);
+    X.fillStyle = `rgba(${V.gold},.35)`; X.fillRect(300, y0, 1420, 1); X.fillRect(300, y1, 1420, 1);
+    X.restore();
+  }
+  // ---- ligações entre trilhas (as seis ficam)
+  const lk = seg(t, E.links[0], E.links[1]) * kS;
+  if (lk > 0) for (const id of IDS) {
+    const i = IDS.indexOf(id), tm = FX.times[id];
+    const inw = [0, 1, 2].filter(c => tm[c] <= 8);
+    if (inw.length < 2) continue;
+    X.save(); X.globalAlpha = lk * (REC.has(id) ? 1 : .4);
+    X.strokeStyle = kg > .01 && REC.has(id) ? `rgba(${V.gold},${.35 + .35 * kg})` : `rgba(${V.vio},.45)`; X.lineWidth = 1.3; X.setLineDash([2, 6]);
+    X.beginPath(); X.moveTo(xc(0, tm[0]), ly(i)); X.lineTo(lerp(xc(0, tm[0]), xc(2, tm[2]), eout(lk)), ly(i)); X.stroke(); X.restore();
+  }
+  // ---- wallets
+  for (const id of IDS) {
+    const i = IDS.indexOf(id), y = ly(i), st = wState(id, t), rec = REC.has(id), tm = FX.times[id];
+    const g = rec ? kg : 0, glow = rec ? breathe : .5;
+    // vista de um lançamento (no empilhamento vira a trilha C)
+    const xx = lerp(st.x, xc(2, tm[2]), kS);
+    const early = st.early, wait = !st.arrived;
+    const a0 = (o.ids ?? 1) * (wait ? .78 : early ? 1 : .5);
+    const kind = wait || !early ? 'dm' : 'vi';
+    const showT = !wait && s1 > .5 && !st.moving;
+    const late = kS > .5 && tm[2] > 8;
+    chip(xx, y, id, {a: a0, kind: kS > .5 ? (tm[2] <= 8 ? 'vi' : 'dm') : kind, gold: g, glow, r: lerp(11, late ? 6 : 10, kS), size: lerp(22, 20, kS),
+      la: late ? 1 - kS : (wait ? .8 : 1), c: early || kS > .5 ? V.ink : '#a59fc0', time: showT ? fs(st.f) : '', ta: s1});
+    // trilhas A e B entram no empilhamento
+    if (kS > 0) for (let c = 0; c < 2; c++) {
+      const a = kS * seg(t, E.stack[0] + .15 * c, E.stack[1] + .1) * (o.ids ?? 1), lt = tm[c] > 8;
+      chip(xc(c, tm[c]) - 30 * (1 - a), y, id, {a: lt ? a * .5 : a, kind: lt ? 'dm' : 'vi', gold: g, glow, r: lt ? 6 : 10, size: 20, la: lt ? 0 : 1});
+    }
+  }
+  // ---- miniatura de Launch A e seis linhas de correspondência (B)
+  const ma = fade(t, E.miniA[0], E.miniA[1], E.clearB[0], E.clearB[1]);
+  if (ma > 0) {
+    const ord = [...FX.in_window.A], mx = j => 600 + j * 98, my = 180;
+    txt('LAUNCH A · EARLY', 330, my + 6, {size: 13, ls: 3, c: '#bcd0ff', a: ma});
+    ord.forEach((id, j) => {
+      const aa = ma * seg(t, E.miniA[0] + .07 * j, E.miniA[0] + .07 * j + .35);
+      chip(mx(j), my, id, {a: aa, kind: 'vi', glow: REC.has(id) ? breathe : .45, r: 8, size: 18, c: REC.has(id) ? V.ink : '#bfb3ff'});
+    });
+    // linhas devagar, só para os seis
+    let j = 0;
+    for (const id of ord) {
+      if (!REC.has(id)) continue;
+      const p = eio(seg(t, E.match[0] + .22 * j, E.match[0] + .22 * j + .75)); j++;
+      if (p <= 0) continue;
+      const i = IDS.indexOf(id), x1 = mx(ord.indexOf(id)), x2 = wState(id, t).x, y2 = ly(i) - 12;
+      X.save(); X.globalAlpha = ma * .9; X.strokeStyle = `rgba(${V.vio},.75)`; X.lineWidth = 1.4; X.setLineDash([4, 5]);
+      X.shadowColor = `rgba(${V.vio},.6)`; X.shadowBlur = 8;
+      X.beginPath(); X.moveTo(x1, my + 12); X.lineTo(lerp(x1, x2, p), lerp(my + 12, y2, p)); X.stroke(); X.restore();
+    }
+  }
+  // ---- faixa única: seis recorrentes, três lançamentos
+  const b6 = eout(seg(t, E.band6[0], E.band6[1])) * (o.b6 ?? 1);
+  if (b6 > 0) {
+    const s = '6 RECURRING WALLETS · 3 LAUNCHES', w = measure(s, {f: 'BC', w: 500, size: 26, ls: 4}) + 56, x = 960 - w / 2, y = G3.ax + 28;
+    X.save(); X.globalAlpha = b6; rrect(x, y, w, 46, 23); X.fillStyle = `rgba(${V.gold},.1)`; X.fill(); X.strokeStyle = `rgba(${V.gold},.65)`; X.lineWidth = 1.2; X.stroke(); X.restore();
+    txt(s, 960, y + 32, {f: 'BC', w: 500, size: 26, ls: 4, c: '#f6e3b8', align: 'center', a: b6});
+  }
+}
+function camData(t) {
+  const kz = eio(seg(t, E.zoomA[0], E.zoomA[1])) * (1 - eio(seg(t, E.unzoomA[0], E.unzoomA[1])));
+  const drift = .012 * Math.sin(2 * Math.PI * t / 23);
+  return {z: 1 + .2 * kz + drift, cx: lerp(960, 880, kz), cy: lerp(566, 556, kz)};
+}
+
+// ============================================================================================
+// cena 1 · em quadro: Mandy em luz lateral fria, três linhas pontilhadas à direita
+function scene1(t) {
+  const push = eio(seg(t, E.push[0], E.push[1]));
+  bgV(t, eout(seg(t, 0, 1.4)), 1400, 420, .2, .25 * (1 - push));
+  X.save();
+  X.translate(1060, 470); X.scale(1 + 1.6 * push, 1 + 1.6 * push); X.translate(-1060, -470);
+  // linha horizontal na altura da faixa prateada
+  const la = eout(seg(t, .4, 1.6)) * (1 - push);
+  if (la > 0) { const g = X.createLinearGradient(820, 0, 1860, 0); g.addColorStop(0, 'rgba(220,226,240,0)'); g.addColorStop(.3, `rgba(220,226,240,${.22 * la})`); g.addColorStop(1, 'rgba(220,226,240,0)');
+    X.fillStyle = g; X.fillRect(820, 746, 1040 * eout(seg(t, .4, 2.2)), 1.5); }
+  // três linhas pontilhadas (as três janelas que virão)
+  for (let k = 0; k < 3; k++) {
+    const y = 380 + k * 90, p = eout(seg(t, E.lines[0] + .25 * k, E.lines[1] + .25 * k));
+    if (p <= 0) continue;
+    X.save(); X.globalAlpha = .55; X.strokeStyle = `rgba(${V.vio},.7)`; X.lineWidth = 1.4; X.setLineDash([2, 9]);
+    X.beginPath(); X.moveTo(1060, y); X.lineTo(1060 + 740 * p, y); X.stroke(); X.restore();
+    txt(LN[k], 1032, y + 5, {size: 13, ls: 2, c: '#b9aee6', align: 'center', a: .7 * p});
+    // seis chegam cedo, sempre perto do começo (o tempo da tabela, comprimido)
+    const pulse = Math.exp(-Math.pow((t - E.watch - .35 - .08 * k) / .35, 2));
+    for (const id of FX.in_window[LN[k]]) {
+      const f = FX.times[id][k], x = 1060 + f * 46, ta = E.early[0] + f * .1 + .12 * k;
+      const a = eout(seg(t, ta, ta + .4)) * (1 - push);
+      if (a <= 0) continue;
+      const rec = REC.has(id);
+      X.save(); X.globalCompositeOperation = 'lighter'; X.globalAlpha = a * (rec ? .9 : .5) * (.75 + .5 * pulse);
+      X.drawImage(SPR.g_vi, x - 16, y - 16, 32, 32); X.restore();
+      dot(x, y, rec ? 3.6 : 2.6, rec ? '#e4dcff' : '#9d90d8', a);
+    }
+  }
+  X.restore();
+  // Mandy: close médio, luz lateral fria
+  const sh = SHOTS[0], mi = eout(seg(t, E.mandy1[0], E.mandy1[1])), out = eio(seg(t, E.m1out[0], E.m1out[1]));
+  mandy('idle', t, sh, {s: lerp(1.62, 1.66, sine(seg(t, 0, 5))), ax: 250, ay: 92, sx: lerp(620, 470, out), sy: 300, a: mi * (1 - out), blur: (1 - mi) * 6 + out * 10, rim: .6, rimc: '#c9c0ff',
+    spot: {x: 300, y: 380, r: 520, rgb: '170,190,255', a: .1}});
+  vignette(.55);
+}
+
+// ---------------------------------------------------------------- cena 2 · protótipo: menu, Cabals, 12 wallets, 3 lançamentos
+const OFF = mk(1920, 1080), OFFX = OFF.getContext('2d');
+function persp(src, ang, cx, cy, sc, a) {          // giro em Y (plano de produto) desenhado em fatias verticais
+  const f = 1900, N = 96, sw = W / N, co = Math.cos(ang), si = Math.sin(ang);
+  const p = u => f * u * co / (f + u * si);
+  X.save(); X.globalAlpha = a;
+  for (let i = 0; i < N; i++) {
+    const u0 = i * sw - W / 2, u1 = u0 + sw, um = u0 + sw / 2, s = f / (f + um * si) * sc;
+    const x0 = cx + p(u0) * sc, x1 = cx + p(u1) * sc;
+    X.drawImage(src, i * sw, 0, sw, H, x0, cy - H / 2 * s, x1 - x0 + .8, H * s);
+  }
+  X.restore();
+}
+const MENU = ['Overview', 'Wallets', 'Tokens', 'Cabals', 'Timeline'];
+function gridPos(i) { return [470 + (i % 6) * 210, 392 + Math.floor(i / 6) * 62]; }
+function cardPos(c) { return [470 + c * 420, 548]; }
+function protoUI(t) {
+  const kR = eio(seg(t, E.toRows[0], E.toRows[1]));     // vira a vista de Launch A
+  const sideA = 1 - eio(seg(t, E.toRows[0], E.toRows[0] + .45));
+  panel(G3.L, G3.top, G3.R - G3.L, G3.bot - G3.top, 1, {g0: 'rgba(20,16,38,.86)', g1: 'rgba(9,8,18,.92)', border: 'rgba(180,160,255,.2)', top: 'rgba(210,198,255,.5)'});
+  // menu lateral
+  if (sideA > 0) {
+    X.save(); X.globalAlpha = sideA; X.translate(-60 * kR, 0);
+    X.fillStyle = 'rgba(255,255,255,.025)'; X.fillRect(G3.L + 1, G3.top + 1, 250, G3.bot - G3.top - 2);
+    X.fillStyle = 'rgba(180,160,255,.14)'; X.fillRect(G3.L + 251, G3.top + 20, 1, G3.bot - G3.top - 40);
+    txt('NEXORA', 190, 286, {f: 'BC', w: 400, size: 24, ls: 9, c: '#efeaf9'});
+    const cs = seg(t, E.cab, E.cab + .25);
+    MENU.forEach((m, k) => {
+      const y = 350 + k * 56, on = m === 'Cabals' ? cs : 0, hov = m === 'Cabals' ? seg(t, E.cab - .6, E.cab - .1) : 0;
+      if (on > 0 || hov > 0) { X.save(); rrect(172, y - 30, 210, 44, 8); X.fillStyle = `rgba(${V.vio},${.1 * hov + .16 * on})`; X.fill(); X.restore();
+        X.fillStyle = `rgba(${V.vio},${on})`; X.fillRect(172, y - 26, 3, 36); }
+      txt(m, 196, y, {f: 'BC', w: on > .5 ? 500 : 400, size: 24, ls: 1, c: on > .5 ? '#ffffff' : (m === 'Timeline' ? '#cbc3e6' : '#9e98b8')});
+    });
+    tap(260, 350 + 3 * 56 - 8, t, E.cab, {c: 'rgba(205,190,255,1)'});
+    X.restore();
+  }
+  // tela anterior (Overview) até a seleção de Cabals
+  const ov = (1 - seg(t, E.cab, E.cab + .3)) * sideA;
+  if (ov > 0) {
+    txt('Overview', 470, 300, {f: 'BC', w: 300, size: 44, ls: 1, c: '#d8d2ec', a: ov * .8});
+    X.save(); X.globalAlpha = ov;
+    for (let k = 0; k < 3; k++) { rrect(470 + k * 420, 372, 380, 150, 12); X.fillStyle = 'rgba(255,255,255,.035)'; X.fill(); X.strokeStyle = 'rgba(190,175,255,.14)'; X.stroke();
+      X.fillStyle = 'rgba(200,190,255,.12)'; X.fillRect(500 + k * 420, 410, 140, 10); X.fillRect(500 + k * 420, 446, 260, 22); X.fillRect(500 + k * 420, 486, 200, 8); }
+    rrect(470, 556, 1260, 290, 12); X.fillStyle = 'rgba(255,255,255,.025)'; X.fill(); X.strokeStyle = 'rgba(190,175,255,.12)'; X.stroke();
+    X.strokeStyle = 'rgba(170,150,255,.25)'; X.lineWidth = 2; X.beginPath();
+    for (let i = 0; i <= 60; i++) { const x = 500 + i * 20.5, y = 760 - 70 * Math.sin(i * .21) * Math.exp(-i / 70) - i * 1.2; i ? X.lineTo(x, y) : X.moveTo(x, y); } X.stroke();
+    X.restore();
+  }
+  // cabeçalho da área principal
+  const hA = seg(t, E.cab + .1, E.cab + .5) * sideA;
+  txt('Cabals', 470, 300, {f: 'BC', w: 300, size: 44, ls: 1, c: '#f4f0ff', a: hA, mask: seg(t, E.cab + .1, E.cab + .6)});
+  txt('WALLETS THAT ENTER TOGETHER · PROTOTYPE', 472, 330, {size: 12, ls: 3, c: V.dim, a: hA});
+  txt('12 WALLETS', 1730, 300, {f: 'BC', w: 500, size: 24, ls: 3, c: '#e9e3ff', align: 'right', a: seg(t, E.grid[0], E.grid[1]) * sideA});
+  // 12 wallets: grade → coluna no zero do eixo
+  IDS.forEach((id, i) => {
+    const ga = eout(seg(t, E.grid[0] + .07 * i, E.grid[0] + .07 * i + .35));
+    if (ga <= 0) return;
+    const [gx, gy] = gridPos(i), tx = xs(0), ty = ly(i);
+    const k = eio(seg(t, E.toRows[0] + .03 * i, E.toRows[1] - .1 + .03 * i));
+    const x = lerp(gx + 22, tx, k), y = lerp(gy, ty, k);
+    if (k < 1) { X.save(); X.globalAlpha = ga * (1 - k); rrect(gx, gy - 24, 186, 48, 10); X.fillStyle = 'rgba(255,255,255,.04)'; X.fill(); X.strokeStyle = 'rgba(190,175,255,.2)'; X.stroke(); X.restore(); }
+    chip(x, y, id, {a: ga * lerp(1, .78, k), kind: k > .5 ? 'dm' : 'vi', glow: .45, r: 11, size: 22, la: lerp(1, .8, k)});
+  });
+  // três lançamentos com a rede de cada um
+  for (let c = 0; c < 3; c++) {
+    const ca = eout(seg(t, E.nets[0] + .18 * c, E.nets[0] + .18 * c + .45));
+    if (ca <= 0) continue;
+    const [cx, cy] = cardPos(c), selk = c === 0 ? seg(t, E.selA, E.selA + .25) : 0;
+    const out = c === 0 ? 1 - seg(t, E.toRows[0] + .2, E.toRows[0] + .55) : sideA;
+    const a = ca * out;
+    if (a > 0) {
+      X.save(); X.globalAlpha = a; rrect(cx, cy, 380, 112, 12); X.fillStyle = `rgba(${NRGB[c]},${.05 + .07 * selk})`; X.fill();
+      X.strokeStyle = `rgba(${NRGB[c]},${.35 + .45 * selk})`; X.lineWidth = 1.2 + selk; X.stroke(); X.restore();
+      txt(`LAUNCH ${LN[c]}`, cx + 26, cy + 50, {f: 'BC', w: 400, size: 32, ls: 4, c: '#f2f0fb', a});
+      pill(cx + 24, cy + 66, NETS[c], {a, size: 12, ls: 3, h: 26, rgb: NRGB[c], fill: .16, stroke: .7, c: '#eef2ff'});
+      txt('SIMULATED MARKET', cx + 354, cy + 50, {size: 11, ls: 2.4, c: V.dim, align: 'right', a: a * .8});
+    }
+  }
+  tap(cardPos(0)[0] + 300, cardPos(0)[1] + 56, t, E.selA, {c: 'rgba(190,210,255,1)'});
+  // o cartão A vira o cabeçalho da vista
+  const hk = seg(t, E.toRows[0] + .2, E.toRows[1]);
+  if (hk > 0) pill(190, 248, 'LAUNCH A · BASE', {a: hk, size: 15, ls: 3.4, h: 34, rgb: V.base, fill: .16, stroke: .7, c: '#eef2ff'});
+  // eixo do tempo
+  const ax = eout(seg(t, E.axis[0], E.axis[1]));
+  if (ax > 0) {
+    X.save(); X.globalAlpha = ax; X.strokeStyle = 'rgba(210,200,255,.35)'; X.lineWidth = 1; X.beginPath();
+    X.moveTo(xs(0), G3.ax); X.lineTo(lerp(xs(0), xs(8) + 22, ax), G3.ax);
+    for (let s = 0; s <= 8; s++) if (xs(s) <= lerp(xs(0), xs(8) + 22, ax)) { X.moveTo(xs(s) + .5, G3.ax - (s % 4 ? 4 : 8)); X.lineTo(xs(s) + .5, G3.ax + 4); }
+    X.stroke(); X.restore();
+    txt('FIRST ENTRY AFTER OPEN', xs(0), G3.ax + 52, {size: 13, ls: 3.4, c: '#cbc3e6', a: ax, mask: ax});
+    for (let s = 0; s <= 8; s++) txt(s + 's', xs(s), G3.ax + 24, {size: 13, ls: 1, c: V.dim, align: 'center', a: ax * .9 * seg(t, E.axis[0] + .06 * s, E.axis[0] + .06 * s + .3)});
+    X.save(); X.globalAlpha = ax * .6; X.strokeStyle = 'rgba(230,222,255,.4)'; X.setLineDash([3, 5]); X.beginPath(); X.moveTo(xs(0) + .5, 322); X.lineTo(xs(0) + .5, G3.ax); X.stroke(); X.restore();
+  }
+}
+function scene2(t) {
+  bgV(t, 1, 1200, 420, .2, .45);
+  const ui = eout(seg(t, E.ui[0], E.ui[1])), st = eio(seg(t, E.settle[0], E.settle[1]));
+  const ang = lerp(.44, 0, st), sc = lerp(.7, 1, st) * lerp(.9, 1, ui), cx = lerp(900, 960, st), cy = lerp(560, 566, st);
+  if (Math.abs(ang) < .002 && Math.abs(sc - 1) < .002) { X.save(); X.globalAlpha = ui; protoUI(t); X.restore(); }
+  else {
+    X = OFFX; X.setTransform(1, 0, 0, 1, 0, 0); X.clearRect(0, 0, W, H); protoUI(t); X = XMAIN;
+    persp(OFF, ang, cx, cy, sc, ui);
+  }
+  vignette(.5);
+}
+
+// ---------------------------------------------------------------- cenas 3–5 · Launch A, B, C e o empilhamento
+function sceneData(t) {
+  bgV(t, 1, 1200, 430, .18, .4);
+  const c = camData(t);
+  X.save(); X.translate(W / 2, H / 2); X.scale(c.z, c.z); X.translate(-c.cx, -c.cy);
+  dataView(t);
+  X.restore();
+  vignette(.5);
+}
+
+// ---------------------------------------------------------------- cena 6 · em quadro: o que merece revisão
+function evidenceCard(t, a) {
+  if (a <= 0) return;
+  const x = 1120, y = 292, w = 610, h = 470;
+  panel(x, y, w, h, a, {g0: 'rgba(24,19,44,.9)', g1: 'rgba(10,9,20,.94)', border: 'rgba(190,172,255,.26)', top: 'rgba(214,202,255,.55)'});
+  X.save(); X.globalAlpha = a;
+  txt('CLUSTER REVIEW', x + 36, y + 50, {size: 13, ls: 3.6, c: '#cbc3e6'});
+  txt('CABALS · CONCEPT', x + w - 36, y + 50, {size: 11, ls: 2.6, c: V.dim, align: 'right'});
+  X.fillStyle = 'rgba(190,175,255,.14)'; X.fillRect(x + 36, y + 70, w - 72, 1);
+  // estado: seleção depois de OPEN EVIDENCE
+  const sel = eout(seg(t, E.sel6, E.sel6 + .35));
+  pill(x + 36, y + 94, 'POTENTIAL CLUSTER · REVIEW', {size: 15, ls: 3, h: 36, rgb: sel > .5 ? V.gold : V.vio, fill: .08 + .14 * sel, stroke: .45 + .4 * sel, c: sel > .5 ? '#f8e8c4' : '#ddd4ff'});
+  txt('6 WALLETS · 3 LAUNCHES', x + 36, y + 182, {f: 'BC', w: 500, size: 34, ls: 2, c: '#f4f0ff'});
+  [...REC].forEach((id, j) => chip(x + 48 + j * 92, y + 222, id, {kind: 'go', glow: .35, r: 7, size: 18, a: .9}));
+  const d = seg(t, E.desc6[0], E.desc6[1]);
+  txt('REPEATED EARLY ENTRY TIMING', x + 36, y + 290, {size: 18, ls: 3.2, c: '#f3e6cc', a: d, mask: d});
+  txt('SIGNAL OBSERVED: TIMING ONLY · REVIEW BEFORE ANY CONCLUSION', x + 36, y + 320, {size: 11, ls: 1.8, c: V.dim, a: .85});
+  // OPEN EVIDENCE
+  const bx = x + 36, by = y + 372, bw = 300, hov = seg(t, E.cursor6[0], E.cursor6[1]), pr = Math.exp(-Math.pow((t - E.open6 - .05) / .12, 2));
+  rrect(bx, by, bw, 58, 10); X.fillStyle = `rgba(${V.vio},${.12 + .14 * hov + .2 * pr})`; X.fill(); X.strokeStyle = `rgba(${V.vio},${.5 + .4 * hov})`; X.lineWidth = 1.4; X.stroke();
+  txt('OPEN EVIDENCE  ↗', bx + bw / 2, by + 37, {size: 17, ls: 3.6, c: '#ffffff', align: 'center'});
+  X.restore();
+  tap(bx + bw / 2, by + 29, t, E.open6, {c: 'rgba(214,202,255,1)'});
+}
+function scene6(t) {
+  bgV(t, 1, 1300, 440, .16, .2);
+  // tabela desfocada ao fundo, dourado reduzido
+  X.save(); X.globalAlpha = .5; X.filter = 'blur(10px)'; X.translate(960, 560); X.scale(.94, .94); X.translate(-960, -566);
+  dataView(37.0, {goldK: .4, b6: .6}); X.restore();
+  X.fillStyle = 'rgba(6,5,11,.35)'; X.fillRect(0, 0, W, H);
+  const ca = eout(seg(t, E.card[0], E.card[1])) * (1 - seg(t, E.m6out[0], E.m6out[1]));
+  X.save(); X.translate(40 * (1 - ca), 0); evidenceCard(t, ca); X.restore();
+  const sh = SHOTS[1], mi = eout(seg(t, E.mandy6[0], E.mandy6[1])), out = eio(seg(t, E.m6out[0], E.m6out[1]));
+  mandy('listening', t, sh, {s: lerp(1.56, 1.6, sine(seg(t, 37.6, 47))), ax: 216, ay: 92, sx: lerp(660, 600, out), sy: 304, a: mi * (1 - out), blur: (1 - mi) * 6 + out * 8, rim: .55, rimc: '#cfc4ff',
+    spot: {x: 1000, y: 700, r: 360, rgb: V.gold, a: .07}});
+  vignette(.55);
+}
+
+// ---------------------------------------------------------------- cena 7 · W-04: registros de entrada
+function scene7(t) {
+  bgV(t, 1, 1200, 430, .16, .35);
+  const ui = eout(seg(t, E.ui7[0], E.ui7[1])), out = seg(t, E.m7out[0], E.m7out[1]);
+  const z = 1 + .03 * seg(t, 47.2, 55.4);
+  X.save(); X.globalAlpha = ui * (1 - out); X.translate(960, 560); X.scale(z, z); X.translate(-960, -560);
+  // grupo
+  const sel = eout(seg(t, E.sel7, E.sel7 + .3));
+  panel(150, 220, 500, 650, 1, {g0: 'rgba(22,17,40,.88)', g1: 'rgba(10,9,20,.93)', border: 'rgba(190,172,255,.22)', top: 'rgba(214,202,255,.5)'});
+  pill(180, 250, 'POTENTIAL CLUSTER · REVIEW', {size: 13, ls: 2.8, h: 30, rgb: V.gold, fill: .14, stroke: .7, c: '#f8e8c4'});
+  txt('REPEATED EARLY ENTRY TIMING', 182, 318, {size: 13, ls: 2.6, c: '#cbc3e6'});
+  [...REC].forEach((id, j) => {
+    const y = 380 + j * 74, on = id === FX.selected ? sel : 0;
+    if (on > 0) { rrect(172, y - 32, 456, 64, 10); X.fillStyle = `rgba(${V.vio},${.2 * on})`; X.fill(); X.strokeStyle = `rgba(${V.vio},${.7 * on})`; X.lineWidth = 1.4; X.stroke(); }
+    chip(204, y, id, {kind: 'go', glow: on ? .7 : .35, r: 10, size: 26, a: 1});
+    txt('3 / 3 LAUNCHES', 604, y + 6, {size: 13, ls: 2, c: on > .5 ? '#f3e6cc' : V.dim, align: 'right'});
+  });
+  tap(300, 380 + 3 * 74, t, E.sel7, {c: 'rgba(214,202,255,1)'});
+  // registros (fechado → aberto ao selecionar)
+  const op = eout(seg(t, E.open7[0], E.open7[1]));
+  panel(690, 220, 1080, 368, 1, {g0: 'rgba(22,17,40,.88)', g1: 'rgba(10,9,20,.93)', border: 'rgba(190,172,255,.22)', top: 'rgba(214,202,255,.5)'});
+  txt('ENTRY RECORDS · SIMULATED', 726, 268, {size: 14, ls: 3.6, c: '#ddd4ff'});
+  txt('W-04', 1734, 270, {f: 'BC', w: 500, size: 28, ls: 2, c: '#f6e3b8', align: 'right', a: sel});
+  X.fillStyle = 'rgba(190,175,255,.14)'; X.fillRect(726, 292, 1008, 1);
+  txt('SELECT A WALLET TO OPEN ITS RECORDS', 1230, 420, {size: 14, ls: 3, c: V.dim, align: 'center', a: 1 - op});
+  for (let c = 0; c < 3; c++) {
+    const ra = eout(seg(t, E.rows7 + .3 * c, E.rows7 + .3 * c + .4)) * op, y = 344 + c * 78;
+    if (ra <= 0) continue;
+    X.save(); X.globalAlpha = ra; X.translate(0, 10 * (1 - ra));
+    pill(726, y - 20, `LAUNCH ${LN[c]} · ${NETS[c]}`, {size: 12, ls: 3, h: 28, rgb: NRGB[c], fill: .16, stroke: .7, c: '#eef2ff'});
+    txt('FIRST ENTRY', 1060, y, {size: 12, ls: 3, c: V.dim});
+    txt(fs(FX.times['W-04'][c]), 1200, y + 8, {f: 'BC', w: 500, size: 38, ls: 1, c: '#f6e3b8'});
+    txt('AFTER OPEN (T0)', 1290, y + 2, {size: 11, ls: 2.2, c: V.dim});
+    rrect(1520, y - 20, 214, 34, 8); X.strokeStyle = 'rgba(190,175,255,.4)'; X.lineWidth = 1; X.stroke();
+    txt('VIEW SWAP RECORD ↗', 1627, y + 2, {size: 11, ls: 2.4, c: '#e6defc', align: 'center'});
+    if (c < 2) { X.fillStyle = 'rgba(190,175,255,.08)'; X.fillRect(726, y + 36, 1008, 1); }
+    X.restore();
+  }
+  // gráfico: uma linha de movimento por lançamento; os outros cinco em segundo plano
+  panel(690, 612, 1080, 258, 1, {g0: 'rgba(18,14,34,.86)', g1: 'rgba(9,8,18,.92)', border: 'rgba(190,172,255,.18)', top: 'rgba(214,202,255,.4)'});
+  txt('W-04 · FIRST ENTRY BY LAUNCH', 726, 648, {size: 12, ls: 3, c: '#cbc3e6'});
+  const X0 = 960, PP = 92, gx = f => X0 + f * PP;
+  for (let c = 0; c < 3; c++) {
+    const y = 700 + c * 54;
+    txt(`${LN[c]} · ${c === 1 ? 'ROBINHOOD' : 'BASE'}`, 726, y + 5, {size: 12, ls: 2.4, c: `rgb(${NRGB[c]})`});
+    X.strokeStyle = 'rgba(210,200,255,.22)'; X.lineWidth = 1; X.beginPath(); X.moveTo(gx(0), y); X.lineTo(gx(8), y); X.stroke();
+    if (c === 2) for (const s of [0, 2, 4, 6, 8]) txt(s + 's', gx(s), y + 30, {size: 11, ls: 1, c: V.dim, align: 'center'});
+    const pat = seg(t, E.pattern7[0], E.pattern7[1]);
+    for (const id of REC) if (id !== 'W-04') { const f = FX.times[id][c]; dot(gx(f), y, 4.5, `rgba(${V.gold},1)`, .25 + .35 * pat); }
+    const tr = eout(seg(t, E.trails7 + .35 * c, E.trails7 + .35 * c + .55)) * sel, f4 = FX.times['W-04'][c];
+    if (tr > 0) {
+      const g = X.createLinearGradient(gx(0), 0, gx(f4), 0); g.addColorStop(0, `rgba(${V.vio},0)`); g.addColorStop(1, `rgba(${V.vio},.9)`);
+      X.fillStyle = g; X.fillRect(gx(0), y - 1.5, (gx(f4) - gx(0)) * tr, 3);
+      if (tr > .95) bubble('go', gx(f4), y, 9, 1, .8);
+      txt(fs(f4), gx(f4) + 14, y - 10, {size: 12, ls: 1, c: '#f3dca8', a: seg(tr, .9, 1)});
+    }
+    // a mesma linha acende também no registro
+  }
+  // ligação vertical entre as três entradas de W-04 (o detalhe dentro do padrão)
+  const pk = seg(t, E.pattern7[0], E.pattern7[1]);
+  if (pk > 0) { X.save(); X.globalAlpha = pk * .6; X.strokeStyle = `rgba(${V.gold},.8)`; X.setLineDash([2, 5]); X.lineWidth = 1.2; X.beginPath();
+    for (let c = 0; c < 3; c++) { const p = [gx(FX.times['W-04'][c]), 700 + c * 54]; c ? X.lineTo(...p) : X.moveTo(...p); } X.stroke(); X.restore(); }
+  X.restore();
+  vignette(.5);
+}
+
+// ---------------------------------------------------------------- cena 8 · em quadro: pergunta e lockup
+function scene8(t) {
+  bgV(t, 1, 960, 470, .14, .15);
+  // faixa dourada que se dissipa com a última nota
+  const sa = (1 - eio(seg(t, E.stripOut[0], E.stripOut[1]))) * eout(seg(t, 55.4, 56.4));
+  if (sa > 0) {
+    const g = X.createLinearGradient(0, 0, W, 0); g.addColorStop(0, `rgba(${V.gold},0)`); g.addColorStop(.5, `rgba(${V.gold},${.5 * sa})`); g.addColorStop(1, `rgba(${V.gold},0)`);
+    X.save(); X.fillStyle = g; X.shadowColor = `rgba(${V.gold},${.6 * sa})`; X.shadowBlur = 24; X.fillRect(0, 742, W, 2); X.restore();
+    for (let k = 0; k < 6; k++) { const x = 960 + (k - 2.5) * 210 * (1 + .25 * seg(t, E.stripOut[0], E.stripOut[1])); dot(x, 743, 3.2, `rgba(${V.gold},1)`, sa * .8); }
+  }
+  const sh = SHOTS[2], mi = eout(seg(t, E.mandy8[0], E.mandy8[1])), out = eio(seg(t, 60.4, 60.9));
+  mandy('idle', t, sh, {s: lerp(1.7, 1.78, sine(seg(t, 55.4, 60.5))), ax: 250, ay: 92, sx: 960, sy: 318, a: mi * (1 - out), blur: (1 - mi) * 6 + out * 8, rim: .5, rimc: '#d4caff',
+    spot: {x: 960, y: 318 + 290 * 1.7, r: 190, rgb: V.gold, a: .12}});
+  vignette(.55);
+  lockup(t, E.lockup[0], E.lockup[1], 540, {sub: 'CABALS · CONCEPT PREVIEW', sub2: 'SIMULATED DATA', glow: 'rgba(170,150,255,.45)', line: '#f2cf86'});
+}
+
+// ============================================================================================
+function R(t) {
+  X.setTransform(1, 0, 0, 1, 0, 0); X.globalAlpha = 1; X.filter = 'none'; X.globalCompositeOperation = 'source-over';
+  if (t < 5.8) scene1(t);
+  else if (t < 13.6) scene2(t);
+  else if (t < 37.6) sceneData(t);
+  else if (t < 47.2) scene6(t);
+  else if (t < 55.4) scene7(t);
+  else scene8(t);
+  const flashes = [[5.8, .5], [37.6, .5], [47.2, .45], [55.4, .5]];
+  for (const [tc, d] of flashes) { const k = 1 - Math.abs(t - tc) / (d / 2); if (k > 0) { X.fillStyle = `rgba(6,5,11,${eio(k) * .85})`; X.fillRect(0, 0, W, H); } }
+  hud(t);
+  captions(t);
+  if (t > 61.6) { X.fillStyle = `rgba(0,0,0,${seg(t, 61.6, 62.0) * .3})`; X.fillRect(0, 0, W, H); }
+}
+
+async function init() {
+  await loadCommon();
+  FX = TL.fx; REC = new Set(FX.intersection);
+  SPR.vi = sprite('rgba(140,112,255,.9)', 'rgba(240,234,255,.98)', 'rgba(60,40,140,.85)'); SPR.g_vi = glowSprite(V.vio);
+  SPR.go = sprite('rgba(232,190,110,.92)', 'rgba(255,246,222,.98)', 'rgba(120,86,30,.85)'); SPR.g_go = glowSprite(V.gold);
+  SPR.dm = sprite('rgba(104,98,134,.75)', 'rgba(200,196,222,.85)', 'rgba(40,36,62,.75)'); SPR.g_dm = glowSprite('120,114,150');
+  return TL.duration;
+}
+</script>
+</body></html>

@@ -1,0 +1,63 @@
+1
+00:00:00,420 --> 00:00:03,695
+Six wallets arrived early
+across three simulated launches.
+
+2
+00:00:03,755 --> 00:00:05,370
+Watch their timing.
+
+3
+00:00:06,270 --> 00:00:08,765
+Imagine a Cabals view in NEXORA.
+
+4
+00:00:08,825 --> 00:00:12,329
+Start with twelve wallets
+across two networks.
+
+5
+00:00:14,020 --> 00:00:17,849
+Launch A has seven entries
+in its highlighted window.
+
+6
+00:00:17,909 --> 00:00:20,298
+Follow the wallet IDs.
+
+7
+00:00:22,270 --> 00:00:25,589
+Launch B changes one address
+in that early group.
+
+8
+00:00:25,649 --> 00:00:27,712
+Six IDs match.
+
+9
+00:00:30,220 --> 00:00:33,198
+Launch C changes the extra address again.
+
+10
+00:00:33,258 --> 00:00:35,920
+The same six still line up.
+
+11
+00:00:38,120 --> 00:00:41,766
+The repeated timing flags
+a cluster worth reviewing.
+
+12
+00:00:41,943 --> 00:00:44,982
+I'd start by opening the swap records.
+
+13
+00:00:47,570 --> 00:00:53,970
+Select a wallet to see its entry time
+and the launches that produced the flag.
+
+14
+00:00:55,770 --> 00:01:00,530
+If we build it,
+what evidence would you want next?
+
