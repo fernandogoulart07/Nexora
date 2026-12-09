@@ -106,6 +106,10 @@ Pedido do dono: o 3º item do menu abre uma tela de carregamento igual à da tro
   depois Base e Elysium; "TODAS AS REDES" mostra tudo nessa ordem), etiqueta da rede em cada caso e no quadro, links do
   explorador de cada rede (Blockscout da Robinhood, Basescan, explorador da Elysium) e rodapé com o snapshot de cada rede.
   - Números: Robinhood `CABALA-HOOD-001…`, Base `CABALA-BASE-001…`; a Elysium continua `CABALA-001…` (links antigos valem).
+  - Hoje: Robinhood 101 casos (1.598 carteiras com evidência, 46 tokens, 169 transferências entre membros), Base 25 casos
+    (135 carteiras, 5 tokens), Elysium 92. Pacote `assets/cabals.<hash>.json` ~1,3 MB (~600 KB comprimido).
+  - O link direto também troca de caso com a página aberta (`hashchange`), e o filtro de rede acompanha o caso.
+  - Tokens com o mesmo símbolo no mesmo caso (clones, ex.: 3 SATOSHI) ganham um sufixo do endereço: `$SATOSHI·5D03`.
   - Os grupos de Robinhood e Base vêm de uma coleta **à parte** (não mexe na lista principal do site, que segue com a
     Elysium): `trades_scan.py robinhood,base` numa pasta temporária → `score_trades.py` com `NEXORA_DATA` apontando para
     essa pasta → `cabal_chains.py PASTA` grava `data/nexora_cabals_robinhood.json` e `data/nexora_cabals_base.json`
@@ -118,6 +122,8 @@ Pedido do dono: o 3º item do menu abre uma tela de carregamento igual à da tro
     - **Base** (publicnode): exige endereço de contrato (`mode='addr'`: lista dos tokens dos grupos + lista das carteiras),
       até 50 mil blocos por consulta e só **~30 dias** de histórico; `eth_getBlockByNumber` só nos últimos ~2 dias.
       **A Base hoje tem blocos de 0,2 s** (432 mil por dia). Janela usada: 14 dias.
+    - **A Robinhood devolve `blockTimestamp = 0x0` nos logs:** a hora vem de `eth_getBlockByNumber` em lotes (`fill_ts`,
+      também no `--finish`). Sem isso todas as entradas viram 01/01/1970.
     - Consulta pesada que estoura o tempo divide o intervalo depressa (3 tentativas de 40 s). Os exploradores Blockscout
       bloqueiam robôs (403).
   - Quando a blockchain não traz a carteira, a página usa a hora da compra dos trades públicos ("TRADE PÚBLICO", sem link TX).
