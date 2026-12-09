@@ -127,6 +127,11 @@ Pedido do dono: o 3º item do menu abre uma tela de carregamento igual à da tro
     - Consulta pesada que estoura o tempo divide o intervalo depressa (3 tentativas de 40 s). Os exploradores Blockscout
       bloqueiam robôs (403).
   - Quando a blockchain não traz a carteira, a página usa a hora da compra dos trades públicos ("TRADE PÚBLICO", sem link TX).
+- Demonstração: `out/nexora-cabals-ui/` (capturas + `nexora-cabals-multirrede-demo.mp4`). O vídeo tem trilha **original**
+  (música 84 BPM em Dó menor, mesma paleta do filme Cabals, e efeitos em cada ação): `trilha/gravar.js PASTA` grava a tela e
+  o instante de cada ação (`events.json`), `trilha/trilha.py events.json saida.wav 1.0 DURAÇÃO` sintetiza a trilha
+  (usa `out/nexora-trio/common/synth.py`, −16 LUFS) e o ffmpeg junta imagem e som. Cada efeito fica 4–8 dB acima da música
+  no instante do clique (impactos de entrada, carimbo do veredito e volta ficam mais fortes).
 
 ### Fase G: tokens (fazer quando o servidor estiver ligado; pedido do dono em 01/12/2026)
 - [ ] Os tokens do site vêm **das wallets do Top 50**: o que elas estão **segurando agora** (saldo atual), **sem poeira** (posição abaixo de US$ 20 não conta).
