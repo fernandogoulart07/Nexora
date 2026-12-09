@@ -25,34 +25,36 @@ CFG = dict(
                  src='Elysium RPC (eth_getLogs com blockTimestamp, eth_call) + DexScreener'),
     robinhood=dict(rpc=os.environ.get('ROBINHOOD_RPC', 'https://rpc.mainnet.chain.robinhood.com'), chunk=10_000_000, dex='robinhood',
                    groups='nexora_cabals_robinhood.json', out='nexora_cabal_evidence_robinhood.json', raw='cabal_raw_robinhood.json',
-                   back_days=0, src='Robinhood Chain RPC (eth_getLogs com blockTimestamp, eth_call) + DexScreener'),
+                   back_days=0, mode='token',
+                   src='Robinhood Chain RPC (eth_getLogs por token com blockTimestamp, eth_call) + DexScreener'),
     base=dict(rpc=os.environ.get('BASE_RPC', 'https://base-rpc.publicnode.com'), chunk=50_000, dex='base',
               groups='nexora_cabals_base.json', out='nexora_cabal_evidence_base.json', raw='cabal_raw_base.json',
-              back_days=45, src='Base RPC publicnode (eth_getLogs com blockTimestamp, eth_call) + DexScreener'),
+              back_days=14, mode='addr', batch=200,
+              src='Base RPC publicnode (eth_getLogs com lista de tokens e blockTimestamp, eth_call) + DexScreener'),
 )[CHAIN]
 RPC = CFG['rpc']
 UA = {'content-type': 'application/json', 'user-agent': 'nexora-research/0.1'}
 T = '0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef'
 ZERO = '0x' + '0' * 64
 CHUNK = CFG['chunk']
-BATCH = 60          # endereços por consulta (filtro de tópico com lista)
+BATCH = CFG.get('batch', 60)   # endereços por consulta (filtro de tópico com lista)
 WORKERS = 3
 
 
-def post(payload, tries=7):
+def post(payload, tries=7, timeout=120):
     err = None
     for i in range(tries):
         try:
             r = urllib.request.Request(RPC, data=json.dumps(payload).encode(), headers=UA)
-            return json.load(urllib.request.urlopen(r, timeout=120))
+            return json.load(urllib.request.urlopen(r, timeout=timeout))
         except Exception as e:
             err = e
             time.sleep(2 + 3 * i)
     raise RuntimeError(f'RPC falhou: {err}')
 
 
-def rpc(m, p):
-    r = post({'jsonrpc': '2.0', 'id': 1, 'method': m, 'params': p})
+def rpc(m, p, **kw):
+    r = post({'jsonrpc': '2.0', 'id': 1, 'method': m, 'params': p}, **kw)
     if 'error' in r:
         raise RuntimeError(str(r['error']))
     return r['result']
@@ -64,7 +66,9 @@ def logs(flt, fb, tb):
     while s <= tb:
         e = min(tb, s + step - 1)
         try:
-            res += rpc('eth_getLogs', [dict(flt, fromBlock=hex(s), toBlock=hex(e))])
+            # consulta pesada: poucas tentativas curtas e o intervalo é dividido (o mínimo tenta mais)
+            res += rpc('eth_getLogs', [dict(flt, fromBlock=hex(s), toBlock=hex(e))],
+                       **({} if step <= 500 else dict(tries=3, timeout=40)))
             s = e + 1
         except RuntimeError:
             if step <= 500:
@@ -122,21 +126,24 @@ def block_at(ts, head):
     th = bt(head)
     if th < ts:
         return head
-    step = 100000
+    step = 2000
     per = max(1e-3, (th - bt(head - step)) / step)
-    guess = int(head - (th - ts) / per)
-    lo, hi = max(0, guess - 20000), min(head, guess + 20000)
-    while lo > 0 and bt(lo) >= ts:
-        lo = max(0, lo - 20000)
-    while hi < head and bt(hi) < ts:
-        hi = min(head, hi + 20000)
-    while lo < hi:
-        mid = (lo + hi) // 2
-        if bt(mid) < ts:
-            lo = mid + 1
-        else:
-            hi = mid
-    return lo
+    guess = max(0, int(head - (th - ts) / per))
+    try:
+        lo, hi = max(0, guess - 20000), min(head, guess + 20000)
+        while lo > 0 and bt(lo) >= ts:
+            lo = max(0, lo - 20000)
+        while hi < head and bt(hi) < ts:
+            hi = min(head, hi + 20000)
+        while lo < hi:
+            mid = (lo + hi) // 2
+            if bt(mid) < ts:
+                lo = mid + 1
+            else:
+                hi = mid
+        return lo
+    except RuntimeError:
+        return guess   # nó sem histórico de blocos (publicnode da Base): fica a estimativa pelo tempo de bloco
 
 
 def main():
@@ -149,20 +156,30 @@ def main():
     print(CHAIN, '| membros', len(members), '| bloco atual', f'{head:,}', '| a partir do bloco', f'{start:,}', flush=True)
 
     jobs = []
-    for s in range(start, head + 1, CHUNK):
-        e = min(head, s + CHUNK - 1)
-        for i in range(0, len(members), BATCH):
-            p = [pad(a) for a in members[i:i + BATCH]]
-            jobs.append(('in', [T, None, p], s, e))
-            jobs.append(('out', [T, p], s, e))
+    toks = sorted({p['token_address'].lower() for g in G for m in g['members'] for p in m.get('positions', []) if p.get('token_address')})
+    base = {'address': toks} if CFG.get('mode') == 'addr' else {}   # o publicnode da Base exige endereço de contrato
+    if CFG.get('mode') == 'token':
+        # o RPC da Robinhood só aceita intervalos grandes com UM valor por posição do filtro:
+        # então lê todas as transferências de cada token dos grupos e separa as dos membros aqui
+        print(CHAIN, '| tokens dos grupos', len(toks), flush=True)
+        for t in toks:
+            for s in range(start, head + 1, CHUNK):
+                jobs.append(('tok', {'address': t, 'topics': [T]}, s, min(head, s + CHUNK - 1)))
+    else:
+        for s in range(start, head + 1, CHUNK):
+            e = min(head, s + CHUNK - 1)
+            for i in range(0, len(members), BATCH):
+                p = [pad(a) for a in members[i:i + BATCH]]
+                jobs.append(('in', dict(base, topics=[T, None, p]), s, e))
+                jobs.append(('out', dict(base, topics=[T, p]), s, e))
 
     agg = collections.defaultdict(lambda: dict(fi=None, fo=None, ni=0, no=0, si=0, so=0, lo=0))
     edges = {}
     done = [0]
 
     def run(job):
-        d, topics, s, e = job
-        return d, logs({'topics': topics}, s, e)
+        d, flt, s, e = job
+        return d, logs(flt, s, e)
 
     with ThreadPoolExecutor(WORKERS) as ex:
         for d, L in ex.map(run, jobs):
@@ -177,19 +194,22 @@ def main():
                 ts = int(x.get('blockTimestamp') or '0x0', 16)
                 li = int(x.get('logIndex') or '0x0', 16)
                 v = int(x['data'][2:66], 16)
-                rec = (ts, b, li, x['transactionHash'], frm if d == 'in' else to, str(v))
-                w = to if d == 'in' else frm
-                if w not in mset:
+                if frm not in mset and to not in mset:
                     continue
-                r = agg[(w, tok)]
-                if d == 'in':
-                    r['ni'] += 1; r['si'] += v
-                    if r['fi'] is None or (b, li) < (r['fi'][1], r['fi'][2]):
-                        r['fi'] = rec
-                else:
-                    r['no'] += 1; r['so'] += v; r['lo'] = max(r['lo'], ts)
-                    if r['fo'] is None or (b, li) < (r['fo'][1], r['fo'][2]):
-                        r['fo'] = rec
+                for dd in ((d,) if d != 'tok' else ('in', 'out')):
+                    rec = (ts, b, li, x['transactionHash'], frm if dd == 'in' else to, str(v))
+                    w = to if dd == 'in' else frm
+                    if w not in mset:
+                        continue
+                    r = agg[(w, tok)]
+                    if dd == 'in':
+                        r['ni'] += 1; r['si'] += v
+                        if r['fi'] is None or (b, li) < (r['fi'][1], r['fi'][2]):
+                            r['fi'] = rec
+                    else:
+                        r['no'] += 1; r['so'] += v; r['lo'] = max(r['lo'], ts)
+                        if r['fo'] is None or (b, li) < (r['fo'][1], r['fo'][2]):
+                            r['fo'] = rec
                 if frm in mset and to in mset and frm != to:
                     edges[(x['transactionHash'], li)] = dict(f=frm, t=to, tok=tok, ts=ts, b=b, tx=x['transactionHash'], v=str(v))
             if done[0] % 40 == 0 or done[0] == len(jobs):

@@ -373,7 +373,7 @@ function nxcbD(s){s=Math.max(0,s);if(s<1)return s.toFixed(1)+"s";if(s<60)return(
 function nxcbU(v){v=+v||0;return"$"+(v>=1e6?(v/1e6).toFixed(1)+"M":v>=1e3?(v/1e3).toFixed(v>=1e4?0:1)+"K":Math.round(v))}
 function nxcbA(a){return"0x"+a.slice(0,4)+"…"+a.slice(-4)}
 function nxcbDate(ts){const d=new Date(ts*1e3);return d.toISOString().replace("T"," ").slice(0,19)+" UTC"}
-function nxcbSym(ti){const t=NXCB.d.T[ti];return"$"+String(t[1]).toUpperCase()}
+function nxcbSym(ti){const t=NXCB.d.T[ti],s=String(t[1]).toUpperCase(),c=NXCB.d.C[NXCB.cur];return"$"+s+(c&&c.L.some(j=>j!==ti&&String(NXCB.d.T[j][1]).toUpperCase()===s)?"·"+String(t[0]).slice(2,6).toUpperCase():"")}
 function nxcbV(id){return NXCB.st.v[id]||"open"}
 function nxcbHud(on,big,small){let h=document.getElementById("nxchud");if(!h){h=document.createElement("div");h.id="nxchud";h.dataset.noi18n=1;h.setAttribute("aria-hidden","true");h.innerHTML='<div class="b"><span class="t"></span><span class="n"></span><span class="s"></span><span class="bar"><i></i></span></div>';document.body.appendChild(h)}
 if(!on){h.classList.remove("on");return}h.querySelector(".t").textContent=nxcbT(big==="NEXORA"?"ret":"load");h.querySelector(".n").innerHTML=big==="NEXORA"?"NEXORA":'NEXORA <u>CABALS</u>';h.querySelector(".s").textContent=small||"";h.classList.remove("on");h.offsetWidth;h.classList.add("on")}
