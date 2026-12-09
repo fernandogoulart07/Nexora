@@ -1,0 +1,38 @@
+NEXORA: onchain smart money intelligence for EVM microcaps. Ask. Check. Trade.
+
+NEXORA tracks the wallets that actually win early on new launches and puts the evidence on screen. No vibes, just onchain data.
+
+⚙️ HOW IT WORKS
+• Smart wallet ranking: a Top 50 of wallets with no cabal links, built from 24,000+ public DEX trades across 80 pools.
+• Wallet score = log2(PnL multiple) × position size × early-entry bonus × low-FDV entry bonus, boosted when a wallet wins across multiple tokens.
+• Noise filters: $20 minimum position, no airdrops, no dust, no stablecoins. Bots (100+ trades in one token or 30k+ txs), aggregators and contracts are excluded. Ticker clones and homoglyph clones are removed.
+• Token score = weighted sum of the scores of the smart wallets holding it right now. A higher wallet count alone doesn't rank a token higher.
+• Wallet ↔ token galaxy map: amber links = held ≥ $20, cobalt links = recorded activity. One click to DexScreener or DeBank.
+• Mandy, the AI terminal: ask in plain English or Portuguese, paste a CA or a 0x wallet, and get answers with links to the evidence.
+
+🕵️ NEXORA CABALS · DETECTIVE MODE
+218 suspected cabal cases across 3 chains: Robinhood Chain 101 · Elysium 92 · Base 25.
+Signals computed from raw onchain logs via RPC:
+→ synchronized entries (≤2 s strong, ≤30 s medium)
+→ same-block buys
+→ same buy size (±2% of supply)
+→ coordinated exits
+→ the same wallets entering together across multiple launches
+→ internal transfers between members
+→ launch snipers (fresh wallets buying in the first 6 min) and fresh-wallet farms
+Each case gets a 0–99 suspicion score, a per-token launch timeline (T0 = first mint) and a wallet ledger with tx links. Cabals never appear on the main list.
+
+⛓️ CHAINS
+Robinhood Chain (chain ID 4663), Base and Elysium (Kinetiq L2 linked to Hyperliquid, chain ID 99901, gas in HYPE). Ethereum and Solana come next.
+
+🎬 THE FLOW IN THIS VIDEO
+Ask Mandy what smart wallets are buying → open the token page (score, FDV, liquidity, the 12 wallets behind it) → tap TRADE → land in BasedBot on Telegram and buy in one tap.
+
+🛣️ ROADMAP
+Live server with webhooks · daily Top 50 rotation at 00:00 BRT · real wallet and CA scans · asymmetry score (conviction × upside × safe exit × momentum) for a Top 100 token list.
+
+Video: illustrative simulation with simulated data. Not financial advice. DYOR.
+
+@ponsdotfamily @BasedTradingBot @base @RobinhoodApp @HyperliquidX @dexscreener @DeBankDeFi @GeckoTerminal
+
+#NEXORA #Pons #SmartMoney #Alpha #AlphaHunter #AlphaCalls #OnChain #OnChainAnalysis #OnChainData #WalletTracker #WalletTracking #CabalDetector #Cabals #SniperDetection #Memecoins #Microcaps #LowCap #LowCapGems #EarlyEntry #FDV #DeFi #DEX #Crypto #CryptoTwitter #CT #Web3 #EVM #L2 #RobinhoodChain #Base #BaseChain #BuildOnBase #Elysium #Kinetiq #Hyperliquid #HYPE #BasedBot #TelegramBot #TradingBot #AIAgent #CryptoAI #Degen #DexScreener #DeBank #DYOR
