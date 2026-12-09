@@ -1,0 +1,40 @@
+1
+00:00:00,620 --> 00:00:02,703
+Both cards say WETH.
+
+2
+00:00:02,763 --> 00:00:04,410
+Let's open the details.
+
+3
+00:00:06,520 --> 00:00:08,490
+Open the Base card.
+
+4
+00:00:08,550 --> 00:00:12,320
+The network and token contract
+are right here.
+
+5
+00:00:13,520 --> 00:00:15,376
+Switch to Robinhood Chain.
+
+6
+00:00:15,436 --> 00:00:18,750
+WETH has its own contract
+on this network.
+
+7
+00:00:20,920 --> 00:00:25,950
+When I open a token, I read
+the network and contract together.
+
+8
+00:00:29,520 --> 00:00:34,030
+Copy the address from the card
+for the network you're inspecting.
+
+9
+00:00:38,120 --> 00:00:40,830
+Which detail do you check first?
+

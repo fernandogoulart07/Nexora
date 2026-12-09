@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>NEXORA · Same Symbol</title>
+<style>html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:#000}canvas{display:block}</style>
+</head><body><canvas id="c" width="1920" height="1080"></canvas>
+<script src="../common/lib.js"></script>
+<script>
+'use strict';
+// ============================================================================================
+// Same Symbol · 46 s · R(t) determinística. Contratos públicos de WETH na Base (8453) e na Robinhood Chain (4663).
+// Laboratório branco sem horizonte, luz de janela, cartões ópticos de vidro com texto preto num plano opaco.
+// O plano opaco do símbolo esconde a boca da Mandy durante as três falas em quadro (não há take com sincronia labial).
+// ============================================================================================
+const SHOTS = [
+  {pose: 'idle', t0: 0.0, t1: 6.1, f0: 22, lo: 13, hi: 132},
+  {pose: 'idle', t0: 19.8, t1: 29.1, f0: 30, lo: 13, hi: 132},
+  {pose: 'idle', t0: 36.8, t1: 46.0, f0: 13, lo: 13, hi: 132},
+];
+function shotFrame(sh, t) {
+  const m = MM[sh.pose], lo = sh.lo ?? 13, hi = sh.hi ?? m.n - 1, span = hi - lo;
+  let i = Math.max(0, sh.f0 - lo) + Math.floor(Math.max(0, t - sh.t0) * m.fps); i %= 2 * span; if (i > span) i = 2 * span - i;
+  return lo + i;
+}
+const NETC = {base: '0,82,255', hood: '112,150,124'};     // Base: azul saturado · Robinhood Chain: verde dessaturado
+let FXD, MOUTH;
+const FW = 1000, FH = 640, F = 1900;                       // face do cartão (unidades) e distância focal
+const FACE = mk(FW, FH), FX_ = FACE.getContext('2d');
+const BG = mk(W, H), BGX = BG.getContext('2d');
+const LAY = mk(W, H), LAYX = LAY.getContext('2d');
+let CAS = 36;                                              // corpo do endereço na face (cabe em 920 unidades)
+
+// ---------------------------------------------------------------- oclusão da boca (verificação automática)
+let OCC = [], MCHK = null;
+function drawMandy(sh, t, o) {
+  mandy(sh.pose, t, sh, o);
+  if (MCHK) {
+    const m = MOUTH[sh.pose][shotFrame(sh, t)], s = o.s;
+    const x = o.sx + (m[0] - o.ax) * s, y = o.sy + (m[1] - o.ay) * s;
+    MCHK.push({rect: [x - 28 * s, y - 13 * s, x + 28 * s, y + 13 * s], a: (o.a ?? 1) * (o.blur > 7 ? 0 : 1)});
+  }
+}
+window.mouthCheck = async () => {
+  const bad = []; let n = 0;
+  for (const sc of TL.scenes.filter(s => s.mode === 'onscreen')) {
+    const ws = TL.words.filter(w => w.scene === sc.n), a = ws[0].s - .06, b = ws[ws.length - 1].e + .08;
+    for (let f = Math.floor(a * 30); f <= Math.ceil(b * 30); f++) {
+      const t = f / 30; await prep(t); MCHK = []; R(t);
+      for (const m of MCHK) {
+        if (m.a < .15) continue;
+        const [x0, y0, x1, y1] = m.rect; if (x1 < 0 || x0 > W || y1 < 0 || y0 > H) continue; n++;
+        const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+        const pts = [[x0, y0], [x1, y0], [x0, y1], [x1, y1], [cx, cy], [cx, y0], [cx, y1], [x0, cy], [x1, cy]];
+        if (!pts.every(p => OCC.some(fn => fn(p)))) bad.push([+t.toFixed(2), m.rect.map(Math.round)]);
+      }
+      MCHK = null;
+    }
+  }
+  return {checked: n, bad};
+};
+
+// ---------------------------------------------------------------- laboratório branco (sem horizonte) + luz de janela
+function lab(t, o = {}) {
+  const g0 = BGX;
+  let g = g0.createLinearGradient(0, 0, 0, H);
+  g.addColorStop(0, '#f6f7f8'); g.addColorStop(.55, '#eceef1'); g.addColorStop(1, '#dfe2e7');
+  g0.fillStyle = g; g0.fillRect(0, 0, W, H);
+  // janela ampla à esquerda: mancha de luz quente-fria com caixilhos finos projetados
+  const sx = (o.cam || 0) * .4;
+  g0.save(); g0.globalAlpha = o.win ?? 1;
+  g = g0.createRadialGradient(380 + sx, 620, 0, 380 + sx, 620, 1100); g.addColorStop(0, 'rgba(255,255,253,.9)'); g.addColorStop(1, 'rgba(255,255,253,0)');
+  g0.fillStyle = g; g0.fillRect(0, 0, W, H);
+  g0.translate(sx, 0); g0.transform(1, 0, -.55, 1, 0, 0);
+  g0.fillStyle = 'rgba(120,128,140,.07)';
+  for (let k = 0; k < 4; k++) g0.fillRect(560 + k * 300, 640, 7, 440);
+  g0.fillRect(500, 820, 1300, 5);
+  g0.restore();
+  // poeira de luz quase invisível
+  g0.save(); g0.globalAlpha = .05; g0.fillStyle = '#9aa3b2';
+  for (const s of STARS.slice(0, 50)) g0.fillRect((s.x + t * s.v * 3) % W, s.y, 1.5, 1.5);
+  g0.restore();
+  X.drawImage(BG, 0, 0);
+}
+
+// ---------------------------------------------------------------- face do cartão (desenhada a cada quadro conforme o estado)
+function face(key, st) {
+  const g = FX_, d = FXD[key], rgb = NETC[key];
+  g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, FW, FH);
+  // vidro: véu claro + aresta grossa
+  rrectC(g, 2, 2, FW - 4, FH - 4, 30);
+  let gr = g.createLinearGradient(0, 0, FW, FH); gr.addColorStop(0, 'rgba(255,255,255,.34)'); gr.addColorStop(.5, 'rgba(236,242,250,.16)'); gr.addColorStop(1, 'rgba(255,255,255,.28)');
+  g.fillStyle = gr; g.fill();
+  g.lineWidth = 5; g.strokeStyle = 'rgba(255,255,255,.95)'; g.stroke();
+  rrectC(g, 7, 7, FW - 14, FH - 14, 26); g.lineWidth = 2; g.strokeStyle = 'rgba(70,80,96,.28)'; g.stroke();
+  // plano opaco do símbolo
+  const lit = st.lit || [0, 0, 0];
+  rrectC(g, 36, 34, FW - 72, 196, 16); g.fillStyle = '#fbfbfc'; g.fill(); g.lineWidth = 1.5; g.strokeStyle = 'rgba(20,24,30,.14)'; g.stroke();
+  litPatch(g, 36, 34, FW - 72, 196, lit[0]);
+  g.font = '500 150px BC'; g.letterSpacing = '6px'; g.fillStyle = '#0d0f12'; g.textBaseline = 'alphabetic'; g.fillText('WETH', 74, 190);
+  g.font = '400 17px PM'; g.letterSpacing = '5px'; g.fillStyle = 'rgba(13,15,18,.55)'; g.fillText('SYMBOL', FW - 74 - 96, 78);
+  // etiqueta de rede
+  const ta = st.tag ?? 0;
+  if (ta > 0) {
+    g.save(); g.globalAlpha = ta;
+    const label = `${d.net} · ${d.id}`; g.font = '500 30px BC'; g.letterSpacing = '5px'; const tw = g.measureText(label).width;
+    rrectC(g, 36, 262, tw + 84, 56, 28); g.fillStyle = `rgb(${rgb})`; g.fill();
+    litPatch(g, 36, 262, tw + 84, 56, lit[1], true);
+    g.fillStyle = '#ffffff'; g.beginPath(); g.arc(68, 290, 8, 0, 7); g.fill();
+    g.fillText(label, 90, 301);
+    g.font = '400 16px PM'; g.letterSpacing = '4px'; g.fillStyle = 'rgba(13,15,18,.6)'; g.fillText('NETWORK · CHAIN ID', tw + 150, 297);
+    g.restore();
+  }
+  // faixa opaca do endereço do contrato (entra inteira)
+  const ca = st.ca ?? 0;
+  if (ca > 0) {
+    g.save(); g.globalAlpha = Math.min(1, ca * 1.6);
+    const y = 350 + (1 - eout(ca)) * 24;
+    rrectC(g, 36, y, FW - 72, 116, 14); g.fillStyle = '#f2f4f7'; g.fill(); g.lineWidth = 1.5; g.strokeStyle = 'rgba(20,24,30,.12)'; g.stroke();
+    litPatch(g, 36, y, FW - 72, 116, lit[2]);
+    g.font = '400 16px PM'; g.letterSpacing = '4px'; g.fillStyle = 'rgba(13,15,18,.58)'; g.fillText('TOKEN CONTRACT', 64, y + 36);
+    g.font = `400 ${CAS}px PM`; g.letterSpacing = '0px'; g.fillStyle = '#0d0f12'; g.fillText(d.ca, 64 - 6, y + 90);
+    g.restore();
+  }
+  // botão de cópia / confirmação
+  const bt = st.btn ?? 0;
+  if (bt > 0) {
+    g.save(); g.globalAlpha = bt;
+    const cp = st.copied ?? 0, pr = st.press ?? 0;
+    rrectC(g, 36, 500 + pr * 3, 330, 70, 35); g.fillStyle = cp > .5 ? '#0d0f12' : '#ffffff'; g.fill(); g.lineWidth = 2; g.strokeStyle = '#0d0f12'; g.stroke();
+    g.font = '500 28px BC'; g.letterSpacing = '5px'; g.fillStyle = cp > .5 ? '#ffffff' : '#0d0f12'; g.textAlign = 'center';
+    g.fillText(cp > .5 ? 'COPIED  ✓' : 'COPY CONTRACT', 201, 545 + pr * 3);
+    g.textAlign = 'left'; g.font = '400 20px PM'; g.letterSpacing = '2px'; g.fillStyle = 'rgba(13,15,18,.62)'; g.fillText(d.short, 400, 544);
+    g.restore();
+  }
+  return FACE;
+}
+function litPatch(g, x, y, w, h, k, dark) {
+  if (!(k > 0)) return;
+  g.save(); rrectC(g, x, y, w, h, Math.min(h / 2, 16)); g.clip();
+  const gr = g.createLinearGradient(x, y, x + w, y + h); gr.addColorStop(0, `rgba(255,236,190,${(dark ? .25 : .5) * k})`); gr.addColorStop(.6, `rgba(255,248,226,${(dark ? .12 : .22) * k})`); gr.addColorStop(1, 'rgba(255,255,255,0)');
+  g.fillStyle = gr; g.fillRect(x, y, w, h);
+  g.restore();
+  g.save(); g.globalAlpha = k; g.strokeStyle = 'rgba(214,160,60,.85)'; g.lineWidth = 3; rrectC(g, x - 6, y - 6, w + 12, h + 12, Math.min(h / 2 + 6, 22)); g.stroke(); g.restore();
+}
+function rrectC(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
+
+// ---------------------------------------------------------------- cartão em perspectiva (rotação em Y, faixas verticais)
+// c = {x (borda esquerda ou centro), y (centro), w, th (graus), pivot: 'l'|'c', a, blur}
+function proj(c, u) {      // u ∈ [0,1] ao longo da largura → [x, s]
+  const th = c.th * Math.PI / 180, d = (u - (c.pivot === 'l' ? 0 : .5)) * c.w;
+  const X0 = c.x + d * Math.cos(th), Z = d * Math.sin(th) + (c.z || 0), s = F / (F + Z);
+  return [960 + (X0 - 960) * s, s];
+}
+function quad(c) {
+  const h = c.w * FH / FW, [x0, s0] = proj(c, 0), [x1, s1] = proj(c, 1);
+  const yt = s => 540 + (c.y - h / 2 - 540) * s, yb = s => 540 + (c.y + h / 2 - 540) * s;
+  return [[x0, yt(s0)], [x1, yt(s1)], [x1, yb(s1)], [x0, yb(s0)]];
+}
+function card(key, st, c) {
+  const a = c.a ?? 1; if (a <= .003) return;
+  const fc = face(key, st), h = c.w * FH / FW, N = 90, q = quad(c);
+  if (Math.abs(q[1][0] - q[0][0]) < 2) return;
+  const tgt = c.blur > .3 ? LAYX : X;
+  if (c.blur > .3) { LAYX.setTransform(1, 0, 0, 1, 0, 0); LAYX.clearRect(0, 0, W, H); }
+  // sombra fina no chão (projeção para a direita, longe da janela)
+  if (c.shadow) {
+    const fy = c.shadow;
+    tgt.save(); tgt.globalAlpha = a * .5; tgt.filter = 'blur(6px)';
+    tgt.fillStyle = 'rgba(60,66,78,.55)'; tgt.beginPath(); tgt.moveTo(q[3][0], fy); tgt.lineTo(q[2][0], fy); tgt.lineTo(q[2][0] + 160, fy + 26); tgt.lineTo(q[3][0] + 160, fy + 26); tgt.closePath(); tgt.fill();
+    tgt.filter = 'blur(10px)'; tgt.globalAlpha = a * .45; tgt.fillStyle = `rgba(${NETC[key]},.35)`; tgt.fillRect(q[3][0] + 80, fy + 8, (q[2][0] - q[3][0]) * .35, 12);
+    tgt.restore();
+  }
+  // refração: o fundo visto através do vidro, deslocado
+  tgt.save(); tgt.globalAlpha = a; tgt.beginPath(); tgt.moveTo(...q[0]); tgt.lineTo(...q[1]); tgt.lineTo(...q[2]); tgt.lineTo(...q[3]); tgt.closePath(); tgt.clip();
+  tgt.drawImage(BG, -14, -6, W * 1.012, H * 1.012);
+  if (c.under) c.under(tgt);
+  tgt.restore();
+  tgt.save(); tgt.globalAlpha = a;
+  for (let i = 0; i < N; i++) {
+    const u0 = i / N, u1 = (i + 1) / N, [xa, sa] = proj(c, u0), [xb] = proj(c, u1);
+    const hh = h * sa, y0 = 540 + (c.y - h / 2 - 540) * sa;
+    const wx = xb - xa; if (Math.abs(wx) < .05) continue;
+    tgt.drawImage(fc, u0 * FW, 0, FW / N + .6, FH, Math.min(xa, xb), y0, Math.abs(wx) + .7, hh);
+  }
+  tgt.restore();
+  if (c.blur > .3) { X.save(); X.filter = `blur(${c.blur}px)`; X.drawImage(LAY, 0, 0); X.restore(); }
+  // área opaca do plano do símbolo para a verificação da boca
+  if (a > .97) {
+    const P = (u, v) => { const [x, s] = proj(c, u); return [x, 540 + (c.y - h / 2 + v * h - 540) * s]; };
+    const u0 = 36 / FW, u1 = (FW - 36) / FW, v0 = 34 / FH, v1 = 230 / FH, m = (c.blur || 0) * 1.4 + 4;
+    const A = P(u0, v0), B = P(u1, v0), C = P(u1, v1), D = P(u0, v1);
+    OCC.push(p => inQuad(p, A, B, C, D, m));
+  }
+}
+function inQuad(p, A, B, C, D, m) {   // ponto dentro do quadrilátero com margem m (px) das arestas
+  const pts = [A, B, C, D]; let sgn = 0;
+  for (let i = 0; i < 4; i++) {
+    const a = pts[i], b = pts[(i + 1) % 4], ex = b[0] - a[0], ey = b[1] - a[1], L = Math.hypot(ex, ey);
+    const cr = (ex * (p[1] - a[1]) - ey * (p[0] - a[0])) / L;
+    if (!sgn) sgn = Math.sign(cr) || 1;
+    if (cr * sgn < m) return false;
+  }
+  return true;
+}
+function hud(t) {
+  const a = eout(seg(t, .3, .9)) * (1 - seg(t, E.band[0], E.band[0] + .3)); if (a <= 0) return;
+  const label = 'WETH · PUBLIC CONTRACTS', w = measure(label, {size: 14, ls: 3.6}) + 40;
+  X.save(); X.globalAlpha = a; rrect(96, 52, w, 32, 16); X.fillStyle = 'rgba(255,255,255,.55)'; X.fill(); X.strokeStyle = 'rgba(20,24,30,.28)'; X.lineWidth = 1.2; X.stroke(); X.restore();
+  txt(label, 96 + w / 2, 73, {size: 14, ls: 3.6, c: '#15181d', align: 'center', a});
+}
+// legendas em caixa escura translúcida (fundo claro)
+function captionsL(t) {
+  const c = TL.cues.find(c => t >= c.s - .12 && t <= c.e + .12); if (!c) return;
+  const a = Math.min(seg(t, c.s - .12, c.s + .06), 1 - seg(t, c.e - .02, c.e + .12));
+  const lines = c.text.split('\n'), size = 38, lh = 50, yb = H - 72;
+  const wmax = Math.max(...lines.map(l => measure(l, {f: 'BC', w: 400, size, ls: .6})));
+  X.save(); X.globalAlpha = a * .62; rrect(W / 2 - wmax / 2 - 26, yb - (lines.length - 1) * lh - 44, wmax + 52, (lines.length - 1) * lh + 64, 14); X.fillStyle = 'rgb(18,21,27)'; X.fill(); X.restore();
+  lines.forEach((ln, i) => txt(ln, W / 2, yb - (lines.length - 1 - i) * lh, {f: 'BC', w: 400, size, ls: .6, align: 'center', c: '#f6f7f9', a}));
+}
+
+// ---------------------------------------------------------------- cena 1 · em quadro: dois cartões quase alinhados
+function scene1(t) {
+  const cam = lerp(-10, 6, sine(seg(t, 0, 6)));
+  lab(t, {cam});
+  drawMandy(SHOTS[0], t, {s: 1.55, ax: 257, ay: 92, sx: 960 + cam, sy: 290, a: 1 - seg(t, 5.5, 6.0), rim: .22, rimc: '#ffffff'});
+  const tk = eout(seg(t, E.turn[0], E.turn[1])), go = eio(seg(t, E.go2[0], E.go2[1]));
+  const lit = [Math.exp(-Math.pow((t - E.sym - .35) / .5, 2)), 0, 0];
+  const cin = eout(seg(t, E.cards1[0], E.cards1[1]));
+  card('hood', {lit: [0, 0, 0]}, {x: 1012 + cam * 1.6 + 300 * go, y: 497 - 40 * go, w: 720, th: lerp(-62, -12, tk), pivot: 'c', z: 30, a: cin * (1 - go)});
+  card('base', {lit}, {x: 958 + cam * 1.6 - 40 * go, y: 521 - 60 * go, w: lerp(720, 1180, go), th: lerp(-58, 6, tk) + 8 * go, pivot: 'c', a: cin, blur: 0});
+}
+
+// ---------------------------------------------------------------- cenas 2 e 3 · inserts a 45°: Base; depois Robinhood Chain (encaixe de bordas)
+function insert(t) {
+  const cam = lerp(0, -30, sine(seg(t, 6, 20)));
+  lab(t, {cam});
+  const ins = eio(seg(t, E.ins2[0], E.ins2[1])), hk = eio(seg(t, E.hinge[0], E.hinge[1]));
+  const thR = lerp(38, 13, eout(seg(t, 6.0, 10.0)));      // a câmera chega quase de frente para a leitura do endereço
+  const lit2 = [seg(t, E.litSym[0], E.litSym[0] + .4) * (1 - seg(t, E.litTag[0], E.litTag[0] + .4)),
+    seg(t, E.litTag[0], E.litTag[0] + .4) * (1 - seg(t, E.litCa[0], E.litCa[0] + .4)), seg(t, E.litCa[0], E.litCa[0] + .4) * (1 - seg(t, E.litCa[1], E.litCa[1] + .6))];
+  const lit3 = [0, seg(t, E.tag3, E.tag3 + .4) * (1 - seg(t, E.litCa3[0], E.litCa3[0] + .4)), seg(t, E.litCa3[0], E.litCa3[0] + .4) * (1 - seg(t, E.litCa3[1], E.litCa3[1] + .6))];
+  const L = 960 - 1180 / 2 * Math.cos(thR * Math.PI / 180);
+  const fy = 540 + (470 + 1180 * FH / FW / 2 - 540) + 34;
+  // Base: gira pela borda esquerda e sai; Robinhood entra pela mesma borda
+  card('base', {tag: seg(t, E.tag2, E.tag2 + .4), ca: seg(t, E.ca2, E.ca2 + .45), lit: lit2},
+    {x: L, y: 470, w: 1180, th: thR + 100 * hk, pivot: 'l', a: lerp(.0, 1, ins) * (1 - seg(hk, .8, 1)), shadow: fy});
+  if (hk > 0) card('hood', {tag: seg(t, E.tag3, E.tag3 + .4), ca: seg(t, E.ca3, E.ca3 + .45), lit: lit3},
+    {x: L, y: 470, w: 1180, th: thR - 100 * (1 - hk), pivot: 'l', a: seg(hk, .05, .3), shadow: fy});
+}
+function scene2(t) {
+  if (t < E.ins2[1]) { scene1(Math.min(t, 5.999)); X.save(); X.globalAlpha = eio(seg(t, E.ins2[0], E.ins2[1])); insert(t); X.restore(); return; }
+  insert(t);
+}
+
+// ---------------------------------------------------------------- cena 4 · em quadro: Mandy entre os cartões
+function scene4(t) {
+  const cam = lerp(8, -8, sine(seg(t, 20, 29))), mi = eout(seg(t, E.m4[0], E.m4[1])), out = seg(t, E.out4[0], E.out4[1]);
+  const fk = eio(seg(t, E.focus4[0], E.focus4[1]));
+  lab(t, {cam});
+  drawMandy(SHOTS[1], t, {s: 1.5, ax: 257, ay: 92, sx: 960 + cam, sy: 250, a: mi, blur: lerp(2.2, 0, fk), rim: .22, rimc: '#ffffff'});
+  const st = k => ({tag: 1, ca: 1, lit: [0, 0, .5 * Math.sin(Math.PI * seg(t, E.cmp4[0], E.cmp4[1]))]});
+  card('base', st('base'), {x: 548 + cam * 1.8, y: 520, w: 840, th: 14, pivot: 'c', a: mi, blur: 6 * fk});
+  card('hood', st('hood'), {x: 1372 + cam * 1.8, y: 520, w: 840, th: -14, pivot: 'c', a: mi, blur: 6 * fk, z: -12});
+  if (out > 0) { X.fillStyle = `rgba(246,247,248,${eio(out)})`; X.fillRect(0, 0, W, H); }
+}
+
+// ---------------------------------------------------------------- cena 5 · COPY CONTRACT → COPIED; volta curta da câmera
+function scene5(t) {
+  const ins = eio(seg(t, E.ins5[0], E.ins5[1])), ob = eio(seg(t, E.orbit[0], E.orbit[1])), sd = eio(seg(t, E.side[0], E.side[1]));
+  const cam = lerp(-20, 30, ob);
+  lab(t, {cam});
+  const fy = 560 + 1100 * FH / FW / 2 + 20;
+  // a ficha da outra rede recua para a lateral
+  card('hood', {tag: 1, ca: 1}, {x: lerp(1300, 1720, sd) + cam * .4, y: lerp(470, 430, sd), w: lerp(1000, 520, sd), th: lerp(-10, -34, sd), pivot: 'c', z: 260 * sd, a: (1 - .45 * sd) * ins, blur: 5 * sd, shadow: lerp(fy, 640, sd)});
+  const pr = Math.sin(Math.PI * seg(t, E.tap5 - .05, E.tap5 + .2));
+  card('base', {tag: 1, ca: 1, btn: eout(seg(t, E.btn5, E.btn5 + .4)), press: pr, copied: seg(t, E.copied, E.copied + .05), lit: [0, .6 * ob, 0]},
+    {x: lerp(860, 900, ob) + cam * .8, y: 560, w: 1100, th: lerp(22, -16, ob), pivot: 'c', a: ins, shadow: fy});
+  // toque e confirmação com o valor copiado
+  const q = quad({x: lerp(860, 900, ob) + cam * .8, y: 560, w: 1100, th: lerp(22, -16, ob), pivot: 'c'});
+  const bx = lerp(q[0][0], q[1][0], 201 / FW), by = lerp(q[0][1], q[3][1], 535 / FH);
+  tap(bx, by, t, E.tap5, {c: 'rgba(20,24,30,1)'});
+  const ta = eout(seg(t, E.copied + .1, E.copied + .5)) * (1 - seg(t, 36.4, 36.9));
+  if (ta > 0) {
+    const s = FXD.base.ca, w = measure(s, {f: 'PM', size: 22}) + measure('COPIED  ', {size: 16, ls: 4}) + 60;
+    X.save(); X.globalAlpha = ta; rrect(960 - w / 2, 158 - 10 * (1 - ta), w, 52, 26); X.fillStyle = '#121418'; X.fill(); X.restore();
+    const x0 = 960 - w / 2 + 28;
+    const lw = txt('COPIED  ', x0, 190 - 10 * (1 - ta), {size: 16, ls: 4, c: '#9fd0a8', a: ta});
+    txt(s, x0 + lw, 191 - 10 * (1 - ta), {f: 'PM', size: 22, c: '#ffffff', a: ta});
+  }
+}
+
+// ---------------------------------------------------------------- cena 6 · em quadro: a pergunta; reflexo → faixa branca → logo
+function scene6(t) {
+  const cam = lerp(-6, 6, sine(seg(t, 37, 43))), mi = eout(seg(t, E.m6[0], E.m6[1])), dn = eio(seg(t, E.down6[0], E.down6[1]));
+  lab(t, {cam});
+  drawMandy(SHOTS[2], t, {s: 1.6, ax: 257, ay: 92, sx: 960 + cam, sy: 280, a: mi, rim: .22, rimc: '#ffffff'});
+  card('base', {tag: 1, ca: 1}, {x: 900 + cam * 2, y: 520 + 560 * dn, w: 920, th: 10, pivot: 'c', a: mi, blur: 7});
+  // reflexo do vidro: faixa diagonal que vira uma faixa branca e o fundo claro do logo
+  const gk = seg(t, E.glint[0], E.glint[1]), bk = eio(seg(t, E.band[0], E.band[1]));
+  if (gk > 0) {
+    const x = lerp(-400, W + 400, eio(gk));
+    X.save(); X.globalCompositeOperation = 'lighter'; X.translate(x, 540); X.rotate(.38);
+    const g = X.createLinearGradient(-160, 0, 160, 0); g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(.5, `rgba(255,255,255,${.75 * Math.sin(Math.PI * gk)})`); g.addColorStop(1, 'rgba(255,255,255,0)');
+    X.fillStyle = g; X.fillRect(-160, -1200, 320, 2400); X.restore();
+  }
+  if (bk > 0) {
+    const hh = lerp(4, H + 40, bk);
+    X.save(); X.fillStyle = '#f5f6f8'; X.shadowColor = 'rgba(255,255,255,.9)'; X.shadowBlur = 40; X.fillRect(0, 540 - hh / 2, W, hh); X.restore();
+  }
+  const lk = eout(seg(t, E.lockup[0], E.lockup[1]));
+  if (lk > 0) {
+    txt('NEXORA', W / 2 + 22, 548, {f: 'BC', w: 300, size: 128, ls: 44, c: '#121418', align: 'center', a: lk, mask: seg(t, E.lockup[0], E.lockup[1] + .2)});
+    txt('AI WALLET INTELLIGENCE', W / 2 + 6, 606, {size: 18, ls: 9, c: 'rgba(30,34,42,.7)', align: 'center', a: seg(t, E.lockup[0] + .3, E.lockup[1] + .3)});
+    const lw = 72 * eout(seg(t, E.lockup[0] + .4, E.lockup[1] + .5));
+    X.save(); X.globalAlpha = lk; X.fillStyle = '#121418'; X.fillRect(W / 2 - lw / 2, 640, lw, 1.5); X.restore();
+  }
+}
+
+// ============================================================================================
+function R(t) {
+  X.setTransform(1, 0, 0, 1, 0, 0); X.globalAlpha = 1; X.filter = 'none'; X.globalCompositeOperation = 'source-over';
+  OCC = [];
+  if (t < 6.0) scene1(t);
+  else if (t < 20.0) scene2(t);
+  else if (t < 29.0) scene4(t);
+  else if (t < 37.0) scene5(t);
+  else scene6(t);
+  // transições claras (fundo branco)
+  for (const [tc, d] of [[20.0, .5], [37.0, .5]]) { const k = 1 - Math.abs(t - tc) / (d / 2); if (k > 0) { X.fillStyle = `rgba(246,247,248,${eio(k) * .9})`; X.fillRect(0, 0, W, H); } }
+  if (t > 29 && t < 29.25) { X.fillStyle = `rgba(246,247,248,${1 - seg(t, 29, 29.25)})`; X.fillRect(0, 0, W, H); }
+  hud(t);
+  captionsL(t);
+}
+
+async function init() {
+  await loadCommon();
+  FXD = TL.fx; MOUTH = await (await fetch('../common/mouth.json')).json();
+  // corpo do endereço: 42 caracteres monoespaçados em 884 unidades
+  FX_.font = '400 100px PM'; CAS = Math.floor(884 / (FX_.measureText('0').width / 100 * 42));
+  return TL.duration;
+}
+</script>
+</body></html>

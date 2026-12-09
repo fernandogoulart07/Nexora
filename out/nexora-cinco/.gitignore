@@ -1,0 +1,12 @@
+# links para ../nexora-mandy-film e arquivos gerados (refazer com os scripts; ver README.md)
+/mandy
+/assets
+/data
+/fonts
+*/prev/
+*/verify/
+*/out/
+*/parts/
+*/audio/*.wav
+*/audio/takes/*.wav
+__pycache__/

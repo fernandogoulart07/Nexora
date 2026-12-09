@@ -1,0 +1,47 @@
+1
+00:00:00,420 --> 00:00:02,038
+Three wallet links here.
+
+2
+00:00:02,098 --> 00:00:03,292
+Five over there.
+
+3
+00:00:03,352 --> 00:00:05,770
+Which group has higher wallet quality?
+
+4
+00:00:06,770 --> 00:00:12,000
+I'll open both groups in NEXORA and inspect
+the scores behind their connections.
+
+5
+00:00:14,920 --> 00:00:20,631
+This component averages the three highest
+wallet scores linked to each token.
+
+6
+00:00:23,470 --> 00:00:27,452
+96, 91, and 83 average 90.
+
+7
+00:00:27,512 --> 00:00:30,480
+The second group averages 72.
+
+8
+00:00:34,520 --> 00:00:37,520
+Wallet quality has a 35% weight.
+
+9
+00:00:37,580 --> 00:00:40,810
+The token score also uses other factors.
+
+10
+00:00:44,820 --> 00:00:46,223
+Open the token.
+
+11
+00:00:46,283 --> 00:00:49,700
+See which wallets shaped
+that part of the score.
+
