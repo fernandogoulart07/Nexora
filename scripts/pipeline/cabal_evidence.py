@@ -117,11 +117,19 @@ def abi_str(h):
 
 
 def block_at(ts, head):
-    """primeiro bloco com hora >= ts (busca binária)"""
+    """primeiro bloco com hora >= ts (busca binária perto da estimativa; nós sem arquivo recusam blocos antigos)"""
     bt = lambda b: int(rpc('eth_getBlockByNumber', [hex(b), False])['timestamp'], 16)
-    lo, hi = 0, head
-    if bt(hi) < ts:
+    th = bt(head)
+    if th < ts:
         return head
+    step = 100000
+    per = max(1e-3, (th - bt(head - step)) / step)
+    guess = int(head - (th - ts) / per)
+    lo, hi = max(0, guess - 20000), min(head, guess + 20000)
+    while lo > 0 and bt(lo) >= ts:
+        lo = max(0, lo - 20000)
+    while hi < head and bt(hi) < ts:
+        hi = min(head, hi + 20000)
     while lo < hi:
         mid = (lo + hi) // 2
         if bt(mid) < ts:

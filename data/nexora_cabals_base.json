@@ -1,0 +1,3654 @@
+{
+ "generated_at": "2026-12-09",
+ "source": "GeckoTerminal public trades (last 300 trades per pool, >= US$20)",
+ "method": "Pontos = log2(múltiplo) x tamanho da posição x (0,5 + entrada cedo) x token barato; bônus por acertar vários tokens. Sem robôs/agregadores e sem cabalas (mesmo padrão, entrada sincronizada, entre tokens).",
+ "chains": [
+  "base"
+ ],
+ "focus": "base",
+ "list": "cabalas",
+ "groups": [
+  {
+   "type": "same-pattern",
+   "chain": [
+    "base"
+   ],
+   "token": "HI",
+   "size": 4,
+   "total_bought_usd": 961,
+   "total_realized_usd": 1667,
+   "total_holding_usd": 0,
+   "median_multiple": 0.91,
+   "principal": {
+    "rank": null,
+    "address": "0x53819e86fbe3ba63cbc23b57833cca98c25aa7d8",
+    "chain": "base",
+    "points": -0.0,
+    "best_token": "HI",
+    "best_token_address": "0x2f8e349e887afa750553bd8cd12a69d9bc2f79e9",
+    "best_multiple": 0.99,
+    "entry_fdv_usd": 96778,
+    "bought_usd": 235.19,
+    "realized_usd": 443.15,
+    "holding_usd": 0.0,
+    "hours_after_launch": 4.99,
+    "tokens_traded": 1,
+    "winning_tokens": 0,
+    "tx_count": 3,
+    "positions": [
+     {
+      "token": "HI",
+      "token_address": "0x2f8e349e887afa750553bd8cd12a69d9bc2f79e9",
+      "chain": "base",
+      "bought_usd": 235.19,
+      "realized_usd": 443.15,
+      "holding_usd": 0.0,
+      "multiple": 0.99,
+      "entry_fdv_usd": 96778,
+      "hours_after_launch": 4.99,
+      "first_buy_ts": 1796716343
+     }
+    ],
+    "cabal_id": "CABALA-BASE-001"
+   },
+   "members": [
+    {
+     "address": "0x53819e86fbe3ba63cbc23b57833cca98c25aa7d8",
+     "points": -0.0,
+     "principal": true,
+     "positions": [
+      {
+       "token": "HI",
+       "token_address": "0x2f8e349e887afa750553bd8cd12a69d9bc2f79e9",
+       "bought_usd": 235.19,
+       "realized_usd": 443.15,
+       "multiple": 0.99,
+       "first_buy_ts": 1796716343
+      }
+     ]
+    },
+    {
+     "address": "0x2b6ef6789afd3b7fece4180f778c347898505909",
+     "points": -0.03,
+     "principal": false,
+     "positions": [
+      {
+       "token": "HI",
+       "token_address": "0x2f8e349e887afa750553bd8cd12a69d9bc2f79e9",
+       "bought_usd": 203.32,
+       "realized_usd": 677.0,
+       "multiple": 0.91,
+       "first_buy_ts": 1796716033
+      }
+     ]
+    },
+    {
+     "address": "0x9e3e37554cb18fb409500a10c395bf3bcc751cdb",
+     "points": -0.19,
+     "principal": false,
+     "positions": [
+      {
+       "token": "HI",
+       "token_address": "0x2f8e349e887afa750553bd8cd12a69d9bc2f79e9",
+       "bought_usd": 296.61,
+       "realized_usd": 293.13,
+       "multiple": 0.65,
+       "first_buy_ts": 1796717133
+      }
+     ]
+    },
+    {
+     "address": "0x904a12e453f2a3b5aabfba7ba6d748a584e9e023",
+     "points": -0.2,
+     "principal": false,
+     "positions": [
+      {
+       "token": "HI",
+       "token_address": "0x2f8e349e887afa750553bd8cd12a69d9bc2f79e9",
+       "bought_usd": 225.69,
+       "realized_usd": 253.82,
+       "multiple": 0.6,
+       "first_buy_ts": 1796717233
+      }
+     ]
+    }
+   ],
+   "group_id": "CABALA-BASE-001",
+   "rank": 1
+  },
+  {
+   "type": "synchronized-entry",
+   "chain": [
+    "base"
+   ],
+   "token": "BASE 人生",
+   "size": 7,
+   "total_bought_usd": 1666,
+   "total_realized_usd": 1620,
+   "total_holding_usd": 725,
+   "median_multiple": 1.02,
+   "principal": {
+    "rank": null,
+    "address": "0x9fbd2eca3afdc3804e12eb7616317930642bbf28",
+    "chain": "base",
+    "points": 0.11,
+    "best_token": "BASE 人生",
+    "best_token_address": "0xb4b8763e021a7b7dadd5e041b4e3be98787e7ea2",
+    "best_multiple": 1.06,
+    "entry_fdv_usd": 142278,
+    "bought_usd": 168.64,
+    "realized_usd": 0,
+    "holding_usd": 178.5,
+    "hours_after_launch": 3.15,
+    "tokens_traded": 1,
+    "winning_tokens": 0,
+    "tx_count": 1,
+    "positions": [
+     {
+      "token": "BASE 人生",
+      "token_address": "0xb4b8763e021a7b7dadd5e041b4e3be98787e7ea2",
+      "chain": "base",
+      "bought_usd": 168.64,
+      "realized_usd": 0,
+      "holding_usd": 178.5,
+      "multiple": 1.06,
+      "entry_fdv_usd": 142278,
+      "hours_after_launch": 3.15,
+      "first_buy_ts": 1796783734
+     }
+    ],
+    "cabal_id": "CABALA-BASE-002"
+   },
+   "members": [
+    {
+     "address": "0x9fbd2eca3afdc3804e12eb7616317930642bbf28",
+     "points": 0.11,
+     "principal": true,
+     "positions": [
+      {
+       "token": "BASE 人生",
+       "token_address": "0xb4b8763e021a7b7dadd5e041b4e3be98787e7ea2",
+       "bought_usd": 168.64,
+       "realized_usd": 0,
+       "multiple": 1.06,
+       "first_buy_ts": 1796783734
+      }
+     ]
+    },
+    {
+     "address": "0xb1ae7cbcf32437d62cab76dd11e87c5559da0aec",
+     "points": 0.1,
+     "principal": false,
+     "positions": [
+      {
+       "token": "BASE 人生",
+       "token_address": "0xb4b8763e021a7b7dadd5e041b4e3be98787e7ea2",
+       "bought_usd": 253.37,
+       "realized_usd": 259.19,
+       "multiple": 1.04,
+       "first_buy_ts": 1796783706
+      }
+     ]
+    },
+    {
+     "address": "0x9ee29a2ff98e246a2174d22dbf0f9f44de0a4974",
+     "points": 0.05,
+     "principal": false,
+     "positions": [
+      {
+       "token": "BASE 人生",
+       "token_address": "0xb4b8763e021a7b7dadd5e041b4e3be98787e7ea2",
+       "bought_usd": 301.68,
+       "realized_usd": 0,
+       "multiple": 1.02,
+       "first_buy_ts": 1796783754
+      }
+     ]
+    },
+    {
+     "address": "0xc54809f3db5d875690e4d2708b329f025de5dc6c",
+     "points": 0.04,
+     "principal": false,
+     "positions": [
+      {
+       "token": "BASE 人生",
+       "token_address": "0xb4b8763e021a7b7dadd5e041b4e3be98787e7ea2",
+       "bought_usd": 215.77,
+       "realized_usd": 461.35,
+       "multiple": 1.02,
+       "first_buy_ts": 1796783741
+      }
+     ]
+    },
+    {
+     "address": "0xbf3af5851ae6ac2c0c0df989047eac178bfb7801",
+     "points": -0.0,
+     "principal": false,
+     "positions": [
+      {
+       "token": "BASE 人生",
+       "token_address": "0xb4b8763e021a7b7dadd5e041b4e3be98787e7ea2",
+       "bought_usd": 233.87,
+       "realized_usd": 0,
+       "multiple": 1.0,
+       "first_buy_ts": 1796783713
+      }
+     ]
+    },
+    {
+     "address": "0xa1ac6d6b741ca8f017300b8033e845808bc4593f",
+     "points": -0.01,
+     "principal": false,
+     "positions": [
+      {
+       "token": "BASE 人生",
+       "token_address": "0xb4b8763e021a7b7dadd5e041b4e3be98787e7ea2",
+       "bought_usd": 259.68,
+       "realized_usd": 400.57,
+       "multiple": 0.97,
+       "first_buy_ts": 1796783692
+      }
+     ]
+    },
+    {
+     "address": "0xd03d9c45600b365e9925ee231ad226835f35fd3a",
+     "points": -0.02,
+     "principal": false,
+     "positions": [
+      {
+       "token": "BASE 人生",
+       "token_address": "0xb4b8763e021a7b7dadd5e041b4e3be98787e7ea2",
+       "bought_usd": 232.7,
+       "realized_usd": 498.51,
+       "multiple": 0.95,
+       "first_buy_ts": 1796783658
+      }
+     ]
+    }
+   ],
+   "group_id": "CABALA-BASE-002",
+   "rank": 2
+  },
+  {
+   "type": "synchronized-entry",
+   "chain": [
+    "base"
+   ],
+   "token": "HI",
+   "size": 4,
+   "total_bought_usd": 2694,
+   "total_realized_usd": 3246,
+   "total_holding_usd": 1,
+   "median_multiple": 0.03,
+   "principal": {
+    "rank": null,
+    "address": "0x71aa84a6f617e8be912f2fbabec795fc9461fcd4",
+    "chain": "base",
+    "points": -0.38,
+    "best_token": "HI",
+    "best_token_address": "0x796a6a0e415e8e4e1d8524938cf935109fb00ef7",
+    "best_multiple": 0.51,
+    "entry_fdv_usd": 5806071,
+    "bought_usd": 685.8,
+    "realized_usd": 3166.0,
+    "holding_usd": 0.0,
+    "hours_after_launch": 16.53,
+    "tokens_traded": 1,
+    "winning_tokens": 0,
+    "tx_count": 3,
+    "positions": [
+     {
+      "token": "HI",
+      "token_address": "0x796a6a0e415e8e4e1d8524938cf935109fb00ef7",
+      "chain": "base",
+      "bought_usd": 685.8,
+      "realized_usd": 3166.0,
+      "holding_usd": 0.0,
+      "multiple": 0.51,
+      "entry_fdv_usd": 5806071,
+      "hours_after_launch": 16.53,
+      "first_buy_ts": 1796761290
+     }
+    ],
+    "cabal_id": "CABALA-BASE-003"
+   },
+   "members": [
+    {
+     "address": "0x71aa84a6f617e8be912f2fbabec795fc9461fcd4",
+     "points": -0.38,
+     "principal": true,
+     "positions": [
+      {
+       "token": "HI",
+       "token_address": "0x796a6a0e415e8e4e1d8524938cf935109fb00ef7",
+       "bought_usd": 685.8,
+       "realized_usd": 3166.0,
+       "multiple": 0.51,
+       "first_buy_ts": 1796761290
+      }
+     ]
+    },
+    {
+     "address": "0x83d076c561374f8bb4c25630d93fb62c10c1ca14",
+     "points": -0.74,
+     "principal": false,
+     "positions": [
+      {
+       "token": "HI",
+       "token_address": "0x796a6a0e415e8e4e1d8524938cf935109fb00ef7",
+       "bought_usd": 572.26,
+       "realized_usd": 80.32,
+       "multiple": 0.03,
+       "first_buy_ts": 1796761338
+      }
+     ]
+    },
+    {
+     "address": "0xa78edc7568321934784c0ec70e78e5da49ec6938",
+     "points": -0.75,
+     "principal": false,
+     "positions": [
+      {
+       "token": "HI",
+       "token_address": "0x796a6a0e415e8e4e1d8524938cf935109fb00ef7",
+       "bought_usd": 624.58,
+       "realized_usd": 0,
+       "multiple": 0.0,
+       "first_buy_ts": 1796761281
+      }
+     ]
+    },
+    {
+     "address": "0x99515e041000739f6af62ec27c8ffc34111df319",
+     "points": -0.81,
+     "principal": false,
+     "positions": [
+      {
+       "token": "HI",
+       "token_address": "0x796a6a0e415e8e4e1d8524938cf935109fb00ef7",
+       "bought_usd": 811.4,
+       "realized_usd": 0,
+       "multiple": 0.0,
+       "first_buy_ts": 1796761334
+      }
+     ]
+    }
+   ],
+   "group_id": "CABALA-BASE-003",
+   "rank": 3
+  },
+  {
+   "type": "same-pattern + synchronized-entry",
+   "chain": [
+    "base"
+   ],
+   "token": "BASE 人生",
+   "size": 8,
+   "total_bought_usd": 2893,
+   "total_realized_usd": 2585,
+   "total_holding_usd": 812,
+   "median_multiple": 1.02,
+   "principal": {
+    "rank": null,
+    "address": "0x8ddbf4c31646dae354f30e48701e7ee0e5fe1f59",
+    "chain": "base",
+    "points": 0.11,
+    "best_token": "BASE 人生",
+    "best_token_address": "0xb4b8763e021a7b7dadd5e041b4e3be98787e7ea2",
+    "best_multiple": 1.05,
+    "entry_fdv_usd": 147123,
+    "bought_usd": 300.03,
+    "realized_usd": 282.11,
+    "holding_usd": 31.71,
+    "hours_after_launch": 3.37,
+    "tokens_traded": 1,
+    "winning_tokens": 0,
+    "tx_count": 2,
+    "positions": [
+     {
+      "token": "BASE 人生",
+      "token_address": "0xb4b8763e021a7b7dadd5e041b4e3be98787e7ea2",
+      "chain": "base",
+      "bought_usd": 300.03,
+      "realized_usd": 282.11,
+      "holding_usd": 31.71,
+      "multiple": 1.05,
+      "entry_fdv_usd": 147123,
+      "hours_after_launch": 3.37,
+      "first_buy_ts": 1796784525
+     }
+    ],
+    "cabal_id": "CABALA-BASE-004"
+   },
+   "members": [
+    {
+     "address": "0x8ddbf4c31646dae354f30e48701e7ee0e5fe1f59",
+     "points": 0.11,
+     "principal": true,
+     "positions": [
+      {
+       "token": "BASE 人生",
+       "token_address": "0xb4b8763e021a7b7dadd5e041b4e3be98787e7ea2",
+       "bought_usd": 300.03,
+       "realized_usd": 282.11,
+       "multiple": 1.05,
+       "first_buy_ts": 1796784525
+      }
+     ]
+    },
+    {
+     "address": "0x3a9c0dccb4a8a0fbcaaa4b918afd1806f5dfa161",
+     "points": 0.08,
+     "principal": false,
+     "positions": [
+      {
+       "token": "BASE 人生",
+       "token_address": "0xb4b8763e021a7b7dadd5e041b4e3be98787e7ea2",
+       "bought_usd": 374.05,
+       "realized_usd": 475.08,
+       "multiple": 1.03,
+       "first_buy_ts": 1796783685
+      }
+     ]
+    },
+    {
+     "address": "0xd0d5c7a78aeffa3fa14c7d43982dad3b07556509",
+     "points": 0.05,
+     "principal": false,
+     "positions": [
+      {
+       "token": "BASE 人生",
+       "token_address": "0xb4b8763e021a7b7dadd5e041b4e3be98787e7ea2",
+       "bought_usd": 338.24,
+       "realized_usd": 204.48,
+       "multiple": 1.02,
+       "first_buy_ts": 1796784559
+      }
+     ]
+    },
+    {
+     "address": "0xb17ad101d4e3cfd5e585701340a06248e3eb40fa",
+     "points": 0.04,
+     "principal": false,
+     "positions": [
+      {
+       "token": "BASE 人生",
+       "token_address": "0xb4b8763e021a7b7dadd5e041b4e3be98787e7ea2",
+       "bought_usd": 366.4,
+       "realized_usd": 353.26,
+       "multiple": 1.02,
+       "first_buy_ts": 1796783844
+      }
+     ]
+    },
+    {
+     "address": "0xce589801e6d187c7f2f033c50d3eed25201d53e1",
+     "points": -0.0,
+     "principal": false,
+     "positions": [
+      {
+       "token": "BASE 人生",
+       "token_address": "0xb4b8763e021a7b7dadd5e041b4e3be98787e7ea2",
+       "bought_usd": 407.5,
+       "realized_usd": 558.19,
+       "multiple": 1.0,
+       "first_buy_ts": 1796784092
+      }
+     ]
+    },
+    {
+     "address": "0xd87c467b12841fb3afc4d0b44a9227d6647987ea",
+     "points": -0.0,
+     "principal": false,
+     "positions": [
+      {
+       "token": "BASE 人生",
+       "token_address": "0xb4b8763e021a7b7dadd5e041b4e3be98787e7ea2",
+       "bought_usd": 372.28,
+       "realized_usd": 0,
+       "multiple": 1.0,
+       "first_buy_ts": 1796784511
+      }
+     ]
+    },
+    {
+     "address": "0xc6c4861fca15c9f2bc2bf5f4d7beda35b713bced",
+     "points": -0.01,
+     "principal": false,
+     "positions": [
+      {
+       "token": "BASE 人生",
+       "token_address": "0xb4b8763e021a7b7dadd5e041b4e3be98787e7ea2",
+       "bought_usd": 405.22,
+       "realized_usd": 148.42,
+       "multiple": 0.98,
+       "first_buy_ts": 1796784532
+      }
+     ]
+    },
+    {
+     "address": "0xcacd109c0bc99a09a8e3669cc3177bde079fbd36",
+     "points": -0.03,
+     "principal": false,
+     "positions": [
+      {
+       "token": "BASE 人生",
+       "token_address": "0xb4b8763e021a7b7dadd5e041b4e3be98787e7ea2",
+       "bought_usd": 328.93,
+       "realized_usd": 563.74,
+       "multiple": 0.94,
+       "first_buy_ts": 1796784491
+      }
+     ]
+    }
+   ],
+   "group_id": "CABALA-BASE-004",
+   "rank": 4
+  },
+  {
+   "type": "same-pattern",
+   "chain": [
+    "base"
+   ],
+   "token": "BASE 人生",
+   "size": 5,
+   "total_bought_usd": 4341,
+   "total_realized_usd": 0,
+   "total_holding_usd": 4500,
+   "median_multiple": 1.05,
+   "principal": {
+    "rank": null,
+    "address": "0xc7f96dc233ce9d80a14edcd00ea8550f53549d06",
+    "chain": "base",
+    "points": 0.23,
+    "best_token": "BASE 人生",
+    "best_token_address": "0xb4b8763e021a7b7dadd5e041b4e3be98787e7ea2",
+    "best_multiple": 1.07,
+    "entry_fdv_usd": 138327,
+    "bought_usd": 873.72,
+    "realized_usd": 0,
+    "holding_usd": 935.83,
+    "hours_after_launch": 3.16,
+    "tokens_traded": 1,
+    "winning_tokens": 0,
+    "tx_count": 3,
+    "positions": [
+     {
+      "token": "BASE 人生",
+      "token_address": "0xb4b8763e021a7b7dadd5e041b4e3be98787e7ea2",
+      "chain": "base",
+      "bought_usd": 873.72,
+      "realized_usd": 0,
+      "holding_usd": 935.83,
+      "multiple": 1.07,
+      "entry_fdv_usd": 138327,
+      "hours_after_launch": 3.16,
+      "first_buy_ts": 1796783782
+     }
+    ],
+    "cabal_id": "CABALA-BASE-005"
+   },
+   "members": [
+    {
+     "address": "0xc7f96dc233ce9d80a14edcd00ea8550f53549d06",
+     "points": 0.23,
+     "principal": true,
+     "positions": [
+      {
+       "token": "BASE 人生",
+       "token_address": "0xb4b8763e021a7b7dadd5e041b4e3be98787e7ea2",
+       "bought_usd": 873.72,
+       "realized_usd": 0,
+       "multiple": 1.07,
+       "first_buy_ts": 1796783782
+      }
+     ]
+    },
+    {
+     "address": "0xb4a0d32ee0fcf4f707d8656d5ab7e64f44de300c",
+     "points": 0.19,
+     "principal": false,
+     "positions": [
+      {
+       "token": "BASE 人生",
+       "token_address": "0xb4b8763e021a7b7dadd5e041b4e3be98787e7ea2",
+       "bought_usd": 800.49,
+       "realized_usd": 0,
+       "multiple": 1.06,
+       "first_buy_ts": 1796784270
+      }
+     ]
+    },
+    {
+     "address": "0xb9dc5b756388c35cf7c510082e3d6cfc1673d635",
+     "points": 0.16,
+     "principal": false,
+     "positions": [
+      {
+       "token": "BASE 人生",
+       "token_address": "0xb4b8763e021a7b7dadd5e041b4e3be98787e7ea2",
+       "bought_usd": 1017.64,
+       "realized_usd": 0,
+       "multiple": 1.05,
+       "first_buy_ts": 1796783768
+      }
+     ]
+    },
+    {
+     "address": "0xbd752ecdc44e7aadadc5fa0a86f9844c534aa1d4",
+     "points": 0.05,
+     "principal": false,
+     "positions": [
+      {
+       "token": "BASE 人生",
+       "token_address": "0xb4b8763e021a7b7dadd5e041b4e3be98787e7ea2",
+       "bought_usd": 802.91,
+       "realized_usd": 0,
+       "multiple": 1.02,
+       "first_buy_ts": 1796784587
+      }
+     ]
+    },
+    {
+     "address": "0xb5478bdb09ea61508faea241423fdfd64639f12e",
+     "points": -0.01,
+     "principal": false,
+     "positions": [
+      {
+       "token": "BASE 人生",
+       "token_address": "0xb4b8763e021a7b7dadd5e041b4e3be98787e7ea2",
+       "bought_usd": 845.84,
+       "realized_usd": 0,
+       "multiple": 0.99,
+       "first_buy_ts": 1796784731
+      }
+     ]
+    }
+   ],
+   "group_id": "CABALA-BASE-005",
+   "rank": 5
+  },
+  {
+   "type": "same-pattern",
+   "chain": [
+    "base"
+   ],
+   "token": "BASE 人生",
+   "size": 4,
+   "total_bought_usd": 2278,
+   "total_realized_usd": 2133,
+   "total_holding_usd": 270,
+   "median_multiple": 0.98,
+   "principal": {
+    "rank": null,
+    "address": "0xd34e83c437e0b373d2dd39f18765e1c644f855e5",
+    "chain": "base",
+    "points": 0.02,
+    "best_token": "BASE 人生",
+    "best_token_address": "0xb4b8763e021a7b7dadd5e041b4e3be98787e7ea2",
+    "best_multiple": 1.01,
+    "entry_fdv_usd": 148815,
+    "bought_usd": 533.76,
+    "realized_usd": 359.11,
+    "holding_usd": 177.77,
+    "hours_after_launch": 3.19,
+    "tokens_traded": 1,
+    "winning_tokens": 0,
+    "tx_count": 3,
+    "positions": [
+     {
+      "token": "BASE 人生",
+      "token_address": "0xb4b8763e021a7b7dadd5e041b4e3be98787e7ea2",
+      "chain": "base",
+      "bought_usd": 533.76,
+      "realized_usd": 359.11,
+      "holding_usd": 177.77,
+      "multiple": 1.01,
+      "entry_fdv_usd": 148815,
+      "hours_after_launch": 3.19,
+      "first_buy_ts": 1796783906
+     }
+    ],
+    "cabal_id": "CABALA-BASE-006"
+   },
+   "members": [
+    {
+     "address": "0xd34e83c437e0b373d2dd39f18765e1c644f855e5",
+     "points": 0.02,
+     "principal": true,
+     "positions": [
+      {
+       "token": "BASE 人生",
+       "token_address": "0xb4b8763e021a7b7dadd5e041b4e3be98787e7ea2",
+       "bought_usd": 533.76,
+       "realized_usd": 359.11,
+       "multiple": 1.01,
+       "first_buy_ts": 1796783906
+      }
+     ]
+    },
+    {
+     "address": "0xd9a0c710b79e2f7bf1576c871ca7a25b04c20fae",
+     "points": -0.01,
+     "principal": false,
+     "positions": [
+      {
+       "token": "BASE 人生",
+       "token_address": "0xb4b8763e021a7b7dadd5e041b4e3be98787e7ea2",
+       "bought_usd": 541.2,
+       "realized_usd": 538.29,
+       "multiple": 0.98,
+       "first_buy_ts": 1796783974
+      }
+     ]
+    },
+    {
+     "address": "0xb62adf63f5692dfd84b08adf4089f5f7786908cc",
+     "points": -0.03,
+     "principal": false,
+     "positions": [
+      {
+       "token": "BASE 人生",
+       "token_address": "0xb4b8763e021a7b7dadd5e041b4e3be98787e7ea2",
+       "bought_usd": 519.15,
+       "realized_usd": 690.1,
+       "multiple": 0.95,
+       "first_buy_ts": 1796784449
+      }
+     ]
+    },
+    {
+     "address": "0xa971a35c12f9deb4a1f80516e1b2ad3745a1a8ea",
+     "points": -0.04,
+     "principal": false,
+     "positions": [
+      {
+       "token": "BASE 人生",
+       "token_address": "0xb4b8763e021a7b7dadd5e041b4e3be98787e7ea2",
+       "bought_usd": 683.44,
+       "realized_usd": 545.12,
+       "multiple": 0.93,
+       "first_buy_ts": 1796783851
+      }
+     ]
+    }
+   ],
+   "group_id": "CABALA-BASE-006",
+   "rank": 6
+  },
+  {
+   "type": "same-pattern + synchronized-entry",
+   "chain": [
+    "base"
+   ],
+   "token": "ALM",
+   "size": 8,
+   "total_bought_usd": 2185,
+   "total_realized_usd": 2081,
+   "total_holding_usd": 215,
+   "median_multiple": 1.01,
+   "principal": {
+    "rank": null,
+    "address": "0x5ce7cba5e3e355fd96fb078a811d71c3ec0384fb",
+    "chain": "base",
+    "points": 0.14,
+    "best_token": "ALM",
+    "best_token_address": "0x0e5154096576cd216b821990dd672e3351664555",
+    "best_multiple": 1.06,
+    "entry_fdv_usd": 67060,
+    "bought_usd": 277.55,
+    "realized_usd": 313.7,
+    "holding_usd": 0.0,
+    "hours_after_launch": 8.44,
+    "tokens_traded": 1,
+    "winning_tokens": 0,
+    "tx_count": 2,
+    "positions": [
+     {
+      "token": "ALM",
+      "token_address": "0x0e5154096576cd216b821990dd672e3351664555",
+      "chain": "base",
+      "bought_usd": 277.55,
+      "realized_usd": 313.7,
+      "holding_usd": 0.0,
+      "multiple": 1.06,
+      "entry_fdv_usd": 67060,
+      "hours_after_launch": 8.44,
+      "first_buy_ts": 1796746239
+     }
+    ],
+    "cabal_id": "CABALA-BASE-007"
+   },
+   "members": [
+    {
+     "address": "0x5ce7cba5e3e355fd96fb078a811d71c3ec0384fb",
+     "points": 0.14,
+     "principal": true,
+     "positions": [
+      {
+       "token": "ALM",
+       "token_address": "0x0e5154096576cd216b821990dd672e3351664555",
+       "bought_usd": 277.55,
+       "realized_usd": 313.7,
+       "multiple": 1.06,
+       "first_buy_ts": 1796746239
+      }
+     ]
+    },
+    {
+     "address": "0x6a80f6bfb124084ffd3e24f196d5fd75928fb9a0",
+     "points": 0.07,
+     "principal": false,
+     "positions": [
+      {
+       "token": "ALM",
+       "token_address": "0x0e5154096576cd216b821990dd672e3351664555",
+       "bought_usd": 223.9,
+       "realized_usd": 232.02,
+       "multiple": 1.04,
+       "first_buy_ts": 1796746295
+      }
+     ]
+    },
+    {
+     "address": "0xd1f3f1fedd394e74f6d637ad14cfd299137e885e",
+     "points": 0.06,
+     "principal": false,
+     "positions": [
+      {
+       "token": "ALM",
+       "token_address": "0x0e5154096576cd216b821990dd672e3351664555",
+       "bought_usd": 224.11,
+       "realized_usd": 268.64,
+       "multiple": 1.03,
+       "first_buy_ts": 1796746781
+      }
+     ]
+    },
+    {
+     "address": "0xb2088715a7ce973287feb73053c69a16c4819c7d",
+     "points": 0.03,
+     "principal": false,
+     "positions": [
+      {
+       "token": "ALM",
+       "token_address": "0x0e5154096576cd216b821990dd672e3351664555",
+       "bought_usd": 226.02,
+       "realized_usd": 278.98,
+       "multiple": 1.01,
+       "first_buy_ts": 1796746263
+      }
+     ]
+    },
+    {
+     "address": "0x9a50e83b3c42d2d621f820c4c2e2f11322133ae5",
+     "points": -0.01,
+     "principal": false,
+     "positions": [
+      {
+       "token": "ALM",
+       "token_address": "0x0e5154096576cd216b821990dd672e3351664555",
+       "bought_usd": 289.57,
+       "realized_usd": 307.63,
+       "multiple": 0.99,
+       "first_buy_ts": 1796746244
+      }
+     ]
+    },
+    {
+     "address": "0xb260b9576350de0f04ee1f777a1bcfb8e02538d4",
+     "points": -0.01,
+     "principal": false,
+     "positions": [
+      {
+       "token": "ALM",
+       "token_address": "0x0e5154096576cd216b821990dd672e3351664555",
+       "bought_usd": 367.59,
+       "realized_usd": 291.65,
+       "multiple": 0.97,
+       "first_buy_ts": 1796746270
+      }
+     ]
+    },
+    {
+     "address": "0x285d9b2aaf89bc8490d587409e6f57a0c3d4d492",
+     "points": -0.01,
+     "principal": false,
+     "positions": [
+      {
+       "token": "ALM",
+       "token_address": "0x0e5154096576cd216b821990dd672e3351664555",
+       "bought_usd": 287.26,
+       "realized_usd": 274.66,
+       "multiple": 0.97,
+       "first_buy_ts": 1796746037
+      }
+     ]
+    },
+    {
+     "address": "0x70a9abea65bd06f2796fdaeec186428b49858e06",
+     "points": -0.05,
+     "principal": false,
+     "positions": [
+      {
+       "token": "ALM",
+       "token_address": "0x0e5154096576cd216b821990dd672e3351664555",
+       "bought_usd": 288.87,
+       "realized_usd": 113.26,
+       "multiple": 0.9,
+       "first_buy_ts": 1796746215
+      }
+     ]
+    }
+   ],
+   "group_id": "CABALA-BASE-007",
+   "rank": 7
+  },
+  {
+   "type": "synchronized-entry",
+   "chain": [
+    "base"
+   ],
+   "token": "BASE 人生",
+   "size": 4,
+   "total_bought_usd": 1781,
+   "total_realized_usd": 891,
+   "total_holding_usd": 995,
+   "median_multiple": 1.01,
+   "principal": {
+    "rank": null,
+    "address": "0xa493ece1a9d4e2c172715c38d60aa2f5ccb8349c",
+    "chain": "base",
+    "points": 0.06,
+    "best_token": "BASE 人生",
+    "best_token_address": "0xb4b8763e021a7b7dadd5e041b4e3be98787e7ea2",
+    "best_multiple": 1.02,
+    "entry_fdv_usd": 146067,
+    "bought_usd": 412.78,
+    "realized_usd": 531.42,
+    "holding_usd": 0.0,
+    "hours_after_launch": 3.19,
+    "tokens_traded": 1,
+    "winning_tokens": 0,
+    "tx_count": 2,
+    "positions": [
+     {
+      "token": "BASE 人生",
+      "token_address": "0xb4b8763e021a7b7dadd5e041b4e3be98787e7ea2",
+      "chain": "base",
+      "bought_usd": 412.78,
+      "realized_usd": 531.42,
+      "holding_usd": 0.0,
+      "multiple": 1.02,
+      "entry_fdv_usd": 146067,
+      "hours_after_launch": 3.19,
+      "first_buy_ts": 1796783885
+     }
+    ],
+    "cabal_id": "CABALA-BASE-008"
+   },
+   "members": [
+    {
+     "address": "0xa493ece1a9d4e2c172715c38d60aa2f5ccb8349c",
+     "points": 0.06,
+     "principal": true,
+     "positions": [
+      {
+       "token": "BASE 人生",
+       "token_address": "0xb4b8763e021a7b7dadd5e041b4e3be98787e7ea2",
+       "bought_usd": 412.78,
+       "realized_usd": 531.42,
+       "multiple": 1.02,
+       "first_buy_ts": 1796783885
+      }
+     ]
+    },
+    {
+     "address": "0xd34e83c437e0b373d2dd39f18765e1c644f855e5",
+     "points": 0.02,
+     "principal": false,
+     "positions": [
+      {
+       "token": "BASE 人生",
+       "token_address": "0xb4b8763e021a7b7dadd5e041b4e3be98787e7ea2",
+       "bought_usd": 533.76,
+       "realized_usd": 359.11,
+       "multiple": 1.01,
+       "first_buy_ts": 1796783906
+      }
+     ]
+    },
+    {
+     "address": "0xbd1bb3fc55c6f9820544eed199311937d2c498d2",
+     "points": -0.0,
+     "principal": false,
+     "positions": [
+      {
+       "token": "BASE 人生",
+       "token_address": "0xb4b8763e021a7b7dadd5e041b4e3be98787e7ea2",
+       "bought_usd": 430.08,
+       "realized_usd": 0,
+       "multiple": 1.0,
+       "first_buy_ts": 1796783885
+      }
+     ]
+    },
+    {
+     "address": "0xd6412091c33fb2f204934f5dcb5646d902514506",
+     "points": -0.02,
+     "principal": false,
+     "positions": [
+      {
+       "token": "BASE 人生",
+       "token_address": "0xb4b8763e021a7b7dadd5e041b4e3be98787e7ea2",
+       "bought_usd": 404.26,
+       "realized_usd": 0,
+       "multiple": 0.96,
+       "first_buy_ts": 1796783906
+      }
+     ]
+    }
+   ],
+   "group_id": "CABALA-BASE-008",
+   "rank": 8
+  },
+  {
+   "type": "multi-token + synchronized-entry",
+   "chain": [
+    "base"
+   ],
+   "token": "AERO, ELSA, VVV",
+   "size": 5,
+   "total_bought_usd": 26531967,
+   "total_realized_usd": 26532039,
+   "total_holding_usd": 0,
+   "median_multiple": 1.0,
+   "principal": {
+    "rank": null,
+    "address": "0xe0dcb8fe4be9ed6e32c82345178a19be0c4a60c3",
+    "chain": "base",
+    "points": 0.0,
+    "best_token": "ELSA",
+    "best_token_address": "0x9178dac5728bd349aaa1e97bc14f816466ebd47c",
+    "best_multiple": 1.0,
+    "entry_fdv_usd": 99228524,
+    "bought_usd": 5180530.21,
+    "realized_usd": 5180602.57,
+    "holding_usd": 0.0,
+    "hours_after_launch": 0.0,
+    "tokens_traded": 3,
+    "winning_tokens": 0,
+    "tx_count": 6,
+    "positions": [
+     {
+      "token": "ELSA",
+      "token_address": "0x9178dac5728bd349aaa1e97bc14f816466ebd47c",
+      "chain": "base",
+      "bought_usd": 5180530.21,
+      "realized_usd": 5180602.57,
+      "holding_usd": 0.0,
+      "multiple": 1.0,
+      "entry_fdv_usd": 99228524,
+      "hours_after_launch": 0.0,
+      "first_buy_ts": 1796775744
+     },
+     {
+      "token": "VVV",
+      "token_address": "0xe40629ddcf6752baac750025731cb1841fe33f4a",
+      "chain": "base",
+      "bought_usd": 5214319.61,
+      "realized_usd": 5214319.61,
+      "holding_usd": 0.0,
+      "multiple": 1.0,
+      "entry_fdv_usd": 2642010287,
+      "hours_after_launch": 0.05,
+      "first_buy_ts": 1796708046
+     },
+     {
+      "token": "AERO",
+      "token_address": "0xda63519920ed212861e5e5cc7a71b766a6ff351f",
+      "chain": "base",
+      "bought_usd": 4341126.23,
+      "realized_usd": 4341126.23,
+      "holding_usd": 0.0,
+      "multiple": 1.0,
+      "entry_fdv_usd": 638317472,
+      "hours_after_launch": 0.0,
+      "first_buy_ts": 1796753222
+     }
+    ],
+    "cabal_id": "CABALA-BASE-009"
+   },
+   "members": [
+    {
+     "address": "0xe0dcb8fe4be9ed6e32c82345178a19be0c4a60c3",
+     "points": 0.0,
+     "principal": true,
+     "positions": [
+      {
+       "token": "VVV",
+       "token_address": "0xe40629ddcf6752baac750025731cb1841fe33f4a",
+       "bought_usd": 5214319.61,
+       "realized_usd": 5214319.61,
+       "multiple": 1.0,
+       "first_buy_ts": 1796708046
+      },
+      {
+       "token": "AERO",
+       "token_address": "0xda63519920ed212861e5e5cc7a71b766a6ff351f",
+       "bought_usd": 4341126.23,
+       "realized_usd": 4341126.23,
+       "multiple": 1.0,
+       "first_buy_ts": 1796753222
+      },
+      {
+       "token": "ELSA",
+       "token_address": "0x9178dac5728bd349aaa1e97bc14f816466ebd47c",
+       "bought_usd": 5180530.21,
+       "realized_usd": 5180602.57,
+       "multiple": 1.0,
+       "first_buy_ts": 1796775744
+      }
+     ]
+    },
+    {
+     "address": "0x2550f49faf3237b62e7be84ffde54c57a046ca0d",
+     "points": -0.0,
+     "principal": false,
+     "positions": [
+      {
+       "token": "VVV",
+       "token_address": "0xe40629ddcf6752baac750025731cb1841fe33f4a",
+       "bought_usd": 4616392.63,
+       "realized_usd": 4616392.63,
+       "multiple": 1.0,
+       "first_buy_ts": 1796708038
+      },
+      {
+       "token": "AERO",
+       "token_address": "0xda63519920ed212861e5e5cc7a71b766a6ff351f",
+       "bought_usd": 5425997.93,
+       "realized_usd": 5425997.93,
+       "multiple": 1.0,
+       "first_buy_ts": 1796753214
+      },
+      {
+       "token": "ELSA",
+       "token_address": "0x9178dac5728bd349aaa1e97bc14f816466ebd47c",
+       "bought_usd": 5233638.28,
+       "realized_usd": 5233638.28,
+       "multiple": 1.0,
+       "first_buy_ts": 1796775737
+      }
+     ]
+    },
+    {
+     "address": "0x33daa2e754a2af15f82de403eeb47b7f6a556c4d",
+     "points": -0.0,
+     "principal": false,
+     "positions": [
+      {
+       "token": "VVV",
+       "token_address": "0xe40629ddcf6752baac750025731cb1841fe33f4a",
+       "bought_usd": 4995865.99,
+       "realized_usd": 4995865.99,
+       "multiple": 1.0,
+       "first_buy_ts": 1796708049
+      },
+      {
+       "token": "AERO",
+       "token_address": "0xda63519920ed212861e5e5cc7a71b766a6ff351f",
+       "bought_usd": 4370705.18,
+       "realized_usd": 4370705.18,
+       "multiple": 1.0,
+       "first_buy_ts": 1796753225
+      },
+      {
+       "token": "ELSA",
+       "token_address": "0x9178dac5728bd349aaa1e97bc14f816466ebd47c",
+       "bought_usd": 5586386.95,
+       "realized_usd": 5586386.95,
+       "multiple": 1.0,
+       "first_buy_ts": 1796775749
+      }
+     ]
+    },
+    {
+     "address": "0x7f88480ebe15ec25a876f1ae285acacbdda9816e",
+     "points": -0.0,
+     "principal": false,
+     "positions": [
+      {
+       "token": "VVV",
+       "token_address": "0xe40629ddcf6752baac750025731cb1841fe33f4a",
+       "bought_usd": 4947874.18,
+       "realized_usd": 4947874.18,
+       "multiple": 1.0,
+       "first_buy_ts": 1796708043
+      },
+      {
+       "token": "AERO",
+       "token_address": "0xda63519920ed212861e5e5cc7a71b766a6ff351f",
+       "bought_usd": 5198551.4,
+       "realized_usd": 5198551.4,
+       "multiple": 1.0,
+       "first_buy_ts": 1796753218
+      },
+      {
+       "token": "ELSA",
+       "token_address": "0x9178dac5728bd349aaa1e97bc14f816466ebd47c",
+       "bought_usd": 4632691.14,
+       "realized_usd": 4632691.14,
+       "multiple": 1.0,
+       "first_buy_ts": 1796775740
+      }
+     ]
+    },
+    {
+     "address": "0x6f1579af02091b0e083d5501cae189892a8851ae",
+     "points": -0.0,
+     "principal": false,
+     "positions": [
+      {
+       "token": "VVV",
+       "token_address": "0xe40629ddcf6752baac750025731cb1841fe33f4a",
+       "bought_usd": 5140500.17,
+       "realized_usd": 5140500.17,
+       "multiple": 1.0,
+       "first_buy_ts": 1796708054
+      },
+      {
+       "token": "AERO",
+       "token_address": "0xda63519920ed212861e5e5cc7a71b766a6ff351f",
+       "bought_usd": 4866045.71,
+       "realized_usd": 4866045.71,
+       "multiple": 1.0,
+       "first_buy_ts": 1796753229
+      },
+      {
+       "token": "ELSA",
+       "token_address": "0x9178dac5728bd349aaa1e97bc14f816466ebd47c",
+       "bought_usd": 4477551.23,
+       "realized_usd": 4477488.69,
+       "multiple": 1.0,
+       "first_buy_ts": 1796775754
+      }
+     ]
+    }
+   ],
+   "group_id": "CABALA-BASE-009",
+   "rank": 9
+  },
+  {
+   "type": "synchronized-entry",
+   "chain": [
+    "base"
+   ],
+   "token": "HI",
+   "size": 7,
+   "total_bought_usd": 735,
+   "total_realized_usd": 773,
+   "total_holding_usd": 20,
+   "median_multiple": 0.95,
+   "principal": {
+    "rank": null,
+    "address": "0xbf767ce230b15aed00810f75a1fdafd7ed3b8c19",
+    "chain": "base",
+    "points": 0.49,
+    "best_token": "HI",
+    "best_token_address": "0x2f8e349e887afa750553bd8cd12a69d9bc2f79e9",
+    "best_multiple": 1.33,
+    "entry_fdv_usd": 44461,
+    "bought_usd": 96.78,
+    "realized_usd": 126.12,
+    "holding_usd": 2.6,
+    "hours_after_launch": 5.24,
+    "tokens_traded": 1,
+    "winning_tokens": 0,
+    "tx_count": 2,
+    "positions": [
+     {
+      "token": "HI",
+      "token_address": "0x2f8e349e887afa750553bd8cd12a69d9bc2f79e9",
+      "chain": "base",
+      "bought_usd": 96.78,
+      "realized_usd": 126.12,
+      "holding_usd": 2.6,
+      "multiple": 1.33,
+      "entry_fdv_usd": 44461,
+      "hours_after_launch": 5.24,
+      "first_buy_ts": 1796717233
+     }
+    ],
+    "cabal_id": "CABALA-BASE-010"
+   },
+   "members": [
+    {
+     "address": "0xbf767ce230b15aed00810f75a1fdafd7ed3b8c19",
+     "points": 0.49,
+     "principal": true,
+     "positions": [
+      {
+       "token": "HI",
+       "token_address": "0x2f8e349e887afa750553bd8cd12a69d9bc2f79e9",
+       "bought_usd": 96.78,
+       "realized_usd": 126.12,
+       "multiple": 1.33,
+       "first_buy_ts": 1796717233
+      }
+     ]
+    },
+    {
+     "address": "0xf750ceeff74b8d043d7dc6b3f5862f4bf1a884a9",
+     "points": 0.18,
+     "principal": false,
+     "positions": [
+      {
+       "token": "HI",
+       "token_address": "0x2f8e349e887afa750553bd8cd12a69d9bc2f79e9",
+       "bought_usd": 93.63,
+       "realized_usd": 205.79,
+       "multiple": 1.12,
+       "first_buy_ts": 1796717213
+      }
+     ]
+    },
+    {
+     "address": "0x2e0abf44032e956e90925ea5d6f1add296ae0275",
+     "points": 0.14,
+     "principal": false,
+     "positions": [
+      {
+       "token": "HI",
+       "token_address": "0x2f8e349e887afa750553bd8cd12a69d9bc2f79e9",
+       "bought_usd": 100.44,
+       "realized_usd": 245.46,
+       "multiple": 1.08,
+       "first_buy_ts": 1796717173
+      }
+     ]
+    },
+    {
+     "address": "0x8dbfc512b745fa2406fbb0ab27a4c1f88f8f087c",
+     "points": -0.01,
+     "principal": false,
+     "positions": [
+      {
+       "token": "HI",
+       "token_address": "0x2f8e349e887afa750553bd8cd12a69d9bc2f79e9",
+       "bought_usd": 97.05,
+       "realized_usd": 110.9,
+       "multiple": 0.95,
+       "first_buy_ts": 1796717123
+      }
+     ]
+    },
+    {
+     "address": "0xdff4482807650ecbd98a51870a62e41c5a35f8e1",
+     "points": -0.07,
+     "principal": false,
+     "positions": [
+      {
+       "token": "HI",
+       "token_address": "0x2f8e349e887afa750553bd8cd12a69d9bc2f79e9",
+       "bought_usd": 113.32,
+       "realized_usd": 85.14,
+       "multiple": 0.79,
+       "first_buy_ts": 1796717173
+      }
+     ]
+    },
+    {
+     "address": "0xaaf7c075350072bb11cd4961bd67c667a5a51598",
+     "points": -0.39,
+     "principal": false,
+     "positions": [
+      {
+       "token": "HI",
+       "token_address": "0x2f8e349e887afa750553bd8cd12a69d9bc2f79e9",
+       "bought_usd": 99.06,
+       "realized_usd": 0,
+       "multiple": 0.06,
+       "first_buy_ts": 1796717123
+      }
+     ]
+    },
+    {
+     "address": "0x097afef0d06808631a5724e4e75e3a5f6093dce1",
+     "points": -0.44,
+     "principal": false,
+     "positions": [
+      {
+       "token": "HI",
+       "token_address": "0x2f8e349e887afa750553bd8cd12a69d9bc2f79e9",
+       "bought_usd": 134.39,
+       "realized_usd": 0,
+       "multiple": 0.06,
+       "first_buy_ts": 1796717203
+      }
+     ]
+    }
+   ],
+   "group_id": "CABALA-BASE-010",
+   "rank": 10
+  },
+  {
+   "type": "synchronized-entry",
+   "chain": [
+    "base"
+   ],
+   "token": "BASE 人生",
+   "size": 4,
+   "total_bought_usd": 1866,
+   "total_realized_usd": 517,
+   "total_holding_usd": 1388,
+   "median_multiple": 1.0,
+   "principal": {
+    "rank": null,
+    "address": "0xb628b32b4b2559177d5c6a29bf86589c43884ca5",
+    "chain": "base",
+    "points": 0.01,
+    "best_token": "BASE 人生",
+    "best_token_address": "0xb4b8763e021a7b7dadd5e041b4e3be98787e7ea2",
+    "best_multiple": 1.01,
+    "entry_fdv_usd": 140975,
+    "bought_usd": 449.57,
+    "realized_usd": 0,
+    "holding_usd": 451.92,
+    "hours_after_launch": 3.31,
+    "tokens_traded": 1,
+    "winning_tokens": 0,
+    "tx_count": 2,
+    "positions": [
+     {
+      "token": "BASE 人生",
+      "token_address": "0xb4b8763e021a7b7dadd5e041b4e3be98787e7ea2",
+      "chain": "base",
+      "bought_usd": 449.57,
+      "realized_usd": 0,
+      "holding_usd": 451.92,
+      "multiple": 1.01,
+      "entry_fdv_usd": 140975,
+      "hours_after_launch": 3.31,
+      "first_buy_ts": 1796784339
+     }
+    ],
+    "cabal_id": "CABALA-BASE-011"
+   },
+   "members": [
+    {
+     "address": "0xb628b32b4b2559177d5c6a29bf86589c43884ca5",
+     "points": 0.01,
+     "principal": true,
+     "positions": [
+      {
+       "token": "BASE 人生",
+       "token_address": "0xb4b8763e021a7b7dadd5e041b4e3be98787e7ea2",
+       "bought_usd": 449.57,
+       "realized_usd": 0,
+       "multiple": 1.01,
+       "first_buy_ts": 1796784339
+      }
+     ]
+    },
+    {
+     "address": "0x9c4a86311147912d7884b134e0a11aad0b39a946",
+     "points": -0.0,
+     "principal": false,
+     "positions": [
+      {
+       "token": "BASE 人生",
+       "token_address": "0xb4b8763e021a7b7dadd5e041b4e3be98787e7ea2",
+       "bought_usd": 440.25,
+       "realized_usd": 0,
+       "multiple": 1.0,
+       "first_buy_ts": 1796784325
+      }
+     ]
+    },
+    {
+     "address": "0xa2f28f95a30f414d9747f41818f2311afa27b2e2",
+     "points": -0.0,
+     "principal": false,
+     "positions": [
+      {
+       "token": "BASE 人生",
+       "token_address": "0xb4b8763e021a7b7dadd5e041b4e3be98787e7ea2",
+       "bought_usd": 442.86,
+       "realized_usd": 516.92,
+       "multiple": 0.99,
+       "first_buy_ts": 1796784367
+      }
+     ]
+    },
+    {
+     "address": "0xaa500f4e9692a6ec66777327c3a5fcf90ec378bf",
+     "points": -0.04,
+     "principal": false,
+     "positions": [
+      {
+       "token": "BASE 人生",
+       "token_address": "0xb4b8763e021a7b7dadd5e041b4e3be98787e7ea2",
+       "bought_usd": 533.6,
+       "realized_usd": 0,
+       "multiple": 0.93,
+       "first_buy_ts": 1796784367
+      }
+     ]
+    }
+   ],
+   "group_id": "CABALA-BASE-011",
+   "rank": 11
+  },
+  {
+   "type": "same-pattern + synchronized-entry",
+   "chain": [
+    "base"
+   ],
+   "token": "ALM",
+   "size": 7,
+   "total_bought_usd": 1898,
+   "total_realized_usd": 1639,
+   "total_holding_usd": 288,
+   "median_multiple": 0.97,
+   "principal": {
+    "rank": null,
+    "address": "0xf2d5414267bd7cac1741cb2c142fa366c17351a4",
+    "chain": "base",
+    "points": -0.0,
+    "best_token": "ALM",
+    "best_token_address": "0x0e5154096576cd216b821990dd672e3351664555",
+    "best_multiple": 1.0,
+    "entry_fdv_usd": 71713,
+    "bought_usd": 210.62,
+    "realized_usd": 280.86,
+    "holding_usd": 0.0,
+    "hours_after_launch": 7.87,
+    "tokens_traded": 1,
+    "winning_tokens": 0,
+    "tx_count": 3,
+    "positions": [
+     {
+      "token": "ALM",
+      "token_address": "0x0e5154096576cd216b821990dd672e3351664555",
+      "chain": "base",
+      "bought_usd": 210.62,
+      "realized_usd": 280.86,
+      "holding_usd": 0.0,
+      "multiple": 1.0,
+      "entry_fdv_usd": 71713,
+      "hours_after_launch": 7.87,
+      "first_buy_ts": 1796744183
+     }
+    ],
+    "cabal_id": "CABALA-BASE-012"
+   },
+   "members": [
+    {
+     "address": "0xf2d5414267bd7cac1741cb2c142fa366c17351a4",
+     "points": -0.0,
+     "principal": true,
+     "positions": [
+      {
+       "token": "ALM",
+       "token_address": "0x0e5154096576cd216b821990dd672e3351664555",
+       "bought_usd": 210.62,
+       "realized_usd": 280.86,
+       "multiple": 1.0,
+       "first_buy_ts": 1796744183
+      }
+     ]
+    },
+    {
+     "address": "0x9f881d280ce7a6fc3998408c8d2e32569c9f095d",
+     "points": -0.01,
+     "principal": false,
+     "positions": [
+      {
+       "token": "ALM",
+       "token_address": "0x0e5154096576cd216b821990dd672e3351664555",
+       "bought_usd": 280.48,
+       "realized_usd": 297.31,
+       "multiple": 0.99,
+       "first_buy_ts": 1796744456
+      }
+     ]
+    },
+    {
+     "address": "0x139c5f804fd6d47eb11cd49eac8c317d925749b2",
+     "points": -0.01,
+     "principal": false,
+     "positions": [
+      {
+       "token": "ALM",
+       "token_address": "0x0e5154096576cd216b821990dd672e3351664555",
+       "bought_usd": 315.56,
+       "realized_usd": 282.33,
+       "multiple": 0.98,
+       "first_buy_ts": 1796744174
+      }
+     ]
+    },
+    {
+     "address": "0x0440f2851db660e84e3295991209cc7c86a50e0e",
+     "points": -0.01,
+     "principal": false,
+     "positions": [
+      {
+       "token": "ALM",
+       "token_address": "0x0e5154096576cd216b821990dd672e3351664555",
+       "bought_usd": 267.09,
+       "realized_usd": 231.41,
+       "multiple": 0.97,
+       "first_buy_ts": 1796744342
+      }
+     ]
+    },
+    {
+     "address": "0x6054ccf1ef997387ffd3947149e9c88a51d40626",
+     "points": -0.02,
+     "principal": false,
+     "positions": [
+      {
+       "token": "ALM",
+       "token_address": "0x0e5154096576cd216b821990dd672e3351664555",
+       "bought_usd": 316.16,
+       "realized_usd": 152.59,
+       "multiple": 0.95,
+       "first_buy_ts": 1796744214
+      }
+     ]
+    },
+    {
+     "address": "0x5be480be6999e4611486988ea1798d54a205e482",
+     "points": -0.03,
+     "principal": false,
+     "positions": [
+      {
+       "token": "ALM",
+       "token_address": "0x0e5154096576cd216b821990dd672e3351664555",
+       "bought_usd": 280.83,
+       "realized_usd": 270.59,
+       "multiple": 0.94,
+       "first_buy_ts": 1796744203
+      }
+     ]
+    },
+    {
+     "address": "0x9ff1a4143388feffbd1a6b2a4ee9a4654c66ed1a",
+     "points": -0.03,
+     "principal": false,
+     "positions": [
+      {
+       "token": "ALM",
+       "token_address": "0x0e5154096576cd216b821990dd672e3351664555",
+       "bought_usd": 226.97,
+       "realized_usd": 124.11,
+       "multiple": 0.92,
+       "first_buy_ts": 1796744850
+      }
+     ]
+    }
+   ],
+   "group_id": "CABALA-BASE-012",
+   "rank": 12
+  },
+  {
+   "type": "synchronized-entry",
+   "chain": [
+    "base"
+   ],
+   "token": "ANTC",
+   "size": 5,
+   "total_bought_usd": 4152,
+   "total_realized_usd": 23,
+   "total_holding_usd": 4145,
+   "median_multiple": 1.0,
+   "principal": {
+    "rank": null,
+    "address": "0x607efb63a501164fb5d6dbb48f518183e7d00d7a",
+    "chain": "base",
+    "points": 0.0,
+    "best_token": "ANTC",
+    "best_token_address": "0xb20000000000000000000016e38fd364d271ba28",
+    "best_multiple": 1.01,
+    "entry_fdv_usd": 1543177,
+    "bought_usd": 996.69,
+    "realized_usd": 0,
+    "holding_usd": 1001.86,
+    "hours_after_launch": 468.16,
+    "tokens_traded": 1,
+    "winning_tokens": 0,
+    "tx_count": 1,
+    "positions": [
+     {
+      "token": "ANTC",
+      "token_address": "0xb20000000000000000000016e38fd364d271ba28",
+      "chain": "base",
+      "bought_usd": 996.69,
+      "realized_usd": 0,
+      "holding_usd": 1001.86,
+      "multiple": 1.01,
+      "entry_fdv_usd": 1543177,
+      "hours_after_launch": 468.16,
+      "first_buy_ts": 1796784291
+     }
+    ],
+    "cabal_id": "CABALA-BASE-013"
+   },
+   "members": [
+    {
+     "address": "0x607efb63a501164fb5d6dbb48f518183e7d00d7a",
+     "points": 0.0,
+     "principal": true,
+     "positions": [
+      {
+       "token": "ANTC",
+       "token_address": "0xb20000000000000000000016e38fd364d271ba28",
+       "bought_usd": 996.69,
+       "realized_usd": 0,
+       "multiple": 1.01,
+       "first_buy_ts": 1796784291
+      }
+     ]
+    },
+    {
+     "address": "0xdad7323ca3f19422ef48af82f0b2cb8d3d8f0275",
+     "points": 0.0,
+     "principal": false,
+     "positions": [
+      {
+       "token": "ANTC",
+       "token_address": "0xb20000000000000000000016e38fd364d271ba28",
+       "bought_usd": 794.42,
+       "realized_usd": 22.87,
+       "multiple": 1.0,
+       "first_buy_ts": 1796784342
+      }
+     ]
+    },
+    {
+     "address": "0x53e71878cb79814b4eaa8b55096c445611917c82",
+     "points": 0.0,
+     "principal": false,
+     "positions": [
+      {
+       "token": "ANTC",
+       "token_address": "0xb20000000000000000000016e38fd364d271ba28",
+       "bought_usd": 975.64,
+       "realized_usd": 0,
+       "multiple": 1.0,
+       "first_buy_ts": 1796784342
+      }
+     ]
+    },
+    {
+     "address": "0xb9bbdb0589b0806d036c508db428dbcb20018ac2",
+     "points": 0.0,
+     "principal": false,
+     "positions": [
+      {
+       "token": "ANTC",
+       "token_address": "0xb20000000000000000000016e38fd364d271ba28",
+       "bought_usd": 739.47,
+       "realized_usd": 0,
+       "multiple": 1.0,
+       "first_buy_ts": 1796784294
+      }
+     ]
+    },
+    {
+     "address": "0xc4962286c15e952f6ecc5dd7843d661052431ba7",
+     "points": 0.0,
+     "principal": false,
+     "positions": [
+      {
+       "token": "ANTC",
+       "token_address": "0xb20000000000000000000016e38fd364d271ba28",
+       "bought_usd": 645.38,
+       "realized_usd": 0,
+       "multiple": 1.0,
+       "first_buy_ts": 1796784331
+      }
+     ]
+    }
+   ],
+   "group_id": "CABALA-BASE-013",
+   "rank": 13
+  },
+  {
+   "type": "same-pattern",
+   "chain": [
+    "base"
+   ],
+   "token": "ALM",
+   "size": 11,
+   "total_bought_usd": 4549,
+   "total_realized_usd": 3950,
+   "total_holding_usd": 614,
+   "median_multiple": 0.99,
+   "principal": {
+    "rank": null,
+    "address": "0x9e25474a174fe0d87f9e02006483c530f7523b3f",
+    "chain": "base",
+    "points": 0.11,
+    "best_token": "ALM",
+    "best_token_address": "0x0e5154096576cd216b821990dd672e3351664555",
+    "best_multiple": 1.05,
+    "entry_fdv_usd": 69893,
+    "bought_usd": 394.63,
+    "realized_usd": 369.53,
+    "holding_usd": 42.96,
+    "hours_after_launch": 8.53,
+    "tokens_traded": 1,
+    "winning_tokens": 0,
+    "tx_count": 3,
+    "positions": [
+     {
+      "token": "ALM",
+      "token_address": "0x0e5154096576cd216b821990dd672e3351664555",
+      "chain": "base",
+      "bought_usd": 394.63,
+      "realized_usd": 369.53,
+      "holding_usd": 42.96,
+      "multiple": 1.05,
+      "entry_fdv_usd": 69893,
+      "hours_after_launch": 8.53,
+      "first_buy_ts": 1796746552
+     }
+    ],
+    "cabal_id": "CABALA-BASE-014"
+   },
+   "members": [
+    {
+     "address": "0x9e25474a174fe0d87f9e02006483c530f7523b3f",
+     "points": 0.11,
+     "principal": true,
+     "positions": [
+      {
+       "token": "ALM",
+       "token_address": "0x0e5154096576cd216b821990dd672e3351664555",
+       "bought_usd": 394.63,
+       "realized_usd": 369.53,
+       "multiple": 1.05,
+       "first_buy_ts": 1796746552
+      }
+     ]
+    },
+    {
+     "address": "0xdd993b659f7833ba866732e0b22410acaa6b3513",
+     "points": 0.07,
+     "principal": false,
+     "positions": [
+      {
+       "token": "ALM",
+       "token_address": "0x0e5154096576cd216b821990dd672e3351664555",
+       "bought_usd": 349.9,
+       "realized_usd": 386.52,
+       "multiple": 1.03,
+       "first_buy_ts": 1796744429
+      }
+     ]
+    },
+    {
+     "address": "0x80a5868f2ee91cb7bfc9f93bc6cf2d27322ff994",
+     "points": 0.01,
+     "principal": false,
+     "positions": [
+      {
+       "token": "ALM",
+       "token_address": "0x0e5154096576cd216b821990dd672e3351664555",
+       "bought_usd": 365.51,
+       "realized_usd": 242.5,
+       "multiple": 1.0,
+       "first_buy_ts": 1796745265
+      }
+     ]
+    },
+    {
+     "address": "0x5ba12f37554cce53c4b209266817950f8c645032",
+     "points": -0.0,
+     "principal": false,
+     "positions": [
+      {
+       "token": "ALM",
+       "token_address": "0x0e5154096576cd216b821990dd672e3351664555",
+       "bought_usd": 495.49,
+       "realized_usd": 542.21,
+       "multiple": 0.99,
+       "first_buy_ts": 1796744877
+      }
+     ]
+    },
+    {
+     "address": "0xb519e0513c6b1637bc8cec113e4fe63177470b32",
+     "points": -0.0,
+     "principal": false,
+     "positions": [
+      {
+       "token": "ALM",
+       "token_address": "0x0e5154096576cd216b821990dd672e3351664555",
+       "bought_usd": 393.41,
+       "realized_usd": 391.64,
+       "multiple": 0.99,
+       "first_buy_ts": 1796745614
+      }
+     ]
+    },
+    {
+     "address": "0xa35f272510bb0a4344175898b85431561ed6cdf7",
+     "points": -0.01,
+     "principal": false,
+     "positions": [
+      {
+       "token": "ALM",
+       "token_address": "0x0e5154096576cd216b821990dd672e3351664555",
+       "bought_usd": 381.78,
+       "realized_usd": 312.11,
+       "multiple": 0.99,
+       "first_buy_ts": 1796746675
+      }
+     ]
+    },
+    {
+     "address": "0xe6492e3c677c0271a0901165985180f8ec59ebe2",
+     "points": -0.01,
+     "principal": false,
+     "positions": [
+      {
+       "token": "ALM",
+       "token_address": "0x0e5154096576cd216b821990dd672e3351664555",
+       "bought_usd": 494.3,
+       "realized_usd": 461.97,
+       "multiple": 0.98,
+       "first_buy_ts": 1796746571
+      }
+     ]
+    },
+    {
+     "address": "0x86b257c4640934a2c10f244e3be7676e2cd7581e",
+     "points": -0.01,
+     "principal": false,
+     "positions": [
+      {
+       "token": "ALM",
+       "token_address": "0x0e5154096576cd216b821990dd672e3351664555",
+       "bought_usd": 420.25,
+       "realized_usd": 305.18,
+       "multiple": 0.98,
+       "first_buy_ts": 1796746972
+      }
+     ]
+    },
+    {
+     "address": "0xb260b9576350de0f04ee1f777a1bcfb8e02538d4",
+     "points": -0.01,
+     "principal": false,
+     "positions": [
+      {
+       "token": "ALM",
+       "token_address": "0x0e5154096576cd216b821990dd672e3351664555",
+       "bought_usd": 367.59,
+       "realized_usd": 291.65,
+       "multiple": 0.97,
+       "first_buy_ts": 1796746270
+      }
+     ]
+    },
+    {
+     "address": "0x85daeeca13fed2755461dc660505885d649a6206",
+     "points": -0.01,
+     "principal": false,
+     "positions": [
+      {
+       "token": "ALM",
+       "token_address": "0x0e5154096576cd216b821990dd672e3351664555",
+       "bought_usd": 491.43,
+       "realized_usd": 302.05,
+       "multiple": 0.97,
+       "first_buy_ts": 1796745863
+      }
+     ]
+    },
+    {
+     "address": "0xf72d736e7ac088b7d3b4ca636a09c1c46294fb95",
+     "points": -0.05,
+     "principal": false,
+     "positions": [
+      {
+       "token": "ALM",
+       "token_address": "0x0e5154096576cd216b821990dd672e3351664555",
+       "bought_usd": 395.07,
+       "realized_usd": 345.04,
+       "multiple": 0.9,
+       "first_buy_ts": 1796746513
+      }
+     ]
+    }
+   ],
+   "group_id": "CABALA-BASE-014",
+   "rank": 14
+  },
+  {
+   "type": "synchronized-entry",
+   "chain": [
+    "base"
+   ],
+   "token": "ANTC, HOODC",
+   "size": 4,
+   "total_bought_usd": 598,
+   "total_realized_usd": 69,
+   "total_holding_usd": 531,
+   "median_multiple": 1.0,
+   "principal": {
+    "rank": null,
+    "address": "0x9f58043376a8a51d10ab11c2e950a2baf0c5d058",
+    "chain": "base",
+    "points": 0.0,
+    "best_token": "HOODC",
+    "best_token_address": "0xb2000000000000000000006f944897540579d3f2",
+    "best_multiple": 1.01,
+    "entry_fdv_usd": 365824,
+    "bought_usd": 90.08,
+    "realized_usd": 68.76,
+    "holding_usd": 22.29,
+    "hours_after_launch": 665.06,
+    "tokens_traded": 2,
+    "winning_tokens": 0,
+    "tx_count": 3,
+    "positions": [
+     {
+      "token": "HOODC",
+      "token_address": "0xb2000000000000000000006f944897540579d3f2",
+      "chain": "base",
+      "bought_usd": 90.08,
+      "realized_usd": 68.76,
+      "holding_usd": 22.29,
+      "multiple": 1.01,
+      "entry_fdv_usd": 365824,
+      "hours_after_launch": 665.06,
+      "first_buy_ts": 1796784342
+     },
+     {
+      "token": "ANTC",
+      "token_address": "0xb20000000000000000000016e38fd364d271ba28",
+      "chain": "base",
+      "bought_usd": 546.89,
+      "realized_usd": 0,
+      "holding_usd": 547.72,
+      "multiple": 1.0,
+      "entry_fdv_usd": 1548842,
+      "hours_after_launch": 468.29,
+      "first_buy_ts": 1796784764
+     }
+    ],
+    "cabal_id": "CABALA-BASE-015"
+   },
+   "members": [
+    {
+     "address": "0x9f58043376a8a51d10ab11c2e950a2baf0c5d058",
+     "points": 0.0,
+     "principal": true,
+     "positions": [
+      {
+       "token": "HOODC",
+       "token_address": "0xb2000000000000000000006f944897540579d3f2",
+       "bought_usd": 90.08,
+       "realized_usd": 68.76,
+       "multiple": 1.01,
+       "first_buy_ts": 1796784342
+      },
+      {
+       "token": "ANTC",
+       "token_address": "0xb20000000000000000000016e38fd364d271ba28",
+       "bought_usd": 546.89,
+       "realized_usd": 0,
+       "multiple": 1.0,
+       "first_buy_ts": 1796784764
+      }
+     ]
+    },
+    {
+     "address": "0xa063aa09af73081b6cf79ffb29a158b15e7f569e",
+     "points": 0.0,
+     "principal": false,
+     "positions": [
+      {
+       "token": "HOODC",
+       "token_address": "0xb2000000000000000000006f944897540579d3f2",
+       "bought_usd": 73.39,
+       "realized_usd": 0,
+       "multiple": 1.0,
+       "first_buy_ts": 1796784335
+      },
+      {
+       "token": "ANTC",
+       "token_address": "0xb20000000000000000000016e38fd364d271ba28",
+       "bought_usd": 349.16,
+       "realized_usd": 0,
+       "multiple": 1.0,
+       "first_buy_ts": 1796784342
+      }
+     ]
+    },
+    {
+     "address": "0x5ab93ddc5ec0fb1d6a69574d38c77bb8a762e430",
+     "points": -0.0,
+     "principal": false,
+     "positions": [
+      {
+       "token": "HOODC",
+       "token_address": "0xb2000000000000000000006f944897540579d3f2",
+       "bought_usd": 78.14,
+       "realized_usd": 0,
+       "multiple": 1.0,
+       "first_buy_ts": 1796784300
+      }
+     ]
+    },
+    {
+     "address": "0x1d9af33529b957c48002594dea9ba2c7dc56de60",
+     "points": -0.0,
+     "principal": false,
+     "positions": [
+      {
+       "token": "HOODC",
+       "token_address": "0xb2000000000000000000006f944897540579d3f2",
+       "bought_usd": 80.27,
+       "realized_usd": 0,
+       "multiple": 1.0,
+       "first_buy_ts": 1796784307
+      }
+     ]
+    }
+   ],
+   "group_id": "CABALA-BASE-015",
+   "rank": 15
+  },
+  {
+   "type": "synchronized-entry",
+   "chain": [
+    "base"
+   ],
+   "token": "BASE 人生",
+   "size": 4,
+   "total_bought_usd": 3121,
+   "total_realized_usd": 345,
+   "total_holding_usd": 2775,
+   "median_multiple": 1.0,
+   "principal": {
+    "rank": null,
+    "address": "0xb8d80961e4a301e14ede2ebfaca66a4cd18ccae2",
+    "chain": "base",
+    "points": 0.08,
+    "best_token": "BASE 人生",
+    "best_token_address": "0xb4b8763e021a7b7dadd5e041b4e3be98787e7ea2",
+    "best_multiple": 1.02,
+    "entry_fdv_usd": 147734,
+    "bought_usd": 881.25,
+    "realized_usd": 195.14,
+    "holding_usd": 707.4,
+    "hours_after_launch": 3.23,
+    "tokens_traded": 1,
+    "winning_tokens": 0,
+    "tx_count": 3,
+    "positions": [
+     {
+      "token": "BASE 人生",
+      "token_address": "0xb4b8763e021a7b7dadd5e041b4e3be98787e7ea2",
+      "chain": "base",
+      "bought_usd": 881.25,
+      "realized_usd": 195.14,
+      "holding_usd": 707.4,
+      "multiple": 1.02,
+      "entry_fdv_usd": 147734,
+      "hours_after_launch": 3.23,
+      "first_buy_ts": 1796784043
+     }
+    ],
+    "cabal_id": "CABALA-BASE-016"
+   },
+   "members": [
+    {
+     "address": "0xb8d80961e4a301e14ede2ebfaca66a4cd18ccae2",
+     "points": 0.08,
+     "principal": true,
+     "positions": [
+      {
+       "token": "BASE 人生",
+       "token_address": "0xb4b8763e021a7b7dadd5e041b4e3be98787e7ea2",
+       "bought_usd": 881.25,
+       "realized_usd": 195.14,
+       "multiple": 1.02,
+       "first_buy_ts": 1796784043
+      }
+     ]
+    },
+    {
+     "address": "0xa12d3a1a01c288337a60bd864a445fc8630c5b36",
+     "points": 0.01,
+     "principal": false,
+     "positions": [
+      {
+       "token": "BASE 人生",
+       "token_address": "0xb4b8763e021a7b7dadd5e041b4e3be98787e7ea2",
+       "bought_usd": 768.48,
+       "realized_usd": 0,
+       "multiple": 1.0,
+       "first_buy_ts": 1796784078
+      }
+     ]
+    },
+    {
+     "address": "0x94a07f04d46bbe99c04d04a486f366f3e2dfb141",
+     "points": -0.01,
+     "principal": false,
+     "positions": [
+      {
+       "token": "BASE 人生",
+       "token_address": "0xb4b8763e021a7b7dadd5e041b4e3be98787e7ea2",
+       "bought_usd": 916.66,
+       "realized_usd": 0,
+       "multiple": 0.99,
+       "first_buy_ts": 1796784023
+      }
+     ]
+    },
+    {
+     "address": "0xd74b577b43fea4ade02af7320f5fba00c3c99c48",
+     "points": -0.01,
+     "principal": false,
+     "positions": [
+      {
+       "token": "BASE 人生",
+       "token_address": "0xb4b8763e021a7b7dadd5e041b4e3be98787e7ea2",
+       "bought_usd": 554.91,
+       "realized_usd": 150.34,
+       "multiple": 0.97,
+       "first_buy_ts": 1796784078
+      }
+     ]
+    }
+   ],
+   "group_id": "CABALA-BASE-016",
+   "rank": 16
+  },
+  {
+   "type": "synchronized-entry",
+   "chain": [
+    "base"
+   ],
+   "token": "HI",
+   "size": 6,
+   "total_bought_usd": 1191,
+   "total_realized_usd": 1168,
+   "total_holding_usd": 8,
+   "median_multiple": 0.53,
+   "principal": {
+    "rank": null,
+    "address": "0x2b6ef6789afd3b7fece4180f778c347898505909",
+    "chain": "base",
+    "points": -0.03,
+    "best_token": "HI",
+    "best_token_address": "0x2f8e349e887afa750553bd8cd12a69d9bc2f79e9",
+    "best_multiple": 0.91,
+    "entry_fdv_usd": 91941,
+    "bought_usd": 203.32,
+    "realized_usd": 677.0,
+    "holding_usd": 0.0,
+    "hours_after_launch": 4.91,
+    "tokens_traded": 1,
+    "winning_tokens": 0,
+    "tx_count": 3,
+    "positions": [
+     {
+      "token": "HI",
+      "token_address": "0x2f8e349e887afa750553bd8cd12a69d9bc2f79e9",
+      "chain": "base",
+      "bought_usd": 203.32,
+      "realized_usd": 677.0,
+      "holding_usd": 0.0,
+      "multiple": 0.91,
+      "entry_fdv_usd": 91941,
+      "hours_after_launch": 4.91,
+      "first_buy_ts": 1796716033
+     }
+    ],
+    "cabal_id": "CABALA-BASE-017"
+   },
+   "members": [
+    {
+     "address": "0x2b6ef6789afd3b7fece4180f778c347898505909",
+     "points": -0.03,
+     "principal": true,
+     "positions": [
+      {
+       "token": "HI",
+       "token_address": "0x2f8e349e887afa750553bd8cd12a69d9bc2f79e9",
+       "bought_usd": 203.32,
+       "realized_usd": 677.0,
+       "multiple": 0.91,
+       "first_buy_ts": 1796716033
+      }
+     ]
+    },
+    {
+     "address": "0x742f25ebc06e0b1342043536847aa6acef20b3c8",
+     "points": -0.05,
+     "principal": false,
+     "positions": [
+      {
+       "token": "HI",
+       "token_address": "0x2f8e349e887afa750553bd8cd12a69d9bc2f79e9",
+       "bought_usd": 222.91,
+       "realized_usd": 193.83,
+       "multiple": 0.87,
+       "first_buy_ts": 1796716073
+      }
+     ]
+    },
+    {
+     "address": "0x3ba8e48541fc34a5bc5f8d583b555674dec063c2",
+     "points": -0.23,
+     "principal": false,
+     "positions": [
+      {
+       "token": "HI",
+       "token_address": "0x2f8e349e887afa750553bd8cd12a69d9bc2f79e9",
+       "bought_usd": 183.72,
+       "realized_usd": 97.76,
+       "multiple": 0.53,
+       "first_buy_ts": 1796716013
+      }
+     ]
+    },
+    {
+     "address": "0x0c7b69fbdd10f28f17cbadf190e6f6ddbf6f0105",
+     "points": -0.25,
+     "principal": false,
+     "positions": [
+      {
+       "token": "HI",
+       "token_address": "0x2f8e349e887afa750553bd8cd12a69d9bc2f79e9",
+       "bought_usd": 181.42,
+       "realized_usd": 90.86,
+       "multiple": 0.5,
+       "first_buy_ts": 1796716013
+      }
+     ]
+    },
+    {
+     "address": "0xfd89c2b1b6f9b6ad2148d1486982da7199c667ae",
+     "points": -0.25,
+     "principal": false,
+     "positions": [
+      {
+       "token": "HI",
+       "token_address": "0x2f8e349e887afa750553bd8cd12a69d9bc2f79e9",
+       "bought_usd": 208.88,
+       "realized_usd": 108.46,
+       "multiple": 0.52,
+       "first_buy_ts": 1796716043
+      }
+     ]
+    },
+    {
+     "address": "0x053709267d619cddcdb9fb1afc8e80be76a03144",
+     "points": -0.51,
+     "principal": false,
+     "positions": [
+      {
+       "token": "HI",
+       "token_address": "0x2f8e349e887afa750553bd8cd12a69d9bc2f79e9",
+       "bought_usd": 190.53,
+       "realized_usd": 0,
+       "multiple": 0.04,
+       "first_buy_ts": 1796716033
+      }
+     ]
+    }
+   ],
+   "group_id": "CABALA-BASE-017",
+   "rank": 17
+  },
+  {
+   "type": "synchronized-entry",
+   "chain": [
+    "base"
+   ],
+   "token": "HI",
+   "size": 6,
+   "total_bought_usd": 2234,
+   "total_realized_usd": 2106,
+   "total_holding_usd": 16,
+   "median_multiple": 0.57,
+   "principal": {
+    "rank": null,
+    "address": "0x1a1eccd0bc3b43003b0c7c46414f59e79dfa3145",
+    "chain": "base",
+    "points": 0.07,
+    "best_token": "HI",
+    "best_token_address": "0x2f8e349e887afa750553bd8cd12a69d9bc2f79e9",
+    "best_multiple": 1.03,
+    "entry_fdv_usd": 105668,
+    "bought_usd": 349.61,
+    "realized_usd": 585.58,
+    "holding_usd": 0.0,
+    "hours_after_launch": 5.05,
+    "tokens_traded": 1,
+    "winning_tokens": 0,
+    "tx_count": 4,
+    "positions": [
+     {
+      "token": "HI",
+      "token_address": "0x2f8e349e887afa750553bd8cd12a69d9bc2f79e9",
+      "chain": "base",
+      "bought_usd": 349.61,
+      "realized_usd": 585.58,
+      "holding_usd": 0.0,
+      "multiple": 1.03,
+      "entry_fdv_usd": 105668,
+      "hours_after_launch": 5.05,
+      "first_buy_ts": 1796716553
+     }
+    ],
+    "cabal_id": "CABALA-BASE-018"
+   },
+   "members": [
+    {
+     "address": "0x1a1eccd0bc3b43003b0c7c46414f59e79dfa3145",
+     "points": 0.07,
+     "principal": true,
+     "positions": [
+      {
+       "token": "HI",
+       "token_address": "0x2f8e349e887afa750553bd8cd12a69d9bc2f79e9",
+       "bought_usd": 349.61,
+       "realized_usd": 585.58,
+       "multiple": 1.03,
+       "first_buy_ts": 1796716553
+      }
+     ]
+    },
+    {
+     "address": "0xe8c0919ef7d6a7c569cd1b070ca6d6baa710d697",
+     "points": -0.03,
+     "principal": false,
+     "positions": [
+      {
+       "token": "HI",
+       "token_address": "0x2f8e349e887afa750553bd8cd12a69d9bc2f79e9",
+       "bought_usd": 278.56,
+       "realized_usd": 919.87,
+       "multiple": 0.93,
+       "first_buy_ts": 1796716623
+      }
+     ]
+    },
+    {
+     "address": "0x893544fa4e08ced93f2210f8285bbe586ec0fab0",
+     "points": -0.26,
+     "principal": false,
+     "positions": [
+      {
+       "token": "HI",
+       "token_address": "0x2f8e349e887afa750553bd8cd12a69d9bc2f79e9",
+       "bought_usd": 377.76,
+       "realized_usd": 249.38,
+       "multiple": 0.57,
+       "first_buy_ts": 1796716603
+      }
+     ]
+    },
+    {
+     "address": "0xe566987889dec9a675ab28f9a00d06b61d016b51",
+     "points": -0.49,
+     "principal": false,
+     "positions": [
+      {
+       "token": "HI",
+       "token_address": "0x2f8e349e887afa750553bd8cd12a69d9bc2f79e9",
+       "bought_usd": 433.37,
+       "realized_usd": 182.37,
+       "multiple": 0.37,
+       "first_buy_ts": 1796716604
+      }
+     ]
+    },
+    {
+     "address": "0xddb3683259578af3e7a4807d9bead50c7ae50be3",
+     "points": -0.64,
+     "principal": false,
+     "positions": [
+      {
+       "token": "HI",
+       "token_address": "0x2f8e349e887afa750553bd8cd12a69d9bc2f79e9",
+       "bought_usd": 360.27,
+       "realized_usd": 84.67,
+       "multiple": 0.15,
+       "first_buy_ts": 1796716553
+      }
+     ]
+    },
+    {
+     "address": "0x5217d35b4f42999646b24b719100df2cee0df594",
+     "points": -0.68,
+     "principal": false,
+     "positions": [
+      {
+       "token": "HI",
+       "token_address": "0x2f8e349e887afa750553bd8cd12a69d9bc2f79e9",
+       "bought_usd": 434.83,
+       "realized_usd": 83.97,
+       "multiple": 0.23,
+       "first_buy_ts": 1796716583
+      }
+     ]
+    }
+   ],
+   "group_id": "CABALA-BASE-018",
+   "rank": 18
+  },
+  {
+   "type": "synchronized-entry",
+   "chain": [
+    "base"
+   ],
+   "token": "QUANT",
+   "size": 4,
+   "total_bought_usd": 908,
+   "total_realized_usd": 229,
+   "total_holding_usd": 501,
+   "median_multiple": 0.82,
+   "principal": {
+    "rank": null,
+    "address": "0x8347a5272faf6f754e8a983984020e7c6131ac84",
+    "chain": "base",
+    "points": -0.06,
+    "best_token": "QUANT",
+    "best_token_address": "0x7738ff76e5a878a7cdc66cfeadb12839027472df",
+    "best_multiple": 0.85,
+    "entry_fdv_usd": 257288,
+    "bought_usd": 213.71,
+    "realized_usd": 0,
+    "holding_usd": 181.57,
+    "hours_after_launch": 9.14,
+    "tokens_traded": 1,
+    "winning_tokens": 0,
+    "tx_count": 1,
+    "positions": [
+     {
+      "token": "QUANT",
+      "token_address": "0x7738ff76e5a878a7cdc66cfeadb12839027472df",
+      "chain": "base",
+      "bought_usd": 213.71,
+      "realized_usd": 0,
+      "holding_usd": 181.57,
+      "multiple": 0.85,
+      "entry_fdv_usd": 257288,
+      "hours_after_launch": 9.14,
+      "first_buy_ts": 1796780006
+     }
+    ],
+    "cabal_id": "CABALA-BASE-019"
+   },
+   "members": [
+    {
+     "address": "0x8347a5272faf6f754e8a983984020e7c6131ac84",
+     "points": -0.06,
+     "principal": true,
+     "positions": [
+      {
+       "token": "QUANT",
+       "token_address": "0x7738ff76e5a878a7cdc66cfeadb12839027472df",
+       "bought_usd": 213.71,
+       "realized_usd": 0,
+       "multiple": 0.85,
+       "first_buy_ts": 1796780006
+      }
+     ]
+    },
+    {
+     "address": "0x55813ece2e4d192d0b4387b4d82e0f7591967758",
+     "points": -0.08,
+     "principal": false,
+     "positions": [
+      {
+       "token": "QUANT",
+       "token_address": "0x7738ff76e5a878a7cdc66cfeadb12839027472df",
+       "bought_usd": 245.02,
+       "realized_usd": 0,
+       "multiple": 0.82,
+       "first_buy_ts": 1796779966
+      }
+     ]
+    },
+    {
+     "address": "0xaf390722b911cead04aaba433a6a0c497ed5856d",
+     "points": -0.08,
+     "principal": false,
+     "positions": [
+      {
+       "token": "QUANT",
+       "token_address": "0x7738ff76e5a878a7cdc66cfeadb12839027472df",
+       "bought_usd": 190.73,
+       "realized_usd": 87.76,
+       "multiple": 0.8,
+       "first_buy_ts": 1796780018
+      }
+     ]
+    },
+    {
+     "address": "0xaca290fc5a13ede346c943dd44d1355136366c50",
+     "points": -0.12,
+     "principal": false,
+     "positions": [
+      {
+       "token": "QUANT",
+       "token_address": "0x7738ff76e5a878a7cdc66cfeadb12839027472df",
+       "bought_usd": 258.83,
+       "realized_usd": 140.9,
+       "multiple": 0.75,
+       "first_buy_ts": 1796779979
+      }
+     ]
+    }
+   ],
+   "group_id": "CABALA-BASE-019",
+   "rank": 19
+  },
+  {
+   "type": "synchronized-entry",
+   "chain": [
+    "base"
+   ],
+   "token": "HI",
+   "size": 6,
+   "total_bought_usd": 1343,
+   "total_realized_usd": 674,
+   "total_holding_usd": 6,
+   "median_multiple": 0.58,
+   "principal": {
+    "rank": null,
+    "address": "0xbe363c66ac8e2a6acd1480f4c7c272e58292e9c3",
+    "chain": "base",
+    "points": -0.09,
+    "best_token": "HI",
+    "best_token_address": "0x2f8e349e887afa750553bd8cd12a69d9bc2f79e9",
+    "best_multiple": 0.78,
+    "entry_fdv_usd": 90910,
+    "bought_usd": 188.5,
+    "realized_usd": 271.59,
+    "holding_usd": 0.0,
+    "hours_after_launch": 4.96,
+    "tokens_traded": 1,
+    "winning_tokens": 0,
+    "tx_count": 3,
+    "positions": [
+     {
+      "token": "HI",
+      "token_address": "0x2f8e349e887afa750553bd8cd12a69d9bc2f79e9",
+      "chain": "base",
+      "bought_usd": 188.5,
+      "realized_usd": 271.59,
+      "holding_usd": 0.0,
+      "multiple": 0.78,
+      "entry_fdv_usd": 90910,
+      "hours_after_launch": 4.96,
+      "first_buy_ts": 1796716223
+     }
+    ],
+    "cabal_id": "CABALA-BASE-020"
+   },
+   "members": [
+    {
+     "address": "0xbe363c66ac8e2a6acd1480f4c7c272e58292e9c3",
+     "points": -0.09,
+     "principal": true,
+     "positions": [
+      {
+       "token": "HI",
+       "token_address": "0x2f8e349e887afa750553bd8cd12a69d9bc2f79e9",
+       "bought_usd": 188.5,
+       "realized_usd": 271.59,
+       "multiple": 0.78,
+       "first_buy_ts": 1796716223
+      }
+     ]
+    },
+    {
+     "address": "0x94f1f5d3432dce7ab12bb6b3afd8211ee3540a04",
+     "points": -0.16,
+     "principal": false,
+     "positions": [
+      {
+       "token": "HI",
+       "token_address": "0x2f8e349e887afa750553bd8cd12a69d9bc2f79e9",
+       "bought_usd": 239.79,
+       "realized_usd": 210.33,
+       "multiple": 0.67,
+       "first_buy_ts": 1796716183
+      }
+     ]
+    },
+    {
+     "address": "0x1619c1bb5d62a4d19f9529c826ce2871cd21b0f3",
+     "points": -0.21,
+     "principal": false,
+     "positions": [
+      {
+       "token": "HI",
+       "token_address": "0x2f8e349e887afa750553bd8cd12a69d9bc2f79e9",
+       "bought_usd": 209.27,
+       "realized_usd": 121.24,
+       "multiple": 0.58,
+       "first_buy_ts": 1796716233
+      }
+     ]
+    },
+    {
+     "address": "0xd169b688cad78fc752a273095646b851cba9bdae",
+     "points": -0.53,
+     "principal": false,
+     "positions": [
+      {
+       "token": "HI",
+       "token_address": "0x2f8e349e887afa750553bd8cd12a69d9bc2f79e9",
+       "bought_usd": 204.65,
+       "realized_usd": 50.75,
+       "multiple": 0.25,
+       "first_buy_ts": 1796716193
+      }
+     ]
+    },
+    {
+     "address": "0x3228da0b2f4d2502b1e222ea5e3e1e9f4cd45c04",
+     "points": -0.53,
+     "principal": false,
+     "positions": [
+      {
+       "token": "HI",
+       "token_address": "0x2f8e349e887afa750553bd8cd12a69d9bc2f79e9",
+       "bought_usd": 208.57,
+       "realized_usd": 0,
+       "multiple": 0.03,
+       "first_buy_ts": 1796716143
+      }
+     ]
+    },
+    {
+     "address": "0xfc1f11e6511c00383bb51bb1ce81626b4072ea8c",
+     "points": -0.6,
+     "principal": false,
+     "positions": [
+      {
+       "token": "HI",
+       "token_address": "0x2f8e349e887afa750553bd8cd12a69d9bc2f79e9",
+       "bought_usd": 292.45,
+       "realized_usd": 20.48,
+       "multiple": 0.07,
+       "first_buy_ts": 1796716133
+      }
+     ]
+    }
+   ],
+   "group_id": "CABALA-BASE-020",
+   "rank": 20
+  },
+  {
+   "type": "synchronized-entry",
+   "chain": [
+    "base"
+   ],
+   "token": "HI",
+   "size": 7,
+   "total_bought_usd": 1294,
+   "total_realized_usd": 587,
+   "total_holding_usd": 17,
+   "median_multiple": 0.28,
+   "principal": {
+    "rank": null,
+    "address": "0x2c4ae72788be5e806eada29a835374f0ba70255a",
+    "chain": "base",
+    "points": 0.0,
+    "best_token": "HI",
+    "best_token_address": "0x2f8e349e887afa750553bd8cd12a69d9bc2f79e9",
+    "best_multiple": 1.0,
+    "entry_fdv_usd": 51521,
+    "bought_usd": 152.82,
+    "realized_usd": 190.6,
+    "holding_usd": 0.0,
+    "hours_after_launch": 5.27,
+    "tokens_traded": 1,
+    "winning_tokens": 0,
+    "tx_count": 2,
+    "positions": [
+     {
+      "token": "HI",
+      "token_address": "0x2f8e349e887afa750553bd8cd12a69d9bc2f79e9",
+      "chain": "base",
+      "bought_usd": 152.82,
+      "realized_usd": 190.6,
+      "holding_usd": 0.0,
+      "multiple": 1.0,
+      "entry_fdv_usd": 51521,
+      "hours_after_launch": 5.27,
+      "first_buy_ts": 1796717333
+     }
+    ],
+    "cabal_id": "CABALA-BASE-021"
+   },
+   "members": [
+    {
+     "address": "0x2c4ae72788be5e806eada29a835374f0ba70255a",
+     "points": 0.0,
+     "principal": true,
+     "positions": [
+      {
+       "token": "HI",
+       "token_address": "0x2f8e349e887afa750553bd8cd12a69d9bc2f79e9",
+       "bought_usd": 152.82,
+       "realized_usd": 190.6,
+       "multiple": 1.0,
+       "first_buy_ts": 1796717333
+      }
+     ]
+    },
+    {
+     "address": "0x1be059eb3c74a0641d3db938bd6bfee057e91c8b",
+     "points": -0.02,
+     "principal": false,
+     "positions": [
+      {
+       "token": "HI",
+       "token_address": "0x2f8e349e887afa750553bd8cd12a69d9bc2f79e9",
+       "bought_usd": 188.79,
+       "realized_usd": 241.75,
+       "multiple": 0.94,
+       "first_buy_ts": 1796717333
+      }
+     ]
+    },
+    {
+     "address": "0x009345090e184de6f41847804a2c4aa640124040",
+     "points": -0.44,
+     "principal": false,
+     "positions": [
+      {
+       "token": "HI",
+       "token_address": "0x2f8e349e887afa750553bd8cd12a69d9bc2f79e9",
+       "bought_usd": 128.53,
+       "realized_usd": 0,
+       "multiple": 0.06,
+       "first_buy_ts": 1796717303
+      }
+     ]
+    },
+    {
+     "address": "0x1e3c4731f4e25c2574e7526dc27933f19ceecae8",
+     "points": -0.45,
+     "principal": false,
+     "positions": [
+      {
+       "token": "HI",
+       "token_address": "0x2f8e349e887afa750553bd8cd12a69d9bc2f79e9",
+       "bought_usd": 166.91,
+       "realized_usd": 46.48,
+       "multiple": 0.28,
+       "first_buy_ts": 1796717343
+      }
+     ]
+    },
+    {
+     "address": "0x6c1d1d171890d5e5774e6f601bd1db0ce68592bb",
+     "points": -0.49,
+     "principal": false,
+     "positions": [
+      {
+       "token": "HI",
+       "token_address": "0x2f8e349e887afa750553bd8cd12a69d9bc2f79e9",
+       "bought_usd": 214.62,
+       "realized_usd": 60.5,
+       "multiple": 0.28,
+       "first_buy_ts": 1796717313
+      }
+     ]
+    },
+    {
+     "address": "0x2662f628e5a80d3614a9c12406cfc39499fe9e48",
+     "points": -0.53,
+     "principal": false,
+     "positions": [
+      {
+       "token": "HI",
+       "token_address": "0x2f8e349e887afa750553bd8cd12a69d9bc2f79e9",
+       "bought_usd": 206.9,
+       "realized_usd": 0,
+       "multiple": 0.05,
+       "first_buy_ts": 1796717343
+      }
+     ]
+    },
+    {
+     "address": "0x3ed5a5f6a3e6ed348e2023c42ebdc8e4f71677af",
+     "points": -0.55,
+     "principal": false,
+     "positions": [
+      {
+       "token": "HI",
+       "token_address": "0x2f8e349e887afa750553bd8cd12a69d9bc2f79e9",
+       "bought_usd": 235.14,
+       "realized_usd": 47.81,
+       "multiple": 0.2,
+       "first_buy_ts": 1796717283
+      }
+     ]
+    }
+   ],
+   "group_id": "CABALA-BASE-021",
+   "rank": 21
+  },
+  {
+   "type": "synchronized-entry",
+   "chain": [
+    "base"
+   ],
+   "token": "HI",
+   "size": 4,
+   "total_bought_usd": 1445,
+   "total_realized_usd": 652,
+   "total_holding_usd": 19,
+   "median_multiple": 0.62,
+   "principal": {
+    "rank": null,
+    "address": "0xee0e233f6c2389fb13a001b02d3bd55e78281bb2",
+    "chain": "base",
+    "points": -0.23,
+    "best_token": "HI",
+    "best_token_address": "0x2f8e349e887afa750553bd8cd12a69d9bc2f79e9",
+    "best_multiple": 0.62,
+    "entry_fdv_usd": 99456,
+    "bought_usd": 381.59,
+    "realized_usd": 310.2,
+    "holding_usd": 0.0,
+    "hours_after_launch": 5.0,
+    "tokens_traded": 1,
+    "winning_tokens": 0,
+    "tx_count": 3,
+    "positions": [
+     {
+      "token": "HI",
+      "token_address": "0x2f8e349e887afa750553bd8cd12a69d9bc2f79e9",
+      "chain": "base",
+      "bought_usd": 381.59,
+      "realized_usd": 310.2,
+      "holding_usd": 0.0,
+      "multiple": 0.62,
+      "entry_fdv_usd": 99456,
+      "hours_after_launch": 5.0,
+      "first_buy_ts": 1796716373
+     }
+    ],
+    "cabal_id": "CABALA-BASE-022"
+   },
+   "members": [
+    {
+     "address": "0xee0e233f6c2389fb13a001b02d3bd55e78281bb2",
+     "points": -0.23,
+     "principal": true,
+     "positions": [
+      {
+       "token": "HI",
+       "token_address": "0x2f8e349e887afa750553bd8cd12a69d9bc2f79e9",
+       "bought_usd": 381.59,
+       "realized_usd": 310.2,
+       "multiple": 0.62,
+       "first_buy_ts": 1796716373
+      }
+     ]
+    },
+    {
+     "address": "0x28316704a1abc7ffd7567272fea5493ec4451db0",
+     "points": -0.23,
+     "principal": false,
+     "positions": [
+      {
+       "token": "HI",
+       "token_address": "0x2f8e349e887afa750553bd8cd12a69d9bc2f79e9",
+       "bought_usd": 382.24,
+       "realized_usd": 341.95,
+       "multiple": 0.62,
+       "first_buy_ts": 1796716433
+      }
+     ]
+    },
+    {
+     "address": "0x2cba9edf8248dda7e218b6a30bb629b85cdf30b7",
+     "points": -0.58,
+     "principal": false,
+     "positions": [
+      {
+       "token": "HI",
+       "token_address": "0x2f8e349e887afa750553bd8cd12a69d9bc2f79e9",
+       "bought_usd": 275.65,
+       "realized_usd": 0,
+       "multiple": 0.03,
+       "first_buy_ts": 1796716413
+      }
+     ]
+    },
+    {
+     "address": "0x4416743aeb94b4f3c7e41d8d83b89f355f840c0b",
+     "points": -0.66,
+     "principal": false,
+     "positions": [
+      {
+       "token": "HI",
+       "token_address": "0x2f8e349e887afa750553bd8cd12a69d9bc2f79e9",
+       "bought_usd": 405.74,
+       "realized_usd": 0,
+       "multiple": 0.03,
+       "first_buy_ts": 1796716433
+      }
+     ]
+    }
+   ],
+   "group_id": "CABALA-BASE-022",
+   "rank": 22
+  },
+  {
+   "type": "same-pattern",
+   "chain": [
+    "base"
+   ],
+   "token": "HI",
+   "size": 11,
+   "total_bought_usd": 4294,
+   "total_realized_usd": 1820,
+   "total_holding_usd": 3,
+   "median_multiple": 0.15,
+   "principal": {
+    "rank": null,
+    "address": "0xd419d5a070439e54256a349006256eb8d4f9fae7",
+    "chain": "base",
+    "points": -0.13,
+    "best_token": "HI",
+    "best_token_address": "0x2f8e349e887afa750553bd8cd12a69d9bc2f79e9",
+    "best_multiple": 0.75,
+    "entry_fdv_usd": 47775,
+    "bought_usd": 386.94,
+    "realized_usd": 375.71,
+    "holding_usd": 0.0,
+    "hours_after_launch": 5.12,
+    "tokens_traded": 1,
+    "winning_tokens": 0,
+    "tx_count": 3,
+    "positions": [
+     {
+      "token": "HI",
+      "token_address": "0x2f8e349e887afa750553bd8cd12a69d9bc2f79e9",
+      "chain": "base",
+      "bought_usd": 386.94,
+      "realized_usd": 375.71,
+      "holding_usd": 0.0,
+      "multiple": 0.75,
+      "entry_fdv_usd": 47775,
+      "hours_after_launch": 5.12,
+      "first_buy_ts": 1796716803
+     }
+    ],
+    "cabal_id": "CABALA-BASE-023"
+   },
+   "members": [
+    {
+     "address": "0xd419d5a070439e54256a349006256eb8d4f9fae7",
+     "points": -0.13,
+     "principal": true,
+     "positions": [
+      {
+       "token": "HI",
+       "token_address": "0x2f8e349e887afa750553bd8cd12a69d9bc2f79e9",
+       "bought_usd": 386.94,
+       "realized_usd": 375.71,
+       "multiple": 0.75,
+       "first_buy_ts": 1796716803
+      }
+     ]
+    },
+    {
+     "address": "0xee0e233f6c2389fb13a001b02d3bd55e78281bb2",
+     "points": -0.23,
+     "principal": false,
+     "positions": [
+      {
+       "token": "HI",
+       "token_address": "0x2f8e349e887afa750553bd8cd12a69d9bc2f79e9",
+       "bought_usd": 381.59,
+       "realized_usd": 310.2,
+       "multiple": 0.62,
+       "first_buy_ts": 1796716373
+      }
+     ]
+    },
+    {
+     "address": "0xdff9409952b4dbfe319455e83c2a0fabb4c50c3d",
+     "points": -0.23,
+     "principal": false,
+     "positions": [
+      {
+       "token": "HI",
+       "token_address": "0x2f8e349e887afa750553bd8cd12a69d9bc2f79e9",
+       "bought_usd": 367.25,
+       "realized_usd": 219.5,
+       "multiple": 0.61,
+       "first_buy_ts": 1796716053
+      }
+     ]
+    },
+    {
+     "address": "0x893544fa4e08ced93f2210f8285bbe586ec0fab0",
+     "points": -0.26,
+     "principal": false,
+     "positions": [
+      {
+       "token": "HI",
+       "token_address": "0x2f8e349e887afa750553bd8cd12a69d9bc2f79e9",
+       "bought_usd": 377.76,
+       "realized_usd": 249.38,
+       "multiple": 0.57,
+       "first_buy_ts": 1796716603
+      }
+     ]
+    },
+    {
+     "address": "0xbb27cb092f848721aef5378cdd12e2963b25f1fb",
+     "points": -0.31,
+     "principal": false,
+     "positions": [
+      {
+       "token": "HI",
+       "token_address": "0x2f8e349e887afa750553bd8cd12a69d9bc2f79e9",
+       "bought_usd": 407.91,
+       "realized_usd": 430.3,
+       "multiple": 0.52,
+       "first_buy_ts": 1796715893
+      }
+     ]
+    },
+    {
+     "address": "0x8c57d10a1ebf4e5037718e169103b835779a79b8",
+     "points": -0.62,
+     "principal": false,
+     "positions": [
+      {
+       "token": "HI",
+       "token_address": "0x2f8e349e887afa750553bd8cd12a69d9bc2f79e9",
+       "bought_usd": 333.81,
+       "realized_usd": 21.35,
+       "multiple": 0.03,
+       "first_buy_ts": 1796715963
+      }
+     ]
+    },
+    {
+     "address": "0xd0a3c6dfbce03872c5195f30af836ff925339c5d",
+     "points": -0.65,
+     "principal": false,
+     "positions": [
+      {
+       "token": "HI",
+       "token_address": "0x2f8e349e887afa750553bd8cd12a69d9bc2f79e9",
+       "bought_usd": 388.25,
+       "realized_usd": 30.85,
+       "multiple": 0.05,
+       "first_buy_ts": 1796716283
+      }
+     ]
+    },
+    {
+     "address": "0x80ef37945b6c8560b1340f913467e107074b1ee0",
+     "points": -0.66,
+     "principal": false,
+     "positions": [
+      {
+       "token": "HI",
+       "token_address": "0x2f8e349e887afa750553bd8cd12a69d9bc2f79e9",
+       "bought_usd": 390.46,
+       "realized_usd": 74.45,
+       "multiple": 0.15,
+       "first_buy_ts": 1796716803
+      }
+     ]
+    },
+    {
+     "address": "0xc0297aa2884ef04fc4be9b7ca9489efef3231737",
+     "points": -0.67,
+     "principal": false,
+     "positions": [
+      {
+       "token": "HI",
+       "token_address": "0x2f8e349e887afa750553bd8cd12a69d9bc2f79e9",
+       "bought_usd": 411.08,
+       "realized_usd": 23.91,
+       "multiple": 0.05,
+       "first_buy_ts": 1796716953
+      }
+     ]
+    },
+    {
+     "address": "0xe263bfe151f431c5799f318225b9865471b0854f",
+     "points": -0.67,
+     "principal": false,
+     "positions": [
+      {
+       "token": "HI",
+       "token_address": "0x2f8e349e887afa750553bd8cd12a69d9bc2f79e9",
+       "bought_usd": 424.09,
+       "realized_usd": 51.7,
+       "multiple": 0.09,
+       "first_buy_ts": 1796716343
+      }
+     ]
+    },
+    {
+     "address": "0xcbf41757ddf0579a13ce403caf383ea1b4ee9b1a",
+     "points": -0.67,
+     "principal": false,
+     "positions": [
+      {
+       "token": "HI",
+       "token_address": "0x2f8e349e887afa750553bd8cd12a69d9bc2f79e9",
+       "bought_usd": 424.78,
+       "realized_usd": 32.79,
+       "multiple": 0.08,
+       "first_buy_ts": 1796716163
+      }
+     ]
+    }
+   ],
+   "group_id": "CABALA-BASE-023",
+   "rank": 23
+  },
+  {
+   "type": "synchronized-entry",
+   "chain": [
+    "base"
+   ],
+   "token": "HI",
+   "size": 4,
+   "total_bought_usd": 6176,
+   "total_realized_usd": 0,
+   "total_holding_usd": 2,
+   "median_multiple": 0.0,
+   "principal": {
+    "rank": null,
+    "address": "0xa23d145c6eccfdf6bd9506cb8c8552f370422cfb",
+    "chain": "base",
+    "points": -0.94,
+    "best_token": "HI",
+    "best_token_address": "0x796a6a0e415e8e4e1d8524938cf935109fb00ef7",
+    "best_multiple": 0.0,
+    "entry_fdv_usd": 5831005,
+    "bought_usd": 1464.03,
+    "realized_usd": 0,
+    "holding_usd": 0.52,
+    "hours_after_launch": 16.51,
+    "tokens_traded": 1,
+    "winning_tokens": 0,
+    "tx_count": 3,
+    "positions": [
+     {
+      "token": "HI",
+      "token_address": "0x796a6a0e415e8e4e1d8524938cf935109fb00ef7",
+      "chain": "base",
+      "bought_usd": 1464.03,
+      "realized_usd": 0,
+      "holding_usd": 0.52,
+      "multiple": 0.0,
+      "entry_fdv_usd": 5831005,
+      "hours_after_launch": 16.51,
+      "first_buy_ts": 1796761229
+     }
+    ],
+    "cabal_id": "CABALA-BASE-024"
+   },
+   "members": [
+    {
+     "address": "0xa23d145c6eccfdf6bd9506cb8c8552f370422cfb",
+     "points": -0.94,
+     "principal": true,
+     "positions": [
+      {
+       "token": "HI",
+       "token_address": "0x796a6a0e415e8e4e1d8524938cf935109fb00ef7",
+       "bought_usd": 1464.03,
+       "realized_usd": 0,
+       "multiple": 0.0,
+       "first_buy_ts": 1796761229
+      }
+     ]
+    },
+    {
+     "address": "0xd85d960659530f2cccbff924b9a9a659b807c1db",
+     "points": -0.94,
+     "principal": false,
+     "positions": [
+      {
+       "token": "HI",
+       "token_address": "0x796a6a0e415e8e4e1d8524938cf935109fb00ef7",
+       "bought_usd": 1499.04,
+       "realized_usd": 0,
+       "multiple": 0.0,
+       "first_buy_ts": 1796761242
+      }
+     ]
+    },
+    {
+     "address": "0xb895ed71f0f6e13632efaa69a8f380186cf0b46b",
+     "points": -0.95,
+     "principal": false,
+     "positions": [
+      {
+       "token": "HI",
+       "token_address": "0x796a6a0e415e8e4e1d8524938cf935109fb00ef7",
+       "bought_usd": 1596.47,
+       "realized_usd": 0,
+       "multiple": 0.0,
+       "first_buy_ts": 1796761255
+      }
+     ]
+    },
+    {
+     "address": "0x923a7163c9b12dc1694204602a113208d08c4195",
+     "points": -0.96,
+     "principal": false,
+     "positions": [
+      {
+       "token": "HI",
+       "token_address": "0x796a6a0e415e8e4e1d8524938cf935109fb00ef7",
+       "bought_usd": 1616.86,
+       "realized_usd": 0,
+       "multiple": 0.0,
+       "first_buy_ts": 1796761224
+      }
+     ]
+    }
+   ],
+   "group_id": "CABALA-BASE-024",
+   "rank": 24
+  },
+  {
+   "type": "synchronized-entry",
+   "chain": [
+    "base"
+   ],
+   "token": "HI",
+   "size": 15,
+   "total_bought_usd": 13375,
+   "total_realized_usd": 2409,
+   "total_holding_usd": 12,
+   "median_multiple": 0.0,
+   "principal": {
+    "rank": null,
+    "address": "0xc692a883019797bbd8a60783c41a14a4ac5473e9",
+    "chain": "base",
+    "points": -0.35,
+    "best_token": "HI",
+    "best_token_address": "0x796a6a0e415e8e4e1d8524938cf935109fb00ef7",
+    "best_multiple": 0.58,
+    "entry_fdv_usd": 2708323,
+    "bought_usd": 1216.54,
+    "realized_usd": 703.05,
+    "holding_usd": 1.53,
+    "hours_after_launch": 16.58,
+    "tokens_traded": 1,
+    "winning_tokens": 0,
+    "tx_count": 3,
+    "positions": [
+     {
+      "token": "HI",
+      "token_address": "0x796a6a0e415e8e4e1d8524938cf935109fb00ef7",
+      "chain": "base",
+      "bought_usd": 1216.54,
+      "realized_usd": 703.05,
+      "holding_usd": 1.53,
+      "multiple": 0.58,
+      "entry_fdv_usd": 2708323,
+      "hours_after_launch": 16.58,
+      "first_buy_ts": 1796761482
+     }
+    ],
+    "cabal_id": "CABALA-BASE-025"
+   },
+   "members": [
+    {
+     "address": "0xc692a883019797bbd8a60783c41a14a4ac5473e9",
+     "points": -0.35,
+     "principal": true,
+     "positions": [
+      {
+       "token": "HI",
+       "token_address": "0x796a6a0e415e8e4e1d8524938cf935109fb00ef7",
+       "bought_usd": 1216.54,
+       "realized_usd": 703.05,
+       "multiple": 0.58,
+       "first_buy_ts": 1796761482
+      }
+     ]
+    },
+    {
+     "address": "0xc689c7882ae4528eafe10cc15468e0ebd3a0c704",
+     "points": -0.58,
+     "principal": false,
+     "positions": [
+      {
+       "token": "HI",
+       "token_address": "0x796a6a0e415e8e4e1d8524938cf935109fb00ef7",
+       "bought_usd": 861.07,
+       "realized_usd": 842.35,
+       "multiple": 0.37,
+       "first_buy_ts": 1796761517
+      }
+     ]
+    },
+    {
+     "address": "0xff104792b84eac5da382902790621f838a7d406b",
+     "points": -0.67,
+     "principal": false,
+     "positions": [
+      {
+       "token": "HI",
+       "token_address": "0x796a6a0e415e8e4e1d8524938cf935109fb00ef7",
+       "bought_usd": 643.98,
+       "realized_usd": 863.59,
+       "multiple": 0.3,
+       "first_buy_ts": 1796761456
+      }
+     ]
+    },
+    {
+     "address": "0x4a47a2b3fec9ba88f8762514b1644935154f16c9",
+     "points": -0.75,
+     "principal": false,
+     "positions": [
+      {
+       "token": "HI",
+       "token_address": "0x796a6a0e415e8e4e1d8524938cf935109fb00ef7",
+       "bought_usd": 615.78,
+       "realized_usd": 0,
+       "multiple": 0.0,
+       "first_buy_ts": 1796761382
+      }
+     ]
+    },
+    {
+     "address": "0x49b4241a4d4db608fc0fca05c73399b48d4d9760",
+     "points": -0.76,
+     "principal": false,
+     "positions": [
+      {
+       "token": "HI",
+       "token_address": "0x796a6a0e415e8e4e1d8524938cf935109fb00ef7",
+       "bought_usd": 633.64,
+       "realized_usd": 0,
+       "multiple": 0.0,
+       "first_buy_ts": 1796761443
+      }
+     ]
+    },
+    {
+     "address": "0xa8c66e6893f08bf4387aa27006935c41eac686ad",
+     "points": -0.76,
+     "principal": false,
+     "positions": [
+      {
+       "token": "HI",
+       "token_address": "0x796a6a0e415e8e4e1d8524938cf935109fb00ef7",
+       "bought_usd": 654.84,
+       "realized_usd": 0,
+       "multiple": 0.0,
+       "first_buy_ts": 1796761473
+      }
+     ]
+    },
+    {
+     "address": "0x0c38e4ab06016cc05ba6e1f64fece8f840cfa6d8",
+     "points": -0.79,
+     "principal": false,
+     "positions": [
+      {
+       "token": "HI",
+       "token_address": "0x796a6a0e415e8e4e1d8524938cf935109fb00ef7",
+       "bought_usd": 728.35,
+       "realized_usd": 0,
+       "multiple": 0.0,
+       "first_buy_ts": 1796761438
+      }
+     ]
+    },
+    {
+     "address": "0x9220e96e21d9f0f42f2816ade1dc633733e94e34",
+     "points": -0.82,
+     "principal": false,
+     "positions": [
+      {
+       "token": "HI",
+       "token_address": "0x796a6a0e415e8e4e1d8524938cf935109fb00ef7",
+       "bought_usd": 839.43,
+       "realized_usd": 0,
+       "multiple": 0.0,
+       "first_buy_ts": 1796761477
+      }
+     ]
+    },
+    {
+     "address": "0x441271006cdbe33a90b4d0e9353e26e7ec91fab6",
+     "points": -0.82,
+     "principal": false,
+     "positions": [
+      {
+       "token": "HI",
+       "token_address": "0x796a6a0e415e8e4e1d8524938cf935109fb00ef7",
+       "bought_usd": 844.72,
+       "realized_usd": 0,
+       "multiple": 0.0,
+       "first_buy_ts": 1796761412
+      }
+     ]
+    },
+    {
+     "address": "0x21e9a4cee3922e70c8ad6a502004adec01cee437",
+     "points": -0.83,
+     "principal": false,
+     "positions": [
+      {
+       "token": "HI",
+       "token_address": "0x796a6a0e415e8e4e1d8524938cf935109fb00ef7",
+       "bought_usd": 907.09,
+       "realized_usd": 0,
+       "multiple": 0.0,
+       "first_buy_ts": 1796761443
+      }
+     ]
+    },
+    {
+     "address": "0x30cfeabdc5fe40b902a83069d764da2b9d3dbe19",
+     "points": -0.86,
+     "principal": false,
+     "positions": [
+      {
+       "token": "HI",
+       "token_address": "0x796a6a0e415e8e4e1d8524938cf935109fb00ef7",
+       "bought_usd": 1006.03,
+       "realized_usd": 0,
+       "multiple": 0.0,
+       "first_buy_ts": 1796761469
+      }
+     ]
+    },
+    {
+     "address": "0x27a3ad45bb12414a7a0c415862d43d8821472b5c",
+     "points": -0.86,
+     "principal": false,
+     "positions": [
+      {
+       "token": "HI",
+       "token_address": "0x796a6a0e415e8e4e1d8524938cf935109fb00ef7",
+       "bought_usd": 1017.58,
+       "realized_usd": 0,
+       "multiple": 0.0,
+       "first_buy_ts": 1796761429
+      }
+     ]
+    },
+    {
+     "address": "0x2e346de6a684850d048efed136239647443169f7",
+     "points": -0.86,
+     "principal": false,
+     "positions": [
+      {
+       "token": "HI",
+       "token_address": "0x796a6a0e415e8e4e1d8524938cf935109fb00ef7",
+       "bought_usd": 1033.07,
+       "realized_usd": 0,
+       "multiple": 0.0,
+       "first_buy_ts": 1796761469
+      }
+     ]
+    },
+    {
+     "address": "0xdfa0cd93a0290943cd55345b5e655ec67c1bf5d6",
+     "points": -0.88,
+     "principal": false,
+     "positions": [
+      {
+       "token": "HI",
+       "token_address": "0x796a6a0e415e8e4e1d8524938cf935109fb00ef7",
+       "bought_usd": 1108.04,
+       "realized_usd": 0,
+       "multiple": 0.0,
+       "first_buy_ts": 1796761434
+      }
+     ]
+    },
+    {
+     "address": "0x5ca04adf4b2cc622a1a402ea95c9c60a93c0d712",
+     "points": -0.9,
+     "principal": false,
+     "positions": [
+      {
+       "token": "HI",
+       "token_address": "0x796a6a0e415e8e4e1d8524938cf935109fb00ef7",
+       "bought_usd": 1264.59,
+       "realized_usd": 0,
+       "multiple": 0.0,
+       "first_buy_ts": 1796761464
+      }
+     ]
+    }
+   ],
+   "group_id": "CABALA-BASE-025",
+   "rank": 25
+  }
+ ]
+}

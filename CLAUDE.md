@@ -4,7 +4,7 @@
 > Este arquivo é o `CLAUDE.md` do repositório e é lido automaticamente no início de cada sessão.
 > Ele está no `.vercelignore` e não fica público no site.
 > O dono do projeto fala português: responda sempre em português.
-> Última atualização: 09/12/2026 (NEXORA CABALS: página de cabalas em modo detetive, Fase F)
+> Última atualização: 09/12/2026 (NEXORA CABALS multirrede: Robinhood, Base e Elysium, Fase F)
 >
 > **DECISÃO DO DONO (01/12/2026): BNB Chain está FORA do projeto.** Não usar BNB/BSC em nada: sem wallets, tokens, cabalas, RPCs ou análises da BNB.
 > **Foco (decisão do dono em 08/12/2026): a NEXORA é multirrede: Robinhood Chain em primeiro, depois Base e Elysium.** A Elysium não é a única rede: o filme de 58 s e o snapshot atual são só o caso da Elysium. Ethereum depois; Solana fica para depois.
@@ -102,7 +102,19 @@ Pedido do dono: o 3º item do menu abre uma tela de carregamento igual à da tro
 - 3 casos (CABALA-029, 050, 089) não têm nenhuma transferência on-chain das carteiras: aparecem com nota "—" e aviso.
 - Código: `scripts/cabals.py` (aplicado pelo `build_site.py` antes do `i18n_site`).
 - [ ] O detector de cabalas e a coleta de evidências devem rodar de novo a cada atualização de dados (no servidor).
-- [ ] Levar a NEXORA CABALS para Robinhood e Base quando os dados dessas redes entrarem no site (hoje só Elysium).
+- [x] **Multirrede (09/12/2026):** Robinhood, Base e Elysium na mesma página, com seletor de rede (Robinhood primeiro,
+  depois Base e Elysium; "TODAS AS REDES" mostra tudo nessa ordem), etiqueta da rede em cada caso e no quadro, links do
+  explorador de cada rede (Blockscout da Robinhood, Basescan, explorador da Elysium) e rodapé com o snapshot de cada rede.
+  - Números: Robinhood `CABALA-HOOD-001…`, Base `CABALA-BASE-001…`; a Elysium continua `CABALA-001…` (links antigos valem).
+  - Os grupos de Robinhood e Base vêm de uma coleta **à parte** (não mexe na lista principal do site, que segue com a
+    Elysium): `trades_scan.py robinhood,base` numa pasta temporária → `score_trades.py` com `NEXORA_DATA` apontando para
+    essa pasta → `cabal_chains.py PASTA` grava `data/nexora_cabals_robinhood.json` e `data/nexora_cabals_base.json`
+    (cada membro leva as compras dos trades públicos; o grupo fica na rede da maioria das compras).
+  - Evidências: `cabal_evidence.py --chain robinhood` (RPC oficial `https://rpc.mainnet.chain.robinhood.com`, até 10 milhões
+    de blocos por consulta, cadeia inteira) e `--chain base` (publicnode, até 50 mil blocos e 20 mil resultados por
+    consulta, últimos 45 dias) → `data/nexora_cabal_evidence_<rede>.json`. O RPC publicnode da Robinhood recusa
+    consultas de histórico sem chave; o oficial funciona. Os exploradores Blockscout bloqueiam robôs (403).
+  - Quando a blockchain não traz a carteira, a página usa a hora da compra dos trades públicos ("TRADE PÚBLICO", sem link TX).
 
 ### Fase G: tokens (fazer quando o servidor estiver ligado; pedido do dono em 01/12/2026)
 - [ ] Os tokens do site vêm **das wallets do Top 50**: o que elas estão **segurando agora** (saldo atual), **sem poeira** (posição abaixo de US$ 20 não conta).
@@ -416,7 +428,7 @@ CLAUDE.md                                 → este arquivo
 1. `trades_scan.py [redes] [idade máx em dias] [pools por rede]`: lista pools de tokens recentes e baixa os **últimos 300 trades** de cada pool (≥ US$ 20), com a wallet que assinou a transação → `trades_raw.json`, `trades_ledger.json`. Use `GK_SPACING=6.5` para não levar bloqueio (limite do GeckoTerminal).
 2. `score_trades.py`: pontos, robôs/agregadores, cabalas (mesmo padrão, entrada sincronizada, entre tokens), 50 sem cabala com a **Elysium preenchendo primeiro** (`NEXORA_FOCUS`), reserva → `data/` (`nexora_wallets.json` com as posições de cada wallet, `nexora_tokens.json`, `nexora_cabals.json`, `nexora_reserve.json`)
 3. `holdings_scan.py`: tokens de cada wallet direto da blockchain da Elysium. Lê todas as transferências das 50 wallets desde o início da rede (o RPC oficial aceita consulta por wallet em blocos de 1 milhão), confirma o saldo no contrato e pega preço/liquidez no DexScreener → `data/nexora_holdings.json` (`wallets` = saldo atual ≥ US$20; `traded` = tokens reais negociados recentemente). O RPC tem limite de ritmo: lotes pequenos com nova tentativa. Tokens de launchpad não informam liquidez: valem se tiverem volume.
-4. `cabal_evidence.py` (opcional, para a NEXORA CABALS): entradas e saídas de cada membro dos grupos de cabala em cada token, direto do RPC da Elysium → `data/nexora_cabal_evidence.json`. `--finish` refaz só a 2ª etapa a partir de `cabal_raw.json`.
+4. `cabal_evidence.py` (opcional, para a NEXORA CABALS): entradas e saídas de cada membro dos grupos de cabala em cada token, direto do RPC da Elysium → `data/nexora_cabal_evidence.json`. `--finish` refaz só a 2ª etapa a partir de `cabal_raw.json`. Robinhood e Base: `--chain robinhood|base` (ver Fase F).
 5. `python3 scripts/build_site.py scripts/base_index.html index.html`: injeta os dados no site. Cada wallet mostra até 12 tokens: **forte** = segura hoje (≥ US$20), **fraca** = negociou recentemente. Ficam fora stablecoins, KNTQ/MONTRA como ponte e clones de símbolo.
 - Limite dos trades: só os mais recentes de cada pool (~1 hora nos mais negociados). Rodando de forma contínua no servidor, o histórico se acumula.
 - O RPC da Elysium bloqueia a identificação padrão do Python (urllib): use um User-Agent próprio (`nexora-research/0.1`).
