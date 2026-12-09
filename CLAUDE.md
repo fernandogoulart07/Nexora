@@ -4,7 +4,7 @@
 > Este arquivo é o `CLAUDE.md` do repositório e é lido automaticamente no início de cada sessão.
 > Ele está no `.vercelignore` e não fica público no site.
 > O dono do projeto fala português: responda sempre em português.
-> Última atualização: 03/12/2026 (NU METAL removido; nova estação METAL no estilo dos games antigos; ORCHESTRAL e NY)
+> Última atualização: 09/12/2026 (NEXORA CABALS: página de cabalas em modo detetive, Fase F)
 >
 > **DECISÃO DO DONO (01/12/2026): BNB Chain está FORA do projeto.** Não usar BNB/BSC em nada: sem wallets, tokens, cabalas, RPCs ou análises da BNB.
 > **Foco (decisão do dono em 08/12/2026): a NEXORA é multirrede: Robinhood Chain em primeiro, depois Base e Elysium.** A Elysium não é a única rede: o filme de 58 s e o snapshot atual são só o caso da Elysium. Ethereum depois; Solana fica para depois.
@@ -69,10 +69,40 @@
 - [ ] Registrar cada troca em `rotation_log` e mostrar em **Recent Network Signals**
 - [ ] Trocar "Last sync" por "Next rotation" (contagem regressiva)
 
-### Fase F: página de cabalas
-- [ ] Nova página listando os grupos de cabala detectados, com a **wallet principal** em destaque
-- [ ] Cada grupo mostra o tipo, o token, o tamanho, o padrão, os totais e a lista de membros
-- [ ] O detector de cabalas roda de novo a cada atualização de dados
+### Fase F: página de cabalas — NEXORA CABALS (feita em 09/12/2026, no branch `claude/beautiful-heisenberg-uo6822`)
+Pedido do dono: o 3º item do menu abre uma tela de carregamento igual à da troca de idioma e o site inteiro vira a
+**NEXORA CABALS** (como o terminal da Mandy), com a estética violeta e dourada do filme Cabals e uma interface de detetive.
+- [x] Menu lateral: o 1º "LOCKED" virou **03 CABALS** (selo NEW; PT: 03 CABALAS / NOVO). Clique → HUD "LOADING MODULE ·
+  NEXORA CABALS · DECRYPTING CASE FILES" (~1 s) → o site some (classe `cab-on`, igual ao `mt-on` da Mandy) e entra o módulo.
+  Volta com "‹ NEXORA" ou Esc. Título da aba vira "NEXORA CABALS". Rádio, idioma, música e som continuam no topo.
+- [x] Com a NEXORA CABALS aberta, as animações do site (poeira, painéis laterais, galáxia) ficam paradas (`NXC.on`).
+- [x] Link direto: `#cabals` ou `#cabals/CABALA-005`.
+- [x] Tela (3 colunas): **arquivos de casos** (92 grupos, busca por caso/token/0x, filtros por veredito, progresso "casos
+  revisados") · **quadro do caso** (tipo, nota de suspeita, carteiras, tokens, comprado/realizado/em carteira, principal) ·
+  **evidências** em abas: Pistas / Carteira / Veredito.
+- [x] Linha do tempo: uma trilha por token (até 6), tempo após o lançamento (T0 = 1º mint) em escala log por trilha
+  (com quebra "≈" quando todos entram longe do T0), a mesma carteira na mesma linha em todas as trilhas (W-01…, ★ =
+  principal), janela sincronizada em dourado, ponto dourado = entrou em 2+ tokens, anel vermelho = mesmo bloco, anel verde =
+  recebeu de outra carteira do grupo. Cabeçalho e coluna das carteiras fixos; setas ‹ › quando há mais trilhas; dica ao
+  passar o mouse; "REPLAY" refaz a animação.
+- [x] Pistas calculadas no build: mesma janela de entrada (≤2 s forte, ≤30 s média, ≤10 min fraca), mesmo bloco, mesmo
+  tamanho de compra (±2% da oferta, sem poeira < 0,001%), saída junta, recorrência em vários tokens e transferências entre
+  membros. "MOSTRAR" destaca as carteiras da pista. Nota de suspeita 0–99 (melhor pista de cada tipo, com peso).
+- [x] Registro de cada carteira: por token, 1ª entrada (+tempo após o lançamento), tamanho (% da oferta), 1ª venda (tempo
+  depois da entrada), origem (pool, mint ou outra carteira do grupo), data, link da transação no explorador da Elysium,
+  transferências dentro do grupo, explorador e DeBank, copiar endereço e marcar como suspeita.
+- [x] Veredito do usuário (suspeito, inconclusivo, liberado), notas e carteiras marcadas: tudo no navegador (`nx_cab`).
+- [x] Guia "MODO DETETIVE" na 1ª visita; inglês e português no próprio módulo (o i18n do site pula `[data-noi18n]`).
+- [x] Celular: uma coluna, casos em faixa horizontal, botões do topo somem ao rolar.
+- Dados: `scripts/pipeline/cabal_evidence.py` (RPC oficial da Elysium; 1235 carteiras, 404 tokens, 1917 transferências
+  internas) → `data/nexora_cabal_evidence.json` (12 MB, não público). O build gera `assets/cabals.<hash>.json` (~640 KB,
+  ~300 KB comprimido), baixado só ao abrir a NEXORA CABALS. Sem o arquivo de evidências, o build mantém o pacote já publicado.
+- Filtros de ruído: tokens de fundo (em mais de 20% dos grupos ou de 12% das carteiras: airdrops/spam como HOLDERS, OVRA,
+  TZER0, ep/acc, $Montra) não viram trilha; `$` do símbolo é removido; símbolos ofensivos aparecem mascarados (█).
+- 3 casos (CABALA-029, 050, 089) não têm nenhuma transferência on-chain das carteiras: aparecem com nota "—" e aviso.
+- Código: `scripts/cabals.py` (aplicado pelo `build_site.py` antes do `i18n_site`).
+- [ ] O detector de cabalas e a coleta de evidências devem rodar de novo a cada atualização de dados (no servidor).
+- [ ] Levar a NEXORA CABALS para Robinhood e Base quando os dados dessas redes entrarem no site (hoje só Elysium).
 
 ### Fase G: tokens (fazer quando o servidor estiver ligado; pedido do dono em 01/12/2026)
 - [ ] Os tokens do site vêm **das wallets do Top 50**: o que elas estão **segurando agora** (saldo atual), **sem poeira** (posição abaixo de US$ 20 não conta).
@@ -369,6 +399,7 @@ data/                                     → listas geradas pela análise (não
 scripts/pipeline/                         → análise on-chain usada para achar as wallets
 scripts/build_site.py                     → injeta data/nexora_wallets.json no index.html (rótulo da rede: NEXORA_CHAIN_LABEL; relógio = hora do snapshot, `generated_at` do holdings, ou NEXORA_NOW)
 scripts/polish.py, perf.py, galaxy.py…    → ajustes aplicados pelo build_site.py (polimento visual, desempenho, galáxia, Mandy, rádio)
+scripts/cabals.py                         → NEXORA CABALS (Fase F): menu, HUD, página de detetive; gera assets/cabals.<hash>.json
 scripts/base_index.html                   → index.html original da v0.5.2 (base de todo build: build_site.py base_index.html index.html)
 scripts/mandy_loops.py, mandy_video.py    → Mandy em vídeo: conversor dos loops e tocador do site (Fase M)
 CLAUDE.md                                 → este arquivo
@@ -385,7 +416,8 @@ CLAUDE.md                                 → este arquivo
 1. `trades_scan.py [redes] [idade máx em dias] [pools por rede]`: lista pools de tokens recentes e baixa os **últimos 300 trades** de cada pool (≥ US$ 20), com a wallet que assinou a transação → `trades_raw.json`, `trades_ledger.json`. Use `GK_SPACING=6.5` para não levar bloqueio (limite do GeckoTerminal).
 2. `score_trades.py`: pontos, robôs/agregadores, cabalas (mesmo padrão, entrada sincronizada, entre tokens), 50 sem cabala com a **Elysium preenchendo primeiro** (`NEXORA_FOCUS`), reserva → `data/` (`nexora_wallets.json` com as posições de cada wallet, `nexora_tokens.json`, `nexora_cabals.json`, `nexora_reserve.json`)
 3. `holdings_scan.py`: tokens de cada wallet direto da blockchain da Elysium. Lê todas as transferências das 50 wallets desde o início da rede (o RPC oficial aceita consulta por wallet em blocos de 1 milhão), confirma o saldo no contrato e pega preço/liquidez no DexScreener → `data/nexora_holdings.json` (`wallets` = saldo atual ≥ US$20; `traded` = tokens reais negociados recentemente). O RPC tem limite de ritmo: lotes pequenos com nova tentativa. Tokens de launchpad não informam liquidez: valem se tiverem volume.
-4. `python3 scripts/build_site.py scripts/base_index.html index.html`: injeta os dados no site. Cada wallet mostra até 12 tokens: **forte** = segura hoje (≥ US$20), **fraca** = negociou recentemente. Ficam fora stablecoins, KNTQ/MONTRA como ponte e clones de símbolo.
+4. `cabal_evidence.py` (opcional, para a NEXORA CABALS): entradas e saídas de cada membro dos grupos de cabala em cada token, direto do RPC da Elysium → `data/nexora_cabal_evidence.json`. `--finish` refaz só a 2ª etapa a partir de `cabal_raw.json`.
+5. `python3 scripts/build_site.py scripts/base_index.html index.html`: injeta os dados no site. Cada wallet mostra até 12 tokens: **forte** = segura hoje (≥ US$20), **fraca** = negociou recentemente. Ficam fora stablecoins, KNTQ/MONTRA como ponte e clones de símbolo.
 - Limite dos trades: só os mais recentes de cada pool (~1 hora nos mais negociados). Rodando de forma contínua no servidor, o histórico se acumula.
 - O RPC da Elysium bloqueia a identificação padrão do Python (urllib): use um User-Agent próprio (`nexora-research/0.1`).
 

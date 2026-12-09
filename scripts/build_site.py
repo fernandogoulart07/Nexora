@@ -238,6 +238,8 @@ s=mandy_chat.apply(s)  # respostas padrão (conversa casual, teste de voz), grav
 import mandy_ai
 mandy_ai.export(ee,te,ne)  # dados compactos para o cérebro da Mandy no servidor (api/_mandy_data.json)
 s=mandy_ai.apply(s)  # Mandy conversa: motor local primeiro, IA (/api/mandy) só no que ele não entender
+import cabals
+s=cabals.apply(s)  # NEXORA CABALS: 3º item do menu, página de cabalas em modo detetive (Fase F)
 import i18n_site
 s=i18n_site.apply(s)  # idiomas: seletor no topo, tradução e voz por idioma (Fase N)
 import limits
