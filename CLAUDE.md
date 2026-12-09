@@ -110,10 +110,16 @@ Pedido do dono: o 3º item do menu abre uma tela de carregamento igual à da tro
     Elysium): `trades_scan.py robinhood,base` numa pasta temporária → `score_trades.py` com `NEXORA_DATA` apontando para
     essa pasta → `cabal_chains.py PASTA` grava `data/nexora_cabals_robinhood.json` e `data/nexora_cabals_base.json`
     (cada membro leva as compras dos trades públicos; o grupo fica na rede da maioria das compras).
-  - Evidências: `cabal_evidence.py --chain robinhood` (RPC oficial `https://rpc.mainnet.chain.robinhood.com`, até 10 milhões
-    de blocos por consulta, cadeia inteira) e `--chain base` (publicnode, até 50 mil blocos e 20 mil resultados por
-    consulta, últimos 45 dias) → `data/nexora_cabal_evidence_<rede>.json`. O RPC publicnode da Robinhood recusa
-    consultas de histórico sem chave; o oficial funciona. Os exploradores Blockscout bloqueiam robôs (403).
+  - Evidências: `cabal_evidence.py --chain robinhood|base` → `data/nexora_cabal_evidence_<rede>.json`.
+    - **Robinhood** (RPC oficial `https://rpc.mainnet.chain.robinhood.com`, cadeia inteira): até 10 milhões de blocos por
+      consulta, mas só com **um valor por posição** do filtro (com lista de carteiras ou de tokens o limite cai para 100 mil
+      blocos; sem endereço, 30 mil). Por isso lê todas as transferências de cada token dos grupos (`mode='token'`) e separa
+      as dos membros. Blocos de ~0,1 s. O publicnode da Robinhood recusa histórico sem chave.
+    - **Base** (publicnode): exige endereço de contrato (`mode='addr'`: lista dos tokens dos grupos + lista das carteiras),
+      até 50 mil blocos por consulta e só **~30 dias** de histórico; `eth_getBlockByNumber` só nos últimos ~2 dias.
+      **A Base hoje tem blocos de 0,2 s** (432 mil por dia). Janela usada: 14 dias.
+    - Consulta pesada que estoura o tempo divide o intervalo depressa (3 tentativas de 40 s). Os exploradores Blockscout
+      bloqueiam robôs (403).
   - Quando a blockchain não traz a carteira, a página usa a hora da compra dos trades públicos ("TRADE PÚBLICO", sem link TX).
 
 ### Fase G: tokens (fazer quando o servidor estiver ligado; pedido do dono em 01/12/2026)
