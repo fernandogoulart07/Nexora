@@ -1,0 +1,43 @@
+1
+00:00:00,720 --> 00:00:04,579
+How soon after launch
+did each wallet enter?
+
+2
+00:00:06,620 --> 00:00:08,383
+Start at pool open.
+
+3
+00:00:08,491 --> 00:00:12,331
+Then select the first observed swap
+for each wallet.
+
+4
+00:00:14,820 --> 00:00:17,175
+Set the same starting point.
+
+5
+00:00:17,235 --> 00:00:21,840
+Now we can measure both entries
+in minutes after open.
+
+6
+00:00:23,720 --> 00:00:28,980
+Wallet A appears 2 minutes and 14 seconds
+after the pool opened.
+
+7
+00:00:32,620 --> 00:00:36,836
+Wallet B entered at
+17 minutes and 40 seconds.
+
+8
+00:00:36,896 --> 00:00:41,040
+The gap is 15 minutes
+and 26 seconds.
+
+9
+00:00:43,720 --> 00:00:47,300
+Open the timeline to see
+when the activity happened.
+
