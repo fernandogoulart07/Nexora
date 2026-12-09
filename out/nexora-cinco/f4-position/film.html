@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>NEXORA · Inside a Position</title>
+<style>html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:#000}canvas{display:block}</style>
+</head><body><canvas id="c" width="1920" height="1080"></canvas>
+<script src="../common/lib.js"></script>
+<script>
+'use strict';
+// ============================================================================================
+// Inside a Position · 56 s · R(t) determinística. Composição simulada (ROBINHOOD CHAIN · SIMULATED PORTFOLIO).
+// Maquete editorial em papel: fundo creme, painéis índigo, Asset A sempre coral, verde-lima só para foco e ação.
+// Um móbile de discos de papel em primeiro plano esconde a boca nas três falas em quadro (sem take labial).
+// ============================================================================================
+const SHOTS = [
+  {pose: 'listening', t0: 0.0, t1: 8.4, f0: 70, lo: 64, hi: 128},
+  {pose: 'point', t0: 13.6, t1: 25.2, f0: 40, lo: 30, hi: 76},
+  {pose: 'idle', t0: 44.4, t1: 56.0, f0: 45, lo: 31, hi: 67},
+];
+function shotFrame(sh, t) {
+  const m = MM[sh.pose], lo = sh.lo ?? 13, hi = sh.hi ?? m.n - 1, span = hi - lo;
+  let i = Math.max(0, sh.f0 - lo) + Math.floor(Math.max(0, t - sh.t0) * m.fps); i %= 2 * span; if (i > span) i = 2 * span - i;
+  return lo + i;
+}
+const C = {cream: '#efe7d8', paper: '#f8f3e9', wall: '#ebe2d1', ind: '#2b2e7e', ind2: '#3c41a3', ind3: '#666bc0', ind4: '#a6a9de',
+  coral: '#ef6b57', lime: '#c6ec3a', ink: '#1f2150', cap: 'rgb(27,29,82)'};
+const PC = [C.coral, C.ind, C.ind3, C.ind4], PCD = ['#c9513f', '#1f2266', '#4f54a6', '#8a8ecb'], PCT = ['#f8907e', '#4d52b2', '#8a8fd8', '#c8cbef'];
+const LETTER = ['A', 'B', 'C', 'D'];
+const DW = 3200, DH = 2400, FOC = 1100;
+let TEX, TEX2, TEX4, GRAIN, MOUTH, FXD, CARDF, CARDB, CARD5, THUMB;
+const SNAP = mk(W, H), SNAPX = SNAP.getContext('2d');
+const FICHA = mk(780, 600), FIX = FICHA.getContext('2d');
+const L2 = (a, b, k) => [lerp(a[0], b[0], k), lerp(a[1], b[1], k)];
+function shade(hex, k) { const n = parseInt(hex.slice(1), 16), c = [n >> 16, n >> 8 & 255, n & 255].map(v => Math.round(k < 0 ? v * (1 + k) : v + (255 - v) * k)); return `rgb(${c})`; }
+function on(g, fn) { const keep = X; X = g; try { fn(); } finally { X = keep; } }
+function layer(fn) { SNAPX.setTransform(1, 0, 0, 1, 0, 0); SNAPX.clearRect(0, 0, W, H); SNAPX.globalAlpha = 1; SNAPX.filter = 'none'; on(SNAPX, fn); return SNAP; }
+
+// ---------------------------------------------------------------- oclusão da boca (verificação automática)
+let OCC = [], MCHK = null;
+function drawMandy(sh, t, o) {
+  mandy(sh.pose, t, sh, o);
+  if (MCHK) {
+    const m = MOUTH[sh.pose][shotFrame(sh, t)], s = o.s;
+    const x = o.sx + (m[0] - o.ax) * s, y = o.sy + (m[1] - o.ay) * s;
+    MCHK.push({rect: [x - 28 * s, y - 13 * s, x + 28 * s, y + 13 * s], a: (o.a ?? 1) * (o.blur > 7 ? 0 : 1)});
+  }
+}
+window.mouthCheck = async () => {
+  const bad = []; let n = 0;
+  for (const sc of TL.scenes.filter(s => s.mode === 'onscreen')) {
+    const ws = TL.words.filter(w => w.scene === sc.n), a = ws[0].s - .06, b = ws[ws.length - 1].e + .08;
+    for (let f = Math.floor(a * 30); f <= Math.ceil(b * 30); f++) {
+      const t = f / 30; await prep(t); MCHK = []; R(t);
+      for (const m of MCHK) {
+        if (m.a < .15) continue;
+        const [x0, y0, x1, y1] = m.rect; if (x1 < 0 || x0 > W || y1 < 0 || y0 > H) continue; n++;
+        const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+        const pts = [[x0, y0], [x1, y0], [x0, y1], [x1, y1], [cx, cy], [cx, y0], [cx, y1], [x0, cy], [x1, cy]];
+        if (!pts.every(p => OCC.some(fn => fn(p)))) bad.push([+t.toFixed(2), m.rect.map(Math.round)]);
+      }
+      MCHK = null;
+    }
+  }
+  return {checked: n, bad};
+};
+// guirlanda de papel sanfonado em primeiro plano: passa na altura da boca (posição média no trecho do loop) e sobe para as bordas
+const MPOS = {listening: [233, 169], point: [259, 142], idle: [256.5, 137.5]};
+function garland(sh, o, t, a, kl = .0002, kr = .0002, lift = 0) {
+  if (a <= .003) return;
+  const [mx0, my0] = MPOS[sh.pose], s = o.s, mx = o.sx + (mx0 - o.ax) * s, my = o.sy + (my0 - o.ay) * s - lift;
+  const hb = 66 * s / 1.1, blur = 2.4, sway = Math.sin(t * 1.1) * 1.2;
+  const yf = x => my + sway - (x < mx ? kl : kr) * (x - mx) * (x - mx);
+  X.save(); X.globalAlpha = a; X.filter = `blur(${blur}px)`;
+  const step = 30, x0 = mx - Math.ceil((mx + 60) / step) * step;
+  for (let i = 0, x = x0; x < W + 60; i++, x += step) {
+    const xa = x, xb = x + step, ya = yf(xa), yb = yf(xb), za = (i % 2 ? 3 : -3), zb = -za;
+    X.fillStyle = i % 2 ? '#7f84cf' : '#b3b6ea';
+    X.beginPath(); X.moveTo(xa, ya - hb / 2 + za); X.lineTo(xb + .6, yb - hb / 2 + zb); X.lineTo(xb + .6, yb + hb / 2 - zb); X.lineTo(xa, ya + hb / 2 - za); X.closePath(); X.fill();
+    X.fillStyle = i % 2 ? 'rgba(30,30,90,.12)' : 'rgba(255,255,255,.28)';
+    X.beginPath(); X.moveTo(xa, ya - hb / 2 + za); X.lineTo(xb + .6, yb - hb / 2 + zb); X.lineTo(xb + .6, yb - hb / 2 + zb + 5); X.lineTo(xa, ya - hb / 2 + za + 5); X.closePath(); X.fill();
+  }
+  X.restore();
+  const m = 4 + blur * 1.4, half = hb / 2 - 3 - m;
+  if (a > .97) OCC.push(p => Math.abs(p[1] - yf(p[0])) <= half);
+}
+
+// ---------------------------------------------------------------- textura da mesa: papel creme, folha do mapa, tiras e discos recortados
+const NODES = {A: {u: 1330, v: 1310, r: 62, c: C.coral, lab: 'ASSET A'}, W: {u: 1800, v: 1060, r: 78, wallet: 1, lab: 'WALLET A'},
+  B: {u: 2090, v: 930, r: 46, c: C.ind, lab: 'B'}, Cc: {u: 2170, v: 1200, r: 40, c: C.ind3, lab: 'C'}, D: {u: 2010, v: 1325, r: 32, c: C.ind4, lab: 'D'},
+  n1: {u: 1150, v: 1000, r: 44}, n2: {u: 1480, v: 950, r: 30}, n3: {u: 1170, v: 1240, r: 26}, n4: {u: 2262, v: 1362, r: 28}, n5: {u: 2290, v: 950, r: 22}};
+const LINKS = [['A', 'W'], ['W', 'B'], ['W', 'Cc'], ['W', 'D'], ['n1', 'A'], ['n1', 'n2'], ['n3', 'A'], ['n4', 'Cc'], ['n5', 'B']];
+function makeMap() {
+  const c = mk(DW, DH), g = c.getContext('2d');
+  g.fillStyle = '#e9dfcd'; g.fillRect(0, 0, DW, DH);
+  let gr = g.createRadialGradient(1450, 950, 100, 1600, 1200, 1900); gr.addColorStop(0, 'rgba(255,250,240,.7)'); gr.addColorStop(1, 'rgba(170,150,120,.28)');
+  g.fillStyle = gr; g.fillRect(0, 0, DW, DH);
+  const r = rnd(41);
+  for (let i = 0; i < 14000; i++) { g.fillStyle = r() < .5 ? `rgba(120,100,80,${.03 + r() * .05})` : `rgba(255,255,250,${.05 + r() * .07})`; g.fillRect(r() * DW, r() * DH, 1 + r() * 7, 1.2); }
+  // folha do mapa
+  g.save(); g.shadowColor = 'rgba(80,60,40,.3)'; g.shadowBlur = 16; g.shadowOffsetX = 7; g.shadowOffsetY = 9; g.fillStyle = C.paper; g.fillRect(1020, 880, 1320, 550); g.restore();
+  g.strokeStyle = 'rgba(43,46,126,.06)'; g.lineWidth = 2;
+  for (let x = 1080; x < 2340; x += 90) { g.beginPath(); g.moveTo(x, 900); g.lineTo(x, 1410); g.stroke(); }
+  for (let y = 940; y < 1430; y += 90) { g.beginPath(); g.moveTo(1040, y); g.lineTo(2320, y); g.stroke(); }
+  g.fillStyle = 'rgba(43,46,126,.5)'; g.font = '400 20px PM'; g.letterSpacing = '5px'; g.fillText('HOLDINGS MAP · SIMULATED', 1052, 925);
+  // tiras de papel (vínculos)
+  for (const [a, b] of LINKS) {
+    const p = NODES[a], q = NODES[b];
+    g.save(); g.shadowColor = 'rgba(70,50,40,.28)'; g.shadowBlur = 6; g.shadowOffsetX = 3; g.shadowOffsetY = 4;
+    g.strokeStyle = a === 'A' && b === 'W' ? '#d9d2ee' : '#fffdf8'; g.lineWidth = a === 'A' && b === 'W' ? 16 : 11; g.lineCap = 'butt';
+    g.beginPath(); g.moveTo(p.u, p.v); g.lineTo(q.u, q.v); g.stroke(); g.restore();
+  }
+  // discos recortados
+  for (const k in NODES) {
+    const n = NODES[k];
+    g.save(); g.shadowColor = 'rgba(70,50,40,.32)'; g.shadowBlur = 10; g.shadowOffsetX = 5; g.shadowOffsetY = 7;
+    g.fillStyle = n.c || '#fffdf8'; g.beginPath(); g.arc(n.u, n.v, n.r, 0, 7); g.fill(); g.restore();
+    g.strokeStyle = 'rgba(0,0,30,.16)'; g.lineWidth = 3; g.beginPath(); g.arc(n.u, n.v, n.r - 1.5, .2, 2.9); g.stroke();
+    g.strokeStyle = 'rgba(255,255,255,.4)'; g.lineWidth = 2; g.beginPath(); g.arc(n.u, n.v, n.r - 2, 3.4, 5.6); g.stroke();
+    if (n.wallet) {
+      g.strokeStyle = C.ind; g.lineWidth = 11; g.beginPath(); g.arc(n.u, n.v, n.r - 16, 0, 7); g.stroke();
+      g.fillStyle = C.ind; g.beginPath(); g.arc(n.u, n.v, 15, 0, 7); g.fill();
+    } else if (!n.c) { g.strokeStyle = 'rgba(43,46,126,.45)'; g.lineWidth = 2; g.beginPath(); g.arc(n.u, n.v, n.r - 6, 0, 7); g.stroke(); }
+  }
+  // rótulos impressos
+  g.fillStyle = C.ind; g.font = '400 30px PM'; g.letterSpacing = '6px'; g.textAlign = 'center';
+  g.fillText('ASSET A', NODES.A.u, NODES.A.v + 108); g.fillText('WALLET A', NODES.W.u, NODES.W.v - 104);
+  g.font = '400 26px PM'; g.letterSpacing = '3px'; g.textAlign = 'left';
+  for (const k of ['B', 'Cc', 'D']) { const n = NODES[k]; g.fillText(n.lab, n.u + n.r + 14, n.v + 9); }
+  TEX = c;
+  TEX2 = mk(DW / 2, DH / 2); TEX2.getContext('2d').drawImage(c, 0, 0, DW / 2, DH / 2);
+  TEX4 = mk(DW / 4, DH / 4); TEX4.getContext('2d').drawImage(TEX2, 0, 0, DW / 4, DH / 4);
+}
+function makeGrain() {
+  const c = mk(960, 540), g = c.getContext('2d'), id = g.createImageData(960, 540), r = rnd(77);
+  for (let i = 0; i < id.data.length; i += 4) { const v = 255 - r() * r() * 34; id.data[i] = v; id.data[i + 1] = v - 2; id.data[i + 2] = v - 6; id.data[i + 3] = 255; }
+  g.putImageData(id, 0, 0);
+  for (let i = 0; i < 900; i++) { g.fillStyle = `rgba(150,130,110,${.05 + r() * .08})`; g.save(); g.translate(r() * 960, r() * 540); g.rotate(r() * 3); g.fillRect(0, 0, 4 + r() * 14, .8); g.restore(); }
+  GRAIN = c;
+}
+function cardTex(w, h, fn) { const c = mk(w, h); on(c.getContext('2d'), () => fn(c.getContext('2d'), w, h)); return c; }
+function paperRect(g, x, y, w, h, r, col) { rrectC(g, x, y, w, h, r); g.fillStyle = col; g.fill(); g.save(); g.clip(); g.globalAlpha = .5; g.globalCompositeOperation = 'multiply'; g.drawImage(GRAIN, x, y, w, h); g.restore(); }
+function rrectC(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
+function makeCards() {
+  CARDF = cardTex(460, 280, (g, w, h) => {
+    paperRect(g, 0, 0, w, h, 10, C.ind); g.fillStyle = C.coral; g.fillRect(0, 0, w, 56);
+    txt('ASSET A', 26, 39, {f: 'BC', w: 500, size: 32, ls: 4, c: '#fff6ee'});
+    txt('$240', 24, 178, {f: 'BC', w: 500, size: 112, ls: 1, c: '#fff6ee'});
+    txt('POSITION · TRACKED', 28, 238, {size: 17, ls: 3, c: 'rgba(240,236,255,.75)'});
+  });
+  CARDB = cardTex(460, 280, (g, w, h) => {
+    paperRect(g, 0, 0, w, h, 10, C.paper);
+    txt('HOLDING LINK', 30, 128, {f: 'BC', w: 500, size: 46, ls: 4, c: C.ind});
+    txt('ASSET A  →  WALLET A', 32, 178, {size: 20, ls: 3, c: 'rgba(43,46,126,.75)'});
+    g.fillStyle = C.lime; g.fillRect(30, 204, 64, 6);
+  });
+  CARD5 = cardTex(560, 300, (g, w, h) => {
+    paperRect(g, 0, 0, w, h, 12, C.paper); g.fillStyle = C.coral; g.fillRect(0, 0, 22, h);
+    txt('ASSET A', 56, 68, {f: 'BC', w: 500, size: 46, ls: 5, c: C.ind});
+    txt('$240 HELD', 54, 176, {f: 'BC', w: 500, size: 100, ls: 1, c: C.ink});
+    txt('48% OF TRACKED VALUE', 57, 240, {f: 'BC', w: 500, size: 36, ls: 3, c: C.ind});
+    g.fillStyle = C.lime; g.fillRect(58, 262, 70, 5);
+  });
+  THUMB = cardTex(330, 112, (g, w, h) => {
+    paperRect(g, 0, 0, w, h, 12, C.paper);
+    g.fillStyle = C.coral; g.beginPath(); g.arc(56, 56, 30, 0, 7); g.fill();
+    txt('ORIGIN', 104, 40, {size: 15, ls: 4, c: 'rgba(43,46,126,.7)'});
+    txt('ASSET A · $240', 102, 80, {f: 'BC', w: 500, size: 32, ls: 2, c: C.ind});
+  });
+}
+
+// ---------------------------------------------------------------- câmera sobre a mesa (plano do chão, inclinação φ)
+function proj3(c, u, v, z = 0) {
+  const ph = c.phi * Math.PI / 180, sn = Math.sin(ph), cs = Math.cos(ph), h = c.r * sn, Cz = -c.L[1] - c.r * cs;
+  const dx = u - c.L[0], dy = z - h, dz = -v - Cz, zc = -sn * dy + cs * dz, yc = -cs * dy - sn * dz;
+  return [960 + FOC * dx / zc, 540 + FOC * yc / zc, FOC / zc];
+}
+function desk(c) {
+  const ph = c.phi * Math.PI / 180, sn = Math.sin(ph), cs = Math.cos(ph), h = c.r * sn, Cz = -c.L[1] - c.r * cs, vFar = c.vFar || 0, dy = 2;
+  for (let y = 0; y < H; y += dy) {
+    const yp = y - 540, den = yp * cs + FOC * sn, den2 = (yp + dy) * cs + FOC * sn; if (den <= .5) continue;
+    const t1 = h / den, t2 = h / den2, v1 = -(Cz + t1 * (-yp * sn + FOC * cs)), v2 = -(Cz + t2 * (-(yp + dy) * sn + FOC * cs));
+    if (v2 < vFar) continue;
+    const s = 1 / t1, lv = s < .3 ? 4 : s < .6 ? 2 : 1, img = lv === 4 ? TEX4 : lv === 2 ? TEX2 : TEX;
+    const a0 = Math.max(vFar, Math.max(0, v1)), a1 = Math.min(DH, v2); if (a1 <= a0) continue;
+    X.drawImage(img, 0, a0 / lv, DW / lv, Math.max(.5, (a1 - a0) / lv), 960 - c.L[0] * s, y, DW * s, dy + .6);
+  }
+}
+const edgeY = c => proj3(c, c.L[0], c.vFar || 0)[1];
+// textura num quadrilátero: faixas horizontais (dobras de eixo horizontal) ou verticais (eixo vertical)
+function quadR(img, P00, P10, P01, P11, n = 24, a = 1) {
+  if (a <= .003) return; const w = img.width, h = img.height, sh = h / n, M0 = X.getTransform();
+  X.save(); X.globalAlpha = a;
+  for (let i = 0; i < n; i++) {
+    const A = L2(P00, P01, i / n), B = L2(P10, P11, i / n), Cc = L2(P00, P01, (i + 1) / n);
+    X.setTransform(M0); X.transform((B[0] - A[0]) / w, (B[1] - A[1]) / w, (Cc[0] - A[0]) / sh, (Cc[1] - A[1]) / sh, A[0], A[1]);
+    X.drawImage(img, 0, i * sh, w, Math.min(sh + .8, h - i * sh), 0, 0, w, Math.min(sh + .8, h - i * sh));
+  }
+  X.restore();
+}
+function quadC(img, P00, P10, P01, P11, n = 30, a = 1) {
+  if (a <= .003) return; const w = img.width, h = img.height, sw = w / n, M0 = X.getTransform();
+  X.save(); X.globalAlpha = a;
+  for (let i = 0; i < n; i++) {
+    const A = L2(P00, P10, i / n), B = L2(P00, P10, (i + 1) / n), Cc = L2(P01, P11, i / n);
+    X.setTransform(M0); X.transform((B[0] - A[0]) / sw, (B[1] - A[1]) / sw, (Cc[0] - A[0]) / h, (Cc[1] - A[1]) / h, A[0], A[1]);
+    X.drawImage(img, i * sw, 0, Math.min(sw + .8, w - i * sw), h, 0, 0, Math.min(sw + .8, w - i * sw), h);
+  }
+  X.restore();
+}
+function poly(pts, fill, a = 1) { if (a <= .003) return; X.save(); X.globalAlpha = a; X.fillStyle = fill; X.beginPath(); X.moveTo(...pts[0]); for (const p of pts.slice(1)) X.lineTo(...p); X.closePath(); X.fill(); X.restore(); }
+const p3 = (x, y, z, F = 1800) => { const k = F / (F + z); return [960 + (x - 960) * k, 540 + (y - 540) * k]; };
+
+// ---------------------------------------------------------------- peças de papel (blocos) e cenário
+// geometria 2D de um bloco: frente (x0..x1, yt..yb) e aresta de trás do topo (bx0..bx1, byt)
+function boxG(c, u0, u1, v0, v1, hh) {
+  const fl = proj3(c, u0, v1, 0), fr = proj3(c, u1, v1, hh), bl = proj3(c, u0, v0, hh), br = proj3(c, u1, v0, hh);
+  return {x0: fl[0], x1: fr[0], yt: fr[1], yb: fl[1], bx0: bl[0], bx1: br[0], byt: bl[1]};
+}
+const lerpG = (a, b, k) => { const o = {}; for (const key in a) o[key] = lerp(a[key], b[key], k); return o; };
+function block(i, G, a = 1, o = {}) {
+  if (a <= .003) return;
+  const {x0, x1, yt, yb, bx0, bx1, byt} = G;
+  X.save(); X.globalAlpha = a;
+  if ((o.sh ?? 1) > 0) { X.globalAlpha = a * (o.sh ?? 1); X.filter = 'blur(5px)'; X.fillStyle = 'rgba(80,55,40,.32)';
+    X.beginPath(); X.moveTo(x0 + 4, yb - 2); X.lineTo(x1 + 4, yb - 2); X.lineTo(x1 + 18, yb + 9); X.lineTo(x0 + 18, yb + 9); X.closePath(); X.fill(); X.filter = 'none'; X.globalAlpha = a; }
+  if (bx1 > x1 + .5) { X.fillStyle = PCD[i]; X.beginPath(); X.moveTo(x1, yt); X.lineTo(bx1, byt); X.lineTo(bx1, byt + (yb - yt)); X.lineTo(x1, yb); X.closePath(); X.fill(); }
+  if (bx0 < x0 - .5) { X.fillStyle = PCD[i]; X.beginPath(); X.moveTo(x0, yt); X.lineTo(bx0, byt); X.lineTo(bx0, byt + (yb - yt)); X.lineTo(x0, yb); X.closePath(); X.fill(); }
+  X.fillStyle = PCT[i]; X.beginPath(); X.moveTo(x0, yt); X.lineTo(bx0, byt); X.lineTo(bx1, byt); X.lineTo(x1, yt); X.closePath(); X.fill();
+  X.fillStyle = PC[i]; X.fillRect(x0, yt, x1 - x0, yb - yt);
+  const g = X.createLinearGradient(x0, yt, x1, yb); g.addColorStop(0, 'rgba(255,255,255,.1)'); g.addColorStop(1, 'rgba(0,0,30,.12)'); X.fillStyle = g; X.fillRect(x0, yt, x1 - x0, yb - yt);
+  X.fillStyle = 'rgba(255,255,255,.45)'; X.fillRect(x0, yt, x1 - x0, 1.6);
+  if (o.sel > 0) { X.globalAlpha = a * o.sel; X.strokeStyle = C.lime; X.lineWidth = 5; X.beginPath(); X.moveTo(x0 - 4, yb + 4); X.lineTo(x0 - 4, yt); X.lineTo(bx0 - 4, byt - 4); X.lineTo(bx1 + 4, byt - 4); X.lineTo(x1 + 4, yt); X.lineTo(x1 + 4, yb + 4); X.closePath(); X.stroke(); }
+  X.restore();
+}
+function wall(t, o = {}) {
+  const dy = o.dy || 0;
+  X.fillStyle = C.wall; X.fillRect(0, 0, W, H);
+  let g = X.createRadialGradient(560, 120 + dy, 50, 760, 300 + dy, 1500); g.addColorStop(0, 'rgba(255,251,242,.85)'); g.addColorStop(1, 'rgba(160,140,110,.3)');
+  X.fillStyle = g; X.fillRect(0, 0, W, H);
+  X.save(); X.globalAlpha = .55; X.globalCompositeOperation = 'multiply'; X.drawImage(GRAIN, 0, 0, W, H); X.restore();
+  // camadas de papel na parede (sombras curtas)
+  const sh = (fn) => { X.save(); X.shadowColor = 'rgba(70,50,40,.28)'; X.shadowBlur = 16; X.shadowOffsetX = 7; X.shadowOffsetY = 9; fn(); X.restore(); };
+  if (o.panel !== false) sh(() => { X.fillStyle = C.ind; rrect(1270, 96 + dy, 470, 560, 6); X.fill(); });
+  if (o.panel !== false) sh(() => { X.fillStyle = shade(C.ind, .12); rrect(1330, 160 + dy, 350, 420, 4); X.fill(); });
+  sh(() => { X.fillStyle = C.ind4; X.beginPath(); X.arc(o.discX ?? 380, 330 + dy, 170, 0, 7); X.fill(); });
+  sh(() => { X.fillStyle = C.paper; X.beginPath(); X.arc((o.discX ?? 380) + 70, 300 + dy, 92, 0, 7); X.fill(); });
+}
+function tableEdge(c, a = 1) {   // aresta de papel da mesa (espessura) logo abaixo da borda distante
+  const y = edgeY(c); if (y > H || a <= 0) return;
+  X.save(); X.globalAlpha = a; const g = X.createLinearGradient(0, y - 18, 0, y + 2); g.addColorStop(0, 'rgba(60,40,30,0)'); g.addColorStop(1, 'rgba(60,40,30,.18)');
+  X.fillStyle = g; X.fillRect(0, y - 18, W, 20); X.restore();
+}
+function hud(t) {
+  const a = 1 - seg(t, 52.8, 53.4); if (a <= 0) return;
+  X.save(); X.globalAlpha = a * .92; rrect(80, 40, 712, 54, 27); X.fillStyle = 'rgba(248,243,233,.92)'; X.fill(); X.strokeStyle = 'rgba(43,46,126,.45)'; X.lineWidth = 1.5; X.stroke(); X.restore();
+  dot(112, 67, 7, C.lime, a); X.save(); X.globalAlpha = a; X.strokeStyle = 'rgba(31,33,80,.5)'; X.lineWidth = 1; X.beginPath(); X.arc(112, 67, 7, 0, 7); X.stroke(); X.restore();
+  txt('ROBINHOOD CHAIN · SIMULATED PORTFOLIO', 134, 76, {size: 22, ls: 4, c: C.ind, a});
+}
+function captionsL(t) {
+  const c = TL.cues.find(c => t >= c.s - .12 && t <= c.e + .12); if (!c) return;
+  const a = Math.min(seg(t, c.s - .12, c.s + .06), 1 - seg(t, c.e - .02, c.e + .12));
+  const lines = c.text.split('\n'), size = 38, lh = 50, yb = H - 72;
+  const wmax = Math.max(...lines.map(l => measure(l, {f: 'BC', w: 400, size, ls: .6})));
+  X.save(); X.globalAlpha = a * .86; rrect(W / 2 - wmax / 2 - 26, yb - (lines.length - 1) * lh - 44, wmax + 52, (lines.length - 1) * lh + 64, 14); X.fillStyle = C.cap; X.fill(); X.restore();
+  lines.forEach((ln, i) => txt(ln, W / 2, yb - (lines.length - 1 - i) * lh, {f: 'BC', w: 400, size, ls: .6, align: 'center', c: '#f8f3e9', a}));
+}
+function cursorL(x, y, a = 1, press = 0) {   // cursor de papel verde-lima (ação)
+  if (a <= 0) return; const s = 1 - .12 * press;
+  X.save(); X.globalAlpha = a; X.translate(x, y); X.scale(s, s);
+  X.shadowColor = 'rgba(60,40,30,.35)'; X.shadowBlur = 8; X.shadowOffsetX = 3; X.shadowOffsetY = 5;
+  X.fillStyle = C.lime; X.beginPath(); X.moveTo(0, 0); X.lineTo(0, 44); X.lineTo(11, 33); X.lineTo(20, 52); X.lineTo(28, 48); X.lineTo(19, 30); X.lineTo(34, 30); X.closePath(); X.fill();
+  X.shadowColor = 'transparent'; X.strokeStyle = C.ink; X.lineWidth = 2; X.stroke();
+  X.restore();
+}
+function ringOn(c, n, k, a = 1, col = C.lime) {   // anel de seleção sobre um disco do mapa
+  if (k <= 0 || a <= 0) return; const R = n.r + 18 + 30 * (1 - eout(k)), pts = [];
+  for (let i = 0; i <= 48; i++) { const q = i / 48 * Math.PI * 2; const p = proj3(c, n.u + R * Math.cos(q), n.v + R * Math.sin(q), 2); pts.push(p); }
+  X.save(); X.globalAlpha = a * Math.min(1, k * 2); X.strokeStyle = col; X.lineWidth = 7; X.beginPath(); X.moveTo(pts[0][0], pts[0][1]); for (const p of pts) X.lineTo(p[0], p[1]); X.stroke(); X.restore();
+}
+
+// ---------------------------------------------------------------- peças: geometria por cena
+const PW = [96, 48, 36, 20], PDp = 44, PH = 40;           // largura em unidades da mesa ∝ valor (240 · 120 · 90 · 50)
+const CAM1 = {phi: 14, L: [1600, 600], r: 1500, vFar: 1300};
+const CAM2 = {phi: 58, L: [1640, 1180], r: 1100, vFar: 0};
+const CAM3 = {phi: 14, L: [1600, 600], r: 1500, vFar: 1330};
+function pieceTable(c, i, uc, v0 = 1440) { return boxG(c, uc - PW[i] / 2, uc + PW[i] / 2, v0, v0 + PDp, PH); }
+// cartão "$240" em pé (cartão de mesa), ao lado da peça
+function tentCard(c, a) {
+  if (a <= 0) return;
+  const u0 = 1612, u1 = 1712, vb = 1472, hh = 58, lean = 10;
+  const P00 = proj3(c, u0, vb - lean, hh), P10 = proj3(c, u1, vb - lean, hh), P01 = proj3(c, u0, vb, 0), P11 = proj3(c, u1, vb, 0);
+  X.save(); X.globalAlpha = a * .5; X.filter = 'blur(4px)'; X.fillStyle = 'rgba(80,55,40,.4)'; X.fillRect(P01[0] + 6, P01[1] - 3, P11[0] - P01[0] + 10, 8); X.restore();
+  quadR(TENT, P00, P10, P01, P11, 12, a);
+}
+let TENT;
+
+// ---------------------------------------------------------------- cena 1 · em quadro: a peça coral na mão; o gesto termina na mesa
+function cam1(t) {
+  const k = eio(seg(t, E.tilt[0], E.tilt[1]));
+  return {phi: lerp(14, 58, k), L: [lerp(1600 - 6 * seg(t, 0, 6.5), 1640, k), lerp(600, 1180, k)], r: lerp(1500, 1100, k), vFar: lerp(1300, 0, eio(seg(k, 0, .7)))};
+}
+function scene1(t) {
+  const c = cam1(t), k = seg(t, E.tilt[0], E.tilt[1]);
+  const off = Math.min(0, edgeY(c) - edgeY(CAM1)) * 1.05;
+  wall(t, {dy: off});
+  const mo = {s: 1.1, ax: 233, ay: 169, sx: 960, sy: 262 + off, a: 1 - seg(k, .3, .62), rim: .3, rimc: '#fff1dc'};
+  drawMandy(SHOTS[0], t, mo);
+  desk(c); tableEdge(c, 1 - k);
+  // peça: nas mãos (frente da tela) → mesa ao lado de $240
+  const pk = eio(seg(t, E.place1[0], E.place1[1]));
+  const hand = {x0: 893, x1: 1043, yt: 690, yb: 752, bx0: 897, bx1: 1039, byt: 678};
+  const table = pieceTable(c, 0, 1540);
+  const G = pk >= 1 ? table : lerpG(hand, table, pk); const arc = Math.sin(Math.PI * pk) * 26;
+  if (pk < 1) { G.yt -= arc; G.yb -= arc; G.byt -= arc; }
+  tentCard(c, 1);
+  block(0, G, 1, {sh: pk});
+  // móbile (discos de papel em primeiro plano)
+  garland(SHOTS[0], mo, t, mo.a, .0002, .0002, -off * 1.35);
+  return c;
+}
+
+// ---------------------------------------------------------------- cena 2 · mapa: abrir Asset A, o cartão dobra e revela o vínculo; Wallet A no centro
+function cam2(t) {
+  const k = eio(seg(t, E.center2[0], E.center2[1])), z = eio(seg(t, E.roll2[0], E.roll2[1]));
+  return {phi: 58, L: [lerp(1640, NODES.W.u, k), lerp(1180, NODES.W.v + 40, k)], r: lerp(lerp(1100, 1000, k), 640, z), vFar: 0};
+}
+function linkPt(c, k, z = 3) { const a = NODES.A, b = NODES.W; return proj3(c, lerp(a.u, b.u, k), lerp(a.v, b.v, k), z); }
+function mapScene(t, c, o = {}) {
+  X.fillStyle = '#e9dfcd'; X.fillRect(0, 0, W, H);
+  desk(c);
+  // a peça e o cartão $240 continuam na frente do mapa
+  if (o.objs !== false) { tentCard(c, 1); block(0, pieceTable(c, 0, 1540), 1); }
+  // vínculo: luz verde-lima corre de Asset A até Wallet A
+  const lk = eio(seg(t, E.link2[0], E.link2[1])) * (o.link ?? 1);
+  if (lk > 0) {
+    X.save(); X.strokeStyle = C.lime; X.lineCap = 'round';
+    const pa = linkPt(c, .08), pb = linkPt(c, lerp(.08, .9, lk)), s = proj3(c, 1560, 1180)[2];
+    X.lineWidth = 14 * s; X.globalAlpha = .9; X.beginPath(); X.moveTo(...pa); X.lineTo(...pb); X.stroke(); X.restore();
+  }
+  ringOn(c, NODES.A, seg(t, E.selA2, E.selA2 + .45) * (o.ringA ?? 1), 1 - seg(t, E.center2[0], E.center2[0] + .6) * (o.keepA ? 0 : 1));
+  ringOn(c, NODES.W, seg(t, E.selW2, E.selW2 + .45) * (o.ringW ?? 1));
+  // cartão Asset A: sobe como um pop-up e depois dobra para a frente, revelando o vínculo
+  if (o.card !== false) {
+    const up = eio(seg(t, E.card2[0], E.card2[1])), dn = eio(seg(t, E.fold2[0], E.fold2[1]));
+    if (up > 0) {
+      const ph = (lerp(0, 90, up) + 90 * dn) * Math.PI / 180, u0 = 1440, u1 = 1740, vb = 1240, hh = 182;
+      const tv = vb - hh * Math.cos(ph), tz = hh * Math.sin(ph);
+      const T0 = proj3(c, u0, tv, tz), T1 = proj3(c, u1, tv, tz), B0 = proj3(c, u0, vb, 0), B1 = proj3(c, u1, vb, 0);
+      const front = T0[1] < B0[1] - .5;
+      X.save(); X.globalAlpha = .45 * Math.sin(ph) * up; X.filter = 'blur(6px)'; X.fillStyle = 'rgba(80,55,40,.6)';
+      X.fillRect(B0[0] + 10, B0[1] - 6, B1[0] - B0[0] + 16, 12); X.restore();
+      if (front) quadR(CARDF, T0, T1, B0, B1, 26, 1);
+      else quadR(CARDB, B0, B1, T0, T1, 26, 1);
+      poly([T0, T1, B1, B0], 'rgba(30,20,50,1)', .18 * Math.abs(Math.cos(ph)) * (front ? 1 : .6));
+    }
+  }
+}
+function thumb(t, c) {   // a origem recua para uma miniatura
+  const k = eio(seg(t, E.center2[0], E.center2[0] + 1.0)); if (k <= 0) return;
+  const a = 1 - seg(t, E.roll2[0], E.roll2[0] + .4);
+  const p = proj3(c, NODES.A.u, NODES.A.v), x = lerp(p[0] - 56, 84, k), y = lerp(p[1] - 56, 122, k), s = lerp(.5, 1, k);
+  X.save(); X.globalAlpha = a; X.shadowColor = 'rgba(70,50,40,.3)'; X.shadowBlur = 12; X.shadowOffsetX = 5; X.shadowOffsetY = 7;
+  X.drawImage(THUMB, x, y, 330 * s, 112 * s); X.restore();
+}
+function scene2(t) {
+  const c = cam2(t);
+  mapScene(t, c);
+  thumb(t, c);
+  return c;
+}
+
+// ---------------------------------------------------------------- ficha da wallet (painel índigo de papel)
+function drawFicha(st) {
+  const g = FIX; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, 780, 600);
+  on(g, () => {
+    paperRect(g, 0, 0, 780, 600, 16, C.ind);
+    g.fillStyle = 'rgba(255,255,255,.06)'; g.fillRect(0, 0, 780, 150);
+    txt('WALLET A', 46, 82, {f: 'BC', w: 500, size: 54, ls: 6, c: '#f8f3e9'});
+    txt('TRACKED PORTFOLIO', 48, 122, {size: 18, ls: 5, c: 'rgba(240,236,255,.7)'});
+    g.fillStyle = C.lime; g.fillRect(48, 136, 48, 4);
+    const y0 = 176, rh = 74;
+    for (let i = 0; i < 4; i++) {
+      const v = st.rows[i] ?? 0; if (v <= 0) continue;
+      const y = y0 + i * rh, hl = st.hl?.[i] ?? 0;
+      g.save(); g.globalAlpha = v;
+      if (hl > 0) { g.globalAlpha = v * hl * .9; g.fillStyle = 'rgba(198,236,58,.16)'; g.fillRect(28, y + 4, 724, rh - 8); g.globalAlpha = v; }
+      rrectC(g, 42, y + 14, 52, 50, 8); g.fillStyle = '#f8f3e9'; g.fill();
+      g.fillStyle = PCT[i]; g.fillRect(50, y + 22, 36, 7); g.fillStyle = PC[i]; g.fillRect(50, y + 29, 36, 27);
+      g.restore();
+      txt('ASSET ' + LETTER[i], 112, y + 55, {f: 'BC', w: 400, size: 36, ls: 4, c: '#f8f3e9', a: v});
+      txt('$' + FXD.pos[i].v, 730, y + 56, {f: 'BC', w: 500, size: 42, ls: 1, c: '#f8f3e9', a: v, align: 'right'});
+    }
+    const sk = st.sum ?? 0;
+    if (sk > 0) { g.fillStyle = 'rgba(248,243,233,.6)'; g.fillRect(48, 488, 682 * eout(Math.min(1, sk * 1.6)), 2); }
+    if (st.total !== undefined && st.ta > 0) {
+      txt('SUM OF SHOWN POSITIONS', 48, 552, {size: 16, ls: 3, c: 'rgba(240,236,255,.65)', a: st.ta});
+      txt(st.total, 730, 560, {f: 'BC', w: 500, size: 50, ls: 2, c: st.final ? '#ffffff' : 'rgba(255,255,255,.85)', a: st.ta, align: 'right'});
+    }
+  });
+}
+const FPOS = {x: 1060, y: 150, w: 780, h: 600};
+function fichaState(t) {
+  const rows = [1, ...E.pc3.map(x => eout(seg(t, x + .1, x + .45)))];
+  const steps = [E.sum3[0], E.sum3[0] + .32, E.sum3[0] + .67, E.sum3[0] + 1.02], part = [240, 360, 450, 500];
+  let n = -1; steps.forEach((s, i) => { if (t >= s) n = i; });
+  const hl = steps.map((s, i) => Math.exp(-Math.pow((t - s - .12) / .2, 2)));
+  return {rows, hl, sum: seg(t, E.sum3[0] - .1, E.sum3[0] + .5), total: n < 0 ? undefined : (n === 3 ? '$500 TRACKED' : '$' + part[n]), final: n === 3, ta: n < 0 ? 0 : 1};
+}
+
+// ---------------------------------------------------------------- cena 3 · em quadro, três-quartos: as peças entram e a soma chega a $500 TRACKED
+const ROW3 = [[1290, 1386], [1404, 1452], [1470, 1506], [1524, 1544]];
+function piece3G(t, i) {
+  const c = CAM3;
+  if (i === 0) { const k = eio(seg(t, E.pc3[0] - .1, E.pc3[2] + .3)); const uc = lerp(1417, (ROW3[0][0] + ROW3[0][1]) / 2, k); return pieceTable(c, 0, uc); }
+  const k = eio(seg(t, E.pc3[i - 1] - .35, E.pc3[i - 1] + .15)), uc = lerp(2050, (ROW3[i][0] + ROW3[i][1]) / 2, k);
+  const G = pieceTable(c, i, uc), lift = Math.sin(Math.PI * k) * 30; G.yt -= lift; G.yb -= lift; G.byt -= lift;
+  G.a = seg(t, E.pc3[i - 1] - .35, E.pc3[i - 1] - .2); return G;
+}
+function scene3(t, o = {}) {
+  wall(t, {panel: false, discX: 1460});
+  const mk3 = eio(seg(t, E.m3[0], E.m3[1]));
+  const mo = {s: 1.15, ax: 259, ay: 142, sx: 560 - 70 * (1 - mk3), sy: 300, a: mk3, rim: .3, rimc: '#fff1dc'};
+  drawMandy(SHOTS[1], t, mo);
+  desk(CAM3); tableEdge(CAM3);
+  if (o.pieces !== false) for (let i = 0; i < 4; i++) { const G = piece3G(t, i); block(i, G, G.a ?? 1); }
+  garland(SHOTS[1], mo, t, mk3, .00022, .0009);
+  if (o.ficha !== false && t < E.ficha2[1]) fichaFold(t);
+  else if (o.ficha !== false) {
+    drawFicha(fichaState(t));
+    X.save(); X.shadowColor = 'rgba(60,40,40,.32)'; X.shadowBlur = 22; X.shadowOffsetX = 9; X.shadowOffsetY = 12;
+    X.drawImage(FICHA, FPOS.x, FPOS.y); X.restore();
+  }
+}
+// transição mapa → ficha: a câmera gira 25° e se aproxima; a ficha abre por uma dobra e estabiliza de frente
+function fichaFold(t) {
+  const k = seg(t, E.ficha2[0], E.ficha2[1]); if (k <= 0) return;
+  const op = eio(seg(k, .1, .75)), mv = eio(seg(k, .25, 1)), rot = lerp(25, 0, mv) * Math.PI / 180, s = lerp(.34, 1, eio(seg(k, 0, .85)));
+  const cx = lerp(960, FPOS.x + 390, mv), cy = lerp(560, FPOS.y + 300, mv);
+  drawFicha(fichaState(t));
+  const half = mk2();
+  X.save(); X.translate(cx, cy); X.rotate(rot); X.scale(s, s); X.translate(-390, -300);
+  X.shadowColor = 'rgba(60,40,40,.3)'; X.shadowBlur = 20; X.shadowOffsetX = 8; X.shadowOffsetY = 12;
+  // metade direita fixa; a esquerda gira na dobra central (capa → miolo)
+  X.drawImage(FICHA, 390, 0, 390, 600, 390, 0, 390, 600);
+  X.shadowColor = 'transparent';
+  const ps = lerp(180, 0, op) * Math.PI / 180, ox = 390 - 390 * Math.cos(ps), oz = -390 * Math.sin(ps);
+  const F = 1800, pj = (x, y, z) => { const q = F / (F + z); return [390 + (x - 390) * q, 300 + (y - 300) * q]; };
+  const P00 = pj(ox, 0, oz), P01 = pj(ox, 600, oz), P10 = pj(390, 0, 0), P11 = pj(390, 600, 0);
+  if (ox < 389.5) { half.getContext('2d').clearRect(0, 0, 390, 600); half.getContext('2d').drawImage(FICHA, 0, 0, 390, 600, 0, 0, 390, 600); quadC(half, P00, P10, P01, P11, 30, 1); }
+  else { quadC(COVER, P10, P00, P11, P01, 30, 1); }
+  poly([P00, P10, P11, P01], 'rgba(20,10,40,1)', .25 * Math.abs(Math.cos(ps)));
+  X.restore();
+}
+let HALF = null, COVER;
+function mk2() { if (!HALF) HALF = mk(390, 600); return HALF; }
+
+// ---------------------------------------------------------------- cenas 4 e 5 · barra de 100%, conta e cartão de Asset A
+const BAR = {x0: 360, w: 1200, yt: 450, yb: 580, th: 18};
+function barX(i, fit) {   // posição de cada segmento; antes do encaixe há folgas de 40 px
+  const ws = FXD.pos.map(p => BAR.w * p.p / 100); let x = BAR.x0; const xs = [];
+  for (let j = 0; j < 4; j++) { xs.push(x); x += ws[j]; }
+  const gap = [-60, -20, 20, 60][i] * (1 - fit);
+  return [xs[i] + gap, xs[i] + ws[i] + gap];
+}
+function barG(i, fit, lift = 0) { const [x0, x1] = barX(i, fit); return {x0, x1, yt: BAR.yt - lift, yb: BAR.yb - lift, bx0: x0, bx1: x1, byt: BAR.yt - BAR.th - lift}; }
+function board(a = 1) {
+  X.fillStyle = C.wall; X.fillRect(0, 0, W, H);
+  let g = X.createRadialGradient(700, 200, 60, 900, 500, 1500); g.addColorStop(0, 'rgba(255,251,242,.9)'); g.addColorStop(1, 'rgba(160,140,110,.28)');
+  X.fillStyle = g; X.fillRect(0, 0, W, H);
+  X.save(); X.globalAlpha = .55; X.globalCompositeOperation = 'multiply'; X.drawImage(GRAIN, 0, 0, W, H); X.restore();
+  X.save(); X.globalAlpha = a; X.shadowColor = 'rgba(70,50,40,.26)'; X.shadowBlur = 18; X.shadowOffsetX = 8; X.shadowOffsetY = 10;
+  X.fillStyle = C.paper; rrect(230, 236, 1460, 690, 8); X.fill(); X.restore();
+}
+function chip(x, y, w, h, a, glow = 0) {
+  if (a <= 0) return;
+  X.save(); X.globalAlpha = a; X.shadowColor = 'rgba(60,40,40,.3)'; X.shadowBlur = 14; X.shadowOffsetX = 6; X.shadowOffsetY = 8;
+  X.fillStyle = C.ind; rrect(x, y, w, h, 12); X.fill(); X.restore();
+  if (glow > 0) { X.save(); X.globalAlpha = a * glow; X.strokeStyle = C.lime; X.lineWidth = 5; rrect(x - 5, y - 5, w + 10, h + 10, 16); X.stroke(); X.restore(); }
+  const s = h / 74;
+  txt('$500 TRACKED', x + w / 2, y + 50 * s, {f: 'BC', w: 500, size: 42 * s, ls: 2 * s, c: '#f8f3e9', a, align: 'center'});
+}
+const CHIP = {x: 1480, y: 118, w: 340, h: 74};
+function barScene(t, o = {}) {
+  const fits = E.fit4.map(x => eio(seg(t, x - .3, x + .05)));
+  const sel = o.sel ?? 0;
+  for (let i = 0; i < 4; i++) block(i, o.G ? o.G[i] : barG(i, fits[i]), 1, {sel: i === 0 ? sel : 0, sh: .8});
+  const la = o.labels ?? 1; if (la <= 0) return;
+  // régua comum 0–100% sob a barra
+  const ra = la * seg(t, E.fit4[3] - .2, E.fit4[3] + .3);
+  if (ra > 0) {
+    X.save(); X.globalAlpha = ra; X.strokeStyle = C.ind; X.lineWidth = 2; X.beginPath(); X.moveTo(BAR.x0, 612); X.lineTo(BAR.x0 + BAR.w, 612); X.stroke();
+    for (let q = 0; q <= 4; q++) { const x = BAR.x0 + BAR.w * q / 4; X.beginPath(); X.moveTo(x, 604); X.lineTo(x, 622); X.stroke(); }
+    X.restore();
+    for (let q = 0; q <= 4; q++) txt(q * 25 + '%', BAR.x0 + BAR.w * q / 4, 652, {size: 21, ls: 1, c: 'rgba(43,46,126,.72)', a: ra, align: 'center'});
+    for (let i = 0; i < 4; i++) { const [x0, x1] = barX(i, 1); txt('ASSET ' + LETTER[i], (x0 + x1) / 2, 706, {f: 'BC', w: 500, size: 28, ls: 2, c: i === 0 ? '#c9513f' : C.ind, a: ra, align: 'center'}); }
+  }
+  // valores dentro dos segmentos e percentuais acima
+  for (let i = 0; i < 4; i++) {
+    const [x0, x1] = barX(i, fits[i]), cx = (x0 + x1) / 2, va = la * seg(t, E.fit4[i], E.fit4[i] + .25);
+    txt('$' + FXD.pos[i].v, cx, 533, {f: 'BC', w: 500, size: i === 3 ? 36 : 46, ls: 1, c: i === 3 ? C.ink : '#f8f3e9', a: va * (o.vals ?? 1), align: 'center'});
+    const pt = i === 0 ? E.pctA : E.pcts[i - 1], pa = la * eout(seg(t, pt, pt + .3)) * (o.pcts ?? 1);
+    txt(FXD.pos[i].p + '%', cx, 412, {f: 'BC', w: 500, size: i === 0 ? 76 : 48, ls: 1, c: i === 0 ? '#c9513f' : C.ind, a: pa, align: 'center', mask: seg(t, pt, pt + .3)});
+  }
+  // conta, sem mover a barra
+  const ea = la * seg(t, E.eq4, E.eq4 + .35) * (o.eq ?? 1);
+  if (ea > 0) {
+    const y = 840, parts = [['240', '#c9513f'], [' / ', C.ind], ['500', C.ink], [' = ', C.ind], ['48%', '#c9513f']], sz = 84;
+    const ws = parts.map(p => measure(p[0], {f: 'BC', w: 500, size: sz, ls: 1})), tw = ws.reduce((a, b) => a + b, 0);
+    let x = 960 - tw / 2;
+    parts.forEach((p, i) => { txt(p[0], x, y, {f: 'BC', w: 500, size: sz, ls: 1, c: p[1], a: ea, mask: seg(t, E.eq4 + i * .06, E.eq4 + .35 + i * .06)}); if (i === 2) DEN = [x, x + ws[i]]; x += ws[i]; });
+    const dk = seg(t, E.den4[0], E.den4[0] + .4) * (1 - seg(t, E.den4[1], E.den4[1] + .5));
+    if (dk > 0) { X.save(); X.globalAlpha = ea * dk; X.fillStyle = C.lime; X.fillRect(DEN[0], y + 16, (DEN[1] - DEN[0]) * eout(dk), 9); X.restore();
+      txt('TRACKED TOTAL', (DEN[0] + DEN[1]) / 2, y + 60, {f: 'BC', w: 500, size: 26, ls: 4, c: C.ind, a: ea * dk, align: 'center'}); }
+  }
+}
+let DEN = [0, 0];
+function scene4(t) {
+  const k = eio(seg(t, E.shot4[0], E.shot4[1]));
+  if (t < E.shot4[1]) {
+    // passagem de plano: a cena 3 recua e as peças viram os segmentos da barra (com folgas)
+    X.drawImage(layer(() => scene3(t, {ficha: false, pieces: false})), 0, 0);
+    X.save(); X.globalAlpha = k; X.drawImage(layer(() => board(1)), 0, 0); X.restore();
+    const G = [0, 1, 2, 3].map(i => lerpG(piece3G(E.shot4[0], i), barG(i, 0), k));
+    for (let i = 0; i < 4; i++) block(i, G[i], 1, {sh: .8});
+    // ficha some; o total vai para o canto
+    drawFicha(fichaState(t));
+    X.save(); X.globalAlpha = 1 - eio(seg(t, E.shot4[0], E.shot4[0] + .5)); X.drawImage(FICHA, FPOS.x, FPOS.y); X.restore();
+    const from = {x: FPOS.x + 400, y: FPOS.y + 512, w: 340, h: 66};
+    chip(lerp(from.x, CHIP.x, k), lerp(from.y, CHIP.y, k), lerp(from.w, CHIP.w, k), lerp(from.h, CHIP.h, k), seg(t, E.shot4[0] + .1, E.shot4[0] + .3));
+    return;
+  }
+  board(1);
+  barScene(t);
+  chip(CHIP.x, CHIP.y, CHIP.w, CHIP.h, 1, seg(t, E.den4[0], E.den4[0] + .4) * (1 - seg(t, E.den4[1], E.den4[1] + .5)));
+}
+function scene5(t, o = {}) {
+  board(1);
+  const sel = eout(seg(t, E.sel5, E.sel5 + .3)) * (1 - seg(t, E.close5[1], E.close5[1] + .3));
+  barScene(t, {sel, eq: 1 - seg(t, 35.0, 35.5)});
+  chip(CHIP.x, CHIP.y, CHIP.w, CHIP.h, 1);
+  // cursor verde-lima até a fatia coral
+  const ck = eio(seg(t, E.cur5[0], E.cur5[1])), [ax0, ax1] = barX(0, 1);
+  const cx = lerp(1260, (ax0 + ax1) / 2 + 30, ck), cy = lerp(920, 520, ck);
+  const ca = seg(t, E.cur5[0], E.cur5[0] + .25) * (1 - seg(t, E.open5[1], E.open5[1] + .3));
+  cursorL(cx, cy, ca, Math.exp(-Math.pow((t - E.sel5) / .08, 2)));
+  tap(cx, cy, t, E.sel5, {c: C.lime});
+  // cartão de Asset A abre pela dobra na borda de cima do segmento e fecha pelo mesmo caminho
+  const op = eio(seg(t, E.open5[0], E.open5[1])) * (1 - eio(seg(t, E.close5[0], E.close5[1])));
+  if (op > 0) {
+    const ph = op * Math.PI / 2, x0 = ax0 + 8, x1 = ax0 + 568, hy = BAR.yt - BAR.th, hc = 300;
+    const T0 = p3(x0, hy - hc * Math.sin(ph), hc * Math.cos(ph)), T1 = p3(x1, hy - hc * Math.sin(ph), hc * Math.cos(ph)), B0 = p3(x0, hy, 0), B1 = p3(x1, hy, 0);
+    X.save(); X.globalAlpha = .5 * op; X.filter = 'blur(10px)'; X.fillStyle = 'rgba(70,50,40,.5)'; X.fillRect(B0[0] + 14, T0[1] + 18, B1[0] - B0[0], B0[1] - T0[1] - 10); X.restore();
+    quadR(CARD5, T0, T1, B0, B1, 30, 1);
+    poly([T0, T1, B1, B0], 'rgba(30,20,50,1)', .22 * (1 - op));
+  }
+}
+
+// ---------------------------------------------------------------- cena 6 · em quadro, de frente: as peças se alinham ao fundo e perdem o foco
+const SHELF = {x: 1236, y: 610, k: .96, h: 62, gap: 10};
+function shelf(t) {
+  const blur = 7 * eio(seg(t, E.blur6[0], E.blur6[1]));
+  X.save(); if (blur > .3) X.filter = `blur(${blur}px)`;
+  X.save(); X.shadowColor = 'rgba(70,50,40,.3)'; X.shadowBlur = 12; X.shadowOffsetY = 8; X.fillStyle = C.paper; X.fillRect(1190, SHELF.y, 640, 18); X.restore();
+  let x = SHELF.x;
+  for (let i = 0; i < 4; i++) {
+    const w = FXD.pos[i].v * SHELF.k, k = eio(seg(t, E.line6[i] - .4, E.line6[i])), xi = lerp(x + 760, x, k);
+    block(i, {x0: xi, x1: xi + w, yt: SHELF.y - SHELF.h, yb: SHELF.y, bx0: xi, bx1: xi + w, byt: SHELF.y - SHELF.h - 10}, seg(t, E.line6[i] - .4, E.line6[i] - .3), {sh: .6});
+    x += w + SHELF.gap;
+  }
+  X.restore();
+}
+function cam6(t) {
+  const k = eio(seg(t, E.m6[0], E.m6[1]));
+  return {phi: lerp(58, 14, k), L: [lerp(NODES.A.u + 120, 1600, k), lerp(NODES.A.v - 60, 600, k)], r: lerp(1000, 1500, k), vFar: lerp(0, 1300, eio(seg(k, .3, 1)))};
+}
+function scene6(t) {
+  const c = cam6(t), k = seg(t, E.m6[0], E.m6[1]);
+  const off = Math.min(0, edgeY(c) - edgeY(CAM1)) * 1.05;
+  wall(t, {dy: off, panel: false, discX: 330});
+  if (k > .3) { X.save(); X.translate(0, off); shelf(t); X.restore(); }
+  const ma = seg(k, .35, .75);
+  const mo = {s: 1.1, ax: 256.5, ay: 137.5, sx: 960, sy: 236 + off, a: ma, rim: .3, rimc: '#fff1dc'};
+  drawMandy(SHOTS[2], t, mo);
+  desk(c); tableEdge(c, k);
+  if (k < 1) ringOn(c, NODES.A, 1, 1 - seg(k, 0, .5));
+  const lift = -off * 1.35 + 900 * eio(seg(t, E.v6end + .25, E.v6end + 1.6));
+  garland(SHOTS[2], mo, t, ma, .0002, .0002, lift);
+}
+function lockupPaper(t) {
+  const k = eio(seg(t, E.sheet6[0], E.sheet6[1])); if (k <= 0) return;
+  const x = lerp(W + 60, 0, k);
+  X.save(); X.shadowColor = 'rgba(60,40,30,.35)'; X.shadowBlur = 30; X.shadowOffsetX = -12;
+  X.fillStyle = C.cream; X.fillRect(x, 0, W + 80, H); X.restore();
+  X.save(); X.globalAlpha = .55; X.globalCompositeOperation = 'multiply'; X.drawImage(GRAIN, x, 0, W, H); X.restore();
+  const g = X.createLinearGradient(x, 0, x + 140, 0); g.addColorStop(0, 'rgba(255,255,255,.35)'); g.addColorStop(1, 'rgba(255,255,255,0)'); X.fillStyle = g; X.fillRect(x, 0, 140, H);
+  const la = eout(seg(t, E.lockup[0], E.lockup[1])); if (la <= 0) return;
+  txt('NEXORA', W / 2 + 22, 560, {f: 'BC', w: 300, size: 128, ls: 44, c: C.ind, align: 'center', a: la, mask: seg(t, E.lockup[0], E.lockup[1] + .2)});
+  txt('AI WALLET INTELLIGENCE', W / 2 + 6, 618, {size: 18, ls: 9, c: 'rgba(43,46,126,.75)', align: 'center', a: seg(t, E.lockup[0] + .35, E.lockup[1] + .3)});
+  const lw = 64 * eout(seg(t, E.lockup[0] + .5, E.lockup[1] + .6)); X.fillStyle = C.lime; X.fillRect(W / 2 - lw / 2, 650, lw, 4);
+}
+
+// ---------------------------------------------------------------- montagem
+function R(t) {
+  X.setTransform(1, 0, 0, 1, 0, 0); X.globalAlpha = 1; X.filter = 'none'; X.globalCompositeOperation = 'source-over';
+  OCC = [];
+  if (t < E.tilt[1]) scene1(t);
+  else if (t < E.roll2[0]) scene2(t);
+  else if (t < E.m3[1]) {
+    // a câmera gira 25° e se aproxima de Wallet A; a cena 3 entra por trás; a ficha abre por cima
+    const z = eio(seg(t, E.roll2[0], E.roll2[1])), c = cam2(t);
+    if (t >= E.m3[0]) scene3(t, {ficha: false}); else { X.fillStyle = C.wall; X.fillRect(0, 0, W, H); }
+    const m = layer(() => { const wp = proj3(c, NODES.W.u, NODES.W.v); X.translate(wp[0], wp[1]); X.rotate(25 * z * Math.PI / 180); X.translate(-wp[0], -wp[1]); mapScene(t, c, {card: true}); thumb(t, c); });
+    X.save(); X.globalAlpha = 1 - eio(seg(t, E.m3[0] - .1, E.m3[1])); X.drawImage(m, 0, 0); X.restore();
+    fichaFold(t);
+  }
+  else if (t < E.shot4[0]) scene3(t);
+  else if (t < 35.0) scene4(t);
+  else if (t < E.map5[0]) scene5(t);
+  else if (t < E.m6[0]) {
+    // fecha a dobra e volta ao mapa, com Asset A em foco
+    const k = eio(seg(t, E.map5[0], E.map5[0] + .9)), c = {phi: 58, L: [NODES.A.u + 120, NODES.A.v - 60], r: lerp(1150, 1000, eio(seg(t, E.map5[0], E.m6[0]))), vFar: 0};
+    mapScene(t, c, {card: false, link: 0, ringW: 0, keepA: true, ringA: 0, objs: false});
+    ringOn(c, NODES.A, seg(t, E.map5[0] + .5, E.map5[0] + 1.0));
+    X.save(); X.globalAlpha = 1 - k; X.drawImage(layer(() => scene5(t)), 0, 0); X.restore();
+  }
+  else if (t < E.sheet6[1] + .05) scene6(t);
+  if (t >= E.sheet6[0]) lockupPaper(t);
+  // grão de papel em tudo
+  X.save(); X.globalAlpha = .35; X.globalCompositeOperation = 'multiply'; X.drawImage(GRAIN, 0, 0, W, H); X.restore();
+  hud(t);
+  captionsL(t);
+}
+
+async function init() {
+  await loadCommon();
+  FXD = TL.fx; MOUTH = await (await fetch('../common/mouth.json')).json();
+  makeGrain(); makeMap(); makeCards();
+  TENT = cardTex(300, 174, (g, w, h) => { paperRect(g, 0, 0, w, h, 8, C.paper); txt('$240', w / 2, 122, {f: 'BC', w: 500, size: 104, ls: 1, c: C.ind, align: 'center'}); g.fillStyle = C.coral; g.fillRect(0, h - 12, w, 12); });
+  COVER = cardTex(390, 600, (g, w, h) => { paperRect(g, 0, 0, w, h, 16, shade(C.ind, -.12)); txt('WALLET A', w / 2, 300, {f: 'BC', w: 500, size: 46, ls: 6, c: '#f8f3e9', align: 'center'}); g.fillStyle = C.lime; g.fillRect(w / 2 - 24, 324, 48, 4); });
+  return TL.duration;
+}
+</script>
+</body></html>

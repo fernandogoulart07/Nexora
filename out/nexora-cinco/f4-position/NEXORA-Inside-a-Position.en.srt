@@ -1,0 +1,33 @@
+1
+00:00:00,670 --> 00:00:04,422
+This position is worth $240.
+
+2
+00:00:04,483 --> 00:00:06,690
+How much of the tracked wallet is that?
+
+3
+00:00:07,720 --> 00:00:12,610
+Open Asset A, then follow
+the holding link to Wallet A.
+
+4
+00:00:15,820 --> 00:00:20,323
+The four positions shown here
+add up to $500.
+
+5
+00:00:24,920 --> 00:00:29,977
+The first position makes up 48%
+of that tracked value.
+
+6
+00:00:35,720 --> 00:00:41,626
+Select the coral slice to open the position
+that contributes most to this view.
+
+7
+00:00:45,820 --> 00:00:50,700
+Open a wallet to see how each
+position fits into the portfolio.
+
