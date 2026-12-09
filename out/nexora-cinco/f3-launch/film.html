@@ -560,6 +560,15 @@ function scene6(t) {
 }
 
 // ============================================================================================
+// legendas em caixa escura translúcida (papel branco e moletom por trás)
+function captionsL(t) {
+  const c = TL.cues.find(c => t >= c.s - .12 && t <= c.e + .12); if (!c) return;
+  const a = Math.min(seg(t, c.s - .12, c.s + .06), 1 - seg(t, c.e - .02, c.e + .12));
+  const lines = c.text.split('\n'), size = 38, lh = 50, yb = H - 72;
+  const wmax = Math.max(...lines.map(l => measure(l, {f: 'BC', w: 400, size, ls: .6})));
+  X.save(); X.globalAlpha = a * .66; rrect(W / 2 - wmax / 2 - 26, yb - (lines.length - 1) * lh - 44, wmax + 52, (lines.length - 1) * lh + 64, 14); X.fillStyle = 'rgb(5,9,26)'; X.fill(); X.restore();
+  lines.forEach((ln, i) => txt(ln, W / 2, yb - (lines.length - 1 - i) * lh, {f: 'BC', w: 400, size, ls: .6, align: 'center', c: '#f4f6ff', a}));
+}
 function R(t) {
   X.setTransform(1, 0, 0, 1, 0, 0); X.globalAlpha = 1; X.filter = 'none'; X.globalCompositeOperation = 'source-over';
   OCC = [];
@@ -575,7 +584,7 @@ function R(t) {
   else if (t < 43.0) scene45(t);
   else scene6(t);
   hud(t);
-  captions(t);
+  captionsL(t);
 }
 
 async function init() {
