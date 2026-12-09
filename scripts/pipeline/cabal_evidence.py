@@ -8,17 +8,33 @@
    e preço/FDV/liquidez pelo DexScreener.
 
 Saída: ../../data/nexora_cabal_evidence.json (o build_site.py gera a versão compacta do site).
-Uso (dentro de scripts/pipeline): python3 cabal_evidence.py
+Uso (dentro de scripts/pipeline): python3 cabal_evidence.py [--chain elysium|robinhood|base] [--finish]
+
+Multirrede (09/12/2026): Robinhood Chain (RPC oficial, até 10 milhões de blocos por consulta) e Base (publicnode, até
+50 mil blocos e 20 mil resultados por consulta) usam os grupos de data/nexora_cabals_<rede>.json e gravam
+data/nexora_cabal_evidence_<rede>.json. A Elysium continua com os nomes antigos.
 """
 import collections, json, os, sys, time, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 
 DATA = os.environ.get('NEXORA_DATA', '../../data')
-RPC = os.environ.get('ELYSIUM_RPC', 'https://rpc.elysium.kinetiq.xyz')
+CHAIN = sys.argv[sys.argv.index('--chain') + 1] if '--chain' in sys.argv else 'elysium'
+CFG = dict(
+    elysium=dict(rpc=os.environ.get('ELYSIUM_RPC', 'https://rpc.elysium.kinetiq.xyz'), chunk=1_000_000, dex='elysium',
+                 groups='nexora_cabals.json', out='nexora_cabal_evidence.json', raw='cabal_raw.json', back_days=0,
+                 src='Elysium RPC (eth_getLogs com blockTimestamp, eth_call) + DexScreener'),
+    robinhood=dict(rpc=os.environ.get('ROBINHOOD_RPC', 'https://rpc.mainnet.chain.robinhood.com'), chunk=10_000_000, dex='robinhood',
+                   groups='nexora_cabals_robinhood.json', out='nexora_cabal_evidence_robinhood.json', raw='cabal_raw_robinhood.json',
+                   back_days=0, src='Robinhood Chain RPC (eth_getLogs com blockTimestamp, eth_call) + DexScreener'),
+    base=dict(rpc=os.environ.get('BASE_RPC', 'https://base-rpc.publicnode.com'), chunk=50_000, dex='base',
+              groups='nexora_cabals_base.json', out='nexora_cabal_evidence_base.json', raw='cabal_raw_base.json',
+              back_days=45, src='Base RPC publicnode (eth_getLogs com blockTimestamp, eth_call) + DexScreener'),
+)[CHAIN]
+RPC = CFG['rpc']
 UA = {'content-type': 'application/json', 'user-agent': 'nexora-research/0.1'}
 T = '0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef'
 ZERO = '0x' + '0' * 64
-CHUNK = 1_000_000
+CHUNK = CFG['chunk']
 BATCH = 60          # endereços por consulta (filtro de tópico com lista)
 WORKERS = 3
 
@@ -51,7 +67,7 @@ def logs(flt, fb, tb):
             res += rpc('eth_getLogs', [dict(flt, fromBlock=hex(s), toBlock=hex(e))])
             s = e + 1
         except RuntimeError:
-            if step <= 2000:
+            if step <= 500:
                 raise
             step //= 4
     return res
@@ -100,16 +116,32 @@ def abi_str(h):
         return None
 
 
+def block_at(ts, head):
+    """primeiro bloco com hora >= ts (busca binária)"""
+    bt = lambda b: int(rpc('eth_getBlockByNumber', [hex(b), False])['timestamp'], 16)
+    lo, hi = 0, head
+    if bt(hi) < ts:
+        return head
+    while lo < hi:
+        mid = (lo + hi) // 2
+        if bt(mid) < ts:
+            lo = mid + 1
+        else:
+            hi = mid
+    return lo
+
+
 def main():
-    G = json.load(open(f'{DATA}/nexora_cabals.json'))['groups']
+    G = json.load(open(f'{DATA}/{CFG["groups"]}'))['groups']
     members = sorted({m['address'].lower() for g in G for m in g['members']})
     mset = set(members)
     pad = lambda a: '0x' + '0' * 24 + a[2:]
     head = int(rpc('eth_blockNumber', []), 16)
-    print('membros', len(members), '| bloco atual', f'{head:,}', flush=True)
+    start = block_at(time.time() - CFG['back_days'] * 86400, head) if CFG['back_days'] else 0
+    print(CHAIN, '| membros', len(members), '| bloco atual', f'{head:,}', '| a partir do bloco', f'{start:,}', flush=True)
 
     jobs = []
-    for s in range(0, head + 1, CHUNK):
+    for s in range(start, head + 1, CHUNK):
         e = min(head, s + CHUNK - 1)
         for i in range(0, len(members), BATCH):
             p = [pad(a) for a in members[i:i + BATCH]]
@@ -156,7 +188,7 @@ def main():
                 print(f'consultas {done[0]}/{len(jobs)} · pares carteira/token {len(agg):,} · transferências entre membros {len(edges)}', flush=True)
 
     raw = dict(head=head, agg={f'{w}|{t}': r for (w, t), r in agg.items()}, edges=list(edges.values()))
-    json.dump(raw, open('cabal_raw.json', 'w'), separators=(',', ':'))
+    json.dump(raw, open(CFG['raw'], 'w'), separators=(',', ':'))
     return finish(G, raw)
 
 
@@ -195,7 +227,7 @@ def finish(G, raw):
                      supply=str(int(s, 16)) if s and s != '0x' else '0', members=per_tok[t])
     # mercado (DexScreener, até 30 por chamada)
     for i in range(0, len(toks), 30):
-        url = 'https://api.dexscreener.com/tokens/v1/elysium/' + ','.join(toks[i:i + 30])
+        url = f'https://api.dexscreener.com/tokens/v1/{CFG["dex"]}/' + ','.join(toks[i:i + 30])
         ps = []
         for k in range(4):
             try:
@@ -249,14 +281,14 @@ def finish(G, raw):
         if r['fo']:
             o['fo'] = r['fo']; o['lo'] = r['lo']
         W[w][t] = o
-    json.dump(dict(generated_at=int(time.time()), head=head, source='Elysium RPC (eth_getLogs com blockTimestamp, eth_call) + DexScreener',
+    json.dump(dict(generated_at=int(time.time()), head=head, chain=CHAIN, source=CFG['src'],
                    note='fi/fo = [hora, bloco, logIndex, tx, contraparte, quantidade bruta]; si/so = soma bruta de entradas/saídas',
                    tokens=TK, wallets=W, edges=sorted(edges.values(), key=lambda e: (e['b'], e['tx']))),
-              open(f'{DATA}/nexora_cabal_evidence.json', 'w'), separators=(',', ':'))
+              open(f'{DATA}/{CFG["out"]}', 'w'), separators=(',', ':'))
     print('ok · carteiras', len(W), '· tokens', len(TK), '· transferências entre membros', len(edges), flush=True)
 
 
 if __name__ == '__main__':
     if '--finish' in sys.argv:   # refaz só a 2ª etapa a partir de cabal_raw.json
-        sys.exit(finish(json.load(open(f'{DATA}/nexora_cabals.json'))['groups'], json.load(open('cabal_raw.json'))))
+        sys.exit(finish(json.load(open(f'{DATA}/{CFG["groups"]}'))['groups'], json.load(open(CFG['raw']))))
     sys.exit(main())

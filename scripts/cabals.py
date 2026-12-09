@@ -59,11 +59,27 @@ def score(clues, n):
     return max(5, min(99, round(100 * (1 - math.exp(-raw / 6)))))
 
 
+# redes na ordem do projeto (Robinhood primeiro): código curto, grupos, evidências
+CHAINS = [('hood', 'nexora_cabals_robinhood.json', 'nexora_cabal_evidence_robinhood.json'),
+          ('base', 'nexora_cabals_base.json', 'nexora_cabal_evidence_base.json'),
+          ('ely', 'nexora_cabals.json', 'nexora_cabal_evidence.json')]
+
+
 def build_pack(data_dir):
-    G = json.load(open(os.path.join(data_dir, 'nexora_cabals.json')))
-    groups, snap = G['groups'], G.get('generated_at', '')
-    evp = os.path.join(data_dir, 'nexora_cabal_evidence.json')
-    EV = json.load(open(evp)) if os.path.exists(evp) else dict(tokens={}, wallets={}, edges=[], generated_at=0)
+    T, TI, C, meta = [], {}, [], {}
+    for code, gf, ef in CHAINS:
+        gp, evp = os.path.join(data_dir, gf), os.path.join(data_dir, ef)
+        if not os.path.exists(gp):
+            continue
+        G = json.load(open(gp))
+        EV = json.load(open(evp)) if os.path.exists(evp) else dict(tokens={}, wallets={}, edges=[], generated_at=0)
+        cs = _cases(G['groups'], EV, code, T, TI)
+        meta[code] = dict(snap=G.get('generated_at', ''), ev=EV.get('generated_at', 0), n=len(cs))
+        C += cs
+    return dict(v=2, ch=meta, T=T, C=C)
+
+
+def _cases(groups, EV, code, T, TI):
     TK, WL = EV['tokens'], EV['wallets']
     NW = max(1, len(WL))
     # contraparte que manda o token para 3+ membros diferentes = pool/roteador
@@ -82,16 +98,16 @@ def build_pack(data_dir):
     for w, d in WL.items():
         for t, r in d.items():
             first[t] = min(first.get(t, 1e12), r['fi'][0])
-    T, TI = [], {}
 
     def tix(t):
-        if t not in TI:
+        k = code + ':' + t
+        if k not in TI:
             v = TK.get(t, {})
             c = v.get('created_ts') or 0
-            TI[t] = len(T)
-            T.append([t, _sym(t, TK), int(c or first.get(t, 0)), 0 if c else 1, round(v.get('fdv') or 0),
+            TI[k] = len(T)
+            T.append([t, _sym(t, TK), int(c or v.get('pair_created') or first.get(t, 0)), 0 if c else 1, round(v.get('fdv') or 0),
                       round(v.get('liq') or 0), v.get('url') or ''])
-        return TI[t]
+        return TI[k]
 
     edges_by = collections.defaultdict(list)
     for e in EV['edges']:
@@ -192,11 +208,11 @@ def build_pack(data_dir):
         if L:
             clues.append(['link', 3 if len(L) >= 3 else 2, -1, sorted({x[0] for x in L} | {x[1] for x in L}), len(L), 0])
         clues.sort(key=lambda c: (-c[1] * W[c[0]], -len(c[3])))
-        C.append(dict(id=g.get('group_id') or g['principal'].get('cabal_id'), ty=[TYPE.get(x.strip(), x.strip()) for x in g['type'].split('+')],
+        C.append(dict(id=g.get('group_id') or g['principal'].get('cabal_id'), ch=code, ty=[TYPE.get(x.strip(), x.strip()) for x in g['type'].split('+')],
                       tk=', '.join(listed), n=g['size'], b=g['total_bought_usd'], r=g['total_realized_usd'], h=g['total_holding_usd'],
                       mm=g['median_multiple'], m=[[a[2:], m['points'], 1 if m['principal'] else 0] for a, m in zip(addrs, mem)],
                       L=[tix(t) for t in lanes], e=[x[:9] for x in E], l=L, c=clues, sc=score(clues, len(addrs)) if E else 0))
-    return dict(v=1, snap=snap, ev=EV.get('generated_at', 0), T=T, C=C)
+    return C
 
 
 def write_pack(pack):
@@ -230,6 +246,7 @@ CSS = MARK + r'''.mi.nxcab{color:rgba(222,212,255,.86)}.mi.nxcab .nw{margin-left
 .cb-prog{margin-top:16px;font:400 10px/1 var(--f2);letter-spacing:.24em;color:var(--dm)}.cb-prog i{display:block;height:2px;margin-top:8px;background:rgba(var(--v),.18)}.cb-prog b{display:block;height:100%;width:0;background:linear-gradient(90deg,#9c86ff,#f2cf86);transition:width .5s}
 .cb-hd{display:flex;justify-content:space-between;align-items:baseline;margin:18px 0 8px;font:500 14px/1 var(--f1);letter-spacing:.3em;color:#d9d1f7}.cb-hd .cnt{font:400 10px var(--f2);letter-spacing:.16em;color:var(--dm)}
 .cb-q{width:100%;height:34px;padding:0 10px;border:1px solid rgba(180,160,255,.25);background:rgba(8,6,18,.7);color:var(--ink);font:400 12px var(--f2);letter-spacing:.04em;outline:0}.cb-q:focus{border-color:rgba(214,202,255,.7);box-shadow:0 0 12px rgba(var(--v),.3)}
+.cb-chn{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;margin:12px 0 4px}.cb-chn button{display:flex;align-items:center;gap:7px;height:30px;padding:0 9px;border:1px solid rgba(180,160,255,.22);background:rgba(16,12,32,.5);color:var(--dm);font:500 11.5px/1 var(--f1);letter-spacing:.16em;text-align:left;transition:color .2s,border-color .2s,background .2s}.cb-chn button small{margin-left:auto;font:400 9.5px/1 var(--f2);letter-spacing:.08em;opacity:.8}.cb-chn button i,.cb-pill.ch i{width:7px;height:7px;border-radius:50%;flex:none;background:#cdb8ff;box-shadow:0 0 8px currentColor}.cb-chn .hood i,.cb-pill.ch.hood i{background:#c6f46a;color:#c6f46a}.cb-chn .base i,.cb-pill.ch.base i{background:#5b8cff;color:#5b8cff}.cb-chn .ely i,.cb-pill.ch.ely i{background:#a58bff;color:#a58bff}.cb-chn .all i{background:linear-gradient(90deg,#c6f46a,#5b8cff,#a58bff);color:#a58bff}.cb-chn button[aria-pressed=true]{color:#fff;border-color:rgba(214,202,255,.7);background:rgba(var(--v),.2)}.cb-chn button:hover{color:#fff;border-color:rgba(214,202,255,.55)}.cb-pill.ch{display:inline-flex;align-items:center;gap:7px;border-color:rgba(var(--g),.55);color:#f6e3b8}.cb-case .chb{font-style:normal;margin-right:7px;padding:1px 4px;border:1px solid currentColor;font-size:8.5px;letter-spacing:.12em}.cb-case .chb.hood{color:#c6f46a}.cb-case .chb.base{color:#7ea6ff}.cb-case .chb.ely{color:#b9a6ff}
 .cb-flt{display:flex;flex-wrap:wrap;gap:4px;margin:8px 0}.cb-flt button,.cb-tla button,.cb-tabs button{height:26px;padding:0 9px;border:1px solid rgba(180,160,255,.22);background:transparent;color:var(--dm);font:400 10px/1 var(--f2);letter-spacing:.14em;transition:color .2s,border-color .2s,background .2s}
 .cb-flt button[aria-pressed=true],.cb-tla button[aria-pressed=true],.cb-tabs button[aria-selected=true]{color:#fff;border-color:rgba(214,202,255,.7);background:rgba(var(--v),.18)}
 .cb-flt button:hover,.cb-tla button:hover,.cb-tabs button:hover{color:#fff;border-color:rgba(214,202,255,.55)}
@@ -308,12 +325,13 @@ CSS = MARK + r'''.mi.nxcab{color:rgba(222,212,255,.86)}.mi.nxcab .nw{margin-left
 @media (max-width:1180px){#nxcab{--cbr:clamp(280px,30vw,340px)}.cb-stats{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (max-width:860px){#nxcab{display:none;grid-template-columns:minmax(0,1fr);overflow-y:auto;overscroll-behavior:contain}.cab-on #nxcab{display:block}#nxcab::before,#nxcab::after{position:fixed}
 .cb-side{padding:14px 12px 6px;border-right:0;background:none}.cb-logo b{font-size:32px}.cb-logo i{font-size:17px}.cb-logo .sub{font-size:9px}.cb-back{margin-top:12px}.cab-on #topr{transition:opacity .25s}.cab-sc #topr{opacity:0;pointer-events:none}
-.cb-list{display:flex;gap:6px;overflow-x:auto;overflow-y:hidden;margin:0;padding:0 0 6px}.cb-case{flex:0 0 200px;margin:0}.cb-foot{display:none}
+.cb-list{display:flex;gap:6px;overflow-x:auto;overflow-y:hidden;margin:0;padding:0 0 6px}.cb-chn{grid-template-columns:repeat(4,max-content);overflow-x:auto}.cb-case{flex:0 0 200px;margin:0}.cb-foot{display:none}
 .cb-main{display:block;padding:6px 10px 24px}.cb-p{margin-bottom:12px}.cb-board{padding:14px 12px 12px}.cb-sus{margin-left:0;width:100%}.cb-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.cb-tl{max-height:62vh}.cb-sx.l{left:66px}.cb-tlh{flex-wrap:wrap}.cb-tlh .h{flex:1 1 100%}.cb-tab{max-height:none;overflow:visible}.cb-guide ol{grid-template-columns:minmax(0,1fr)}}'''
 
 
-JS = MARK + r'''const NXCB={u:"__URL__",d:null,p:null,cur:-1,sel:-1,hl:-1,tab:"clues",f:"all",q:"",links:1,el:null,st:{v:{},n:{},p:{},g:0,last:""},rows:null,lab:null,dt:null};
-const NXCS={en:{mod:"NEXORA CABALS",load:"Loading module",dec:"Decrypting case files",ret:"Returning",sub:"WALLETS THAT MOVE TOGETHER · DETECTIVE MODE",back:"‹ NEXORA",files:"CASE FILES",q:"Search case, token or 0x…",all:"ALL",open:"OPEN",suspect:"SUSPECT",unsure:"INCONCLUSIVE",cleared:"CLEARED",
+JS = MARK + r'''const NXCH={hood:{n:"ROBINHOOD",s:"HOOD",tx:"https://robinhoodchain.blockscout.com/tx/",ad:"https://robinhoodchain.blockscout.com/address/"},base:{n:"BASE",s:"BASE",tx:"https://basescan.org/tx/",ad:"https://basescan.org/address/"},ely:{n:"ELYSIUM",s:"ELY",tx:"https://elysium.kinetiq.xyz/explorer/tx/",ad:"https://elysium.kinetiq.xyz/explorer/address/"}};
+const NXCB={u:"__URL__",d:null,p:null,cur:-1,sel:-1,hl:-1,tab:"clues",f:"all",ch:"all",q:"",links:1,el:null,st:{v:{},n:{},p:{},g:0,last:""},rows:null,lab:null,dt:null};
+const NXCS={en:{mod:"NEXORA CABALS",load:"Loading module",dec:"Decrypting case files",ret:"Returning",sub:"WALLETS THAT MOVE TOGETHER · DETECTIVE MODE",back:"‹ NEXORA",files:"CASE FILES",q:"Search case, token or 0x…",all:"ALL",allch:"ALL CHAINS",trade:"PUBLIC TRADE",open:"OPEN",suspect:"SUSPECT",unsure:"INCONCLUSIVE",cleared:"CLEARED",
 prog:(a,b)=>`CASES REVIEWED ${a} / ${b}`,cases:n=>`${n} CASES`,wal:"WALLETS",tok:"TOKENS",bought:"BOUGHT",held:"STILL HELD",real:"REALIZED",med:"MEDIAN MULTIPLE",prin:"PRINCIPAL",sus:"SUSPICION",
 ty_sync:"SYNCHRONIZED ENTRY",ty_same:"SAME PATTERN",ty_multi:"MULTI-TOKEN",ty_bundle:"BUNDLE",sh_sync:"SYNC",sh_same:"PATTERN",sh_multi:"MULTI",sh_bundle:"BUNDLE",
 tl:"ENTRY TIMELINE · TIME AFTER LAUNCH · LOG SCALE",links:"LINKS",replay:"REPLAY",l_e:"FIRST ENTRY",l_g:"IN 2+ TOKENS",l_b:"SAME BLOCK",l_f:"RECEIVED FROM THE GROUP",l_w:"SYNC WINDOW",win:"SYNC",pre:"PRE",aftent:"AFTER ENTRY",lanes:"SCROLL FOR MORE TOKENS",ax:"WALLET",
@@ -326,11 +344,11 @@ tip1:"Tip: tap a wallet row to open its records. Gold dots are wallets that ente
 pick:"Select a wallet in the timeline.",first:"FIRST ENTRY",after:"AFTER LAUNCH",size:"SIZE",ofs:"OF SUPPLY",sale:"FIRST SALE",nosale:"NOT SOLD",src:"SOURCE",
 pool:"POOL",from:w=>`FROM ${w}`,other:"OTHER WALLET",mint:"MINTED",tx:"TX ↗",exp:"EXPLORER ↗",debank:"DEBANK ↗",copy:"COPY",copied:"COPIED",pin:"MARK AS SUSPECT",pinned:"MARKED",none:"No entry found in this token.",
 pts:"POINTS",inn:(a,b)=>`IN ${a} OF ${b} TOKENS`,trs:"TRANSFERS INSIDE THE GROUP",sent:"SENT",recv:"RECEIVED",yv:"YOUR VERDICT",notes:"CASE NOTES",nph:"Write what you found…",pins:"MARKED WALLETS",saved:"Saved in this browser only.",nopins:"No wallet marked in this case.",
-foot:d=>`Real Elysium wallets from the NEXORA scan · groups from the ${d} snapshot · timing from on-chain records · a group is a lead, not proof.`,
+foot:d=>`Real wallets from the NEXORA scan · snapshots: ${d} · timing from on-chain records · a group is a lead, not proof.`,
 g_t:"DETECTIVE MODE",g_p:"Each case is a group of wallets that NEXORA kept off the main ranking. Your job: decide if they really move together.",
 g1:["1 · PICK A CASE","Case files on the left, ranked by NEXORA."],g2:["2 · READ THE TIMELINE","One lane per token. Same row = same wallet. Gold band = the tightest entry window."],
 g3:["3 · FOLLOW THE CLUES","Same second, same block, same size, transfers inside the group."],g4:["4 · GIVE YOUR VERDICT","Suspect, inconclusive or cleared. Notes stay in your browser."],go:"START INVESTIGATING"},
-pt:{mod:"NEXORA CABALS",load:"Carregando módulo",dec:"Abrindo os arquivos dos casos",ret:"Voltando",sub:"CARTEIRAS QUE SE MOVEM JUNTAS · MODO DETETIVE",back:"‹ NEXORA",files:"ARQUIVOS DE CASOS",q:"Buscar caso, token ou 0x…",all:"TODOS",open:"ABERTOS",suspect:"SUSPEITO",unsure:"INCONCLUSIVO",cleared:"LIBERADO",
+pt:{mod:"NEXORA CABALS",load:"Carregando módulo",dec:"Abrindo os arquivos dos casos",ret:"Voltando",sub:"CARTEIRAS QUE SE MOVEM JUNTAS · MODO DETETIVE",back:"‹ NEXORA",files:"ARQUIVOS DE CASOS",q:"Buscar caso, token ou 0x…",all:"TODOS",allch:"TODAS AS REDES",trade:"TRADE PÚBLICO",open:"ABERTOS",suspect:"SUSPEITO",unsure:"INCONCLUSIVO",cleared:"LIBERADO",
 prog:(a,b)=>`CASOS REVISADOS ${a} / ${b}`,cases:n=>`${n} CASOS`,wal:"CARTEIRAS",tok:"TOKENS",bought:"COMPRADO",held:"EM CARTEIRA",real:"REALIZADO",med:"MÚLTIPLO MEDIANO",prin:"PRINCIPAL",sus:"SUSPEITA",
 ty_sync:"ENTRADA SINCRONIZADA",ty_same:"MESMO PADRÃO",ty_multi:"VÁRIOS TOKENS",ty_bundle:"BUNDLE",sh_sync:"SINCRONIA",sh_same:"PADRÃO",sh_multi:"MULTI",sh_bundle:"BUNDLE",
 tl:"ENTRADAS · TEMPO APÓS O LANÇAMENTO · ESCALA LOG",links:"LIGAÇÕES",replay:"REPETIR",l_e:"PRIMEIRA ENTRADA",l_g:"EM 2+ TOKENS",l_b:"MESMO BLOCO",l_f:"RECEBEU DO GRUPO",l_w:"JANELA SINCRONIZADA",win:"SINCRONIA",pre:"PRÉ",aftent:"DEPOIS DA ENTRADA",lanes:"ROLE PARA VER MAIS TOKENS",ax:"CARTEIRA",
@@ -343,7 +361,7 @@ tip1:"Dica: toque na linha de uma carteira para abrir os registros. Pontos doura
 pick:"Selecione uma carteira na linha do tempo.",first:"PRIMEIRA ENTRADA",after:"APÓS O LANÇAMENTO",size:"TAMANHO",ofs:"DA OFERTA",sale:"PRIMEIRA VENDA",nosale:"SEM VENDA",src:"ORIGEM",
 pool:"POOL",from:w=>`DE ${w}`,other:"OUTRA CARTEIRA",mint:"CUNHADO",tx:"TX ↗",exp:"EXPLORADOR ↗",debank:"DEBANK ↗",copy:"COPIAR",copied:"COPIADO",pin:"MARCAR COMO SUSPEITA",pinned:"MARCADA",none:"Nenhuma entrada neste token.",
 pts:"PONTOS",inn:(a,b)=>`EM ${a} DE ${b} TOKENS`,trs:"TRANSFERÊNCIAS DENTRO DO GRUPO",sent:"ENVIOU",recv:"RECEBEU",yv:"SEU VEREDITO",notes:"ANOTAÇÕES DO CASO",nph:"Escreva o que você encontrou…",pins:"CARTEIRAS MARCADAS",saved:"Salvo só neste navegador.",nopins:"Nenhuma carteira marcada neste caso.",
-foot:d=>`Carteiras reais da Elysium do scan da NEXORA · grupos do snapshot de ${d} · tempos tirados da blockchain · um grupo é uma pista, não uma prova.`,
+foot:d=>`Carteiras reais do scan da NEXORA · snapshots: ${d} · tempos tirados da blockchain · um grupo é uma pista, não uma prova.`,
 g_t:"MODO DETETIVE",g_p:"Cada caso é um grupo de carteiras que a NEXORA deixou fora do ranking principal. Sua missão: decidir se elas se movem juntas mesmo.",
 g1:["1 · ESCOLHA UM CASO","Os arquivos ficam à esquerda, na ordem da NEXORA."],g2:["2 · LEIA A LINHA DO TEMPO","Uma trilha por token. Mesma linha = mesma carteira. Faixa dourada = a janela de entrada mais apertada."],
 g3:["3 · SIGA AS PISTAS","Mesmo segundo, mesmo bloco, mesmo tamanho, transferências dentro do grupo."],g4:["4 · DÊ SEU VEREDITO","Suspeito, inconclusivo ou liberado. As anotações ficam no seu navegador."],go:"COMEÇAR A INVESTIGAR"}};
@@ -365,7 +383,7 @@ nxcbData().then(()=>setTimeout(()=>{nxcbMount();NXC.on=!0;document.documentEleme
 requestAnimationFrame(()=>NXCB.el.classList.add("in"));setTimeout(()=>nxcbHud(0),180);NXCB.st.g||setTimeout(()=>nxcbGuide(1),500)},Math.max(0,980-(performance.now()-t0)))).catch(()=>{nxcbHud(0);try{i("err");m("The Cabals module could not load. Check your connection and try again.")}catch(e){}})}
 function nxcbClose(){if(!NXC.on)return;try{i("rev")}catch(e){}nxcbHud(1,"NEXORA","");setTimeout(()=>{NXC.on=!1;NXCB.el.classList.remove("in");document.documentElement.classList.remove("cab-on","cab-sc");document.title=NXCB.title||document.title;nxcbTip();try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}setTimeout(()=>nxcbHud(0),160)},520)}
 function nxcbMount(){if(NXCB.el)return;const el=document.createElement("div");el.id="nxcab";el.dataset.noi18n=1;el.setAttribute("role","dialog");el.setAttribute("aria-modal","true");el.setAttribute("aria-label","NEXORA CABALS");
-el.innerHTML='<aside class="cb-side"><div class="cb-logo"><b>NEXORA</b><i>CABALS</i><span class="sub"></span></div><button class="cb-back" data-a="back"></button><div class="cb-prog"><span></span><i><b></b></i></div><div class="cb-hd"><span class="h"></span><span class="cnt"></span></div><input class="cb-q" type="search" autocomplete="off" spellcheck="false"><div class="cb-flt"></div><div class="cb-list"></div><p class="cb-foot"></p></aside>'+
+el.innerHTML='<aside class="cb-side"><div class="cb-logo"><b>NEXORA</b><i>CABALS</i><span class="sub"></span></div><button class="cb-back" data-a="back"></button><div class="cb-prog"><span></span><i><b></b></i></div><div class="cb-chn"></div><div class="cb-hd"><span class="h"></span><span class="cnt"></span></div><input class="cb-q" type="search" autocomplete="off" spellcheck="false"><div class="cb-flt"></div><div class="cb-list"></div><p class="cb-foot"></p></aside>'+
 '<main class="cb-main"><section class="cb-p cb-board"><header class="cb-bh"><div class="cb-id"></div><div class="cb-ty"></div><div class="cb-sus"></div></header><div class="cb-stats"></div><div class="cb-tlh"><span class="h"></span><span class="cb-tla"><button data-a="links"></button><button data-a="replay"></button></span></div><div class="cb-tlw"><div class="cb-tl"></div><button class="cb-sx l" data-a="sl" hidden>‹</button><button class="cb-sx r" data-a="sr" hidden>›</button></div><div class="cb-leg"></div></section>'+
 '<section class="cb-p cb-ev"><nav class="cb-tabs" role="tablist"><button role="tab" data-t="clues"></button><button role="tab" data-t="wallet"></button><button role="tab" data-t="verdict"></button></nav><div class="cb-tab"></div></section></main><div class="cb-tip"></div><div class="cb-guide" hidden></div>';
 document.body.appendChild(el);NXCB.el=el;const q=el.querySelector(".cb-q");q.addEventListener("input",()=>{NXCB.q=q.value.trim().toLowerCase();nxcbList();const a=NXCB.q.replace(/^0x/,"");if(a.length>=6){const C=NXCB.d.C;for(let k=0;k<C.length;k++){const mi=C[k].m.findIndex(x=>x[0].startsWith(a));if(mi>=0){k!==NXCB.cur&&nxcbCase(k);nxcbSel(mi);break}}}});
@@ -375,15 +393,15 @@ el.addEventListener("input",e=>{if(e.target.classList.contains("cb-ta")){const c
 let rz=0;addEventListener("resize",()=>{if(!NXC.on)return;clearTimeout(rz);rz=setTimeout(()=>nxcbTL(0),200)},{passive:!0});
 new MutationObserver(()=>{NXC.on&&(nxcbRender(),nxcbBoard(0),nxcbEv())}).observe(document.documentElement,{attributes:!0,attributeFilter:["lang"]})}
 function nxcbRender(){const el=NXCB.el,d=NXCB.d;el.querySelector(".cb-logo .sub").textContent=nxcbT("sub");el.querySelector(".cb-back").textContent=nxcbT("back");el.querySelector(".cb-side .cb-hd .h").textContent=nxcbT("files");
-el.querySelector(".cb-hd .cnt").textContent=nxcbT("cases",d.C.length);el.querySelector(".cb-q").placeholder=nxcbT("q");el.querySelector(".cb-flt").innerHTML=["all","open","suspect","unsure","cleared"].map(f=>`<button data-f="${f}" aria-pressed="${NXCB.f===f}">${nxcbT(f)}</button>`).join("");
-const sd=String(d.snap||"").split("-");el.querySelector(".cb-foot").textContent=nxcbT("foot",sd.length===3?(nxcbLg()==="pt"?`${sd[2]}/${sd[1]}/${sd[0]}`:`${sd[1]}/${sd[2]}/${sd[0]}`):d.snap);
+const nC=NXCB.ch==="all"?d.C.length:d.C.filter(c=>c.ch===NXCB.ch).length;el.querySelector(".cb-hd .cnt").textContent=nxcbT("cases",nC);el.querySelector(".cb-chn").innerHTML=["all","hood","base","ely"].filter(k=>k==="all"||(d.ch||{})[k]).map(k=>`<button data-ch="${k}" class="${k}" aria-pressed="${NXCB.ch===k}"><i></i>${k==="all"?nxcbT("allch"):NXCH[k].n}<small>${k==="all"?d.C.length:d.ch[k].n}</small></button>`).join("");el.querySelector(".cb-q").placeholder=nxcbT("q");el.querySelector(".cb-flt").innerHTML=["all","open","suspect","unsure","cleared"].map(f=>`<button data-f="${f}" aria-pressed="${NXCB.f===f}">${nxcbT(f)}</button>`).join("");
+const fd=x=>{const sd=String(x||"").split("-");return sd.length===3?(nxcbLg()==="pt"?`${sd[2]}/${sd[1]}/${sd[0]}`:`${sd[1]}/${sd[2]}/${sd[0]}`):x};el.querySelector(".cb-foot").textContent=nxcbT("foot",Object.keys(d.ch||{}).map(k=>NXCH[k].n+" "+fd(d.ch[k].snap)).join(" · "));
 el.querySelector(".cb-tlh .h").textContent=nxcbT("tl");el.querySelector('[data-a="links"]').textContent=nxcbT("links");el.querySelector('[data-a="links"]').setAttribute("aria-pressed",NXCB.links?"true":"false");el.querySelector('[data-a="replay"]').textContent=nxcbT("replay");
 el.querySelectorAll(".cb-tabs button").forEach(b=>{b.textContent=nxcbT(b.dataset.t);b.setAttribute("aria-selected",b.dataset.t===NXCB.tab?"true":"false")});
 el.querySelector(".cb-leg").innerHTML=[["",nxcbT("l_e")],["g",nxcbT("l_g")],["b",nxcbT("l_b")],["f",nxcbT("l_f")],["w",nxcbT("l_w")]].map(([c,t])=>`<span><i class="${c}"></i>${t}</span>`).join("");nxcbProg();nxcbList()}
 function nxcbProg(){const C=NXCB.d.C,n=C.filter(c=>nxcbV(c.id)!=="open").length;NXCB.el.querySelector(".cb-prog span").textContent=nxcbT("prog",n,C.length);NXCB.el.querySelector(".cb-prog b").style.width=(100*n/C.length).toFixed(1)+"%"}
-function nxcbList(){const C=NXCB.d.C,q=NXCB.q,a=q.replace(/^0x/,"");let h="";C.forEach((c,k)=>{const v=nxcbV(c.id);if(NXCB.f!=="all"&&v!==NXCB.f)return;
+function nxcbList(){const C=NXCB.d.C,q=NXCB.q,a=q.replace(/^0x/,"");let h="";C.forEach((c,k)=>{const v=nxcbV(c.id);if(NXCB.f!=="all"&&v!==NXCB.f)return;if(NXCB.ch!=="all"&&c.ch!==NXCB.ch)return;
 if(q&&!(c.id.toLowerCase().includes(q)||c.tk.toLowerCase().includes(q.replace(/^\$/,""))||(a.length>=4&&c.m.some(x=>x[0].startsWith(a)))))return;
-h+=`<button class="cb-case${k===NXCB.cur?" on":""}" data-c="${k}"><span class="id">${c.id}</span><span class="vd ${v}">${nxcbT(v)}</span><span class="tk">$${nxcbE(c.tk.replace(/, /g," · $"))}</span><span class="mt">${c.n} ${nxcbT("wal")} · ${c.ty.map(t=>nxcbT("sh_"+t)).join(" · ")}</span><span class="su" title="${nxcbT("sus")} ${c.sc}"><i style="width:${c.sc}%"></i></span></button>`});
+h+=`<button class="cb-case${k===NXCB.cur?" on":""}" data-c="${k}"><span class="id">${c.id}</span><span class="vd ${v}">${nxcbT(v)}</span><span class="tk">$${nxcbE(c.tk.replace(/, /g," · $"))}</span><span class="mt"><em class="chb ${c.ch}">${NXCH[c.ch].s}</em>${c.n} ${nxcbT("wal")} · ${c.ty.map(t=>nxcbT("sh_"+t)).join(" · ")}</span><span class="su" title="${nxcbT("sus")} ${c.sc}"><i style="width:${c.sc}%"></i></span></button>`});
 NXCB.el.querySelector(".cb-list").innerHTML=h||`<p class="cb-empty">—</p>`}
 function nxcbCase(k){if(k<0||!NXCB.d.C[k])return;NXCB.cur=k;NXCB.sel=-1;NXCB.hl=-1;const c=NXCB.d.C[k];NXCB.st.last=c.id;nxcbS();try{history.replaceState(null,"","#cabals/"+c.id)}catch(e){}
 NXCB.el.querySelectorAll(".cb-case").forEach(b=>b.classList.toggle("on",+b.dataset.c===k));const on=NXCB.el.querySelector(".cb-case.on");on&&requestAnimationFrame(()=>on.scrollIntoView({block:"nearest",inline:"nearest"}));
@@ -391,7 +409,7 @@ nxcbPrep(c);nxcbBoard(1);NXCB.tab==="wallet"&&(NXCB.tab="clues");nxcbEv();try{i(
 function nxcbPrep(c){const T=NXCB.d.T,n=c.m.length,best=new Array(n).fill(Infinity),dt=c.e.map(e=>e[2]-T[c.L[e[1]]][2]);c.e.forEach((e,j)=>{best[e[0]]=Math.min(best[e[0]],dt[j])});
 const rows=[...Array(n).keys()].sort((a,b)=>best[a]-best[b]||a-b),lab=new Array(n);rows.forEach((m,r)=>lab[m]="W-"+String(r+1).padStart(2,"0"));NXCB.rows=rows;NXCB.lab=lab;NXCB.dt=dt;
 const per=new Array(n).fill(0);c.e.forEach(e=>per[e[0]]++);NXCB.per=per;const bl=new Set;c.c.forEach(x=>{x[0]==="block"&&x[3].forEach(m=>bl.add(x[2]+":"+m))});NXCB.bl=bl}
-function nxcbBoard(anim){const c=NXCB.d.C[NXCB.cur],el=NXCB.el;if(!c)return;el.querySelector(".cb-id").textContent=c.id;el.querySelector(".cb-ty").innerHTML=c.ty.map(t=>`<span class="cb-pill">${nxcbT("ty_"+t)}</span>`).join("")+(nxcbV(c.id)!=="open"?`<span class="cb-pill gd">${nxcbT(nxcbV(c.id))}</span>`:"");
+function nxcbBoard(anim){const c=NXCB.d.C[NXCB.cur],el=NXCB.el;if(!c)return;el.querySelector(".cb-id").textContent=c.id;el.querySelector(".cb-ty").innerHTML=`<span class="cb-pill ch ${c.ch}"><i></i>${NXCH[c.ch].n}</span>`+c.ty.map(t=>`<span class="cb-pill">${nxcbT("ty_"+t)}</span>`).join("")+(nxcbV(c.id)!=="open"?`<span class="cb-pill gd">${nxcbT(nxcbV(c.id))}</span>`:"");
 el.querySelector(".cb-sus").innerHTML=`${nxcbT("sus")}<i><u style="width:${c.sc}%"></u></i><b>${c.e.length?c.sc:"—"}</b>`;const p=c.m.findIndex(x=>x[2]);
 el.querySelector(".cb-stats").innerHTML=[[nxcbT("wal"),c.n],[nxcbT("tok"),c.L.length+" / "+c.tk.split(",").length],[nxcbT("bought"),nxcbU(c.b)],[nxcbT("real"),nxcbU(c.r)],[nxcbT("held"),nxcbU(c.h)],[nxcbT("prin"),p>=0?nxcbA(c.m[p][0]):"—"]].map(([a,b])=>`<div><small>${a}</small><b>${b}</b></div>`).join("");nxcbTL(anim)}
 function nxcbX(dt,x0,w,D){const f=v=>Math.log10(1+Math.max(0,v)),a=x0+14,W=w-30;if(!D.br)return a+W*f(dt)/f(D.hi);const k=.13;return dt<=D.lo?a+W*k*f(dt)/f(D.lo):a+W*(k+(1-k)*(f(dt)-f(D.lo))/(f(D.hi)-f(D.lo)))}
@@ -422,16 +440,16 @@ function nxcbClue(x){const s=x[2]>=0?nxcbSym(NXCB.d.C[NXCB.cur].L[x[2]]):"";swit
 function nxcbEv(){const c=NXCB.d.C[NXCB.cur],box=NXCB.el.querySelector(".cb-tab");if(!c)return;NXCB.el.querySelectorAll(".cb-tabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.t===NXCB.tab?"true":"false"));let h="";
 if(NXCB.tab==="clues"){h=`<div class="cb-read"><small>${nxcbT("read")}</small><b>${c.e.length?c.sc+" / 100":"—"}</b><p>${c.e.length?nxcbT("readp",c.sc):nxcbT("readn")}</p></div>`;h+=c.c.length?`<ol class="cb-cl">${c.c.map((x,k)=>`<li class="s${x[1]}${k===NXCB.hl?" on":""}"><i class="ic"></i><div><b>${nxcbE(nxcbClue(x))}</b><small>${nxcbT("s"+x[1])}</small></div><button data-h="${k}">${k===NXCB.hl?nxcbT("hide"):nxcbT("show")}</button></li>`).join("")}</ol>`:`<p class="cb-note">${nxcbT("noclue")}</p>`;h+=`<p class="cb-note">${nxcbT("tip1")}</p>`}
 else if(NXCB.tab==="wallet"){const m=NXCB.sel;if(m<0)h=`<p class="cb-note">${nxcbT("pick")}</p>`;else{const w=c.m[m],a="0x"+w[0],pin=!!(NXCB.st.p[c.id]||[]).includes(w[0]);h=`<div class="cb-w"><h4>${w[2]?"★ ":""}${NXCB.lab[m]} <span>${nxcbA(w[0])}</span></h4><div class="k">${w[2]?nxcbT("prin")+" · ":""}${nxcbT("pts")} ${w[1]} · ${nxcbT("inn",NXCB.per[m],c.L.length)}</div>`;
-c.L.forEach((ti,li)=>{const j=c.e.findIndex(e=>e[0]===m&&e[1]===li);h+=`<div class="cb-rec"><div class="h"><span class="cb-pill">${nxcbE(nxcbSym(ti))}</span>${j>=0?`<a href="https://elysium.kinetiq.xyz/explorer/tx/0x${c.e[j][3]}" target="_blank" rel="noopener noreferrer">${nxcbT("tx")}</a>`:""}</div>`;
-if(j<0)h+=`<div class="none">${nxcbT("none")}</div>`;else{const e=c.e[j],d=NXCB.dt[j],src=e[4]>=0?nxcbT("from",NXCB.lab[e[4]]):e[4]===-1?nxcbT("pool"):e[4]===-3?nxcbT("mint"):nxcbT("other");
+c.L.forEach((ti,li)=>{const j=c.e.findIndex(e=>e[0]===m&&e[1]===li);h+=`<div class="cb-rec"><div class="h"><span class="cb-pill">${nxcbE(nxcbSym(ti))}</span>${j>=0&&c.e[j][3]?`<a href="${NXCH[c.ch].tx}0x${c.e[j][3]}" target="_blank" rel="noopener noreferrer">${nxcbT("tx")}</a>`:""}</div>`;
+if(j<0)h+=`<div class="none">${nxcbT("none")}</div>`;else{const e=c.e[j],d=NXCB.dt[j],src=e[4]>=0?nxcbT("from",NXCB.lab[e[4]]):e[4]===-1?nxcbT("pool"):e[4]===-3?nxcbT("mint"):e[4]===-4?nxcbT("trade"):nxcbT("other");
 h+=`<div><small>${nxcbT("first")}</small><b class="g">${d<0?"−"+nxcbD(-d):"+"+nxcbD(d)}</b><small>${nxcbT("after")}</small></div><div><small>${nxcbT("size")}</small><b>${e[5]?(+e[5]).toPrecision(2)+"%":"—"}</b><small>${nxcbT("ofs")}</small></div><div><small>${nxcbT("sale")}</small><b>${e[6]?"+"+nxcbD(e[6]-e[2]):nxcbT("nosale")}</b>${e[6]?`<small>${nxcbT("aftent")}</small>`:""}</div><div><small>${nxcbT("src")}</small><b>${src}</b></div><div style="grid-column:1/-1"><small>${nxcbDate(e[2])}</small></div>`}h+="</div>"});
-const lk=c.l.filter(x=>x[0]===m||x[1]===m);lk.length&&(h+=`<span class="cb-lbl">${nxcbT("trs")}</span><div class="cb-lk">${lk.slice(0,20).map(x=>`<div><span>${x[0]===m?nxcbT("sent")+" → "+NXCB.lab[x[1]]:nxcbT("recv")+" ← "+NXCB.lab[x[0]]} · ${nxcbE(nxcbSym(x[2]))}</span><a href="https://elysium.kinetiq.xyz/explorer/tx/0x${x[4]}" target="_blank" rel="noopener noreferrer">${nxcbT("tx")}</a></div>`).join("")}</div>`);
-h+=`<div class="cb-act"><button class="pin" data-a="pin" aria-pressed="${pin}">${pin?nxcbT("pinned"):nxcbT("pin")}</button><button data-a="copy">${nxcbT("copy")}</button><a href="https://elysium.kinetiq.xyz/explorer/address/${a}" target="_blank" rel="noopener noreferrer">${nxcbT("exp")}</a><a href="https://debank.com/profile/${a}" target="_blank" rel="noopener noreferrer">${nxcbT("debank")}</a></div></div>`}}
+const lk=c.l.filter(x=>x[0]===m||x[1]===m);lk.length&&(h+=`<span class="cb-lbl">${nxcbT("trs")}</span><div class="cb-lk">${lk.slice(0,20).map(x=>`<div><span>${x[0]===m?nxcbT("sent")+" → "+NXCB.lab[x[1]]:nxcbT("recv")+" ← "+NXCB.lab[x[0]]} · ${nxcbE(nxcbSym(x[2]))}</span><a href="${NXCH[c.ch].tx}0x${x[4]}" target="_blank" rel="noopener noreferrer">${nxcbT("tx")}</a></div>`).join("")}</div>`);
+h+=`<div class="cb-act"><button class="pin" data-a="pin" aria-pressed="${pin}">${pin?nxcbT("pinned"):nxcbT("pin")}</button><button data-a="copy">${nxcbT("copy")}</button><a href="${NXCH[c.ch].ad}${a}" target="_blank" rel="noopener noreferrer">${nxcbT("exp")}</a><a href="https://debank.com/profile/${a}" target="_blank" rel="noopener noreferrer">${nxcbT("debank")}</a></div></div>`}}
 else{const v=nxcbV(c.id),pins=NXCB.st.p[c.id]||[];h=`<span class="cb-lbl" style="margin-top:0">${nxcbT("yv")}</span><div class="cb-vd">${["suspect","unsure","cleared"].map(x=>`<button class="${x}" data-v="${x}" aria-pressed="${v===x}">${nxcbT(x)}</button>`).join("")}</div><span class="cb-lbl">${nxcbT("notes")}</span><textarea class="cb-ta" placeholder="${nxcbT("nph")}">${nxcbE(NXCB.st.n[c.id]||"")}</textarea>`;
 h+=`<span class="cb-lbl">${nxcbT("pins")}</span><div class="cb-pins">${pins.length?pins.map(a=>{const m=c.m.findIndex(x=>x[0]===a);return`<button data-s="${m}"><span>${m>=0?NXCB.lab[m]:""} · ${nxcbA(a)}</span><span>›</span></button>`}).join(""):`<p class="cb-note" style="margin:0">${nxcbT("nopins")}</p>`}</div><p class="cb-note">${nxcbT("saved")}</p>`}box.innerHTML=h}
 function nxcbSel(m){NXCB.sel=m;NXCB.tab="wallet";NXCB.el.querySelectorAll(".cb-tl .row").forEach(r=>r.classList.toggle("sel",+r.dataset.m===m));nxcbEv();try{i("tick")}catch(e){}const r=NXCB.el.querySelector(`.cb-tl .row[data-m="${m}"]`);r&&r.scrollIntoView({block:"nearest",inline:"nearest"})}
 function nxcbClick(e){const t=e.target,b=t.closest("button,[data-m]");if(!b)return;const C=NXCB.d.C,c=C[NXCB.cur];
-if(b.dataset.c!=null)return nxcbCase(+b.dataset.c);if(b.dataset.f)return NXCB.f=b.dataset.f,nxcbRender();if(b.dataset.t)return NXCB.tab=b.dataset.t,nxcbEv();if(b.dataset.h!=null){const k=+b.dataset.h;NXCB.hl=NXCB.hl===k?-1:k;nxcbTL(0);nxcbEv();return}
+if(b.dataset.c!=null)return nxcbCase(+b.dataset.c);if(b.dataset.f)return NXCB.f=b.dataset.f,nxcbRender();if(b.dataset.ch){NXCB.ch=b.dataset.ch;nxcbRender();if(NXCB.ch!=="all"&&C[NXCB.cur].ch!==NXCB.ch){const k=C.findIndex(x=>x.ch===NXCB.ch);k>=0&&nxcbCase(k)}try{i("tick")}catch(x){}return}if(b.dataset.t)return NXCB.tab=b.dataset.t,nxcbEv();if(b.dataset.h!=null){const k=+b.dataset.h;NXCB.hl=NXCB.hl===k?-1:k;nxcbTL(0);nxcbEv();return}
 if(b.dataset.s!=null){+b.dataset.s>=0&&nxcbSel(+b.dataset.s);return}if(b.dataset.v){NXCB.st.v[c.id]=nxcbV(c.id)===b.dataset.v?"open":b.dataset.v;nxcbS();try{i("pulse")}catch(x){}nxcbProg();nxcbList();nxcbBoard(0);nxcbEv();return}
 if(b.classList.contains("row"))return nxcbSel(+b.dataset.m);const a=b.dataset.a;if(a==="back")return nxcbClose();if(a==="links"){NXCB.links=!NXCB.links;b.setAttribute("aria-pressed",NXCB.links?"true":"false");NXCB.el.querySelector(".cb-tl").classList.toggle("nolinks",!NXCB.links);return}
 if(a==="replay")return nxcbTL(1);if(a==="sl"||a==="sr"){const t=NXCB.el.querySelector(".cb-tl");t.scrollBy({left:(a==="sr"?1:-1)*Math.max(200,t.clientWidth*.6),behavior:"smooth"});return}if(a==="pin"){const w=c.m[NXCB.sel][0],L=NXCB.st.p[c.id]=NXCB.st.p[c.id]||[],k=L.indexOf(w);k>=0?L.splice(k,1):L.push(w);nxcbS();nxcbEv();return}
