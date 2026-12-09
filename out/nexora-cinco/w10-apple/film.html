@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>NEXORA · The Weight of a Wallet · 10 s</title>
+<style>html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:#000}canvas{display:block}
+@font-face{font-family:BC;src:url(../fonts/bc300.woff2);font-weight:300}</style>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
+</head><body><canvas id="c" width="1920" height="1080"></canvas>
+<script type="module">
+// ============================================================================================
+// The Weight of a Wallet · 10 s · estilo Apple. R(t) determinística.
+// Bancada preta e brilhante, oito discos de cobre (3 links | 5 links), tipografia Inter Display e muito espaço negro.
+// O cobre marca as notas que entram na média; os dois discos fora do top 3 viram grafite.
+// ============================================================================================
+import * as THREE from 'three';
+import {RoomEnvironment} from './vendor/RoomEnvironment.js';
+
+const W = 1920, H = 1080;
+const cv = document.getElementById('c'), X = cv.getContext('2d');
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+const lerp = (a, b, k) => a + (b - a) * k;
+const seg = (t, a, b) => clamp((t - a) / (b - a));
+const eio = k => k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+const eout = k => 1 - Math.pow(1 - k, 3);
+const eout5 = k => 1 - Math.pow(1 - k, 5);
+const sine = k => .5 - .5 * Math.cos(Math.PI * k);
+let TL, E;
+
+// ---------------------------------------------------------------- 3D
+let renderer, scene, camera, KEY, discs = [];
+const R0 = .46, HH = .13, GAP = 1.05;
+const XS = [-4.36, -3.31, -2.26, .16, 1.21, 2.26, 3.31, 4.36];
+const GA = -3.31, GB = 2.26;
+const COPPER = new THREE.Color('#e3936a'), GRAPHITE = new THREE.Color('#4a4c52');
+
+function ringTex() {   // ranhuras concêntricas finas (metal escovado em círculo)
+  const c = document.createElement('canvas'); c.width = c.height = 1024; const g = c.getContext('2d');
+  g.fillStyle = '#9a9a9a'; g.fillRect(0, 0, 1024, 1024);
+  let s = 7; const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  for (let k = 0; k < 900; k++) { const rad = r() * 520; g.strokeStyle = `rgba(${r() < .5 ? '255,255,255' : '0,0,0'},${.05 + r() * .12})`; g.lineWidth = .6 + r() * 1.4; g.beginPath(); g.arc(512, 512, rad, 0, 7); g.stroke(); }
+  const t = new THREE.CanvasTexture(c); t.anisotropy = 8; return t;
+}
+function blobTex() {
+  const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d');
+  const gr = g.createRadialGradient(128, 128, 0, 128, 128, 128);
+  gr.addColorStop(0, 'rgba(0,0,0,.85)'); gr.addColorStop(.42, 'rgba(0,0,0,.6)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
+  g.fillStyle = gr; g.fillRect(0, 0, 256, 256); return new THREE.CanvasTexture(c);
+}
+function discGeo() {
+  const b = .024, rec = .010, p = [];
+  const arc = (cx, cy, a0, a1, n) => { for (let i = 0; i <= n; i++) { const a = a0 + (a1 - a0) * i / n; p.push(new THREE.Vector2(cx + b * Math.cos(a), cy + b * Math.sin(a))); } };
+  p.push(new THREE.Vector2(.0001, -HH / 2));
+  p.push(new THREE.Vector2(R0 - b, -HH / 2));
+  arc(R0 - b, -HH / 2 + b, -Math.PI / 2, 0, 6);
+  arc(R0 - b, HH / 2 - b, 0, Math.PI / 2, 6);
+  p.push(new THREE.Vector2(R0 * .87, HH / 2));
+  p.push(new THREE.Vector2(R0 * .845, HH / 2 - rec));
+  for (let i = 0; i <= 24; i++) p.push(new THREE.Vector2(Math.max(.0001, R0 * .835 * (1 - i / 24)), HH / 2 - rec));
+  const g = new THREE.LatheGeometry(p, 160);
+  const pos = g.attributes.position, uv = g.attributes.uv;
+  for (let i = 0; i < pos.count; i++) uv.setXY(i, pos.getX(i) / (2 * R0) + .5, pos.getZ(i) / (2 * R0) + .5);
+  g.computeVertexNormals();
+  return g;
+}
+
+function build() {
+  renderer = new THREE.WebGLRenderer({antialias: true, preserveDrawingBuffer: true, alpha: false});
+  renderer.setPixelRatio(1); renderer.setSize(W, H, false);
+  renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.0;
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  scene = new THREE.Scene(); scene.background = new THREE.Color(0x000000);
+  scene.fog = new THREE.Fog(0x000000, 11, 24);
+  const pm = new THREE.PMREMGenerator(renderer);
+  scene.environment = pm.fromScene(new RoomEnvironment(), .04).texture;
+  scene.environmentIntensity = .72;
+  camera = new THREE.PerspectiveCamera(26, W / H, .05, 100);
+  // luz: um recorte suave de cima, dois recortes brancos por trás
+  const key = new THREE.SpotLight(0xfff4ea, 120, 0, .5, 1, 2); key.position.set(-.5, 10, 3.0); KEY = key; key.target.position.set(0, 0, 0); scene.add(key, key.target);
+  const r1 = new THREE.DirectionalLight(0xffffff, 1.6); r1.position.set(6, 3, -7); scene.add(r1);
+  const r2 = new THREE.DirectionalLight(0xffffff, 1.1); r2.position.set(-7, 2.5, -6); scene.add(r2);
+  const fill = new THREE.DirectionalLight(0xffe2cc, .35); fill.position.set(0, 2, 10); scene.add(fill);
+  // bancada: preto brilhante, com o reflexo dos discos por baixo
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(80, 80), new THREE.MeshStandardMaterial({color: 0x000000, roughness: .2, metalness: 0, transparent: true, opacity: .82, envMapIntensity: 0}));
+  floor.rotation.x = -Math.PI / 2; scene.add(floor);
+  const geo = discGeo(), rt = ringTex(), blob = blobTex();
+  const refl = new THREE.Group(); refl.scale.y = -1; scene.add(refl);
+  XS.forEach((x, i) => {
+    const m = new THREE.MeshPhysicalMaterial({color: COPPER.clone(), metalness: 1, roughness: .3, roughnessMap: rt, bumpMap: rt, bumpScale: .9, clearcoat: .2, clearcoatRoughness: .25});
+    const d = new THREE.Mesh(geo, m); d.position.set(x, HH / 2, 0); scene.add(d);
+    const dr = new THREE.Mesh(geo, m); dr.position.set(x, HH / 2, 0); refl.add(dr);
+    const sh = new THREE.Mesh(new THREE.PlaneGeometry(R0 * 3.2, R0 * 3.2), new THREE.MeshBasicMaterial({map: blob, transparent: true, depthWrite: false}));
+    sh.rotation.x = -Math.PI / 2; sh.position.set(x, .002, 0); scene.add(sh);
+    discs.push({m, d, dr, x, i});
+  });
+}
+
+// ---------------------------------------------------------------- câmera
+const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
+const MAC0 = {p: V3(-4.30, .43, 1.75), l: V3(-3.15, .06, 0)}, MAC1 = {p: V3(-3.45, .39, 1.60), l: V3(-2.35, .06, 0)};
+const WIDE = {p: V3(0, 3.0, 13.0), l: V3(.2, .3, 0)};
+function cam(t) {
+  const km = sine(seg(t, 0, 1.6));
+  let p = MAC0.p.clone().lerp(MAC1.p, km), l = MAC0.l.clone().lerp(MAC1.l, km);
+  const kr = eio(seg(t, E.reveal[0], E.reveal[1]));
+  const drift = seg(t, E.reveal[1], 6.0), kh = eio(seg(t, 5.85, 6.9));
+  const wp = V3(lerp(-.15, .12, drift), lerp(3.35, 3.7, kh), lerp(14.7, 14.2, drift) - .2 * kh), wl = V3(lerp(0, .12, drift), lerp(.32, 1.0, kh), 0);
+  const kz = seg(t, E.fade[0] - .2, E.fade[1] + .3);
+  wp.z += 1.2 * sine(kz); wp.y += .3 * sine(kz);
+  p.lerp(wp, kr); l.lerp(wl, kr);
+  camera.fov = lerp(30, 26, kr); camera.updateProjectionMatrix();
+  camera.position.copy(p); camera.lookAt(l);
+}
+function proj(x, y, z) { const v = V3(x, y, z).project(camera); return [(v.x + 1) / 2 * W, (1 - v.y) / 2 * H]; }
+
+// ---------------------------------------------------------------- tipografia (Inter Display, alinhada e calma)
+function text(s, x, y, o = {}) {
+  const a = o.a ?? 1; if (a <= .003) return 0;
+  X.save(); X.globalAlpha = a;
+  X.font = `${o.w || 600} ${o.size || 40}px ${o.f || '"Inter Display"'}`; X.letterSpacing = (o.ls ?? 0) + 'px';
+  X.textAlign = o.align || 'center'; X.textBaseline = 'alphabetic';
+  if (o.blur > .05) X.filter = `blur(${o.blur}px)`;
+  let fill = o.c || '#f5f5f7';
+  if (o.grad) { const wd = X.measureText(s).width, sz = o.size || 40; const g = X.createLinearGradient(0, y - sz * .8, 0, y + sz * .1); g.addColorStop(0, '#ffd9bd'); g.addColorStop(.55, '#e9a074'); g.addColorStop(1, '#b8653a'); fill = g; }
+  X.fillStyle = fill; X.fillText(s, x, y + (o.dy || 0));
+  const wd = X.measureText(s).width; X.restore(); return wd;
+}
+// entrada no estilo Apple: sobe 18 px, sai do desfoque, sem exagero
+function rise(t, t0, d = .55) { const k = eout5(seg(t, t0, t0 + d)); return {a: k, dy: (1 - k) * 18, blur: (1 - k) * 10}; }
+function gone(t, a, b) { const k = seg(t, a, b); return {a: 1 - k, blur: k * 8, dy: -k * 10}; }
+
+function headline(t) {
+  const y = 232;
+  // 1 · Three links. Five links.
+  if (t < E.h1out[1]) {
+    const g = gone(t, ...E.h1out), r1 = rise(t, E.h1a), r2 = rise(t, E.h1b);
+    const s1 = 'Three links.', s2 = 'Five links.';
+    X.save(); X.font = '600 84px "Inter Display"'; X.letterSpacing = '-1.5px'; const w1 = X.measureText(s1 + ' ').width, w2 = X.measureText(s2).width; X.restore();
+    const x0 = W / 2 - (w1 + w2) / 2;
+    text(s1, x0, y, {size: 84, ls: -1.5, align: 'left', a: r1.a * g.a, dy: r1.dy + g.dy, blur: r1.blur + g.blur});
+    text(s2, x0 + w1, y, {size: 84, ls: -1.5, align: 'left', a: r2.a * g.a, dy: r2.dy + g.dy, blur: r2.blur + g.blur, c: '#8e8e93'});
+  }
+  // 2 · NEXORA weighs the top three.
+  if (t >= E.h2 && t < E.h2out[1]) {
+    const r = rise(t, E.h2), g = gone(t, ...E.h2out);
+    text('NEXORA weighs the top three.', W / 2, y, {size: 84, ls: -1.5, a: r.a * g.a, dy: r.dy + g.dy, blur: r.blur + g.blur});
+  }
+  // 3 · Wallet Quality.
+  if (t >= E.h3 && t < E.fade[1]) {
+    const r = rise(t, E.h3), r2 = rise(t, E.sub3), g = gone(t, E.fade[0], E.fade[0] + .4);
+    text('Wallet Quality.', W / 2, 196, {size: 84, ls: -1.5, a: r.a * g.a, dy: r.dy + g.dy, blur: r.blur + g.blur});
+    text('Average of the top 3 wallet scores  ·  35% of token score', W / 2, 262, {f: 'Inter', w: 500, size: 32, ls: 0, c: '#a1a1a6', a: r2.a * g.a, dy: r2.dy + g.dy, blur: r2.blur + g.blur});
+  }
+}
+
+const SC = () => [...TL.A, ...TL.B];
+function scores(t) {
+  if (t < E.scores[0]) return;
+  const S = SC(), m = eio(seg(t, ...E.merge)), fadeAll = seg(t, E.fade[0], E.fade[0] + .4);
+  const big = rise(t, E.big, .6);
+  // posição da linha "96 · 91 · 83" abaixo do número grande
+  const groups = [{idx: [0, 1, 2], gx: GA}, {idx: [3, 4, 5], gx: GB}];
+  const rowY = 566, bigY = 492;
+  S.forEach((v, i) => {
+    const r = rise(t, E.scores[i], .45), [sx, sy] = proj(XS[i], .44, 0);
+    const out = i >= 6, sel = seg(t, E.sel, E.sel + .5);
+    let a = r.a * (out ? lerp(1, .26, sel) : 1), c = out ? '#f5f5f7' : (sel > 0 ? mix('#f5f5f7', '#f0b48c', sel) : '#f5f5f7');
+    let x = sx, y = sy + r.dy, sz = 52, blur = r.blur;
+    if (m > 0) {
+      if (out) a *= 1 - seg(m, 0, .5);
+      else {
+        const gi = i < 3 ? 0 : 1, k = groups[gi].idx.indexOf(i), [gx] = proj(groups[gi].gx, 0, 0);
+        const tx = gx + (k - 1) * 84, ty = rowY;
+        x = lerp(sx, tx, m); y = lerp(sy, ty, m) ; sz = lerp(52, 36, m); c = mix('#f0b48c', '#a1a1a6', m);
+      }
+    }
+    text(String(v), x, y, {size: sz, w: 500, c, a: a * (1 - fadeAll), blur: blur + fadeAll * 6});
+    if (m > .6 && !out && groups[i < 3 ? 0 : 1].idx.indexOf(i) < 2) {   // separadores "·"
+      const gi = i < 3 ? 0 : 1, k = groups[gi].idx.indexOf(i), [gx] = proj(groups[gi].gx, 0, 0);
+      text('·', gx + (k - .5) * 84, rowY, {size: 36, w: 500, c: '#6e6e73', a: seg(m, .6, 1) * (1 - fadeAll)});
+    }
+  });
+  // números grandes, decimais alinhados
+  if (t >= E.big) {
+    [[GA, '90', TL.QA], [GB, '72', TL.QB]].forEach(([gx, n]) => {
+      const [x] = proj(gx, 0, 0), o = {size: 136, w: 600, ls: -3, grad: 1, a: big.a * (1 - fadeAll), dy: big.dy, blur: big.blur + fadeAll * 6};
+      X.save(); X.font = '600 136px "Inter Display"'; X.letterSpacing = '-3px'; const wi = X.measureText(n).width, wd = X.measureText('.0').width; X.restore();
+      const xd = x + (wi - wd) / 2;     // o conjunto fica centrado no grupo; o ponto decimal ancora as duas notas
+      text(n, xd, bigY, {...o, align: 'right'}); text('.0', xd, bigY, {...o, align: 'left'});
+    });
+  }
+}
+function mix(a, b, k) { const pa = [1, 3, 5].map(i => parseInt(a.substr(i, 2), 16)), pb = [1, 3, 5].map(i => parseInt(b.substr(i, 2), 16)); return `rgb(${pa.map((v, i) => Math.round(lerp(v, pb[i], k))).join(',')})`; }
+
+function labels(t) {
+  const r = rise(t, E.lab, .6), g = seg(t, E.fade[0], E.fade[0] + .4);
+  [[GA, 'TOKEN A  ·  3 LINKS'], [GB, 'TOKEN B  ·  5 LINKS']].forEach(([gx, s], i) => {
+    const [x, y] = proj(gx, 0, .9);
+    const rr = rise(t, E.lab + i * .12, .6);
+    text(s, x, y + 58, {f: 'Inter', w: 600, size: 26, ls: 5, c: '#98989d', a: rr.a * (1 - g), dy: rr.dy, blur: rr.blur});
+  });
+}
+function legal(t) {
+  const a = seg(t, .5, 1.2);
+  text('ROBINHOOD CHAIN  ·  SIMULATED EXAMPLE', W / 2, H - 58, {f: 'Inter', w: 500, size: 26, ls: 4, c: 'rgba(235,235,245,.66)', a});
+}
+// linha de luz do reflexo vira a linha do logo
+function lockup(t) {
+  const kl = seg(t, ...E.line); if (kl <= 0) return;
+  const ly = lerp(706, 610, eio(seg(t, E.line[0] + .15, E.line[1]))), lw = lerp(1500, 240, eio(seg(t, E.line[0] + .2, E.line[1] + .2)));
+  const la = Math.min(1, kl * 3);
+  X.save(); X.globalAlpha = la;
+  const g = X.createLinearGradient(W / 2 - lw / 2, 0, W / 2 + lw / 2, 0);
+  g.addColorStop(0, 'rgba(233,160,116,0)'); g.addColorStop(.5, '#f2b993'); g.addColorStop(1, 'rgba(233,160,116,0)');
+  X.fillStyle = g; X.shadowColor = 'rgba(240,170,120,.8)'; X.shadowBlur = 16; X.fillRect(W / 2 - lw / 2, ly - 1, lw, 2); X.restore();
+  const r = rise(t, E.lockup[0], .7), r2 = rise(t, E.lockup[0] + .3, .7);
+  text('NEXORA', W / 2 + 23, 548, {f: 'BC', w: 300, size: 136, ls: 46, c: '#f5f5f7', a: r.a, dy: r.dy, blur: r.blur});
+  text('AI WALLET INTELLIGENCE', W / 2 + 4, 668, {f: 'Inter', w: 500, size: 21, ls: 8, c: '#a1a1a6', a: r2.a, dy: r2.dy, blur: r2.blur});
+}
+
+// ---------------------------------------------------------------- quadro
+window.R = t => {
+  X.setTransform(1, 0, 0, 1, 0, 0); X.globalAlpha = 1; X.filter = 'none';
+  // material: os dois discos fora do top 3 esfriam para grafite
+  const ks = eio(seg(t, E.sel, E.sel + .6));
+  discs.forEach(d => { if (d.i >= 6) { d.m.color.copy(COPPER).lerp(GRAPHITE, ks); d.m.roughness = lerp(.3, .46, ks); } });
+  KEY.position.x = lerp(-2.4, 2.4, sine(seg(t, 0, 10)));
+  cam(t);
+  renderer.render(scene, camera);
+  X.drawImage(renderer.domElement, 0, 0);
+  // vinheta muito leve e o apagar das luzes
+  const vg = X.createRadialGradient(W / 2, H * .55, H * .3, W / 2, H * .55, H * 1.05); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,.55)');
+  X.fillStyle = vg; X.fillRect(0, 0, W, H);
+  const dark = Math.max(1 - eout(seg(t, ...E.light)), eio(seg(t, ...E.fade)));
+  if (dark > 0) { X.fillStyle = `rgba(0,0,0,${dark})`; X.fillRect(0, 0, W, H); }
+  headline(t); labels(t); scores(t); lockup(t); legal(t);
+};
+window.prep = async () => {};
+window.init = async () => {
+  TL = await (await fetch('tl.json')).json(); E = TL.E;
+  for (const f of ['600 84px "Inter Display"', '500 46px "Inter Display"', '500 32px Inter', '600 22px Inter', '300 136px BC']) await document.fonts.load(f);
+  build();
+  renderer.compile(scene, camera);
+  return TL.duration;
+};
+</script>
+</body></html>
