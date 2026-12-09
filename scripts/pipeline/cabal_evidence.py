@@ -106,6 +106,51 @@ def calls(cs, size=10, pause=.4, rounds=6):
     return out
 
 
+def block_ts(blocks, size=25, rounds=6):
+    """hora de cada bloco, em lotes (a Robinhood devolve blockTimestamp = 0x0 nos logs)"""
+    out, todo = {}, sorted(set(blocks))
+    for rnd in range(rounds):
+        nxt = []
+        for i in range(0, len(todo), size):
+            idx = todo[i:i + size]
+            try:
+                r = post([{'jsonrpc': '2.0', 'id': b, 'method': 'eth_getBlockByNumber', 'params': [hex(b), False]} for b in idx])
+            except RuntimeError:
+                nxt += idx
+                continue
+            got = {x.get('id'): x for x in (r if isinstance(r, list) else [r])}
+            for b in idx:
+                res = (got.get(b) or {}).get('result')
+                if res and res.get('timestamp'):
+                    out[b] = int(res['timestamp'], 16)
+                else:
+                    nxt.append(b)
+            time.sleep(.2)
+        if not nxt:
+            break
+        todo = nxt
+        time.sleep(2 + 2 * rnd)
+    return out
+
+
+def fill_ts(raw):
+    """completa as horas zeradas a partir do número do bloco"""
+    recs = [r[k] for r in raw['agg'].values() for k in ('fi', 'fo') if r.get(k) and not r[k][0]]
+    eds = [e for e in raw['edges'] if not e.get('ts')]
+    if not recs and not eds:
+        return
+    need = {x[1] for x in recs} | {e['b'] for e in eds}
+    print('buscando a hora de', len(need), 'blocos', flush=True)
+    bt = block_ts(need)
+    for x in recs:
+        x[0] = bt.get(x[1], 0)
+    for e in eds:
+        e['ts'] = bt.get(e['b'], 0)
+    for r in raw['agg'].values():
+        if r.get('fo') and not r.get('lo'):
+            r['lo'] = r['fo'][0]   # sem a hora da última saída: fica a da primeira
+
+
 def abi_str(h):
     """decodifica string ABI (ou bytes32) de um eth_call"""
     if not h or h == '0x':
@@ -223,6 +268,7 @@ def main():
 def finish(G, raw):
     """detalhes só dos tokens que importam: os listados no grupo e os que muitos membros do mesmo grupo tocaram"""
     head = raw['head']
+    fill_ts(raw)
     agg = {tuple(k.split('|')): r for k, r in raw['agg'].items()}
     edges = {(e['tx'], e['b'], e['f'], e['t'], e['tok']): e for e in raw['edges']}
     byw = collections.defaultdict(dict)
@@ -300,6 +346,10 @@ def finish(G, raw):
         for t, m in zip(need, ex.map(first_mint, need)):
             if m:
                 TK[t]['created_block'], TK[t]['created_ts'] = m
+    zb = block_ts([TK[t]['created_block'] for t in TK if TK[t].get('created_block') is not None and not TK[t].get('created_ts')])
+    for t in TK:
+        if TK[t].get('created_block') in zb and not TK[t].get('created_ts'):
+            TK[t]['created_ts'] = zb[TK[t]['created_block']]
 
     W = collections.defaultdict(dict)
     for (w, t), r in agg.items():
