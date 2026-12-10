@@ -1,0 +1,73 @@
+{
+ "scene": 7,
+ "text": "Happy hunting!",
+ "settings": {
+  "stability": 0.55,
+  "similarity_boost": 0.8,
+  "style": 0.08,
+  "use_speaker_boost": true,
+  "speed": 1.0
+ },
+ "alignment": {
+  "characters": [
+   "H",
+   "a",
+   "p",
+   "p",
+   "y",
+   " ",
+   "h",
+   "u",
+   "n",
+   "t",
+   "i",
+   "n",
+   "g",
+   "!"
+  ],
+  "character_start_times_seconds": [
+   0.0,
+   0.116,
+   0.174,
+   0.232,
+   0.29,
+   0.348,
+   0.406,
+   0.441,
+   0.488,
+   0.546,
+   0.615,
+   0.685,
+   0.72,
+   0.789
+  ],
+  "character_end_times_seconds": [
+   0.116,
+   0.174,
+   0.232,
+   0.29,
+   0.348,
+   0.406,
+   0.441,
+   0.488,
+   0.546,
+   0.615,
+   0.685,
+   0.72,
+   0.789,
+   1.068
+  ]
+ },
+ "words": [
+  [
+   "Happy",
+   0.0,
+   0.348
+  ],
+  [
+   "hunting!",
+   0.406,
+   1.068
+  ]
+ ]
+}

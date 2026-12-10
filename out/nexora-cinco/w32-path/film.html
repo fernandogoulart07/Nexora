@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>NEXORA · From wallet bubbles to a buy on Altcoinist · 32 s</title>
+<style>html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:#000}canvas{display:block}</style>
+</head><body><canvas id="c" width="1920" height="1080"></canvas>
+<script src="../common/lib.js"></script>
+<script src="../common/talk.js"></script>
+<script>
+'use strict';
+// ============================================================================================
+// Das bolhas à compra · 32 s · estética do site. R(t) determinística. Dados simulados; o bot é uma maquete estilizada.
+// 1 · TOP WALLETS: a galáxia das 50 smart wallets (tamanho = score) · 2 · WALLET DETAIL: a nº 1 aberta, com os tokens
+// que ela segura; o TOKEN B está em 9 das 50 · 3 · TOKEN CONVICTION MAP: as 9 wallets no TOKEN B, entradas cedo,
+// liquidez e sem cabala · 4 · TRADE → Trade on Altcoinist → o bot no Telegram compra $50 · 5 · Mandy acena.
+// A Mandy fica à esquerda e fala; a boca acompanha a voz (common/talk.js).
+// ============================================================================================
+const SHOTS = [{pose: 'listening', t0: 0, t1: 27.6, f0: 70, lo: 64, hi: 128}, {pose: 'wave', t0: 27.0, t1: 32, f0: 30, lo: 13, hi: 132}];
+function shotFrame(sh, t) {
+  const m = MM[sh.pose], lo = sh.lo, hi = sh.hi, span = hi - lo;
+  let i = Math.max(0, sh.f0 - lo) + Math.floor(Math.max(0, t - sh.t0) * m.fps); i %= 2 * span; if (i > span) i = 2 * span - i;
+  return lo + i;
+}
+const ACID = '#b4ff3a', GOLD = '#ffc56e', ALTG = '#38ff93', DIM = 'rgba(160,175,215,.66)', HAIR = 'rgba(210,222,255,.10)';
+const LAY = mk(W, H), LAYX = LAY.getContext('2d');
+let ALT = null, TK = null;
+function on(g, fn) { const keep = X; X = g; try { fn(); } finally { X = keep; } }
+const k$ = v => v >= 1e6 ? '$' + (v / 1e6).toFixed(1) + 'M' : '$' + Math.round(v / 1e3) + 'K';
+const MOUTH = t => { const f = Math.min(TL.frames - 1, Math.max(0, Math.round(t * 30))); return [TL.mo[f], TL.nw[f]]; };
+const pulse = (t, t0, a = .12, b = .5) => fade(t, t0, t0 + a, t0 + a + .1, t0 + b);
+function cursor(x, y, a, press = 0) {
+  if (a <= 0) return; const s = 1 - .1 * press;
+  X.save(); X.globalAlpha = a; X.translate(x, y); X.scale(s, s); X.fillStyle = '#fff'; X.strokeStyle = '#0a1233'; X.lineWidth = 1.5;
+  X.shadowColor = 'rgba(0,0,0,.5)'; X.shadowBlur = 8; X.shadowOffsetY = 3;
+  X.beginPath(); X.moveTo(0, 0); X.lineTo(0, 30); X.lineTo(8, 23); X.lineTo(14, 36); X.lineTo(19, 33); X.lineTo(13, 21); X.lineTo(23, 21); X.closePath(); X.fill(); X.shadowColor = 'transparent'; X.stroke(); X.restore();
+}
+function check(x, y, a, c = ACID) {
+  if (a <= 0) return; dot(x, y, 12, 'rgba(180,255,58,.14)', a);
+  X.save(); X.globalAlpha = a; X.strokeStyle = c; X.lineWidth = 2.4; X.lineCap = 'round'; X.lineJoin = 'round';
+  X.beginPath(); X.moveTo(x - 6, y); X.lineTo(x - 1.5, y + 5); X.lineTo(x + 7, y - 6 * eout(a)); X.stroke(); X.restore();
+}
+
+// ---------------------------------------------------------------- moldura: Mandy à esquerda, título e trilha do caminho
+function header(t, a) {
+  if (a <= 0) return;
+  const k = seg(t, .25, .9);
+  txt('MANDY', 96, 104, {f: 'BC', w: 400, size: 40, ls: 14, c: '#eef2ff', a: a * k, mask: k});
+  const s1 = 'NEXORA GUIDE  ·  ', w1 = measure(s1, {size: 16, ls: 4});
+  txt(s1, 98, 138, {size: 16, ls: 4, c: DIM, a: a * seg(t, .5, 1.0)});
+  txt('ONLINE', 98 + w1, 138, {size: 16, ls: 4, c: COL.warm, a: a * seg(t, .5, 1.0)});
+}
+function ring(t, cx, cy, r, a, k = 1, talk = 0) {
+  if (a <= 0) return;
+  X.save(); X.globalAlpha = a;
+  let g = X.createRadialGradient(cx, cy, 0, cx, cy, r * 1.75);
+  g.addColorStop(0, `rgba(36,69,255,${.30 + .08 * talk})`); g.addColorStop(.45, 'rgba(24,44,170,.16)'); g.addColorStop(1, 'rgba(3,4,9,0)');
+  X.fillStyle = g; X.fillRect(cx - r * 2, cy - r * 2, r * 4, r * 4);
+  X.strokeStyle = 'rgba(143,163,255,.20)'; X.lineWidth = 1;
+  X.beginPath(); X.arc(cx, cy, r, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * k); X.stroke();
+  X.strokeStyle = 'rgba(143,163,255,.10)'; X.beginPath(); X.arc(cx, cy, r * .84, Math.PI / 2, Math.PI / 2 + Math.PI * 2 * k); X.stroke();
+  const rot = t * .03;
+  for (let i = 0; i < 120 * k; i++) {
+    const q = rot + i / 120 * Math.PI * 2, L = (i % 10 === 0 ? 16 : 6) * (1 + talk * .5 * Math.max(0, Math.sin(i * 1.7 + t * 14))), rr = r + 18;
+    X.strokeStyle = `rgba(170,188,255,${i % 10 === 0 ? .42 : .2})`; X.lineWidth = i % 10 === 0 ? 1.6 : 1;
+    X.beginPath(); X.moveTo(cx + Math.cos(q) * rr, cy + Math.sin(q) * rr); X.lineTo(cx + Math.cos(q) * (rr + L), cy + Math.sin(q) * (rr + L)); X.stroke();
+  }
+  X.strokeStyle = 'rgba(190,205,255,.75)'; X.lineWidth = 2.2; X.lineCap = 'round';
+  X.shadowColor = 'rgba(120,150,255,.8)'; X.shadowBlur = 10;
+  for (const [a0, a1] of [[2.55, 3.35], [-.25, .45]]) { X.beginPath(); X.arc(cx, cy, r + 5, a0 - t * .06, a0 - t * .06 + (a1 - a0) * k); X.stroke(); }
+  X.restore();
+}
+function drawMandy(t, a) {
+  if (a <= 0) return;
+  const [mo, nw] = MOUTH(t), push = 1 + .015 * sine(seg(t, 0, 26)), o = {s: .8 * push, ax: 222, ay: 0, sx: 432, sy: 286 - (push - 1) * 260, rim: .6, rimc: '#a9bcff', a: 1};
+  LAYX.setTransform(1, 0, 0, 1, 0, 0); LAYX.clearRect(0, 0, W, H);
+  on(LAYX, () => mandyTalk('listening', t, SHOTS[0], o, mo, nw));
+  LAYX.save(); LAYX.globalCompositeOperation = 'destination-out';
+  const g = LAYX.createLinearGradient(0, 740, 0, 900); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,1)');
+  LAYX.fillStyle = g; LAYX.fillRect(0, 740, W, H - 740); LAYX.restore();
+  X.save(); X.globalAlpha = a; X.drawImage(LAY, 0, 0); X.restore();
+}
+// trilha do caminho, no alto: 01 bolhas → 02 wallet nº 1 → 03 TOKEN B → 04 compra no Altcoinist
+const STEPS = ['WALLET BUBBLES', 'TOP WALLET', 'TOKEN B', 'BUY · ALTCOINIST'];
+function tracker(t, a) {
+  if (a <= 0) return;
+  const E = TL.E, xs = [980, 1220, 1460, 1700], y = 78, k = seg(t, .3, 1.0);
+  const done = i => i < 3 ? t >= E.steps[i + 1] : t >= E.bought;
+  for (let i = 0; i < 3; i++) {
+    const f = eio(seg(t, E.steps[i + 1] - .3, E.steps[i + 1] + .2));
+    X.save(); X.globalAlpha = a * k; X.fillStyle = 'rgba(160,180,255,.18)'; X.fillRect(xs[i] + 14, y - 1, xs[i + 1] - xs[i] - 28, 2);
+    X.fillStyle = ACID; X.shadowColor = 'rgba(180,255,58,.6)'; X.shadowBlur = 8; X.fillRect(xs[i] + 14, y - 1, (xs[i + 1] - xs[i] - 28) * f, 2); X.restore();
+  }
+  STEPS.forEach((s, i) => {
+    const act = t >= E.steps[i], dn = done(i), ki = a * k;
+    if (dn) check(xs[i], y, ki);
+    else if (act) { const p = .5 + .5 * Math.sin(t * 5); dot(xs[i], y, 13, 'rgba(255,216,172,.12)', ki); dot(xs[i], y, 5 + 1.5 * p, COL.warm, ki);
+      X.save(); X.globalAlpha = ki * (.4 + .3 * p); X.strokeStyle = COL.warm; X.lineWidth = 1.2; X.beginPath(); X.arc(xs[i], y, 12, 0, 7); X.stroke(); X.restore(); }
+    else { X.save(); X.globalAlpha = ki * .7; X.strokeStyle = 'rgba(200,210,240,.4)'; X.lineWidth = 1.2; X.beginPath(); X.arc(xs[i], y, 7, 0, 7); X.stroke(); X.restore(); }
+    txt('0' + (i + 1), xs[i], y + 36, {f: 'BC', w: 500, size: 15, ls: 2, c: dn ? 'rgba(180,255,58,.8)' : act ? COL.warm : 'rgba(160,175,215,.5)', align: 'center', a: ki});
+    txt(s, xs[i], y + 58, {f: 'BC', w: 500, size: 16, ls: 3, c: act ? '#eef2ff' : 'rgba(160,175,215,.55)', align: 'center', a: ki});
+  });
+}
+
+// ---------------------------------------------------------------- painel do site (galáxia + coluna de informações)
+const PN = {x: 830, y: 160, w: 1030, h: 790}, GX = 1180, GY = 590, CL = {x0: 850, x1: 1514, y0: 288, y1: 902}, IX = 1546, IX1 = 1832;
+// as 50 wallets em três anéis elípticos (nº 1 no meio, as de elite perto dele)
+let GAL = null;
+function galLayout() {
+  const r = rnd(911), out = [];
+  TL.wal.forEach((w, i) => {
+    let ring = 0, idx = 0, n = 1, R = 0;
+    if (i >= 1 && i <= 8) { ring = 1; idx = i - 1; n = 8; R = 125; } else if (i >= 9 && i <= 23) { ring = 2; idx = i - 9; n = 15; R = 214; } else if (i >= 24) { ring = 3; idx = i - 24; n = 26; R = 290; }
+    const q = -Math.PI / 2 + (idx + .5 * (ring % 2)) / n * Math.PI * 2 + (r() - .5) * .18, d = R * (ring ? .94 + r() * .12 : 0);
+    out.push({...w, ring, x: GX + Math.cos(q) * d * 1.1, y: GY + Math.sin(q) * d * .9, r: 6 + (w.s - 70) * .92, ph: r() * 7, del: ring * .32 + idx * .025});
+  });
+  return out;
+}
+// tokens da wallet nº 1 em volta dela
+const TQ = [-.95, -.1, .65, 1.4, 2.1, 2.75, 3.3, 3.85, 4.4, 4.9];
+function tokPos(i) { const q = TQ[i], R = i < 5 ? 232 : 262; return [GX + Math.cos(q) * R * 1.16, GY + Math.sin(q) * R * .8]; }
+const tokR = T => T.held ? 14 + T.alloc * .55 : 11;
+// as 9 do Top 50 no TOKEN B (a nº 1 primeiro)
+function holdPos(j) { const q = -Math.PI / 2 - .35 + j / 9 * Math.PI * 2; return [GX + Math.cos(q) * 232 * 1.14, GY + Math.sin(q) * 232 * .9]; }
+const EARLY = [1, 1, 1, 0, 1, 1, 0, 1, 1];
+
+function drawTok(x, y, r, label, a, o = {}) {
+  if (a <= 0.003 || r <= .5) return;
+  X.save(); X.globalAlpha = a;
+  if (o.glow) { const g = X.createRadialGradient(x, y, r * .6, x, y, r * 2.6); g.addColorStop(0, `rgba(${o.glowc || '255,197,110'},${.35 * o.glow})`); g.addColorStop(1, 'rgba(0,0,0,0)'); X.fillStyle = g; X.beginPath(); X.arc(x, y, r * 2.6, 0, 7); X.fill(); }
+  const g = X.createRadialGradient(x - r * .3, y - r * .35, r * .1, x, y, r); g.addColorStop(0, 'rgba(36,52,130,.98)'); g.addColorStop(.75, 'rgba(10,16,48,.98)'); g.addColorStop(1, 'rgba(6,10,30,.98)');
+  X.fillStyle = g; X.beginPath(); X.arc(x, y, r, 0, 7); X.fill();
+  if (o.dash) X.setLineDash([4, 4]);
+  X.strokeStyle = o.rim || 'rgba(120,150,255,.85)'; X.lineWidth = o.lw || 1.6; X.shadowColor = o.rim || 'rgba(120,150,255,.8)'; X.shadowBlur = 8; X.beginPath(); X.arc(x, y, r, 0, 7); X.stroke();
+  X.setLineDash([]); X.shadowBlur = 0;
+  if (o.ring2) { X.globalAlpha = a * o.ring2; X.strokeStyle = o.rim || 'rgba(120,150,255,.85)'; X.lineWidth = 1; X.beginPath(); X.arc(x, y, r + 7, 0, 7); X.stroke(); }
+  X.restore();
+  if (label) txt(label, x, y + r * .26 + 2, {f: 'BC', w: 500, size: Math.max(11, r * .62), ls: 1, c: o.lc || '#eef2ff', align: 'center', a});
+}
+function walletSphere(w, x, y, r, a, glow = .6, lab = true) {
+  bubble(w.s >= 90 ? 'cob' : 'sil', x, y, r, a, glow);
+  if (lab && r >= 15) {
+    txt(w.a, x, y - 1, {f: 'PM', size: Math.max(8, r * .3), c: 'rgba(240,244,255,.9)', align: 'center', a: a * .9});
+    txt('SCORE ' + w.s.toFixed(1), x, y + r * .42, {f: 'PM', size: Math.max(7.5, r * .27), c: 'rgba(225,232,255,.8)', align: 'center', a: a * .85});
+  }
+}
+
+function graph(t, a) {
+  const E = TL.E, kO = eio(seg(t, ...E.open)), kO2 = eio(seg(t, ...E.open2));
+  X.save(); X.beginPath(); X.rect(CL.x0, CL.y0, CL.x1 - CL.x0, CL.y1 - CL.y0); X.clip();
+  // ---- 1 · galáxia das 50
+  if (kO < 1) {
+    const ga = a * (1 - kO);
+    GAL.forEach((w, i) => {
+      if (i === 0) return;
+      const kp = eoutq(seg(t, E.gal[0] + w.del, E.gal[0] + w.del + .45)); if (kp <= 0) return;
+      const pu = pulse(t, E.bubble + w.ring * .07, .14, .55), big = w.s >= 90 ? seg(t, E.bigger, E.bigger + .3) * (1 - seg(t, E.bigger + 1.6, E.bigger + 2.4)) : 0;
+      const bob = Math.sin(t * .9 + w.ph) * 2.5, sp = 1 + .9 * kO;
+      const x = GX + (w.x - GX) * sp, y = GY + (w.y + bob - GY) * sp;
+      walletSphere(w, x, y, w.r * kp * (1 + .14 * pu + .08 * big) * (1 - .3 * kO), ga, .5 + .6 * big + .3 * pu);
+    });
+  }
+  // ---- a nº 1: cresce e vai para o centro; depois desce para o anel do TOKEN B
+  const w1 = GAL[0], kp1 = eoutq(seg(t, E.gal[0], E.gal[0] + .5));
+  if (kp1 > 0) {
+    const pu = pulse(t, E.bubble, .14, .55), big = seg(t, E.bigger, E.bigger + .3);
+    const [hx, hy] = holdPos(0), r1 = lerp(lerp(w1.r * (1 + .14 * pu + .1 * big), 66, kO), 24, kO2);
+    const x = lerp(GX, hx, eio(kO2)), y = lerp(GY + Math.sin(t * .9) * 2.5 * (1 - kO), hy, eio(kO2));
+    // linhas da wallet para os tokens (atrás das bolhas)
+    if (kO > 0 && kO2 < 1) TL.toks.forEach((T, i) => {
+      const ko = eoutq(seg(t, E.orbit[0] + i * .08, E.orbit[0] + i * .08 + .55)); if (ko <= 0) return;
+      const [tx, ty] = tokPos(i), px = lerp(GX, tx, ko), py = lerp(GY, ty, ko);
+      X.save(); X.globalAlpha = a * (1 - kO2) * (T.held ? .7 : .35); X.strokeStyle = T.c === 'B' && t >= E.tokB ? `rgba(255,197,110,${.5 + .4 * seg(t, E.tokB, E.tokB + .3)})` : 'rgba(120,150,255,.8)';
+      X.lineWidth = T.held ? 1 + T.alloc / 9 : 1; if (!T.held) X.setLineDash([5, 6]);
+      X.beginPath(); X.moveTo(GX, GY); X.lineTo(px, py); X.stroke(); X.restore();
+    });
+    // anel duplo de "última selecionada" e o brilho do clique
+    const sel = seg(t, E.click1, E.click1 + .3);
+    walletSphere(w1, x, y, r1 * kp1, a, .6 + .5 * big + .6 * sel, kO < .15);
+    if (kO >= 1 && kO2 < .5) {
+      txt(w1.a, x, y - 4, {f: 'PM', size: 15, c: '#f4f6ff', align: 'center', a: a * (1 - kO2 * 2)});
+      txt('SCORE ' + w1.s.toFixed(1), x, y + 20, {f: 'PM', size: 13, c: 'rgba(225,232,255,.85)', align: 'center', a: a * (1 - kO2 * 2)});
+    }
+    if (big > 0 || sel > 0) { X.save(); X.globalAlpha = a * Math.max(big * .8, sel) * (1 - kO2); X.strokeStyle = '#dfe6ff'; X.lineWidth = 1.2; X.beginPath(); X.arc(x, y, r1 + 7, 0, 7); X.stroke(); X.beginPath(); X.arc(x, y, r1 + 12, 0, 7); X.stroke(); X.restore(); }
+  }
+  // ---- 2 · tokens da wallet nº 1
+  if (kO > 0) TL.toks.forEach((T, i) => {
+    const ko = eoutq(seg(t, E.orbit[0] + i * .08, E.orbit[0] + i * .08 + .55)); if (ko <= 0) return;
+    const isB = T.c === 'B', [tx, ty] = tokPos(i), spin = .04 * Math.sin(t * .6 + i);
+    let x = lerp(GX, tx, ko) + Math.cos(t * .7 + i) * 2, y = lerp(GY, ty, ko) + Math.sin(t * .8 + i) * 2, r = tokR(T) * ko, al = a;
+    if (isB) { x = lerp(x, GX, eio(kO2)); y = lerp(y, GY, eio(kO2)); r = lerp(r, 60, kO2); }
+    else { const sp = 1 + .7 * kO2; x = GX + (x - GX) * sp; y = GY + (y - GY) * sp; al = a * (1 - kO2); }
+    const hot = isB ? seg(t, E.tokB, E.tokB + .3) : 0, nine = isB ? pulse(t, E.nine, .15, .9) : 0;
+    drawTok(x, y, r, isB && kO2 > .5 ? '' : T.c, al, {dash: !T.held, rim: isB && hot > 0 ? `rgba(255,197,110,${.6 + .4 * hot})` : (T.held ? 'rgba(120,150,255,.85)' : 'rgba(120,150,255,.45)'),
+      glow: isB ? Math.max(hot * .8, nine) + kO2 * .6 : 0, lw: isB ? 1.6 + hot : 1.4, ring2: isB ? hot * (1 - kO2) : 0, lc: T.held ? '#eef2ff' : 'rgba(200,210,240,.7)'});
+    if (kO2 < 1) {
+      const la = al * seg(ko, .7, 1) * (isB ? 1 - kO2 : 1);
+      txt('TOKEN ' + T.c, x, y + r + 19, {f: 'BC', w: 500, size: 14, ls: 2.4, c: isB && hot > 0 ? GOLD : 'rgba(220,228,250,.75)', align: 'center', a: la});
+      if (T.held) txt('ALLOC ' + T.alloc + '%', x, y - r - 9, {f: 'PM', size: 11, c: 'rgba(160,175,215,.75)', align: 'center', a: la});
+      else txt('TRADED', x, y - r - 8, {f: 'PM', size: 10, c: 'rgba(160,175,215,.5)', align: 'center', a: la * .8});
+      // quantas das 50 seguram esse token
+      if (T.top) {
+        const kb = seg(t, E.badges + i * .07, E.badges + i * .07 + .3) * la, side = x >= GX ? 1 : -1;
+        const lab = isB ? (t >= E.nine ? '9 / 50 TOP WALLETS' : '9 / 50') : T.top + ' / 50', lo = {f: 'BC', w: 500, size: isB ? 15 + 2 * seg(t, E.nine, E.nine + .3) : 13, ls: 1.5};
+        const bw = measure(lab, lo) + 20, bx = x - bw / 2, by = y + r + 28;
+        X.save(); X.globalAlpha = kb; rrect(bx, by, bw, 24, 12); X.fillStyle = isB ? `rgba(60,40,10,${.75 + .2 * nine})` : 'rgba(8,12,30,.85)'; X.fill();
+        X.strokeStyle = isB ? `rgba(255,197,110,${.6 + .4 * nine})` : 'rgba(200,210,240,.3)'; X.lineWidth = 1 + nine; X.stroke();
+        if (isB && nine > 0) { X.shadowColor = 'rgba(255,190,120,.8)'; X.shadowBlur = 16 * nine; X.stroke(); }
+        X.restore();
+        txt(lab, bx + bw / 2, by + 17, {...lo, c: isB ? GOLD : 'rgba(220,228,250,.75)', align: 'center', a: kb});
+      }
+    }
+  });
+  // ---- 3 · mapa de convicção do TOKEN B: as 9 do Top 50
+  if (kO2 > 0) {
+    TL.hold.forEach((wi, j) => {
+      const w = GAL[wi], [hx, hy] = holdPos(j), kw = j === 0 ? 1 : eoutq(seg(t, E.wave[0] + j * .1, E.wave[0] + j * .1 + .5)); if (kw <= 0) return;
+      const ang = Math.atan2(hy - GY, hx - GX), fx = GX + Math.cos(ang) * 560, fy = GY + Math.sin(ang) * 420;
+      const x = j === 0 ? lerp(GX, hx, eio(kO2)) : lerp(fx, hx, kw), y = j === 0 ? lerp(GY, hy, eio(kO2)) : lerp(fy, hy, kw);
+      const kl = j === 0 ? seg(kO2, .5, 1) : seg(kw, .6, 1), wt = .5 + (w.s - 80) / 30;
+      X.save(); X.globalAlpha = a * kl * .9; X.strokeStyle = GOLD; X.lineWidth = 1 + 2.4 * wt; X.shadowColor = 'rgba(255,190,120,.55)'; X.shadowBlur = 8;
+      X.beginPath(); X.moveTo(GX, GY); X.lineTo(lerp(GX, x, kl), lerp(GY, y, kl)); X.stroke(); X.restore();
+      if (j > 0) walletSphere(w, x, y, 9 + (w.s - 70) * .5, a, .6, false);
+      const rr = j === 0 ? 24 : 9 + (w.s - 70) * .5, up = hy < GY - 30;   // rótulo do lado de fora da linha
+      txt('W-' + String(w.rank).padStart(2, '0') + '  ·  ' + w.s.toFixed(1), x, up ? y - rr - 12 : y + rr + 20, {f: 'PM', size: 13, c: '#dfe6ff', align: 'center', a: a * kl});
+      const ke = EARLY[j] ? seg(t, E.early + j * .05, E.early + j * .05 + .3) : 0;
+      if (ke > 0) { const ey = up ? y - rr - 48 : y + rr + 28, lw = measure('EARLY', {f: 'BC', w: 500, size: 12, ls: 2}) + 14, bx = x - lw / 2;
+        X.save(); X.globalAlpha = a * ke; rrect(bx, ey, lw, 18, 9); X.fillStyle = 'rgba(24,40,10,.85)'; X.fill(); X.strokeStyle = 'rgba(180,255,58,.7)'; X.lineWidth = 1; X.stroke(); X.restore();
+        txt('EARLY', bx + lw / 2, ey + 13.5, {f: 'BC', w: 500, size: 12, ls: 2, c: ACID, align: 'center', a: a * ke}); }
+    });
+    const gd = seg(t, E.good, E.good + .3);
+    drawTok(GX, GY, 60, '', a * kO2, {rim: 'rgba(255,197,110,.95)', glow: .7 + .5 * gd, lw: 2, ring2: .5 + .5 * gd});
+    txt('TOKEN B', GX, GY + 10, {f: 'BC', w: 500, size: 30, ls: 3, c: '#fff4e6', align: 'center', a: a * seg(kO2, .5, 1), glow: 'rgba(255,190,120,.6)', gb: 12});
+    if (gd > 0) { const ph = seg(t, E.good, E.good + 1.2); X.save(); X.globalAlpha = a * (1 - ph) * .8; X.strokeStyle = GOLD; X.lineWidth = 2; X.beginPath(); X.arc(GX, GY, 64 + 70 * eout(ph), 0, 7); X.stroke(); X.restore(); }
+  }
+  X.restore();
+}
+
+function infoRows(rows, t, a, y0) {
+  rows.forEach(([l, v, c, t0, ck], i) => {
+    const kr = a * seg(t, t0, t0 + .35), y = y0 + i * 50;
+    X.save(); X.globalAlpha = kr; X.fillStyle = HAIR; X.fillRect(IX, y + 16, IX1 - IX, 1); X.restore();
+    txt(l, IX, y, {size: 14, ls: 3, c: DIM, a: kr});
+    txt(v, IX1 - (ck !== undefined ? 34 : 0), y + 2, {f: 'BC', w: 400, size: 28, ls: 1, c: c || '#f2f5ff', align: 'right', a: kr});
+    if (ck !== undefined) check(IX1 - 11, y - 8, kr * seg(t, ck, ck + .3));
+  });
+}
+function infoCol(t, a) {
+  const E = TL.E, kO = eio(seg(t, ...E.open)), kO2 = eio(seg(t, ...E.open2)), T = TL.tok;
+  // 1 · NETWORK STATUS
+  let ka = a * (1 - seg(t, E.open[0], E.open[0] + .35));
+  if (ka > 0) {
+    txt('NETWORK STATUS', IX, 330, {f: 'BC', w: 500, size: 24, ls: 6, c: '#eef2ff', a: ka * seg(t, .6, 1.2)});
+    infoRows([['WALLETS TRACKED', '50', 0, .9], ['ELITE WALLETS (≥90)', '8', '#9fb4ff', 1.0], ['CABALS FILTERED OUT', 'YES', 'rgba(180,255,58,.9)', 1.1],
+              ['TOKENS MAPPED', '214', 0, 1.2], ['LAST SYNC', '2 MIN AGO', 0, 1.3]], t, ka, 392);
+    const kh = ka * seg(t, 1.4, 1.9);
+    txt('Click a wallet sphere to open', IX, 660, {f: 'PM', size: 14, c: 'rgba(160,175,215,.6)', a: kh});
+    txt('the tokens it holds.', IX, 682, {f: 'PM', size: 14, c: 'rgba(160,175,215,.6)', a: kh});
+  }
+  // 2 · WALLET PROFILE
+  ka = a * seg(t, E.open[0] + .3, E.open[1]) * (1 - seg(t, E.open2[0], E.open2[0] + .35));
+  if (ka > 0) {
+    const w1 = TL.wal[0], t0 = E.open[0] + .4;
+    txt('WALLET PROFILE', IX, 330, {f: 'BC', w: 500, size: 24, ls: 6, c: '#eef2ff', a: ka});
+    txt(w1.a, IX, 362, {f: 'PM', size: 15, c: 'rgba(200,210,240,.75)', a: ka});
+    infoRows([['NEXORA SCORE', w1.s.toFixed(1), '#fff', t0], ['RANK', '#1 OF 50', COL.warm, t0 + .08], ['HOLDINGS ≥ $20', '5', 0, t0 + .16],
+              ['EARLY ENTRIES', '11', 0, t0 + .24], ['BEST TRADE', '6.2×', 'rgba(180,255,58,.9)', t0 + .32], ['CABAL', 'NONE', 'rgba(180,255,58,.9)', t0 + .4]], t, ka, 420);
+  }
+  // 3 · TOKEN B
+  ka = a * seg(t, E.open2[0] + .3, E.open2[1]);
+  if (ka > 0) {
+    const t0 = E.open2[0] + .4;
+    txt('TOKEN B', IX, 338, {f: 'BC', w: 400, size: 40, ls: 4, c: '#f4f6ff', a: ka});
+    txt('BASE  ·  LAUNCHED ' + T.age + ' AGO', IX, 366, {size: 13, ls: 2.6, c: DIM, a: ka});
+    txt('CONVICTION SCORE', IX, 408, {size: 14, ls: 3.5, c: COL.warm, a: ka});
+    const cnt = Math.round(T.score * eout(seg(t, t0, t0 + 1.1))), gd = seg(t, E.good, E.good + .3);
+    txt(String(cnt), IX - 4, 486, {f: 'BC', w: 300, size: 92, ls: 2, c: '#fff', a: ka, glow: `rgba(${gd > 0 ? '255,190,120' : '120,150,255'},${.45 + .4 * gd})`, gb: 26 + 14 * gd});
+    // selo do sinal, quando ela diz "good"
+    if (gd > 0) { const sx = IX + 150, sy = 452, sc = 1 + .4 * (1 - eout(gd));
+      X.save(); X.globalAlpha = ka * gd; X.translate(sx, sy); X.scale(sc, sc); X.rotate(-.06); rrect(0, -22, 126, 40, 6); X.fillStyle = 'rgba(24,40,10,.9)'; X.fill();
+      X.strokeStyle = ACID; X.lineWidth = 1.6; X.shadowColor = 'rgba(180,255,58,.7)'; X.shadowBlur = 14; X.stroke(); X.restore();
+      X.save(); X.translate(sx, sy); X.scale(sc, sc); X.rotate(-.06); txt('BULLISH', 63, 6, {f: 'BC', w: 500, size: 22, ls: 4, c: ACID, align: 'center', a: ka * gd}); X.restore(); }
+    infoRows([['TOP WALLETS IN IT', T.top + ' / 50', GOLD, t0 + .1], ['EARLY ENTRIES', T.early + ' / ' + T.top, 0, t0 + .18, E.early],
+              ['LIQUIDITY', k$(T.liq), 0, t0 + .26, E.liq], ['FDV', k$(T.fdv), 0, t0 + .34], ['CABAL CHECK', 'CLEAN', 'rgba(180,255,58,.9)', t0 + .42, E.cabal]], t, ka, 548);
+    // botão TRADE (verde-ácido do site)
+    const pr = seg(t, E.tapT, E.tapT + .1) * (1 - seg(t, E.tapT + .1, E.tapT + .3)), kb = ka * seg(t, t0 + .5, t0 + .9), hv = seg(t, E.cur3[1] - .2, E.cur3[1]);
+    X.save(); X.globalAlpha = kb; rrect(IX, 812, IX1 - IX, 62, 31); X.fillStyle = ACID; X.shadowColor = `rgba(180,255,58,${.3 + .25 * hv + .4 * pr})`; X.shadowBlur = 22 + 14 * hv; X.fill(); X.restore();
+    txt('TRADE', (IX + IX1) / 2 + 5, 855, {f: 'BC', w: 500, size: 32, ls: 10, c: '#0a1233', align: 'center', a: kb});
+  }
+}
+function legend(t, a) {
+  const E = TL.E, y = 928;
+  const L1 = fade(t, .8, 1.3, E.open[0], E.open[0] + .3), L2 = fade(t, E.open[1], E.open[1] + .4, E.open2[0], E.open2[0] + .3), L3 = seg(t, E.open2[1], E.open2[1] + .4);
+  const big = seg(t, E.bigger, E.bigger + .3) * (1 - seg(t, E.bigger + 1.8, E.bigger + 2.5));
+  const items = [[L1, [['SIZE = NEXORA SCORE', big], ['BLUE = ELITE (≥90)', 0], ['SILVER = TOP 50', 0]]],
+                 [L2, [['SIZE = ALLOCATION', 0], ['SOLID = HELD ≥ $20', 0], ['DASHED = TRADED', 0], ['n / 50 = TOP WALLETS IN IT', seg(t, E.nine, E.nine + .3)]]],
+                 [L3, [['GOLD LINE = POSITION WEIGHT', 0], ['EARLY = EARLY ENTRY', seg(t, E.early, E.early + .3)]]]];
+  for (const [ka, its] of items) {
+    if (ka <= 0) continue; let x = 872;
+    for (const [s, hl] of its) {
+      dot(x + 5, y - 5, 4.5, hl > 0 ? mixc('#8fa3ff', '#b4ff3a', hl) : '#8fa3ff', a * ka);
+      x += 18 + txt(s, x + 18, y, {size: 13, ls: 2.6, c: hl > 0 ? mixc('#a0afd7', '#b4ff3a', hl) : 'rgba(160,175,215,.75)', a: a * ka}) + 34;
+    }
+  }
+}
+function mainPanel(t, a) {
+  if (a <= 0) return;
+  const E = TL.E, kp = eoutq(seg(t, .15, .9));
+  X.save(); X.translate(0, (1 - kp) * 30);
+  panel(PN.x, PN.y, PN.w, PN.h, a * kp, {r: 12});
+  const T1 = 1 - seg(t, E.open[0], E.open[0] + .35), T2 = seg(t, E.open[0] + .2, E.open[0] + .55) * (1 - seg(t, E.open2[0], E.open2[0] + .35)), T3 = seg(t, E.open2[0] + .2, E.open2[0] + .55);
+  for (const [k, ti, sub] of [[T1, 'TOP WALLETS', 'SMART WALLETS RANKED BY NEXORA SCORE'], [T2, 'WALLET DETAIL', 'TOP WALLETS  /  WALLET  /  ' + TL.wal[0].a],
+                             [T3, 'TOKEN CONVICTION MAP', 'TOP WALLETS  /  ' + TL.wal[0].a + '  /  TOKEN B']]) {
+    if (k <= 0) continue;
+    txt(ti, 872, 226, {f: 'BC', w: 400, size: 44, ls: 8, c: '#f4f6ff', a: a * kp * k, mask: k});
+    txt(sub, 874, 258, {size: 14, ls: 4, c: DIM, a: a * kp * k});
+  }
+  const lab = 'BASE  ·  SIMULATED DATA', lo = {size: 13, ls: 3.4}, lw = measure(lab, lo) + 28;
+  X.save(); X.globalAlpha = a * kp; rrect(IX1 - lw, 200, lw, 30, 3); X.strokeStyle = 'rgba(160,180,255,.35)'; X.lineWidth = 1; X.stroke(); X.restore();
+  txt(lab, IX1 - lw / 2, 220, {...lo, c: 'rgba(200,210,240,.8)', align: 'center', a: a * kp});
+  dot(IX1 - lw - 18, 215, 4, ACID, a * kp * (.6 + .4 * Math.sin(t * 3))); txt('LIVE', IX1 - lw - 30, 220, {f: 'BC', w: 500, size: 15, ls: 3, c: 'rgba(180,255,58,.85)', align: 'right', a: a * kp});
+  X.save(); X.globalAlpha = a * kp; X.fillStyle = HAIR; X.fillRect(PN.x + 20, 284, PN.w - 40, 1); X.fillRect(1526, 300, 1, 600); X.fillRect(PN.x + 20, 902, PN.w - 40, 1); X.restore();
+  graph(t, a * kp); infoCol(t, a * kp); legend(t, a * kp);
+  X.restore();
+}
+// dica sobre a nº 1 quando o cursor chega
+function tooltip(t, a) {
+  const E = TL.E, k = a * fade(t, E.cur[1] - .15, E.cur[1] + .1, E.open[0], E.open[0] + .25); if (k <= 0) return;
+  const x = GX + 44, y = GY - 116, w1 = TL.wal[0];
+  X.save(); X.globalAlpha = k; rrect(x, y, 236, 72, 8); X.fillStyle = 'rgba(8,12,30,.94)'; X.fill(); X.strokeStyle = 'rgba(160,180,255,.45)'; X.lineWidth = 1; X.stroke(); X.restore();
+  txt('#1  ·  ' + w1.a, x + 16, y + 28, {f: 'PM', size: 15, c: '#f4f6ff', a: k});
+  txt('NEXORA SCORE ' + w1.s.toFixed(1), x + 16, y + 54, {size: 13, ls: 2.4, c: COL.warm, a: k});
+}
+// menu do TRADE (popover à esquerda do botão)
+function tradeMenu(t, a) {
+  const E = TL.E, km = eoutq(seg(t, ...E.menu)) * (1 - seg(t, E.trans[0], E.trans[0] + .3)); if (km <= 0 || a <= 0) return;
+  const mx = 1150, my = 716, mw = 380, hv = seg(t, E.hover, E.hover + .15), pr = seg(t, E.tapA, E.tapA + .1) * (1 - seg(t, E.tapA + .1, E.tapA + .3));
+  X.save(); X.globalAlpha = a * km; X.translate((1 - km) * 16, 0);
+  panel(mx, my, mw, 158, 1, {r: 14, g0: 'rgba(16,24,52,.97)', g1: 'rgba(8,12,28,.98)'});
+  rrect(mx + 10, my + 10, mw - 20, 86, 10); X.fillStyle = `rgba(56,255,147,${.07 * hv + .14 * pr})`; X.fill();
+  if (hv > 0) { X.strokeStyle = `rgba(56,255,147,${.35 * hv})`; X.lineWidth = 1; X.stroke(); }
+  rrect(mx + 24, my + 27, 52, 52, 10); X.fillStyle = '#0b0d10'; X.fill(); X.drawImage(ALT, mx + 30, my + 33, 40, 40);
+  txt('Trade on Altcoinist', mx + 92, my + 50, {f: 'Inter', w: 600, size: 22, c: '#f4f6ff'});
+  txt('Telegram bot', mx + 92, my + 77, {f: 'Inter', w: 400, size: 15, c: DIM});
+  txt('↗', mx + mw - 26, my + 58, {size: 22, c: hv > 0 ? ALTG : '#8fb3f2', align: 'right'});
+  txt('View on DexScreener  ↗', mx + 26, my + 134, {f: 'Inter', w: 500, size: 16, c: 'rgba(160,175,215,.6)'});
+  X.restore();
+}
+function cursors(t, a) {
+  const E = TL.E; if (t < E.cur[0] || t > E.trans[0] + .35) return;
+  const [bx, by] = tokPos(0), tb = [(IX + IX1) / 2 + 40, 846], am = [1380, 770];
+  let x = lerp(1640, GX + 6, eio(seg(t, ...E.cur))), y = lerp(960, GY + 6, eio(seg(t, ...E.cur))) - 30 * Math.sin(Math.PI * seg(t, ...E.cur));
+  const k2 = eio(seg(t, ...E.cur2)), k3 = eio(seg(t, ...E.cur3)), k4 = eio(seg(t, E.tapT + .3, E.hover + .15));
+  x = lerp(x, bx + 6, k2); y = lerp(y, by + 4, k2);
+  const kd = eio(seg(t, E.click2 + .35, E.click2 + 1.3)); x = lerp(x, 1490, kd); y = lerp(y, 870, kd);
+  x = lerp(x, tb[0], k3); y = lerp(y, tb[1], k3);
+  x = lerp(x, am[0], k4); y = lerp(y, am[1], k4);
+  const pr = Math.max(...[E.click1, E.click2, E.tapT, E.tapA].map(v => seg(t, v - .06, v) * (1 - seg(t, v + .08, v + .2))));
+  cursor(x, y, a * seg(t, E.cur[0], E.cur[0] + .25) * (1 - seg(t, E.trans[0], E.trans[0] + .3)), pr);
+  tap(GX, GY, t, E.click1, {c: '#cfe0ff'}); tap(bx, by, t, E.click2, {c: GOLD}); tap(tb[0] - 30, tb[1] - 12, t, E.tapT, {c: ACID}); tap(am[0] - 12, am[1] - 8, t, E.tapA, {c: ALTG});
+}
+
+// ---------------------------------------------------------------- 4 · o Altcoinist no celular (maquete estilizada)
+const PH = {x: 0, y: 0, w: 440, h: 880}, PP = {x: 1345, y: 578, s: .92};
+function bubbleMsg(x, y, w, h, out, a) { X.save(); X.globalAlpha = a; rrect(x, y, w, h, 18); X.fillStyle = out ? '#2f56d6' : '#1a2338'; X.fill(); X.restore(); }
+function phone(t, a) {
+  const E = TL.E; if (a <= 0 || t < E.phone[0]) return;
+  const k = eoutq(seg(t, ...E.phone)), TK = TL.tok;
+  X.save(); X.translate(PP.x, PP.y + (1 - k) * 240); X.scale(PP.s, PP.s);
+  const x0 = PH.x - PH.w / 2, y0 = PH.y - PH.h / 2;
+  X.save(); X.globalAlpha = a * k;
+  X.shadowColor = 'rgba(40,255,147,.16)'; X.shadowBlur = 70; rrect(x0, y0, PH.w, PH.h, 58); X.fillStyle = '#05070d'; X.fill(); X.shadowColor = 'transparent';
+  X.strokeStyle = 'rgba(170,190,255,.28)'; X.lineWidth = 1.5; X.stroke();
+  const sx = x0 + 12, sy = y0 + 12, sw = PH.w - 24, sh = PH.h - 24;
+  X.save(); rrect(sx, sy, sw, sh, 48); X.clip();
+  let g = X.createLinearGradient(0, sy, 0, sy + sh); g.addColorStop(0, '#0e1528'); g.addColorStop(1, '#0a0f1e'); X.fillStyle = g; X.fillRect(sx, sy, sw, sh);
+  const scroll = 64 * eio(seg(t, E.bought - .05, E.bought + .4));
+  X.save(); X.beginPath(); X.rect(sx, sy + 118, sw, sh - 118 - 66); X.clip(); X.translate(0, -scroll);
+  const L = sx + 18, Rr = sx + sw - 18;
+  const k1 = eoutq(seg(t, E.msg1, E.msg1 + .3));
+  if (k1 > 0) { bubbleMsg(Rr - 200, sy + 150, 200, 52, 1, k1); txt('/start token_b', Rr - 182, sy + 183, {f: 'Inter', w: 500, size: 18, c: '#fff', a: k1}); }
+  if (t >= E.typing[0] && t < E.card) { const kt = seg(t, E.typing[0], E.typing[0] + .2); bubbleMsg(L, sy + 222, 86, 46, 0, kt);
+    for (let i = 0; i < 3; i++) dot(L + 24 + i * 19, sy + 245, 4.5, '#9fb0d8', kt * (.35 + .65 * Math.max(0, Math.sin(t * 9 - i * .9)))); }
+  const kc = eoutq(seg(t, E.card, E.card + .35));
+  if (kc > 0) {
+    const cy = sy + 222 + (1 - kc) * 14; bubbleMsg(L, cy, sw - 70, 214, 0, kc);
+    txt('TOKEN B  ·  Base', L + 20, cy + 38, {f: 'Inter', w: 700, size: 21, c: '#fff', a: kc});
+    [['Price', '$' + TK.price.toFixed(5)], ['FDV', k$(TK.fdv)], ['Liquidity', k$(TK.liq)], ['NEXORA score', String(TK.score)]].forEach(([l, v], i) => {
+      txt(l, L + 20, cy + 78 + i * 34, {f: 'Inter', w: 400, size: 17, c: '#9fb0d8', a: kc});
+      txt(v, L + sw - 92, cy + 78 + i * 34, {f: 'Inter', w: 600, size: 17, c: i === 3 ? COL.warm : '#f2f5ff', align: 'right', a: kc});
+    });
+  }
+  const kk = eoutq(seg(t, E.kb, E.kb + .35)), chosen = seg(t, E.tap4, E.tap4 + .1);
+  if (kk > 0) {
+    const ky = sy + 446, bw = (sw - 36 - 16) / 3;
+    const B = [['Buy $10', 0, 0, 1], ['Buy $50', 1, 0, 1], ['Buy $100', 2, 0, 1], ['Buy X', 0, 1, 1.5], ['Sell', 1.5, 1, 1.5], ['↻  Refresh', 0, 2, 3]];
+    B.forEach(([s, c, r, span]) => {
+      const bx = L + c * (bw + 8), by = ky + r * 56 + (1 - kk) * 10, w = span * bw + (span - 1) * 8 + (span === 1.5 ? 4 : 0) - (c === 1.5 ? -4 : 0);
+      const hot = s === 'Buy $50';
+      X.save(); X.globalAlpha = kk; rrect(bx, by, w, 46, 10); X.fillStyle = hot ? `rgba(56,255,147,${.1 + .3 * chosen})` : 'rgba(255,255,255,.08)'; X.fill();
+      if (hot && chosen > 0) { X.strokeStyle = `rgba(56,255,147,${.7 * chosen})`; X.lineWidth = 1.2; X.stroke(); }
+      X.restore();
+      txt(s, bx + w / 2, by + 30, {f: 'Inter', w: 600, size: 17, c: '#eef2ff', align: 'center', a: kk});
+    });
+  }
+  if (t >= E.buying) {
+    const kb = eoutq(seg(t, E.buying, E.buying + .3)), by = sy + 622, conf = seg(t, E.bought, E.bought + .25), h = lerp(60, 182, eio(conf));
+    bubbleMsg(L, by, sw - 70, h, 0, kb);
+    if (conf < 1) { X.save(); X.globalAlpha = kb * (1 - conf); X.strokeStyle = ALTG; X.lineWidth = 3; X.lineCap = 'round'; X.beginPath(); X.arc(L + 32, by + 30, 10, t * 8, t * 8 + 4.2); X.stroke(); X.restore();
+      txt('Buying TOKEN B…', L + 56, by + 37, {f: 'Inter', w: 500, size: 18, c: '#dfe6ff', a: kb * (1 - conf)}); }
+    if (conf > 0) {
+      dot(L + 32, by + 34, 13, '#24c072', conf);
+      X.save(); X.globalAlpha = conf; X.strokeStyle = '#fff'; X.lineWidth = 2.6; X.beginPath(); X.moveTo(L + 26, by + 34); X.lineTo(L + 31, by + 39); X.lineTo(L + 39, by + 29); X.stroke(); X.restore();
+      txt('Buy confirmed', L + 56, by + 41, {f: 'Inter', w: 700, size: 19, c: '#fff', a: conf});
+      [['Received', TL.got.toLocaleString('en-US') + ' TOKEN B'], ['Spent', '$' + TL.buy.toFixed(2)]].forEach(([l, v], i) => {
+        const ki = seg(t, E.bought + .15 + i * .1, E.bought + .4 + i * .1);
+        txt(l, L + 20, by + 84 + i * 32, {f: 'Inter', w: 400, size: 17, c: '#9fb0d8', a: ki});
+        txt(v, L + sw - 92, by + 84 + i * 32, {f: 'Inter', w: 600, size: 17, c: i === 0 ? '#fff' : '#dfe6ff', align: 'right', a: ki});
+      });
+      txt('View transaction  ↗', L + 20, by + 160, {f: 'Inter', w: 500, size: 16, c: '#6ab2f2', a: seg(t, E.bought + .5, E.bought + .8)});
+    }
+  }
+  X.restore();
+  g = X.createLinearGradient(0, sy + 118, 0, sy + 150); g.addColorStop(0, 'rgba(14,21,40,1)'); g.addColorStop(1, 'rgba(14,21,40,0)'); X.fillStyle = g; X.fillRect(sx, sy + 118, sw, 32);
+  X.fillStyle = 'rgba(12,18,34,.98)'; X.fillRect(sx, sy + sh - 66, sw, 66); X.fillStyle = 'rgba(255,255,255,.07)'; X.fillRect(sx, sy + sh - 66, sw, 1);
+  rrect(sx + 18, sy + sh - 54, 92, 36, 18); X.fillStyle = '#2f56d6'; X.fill(); txt('Menu', sx + 64, sy + sh - 30, {f: 'Inter', w: 600, size: 15, c: '#fff', align: 'center'});
+  rrect(sx + 120, sy + sh - 54, sw - 186, 36, 18); X.fillStyle = 'rgba(255,255,255,.06)'; X.fill(); txt('Message', sx + 138, sy + sh - 30, {f: 'Inter', w: 400, size: 15, c: '#6f7fa6'});
+  X.save(); X.strokeStyle = '#8fa0c8'; X.lineWidth = 1.8; X.beginPath(); X.arc(sx + sw - 38, sy + sh - 40, 7, Math.PI, 0); X.moveTo(sx + sw - 45, sy + sh - 40); X.lineTo(sx + sw - 45, sy + sh - 34); X.moveTo(sx + sw - 31, sy + sh - 40); X.lineTo(sx + sw - 31, sy + sh - 34); X.stroke(); X.restore();
+  X.fillStyle = 'rgba(14,21,40,.96)'; X.fillRect(sx, sy, sw, 118);
+  txt('9:41', sx + 44, sy + 34, {f: 'Inter', w: 600, size: 16, c: '#fff'});
+  X.fillStyle = '#fff'; for (let i = 0; i < 4; i++) X.fillRect(sx + sw - 92 + i * 7, sy + 30 - i * 3, 4.5, 6 + i * 3); rrect(sx + sw - 56, sy + 20, 30, 15, 4); X.strokeStyle = '#fff'; X.lineWidth = 1.3; X.stroke(); X.fillRect(sx + sw - 53, sy + 23, 20, 9);
+  rrect(PH.x - 60, sy + 12, 120, 30, 15); X.fillStyle = '#000'; X.fill();
+  txt('‹', sx + 22, sy + 92, {f: 'Inter', w: 400, size: 36, c: '#8fb3f2'});
+  X.save(); X.beginPath(); X.arc(sx + 80, sy + 82, 24, 0, 7); X.fillStyle = '#0b0d10'; X.fill(); X.clip(); X.drawImage(ALT, sx + 62, sy + 64, 36, 36); X.restore();
+  txt('Altcoinist', sx + 116, sy + 78, {f: 'Inter', w: 700, size: 20, c: '#fff'});
+  txt('bot', sx + 116, sy + 101, {f: 'Inter', w: 400, size: 15, c: '#8fa0c8'});
+  X.fillStyle = 'rgba(255,255,255,.07)'; X.fillRect(sx, sy + 117, sw, 1);
+  if (t >= E.finger[0] && t < E.buying + .4) {
+    const kf = eoutq(seg(t, ...E.finger)), pr = seg(t, E.tap4, E.tap4 + .1) * (1 - seg(t, E.tap4 + .12, E.tap4 + .4)), fx = L + (sw - 52) / 3 * 1.5 + 8, fy = sy + 446 + 23 - scroll;
+    X.save(); X.globalAlpha = .55 * kf * (1 - seg(t, E.buying, E.buying + .4)); X.fillStyle = 'rgba(255,255,255,.9)'; X.beginPath(); X.arc(fx, fy + (1 - kf) * 40, 22 - 3 * pr, 0, 7); X.fill(); X.restore();
+    tap(fx, fy, t, E.tap4, {c: ALTG});
+  }
+  X.restore();
+  X.restore();
+  X.restore();
+  // etiqueta da simulação, ao lado do celular
+  const kl = a * seg(t, E.phone[1] - .2, E.phone[1] + .3), lx = 1720, ly = 560, lo = {size: 14, ls: 4};
+  X.save(); X.globalAlpha = kl; rrect(lx - 130, ly - 46, 260, 70, 12); X.strokeStyle = 'rgba(255,216,172,.55)'; X.lineWidth = 1.2; X.stroke(); X.restore();
+  txt('ILLUSTRATIVE', lx, ly - 18, {...lo, c: COL.warm, align: 'center', a: kl}); txt('SIMULATION', lx, ly + 6, {...lo, c: COL.warm, align: 'center', a: kl});
+}
+
+// ---------------------------------------------------------------- 5 · encerramento: Mandy acena, NEXORA × Altcoinist
+function outro(t) {
+  const E = TL.E; if (t < E.mandy[0]) return;
+  const km = eout(seg(t, ...E.mandy)), [mo, nw] = MOUTH(t);
+  const o = {s: .86, ax: 292, ay: 0, sx: 560, sy: 236 + (1 - km) * 20, rim: .6, rimc: '#a9bcff', a: 1};
+  ring(t, 560, 560, 300, km * .8, eout(seg(t, E.mandy[0], E.mandy[0] + 1)), mo);
+  LAYX.setTransform(1, 0, 0, 1, 0, 0); LAYX.clearRect(0, 0, W, H);
+  on(LAYX, () => mandyTalk('wave', t, SHOTS[1], o, mo, nw));
+  LAYX.save(); LAYX.globalCompositeOperation = 'destination-out';
+  const g = LAYX.createLinearGradient(0, 720, 0, 900); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,1)'); LAYX.fillStyle = g; LAYX.fillRect(0, 720, W, H - 720); LAYX.restore();
+  X.save(); X.globalAlpha = km; X.drawImage(LAY, 0, 0); X.restore();
+  const kl = eoutq(seg(t, ...E.logos)), cx = 1300;
+  txt('NEXORA', cx - 40, 520, {f: 'BC', w: 300, size: 96, ls: 30, c: '#f4f6ff', align: 'right', a: kl, glow: 'rgba(120,150,255,.45)', gb: 30, mask: kl});
+  txt('×', cx, 508, {f: 'BC', w: 300, size: 56, c: 'rgba(220,228,250,.7)', align: 'center', a: kl});
+  X.save(); X.globalAlpha = kl; X.drawImage(ALT, cx + 42, 448, 76, 76); X.restore();
+  txt('Altcoinist', cx + 134, 512, {f: 'Inter', w: 700, size: 48, c: '#f4f6ff', a: kl});
+  const kt = seg(t, E.tag, E.tag + .5), tc = 1290;
+  txt('FROM SMART WALLETS TO YOURS', tc + 5, 612, {f: 'BC', w: 400, size: 38, ls: 8, c: COL.warm, align: 'center', a: kt, mask: kt});
+  const lw = 80 * eout(seg(t, E.tag + .2, E.tag + .8)); X.fillStyle = COL.warm; X.globalAlpha = kt; X.fillRect(tc - lw / 2, 642, lw, 1.5); X.globalAlpha = 1;
+  const steps = ['WALLET BUBBLES', 'TOP WALLET', 'TOKEN B', 'ALTCOINIST'], so = {f: 'BC', w: 500, size: 19, ls: 3.4}, sep = '   →   ';
+  const ws = steps.map(s => measure(s, so)), sw = measure(sep, so), tot = ws.reduce((a, b) => a + b, 0) + sw * 3;
+  let x = tc - tot / 2;
+  steps.forEach((s, i) => { const ki = seg(t, E.tag + .35 + i * .12, E.tag + .75 + i * .12); txt(s, x, 704, {...so, c: i === 3 ? ALTG : 'rgba(220,228,250,.8)', a: ki}); x += ws[i];
+    if (i < 3) { txt(sep, x, 704, {...so, c: 'rgba(160,175,215,.5)', a: ki}); x += sw; } });
+  txt('ILLUSTRATIVE SIMULATION  ·  SIMULATED DATA  ·  NOT FINANCIAL ADVICE', 960, 1040, {size: 14, ls: 4, c: 'rgba(160,175,215,.55)', align: 'center', a: seg(t, E.foot, E.foot + .5)});
+}
+// legenda da fala, embaixo
+function caption(t, a = 1) {
+  const c = TL.cap.find(c => t >= c.s - .12 && t <= c.e + .14); if (!c || a <= 0) return;
+  const k = Math.min(seg(t, c.s - .12, c.s + .08), 1 - seg(t, c.e, c.e + .14)) * a;
+  const o = {f: 'Inter', w: 600, size: 34}, w = measure(c.text, o), y = 1018;
+  X.save(); X.globalAlpha = k; rrect(960 - w / 2 - 28, y - 40, w + 56, 58, 29); X.fillStyle = 'rgba(5,8,20,.78)'; X.fill();
+  X.strokeStyle = 'rgba(160,180,255,.18)'; X.lineWidth = 1; X.stroke(); X.restore();
+  txt(c.text, 960, y, {...o, c: '#f4f6ff', align: 'center', a: k});
+}
+function mixc(a, b, k) { const pa = [1, 3, 5].map(i => parseInt(a.substr(i, 2), 16)), pb = [1, 3, 5].map(i => parseInt(b.substr(i, 2), 16)); return `rgb(${pa.map((v, i) => Math.round(lerp(v, pb[i], k))).join(',')})`; }
+
+// ---------------------------------------------------------------- quadro
+function R(t) {
+  X.setTransform(1, 0, 0, 1, 0, 0); X.globalAlpha = 1; X.filter = 'none'; X.globalCompositeOperation = 'source-over';
+  const E = TL.E, intro = eout(seg(t, ...E.intro)), ko = 1 - eio(seg(t, ...E.out));
+  background(t, 1, 1120, 540, .5);
+  if (t < E.out[1] + .05) {
+    const [mo] = MOUTH(t);
+    ring(t, 432, 588, 268, intro * ko, eout(seg(t, .1, 1.1)), mo);
+    drawMandy(t, intro * ko);
+    header(t, ko);
+    const kt = eio(seg(t, ...E.trans));
+    X.save();
+    if (kt > 0) { const s = 1 - .06 * kt; X.translate(1345, 555); X.scale(s, s); X.translate(-1345, -555); X.filter = `blur(${7 * kt}px)`; }
+    mainPanel(t, ko * (1 - .7 * kt));
+    X.restore();
+    tooltip(t, ko); tradeMenu(t, ko); cursors(t, ko);
+    phone(t, ko);
+    tracker(t, ko);
+  }
+  outro(t);
+  caption(t);
+  vignette(.45);
+  const dark = Math.max(1 - eout(seg(t, 0, .6)), seg(t, ...E.end)); if (dark > 0) { X.fillStyle = `rgba(3,4,9,${dark})`; X.fillRect(0, 0, W, H); }
+}
+
+async function init() {
+  await loadCommon(); await loadLips();
+  for (const f of ['600 22px Inter', '700 22px Inter', '400 22px Inter', '500 22px Inter']) await document.fonts.load(f);
+  ALT = await createImageBitmap(await (await fetch('altcoinist.png')).blob());
+  SPR.cob = sprite('rgba(52,84,255,.92)', 'rgba(190,206,255,1)', 'rgba(16,26,110,.55)'); SPR.g_cob = glowSprite('79,109,255');
+  SPR.sil = sprite('rgba(96,104,128,.95)', 'rgba(236,240,252,1)', 'rgba(22,26,44,.6)'); SPR.g_sil = glowSprite('150,160,200');
+  GAL = galLayout();
+  return TL.duration;
+}
+</script>
+</body></html>
