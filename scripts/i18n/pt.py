@@ -4,6 +4,10 @@
 GOOD = {'morning': 'Bom dia', 'afternoon': 'Boa tarde', 'evening': 'Boa noite'}
 
 SAY = {
+    # página da Mandy no FOMO e como comprar (scripts/fomo.py)
+    "My FOMO page is coming soon. That's where I'll post my token signals, so tap the button below to see it.": 'Minha página no FOMO chega em breve. É lá que eu vou postar meus sinais de tokens, então toque no botão abaixo para ver.',
+    'I post my token signals on FOMO. Tap the button below to open my page and follow me there.': 'Eu posto meus sinais de tokens no FOMO. Toque no botão abaixo para abrir minha página e me seguir lá.',
+    'Open a token and tap Trade. I copy the contract and open Altcoinist on Telegram, then you paste it there to buy. Always do your own research.': 'Abra um token e toque em Negociar. Eu copio o contrato e abro o Altcoinist no Telegram, aí é só colar lá para comprar. Sempre pesquise antes.',
     # banco 2 (scripts/mandy_chat.py)
     "A smart wallet is one that keeps getting in early on tokens that later grow, with real money, not dust. NEXORA ranks fifty of them on Elysium.": "Carteira inteligente é a que vive entrando cedo em tokens que depois crescem, com dinheiro de verdade, não poeira. A NEXORA classifica cinquenta delas na Elysium.",
     "A signal is a move by the smart wallets, like an early entry or several strong wallets buying the same token. The stronger the wallets, the stronger the signal.": "Sinal é um movimento das carteiras inteligentes, como uma entrada cedo ou várias carteiras fortes comprando o mesmo token. Quanto mais fortes as carteiras, mais forte o sinal.",
@@ -188,6 +192,37 @@ SAY = {
 
 # textos que só aparecem na tela (sem voz)
 UI = {
+    # botão TRADE (scripts/trade.py) e cartão "Mandy no FOMO" (scripts/fomo.py)
+    'TRADE ▾': 'NEGOCIAR ▾',
+    'TRADE': 'NEGOCIAR',
+    'COPY CA': 'COPIAR CA',
+    'COPIED ✓': 'COPIADO ✓',
+    'TELEGRAM · COPIES THE CA': 'TELEGRAM · COPIA O CA',
+    'LINK COMING SOON': 'LINK EM BREVE',
+    'NOT ON THIS NETWORK': 'NÃO OPERA NESTA REDE',
+    'Opens the bot in Telegram and copies the contract. Paste it in the chat to trade. DYOR, not financial advice.': 'Abre o bot no Telegram e copia o contrato. Cole no chat para negociar. Pesquise antes; não é recomendação de investimento.',
+    'CA COPIED': 'CA COPIADO',
+    'CA COPIED · PASTE IT IN THE BOT': 'CA COPIADO · COLE NO BOT',
+    '04 MANDY FOMO': '04 MANDY FOMO',
+    'SIGNALS · FOMO': 'SINAIS · FOMO',
+    'MANDY ON FOMO': 'MANDY NO FOMO',
+    'COMING SOON': 'EM BREVE',
+    "Mandy posts NEXORA's strongest token signals on FOMO: the token, the smart wallets behind it and the score. Follow her there to catch every new call.": 'A Mandy posta no FOMO os sinais mais fortes da NEXORA: o token, as carteiras inteligentes por trás dele e o score. Siga ela lá para não perder nenhum sinal novo.',
+    "OPEN MANDY'S FOMO ↗": 'ABRIR O FOMO DA MANDY ↗',
+    'PROFILE COMING SOON': 'PERFIL EM BREVE',
+    'WHAT IS FOMO? ↗': 'O QUE É O FOMO? ↗',
+    'SCAN TO FOLLOW ON YOUR PHONE': 'APONTE A CÂMERA PARA SEGUIR NO CELULAR',
+    'TODAY ON NEXORA': 'HOJE NA NEXORA',
+    'SNAPSHOT · NOT A FOMO POST': 'SNAPSHOT · NÃO É POST DO FOMO',
+    'SMART WALLETS': 'CARTEIRAS INTELIGENTES',
+    'SMART WALLET': 'CARTEIRA INTELIGENTE',
+    'MAP ›': 'MAPA ›',
+    'Signals are not financial advice. FOMO is a third-party app (fomo.family).': 'Sinais não são recomendação de investimento. O FOMO é um app de terceiros (fomo.family).',
+    'MANDY ON FOMO ›': 'MANDY NO FOMO ›',
+    '@title:MANDY ON FOMO': 'MANDY NO FOMO',
+    '@aria-label:Mandy on FOMO': 'Mandy no FOMO',
+    '@aria-label:Trade': 'Negociar',
+    '@aria-label:Close': 'Fechar',
     # menu de estações do rádio (scripts/radio.py)
     "RADIO STATIONS": "ESTAÇÕES DE RÁDIO",
     "ORCHESTRAL": "ORQUESTRAL",

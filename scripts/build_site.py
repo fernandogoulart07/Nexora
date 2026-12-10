@@ -244,6 +244,10 @@ import cabals
 s=cabals.apply(s)  # NEXORA CABALS: 3º item do menu, página de cabalas em modo detetive (Fase F)
 import mandy_map
 s=mandy_map.apply(s)  # mapa de bolhas dentro do terminal da Mandy (o mapa acompanha a conversa)
+import trade
+s=trade.apply(s)  # botão TRADE nos tokens: copia o contrato e abre o Altcoinist / BasedBot no Telegram (Fase D8)
+import fomo
+s=fomo.apply(s)  # 4º item do menu: a página da Mandy no FOMO, onde saem os sinais (Fase D8)
 import i18n_site
 s=i18n_site.apply(s)  # idiomas: seletor no topo, tradução e voz por idioma (Fase N)
 import limits

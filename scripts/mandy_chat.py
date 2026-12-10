@@ -213,6 +213,13 @@ BANK += [
      ["Try opening the token ranking, or ask me which wallet entered earliest. You can also paste any address and I'll score it."]),
 ]
 
+# página da Mandy no FOMO e como comprar (scripts/fomo.py: falas, palavras e o botão "MANDY ON FOMO ›")
+import fomo as _fomo  # noqa: E402
+BANK += [
+    ('fomo', _fomo.WORDS, False, [_fomo.SAY]),
+    ('buy', _fomo.WORDS_BUY, False, [_fomo.SAY_BUY], '!/[$]|0x/.test(t)'),
+]
+
 
 def lines():
     """Todas as falas novas em inglês (para conferir se estão traduzidas e gravadas)."""

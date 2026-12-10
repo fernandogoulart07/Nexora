@@ -4,7 +4,7 @@
 > Este arquivo é o `CLAUDE.md` do repositório e é lido automaticamente no início de cada sessão.
 > Ele está no `.vercelignore` e não fica público no site.
 > O dono do projeto fala português: responda sempre em português.
-> Última atualização: 10/12/2026 (novo visual das bolhas da página inicial, Fase D7)
+> Última atualização: 10/12/2026 (botão TRADE nos tokens e página "Mandy no FOMO", Fase D8)
 >
 > **DECISÃO DO DONO (01/12/2026): BNB Chain está FORA do projeto.** Não usar BNB/BSC em nada: sem wallets, tokens, cabalas, RPCs ou análises da BNB.
 > **Foco (decisão do dono em 08/12/2026): a NEXORA é multirrede: Robinhood Chain em primeiro, depois Base e Elysium.** A Elysium não é a única rede: o filme de 58 s e o snapshot atual são só o caso da Elysium. Ethereum depois; Solana fica para depois.
@@ -231,6 +231,44 @@ com o mesmo desenho moderno do mapa do terminal da Mandy (Fase D6). A estrutura,
   ou o `perf.py` mudarem o trecho que ele remenda, o build avisa.
 - Vídeo de apresentação (Mandy + mapa do terminal, música DEEP HOUSE do rádio, voz Brittney):
   `out/nexora-cinco/w70-map/NEXORA-Mandy-Bubble-Map-74s.mp4` (gravado do site real com relógio virtual).
+
+### Fase D8: botão TRADE e página "Mandy no FOMO" (feito em 10/12/2026, no branch `claude/beautiful-heisenberg-uo6822`)
+Pedido do dono: "o token deve ter a opção de abrir no BasedBot / Altcoinist" e "uma função que mostra a página do FOMO da
+Mandy, onde eu vou criar um perfil para ela e soltar sinais de tokens lá".
+- **Botão TRADE ▾** (PT: NEGOCIAR ▾): no fim do painel TOKENS INTELLIGENCE da vista do token ("TRADE $CLU ▾"), nas respostas
+  da Mandy sobre um token (terminal e mapa do terminal, ao lado do DEXSCREENER ↗) e nos sinais do cartão do FOMO.
+  - Abre um menu com o contrato (COPY CA) e os bots. Tocar num bot **copia o contrato e abre o bot no Telegram**; a pessoa cola
+    o endereço lá para comprar. Nenhum dos dois bots documenta link que já abra um token específico (só convites).
+  - **Altcoinist:** `https://t.me/altcoinist_ai` (o "Altcoinist Bot" do FAQ oficial, altcoinist.com/faq, lido em 10/12/2026).
+    Redes do FAQ: Base, Ethereum, Solana, BNB (fora do projeto), Monad, HyperEVM, Elysium, Robinhood, Ink e Arc; fora dessas
+    aparece "NOT ON THIS NETWORK". Convite padrão do site: `https://t.me/altcoinist_ai/app?startapp=inv-ALTCOINIST`.
+  - **BasedBot:** o link oficial **não foi confirmado** (basedbot.app bloqueia leitura automática e há bots falsos no
+    Telegram). Fica desativado ("LINK COMING SOON") até o dono mandar o link. **Nunca pôr link de bot não verificado.**
+  - Trocar os links (com código de indicação, quando o dono mandar): `BOTS` em `scripts/trade.py` (`u` = link, `c` = redes,
+    `None` = todas) e rodar o build.
+  - Computador: menu perto do botão; celular (< 640 px): folha embaixo da tela. Fecha com ✕, Esc, clique fora ou ao
+    redimensionar. Com o menu (ou o cartão do FOMO) por cima do terminal da Mandy, o terminal não captura as teclas
+    (`nxOvl()`), então o Esc fecha só o que está por cima.
+  - Na barra do gráfico o botão cobria o rótulo da bolha de baixo, por isso foi para o painel. **Problema antigo (desde a
+    Fase D3):** a barra de controles do gráfico fica por cima do anel e cobre rótulos em algumas vistas (mais no celular).
+- **Página "Mandy no FOMO"**: o último "LOCKED" do menu virou **04 MANDY FOMO** (selo NEW). Abre um cartão: retrato da Mandy,
+  "MANDY ON FOMO", @ do perfil, botão "OPEN MANDY'S FOMO ↗" (+ QR code no computador, se o pacote `segno` estiver instalado na hora do build),
+  "WHAT IS FOMO? ↗" (fomo.family) e "TODAY ON NEXORA": os 3 primeiros tokens do snapshot com MAP › e TRADE ▾ (marcado
+  "SNAPSHOT · NOT A FOMO POST"). Link direto: `#fomo`. Fecha com ✕, Esc ou clique fora.
+  - O FOMO (app da FOMO Labs) **não tem API pública nem incorporação**: o cartão leva para o perfil e mostra os sinais da NEXORA.
+  - **Quando o perfil existir:** pôr `FOMO_URL` (ex.: `https://fomo.family/r/USUARIO`) e `FOMO_HANDLE` em `scripts/fomo.py` e
+    rodar o build. Sem link, o botão aparece desativado ("PROFILE COMING SOON") e a Mandy diz que a página chega em breve.
+- **Mandy:** "fomo", "seus sinais", "onde você posta", "te seguir"… → fala do FOMO + botão "MANDY ON FOMO ›". "Como comprar",
+  "onde compro", "altcoinist", "basedbot"… → explica o TRADE (com um token aberto na página, mostra os botões dele). Essa
+  resposta vem **antes** da trava de conselho financeiro; com `$TOKEN` ou `0x` na pergunta a trava continua valendo.
+  - 3 falas novas gravadas nas duas vozes (`SAY_SOON`, `SAY_LIVE` e `SAY_BUY` em `fomo.py`, traduções no `pt.py`). Ao trocar o
+    texto: `python3 scripts/mandy_tts.py en` e `pt`.
+  - Cuidado: o contexto dos botões das respostas sai do **texto** da resposta (função com `E.nextCtx||`), e o `window.NXSAY`
+    só existe depois que o banco de falas roda pela 1ª vez.
+- Código: `scripts/trade.py` e `scripts/fomo.py` (aplicados pelo `build_site.py` depois do `mandy_map`, nessa ordem; o
+  `mandy_chat.py` importa as palavras e falas do `fomo.py`). Tudo com prefixo `nxTr`/`nxFo`.
+- Testes (scripts no rascunho, não no repositório): computador e iPhone 13, inglês e português: popup do Telegram, contrato
+  na área de transferência, Esc com o terminal aberto, menu 04, `#fomo`, MAP ›, sem erros de página.
 
 ### Fase D5: rádio (feito em 01/12/2026; menu e favoritas em 03/12/2026)
 - [x] Widget "‹ RADIO · ESTAÇÃO ›" na barra de cima (no celular vira uma faixa abaixo do menu). Estações geradas ao vivo pelo navegador, sem arquivos e sem direitos autorais. Código: `scripts/radio.py`.
@@ -491,6 +529,7 @@ scripts/polish.py, perf.py, galaxy.py…    → ajustes aplicados pelo build_sit
 scripts/cabals.py                         → NEXORA CABALS (Fase F): menu, HUD, página de detetive; gera assets/cabals.<hash>.json
 scripts/mandy_map.py, mandy_map.js        → mapa de bolhas dentro do terminal da Mandy (Fase D6)
 scripts/galaxy_style.py                   → novo visual das bolhas da página inicial (Fase D7)
+scripts/trade.py, fomo.py                 → botão TRADE (Altcoinist/BasedBot) e página "Mandy no FOMO" (Fase D8)
 scripts/base_index.html                   → index.html original da v0.5.2 (base de todo build: build_site.py base_index.html index.html)
 scripts/mandy_loops.py, mandy_video.py    → Mandy em vídeo: conversor dos loops e tocador do site (Fase M)
 CLAUDE.md                                 → este arquivo
