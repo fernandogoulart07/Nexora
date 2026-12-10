@@ -1,22 +1,10 @@
-From smart wallets to yours 🫧 → ⚡
+From smart wallets to yours.
 
-This is the full alpha path on NEXORA by @ponsdotfamily, guided by Mandy, our AI agent. 32 seconds, 4 steps:
+NEXORA by @ponsdotfamily follows the smart money on @base so you don't have to guess. Mandy, our AI agent, ranks the wallets that actually win early, shows what they are holding right now and flags the tokens where top wallets agree. Cabals, bots, snipers and dust never make the list.
 
-🫧 1 · WALLET BUBBLES
-Every bubble is a smart wallet tracked on @base. Bigger bubble = higher NEXORA score. Cabals, bots and dust are filtered out.
+When a token checks out onchain, with early entries, real liquidity and no cabal links, one tap takes you to @altcoinist on Telegram to buy it. From wallet tracking to execution in seconds, with charts on @dexscreener and full portfolios on @DeBankDeFi.
 
-🐋 2 · TOP WALLET
-Open the #1 wallet (score 96.4) and see every token it holds and trades.
-
-🎯 3 · TOKEN B
-One token keeps showing up: 9 of the top 50 smart wallets are holding it. The conviction map checks it onchain: early entries ✅ real liquidity ✅ no cabal ✅ → BULLISH.
-
-⚡ 4 · BUY ON @altcoinist
-Tap TRADE → Trade on Altcoinist → the Telegram bot opens with the token loaded → Buy $50 → confirmed. One tap.
-
-Smart money tracking, cabal detection and one-tap execution in one flow. Charts on @dexscreener, full portfolios on @DeBankDeFi.
-
-Who's hunting the next low cap gem on Base? 👇
+Who's hunting the next low cap gem on Base?
 
 Illustrative simulation · simulated data · not financial advice · DYOR
 
