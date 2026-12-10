@@ -4,7 +4,7 @@
 > Este arquivo é o `CLAUDE.md` do repositório e é lido automaticamente no início de cada sessão.
 > Ele está no `.vercelignore` e não fica público no site.
 > O dono do projeto fala português: responda sempre em português.
-> Última atualização: 10/12/2026 (botão TRADE nos tokens e página "Mandy no FOMO", Fase D8)
+> Última atualização: 10/12/2026 (vídeo da rádio e fala das 19 estações, Fase D5; antes: botão TRADE e "Mandy no FOMO", Fase D8)
 >
 > **DECISÃO DO DONO (01/12/2026): BNB Chain está FORA do projeto.** Não usar BNB/BSC em nada: sem wallets, tokens, cabalas, RPCs ou análises da BNB.
 > **Foco (decisão do dono em 08/12/2026): a NEXORA é multirrede: Robinhood Chain em primeiro, depois Base e Elysium.** A Elysium não é a única rede: o filme de 58 s e o snapshot atual são só o caso da Elysium. Ethereum depois; Solana fica para depois.
@@ -297,6 +297,14 @@ Mandy, onde eu vou criar um perfil para ela e soltar sinais de tokens lá".
   - As duas entram nas favoritas de fábrica (quem já tinha favoritas ganha as duas uma vez).
 - Nova estação = item em `NXR.st.push(...)` (`n` nome, `e` segundos por semicolcheia = 60/BPM/4, `sw` swing, `f(passo, tempo)`
   usando `nxTone`/`nxNoise`/`nxChord`/`NXD`). A Fase J (tela estilo Def Jam) pode partir desse menu.
+- **Fala da Mandy sobre a rádio (10/12/2026):** dizia "cinco estações"; agora "dezenove estações, todas originais" (`BANK` do
+  `mandy_chat.py` + `SAY` do `pt.py`, gravada de novo nas duas vozes). Ao criar ou tirar estações, atualizar essa fala.
+- **Vídeo de apresentação (10/12/2026):** `out/nexora-cinco/w80-radio/NEXORA-Mandy-Radio-94s.mp4`: a Mandy (voz Brittney)
+  responde "play some music" no terminal e depois, na página, abre o menu e toca LO-FI, SYNTHWAVE, DEEP HOUSE, TECHNO, METAL,
+  AKU AKU BEAT, ORCHESTRAL e NY, marca uma favorita e volta para a NEXORA FM pela seta. Gravado do site real com relógio virtual.
+  A trilha são as próprias estações, renderizadas fora do navegador com o motor do site (`render_station.js NOME SEGUNDOS
+  saida.f32 PARA`) e trocadas como no `nxRSet` (`music.py`). Figura de corpo inteiro da página = quadros dos loops de vídeo
+  da Mandy (`prep_full.py` → `full/`, desenhados pelo `vfull.js`).
 
 ### Fase J: página de músicas estilo Def Jam (FUTURO, pedido do dono)
 - [ ] Uma página/tela de **configurações de música** inspirada no menu de músicas do Def Jam (PS2): lista de faixas/estações, a faixa tocando agora em destaque, botões para pular, escolher e ligar/desligar faixas da rotação.
