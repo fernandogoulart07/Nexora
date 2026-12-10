@@ -127,7 +127,7 @@ BANK = [
      ["Paste any wallet address here in the chat and I'll give it a score. For a token, paste its contract address."],
      NO_ADDR),
     ('radio', ['music', 'musica', 'radio', 'song', 'tocar musica', 'som ambiente'], False,
-     ["Tap the radio at the top: five stations made live in your browser. Nexora FM is my favorite."]),
+     ["Tap the radio at the top: nineteen stations, all original and made live in your browser. Nexora FM is my favorite."]),
     ('age', ['how old are you', 'quantos anos voce tem', 'quantos anos vc tem', 'sua idade', 'your age'], False,
      ["I'm as old as this snapshot, so pretty young. But I learn fast."]),
     ('color', ['favorite color', 'favourite color', 'cor favorita', 'sua cor'], False,

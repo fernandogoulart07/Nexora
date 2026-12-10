@@ -35,7 +35,7 @@ SAY = {
     "The wallets and trades are real and public. The scores are estimates, so use them as a map, not as a promise.": "As carteiras e as operações são reais e públicas. Os scores são estimativas, então use como um mapa, não como uma promessa.",
     "Each sphere is a smart wallet, and its size is the score. Tap one and its token galaxy opens, showing what it holds.": "Cada esfera é uma carteira inteligente, e o tamanho dela é o score. Toque numa e abre a galáxia de tokens, mostrando o que ela segura.",
     "Paste any wallet address here in the chat and I'll give it a score. For a token, paste its contract address.": "Cole aqui no chat o endereço de qualquer carteira que eu dou a nota. Para um token, cole o endereço do contrato.",
-    "Tap the radio at the top: five stations made live in your browser. Nexora FM is my favorite.": "Toque no rádio lá em cima: são cinco estações criadas ao vivo no seu navegador. A Nexora FM é a minha favorita.",
+    "Tap the radio at the top: nineteen stations, all original and made live in your browser. Nexora FM is my favorite.": "Toque no rádio lá em cima: são dezenove estações, todas originais e criadas ao vivo no seu navegador. A Nexora FM é a minha favorita.",
     "I'm as old as this snapshot, so pretty young. But I learn fast.": "Eu tenho a idade desse retrato da rede, então sou bem novinha. Mas aprendo rápido.",
     "Blue, of course. Look around, it's everywhere.": "Azul, claro. Olha em volta, está em todo lugar.",
     "I'm in a serious relationship with the blockchain. It's complicated, but it works.": "Estou num relacionamento sério com a blockchain. É complicado, mas funciona.",
