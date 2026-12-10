@@ -282,7 +282,7 @@ UI = {
     "1,280 wallets flagged as cabals (coordinated groups) were kept off this ranking": "1.280 carteiras marcadas como cabala (grupos coordenados) ficaram fora deste ranking",
     "NEXORA GUIDE": "GUIA NEXORA", "NEXORA GUIDE ·": "GUIA NEXORA ·", "ONLINE": "ONLINE", "OFFLINE": "INATIVA", "SPEAKING": "FALANDO",
     "Best wallet?": "Melhor carteira?", "Top token?": "Melhor token?", "How is the score built?": "Como o score é calculado?",
-    "What's a smart wallet?": "O que é uma carteira inteligente?", "Latest signal": "Último sinal", "What can you do?": "O que você sabe fazer?",
+    "What's a smart wallet?": "O que é uma carteira inteligente?", "Latest signal": "Último sinal", "Bubble map": "Mapa de bolhas", "BUBBLE MAP ›": "MAPA DE BOLHAS ›", "What can you do?": "O que você sabe fazer?",
     "Is this real data?": "Os dados são reais?", "Explain this signal": "Explique este sinal", "Explain this wallet": "Explique esta carteira",
     "Token score weights": "Pesos do score do token", "How is the wallet score built?": "Como o score da carteira é calculado?",
     "What do smart wallets check?": "O que as carteiras inteligentes olham?", "Why are memes paired with stocks?": "Por que memes são pareadas com ações?",

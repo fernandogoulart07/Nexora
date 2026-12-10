@@ -4,7 +4,7 @@
 > Este arquivo é o `CLAUDE.md` do repositório e é lido automaticamente no início de cada sessão.
 > Ele está no `.vercelignore` e não fica público no site.
 > O dono do projeto fala português: responda sempre em português.
-> Última atualização: 09/12/2026 (NEXORA CABALS multirrede: Robinhood, Base e Elysium, Fase F)
+> Última atualização: 10/12/2026 (mapa de bolhas dentro do terminal da Mandy, Fase D6)
 >
 > **DECISÃO DO DONO (01/12/2026): BNB Chain está FORA do projeto.** Não usar BNB/BSC em nada: sem wallets, tokens, cabalas, RPCs ou análises da BNB.
 > **Foco (decisão do dono em 08/12/2026): a NEXORA é multirrede: Robinhood Chain em primeiro, depois Base e Elysium.** A Elysium não é a única rede: o filme de 58 s e o snapshot atual são só o caso da Elysium. Ethereum depois; Solana fica para depois.
@@ -171,6 +171,34 @@ Pedido do dono: o 3º item do menu abre uma tela de carregamento igual à da tro
   posições estão na tela.") e os dados ficam escritos. Frases em `NXF` (`mandy_voice.py`): carteira, token e geral. O site
   **não chama mais** `/api/tts` (o arquivo segue no repositório, desligado).
 - Frases gravadas: `assets/vo/en/*.bt1.mp3` e `assets/vo/pt/*.js2.mp3` (chave = hash FNV do texto), 175 por idioma. Código: `scripts/mandy_voice.py` (aplicado pelo `build_site.py`).
+
+### Fase D6: mapa de bolhas dentro do terminal da Mandy (feito em 10/12/2026, no branch `claude/beautiful-heisenberg-uo6822`)
+Pedido do dono: ao perguntar ou clicar num token/carteira no terminal, as bolhas são redesenhadas **dentro do terminal**,
+em vez de levar a pessoa para a página das bolhas.
+- Abre por: botão "OPEN $X MAP ›" / "OPEN 0x.. IN GRAPH ›" das respostas (antes iam para a página), chip **"Bubble map"**
+  (PT "Mapa de bolhas", substituiu "What's a smart wallet?"), botão "BUBBLE MAP ›" na resposta da lista de carteiras, ou
+  digitando "mapa", "bolhas", "bubble map", "show me the map", "gráfico"…
+- Ao abrir, o busto da Mandy encolhe e vira um **retrato redondo** no canto do mapa (é o mesmo elemento: continua falando e
+  mexendo a boca; o anel do retrato pulsa quando ela fala). O mapa ocupa o meio do terminal, entre a conversa e o painel.
+- Vistas: **visão geral** (as 50 carteiras, tamanho = score, azul = elite ≥ 90), **carteira** (anel 1 = tokens dela, tamanho =
+  fatia, linha dourada = segura ≥ US$ 20, tracejada = negociou; anel 2 = outras carteiras nos mesmos tokens) e **token**
+  (anel 1 = carteiras, anel 2 = o que mais elas seguram, "×N" = quantas seguram).
+- Clicar numa bolha recentraliza o mapa (as bolhas que continuam deslizam, as novas nascem do centro) **e pergunta à Mandy**
+  sobre ela: a resposta, o painel da direita e a legenda andam juntos. Perguntas digitadas com o mapa aberto também movem o mapa.
+- Trilha no topo ("TOP WALLETS › $GM › $CLU", clicável), botões ‹ VOLTAR, GRÁFICO COMPLETO ↗ (fecha o terminal e abre a
+  galáxia do site no mesmo item) e ✕. **Esc fecha só o mapa**; o 2º Esc fecha o terminal.
+- Computador: dica ao passar o mouse. Celular: mapa em tela cheia entre o topo e os chips, retrato embaixo à esquerda com a
+  resposta ao lado (3 linhas); as colunas de texto ficam escondidas enquanto o mapa está aberto.
+- Leitores de tela: botões ocultos com cada bolha; "reduzir movimento" desliga as transições; modo `lite` desenha em quadros alternados.
+- Desempenho (computador, Chromium sem GPU): +140 a +260 ms de CPU a cada 5 s com o mapa aberto; fechado, o loop para.
+- Código: `scripts/mandy_map.js` (fonte legível) + `scripts/mandy_map.py` (CSS e remendos; aplicado pelo `build_site.py`
+  depois do `cabals`). Remendos no terminal: `G=nxTMg(e)||…` (curvas saem do retrato), `E.rl=It`, `nxTMctx` depois de cada
+  resposta, botões de mapa → `nxTMopen`, Esc → `nxTMclose`. Nova frase "map" no `BANK` do `mandy_chat.py` (reaproveita a voz
+  já gravada). Tudo com prefixo `nxTM`.
+- **Bug corrigido junto (10/12/2026):** o conjunto de falas gravadas da Mandy se chamava `window.NXC`, o mesmo nome do objeto
+  da NEXORA CABALS; a cabala sobrescrevia e toda resposta travava em "resolving…". Agora é `window.NXSAY`.
+- Testes (scripts no rascunho, não no repositório): fluxo completo em inglês e português, computador e iPhone 13, sem erros
+  de página. O único 404 nos testes locais é o `GET /api/mandy` que o site faz ao ligar a Mandy (só existe na Vercel).
 
 ### Fase D5: rádio (feito em 01/12/2026; menu e favoritas em 03/12/2026)
 - [x] Widget "‹ RADIO · ESTAÇÃO ›" na barra de cima (no celular vira uma faixa abaixo do menu). Estações geradas ao vivo pelo navegador, sem arquivos e sem direitos autorais. Código: `scripts/radio.py`.
@@ -429,6 +457,7 @@ scripts/pipeline/                         → análise on-chain usada para achar
 scripts/build_site.py                     → injeta data/nexora_wallets.json no index.html (rótulo da rede: NEXORA_CHAIN_LABEL; relógio = hora do snapshot, `generated_at` do holdings, ou NEXORA_NOW)
 scripts/polish.py, perf.py, galaxy.py…    → ajustes aplicados pelo build_site.py (polimento visual, desempenho, galáxia, Mandy, rádio)
 scripts/cabals.py                         → NEXORA CABALS (Fase F): menu, HUD, página de detetive; gera assets/cabals.<hash>.json
+scripts/mandy_map.py, mandy_map.js        → mapa de bolhas dentro do terminal da Mandy (Fase D6)
 scripts/base_index.html                   → index.html original da v0.5.2 (base de todo build: build_site.py base_index.html index.html)
 scripts/mandy_loops.py, mandy_video.py    → Mandy em vídeo: conversor dos loops e tocador do site (Fase M)
 CLAUDE.md                                 → este arquivo

@@ -240,6 +240,8 @@ mandy_ai.export(ee,te,ne)  # dados compactos para o cérebro da Mandy no servido
 s=mandy_ai.apply(s)  # Mandy conversa: motor local primeiro, IA (/api/mandy) só no que ele não entender
 import cabals
 s=cabals.apply(s)  # NEXORA CABALS: 3º item do menu, página de cabalas em modo detetive (Fase F)
+import mandy_map
+s=mandy_map.apply(s)  # mapa de bolhas dentro do terminal da Mandy (o mapa acompanha a conversa)
 import i18n_site
 s=i18n_site.apply(s)  # idiomas: seletor no topo, tradução e voz por idioma (Fase N)
 import limits

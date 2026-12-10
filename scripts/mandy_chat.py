@@ -117,6 +117,11 @@ BANK = [
     ('bubbles', ['what are the spheres', 'what are the bubbles', 'o que sao as bolhas', 'o que sao as esferas',
                  'o que sao os circulos', 'bolhas', 'esferas', 'bubbles', 'spheres', 'galaxia', 'galaxy'], False,
      ["Each sphere is a smart wallet, and its size is the score. Tap one and its token galaxy opens, showing what it holds."]),
+    # mapa de bolhas no terminal (mandy_map.py abre o mapa depois desta resposta); mesma fala já gravada
+    ('map', ['bubble map', 'bubbles map', 'map of bubbles', 'show me the map', 'show the map', 'open the map', 'open map',
+             'the map', 'mapa de bolhas', 'mostra o mapa', 'mostrar o mapa', 'abre o mapa', 'abrir o mapa', 'abrir mapa',
+             'ver o mapa', 'o mapa', 'mapa'], False,
+     ["Each sphere is a smart wallet, and its size is the score. Tap one and its token galaxy opens, showing what it holds."], '!/[$]|0x/.test(t)'),
     ('scan', ['scan', 'escanear', 'analisar minha carteira', 'analyze my wallet', 'check my wallet', 'minha carteira',
               'my wallet', 'analisa minha carteira', 'ver minha carteira'], False,
      ["Paste any wallet address here in the chat and I'll give it a score. For a token, paste its contract address."],
