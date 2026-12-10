@@ -172,7 +172,7 @@ function nxTMbuild(S, v) {
 function nxTMfocus(v, push) {
   const S = nxTMS; if (!S) return;
   S.view = v;
-  if (push !== !1) { const k = S.trail.findIndex(x => x.k === v.k && x.id === v.id); k >= 0 ? S.trail.length = k + 1 : S.trail.push(v); }
+  if (push !== !1) { const k = S.trail.findIndex(x => x.k === v.k && x.id === v.id); v.k === "o" ? S.trail = [v] : k >= 0 ? S.trail.length = k + 1 : S.trail.push(v); }
   const {N, E} = nxTMbuild(S, v), now = performance.now(), old = S.nodes, nw = new Map(), hub = N.find(n => n.ring === 0);
   N.forEach(n => {
     const o = old.get(n.key);

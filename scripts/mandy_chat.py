@@ -243,6 +243,9 @@ def apply(html: str) -> str:
     once('if(o&&De(t,"biggest","largest","position","posicao","maior")){const e=o.e[0];',
          'if(o&&De(t,"biggest","largest","position","posicao","maior")){const e=o.e.reduce((a,b)=>b.al>a.al?b:a,o.e[0]);')
     once('.map(e=>e.a+" at "+e.s.toFixed(1))', '.map(e=>e.a+" · "+e.s.toFixed(1))')  # lista de elite legível nos 2 idiomas
+    # o contexto da resposta achava "$M" dentro de "$MCAT" e virava comparação: o símbolo precisa terminar ali
+    once('const t=te.map(t=>[t,e.indexOf(t.sym)]).filter(e=>e[1]>=0)',
+         'const t=te.map(t=>{let i=-1;for(let p=0;(p=e.indexOf(t.sym,p))>=0;p++)if(!/[A-Za-z0-9_]/.test(e.charAt(p+t.sym.length))){i=p;break}return[t,i]}).filter(e=>e[1]>=0)')
     # tokens pelo NOME: os dados reais têm id "t3", e a busca só olhava o id, então "me fala do AGARTHA" ou
     # "abrir $AGARTHA" nunca achavam o token. Com "$" vale qualquer símbolo; sem "$", só nomes com 3+ letras que
     # não sejam palavras comuns (vários tokens se chamam SCORE, EARLY, HOLD, PAPER...).
