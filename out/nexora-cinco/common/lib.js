@@ -1,6 +1,6 @@
 'use strict';
 // Biblioteca comum dos três filmes (vem do filme da Elysium): utilidades, texto, painéis, bolhas, Mandy, fundo, legendas e lockup.
-const W = 1920, H = 1080;
+const W = window.FW || 1920, H = window.FH || 1080;   // um filme vertical define FW/FH antes de carregar
 const cv = document.getElementById('c'); const XMAIN = cv.getContext('2d'); let X = XMAIN;
 const COL = {bg:'#030409', navy:'#0a1233', cob:'#2445ff', cob2:'#4f6dff', cob3:'#8fa3ff', ink:'#e6ebf7', silver:'#c8d0e0',
   dim:'#8d97ad', gold:'#ffc56e', warm:'#ffd8ac', amber:'#f0a83c', cool:'#9aa6bf'};
@@ -109,8 +109,8 @@ function shotFrame(sh, t) {
 async function prep(t) {
   for (const sh of SHOTS) if (t >= sh.t0 && t <= sh.t1) await loadImg(framePath(sh.pose, shotFrame(sh, t)));
 }
-const ML = mk(1920, 1080), MLX = ML.getContext('2d');     // camada da Mandy com luz
-const TMP = mk(1920, 1080), TMX = TMP.getContext('2d');
+const ML = mk(W, H), MLX = ML.getContext('2d');     // camada da Mandy com luz
+const TMP = mk(W, H), TMX = TMP.getContext('2d');
 // desenha a Mandy: âncora = ponto do recorte (ax, ay) colocado em (sx, sy) com escala s
 function mandy(pose, t, sh, o) {
   const im = IMG.get(framePath(pose, shotFrame(sh, t))); if (!im) return;

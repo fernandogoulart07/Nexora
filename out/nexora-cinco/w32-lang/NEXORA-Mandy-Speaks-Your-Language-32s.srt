@@ -1,0 +1,53 @@
+1
+00:00:00,800 --> 00:00:03,610
+Hi, I'm Mandy, your NEXORA guide.
+
+2
+00:00:03,650 --> 00:00:06,760
+Want me in another language? Just tap the globe.
+
+3
+00:00:08,600 --> 00:00:11,325
+Pronto! Agora a NEXORA está em português.
+(Done! NEXORA is now in Portuguese.)
+
+4
+00:00:13,650 --> 00:00:17,480
+Aqui está essa carteira. O score e as posições estão na tela.
+(Here's this wallet. Its score and positions are on the screen.)
+
+5
+00:00:17,850 --> 00:00:20,940
+E em breve, a NEXORA chega a mais países.
+(And soon, NEXORA reaches more countries.)
+
+6
+00:00:21,200 --> 00:00:22,138
+¡Hola!
+(Hello!)
+
+7
+00:00:22,400 --> 00:00:23,560
+Bonjour !
+(Hello!)
+
+8
+00:00:23,600 --> 00:00:24,630
+Hallo!
+(Hello!)
+
+9
+00:00:24,800 --> 00:00:25,960
+こんにちは！
+(Hello!)
+
+10
+00:00:26,000 --> 00:00:27,262
+안녕하세요!
+(Hello!)
+
+11
+00:00:28,200 --> 00:00:29,050
+Ciao!
+(Bye!)
+

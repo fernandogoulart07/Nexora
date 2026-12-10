@@ -1,0 +1,58 @@
+{
+ "scene": 7,
+ "text": "Bonjour !",
+ "settings": {
+  "stability": 0.55,
+  "similarity_boost": 0.8,
+  "style": 0.08,
+  "use_speaker_boost": true,
+  "speed": 1.0
+ },
+ "alignment": {
+  "characters": [
+   "B",
+   "o",
+   "n",
+   "j",
+   "o",
+   "u",
+   "r",
+   " ",
+   "!"
+  ],
+  "character_start_times_seconds": [
+   0.0,
+   0.093,
+   0.151,
+   0.197,
+   0.244,
+   0.313,
+   0.36,
+   0.418,
+   0.476
+  ],
+  "character_end_times_seconds": [
+   0.093,
+   0.151,
+   0.197,
+   0.244,
+   0.313,
+   0.36,
+   0.418,
+   0.476,
+   0.697
+  ]
+ },
+ "words": [
+  [
+   "Bonjour",
+   0.0,
+   0.418
+  ],
+  [
+   "!",
+   0.476,
+   0.697
+  ]
+ ]
+}

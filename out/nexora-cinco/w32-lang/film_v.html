@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>NEXORA · Mandy speaks your language · 32 s · vertical</title>
+<style>html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#000}canvas{display:block}</style>
+</head><body><canvas id="c" width="1080" height="1920"></canvas>
+<script>window.FW = 1080; window.FH = 1920;</script>
+<script src="../common/lib.js"></script>
+<script src="../common/talk.js"></script>
+<script>
+'use strict';
+// ============================================================================================
+// Mandy fala a sua língua · 32 s · VERSÃO VERTICAL (1080×1920, Reels/Shorts/TikTok) · estética do site. R(t) determinística. Dados da carteira simulados.
+// 1 · Mandy em inglês no terminal: "toque no globo" · 2 · o menu do globo e a tela "LOADING LANGUAGE" do site →
+// a página inteira em português · 3 · Mandy confirma em português e mostra uma carteira · 4 · globo com os idiomas
+// que vêm aí, um "oi" em cada língua · 5 · Mandy acena: "Ciao!". A boca acompanha a voz (common/talk.js).
+// ============================================================================================
+const SHOTS = [{pose: 'listening', t0: 0, t1: 27.8, f0: 70, lo: 64, hi: 128}, {pose: 'wave', t0: 27.3, t1: 32, f0: 30, lo: 13, hi: 132}];
+function shotFrame(sh, t) {
+  const m = MM[sh.pose], lo = sh.lo, hi = sh.hi, span = hi - lo;
+  let i = Math.max(0, sh.f0 - lo) + Math.floor(Math.max(0, t - sh.t0) * m.fps); i %= 2 * span; if (i > span) i = 2 * span - i;
+  return lo + i;
+}
+const ACID = '#b4ff3a', DIM = 'rgba(160,175,215,.66)', HAIR = 'rgba(210,222,255,.10)';
+const FCAP = 'Inter, NJP, NKR', FBC = 'BC, NJP, NKR';
+const LAY = mk(W, H), LAYX = LAY.getContext('2d'), SNAP = mk(W, H), SNX = SNAP.getContext('2d');
+function on(g, fn) { const keep = X; X = g; try { fn(); } finally { X = keep; } }
+const MOUTH = t => { const f = Math.min(TL.frames - 1, Math.max(0, Math.round(t * 30))); return [TL.mo[f], TL.nw[f]]; };
+const PT = t => t >= TL.E.swap;                 // a página já trocou para o português?
+const tr = (t, en, pt) => PT(t) ? pt : en;
+function cursor(x, y, a, press = 0) {
+  if (a <= 0) return; const s = 1 - .1 * press;
+  X.save(); X.globalAlpha = a; X.translate(x, y); X.scale(s, s); X.fillStyle = '#fff'; X.strokeStyle = '#0a1233'; X.lineWidth = 1.5;
+  X.shadowColor = 'rgba(0,0,0,.5)'; X.shadowBlur = 8; X.shadowOffsetY = 3;
+  X.beginPath(); X.moveTo(0, 0); X.lineTo(0, 30); X.lineTo(8, 23); X.lineTo(14, 36); X.lineTo(19, 33); X.lineTo(13, 21); X.lineTo(23, 21); X.closePath(); X.fill(); X.shadowColor = 'transparent'; X.stroke(); X.restore();
+}
+
+// ---------------------------------------------------------------- barra de cima (como no celular: botões compactos e a faixa do rádio embaixo)
+const TB = {y: 66, h: 58, gap: 12, right: 1040, font: {f: 'BC', w: 500, size: 21, ls: 4.6}};
+function tbItems(t) {
+  return [
+    {id: 'mandy', icon: 'chat', label: tr(t, 'MANDY : ON', 'MANDY : LIGADA'), dot: 1},
+    {id: 'lang', icon: 'globe', label: tr(t, 'EN', 'PT'), minw: 128},
+    {id: 'mus', icon: 'note', label: ''},
+    {id: 'snd', icon: 'spk', label: ''},
+  ];
+}
+function tbLayout(t) {
+  const it = tbItems(t); let x = TB.right;
+  for (let i = it.length - 1; i >= 0; i--) {
+    const b = it[i];
+    let w = b.label ? 24 + 34 + (b.dot ? 18 : 0) + measure(b.label, TB.font) + 24 : 64;
+    w = Math.max(w, b.minw || 0); b.x = x - w; b.w = w; x -= w + TB.gap;
+  }
+  return it;
+}
+function icon(kind, x, y, s, c, a) {
+  X.save(); X.globalAlpha = a; X.strokeStyle = c; X.fillStyle = c; X.lineWidth = 1.7; X.lineCap = 'round'; X.lineJoin = 'round';
+  X.translate(x, y); X.scale(s / 24, s / 24); X.translate(-12, -12);
+  if (kind === 'globe') { X.beginPath(); X.arc(12, 12, 8.5, 0, 7); X.moveTo(3.5, 12); X.lineTo(20.5, 12); X.stroke();
+    X.beginPath(); X.moveTo(12, 3.5); X.bezierCurveTo(15.5, 6.8, 15.5, 17.2, 12, 20.5); X.bezierCurveTo(8.5, 17.2, 8.5, 6.8, 12, 3.5); X.stroke(); }
+  else if (kind === 'note') { X.beginPath(); X.moveTo(9, 17); X.lineTo(9, 5); X.lineTo(20, 3); X.lineTo(20, 15); X.stroke();
+    X.beginPath(); X.arc(6.5, 17, 2.5, 0, 7); X.fill(); X.beginPath(); X.arc(17.5, 15, 2.5, 0, 7); X.fill(); }
+  else if (kind === 'spk') { X.beginPath(); X.moveTo(4, 9); X.lineTo(8, 9); X.lineTo(13, 5); X.lineTo(13, 19); X.lineTo(8, 15); X.lineTo(4, 15); X.closePath(); X.fill();
+    X.beginPath(); X.moveTo(16, 9); X.quadraticCurveTo(17.6, 12, 16, 15); X.moveTo(18.5, 6.5); X.quadraticCurveTo(22, 12, 18.5, 17.5); X.stroke(); }
+  else if (kind === 'replay') { X.beginPath(); X.arc(12, 12, 8, Math.PI * 1.02, Math.PI * 2.78); X.stroke(); X.beginPath(); X.moveTo(4, 4); X.lineTo(4, 8.6); X.lineTo(8.6, 8.6); X.stroke(); }
+  else if (kind === 'chat') { X.beginPath(); X.roundRect(4, 5, 16, 11, 2); X.moveTo(8, 16); X.lineTo(8, 20); X.lineTo(12, 16); X.stroke(); }
+  X.restore();
+}
+function topBar(t, a) {
+  if (a <= 0) return;
+  const E = TL.E, it = tbLayout(t), y = TB.y, h = TB.h, ka = eout(seg(t, .35, 1.05));
+  for (const [i, b] of it.entries()) {
+    const k = ka * eout(seg(t, .35 + i * .05, .85 + i * .05)), isL = b.id === 'lang';
+    const pulse = isL ? Math.max(0, Math.sin(Math.PI * seg(t, E.hint, E.hint + .7))) + Math.max(0, Math.sin(Math.PI * seg(t, E.hint + .7, E.hint + 1.4))) * .7 : 0;
+    const open = isL ? fade(t, E.tap1, E.tap1 + .05, E.tap2, E.tap2 + .1) : 0;
+    X.save(); X.globalAlpha = a * k;
+    rrect(b.x, y, b.w, h, 3); X.fillStyle = `rgba(${lerp(10, 22, open)},${lerp(14, 30, open)},${lerp(34, 74, open)},.82)`; X.fill();
+    X.strokeStyle = isL ? `rgba(${Math.round(lerp(200, 255, pulse))},${Math.round(lerp(210, 216, pulse))},${Math.round(lerp(240, 172, pulse))},${.38 + .5 * Math.max(pulse, open)})` : 'rgba(200,210,240,.34)';
+    X.lineWidth = 1 + .6 * Math.max(pulse, open); X.stroke();
+    if (pulse > 0 || open > 0) { X.shadowColor = pulse > open ? 'rgba(255,200,140,.85)' : 'rgba(120,150,255,.8)'; X.shadowBlur = 22 * Math.max(pulse, open); X.stroke(); X.shadowBlur = 0; }
+    X.restore();
+    const cy = y + h / 2, col = isL && pulse > .05 ? mixc('#e6ebf7', '#ffd8ac', pulse) : '#dfe5f7';
+    if (!b.label) icon(b.icon, b.x + b.w / 2, cy, 24, col, a * k);
+    else {
+      let x = b.x + 24;
+      if (b.dot) { dot(x + 3, cy, 3.5, '#b4ff3a', a * k); x += 18; }
+      icon(b.icon, x + 12, cy, 24, col, a * k); x += 34;
+      txt(b.label, x, cy + 8, {...TB.font, c: col, a: a * k});
+    }
+  }
+  // faixa do rádio (no celular ela fica embaixo do menu)
+  const ry = 140, rh = 50, kr = a * eout(seg(t, .55, 1.15));
+  X.save(); X.globalAlpha = kr; rrect(40, ry, 1000, rh, 3); X.fillStyle = 'rgba(10,14,34,.7)'; X.fill(); X.strokeStyle = 'rgba(200,210,240,.22)'; X.stroke(); X.restore();
+  txt('‹', 66, ry + 33, {f: 'BC', size: 24, c: DIM, a: kr}); txt('›', 1014, ry + 33, {f: 'BC', size: 24, c: DIM, a: kr, align: 'right'});
+  const rl = tr(t, 'RADIO', 'RÁDIO'), lo1 = {f: 'BC', w: 500, size: 15, ls: 3.6}, lo2 = {f: 'BC', w: 500, size: 21, ls: 4.4};
+  const tw = measure(rl, lo1) + 18 + measure('NEXORA FM', lo2) + 30; let x = 540 - tw / 2;
+  x += txt(rl, x, ry + 31, {...lo1, c: 'rgba(170,182,215,.7)', a: kr}) + 18; x += txt('NEXORA FM', x, ry + 33, {...lo2, c: '#f4f6ff', a: kr}) + 12;
+  txt('★', x, ry + 32, {f: 'Inter', size: 17, c: '#ffc56e', a: kr});
+  const sw = seg(t, E.hudoff[0], E.hudoff[0] + .9);
+  if (sw > 0 && sw < 1) {
+    const x0 = it[0].x, x1 = TB.right, xs = lerp(x0 - 200, x1 + 200, eio(sw));
+    X.save(); X.beginPath(); for (const b of it) X.rect(b.x, y, b.w, h); X.rect(40, ry, 1000, rh); X.clip();
+    const g = X.createLinearGradient(xs - 160, 0, xs + 160, 0); g.addColorStop(0, 'rgba(255,216,172,0)'); g.addColorStop(.5, 'rgba(255,216,172,.22)'); g.addColorStop(1, 'rgba(255,216,172,0)');
+    X.fillStyle = g; X.fillRect(0, y, W, ry + rh - y); X.restore();
+  }
+  return it;
+}
+function menuGeom(it) {
+  const b = it.find(v => v.id === 'lang'), mw = 330, ih = 70, pad = 8, mx = Math.min(b.x + b.w, 1040) - mw, my = TB.y + TB.h + 9;
+  return {mw, ih, pad, mx, my, mh: pad * 2 + ih * 2 + 3, pt: [mx + mw * .42, my + pad + ih + 3 + ih / 2]};
+}
+function langMenu(t, it) {
+  const E = TL.E; const k = eout(seg(t, ...E.menu)) * (1 - seg(t, E.tap2, E.tap2 + .08)); if (k <= 0) return null;
+  const {mw, ih, pad, mx, my, mh} = menuGeom(it);
+  X.save(); X.globalAlpha = k; X.translate(0, (1 - k) * -8);
+  X.shadowColor = 'rgba(0,0,0,.7)'; X.shadowBlur = 40; X.shadowOffsetY = 18;
+  X.fillStyle = 'rgba(3,5,12,.95)'; X.fillRect(mx, my, mw, mh); X.shadowColor = 'transparent';
+  X.strokeStyle = 'rgba(200,210,240,.55)'; X.lineWidth = 1; X.strokeRect(mx + .5, my + .5, mw - 1, mh - 1);
+  [['English', 'en'], ['Português', 'pt']].forEach(([n, l], i) => {
+    const iy = my + pad + i * (ih + 3), hov = l === 'pt' ? seg(t, E.hover, E.hover + .12) : 0;
+    if (hov > 0) { X.fillStyle = `rgba(70,100,255,${.18 * hov + .1 * Math.max(0, 1 - seg(t, E.tap2, E.tap2 + .1)) * (t >= E.tap2 ? 1 : 0)})`; X.fillRect(mx + pad, iy, mw - pad * 2, ih); }
+    txt(n, mx + pad + 22, iy + ih / 2 + 9, {f: 'Inter', w: 500, size: 26, ls: 1.6, c: '#e6ebf7'});
+    if (l === 'en') txt('●', mx + mw - pad - 24, iy + ih / 2 + 6, {f: 'Inter', size: 15, c: '#6d8bff', align: 'right'});
+  });
+  X.restore();
+  return true;
+}
+function header(t, a) {
+  if (a <= 0) return;
+  const k = seg(t, .25, .9);
+  txt('MANDY', 44, 100, {f: 'BC', w: 400, size: 42, ls: 13, c: '#eef2ff', a: a * k, mask: k});
+  const s1 = tr(t, 'NEXORA GUIDE  ·  ', 'GUIA NEXORA  ·  '), w1 = measure(s1, {size: 15, ls: 3.4});
+  txt(s1, 46, 128, {size: 15, ls: 3.4, c: DIM, a: a * seg(t, .5, 1.0)});
+  txt('ONLINE', 46 + w1, 128, {size: 15, ls: 3.4, c: COL.warm, a: a * seg(t, .5, 1.0)});
+}
+function ring(t, cx, cy, r, a, k = 1, talk = 0) {
+  if (a <= 0) return;
+  X.save(); X.globalAlpha = a;
+  let g = X.createRadialGradient(cx, cy, 0, cx, cy, r * 1.75);
+  g.addColorStop(0, `rgba(36,69,255,${.30 + .08 * talk})`); g.addColorStop(.45, 'rgba(24,44,170,.16)'); g.addColorStop(1, 'rgba(3,4,9,0)');
+  X.fillStyle = g; X.fillRect(cx - r * 2, cy - r * 2, r * 4, r * 4);
+  X.strokeStyle = 'rgba(143,163,255,.20)'; X.lineWidth = 1;
+  X.beginPath(); X.arc(cx, cy, r, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * k); X.stroke();
+  X.strokeStyle = 'rgba(143,163,255,.10)'; X.beginPath(); X.arc(cx, cy, r * .84, Math.PI / 2, Math.PI / 2 + Math.PI * 2 * k); X.stroke();
+  const rot = t * .03;
+  for (let i = 0; i < 120 * k; i++) {
+    const q = rot + i / 120 * Math.PI * 2, L = (i % 10 === 0 ? 16 : 6) * (1 + talk * .5 * Math.max(0, Math.sin(i * 1.7 + t * 14))), rr = r + 18;
+    X.strokeStyle = `rgba(170,188,255,${i % 10 === 0 ? .42 : .2})`; X.lineWidth = i % 10 === 0 ? 1.6 : 1;
+    X.beginPath(); X.moveTo(cx + Math.cos(q) * rr, cy + Math.sin(q) * rr); X.lineTo(cx + Math.cos(q) * (rr + L), cy + Math.sin(q) * (rr + L)); X.stroke();
+  }
+  X.strokeStyle = 'rgba(190,205,255,.75)'; X.lineWidth = 2.2; X.lineCap = 'round';
+  X.shadowColor = 'rgba(120,150,255,.8)'; X.shadowBlur = 10;
+  for (const [a0, a1] of [[2.55, 3.35], [-.25, .45]]) { X.beginPath(); X.arc(cx, cy, r + 5, a0 - t * .06, a0 - t * .06 + (a1 - a0) * k); X.stroke(); }
+  X.restore();
+}
+// Mandy grande no meio (inglês) e pequena no alto (carteira e globo)
+function mandyPos(t) {
+  const k = eio(seg(t, ...TL.E.trans)), push = 1 + .03 * sine(seg(t, 0, 6.2)) * (1 - k);
+  return {k, s: lerp(1.3 * push, .6, k), sx: 540, sy: lerp(300 - (push - 1) * 300, 226, k), rx: 540, ry: lerp(850, 470, k), rr: lerp(440, 220, k),
+          f0: lerp(1170, 600, k), f1: lerp(1380, 712, k)};
+}
+function drawMandy(t, a) {
+  if (a <= 0) return;
+  const P = mandyPos(t), [mo, nw] = MOUTH(t), o = {s: P.s, ax: 222, ay: 0, sx: P.sx, sy: P.sy, rim: .6, rimc: '#a9bcff', a: 1};
+  LAYX.setTransform(1, 0, 0, 1, 0, 0); LAYX.clearRect(0, 0, W, H);
+  on(LAYX, () => mandyTalk('listening', t, SHOTS[0], o, mo, nw));
+  LAYX.save(); LAYX.globalCompositeOperation = 'destination-out';
+  const g = LAYX.createLinearGradient(0, P.f0, 0, P.f1); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,1)');
+  LAYX.fillStyle = g; LAYX.fillRect(0, P.f0, W, H - P.f0); LAYX.restore();
+  X.save(); X.globalAlpha = a; X.drawImage(LAY, 0, 0); X.restore();
+}
+function inputBar(t, a) {
+  if (a <= 0) return;
+  const E = TL.E, x0 = 70, x1 = 1010, y = 1726, k = eout(seg(t, .45, 1.15));
+  X.save(); X.globalAlpha = a;
+  const g = X.createLinearGradient(x0, 0, x1, 0); g.addColorStop(0, 'rgba(143,163,255,0)'); g.addColorStop(.5, 'rgba(120,150,255,.95)'); g.addColorStop(1, 'rgba(143,163,255,0)');
+  X.fillStyle = 'rgba(160,180,255,.22)'; X.fillRect(lerp(540, x0, k), y + 24, (x1 - x0) * k, 1);
+  X.fillStyle = g; X.shadowColor = 'rgba(79,109,255,.9)'; X.shadowBlur = 12; X.fillRect(540 - 160 * k, y + 24, 320 * k, 2);
+  X.restore();
+  txt('›', x0 + 4, y + 2, {size: 32, c: COL.cob3, a: a * k});
+  const n = E.keys.filter(v => t >= v).length, sent = t >= E.send, fo = {f: 'Inter', w: 400, size: 28};
+  if (n === 0 || sent) txt(tr(t, 'Ask Mandy or paste a CA / wallet…', 'Pergunte à Mandy ou cole um CA / carteira…'), x0 + 42, y,
+                           {...fo, c: 'rgba(160,175,215,.55)', a: a * k * (sent ? seg(t, E.send + .2, E.send + .5) : 1)});
+  else {
+    const s = TL.q.slice(0, n), w = measure(s, fo);
+    txt(s, x0 + 42, y, {...fo, c: '#eef2ff', a});
+    X.save(); X.fillStyle = COL.cob3; X.globalAlpha = a; X.fillRect(x0 + 46 + w, y - 26, 2, 32); X.restore();
+  }
+  const ex = x1 - 18, flash = 1 - seg(t, E.send, E.send + .5);
+  if (t >= E.send && flash > 0) { X.save(); X.globalAlpha = a * flash; X.strokeStyle = COL.warm; X.lineWidth = 2; X.beginPath(); X.moveTo(ex - 12, y - 8); X.lineTo(ex + 6, y - 8); X.moveTo(ex - 1, y - 16); X.lineTo(ex + 7, y - 8); X.lineTo(ex - 1, y); X.stroke(); X.restore(); }
+  tap(ex - 3, y - 8, t, E.send, {c: COL.warm});
+  X.save(); X.globalAlpha = a * k * .9; X.strokeStyle = '#dfe6ff'; X.lineWidth = 2;
+  X.beginPath(); X.moveTo(ex - 12, y - 8); X.lineTo(ex + 6, y - 8); X.moveTo(ex - 1, y - 16); X.lineTo(ex + 7, y - 8); X.lineTo(ex - 1, y); X.stroke();
+  X.beginPath(); X.roundRect(ex - 66, y - 22, 12, 20, 6); X.moveTo(ex - 70, y - 9); X.arc(ex - 60, y - 9, 10, Math.PI, 0, true); X.moveTo(ex - 60, y + 1); X.lineTo(ex - 60, y + 6); X.stroke();
+  X.restore();
+  txt(tr(t, 'ENTER TO SEND  ·  SIMULATED DATA', 'ENTER PARA ENVIAR  ·  DADOS SIMULADOS'), 540, 1790, {size: 15, ls: 4.5, c: 'rgba(160,175,215,.45)', align: 'center', a: a * k});
+}
+function wrap(s, maxw, o) {
+  const words = s.split(' '), out = []; let cur = '';
+  for (const w of words) { const n = cur ? cur + ' ' + w : w; if (cur && measure(n, o) > maxw) { out.push(cur); cur = w; } else cur = n; }
+  if (cur) out.push(cur); return out;
+}
+// legenda: até duas linhas, etiqueta do idioma na primeira; tradução em inglês embaixo
+function caption(t, a = 1) {
+  const c = TL.cap.find(c => t >= c.s - .12 && t <= c.e + .14); if (!c || a <= 0) return;
+  const k = Math.min(seg(t, c.s - .12, c.s + .08), 1 - seg(t, c.e, c.e + .14)) * a;
+  const o = {f: FCAP, w: 600, size: 38}, tag = 64, lines = wrap(c.text, 800, o), lh = 50;
+  const ws = lines.map((l, i) => measure(l, o) + (i === 0 ? tag + 16 : 0)), w = Math.max(...ws), y0 = 1500, h = 64 + lh * (lines.length - 1);
+  X.save(); X.globalAlpha = k; rrect(540 - w / 2 - 30, y0 - 44, w + 60, h, 30); X.fillStyle = 'rgba(5,8,20,.76)'; X.fill();
+  X.strokeStyle = 'rgba(160,180,255,.18)'; X.lineWidth = 1; X.stroke(); X.restore();
+  const live = c.code === 'EN' || c.code === 'PT';
+  lines.forEach((l, i) => {
+    const lx = 540 - ws[i] / 2, y = y0 + i * lh;
+    if (i === 0) {
+      X.save(); X.globalAlpha = k; rrect(lx - 4, y - 31, tag, 38, 7); X.fillStyle = live ? 'rgba(180,255,58,.12)' : 'rgba(255,216,172,.12)'; X.fill();
+      X.strokeStyle = live ? 'rgba(180,255,58,.55)' : 'rgba(255,216,172,.6)'; X.stroke(); X.restore();
+      txt(c.code, lx - 4 + tag / 2, y - 4, {f: 'BC', w: 500, size: 23, ls: 2.5, c: live ? ACID : COL.warm, align: 'center', a: k});
+      txt(l, lx + tag + 16, y, {...o, c: '#f4f6ff', a: k});
+    } else txt(l, lx, y, {...o, c: '#f4f6ff', a: k});
+  });
+  if (c.tr) wrap(c.tr, 900, {f: 'Inter', w: 400, size: 24}).forEach((l, i) =>
+    txt(l, 540, y0 + h - 10 + 30 * i, {f: 'Inter', w: 400, size: 24, c: 'rgba(200,210,235,.64)', align: 'center', a: k * .95}));
+}
+const GL = [[0, 0, 0, 0], [-3, 1, .2, .4], [3, -1, .6, .05], [-1, 0, 0, .7], [0, 0, 0, 0]];
+function hud(t) {
+  const E = TL.E, a = Math.min(eout(seg(t, ...E.hud)), 1 - seg(t, ...E.hudoff)); if (a <= 0) return;
+  SNX.setTransform(1, 0, 0, 1, 0, 0); SNX.clearRect(0, 0, W, H); SNX.drawImage(cv, 0, 0);
+  X.save(); X.globalAlpha = a; X.filter = 'blur(9px)'; X.drawImage(SNAP, 0, 0); X.filter = 'none';
+  X.fillStyle = 'rgba(2,4,14,.78)'; X.fillRect(0, 0, W, H); X.restore();
+  const cy = 900;
+  txt(tr(t, 'LOADING LANGUAGE', 'CARREGANDO IDIOMA'), 540, cy - 48, {f: 'BC', w: 500, size: 24, ls: 9, c: '#c9d3ff', align: 'center', a});
+  let g = [0, 0, 0, 0];
+  if (t >= E.glitch[0] && t < E.glitch[1]) { const u = ((t - E.glitch[0]) / .5) % 1, sgi = Math.min(3, Math.floor(u * 4)), f = Math.floor((u * 4 - sgi) * 2) / 2;
+    g = GL[sgi].map((v, i) => lerp(v, GL[sgi + 1][i], f)); }
+  const bt = cy - 24, bh = 66;
+  X.save(); X.beginPath(); X.rect(0, bt + bh * g[2], W, bh * (1 - g[2] - g[3])); X.clip();
+  txt('PORTUGUÊS', 540 + g[0] * 1.6, cy + 34 + g[1] * 1.6, {f: 'BC', w: 500, size: 52, ls: 14, c: '#fff', align: 'center', a});
+  X.restore();
+  const bw = 560, bx = 540 - bw / 2, by = cy + 72, kb = 1 - Math.pow(1 - seg(t, ...E.bar), 2.2);
+  X.save(); X.globalAlpha = a; X.fillStyle = 'rgba(120,140,255,.18)'; X.fillRect(bx, by, bw, 4);
+  const gr = X.createLinearGradient(bx, 0, bx + bw * kb, 0); gr.addColorStop(0, '#3d5bff'); gr.addColorStop(1, '#9db0ff');
+  X.fillStyle = gr; X.shadowColor = '#5b7cff'; X.shadowBlur = 16; X.fillRect(bx, by, bw * kb, 4); X.restore();
+}
+// ---------------------------------------------------------------- a carteira (página em português)
+const PX = 46, PY = 742, PW = 988, PH = 548;
+function walletCard(t, a) {
+  const E = TL.E, k = eout(seg(t, ...E.wallet)) * (1 - eio(seg(t, ...E.wout))); if (k <= 0 || a <= 0) return;
+  const A = a * k, Wt = TL.wallet, x = PX, y = PY + (1 - k) * 26;
+  panel(x, y, PW, PH, A);
+  txt('CARTEIRA ' + Wt.id, x + 40, y + 72, {f: 'BC', w: 400, size: 46, ls: 6, c: '#f4f6ff', a: A, mask: seg(t, E.wallet[0], E.wallet[1] + .15)});
+  txt(Wt.addr, x + 42, y + 108, {size: 19, ls: 1.5, c: DIM, a: A});
+  const cw = measure(Wt.chain, {f: 'BC', w: 500, size: 18, ls: 3.5}) + 54;
+  X.save(); X.globalAlpha = A; rrect(x + PW - 40 - cw, y + 42, cw, 40, 20); X.fillStyle = 'rgba(201,211,106,.10)'; X.fill(); X.strokeStyle = 'rgba(201,211,106,.5)'; X.stroke(); X.restore();
+  dot(x + PW - 40 - cw + 22, y + 62, 4.5, '#c9d36a', A);
+  txt(Wt.chain, x + PW - 40 - cw + 38, y + 69, {f: 'BC', w: 500, size: 18, ls: 3.5, c: '#e7ecc0', a: A});
+  txt('SEM CABALA  ·  DADOS SIMULADOS', x + PW - 40, y + 108, {size: 14, ls: 2.6, c: 'rgba(160,175,215,.55)', align: 'right', a: A});
+  X.save(); X.globalAlpha = A; X.fillStyle = HAIR; X.fillRect(x + 40, y + 132, PW - 80, 1); X.restore();
+  const sc = seg(t, E.score - .15, E.score + .9), scx = x + 150, scy = y + 262, sr = 90, hl = Math.max(0, Math.sin(Math.PI * seg(t, E.score - .1, E.score + 1.3)));
+  X.save(); X.globalAlpha = A; X.lineCap = 'round';
+  X.strokeStyle = 'rgba(120,140,220,.16)'; X.lineWidth = 12; X.beginPath(); X.arc(scx, scy, sr, 0, 7); X.stroke();
+  const pp = Wt.score / 100 * eout(seg(t, E.wallet[0] + .2, E.score + .8));
+  X.strokeStyle = mixc('#6d8bff', '#ffd8ac', hl); X.lineWidth = 12; X.shadowColor = hl > .1 ? 'rgba(255,200,140,.8)' : 'rgba(90,120,255,.8)'; X.shadowBlur = 16;
+  X.beginPath(); X.arc(scx, scy, sr, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * pp); X.stroke(); X.restore();
+  txt(String(Math.round(Wt.score * Math.min(1, pp / (Wt.score / 100)))), scx, scy + 26, {f: 'BC', w: 400, size: 80, c: '#f4f6ff', align: 'center', a: A});
+  txt('NEXORA SCORE', scx, scy + sr + 44, {f: 'BC', w: 500, size: 19, ls: 4.5, c: hl > .1 ? mixc('#a0afd7', '#ffd8ac', hl) : 'rgba(160,175,215,.75)', align: 'center', a: A});
+  const st = [['MELHOR OPERAÇÃO', Wt.best, ''], ['ENTRADA', Wt.entry, 'APÓS O LANÇAMENTO'], ['TOKENS', String(Wt.held), 'NA CARTEIRA']];
+  st.forEach(([l, v, s], i) => {
+    const tx = x + 318 + i * 222, kk = seg(t, E.wallet[0] + .25 + i * .08, E.wallet[1] + .3 + i * .08);
+    txt(l, tx, y + 186, {f: 'BC', w: 500, size: 16, ls: 3.2, c: 'rgba(160,175,215,.72)', a: A * kk});
+    txt(v, tx, y + 238, {f: 'BC', w: 400, size: 46, ls: 1, c: i === 0 ? COL.warm : '#f4f6ff', a: A * kk, mask: kk});
+    if (s) txt(s, tx, y + 266, {f: 'BC', w: 500, size: 14, ls: 2.4, c: 'rgba(160,175,215,.55)', a: A * kk});
+  });
+  const ph = Math.max(0, Math.sin(Math.PI * seg(t, E.pos - .1, E.pos + 1.3)));
+  txt('POSIÇÕES', x + 318, y + 326, {f: 'BC', w: 500, size: 19, ls: 5, c: ph > .1 ? mixc('#a0afd7', '#ffd8ac', ph) : 'rgba(160,175,215,.8)', a: A});
+  txt('% DA CARTEIRA', x + PW - 40, y + 326, {f: 'BC', w: 500, size: 15, ls: 3, c: 'rgba(160,175,215,.5)', align: 'right', a: A});
+  Wt.pos.forEach(([n, pc, val], i) => {
+    const ry = y + 382 + i * 58, kk = eout(seg(t, E.pos - .25 + i * .12, E.pos + .55 + i * .12)), bx = x + 450, bw = 220;
+    txt(n, x + 318, ry + 9, {f: 'BC', w: 500, size: 27, ls: 1.5, c: '#eef2ff', a: A});
+    X.save(); X.globalAlpha = A; X.fillStyle = 'rgba(120,140,220,.14)'; X.fillRect(bx, ry - 4, bw, 8);
+    const g = X.createLinearGradient(bx, 0, bx + bw, 0); g.addColorStop(0, '#3d5bff'); g.addColorStop(1, '#9db0ff');
+    X.fillStyle = g; X.shadowColor = 'rgba(91,124,255,.8)'; X.shadowBlur = 10; X.fillRect(bx, ry - 4, bw * pc / 50 * kk, 8); X.restore();
+    txt(Math.round(pc * kk) + '%', bx + bw + 22, ry + 9, {f: 'BC', w: 500, size: 26, c: '#f4f6ff', a: A});
+    txt(val, x + PW - 40, ry + 9, {f: 'BC', w: 400, size: 24, ls: 1, c: 'rgba(220,228,250,.8)', align: 'right', a: A * Math.max(.35, kk)});
+  });
+}
+// ---------------------------------------------------------------- o globo dos idiomas
+const GC = {x: 540, y: 1000, r: 236};
+const R2D = Math.PI / 180;
+function spinAt(t) {   // centro do globo (lon, lat) entre os quadros-chave, com transição suave
+  const K = TL.E.spin; if (t <= K[0][0]) return [K[0][1], K[0][2]];
+  for (let i = 0; i < K.length - 1; i++) if (t <= K[i + 1][0]) { const u = sine(seg(t, K[i][0], K[i + 1][0])); return [lerp(K[i][1], K[i + 1][1], u), lerp(K[i][2], K[i + 1][2], u)]; }
+  const l = K[K.length - 1]; return [l[1] + (t - l[0]) * 4, l[2]];
+}
+function proj(lat, lon, c) {
+  const p = lat * R2D, l = (lon - c[0]) * R2D, p0 = c[1] * R2D;
+  const x = Math.cos(p) * Math.sin(l), y = Math.cos(p0) * Math.sin(p) - Math.sin(p0) * Math.cos(p) * Math.cos(l), z = Math.sin(p0) * Math.sin(p) + Math.cos(p0) * Math.cos(p) * Math.cos(l);
+  return [x, y, z];
+}
+function v3(lat, lon) { const p = lat * R2D, l = lon * R2D; return [Math.cos(p) * Math.cos(l), Math.cos(p) * Math.sin(l), Math.sin(p)]; }
+function arc3(a, b, u) {   // ponto no arco de grande círculo, para cima no meio
+  const A = v3(...a), B = v3(...b), d = Math.acos(Math.max(-1, Math.min(1, A[0] * B[0] + A[1] * B[1] + A[2] * B[2]))), s = Math.sin(d) || 1e-6;
+  const wa = Math.sin((1 - u) * d) / s, wb = Math.sin(u * d) / s, P = [A[0] * wa + B[0] * wb, A[1] * wa + B[1] * wb, A[2] * wa + B[2] * wb];
+  const n = Math.hypot(...P), lift = 1 + .16 * Math.sin(Math.PI * u) * Math.min(1, d / 1.2);
+  return [Math.asin(P[2] / n) / R2D, Math.atan2(P[1], P[0]) / R2D, lift];
+}
+function greetIdx(t) { const g = TL.E.greet; let i = -1; for (let k = 0; k < g.length; k++) if (t >= g[k] - .06) i = k; return i; }
+function globe(t, a) {
+  const E = TL.E, k = eoutq(seg(t, ...E.globe)); if (k <= 0 || a <= 0) return;
+  const A = a * k, c = spinAt(t), r = GC.r * (.86 + .14 * k), cx = GC.x, cy = GC.y + (1 - k) * 30;
+  // atmosfera e oceano
+  X.save(); X.globalAlpha = A;
+  let g = X.createRadialGradient(cx, cy, r * .9, cx, cy, r * 1.42); g.addColorStop(0, 'rgba(60,92,255,.30)'); g.addColorStop(.35, 'rgba(36,60,200,.12)'); g.addColorStop(1, 'rgba(3,4,9,0)');
+  X.fillStyle = g; X.beginPath(); X.arc(cx, cy, r * 1.42, 0, 7); X.fill();
+  g = X.createRadialGradient(cx - r * .35, cy - r * .4, r * .1, cx, cy, r); g.addColorStop(0, 'rgba(22,34,92,.95)'); g.addColorStop(.7, 'rgba(8,13,40,.96)'); g.addColorStop(1, 'rgba(4,6,20,.98)');
+  X.fillStyle = g; X.beginPath(); X.arc(cx, cy, r, 0, 7); X.fill();
+  X.strokeStyle = 'rgba(150,175,255,.42)'; X.lineWidth = 1.4; X.shadowColor = 'rgba(100,130,255,.9)'; X.shadowBlur = 18; X.stroke(); X.shadowBlur = 0;
+  // meridianos e paralelos discretos
+  X.strokeStyle = 'rgba(130,155,255,.07)'; X.lineWidth = 1;
+  for (let lo = -180; lo < 180; lo += 30) { X.beginPath(); let pen = false; for (let la = -80; la <= 80; la += 5) { const [x, y, z] = proj(la, lo, c); if (z > 0) { pen ? X.lineTo(cx + x * r, cy - y * r) : X.moveTo(cx + x * r, cy - y * r); pen = true; } else pen = false; } X.stroke(); }
+  for (let la = -60; la <= 60; la += 30) { X.beginPath(); let pen = false; for (let lo = -180; lo <= 180; lo += 5) { const [x, y, z] = proj(la, lo, c); if (z > 0) { pen ? X.lineTo(cx + x * r, cy - y * r) : X.moveTo(cx + x * r, cy - y * r); pen = true; } else pen = false; } X.stroke(); }
+  // terra em pontos (mais claros no meio do disco)
+  const lit = []; const gi = greetIdx(t);
+  TL.langs.forEach((L, li) => { const on = L.live ? seg(t, E.live, E.live + .6) : (li - 2 <= gi ? seg(t, E.greet[li - 2] - .06, E.greet[li - 2] + .3) : 0); for (const p of L.pins) lit.push([p[0], p[1], on, !!L.live]); });
+  for (const [la, lo] of TL.land) {
+    const [x, y, z] = proj(la, lo, c); if (z <= 0.02) continue;
+    let glow = 0, live = false; for (const q of lit) { if (q[2] <= 0) continue; const d = Math.abs(la - q[0]) + Math.abs(lo - q[1]) * Math.cos(la * R2D); if (d < 9) { const v = (1 - d / 9) * q[2]; if (v > glow) { glow = v; live = q[3]; } } }
+    const b = .22 + .62 * z, s = 1.6 + 1.5 * z;
+    X.fillStyle = glow > .05 ? (live ? `rgba(${Math.round(lerp(110, 190, glow))},${Math.round(lerp(140, 255, glow))},${Math.round(lerp(255, 90, glow))},${b + .25 * glow})` : `rgba(${Math.round(lerp(110, 255, glow))},${Math.round(lerp(140, 214, glow))},${Math.round(lerp(255, 170, glow))},${b + .25 * glow})`) : `rgba(120,150,255,${b})`;
+    X.fillRect(cx + x * r - s / 2, cy - y * r - s / 2, s, s);
+  }
+  // brilho especular
+  g = X.createRadialGradient(cx - r * .42, cy - r * .48, 0, cx - r * .42, cy - r * .48, r * .9); g.addColorStop(0, 'rgba(180,200,255,.10)'); g.addColorStop(1, 'rgba(180,200,255,0)');
+  X.fillStyle = g; X.beginPath(); X.arc(cx, cy, r, 0, 7); X.fill();
+  X.restore();
+  // rotas: inglês → português ("mais países"), depois de um idioma para o próximo
+  const route = [];
+  route.push([TL.langs[0].pins[0], TL.langs[1].pins[0], E.live + .1, E.live + .9, true]);
+  for (let i = 0; i < 5; i++) route.push([TL.langs[i + 1].pins[0], TL.langs[i + 2].pins[0], E.greet[i] - .55, E.greet[i] + .05, false]);
+  for (const [p0, p1, t0, t1, live] of route) {
+    const u = eio(seg(t, t0, t1)); if (u <= 0) continue;
+    const fadeOut = 1 - seg(t, t1 + .8, t1 + 1.6);
+    X.save(); X.globalAlpha = A * fadeOut; X.strokeStyle = live ? 'rgba(180,255,58,.85)' : 'rgba(255,216,172,.9)'; X.lineWidth = 2; X.shadowColor = live ? 'rgba(180,255,58,.8)' : 'rgba(255,190,120,.8)'; X.shadowBlur = 10;
+    X.beginPath(); let pen = false; const n = 40;
+    for (let i = 0; i <= n * u; i++) { const [la, lo, lift] = arc3(p0, p1, i / n), [x, y, z] = proj(la, lo, c); if (z > -.15) { const px = cx + x * r * lift, py = cy - y * r * lift; pen ? X.lineTo(px, py) : X.moveTo(px, py); pen = true; } else pen = false; }
+    X.stroke(); X.restore();
+  }
+  // pinos e saudações
+  TL.langs.forEach((L, li) => {
+    const gk = li - 2, on = L.live ? seg(t, E.live, E.live + .5) : (gk <= gi && gk >= 0 ? seg(t, E.greet[gk] - .06, E.greet[gk] + .25) : 0);
+    L.pins.forEach((p, pi) => {
+      const [x, y, z] = proj(p[0], p[1], c); if (z <= .08) return;
+      const px = cx + x * r, py = cy - y * r, vis = A * seg(z, .08, .3), lv = A * seg(z, .3, .5), col = L.live ? ACID : COL.warm;
+      const base = L.live ? seg(t, E.globe[0] + .3, E.globe[1]) : seg(t, E.soon - .1, E.soon + .6);
+      dot(px, py, 4 + 2 * on, on > 0 ? col : 'rgba(200,210,240,.55)', vis * Math.max(base * .7, on));
+      if (on > 0) {
+        const ph = ((t - (L.live ? E.live : E.greet[gk])) % 1.6) / 1.6;
+        X.save(); X.globalAlpha = vis * on * (1 - ph) * .8; X.strokeStyle = col; X.lineWidth = 1.6; X.beginPath(); X.arc(px, py, 6 + 22 * ph, 0, 7); X.stroke(); X.restore();
+      }
+      if (pi > 0) return;
+      // etiqueta: código do idioma; na saudação, a palavra
+      const say = !L.live && gk >= 0 ? fade(t, E.greet[gk] - .04, E.greet[gk] + .14, E.greet[gk] + 1.05, E.greet[gk] + 1.3) : 0;
+      const lab = L.c, lo = {f: 'BC', w: 500, size: 18, ls: 3}, lw = measure(lab, lo) + 22, lx = px + 12, ly = py - 34;
+      const la = L.live ? lv * Math.max(base * .75, on) : 0;
+      if (la > 0) { X.save(); X.globalAlpha = la; rrect(lx, ly, lw, 28, 5); X.fillStyle = 'rgba(5,8,20,.8)'; X.fill(); X.strokeStyle = on > 0 ? col : 'rgba(200,210,240,.35)'; X.lineWidth = 1; X.stroke(); X.restore();
+        txt(lab, lx + lw / 2, ly + 20, {...lo, c: on > 0 ? col : 'rgba(220,228,250,.7)', align: 'center', a: la}); }
+      if (say > 0) {
+        const so = {f: FBC, w: 500, size: 38, ls: 2}, sw = measure(L.g, so) + 40, sy = py - 64 - 10 * (1 - eout(say)), sx = Math.max(30, Math.min(px - sw / 2, W - 30 - sw));
+        X.save(); X.globalAlpha = lv * say; X.shadowColor = 'rgba(0,0,0,.6)'; X.shadowBlur = 20; rrect(sx, sy - 40, sw, 58, 12); X.fillStyle = 'rgba(14,16,32,.94)'; X.fill(); X.shadowBlur = 0;
+        X.strokeStyle = 'rgba(255,216,172,.85)'; X.lineWidth = 1.5; X.stroke();
+        X.beginPath(); X.moveTo(px - 8, sy + 18); X.lineTo(px, sy + 30); X.lineTo(px + 8, sy + 18); X.fillStyle = 'rgba(14,16,32,.94)'; X.fill(); X.restore();
+        txt(L.g, sx + sw / 2, sy + 2, {...so, c: '#fff4e6', align: 'center', a: lv * say, glow: 'rgba(255,190,120,.5)', gb: 14});
+      }
+    });
+  });
+  // título do ato
+  const kt = seg(t, E.globe[0] + .2, E.globe[1] + .2);
+  txt('IDIOMAS DA MANDY', 50, 772, {f: 'BC', w: 500, size: 21, ls: 6, c: 'rgba(220,228,250,.82)', a: A * kt});
+  txt('2 DISPONÍVEIS', 50, 800, {size: 14, ls: 3, c: 'rgba(160,175,215,.6)', a: A * seg(t, E.soon - .2, E.soon + .5)});
+  txt('MAIS EM BREVE', 50, 822, {size: 14, ls: 3, c: 'rgba(255,216,172,.6)', a: A * seg(t, E.soon - .2, E.soon + .5)});
+}
+// idiomas em grade embaixo do globo (3 colunas)
+function langList(t, a) {
+  const E = TL.E, k = seg(t, E.globe[0] + .3, E.globe[1] + .3); if (k <= 0 || a <= 0) return;
+  const w = 318, h = 48, gx = 12, gy = 9, x0 = 540 - (3 * w + 2 * gx) / 2, y0 = 1262, gi = greetIdx(t);
+  const rows = [...TL.langs, {c: '+', n: 'MAIS PAÍSES'}];
+  rows.forEach((L, i) => {
+    const kk = eout(seg(t, E.globe[0] + .35 + i * .06, E.globe[1] + .25 + i * .06)), x = x0 + (i % 3) * (w + gx), y = y0 + Math.floor(i / 3) * (h + gy) + (1 - kk) * 12, gk = i - 2;
+    const on = L.live ? 1 : (gk >= 0 && gk <= gi && L.g ? seg(t, E.greet[gk] - .06, E.greet[gk] + .2) : 0), now = gk >= 0 && gk === gi ? fade(t, E.greet[gk] - .06, E.greet[gk] + .1, E.greet[gk] + 1.0, E.greet[gk] + 1.25) : 0;
+    const A = a * kk * (L.live || L.c === '+' ? 1 : .55 + .45 * on);
+    X.save(); X.globalAlpha = A; rrect(x, y, w, h, 6); X.fillStyle = now > 0 ? `rgba(40,30,20,${.55 + .3 * now})` : 'rgba(8,12,30,.8)'; X.fill();
+    X.strokeStyle = L.live ? 'rgba(180,255,58,.45)' : on > 0 ? `rgba(255,216,172,${.35 + .5 * now})` : 'rgba(200,210,240,.2)'; X.lineWidth = 1 + now; X.stroke();
+    if (now > 0) { X.shadowColor = 'rgba(255,190,120,.7)'; X.shadowBlur = 18 * now; X.stroke(); }
+    X.restore();
+    if (L.c !== '+') {
+      txt(L.c, x + 16, y + 32, {f: 'BC', w: 500, size: 18, ls: 2.5, c: L.live ? ACID : on > 0 ? COL.warm : 'rgba(200,210,240,.6)', a: A});
+      txt(L.n, x + 56, y + 33, {f: FBC, w: 500, size: 22, ls: L.n.length > 4 ? 2.2 : 4, c: '#f2f5ff', a: A});
+      txt(L.live ? 'DISPONÍVEL' : 'EM BREVE', x + w - 14, y + 31, {f: 'BC', w: 500, size: 13, ls: 2.2, c: L.live ? 'rgba(180,255,58,.85)' : on > 0 ? 'rgba(255,216,172,.9)' : 'rgba(160,175,215,.55)', align: 'right', a: A});
+    } else txt('+  MAIS PAÍSES EM BREVE', x + w / 2, y + 31, {f: 'BC', w: 500, size: 16, ls: 2.6, c: 'rgba(220,228,250,.7)', align: 'center', a: A * seg(t, E.greet[4] + .6, E.greet[4] + 1.2) + A * .35});
+  });
+}
+// ---------------------------------------------------------------- despedida
+function outro(t) {
+  const E = TL.E; if (t < E.mandy[0]) return;
+  const km = eout(seg(t, ...E.mandy)), [mo, nw] = MOUTH(t);
+  const o = {s: 1.06, ax: 292, ay: 0, sx: 540, sy: 190 + (1 - km) * 20, rim: .6, rimc: '#a9bcff', a: 1};
+  ring(t, 540, 640, 360, km * .8, eout(seg(t, E.mandy[0], E.mandy[0] + 1)), mo);
+  LAYX.setTransform(1, 0, 0, 1, 0, 0); LAYX.clearRect(0, 0, W, H);
+  on(LAYX, () => mandyTalk('wave', t, SHOTS[1], o, mo, nw));
+  LAYX.save(); LAYX.globalCompositeOperation = 'destination-out';
+  const g = LAYX.createLinearGradient(0, 860, 0, 1040); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,1)'); LAYX.fillStyle = g; LAYX.fillRect(0, 860, W, H - 860); LAYX.restore();
+  X.save(); X.globalAlpha = km; X.drawImage(LAY, 0, 0); X.restore();
+  const kl = eoutq(seg(t, ...E.logos)), cx = 540;
+  txt('NEXORA', cx + 18, 1160, {f: 'BC', w: 300, size: 118, ls: 38, c: '#f4f6ff', align: 'center', a: kl, glow: 'rgba(120,150,255,.45)', gb: 30, mask: kl});
+  const kt = seg(t, E.tag, E.tag + .5);
+  txt('MANDY SPEAKS YOUR LANGUAGE', cx + 4, 1240, {f: 'BC', w: 400, size: 40, ls: 7, c: COL.warm, align: 'center', a: kt, mask: kt});
+  const k2 = seg(t, E.tag2, E.tag2 + .5);
+  txt('A MANDY FALA A SUA LÍNGUA', cx + 3, 1290, {f: 'BC', w: 400, size: 30, ls: 6, c: 'rgba(230,236,250,.82)', align: 'center', a: k2, mask: k2});
+  const lw = 80 * eout(seg(t, E.tag2 + .2, E.tag2 + .8)); X.fillStyle = COL.warm; X.globalAlpha = k2; X.fillRect(cx - lw / 2, 1324, lw, 1.5); X.globalAlpha = 1;
+  const L = TL.langs, sep = '  ·  ';
+  const row = (items, y, lo, bright, k0, lab, labc) => {
+    const ws = items.map(s => measure(s, lo)), sw = measure(sep, lo), tot = ws.reduce((a, b) => a + b, 0) + sw * (items.length - 1);
+    let x = cx - tot / 2; const x0 = x;
+    items.forEach((s, i) => { const ki = seg(t, k0 + i * .07, k0 + .4 + i * .07); txt(s, x, y, {...lo, c: bright ? '#f4f6ff' : 'rgba(200,210,235,.55)', a: ki}); x += ws[i];
+      if (i < items.length - 1) { txt(sep, x, y, {...lo, c: 'rgba(160,175,215,.4)', a: ki}); x += sw; } });
+    const kL = seg(t, k0, k0 + .7); X.save(); X.globalAlpha = kL; X.fillStyle = bright ? ACID : 'rgba(255,216,172,.45)'; X.fillRect(x0, y + 14, tot * eout(kL), bright ? 2 : 1); X.restore();
+    txt(lab, cx, y + 48, {f: 'BC', w: 500, size: 16, ls: 3.5, c: labc, align: 'center', a: seg(t, k0 + .4, k0 + .9)});
+  };
+  row(L.filter(v => v.live).map(v => v.n), 1404, {f: FBC, w: 500, size: 26, ls: 4}, true, E.langs, 'LIVE  ·  DISPONÍVEL', 'rgba(180,255,58,.85)');
+  row(L.filter(v => !v.live).map(v => v.n), 1510, {f: FBC, w: 500, size: 21, ls: 2.6}, false, E.langs + .25, 'COMING SOON  ·  EM BREVE', 'rgba(255,216,172,.8)');
+  txt('WALLET DATA SIMULATED  ·  MORE LANGUAGES SOON', 540, 1840, {size: 14, ls: 3.2, c: 'rgba(160,175,215,.55)', align: 'center', a: seg(t, E.foot, E.foot + .5)});
+}
+// ---------------------------------------------------------------- quadro
+let CAMA = null;
+function cam(t) {
+  const E = TL.E; if (!CAMA) { const b = tbLayout(0).find(v => v.id === 'lang'); CAMA = [b.x + b.w / 2, TB.y + 8]; }
+  const s = 1 + .75 * eio(seg(t, E.zoom[0], E.zoom[1])) * (1 - eio(seg(t, E.zoom[2], E.zoom[3])));
+  return {s, ax: CAMA[0], ay: CAMA[1], x: v => CAMA[0] + s * (v - CAMA[0]), y: v => CAMA[1] + s * (v - CAMA[1])};
+}
+function R(t) {
+  X.setTransform(1, 0, 0, 1, 0, 0); X.globalAlpha = 1; X.filter = 'none'; X.globalCompositeOperation = 'source-over';
+  const E = TL.E, P = mandyPos(t), intro = eout(seg(t, ...E.intro)), ko = 1 - eio(seg(t, ...E.out)), C = cam(t);
+  X.setTransform(C.s, 0, 0, C.s, C.ax * (1 - C.s), C.ay * (1 - C.s));
+  background(t, 1, 540, lerp(820, 900, P.k), .5);
+  let it = null;
+  if (t < E.out[1] + .05) {
+    const [mo] = MOUTH(t);
+    ring(t, P.rx, P.ry, P.rr * (1 + .03 * sine(seg(t, 0, 6.2)) * (1 - P.k)), intro * ko, eout(seg(t, .1, 1.1)), mo);
+    drawMandy(t, intro * ko);
+    header(t, ko); walletCard(t, ko); globe(t, ko); langList(t, ko); inputBar(t, ko);
+    it = topBar(t, ko); langMenu(t, it);
+    if (it) { const b = it.find(v => v.id === 'lang'); tap(b.x + b.w / 2 + 6, TB.y + TB.h / 2, t, E.tap1, {c: COL.warm}); const mp = menuGeom(it).pt; tap(mp[0], mp[1], t, E.tap2, {c: COL.warm}); }
+  }
+  outro(t);
+  X.setTransform(1, 0, 0, 1, 0, 0);
+  caption(t);
+  vignette(.45);
+  hud(t);
+  if (it && t >= E.cur[0] && t < E.hudoff[1]) {
+    const b = it.find(v => v.id === 'lang'), gx = b.x + b.w / 2 + 6, gy = TB.y + TB.h / 2 + 4, p1 = menuGeom(it).pt;
+    const u1 = eio(seg(t, ...E.cur)), u2 = eio(seg(t, ...E.cur2));
+    let x = lerp(820, gx, u1), y = lerp(760, gy, u1) - 26 * Math.sin(Math.PI * u1);
+    x = lerp(x, p1[0], u2); y = lerp(y, p1[1], u2);
+    const press = Math.max(fade(t, E.tap1 - .06, E.tap1, E.tap1 + .08, E.tap1 + .16), fade(t, E.tap2 - .06, E.tap2, E.tap2 + .08, E.tap2 + .16));
+    cursor(C.x(x), C.y(y), seg(t, E.cur[0], E.cur[0] + .25) * (1 - seg(t, E.hud[0], E.hud[0] + .3)), press);
+  }
+  const dark = Math.max(1 - eout(seg(t, 0, .6)), seg(t, ...E.end)); if (dark > 0) { X.fillStyle = `rgba(3,4,9,${dark})`; X.fillRect(0, 0, W, H); }
+}
+function mixc(a, b, k) { const pa = [1, 3, 5].map(i => parseInt(a.substr(i, 2), 16)), pb = [1, 3, 5].map(i => parseInt(b.substr(i, 2), 16)); return `rgb(${pa.map((v, i) => Math.round(lerp(v, pb[i], k))).join(',')})`; }
+
+async function init() {
+  await loadCommon(); await loadLips();
+  for (const [n, f] of [['NJP', 'njp600'], ['NKR', 'nkr600']]) { const ff = new FontFace(n, `url(../fonts/${f}.woff2)`, {weight: '600'}); await ff.load(); document.fonts.add(ff); }
+  for (const f of ['600 22px Inter', '400 22px Inter', '500 22px Inter']) await document.fonts.load(f);
+  return TL.duration;
+}
+</script>
+</body></html>

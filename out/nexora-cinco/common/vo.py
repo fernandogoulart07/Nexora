@@ -7,18 +7,17 @@ FD = os.path.abspath(sys.argv[1])
 spec = importlib.util.spec_from_file_location('script', os.path.join(FD, 'script.py'))
 S = importlib.util.module_from_spec(spec); spec.loader.exec_module(S)
 SCENES, VOICE = S.SCENES, S.VOICE
+VOICES = getattr(S, 'VOICES', {})   # voz por cena (sc['v']); sem isso, a mesma voz em todas
 OUT = os.path.join(FD, 'audio', 'takes')
 os.makedirs(OUT, exist_ok=True)
 args = [a for a in sys.argv[2:] if not a.startswith('--')]
 opts = dict(a[2:].split('=', 1) for a in sys.argv[2:] if a.startswith('--') and '=' in a)
 speed = float(opts.get('speed', 1.0)); tag = opts.get('tag', 'a'); seed0 = int(opts.get('seed', 0))
 only = {int(a) for a in args}
-SETTINGS = dict(stability=0.55, similarity_boost=0.8, style=0.08, use_speaker_boost=True, speed=speed)
-STS = VOICE.get('sts')
-if STS: SETTINGS.update(STS.get('settings', {}))
+BASE = dict(stability=0.55, similarity_boost=0.8, style=0.08, use_speaker_boost=True, speed=speed)
 
 
-def sts(audio):
+def sts(audio, VOICE, STS):
     bd = uuid.uuid4().hex
     vs = json.dumps(dict(stability=0.5, similarity_boost=0.9, style=0.0, use_speaker_boost=True))
     body = (f'--{bd}\r\nContent-Disposition: form-data; name="model_id"\r\n\r\n{STS["model"]}\r\n'
@@ -47,9 +46,14 @@ def words_from_alignment(al):
 for i, sc in enumerate(SCENES):
     if only and sc['n'] not in only:
         continue
+    VOICE = VOICES.get(sc.get('v'), S.VOICE); STS = VOICE.get('sts')
+    SETTINGS = dict(BASE, **(STS.get('settings', {}) if STS else {}))
     body = dict(text=sc['say'], model_id=VOICE['model'], voice_settings=SETTINGS, seed=seed0 + 4100 + sc['n'])
-    if i: body['previous_text'] = SCENES[i - 1]['say']
-    if i + 1 < len(SCENES): body['next_text'] = SCENES[i + 1]['say']
+    same = lambda o: o.get('v') == sc.get('v') and o.get('lang') == sc.get('lang')   # contexto só da mesma voz e língua
+    if 'ctx' in sc: body['next_text'] = sc['ctx']    # fala curta em outra língua: uma frase nessa língua guia a pronúncia
+    else:
+        if i and same(SCENES[i - 1]): body['previous_text'] = SCENES[i - 1]['say']
+        if i + 1 < len(SCENES) and same(SCENES[i + 1]): body['next_text'] = SCENES[i + 1]['say']
     req = urllib.request.Request(
         f"https://api.elevenlabs.io/v1/text-to-speech/{STS['src_id'] if STS else VOICE['id']}/with-timestamps?output_format=mp3_44100_192",
         data=json.dumps(body).encode(), headers={'Content-Type': 'application/json', 'xi-api-key': 'proxy-injected'})
@@ -58,7 +62,7 @@ for i, sc in enumerate(SCENES):
     audio = base64.b64decode(r['audio_base64'])
     if STS:   # pronúncia da voz de origem (brasileira), timbre da voz final; os tempos são os da origem
         open(base + '.src.mp3', 'wb').write(audio)
-        audio = sts(audio)
+        audio = sts(audio, VOICE, STS)
     open(base + '.mp3', 'wb').write(audio)
     # uma tomada WAV por fala (48 kHz, mono)
     subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', base + '.mp3', '-ar', '48000', '-ac', '1', '-c:a', 'pcm_s24le', base + '.wav'], check=True)
