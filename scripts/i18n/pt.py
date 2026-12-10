@@ -200,6 +200,7 @@ UI = {
     "CTRL / ⌘ + SCROLL · DOUBLE-CLICK · + TO ZOOM": "CTRL / ⌘ + RODA · DUPLO CLIQUE · + PARA ZOOM",
     "DRAG TO MOVE · PINCH TO ZOOM": "ARRASTE PARA MOVER · PINCE PARA ZOOM",
     "DRAG · SCROLL · ARROWS TO MOVE": "ARRASTE · RODA · SETAS PARA MOVER",
+    "DRAG TO MOVE · CTRL / ⌘ + SCROLL TO ZOOM": "ARRASTE PARA MOVER · CTRL / ⌘ + RODA PARA ZOOM",
 
     # varredura completa (2ª rodada, 03/12/2026): o site em português fica todo em português
     "// ADDRESS": "// ENDEREÇO", "// SCORING MODEL": "// MODELO DE SCORE", "// TOKEN RANK": "// RANKING DO TOKEN", "// TOKEN SIGNAL": "// SINAL DO TOKEN",

@@ -6,8 +6,13 @@ links com as tabelas e com a Mandy); muda só a aparência:
 - palco escuro (espaço) com brilho azul no meio e poeira de estrelas fixa, sem a grade;
 - esferas de vidro: azul = elite (score ≥ 90, como no terminal e no "ELITE WALLETS (≥90)"), prata = demais; tokens
   escuros com aro dourado; sem a textura em losangos e sem o reflexo branco;
-- rótulo das carteiras sem caixa ("#1 · 96.0"); na visão geral os rótulos de dentro das esferas somem (aparecem ao
-  passar o mouse ou com zoom) e as 4 primeiras carteiras / 6 primeiros tokens ganham rótulo por fora, como no terminal;
+- visão geral (pedido do dono, 10/12/2026: "todas as bolhas devem ter o nome, comece com um zoom maior; ao afastar
+  some, dando pra ver só passando o mouse"): começa com zoom (~2× no computador, ~3× no celular) e TODA bolha tem nome
+  (carteira: endereço + "#1 · 96.0"; token: símbolo) com tamanho fixo na tela. O nome vai dentro da esfera quando cabe;
+  senão embaixo, em cima, dos lados ou nas diagonais, onde não cobrir outro nome nem outra bolha (nxLbPlace, refeito
+  quando o zoom muda). Ao afastar, os nomes somem e aparecem só passando o mouse (rótulo flutuante #nxhov) ou ao
+  destacar na tabela. Enquanto o zoom é o automático, a roda e o dedo na vertical rolam a página; depois de arrastar ou
+  dar zoom, movem o mapa. Telas de toque sem as setas na tela;
 - palco escuro quase opaco (a luz quente do cenário não atravessa) e centro das vistas um pouco menor;
 - ligações: dourada = segura hoje (≥ US$ 20) com pontos correndo até o centro, tracejada azul = só negociou; espessura
   limitada (antes chegava a uma faixa larga);
@@ -61,9 +66,21 @@ CSS = (MARK +
        '#g .node .sym{font-weight:500;letter-spacing:.04em}'
        '#g .node.wallet text{transition:opacity .25s}'
        '#g .node.token .sym{transition:opacity .25s}'
-       '#g[data-v=wallets]:not(.nxdet) .node.wallet:not(.hl):not(:hover) text,#g[data-v=tokens]:not(.nxdet) .node.token:not(.hl):not(:hover) .sym{opacity:0}'
+       '#g[data-v=wallets] .node.wallet>text,#g[data-v=tokens] .node.token>text{display:none}'
+       # nome de cada bolha na visão geral: tamanho fixo na tela (escala = unidades por pixel / escala da bolha);
+       # aparece com zoom (classe nxlbl) ou passando o mouse / destacando na tabela
+       '#g .nxlb{pointer-events:none;visibility:hidden;opacity:0;transition:opacity .22s,visibility 0s linear .22s;'
+       'transform:translate(var(--ex,0px),var(--ey,0px)) scale(calc(var(--k,1)*var(--i,1)))}'
+       '#g[data-v=wallets].nxlbl .node.wallet .nxlb,#g[data-v=tokens].nxlbl .node.token .nxlb{visibility:visible;opacity:1;transition-delay:0s}'
+       '#nxhov{pointer-events:none;visibility:hidden;opacity:0;transition:opacity .15s,visibility 0s linear .15s;'
+       'transform:translate(var(--hx,0px),var(--hy,0px)) scale(var(--k,1))}#nxhov.on{visibility:visible;opacity:1;transition-delay:0s}'
+       '#nxhov text{paint-order:stroke;stroke:rgba(3,5,16,.88);stroke-width:3px;stroke-linejoin:round}#nxhov .n1{fill:#fff}#nxhov.t .n1{fill:#ffe8cc}'
+       '#g .nxlb text,#nxhov text{paint-order:stroke;stroke:rgba(3,5,16,.82);stroke-width:3px;stroke-linejoin:round}'
+       '#g .nxlb .n1,#nxhov .n1{font:500 var(--lf,11px) var(--f1);fill:#eef2ff;letter-spacing:.05em}'
+       '#g .nxlb .n2,#nxhov .n2{font:var(--lf2,8.5px) var(--f2);fill:rgba(170,186,230,.95);letter-spacing:.08em}'
+       '#g .nxlb.in text{stroke:rgba(3,5,16,.9);stroke-width:3.4px}#g .nxlb.in .n2{fill:#dfe6ff}#g .node.token .nxlb .n1{fill:#f6e9da}#g .node:hover .nxlb .n1,#g .node.hl .nxlb .n1{fill:#fff}'
        '#elabs{pointer-events:none}.elab.ov .l1{font:500 16px var(--f1);fill:#eef2ff;letter-spacing:.05em}.elab.ov .l2{font:11px var(--f2);fill:rgba(170,186,230,.95);letter-spacing:.1em}'
-       '#g[data-v=wallets].nxdet .elab.ov,#g[data-v=tokens].nxdet .elab.ov{display:none}.elab.ov.al .l2{fill:#ffd8ac}'
+       '.elab.ov.al .l2{fill:#ffd8ac}'
        '#g[data-v=wallet]:not(.nxdet) .node:not(.ctr):not(:hover) text,#g[data-v=token]:not(.nxdet) .node:not(.ctr):not(:hover) text{opacity:0}'
        '#g .node.wallet text{transition:opacity .25s}#g[data-v=wallet] .node.token .sym{transition:opacity .25s}'
        # carteira escolhida: arcos girando (no lugar do contorno duplo e dos cantos)
@@ -91,7 +108,9 @@ CSS = (MARK +
        '#tip{background:rgba(6,9,24,.94);border:1px solid rgba(143,163,255,.35);border-radius:2px;box-shadow:0 10px 30px rgba(0,0,0,.55);'
        'font:10.5px/1.6 var(--f2);letter-spacing:.06em;padding:10px 13px;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}'
        '#tip h5{font:500 15px/1.2 var(--f1);margin-bottom:6px}#tip div{color:rgba(201,212,255,.82)}#tip em{color:rgba(255,216,172,.9);font-size:9.5px;margin-top:7px}'
-       '@media (prefers-reduced-motion:reduce){#g .node.selw .sel .a1,#g #nxrg ellipse{animation:none}}'
+       '@media (prefers-reduced-motion:reduce){#g .node.selw .sel .a1,#g #nxrg ellipse{animation:none}#g .nxlb,#nxhov{transition:none}}'
+       # telas de toque: sem as setas (o mapa já abre com zoom e o quadro é pequeno; arrastar com o dedo move)
+       '@media (pointer:coarse){#nxnav .pad{display:none}}'
        '.lite #g .node text{paint-order:normal;stroke:none}')
 
 # ícones novos da legenda (mesmo tamanho dos antigos: 22×14)
@@ -101,7 +120,7 @@ ICONS = (',elite:\'<svg viewBox="0 0 22 14"><circle cx="7" cy="7" r="4.6" fill="
          ',arc:\'<svg viewBox="0 0 22 14"><circle cx="11" cy="7" r="3.2" fill="#4f6dff"/><path d="M5.2 4.2A6.4 6.4 0 0 1 13.9 1.3" fill="none" stroke="#e4eaff" stroke-width="1.2"/>'
          '<path d="M16.8 9.8A6.4 6.4 0 0 1 9.4 13.2" fill="none" stroke="#e4eaff" stroke-width="1.2"/></svg>\'')
 
-JS = (MARK + r'''function nxOvLab(k){const L=k==="w"?ee.slice(0,8):te.slice(0,10),B=[];let c=0;L.forEach((d,j)=>{const nd=je[d.id],p=_e[d.id];if(!nd||!p||c>=(k==="w"?4:5))return;const a=Math.atan2(p[1]-280,p[0]-500),ca=Math.cos(a),sa=Math.sin(a),rv=nd.r*nd.ts+12,l1=k==="w"?d.a:d.sym,l2=k==="w"?"#"+(j+1)+" · "+d.s.toFixed(1):d.s.toFixed(1)+" · "+d.sig,w=Math.max(8.4*l1.length,6.6*l2.length)+14;let x=p[0]+ca*rv,y=p[1]+sa*rv*.9;ca<-.2?x-=w:Math.abs(ca)<=.2&&(x-=w/2);const bb=[x,y-16,x+w,y+20];if(B.some(q=>bb[0]<q[2]&&bb[2]>q[0]&&bb[1]<q[3]&&bb[3]>q[1]))return;B.push(bb);c++;const o=N("g",{class:"elab ov"},X("#elabs"));N("text",{x:7,y:-3,class:"l1"},o).textContent=l1;N("text",{x:7,y:12,class:"l2"},o).textContent=l2;o.style.opacity=0;Qe.push({g:o,n:nd,a:a,w:w,o:0})})}function nxGR(v){const g=document.getElementById("nxrg");if(!g)return;const R="wallet"===v?[300,195]:[335,192],E=g.children;E[0].setAttribute("rx",R[0]);E[0].setAttribute("ry",R[1]);E[1].setAttribute("rx",(R[0]*.62).toFixed(1));E[1].setAttribute("ry",(R[1]*.62).toFixed(1))}''')
+JS = (MARK + r'''var NXfw=0,NXlu=0,NXlp=0,NXlt=0;function nxLbF(){return NXfw&&NXfw<520?9.5:11}function nxIV(v){if(v!=="wallets"&&v!=="tokens")return[0,0,1000,560];const g=X("#g"),w0=g&&(g.clientWidth||g.getBoundingClientRect().width);w0&&(NXfw=w0);const fw=NXfw||707,f=nxLbF(),p=(v==="wallets"?.13:.122)*f*(fw<520?.9:1),z=Math.min(5,Math.max(1.3,p*1e3/fw)),w=1e3/z,h=.56*w;return[500-w/2,280-h/2,w,h]}function nxLbZ(g){if(!NXfw)NXfw=g.clientWidth||g.getBoundingClientRect().width||707;const U=NXvb[2]/NXfw;if(U!==NXlu){NXlu=U;g.style.setProperty("--k",U.toFixed(4))}const on=1/U>=.1*nxLbF();if(on!==g.classList.contains("nxlbl")){g.classList.toggle("nxlbl",on);const hl=g.querySelector(".node.hl");nxHov(hl&&!on?hl.dataset.id:null)}if(!(Math.abs(NXlp*U-1)<=.05)){clearTimeout(NXlt);NXlt=setTimeout(nxLbPlace,90)}}function nxLbPlace(){const g=X("#g"),v=ut.view;if(!g||v!=="wallets"&&v!=="tokens")return;const P=(NXfw||707)/NXvb[2],f=nxLbF(),f2=+(.78*f).toFixed(2),on=P>=.1*f,gp=3,L=v==="wallets"?ee:te.slice(0,100),C=[],B=[];NXlp=P;g.style.setProperty("--lf",f+"px");g.style.setProperty("--lf2",f2+"px");L.forEach((d,j)=>{const n=je[d.id],p=_e[d.id];if(!n||!p)return;if(!n.lb){const o=N("g",{class:"nxlb","aria-hidden":"true"},n.g),a=N("text",{class:"n1"},o);a.textContent=n.k==="w"?d.a:d.sym;let b=null;n.k==="w"&&(b=N("text",{class:"n2"},o),b.textContent="#"+(j+1)+" · "+d.s.toFixed(1));n.lb={o:o,a:a,b:b,s:"",w1:0,w2:0}}n.lb.o.style.setProperty("--i",(1/n.ts).toFixed(4));C.push([p[0]*P,p[1]*P,n.r*n.ts*P,n])});C.forEach((c,i)=>{const n=c[3],lb=n.lb;if(!lb.w1){try{lb.w1=lb.a.getComputedTextLength()/f;lb.w2=lb.b?lb.b.getComputedTextLength()/f2:0}catch(x){}lb.w1||(lb.w1=.56*lb.a.textContent.length,lb.w2=lb.b?.68*lb.b.textContent.length:0)}const l2=lb.b?1:0,w=Math.max(lb.w1*f,lb.w2*f2)+4,h=1.15*f+(l2?1.3*f2:0),r=c[2];let s="t";if(on){const d=.71*r,K=[["b",c[0]-w/2,c[1]+r+gp],["t",c[0]-w/2,c[1]-r-gp-h],["r",c[0]+r+gp,c[1]-h/2],["l",c[0]-r-gp-w,c[1]-h/2],["br",c[0]+d+gp,c[1]+d],["bl",c[0]-d-gp-w,c[1]+d],["tr",c[0]+d+gp,c[1]-d-h],["tl",c[0]-d-gp-w,c[1]-d-h]];1.84*r>=w&&1.5*r>=h&&K.unshift(["c",c[0]-w/2,c[1]-h/2]);let best=1e9,bb=null;for(const[k,x,y]of K){const q=[x,y,x+w,y+h];let sc=0;for(const z of B)q[0]<z[2]&&q[2]>z[0]&&q[1]<z[3]&&q[3]>z[1]&&sc++;for(let m=0;m<C.length;m++){if(m===i||k==="c")continue;const e=C[m],rr=e[2]*(e[3].k==="t"?.9:1)+2,nx=Math.min(Math.max(e[0],q[0]),q[2]),ny=Math.min(Math.max(e[1],q[1]),q[3]);(nx-e[0])**2+(ny-e[1])**2<rr*rr&&sc++}if(sc<best){best=sc;s=k;bb=q}if(!sc)break}B.push(bb)}if(lb.s!==s+f){lb.s=s+f;const R=n.r,D=.71*R,X1=s[1]||s,ty=s==="b"?gp:s==="t"?-gp-h:s==="br"||s==="bl"?0:s==="tr"||s==="tl"?-h:-h/2,tx=X1==="r"?gp:X1==="l"?-gp:0,an=X1==="r"?"start":X1==="l"?"end":"middle";lb.o.classList.toggle("in",s==="c");lb.o.style.setProperty("--ex",(s==="r"?R:s==="l"?-R:s==="br"||s==="tr"?D:s==="bl"||s==="tl"?-D:0).toFixed(2)+"px");lb.o.style.setProperty("--ey",(s==="b"?R:s==="t"?-R:s==="br"||s==="bl"?D:s==="tr"||s==="tl"?-D:0).toFixed(2)+"px");[[lb.a,ty+.9*f],[lb.b,ty+1.12*f+.98*f2]].forEach(([t,y])=>{t&&(t.setAttribute("x",tx),t.setAttribute("y",y.toFixed(1)),t.setAttribute("text-anchor",an))})}})}function nxHov(id){const g=X("#g");if(!g)return;let h=document.getElementById("nxhov");if(!h){h=N("g",{id:"nxhov","aria-hidden":"true"},g);N("text",{class:"n1","text-anchor":"middle"},h);N("text",{class:"n2","text-anchor":"middle"},h)}const n=id&&je[id],v=ut.view;if(!n||!n.lb||v!=="wallets"&&v!=="tokens"||g.classList.contains("nxlbl"))return void h.classList.remove("on");g.appendChild(h);const f=nxLbF(),f2=.78*f,T=h.children,two=!!n.lb.b,hh=1.15*f+(two?1.3*f2:0),ty=-3-hh;T[0].textContent=n.lb.a.textContent;T[1].textContent=two?n.lb.b.textContent:"";T[0].setAttribute("y",(ty+.9*f).toFixed(1));T[1].setAttribute("y",(ty+1.12*f+.98*f2).toFixed(1));h.style.setProperty("--hx",n.x.toFixed(1)+"px");h.style.setProperty("--hy",(n.y-n.r*n.ts*1.08).toFixed(1)+"px");h.classList.toggle("t",n.k==="t");h.classList.add("on")}(function nxLbRO(){const g=X("#g");if(!g)return void setTimeout(nxLbRO,400);typeof ResizeObserver!=="undefined"&&new ResizeObserver(E=>{const w=E[0].contentRect.width;w&&Math.abs(w-NXfw)>.5&&(NXfw=w,nxLbZ(g))}).observe(g);document.fonts&&document.fonts.ready.then(()=>{Object.values(je).forEach(n=>{n.lb&&(n.lb.w1=0,n.lb.s="")});NXlp=0;nxLbPlace()})})();function nxGR(v){const g=document.getElementById("nxrg");if(!g)return;const R="wallet"===v?[300,195]:[335,192],E=g.children;E[0].setAttribute("rx",R[0]);E[0].setAttribute("ry",R[1]);E[1].setAttribute("rx",(R[0]*.62).toFixed(1));E[1].setAttribute("ry",(R[1]*.62).toFixed(1))}''')
 
 
 def apply(html: str) -> str:
@@ -146,7 +165,23 @@ def apply(html: str) -> str:
          'function R(){const e=ut.view,t=ut.id,n=500,a=280;X("#g").setAttribute("data-v",e),nxGR(e);')
     once('function H(){', JS + 'function H(){')
     # visão geral: rótulos por fora nas principais (4 carteiras, 6 tokens), como no mapa do terminal
-    once('Xe.forEach(e=>{e.top=0})}else{const i=je[t];', 'Xe.forEach(e=>{e.top=0}),nxOvLab(t)}else{const i=je[t];')
+    once('Xe.forEach(e=>{e.top=0})}else{const i=je[t];', 'Xe.forEach(e=>{e.top=0}),nxLbPlace()}else{const i=je[t];')
+    # visão geral começa com zoom (os nomes aparecem); ao afastar, os nomes só aparecem passando o mouse.
+    # Enquanto o zoom é o automático (NXusr=0), a roda e o dedo na vertical continuam rolando a página.
+    once('let NXanim=0,NXhint=-1e9', 'let NXusr=0,NXanim=0,NXhint=-1e9')
+    once('g.style.touchAction=z?"none":"pan-y";', 'g.style.touchAction=z&&NXusr?"none":"pan-y";')
+    once('NXvb[2]<=560&&nxDet();nxNav(z);if(z&&!NXwas)nxGHint("move");NXwas=z}',
+         'NXvb[2]<=560&&nxDet();nxNav(z);if(z&&!NXwas&&NXusr)nxGHint("move");NXwas=z;nxLbZ(g)}')
+    once('function nxGo(v,ms){cancelAnimationFrame(NXanim);', 'function nxGo(v,ms){NXusr=1;cancelAnimationFrame(NXanim);')
+    once('function nxZoom(f,cx,cy,an){if(!X("#g"))return;', 'function nxZoom(f,cx,cy,an){if(!X("#g"))return;NXusr=1;')
+    once('if(m>4){NXmoved=m;', 'if(m>4){NXmoved=m;NXusr=1;')
+    once('if(NXvb[2]>=999)return void nxGHint("zoom");', 'if(NXvb[2]>=999||!NXusr)return void nxGHint(NXvb[2]>=999?"zoom":"auto");')
+    once('h.textContent=t==="zoom"?"CTRL / ⌘ + SCROLL · DOUBLE-CLICK · + TO ZOOM":',
+         'h.textContent=t==="zoom"?"CTRL / ⌘ + SCROLL · DOUBLE-CLICK · + TO ZOOM":t==="auto"?(tc?"DRAG TO MOVE · PINCH TO ZOOM":"DRAG TO MOVE · CTRL / ⌘ + SCROLL TO ZOOM"):')
+    once('if(key!==NXkey){NXkey=key;cancelAnimationFrame(NXanim);NXvb=[0,0,1000,560];nxSetVB()}',
+         'if(key!==NXkey){NXkey=key;cancelAnimationFrame(NXanim);NXvb=nxIV(v);NXusr=0;nxSetVB()}')
+    # sem zoom: o nome da bolha com o mouse (ou destacada na tabela) aparece num rótulo por cima de tudo
+    once('function C(e){const t=X("#g");', 'function C(e){nxHov(e);const t=X("#g");')
     # centro um pouco menor (mais perto do mapa do terminal)
     once('i.ts=("wallet"===e?86:74)/i.r', 'i.ts=("wallet"===e?70:62)/i.r')
     # anel das vistas de detalhe: esferas menores, como no terminal (o tamanho continua proporcional à fatia / ao score)

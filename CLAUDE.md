@@ -205,9 +205,20 @@ Pedido do dono: deixar o gráfico de bolhas da página inicial (TOP WALLETS, TOP
 com o mesmo desenho moderno do mapa do terminal da Mandy (Fase D6). A estrutura, os dados e os cliques continuam iguais.
 - Palco escuro com brilho azul no centro e estrelas, esferas de vidro (carteira: azul = elite ≥ 90, prata = Top 50; token:
   esfera escura com aro dourado), reflexo e contorno fino. Ao passar o mouse a bolha cresce 8%.
-- Visão geral: os textos de dentro das bolhas somem e os principais ganham **rótulo por fora** em 2 linhas (carteiras: até 4
-  das 8 primeiras, "0xE032…2843 / #1 · 96.0"; tokens: até 5 dos 10 primeiros, "$GM / 84.5 · DISTRIBUTING"), sem sobrepor.
-  Com zoom ≥ 1,8× os rótulos de fora somem e voltam os de dentro (e os da galáxia, "$CLU · $ORL +28").
+- **Nomes em todas as bolhas (10/12/2026, pedido do dono: "todas as bolhas devem ter o nome do token, comece com um zoom
+  maior; ao afastar some, dando pra ver só passando o mouse; o mesmo para as wallets"):**
+  - TOP WALLETS e TOP TOKENS **abrem com zoom** (~2× no computador, ~3× no celular; calculado pela largura do quadro) e
+    toda bolha tem nome: carteira = endereço + "#1 · 96.0", token = símbolo. O nome tem **tamanho fixo na tela**
+    (11 px; 9,5 px no celular), não cresce com o zoom.
+  - Posição: dentro da esfera quando cabe; senão embaixo, em cima, dos lados ou nas diagonais, no primeiro lugar que não
+    cobre outro nome nem outra bolha (largura medida de verdade, refeita quando a fonte carrega e quando o zoom muda).
+  - Ao afastar (abaixo de ~1,5× no computador, ~2,6× no celular), os nomes somem; passando o mouse (ou destacando a linha
+    na tabela) aparece o nome por cima de tudo, acima da bolha, junto com a dica.
+  - Enquanto o zoom é o automático, a roda do mouse e o dedo na vertical **continuam rolando a página** (aparece a dica
+    "ARRASTE PARA MOVER · CTRL / ⌘ + RODA PARA ZOOM"); depois que a pessoa arrasta ou dá zoom, eles movem o mapa.
+  - Celular: sem as setas na tela (o quadro é pequeno; arrastar com o dedo move). O minimapa continua.
+  - Vistas de carteira e de token continuam abrindo sem zoom, com os nomes por fora.
+  - Medido: CPU com a página parada igual à de antes (395–409 ms contra 344–418 ms a cada 5 s, computador).
 - Vistas de carteira e de token: centro menor, bolhas do anel menores, rótulo por fora em 2 linhas (nome + "ALLOC 67.3%"
   em dourado, ou "TRADED"), **linha dourada cheia = segura ≥ US$ 20**, tracejada azul = só negociou, anéis-guia elípticos.
 - A carteira escolhida por último ganha **arcos girando** (no lugar dos cantos). Legendas novas (inglês e português).
