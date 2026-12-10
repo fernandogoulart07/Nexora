@@ -231,6 +231,8 @@ import perf
 s=perf.apply(s)
 import polish
 s=polish.apply(s)
+import galaxy_style
+s=galaxy_style.apply(s)  # novo visual das bolhas da página inicial (Fase D7), no estilo do mapa do terminal
 import mandy_video
 s=mandy_video.apply(s)  # Mandy em vídeo (só age se houver data/mandy_loops.json)
 import mandy_chat

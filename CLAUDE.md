@@ -4,7 +4,7 @@
 > Este arquivo é o `CLAUDE.md` do repositório e é lido automaticamente no início de cada sessão.
 > Ele está no `.vercelignore` e não fica público no site.
 > O dono do projeto fala português: responda sempre em português.
-> Última atualização: 10/12/2026 (mapa de bolhas dentro do terminal da Mandy, Fase D6)
+> Última atualização: 10/12/2026 (novo visual das bolhas da página inicial, Fase D7)
 >
 > **DECISÃO DO DONO (01/12/2026): BNB Chain está FORA do projeto.** Não usar BNB/BSC em nada: sem wallets, tokens, cabalas, RPCs ou análises da BNB.
 > **Foco (decisão do dono em 08/12/2026): a NEXORA é multirrede: Robinhood Chain em primeiro, depois Base e Elysium.** A Elysium não é a única rede: o filme de 58 s e o snapshot atual são só o caso da Elysium. Ethereum depois; Solana fica para depois.
@@ -199,6 +199,27 @@ em vez de levar a pessoa para a página das bolhas.
   da NEXORA CABALS; a cabala sobrescrevia e toda resposta travava em "resolving…". Agora é `window.NXSAY`.
 - Testes (scripts no rascunho, não no repositório): fluxo completo em inglês e português, computador e iPhone 13, sem erros
   de página. O único 404 nos testes locais é o `GET /api/mandy` que o site faz ao ligar a Mandy (só existe na Vercel).
+
+### Fase D7: novo visual das bolhas da página inicial (feito em 10/12/2026, no branch `claude/beautiful-heisenberg-uo6822`)
+Pedido do dono: deixar o gráfico de bolhas da página inicial (TOP WALLETS, TOP TOKENS e as vistas de carteira e de token)
+com o mesmo desenho moderno do mapa do terminal da Mandy (Fase D6). A estrutura, os dados e os cliques continuam iguais.
+- Palco escuro com brilho azul no centro e estrelas, esferas de vidro (carteira: azul = elite ≥ 90, prata = Top 50; token:
+  esfera escura com aro dourado), reflexo e contorno fino. Ao passar o mouse a bolha cresce 8%.
+- Visão geral: os textos de dentro das bolhas somem e os principais ganham **rótulo por fora** em 2 linhas (carteiras: até 4
+  das 8 primeiras, "0xE032…2843 / #1 · 96.0"; tokens: até 5 dos 10 primeiros, "$GM / 84.5 · DISTRIBUTING"), sem sobrepor.
+  Com zoom ≥ 1,8× os rótulos de fora somem e voltam os de dentro (e os da galáxia, "$CLU · $ORL +28").
+- Vistas de carteira e de token: centro menor, bolhas do anel menores, rótulo por fora em 2 linhas (nome + "ALLOC 67.3%"
+  em dourado, ou "TRADED"), **linha dourada cheia = segura ≥ US$ 20**, tracejada azul = só negociou, anéis-guia elípticos.
+- A carteira escolhida por último ganha **arcos girando** (no lugar dos cantos). Legendas novas (inglês e português).
+- Dica ao passar o mouse com o mesmo estilo da do terminal.
+- **Desempenho:** animação CSS contínua num elemento do SVG obriga o navegador a redesenhar o SVG inteiro a cada quadro
+  (os arcos girando custavam +80 ms de CPU a cada 5 s com a página parada). Por isso arcos e anéis-guia só giram com o mouse
+  sobre o gráfico. Medido (computador, visão geral parada): antes 335–375 ms, depois 369–397 ms a cada 5 s (quase ruído);
+  elementos do SVG 3.815 → 3.686. "Reduzir movimento" e modo `lite` desligam as animações.
+- Código: `scripts/galaxy_style.py` (aplicado pelo `build_site.py` logo depois do `polish`). Usa `once()`; se o `galaxy.py`
+  ou o `perf.py` mudarem o trecho que ele remenda, o build avisa.
+- Vídeo de apresentação (Mandy + mapa do terminal, música DEEP HOUSE do rádio, voz Brittney):
+  `out/nexora-cinco/w70-map/NEXORA-Mandy-Bubble-Map-74s.mp4` (gravado do site real com relógio virtual).
 
 ### Fase D5: rádio (feito em 01/12/2026; menu e favoritas em 03/12/2026)
 - [x] Widget "‹ RADIO · ESTAÇÃO ›" na barra de cima (no celular vira uma faixa abaixo do menu). Estações geradas ao vivo pelo navegador, sem arquivos e sem direitos autorais. Código: `scripts/radio.py`.
@@ -458,6 +479,7 @@ scripts/build_site.py                     → injeta data/nexora_wallets.json no
 scripts/polish.py, perf.py, galaxy.py…    → ajustes aplicados pelo build_site.py (polimento visual, desempenho, galáxia, Mandy, rádio)
 scripts/cabals.py                         → NEXORA CABALS (Fase F): menu, HUD, página de detetive; gera assets/cabals.<hash>.json
 scripts/mandy_map.py, mandy_map.js        → mapa de bolhas dentro do terminal da Mandy (Fase D6)
+scripts/galaxy_style.py                   → novo visual das bolhas da página inicial (Fase D7)
 scripts/base_index.html                   → index.html original da v0.5.2 (base de todo build: build_site.py base_index.html index.html)
 scripts/mandy_loops.py, mandy_video.py    → Mandy em vídeo: conversor dos loops e tocador do site (Fase M)
 CLAUDE.md                                 → este arquivo
