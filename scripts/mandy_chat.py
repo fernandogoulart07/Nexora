@@ -246,7 +246,7 @@ def apply(html: str) -> str:
          'return te.filter(e=>{const y=e.sym.toLowerCase().replace(/^\\$/,"");return d.has(e.id)||b.has(e.id)||d.has(y)||b.has(y)})}')
     once('const NXF=', 'const NXSTOP=new Set(' + json.dumps(STOP) + ');const NXF=')
     js = ['{' + MARK + 'const C=window.nxCR||(window.nxCR={}),R=(k,a)=>({text:a[(C[k]=(C[k]|0)+1)%a.length]});'
-          'window.NXC=window.NXC||new Set(' + json.dumps(lines()) + ');']
+          'window.NXSAY=window.NXSAY||new Set(' + json.dumps(lines()) + ');']
     js.append('if(' + json.dumps(NICE) + '.includes(t))return{text:' + json.dumps(NICE_SAY) + '};')
     js.append('if(' + json.dumps(YES) + '.includes(t))return h(r[0]);')
     js.append(DATA_JS)  # "sim/quero" depois de uma oferta: abre a melhor carteira

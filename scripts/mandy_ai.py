@@ -85,7 +85,7 @@ def apply(html: str) -> str:
         html = html.replace(old, new)
     # botões embaixo da resposta: conversa social (oi, tchau, nome, voz...) não ganha botões da tela atual
     once('const n=E.nextCtx||function(e){if(/Token Intelligence Score weighs/i.test(e))',
-         'const n=E.nextCtx||function(e){if(window.NXC&&NXC.has(e)||/^(Hi\\b|Hello|Hey|Anytime|See you|I\'m Mandy|Voice o|Okay|Going back|We are already|I didn\'t)/.test(e))return{k:"network"};if(/Token Intelligence Score weighs/i.test(e))')
+         'const n=E.nextCtx||function(e){if(window.NXSAY&&NXSAY.has(e)||/^(Hi\\b|Hello|Hey|Anytime|See you|I\'m Mandy|Voice o|Okay|Going back|We are already|I didn\'t)/.test(e))return{k:"network"};if(/Token Intelligence Score weighs/i.test(e))')
     # contexto e pose decididos pela frase original em inglês (E.en), não pela traduzida
     once('}(t),a=E.nextPose;E.nextCtx=null', '}(E.en||t),a=E.nextPose;E.nextCtx=null')
     once('return/fictional|demo data|not available|not reading/i.test(e)?5:e.length>130?10:12}(t,n)),',
