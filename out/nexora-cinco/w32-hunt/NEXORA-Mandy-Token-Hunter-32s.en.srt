@@ -1,0 +1,48 @@
+1
+00:00:00,820 --> 00:00:01,707
+Hey, I'm Mandy.
+
+2
+00:00:01,747 --> 00:00:03,530
+What are we hunting today?
+
+3
+00:00:06,220 --> 00:00:06,797
+On it.
+
+4
+00:00:06,837 --> 00:00:09,817
+Scanning Robinhood Chain, Base and Elysium.
+
+5
+00:00:09,970 --> 00:00:11,154
+Skipping the noise.
+
+6
+00:00:11,194 --> 00:00:14,340
+Dust, bots, and a cabal buying in the same block.
+
+7
+00:00:14,670 --> 00:00:15,910
+Three made the cut.
+
+8
+00:00:15,950 --> 00:00:17,222
+Token B leads
+
+9
+00:00:17,262 --> 00:00:19,580
+nine smart wallets, all in early.
+
+10
+00:00:21,120 --> 00:00:22,771
+A hundred and twelve thousand.
+
+11
+00:00:22,811 --> 00:00:24,540
+Healthy for its size.
+
+12
+00:00:28,220 --> 00:00:29,570
+Happy hunting!
+
