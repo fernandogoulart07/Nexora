@@ -1,0 +1,44 @@
+{
+ "scene": 10,
+ "text": "\uc548\ub155\ud558\uc138\uc694!",
+ "settings": {
+  "stability": 0.55,
+  "similarity_boost": 0.8,
+  "style": 0.08,
+  "use_speaker_boost": true,
+  "speed": 1.0
+ },
+ "alignment": {
+  "characters": [
+   "\uc548",
+   "\ub155",
+   "\ud558",
+   "\uc138",
+   "\uc694",
+   "!"
+  ],
+  "character_start_times_seconds": [
+   0.0,
+   0.255,
+   0.453,
+   0.511,
+   0.662,
+   0.801
+  ],
+  "character_end_times_seconds": [
+   0.255,
+   0.453,
+   0.511,
+   0.662,
+   0.801,
+   0.882
+  ]
+ },
+ "words": [
+  [
+   "\uc548\ub155\ud558\uc138\uc694!",
+   0.0,
+   0.882
+  ]
+ ]
+}

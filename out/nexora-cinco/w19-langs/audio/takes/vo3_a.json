@@ -1,0 +1,44 @@
+{
+ "scene": 6,
+ "text": "\u00a1Hola!",
+ "settings": {
+  "stability": 0.55,
+  "similarity_boost": 0.8,
+  "style": 0.08,
+  "use_speaker_boost": true,
+  "speed": 1.0
+ },
+ "alignment": {
+  "characters": [
+   "\u00a1",
+   "H",
+   "o",
+   "l",
+   "a",
+   "!"
+  ],
+  "character_start_times_seconds": [
+   0.0,
+   0.116,
+   0.174,
+   0.244,
+   0.313,
+   0.348
+  ],
+  "character_end_times_seconds": [
+   0.116,
+   0.174,
+   0.244,
+   0.313,
+   0.348,
+   0.418
+  ]
+ },
+ "words": [
+  [
+   "\u00a1Hola!",
+   0.0,
+   0.418
+  ]
+ ]
+}

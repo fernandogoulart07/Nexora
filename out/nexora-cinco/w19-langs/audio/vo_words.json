@@ -1,0 +1,224 @@
+{
+ "words": [
+  {
+   "scene": 1,
+   "w": "Hi!",
+   "s": 0.8,
+   "e": 1.239
+  },
+  {
+   "scene": 1,
+   "w": "I",
+   "s": 1.274,
+   "e": 1.32
+  },
+  {
+   "scene": 1,
+   "w": "already",
+   "s": 1.402,
+   "e": 1.646
+  },
+  {
+   "scene": 1,
+   "w": "speak",
+   "s": 1.68,
+   "e": 1.889
+  },
+  {
+   "scene": 1,
+   "w": "English,",
+   "s": 1.947,
+   "e": 2.35
+  },
+  {
+   "scene": 2,
+   "w": "e",
+   "s": 2.85,
+   "e": 2.91
+  },
+  {
+   "scene": 2,
+   "w": "portugu\u00eas!",
+   "s": 2.956,
+   "e": 3.653
+  },
+  {
+   "scene": 2,
+   "w": "E",
+   "s": 3.978,
+   "e": 4.036
+  },
+  {
+   "scene": 2,
+   "w": "em",
+   "s": 4.094,
+   "e": 4.164
+  },
+  {
+   "scene": 2,
+   "w": "breve,",
+   "s": 4.222,
+   "e": 4.593
+  },
+  {
+   "scene": 2,
+   "w": "a",
+   "s": 4.616,
+   "e": 4.64
+  },
+  {
+   "scene": 2,
+   "w": "NEXORA",
+   "s": 4.686,
+   "e": 5.185
+  },
+  {
+   "scene": 2,
+   "w": "chega",
+   "s": 5.22,
+   "e": 5.452
+  },
+  {
+   "scene": 2,
+   "w": "a",
+   "s": 5.475,
+   "e": 5.499
+  },
+  {
+   "scene": 2,
+   "w": "mais",
+   "s": 5.557,
+   "e": 5.708
+  },
+  {
+   "scene": 2,
+   "w": "pa\u00edses.",
+   "s": 5.766,
+   "e": 6.34
+  },
+  {
+   "scene": 3,
+   "w": "\u00a1Hola!",
+   "s": 7.2,
+   "e": 7.588
+  },
+  {
+   "scene": 4,
+   "w": "Bonjour",
+   "s": 8.4,
+   "e": 8.738
+  },
+  {
+   "scene": 4,
+   "w": "!",
+   "s": 8.796,
+   "e": 9.017
+  },
+  {
+   "scene": 5,
+   "w": "Hallo!",
+   "s": 9.6,
+   "e": 10.08
+  },
+  {
+   "scene": 6,
+   "w": "\u3053\u3093\u306b\u3061\u306f\uff01",
+   "s": 10.8,
+   "e": 11.549
+  },
+  {
+   "scene": 7,
+   "w": "\uc548\ub155\ud558\uc138\uc694!",
+   "s": 12.0,
+   "e": 12.712
+  },
+  {
+   "scene": 8,
+   "w": "Ciao!",
+   "s": 14.2,
+   "e": 14.5
+  }
+ ],
+ "takes": [
+  {
+   "scene": 1,
+   "take": "vo1_b",
+   "speed": 0.95,
+   "gain_db": -0.3,
+   "start": 0.8,
+   "end": 2.35,
+   "window_end": 2.6,
+   "fits": true
+  },
+  {
+   "scene": 2,
+   "take": "vo2_a",
+   "speed": 1.0,
+   "gain_db": 1.8,
+   "start": 2.85,
+   "end": 6.34,
+   "window_end": 6.6,
+   "fits": true
+  },
+  {
+   "scene": 3,
+   "take": "vo3_a",
+   "speed": 1.0,
+   "gain_db": 0.2,
+   "start": 7.2,
+   "end": 7.59,
+   "window_end": 7.9,
+   "fits": true
+  },
+  {
+   "scene": 4,
+   "take": "vo4_a",
+   "speed": 1.0,
+   "gain_db": 3.1,
+   "start": 8.4,
+   "end": 9.02,
+   "window_end": 9.2,
+   "fits": true
+  },
+  {
+   "scene": 5,
+   "take": "vo5_b",
+   "speed": 0.95,
+   "gain_db": -2.3,
+   "start": 9.6,
+   "end": 10.08,
+   "window_end": 10.3,
+   "fits": true
+  },
+  {
+   "scene": 6,
+   "take": "vo6_a",
+   "speed": 1.0,
+   "gain_db": -2.0,
+   "start": 10.8,
+   "end": 11.55,
+   "window_end": 11.7,
+   "fits": true
+  },
+  {
+   "scene": 7,
+   "take": "vo7_a",
+   "speed": 1.0,
+   "gain_db": 1.8,
+   "start": 12.0,
+   "end": 12.72,
+   "window_end": 13.0,
+   "fits": true
+  },
+  {
+   "scene": 8,
+   "take": "vo8_a",
+   "speed": 1.0,
+   "gain_db": -2.6,
+   "start": 14.2,
+   "end": 14.5,
+   "window_end": 14.9,
+   "fits": true
+  }
+ ]
+}

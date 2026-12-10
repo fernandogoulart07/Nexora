@@ -1,0 +1,44 @@
+{
+ "scene": 9,
+ "text": "\u3053\u3093\u306b\u3061\u306f\uff01",
+ "settings": {
+  "stability": 0.55,
+  "similarity_boost": 0.8,
+  "style": 0.08,
+  "use_speaker_boost": true,
+  "speed": 1.0
+ },
+ "alignment": {
+  "characters": [
+   "\u3053",
+   "\u3093",
+   "\u306b",
+   "\u3061",
+   "\u306f",
+   "\uff01"
+  ],
+  "character_start_times_seconds": [
+   0.0,
+   0.244,
+   0.279,
+   0.395,
+   0.499,
+   0.685
+  ],
+  "character_end_times_seconds": [
+   0.244,
+   0.279,
+   0.395,
+   0.499,
+   0.685,
+   0.789
+  ]
+ },
+ "words": [
+  [
+   "\u3053\u3093\u306b\u3061\u306f\uff01",
+   0.0,
+   0.789
+  ]
+ ]
+}

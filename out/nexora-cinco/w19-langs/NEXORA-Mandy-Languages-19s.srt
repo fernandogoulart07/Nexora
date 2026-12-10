@@ -1,0 +1,44 @@
+1
+00:00:00,700 --> 00:00:02,650
+Hi! I already speak English…
+
+2
+00:00:02,750 --> 00:00:03,838
+…e português!
+(…and Portuguese!)
+
+3
+00:00:03,878 --> 00:00:06,640
+E em breve, a NEXORA chega a mais países.
+(And soon, NEXORA reaches more countries.)
+
+4
+00:00:07,100 --> 00:00:08,038
+¡Hola!
+(Hello!)
+
+5
+00:00:08,300 --> 00:00:09,460
+Bonjour !
+(Hello!)
+
+6
+00:00:09,500 --> 00:00:10,530
+Hallo!
+(Hello!)
+
+7
+00:00:10,700 --> 00:00:11,860
+こんにちは！
+(Hello!)
+
+8
+00:00:11,900 --> 00:00:13,162
+안녕하세요!
+(Hello!)
+
+9
+00:00:14,100 --> 00:00:14,950
+Ciao!
+(Bye!)
+

@@ -50,7 +50,9 @@ for i, sc in enumerate(SCENES):
     SETTINGS = dict(BASE, **(STS.get('settings', {}) if STS else {}))
     body = dict(text=sc['say'], model_id=VOICE['model'], voice_settings=SETTINGS, seed=seed0 + 4100 + sc['n'])
     same = lambda o: o.get('v') == sc.get('v') and o.get('lang') == sc.get('lang')   # contexto só da mesma voz e língua
+    if 'prev' in sc: body['previous_text'] = sc['prev']   # continuação de uma frase dita em outra voz
     if 'ctx' in sc: body['next_text'] = sc['ctx']    # fala curta em outra língua: uma frase nessa língua guia a pronúncia
+    elif 'prev' in sc: pass
     else:
         if i and same(SCENES[i - 1]): body['previous_text'] = SCENES[i - 1]['say']
         if i + 1 < len(SCENES) and same(SCENES[i + 1]): body['next_text'] = SCENES[i + 1]['say']
