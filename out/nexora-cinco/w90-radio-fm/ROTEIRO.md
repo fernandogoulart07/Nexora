@@ -34,20 +34,21 @@ Refazer: `node terminal/render.js` e `node terminal/render_sheet.js` (cenas e co
 - Nomes dos sets (inventados, músicas originais): Slow Research, Late Night Charts, Wallets in Motion, Island Break,
   Vertical Candle, The Original.
 
-**Roteiro do programa (~1:45; dá para cortar uma versão de ~60 s):**
+**Roteiro do programa (~55 s; blocos de música de 6 s, pedido do dono em 11/12):** cada estação toca 6 s e a animação
+dela é cortada e acelerada/desacelerada para durar exatamente isso (ver "Encaixe das animações" abaixo). As falas curtas
+entram por cima do começo de cada bloco, como um locutor.
 
 | Tempo | Bloco | No ar | Fala (EN) | PT |
 |---|---|---|---|---|
 | 0:00–0:04 | Vinheta | sopro + "NEXORA FM" sussurrado, o terminal liga | — | — |
 | 0:04–0:11 | Abertura | LO-FI baixinho, ON AIR | Hey, you're tuned in to NEXORA FM. I'm Mandy, and I'll keep you company while you work. | Oi, você está ouvindo a NEXORA FM. Eu sou a Mandy, e vou te fazer companhia enquanto você trabalha. |
-| 0:11–0:19 | Conexão ambiente | LO-FI baixinho, ON AIR | This is an ambient connection: no ads, no noise. Just original music, made live in your browser. | Isso aqui é uma conexão ambiente: sem anúncios, sem barulho. Só música original, criada ao vivo no seu navegador. |
-| 0:19–0:32 | LO-FI | a música sobe, AUTO DJ | Let's start slow. Lo-fi, for deep focus. | Vamos começar devagar. Lo-fi, para focar de verdade. |
-| 0:32–0:35 | Troca | estática, glitch, azul → magenta | Still with me? Let's light up the night. Synthwave. | Ainda comigo? Bora acender a noite. Synthwave. |
-| 0:35–0:48 | SYNTHWAVE | música alta | — | — |
-| 0:48–1:04 | DEEP HOUSE | fala por cima da introdução e depois música alta | Feel that groove? Deep house, for when the wallets start moving. | Sentiu esse groove? Deep house, para quando as carteiras começam a se mexer. |
-| 1:04–1:18 | AKU AKU BEAT | música alta | Quick island break. Aku Aku Beat! | Pausa rápida na ilha. Aku Aku Beat! |
-| 1:18–1:32 | METAL | música alta | Okay, coffee's kicking in. Let's go heavy. Metal! | Pronto, o café bateu. Agora é pesado. Metal! |
-| 1:32–1:45 | Encerramento | NEXORA FM, as 19 estações na tela | That was NEXORA FM. Nineteen original stations. Keep it on while you work. I'll be right here. | Essa foi a NEXORA FM. Dezenove estações originais. Deixa tocando enquanto você trabalha. Eu fico aqui. |
+| 0:11–0:17 | Conexão ambiente | LO-FI baixinho, ON AIR | This is an ambient connection: no ads, no noise. Just original music, made live in your browser. | Isso aqui é uma conexão ambiente: sem anúncios, sem barulho. Só música original, criada ao vivo no seu navegador. |
+| 0:17–0:23 | LO-FI | a música sobe, AUTO DJ | Let's start slow. Lo-fi, for deep focus. | Vamos começar devagar. Lo-fi, para focar de verdade. |
+| 0:23–0:29 | SYNTHWAVE | troca com estática (azul → magenta), música alta | Still with me? Let's light up the night. Synthwave. | Ainda comigo? Bora acender a noite. Synthwave. |
+| 0:29–0:35 | DEEP HOUSE | fala por cima da introdução | Feel that groove? Deep house, for when the wallets start moving. | Sentiu esse groove? Deep house, para quando as carteiras começam a se mexer. |
+| 0:35–0:41 | AKU AKU BEAT | música alta | Quick island break. Aku Aku Beat! | Pausa rápida na ilha. Aku Aku Beat! |
+| 0:41–0:47 | METAL | música alta | Okay, coffee's kicking in. Let's go heavy. Metal! | Pronto, o café bateu. Agora é pesado. Metal! |
+| 0:47–0:55 | Encerramento | NEXORA FM, as 19 estações na tela | That was NEXORA FM. Nineteen original stations. Keep it on while you work. I'll be right here. | Essa foi a NEXORA FM. Dezenove estações originais. Deixa tocando enquanto você trabalha. Eu fico aqui. |
 
 Entre os blocos dá para pôr "vinhetas" de FM (a voz dela dizendo "NEXORA FM" com eco e um sopro), como nas rádios.
 
@@ -71,11 +72,36 @@ Ficam em `clips/`. Teste de cada uma no terminal: `python3 terminal/clip_prep.py
 |---|---|---|---|
 | `g01_fones_curtindo_dancando.mp4` (11/12) | 12 s, 784×1168, 24 qps, sem som, corpo inteiro, fundo azul-marinho escuro, câmera parada, **com fones** | 0–5 s: parada, olha para baixo sorrindo e depois para a câmera; 6–12 s: dança (balanço, passo para o lado); aos 9 s olha para a direita (para o rádio) | LO-FI (0–5 s), SYNTHWAVE e DEEP HOUSE (dança), olhar para o rádio (9 s). Teste: `terminal/clip_test/` |
 | `g02_metal_original.mp4` (11/12) | 12 s, 784×1168, 24 qps, **com som**, fundo azul-marinho, com fones; a câmera aproxima entre 4 e 6 s (corpo inteiro → cintura para cima) | parada, faz o chifrinho do rock com a mão e bate cabeça sorrindo (a partir de ~6 s) | METAL. Pedido do dono: sem som e mais fluida → `g02_metal_60fps_sem_som.mp4` |
+| `g03_aku_original.mp4` (11/12) | 12 s, 784×1168, 24 qps, com som, fundo azul-marinho, com fones, câmera parada | segura uma máscara de madeira no peito, cobre o rosto com ela e pula no ritmo, espia por trás sorrindo (≈4,8–8 s), cobre de novo e abaixa a máscara no fim | AKU AKU BEAT |
 
 **Mais fluida (pedido do dono):** os clipes vêm a 24 qps; a versão "60fps_sem_som" é interpolada pelo ffmpeg
 (`minterpolate=fps=60:mi_mode=mci:mc_mode=aobmc:me_mode=bidir:me=epzs:vsbmc=1:scd=none`, sem áudio; comparadas 3
 configurações, essa deixa menos defeito no rosto quando o cabelo voa). Na montagem do terminal, a aproximação da câmera
 do g02 é compensada (a Mandy fica do mesmo tamanho).
+
+### Encaixe das animações (pedido do dono, 11/12)
+
+"Todos sem som, muito fluidos, encaixados um no outro; se a estação toca 6 s, a animação dura 6 s, acelerando,
+desacelerando e cortando o que não precisa." Feito por `clips/montar.py` com a lista de edição `clips/edl.json`:
+1. `sh clips/masters.sh PASTA` faz um master de 120 qps de cada clipe (interpolação de movimento do ffmpeg).
+2. Cada estação escolhe trechos do clipe com uma velocidade. A velocidade casa o ritmo dos movimentos com o BPM da
+   estação, medido pela energia de movimento quadro a quadro: o metal bate cabeça a 144/min (×1,04 = 150 BPM), o aku pula
+   a 144/min (×0,806 = 116 BPM), a dança do g01 tem ≈111/min (×0,9 = 100 BPM do synthwave). Partes paradas passam mais
+   rápido (a aproximação da câmera do metal a ×2,3). As trocas de velocidade são suaves (rampa de 0,25 s).
+3. Cortes dentro do clipe só onde a pose é quase igual (procurados por comparação dos quadros), com fusão de 0,1 s.
+   Ex.: no aku, 3,125 s → 4,125 s (ela atrás da máscara nos dois).
+4. O fundo sai com IA, o zoom da câmera é desfeito (`clips/zoom_track.py` mede a escala pela faixa prateada do moletom;
+   no g02 a câmera aproxima 2,1× em direção ao rosto) e todas ficam no mesmo tamanho e lugar: cabeça em x=540, topo em
+   y=96, escala 1,65 sobre a altura do corpo inteiro no 1º quadro. A Mandy some embaixo como um busto (y 870–1005).
+5. LO-FI e SYNTHWAVE usam o mesmo clipe em sequência (a dança começa na troca de estação). Entre clipes diferentes
+   a troca é um glitch de sintonia de 0,3 s (faixas deslocadas, cores separadas, chuvisco e corte seco no meio), como
+   trocar de canal: uma fusão comum deixava imagem dupla (a máscara aparecendo transparente). No terminal ele coincide
+   com a estática da troca de estação.
+- Saída: `clips/prontos/NN_estacao.mp4` (6 s cada, 1080×1080, 60 qps, sem som, fundo escuro com o brilho da cor da
+  estação) e `clips/prontos/sequencia.mp4` (LO-FI → SYNTHWAVE → AKU AKU → METAL, 24 s). Conferido quadro a quadro: sem
+  trancos dentro das estações; os únicos saltos são os cortes de sintonia, de propósito.
+  `python3 clips/montar.py clips/edl.json clips/prontos --work PASTA` (`--plano` mostra só os tempos; `--rgba` grava os
+  quadros com transparência para montar no terminal).
 
 O que esse primeiro clipe mostrou:
 - O fundo sai limpo com IA (cabelo e fones inclusos), então o fundo azul-marinho serve; não precisa ser preto nem verde.

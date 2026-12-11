@@ -1,0 +1,26 @@
+{
+  "_sobre": "Edição das animações da Mandy por estação (montar.py). Tempos em segundos do clipe original (24 qps). vel = velocidade do trecho (1 = normal), escolhida para os movimentos caírem no ritmo da estação; o montar.py ajusta todas juntas para a estação durar exatamente 'dur'. corte = começa num ponto que não segue o anterior (fusão de 0,1 s em pose quase igual). emenda 'continua' = a estação segue o mesmo clipe da anterior, sem transição; entre clipes diferentes a troca é um glitch de sintonia de 0,3 s ('transicao_estacoes': 'sintonia'; 'fusao' = fusão simples).",
+  "fps": 60, "master_fps": 120, "quadro": [1080, 1080],
+  "escala": 1.65, "altura_ref": 1075, "ancora": [540, 96], "fade": [870, 1005],
+  "rampa": 0.25, "fusao_corte": 0.1, "fusao_estacoes": 0.3, "transicao_estacoes": "sintonia",
+  "clips": {
+    "g01": {"video": "g01_fones_curtindo_dancando.mp4", "altura0": 1075, "ref": [390.5, 43]},
+    "g02": {"video": "g02_metal_original.mp4", "altura0": 1063, "ref": [391.0, 51], "zoom": "g02_zoom.json"},
+    "g03": {"video": "g03_aku_original.mp4", "altura0": 1064, "ref": [390.0, 52]}
+  },
+  "estacoes": [
+    {"id": "01_lofi", "nome": "LO-FI BEATS", "bpm": 78, "cor": "#2445ff", "clip": "g01", "dur": 6,
+     "_": "parada curtindo: olha para baixo sorrindo e depois para a câmera; termina quando a dança começa",
+     "trechos": [{"de": 0.30, "ate": 5.95, "vel": 1}]},
+    {"id": "02_synthwave", "nome": "SYNTHWAVE", "bpm": 100, "cor": "#a63cff", "clip": "g01", "dur": 6, "emenda": "continua",
+     "_": "a dança do g01 (≈111 movimentos/min) a 0,9× = 100 BPM",
+     "trechos": [{"de": 5.95, "ate": 11.35, "vel": 0.9}]},
+    {"id": "03_aku", "nome": "AKU AKU BEAT", "bpm": 116, "cor": "#14a866", "clip": "g03", "dur": 6,
+     "_": "levanta a máscara, pula atrás dela no ritmo (144/min a 0,806× = 116 BPM), espia sorrindo e volta a cobrir o rosto",
+     "trechos": [{"de": 0.70, "ate": 1.60, "vel": 1.4}, {"de": 1.60, "ate": 3.125, "vel": 0.806},
+                 {"corte": 1, "de": 4.125, "ate": 6.60, "vel": 1.05}, {"de": 6.60, "ate": 8.50, "vel": 1.7}]},
+    {"id": "04_metal", "nome": "METAL", "bpm": 150, "cor": "#c40f0f", "clip": "g02", "dur": 6,
+     "_": "faz o chifrinho do rock, a aproximação da câmera passa rápido (e é compensada) e ela bate cabeça (144/min a 1,04× = 150 BPM)",
+     "trechos": [{"de": 2.55, "ate": 4.00, "vel": 1.2}, {"de": 4.00, "ate": 6.30, "vel": 2.3}, {"de": 6.30, "ate": 10.24, "vel": 1.04}]}
+  ]
+}

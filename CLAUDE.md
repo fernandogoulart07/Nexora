@@ -319,6 +319,12 @@ Mandy, onde eu vou criar um perfil para ela e soltar sinais de tokens lá".
     ("Animações recebidas"). O fundo sai com IA (`terminal/clip_prep.py`, rembg `isnet-general-use`; `pip install
     "rembg[cpu]"`, o modelo baixa do GitHub) e `terminal/render_clip.js` mostra o quadro dentro do terminal. 1º clipe
     (`g01`, com fones, curtindo e dançando): testado em `terminal/clip_test/`.
+  - **Encaixe das animações (pedido do dono, 11/12/2026):** "todos sem som, muito fluidos, encaixados; se a estação toca
+    6 s, a animação dura 6 s". Blocos de música de 6 s (roteiro de ~55 s no `ROTEIRO.md`). `clips/montar.py` +
+    `clips/edl.json`: master de 120 qps (`clips/masters.sh`), trechos com velocidade casada com o BPM de cada estação
+    (metal ×1,04, aku ×0,806, synthwave ×0,9), rampas suaves, cortes só em poses iguais, fundo tirado com IA, zoom da
+    câmera desfeito (`clips/zoom_track.py`) e mesmo tamanho/lugar em todas. Recebidos: g01 (LO-FI e SYNTHWAVE), g02 (METAL),
+    g03 (AKU AKU). Saída em `clips/prontos/`. O dono vai mandar mais animações (as que ela fala, a troca de estação…).
 
 ### Fase J: página de músicas estilo Def Jam (FUTURO, pedido do dono)
 - [ ] Uma página/tela de **configurações de música** inspirada no menu de músicas do Def Jam (PS2): lista de faixas/estações, a faixa tocando agora em destaque, botões para pular, escolher e ligar/desligar faixas da rotação.
