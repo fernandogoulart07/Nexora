@@ -315,6 +315,10 @@ Mandy, onde eu vou criar um perfil para ela e soltar sinais de tokens lá".
     trabalhar) e dial com as 19 estações. Começa com as cores do site no LO-FI e cada estação troca a paleta. 9 cenas
     (~1:45) em `terminal/frames/` e a folha `terminal/NEXORA-FM-terminal-conceito.jpg`; o roteiro e a lista de animações
     dessa versão estão no `ROTEIRO.md` (inclui a animação nova `15_locutora`). Por enquanto só demonstrações, sem vídeo.
+  - **Animações do dono chegando (11/12/2026):** ficam em `w90-radio-fm/clips/` e são listadas no `ROTEIRO.md`
+    ("Animações recebidas"). O fundo sai com IA (`terminal/clip_prep.py`, rembg `isnet-general-use`; `pip install
+    "rembg[cpu]"`, o modelo baixa do GitHub) e `terminal/render_clip.js` mostra o quadro dentro do terminal. 1º clipe
+    (`g01`, com fones, curtindo e dançando): testado em `terminal/clip_test/`.
 
 ### Fase J: página de músicas estilo Def Jam (FUTURO, pedido do dono)
 - [ ] Uma página/tela de **configurações de música** inspirada no menu de músicas do Def Jam (PS2): lista de faixas/estações, a faixa tocando agora em destaque, botões para pular, escolher e ligar/desligar faixas da rotação.

@@ -134,8 +134,10 @@ if (T.m === 'hazard') { add('', 'L grain'); }
 if (S.sw) { const O = TH[S.from]; add('', 'L').style.background = `linear-gradient(100deg,color-mix(in srgb,${O.g} 38%,transparent) 0%,transparent 46%)`;
   add('<div class="static" style="top:300px"></div><div class="static" style="top:640px;height:60px;opacity:.35"></div>', 'L'); }
 // Mandy
-const M = META[S.img], HX = 520;
-add(`<img class="mimg" src="../storyboard/img/${S.img}.webp" style="left:${HX - M.hx}px">`);
+const M = META[S.img], HX = 520, Q = new URLSearchParams(location.search);
+// &src=quadro.webp&ml=&mt=&mh= troca a pose de referência por um quadro de uma animação de verdade (teste dos clipes)
+if (Q.get('src')) add(`<img class="mimg" src="${Q.get('src')}" style="left:${+Q.get('ml')}px;top:${+Q.get('mt')}px;height:${+Q.get('mh')}px">`);
+else add(`<img class="mimg" src="../storyboard/img/${S.img}.webp" style="left:${HX - M.hx}px">`);
 add('', 'L scan'); add('', 'L vig');
 if (T.m === 'hazard') add('<div class="hazard" style="top:0"></div><div class="hazard" style="bottom:0"></div>', 'L');
 // barra de cima

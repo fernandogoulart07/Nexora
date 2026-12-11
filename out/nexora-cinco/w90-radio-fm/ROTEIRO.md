@@ -62,6 +62,24 @@ Entre os blocos dá para pôr "vinhetas" de FM (a voz dela dizendo "NEXORA FM" c
 Ideia opcional: fones de ouvido grandes no pescoço dela ("wearing large over-ear headphones around her neck"), para
 reforçar a rádio; só vale se todas as animações vierem com os fones.
 
+## Animações recebidas (o dono manda aos poucos)
+
+Ficam em `clips/`. Teste de cada uma no terminal: `python3 terminal/clip_prep.py clips/ARQUIVO.mp4 PASTA 1.65 QUADROS…`
+(tira o fundo com IA e imprime `ml mt mh`) e depois `node terminal/render_clip.js PASTA ml mt mh cena:quadro…`.
+
+| Clipe | Como veio | O que tem | Onde entra |
+|---|---|---|---|
+| `g01_fones_curtindo_dancando.mp4` (11/12) | 12 s, 784×1168, 24 qps, sem som, corpo inteiro, fundo azul-marinho escuro, câmera parada, **com fones** | 0–5 s: parada, olha para baixo sorrindo e depois para a câmera; 6–12 s: dança (balanço, passo para o lado); aos 9 s olha para a direita (para o rádio) | LO-FI (0–5 s), SYNTHWAVE e DEEP HOUSE (dança), olhar para o rádio (9 s). Teste: `terminal/clip_test/` |
+
+O que esse primeiro clipe mostrou:
+- O fundo sai limpo com IA (cabelo e fones inclusos), então o fundo azul-marinho serve; não precisa ser preto nem verde.
+- Corpo inteiro funciona: o terminal mostra do quadril para cima, ampliado 1,65× (fica um pouco suave, mas bom).
+  Nas animações em que ela **fala**, pedir enquadramento da cintura para cima ("medium shot, waist up") deixa o rosto e a
+  boca mais nítidos. Se o gerador tiver opção de resolução maior, usar.
+- **Fones:** o primeiro veio com fones; manter fones em todas as animações para a Mandy não mudar de uma cena para outra.
+- Ainda faltam as animações em que ela **fala** (abertura, conexão ambiente, locutora, tchau), a de **trocar a estação**
+  (estende a mão para a direita e toca), **metal** (bate cabeça) e **aku aku** (dança de ilha).
+
 ## Primeira ideia (storyboard v1, 11/12/2026)
 
 Rádio simples ao lado da Mandy, trocando 8 estações em ~1:08. Serve de base para as regras das animações abaixo.
