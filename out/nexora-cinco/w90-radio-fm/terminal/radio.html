@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<!-- NEXORA FM · terminal da rádio feito só para o vídeo (não é o site). Começa com a estética do site (azul cobalto) e cada
+     estação muda as cores. radio.html?s=N  → cena N de scenes.js (1920×1080). -->
+<style>
+@font-face{font-family:BC;font-weight:300;src:url(../../../../assets/bc300.5740e7a6.woff2)}
+@font-face{font-family:BC;font-weight:400;src:url(../../../../assets/bc400.83584c73.woff2)}
+@font-face{font-family:BC;font-weight:500;src:url(../../../../assets/bc500.efb7c42c.woff2)}
+@font-face{font-family:PM;font-weight:300;src:url(../../../../assets/pm300.dc19e575.woff2)}
+@font-face{font-family:PM;font-weight:400;src:url(../../../../assets/pm400.bff159cb.woff2)}
+html,body{margin:0;background:#000}
+#st{position:relative;width:1920px;height:1080px;overflow:hidden;font-family:BC;color:#e6ebf7;background:var(--bg)}
+.L{position:absolute;inset:0;pointer-events:none}
+.mono{font-family:PM}
+/* fundo */
+.glow{background:radial-gradient(ellipse 760px 660px at 520px 620px,color-mix(in srgb,var(--g) 36%,transparent),transparent 70%),
+  radial-gradient(ellipse 900px 520px at 1460px 300px,color-mix(in srgb,var(--g) 13%,transparent),transparent 70%)}
+.grid{background-image:linear-gradient(rgba(143,163,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(143,163,255,.05) 1px,transparent 1px);
+  background-size:60px 60px;-webkit-mask-image:radial-gradient(ellipse at 50% 45%,#000 20%,transparent 75%)}
+.scan{background:repeating-linear-gradient(0deg,rgba(255,255,255,.028) 0 1px,transparent 1px 3px)}
+.vig{background:radial-gradient(ellipse at 42% 50%,transparent 50%,rgba(0,0,0,.78))}
+/* Mandy */
+.mimg{position:absolute;top:96px;height:1010px;filter:drop-shadow(0 0 70px color-mix(in srgb,var(--g) 40%,transparent))}
+/* barra de cima */
+.top{position:absolute;left:48px;right:48px;top:30px;height:66px;display:flex;align-items:center;gap:26px}
+.logo{display:flex;align-items:center;gap:16px}
+.logo .w{font-weight:300;font-size:46px;letter-spacing:.34em;color:#fff;text-shadow:0 0 26px color-mix(in srgb,var(--a) 70%,transparent)}
+.logo .fm{font-weight:500;font-size:24px;letter-spacing:.18em;color:var(--bg);background:var(--a);padding:5px 12px 3px 15px;border-radius:4px;
+  box-shadow:0 0 22px color-mix(in srgb,var(--a) 70%,transparent)}
+.tag{font-family:PM;font-size:12px;letter-spacing:.3em;color:var(--dim);line-height:1.6}
+.tag b{color:var(--b);font-weight:400}
+.sp{flex:1}
+.air{display:flex;align-items:center;gap:12px;font-weight:500;font-size:24px;letter-spacing:.24em;padding:8px 18px 6px;border-radius:6px;
+  border:1px solid rgba(255,70,80,.35);color:rgba(255,120,128,.45)}
+.air i{width:14px;height:14px;border-radius:50%;background:rgba(255,70,80,.35)}
+.air.on{color:#fff;background:linear-gradient(180deg,#ff3b4e,#c8162b);border-color:#ff7a86;box-shadow:0 0 34px rgba(255,59,78,.75),inset 0 1px 0 rgba(255,255,255,.4)}
+.air.on i{background:#fff;box-shadow:0 0 12px #fff}
+.clock{text-align:right}.clock .h{font-weight:300;font-size:46px;letter-spacing:.06em;color:#fff;line-height:1}
+.clock .d{font-family:PM;font-size:12px;letter-spacing:.26em;color:var(--dim);margin-top:4px}
+.hr{position:absolute;left:48px;right:48px;top:110px;height:1px;background:linear-gradient(90deg,color-mix(in srgb,var(--a) 60%,transparent),rgba(143,163,255,.08) 60%,color-mix(in srgb,var(--a) 40%,transparent))}
+/* painéis */
+.pn{position:absolute;background:linear-gradient(180deg,rgba(14,18,36,.62),rgba(6,8,18,.62));border:1px solid rgba(143,163,255,.16);border-radius:10px;
+  box-shadow:0 1px 0 rgba(255,255,255,.06) inset,0 18px 50px rgba(0,0,0,.45);backdrop-filter:blur(8px)}
+.pn:before{content:'';position:absolute;left:18px;right:18px;top:0;height:1px;background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--a) 70%,#fff),transparent);opacity:.6}
+.ph{position:absolute;left:24px;right:24px;top:16px;display:flex;font-family:PM;font-size:12px;letter-spacing:.3em;color:var(--dim)}
+.ph b{color:#fff;font-weight:400}.ph span:last-child{margin-left:auto}
+.np{left:1036px;top:136px;width:836px;height:318px}
+.np .name{position:absolute;left:24px;top:46px;font-weight:300;font-size:104px;letter-spacing:.05em;line-height:1.05;color:#fff;white-space:nowrap;
+  text-shadow:0 0 36px color-mix(in srgb,var(--a) 80%,transparent),0 0 2px #fff}
+.np .set{position:absolute;left:26px;top:166px;font-weight:400;font-size:34px;letter-spacing:.04em;color:var(--b)}
+.np .set small{font-family:PM;font-size:12px;letter-spacing:.3em;color:var(--dim);margin-right:14px;vertical-align:middle}
+.np .pills{position:absolute;left:24px;top:222px;display:flex;gap:10px}
+.pill{font-family:PM;font-size:13px;letter-spacing:.2em;padding:6px 12px 5px;border-radius:20px;border:1px solid color-mix(in srgb,var(--a) 55%,transparent);color:#dfe5ff}
+.pill.k{background:var(--a);color:var(--bg);border-color:var(--a)}
+.np .prog{position:absolute;left:24px;right:24px;bottom:22px;display:flex;align-items:center;gap:14px;font-family:PM;font-size:12px;letter-spacing:.22em;color:var(--dim)}
+.np .bar{flex:1;height:4px;border-radius:2px;background:rgba(143,163,255,.15);position:relative;overflow:hidden}
+.np .bar i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,var(--a),var(--b));box-shadow:0 0 10px var(--a)}
+.disc{position:absolute;right:30px;top:52px}
+.vz{left:1036px;top:470px;width:836px;height:232px;overflow:hidden}
+.vz svg{position:absolute;left:0;top:0}
+.nx{left:1036px;top:718px;width:410px;height:212px}
+.nx .it{position:absolute;left:24px;right:24px;display:flex;align-items:center;gap:12px;font-weight:400;font-size:26px;letter-spacing:.06em}
+.nx .it i{width:10px;height:10px;border-radius:50%}
+.nx .it span{margin-left:auto;font-family:PM;font-size:12px;letter-spacing:.2em;color:var(--dim)}
+.nx .grid19{position:absolute;left:24px;right:20px;top:46px;columns:2;column-gap:18px;font-family:PM;font-size:11.5px;letter-spacing:.1em;line-height:1.72;color:var(--dim)}
+.nx .grid19 div.on{color:#fff;text-shadow:0 0 10px var(--a)}
+.wk{left:1462px;top:718px;width:410px;height:212px}
+.wk .ring{position:absolute;left:22px;top:44px}
+.wk .tx{position:absolute;left:182px;top:58px;right:18px}
+.wk .tx .t{font-weight:300;font-size:58px;letter-spacing:.04em;color:#fff;line-height:1}
+.wk .tx .l{font-family:PM;font-size:12px;letter-spacing:.24em;color:var(--dim);margin-top:8px;line-height:1.7}
+.wk .tx .l b{color:var(--b);font-weight:400}
+/* terço inferior (fala da Mandy no ar) */
+.lt{position:absolute;left:56px;top:770px;width:930px;padding:18px 26px 20px 30px;box-sizing:border-box;border-radius:10px;
+  background:linear-gradient(90deg,rgba(6,9,20,.86),rgba(6,9,20,.6));border:1px solid rgba(143,163,255,.18);backdrop-filter:blur(10px)}
+.lt:before{content:'';position:absolute;left:0;top:14px;bottom:14px;width:4px;border-radius:2px;background:var(--a);box-shadow:0 0 14px var(--a)}
+.lt .hd{display:flex;align-items:center;gap:14px;font-family:PM;font-size:12px;letter-spacing:.28em;color:var(--dim)}
+.lt .hd .live{color:#ff5a68}.lt .hd b{color:#fff;font-weight:400}
+.lt .mt{display:flex;gap:3px;align-items:flex-end;height:16px;margin-left:auto}
+.lt .mt i{width:5px;background:var(--a);border-radius:1px}
+.lt .tx{font-weight:300;font-size:38px;line-height:1.18;color:#f2f5ff;margin-top:10px}.lt .tx b{font-weight:400;color:var(--b)}
+.auto{position:absolute;left:56px;top:880px;display:flex;align-items:center;gap:12px;font-family:PM;font-size:13px;letter-spacing:.28em;color:var(--dim);
+  padding:10px 18px;border:1px solid rgba(143,163,255,.18);border-radius:24px;background:rgba(6,9,20,.6)}
+.auto b{color:#fff;font-weight:400}
+/* dial FM embaixo */
+.dial{position:absolute;left:48px;right:48px;top:958px;height:86px}
+.dial .tk{position:absolute;left:0;right:0;bottom:0;height:30px;
+  background:repeating-linear-gradient(90deg,rgba(143,163,255,.35) 0 1px,transparent 1px 12px),
+  linear-gradient(0deg,rgba(143,163,255,.25),rgba(143,163,255,.25)) 0 100%/100% 1px no-repeat;-webkit-mask-image:linear-gradient(0deg,#000 40%,transparent)}
+.dial .lb{position:absolute;top:8px;transform:translateX(-50%);font-family:PM;font-size:10.5px;letter-spacing:.08em;color:rgba(141,151,173,.55);white-space:nowrap;text-align:center}
+.dial .lb em{display:block;font-style:normal;font-size:9.5px;opacity:.7}
+.dial .lb.on{color:#fff;font-size:13px;text-shadow:0 0 12px var(--a);top:-4px;background:var(--bg);padding:0 6px;z-index:2}
+.dial .lb.pl{color:color-mix(in srgb,var(--a) 60%,#fff)}
+.dial .nd{position:absolute;top:30px;bottom:0;width:2px;background:var(--b);box-shadow:0 0 16px var(--b)}
+.dial .nd:before{content:'';position:absolute;left:-7px;bottom:-2px;border:8px solid transparent;border-bottom-color:var(--b)}
+/* motivos por estação */
+.sun{position:absolute;left:0;right:0;bottom:0;height:420px;
+  background:linear-gradient(transparent,color-mix(in srgb,var(--a) 10%,transparent)),
+  repeating-linear-gradient(0deg,color-mix(in srgb,var(--a) 30%,transparent) 0 2px,transparent 2px 46px);
+  -webkit-mask-image:linear-gradient(transparent,#000 60%);transform:perspective(500px) rotateX(58deg);transform-origin:50% 100%}
+.sunv{position:absolute;left:-40%;right:-40%;bottom:0;height:420px;
+  background:repeating-linear-gradient(90deg,color-mix(in srgb,var(--b) 30%,transparent) 0 2px,transparent 2px 120px);
+  -webkit-mask-image:linear-gradient(transparent,#000 70%);transform:perspective(500px) rotateX(62deg);transform-origin:50% 100%}
+.beams{background:linear-gradient(115deg,transparent 30%,color-mix(in srgb,var(--a) 9%,transparent) 38%,transparent 46%),
+  linear-gradient(115deg,transparent 52%,color-mix(in srgb,var(--b) 7%,transparent) 58%,transparent 64%),
+  linear-gradient(65deg,transparent 60%,color-mix(in srgb,var(--a) 7%,transparent) 68%,transparent 75%)}
+.ripples{background:repeating-radial-gradient(circle at 520px 1100px,transparent 0 46px,color-mix(in srgb,var(--a) 9%,transparent) 46px 48px)}
+.hazard{position:absolute;left:0;right:0;height:10px;background:repeating-linear-gradient(-45deg,var(--a) 0 14px,#111 14px 28px);opacity:.75}
+.grain{background:repeating-linear-gradient(90deg,rgba(255,40,40,.035) 0 1px,transparent 1px 4px)}
+/* troca de estação */
+.tune{background:linear-gradient(90deg,var(--old) 0%,transparent 48%);opacity:.0}
+.static{position:absolute;left:0;right:0;height:120px;opacity:.55;mix-blend-mode:screen;
+  background:repeating-linear-gradient(0deg,rgba(255,255,255,.5) 0 1px,transparent 1px 3px),repeating-linear-gradient(90deg,rgba(255,255,255,.18) 0 2px,transparent 2px 7px)}
+.sw .np .name{text-shadow:-10px 0 rgba(255,0,90,.85),10px 0 rgba(0,225,255,.85),0 0 30px var(--a)}
+.lbl{position:absolute;left:50%;bottom:-60px}
+</style></head><body>
+<div id="st"></div>
+<script src="../storyboard/img/meta.js"></script>
+<script src="scenes.js"></script>
+<script>
+const q = new URLSearchParams(location.search), S = SC[(+q.get('s') || 1) - 1], T = TH[S.th], st = document.getElementById('st');
+const set = (k, v) => st.style.setProperty(k, v);
+set('--a', T.a); set('--b', T.b); set('--g', T.g); set('--bg', T.bg); set('--dim', T.dim || '#8d97ad');
+if (S.sw) st.classList.add('sw');
+let rs = (S.n || 1) * 7919 + 13; const rnd = () => (rs = (rs * 9301 + 49297) % 233280) / 233280;
+const add = (h, cls, tag = 'div') => { const d = document.createElement(tag); if (cls) d.className = cls; d.innerHTML = h; st.appendChild(d); return d; };
+add('', 'L glow'); add('', 'L grid');
+// motivo de fundo da estação
+if (T.m === 'sun') { add('<div class="sun"></div><div class="sunv"></div>', 'L'); }
+if (T.m === 'beams') add('', 'L beams');
+if (T.m === 'ripples') add('', 'L ripples');
+if (T.m === 'hazard') { add('', 'L grain'); }
+// troca: o lado esquerdo ainda na cor da estação anterior, faixa de estática
+if (S.sw) { const O = TH[S.from]; add('', 'L').style.background = `linear-gradient(100deg,color-mix(in srgb,${O.g} 38%,transparent) 0%,transparent 46%)`;
+  add('<div class="static" style="top:300px"></div><div class="static" style="top:640px;height:60px;opacity:.35"></div>', 'L'); }
+// Mandy
+const M = META[S.img], HX = 520;
+add(`<img class="mimg" src="../storyboard/img/${S.img}.webp" style="left:${HX - M.hx}px">`);
+add('', 'L scan'); add('', 'L vig');
+if (T.m === 'hazard') add('<div class="hazard" style="top:0"></div><div class="hazard" style="bottom:0"></div>', 'L');
+// barra de cima
+add(`<div class="top"><div class="logo"><span class="w">NEXORA</span><span class="fm">FM</span></div>
+  <div class="tag">AMBIENT CONNECTION<br><b>MUSIC TO WORK TO</b> · LIVE FROM YOUR BROWSER</div><span class="sp"></span>
+  <div class="air${S.mic ? ' on' : ''}"><i></i>${S.mic ? 'ON AIR' : 'MUSIC'}</div><span class="sp"></span>
+  <div class="clock"><div class="h">${S.clock || '21:47'}</div><div class="d">BRT · NO ADS · NO FILES</div></div></div><div class="hr"></div>`);
+// AGORA TOCANDO
+const idx = ST.findIndex(x => x[0] === T.st), ch = String(idx + 1).padStart(2, '0');
+const nm = S.sw ? T.st : T.st;
+const disc = `<svg class="disc" width="150" height="150" viewBox="-75 -75 150 150">
+  <circle r="72" fill="#07080d" stroke="rgba(255,255,255,.12)"/>${[64, 57, 50, 43, 36].map(r => `<circle r="${r}" fill="none" stroke="rgba(255,255,255,.07)"/>`).join('')}
+  <path d="M-60,-30 A67,67 0 0 1 -20,-64" stroke="rgba(255,255,255,.25)" stroke-width="3" fill="none"/>
+  <g transform="rotate(${S.rot || 20})"><circle r="27" fill="${T.a}"/><circle r="27" fill="none" stroke="${T.b}" stroke-width="2"/>
+  <text y="-6" text-anchor="middle" font-family="BC" font-weight="500" font-size="10" letter-spacing="2" fill="${T.bg}">NEXORA</text>
+  <text y="9" text-anchor="middle" font-family="PM" font-size="7" letter-spacing="1.5" fill="${T.bg}">${T.bpm} BPM</text></g><circle r="3" fill="#ddd"/></svg>`;
+add(`<div class="ph"><span>${S.sw ? 'TUNING ▸' : 'NOW PLAYING'}</span><span>CH <b>${ch}</b> / 19</span></div>
+  <div class="name">${nm}</div><div class="set"><small>SET</small>“${T.set}”</div>
+  <div class="pills"><span class="pill k">${T.bpm} BPM</span>${T.tags.map(t => `<span class="pill">${t}</span>`).join('')}</div>
+  ${disc}
+  <div class="prog"><span>LIVE</span><div class="bar"><i style="width:${S.prog || 40}%"></i></div><span>${S.onair || '02:14'} ON AIR</span></div>`, 'pn np');
+// VISUALIZADOR
+const W = 836, H = 232, vol = S.mic ? .6 : 1;
+let v = '';
+if (T.m === 'sun') {   // sol do synthwave
+  v += `<defs><linearGradient id="sg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${T.b}"/><stop offset="1" stop-color="${T.a}"/></linearGradient>
+    <clipPath id="sc"><rect x="0" y="0" width="${W}" height="150"/></clipPath></defs>
+    <g clip-path="url(#sc)" opacity=".85"><circle cx="${W / 2}" cy="150" r="96" fill="url(#sg)"/>${[100, 114, 126, 136, 144].map((y, i) =>
+    `<rect x="0" y="${y}" width="${W}" height="${3 + i * 1.6}" fill="${T.bg}"/>`).join('')}</g>`;
+}
+const N = 64, bw = (W - 48) / N;
+for (let i = 0; i < N; i++) {
+  const sh = .4 + .6 * Math.exp(-i / 18) + .22 * Math.sin(i / 3.3 + (S.n || 1));
+  const h = Math.max(4, 150 * vol * Math.min(1, sh * (.42 + .58 * rnd())));
+  v += `<rect x="${24 + i * bw}" y="${H - 40 - h}" width="${bw - 3}" height="${h}" rx="1.5" fill="url(#bg2)" opacity=".92"/>`;
+  v += `<rect x="${24 + i * bw}" y="${H - 34}" width="${bw - 3}" height="${h * .18}" rx="1.5" fill="${T.a}" opacity=".18"/>`;
+}
+v = `<defs><linearGradient id="bg2" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="${T.a}"/><stop offset="1" stop-color="${T.b}"/></linearGradient></defs>` + v;
+let path = 'M24,' + (H - 110);
+for (let x = 24; x <= W - 24; x += 6) {
+  const t = x / W * Math.PI * 2;
+  const y = T.m === 'hazard' ? (H - 110) + (rnd() - .5) * 70 * vol : (H - 110) + Math.sin(t * 3 + (S.n || 1)) * 26 * vol + Math.sin(t * 11) * 9 * vol;
+  path += ` L${x},${y.toFixed(1)}`;
+}
+v += `<path d="${path}" fill="none" stroke="#fff" stroke-width="2" opacity=".55" style="filter:drop-shadow(0 0 6px ${T.a})"/>`;
+add(`<div class="ph"><span>${T.vz || 'SPECTRUM'}</span><span>${S.mic ? 'MUSIC −8 dB · MIC OPEN' : 'MUSIC · <b>VOL MAX</b>'}</span></div>
+  <svg width="${W}" height="${H}">${v}</svg>`, 'pn vz');
+// A SEGUIR (ou as 19 estações no fim)
+if (S.all) {
+  add(`<div class="ph"><span>ALL STATIONS</span><span><b>19</b> ORIGINAL</span></div><div class="grid19">${ST.map((x, i) =>
+    `<div class="${i === idx ? 'on' : ''}">${String(i + 1).padStart(2, '0')} ${x[0]}</div>`).join('')}</div>`, 'pn nx');
+} else {
+  add(`<div class="ph"><span>UP NEXT</span><span>QUEUE</span></div>${S.next.map((k, i) =>
+    `<div class="it" style="top:${54 + i * 50}px;opacity:${1 - i * .22}"><i style="background:${TH[k].a};box-shadow:0 0 10px ${TH[k].a}"></i>${TH[k].st}<span>${['NEXT', 'LATER', 'LATER'][i]}</span></div>`).join('')}`, 'pn nx');
+}
+// MODO TRABALHO (sessão de foco)
+const fr = S.focus || .26, R0 = 64, CIRC = 2 * Math.PI * R0;
+add(`<div class="ph"><span>WORK MODE</span><span><b>ON</b></span></div>
+  <svg class="ring" width="150" height="150" viewBox="-75 -75 150 150"><circle r="${R0}" fill="none" stroke="rgba(143,163,255,.14)" stroke-width="7"/>
+  <circle r="${R0}" fill="none" stroke="${T.a}" stroke-width="7" stroke-linecap="round" stroke-dasharray="${CIRC * fr} ${CIRC}" transform="rotate(-90)" style="filter:drop-shadow(0 0 8px ${T.a})"/>
+  <text y="8" text-anchor="middle" font-family="PM" font-size="13" letter-spacing="2" fill="#8d97ad">FOCUS</text></svg>
+  <div class="tx"><div class="t">${S.timer || '18:32'}</div><div class="l">FOCUS SESSION <b>2 / 4</b><br>KEEP IT ON<br>WHILE YOU WORK</div></div>`, 'pn wk');
+// fala da Mandy no ar (terço inferior) ou AUTO DJ
+if (S.mic) add(`<div class="hd"><span class="live">● MIC LIVE</span><b>MANDY</b> · HOST<span class="mt">${Array.from({length: 14}, (_, i) =>
+  `<i style="height:${4 + Math.abs(Math.sin(i * 1.7 + (S.n || 1))) * 12}px;opacity:${i < 11 ? 1 : .3}"></i>`).join('')}</span></div><div class="tx">${S.say}</div>`, 'lt');
+else add(`<span style="color:${T.a}">♪</span> AUTO DJ · <b>${T.st}</b> · ENJOY THE MUSIC`, 'auto');
+// dial FM com as 19 estações
+let dl = '<div class="tk"></div>'; const W2 = 1824;
+ST.forEach((x, i) => { const px = 30 + i * (W2 - 60) / 18; const played = (S.played || []).includes(x[0]);
+  dl += `<div class="lb${i === idx ? ' on' : ''}${played ? ' pl' : ''}" style="left:${px}px">${x[0]}<em>${String(i + 1).padStart(2, '0')}</em></div>`; });
+const npx = 30 + idx * (W2 - 60) / 18 - (S.sw ? 40 : 0);
+dl += `<i class="nd" style="left:${npx}px"></i>`;
+add(dl, 'dial');
+</script>
+</body></html>

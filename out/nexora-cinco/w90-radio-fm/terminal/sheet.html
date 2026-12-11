@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<!-- Folha do conceito NEXORA FM (terminal da rádio para o vídeo): quadros, falas e a paleta de cada estação. -->
+<style>
+@font-face{font-family:BC;font-weight:300;src:url(../../../../assets/bc300.5740e7a6.woff2)}
+@font-face{font-family:BC;font-weight:400;src:url(../../../../assets/bc400.83584c73.woff2)}
+@font-face{font-family:BC;font-weight:500;src:url(../../../../assets/bc500.efb7c42c.woff2)}
+@font-face{font-family:PM;font-weight:400;src:url(../../../../assets/pm400.bff159cb.woff2)}
+html,body{margin:0;background:#030409;color:#e6ebf7;font-family:BC}
+#sh{width:2560px;padding:56px 60px 48px;box-sizing:border-box}
+h1{margin:0;font-weight:300;font-size:74px;letter-spacing:.22em}h1 b{font-weight:500;font-size:40px;letter-spacing:.18em;color:#030409;background:#4f6dff;padding:4px 14px 2px;border-radius:5px;vertical-align:middle;margin-left:8px}
+.sub{font-family:PM;font-size:18px;letter-spacing:.18em;color:#8d97ad;margin:12px 0 34px;line-height:1.6}
+.pal{display:flex;gap:0;margin:0 0 40px;border-radius:10px;overflow:hidden;border:1px solid rgba(143,163,255,.18)}
+.pal>div{flex:1;padding:18px 20px 16px;position:relative}
+.pal .n{font-weight:500;font-size:26px;letter-spacing:.12em}.pal .d{font-family:PM;font-size:13px;letter-spacing:.14em;opacity:.8;margin-top:6px}
+.pal .sw{display:flex;gap:6px;margin-top:10px}.pal .sw i{width:34px;height:14px;border-radius:3px}
+.pal>div+div:before{content:'›';position:absolute;left:-10px;top:30%;font-size:40px;color:rgba(255,255,255,.5)}
+.g{display:grid;grid-template-columns:repeat(3,1fr);gap:40px 34px}
+.c img{width:100%;display:block;border-radius:8px;border:1px solid rgba(143,163,255,.18)}
+.h{display:flex;align-items:baseline;gap:14px;margin:16px 0 8px}
+.h .n{font-weight:500;font-size:32px;color:#ffd8ac}.h .ti{font-weight:500;font-size:32px;letter-spacing:.08em}.h .t{margin-left:auto;font-family:PM;font-size:17px;color:#8d97ad}
+.f{font-size:26px;line-height:1.25}.f b{color:#ffd8ac;font-weight:400}.pt{font-size:22px;color:#8d97ad;margin:4px 0 8px}
+.nt{font-size:22px;line-height:1.3;color:#c8d0e0}
+.k{font-family:PM;font-size:13px;letter-spacing:.22em;color:#5d6680;margin-top:8px}
+</style></head><body><div id="sh">
+<h1>NEXORA<b>FM</b> &nbsp;· O TERMINAL DA RÁDIO</h1>
+<div class="sub">CONCEITO PARA O VÍDEO (NÃO É O SITE) · A MANDY COMO LOCUTORA DE FM · "AMBIENT CONNECTION: MUSIC TO WORK TO" · ~1:45 · 16:9<br>
+COMEÇA COM A ESTÉTICA DO SITE E CADA ESTAÇÃO TROCA A PALETA · POSES DE REFERÊNCIA (NO VÍDEO ENTRAM AS ANIMAÇÕES GERADAS)</div>
+<div class="pal" id="pal"></div>
+<div class="g" id="g"></div></div>
+<script src="../storyboard/img/meta.js"></script><script src="scenes.js"></script>
+<script>
+const P = [['lofi', 'COMO O SITE'], ['synth', 'NEON DA MADRUGADA'], ['house', 'LUZ DE PISTA'], ['aku', 'ILHA'], ['metal', 'PESADO'], ['fm', 'DE VOLTA PARA CASA']];
+document.getElementById('pal').innerHTML = P.map(([k, d]) => { const T = TH[k];
+  return `<div style="background:linear-gradient(135deg,${T.bg},color-mix(in srgb,${T.g} 30%,${T.bg}))"><div class="n" style="color:${T.a}">${T.st}</div><div class="d">${d}</div>
+  <div class="sw"><i style="background:${T.a}"></i><i style="background:${T.b}"></i><i style="background:${T.g}"></i></div></div>`; }).join('');
+document.getElementById('g').innerHTML = SC.map(S => `<div class="c"><img src="frames/${String(S.n).padStart(2, '0')}.jpg">
+  <div class="h"><span class="n">${String(S.n).padStart(2, '0')}</span><span class="ti">${S.title}</span><span class="t">${S.t}</span></div>
+  ${S.say ? `<div class="f">“${S.say}”</div><div class="pt">PT: “${S.pt}”</div>` : S.pre ? `<div class="f">“${S.pre}” <span style="color:#8d97ad">(e a música sobe)</span></div>` : '<div class="f" style="color:#8d97ad">(só música)</div>'}
+  <div class="k">NA TELA</div><div class="nt">${S.note}</div></div>`).join('');
+</script></body></html>

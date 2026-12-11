@@ -10,6 +10,62 @@ Storyboard: `storyboard/NEXORA-Radio-FM-storyboard.jpg` (todos os quadros) e `st
 As poses do storyboard são imagens do site, só como referência; no vídeo entram as animações geradas, no mesmo enquadramento.
 Refazer o storyboard: `python3 storyboard/crop.py`, `node storyboard/render.js` e `node storyboard/render_sheet.js`.
 
+## Versão atual (11/12/2026): programa de rádio no terminal NEXORA FM
+
+Pedido do dono: um **terminal de rádio feito do zero, só para o vídeo** (não é o site). A Mandy é a locutora, como numa FM:
+apresenta a rádio, conversa com quem está ouvindo ("conexão ambiente, para curtir as músicas enquanto você trabalha"),
+chama as músicas e fala um pouco entre elas. O terminal começa com a **estética do site** (azul cobalto #4f6dff, creme
+#ffd8ac, fundo #030409) e **cada estação troca a paleta**. Por enquanto só demonstrações, sem vídeo.
+
+Conceito: `terminal/NEXORA-FM-terminal-conceito.jpg` (folha) e `terminal/frames/NN.jpg` (cada cena em 1920×1080).
+Refazer: `node terminal/render.js` e `node terminal/render_sheet.js` (cenas e cores em `terminal/scenes.js`, desenho em `terminal/radio.html`).
+
+**O terminal:**
+- Barra de cima: logo NEXORA **FM**, "AMBIENT CONNECTION · MUSIC TO WORK TO", luz **ON AIR** (acesa quando a Mandy está
+  com o microfone aberto; com só música vira "MUSIC") e relógio.
+- Mandy à esquerda, grande, do torso para cima. Quando ela fala, aparece o **terço inferior** de TV/rádio: "● MIC LIVE · MANDY · HOST",
+  medidor do microfone e a fala. Com só música, o selo "AUTO DJ · ESTAÇÃO · ENJOY THE MUSIC".
+- À direita: **NOW PLAYING** (estação, nome do set, BPM, etiquetas de clima, disco girando com o selo da NEXORA),
+  **visualizador** (espectro + linha de onda; sol retrô no synthwave, distorção no metal; mostra "MUSIC −8 dB" quando ela
+  fala e "VOL MAX" quando é só música), **UP NEXT** (fila) e **WORK MODE** (sessão de foco com contador, "keep it on while you work").
+- Embaixo: **dial FM** com as 19 estações; o ponteiro anda até a estação atual e as já tocadas ficam acesas.
+- Paletas: LO-FI = como o site · SYNTHWAVE magenta e ciano (sol e grade neon) · DEEP HOUSE ciano (feixes de luz) ·
+  AKU AKU BEAT verde e amarelo (ondas) · METAL vermelho (faixas de perigo, tela tremendo) · NEXORA FM = volta ao azul do site.
+- Nomes dos sets (inventados, músicas originais): Slow Research, Late Night Charts, Wallets in Motion, Island Break,
+  Vertical Candle, The Original.
+
+**Roteiro do programa (~1:45; dá para cortar uma versão de ~60 s):**
+
+| Tempo | Bloco | No ar | Fala (EN) | PT |
+|---|---|---|---|---|
+| 0:00–0:04 | Vinheta | sopro + "NEXORA FM" sussurrado, o terminal liga | — | — |
+| 0:04–0:11 | Abertura | LO-FI baixinho, ON AIR | Hey, you're tuned in to NEXORA FM. I'm Mandy, and I'll keep you company while you work. | Oi, você está ouvindo a NEXORA FM. Eu sou a Mandy, e vou te fazer companhia enquanto você trabalha. |
+| 0:11–0:19 | Conexão ambiente | LO-FI baixinho, ON AIR | This is an ambient connection: no ads, no noise. Just original music, made live in your browser. | Isso aqui é uma conexão ambiente: sem anúncios, sem barulho. Só música original, criada ao vivo no seu navegador. |
+| 0:19–0:32 | LO-FI | a música sobe, AUTO DJ | Let's start slow. Lo-fi, for deep focus. | Vamos começar devagar. Lo-fi, para focar de verdade. |
+| 0:32–0:35 | Troca | estática, glitch, azul → magenta | Still with me? Let's light up the night. Synthwave. | Ainda comigo? Bora acender a noite. Synthwave. |
+| 0:35–0:48 | SYNTHWAVE | música alta | — | — |
+| 0:48–1:04 | DEEP HOUSE | fala por cima da introdução e depois música alta | Feel that groove? Deep house, for when the wallets start moving. | Sentiu esse groove? Deep house, para quando as carteiras começam a se mexer. |
+| 1:04–1:18 | AKU AKU BEAT | música alta | Quick island break. Aku Aku Beat! | Pausa rápida na ilha. Aku Aku Beat! |
+| 1:18–1:32 | METAL | música alta | Okay, coffee's kicking in. Let's go heavy. Metal! | Pronto, o café bateu. Agora é pesado. Metal! |
+| 1:32–1:45 | Encerramento | NEXORA FM, as 19 estações na tela | That was NEXORA FM. Nineteen original stations. Keep it on while you work. I'll be right here. | Essa foi a NEXORA FM. Dezenove estações originais. Deixa tocando enquanto você trabalha. Eu fico aqui. |
+
+Entre os blocos dá para pôr "vinhetas" de FM (a voz dela dizendo "NEXORA FM" com eco e um sopro), como nas rádios.
+
+**Animações desta versão** (mesmas regras e prompt base de baixo): `01_oi`, `02_fala`, `03_olha_radio`, `04_troca`,
+`05_lofi`, `06_synthwave`, `07_house`, `10_aku`, `09_metal`, `14_tchau` e uma nova:
+
+| Arquivo | Ação |
+|---|---|
+| `15_locutora` | She talks warmly and calmly to the camera like a late-night radio host, leaning slightly toward the camera, relaxed smile, small hand gestures. |
+
+`08_techno`, `11_orquestra`, `12_ny` e `13_nexora` ficam opcionais (para uma versão mais longa).
+Ideia opcional: fones de ouvido grandes no pescoço dela ("wearing large over-ear headphones around her neck"), para
+reforçar a rádio; só vale se todas as animações vierem com os fones.
+
+## Primeira ideia (storyboard v1, 11/12/2026)
+
+Rádio simples ao lado da Mandy, trocando 8 estações em ~1:08. Serve de base para as regras das animações abaixo.
+
 ## A tela (16:9)
 
 - Fundo preto, com um brilho atrás da Mandy **na cor da estação** (LO-FI âmbar, SYNTHWAVE magenta, DEEP HOUSE ciano,
