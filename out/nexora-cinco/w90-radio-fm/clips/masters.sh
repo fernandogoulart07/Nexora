@@ -1,9 +1,6 @@
 #!/bin/sh
-# Masters de 120 qps dos clipes (base do montar.py): sh masters.sh PASTA_TRABALHO
+# Masters de interpolação dos clipes (base do montar.py): sh masters.sh PASTA_TRABALHO
+# O montar.py gera sozinho os que faltam (120 ou 240 qps, conforme "master_fps" no edl.json, e os masters dos loops);
+# este script só os gera antes, sem montar nada.
 W=${1:-/tmp/nxfm-work}; mkdir -p "$W"; cd "$(dirname "$0")"
-for p in g01:g01_fones_curtindo_dancando.mp4 g02:g02_metal_original.mp4 g03:g03_aku_original.mp4; do
-  n=${p%%:*}; f=${p#*:}
-  [ -s "$W/${n}_120.mp4" ] || ffmpeg -v error -y -i "$f" -map 0:v:0 -an \
-    -vf "minterpolate=fps=120:mi_mode=mci:mc_mode=aobmc:me_mode=bidir:me=epzs:vsbmc=1:scd=none" \
-    -c:v libx264 -crf 10 -preset veryfast -pix_fmt yuv420p "$W/${n}_120.mp4" &
-done; wait
+python3 montar.py edl.json "$W/_saida" --work "$W" --so-masters && rmdir "$W/_saida" 2>/dev/null; true

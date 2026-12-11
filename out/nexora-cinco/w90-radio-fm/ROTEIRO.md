@@ -34,7 +34,7 @@ Refazer: `node terminal/render.js` e `node terminal/render_sheet.js` (cenas e co
 - Nomes dos sets (inventados, músicas originais): Slow Research, Late Night Charts, Wallets in Motion, Island Break,
   Vertical Candle, The Original.
 
-**Roteiro do programa (~55 s; blocos de música de 6 s, pedido do dono em 11/12):** cada estação toca 6 s e a animação
+**Roteiro do programa (~61 s; blocos de música de 6 s, pedido do dono em 11/12; TECHNO entrou com o clipe g05):** cada estação toca 6 s e a animação
 dela é cortada e acelerada/desacelerada para durar exatamente isso (ver "Encaixe das animações" abaixo). As falas curtas
 entram por cima do começo de cada bloco, como um locutor.
 
@@ -46,9 +46,10 @@ entram por cima do começo de cada bloco, como um locutor.
 | 0:17–0:23 | LO-FI | a música sobe, AUTO DJ | Let's start slow. Lo-fi, for deep focus. | Vamos começar devagar. Lo-fi, para focar de verdade. |
 | 0:23–0:29 | SYNTHWAVE | troca com estática (azul → magenta), música alta | Still with me? Let's light up the night. Synthwave. | Ainda comigo? Bora acender a noite. Synthwave. |
 | 0:29–0:35 | DEEP HOUSE | fala por cima da introdução | Feel that groove? Deep house, for when the wallets start moving. | Sentiu esse groove? Deep house, para quando as carteiras começam a se mexer. |
-| 0:35–0:41 | AKU AKU BEAT | música alta | Quick island break. Aku Aku Beat! | Pausa rápida na ilha. Aku Aku Beat! |
-| 0:41–0:47 | METAL | música alta | Okay, coffee's kicking in. Let's go heavy. Metal! | Pronto, o café bateu. Agora é pesado. Metal! |
-| 0:47–0:55 | Encerramento | NEXORA FM, as 19 estações na tela | That was NEXORA FM. Nineteen original stations. Keep it on while you work. I'll be right here. | Essa foi a NEXORA FM. Dezenove estações originais. Deixa tocando enquanto você trabalha. Eu fico aqui. |
+| 0:35–0:41 | TECHNO | música alta, estrobo nas bordas | Faster now. Techno! | Mais rápido agora. Techno! |
+| 0:41–0:47 | AKU AKU BEAT | música alta | Quick island break. Aku Aku Beat! | Pausa rápida na ilha. Aku Aku Beat! |
+| 0:47–0:53 | METAL | música alta | Okay, coffee's kicking in. Let's go heavy. Metal! | Pronto, o café bateu. Agora é pesado. Metal! |
+| 0:53–1:01 | Encerramento | NEXORA FM, as 19 estações na tela | That was NEXORA FM. Nineteen original stations. Keep it on while you work. I'll be right here. | Essa foi a NEXORA FM. Dezenove estações originais. Deixa tocando enquanto você trabalha. Eu fico aqui. |
 
 Entre os blocos dá para pôr "vinhetas" de FM (a voz dela dizendo "NEXORA FM" com eco e um sopro), como nas rádios.
 
@@ -70,9 +71,11 @@ Ficam em `clips/`. Teste de cada uma no terminal: `python3 terminal/clip_prep.py
 
 | Clipe | Como veio | O que tem | Onde entra |
 |---|---|---|---|
-| `g01_fones_curtindo_dancando.mp4` (11/12) | 12 s, 784×1168, 24 qps, sem som, corpo inteiro, fundo azul-marinho escuro, câmera parada, **com fones** | 0–5 s: parada, olha para baixo sorrindo e depois para a câmera; 6–12 s: dança (balanço, passo para o lado); aos 9 s olha para a direita (para o rádio) | LO-FI (0–5 s), SYNTHWAVE e DEEP HOUSE (dança), olhar para o rádio (9 s). Teste: `terminal/clip_test/` |
+| `g01_fones_curtindo_dancando.mp4` (11/12) | 12 s, 784×1168, 24 qps, sem som, corpo inteiro, fundo azul-marinho escuro, câmera parada, **com fones** | 0–5 s: parada, olha para baixo sorrindo e depois para a câmera; 6–12 s: dança (balanço, passo para o lado); aos 9 s olha para a direita (para o rádio) | LO-FI (0–5 s), SYNTHWAVE (dança), olhar para o rádio (9 s). Teste: `terminal/clip_test/` |
 | `g02_metal_original.mp4` (11/12) | 12 s, 784×1168, 24 qps, **com som**, fundo azul-marinho, com fones; a câmera aproxima entre 4 e 6 s (corpo inteiro → cintura para cima) | parada, faz o chifrinho do rock com a mão e bate cabeça sorrindo (a partir de ~6 s) | METAL. Pedido do dono: sem som e mais fluida → `g02_metal_60fps_sem_som.mp4` |
 | `g03_aku_original.mp4` (11/12) | 12 s, 784×1168, 24 qps, com som, fundo azul-marinho, com fones, câmera parada | segura uma máscara de madeira no peito, cobre o rosto com ela e pula no ritmo, espia por trás sorrindo (≈4,8–8 s), cobre de novo e abaixa a máscara no fim | AKU AKU BEAT |
+| `g04_danca_house_original.mp4` (11/12) | 12 s, 784×1168, 24 qps, com som, fundo azul-marinho, com fones, câmera parada; **com tranco**: o movimento sai em rajadas a cada 4 quadros (6 vezes por segundo) | balança parada, levanta o joelho, passos para o lado e giro (≈1,2–6 s), groove com as mãos no peito (6–12 s); balança a cabeça a ≈111/min | DEEP HOUSE e o loop `loop_house`. Pedido do dono: "melhore esse looping" |
+| `g05_danca_palmas_original.mp4` (11/12) | igual ao g04, também com o tranco de 4 quadros | palmas, mãos na cabeça, palmas no alto, pulinho com o joelho (≈4 s), groove com a mão na barriga (5–12 s) | TECHNO (veio sem pedido; dá para trocar de estação no `edl.json`) |
 
 **Mais fluida (pedido do dono):** os clipes vêm a 24 qps; a versão "60fps_sem_som" é interpolada pelo ffmpeg
 (`minterpolate=fps=60:mi_mode=mci:mc_mode=aobmc:me_mode=bidir:me=epzs:vsbmc=1:scd=none`, sem áudio; comparadas 3
@@ -83,7 +86,8 @@ do g02 é compensada (a Mandy fica do mesmo tamanho).
 
 "Todos sem som, muito fluidos, encaixados um no outro; se a estação toca 6 s, a animação dura 6 s, acelerando,
 desacelerando e cortando o que não precisa." Feito por `clips/montar.py` com a lista de edição `clips/edl.json`:
-1. `sh clips/masters.sh PASTA` faz um master de 120 qps de cada clipe (interpolação de movimento do ffmpeg).
+1. Master de 120 qps de cada clipe (240 nos que têm tranco), com interpolação de movimento do ffmpeg; o `montar.py`
+   gera sozinho os que faltam (`sh clips/masters.sh PASTA` só os adianta).
 2. Cada estação escolhe trechos do clipe com uma velocidade. A velocidade casa o ritmo dos movimentos com o BPM da
    estação, medido pela energia de movimento quadro a quadro: o metal bate cabeça a 144/min (×1,04 = 150 BPM), o aku pula
    a 144/min (×0,806 = 116 BPM), a dança do g01 tem ≈111/min (×0,9 = 100 BPM do synthwave). Partes paradas passam mais
@@ -97,8 +101,20 @@ desacelerando e cortando o que não precisa." Feito por `clips/montar.py` com a 
    a troca é um glitch de sintonia de 0,3 s (faixas deslocadas, cores separadas, chuvisco e corte seco no meio), como
    trocar de canal: uma fusão comum deixava imagem dupla (a máscara aparecendo transparente). No terminal ele coincide
    com a estática da troca de estação.
+6. **Tranco de 4 quadros (g04 e g05):** esses dois clipes vieram com o movimento em rajadas: a cada 4 quadros, um anda
+   até 1,5× mais que os outros (6 vezes por segundo), e a fase da rajada muda no meio do clipe. Interpolar não resolve,
+   porque a interpolação copia o ritmo irregular. `clips/ritmo.py` mede o movimento entre quadros, separa só o padrão de
+   4 quadros (janela que anda pelo clipe) e grava o peso de cada intervalo. O `montar.py` dá a cada intervalo um tempo
+   proporcional ao quanto ele anda, então a velocidade na tela fica constante. Batidas e pulos de verdade duram mais
+   que 4 quadros e continuam. Masters de 240 qps para esses dois (menos arredondamento no tempo).
+7. **Loop sem emenda (pedido do dono: "melhore esse looping"):** `loop_house` é um ciclo de 8 batidas a 122 BPM
+   (2 compassos, 3,93 s) do groove do g04 (6,6–11,2 s), que volta do fim para o começo sem salto. O ponto de volta foi
+   escolhido pela posição das duas mãos (pele sobre o moletom) e pela pose. Do último quadro ao primeiro há uma ponte
+   de 3 intervalos interpolada por movimento, não uma fusão (que deixaria imagem dupla). Um loop com a dança inteira não
+   fecha bem: nas pontas os braços estão em lugares muito diferentes e a ponte borrava as mãos.
 - Saída: `clips/prontos/NN_estacao.mp4` (6 s cada, 1080×1080, 60 qps, sem som, fundo escuro com o brilho da cor da
-  estação) e `clips/prontos/sequencia.mp4` (LO-FI → SYNTHWAVE → AKU AKU → METAL, 24 s). Conferido quadro a quadro: sem
+  estação), `clips/prontos/sequencia.mp4` (LO-FI → SYNTHWAVE → DEEP HOUSE → TECHNO → AKU AKU → METAL, 36 s) e
+  `clips/prontos/loop_house.mp4` + `loop_house_corpo.mp4` (o loop no enquadramento do terminal e de corpo inteiro). Conferido quadro a quadro: sem
   trancos dentro das estações; os únicos saltos são os cortes de sintonia, de propósito.
   `python3 clips/montar.py clips/edl.json clips/prontos --work PASTA` (`--plano` mostra só os tempos; `--rgba` grava os
   quadros com transparência para montar no terminal).

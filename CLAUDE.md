@@ -4,7 +4,7 @@
 > Este arquivo é o `CLAUDE.md` do repositório e é lido automaticamente no início de cada sessão.
 > Ele está no `.vercelignore` e não fica público no site.
 > O dono do projeto fala português: responda sempre em português.
-> Última atualização: 11/12/2026 (terminal da rádio e storyboard do vídeo NEXORA RADIO FM, Fase D5; antes: vídeo da rádio e fala das 19 estações)
+> Última atualização: 11/12/2026 (animações da rádio: tranco de 4 quadros corrigido, loop sem emenda do DEEP HOUSE e TECHNO, Fase D5; antes: terminal da rádio e storyboard do vídeo NEXORA RADIO FM)
 >
 > **DECISÃO DO DONO (01/12/2026): BNB Chain está FORA do projeto.** Não usar BNB/BSC em nada: sem wallets, tokens, cabalas, RPCs ou análises da BNB.
 > **Foco (decisão do dono em 08/12/2026): a NEXORA é multirrede: Robinhood Chain em primeiro, depois Base e Elysium.** A Elysium não é a única rede: o filme de 58 s e o snapshot atual são só o caso da Elysium. Ethereum depois; Solana fica para depois.
@@ -320,11 +320,24 @@ Mandy, onde eu vou criar um perfil para ela e soltar sinais de tokens lá".
     "rembg[cpu]"`, o modelo baixa do GitHub) e `terminal/render_clip.js` mostra o quadro dentro do terminal. 1º clipe
     (`g01`, com fones, curtindo e dançando): testado em `terminal/clip_test/`.
   - **Encaixe das animações (pedido do dono, 11/12/2026):** "todos sem som, muito fluidos, encaixados; se a estação toca
-    6 s, a animação dura 6 s". Blocos de música de 6 s (roteiro de ~55 s no `ROTEIRO.md`). `clips/montar.py` +
+    6 s, a animação dura 6 s". Blocos de música de 6 s (roteiro de ~61 s no `ROTEIRO.md`). `clips/montar.py` +
     `clips/edl.json`: master de 120 qps (`clips/masters.sh`), trechos com velocidade casada com o BPM de cada estação
     (metal ×1,04, aku ×0,806, synthwave ×0,9), rampas suaves, cortes só em poses iguais, fundo tirado com IA, zoom da
     câmera desfeito (`clips/zoom_track.py`) e mesmo tamanho/lugar em todas. Recebidos: g01 (LO-FI e SYNTHWAVE), g02 (METAL),
-    g03 (AKU AKU). Saída em `clips/prontos/`. O dono vai mandar mais animações (as que ela fala, a troca de estação…).
+    g03 (AKU AKU), g04 (DEEP HOUSE + loop) e g05 (TECHNO). Saída em `clips/prontos/`. O dono vai mandar mais animações (as que
+    ela fala, a troca de estação…).
+  - **Tranco e loop (11/12/2026, pedido do dono: "melhore esse looping"):** g04 e g05 vieram do gerador com o movimento em
+    rajadas a cada 4 quadros (6×/s; a fase muda no meio do clipe), e por isso pareciam engasgar mesmo interpolados.
+    `clips/ritmo.py VIDEO SAIDA.json` mede o padrão e grava o peso de cada intervalo; com `"ritmo"` no `edl.json` o
+    `montar.py` redistribui o tempo (velocidade constante na tela). Masters desses dois em 240 qps (`"master_fps"`); o
+    `montar.py` gera sozinho os masters que faltam. Loop sem emenda: clipe com `"loop": {de, ate, ponte}` = trecho + ponte
+    interpolada por movimento do último quadro de volta ao primeiro, e entrada em `"loops"` com BPM e número de batidas
+    (grava `loop_X.mp4` no enquadramento do terminal e `loop_X_corpo.mp4` com o quadro original). Os pontos do loop são
+    achados pela **posição das mãos** (pele sobre o moletom) e pela pose: só a diferença da imagem inteira deixava passar
+    mãos em lugares diferentes, e a ponte ficava borrada. **Fusão simples num loop deixa imagem dupla: não usar.**
+  - **Músicas famosas:** o dono perguntou se "Axel F" e "Popcorn" são livres. Não são (Harold Faltermeyer, 1984;
+    Gershon Kingsley, 1969, protegida até ~2090). Não copiar; se ele quiser, fazer uma estação **original** no clima do
+    synth-pop dos anos 80.
 
 ### Fase J: página de músicas estilo Def Jam (FUTURO, pedido do dono)
 - [ ] Uma página/tela de **configurações de música** inspirada no menu de músicas do Def Jam (PS2): lista de faixas/estações, a faixa tocando agora em destaque, botões para pular, escolher e ligar/desligar faixas da rotação.
