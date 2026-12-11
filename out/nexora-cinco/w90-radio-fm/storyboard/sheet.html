@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<!-- Folha do storyboard: todos os quadros (frames/) com tempo, fala, animação e som. -->
+<style>
+@font-face{font-family:BC;font-weight:300;src:url(../../../../assets/bc300.5740e7a6.woff2)}
+@font-face{font-family:BC;font-weight:400;src:url(../../../../assets/bc400.83584c73.woff2)}
+@font-face{font-family:BC;font-weight:500;src:url(../../../../assets/bc500.efb7c42c.woff2)}
+@font-face{font-family:PM;font-weight:400;src:url(../../../../assets/pm400.bff159cb.woff2)}
+html,body{margin:0;background:#07080c;color:#e8eeff;font-family:BC}
+#sh{width:2560px;padding:56px 56px 40px;box-sizing:border-box}
+h1{margin:0;font-weight:300;font-size:72px;letter-spacing:.2em}
+h1 b{font-weight:400;color:#e3b866}
+.sub{font-family:PM;font-size:18px;letter-spacing:.2em;color:rgba(200,215,255,.6);margin:10px 0 40px}
+.g{display:grid;grid-template-columns:repeat(4,1fr);gap:34px 28px}
+.c img{width:100%;display:block;border-radius:6px;border:1px solid rgba(150,180,255,.18)}
+.h{display:flex;align-items:baseline;gap:12px;margin:14px 0 6px}
+.h .n{font-weight:500;font-size:30px;color:#ffd84a}.h .ti{font-weight:500;font-size:30px;letter-spacing:.08em}.h .t{margin-left:auto;font-family:PM;font-size:16px;color:rgba(200,215,255,.6)}
+.f{font-size:23px;line-height:1.25;margin:4px 0}.f b{color:#e3b866;font-weight:400}
+.pt{font-size:20px;color:rgba(200,215,255,.6);margin-bottom:6px}
+.k{font-family:PM;font-size:13px;letter-spacing:.2em;color:rgba(200,215,255,.45);margin-top:8px}
+.a{font-size:21px;line-height:1.25;color:#ffd84a}.s{font-size:21px;line-height:1.25;color:rgba(220,230,255,.85)}
+.box{border:1px solid rgba(255,216,74,.4);border-radius:6px;padding:22px 26px;background:rgba(255,216,74,.04);height:100%;box-sizing:border-box}
+.box h2{margin:0 0 12px;font-weight:500;font-size:30px;letter-spacing:.1em;color:#ffd84a}
+.box li{font-size:21px;line-height:1.32;margin:2px 0}.box ol{margin:0;padding-left:30px}.box p{font-size:20px;line-height:1.3;margin:12px 0 0;color:rgba(220,230,255,.8)}
+</style></head><body><div id="sh">
+<h1>NEXORA <b>RADIO FM</b> · STORYBOARD</h1>
+<div class="sub">VÍDEO ~1:08 · 16:9 · TELA PRETA DE TERMINAL · MANDY GRANDE, DO TORSO PRA CIMA · MÚSICA ALTA · POSES DE REFERÊNCIA (NO VÍDEO ENTRAM AS ANIMAÇÕES GERADAS)</div>
+<div class="g" id="g"></div></div>
+<script src="img/meta.js"></script><script src="scenes.js"></script>
+<script>
+const g = document.getElementById('g'); let h = `<div class="c"><img src="frames/00_layout.jpg"><div class="h"><span class="n">00</span><span class="ti">A TELA</span></div>
+  <div class="s">Fundo preto com brilho na cor da estação. A Mandy é o destaque, do lado esquerdo; o rádio fica do lado direito, e é para lá que ela olha e aponta.</div></div>`;
+for (const S of SC) h += `<div class="c"><img src="frames/${String(S.n).padStart(2, '0')}.jpg"><div class="h"><span class="n">${String(S.n).padStart(2, '0')}</span><span class="ti">${S.title}</span><span class="t">${S.t}</span></div>
+  ${S.en ? `<div class="f">“${S.en}”</div><div class="pt">PT: “${S.pt}”</div>` : '<div class="f" style="color:rgba(200,215,255,.5)">(sem fala)</div>'}
+  <div class="k">ANIMAÇÃO</div><div class="a">${S.anim}</div><div class="k">SOM</div><div class="s">${S.som}</div></div>`;
+h += `<div class="c"><div class="box"><h2>ANIMAÇÕES PARA GERAR</h2><ol>
+  <li>01_oi · acena e diz oi</li><li>02_fala · fala com a câmera</li><li>03_olha_radio · olha para a direita da tela</li><li>04_troca · toca no botão no ar</li>
+  <li>05_lofi · 06_synthwave · 07_house</li><li>08_techno · 09_metal · 10_aku</li><li>11_orquestra · 12_ny · 13_nexora</li><li>14_tchau · beijo e tchau</li></ol>
+  <p>Todas: mesma Mandy, do torso pra cima, câmera parada, fundo preto liso, 5–8 s, começo e fim parecidos (olhando pra câmera). Ela olha e aponta para a <b style="color:#ffd84a">direita da tela</b> (onde fica o rádio).</p></div></div>`;
+g.innerHTML = h;
+</script></body></html>

@@ -4,7 +4,7 @@
 > Este arquivo é o `CLAUDE.md` do repositório e é lido automaticamente no início de cada sessão.
 > Ele está no `.vercelignore` e não fica público no site.
 > O dono do projeto fala português: responda sempre em português.
-> Última atualização: 10/12/2026 (vídeo da rádio e fala das 19 estações, Fase D5; antes: botão TRADE e "Mandy no FOMO", Fase D8)
+> Última atualização: 11/12/2026 (storyboard do vídeo NEXORA RADIO FM, Fase D5; antes: vídeo da rádio e fala das 19 estações)
 >
 > **DECISÃO DO DONO (01/12/2026): BNB Chain está FORA do projeto.** Não usar BNB/BSC em nada: sem wallets, tokens, cabalas, RPCs ou análises da BNB.
 > **Foco (decisão do dono em 08/12/2026): a NEXORA é multirrede: Robinhood Chain em primeiro, depois Base e Elysium.** A Elysium não é a única rede: o filme de 58 s e o snapshot atual são só o caso da Elysium. Ethereum depois; Solana fica para depois.
@@ -305,6 +305,11 @@ Mandy, onde eu vou criar um perfil para ela e soltar sinais de tokens lá".
   A trilha são as próprias estações, renderizadas fora do navegador com o motor do site (`render_station.js NOME SEGUNDOS
   saida.f32 PARA`) e trocadas como no `nxRSet` (`music.py`). Figura de corpo inteiro da página = quadros dos loops de vídeo
   da Mandy (`prep_full.py` → `full/`, desenhados pelo `vfull.js`).
+- **Próximo vídeo, NEXORA RADIO FM (em preparação desde 11/12/2026):** ideia do dono: tela preta de terminal, a Mandy bem
+  grande do torso para cima, o rádio ao lado, ela trocando as estações, falando os nomes e dançando com a música bem alta.
+  **O dono vai gerar as animações da Mandy (ChatGPT/Grok) e mandar**; depois o vídeo é montado aqui. Roteiro, prompts das
+  14 animações e especificações: `out/nexora-cinco/w90-radio-fm/ROTEIRO.md`; storyboard em `w90-radio-fm/storyboard/`;
+  imagens de referência para os geradores em `w90-radio-fm/ref/`.
 
 ### Fase J: página de músicas estilo Def Jam (FUTURO, pedido do dono)
 - [ ] Uma página/tela de **configurações de música** inspirada no menu de músicas do Def Jam (PS2): lista de faixas/estações, a faixa tocando agora em destaque, botões para pular, escolher e ligar/desligar faixas da rotação.

@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<!-- Quadro do storyboard "NEXORA RADIO FM" (1920×1080). sb.html?s=N  (&clean = sem anotações, &layout = zonas da tela) -->
+<style>
+@font-face{font-family:BC;font-weight:300;src:url(../../../../assets/bc300.5740e7a6.woff2)}
+@font-face{font-family:BC;font-weight:400;src:url(../../../../assets/bc400.83584c73.woff2)}
+@font-face{font-family:BC;font-weight:500;src:url(../../../../assets/bc500.efb7c42c.woff2)}
+@font-face{font-family:PM;font-weight:300;src:url(../../../../assets/pm300.dc19e575.woff2)}
+@font-face{font-family:PM;font-weight:400;src:url(../../../../assets/pm400.bff159cb.woff2)}
+html,body{margin:0;background:#000}
+#st{position:relative;width:1920px;height:1080px;overflow:hidden;background:#000;font-family:BC;color:#e8eeff;--c:#3d6bff;--g:#e3b866}
+.L{position:absolute;inset:0}
+.glow{background:radial-gradient(ellipse 720px 620px at 600px 600px,color-mix(in srgb,var(--c) 34%,transparent),transparent 72%),
+  radial-gradient(ellipse 560px 520px at 1480px 600px,color-mix(in srgb,var(--c) 11%,transparent),transparent 72%)}
+.grid{background-image:linear-gradient(rgba(120,150,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(120,150,255,.05) 1px,transparent 1px);
+  background-size:64px 64px;-webkit-mask-image:radial-gradient(ellipse at 50% 50%,#000 25%,transparent 78%)}
+.scan{background:repeating-linear-gradient(0deg,rgba(255,255,255,.03) 0 1px,transparent 1px 3px)}
+.vig{background:radial-gradient(ellipse at 45% 52%,transparent 52%,rgba(0,0,0,.8))}
+.mimg{position:absolute;top:70px;height:1010px;filter:drop-shadow(0 0 70px color-mix(in srgb,var(--c) 38%,transparent))}
+.ghost{opacity:.17;filter:blur(1.5px)}
+.boot .mimg{filter:brightness(.22) saturate(.6)}
+.hud{position:absolute;font-family:PM;font-size:15px;letter-spacing:.24em;color:rgba(200,215,255,.6);text-transform:uppercase;white-space:nowrap}
+.hud b{color:#fff;font-weight:400}.hud i{font-style:normal;color:#ff4a5c}
+.tl{left:60px;top:46px;line-height:1.7}.tr{right:60px;top:46px;text-align:right;line-height:1.7}
+.bl{left:60px;bottom:40px;font-size:13px;letter-spacing:.12em;line-height:1.75;text-transform:none;color:rgba(180,200,255,.5)}
+.bl b{color:color-mix(in srgb,var(--c) 70%,#fff)}
+.cn{position:absolute;width:26px;height:26px;border:1px solid rgba(160,185,255,.35)}
+.cn.a{left:28px;top:28px;border-width:1px 0 0 1px}.cn.b{right:28px;top:28px;border-width:1px 1px 0 0}
+.cn.c{left:28px;bottom:28px;border-width:0 0 1px 1px}.cn.d{right:28px;bottom:28px;border-width:0 1px 1px 0}
+.say{position:absolute;left:1120px;top:118px;width:740px}
+.say .k{font-family:PM;font-size:13px;letter-spacing:.3em;color:rgba(200,215,255,.55);margin-bottom:10px}
+.say .t{font-weight:300;font-size:46px;line-height:1.16;color:#eef2ff}.say .t b{font-weight:400;color:var(--g)}
+.rad{position:absolute;left:1120px;top:330px;width:740px}
+.row{display:flex;align-items:center;gap:18px;font-family:PM;font-size:14px;letter-spacing:.24em;color:rgba(200,215,255,.62)}
+.air{color:#fff;background:#ff3b4e;padding:5px 12px 4px;border-radius:3px;letter-spacing:.2em;box-shadow:0 0 22px rgba(255,59,78,.6)}
+.row .sp{flex:1}.row .ch b{color:#fff;font-weight:400}
+.line{height:1px;background:linear-gradient(90deg,rgba(150,180,255,.45),rgba(150,180,255,.08));margin:16px 0 6px}
+.name{position:relative;font-weight:300;font-size:132px;line-height:1.02;letter-spacing:.05em;color:#fff;white-space:nowrap;
+  text-shadow:0 0 34px color-mix(in srgb,var(--c) 80%,transparent),0 0 2px #fff}
+.name.sm{font-size:112px}
+.sw .name{text-shadow:-9px 0 rgba(255,0,90,.85),9px 0 rgba(0,225,255,.85),0 0 30px var(--c)}
+.slice{position:absolute;left:0;top:0;white-space:nowrap}
+.meta{font-family:PM;font-size:15px;letter-spacing:.2em;color:rgba(210,222,255,.7);margin:6px 0 22px}
+.meta b{color:var(--c);font-weight:400}
+.dial{position:relative;height:92px;overflow:hidden;border-top:1px solid rgba(150,180,255,.25);border-bottom:1px solid rgba(150,180,255,.25);
+  background:repeating-linear-gradient(90deg,rgba(170,195,255,.35) 0 1px,transparent 1px 19px) 0 100%/100% 18px no-repeat,
+  repeating-linear-gradient(90deg,rgba(170,195,255,.6) 0 2px,transparent 2px 95px) 0 100%/100% 30px no-repeat;
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent)}
+.dl{position:absolute;top:18px;transform:translateX(-50%);font-family:PM;font-size:15px;letter-spacing:.16em;color:rgba(200,215,255,.4);white-space:nowrap}
+.dl.on{color:#fff;font-size:17px;text-shadow:0 0 14px var(--c)}
+.ndl{position:absolute;left:369px;top:0;bottom:0;width:2px;background:var(--g);box-shadow:0 0 14px var(--g)}
+.ndl:before{content:'';position:absolute;left:-8px;top:0;border:9px solid transparent;border-top-color:var(--g)}
+.eq{display:flex;align-items:flex-end;gap:5px;height:178px;margin:22px 0 18px}
+.eq i{flex:1;background:linear-gradient(0deg,var(--c),color-mix(in srgb,var(--c) 40%,#fff));border-radius:2px 2px 0 0;opacity:.92;
+  box-shadow:0 0 12px color-mix(in srgb,var(--c) 50%,transparent)}
+.vol{display:flex;align-items:center;gap:6px;font-family:PM;font-size:14px;letter-spacing:.22em;color:rgba(200,215,255,.62)}
+.vol s{display:block;width:26px;height:16px;background:rgba(150,180,255,.14);text-decoration:none}
+.vol s.on{background:color-mix(in srgb,var(--c) 85%,#fff)}.vol s.hot{background:#ff3b4e;box-shadow:0 0 10px #ff3b4e}
+.vol .mx{color:#fff;margin-left:8px}
+.nx{margin-top:16px;font-family:PM;font-size:14px;letter-spacing:.22em;color:rgba(200,215,255,.5)}.nx b{color:#fff;font-weight:400}
+.list{columns:2;column-gap:40px;margin:18px 0 12px;font-family:PM;font-size:15px;letter-spacing:.14em;line-height:1.95;color:rgba(200,215,255,.55)}
+.list div{display:flex}.list span{flex:1}.list div.on{color:#fff;text-shadow:0 0 12px var(--c)}
+.big19{position:absolute;right:0;top:-6px;font-weight:300;font-size:132px;color:var(--g);text-shadow:0 0 30px rgba(227,184,102,.5)}
+.card{text-align:left}.card .lg{font-weight:300;font-size:120px;letter-spacing:.32em;color:#fff;text-shadow:0 0 40px rgba(110,150,255,.8)}
+.card .s1{font-family:PM;font-size:15px;letter-spacing:.5em;color:rgba(200,215,255,.7);margin:4px 0 26px}
+.card .gl{width:120px;height:2px;background:var(--g);box-shadow:0 0 12px var(--g);margin-bottom:28px}
+.card .s2{font-weight:400;font-size:40px;letter-spacing:.24em;color:var(--g)}.card .s3{font-family:PM;font-size:14px;letter-spacing:.3em;color:rgba(200,215,255,.55);margin-top:18px}
+.flash{background:linear-gradient(90deg,transparent 52%,rgba(255,255,255,.0) 56%,rgba(255,255,255,.22) 72%,transparent 92%)}
+.strobe{box-shadow:inset 0 0 220px rgba(255,255,255,.38)}
+svg.ann{position:absolute;inset:0;overflow:visible}
+.zl{font-family:BC;font-weight:500;font-size:24px;letter-spacing:.08em}
+</style></head><body>
+<div id="st"></div>
+<script src="img/meta.js"></script>
+<script src="scenes.js"></script>
+<script>
+const q = new URLSearchParams(location.search), S = SC[(+q.get('s') || 1) - 1], CLEAN = q.has('clean') || q.has('layout'), LAY = q.has('layout');
+const M = window.META, st = document.getElementById('st');
+const idx = ST.findIndex(x => x[0] === S.st), C = COL[S.st] || '#3d6bff', HX = 600;
+st.style.setProperty('--c', C); st.className = S.mode === 'boot' ? 'boot' : '';
+let rs = S.n * 9301 + 49297; const rnd = () => (rs = (rs * 9301 + 49297) % 233280) / 233280;
+const add = (h, cls) => { const d = document.createElement('div'); if (cls) d.className = cls; d.innerHTML = h; st.appendChild(d); return d; };
+add('', 'L glow'); add('', 'L grid');
+// som alto: ondas saindo do rádio
+if (/play|switch/.test(S.mode)) add(`<svg width="1920" height="1080">${[260, 360, 470, 590, 720].map((r, i) =>
+  `<circle cx="1490" cy="640" r="${r}" fill="none" stroke="${C}" stroke-width="${3 - i * .4}" opacity="${.2 - i * .035}"/>`).join('')}</svg>`, 'L');
+// Mandy (pose de referência; no vídeo entra a animação gerada, no mesmo lugar)
+const m = M[S.img], left = HX - m.hx;
+if (/play/.test(S.mode) && S.mode !== 'play19') add(`<img class="mimg ghost" src="img/${S.img}.webp" style="left:${left + (S.shake ? 26 : 18)}px;transform:rotate(${S.shake ? 2.5 : 1.2}deg)">`);
+add(`<img class="mimg" src="img/${S.img}.webp" style="left:${left}px;${S.shake ? 'transform:rotate(-2deg)' : ''}">`);
+add('', 'L scan'); add('', 'L vig');
+if (S.strobe) add('', 'L strobe');
+add('<i class="cn a"></i><i class="cn b"></i><i class="cn c"></i><i class="cn d"></i>');
+const status = {boot: 'BOOTING', talk: 'SPEAKING', switch: 'TUNING', play: 'VIBING', play19: 'VIBING', card: 'SIGNING OFF'}[S.mode];
+add(`<div class="hud tl"><b>MANDY</b> · NEXORA RADIO FM<br>STATUS · ${status}</div>`);
+add(`<div class="hud tr"><i>●</i> LIVE · 19 ORIGINAL STATIONS<br>OUTPUT · YOUR BROWSER</div>`);
+const bpm = ST[idx][1];
+const log = S.mode === 'boot' ? ['> nexora radio fm --boot', '> tuning 19 original stations …', '> signal ████████░░ 82%']
+  : [`> radio.tune('<b>${S.st.toLowerCase()}</b>')`, `> ${bpm} bpm · synth engine · live`, '> no files · no samples · made in your browser'];
+add(`<div class="hud bl">${log.join('<br>')}</div>`);
+if (S.en) add(`<div class="say"><div class="k">MANDY ›</div><div class="t">${S.en}</div></div>`);
+// rádio
+const ch = String(idx + 1).padStart(2, '0');
+let R = `<div class="row"><span class="air">● ON AIR</span><span>NEXORA RADIO FM</span><span class="sp"></span><span class="ch">CH <b>${ch}</b> / 19</span></div><div class="line"></div>`;
+if (S.mode === 'card') {
+  R = `<div class="card"><div class="lg">NEXORA</div><div class="s1">AI WALLET INTELLIGENCE</div><div class="gl"></div>
+    <div class="s2">RADIO FM · 19 ORIGINAL STATIONS</div><div class="s3">TURN IT UP · MADE LIVE IN YOUR BROWSER · TALK TO MANDY</div></div>`;
+} else if (S.mode === 'boot') {
+  R += `<div class="name" style="opacity:.55">TUNING…</div><div class="meta">SEARCHING · 19 STATIONS</div>
+    <div class="eq">${Array.from({length: 48}, () => `<i style="height:${6 + rnd() * 26}px;opacity:.4"></i>`).join('')}</div>`;
+} else {
+  const nm = S.st, cls = nm.length > 10 ? 'name sm' : 'name';
+  R += `<div class="${cls}">${nm}${S.mode === 'switch' ? `<span class="slice" style="clip-path:inset(38% 0 44% 0);transform:translateX(26px);color:${C}">${nm}</span>
+    <span class="slice" style="clip-path:inset(70% 0 12% 0);transform:translateX(-20px);opacity:.8">${nm}</span>` : ''}
+    ${S.mode === 'play19' ? '<span class="big19">19</span>' : ''}</div>
+    <div class="meta"><b>${bpm} BPM</b> · ORIGINAL · LIVE IN YOUR BROWSER</div>`;
+  if (S.mode === 'play19') {
+    R += `<div class="list">${ST.map((x, i) => `<div class="${i === idx ? 'on' : ''}"><span>${String(i + 1).padStart(2, '0')} ${x[0]}</span>${x[1]}</div>`).join('')}</div>`;
+  } else {
+    let dl = ''; for (let k = -2; k <= 2; k++) { const j = (idx + k + 19) % 19; dl += `<span class="dl${k ? '' : ' on'}" style="left:${370 + k * 205}px">${ST[j][0]}</span>`; }
+    R += `<div class="dial">${dl}<i class="ndl"></i></div>`;
+    const lv = S.vol;
+    R += `<div class="eq">${Array.from({length: 48}, (_, i) => { const sh = .45 + .55 * Math.exp(-i / 16) + .25 * Math.sin(i / 3.1 + S.n);
+      return `<i style="height:${Math.max(4, 178 * lv * Math.min(1, sh * (.45 + .55 * rnd())))}px"></i>`; }).join('')}</div>`;
+    const on = Math.round(16 * lv);
+    R += `<div class="vol">VOL ${Array.from({length: 16}, (_, i) => `<s class="${i < on ? (i >= 13 ? 'hot' : 'on') : ''}"></s>`).join('')}<span class="mx">${lv >= 1 ? 'MAX' : Math.round(lv * 100) + '%'}</span></div>`;
+    R += `<div class="nx">NEXT ▸ <b>${ST[(idx + 1) % 19][0]}</b> &nbsp;·&nbsp; ◂ PREV ${ST[(idx + 18) % 19][0]}</div>`;
+  }
+}
+add(`<div class="rad${S.mode === 'switch' ? ' sw' : ''}">${R}</div>`);
+if (S.mode === 'switch') add('', 'L flash');
+// toque no rádio (onde o dedo dela chega)
+if (S.mode === 'switch') add(`<svg width="1920" height="1080">${[16, 40, 70, 104].map((r, i) =>
+  `<circle cx="1150" cy="440" r="${r}" fill="none" stroke="#fff" stroke-width="${3 - i * .6}" opacity="${.95 - i * .22}"/>`).join('')}</svg>`, 'L');
+// anotações do storyboard (caneta amarela)
+const Y = '#ffd84a';
+function pill(x, y, t, anchor) {
+  const w = t.length * 12.6 + 34;
+  const x0 = anchor === 'end' ? x - w : anchor === 'mid' ? x - w / 2 : x;
+  return `<g><rect x="${x0}" y="${y - 22}" width="${w}" height="40" rx="20" fill="rgba(10,10,12,.82)" stroke="${Y}" stroke-width="2"/>
+    <text x="${x0 + 17}" y="${y + 7}" class="zl" fill="${Y}">${t}</text></g>`;
+}
+function arcP(cx, cy, r, a0, a1) {
+  const p = a => [cx + r * Math.cos(a * Math.PI / 180), cy + r * Math.sin(a * Math.PI / 180) * .55];
+  const [x0, y0] = p(a0), [x1, y1] = p(a1);
+  return `M${x0},${y0} A${r},${r * .55} 0 0 1 ${x1},${y1}`;
+}
+let A = `<defs><marker id="ah" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+  <path d="M0,0 L10,5 L0,10 z" fill="${Y}"/></marker></defs>`;
+if (!CLEAN) {
+  for (const a of S.ann) {
+    const k = a[0];
+    if (k === 'arc') { const [, cx, cy, r, a0, a1, lb] = a; const mid = (a0 + a1) / 2;
+      A += `<path d="${arcP(cx, cy, r, a0, a1)}" fill="none" stroke="${Y}" stroke-width="4" stroke-dasharray="14 9" marker-start="url(#ah)" marker-end="url(#ah)"/>`;
+      const lx = cx + (r + 26) * Math.cos(mid * Math.PI / 180), ly = cy + (r + 40) * Math.sin(mid * Math.PI / 180) * .55;
+      A += pill(lx, ly + (Math.sin(mid * Math.PI / 180) < 0 ? -18 : 26), lb, 'mid'); }
+    if (k === 'arrow') { const [, x0, y0, x1, y1, lb] = a;
+      A += `<path d="M${x0},${y0} L${x1},${y1}" stroke="${Y}" stroke-width="4" stroke-dasharray="14 9" marker-end="url(#ah)"/>` + pill((x0 + x1) / 2, y0 - 44, lb, 'mid'); }
+    if (k === 'eye') { const [, x0, y0, x1, y1, lb] = a;
+      A += `<path d="M${x0},${y0} Q${(x0 + x1) / 2},${y0 - 120} ${x1},${y1}" fill="none" stroke="${Y}" stroke-width="4" stroke-dasharray="4 10" stroke-linecap="round" marker-end="url(#ah)"/>`
+        + `<circle cx="${x0}" cy="${y0}" r="22" fill="none" stroke="${Y}" stroke-width="3"/>` + pill((x0 + x1) / 2, y0 - 96, lb, 'mid'); }
+    if (k === 'tag') A += `<circle cx="${a[1] - 16}" cy="${a[2]}" r="6" fill="${Y}"/>` + pill(a[1], a[2], a[3]);
+    if (k === 'notes') A += ['♪', '♫', '♪'].map((g, i) => `<text x="${a[1] + i * 54}" y="${a[2] - (i % 2) * 46}" font-size="${56 - i * 8}"
+      fill="${C}" transform="rotate(${-12 + i * 14} ${a[1] + i * 54} ${a[2]})" style="filter:drop-shadow(0 0 10px ${C})">${g}</text>`).join('');
+  }
+  A += pill(960, 1040, `CENA ${S.n} · ${S.title} · ${S.t}`, 'mid');
+}
+if (LAY) {
+  const z = (x, y, w, h, t) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="rgba(255,216,74,.07)" stroke="${Y}" stroke-width="3" stroke-dasharray="16 10"/>` + pill(x + 16, y + 34, t);
+  A += z(110, 112, 990, 968, 'MANDY · DESTAQUE · DO TORSO PRA CIMA') + z(1110, 104, 760, 196, 'FALA DA MANDY (LEGENDA)')
+    + z(1110, 318, 760, 640, 'RÁDIO NEXORA FM') + z(40, 30, 760, 66, 'HUD DO TERMINAL') + z(40, 990, 640, 70, 'LOG DO TERMINAL');
+}
+add(`<svg class="ann" width="1920" height="1080">${A}</svg>`);
+</script>
+</body></html>
