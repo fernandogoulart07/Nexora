@@ -70,6 +70,12 @@ Ficam em `clips/`. Teste de cada uma no terminal: `python3 terminal/clip_prep.py
 | Clipe | Como veio | O que tem | Onde entra |
 |---|---|---|---|
 | `g01_fones_curtindo_dancando.mp4` (11/12) | 12 s, 784×1168, 24 qps, sem som, corpo inteiro, fundo azul-marinho escuro, câmera parada, **com fones** | 0–5 s: parada, olha para baixo sorrindo e depois para a câmera; 6–12 s: dança (balanço, passo para o lado); aos 9 s olha para a direita (para o rádio) | LO-FI (0–5 s), SYNTHWAVE e DEEP HOUSE (dança), olhar para o rádio (9 s). Teste: `terminal/clip_test/` |
+| `g02_metal_original.mp4` (11/12) | 12 s, 784×1168, 24 qps, **com som**, fundo azul-marinho, com fones; a câmera aproxima entre 4 e 6 s (corpo inteiro → cintura para cima) | parada, faz o chifrinho do rock com a mão e bate cabeça sorrindo (a partir de ~6 s) | METAL. Pedido do dono: sem som e mais fluida → `g02_metal_60fps_sem_som.mp4` |
+
+**Mais fluida (pedido do dono):** os clipes vêm a 24 qps; a versão "60fps_sem_som" é interpolada pelo ffmpeg
+(`minterpolate=fps=60:mi_mode=mci:mc_mode=aobmc:me_mode=bidir:me=epzs:vsbmc=1:scd=none`, sem áudio; comparadas 3
+configurações, essa deixa menos defeito no rosto quando o cabelo voa). Na montagem do terminal, a aproximação da câmera
+do g02 é compensada (a Mandy fica do mesmo tamanho).
 
 O que esse primeiro clipe mostrou:
 - O fundo sai limpo com IA (cabelo e fones inclusos), então o fundo azul-marinho serve; não precisa ser preto nem verde.
