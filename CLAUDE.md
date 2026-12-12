@@ -4,7 +4,7 @@
 > Este arquivo é o `CLAUDE.md` do repositório e é lido automaticamente no início de cada sessão.
 > Ele está no `.vercelignore` e não fica público no site.
 > O dono do projeto fala português: responda sempre em português.
-> Última atualização: 11/12/2026 (animações da rádio: tranco de 4 quadros corrigido, loop sem emenda do DEEP HOUSE e TECHNO, Fase D5; antes: terminal da rádio e storyboard do vídeo NEXORA RADIO FM)
+> Última atualização: 12/12/2026 (vídeo v1 da NEXORA RADIO FM com os efeitos sonoros reais do site, Fase D5; antes: tranco de 4 quadros e loop sem emenda das animações da rádio)
 >
 > **DECISÃO DO DONO (01/12/2026): BNB Chain está FORA do projeto.** Não usar BNB/BSC em nada: sem wallets, tokens, cabalas, RPCs ou análises da BNB.
 > **Foco (decisão do dono em 08/12/2026): a NEXORA é multirrede: Robinhood Chain em primeiro, depois Base e Elysium.** A Elysium não é a única rede: o filme de 58 s e o snapshot atual são só o caso da Elysium. Ethereum depois; Solana fica para depois.
@@ -335,6 +335,15 @@ Mandy, onde eu vou criar um perfil para ela e soltar sinais de tokens lá".
     (grava `loop_X.mp4` no enquadramento do terminal e `loop_X_corpo.mp4` com o quadro original). Os pontos do loop são
     achados pela **posição das mãos** (pele sobre o moletom) e pela pose: só a diferença da imagem inteira deixava passar
     mãos em lugares diferentes, e a ponte ficava borrada. **Fusão simples num loop deixa imagem dupla: não usar.**
+  - **Vídeo v1 (12/12/2026, pedido do dono: "faça o vídeo apresentando a rádio; os efeitos sonoros estão muito
+    exagerados, use os efeitos reais do site"):** `w90-radio-fm/video/NEXORA-Radio-FM-v1.mp4` (46,5 s, 1080p60, legendas
+    EN/PT ao lado). Terminal animado `video/fm.html` + camada da Mandy (`clips/edl_video.json`, `montar.py --rgba-seq`),
+    7 estações (NEXORA FM → LO-FI → SYNTHWAVE → DEEP HOUSE → TECHNO → AKU AKU → METAL → NEXORA FM), a Brittney anunciando
+    cada uma na troca. **Efeitos sonoros: só os do site, no volume real** (`video/extract_sfx.py` copia o objeto de efeitos
+    do `index.html`, `video/render_sfx.js` toca na mesma cadeia: `swell` ao ligar, `tick` no botão, `blip` quando ela
+    fala, `rev` ao fechar). Nada de efeito sintetizado nos próximos vídeos. Trocas e abaixamento da música iguais ao site
+    (`nxRSet`; voz: 0,55 → 0,2). Passo a passo no `ROTEIRO.md`. Quando chegarem as animações em que ela fala, entram na
+    vinheta e no encerramento.
   - **Músicas famosas:** o dono perguntou se "Axel F" e "Popcorn" são livres. Não são (Harold Faltermeyer, 1984;
     Gershon Kingsley, 1969, protegida até ~2090). Não copiar; se ele quiser, fazer uma estação **original** no clima do
     synth-pop dos anos 80.

@@ -1,0 +1,47 @@
+{
+ "scene": 5,
+ "text": "Techno!",
+ "settings": {
+  "stability": 0.55,
+  "similarity_boost": 0.8,
+  "style": 0.08,
+  "use_speaker_boost": true,
+  "speed": 1.0
+ },
+ "alignment": {
+  "characters": [
+   "T",
+   "e",
+   "c",
+   "h",
+   "n",
+   "o",
+   "!"
+  ],
+  "character_start_times_seconds": [
+   0.0,
+   0.104,
+   0.174,
+   0.209,
+   0.267,
+   0.348,
+   0.499
+  ],
+  "character_end_times_seconds": [
+   0.104,
+   0.174,
+   0.209,
+   0.267,
+   0.348,
+   0.499,
+   0.557
+  ]
+ },
+ "words": [
+  [
+   "Techno!",
+   0.0,
+   0.557
+  ]
+ ]
+}

@@ -64,6 +64,42 @@ Entre os blocos dá para pôr "vinhetas" de FM (a voz dela dizendo "NEXORA FM" c
 Ideia opcional: fones de ouvido grandes no pescoço dela ("wearing large over-ear headphones around her neck"), para
 reforçar a rádio; só vale se todas as animações vierem com os fones.
 
+## Vídeo v1 (12/12/2026): `video/NEXORA-Radio-FM-v1.mp4` (46,5 s, 1920×1080, 60 qps)
+
+Pedido do dono: "assim que finalizar as animações, faça o vídeo apresentando a rádio; os efeitos sonoros estão ficando
+muito exagerados, use os efeitos sonoros reais do site". Feito com as 5 animações recebidas (g01–g05).
+
+| Tempo | Estação | Mandy | No ar |
+|---|---|---|---|
+| 0:00–0:03,5 | NEXORA FM (vinheta) | g01 quase parada | o terminal liga; "You're tuned in to Nexora FM." |
+| 0:03,5–0:09,5 | LO-FI BEATS | g01 curtindo | "Lo-fi beats." na troca |
+| 0:09,5–0:15,5 | SYNTHWAVE | g01 dançando | "Synthwave!" |
+| 0:15,5–0:21,5 | DEEP HOUSE | g04 | "Deep house!" |
+| 0:21,5–0:27,5 | TECHNO | g05 | "Techno!" |
+| 0:27,5–0:33,5 | AKU AKU BEAT | g03 (máscara) | "Aku Aku Beat!" |
+| 0:33,5–0:39,5 | METAL | g02 (chifrinho) | "Metal!" |
+| 0:39,5–0:46,5 | NEXORA FM | g01 em câmera lenta | "Nexora FM. Nineteen stations, all original, made live in your browser." e o terminal desliga |
+
+- **Som, tudo do site:** as estações são o motor da rádio do site renderizado fora do navegador
+  (`../w80-radio/render_station.js`), e as trocas seguem o `nxRSet`: no clique o volume cai (constante de 0,12 s), 380 ms
+  depois a estação nova recomeça do início (1ª nota 0,46 s depois do clique, no começo do bloco) e o volume sobe
+  (constante de 0,6 s). Quando a Mandy fala, a música abaixa como no site (0,55 → 0,2, −8,8 dB, constante de 0,25 s).
+- **Efeitos: só os reais do site, no volume real.** `video/extract_sfx.py` copia o objeto de efeitos do `index.html`
+  (`video/site_sfx.js`) e `video/render_sfx.js` toca cada um na mesma cadeia do site (master 0,85 → compressor). Entram
+  nos mesmos momentos do site: `swell` ao ligar, `tick` ao passar no botão da estação (quase inaudível, como no site),
+  `blip` quando a resposta com voz começa, `rev` ao fechar. Nenhum efeito sintetizado (os do vídeo anterior saíram).
+- Voz: Brittney (ElevenLabs), como locutora: o nome da estação cobre a sintonia e termina quando a estação nova entra.
+  Mixagem: −14 LUFS, pico ≤ −1,9 dBFS; a voz fica 5 a 9 dB acima da música abaixada.
+- Terminal: `video/fm.html` (versão animada do `terminal/radio.html`): cores trocam na sintonia, visualizador com o
+  espectro da música mixada (`viz.json`), ON AIR e terço inferior com as palavras no tempo da gravação, dial andando,
+  fila, sessão de foco correndo, motivos por estação (sol do synthwave, feixes do house, estrobo do techno no tempo,
+  ondas do aku, faixas de perigo do metal), liga e desliga como um monitor de tubo e cartão NEXORA FM no fim.
+- Refazer: `python3 video/timeline.py` → `node ../w80-radio/render_station.js …` (comandos no `music.py`) →
+  `python3 video/music.py` → `python3 clips/montar.py clips/edl_video.json SAIDA --work PASTA --rgba-seq PASTA_MANDY` →
+  `node video/rec.js video PASTA_MANDY parte.mp4 DE ATÉ` → `video/mux.sh SAIDA.mp4 partes…`. Legendas: `video/srt.py`.
+- **Quando chegarem as animações em que ela fala** (abertura, locutora, tchau) e a de trocar a estação, elas entram na
+  vinheta e no encerramento (hoje o fim é o g01 em câmera lenta) e a voz pode ficar sincronizada com a boca.
+
 ## Animações recebidas (o dono manda aos poucos)
 
 Ficam em `clips/`. Teste de cada uma no terminal: `python3 terminal/clip_prep.py clips/ARQUIVO.mp4 PASTA 1.65 QUADROS…`

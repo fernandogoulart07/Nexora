@@ -1,0 +1,31 @@
+1
+00:00:00,550 --> 00:00:02,585
+Você está ouvindo a Nexora FM.
+
+2
+00:00:02,678 --> 00:00:04,572
+Lo-fi beats.
+
+3
+00:00:09,040 --> 00:00:10,210
+Synthwave!
+
+4
+00:00:15,100 --> 00:00:16,150
+Deep house!
+
+5
+00:00:21,075 --> 00:00:22,175
+Techno!
+
+6
+00:00:26,930 --> 00:00:28,320
+Aku Aku Beat!
+
+7
+00:00:33,085 --> 00:00:34,165
+Metal!
+
+8
+00:00:40,100 --> 00:00:45,320
+Nexora FM. Dezenove estações, todas originais, criadas ao vivo no seu navegador.

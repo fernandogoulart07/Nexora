@@ -1,0 +1,228 @@
+{
+ "fps": 60,
+ "master_fps": 120,
+ "quadro": [
+  1080,
+  1080
+ ],
+ "escala": 1.65,
+ "altura_ref": 1075,
+ "ancora": [
+  540,
+  96
+ ],
+ "fade": [
+  870,
+  1005
+ ],
+ "rampa": 0.25,
+ "fusao_corte": 0.1,
+ "fusao_estacoes": 0.3,
+ "transicao_estacoes": "sintonia",
+ "clips": {
+  "g01": {
+   "video": "g01_fones_curtindo_dancando.mp4",
+   "altura0": 1075,
+   "ref": [
+    390.5,
+    43
+   ]
+  },
+  "g02": {
+   "video": "g02_metal_original.mp4",
+   "altura0": 1063,
+   "ref": [
+    391.0,
+    51
+   ],
+   "zoom": "g02_zoom.json"
+  },
+  "g03": {
+   "video": "g03_aku_original.mp4",
+   "altura0": 1064,
+   "ref": [
+    390.0,
+    52
+   ]
+  },
+  "g04": {
+   "video": "g04_danca_house_original.mp4",
+   "altura0": 1075,
+   "ref": [
+    391.0,
+    43
+   ],
+   "master_fps": 240,
+   "ritmo": "g04_ritmo.json"
+  },
+  "g05": {
+   "video": "g05_danca_palmas_original.mp4",
+   "altura0": 1068,
+   "ref": [
+    387.5,
+    50
+   ],
+   "master_fps": 240,
+   "ritmo": "g05_ritmo.json"
+  }
+ },
+ "_sobre": "Camada da Mandy do vídeo NEXORA RADIO FM (montar.py --rgba-seq): vinheta, as 6 estações (6 s cada, iguais às do edl.json) e o encerramento na NEXORA FM. Mesmo formato do edl.json.",
+ "estacoes": [
+  {
+   "id": "00_vinheta",
+   "nome": "NEXORA FM",
+   "bpm": 66,
+   "cor": "#2445ff",
+   "clip": "g01",
+   "dur": 3.5,
+   "_": "o terminal liga: ela quase parada (início do g01), segue direto para o LO-FI",
+   "trechos": [
+    {
+     "de": 0.0,
+     "ate": 0.3,
+     "vel": 0.0857
+    }
+   ]
+  },
+  {
+   "id": "01_lofi",
+   "nome": "LO-FI BEATS",
+   "bpm": 78,
+   "cor": "#2445ff",
+   "clip": "g01",
+   "dur": 6,
+   "_": "parada curtindo: olha para baixo sorrindo e depois para a câmera; termina quando a dança começa",
+   "trechos": [
+    {
+     "de": 0.3,
+     "ate": 5.95,
+     "vel": 1
+    }
+   ],
+   "emenda": "continua"
+  },
+  {
+   "id": "02_synthwave",
+   "nome": "SYNTHWAVE",
+   "bpm": 100,
+   "cor": "#a63cff",
+   "clip": "g01",
+   "dur": 6,
+   "emenda": "continua",
+   "_": "a dança do g01 (≈111 movimentos/min) a 0,9× = 100 BPM",
+   "trechos": [
+    {
+     "de": 5.95,
+     "ate": 11.35,
+     "vel": 0.9
+    }
+   ]
+  },
+  {
+   "id": "03_house",
+   "nome": "DEEP HOUSE",
+   "bpm": 122,
+   "cor": "#00b4d8",
+   "clip": "g04",
+   "dur": 6,
+   "_": "passos para o lado e groove com as mãos no peito; ela balança a cabeça a 111/min no original (×1,10 = 122 BPM)",
+   "trechos": [
+    {
+     "de": 1.2,
+     "ate": 7.8,
+     "vel": 1.1
+    }
+   ]
+  },
+  {
+   "id": "04_techno",
+   "nome": "TECHNO",
+   "bpm": 128,
+   "cor": "#d9e2ff",
+   "clip": "g05",
+   "dur": 6,
+   "_": "palmas, mãos para cima, pulinho com o joelho e groove; o balanço do groove (≈113/min) a 1,13× = 128 BPM",
+   "trechos": [
+    {
+     "de": 0.3,
+     "ate": 7.08,
+     "vel": 1.13
+    }
+   ]
+  },
+  {
+   "id": "05_aku",
+   "nome": "AKU AKU BEAT",
+   "bpm": 116,
+   "cor": "#14a866",
+   "clip": "g03",
+   "dur": 6,
+   "_": "levanta a máscara, pula atrás dela no ritmo (144/min a 0,806× = 116 BPM), espia sorrindo e volta a cobrir o rosto",
+   "trechos": [
+    {
+     "de": 0.7,
+     "ate": 1.6,
+     "vel": 1.4
+    },
+    {
+     "de": 1.6,
+     "ate": 3.125,
+     "vel": 0.806
+    },
+    {
+     "corte": 1,
+     "de": 4.125,
+     "ate": 6.6,
+     "vel": 1.05
+    },
+    {
+     "de": 6.6,
+     "ate": 8.5,
+     "vel": 1.7
+    }
+   ]
+  },
+  {
+   "id": "06_metal",
+   "nome": "METAL",
+   "bpm": 150,
+   "cor": "#c40f0f",
+   "clip": "g02",
+   "dur": 6,
+   "_": "faz o chifrinho do rock, a aproximação da câmera passa rápido (e é compensada) e ela bate cabeça (144/min a 1,04× = 150 BPM)",
+   "trechos": [
+    {
+     "de": 2.55,
+     "ate": 4.0,
+     "vel": 1.2
+    },
+    {
+     "de": 4.0,
+     "ate": 6.3,
+     "vel": 2.3
+    },
+    {
+     "de": 6.3,
+     "ate": 10.24,
+     "vel": 1.04
+    }
+   ]
+  },
+  {
+   "id": "07_fm",
+   "nome": "NEXORA FM",
+   "bpm": 66,
+   "cor": "#2445ff",
+   "clip": "g01",
+   "dur": 7,
+   "_": "encerramento na NEXORA FM (66 BPM): ela olhando para a câmera, sorrindo, em câmera lenta (até chegar a animação do tchau)",
+   "trechos": [
+    {
+     "de": 2.2,
+     "ate": 5.9,
+     "vel": 0.53
+    }
+   ]
+  }
+ ]
+}

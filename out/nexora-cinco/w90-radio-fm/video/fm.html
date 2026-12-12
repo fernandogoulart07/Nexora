@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<!-- NEXORA RADIO FM · terminal animado do vídeo (v1). Versão com tempo do ../terminal/radio.html (só para o vídeo, não é o site).
+     O rec.js chama setup(tl, viz, pastaDaMandy) e depois R(quadro) para cada quadro (60 qps). Tudo depende só do número do
+     quadro (dá para gravar qualquer trecho de novo). tl.json = timeline.py, viz.json = music.py (espectro da música mixada). -->
+<style>
+@font-face{font-family:BC;font-weight:300;src:url(../../../../assets/bc300.5740e7a6.woff2)}
+@font-face{font-family:BC;font-weight:400;src:url(../../../../assets/bc400.83584c73.woff2)}
+@font-face{font-family:BC;font-weight:500;src:url(../../../../assets/bc500.efb7c42c.woff2)}
+@font-face{font-family:PM;font-weight:300;src:url(../../../../assets/pm300.dc19e575.woff2)}
+@font-face{font-family:PM;font-weight:400;src:url(../../../../assets/pm400.bff159cb.woff2)}
+html,body{margin:0;background:#000;overflow:hidden}
+#st{position:relative;width:1920px;height:1080px;overflow:hidden;font-family:BC;color:#e6ebf7;background:var(--bg)}
+.L{position:absolute;inset:0;pointer-events:none}
+.glow{background:radial-gradient(ellipse 760px 660px at 520px 620px,color-mix(in srgb,var(--g) 36%,transparent),transparent 70%),
+  radial-gradient(ellipse 900px 520px at 1460px 300px,color-mix(in srgb,var(--g) 13%,transparent),transparent 70%)}
+.grid{background-image:linear-gradient(rgba(143,163,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(143,163,255,.05) 1px,transparent 1px);
+  background-size:60px 60px;-webkit-mask-image:radial-gradient(ellipse at 50% 45%,#000 20%,transparent 75%)}
+.scan{background:repeating-linear-gradient(0deg,rgba(255,255,255,.028) 0 1px,transparent 1px 3px)}
+.vig{background:radial-gradient(ellipse at 42% 50%,transparent 50%,rgba(0,0,0,.78))}
+#mimg{position:absolute;left:-20px;top:0;width:1080px;height:1080px;filter:drop-shadow(0 0 46px color-mix(in srgb,var(--g) 38%,transparent))}
+.top{position:absolute;left:48px;right:48px;top:30px;height:66px;display:flex;align-items:center;gap:26px}
+.logo{display:flex;align-items:center;gap:16px}
+.logo .w{font-weight:300;font-size:46px;letter-spacing:.34em;color:#fff;text-shadow:0 0 26px color-mix(in srgb,var(--a) 70%,transparent)}
+.logo .fm{font-weight:500;font-size:24px;letter-spacing:.18em;color:var(--bg);background:var(--a);padding:5px 12px 3px 15px;border-radius:4px;
+  box-shadow:0 0 22px color-mix(in srgb,var(--a) 70%,transparent)}
+.tag{font-family:PM;font-size:12px;letter-spacing:.3em;color:var(--dim);line-height:1.6}
+.tag b{color:var(--b);font-weight:400}
+.sp{flex:1}
+.air{display:flex;align-items:center;gap:12px;font-weight:500;font-size:24px;letter-spacing:.24em;padding:8px 18px 6px;border-radius:6px;
+  border:1px solid rgba(255,70,80,.35);color:rgba(255,120,128,.45);min-width:150px;justify-content:center}
+.air i{width:14px;height:14px;border-radius:50%;background:rgba(255,70,80,.35)}
+.air.on{color:#fff;background:linear-gradient(180deg,#ff3b4e,#c8162b);border-color:#ff7a86;box-shadow:0 0 34px rgba(255,59,78,.75),inset 0 1px 0 rgba(255,255,255,.4)}
+.air.on i{background:#fff;box-shadow:0 0 12px #fff}
+.clock{text-align:right}.clock .h{font-weight:300;font-size:46px;letter-spacing:.06em;color:#fff;line-height:1}
+.clock .d{font-family:PM;font-size:12px;letter-spacing:.26em;color:var(--dim);margin-top:4px}
+.hr{position:absolute;left:48px;right:48px;top:110px;height:1px;background:linear-gradient(90deg,color-mix(in srgb,var(--a) 60%,transparent),rgba(143,163,255,.08) 60%,color-mix(in srgb,var(--a) 40%,transparent))}
+.pn{position:absolute;background:linear-gradient(180deg,rgba(14,18,36,.62),rgba(6,8,18,.62));border:1px solid rgba(143,163,255,.16);border-radius:10px;
+  box-shadow:0 1px 0 rgba(255,255,255,.06) inset,0 18px 50px rgba(0,0,0,.45)}
+.pn:before{content:'';position:absolute;left:18px;right:18px;top:0;height:1px;background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--a) 70%,#fff),transparent);opacity:.6}
+.ph{position:absolute;left:24px;right:24px;top:16px;display:flex;font-family:PM;font-size:12px;letter-spacing:.3em;color:var(--dim)}
+.ph b{color:#fff;font-weight:400}.ph span:last-child{margin-left:auto}
+.np{left:1036px;top:136px;width:836px;height:318px}
+.np .name{position:absolute;left:24px;top:46px;font-weight:300;font-size:104px;letter-spacing:.05em;line-height:1.05;color:#fff;white-space:nowrap}
+.np .set{position:absolute;left:26px;top:166px;font-weight:400;font-size:34px;letter-spacing:.04em;color:var(--b)}
+.np .set small{font-family:PM;font-size:12px;letter-spacing:.3em;color:var(--dim);margin-right:14px;vertical-align:middle}
+.np .pills{position:absolute;left:24px;top:222px;display:flex;gap:10px}
+.pill{font-family:PM;font-size:13px;letter-spacing:.2em;padding:6px 12px 5px;border-radius:20px;border:1px solid color-mix(in srgb,var(--a) 55%,transparent);color:#dfe5ff}
+.pill.k{background:var(--a);color:var(--bg);border-color:var(--a)}
+.np .prog{position:absolute;left:24px;right:24px;bottom:22px;display:flex;align-items:center;gap:14px;font-family:PM;font-size:12px;letter-spacing:.22em;color:var(--dim)}
+.np .bar{flex:1;height:4px;border-radius:2px;background:rgba(143,163,255,.15);position:relative;overflow:hidden}
+.np .bar i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,var(--a),var(--b));box-shadow:0 0 10px var(--a)}
+.disc{position:absolute;right:30px;top:52px}
+.vz{left:1036px;top:470px;width:836px;height:232px;overflow:hidden}
+.vz svg{position:absolute;left:0;top:0}
+.nx{left:1036px;top:718px;width:410px;height:212px;overflow:hidden}
+.nx .it{position:absolute;left:24px;right:24px;display:flex;align-items:center;gap:12px;font-weight:400;font-size:26px;letter-spacing:.06em}
+.nx .it i{width:10px;height:10px;border-radius:50%}
+.nx .it span{margin-left:auto;font-family:PM;font-size:12px;letter-spacing:.2em;color:var(--dim)}
+.nx .grid19{position:absolute;left:24px;right:20px;top:44px;columns:2;column-gap:18px;font-family:PM;font-size:11px;letter-spacing:.1em;line-height:1.44;color:var(--dim)}
+.nx .grid19 div.pl{color:color-mix(in srgb,var(--a) 55%,#fff)}
+.nx .grid19 div.on{color:#fff;text-shadow:0 0 10px var(--a)}
+.wk{left:1462px;top:718px;width:410px;height:212px}
+.wk .ring{position:absolute;left:22px;top:44px}
+.wk .tx{position:absolute;left:182px;top:58px;right:18px}
+.wk .tx .t{font-weight:300;font-size:58px;letter-spacing:.04em;color:#fff;line-height:1}
+.wk .tx .l{font-family:PM;font-size:12px;letter-spacing:.24em;color:var(--dim);margin-top:8px;line-height:1.7}
+.wk .tx .l b{color:var(--b);font-weight:400}
+.lt{position:absolute;left:56px;top:770px;width:930px;padding:18px 26px 20px 30px;box-sizing:border-box;border-radius:10px;
+  background:linear-gradient(90deg,rgba(6,9,20,.88),rgba(6,9,20,.66));border:1px solid rgba(143,163,255,.18)}
+.lt:before{content:'';position:absolute;left:0;top:14px;bottom:14px;width:4px;border-radius:2px;background:var(--a);box-shadow:0 0 14px var(--a)}
+.lt .hd{display:flex;align-items:center;gap:14px;font-family:PM;font-size:12px;letter-spacing:.28em;color:var(--dim)}
+.lt .hd .live{color:#ff5a68}.lt .hd b{color:#fff;font-weight:400}
+.lt .mt{display:flex;gap:3px;align-items:flex-end;height:16px;margin-left:auto}
+.lt .mt i{width:5px;background:var(--a);border-radius:1px}
+.lt .tx{font-weight:300;font-size:38px;line-height:1.18;color:#f2f5ff;margin-top:10px;min-height:45px}
+.lt .tx span{opacity:0}.lt .tx span.v{opacity:1}.lt .tx b{font-weight:400;color:var(--b)}
+.auto{position:absolute;left:56px;top:880px;display:flex;align-items:center;gap:12px;font-family:PM;font-size:13px;letter-spacing:.28em;color:var(--dim);
+  padding:10px 18px;border:1px solid rgba(143,163,255,.18);border-radius:24px;background:rgba(6,9,20,.6)}
+.auto b{color:#fff;font-weight:400}
+.dial{position:absolute;left:48px;right:48px;top:958px;height:86px}
+.dial .tk{position:absolute;left:0;right:0;bottom:0;height:30px;
+  background:repeating-linear-gradient(90deg,rgba(143,163,255,.35) 0 1px,transparent 1px 12px),
+  linear-gradient(0deg,rgba(143,163,255,.25),rgba(143,163,255,.25)) 0 100%/100% 1px no-repeat;-webkit-mask-image:linear-gradient(0deg,#000 40%,transparent)}
+.dial .lb{position:absolute;top:8px;transform:translateX(-50%);font-family:PM;font-size:10.5px;letter-spacing:.08em;color:rgba(141,151,173,.55);white-space:nowrap;text-align:center}
+.dial .lb em{display:block;font-style:normal;font-size:9.5px;opacity:.7}
+.dial .lb.on{color:#fff;font-size:13px;text-shadow:0 0 12px var(--a);top:-4px;background:var(--bg);padding:0 6px;z-index:2}
+.dial .lb.pl{color:color-mix(in srgb,var(--a) 60%,#fff)}
+.dial .nd{position:absolute;top:30px;bottom:0;width:2px;background:var(--b);box-shadow:0 0 16px var(--b)}
+.dial .nd:before{content:'';position:absolute;left:-7px;bottom:-2px;border:8px solid transparent;border-bottom-color:var(--b)}
+.sun{position:absolute;left:0;right:0;bottom:0;height:420px;
+  background:linear-gradient(transparent,color-mix(in srgb,var(--a) 10%,transparent)),
+  repeating-linear-gradient(0deg,color-mix(in srgb,var(--a) 30%,transparent) 0 2px,transparent 2px 46px);
+  -webkit-mask-image:linear-gradient(transparent,#000 60%);transform:perspective(500px) rotateX(58deg);transform-origin:50% 100%}
+.sunv{position:absolute;left:-40%;right:-40%;bottom:0;height:420px;
+  background:repeating-linear-gradient(90deg,color-mix(in srgb,var(--b) 30%,transparent) 0 2px,transparent 2px 120px);
+  -webkit-mask-image:linear-gradient(transparent,#000 70%);transform:perspective(500px) rotateX(62deg);transform-origin:50% 100%}
+.beams{background:linear-gradient(115deg,transparent 30%,color-mix(in srgb,var(--a) 9%,transparent) 38%,transparent 46%),
+  linear-gradient(115deg,transparent 52%,color-mix(in srgb,var(--b) 7%,transparent) 58%,transparent 64%),
+  linear-gradient(65deg,transparent 60%,color-mix(in srgb,var(--a) 7%,transparent) 68%,transparent 75%)}
+.strobe{background:linear-gradient(90deg,rgba(235,240,255,.22),transparent 9%,transparent 91%,rgba(235,240,255,.22)),
+  repeating-linear-gradient(90deg,transparent 0 180px,rgba(200,210,255,.035) 180px 186px)}
+.hazard{position:absolute;left:0;right:0;height:10px;background:repeating-linear-gradient(-45deg,#ff3b3b 0 14px,#111 14px 28px)}
+.grain{background:repeating-linear-gradient(90deg,rgba(255,40,40,.035) 0 1px,transparent 1px 4px)}
+.static{position:absolute;left:0;right:0;height:120px;mix-blend-mode:screen;
+  background:repeating-linear-gradient(0deg,rgba(255,255,255,.5) 0 1px,transparent 1px 3px),repeating-linear-gradient(90deg,rgba(255,255,255,.18) 0 2px,transparent 2px 7px)}
+#pw{position:absolute;left:0;top:0;width:1920px;height:1080px;pointer-events:none;font-family:BC}
+#pw .ln{position:absolute;left:50%;top:50%;height:4px;width:1920px;margin:-2px 0 0 -960px;background:#dfe6ff;border-radius:2px;
+  box-shadow:0 0 30px #8fa3ff,0 0 80px #4f6dff}
+#pw .card{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:16px}
+#pw .card .w{font-weight:300;font-size:64px;letter-spacing:.34em;color:#fff;text-shadow:0 0 30px rgba(79,109,255,.8)}
+#pw .card .fm{font-weight:500;font-size:32px;letter-spacing:.18em;color:#030409;background:#4f6dff;padding:6px 14px 4px 17px;border-radius:5px;box-shadow:0 0 26px rgba(79,109,255,.8)}
+</style></head><body>
+<div id="st"></div>
+<script src="../terminal/scenes.js"></script>
+<script>
+TH.techno = {st: 'TECHNO', bpm: 128, set: 'Night Shift', tags: ['WAREHOUSE', 'ACID', '4 / 4'], a: '#e9eeff', b: '#7f9cff', g: '#8d9bd6', bg: '#040508', m: 'strobe', vz: 'SPECTRUM'};
+const KEYS = ['a', 'b', 'g', 'bg', 'dim'];
+const EXTRA = [{st: 'ORCHESTRAL', a: '#ffd27a'}, {st: 'NY', a: '#c9ced9'}];
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), seg = (t, a, b) => clamp((t - a) / (b - a));
+const ss = k => k * k * (3 - 2 * k), eio = k => k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2, eout = k => 1 - Math.pow(1 - k, 3);
+const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), toHex = c => '#' + c.map(v => Math.round(v).toString(16).padStart(2, '0')).join('');
+const mixc = (x, y, k) => { const A = hex(x), B = hex(y); return toHex(A.map((v, i) => v + (B[i] - v) * k)); };
+const pad = n => String(n).padStart(2, '0'), mmss = s => pad(Math.floor(s / 60)) + ':' + pad(Math.floor(s % 60));
+const hash = (n) => { let x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+let TL, VZ, DIR, B, el = {}, st = document.getElementById('st');
+const add = (h, cls, par = st) => { const d = document.createElement('div'); if (cls) d.className = cls; d.innerHTML = h; par.appendChild(d); return d; };
+const NB = 48, W = 836, H = 232, SVGNS = 'http://www.w3.org/2000/svg';
+
+window.setup = (tl, viz, dir) => {
+  TL = tl; VZ = viz; DIR = dir; B = TL.blocks;
+  VZ.sp = VZ.spec.map(r => Array.from(r, c => (c.charCodeAt(0) - 48) / 74));
+  st.innerHTML = '';
+  el.glow = add('', 'L glow'); add('', 'L grid');
+  el.sun = add('<div class="sun"></div><div class="sunv"></div>', 'L'); el.sunA = el.sun.children[0];
+  el.beams = add('', 'L beams'); el.rip = add('', 'L'); el.strobe = add('', 'L strobe'); el.grain = add('', 'L grain');
+  el.flash = add('', 'L'); el.flash.style.background = '#fff';
+  const im = document.createElement('img'); im.id = 'mimg'; st.appendChild(im); el.m = im;
+  add('', 'L scan'); add('', 'L vig');
+  el.haz = add('<div class="hazard" style="top:0"></div><div class="hazard" style="bottom:0"></div>', 'L');
+  el.top = add(`<div class="top"><div class="logo"><span class="w">NEXORA</span><span class="fm">FM</span></div>
+    <div class="tag">AMBIENT CONNECTION<br><b>MUSIC TO WORK TO</b> · LIVE FROM YOUR BROWSER</div><span class="sp"></span>
+    <div class="air"><i></i><span>MUSIC</span></div><span class="sp"></span>
+    <div class="clock"><div class="h">21<span>:</span>47</div><div class="d">BRT · NO ADS · NO FILES</div></div></div><div class="hr"></div>`, 'L');
+  el.air = el.top.querySelector('.air'); el.airT = el.air.querySelector('span'); el.colon = el.top.querySelector('.clock .h span');
+  // AGORA TOCANDO
+  el.np = add(`<div class="ph"><span class="k1">NOW PLAYING</span><span>CH <b class="ch">01</b> / 19</span></div>
+    <div class="name"></div><div class="set"><small>SET</small><span></span></div><div class="pills"></div>
+    <svg class="disc" width="150" height="150" viewBox="-75 -75 150 150">
+    <circle r="72" fill="#07080d" stroke="rgba(255,255,255,.12)"/>${[64, 57, 50, 43, 36].map(r => `<circle r="${r}" fill="none" stroke="rgba(255,255,255,.07)"/>`).join('')}
+    <path d="M-60,-30 A67,67 0 0 1 -20,-64" stroke="rgba(255,255,255,.25)" stroke-width="3" fill="none"/>
+    <g class="lab"><circle r="27" class="c1"/><circle r="27" fill="none" class="c2" stroke-width="2"/>
+    <text y="-6" text-anchor="middle" font-family="BC" font-weight="500" font-size="10" letter-spacing="2" class="t1">NEXORA</text>
+    <text y="9" text-anchor="middle" font-family="PM" font-size="7" letter-spacing="1.5" class="t2">66 BPM</text></g><circle r="3" fill="#ddd"/></svg>
+    <div class="prog"><span>LIVE</span><div class="bar"><i></i></div><span class="oa">00:00 ON AIR</span></div>`, 'pn np');
+  const q = (s, p = el.np) => p.querySelector(s);
+  Object.assign(el, {k1: q('.k1'), ch: q('.ch'), name: q('.name'), set: q('.set span'), pills: q('.pills'), lab: q('.lab'), c1: q('.c1'), c2: q('.c2'),
+    t1: q('.t1'), t2: q('.t2'), bar: q('.bar i'), oa: q('.oa')});
+  // VISUALIZADOR
+  el.vz = add(`<div class="ph"><span class="k1">SPECTRUM</span><span class="k2"></span></div>`, 'pn vz');
+  const svg = document.createElementNS(SVGNS, 'svg'); svg.setAttribute('width', W); svg.setAttribute('height', H);
+  svg.innerHTML = `<defs><linearGradient id="bg2" x1="0" y1="1" x2="0" y2="0"><stop offset="0" class="s1"/><stop offset="1" class="s2"/></linearGradient>
+    <linearGradient id="sg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="s2"/><stop offset="1" class="s1"/></linearGradient>
+    <clipPath id="sc"><rect x="0" y="0" width="${W}" height="150"/></clipPath></defs>
+    <g class="sung" clip-path="url(#sc)"><circle cx="${W / 2}" cy="150" r="96" fill="url(#sg)"/>${[100, 114, 126, 136, 144].map((y, i) =>
+    `<rect x="0" y="${y}" width="${W}" height="${3 + i * 1.6}" class="cut"/>`).join('')}</g><g class="bars"></g><path class="wave" fill="none" stroke="#fff" stroke-width="2" opacity=".55"/>`;
+  el.vz.appendChild(svg); el.svg = svg; el.vk1 = el.vz.querySelector('.k1'); el.vk2 = el.vz.querySelector('.k2');
+  const bars = svg.querySelector('.bars'), bw = (W - 48) / NB; el.bars = []; el.refl = [];
+  for (let i = 0; i < NB; i++) {
+    const r = document.createElementNS(SVGNS, 'rect'); r.setAttribute('x', 24 + i * bw); r.setAttribute('width', bw - 3); r.setAttribute('rx', 1.5);
+    r.setAttribute('fill', 'url(#bg2)'); r.setAttribute('opacity', '.92'); bars.appendChild(r); el.bars.push(r);
+    const f = document.createElementNS(SVGNS, 'rect'); f.setAttribute('x', 24 + i * bw); f.setAttribute('y', H - 34); f.setAttribute('width', bw - 3); f.setAttribute('rx', 1.5);
+    f.setAttribute('opacity', '.18'); bars.appendChild(f); el.refl.push(f);
+  }
+  el.sung = svg.querySelector('.sung'); el.wave = svg.querySelector('.wave');
+  // A SEGUIR / TODAS AS ESTAÇÕES
+  el.nx = add('', 'pn nx');
+  el.q = add(`<div class="ph"><span>UP NEXT</span><span>QUEUE</span></div>` + [0, 1, 2].map(i => `<div class="it" style="top:${54 + i * 50}px;opacity:${1 - i * .22}"><i></i><em style="font-style:normal"></em><span>${['NEXT', 'LATER', 'LATER'][i]}</span></div>`).join(''), 'L', el.nx);
+  el.all = add(`<div class="ph"><span>ALL STATIONS</span><span><b>19</b> ORIGINAL</span></div><div class="grid19">${ST.map((x, i) =>
+    `<div>${pad(i + 1)} ${x[0]}</div>`).join('')}</div>`, 'L', el.nx);
+  el.allIt = [...el.all.querySelectorAll('.grid19 div')];
+  // MODO TRABALHO
+  const R0 = 64; el.CIRC = 2 * Math.PI * R0;
+  el.wk = add(`<div class="ph"><span>WORK MODE</span><span><b>ON</b></span></div>
+    <svg class="ring" width="150" height="150" viewBox="-75 -75 150 150"><circle r="${R0}" fill="none" stroke="rgba(143,163,255,.14)" stroke-width="7"/>
+    <circle r="${R0}" fill="none" class="rg" stroke-width="7" stroke-linecap="round" transform="rotate(-90)"/>
+    <text y="8" text-anchor="middle" font-family="PM" font-size="13" letter-spacing="2" fill="#8d97ad">FOCUS</text></svg>
+    <div class="tx"><div class="t">25:00</div><div class="l">FOCUS SESSION <b>2 / 4</b><br>KEEP IT ON<br>WHILE YOU WORK</div></div>`, 'pn wk');
+  el.rg = el.wk.querySelector('.rg'); el.tm = el.wk.querySelector('.tx .t');
+  // fala no ar / AUTO DJ
+  el.lt = add(`<div class="hd"><span class="live">● MIC LIVE</span><b>MANDY</b> · HOST<span class="mt">${'<i></i>'.repeat(14)}</span></div><div class="tx"></div>`, 'lt');
+  el.mt = [...el.lt.querySelectorAll('.mt i')]; el.ltx = el.lt.querySelector('.tx');
+  el.auto = add('<span class="nt">♪</span> AUTO DJ · <b></b> · ENJOY THE MUSIC', 'auto'); el.autoN = el.auto.querySelector('b'); el.autoNt = el.auto.querySelector('.nt');
+  // dial FM
+  let dl = '<div class="tk"></div>'; const W2 = 1824; el.dx = i => 30 + i * (W2 - 60) / 18;
+  ST.forEach((x, i) => { dl += `<div class="lb" style="left:${el.dx(i)}px">${x[0]}<em>${pad(i + 1)}</em></div>`; });
+  dl += '<i class="nd"></i>'; el.dial = add(dl, 'dial'); el.lbs = [...el.dial.querySelectorAll('.lb')]; el.nd = el.dial.querySelector('.nd');
+  // troca: estática; liga/desliga
+  el.stat = add('<div class="static"></div><div class="static" style="height:60px"></div><div class="static" style="height:26px"></div>', 'L'); el.stats = [...el.stat.children];
+  el.pw = add('<div class="ln"></div><div class="card"><span class="w">NEXORA</span><span class="fm">FM</span></div>', ''); el.pw.id = 'pw';
+  el.pwl = el.pw.querySelector('.ln'); el.pwc = el.pw.querySelector('.card');
+  // falas no terço inferior: palavras com o tempo da gravação; nomes das estações em destaque
+  const HL = /^(Nexora|FM\.?|Lo-fi|Synthwave!?|Deep|house!?|Techno!?|Aku|Beat!?|Metal!?)$/;
+  el.vo = Object.entries(TL.VO).map(([n, v]) => ({n: +n, t0: v.t0, t1: v.t1, words: v.words,
+    html: v.words.map(w => `<span>${HL.test(w[0]) ? '<b>' + w[0] + '</b>' : w[0]}</span>`).join(' ')}));
+  el.curVo = -1; el.last = {};
+  return {blocks: B.length, frames: TL.frames};
+};
+
+const blockAt = t => { let i = 0; for (let k = 0; k < B.length; k++) if (B[k].t0 <= t + 1e-6) i = k; return i; };
+const idxST = name => ST.findIndex(x => x[0] === name);
+const setv = (k, v) => { if (el.last[k] !== v) { el.last[k] = v; st.style.setProperty(k, v); } };
+const txt = (e, s) => { if (e.__t !== s) { e.__t = s; e.textContent = s; } };
+const hold = (arr, f, d) => { let m = 0; for (let k = 0; k < 8 && f - k >= 0; k++) m = Math.max(m, (arr[f - k] || 0) * Math.pow(d, k)); return m; };
+
+window.R = async f => {
+  const t = f / TL.fps, bi = blockAt(t), b = B[bi];
+  // tema: muda na sintonia (do clique até o início do bloco), com as cores misturadas
+  let ti = 0; for (let k = 1; k < B.length; k++) if (t >= B[k].t0 - TL.start) ti = k;
+  const kc = ti === 0 ? 1 : ss(seg(t, B[ti].t0 - TL.start + .12, B[ti].t0 + .12));
+  const T0 = TH[B[Math.max(0, ti - 1)].tema], T1 = TH[B[ti].tema];
+  for (const k of KEYS) setv('--' + k, mixc(T0[k] || '#8d97ad', T1[k] || '#8d97ad', kc));
+  const wgt = m => (T0.m === m ? 1 - kc : 0) + (T1.m === m ? kc : 0);
+  const Tn = TH[b.tema], beatLen = 60 / b.bpm, beat = Math.max(0, t - b.t0) / beatLen, fr = beat % 1;
+  const kick = hold(VZ.kick, f, .78), lev = VZ.lev[f] || 0;
+  // sintonia: janela do clique ao começo do bloco (+ cauda)
+  let tun = 0, tk = -1, tClick = 0;
+  for (let k = 1; k < B.length; k++) { const c = B[k].t0 - TL.start; if (t >= c - .02 && t < B[k].t0 + .3) { tk = k; tClick = c; tun = Math.sin(Math.PI * seg(t, c, B[k].t0 + .3)); } }
+  // fundo
+  el.glow.style.opacity = (.78 + .22 * kick).toFixed(3);
+  el.sun.style.opacity = wgt('sun').toFixed(3); el.sunA.style.backgroundPosition = `0 0, 0 ${(t * 46 * 1.2) % 46}px`;
+  el.beams.style.opacity = wgt('beams').toFixed(3); el.beams.style.transform = `translateX(${Math.sin(t * .9) * 60}px)`;
+  const wr = wgt('ripples'); el.rip.style.opacity = wr.toFixed(3);
+  if (wr > 0) { const r0 = (fr * 48).toFixed(1); el.rip.style.background = `repeating-radial-gradient(circle at 520px 1100px,transparent 0 ${r0}px,color-mix(in srgb,var(--a) ${(6 + 8 * (1 - fr)).toFixed(1)}%,transparent) ${r0}px ${(+r0 + 2.5).toFixed(1)}px,transparent ${(+r0 + 2.5).toFixed(1)}px 48px)`; }
+  const wsb = wgt('strobe'), fl = Math.exp(-fr * 7); el.strobe.style.opacity = (wsb * (.35 + .65 * fl)).toFixed(3);
+  el.flash.style.opacity = (wsb * (Math.floor(beat) % 4 === 0 ? .045 : .015) * fl).toFixed(3);
+  const wh = wgt('hazard'); el.grain.style.opacity = wh.toFixed(3); el.haz.style.opacity = (wh * (.55 + .35 * kick)).toFixed(3);
+  // Mandy (camada RGBA do montar.py --rgba-seq)
+  const src = DIR + '/' + String(Math.min(f, TL.frames - 1)).padStart(5, '0') + '.webp';
+  if (el.m.__s !== src) { el.m.__s = src; el.m.src = src; await el.m.decode().catch(() => 0); }
+  // ligar (0–1,4 s): linha de tubo, abre na vertical e os painéis entram em sequência
+  const on = seg(t, .18, .55), mIn = ss(seg(t, .35, 1.1));
+  el.m.style.opacity = mIn.toFixed(3);
+  const panels = [[el.top, .45], [el.np, .6], [el.vz, .72], [el.nx, .84], [el.wk, .94], [el.dial, 1.04], [el.auto, .6]];
+  for (const [e, a] of panels) { const k = eout(seg(t, a, a + .4)); e.style.opacity = k.toFixed(3); e.style.transform = k < 1 ? `translateY(${((1 - k) * 14).toFixed(1)}px)` : ''; }
+  // desligar (no "rev" do site): fecha na vertical até virar linha, a linha encolhe e some; cartão NEXORA FM
+  const c0 = TL.end.close, off1 = eio(seg(t, c0, c0 + .32)), off2 = eio(seg(t, c0 + .3, c0 + .46));
+  let clipK = t < 1 ? eout(on) : 1 - off1;
+  st.style.clipPath = clipK < 1 ? `inset(${((1 - clipK) * 50).toFixed(2)}% ${(off2 * 50).toFixed(2)}% ${((1 - clipK) * 50).toFixed(2)}% ${(off2 * 50).toFixed(2)}%)` : '';
+  let lnA = 0, lnW = 1;
+  if (t < 1) { lnA = Math.max(0, seg(t, 0, .18) - seg(t, .4, .62)); lnW = eout(seg(t, 0, .2)); }
+  else if (t >= c0) { lnA = seg(t, c0 + .2, c0 + .32) * (1 - seg(t, c0 + .46, c0 + .62)); lnW = 1 - off2 * .995; }
+  el.pw.style.background = (t < .2 || t > c0 + .3) ? '#000' : 'transparent';
+  el.pwl.style.opacity = lnA.toFixed(3); el.pwl.style.transform = `scaleX(${lnW.toFixed(4)})`;
+  const ca = seg(t, c0 + .62, c0 + .95) * (1 - seg(t, TL.duration - .4, TL.duration - .08));
+  el.pwc.style.opacity = ca.toFixed(3); el.pwc.style.transform = `scale(${(.97 + .03 * ca).toFixed(4)})`;
+  if (t < .2 || t > c0 + .3) st.style.visibility = (t > c0 + .3) ? 'hidden' : 'visible'; else st.style.visibility = 'visible';
+  if (st.style.visibility === 'hidden') { document.body.appendChild(el.pw); } else if (el.pw.parentNode !== st) st.appendChild(el.pw);
+  // fala: ON AIR, terço inferior com as palavras no tempo da gravação
+  const vo = el.vo.find(v => t >= v.t0 - .12 && t < v.t1 + .9);
+  const speaking = el.vo.some(v => t >= v.t0 - .1 && t < v.t1 + .25);
+  el.air.classList.toggle('on', speaking); txt(el.airT, speaking ? 'ON AIR' : 'MUSIC');
+  el.colon.style.opacity = (t % 1) < .5 ? 1 : .25;
+  if (vo) {
+    if (el.curVo !== vo.n) { el.curVo = vo.n; el.ltx.innerHTML = vo.html; el.ltw = [...el.ltx.querySelectorAll('span')]; }
+    vo.words.forEach((w, i) => el.ltw[i].classList.toggle('v', t >= w[1] - .06));
+    const a = ss(seg(t, vo.t0 - .12, vo.t0 + .08)) * (1 - ss(seg(t, vo.t1 + .6, vo.t1 + .9)));
+    el.lt.style.opacity = a.toFixed(3); el.lt.style.transform = `translateX(${((1 - a) * -24).toFixed(1)}px)`; el.lt.style.display = '';
+    el.auto.style.opacity = ((1 - a) * eout(seg(t, .6, 1))).toFixed(3);
+  } else { el.lt.style.display = 'none'; el.auto.style.opacity = eout(seg(t, .6, 1)).toFixed(3); }
+  const vz = VZ.voz[f] || 0;
+  el.mt.forEach((m, i) => { const h = 3 + 13 * clamp(vz * (.55 + .45 * Math.abs(Math.sin(i * 1.7 + f * .37)))); m.style.height = h.toFixed(1) + 'px'; m.style.opacity = i < 3 + vz * 11 ? 1 : .3; });
+  txt(el.autoN, b.nome); el.autoNt.style.color = 'var(--a)';
+  // AGORA TOCANDO
+  const ci = idxST(b.nome);
+  txt(el.k1, tun > .05 && t < B[tk].t0 ? 'TUNING ▸' : 'NOW PLAYING'); txt(el.ch, pad(ci + 1));
+  txt(el.name, b.nome); txt(el.set, '“' + Tn.set + '”');
+  const pk = Tn.bpm + Tn.tags.join(); if (el.pills.__k !== pk) { el.pills.__k = pk; el.pills.innerHTML = `<span class="pill k">${Tn.bpm} BPM</span>` + Tn.tags.map(x => `<span class="pill">${x}</span>`).join(''); }
+  const g0 = bi > 0 ? seg(t, b.t0 - .1, b.t0 + .38) : 1, split = bi > 0 && g0 < 1 ? (1 - g0) * 14 * (1 + .4 * Math.sin(f * 2.1)) : 0;
+  el.name.style.textShadow = split > .3 ? `${-split.toFixed(1)}px 0 rgba(255,0,90,.85),${split.toFixed(1)}px 0 rgba(0,225,255,.85),0 0 30px var(--a)`
+    : `0 0 ${(30 + 16 * kick).toFixed(0)}px color-mix(in srgb,var(--a) 80%,transparent),0 0 2px #fff`;
+  el.name.style.transform = split > .3 ? `translateX(${((hash(f) - .5) * split * 1.2).toFixed(1)}px)` : '';
+  el.name.style.opacity = tun > .05 && t < (tk > 0 ? B[tk].t0 : 0) ? (.55 + .45 * hash(f * 3)).toFixed(2) : 1;
+  el.lab.setAttribute('transform', `rotate(${(t * 150 % 360).toFixed(1)})`);
+  el.c1.setAttribute('fill', st.style.getPropertyValue('--a')); el.c2.setAttribute('stroke', st.style.getPropertyValue('--b'));
+  el.t1.setAttribute('fill', st.style.getPropertyValue('--bg')); el.t2.setAttribute('fill', st.style.getPropertyValue('--bg')); txt(el.t2, Tn.bpm + ' BPM');
+  const el0 = Math.max(0, t - b.t0); el.bar.style.width = (seg(t, b.t0, b.t1) * 100).toFixed(2) + '%'; txt(el.oa, mmss(el0) + ' ON AIR');
+  // visualizador: espectro da música mixada (com o abaixamento da voz e as trocas de verdade)
+  txt(el.vk1, Tn.vz || 'SPECTRUM'); el.vk2.innerHTML = speaking ? 'MUSIC −9 dB · MIC OPEN' : 'MUSIC · <b>VOL MAX</b>';
+  el.svg.querySelectorAll('.s1').forEach(s => s.setAttribute('stop-color', st.style.getPropertyValue('--a')));
+  el.svg.querySelectorAll('.s2').forEach(s => s.setAttribute('stop-color', st.style.getPropertyValue('--b')));
+  el.svg.querySelectorAll('.cut').forEach(s => s.setAttribute('fill', st.style.getPropertyValue('--bg')));
+  el.sung.setAttribute('opacity', (.85 * wgt('sun')).toFixed(3));
+  for (let i = 0; i < NB; i++) {
+    let m = 0; for (let k = 0; k < 7 && f - k >= 0; k++) m = Math.max(m, VZ.sp[f - k][i] * Math.pow(.84, k));
+    const h = Math.max(4, 150 * m);
+    el.bars[i].setAttribute('y', (H - 40 - h).toFixed(1)); el.bars[i].setAttribute('height', h.toFixed(1));
+    el.refl[i].setAttribute('height', (h * .18).toFixed(1)); el.refl[i].setAttribute('fill', st.style.getPropertyValue('--a'));
+  }
+  let path = 'M24,' + (H - 110), amp = 6 + 34 * lev;
+  for (let x = 24; x <= W - 24; x += 6) {
+    const u = x / W * Math.PI * 2;
+    const yh = (hash(x * .37 + f * 1.3) - .5) * 70 * lev, ys = Math.sin(u * 3 + t * 2.2) * amp * .8 + Math.sin(u * 11 - t * 5.1) * amp * .3;
+    path += ` L${x},${(H - 110 + ys * (1 - wh) + yh * wh).toFixed(1)}`;
+  }
+  el.wave.setAttribute('d', path); el.wave.style.filter = `drop-shadow(0 0 6px ${st.style.getPropertyValue('--a')})`;
+  const shk = wh * kick * 2.4; el.vz.style.transform = shk > .2 ? `translate(${((hash(f) - .5) * shk).toFixed(1)}px,${((hash(f + 9) - .5) * shk).toFixed(1)}px)` : '';
+  // fila / todas as estações (encerramento)
+  const fin = b.id === '07_fm';
+  el.q.style.display = fin ? 'none' : ''; el.all.style.display = fin ? '' : 'none';
+  const played = new Set(B.filter(x => x.t0 <= t + 1e-6).map(x => x.nome));
+  if (!fin) {
+    // as próximas do vídeo; depois da última, outras estações da rádio (ORCHESTRAL, NY)
+    const nxt = B.slice(bi + 1).filter((x, i, a) => a.findIndex(y => y.nome === x.nome) === i).map(x => TH[x.tema]).concat(EXTRA).slice(0, 3);
+    el.q.querySelectorAll('.it').forEach((it, i) => { const TT = nxt[i]; it.querySelector('i').style.cssText = `background:${TT.a};box-shadow:0 0 10px ${TT.a}`; txt(it.querySelector('em'), TT.st); });
+  } else {
+    const w19 = TL.VO['8'].words.find(w => /^Nineteen/.test(w[0]));
+    el.allIt.forEach((d, i) => {
+      const lit = w19 && t >= w19[1] + i * .045;
+      d.className = ST[i][0] === b.nome ? 'on' : (played.has(ST[i][0]) ? 'pl' : '');
+      d.style.color = lit && d.className === '' ? '#dfe5ff' : ''; d.style.textShadow = lit && d.className === '' ? '0 0 8px var(--a)' : '';
+    });
+  }
+  // modo trabalho: sessão de foco correndo de verdade
+  const left = 25 * 60 - t; txt(el.tm, mmss(left)); el.rg.setAttribute('stroke', st.style.getPropertyValue('--a'));
+  el.rg.setAttribute('stroke-dasharray', `${(el.CIRC * (.02 + t / 1500)).toFixed(2)} ${el.CIRC.toFixed(2)}`);
+  // dial: agulha corre da estação anterior para a nova durante a sintonia
+  let nx = el.dx(ci);
+  if (tk > 0 && t < B[tk].t0) { const a = idxST(B[tk - 1].nome), z = idxST(B[tk].nome); nx = el.dx(a) + (el.dx(z) - el.dx(a)) * eio(seg(t, tClick, B[tk].t0)); }
+  el.nd.style.left = nx.toFixed(1) + 'px';
+  el.lbs.forEach((l, i) => { l.className = 'lb' + (i === ci ? ' on' : '') + (i !== ci && played.has(ST[i][0]) ? ' pl' : ''); });
+  // estática da sintonia
+  el.stats.forEach((s, i) => { s.style.opacity = (tun * [.55, .38, .5][i] * (.6 + .4 * hash(f * 7 + i))).toFixed(3); s.style.top = (120 + hash(f * 13 + i * 5) * 800).toFixed(0) + 'px'; });
+  return {t, bi, tun, speaking};
+};
+</script>
+</body></html>

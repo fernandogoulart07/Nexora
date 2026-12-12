@@ -1,0 +1,44 @@
+{
+ "scene": 7,
+ "text": "Metal!",
+ "settings": {
+  "stability": 0.55,
+  "similarity_boost": 0.8,
+  "style": 0.08,
+  "use_speaker_boost": true,
+  "speed": 1.0
+ },
+ "alignment": {
+  "characters": [
+   "M",
+   "e",
+   "t",
+   "a",
+   "l",
+   "!"
+  ],
+  "character_start_times_seconds": [
+   0.0,
+   0.104,
+   0.221,
+   0.302,
+   0.418,
+   0.511
+  ],
+  "character_end_times_seconds": [
+   0.104,
+   0.221,
+   0.302,
+   0.418,
+   0.511,
+   0.65
+  ]
+ },
+ "words": [
+  [
+   "Metal!",
+   0.0,
+   0.65
+  ]
+ ]
+}

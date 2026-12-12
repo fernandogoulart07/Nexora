@@ -32,6 +32,7 @@ ap.add_argument('--so', default=''); ap.add_argument('--rgba', action='store_tru
 ap.add_argument('--sem-sequencia', action='store_true')
 ap.add_argument('--plano', action='store_true', help='só mostra os tempos de cada estação')
 ap.add_argument('--so-masters', action='store_true', help='só gera os masters que faltam')
+ap.add_argument('--rgba-seq', default='', help='grava a sequência inteira com transparência (PASTA/NNNNN.webp), para o vídeo do terminal')
 A = ap.parse_args()
 BASE = os.path.dirname(os.path.abspath(A.edl))
 cfg = json.load(open(A.edl)); os.makedirs(A.out, exist_ok=True); os.makedirs(A.work, exist_ok=True)
@@ -358,6 +359,60 @@ for lp in LOOPS:
         for w, t in comps: need[lp['clip']].add(idx_of(lp['clip'], t))
 for c in CLIPS:
     if need[c]: extract(c, need[c]); print('quadros', c, len(need[c]), flush=True)
+
+def figure_rgba(c, comps):
+    """Mandy com transparência (pré-multiplicada, float H×W×4) de um quadro com 1 ou 2 componentes (fusão de corte)."""
+    acc = None
+    for w, t in comps:
+        a = np.asarray(figure(c, t), np.float32); a[..., :3] *= a[..., 3:4] / 255
+        acc = a * w if acc is None else acc + a * w
+    return acc
+
+
+def sintonia_rgba(a, b, w, seed):
+    """O mesmo glitch de sintonia, na camada com transparência (pré-multiplicada): as faixas e as cores separadas levam
+    o alfa junto, as linhas e o chuvisco só mexem na cor."""
+    base = a if w < .5 else b; I = (1 - abs(w - .5) * 2) ** 1.5; rng = np.random.default_rng(seed); out = base.copy()
+    y = 0
+    while y < H:
+        hh = int(rng.integers(8, 70)); dx = int(rng.normal(0, 55 * I))
+        if rng.random() < .55 * I + .1: out[y:y + hh] = np.roll(base[y:y + hh], dx, axis=1)
+        y += hh
+    d = int(16 * I)
+    if d:
+        r0, b0, al = np.roll(out[..., 0], d, axis=1), np.roll(out[..., 2], -d, axis=1), out[..., 3]
+        out[..., 3] = np.maximum.reduce([al, np.roll(al, d, axis=1), np.roll(al, -d, axis=1)]); out[..., 0], out[..., 2] = r0, b0
+    out[::2, :, :3] *= 1 - .28 * I
+    m = out[..., 3:4] / 255
+    out[..., :3] += rng.normal(0, 14 * I, out.shape[:2])[..., None] * m
+    out[..., :3] *= 1 + .18 * I * (abs(w - .5) < .06)
+    out[..., :3] = np.minimum(out[..., :3], out[..., 3:4])
+    return np.clip(out, 0, 255)
+
+
+def save_rgba(arr, path):
+    a = arr[..., 3:4]; rgb = np.where(a > .5, arr[..., :3] * 255 / np.maximum(a, 1e-3), 0)
+    Image.fromarray(np.concatenate([np.clip(rgb, 0, 255), a], 2).astype(np.uint8), 'RGBA').save(path, 'WEBP', quality=90, method=3)
+
+
+if A.rgba_seq:
+    os.makedirs(A.rgba_seq, exist_ok=True); pending = []; k_out = 0; marks = []
+    for sid in order:
+        fr, ea, eb = plans[sid]; st = ST[sid]; n = len(fr) - ea - eb; tail = []; marks.append((sid, k_out))
+        for j, comps in enumerate(fr):
+            core = ea <= j < ea + n
+            if not core and not (ea and j < ea + h) and not (j >= ea + n): continue
+            img = figure_rgba(st['clip'], comps)
+            if ea and j < ea + h:
+                w = (j + .5) / (2 * h); out = sintonia_rgba(pending[j], img, w, order.index(sid) * 1000 + j)
+            elif core and eb and j - ea >= n - h: tail.append(img); continue
+            elif core: out = img
+            else: tail.append(img); continue
+            save_rgba(out, os.path.join(A.rgba_seq, f'{k_out:05d}.webp')); k_out += 1
+            if k_out % 120 == 0: print('rgba', k_out, flush=True)
+        pending = tail
+    json.dump({'fps': FPS, 'quadros': k_out, 'estacoes': marks}, open(os.path.join(A.rgba_seq, 'info.json'), 'w'))
+    print('ok rgba-seq', k_out, 'quadros', flush=True); sys.exit()
 
 # estações (e a sequência ao mesmo tempo: só as pontas ficam na memória para a fusão entre estações)
 seq = encoder(os.path.join(A.out, 'sequencia.mp4')) if do_seq else None

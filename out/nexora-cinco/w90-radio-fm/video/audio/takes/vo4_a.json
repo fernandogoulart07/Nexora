@@ -1,0 +1,64 @@
+{
+ "scene": 4,
+ "text": "Deep house!",
+ "settings": {
+  "stability": 0.55,
+  "similarity_boost": 0.8,
+  "style": 0.08,
+  "use_speaker_boost": true,
+  "speed": 1.0
+ },
+ "alignment": {
+  "characters": [
+   "D",
+   "e",
+   "e",
+   "p",
+   " ",
+   "h",
+   "o",
+   "u",
+   "s",
+   "e",
+   "!"
+  ],
+  "character_start_times_seconds": [
+   0.0,
+   0.093,
+   0.151,
+   0.209,
+   0.244,
+   0.29,
+   0.325,
+   0.395,
+   0.453,
+   0.511,
+   0.546
+  ],
+  "character_end_times_seconds": [
+   0.093,
+   0.151,
+   0.209,
+   0.244,
+   0.29,
+   0.325,
+   0.395,
+   0.453,
+   0.511,
+   0.546,
+   0.604
+  ]
+ },
+ "words": [
+  [
+   "Deep",
+   0.0,
+   0.244
+  ],
+  [
+   "house!",
+   0.29,
+   0.604
+  ]
+ ]
+}

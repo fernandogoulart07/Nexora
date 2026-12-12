@@ -1,0 +1,67 @@
+{
+ "scene": 2,
+ "text": "Lo-fi beats.",
+ "settings": {
+  "stability": 0.55,
+  "similarity_boost": 0.8,
+  "style": 0.08,
+  "use_speaker_boost": true,
+  "speed": 1.0
+ },
+ "alignment": {
+  "characters": [
+   "L",
+   "o",
+   "-",
+   "f",
+   "i",
+   " ",
+   "b",
+   "e",
+   "a",
+   "t",
+   "s",
+   "."
+  ],
+  "character_start_times_seconds": [
+   0.0,
+   0.128,
+   0.197,
+   0.267,
+   0.313,
+   0.441,
+   0.511,
+   0.557,
+   0.627,
+   0.708,
+   0.766,
+   0.882
+  ],
+  "character_end_times_seconds": [
+   0.128,
+   0.197,
+   0.267,
+   0.313,
+   0.441,
+   0.511,
+   0.557,
+   0.627,
+   0.708,
+   0.766,
+   0.882,
+   1.393
+  ]
+ },
+ "words": [
+  [
+   "Lo-fi",
+   0.0,
+   0.441
+  ],
+  [
+   "beats.",
+   0.511,
+   1.393
+  ]
+ ]
+}
