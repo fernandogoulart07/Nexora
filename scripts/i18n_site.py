@@ -66,6 +66,11 @@ def load_lang(code):
     d = {}
     for k, v in list(mod.SAY.items()) + list(mod.UI.items()):
         d[' '.join(k.split()) if not k.startswith('@') else k] = v
+    if code == 'pt':                       # frases da rádio (NEXORA FM e a Mandy na página a cada troca de estação)
+        sys.path.insert(0, os.path.join(ROOT, 'scripts'))
+        import radio_fm_lines
+        for en, pt in radio_fm_lines.pairs():
+            d.setdefault(' '.join(en.split()), pt)
     rx = [[p, re.sub(r'\\(\d)', r'$\1', r)] for p, r in mod.RE]
     return {'d': d, 're': rx, 'w': getattr(mod, 'WORDS', {})}
 
@@ -94,7 +99,8 @@ def apply(html: str) -> str:
     voices = {}
     if os.path.exists(vman):
         for code, e in json.load(open(vman)).items():
-            voices[code] = {k: p for k, p in e['files'].items() if os.path.exists(os.path.join(ROOT, p))}
+            fm = {k: p for k, p in e.get('fm', {}).items()}   # falas da rádio também tocam na página
+            voices[code] = {k: p for k, p in {**fm, **e['files']}.items() if os.path.exists(os.path.join(ROOT, p))}
 
     def once(old, new):
         nonlocal html

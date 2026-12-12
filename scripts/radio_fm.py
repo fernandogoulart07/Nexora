@@ -252,6 +252,17 @@ html.fm-on,.fm-on body{overflow:hidden}
  #nxfm .nx .lb2{font-size:16px;padding:5px 6px}
  #nxfm .dl{padding:10px 0 max(16px,env(safe-area-inset-bottom))}#nxfm .dh{padding:0 14px}#nxfm .tr{min-width:1180px;margin:0 20px}
 }
+/* a Mandy dança na página a cada troca de estação (radio_page.js) */
+.rdc{position:absolute;pointer-events:none;opacity:0;transition:opacity .28s ease;z-index:4}
+.rd-on .rdc{opacity:1}
+#mandy .rdc{left:50%;bottom:8%;height:100%;width:auto;aspect-ratio:4/5;transform:translateX(-50%);-webkit-mask:linear-gradient(to top,transparent,#000 14%);mask:linear-gradient(to top,transparent,#000 14%)}
+#mandy picture img,#mandy img.sil,#mandy .mvc,#mandy .refl{transition:opacity .28s ease}
+#mandy.rd-on picture img,#mandy.rd-on img.sil,#mandy.rd-on .mvc,#mandy.rd-on .refl{opacity:0!important}
+#plinth>.rdc{z-index:-1;left:-6px;bottom:9px;height:min(205px,30vh);width:auto;aspect-ratio:4/5;-webkit-mask:linear-gradient(to top,transparent,#000 12%);mask:linear-gradient(to top,transparent,#000 12%)}
+#plinth .face{transition:opacity .28s ease}#plinth.rd-on .face{opacity:0}
+#mandy.rd-bob .m-in,#plinth.rd-bob .face .fb{animation:rdbob var(--rdb,1.3s) ease-in-out infinite}
+@keyframes rdbob{0%,100%{transform:translateY(0) rotate(0)}25%{transform:translateY(-1.2%) rotate(-1.2deg)}50%{transform:translateY(0) rotate(0)}75%{transform:translateY(-1.2%) rotate(1.2deg)}}
+@media (prefers-reduced-motion:reduce){#mandy.rd-bob .m-in,#plinth.rd-bob .face .fb{animation:none}}
 @media (prefers-reduced-motion:reduce){#nxfm .bgc i,#nxfm .disc,#nxfm .mp,#nxfm.tune .st,#nxfm.tune .np .nm{animation:none!important}}
 .lite #nxfm .bgc i{animation:none}
 '''
@@ -312,11 +323,13 @@ def apply(html: str) -> str:
 
     js = open(os.path.join(ROOT, 'scripts', 'radio_fm.js'), encoding='utf-8').read()
     js = js.split('*/', 1)[1] if js.startswith('/*') else js   # o cabeçalho fica só no arquivo-fonte
+    pg = open(os.path.join(ROOT, 'scripts', 'radio_page.js'), encoding='utf-8').read()
+    js += pg.split('*/', 1)[1] if pg.startswith('/*') else pg   # a Mandy dança e fala na página a cada troca de estação
     once('</style>', CSS + '</style>')
     once('</head>', '<script>var NXFM={on:!1}</script></head>')
     # botão no menu de estações (com o texto no idioma atual) e aviso de troca de estação para a NEXORA FM
     once('function nxRList(){const m=X("#nxrm");if(!m||m.hidden)return;', 'function nxRList(){const m=X("#nxrm");if(!m||m.hidden)return;nxfmMenuBtn(m);')
-    once('NXR.i=i;try{localStorage.setItem("nx_radio",NXR.i)}catch(e){}nxRName();', 'NXR.i=i;try{localStorage.setItem("nx_radio",NXR.i)}catch(e){}nxRName();nxfmSt(i);')
+    once('NXR.i=i;try{localStorage.setItem("nx_radio",NXR.i)}catch(e){}nxRName();', 'NXR.i=i;try{localStorage.setItem("nx_radio",NXR.i)}catch(e){}nxRName();nxfmSt(i);nxrdSt(i);')
     # animações do site paradas com a NEXORA FM aberta (os mesmos 3 laços que a NEXORA CABALS para)
     once('!a.matches&&!Ht.open&&!NXC.on){', '!a.matches&&!Ht.open&&!NXC.on&&!NXFM.on){')
     once('!document.hidden&&!Tt&&!Ht.open&&!NXC.on){t.clearRect', '!document.hidden&&!Tt&&!Ht.open&&!NXC.on&&!NXFM.on){t.clearRect')

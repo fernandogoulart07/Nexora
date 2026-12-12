@@ -4,7 +4,7 @@
 > Este arquivo é o `CLAUDE.md` do repositório e é lido automaticamente no início de cada sessão.
 > Ele está no `.vercelignore` e não fica público no site.
 > O dono do projeto fala português: responda sempre em português.
-> Última atualização: 12/12/2026 (NEXORA FM no site: estúdio da rádio com a Mandy de locutora, aberto pelo menu de estações, Fase D9; antes: vídeo v1 da NEXORA RADIO FM com os efeitos sonoros reais do site)
+> Última atualização: 12/12/2026 (a Mandy dança e fala na página a cada troca de estação; NEXORA FM no site, Fase D9)
 >
 > **DECISÃO DO DONO (01/12/2026): BNB Chain está FORA do projeto.** Não usar BNB/BSC em nada: sem wallets, tokens, cabalas, RPCs ou análises da BNB.
 > **Foco (decisão do dono em 08/12/2026): a NEXORA é multirrede: Robinhood Chain em primeiro, depois Base e Elysium.** A Elysium não é a única rede: o filme de 58 s e o snapshot atual são só o caso da Elysium. Ethereum depois; Solana fica para depois.
@@ -388,6 +388,21 @@ podcast, explica o gênero, diz se gosta e dança.
   "Reduzir movimento" ou sem WebGL → imagem parada da Mandy (`mandy.<hash>.webp`) com leve balanço em CSS.
 - Celular e tablet em pé: uma coluna rolável (Mandy em cima, painéis embaixo, dial com rolagem). Testado em 1600×900,
   1366×768, 1280×720, 1920×1080, 1024×1366 e iPhone 13, inglês e português, sem erros de página.
+- **A Mandy reage à rádio na página (12/12/2026, pedido do dono: "dentro do site também quero essas animações de dança;
+  sempre que trocar a rádio ela tem alguma interação, alguma fala, algum movimento"):** `scripts/radio_page.js`.
+  - Toda troca de estação feita pela pessoa (setinhas, menu) faz a Mandy entrar dançando com o glitch de sintonia, no
+    ritmo da estação (loop "dançando" do `MOVES`), e voltar sozinha para a figura depois de ~8,5 s (ou 2 s depois de
+    terminar de falar; no máximo 25 s). Computador: no lugar da figura de corpo inteiro, num plano mais fechado, como se
+    estivesse atrás do painel. Celular: ela sai do quadradinho do painel e dança maior, por baixo do texto.
+  - **Ligada:** fala uma frase da estação pelo `m()` do site (texto no painel, voz gravada, música abaixa): 1ª vez na
+    estação = anúncio; depois varia entre anúncio, "se gosta" e "chamando a dança", sem repetir a última. Trocando rápido,
+    fala só da última estação (espera 0,75 s). Com o terminal aberto a fala vai para o terminal e não há dança.
+  - **Desligada:** dança em silhueta (escura com a luz de recorte, como a figura desligada) e não fala.
+  - Para isso as frases da rádio entraram no dicionário do português (`i18n_site.py` junta o `radio_fm_lines.py` ao `SAY`)
+    e as vozes da rádio entraram no mapa de vozes embutido (`[idioma]['fm']`, +90 por idioma, ~4 KB cada).
+  - Sem WebGL: a figura balança no ritmo (`rd-bob`); "reduzir movimento": só a fala. Sem GPU: menor e a 15 qps.
+  - Medido (computador, Chromium sem GPU, a cada 5 s): parada ~0,35 s; dançando ~0,8 s; depois volta a ~0,35 s.
+  - Com a NEXORA FM ou a NEXORA CABALS aberta, a página não reage (a FM tem a própria Mandy).
 - Código: `scripts/radio_fm.js` (fonte legível) + `scripts/radio_fm.py` (CSS, temas, pacote e remendos; aplicado pelo
   `build_site.py` depois do `fomo`). Remendos: botão no `nxRList`, `nxfmSt(i)` no `nxRSet`, os 3 loops de animação param
   com `NXFM.on`, `nxOvl()` devolve verdadeiro com a FM aberta. Tudo com prefixo `nxfm`/`NXFM`. Para testes, `NXFM.dbg()`
@@ -626,6 +641,7 @@ scripts/mandy_map.py, mandy_map.js        → mapa de bolhas dentro do terminal 
 scripts/galaxy_style.py                   → novo visual das bolhas da página inicial (Fase D7)
 scripts/trade.py, fomo.py                 → botão TRADE (Altcoinist/BasedBot) e página "Mandy no FOMO" (Fase D8)
 scripts/radio_fm.py, radio_fm.js, radio_fm_lines.py → NEXORA FM: estúdio da rádio com a Mandy locutora (Fase D9)
+scripts/radio_page.js                     → a Mandy dança e fala na página a cada troca de estação (Fase D9)
 scripts/fm_loops.py                       → codifica os loops de dança da NEXORA FM (assets/fm/, data/fm_loops.json)
 scripts/base_index.html                   → index.html original da v0.5.2 (base de todo build: build_site.py base_index.html index.html)
 scripts/mandy_loops.py, mandy_video.py    → Mandy em vídeo: conversor dos loops e tocador do site (Fase M)

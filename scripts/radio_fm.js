@@ -45,9 +45,10 @@ function nxfmOpen() {
   try { n() } catch (e) {}
   try { i("swell") } catch (e) {}
   try { nxRMenu(!1) } catch (e) {}
+  try { nxrdOff(1) } catch (e) {}                     // a dança da página para
   nxfmHud(1, "FM");
   const t0 = performance.now();
-  (NXFMD.d ? Promise.resolve() : fetch(NXFMD.u).then(r => { if (!r.ok) throw 0; return r.json() }).then(j => { NXFMD.d = j }))
+  nxrdPack()
     .then(() => setTimeout(() => {
       nxfmMount(); F.on = !0; F.opening = 0;
       document.documentElement.classList.add("fm-on");
@@ -424,7 +425,7 @@ function nxfmViz(now) {
   document.addEventListener("visibilitychange", () => { if (!NXFM.on) return; document.hidden ? nxfmVid(0) : nxfmMandy(NXR.i) });
 })();
 // estado para os testes automáticos (o script do site não fica no escopo global)
-NXFM.dbg = () => ({on: NXFM.on, gl: !!NXFMV.gl, nogl: NXFMV.nogl, bad: NXFMV.bad, codec: NXFMV.codec, cur: NXFMV.cur && NXFMV.cur.src.split("/").pop(),
+NXFM.dbg = () => ({rd: {on: NXRD.on, s: +NXRD.s.toFixed(2), cur: NXRD.cur && NXRD.cur.src.split("/").pop(), rate: NXRD.cur && +NXRD.cur.playbackRate.toFixed(3), sw: NXRD.sw, nogl: NXRD.nogl, host: NXRD.h && NXRD.h.kind, cw: NXRD.cv && NXRD.cv.width, said: NXRD.said}, mon: Oe.on, spk: Ht.spk, say: (X("#say") || {}).textContent, on: NXFM.on, gl: !!NXFMV.gl, nogl: NXFMV.nogl, bad: NXFMV.bad, codec: NXFMV.codec, cur: NXFMV.cur && NXFMV.cur.src.split("/").pop(),
   rs: NXFMV.cur && NXFMV.cur.readyState, rate: NXFMV.cur && +NXFMV.cur.playbackRate.toFixed(3), sp: NXFM.sp && NXFM.sp.text, src: !!(NXFM.sp && NXFM.sp.src),
   ctx: we.ctx && we.ctx.state, run: xe.run, g: xe.g && +xe.g.gain.value.toFixed(3), st: NXR.st[NXR.i].n, an: !!NXFM.an, kick: NXFM.kick && +NXFM.kick.toFixed(2), title: document.title, hash: location.hash});
 function nxfmMenuBtn(m) {
