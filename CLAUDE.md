@@ -4,7 +4,7 @@
 > Este arquivo é o `CLAUDE.md` do repositório e é lido automaticamente no início de cada sessão.
 > Ele está no `.vercelignore` e não fica público no site.
 > O dono do projeto fala português: responda sempre em português.
-> Última atualização: 12/12/2026 (tudo publicado de uma vez pela Cloudflare, com checkpoints e chaves para desligar cada novidade; a Mandy não reage mais à troca de estação na página; cursor visível na NEXORA FM)
+> Última atualização: 12/12/2026 (trazidos de volta o fundo PALCO, a animação Portal do idioma, a faixa com o X e a Pons + ROADMAP e um botão TRADE ao lado do DEXSCREENER, que tinham ficado no branch `mandy-video`; antes: tudo publicado de uma vez pela Cloudflare, com checkpoints e chaves para desligar cada novidade)
 >
 > **DECISÃO DO DONO (01/12/2026): BNB Chain está FORA do projeto.** Não usar BNB/BSC em nada: sem wallets, tokens, cabalas, RPCs ou análises da BNB.
 > **Foco (decisão do dono em 08/12/2026): a NEXORA é multirrede: Robinhood Chain em primeiro, depois Base e Elysium.** A Elysium não é a única rede: o filme de 58 s e o snapshot atual são só o caso da Elysium. Ethereum depois; Solana fica para depois.
@@ -53,7 +53,8 @@
   NEXORA CABALS; `checkpoint-tudo-ligado-2026-12-12` = o site com tudo ligado no dia da publicação. Para voltar o site inteiro:
   restaurar os arquivos do checkpoint num commit novo no `main` (nunca force-push).
 - **Chaves** em `scripts/features.py` (`True`/`False`): `bolhas_novas` (D7), `cabalas` (F), `mapa_terminal` (D6), `trade` e
-  `fomo` (D8), `radio_fm` e `sintonizador` (D9). Desligar = trocar para `False`, rodar o build e publicar. Desligada, a parte
+  `fomo` (D8), `radio_fm` e `sintonizador` (D9), `fundo_palco` (O), `idioma_portal` (P), `faixa_token` (S) e `bolhas_vidro` (R,
+  desligada; só funciona com a `bolhas_novas` desligada). Desligar = trocar para `False`, rodar o build e publicar. Desligada, a parte
   some e o site volta ao que era antes dela (menu com LOCKED, botões das respostas levando para a página…); as outras seguem
   funcionando. `sintonizador` precisa da `radio_fm`; sem o `trade`, o FOMO e a Mandy não mostram TRADE. Teste sem mexer no
   arquivo: `NEXORA_OFF=trade,fomo python3 scripts/build_site.py …`.
@@ -442,6 +443,58 @@ podcast, explica o gênero, diz se gosta e dança.
   com `NXFM.on`, `nxOvl()` devolve verdadeiro com a FM aberta. Tudo com prefixo `nxfm`/`NXFM`. Para testes, `NXFM.dbg()`
   mostra o estado (loop, codec, fala, volume).
 
+### Fases O, P, Q, R e S: o que ficou esquecido no branch `mandy-video` (feitas de 04 a 07/12/2026; trazidas para o código atual em 12/12/2026)
+**O que aconteceu:** uma sessão trabalhou de 04 a 07/12 no branch `mandy-video` (link de teste), com a regra "main só com
+autorização". Outra sessão, de 08 a 12/12, partiu do main de 03/12 e não viu esses commits. Na publicação de 12/12 ("destrava
+tudo") só entrou o branch dessa segunda sessão, e o dono reclamou: "não alterou o background; não tem as opções do BasedBot e
+Altcoinist nem o link do X e da Pons". **Lição: antes de publicar, comparar TODOS os branches do GitHub com o main**
+(`git fetch --unshallow`; o clone começa raso e esconde a história comum) e perguntar ao dono sobre os que estão à frente.
+Os 6 commits estão no `mandy-video`; os arquivos foram trazidos (não houve merge) e ligados por chaves no `features.py`.
+
+**Fase O, fundo PALCO** (`fundo_palco`): escolhido pelo dono num editor de fundos (artifact "Fundos NEXORA"; código em
+`scripts/bg_studio.html`, 8 cenas). O editor gera `NXBG1:` + JSON em base64 → decodificar para `data/site_bg.json` e rodar o build.
+- Holofote em cima da Mandy, anéis no chão, horizonte e grade em perspectiva. A intro e o terminal da Mandy não mudam.
+- Código: `scripts/bgstage.py` (aplicado depois do `limits`). Sem `data/site_bg.json`, volta o salão antigo. Só a cena PALCO foi
+  portada (o build recusa outra); para outra cena, portar o desenho dela do objeto `S` do `bg_studio.html`.
+- `#P1` = céu/chão/grade (com a paralaxe do site; `#P2`/`#P3` ficam vazios porque o código de paralaxe procura os três);
+  `#nxstg` = holofote, anéis e sombra presos aos pés da Mandy (escala = altura da Mandy / 353), redesenha ao redimensionar e quando
+  a Mandy liga/desliga. Sem o canvas de poeira (`#dust`) e sem o `#grade`. Celular (≤ 860 px): só céu, chão e grade.
+- Medido em 04/12 (computador, FX HIGH): CPU com a página parada ~365 → ~235 ms a cada 5 s (sem a poeira de tela cheia).
+
+**Fase P, troca de idioma PORTAL** (`idioma_portal`): o globo sai do botão de idioma, abre no meio da tela com a Mandy (vídeo de
+repouso do busto), o nome do idioma se decodifica, gira num clarão e volta para o botão (~3,1 s). Sem vídeo: imagem parada.
+"Reduzir movimento": continua o HUD antigo. Protótipo das 5 opções em `scripts/lang_proto.html`. Código: `scripts/lang_portal.py`
+(logo depois do `i18n_site`).
+
+**Fase Q, BasedBot e Altcoinist com indicação** (pedido de 04/12): o dono quer ganhar a comissão de indicação; cada bot abriria
+**já no token** e **sempre com o código dele**.
+- Vídeos promocionais prontos (`NEXORA_x_basedbot.mp4`, `NEXORA_x_altcoinist.mp4`, ~36 s, fora do repositório); código em
+  `scripts/promo/` (README lá dentro).
+- No site vale o botão TRADE da Fase D8 (`scripts/trade.py`). **12/12:** o dono não achava o botão no fim do painel, então ganhou
+  um "TRADE ▾" também na barra do gráfico, ao lado do DEXSCREENER ↗ (onde a Fase Q pediu).
+- [ ] **Falta o dono mandar:** o link de indicação do BasedBot (a sessão de 04/12 anotou o formato
+  `telegram.me/based_eth_bot?start=r_<código>_b_<token>`, **não confirmado**: a busca de 12/12 só achou `t.me/BasedBotVerify`,
+  basedbot.app e @BasedTradingBot) e o link do Altcoinist com o código dele (`@altcoinist_trenchbot` na nota de 04/12; hoje o site
+  usa `t.me/altcoinist_ai`, do FAQ oficial). Com os links: `BOTS` em `scripts/trade.py`. Suporte à Elysium não confirmado nos dois.
+
+**Fase R, bolhas de vidro do Bubble Lab** (`bolhas_vidro`, **desligada**): preset "Escolhido" de 07/12, com nome e score dentro de
+cada carteira. Troca a mesma parte que a D7 (`bolhas_novas`, pedida depois, em 10/12), por isso fica desligada; o build para se as
+duas estiverem ligadas. Testada em 12/12 com a D7 desligada: funciona. Código: `scripts/bubble_skin.py`.
+
+**Fase S, faixa do token e ROADMAP** (`faixa_token`): faixa fina embaixo de "AI WALLET INTELLIGENCE": `CA 0x12…ab8f ⧉ · 𝕏 · PONS ↗`
+(o dono aprovou a simulação). Clicar no CA copia o endereço; X e Pons abrem em nova aba. Item **ROADMAP** com selo SOON/EM BREVE
+no menu (clicar só pisca o selo): ocupa o 1º "..." bloqueado que sobrar; com CABALAS e MANDY FOMO ligadas, é o **05**.
+- Dados em `TOKEN` no `scripts/token_bar.py` (`ca`, `x`, `pons`, `ticker`); campo vazio = item escondido. O build confere o formato
+  do CA e dos links.
+- [x] X da NEXORA: **@nexora_Pons** (https://x.com/nexora_Pons, enviado pelo dono em 07/12/2026). Hoje a faixa mostra só o X.
+- [ ] **Falta o dono mandar:** link da página do token na Pons, CA e ticker. Depois: preencher `TOKEN` e rodar o build.
+- [ ] Seção detalhada do ROADMAP (CA completo, rede, Pons, X, etapas). Quando o token estiver no ar, a resposta da Mandy
+  "NEXORA is coming soon on Pons" deve apontar para a faixa.
+
+**Testado (12/12):** computador 1440×900 e iPhone 13, inglês e português: fundo, faixa, ROADMAP, TRADE na barra e no painel (menu
+abre e fecha com Esc), troca de idioma com o Portal, NEXORA CABALS e NEXORA FM; e builds com cada chave nova desligada, com
+cabalas+fomo desligadas (ROADMAP vira 03), com tudo desligado e com `bolhas_vidro` no lugar da D7: sem erros de página.
+
 ### Fase J: página de músicas estilo Def Jam (FUTURO, pedido do dono)
 - [ ] Uma página/tela de **configurações de música** inspirada no menu de músicas do Def Jam (PS2): lista de faixas/estações, a faixa tocando agora em destaque, botões para pular, escolher e ligar/desligar faixas da rotação.
 - [ ] Mostrar "tocando agora" com nome da faixa ao trocar de música (como no jogo).
@@ -679,7 +732,11 @@ scripts/galaxy_style.py                   → novo visual das bolhas da página 
 scripts/trade.py, fomo.py                 → botão TRADE (Altcoinist/BasedBot) e página "Mandy no FOMO" (Fase D8)
 scripts/radio_fm.py, radio_fm.js, radio_fm_lines.py → NEXORA FM: estúdio da rádio com a Mandy locutora (Fase D9)
 scripts/radio_tuner.js                    → sintonizador da NEXORA FM: frequências, botão giratório, chiado e mistura (Fase D9)
-scripts/features.py                       → chaves para ligar/desligar cada novidade (D6 a D9, cabalas)
+scripts/features.py                       → chaves para ligar/desligar cada novidade (D6 a D9, cabalas, O, P, R, S)
+scripts/bgstage.py, bg_studio.html        → fundo PALCO (data/site_bg.json) e o editor de fundos (Fase O)
+scripts/lang_portal.py, lang_proto.html   → animação Portal ao trocar de idioma e o protótipo das 5 opções (Fase P)
+scripts/promo/                            → vídeos promocionais NEXORA × BasedBot / Altcoinist (Fase Q)
+scripts/bubble_skin.py, token_bar.py      → bolhas de vidro (Fase R, desligada) e faixa do token X/Pons/CA + ROADMAP (Fase S)
 scripts/fm_loops.py                       → codifica os loops de dança da NEXORA FM (assets/fm/, data/fm_loops.json)
 scripts/base_index.html                   → index.html original da v0.5.2 (base de todo build: build_site.py base_index.html index.html)
 scripts/mandy_loops.py, mandy_video.py    → Mandy em vídeo: conversor dos loops e tocador do site (Fase M)

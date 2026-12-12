@@ -25,9 +25,15 @@ FEATURES = {
     'fomo': True,             # Fase D8: página "Mandy no FOMO" (menu 04, #fomo)
     'radio_fm': True,         # Fase D9: NEXORA FM, o estúdio da rádio com a Mandy locutora (menu de estações, #fm)
     'sintonizador': True,     # Fase D9: na NEXORA FM, frequências, botão giratório, chiado e mistura
+    # feitas entre 04 e 07/12/2026 no branch mandy-video e trazidas para o main em 12/12/2026
+    'fundo_palco': True,      # Fase O: fundo PALCO (holofote na Mandy, chão com grade; sem a poeira de tela cheia)
+    'idioma_portal': True,    # Fase P: animação Portal ao trocar de idioma (globo com a Mandy)
+    'faixa_token': True,      # Fase S: faixa embaixo do logo (X @nexora_Pons, Pons, CA) e item ROADMAP no menu
+    'bolhas_vidro': False,    # Fase R: bolhas de vidro do Bubble Lab (07/12); a D7 'bolhas_novas' (10/12) é a escolha mais nova
 }
 
 NEEDS = {'sintonizador': 'radio_fm'}
+# 'bolhas_vidro' troca a mesma parte que a 'bolhas_novas': só funciona com a 'bolhas_novas' desligada (o build avisa).
 
 _OFF = {x.strip() for x in os.environ.get('NEXORA_OFF', '').split(',') if x.strip()}
 assert _OFF <= set(FEATURES), f'NEXORA_OFF com chave desconhecida: {_OFF - set(FEATURES)}'

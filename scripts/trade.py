@@ -4,7 +4,8 @@ Pedido do dono (10/12/2026): "o token deve ter a opção de abrir no BasedBot / 
 vídeos: TRADE → Trade on BasedBot / Trade on Altcoinist).
 
 Onde aparece:
-- página inicial, vista do token: botão "TRADE $SYM ▾" no fim do painel TOKENS INTELLIGENCE;
+- página inicial, vista do token: botão "TRADE ▾" na barra do gráfico, ao lado do DEXSCREENER ↗ (desde 12/12/2026), e
+  "TRADE $SYM ▾" no fim do painel TOKENS INTELLIGENCE;
 - respostas da Mandy sobre um token (terminal e mapa do terminal): botão "TRADE ▾" ao lado do DEXSCREENER ↗;
 - página "Mandy no FOMO" (scripts/fomo.py), nos sinais do dia.
 O botão abre um menu com o contrato (copiar) e os bots. Tocar num bot copia o contrato e abre o bot no Telegram, onde a
@@ -63,6 +64,9 @@ CSS = (MARK +
        '.nxtrp{display:flex;align-items:center;justify-content:center;gap:.5em;width:100%;margin-top:16px;padding:11px 12px;font:inherit;font-size:11px;letter-spacing:.24em;cursor:pointer;border:1px solid;border-radius:2px;transition:background .2s,color .2s}'
        '.mt-act-b.tr,.nxtrp,.nxfo-b.tr{color:#ffe8cc;border-color:rgba(255,214,166,.6);background:rgba(255,214,166,.1)}'
        '.mt-act-b.tr:hover,.nxtrp:hover,.nxfo-b.tr:hover{background:rgba(255,214,166,.22);color:#fff}'
+       '#nxgal .nxtrb{width:auto;margin:0;padding:6px 10px;font-size:9.5px;letter-spacing:.14em;color:#ffe8cc;'
+       'border-color:rgba(255,214,166,.6);background:rgba(40,30,20,.78)}'
+       '#nxgal .nxtrb:hover,#nxgal .nxtrb:focus-visible{background:rgba(255,214,166,.24);color:#fff}'
        '@media (max-width:640px){#nxtr{left:8px!important;right:8px;top:auto!important;bottom:8px;width:auto;max-width:none}}'
        '@media (prefers-reduced-motion:reduce){#nxtr,#nxtoast{transition:none}}')
 
@@ -118,4 +122,11 @@ def apply(html: str) -> str:
     else:
         raise SystemExit('trade: botão das respostas da Mandy não encontrado')
     once('b.className+=(b.className?" ":"")+"mt-act-b"+(x.k?" go":"");', 'b.className+=(b.className?" ":"")+"mt-act-b"+(x.k?" go":"")+(x.tr?" tr":"");')
+    # 12/12/2026 (o dono não achava o TRADE no fim do painel): botão "TRADE ▾" também na barra do gráfico, ao lado do
+    # DEXSCREENER ↗, onde a Fase Q pediu. A barra ignora o clique dele (senão trataria como SHOW LESS) e o clique segue
+    # para o nxTrade.
+    once('DEXSCREENER ↗</a>`}c.innerHTML=h;',
+         'DEXSCREENER ↗</a><button type="button" class="nxtrp nxtrb" data-tr="${id}" aria-haspopup="dialog">TRADE ▾</button>`}c.innerHTML=h;')
+    once('c.addEventListener("click",ev=>{const b=ev.target.closest("button");if(!b)return;ev.stopPropagation();',
+         'c.addEventListener("click",ev=>{const b=ev.target.closest("button");if(!b||b.dataset.tr)return;ev.stopPropagation();')
     return html

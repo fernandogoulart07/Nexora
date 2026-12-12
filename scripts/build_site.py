@@ -254,8 +254,18 @@ import radio_fm
 if features.on('radio_fm'): s=radio_fm.apply(s)  # NEXORA FM: o estúdio da rádio com a Mandy de locutora, aberto pelo menu de estações (Fase D9)
 import i18n_site
 s=i18n_site.apply(s)  # idiomas: seletor no topo, tradução e voz por idioma (Fase N)
+import lang_portal
+if features.on('idioma_portal'): s=lang_portal.apply(s)  # troca de idioma com a animação Portal (Fase P)
 import limits
 s=limits.apply(s)  # limite provisório: 100 perguntas/hora, contador zerado
+import bgstage
+if features.on('fundo_palco'): s=bgstage.apply(s)  # fundo PALCO escolhido no editor de fundos (Fase O; só age se houver data/site_bg.json)
+import bubble_skin
+if features.on('bolhas_vidro'):  # bolhas de vidro do Bubble Lab (Fase R); conflita com a D7
+    if features.on('bolhas_novas'): raise SystemExit("features: 'bolhas_vidro' precisa da 'bolhas_novas' desligada")
+    s=bubble_skin.apply(s)
+import token_bar
+if features.on('faixa_token'): s=token_bar.apply(s)  # faixa do token (X, Pons, CA) embaixo do logo e item ROADMAP no menu (Fase S)
 open(OUT,'w').write(s)
 print('ok wallets',len(ee),'tokens',len(te),[ (t['sym'],t['s'],t['sig']) for t in te])
 print('scores',ee[0]['s'],ee[-1]['s'])
