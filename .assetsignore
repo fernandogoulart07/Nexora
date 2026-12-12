@@ -1,0 +1,18 @@
+# Não publicar (equivale ao .vercelignore): documentos internos, dados, scripts, vídeos de trabalho e configurações.
+.git
+.git/
+.gitignore
+.vercelignore
+.assetsignore
+CLAUDE.md
+README.md
+data/
+scripts/
+out/
+api/
+node_modules/
+package.json
+package-lock.json
+vercel.json
+wrangler.jsonc
+.wrangler/
