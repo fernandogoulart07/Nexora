@@ -75,6 +75,9 @@ CSS = MARK + (
     '.lite .frame,.lite #plinth{box-shadow:var(--nx-hl),0 12px 30px rgba(0,0,0,.55)}'
     # telas estreitas (iPhone SE, 320-374 px): os botões fixos do topo cobriam o logo; o logo desce abaixo deles
     '@media (max-width:374px){#hud .logo{padding-top:42px}#mstat{display:none}}'
+    # cursor próprio do site (#cur, a seta do sistema fica escondida): por cima das janelas (NEXORA FM 9000, menu TRADE 200),
+    # senão o mouse sumia nelas (12/12/2026); só as telas de carregamento (9998+) ficam acima
+    '#cur{z-index:9500}'
 )
 
 

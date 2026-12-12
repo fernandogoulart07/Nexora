@@ -215,10 +215,11 @@ BANK += [
 
 # página da Mandy no FOMO e como comprar (scripts/fomo.py: falas, palavras e o botão "MANDY ON FOMO ›")
 import fomo as _fomo  # noqa: E402
-BANK += [
-    ('fomo', _fomo.WORDS, False, [_fomo.SAY]),
-    ('buy', _fomo.WORDS_BUY, False, [_fomo.SAY_BUY], '!/[$]|0x/.test(t)'),
-]
+import features as _features  # noqa: E402  (scripts/features.py: com a parte desligada, a Mandy não fala dela)
+BANK += [x for x, k in (
+    (('fomo', _fomo.WORDS, False, [_fomo.SAY]), 'fomo'),
+    (('buy', _fomo.WORDS_BUY, False, [_fomo.SAY_BUY], '!/[$]|0x/.test(t)'), 'trade'),
+) if _features.on(k)]
 
 
 def lines():

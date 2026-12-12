@@ -4,7 +4,7 @@
 > Este arquivo é o `CLAUDE.md` do repositório e é lido automaticamente no início de cada sessão.
 > Ele está no `.vercelignore` e não fica público no site.
 > O dono do projeto fala português: responda sempre em português.
-> Última atualização: 12/12/2026 (sintonizador de rádio de verdade na NEXORA FM: frequências, botão giratório, chiado e mistura; antes: a Mandy dança e fala na página a cada troca de estação, Fase D9)
+> Última atualização: 12/12/2026 (tudo publicado de uma vez pela Cloudflare, com checkpoints e chaves para desligar cada novidade; a Mandy não reage mais à troca de estação na página; cursor visível na NEXORA FM)
 >
 > **DECISÃO DO DONO (01/12/2026): BNB Chain está FORA do projeto.** Não usar BNB/BSC em nada: sem wallets, tokens, cabalas, RPCs ou análises da BNB.
 > **Foco (decisão do dono em 08/12/2026): a NEXORA é multirrede: Robinhood Chain em primeiro, depois Base e Elysium.** A Elysium não é a única rede: o filme de 58 s e o snapshot atual são só o caso da Elysium. Ethereum depois; Solana fica para depois.
@@ -46,6 +46,22 @@
 ---
 
 ## 3. Tarefas (eu faço quando o servidor existir)
+
+### Chaves das novidades e checkpoints (12/12/2026, pedido do dono: "destrava tudo de uma vez e deixe um checkpoint; se ficar ruim, vamos ativando aos poucos")
+- Tudo o que estava no branch de desenvolvimento foi publicado no `main` de uma vez (Cloudflare).
+- **Checkpoints** (branches no GitHub): `checkpoint-antes-tudo-2026-12-12` = o site de 03/12, antes das Fases D6 a D9 e da
+  NEXORA CABALS; `checkpoint-tudo-ligado-2026-12-12` = o site com tudo ligado no dia da publicação. Para voltar o site inteiro:
+  restaurar os arquivos do checkpoint num commit novo no `main` (nunca force-push).
+- **Chaves** em `scripts/features.py` (`True`/`False`): `bolhas_novas` (D7), `cabalas` (F), `mapa_terminal` (D6), `trade` e
+  `fomo` (D8), `radio_fm` e `sintonizador` (D9). Desligar = trocar para `False`, rodar o build e publicar. Desligada, a parte
+  some e o site volta ao que era antes dela (menu com LOCKED, botões das respostas levando para a página…); as outras seguem
+  funcionando. `sintonizador` precisa da `radio_fm`; sem o `trade`, o FOMO e a Mandy não mostram TRADE. Teste sem mexer no
+  arquivo: `NEXORA_OFF=trade,fomo python3 scripts/build_site.py …`.
+- Testado (12/12): cada chave desligada sozinha, as combinações sem cabalas/mapa/trade e tudo desligado (computador e iPhone),
+  sem erros de página. Cada módulo que dependia de outro aceita as duas versões do trecho que remenda (`features.once_any`).
+- **Cursor (12/12):** o site esconde a seta do sistema e desenha a própria (`#cur`, camada 200); a NEXORA FM (9000) e o menu
+  TRADE (200) ficavam por cima e o mouse sumia neles. Agora `#cur` fica na camada 9500 (`polish.py`); só as telas de
+  carregamento ficam acima.
 
 ### Fase A: colocar o projeto no ar
 - [x] Subir a v0.5.2 para o repositório (as 50 wallets da BNB foram removidas depois)
@@ -417,21 +433,10 @@ podcast, explica o gênero, diz se gosta e dança.
     a ligação original do som (`xe.g → we.m`) volta.
   - Testado (computador e iPhone 13, inglês e português): varredura, 3 setinhas seguidas, botão com mouse e com o dedo,
     roda, arrastar no dial, sintonia fina, teclas, fechar; sem erros de página.
-- **A Mandy reage à rádio na página (12/12/2026, pedido do dono: "dentro do site também quero essas animações de dança;
-  sempre que trocar a rádio ela tem alguma interação, alguma fala, algum movimento"):** `scripts/radio_page.js`.
-  - Toda troca de estação feita pela pessoa (setinhas, menu) faz a Mandy entrar dançando com o glitch de sintonia, no
-    ritmo da estação (loop "dançando" do `MOVES`), e voltar sozinha para a figura depois de ~8,5 s (ou 2 s depois de
-    terminar de falar; no máximo 25 s). Computador: no lugar da figura de corpo inteiro, num plano mais fechado, como se
-    estivesse atrás do painel. Celular: ela sai do quadradinho do painel e dança maior, por baixo do texto.
-  - **Ligada:** fala uma frase da estação pelo `m()` do site (texto no painel, voz gravada, música abaixa): 1ª vez na
-    estação = anúncio; depois varia entre anúncio, "se gosta" e "chamando a dança", sem repetir a última. Trocando rápido,
-    fala só da última estação (espera 0,75 s). Com o terminal aberto a fala vai para o terminal e não há dança.
-  - **Desligada:** dança em silhueta (escura com a luz de recorte, como a figura desligada) e não fala.
-  - Para isso as frases da rádio entraram no dicionário do português (`i18n_site.py` junta o `radio_fm_lines.py` ao `SAY`)
-    e as vozes da rádio entraram no mapa de vozes embutido (`[idioma]['fm']`, +90 por idioma, ~4 KB cada).
-  - Sem WebGL: a figura balança no ritmo (`rd-bob`); "reduzir movimento": só a fala. Sem GPU: menor e a 15 qps.
-  - Medido (computador, Chromium sem GPU, a cada 5 s): parada ~0,35 s; dançando ~0,8 s; depois volta a ~0,35 s.
-  - Com a NEXORA FM ou a NEXORA CABALS aberta, a página não reage (a FM tem a própria Mandy).
+- **A Mandy reagir à troca de estação na página foi REMOVIDA (12/12/2026, pedido do dono: "remova completamente a função da
+  Mandy interagir ao trocar de música; ela só vai interagir dentro da rádio").** Existiu por algumas horas (`radio_page.js`,
+  apagado): dançava no lugar da figura e falava uma frase da estação a cada troca. Agora a página só troca a música; a Mandy
+  fala e dança apenas dentro da NEXORA FM. As falas da rádio saíram do dicionário do português e do mapa de vozes embutido.
 - Código: `scripts/radio_fm.js` (fonte legível) + `scripts/radio_fm.py` (CSS, temas, pacote e remendos; aplicado pelo
   `build_site.py` depois do `fomo`). Remendos: botão no `nxRList`, `nxfmSt(i)` no `nxRSet`, os 3 loops de animação param
   com `NXFM.on`, `nxOvl()` devolve verdadeiro com a FM aberta. Tudo com prefixo `nxfm`/`NXFM`. Para testes, `NXFM.dbg()`
@@ -649,7 +654,7 @@ Pedido do dono: a Mandy vai virar animações curtas em loop (~6 s). O site já 
 
 ## 6. Como fazer atualizações
 
-- Toda mudança vira um **commit** no repositório. O site público sai do `main` (Cloudflare publica sozinha; a Vercel também, quando desbloqueada). O trabalho é feito no branch de desenvolvimento e só vai para o `main` com autorização do dono.
+- Toda mudança vira um **commit** no repositório. O site público sai do `main` (Cloudflare publica sozinha; a Vercel também, quando desbloqueada). O trabalho é feito no branch de desenvolvimento; em 12/12/2026 o dono autorizou publicar tudo ("destrava tudo de uma vez").
 - **12/12/2026:** o dono não via nenhuma mudança no site porque 55 commits (Fases D6 a D9 e a NEXORA CABALS multirrede) estavam
   só no branch de desenvolvimento. Ao entregar algo pronto, perguntar com destaque se pode publicar no `main`.
 - Para mudanças, me mande o pedido no chat ou um zip novo. Eu sincronizo os arquivos (apagando os que saíram da pasta `assets/`, porque os nomes têm código de versão), faço o commit e dou push.
@@ -673,8 +678,8 @@ scripts/mandy_map.py, mandy_map.js        → mapa de bolhas dentro do terminal 
 scripts/galaxy_style.py                   → novo visual das bolhas da página inicial (Fase D7)
 scripts/trade.py, fomo.py                 → botão TRADE (Altcoinist/BasedBot) e página "Mandy no FOMO" (Fase D8)
 scripts/radio_fm.py, radio_fm.js, radio_fm_lines.py → NEXORA FM: estúdio da rádio com a Mandy locutora (Fase D9)
-scripts/radio_page.js                     → a Mandy dança e fala na página a cada troca de estação (Fase D9)
 scripts/radio_tuner.js                    → sintonizador da NEXORA FM: frequências, botão giratório, chiado e mistura (Fase D9)
+scripts/features.py                       → chaves para ligar/desligar cada novidade (D6 a D9, cabalas)
 scripts/fm_loops.py                       → codifica os loops de dança da NEXORA FM (assets/fm/, data/fm_loops.json)
 scripts/base_index.html                   → index.html original da v0.5.2 (base de todo build: build_site.py base_index.html index.html)
 scripts/mandy_loops.py, mandy_video.py    → Mandy em vídeo: conversor dos loops e tocador do site (Fase M)

@@ -231,8 +231,10 @@ import perf
 s=perf.apply(s)
 import polish
 s=polish.apply(s)
+import features
+print('features:', features.summary())
 import galaxy_style
-s=galaxy_style.apply(s)  # novo visual das bolhas da página inicial (Fase D7), no estilo do mapa do terminal
+if features.on('bolhas_novas'): s=galaxy_style.apply(s)  # novo visual das bolhas da página inicial (Fase D7), no estilo do mapa do terminal
 import mandy_video
 s=mandy_video.apply(s)  # Mandy em vídeo (só age se houver data/mandy_loops.json)
 import mandy_chat
@@ -241,15 +243,15 @@ import mandy_ai
 mandy_ai.export(ee,te,ne)  # dados compactos para o cérebro da Mandy no servidor (api/_mandy_data.json)
 s=mandy_ai.apply(s)  # Mandy conversa: motor local primeiro, IA (/api/mandy) só no que ele não entender
 import cabals
-s=cabals.apply(s)  # NEXORA CABALS: 3º item do menu, página de cabalas em modo detetive (Fase F)
+if features.on('cabalas'): s=cabals.apply(s)  # NEXORA CABALS: 3º item do menu, página de cabalas em modo detetive (Fase F)
 import mandy_map
-s=mandy_map.apply(s)  # mapa de bolhas dentro do terminal da Mandy (o mapa acompanha a conversa)
+if features.on('mapa_terminal'): s=mandy_map.apply(s)  # mapa de bolhas dentro do terminal da Mandy (o mapa acompanha a conversa)
 import trade
-s=trade.apply(s)  # botão TRADE nos tokens: copia o contrato e abre o Altcoinist / BasedBot no Telegram (Fase D8)
+if features.on('trade'): s=trade.apply(s)  # botão TRADE nos tokens: copia o contrato e abre o Altcoinist / BasedBot no Telegram (Fase D8)
 import fomo
-s=fomo.apply(s)  # 4º item do menu: a página da Mandy no FOMO, onde saem os sinais (Fase D8)
+if features.on('fomo'): s=fomo.apply(s)  # 4º item do menu: a página da Mandy no FOMO, onde saem os sinais (Fase D8)
 import radio_fm
-s=radio_fm.apply(s)  # NEXORA FM: o estúdio da rádio com a Mandy de locutora, aberto pelo menu de estações (Fase D9)
+if features.on('radio_fm'): s=radio_fm.apply(s)  # NEXORA FM: o estúdio da rádio com a Mandy de locutora, aberto pelo menu de estações (Fase D9)
 import i18n_site
 s=i18n_site.apply(s)  # idiomas: seletor no topo, tradução e voz por idioma (Fase N)
 import limits

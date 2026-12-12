@@ -118,15 +118,30 @@ def apply(html: str) -> str:
             raise SystemExit(f'fomo: ponto de inserção não encontrado/ambíguo: {old[:70]}')
         html = html.replace(old, new)
 
+    import features
     img = re.search(r'assets/mandy-s\.[0-9a-f]+\.webp', html)
     cfg = {'u': FOMO_URL, 'h': FOMO_HANDLE, 'img': img.group(0) if img else '', 'qr': qr_svg(FOMO_URL) if FOMO_URL else ''}
     once('</style>', CSS + '</style>')
-    once('function P(e,t,n=!0,a){', MARK + 'const NXFO=' + json.dumps(cfg, separators=(',', ':')) + ';' + JS + 'function P(e,t,n=!0,a){')
+    trade_on = features.on('trade')
+    js = JS
+    if not trade_on:   # sem o 'trade' (scripts/features.py): o cartão não mostra TRADE
+        tb = '${t.full?`<button class="nxfo-b tr" type="button" data-tr="${t.id}" aria-haspopup="dialog">TRADE ▾</button>`:""}'
+        assert js.count(tb) == 1 and js.count('nxTrade(t,se[t.dataset.tr])') == 1
+        js = js.replace(tb, '').replace('nxTrade(t,se[t.dataset.tr])', '0')
+    if not trade_on:   # o nxOvl (o terminal não captura as teclas com o cartão por cima) vem do trade.py; sem ele, fica aqui
+        js += 'function nxOvl(){const b=document.getElementById("nxfo");return!!(b&&b.classList.contains("on"))}'
+        once('if(E.open){if(t.stopImmediatePropagation(),"Escape"===t.key)', 'if(E.open&&!nxOvl()){if(t.stopImmediatePropagation(),"Escape"===t.key)')
+    once('function P(e,t,n=!0,a){', MARK + 'const NXFO=' + json.dumps(cfg, separators=(',', ':')) + ';' + js + 'function P(e,t,n=!0,a){')
     # menu: o último "LOCKED" vira "04 MANDY FOMO"
-    once('<li><button class="mi lock" data-nav data-menu="lock"><span class="bul"></span>...<span class="lk">LOCKED</span></button></li>',
-         '<li><button class="mi nxfob" id="nxfob" data-nav data-menu="fomo" title="MANDY ON FOMO" aria-haspopup="dialog">'
-         '<span class="bul"></span>04  MANDY FOMO<span class="nw">NEW</span></button></li>')
-    once('if(n)"cabals"===n.dataset.menu?nxcbOpen():', 'if(n)"fomo"===n.dataset.menu?nxFomo():"cabals"===n.dataset.menu?nxcbOpen():')
+    lock = '<li><button class="mi lock" data-nav data-menu="lock"><span class="bul"></span>...<span class="lk">LOCKED</span></button></li>'
+    item = ('<li><button class="mi nxfob" id="nxfob" data-nav data-menu="fomo" title="MANDY ON FOMO" aria-haspopup="dialog">'
+            '<span class="bul"></span>04  MANDY FOMO<span class="nw">NEW</span></button></li>')
+    if html.count(lock) == 2:   # NEXORA CABALS desligada (scripts/features.py): os dois LOCKED estão lá; troca o último
+        i = html.rindex(lock); html = html[:i] + item + html[i + len(lock):]
+    else:
+        once(lock, item)
+    html = features.once_any(html, [('if(n)"cabals"===n.dataset.menu?nxcbOpen():', 'if(n)"fomo"===n.dataset.menu?nxFomo():"cabals"===n.dataset.menu?nxcbOpen():'),
+                                    ('if(n)"lock"===n.dataset.menu?(', 'if(n)"fomo"===n.dataset.menu?nxFomo():"lock"===n.dataset.menu?(')], 'fomo')
     # respostas da Mandy: "fomo / seus sinais" → botão MANDY ON FOMO ›
     # o contexto dos botões sai do texto da resposta (a fala do FOMO está no NXSAY e cairia em "network");
     # "como comprar": com um token aberto na página, os botões dele (TRADE incluído); senão, nenhum
@@ -134,8 +149,14 @@ def apply(html: str) -> str:
          'if(/^Open a token and tap Trade/.test(e))return"token"===ut.view&&se[ut.id]?{k:"token",t:se[ut.id]}:{k:"network"};if(window.NXSAY')
     # "como comprar?" responde antes da trava de conselho financeiro (que pega qualquer "buy"/"comprar");
     # com um $TOKEN ou 0x na pergunta a trava continua valendo
-    once('if(De(t,"buy","sell",', 'if(!/[$]|0x/.test(t)&&De(t,' + ','.join(json.dumps(w) for w in WORDS_BUY) + '))return{text:' + json.dumps(SAY_BUY) + '};if(De(t,"buy","sell",')
+    trade_on and once('if(De(t,"buy","sell",', 'if(!/[$]|0x/.test(t)&&De(t,' + ','.join(json.dumps(w) for w in WORDS_BUY) + '))return{text:' + json.dumps(SAY_BUY) + '};if(De(t,"buy","sell",')
     once('switch(n&&n.k){case"token":T(n.t);break;', 'switch(n&&n.k){case"fomo":A.push({fomo:1,l:"MANDY ON FOMO ›"});break;case"token":T(n.t);break;')
-    once(':b.addEventListener("click",()=>nxTMopen(x.k,x.id))}', ':x.fomo?b.addEventListener("click",()=>nxFomo()):b.addEventListener("click",()=>nxTMopen(x.k,x.id))}')
-    once('+(x.tr?" tr":"");', '+(x.tr?" tr":"")+(x.fomo?" go":"");')
+    pairs = []
+    for fn in ('nxTMopen', 'nxOpen'):   # mapa do terminal ligado / desligado
+        for pre in (':', 'b.type="button";'):   # trade ligado (ternário) / desligado
+            o = pre + 'b.addEventListener("click",()=>' + fn + '(x.k,x.id))}'
+            pairs.append((o, pre + 'x.fomo?b.addEventListener("click",()=>nxFomo()):b.addEventListener("click",()=>' + fn + '(x.k,x.id))}'))
+    html = features.once_any(html, pairs, 'fomo')
+    html = features.once_any(html, [('+(x.tr?" tr":"");', '+(x.tr?" tr":"")+(x.fomo?" go":"");'),
+                                    ('"mt-act-b"+(x.k?" go":"");', '"mt-act-b"+(x.k?" go":"")+(x.fomo?" go":"");')], 'fomo')
     return html

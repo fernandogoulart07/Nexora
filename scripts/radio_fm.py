@@ -252,17 +252,11 @@ html.fm-on,.fm-on body{overflow:hidden}
  #nxfm .nx .lb2{font-size:16px;padding:5px 6px}
  #nxfm .dl{padding:10px 0 max(16px,env(safe-area-inset-bottom))}#nxfm .dh{padding:0 14px}#nxfm .tr{min-width:1180px;margin:0 20px}
 }
-/* a Mandy dança na página a cada troca de estação (radio_page.js) */
-.rdc{position:absolute;pointer-events:none;opacity:0;transition:opacity .28s ease;z-index:4}
-.rd-on .rdc{opacity:1}
-#mandy .rdc{left:50%;bottom:8%;height:100%;width:auto;aspect-ratio:4/5;transform:translateX(-50%);-webkit-mask:linear-gradient(to top,transparent,#000 14%);mask:linear-gradient(to top,transparent,#000 14%)}
-#mandy picture img,#mandy img.sil,#mandy .mvc,#mandy .refl{transition:opacity .28s ease}
-#mandy.rd-on picture img,#mandy.rd-on img.sil,#mandy.rd-on .mvc,#mandy.rd-on .refl{opacity:0!important}
-#plinth>.rdc{z-index:-1;left:-6px;bottom:9px;height:min(205px,30vh);width:auto;aspect-ratio:4/5;-webkit-mask:linear-gradient(to top,transparent,#000 12%);mask:linear-gradient(to top,transparent,#000 12%)}
-#plinth .face{transition:opacity .28s ease}#plinth.rd-on .face{opacity:0}
-#mandy.rd-bob .m-in,#plinth.rd-bob .face .fb{animation:rdbob var(--rdb,1.3s) ease-in-out infinite}
-@keyframes rdbob{0%,100%{transform:translateY(0) rotate(0)}25%{transform:translateY(-1.2%) rotate(-1.2deg)}50%{transform:translateY(0) rotate(0)}75%{transform:translateY(-1.2%) rotate(1.2deg)}}
-@media (prefers-reduced-motion:reduce){#mandy.rd-bob .m-in,#plinth.rd-bob .face .fb{animation:none}}
+@media (prefers-reduced-motion:reduce){#nxfm .bgc i,#nxfm .disc,#nxfm .mp,#nxfm.tune .st,#nxfm.tune .np .nm{animation:none!important}}
+.lite #nxfm .bgc i{animation:none}
+'''
+
+CSS_TUNER = r'''
 /* sintonizador (radio_tuner.js): mostrador, medidor de sinal, botão giratório; ponteiro livre; chiado na tela sem sinal */
 #nxfm .dl{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:26px;align-items:center}
 #nxfm .dh{grid-column:1;grid-row:1}#nxfm .dw{grid-column:1;grid-row:2;min-width:0}
@@ -298,9 +292,17 @@ html.fm-on,.fm-on body{overflow:hidden}
  #nxfm .lcd{flex:1;min-width:0}#nxfm .lcd .fq{font-size:26px}#nxfm .kn{width:66px;height:66px}
 }
 @media (prefers-reduced-motion:reduce){#nxfm.nosig .st{animation:none}}
-@media (prefers-reduced-motion:reduce){#nxfm .bgc i,#nxfm .disc,#nxfm .mp,#nxfm.tune .st,#nxfm.tune .np .nm{animation:none!important}}
-.lite #nxfm .bgc i{animation:none}
 '''
+
+# sintonizador desligado (scripts/features.py): dial clássico com o BPM, as setinhas trocam de estação direto
+TUNER_OFF_JS = r'''
+const NXTU = {ui: {}};
+function nxtuStep() { return 0 } function nxtuSeek() { return 0 } function nxtuTick() {} function nxtuMount() {} function nxtuLabels() {}
+function nxtuOpen() {} function nxtuClose() {}
+function nxtuLbl(j) { return NXR.st[j].e ? nxfmBpm(j) : "FM" }
+function nxtuUI() { const el = NXFMD.el; el && (el.querySelector(".nd").style.left = (3.5 + NXR.i * 93 / (NXR.st.length - 1)) + "%") }
+'''
+
 
 
 def write_pack(pack):
@@ -356,24 +358,32 @@ def apply(html: str) -> str:
             raise SystemExit(f'radio_fm: ponto de inserção não encontrado/ambíguo: {old[:70]}')
         html = html.replace(old, new)
 
-    js = open(os.path.join(ROOT, 'scripts', 'radio_fm.js'), encoding='utf-8').read()
-    js = js.split('*/', 1)[1] if js.startswith('/*') else js   # o cabeçalho fica só no arquivo-fonte
-    tu = open(os.path.join(ROOT, 'scripts', 'radio_tuner.js'), encoding='utf-8').read()
-    js += tu.split('*/', 1)[1] if tu.startswith('/*') else tu   # sintonizador: frequências, botão, chiado e mistura
-    pg = open(os.path.join(ROOT, 'scripts', 'radio_page.js'), encoding='utf-8').read()
-    js += pg.split('*/', 1)[1] if pg.startswith('/*') else pg   # a Mandy dança e fala na página a cada troca de estação
-    once('</style>', CSS + '</style>')
+    import features
+
+    def src(name):   # o cabeçalho fica só no arquivo-fonte
+        t = open(os.path.join(ROOT, 'scripts', name), encoding='utf-8').read()
+        return t.split('*/', 1)[1] if t.startswith('/*') else t
+
+    # chaves (scripts/features.py): desligada, a parte some e entra um substituto mínimo com os mesmos nomes
+    tuner = features.on('sintonizador')
+    js = src('radio_fm.js')
+    js += src('radio_tuner.js') if tuner else TUNER_OFF_JS   # sintonizador: frequências, botão, chiado e mistura
+    once('</style>', CSS + (CSS_TUNER if tuner else '') + '</style>')
     once('</head>', '<script>var NXFM={on:!1}</script></head>')
     # botão no menu de estações (com o texto no idioma atual) e aviso de troca de estação para a NEXORA FM
     once('function nxRList(){const m=X("#nxrm");if(!m||m.hidden)return;', 'function nxRList(){const m=X("#nxrm");if(!m||m.hidden)return;nxfmMenuBtn(m);')
     # com a FM aberta, trocar de estação = o ponteiro varre o dial até ela (chiado no caminho); o sintonizador trava e anuncia
-    once('function nxRSet(i){try{n()}catch(e){}', 'function nxRSet(i){if(NXFM.on&&!NXFM.mute&&nxtuSeek(i))return;try{n()}catch(e){}')
-    once('NXR.i=i;try{localStorage.setItem("nx_radio",NXR.i)}catch(e){}nxRName();', 'NXR.i=i;try{localStorage.setItem("nx_radio",NXR.i)}catch(e){}nxRName();nxfmSt(i);nxrdSt(i);')
-    # animações do site paradas com a NEXORA FM aberta (os mesmos 3 laços que a NEXORA CABALS para)
-    once('!a.matches&&!Ht.open&&!NXC.on){', '!a.matches&&!Ht.open&&!NXC.on&&!NXFM.on){')
-    once('!document.hidden&&!Tt&&!Ht.open&&!NXC.on){t.clearRect', '!document.hidden&&!Tt&&!Ht.open&&!NXC.on&&!NXFM.on){t.clearRect')
-    once('||document.hidden||Ht.open||NXC.on)return void requestAnimationFrame(e)', '||document.hidden||Ht.open||NXC.on||NXFM.on)return void requestAnimationFrame(e)')
+    if tuner:
+        once('function nxRSet(i){try{n()}catch(e){}', 'function nxRSet(i){if(NXFM.on&&!NXFM.mute&&nxtuSeek(i))return;try{n()}catch(e){}')
+    once('NXR.i=i;try{localStorage.setItem("nx_radio",NXR.i)}catch(e){}nxRName();',
+         'NXR.i=i;try{localStorage.setItem("nx_radio",NXR.i)}catch(e){}nxRName();nxfmSt(i);')
+    # animações do site paradas com a NEXORA FM aberta (os mesmos 3 laços que a NEXORA CABALS para; sem as cabalas, não há NXC)
+    for pre, post, plus in (('!a.matches&&!Ht.open', '){', '&&!'), ('!document.hidden&&!Tt&&!Ht.open', '){t.clearRect', '&&!'),
+                            ('||document.hidden||Ht.open', ')return void requestAnimationFrame(e)', '||')):
+        html = features.once_any(html, [(pre + plus + 'NXC.on' + post, pre + plus + 'NXC.on' + plus + 'NXFM.on' + post),
+                                        (pre + post, pre + plus + 'NXFM.on' + post)], 'radio_fm')
     # com a NEXORA FM por cima, o terminal da Mandy não captura as teclas
-    once('function nxOvl(){', 'function nxOvl(){if(NXFM.on)return!0;')
+    html = features.once_any(html, [('function nxOvl(){', 'function nxOvl(){if(NXFM.on)return!0;'),   # sem trade e sem fomo, não há nxOvl
+                                    ('if(E.open){if(t.stopImmediatePropagation(),"Escape"===t.key)', 'if(E.open&&!NXFM.on){if(t.stopImmediatePropagation(),"Escape"===t.key)')], 'radio_fm')
     once('function P(e,t,n=!0,a){', MARK + js.replace('__URL__', url) + 'function P(e,t,n=!0,a){')
     return html

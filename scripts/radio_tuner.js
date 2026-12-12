@@ -171,6 +171,15 @@ function nxtuLabels() {
   const u = NXTU.ui; if (!u.kn) return;
   u.hp.textContent = nxtuT("help"); u.kn.setAttribute("aria-label", nxtuT("knob")); nxtuUI(1);
 }
+// chamados pela FM (radio_fm.js); com o sintonizador desligado, o radio_fm.py põe substitutos com os mesmos nomes
+function nxtuOpen() {     // abre um pouco fora da estação e entra nela, como um rádio ligando
+  Object.assign(NXTU, {lk: NXR.i, f: nxtuFq(NXR.i) - .48, s: 0, sw: null, drag: 0, moving: 0, intro: 1, dirty: 1}); nxtuUI(1);
+}
+function nxtuClose() {    // parado no chiado: fica valendo a estação mais perto; o som volta para a ligação original
+  if (NXTU.lk === -1) { NXTU.lk = NXR.i; try { localStorage.setItem("nx_radio", NXR.i); nxRName() } catch (e) {} }
+  NXTU.sw = null; NXTU.drag = 0; NXTU.moving = 0; nxtuDetach();
+}
+function nxtuLbl(j) { return nxtuFq(j).toFixed(1) }   // rótulo do dial: a frequência
 function nxtuUI(force) {
   const T = NXTU, u = T.ui; if (!u.kn) return;
   const f = T.f, s = T.s, el = NXFMD.el;

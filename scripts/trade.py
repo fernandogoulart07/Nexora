@@ -108,8 +108,14 @@ def apply(html: str) -> str:
     # respostas da Mandy sobre um token: TRADE antes do DEXSCREENER
     once('t.full&&A.push({href:"https://dexscreener.com/"+(NXDS[t.chain]||t.chain||"search")+"/"+t.full,l:"DEXSCREENER ↗"})',
          't.full&&(A.push({tr:t,l:"TRADE ▾"}),A.push({href:"https://dexscreener.com/"+(NXDS[t.chain]||t.chain||"search")+"/"+t.full,l:"DEXSCREENER ↗"}))')
-    once('else{b=document.createElement("button");b.type="button";b.addEventListener("click",()=>nxTMopen(x.k,x.id))}',
-         'else{b=document.createElement("button");b.type="button";x.tr?(b.dataset.tr="",b.setAttribute("aria-haspopup","dialog"),'
-         'b.addEventListener("click",ev=>{ev.stopPropagation();nxTrade(b,x.tr)})):b.addEventListener("click",()=>nxTMopen(x.k,x.id))}')
+    # o botão das respostas abre o mapa do terminal (com o 'mapa_terminal' ligado) ou a página (desligado, nxOpen)
+    for fn in ('nxTMopen', 'nxOpen'):
+        o = 'else{b=document.createElement("button");b.type="button";b.addEventListener("click",()=>' + fn + '(x.k,x.id))}'
+        if html.count(o) == 1:
+            once(o, 'else{b=document.createElement("button");b.type="button";x.tr?(b.dataset.tr="",b.setAttribute("aria-haspopup","dialog"),'
+                 'b.addEventListener("click",ev=>{ev.stopPropagation();nxTrade(b,x.tr)})):b.addEventListener("click",()=>' + fn + '(x.k,x.id))}')
+            break
+    else:
+        raise SystemExit('trade: botão das respostas da Mandy não encontrado')
     once('b.className+=(b.className?" ":"")+"mt-act-b"+(x.k?" go":"");', 'b.className+=(b.className?" ":"")+"mt-act-b"+(x.k?" go":"")+(x.tr?" tr":"");')
     return html

@@ -38,6 +38,12 @@ function nxfmHud(on, big) {
     h.classList.remove("on"); void h.offsetWidth; h.classList.add("on");
   } else h.classList.remove("on");
 }
+// pacote da FM (falas, temas, danças): baixado uma vez, ao abrir a FM
+function nxfmPack() {
+  if (NXFMD.d) return Promise.resolve(NXFMD.d);
+  return NXFMD.pk || (NXFMD.pk = fetch(NXFMD.u).then(r => { if (!r.ok) throw 0; return r.json() })
+    .then(j => (NXFMD.d = j)).catch(e => { NXFMD.pk = null; throw e }));
+}
 function nxfmOpen() {
   const F = NXFM;
   if (F.on || F.opening) return;
@@ -45,10 +51,9 @@ function nxfmOpen() {
   try { n() } catch (e) {}
   try { i("swell") } catch (e) {}
   try { nxRMenu(!1) } catch (e) {}
-  try { nxrdOff(1) } catch (e) {}                     // a dança da página para
   nxfmHud(1, "FM");
   const t0 = performance.now();
-  nxrdPack()
+  nxfmPack()
     .then(() => setTimeout(() => {
       nxfmMount(); F.on = !0; F.opening = 0;
       document.documentElement.classList.add("fm-on");
@@ -59,8 +64,7 @@ function nxfmOpen() {
       requestAnimationFrame(() => NXFMD.el.classList.add("in"));
       if (!(xe.run && we.on && xe.on)) { F.mute = 1; nxRSet(NXR.i); F.mute = 0 }
       nxfmSize(); nxfmMandy(NXR.i);
-      // sintonizador: abre um pouco fora da estação e entra nela, como um rádio ligando
-      Object.assign(NXTU, {lk: NXR.i, f: nxtuFq(NXR.i) - .48, s: 0, sw: null, drag: 0, moving: 0, intro: 1, dirty: 1}); nxtuUI(1);
+      nxtuOpen();                                      // sintonizador: abre um pouco fora da estação e entra nela
       cancelAnimationFrame(F.raf); F.raf = requestAnimationFrame(nxfmFrame);
       setTimeout(() => nxfmHud(0), 180);
       const back = +nxfmLS("nx_fmn") > 0; nxfmLS("nx_fmn", (+nxfmLS("nx_fmn") || 0) + 1);
@@ -82,9 +86,7 @@ function nxfmClose() {
     document.documentElement.classList.remove("fm-on");
     document.title = F.title || document.title;
     nxfmVid(0);
-    // parado no chiado: fica valendo a estação mais perto; o som volta para a ligação original
-    if (NXTU.lk === -1) { NXTU.lk = NXR.i; try { localStorage.setItem("nx_radio", NXR.i); nxRName() } catch (e) {} }
-    NXTU.sw = null; NXTU.drag = 0; NXTU.moving = 0; nxtuDetach();
+    nxtuClose();                                       // sintonizador: solta o som e fica valendo a estação mais perto
     if (F.an) { try { F.an.disconnect() } catch (e) {} F.an = null }
     try { history.replaceState(null, "", location.pathname + location.search) } catch (e) {}
     setTimeout(() => nxfmHud(0), 160);
@@ -171,7 +173,7 @@ function nxfmRender() {
   q(".ls").innerHTML = nx.map((x, j) => { const t = NXFMD.d.TH[nxfmKey(x)]; return `<button type="button" class="lb lb2" data-i="${x}"><i style="background:${t.a}"></i>${nxfmEsc(nxfmName(x))}<span>${NXR.st[x].e ? nxfmBpm(x) + " BPM" : nxfmT("orig")}</span></button>` }).join("");
   el.querySelectorAll(".tr .lb").forEach(b => {
     const j = +b.dataset.i; b.classList.toggle("on", j === k); b.classList.toggle("pl", F.played.has(j)); b.classList.toggle("fav", NXR.fav.includes(j));
-    b.querySelector("span").textContent = nxfmName(j); b.querySelector("em").textContent = (NXR.fav.includes(j) ? "★ " : "") + nxtuFq(j).toFixed(1);
+    b.querySelector("span").textContent = nxfmName(j); b.querySelector("em").textContent = (NXR.fav.includes(j) ? "★ " : "") + nxtuLbl(j);
   });
   nxtuUI(1);
   q(".wt .w2").textContent = F.played.size + " " + nxfmT("played");
@@ -433,7 +435,7 @@ function nxfmViz(now) {
   document.addEventListener("visibilitychange", () => { if (!NXFM.on) return; document.hidden ? nxfmVid(0) : nxfmMandy(NXR.i) });
 })();
 // estado para os testes automáticos (o script do site não fica no escopo global)
-NXFM.dbg = () => ({tu: {f: +NXTU.f.toFixed(2), s: +NXTU.s.toFixed(2), k: NXTU.k, lk: NXTU.lk, i: NXR.i, mv: NXTU.moving, sw: !!NXTU.sw, att: !!NXTU.tg, gm: NXTU.tg && +NXTU.tg.gain.value.toFixed(3), gs: NXTU.sg && +NXTU.sg.gain.value.toFixed(3), lp: NXTU.tf && Math.round(NXTU.tf.frequency.value), rms: NXFM.an ? (() => { const b = new Float32Array(NXFM.an.fftSize); NXFM.an.getFloatTimeDomainData(b); let q = 0; for (const x of b) q += x * x; return +Math.sqrt(q / b.length).toFixed(4) })() : null, fq: NXTU.ui.fq && NXTU.ui.fq.textContent, ts: NXTU.ui.ts && NXTU.ui.ts.textContent, nm: NXFMD.el && NXFMD.el.querySelector(".np .nm").textContent}, rd: {on: NXRD.on, s: +NXRD.s.toFixed(2), cur: NXRD.cur && NXRD.cur.src.split("/").pop(), rate: NXRD.cur && +NXRD.cur.playbackRate.toFixed(3), sw: NXRD.sw, nogl: NXRD.nogl, host: NXRD.h && NXRD.h.kind, cw: NXRD.cv && NXRD.cv.width, said: NXRD.said}, mon: Oe.on, spk: Ht.spk, say: (X("#say") || {}).textContent, on: NXFM.on, gl: !!NXFMV.gl, nogl: NXFMV.nogl, bad: NXFMV.bad, codec: NXFMV.codec, cur: NXFMV.cur && NXFMV.cur.src.split("/").pop(),
+NXFM.dbg = () => ({tu: NXTU.f == null ? null : {f: +NXTU.f.toFixed(2), s: +NXTU.s.toFixed(2), k: NXTU.k, lk: NXTU.lk, i: NXR.i, mv: NXTU.moving, sw: !!NXTU.sw, att: !!NXTU.tg, gm: NXTU.tg && +NXTU.tg.gain.value.toFixed(3), gs: NXTU.sg && +NXTU.sg.gain.value.toFixed(3), lp: NXTU.tf && Math.round(NXTU.tf.frequency.value), rms: NXFM.an ? (() => { const b = new Float32Array(NXFM.an.fftSize); NXFM.an.getFloatTimeDomainData(b); let q = 0; for (const x of b) q += x * x; return +Math.sqrt(q / b.length).toFixed(4) })() : null, fq: NXTU.ui.fq && NXTU.ui.fq.textContent, ts: NXTU.ui.ts && NXTU.ui.ts.textContent, nm: NXFMD.el && NXFMD.el.querySelector(".np .nm").textContent}, mon: Oe.on, spk: Ht.spk, say: (X("#say") || {}).textContent, on: NXFM.on, gl: !!NXFMV.gl, nogl: NXFMV.nogl, bad: NXFMV.bad, codec: NXFMV.codec, cur: NXFMV.cur && NXFMV.cur.src.split("/").pop(),
   rs: NXFMV.cur && NXFMV.cur.readyState, rate: NXFMV.cur && +NXFMV.cur.playbackRate.toFixed(3), sp: NXFM.sp && NXFM.sp.text, src: !!(NXFM.sp && NXFM.sp.src),
   ctx: we.ctx && we.ctx.state, run: xe.run, g: xe.g && +xe.g.gain.value.toFixed(3), st: NXR.st[NXR.i].n, an: !!NXFM.an, kick: NXFM.kick && +NXFM.kick.toFixed(2), title: document.title, hash: location.hash});
 function nxfmMenuBtn(m) {

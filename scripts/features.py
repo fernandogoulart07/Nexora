@@ -1,0 +1,53 @@
+"""Chaves das novidades do site (pedido do dono em 12/12/2026: "destrava tudo de uma vez e deixe um checkpoint; se ficar
+ruim, vamos ativando aos poucos").
+
+True = ligada, False = desligada. Para mudar: trocar aqui, rodar
+    python3 scripts/build_site.py scripts/base_index.html index.html
+e publicar (commit + push no main; a Cloudflare publica sozinha).
+
+Desligada, a parte some do site e ele volta a ser como era antes dela (o menu volta a mostrar LOCKED, os botões voltam ao
+que eram). As outras continuam funcionando sozinhas, com estas exceções:
+  - 'sintonizador' só existe com a 'radio_fm' ligada.
+  - Sem o 'trade', a página do FOMO e a Mandy não mostram TRADE (a Mandy também não explica como negociar).
+
+Checkpoints (branches no GitHub): checkpoint-antes-tudo-2026-12-12 = o site de 03/12, antes de todas estas novidades;
+checkpoint-tudo-ligado-2026-12-12 = o site com tudo ligado, no dia em que foi publicado de uma vez.
+
+Para testar sem mexer aqui: NEXORA_OFF=trade,fomo python3 scripts/build_site.py ... (desliga só nesse build).
+"""
+import os
+
+FEATURES = {
+    'bolhas_novas': True,     # Fase D7: visual novo das bolhas da página inicial (esferas, nomes em todas, zoom inicial)
+    'cabalas': True,          # Fase F: NEXORA CABALS (menu 03), página de detetive com Robinhood, Base e Elysium
+    'mapa_terminal': True,    # Fase D6: mapa de bolhas dentro do terminal da Mandy
+    'trade': True,            # Fase D8: botão TRADE ▾ (copia o contrato e abre o Altcoinist no Telegram)
+    'fomo': True,             # Fase D8: página "Mandy no FOMO" (menu 04, #fomo)
+    'radio_fm': True,         # Fase D9: NEXORA FM, o estúdio da rádio com a Mandy locutora (menu de estações, #fm)
+    'sintonizador': True,     # Fase D9: na NEXORA FM, frequências, botão giratório, chiado e mistura
+}
+
+NEEDS = {'sintonizador': 'radio_fm'}
+
+_OFF = {x.strip() for x in os.environ.get('NEXORA_OFF', '').split(',') if x.strip()}
+assert _OFF <= set(FEATURES), f'NEXORA_OFF com chave desconhecida: {_OFF - set(FEATURES)}'
+
+
+def on(name):
+    if name not in FEATURES:
+        raise KeyError(f'features: chave desconhecida {name!r}')
+    if name in _OFF or not FEATURES[name]:
+        return False
+    return on(NEEDS[name]) if name in NEEDS else True
+
+
+def summary():
+    return ' '.join(f'{k}={"on" if on(k) else "OFF"}' for k in FEATURES)
+
+
+def once_any(html, pairs, who):
+    """Troca o primeiro trecho que existir exatamente uma vez (variantes do mesmo ponto com uma parte ligada ou desligada)."""
+    for old, new in pairs:
+        if html.count(old) == 1:
+            return html.replace(old, new)
+    raise SystemExit(f'{who}: ponto de inserção não encontrado/ambíguo: {pairs[0][0][:70]}')
