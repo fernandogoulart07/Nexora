@@ -420,14 +420,13 @@ function nxfmVid() {
   Object.values(V.vids).forEach(v => v.pause());
 }
 function nxfmGL() {
+  // A dança da rádio vale em qualquer modo do site, também no leve (o celular cai nele sozinho): pedido do dono em 12/12/2026,
+  // depois que a troca por imagem parada no modo leve ("Reduz carga de mídia…") tirou a animação. Sem GPU ela já fica menor e a 15 qps.
   const V = NXFMV;
-  if (Ie.tier === "lite" || matchMedia("(prefers-reduced-motion: reduce)").matches || navigator.connection?.saveData) return null;
-  if (V.nogl || V.bad) return null;
   if (V.gl) return V.gl;
-  if (!nxfmCodec()) { V.nogl = 1; return null }
-  const cv = NXFMD.el.querySelector(".mc"), gl = cv.getContext("webgl", {
-    premultipliedAlpha: !0, alpha: !0, antialias: !1, powerPreference: "low-power", failIfMajorPerformanceCaveat: !0
-  });
+  if (V.nogl || V.bad) return null;
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches || !nxfmCodec()) { V.nogl = 1; return null }
+  const cv = NXFMD.el.querySelector(".mc"), gl = cv.getContext("webgl", {premultipliedAlpha: !0, alpha: !0, antialias: !1});
   if (!gl) { V.nogl = 1; return null }
   // WebGL por software (sem GPU): Mandy menor e a 15 qps, para não pesar a CPU
   let rn = gl.getParameter(gl.RENDERER) || ""; const di = gl.getExtension("WEBGL_debug_renderer_info"); di && (rn = gl.getParameter(di.UNMASKED_RENDERER_WEBGL) || rn);

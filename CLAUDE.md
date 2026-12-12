@@ -4,7 +4,7 @@
 > Este arquivo é o `CLAUDE.md` do repositório e é lido automaticamente no início de cada sessão.
 > Ele está no `.vercelignore` e não fica público no site.
 > O dono do projeto fala português: responda sempre em português.
-> Última atualização: 12/12/2026 (ao ser ligada, a Mandy diz "clique em mim para ser direcionado ao terminal"; NEXORA FM com PERGUNTAR; na página a Mandy dança a cada troca, dentro do quadro, e comenta só de vez em quando; voz em português tratada (ritmo, pausas, volume); publicados no main o fundo PALCO, a animação Portal do idioma, a faixa com o X e a Pons + ROADMAP, que tinham ficado no branch `mandy-video`, e as logos do Altcoinist e do BasedBot; duas contas da Cloudflare publicando)
+> Última atualização: 12/12/2026 (dança da página DESLIGADA e dança da Mandy dentro da NEXORA FM de volta em todos os modos; ao ser ligada, a Mandy diz "clique em mim para ser direcionado ao terminal"; NEXORA FM com PERGUNTAR; na página a Mandy dança a cada troca, dentro do quadro, e comenta só de vez em quando; voz em português tratada (ritmo, pausas, volume); publicados no main o fundo PALCO, a animação Portal do idioma, a faixa com o X e a Pons + ROADMAP, que tinham ficado no branch `mandy-video`, e as logos do Altcoinist e do BasedBot; duas contas da Cloudflare publicando)
 >
 > **DECISÃO DO DONO (01/12/2026): BNB Chain está FORA do projeto.** Não usar BNB/BSC em nada: sem wallets, tokens, cabalas, RPCs ou análises da BNB.
 > **Foco (decisão do dono em 08/12/2026): a NEXORA é multirrede: Robinhood Chain em primeiro, depois Base e Elysium.** A Elysium não é a única rede: o filme de 58 s e o snapshot atual são só o caso da Elysium. Ethereum depois; Solana fica para depois.
@@ -458,7 +458,16 @@ podcast, explica o gênero, diz se gosta e dança.
   - O dono disse que a Mandy "não conversa em inglês dentro da rádio"; nos testes (Chromium, iPhone simulado, inglês desde o
     início, troca PT→EN antes e com a FM aberta, versão no ar e anterior) ela fala sempre. Causa provável no aparelho: áudio
     pausado pelo iOS (tratado acima). Se continuar, pedir ao dono para ver se o botão VOZ está ligado.
-- **Na página, a Mandy dança a cada troca de estação (refeito em 12/12/2026, pedido do dono):** "sempre que mudar ela faz uma
+- **Dança da Mandy dentro da NEXORA FM em qualquer modo (12/12/2026, pedido do dono: "coloca de volta a animação que tinha na
+  rádio, imediatamente"):** o commit "Reduz carga de mídia da Mandy e da NEXORA FM" (c76e363) trocava a dança por imagem parada
+  no modo leve (`Ie.tier === "lite"`, em que o celular cai sozinho), com economia de dados e sem aceleração boa
+  (`failIfMajorPerformanceCaveat`). Para o dono, a animação da rádio tinha sumido. Voltou a regra original do `nxfmGL`: só
+  "reduzir movimento" ou sem codec deixam a imagem parada; sem GPU ela fica menor e a 15 qps. **Não voltar a cortar a dança da
+  rádio para economizar:** é a animação de que o dono mais gosta.
+- **Dança na página a cada troca de estação: DESLIGADA (12/12/2026, o dono: "tira a animação na página inicial relacionada à
+  música").** Chave `danca_pagina = False` (some a dança e também os comentários da troca; a página volta a não reagir à música,
+  como ele tinha pedido antes: "ela só irá interagir dentro da rádio"). O código fica no repositório. Como era:
+- **(desligada) Na página, a Mandy dança a cada troca de estação (refeito em 12/12/2026, pedido do dono):** "sempre que mudar ela faz uma
   dança; comentário só de vez em quando, curto, sem descrever a música; a animação tem que ficar dentro do enquadramento".
   (Antes, por algumas horas, ela falava a descrição da estação em toda troca e, no celular, dançava por cima da página, fora
   do painel: o dono reclamou e a função foi tirada; esta é a versão nova.)
