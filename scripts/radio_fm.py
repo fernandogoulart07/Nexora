@@ -221,7 +221,7 @@ html.fm-on,.fm-on body{overflow:hidden}
 #nxfm .tr{position:relative;height:84px;min-width:1120px}
 #nxfm .tk{position:absolute;left:0;right:0;bottom:0;height:28px;background:repeating-linear-gradient(90deg,rgba(143,163,255,.35) 0 1px,transparent 1px 12px),linear-gradient(0deg,rgba(143,163,255,.25),rgba(143,163,255,.25)) 0 100%/100% 1px no-repeat;
  -webkit-mask-image:linear-gradient(0deg,#000 40%,transparent);mask-image:linear-gradient(0deg,#000 40%,transparent)}
-#nxfm .tr .lb{position:absolute;top:6px;transform:translateX(-50%);background:none;border:0;padding:2px 3px;font:400 10px/1.25 var(--f2);letter-spacing:.04em;color:rgba(141,151,173,.6);max-width:76px;text-align:center;display:grid;gap:1px;justify-items:center}
+#nxfm .tr .lb{position:absolute;top:6px;transform:translateX(-50%);background:none;border:0;padding:2px 3px;font:400 10px/1.25 var(--f2);letter-spacing:.04em;color:rgba(141,151,173,.6);max-width:64px;text-align:center;display:grid;gap:1px;justify-items:center}
 #nxfm .tr .lb em{font-style:normal;font-size:9.5px;opacity:.7}
 #nxfm .tr .lb:hover,#nxfm .tr .lb:focus-visible{color:#fff;outline:none}
 #nxfm .tr .lb.pl{color:color-mix(in srgb,var(--a) 60%,#fff)}#nxfm .tr .lb.fav em{color:#ffd36a;opacity:1}
@@ -263,6 +263,41 @@ html.fm-on,.fm-on body{overflow:hidden}
 #mandy.rd-bob .m-in,#plinth.rd-bob .face .fb{animation:rdbob var(--rdb,1.3s) ease-in-out infinite}
 @keyframes rdbob{0%,100%{transform:translateY(0) rotate(0)}25%{transform:translateY(-1.2%) rotate(-1.2deg)}50%{transform:translateY(0) rotate(0)}75%{transform:translateY(-1.2%) rotate(1.2deg)}}
 @media (prefers-reduced-motion:reduce){#mandy.rd-bob .m-in,#plinth.rd-bob .face .fb{animation:none}}
+/* sintonizador (radio_tuner.js): mostrador, medidor de sinal, botão giratório; ponteiro livre; chiado na tela sem sinal */
+#nxfm .dl{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:26px;align-items:center}
+#nxfm .dh{grid-column:1;grid-row:1}#nxfm .dw{grid-column:1;grid-row:2;min-width:0}
+#nxfm .tun{grid-column:2;grid-row:1/3;display:flex;align-items:center;gap:14px}
+#nxfm .lcd{min-width:124px;padding:8px 11px 7px;border:1px solid color-mix(in srgb,var(--b) 32%,transparent);background:linear-gradient(180deg,rgba(0,0,0,.5),rgba(0,0,0,.25));border-radius:6px;box-shadow:inset 0 0 18px rgba(0,0,0,.5)}
+#nxfm .lcd .rd{display:flex;align-items:baseline;gap:6px}
+#nxfm .lcd .fq{font:500 25px/1 var(--f2);color:color-mix(in srgb,var(--b) 65%,#fff);text-shadow:0 0 14px var(--b);font-variant-numeric:tabular-nums;min-width:4.2ch;text-align:right}
+#nxfm .lcd .rd span{font:400 10px/1 var(--f2);letter-spacing:.2em;color:var(--dim)}
+#nxfm .lcd .row{display:flex;align-items:center;gap:8px;margin-top:6px}
+#nxfm .sm{display:inline-flex;align-items:flex-end;gap:2px;height:12px}
+#nxfm .sm i{width:3px;background:rgba(255,255,255,.14);transition:background .12s}
+#nxfm .sm i:nth-child(1){height:4px}#nxfm .sm i:nth-child(2){height:6px}#nxfm .sm i:nth-child(3){height:8px}#nxfm .sm i:nth-child(4){height:10px}#nxfm .sm i:nth-child(5){height:12px}
+#nxfm .sm i.on{background:var(--b);box-shadow:0 0 6px var(--b)}
+#nxfm .ts{font:400 9.5px/1 var(--f2);letter-spacing:.22em;color:var(--dim);white-space:nowrap}
+#nxfm .ts[data-s=lock]{color:color-mix(in srgb,var(--a) 55%,#fff)}#nxfm .ts[data-s=nos]{color:#ff8080}
+#nxfm .hp{grid-column:1;grid-row:1;justify-self:end;font:400 9px/1 var(--f2);letter-spacing:.16em;color:var(--dim);margin-bottom:2px}
+#nxfm .kn{position:relative;width:70px;height:70px;border-radius:50%;cursor:grab;touch-action:none;flex:none;user-select:none;-webkit-user-select:none;
+ box-shadow:0 8px 18px rgba(0,0,0,.65),0 0 0 1px rgba(255,255,255,.07),0 0 26px color-mix(in srgb,var(--b) 22%,transparent)}
+#nxfm .kn.on{cursor:grabbing;box-shadow:0 8px 18px rgba(0,0,0,.65),0 0 0 1px color-mix(in srgb,var(--b) 60%,transparent),0 0 30px color-mix(in srgb,var(--b) 45%,transparent)}
+#nxfm .kn:focus-visible{outline:2px solid var(--b);outline-offset:4px}
+#nxfm .kr{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 40% 30%,#5d6884,#262c3d 60%,transparent 61%),repeating-conic-gradient(#4b5674 0 5deg,#1b2030 5deg 10deg)}
+#nxfm .kr:after{content:'';position:absolute;inset:10px;border-radius:50%;box-shadow:inset 0 2px 3px rgba(255,255,255,.1),inset 0 -4px 7px rgba(0,0,0,.6)}
+#nxfm .kr i{position:absolute;left:50%;top:13px;width:4px;height:12px;margin-left:-2px;border-radius:2px;background:var(--b);box-shadow:0 0 8px var(--b);z-index:1}
+#nxfm .nd{transition:none}
+@media (pointer:fine){#nxfm .tr{cursor:ew-resize}#nxfm .tr .lb{cursor:pointer}}
+#nxfm .tr.drag{cursor:grabbing}
+#nxfm.nosig .st{opacity:.2;animation:nxtust .2s steps(4) infinite}
+@keyframes nxtust{0%{background-position:0 0,0 0}50%{background-position:0 2px,3px 0}100%{background-position:0 1px,6px 0}}
+#nxfm.nosig .np .nm{color:var(--dim);letter-spacing:.08em}#nxfm.nosig .np .set,#nxfm.nosig .np .pl{opacity:.35}
+#nxfm.nosig .vz canvas{opacity:.75}
+@media (max-width:860px),(orientation:portrait) and (max-width:1180px){
+ #nxfm .dl{display:block}#nxfm .hp{display:block;padding:0 14px;margin:4px 0 0;font-size:8.5px;letter-spacing:.1em}#nxfm .tun{display:flex;justify-content:space-between;align-items:center;padding:12px 14px 2px;gap:12px}
+ #nxfm .lcd{flex:1;min-width:0}#nxfm .lcd .fq{font-size:26px}#nxfm .kn{width:66px;height:66px}
+}
+@media (prefers-reduced-motion:reduce){#nxfm.nosig .st{animation:none}}
 @media (prefers-reduced-motion:reduce){#nxfm .bgc i,#nxfm .disc,#nxfm .mp,#nxfm.tune .st,#nxfm.tune .np .nm{animation:none!important}}
 .lite #nxfm .bgc i{animation:none}
 '''
@@ -323,12 +358,16 @@ def apply(html: str) -> str:
 
     js = open(os.path.join(ROOT, 'scripts', 'radio_fm.js'), encoding='utf-8').read()
     js = js.split('*/', 1)[1] if js.startswith('/*') else js   # o cabeçalho fica só no arquivo-fonte
+    tu = open(os.path.join(ROOT, 'scripts', 'radio_tuner.js'), encoding='utf-8').read()
+    js += tu.split('*/', 1)[1] if tu.startswith('/*') else tu   # sintonizador: frequências, botão, chiado e mistura
     pg = open(os.path.join(ROOT, 'scripts', 'radio_page.js'), encoding='utf-8').read()
     js += pg.split('*/', 1)[1] if pg.startswith('/*') else pg   # a Mandy dança e fala na página a cada troca de estação
     once('</style>', CSS + '</style>')
     once('</head>', '<script>var NXFM={on:!1}</script></head>')
     # botão no menu de estações (com o texto no idioma atual) e aviso de troca de estação para a NEXORA FM
     once('function nxRList(){const m=X("#nxrm");if(!m||m.hidden)return;', 'function nxRList(){const m=X("#nxrm");if(!m||m.hidden)return;nxfmMenuBtn(m);')
+    # com a FM aberta, trocar de estação = o ponteiro varre o dial até ela (chiado no caminho); o sintonizador trava e anuncia
+    once('function nxRSet(i){try{n()}catch(e){}', 'function nxRSet(i){if(NXFM.on&&!NXFM.mute&&nxtuSeek(i))return;try{n()}catch(e){}')
     once('NXR.i=i;try{localStorage.setItem("nx_radio",NXR.i)}catch(e){}nxRName();', 'NXR.i=i;try{localStorage.setItem("nx_radio",NXR.i)}catch(e){}nxRName();nxfmSt(i);nxrdSt(i);')
     # animações do site paradas com a NEXORA FM aberta (os mesmos 3 laços que a NEXORA CABALS para)
     once('!a.matches&&!Ht.open&&!NXC.on){', '!a.matches&&!Ht.open&&!NXC.on&&!NXFM.on){')

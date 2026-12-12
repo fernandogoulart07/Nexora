@@ -59,6 +59,8 @@ function nxfmOpen() {
       requestAnimationFrame(() => NXFMD.el.classList.add("in"));
       if (!(xe.run && we.on && xe.on)) { F.mute = 1; nxRSet(NXR.i); F.mute = 0 }
       nxfmSize(); nxfmMandy(NXR.i);
+      // sintonizador: abre um pouco fora da estação e entra nela, como um rádio ligando
+      Object.assign(NXTU, {lk: NXR.i, f: nxtuFq(NXR.i) - .48, s: 0, sw: null, drag: 0, moving: 0, intro: 1, dirty: 1}); nxtuUI(1);
       cancelAnimationFrame(F.raf); F.raf = requestAnimationFrame(nxfmFrame);
       setTimeout(() => nxfmHud(0), 180);
       const back = +nxfmLS("nx_fmn") > 0; nxfmLS("nx_fmn", (+nxfmLS("nx_fmn") || 0) + 1);
@@ -80,7 +82,10 @@ function nxfmClose() {
     document.documentElement.classList.remove("fm-on");
     document.title = F.title || document.title;
     nxfmVid(0);
-    if (F.an) { try { xe.g.disconnect(F.an); F.an.disconnect() } catch (e) {} F.an = null }
+    // parado no chiado: fica valendo a estação mais perto; o som volta para a ligação original
+    if (NXTU.lk === -1) { NXTU.lk = NXR.i; try { localStorage.setItem("nx_radio", NXR.i); nxRName() } catch (e) {} }
+    NXTU.sw = null; NXTU.drag = 0; NXTU.moving = 0; nxtuDetach();
+    if (F.an) { try { F.an.disconnect() } catch (e) {} F.an = null }
     try { history.replaceState(null, "", location.pathname + location.search) } catch (e) {}
     setTimeout(() => nxfmHud(0), 160);
   }, 420);
@@ -117,7 +122,7 @@ function nxfmMount() {
     const a = b.dataset.a; if (!a) return;
     try { i("tick") } catch (x) {}
     if (a === "close") nxfmClose();
-    else if (a === "prev" || a === "next") nxRadio(a === "next" ? 1 : -1);
+    else if (a === "prev" || a === "next") nxtuStep(a === "next" ? 1 : -1) || nxRadio(a === "next" ? 1 : -1);
     else if (a === "fav") { nxRFav(NXR.i); nxfmRender() }
     else if (a === "what" || a === "like") nxfmSay(a, nxfmKey(NXR.i));
     else if (a === "dance") nxfmDance();
@@ -129,6 +134,7 @@ function nxfmMount() {
   el.addEventListener("pointerdown", () => { try { n() } catch (e) {} if (NXFM.on && !(xe.run && we.on && xe.on)) { NXFM.mute = 1; nxRSet(NXR.i); NXFM.mute = 0 } }, !0);
   NXFM.voice = nxfmLS("nx_fmv") === "0" ? 0 : 1; NXFM.quiet = nxfmLS("nx_fmq") === "1" ? 1 : 0;
   addEventListener("resize", () => NXFM.on && nxfmSize());
+  nxtuMount(el);
 }
 function nxfmLabels() {
   const el = NXFMD.el, T = nxfmT, F = NXFM; if (!el) return;
@@ -139,6 +145,7 @@ function nxfmLabels() {
   q(".lv").textContent = "● " + T("live"); q(".dm").textContent = T("dm");
   el.querySelectorAll(".ch button").forEach(b => b.textContent = T(b.dataset.a));
   q(".wt .w1").textContent = T("lis"); q(".q").textContent = F.quiet ? T("quiet") : T("chat"); q(".q").title = T("wm"); q(".q").classList.toggle("on", !!F.quiet);
+  nxtuLabels();
   q('[data-a="prev"]').setAttribute("aria-label", T("prev")); q('[data-a="next"]').setAttribute("aria-label", T("nx")); q(".fv").setAttribute("aria-label", T("fav"));
 }
 function nxfmTheme(k, now) {
@@ -164,9 +171,9 @@ function nxfmRender() {
   q(".ls").innerHTML = nx.map((x, j) => { const t = NXFMD.d.TH[nxfmKey(x)]; return `<button type="button" class="lb lb2" data-i="${x}"><i style="background:${t.a}"></i>${nxfmEsc(nxfmName(x))}<span>${NXR.st[x].e ? nxfmBpm(x) + " BPM" : nxfmT("orig")}</span></button>` }).join("");
   el.querySelectorAll(".tr .lb").forEach(b => {
     const j = +b.dataset.i; b.classList.toggle("on", j === k); b.classList.toggle("pl", F.played.has(j)); b.classList.toggle("fav", NXR.fav.includes(j));
-    b.querySelector("span").textContent = nxfmName(j); b.querySelector("em").textContent = (NXR.fav.includes(j) ? "★ " : "") + (NXR.st[j].e ? nxfmBpm(j) : "FM");
+    b.querySelector("span").textContent = nxfmName(j); b.querySelector("em").textContent = (NXR.fav.includes(j) ? "★ " : "") + nxtuFq(j).toFixed(1);
   });
-  q(".nd").style.left = (3.5 + k * 93 / (NXR.st.length - 1)) + "%";
+  nxtuUI(1);
   q(".wt .w2").textContent = F.played.size + " " + nxfmT("played");
   const dw = q(".dw"), on = q(".tr .lb.on");
   if (dw.scrollWidth > dw.clientWidth + 4 && on) dw.scrollTo({left: on.offsetLeft - dw.clientWidth / 2, behavior: "smooth"});
@@ -358,7 +365,8 @@ function nxfmFrame(now) {
   const F = NXFM; if (!F.on) return;
   F.raf = requestAnimationFrame(nxfmFrame);
   const el = NXFMD.el, c = we.ctx;
-  if (!F.an && c && xe.g) { F.an = c.createAnalyser(); F.an.fftSize = 2048; F.an.smoothingTimeConstant = .55; xe.g.connect(F.an); F.an.connect(nxfmZero()); F.fb = new Uint8Array(F.an.frequencyBinCount); F.tb = new Uint8Array(F.an.fftSize); F.hold = new Float32Array(44) }
+  nxtuTick(now);
+  if (!F.an && c && xe.g) { F.an = c.createAnalyser(); F.an.fftSize = 2048; F.an.smoothingTimeConstant = .55; (NXTU.mx || xe.g).connect(F.an); F.an.connect(nxfmZero()); F.fb = new Uint8Array(F.an.frequencyBinCount); F.tb = new Uint8Array(F.an.fftSize); F.hold = new Float32Array(44) }
   // batida: energia dos graves acima da média recente
   let low = 0;
   if (F.an) {
@@ -416,7 +424,7 @@ function nxfmViz(now) {
     if (!NXFM.on) return;
     const a = document.activeElement; if (a && /INPUT|TEXTAREA/.test(a.tagName)) return;
     if (e.key === "Escape") { e.preventDefault(); e.stopImmediatePropagation(); nxfmClose() }
-    else if (e.key === "ArrowRight" || e.key === "ArrowLeft") { e.preventDefault(); e.stopImmediatePropagation(); nxRadio(e.key === "ArrowRight" ? 1 : -1) }
+    else if (e.key === "ArrowRight" || e.key === "ArrowLeft") { e.preventDefault(); e.stopImmediatePropagation(); nxtuStep(e.key === "ArrowRight" ? 1 : -1) || nxRadio(e.key === "ArrowRight" ? 1 : -1) }
   }, !0);
   document.addEventListener("click", e => { if (e.target.closest(".nxrm-fm")) { e.stopPropagation(); nxfmOpen() } }, !0);
   const go = () => /^#fm$/.test(location.hash) && setTimeout(nxfmOpen, 400);
@@ -425,7 +433,7 @@ function nxfmViz(now) {
   document.addEventListener("visibilitychange", () => { if (!NXFM.on) return; document.hidden ? nxfmVid(0) : nxfmMandy(NXR.i) });
 })();
 // estado para os testes automáticos (o script do site não fica no escopo global)
-NXFM.dbg = () => ({rd: {on: NXRD.on, s: +NXRD.s.toFixed(2), cur: NXRD.cur && NXRD.cur.src.split("/").pop(), rate: NXRD.cur && +NXRD.cur.playbackRate.toFixed(3), sw: NXRD.sw, nogl: NXRD.nogl, host: NXRD.h && NXRD.h.kind, cw: NXRD.cv && NXRD.cv.width, said: NXRD.said}, mon: Oe.on, spk: Ht.spk, say: (X("#say") || {}).textContent, on: NXFM.on, gl: !!NXFMV.gl, nogl: NXFMV.nogl, bad: NXFMV.bad, codec: NXFMV.codec, cur: NXFMV.cur && NXFMV.cur.src.split("/").pop(),
+NXFM.dbg = () => ({tu: {f: +NXTU.f.toFixed(2), s: +NXTU.s.toFixed(2), k: NXTU.k, lk: NXTU.lk, i: NXR.i, mv: NXTU.moving, sw: !!NXTU.sw, att: !!NXTU.tg, gm: NXTU.tg && +NXTU.tg.gain.value.toFixed(3), gs: NXTU.sg && +NXTU.sg.gain.value.toFixed(3), lp: NXTU.tf && Math.round(NXTU.tf.frequency.value), rms: NXFM.an ? (() => { const b = new Float32Array(NXFM.an.fftSize); NXFM.an.getFloatTimeDomainData(b); let q = 0; for (const x of b) q += x * x; return +Math.sqrt(q / b.length).toFixed(4) })() : null, fq: NXTU.ui.fq && NXTU.ui.fq.textContent, ts: NXTU.ui.ts && NXTU.ui.ts.textContent, nm: NXFMD.el && NXFMD.el.querySelector(".np .nm").textContent}, rd: {on: NXRD.on, s: +NXRD.s.toFixed(2), cur: NXRD.cur && NXRD.cur.src.split("/").pop(), rate: NXRD.cur && +NXRD.cur.playbackRate.toFixed(3), sw: NXRD.sw, nogl: NXRD.nogl, host: NXRD.h && NXRD.h.kind, cw: NXRD.cv && NXRD.cv.width, said: NXRD.said}, mon: Oe.on, spk: Ht.spk, say: (X("#say") || {}).textContent, on: NXFM.on, gl: !!NXFMV.gl, nogl: NXFMV.nogl, bad: NXFMV.bad, codec: NXFMV.codec, cur: NXFMV.cur && NXFMV.cur.src.split("/").pop(),
   rs: NXFMV.cur && NXFMV.cur.readyState, rate: NXFMV.cur && +NXFMV.cur.playbackRate.toFixed(3), sp: NXFM.sp && NXFM.sp.text, src: !!(NXFM.sp && NXFM.sp.src),
   ctx: we.ctx && we.ctx.state, run: xe.run, g: xe.g && +xe.g.gain.value.toFixed(3), st: NXR.st[NXR.i].n, an: !!NXFM.an, kick: NXFM.kick && +NXFM.kick.toFixed(2), title: document.title, hash: location.hash});
 function nxfmMenuBtn(m) {

@@ -4,7 +4,7 @@
 > Este arquivo é o `CLAUDE.md` do repositório e é lido automaticamente no início de cada sessão.
 > Ele está no `.vercelignore` e não fica público no site.
 > O dono do projeto fala português: responda sempre em português.
-> Última atualização: 12/12/2026 (a Mandy dança e fala na página a cada troca de estação; NEXORA FM no site, Fase D9)
+> Última atualização: 12/12/2026 (sintonizador de rádio de verdade na NEXORA FM: frequências, botão giratório, chiado e mistura; antes: a Mandy dança e fala na página a cada troca de estação, Fase D9)
 >
 > **DECISÃO DO DONO (01/12/2026): BNB Chain está FORA do projeto.** Não usar BNB/BSC em nada: sem wallets, tokens, cabalas, RPCs ou análises da BNB.
 > **Foco (decisão do dono em 08/12/2026): a NEXORA é multirrede: Robinhood Chain em primeiro, depois Base e Elysium.** A Elysium não é a única rede: o filme de 58 s e o snapshot atual são só o caso da Elysium. Ethereum depois; Solana fica para depois.
@@ -388,6 +388,27 @@ podcast, explica o gênero, diz se gosta e dança.
   "Reduzir movimento" ou sem WebGL → imagem parada da Mandy (`mandy.<hash>.webp`) com leve balanço em CSS.
 - Celular e tablet em pé: uma coluna rolável (Mandy em cima, painéis embaixo, dial com rolagem). Testado em 1600×900,
   1366×768, 1280×720, 1920×1080, 1024×1366 e iPhone 13, inglês e português, sem erros de página.
+- **Sintonizador de verdade (12/12/2026, pedido do dono: "simule um rádio mesmo: cada um numa estação, um botãozinho que vai
+  mexendo, fora de estação dá chiado, na estação certa toca a música, chegando perto vai misturando música com chiado; mas o
+  público preferencialmente usa setinha"):** `scripts/radio_tuner.js` (prefixo `nxtu`).
+  - Cada estação tem uma frequência: 88.1 a 107.9 MHz, de 1,1 em 1,1, na ordem da lista (NEXORA FM 88.1, LO-FI 89.2…
+    NY 107.9). Os rótulos do dial mostram a frequência no lugar do BPM; mostrador com a frequência, medidor de sinal (5
+    barras) e ESTÉREO / SINTONIZANDO / SEM SINAL; dica "← → ESTAÇÕES · GIRE O BOTÃO PARA SINTONIZAR".
+  - Som: a música passa por um filtro e um ganho de "sinal" e se mistura com o chiado (ruído branco do site com graves e
+    agudos cortados), tudo antes do volume do site (`we.m`). Na estação (±0,06 MHz) só música; até 0,5 MHz dela a música
+    entra abafada, "respirando", misturada com o chiado; mais longe, só chiado. O motor da rádio troca para a estação mais
+    perto no meio do caminho (onde só tem chiado), então não há corte. Chiado ~0,021 de RMS contra ~0,01–0,02 da música.
+  - **Setinhas (‹ › e ← →):** o ponteiro varre o dial até a próxima estação (ou favorita), ~0,9 s por estação (máx. 1,7 s),
+    passando pelo chiado e pela mistura; apertar de novo durante a varredura já mira a seguinte. Clicar num nome do dial, em
+    "A SEGUIR" ou ALEATÓRIO também varre (com a FM aberta, `nxRSet` chama `nxtuSeek`).
+  - **Botão giratório:** arrastar girando (dedo ou mouse; uma volta = 2 MHz), roda do mouse (0,1 MHz por dente, também sobre
+    o dial), ↑ ↓ e PageUp/PageDown com o botão em foco. Com o mouse dá para arrastar o ponteiro no dial (no celular o dedo
+    rola o dial). Ao soltar a até 0,32 MHz de uma estação, o ponteiro é puxado para ela; mais longe, fica no chiado
+    ("SEM SINAL", a Mandy só balança). Ao travar numa estação nova: tema, painel e o anúncio da Mandy.
+  - A FM abre um pouco fora da estação e entra nela (como um rádio ligando). Ao fechar no chiado, vale a estação mais perto;
+    a ligação original do som (`xe.g → we.m`) volta.
+  - Testado (computador e iPhone 13, inglês e português): varredura, 3 setinhas seguidas, botão com mouse e com o dedo,
+    roda, arrastar no dial, sintonia fina, teclas, fechar; sem erros de página.
 - **A Mandy reage à rádio na página (12/12/2026, pedido do dono: "dentro do site também quero essas animações de dança;
   sempre que trocar a rádio ela tem alguma interação, alguma fala, algum movimento"):** `scripts/radio_page.js`.
   - Toda troca de estação feita pela pessoa (setinhas, menu) faz a Mandy entrar dançando com o glitch de sintonia, no
@@ -642,6 +663,7 @@ scripts/galaxy_style.py                   → novo visual das bolhas da página 
 scripts/trade.py, fomo.py                 → botão TRADE (Altcoinist/BasedBot) e página "Mandy no FOMO" (Fase D8)
 scripts/radio_fm.py, radio_fm.js, radio_fm_lines.py → NEXORA FM: estúdio da rádio com a Mandy locutora (Fase D9)
 scripts/radio_page.js                     → a Mandy dança e fala na página a cada troca de estação (Fase D9)
+scripts/radio_tuner.js                    → sintonizador da NEXORA FM: frequências, botão giratório, chiado e mistura (Fase D9)
 scripts/fm_loops.py                       → codifica os loops de dança da NEXORA FM (assets/fm/, data/fm_loops.json)
 scripts/base_index.html                   → index.html original da v0.5.2 (base de todo build: build_site.py base_index.html index.html)
 scripts/mandy_loops.py, mandy_video.py    → Mandy em vídeo: conversor dos loops e tocador do site (Fase M)
