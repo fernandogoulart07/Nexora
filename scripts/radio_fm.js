@@ -85,7 +85,7 @@ function nxfmClose() {
     NXFMD.el.classList.remove("in", "dance", "tune");
     document.documentElement.classList.remove("fm-on");
     document.title = F.title || document.title;
-    nxfmVid(0);
+    nxfmVid();
     nxtuClose();                                       // sintonizador: solta o som e fica valendo a estação mais perto
     if (F.an) { try { F.an.disconnect() } catch (e) {} F.an = null }
     try { history.replaceState(null, "", location.pathname + location.search) } catch (e) {}
@@ -266,7 +266,7 @@ function nxfmSay(kind, key, bye) {
 }
 
 /* ---------- Mandy dançando: loops em alfa empilhado (cor em cima, transparência embaixo) desenhados em WebGL ---------- */
-const NXFMV = {vids: {}, cur: null, want: null, swT: -9, gl: null};
+const NXFMV = {vids: {}, cur: null, next: null, want: null, request: 0, swT: -9, gl: null};
 function nxfmCodec() {
   if (NXFMV.codec) return NXFMV.codec;
   const v = document.createElement("video"), av1 = v.canPlayType('video/mp4; codecs="av01.0.05M.08"'), avc = v.canPlayType('video/mp4; codecs="avc1.640028"');
@@ -285,29 +285,60 @@ function nxfmUse(id, bpm) {
   const V = NXFMV, d = NXFMD.d, lp = d.V[id]; if (!lp) return;
   const rate = nxfmRate(lp, bpm);
   if (V.want === id) { const v = V.vids[id]; v && (v.playbackRate = rate); return }
+  const previous = V.vids[V.want];
+  if (previous && previous !== V.cur) previous.pause();
+  V.next = null;
   V.want = id;
-  if (!nxfmGL()) return nxfmPoster(lp, bpm);
+  const request = ++V.request;
+  if (!nxfmGL()) {
+    nxfmVid();
+    return nxfmPoster(bpm);
+  }
   let v = V.vids[id];
   if (!v) {
     v = V.vids[id] = document.createElement("video");
     v.muted = !0; v.loop = !0; v.playsInline = !0; v.setAttribute("playsinline", ""); v.preload = "auto"; v.crossOrigin = "anonymous";
     v.src = lp[nxfmCodec()] || lp.avc;
-    v.addEventListener("error", () => { V.bad = 1; nxfmPoster(lp, bpm) });
+    v.addEventListener("error", () => {
+      if (V.vids[V.want] !== v && V.cur !== v) return;
+      V.bad = 1;
+      nxfmVid();
+      nxfmPoster(nxfmBpm(NXR.i));
+    });
   }
   v.playbackRate = rate;
-  const go = () => { if (V.want !== id) return; V.next = v; V.swT = performance.now() };
-  v.play().then(() => v.readyState >= 2 ? go() : v.addEventListener("loadeddata", go, {once: !0})).catch(() => nxfmPoster(lp, bpm));
+  v.play().then(() => {
+    if (request !== V.request) return;
+    V.next = v;
+    V.swT = performance.now();
+  }).catch(() => {
+    if (request !== V.request) return;
+    nxfmVid();
+    nxfmPoster(bpm);
+  });
 }
-function nxfmPoster(lp, bpm) {
+function nxfmPoster(bpm) {
   const el = NXFMD.el, img = el.querySelector(".mp");
-  img.src = NXFMD.d.P; img.hidden = !1; el.querySelector(".mc").hidden = !0;
+  if (!img.getAttribute("src")) img.src = NXFMD.d.P;
+  img.hidden = !1;
+  el.querySelector(".mc").style.visibility = "hidden";
   img.style.animationDuration = (60 / (bpm || 90) * 2).toFixed(3) + "s";
 }
-function nxfmVid(on) { Object.values(NXFMV.vids).forEach(v => { try { on ? 0 : v.pause() } catch (e) {} }); if (!on) NXFMV.want = null, NXFMV.cur = null, NXFMV.next = null }
+function nxfmVid() {
+  const V = NXFMV;
+  V.request++;
+  V.want = V.cur = V.next = null;
+  Object.values(V.vids).forEach(v => v.pause());
+}
 function nxfmGL() {
-  const V = NXFMV; if (V.gl) return V.gl; if (V.nogl || V.bad) return null;
-  if (matchMedia("(prefers-reduced-motion: reduce)").matches || !nxfmCodec()) { V.nogl = 1; return null }
-  const cv = NXFMD.el.querySelector(".mc"), gl = cv.getContext("webgl", {premultipliedAlpha: !0, alpha: !0, antialias: !1});
+  const V = NXFMV;
+  if (Ie.tier === "lite" || matchMedia("(prefers-reduced-motion: reduce)").matches || navigator.connection?.saveData) return null;
+  if (V.nogl || V.bad) return null;
+  if (V.gl) return V.gl;
+  if (!nxfmCodec()) { V.nogl = 1; return null }
+  const cv = NXFMD.el.querySelector(".mc"), gl = cv.getContext("webgl", {
+    premultipliedAlpha: !0, alpha: !0, antialias: !1, powerPreference: "low-power", failIfMajorPerformanceCaveat: !0
+  });
   if (!gl) { V.nogl = 1; return null }
   // WebGL por software (sem GPU): Mandy menor e a 15 qps, para não pesar a CPU
   let rn = gl.getParameter(gl.RENDERER) || ""; const di = gl.getExtension("WEBGL_debug_renderer_info"); di && (rn = gl.getParameter(di.UNMASKED_RENDERER_WEBGL) || rn);
@@ -356,10 +387,18 @@ function nxfmDrawMandy(now) {
   if (!fresh && !g) return;
   if (V.sw && !g && (V.frN & 1)) return;              // sem GPU: um quadro de vídeo sim, outro não
   V.fr = V.frN;
-  try { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, v) } catch (e) { V.bad = 1; return }
+  try { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, v) } catch (e) {
+    V.bad = 1;
+    nxfmVid();
+    return nxfmPoster(nxfmBpm(NXR.i));
+  }
   const th = NXFMD.d.TH[nxfmKey(NXR.i)];
   gl.uniform1f(V.U.g, g); gl.uniform1f(V.U.tm, now / 1000); gl.uniform1f(V.U.k, NXFM.kick || 0); gl.uniform3fv(V.U.c, nxfmHex(th.a));
   gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+  if (gl.canvas.style.visibility === "hidden") {
+    gl.canvas.style.visibility = "";
+    NXFMD.el.querySelector(".mp").hidden = !0;
+  }
 }
 
 /* ---------- quadro: visualizador, batida, relógio, medidor do microfone ---------- */
@@ -432,7 +471,7 @@ function nxfmViz(now) {
   const go = () => /^#fm$/.test(location.hash) && setTimeout(nxfmOpen, 400);
   addEventListener("hashchange", () => { if (/^#fm$/.test(location.hash)) NXFM.on || nxfmOpen(); else NXFM.on && location.hash && nxfmClose() });
   document.readyState === "complete" ? go() : addEventListener("load", go);
-  document.addEventListener("visibilitychange", () => { if (!NXFM.on) return; document.hidden ? nxfmVid(0) : nxfmMandy(NXR.i) });
+  document.addEventListener("visibilitychange", () => { if (!NXFM.on) return; document.hidden ? nxfmVid() : nxfmMandy(NXR.i) });
 })();
 // estado para os testes automáticos (o script do site não fica no escopo global)
 NXFM.dbg = () => ({tu: NXTU.f == null ? null : {f: +NXTU.f.toFixed(2), s: +NXTU.s.toFixed(2), k: NXTU.k, lk: NXTU.lk, i: NXR.i, mv: NXTU.moving, sw: !!NXTU.sw, att: !!NXTU.tg, gm: NXTU.tg && +NXTU.tg.gain.value.toFixed(3), gs: NXTU.sg && +NXTU.sg.gain.value.toFixed(3), lp: NXTU.tf && Math.round(NXTU.tf.frequency.value), rms: NXFM.an ? (() => { const b = new Float32Array(NXFM.an.fftSize); NXFM.an.getFloatTimeDomainData(b); let q = 0; for (const x of b) q += x * x; return +Math.sqrt(q / b.length).toFixed(4) })() : null, fq: NXTU.ui.fq && NXTU.ui.fq.textContent, ts: NXTU.ui.ts && NXTU.ui.ts.textContent, nm: NXFMD.el && NXFMD.el.querySelector(".np .nm").textContent}, mon: Oe.on, spk: Ht.spk, say: (X("#say") || {}).textContent, on: NXFM.on, gl: !!NXFMV.gl, nogl: NXFMV.nogl, bad: NXFMV.bad, codec: NXFMV.codec, cur: NXFMV.cur && NXFMV.cur.src.split("/").pop(),

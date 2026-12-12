@@ -69,9 +69,8 @@ face=fb&&Place(fb,"face",()=>"face",fb.closest(".face")),bust=mtb&&Place(mtb,"bu
 let pose=7,bpose=7;const desk=()=>innerWidth>860,on=()=>mandy&&!mandy.classList.contains("off"),open=()=>mt&&!mt.hidden;
 function sync(){const vis=!D.hidden,o=on(),t=open();full&&full.set(vis&&o&&!t&&desk());face&&face.set(vis&&o&&!t&&!desk());bust&&bust.set(vis&&t)}
 function main(){if(dead)return;const n=N[pose];desk()?(full&&full.show(n),face&&face.cur&&face.hide()):(face&&face.show(n),full&&full.cur&&full.hide())}
-let pf=0;function prefetch(){if(pf||!desk()||!full)return;pf=1;const q=N.slice(0,8).map(n=>M[n]&&M[n].full&&M[n].full[codec]).filter(Boolean),ric=window.requestIdleCallback||(f=>setTimeout(f,1500));const nx=()=>{const u=q.shift();u&&ric(()=>fetch(u,{priority:"low"}).catch(()=>{}).then(nx),{timeout:4e3})};setTimeout(nx,3e3)}
-window.nxMV={pose(e,t){pose=e>=0&&e<=7?e:7;if(on()){main();sync();prefetch()}},bust(e){bpose=e>=0&&e<=17?e:7;if(bust&&!dead){bust.show(N[bpose]);sync()}},get codec(){return codec},get dead(){return dead}};
-let was=on();if(mandy)new MutationObserver(()=>{const o=on();if(o===was)return;was=o;if(o){main();prefetch()}sync()}).observe(mandy,{attributes:!0,attributeFilter:["class"]});
+window.nxMV={pose(e,t){pose=e>=0&&e<=7?e:7;if(on()){main();sync()}},bust(e){bpose=e>=0&&e<=17?e:7;if(bust&&!dead){bust.show(N[bpose]);sync()}},get codec(){return codec},get dead(){return dead}};
+let was=on();if(mandy)new MutationObserver(()=>{const o=on();if(o===was)return;was=o;if(o)main();sync()}).observe(mandy,{attributes:!0,attributeFilter:["class"]});
 if(mt)new MutationObserver(()=>{if(open()&&bust){bust.fit();bust.cur||nxMV.bust(bpose)}sync()}).observe(mt,{attributes:!0,attributeFilter:["hidden"]});
 D.addEventListener("visibilitychange",sync);let rz=0;addEventListener("resize",()=>{clearTimeout(rz);rz=setTimeout(()=>{[full,face,bust].forEach(x=>x&&x.fit());if(on())main();sync()},250)},{passive:!0});
 if(on()){main();sync()}})();'''

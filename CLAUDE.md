@@ -567,7 +567,7 @@ Pedido do dono: a Mandy vai virar animações curtas em loop (~6 s). O site já 
   - desenha num canvas WebGL; a luz de recorte e a cor ficam no shader, e o brilho e as sombras são CSS fixo (sem filtro por quadro);
   - usa AV1 quando o aparelho decodifica bem, senão H.264 (Safari/iPhone);
   - carrega só com a Mandy ligada e pausa quando não está à vista (a figura pausa com o terminal aberto);
-  - no computador, baixa as outras poses da figura em segundo plano.
+  - imagens e clipes são carregados ao usar cada pose. O terminal aquece somente o retrato atual ao receber foco ou hover.
   - Fica a imagem parada com: "reduzir movimento", economia de dados, sem WebGL, **WebGL por software (sem GPU)** ou autoplay bloqueado (modo de pouca energia do iPhone).
 - **Testes:**
   - O Chromium dos testes não tem GPU (SwiftShader), então o vídeo se desliga sozinho. Para testar, abrir com `?mvforce`.
