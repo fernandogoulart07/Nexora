@@ -34,7 +34,10 @@
     Ao criar pasta ou arquivo que não deve ser público na raiz, acrescentar no `.assetsignore`.
   - Na Cloudflare não existem as funções `api/` da Vercel (`/api/mandy`, `/api/tts`): o site funciona sem elas (respostas e
     vozes locais), como já acontecia sem as chaves.
-  - Montagens de outros branches (prévia, `wrangler versions upload`) falharam antes da 1ª publicação do `main`.
+  - Montagens de outros branches (prévia, `wrangler versions upload`) **sempre falham** (de novo em 12/12); só a do `main` vale.
+    Um "failure" no commit do branch de desenvolvimento não quer dizer que o site quebrou: conferir a montagem do `main`.
+  - **Há duas contas da Cloudflare montando o mesmo repositório** (ids que começam com `0438e4` e `1cff9a` nos links das
+    montagens no GitHub); em 12/12 as duas publicaram o `main`. Vale o dono ver qual endereço é o oficial.
 - [ ] Ver o motivo do bloqueio da Vercel (e-mail da Vercel, Usage/Billing) ou deixar só a Cloudflare
 - [ ] Criar contas e me passar as chaves pelo formulário seguro (nunca pelo chat):
   - [ ] **Moralis** (recomendado): tokens de cada wallet com preço e liquidez, histórico de compras/vendas decodificado, Base/Ethereum + Solana. Nome da variável na Vercel: `MORALIS_API_KEY`
