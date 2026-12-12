@@ -415,6 +415,22 @@ podcast, explica o gênero, diz se gosta e dança.
     out/nexora-cinco/w90-radio-fm/clips/edl_site.json PASTA [ids]` (codifica e grava `data/fm_loops.json`; o recorte fica
     salvo no manifesto para todos terem o mesmo tamanho; para recalcular, apagar o manifesto e `assets/fm/`), 4) apontar a
     estação em `MOVES` e rodar o build.
+  - **REGRA DO DONO PARA AS DANÇAS (12/12/2026, vale para toda animação que ele mandar daqui em diante):** ele vai mandar
+    muitas danças (pode chegar a 50). Para **cada uma**:
+    1. **Otimizar e deixar mais bonita e mais fluida:** fundo tirado com IA, sem tranco de quadros (`ritmo.py`), interpolada,
+       zoom da câmera desfeito, mesmo tamanho, lugar, luz e cor das outras. **A cada nova, melhorar o processo** (não só repetir
+       o que já foi feito): o que der para melhorar numa, voltar e aplicar nas antigas.
+    2. **Juntar com as outras:** não precisa ser o loop infinito de uma dança só por estação. Encadear vários trechos de
+       dança, um depois do outro, **de forma fluida** (pontes interpoladas entre poses parecidas, achadas pelas mãos e pela
+       pose como no `montar.py`; **nunca fusão simples**, que deixa imagem dupla), trocando no tempo da música (fim de frase
+       de 4 ou 8 tempos, pelo BPM da estação) e **a cada fala / linha de diálogo** da Mandy. Sem ordem fixa e sem repetir o
+       mesmo trecho em seguida, para **não parecer robótico**. Quanto mais danças, mais variada a sequência (com 50, usar as 50).
+    3. Hoje (12/12) são 6 loops, um por estação (`MOVES`): no LO-FI ela fica quase parada, balançando a cabeça (`chill`). O
+       dono gosta da do AKU AKU (ela se mexe bastante).
+    - Caminho técnico pensado: para cada par de trechos, quadros de saída/entrada com pose parecida + ponte curta interpolada
+      (0,3–0,6 s) gerada fora do site; no site, um sequenciador escolhe o próximo trecho (conjunto por estação, com peso pela
+      energia: LO-FI calmas, METAL/AKU agitadas) no fim de cada frase musical ou quando ela começa a falar, e troca pela ponte,
+      sem o glitch. Baixar só os trechos da estação atual (o pacote cresce com as danças). **Não cortar a dança para economizar.**
 - **Desempenho:** pacote `assets/fm.<hash>.json` (~27 KB, falas e temas) e os loops só baixam ao abrir; só o codec do aparelho
   (AV1 quando decodifica bem, senão H.264/iPhone). A textura só sobe quando o vídeo tem quadro novo; visualizador a 30 qps.
   Sem GPU (WebGL por software) a Mandy é desenhada menor e a 15 qps. Medido (computador 1600×900, Chromium sem GPU, a cada
