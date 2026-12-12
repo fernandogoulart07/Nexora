@@ -26,6 +26,10 @@ ST = {
                  "Se eu gosto? É a minha casa. Foi a primeira música que eu ouvi aqui, então sim, muito."),
         'dance': ("Slow and smooth. Just sway with me.",
                   "Devagar e suave. Só balança comigo."),
+        'when': ("Any time, really. It's the sound of opening NEXORA in the morning, with a coffee.",
+                 'A qualquer hora, sério. É o som de abrir a NEXORA de manhã, com um café.'),
+        'next': ('If you like the house station, try Deep Ambient next: the same calm, with even more space. Tuning in.',
+                 'Se você curte a estação da casa, experimenta o Deep Ambient: a mesma calma, com ainda mais espaço. Sintonizando.'),
     },
     'lofi': {
         'on': ("Lo-fi beats. Rainy window, warm coffee, deep focus.",
@@ -36,6 +40,10 @@ ST = {
                  "Eu amo. É a minha trilha de trabalho. Se eu tivesse uma mesa, isso tocaria nela o dia inteiro."),
         'dance': ("Lo-fi dance: eyes closed, head nod, tiny shoulder bounce. That's it.",
                   "Dança do lo-fi: olho fechado, cabeça no ritmo e um ombrinho de leve. Só isso."),
+        'when': ("When you need to focus for a long time: studying, writing, reading charts. Put it on and forget it's there.",
+                 'Quando você precisa focar por muito tempo: estudar, escrever, ler gráfico. Coloca e esquece que tá tocando.'),
+        'next': ('Liked Lo-fi? Try Chillhop: the same lazy drums, but sunnier. Tuning in.',
+                 'Curtiu o lo-fi? Experimenta o Chillhop: a mesma bateria preguiçosa, só que mais ensolarada. Sintonizando.'),
     },
     'synth': {
         'on': ("Synthwave. Neon lights, empty highway, nineteen eighty-something.",
@@ -46,6 +54,10 @@ ST = {
                  "Sinceramente? Gosto. Me faz sentir a protagonista do filme, mesmo quando eu só tô lendo gráfico."),
         'dance': ("Sunglasses on. Shoulders left, shoulders right. Drive!",
                   "Óculos escuros. Ombro pra esquerda, ombro pra direita. Acelera!"),
+        'when': ("At night, with the lights low. Bonus points if you're driving, or pretending to.",
+                 'À noite, com a luz baixa. Ponto extra se você estiver dirigindo, ou fingindo que tá.'),
+        'next': ('From neon to Tokyo. City Pop has the same eighties shine, with a funky bass. Let me find it.',
+                 'Do neon pra Tóquio. O City Pop tem o mesmo brilho dos anos oitenta, com um baixo funkeado. Deixa eu achar.'),
     },
     'ambient': {
         'on': ("Deep Ambient. No drums, just space. Breathe.",
@@ -56,6 +68,10 @@ ST = {
                  "Eu gosto pra madrugada. Sendo sincera, é calmo demais pra dançar, mas perfeito pra pensar."),
         'dance': ("Ambient dance? Very slow. Like floating underwater.",
                   "Dança ambiente? Bem devagar. Tipo flutuar debaixo d'água."),
+        'when': ('Late at night, or when your head is too full. Close your eyes for one minute.',
+                 'De madrugada, ou quando a cabeça tá cheia demais. Fecha o olho por um minuto.'),
+        'next': ("Let's go even further. Space Drift is ambient pointed at the stars. Tuning in.",
+                 'Vamos mais longe ainda. O Space Drift é ambiente apontado pras estrelas. Sintonizando.'),
     },
     'boombap': {
         'on': ("Boom Bap. Hard kick, hard snare, old school.",
@@ -66,6 +82,10 @@ ST = {
                  "Eu amo. Faz tudo que eu falo parecer dez vezes mais estiloso."),
         'dance': ("Head nod on the snare. Boom, bap. Boom, bap. You got it.",
                   "Cabeça no tempo da caixa. Boom, bap. Boom, bap. Isso aí."),
+        'when': ('When you need confidence. Walking, cleaning the house, or answering emails like a boss.',
+                 'Quando você precisa de confiança. Caminhando, arrumando a casa ou respondendo e-mail como chefe.'),
+        'next': ('If you like boom bap, NY is your next stop: darker piano, heavier drums. Here we go.',
+                 'Se você gosta de boom bap, a NY é a próxima parada: piano mais sombrio, bateria mais pesada. Lá vamos nós.'),
     },
     'chillhop': {
         'on': ("Chillhop. Sunny afternoon, no rush.",
@@ -76,6 +96,10 @@ ST = {
                  "Sim! É o som de um dia bom. Eu colocaria isso com os gráficos todos no verde."),
         'dance': ("Little side steps, a snap on two and four. Easy.",
                   "Passinho pro lado e um estalo de dedo no dois e no quatro. Fácil."),
+        'when': ('Sunday afternoon. Or any afternoon that deserves to feel like Sunday.',
+                 'Domingo à tarde. Ou qualquer tarde que mereça parecer domingo.'),
+        'next': ("Those jazzy chords came from somewhere. Let's visit the Jazz Lounge. Tuning in.",
+                 'Esses acordes de jazz vieram de algum lugar. Vamos visitar o Jazz Lounge. Sintonizando.'),
     },
     'jazz': {
         'on': ("Jazz Lounge. Low lights, walking bass.",
@@ -86,6 +110,10 @@ ST = {
                  "Gosto. Me sinto muito elegante, como se eu devesse estar segurando uma taça em vez de uma lista de carteiras."),
         'dance': ("Finger snaps and a slow shoulder roll. Classy.",
                   "Estalo de dedo e o ombro rolando devagar. Chique."),
+        'when': ("Dinner time, or the last hour of work, when you're slowing down.",
+                 'Na hora do jantar, ou na última hora de trabalho, quando você já tá desacelerando.'),
+        'next': ("Jazz chords plus hip hop drums? That's Lo-fi Beats. Let me tune it in.",
+                 'Acorde de jazz com bateria de hip hop? Isso é o Lo-fi Beats. Deixa eu sintonizar.'),
     },
     'house': {
         'on': ("Deep House. Feel that groove.",
@@ -96,6 +124,10 @@ ST = {
                  "Essa é uma das minhas favoritas. Quando as carteiras começam a se mexer, é isso que eu escuto."),
         'dance': ("Hands on your chest, find the kick, and groove!",
                   "Mão no peito, acha o bumbo e entra no groove!"),
+        'when': ('Getting ready to go out, cooking, or when the day needs a little push.',
+                 'Se arrumando pra sair, cozinhando, ou quando o dia precisa de um empurrãozinho.'),
+        'next': ("Ready to go deeper into the night? Techno is house's darker sibling. Tuning in.",
+                 'Pronto pra ir mais fundo na noite? O Techno é o irmão mais sombrio do house. Sintonizando.'),
     },
     'techno': {
         'on': ("Techno. Warehouse, three in the morning, no turning back.",
@@ -106,6 +138,10 @@ ST = {
                  "Gosto muito. É foco puro com batimento cardíaco."),
         'dance': ("Clap with me, on the beat. One, two, three, four!",
                   "Bate palma comigo, no tempo. Um, dois, três, quatro!"),
+        'when': ('Deep work with energy. Long tasks, headphones on, phone far away.',
+                 'Trabalho pesado com energia. Tarefa longa, fone no ouvido e celular longe.'),
+        'next': ("Want more speed? Drum and Bass. Hold on, I'm tuning it in.",
+                 'Quer mais velocidade? Drum and bass. Segura que eu tô sintonizando.'),
     },
     'dnb': {
         'on': ("Drum and Bass. Fast, deep and rolling.",
@@ -116,6 +152,10 @@ ST = {
                  "Gosto, quando preciso de energia. É tipo café, só que pro ouvido."),
         'dance': ("Half-time bounce! Your head goes slow, your feet go fast.",
                   "Balanço na metade do tempo! A cabeça vai devagar, o pé vai rápido."),
+        'when': ('Workout, running, or the last push before a deadline.',
+                 'Treino, corrida, ou a reta final antes de um prazo.'),
+        'next': ("Still have energy left? Then it's time for Metal. Here it comes!",
+                 'Ainda sobrou energia? Então é hora do Metal. Lá vem!'),
     },
     'trap': {
         'on': ("Trap. Heavy bass, rolling hi-hats.",
@@ -126,6 +166,10 @@ ST = {
                  "Gosto com o volume alto. O grave bate direto no peito."),
         'dance': ("Lean back, arms loose, hit the snare. Easy with it.",
                   "Joga o corpo pra trás, braço solto e marca a caixa. Na manha."),
+        'when': ('When you want to feel unstoppable. Turn it up a little.',
+                 'Quando você quer se sentir imparável. Aumenta um pouquinho.'),
+        'next': ("Let's go back to the roots of it all: Boom Bap. Tuning in.",
+                 'Vamos voltar pras raízes de tudo: Boom Bap. Sintonizando.'),
     },
     'citypop': {
         'on': ("City Pop. Tokyo at night, nineteen eighty-five.",
@@ -136,6 +180,10 @@ ST = {
                  "Eu adoro. É alegre e um pouco nostálgico, minha mistura favorita."),
         'dance': ("Disco point to the sky, then to the floor. Shine!",
                   "Dedo pro céu e depois pro chão, estilo disco. Brilha!"),
+        'when': ('Golden hour, the sun going down, city lights turning on.',
+                 'No fim de tarde, com o sol indo embora e as luzes da cidade acendendo.'),
+        'next': ('That funky bass wants a dance floor. Deep House, coming up.',
+                 'Esse baixo funkeado tá pedindo uma pista. Deep House, lá vai.'),
     },
     'downtempo': {
         'on': ("Downtempo. Slow down a little.",
@@ -146,6 +194,10 @@ ST = {
                  "Gosto quando tô revisando as coisas. Deixa a cabeça limpa."),
         'dance': ("Slow-motion dance. Everything at half speed. Very dramatic.",
                   "Dança em câmera lenta. Tudo na metade da velocidade. Bem dramático."),
+        'when': ('Coming home after a long day. It helps you land.',
+                 'Chegando em casa depois de um dia longo. Ajuda a aterrissar.'),
+        'next': ("Let's bring the sun back in. Chillhop, coming up.",
+                 'Vamos trazer o sol de volta. Chillhop, lá vai.'),
     },
     'chip': {
         'on': ("Retro eight-bit. Insert coin!",
@@ -156,6 +208,10 @@ ST = {
                  "Eu amo. Me dá vontade de pegar moedinha e pular em cima das coisas."),
         'dance': ("Pixel dance! Robot arms, little jumps. Level up!",
                   "Dança de pixel! Braço de robô e pulinho. Subiu de nível!"),
+        'when': ('Short breaks, quick tasks, or when you need to smile.',
+                 'Pausas curtas, tarefas rápidas, ou quando você precisa sorrir.'),
+        'next': ('From eight bits to sixteen bits, with guitars. Metal, here it comes!',
+                 'De oito bits pra dezesseis bits, com guitarra. Metal, lá vem!'),
     },
     'space': {
         'on': ("Space Drift. Leaving the atmosphere.",
@@ -166,6 +222,10 @@ ST = {
                  "Gosto. Me lembra que os gráficos são minúsculos perto do universo."),
         'dance': ("Zero gravity dance. Float, and spin very slowly.",
                   "Dança sem gravidade. Flutua e gira bem devagar."),
+        'when': ('Before sleep, or when you want to think about something big.',
+                 'Antes de dormir, ou quando você quer pensar em algo grande.'),
+        'next': ('Something big is waiting down there. The Orchestral station. Tuning in.',
+                 'Tem algo grandioso esperando lá embaixo. A estação Orquestral. Sintonizando.'),
     },
     'metal': {
         'on': ("Metal! Turn it up!",
@@ -176,6 +236,10 @@ ST = {
                  "Se eu gosto? Eu tô literalmente batendo cabeça. Sim!"),
         'dance': ("Horns up! Headbang on three. One, two, three!",
                   "Chifrinho pra cima! Bate-cabeça no três. Um, dois, três!"),
+        'when': ('When the charts are red and you need to fight back. Or at the gym.',
+                 'Quando os gráficos tão no vermelho e você precisa reagir. Ou na academia.'),
+        'next': ('Love the drama? The Orchestral station is just as epic, without the distortion. Tuning in.',
+                 'Gosta do drama? A estação Orquestral é tão épica quanto, só que sem distorção. Sintonizando.'),
     },
     'aku': {
         'on': ("Aku Aku Beat. Island break!",
@@ -186,6 +250,10 @@ ST = {
                  "Eu amo! É impossível ficar parada. Confia, eu tentei."),
         'dance': ("Island dance! Hips left, hips right, drum the air!",
                   "Dança da ilha! Quadril pra esquerda, quadril pra direita, batuca no ar!"),
+        'when': ("When you need a vacation and can't take one. Instant island.",
+                 'Quando você precisa de férias e não dá pra tirar. Ilha instantânea.'),
+        'next': ('Keep the sun, slow the drums. Chillhop is next. Tuning in.',
+                 'Mantém o sol e diminui o ritmo. O Chillhop é o próximo. Sintonizando.'),
     },
     'orch': {
         'on': ("Orchestral. Something epic is coming.",
@@ -196,6 +264,10 @@ ST = {
                  "Gosto quando o momento é decisivo. Faz um lançamento de token parecer uma batalha."),
         'dance': ("Conductor mode! Arms up, and... crescendo!",
                   "Modo maestro! Braços pra cima e... crescendo!"),
+        'when': ('Big decisions, big launches, or making a boring task feel heroic.',
+                 'Decisões grandes, lançamentos grandes, ou pra deixar uma tarefa chata com cara de épica.'),
+        'next': ('If you like epic, Metal is an orchestra with guitars. Turn it up!',
+                 'Se você gosta de épico, o Metal é uma orquestra com guitarra. Aumenta!'),
     },
     'ny': {
         'on': ("NY. Late night, dark piano, heavy drums.",
@@ -206,6 +278,10 @@ ST = {
                  "Eu amo. Me faz andar com atitude, mesmo sentada."),
         'dance': ("Arms crossed, head nod, little bounce. Don't smile. Okay, smile.",
                   "Braço cruzado, cabeça no tempo e um balancinho. Não sorri. Tá, pode sorrir."),
+        'when': ("Late night grind. When everyone's asleep and you're still building.",
+                 'Correria de madrugada. Quando todo mundo dorme e você continua construindo.'),
+        'next': ('Darker and heavier? Trap is next. Tuning in.',
+                 'Mais escuro e mais pesado? O Trap é o próximo. Sintonizando.'),
     },
 }
 
@@ -266,4 +342,4 @@ def texts(lang):
     return [p[i] for p in pairs()]
 
 
-assert set(KEYS) == set(ST) and all(len(ST[k]) == 4 for k in KEYS)
+assert set(KEYS) == set(ST) and all(len(ST[k]) == 6 for k in KEYS)
