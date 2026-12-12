@@ -320,6 +320,20 @@ CSS_TUNER = r'''
 '''
 
 # sintonizador desligado (scripts/features.py): dial clássico com o BPM, as setinhas trocam de estação direto
+CSS_PAGE = r'''
+/* a Mandy dança na página a cada troca de estação (radio_page.js), sempre dentro do enquadramento */
+.rdc{position:absolute;pointer-events:none;opacity:0;transition:opacity .28s ease;z-index:4}
+.rd-on .rdc{opacity:1}
+#mandy .rdc{left:50%;bottom:6%;height:92%;width:auto;aspect-ratio:4/5;transform:translateX(-50%);-webkit-mask:linear-gradient(to top,transparent,#000 14%);mask:linear-gradient(to top,transparent,#000 14%)}
+#mandy picture img,#mandy img.sil,#mandy .mvc,#mandy .refl{transition:opacity .28s ease}
+#mandy.rd-on picture img,#mandy.rd-on img.sil,#mandy.rd-on .mvc,#mandy.rd-on .refl{opacity:0!important}
+#plinth .face>.rdc{z-index:3;left:50%;top:0;height:100%;width:auto;aspect-ratio:4/5;transform:translateX(-50%) scale(1.3);transform-origin:50% 4%}
+#plinth .face .fb{transition:opacity .28s ease}#plinth .face.rd-on .fb{opacity:0}
+#mandy.rd-bob .m-in,#plinth .face.rd-bob .fb{animation:rdbob var(--rdb,1.3s) ease-in-out infinite}
+@keyframes rdbob{0%,100%{transform:translateY(0) rotate(0)}25%{transform:translateY(-1.2%) rotate(-1.2deg)}50%{transform:translateY(0) rotate(0)}75%{transform:translateY(-1.2%) rotate(1.2deg)}}
+@media (prefers-reduced-motion:reduce){#mandy.rd-bob .m-in,#plinth .face.rd-bob .fb{animation:none}}
+'''
+
 TUNER_OFF_JS = r'''
 const NXTU = {ui: {}};
 function nxtuStep() { return 0 } function nxtuSeek() { return 0 } function nxtuTick() {} function nxtuMount() {} function nxtuLabels() {}
@@ -404,7 +418,10 @@ def apply(html: str) -> str:
     tuner = features.on('sintonizador')
     js = src('radio_fm.js')
     js += src('radio_tuner.js') if tuner else TUNER_OFF_JS   # sintonizador: frequências, botão, chiado e mistura
-    once('</style>', CSS + (CSS_TUNER if tuner else '') + '</style>')
+    page = features.on('danca_pagina')
+    if page:   # a Mandy dança na página a cada troca; comentário curto só de vez em quando (radio_page.js)
+        js += src('radio_page.js').replace('__PAGE__', json.dumps([e for e, _ in LN.PAGE])).replace('__BACK__', json.dumps([e for e, _ in LN.PAGE_BACK]))
+    once('</style>', CSS + (CSS_TUNER if tuner else '') + (CSS_PAGE if page else '') + '</style>')
     once('</head>', '<script>var NXFM={on:!1}</script></head>')
     # botão no menu de estações (com o texto no idioma atual) e aviso de troca de estação para a NEXORA FM
     once('function nxRList(){const m=X("#nxrm");if(!m||m.hidden)return;', 'function nxRList(){const m=X("#nxrm");if(!m||m.hidden)return;nxfmMenuBtn(m);')
@@ -412,7 +429,9 @@ def apply(html: str) -> str:
     if tuner:
         once('function nxRSet(i){try{n()}catch(e){}', 'function nxRSet(i){if(NXFM.on&&!NXFM.mute&&nxtuSeek(i))return;try{n()}catch(e){}')
     once('NXR.i=i;try{localStorage.setItem("nx_radio",NXR.i)}catch(e){}nxRName();',
-         'NXR.i=i;try{localStorage.setItem("nx_radio",NXR.i)}catch(e){}nxRName();nxfmSt(i);')
+         'NXR.i=i;try{localStorage.setItem("nx_radio",NXR.i)}catch(e){}nxRName();nxfmSt(i);' + ('nxrdSt(i);' if page else ''))
+    if page:   # hora da última fala da Mandy na página (o comentário volta depois de 10 minutos calada)
+        once('function h(e){Ht.spk=!!e;', 'function h(e){Ht.spk=!!e;e&&(self.nxrdLs=performance.now());')
     # animações do site paradas com a NEXORA FM aberta (os mesmos 3 laços que a NEXORA CABALS para; sem as cabalas, não há NXC)
     for pre, post, plus in (('!a.matches&&!Ht.open', '){', '&&!'), ('!document.hidden&&!Tt&&!Ht.open', '){t.clearRect', '&&!'),
                             ('||document.hidden||Ht.open', ')return void requestAnimationFrame(e)', '||')):

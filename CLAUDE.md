@@ -4,7 +4,7 @@
 > Este arquivo é o `CLAUDE.md` do repositório e é lido automaticamente no início de cada sessão.
 > Ele está no `.vercelignore` e não fica público no site.
 > O dono do projeto fala português: responda sempre em português.
-> Última atualização: 12/12/2026 (tudo publicado de uma vez pela Cloudflare, com checkpoints e chaves para desligar cada novidade; a Mandy não reage mais à troca de estação na página; cursor visível na NEXORA FM)
+> Última atualização: 12/12/2026 (NEXORA FM com PERGUNTAR; na página a Mandy dança a cada troca, dentro do quadro, e comenta só de vez em quando; voz em português tratada (ritmo, pausas, volume); duas contas da Cloudflare publicando)
 >
 > **DECISÃO DO DONO (01/12/2026): BNB Chain está FORA do projeto.** Não usar BNB/BSC em nada: sem wallets, tokens, cabalas, RPCs ou análises da BNB.
 > **Foco (decisão do dono em 08/12/2026): a NEXORA é multirrede: Robinhood Chain em primeiro, depois Base e Elysium.** A Elysium não é a única rede: o filme de 58 s e o snapshot atual são só o caso da Elysium. Ethereum depois; Solana fica para depois.
@@ -18,7 +18,7 @@
 | Site | Raiz do repositório (`index.html`, `assets/`, `og.jpg`): v0.5.2 com **50 wallets reais da Elysium** (snapshot de 01/12/2026), os tokens que elas negociaram e os botões da Mandy. Estático, sem servidor. Os dados ficam embutidos no `index.html` (listas `ee`, `te`, `ne`), gerados por `scripts/build_site.py`. |
 | Wallets reais | `data/nexora_wallets.json`: 50 wallets da **Elysium**, sem cabala, a partir de 24.000 trades públicos (80 pools). `data/nexora_cabals.json`: 92 grupos (1.246 wallets). `data/nexora_reserve.json`: reserva para a rotação. Robinhood e Base foram coletadas mas ainda não entraram. |
 | Repositório GitHub | `fernandogoulart07/nexora`, branch `main`. A **Vercel está conectada**: cada push no `main` publica sozinho em segundos. |
-| Site público | **Cloudflare (desde 12/12/2026):** Worker `nexora`, publicado sozinho a cada push no `main` (Workers Builds). Endereço `nexora.<subdomínio da conta>.workers.dev` (ver no painel da Cloudflare). A **Vercel está bloqueada** ("Account is blocked", erro 402 DEPLOYMENT_DISABLED) desde ~12/12: `nexora-nu-ruby-30.vercel.app` fora do ar. |
+| Site público | **Cloudflare (desde 12/12/2026):** Worker `nexora`, publicado sozinho a cada push no `main` (Workers Builds). Endereço `nexora.<subdomínio da conta>.workers.dev` (ver no painel da Cloudflare). **Duas contas da Cloudflare** estão ligadas ao repositório e publicam o mesmo Worker a cada push (os resultados no GitHub mostram duas contas diferentes): confirmar com o dono qual vale. A **Vercel está bloqueada** ("Account is blocked", erro 402 DEPLOYMENT_DISABLED) desde ~12/12: `nexora-nu-ruby-30.vercel.app` fora do ar. |
 | Próximo passo | Ligar o servidor (seção 2) para atualizar em tempo real; tokens do Top 50 por saldo atual (Fase G). |
 
 ---
@@ -53,9 +53,9 @@
   NEXORA CABALS; `checkpoint-tudo-ligado-2026-12-12` = o site com tudo ligado no dia da publicação. Para voltar o site inteiro:
   restaurar os arquivos do checkpoint num commit novo no `main` (nunca force-push).
 - **Chaves** em `scripts/features.py` (`True`/`False`): `bolhas_novas` (D7), `cabalas` (F), `mapa_terminal` (D6), `trade` e
-  `fomo` (D8), `radio_fm` e `sintonizador` (D9). Desligar = trocar para `False`, rodar o build e publicar. Desligada, a parte
+  `fomo` (D8), `radio_fm`, `sintonizador`, `perguntas_radio` e `danca_pagina` (D9). Desligar = trocar para `False`, rodar o build e publicar. Desligada, a parte
   some e o site volta ao que era antes dela (menu com LOCKED, botões das respostas levando para a página…); as outras seguem
-  funcionando. `sintonizador` precisa da `radio_fm`; sem o `trade`, o FOMO e a Mandy não mostram TRADE. Teste sem mexer no
+  funcionando. `sintonizador`, `perguntas_radio` e `danca_pagina` precisam da `radio_fm`; sem o `trade`, o FOMO e a Mandy não mostram TRADE. Teste sem mexer no
   arquivo: `NEXORA_OFF=trade,fomo python3 scripts/build_site.py …`.
 - Testado (12/12): cada chave desligada sozinha, as combinações sem cabalas/mapa/trade e tudo desligado (computador e iPhone),
   sem erros de página. Cada módulo que dependia de outro aceita as duas versões do trecho que remenda (`features.once_any`).
@@ -194,7 +194,7 @@ Pedido do dono: o 3º item do menu abre uma tela de carregamento igual à da tro
   gravação (nomes de tokens, carteiras, scores), ela fala uma frase curta gravada ("Aqui está essa carteira. O score e as
   posições estão na tela.") e os dados ficam escritos. Frases em `NXF` (`mandy_voice.py`): carteira, token e geral. O site
   **não chama mais** `/api/tts` (o arquivo segue no repositório, desligado).
-- Frases gravadas: `assets/vo/en/*.bt1.mp3` e `assets/vo/pt/*.js2.mp3` (chave = hash FNV do texto), 175 por idioma. Código: `scripts/mandy_voice.py` (aplicado pelo `build_site.py`).
+- Frases gravadas: `assets/vo/en/*.bt1.mp3` e `assets/vo/pt/*.js3.mp3` (chave = hash FNV do texto), 175 por idioma. Código: `scripts/mandy_voice.py` (aplicado pelo `build_site.py`).
 
 ### Fase D6: mapa de bolhas dentro do terminal da Mandy (feito em 10/12/2026, no branch `claude/beautiful-heisenberg-uo6822`)
 Pedido do dono: ao perguntar ou clicar num token/carteira no terminal, as bolhas são redesenhadas **dentro do terminal**,
@@ -387,7 +387,7 @@ podcast, explica o gênero, diz se gosta e dança.
   ondas no AKU AKU…). As cores e fundos ficam em `TH` no `radio_fm.py`.
 - **A música é a mesma do site** (`nxRSet`, `nxRadio`): trocar de estação dentro da FM troca no widget de cima e vice-versa;
   favoritas e setinhas valem igual. Teclas ← → trocam de estação. Ao fechar, a música continua.
-- **Falas (90 por idioma, EN Brittney `bt1` + PT Jessica `js2`):** por estação `on` (anúncio na troca), `what` (explica o
+- **Falas (162 por idioma com as do PERGUNTAR, EN Brittney `bt1` + PT Jessica `js3`):** por estação `on` (anúncio na troca), `what` (explica o
   gênero), `like` (se gosta) e `dance` (chama a dança), mais saudação (1ª vez e de volta), despedida, comentários soltos e
   "aleatório". Texto em `scripts/radio_fm_lines.py`; gravar com `python3 scripts/mandy_tts.py en` e `pt` (ficam em
   `data/voice_lines.json` → `[idioma]['fm']`, fora do pacote embutido do site). Custo da 1ª gravação: ~12 mil caracteres
@@ -433,10 +433,34 @@ podcast, explica o gênero, diz se gosta e dança.
     a ligação original do som (`xe.g → we.m`) volta.
   - Testado (computador e iPhone 13, inglês e português): varredura, 3 setinhas seguidas, botão com mouse e com o dedo,
     roda, arrastar no dial, sintonia fina, teclas, fechar; sem erros de página.
-- **A Mandy reagir à troca de estação na página foi REMOVIDA (12/12/2026, pedido do dono: "remova completamente a função da
-  Mandy interagir ao trocar de música; ela só vai interagir dentro da rádio").** Existiu por algumas horas (`radio_page.js`,
-  apagado): dançava no lugar da figura e falava uma frase da estação a cada troca. Agora a página só troca a música; a Mandy
-  fala e dança apenas dentro da NEXORA FM. As falas da rádio saíram do dicionário do português e do mapa de vozes embutido.
+- **PERGUNTAR (12/12/2026, pedido do dono: "perguntas pré-programadas e linhas de fala para as duas línguas na rádio"):**
+  botão "PERGUNTAR ▾" (EN "ASK ▾") ao lado do ALEATÓRIO abre o painel "LIGUE PRO PROGRAMA · PERGUNTE À MANDY" com 14
+  perguntas em 4 grupos: ESTA ESTAÇÃO (quando ouvir, o que ouvir depois), ME INDICA (favorita, focar, energia, relaxar),
+  O RÁDIO (como funciona, por que chia, quem faz as músicas) e PAPO (quem é você, tudo bem, curiosidade, pedir música, canta).
+  - A pergunta aparece em cima da resposta ("OUVINTE “…”"). Indicações sintonizam a estação depois da fala (sem repetir o
+    anúncio dela); "o que ouvir depois" segue `NEXT_TO`. Sem repetir a última resposta; não indica a estação que já toca.
+  - Fecha com ✕, Esc (o 1º Esc fecha só o painel) ou clique fora. Quando há mais perguntas que cabem, esfumado embaixo com ▾.
+  - Texto: `QA`, `QA_GROUPS`, `NEXT_TO` e `when`/`next` de cada estação em `scripts/radio_fm_lines.py`; gravadas nas duas vozes.
+    Chave `perguntas_radio`.
+- **Voz da FM (12/12/2026):** se o iPhone tiver pausado o áudio do site, ela religa (`resume`) antes de falar, em vez de cair
+  calada só no texto (`NXFM.dbg().vfail` conta as vezes que não deu). A voz passa por um limitador antes da saída
+  (pré-ganho 0,565 desfaz o ganho automático do compressor; até 0,5 sai igual, 1,0 vira 0,70) para a soma com a música não estalar.
+  - O dono disse que a Mandy "não conversa em inglês dentro da rádio"; nos testes (Chromium, iPhone simulado, inglês desde o
+    início, troca PT→EN antes e com a FM aberta, versão no ar e anterior) ela fala sempre. Causa provável no aparelho: áudio
+    pausado pelo iOS (tratado acima). Se continuar, pedir ao dono para ver se o botão VOZ está ligado.
+- **Na página, a Mandy dança a cada troca de estação (refeito em 12/12/2026, pedido do dono):** "sempre que mudar ela faz uma
+  dança; comentário só de vez em quando, curto, sem descrever a música; a animação tem que ficar dentro do enquadramento".
+  (Antes, por algumas horas, ela falava a descrição da estação em toda troca e, no celular, dançava por cima da página, fora
+  do painel: o dono reclamou e a função foi tirada; esta é a versão nova.)
+  - Dança: computador = no lugar da figura (92% da altura, longe do menu e do gráfico); celular = **dentro do quadro do rosto**
+    do painel da Mandy (92×118 px, o quadro corta o que passa; ampliação 1,3× a partir do topo). Volta sozinha ~8 s depois.
+    Mandy desligada: dança em silhueta. Sem WebGL, modo leve, economia de dados ou "reduzir movimento": a figura só balança.
+  - Comentário: frases curtas (`PAGE` em `radio_fm_lines.py`: "Ai, eu adoro essa.", "Boa escolha!", "Aumenta aí!"…) a cada
+    8 a 12 trocas (sorteado); se ficou 10 minutos sem falar nada na página, a troca seguinte traz uma de `PAGE_BACK`
+    ("Sentiu minha falta? Eu tava dançando o tempo todo."). Nunca interrompe outra fala; só com a Mandy ligada. Fala pelo
+    `m()` do site (texto no painel, voz gravada; as frases estão no `SAY` do `pt.py`). Nada dentro da NEXORA FM ou das CABALAS.
+  - Código: `scripts/radio_page.js` (prefixo `nxrd`, injetado pelo `radio_fm.py`), remendo `nxrdSt(i)` no `nxRSet` e
+    `self.nxrdLs` no `h()` do site (hora da última fala). Chave `danca_pagina`. Testes: `nxrdDbg()`.
 - Código: `scripts/radio_fm.js` (fonte legível) + `scripts/radio_fm.py` (CSS, temas, pacote e remendos; aplicado pelo
   `build_site.py` depois do `fomo`). Remendos: botão no `nxRList`, `nxfmSt(i)` no `nxRSet`, os 3 loops de animação param
   com `NXFM.on`, `nxOvl()` devolve verdadeiro com a FM aberta. Tudo com prefixo `nxfm`/`NXFM`. Para testes, `NXFM.dbg()`
@@ -537,7 +561,7 @@ Pedido do dono: a Mandy vai virar animações curtas em loop (~6 s). O site já 
 - A tela é traduzida no lugar (guardando o original para voltar ao inglês); um MutationObserver traduz o que o site
   desenhar depois e **só fica ligado fora do inglês** (quem usa inglês não paga nada de desempenho).
 - **Vozes:** inglês = **Brittney** (ElevenLabs `kPzsL2i3teMYv0FxEYQ6`, tag `bt1`), português = **Jessica** (`cgSgspJ2msm6clMCkdW9`,
-  tag `js2`), gravada primeiro pela **Raquel** (`GDzHdQOi6jjf8zaXhCYD`, brasileira nativa) e convertida para o timbre da Jessica
+  tag `js3`), gravada primeiro pela **Raquel** (`GDzHdQOi6jjf8zaXhCYD`, brasileira nativa) e convertida para o timbre da Jessica
   (speech-to-speech), modelo `eleven_multilingual_v2`. Se o dono achar que ainda soa estrangeira, voltar para a Raquel pura.
   - **Regra do dono: nunca português de Portugal.** A Jessica pura (americana) às vezes soava lusitana; por isso a conversão a partir da Raquel. Outras brasileiras testadas: Roberta `RGymW84CSmfVugnA5tvA`, Amanda Kelly
     `oi8rgjIfLgJRsQ6rbZh3`, Keren `33B4UnXyTNbgLmdEDh5P`, Marianne `iScHbNW8K33gNo3lGgbo`. Gravar/atualizar: `python3 scripts/mandy_tts.py en|pt`
@@ -567,11 +591,24 @@ Pedido do dono: a Mandy vai virar animações curtas em loop (~6 s). O site já 
 - **Respostas padrão (03/12/2026, pedido do dono: "até ter o Haiku, respostas padrão para saber como está a voz"):**
   `scripts/mandy_chat.py` responde sozinho a conversa casual: tudo bem?, teste de voz / fala alguma coisa (3 falas em
   rodízio), piada (3), você é real?, de onde você é, que rede é essa, o que é cabala, te amo, legal/show, canta, token
-  favorito. Todas estão no `SAY` e gravadas nas duas vozes (inglês Brittney `bt1`, português Jessica `js2`), então tocam a
+  favorito. Todas estão no `SAY` e gravadas nas duas vozes (inglês Brittney `bt1`, português Jessica `js3`), então tocam a
   voz de verdade sem chave nenhuma na Vercel. Nova resposta = item em `GROUPS` + tradução em `SAY` + `mandy_tts.py en|pt`.
-- **Voz PT atual: Jessica** (`cgSgspJ2msm6clMCkdW9`, tag `js2`): gravada primeiro com a Raquel e convertida para o timbre da
+- **Voz PT atual: Jessica** (`cgSgspJ2msm6clMCkdW9`, tag `js3`): gravada primeiro com a Raquel e convertida para o timbre da
   Jessica (speech-to-speech), assim o sotaque é brasileiro. O manifesto `data/voice_lines.json` guarda os arquivos em
-  `[idioma]['files']`.
+  `[idioma]['files']` (site) e `[idioma]['fm']` (NEXORA FM).
+- **Voz PT "bugada" (12/12/2026, o dono: "a voz em português tá muito bugada, falando muito estranho"):** medido em todas as
+  falas (transcrição da ElevenLabs + análise do áudio). A pronúncia estava certa (93% das palavras), mas a conversão herda o
+  ritmo da Raquel: **rápido** (mediana 18,7 car/s, 80 falas acima de 20; inglês 16,4), **pausas de até 1 s no meio da frase**
+  (93 falas) e **4 dB mais alto que o inglês, com picos de até 1,04**: somada à música, a saída estourava (estalo no celular).
+  - Correção sem custo: `scripts/voice_post.py` (acabamento) refez todas as gravações `js2` como `js3`: pausas > 0,34 s viram
+    0,30 s, falas acima de 17,5 car/s ficam até 10% mais lentas, altura igualada ao inglês (−25,5 LUFS) e picos ≤ 0,5.
+    Depois: mediana 17,5 car/s (20 acima de 20), nenhuma pausa > 0,4 s, −25,9 LUFS, pico máximo 0,52.
+  - O `mandy_tts.py` aplica o acabamento sozinho no português (`post=True`; `reuse='js2'` reaproveitou as gravações antigas)
+    e as falas novas saem da Raquel com `speed` 0,9.
+  - A Raquel é rápida mesmo a 0,88 (20–23 car/s nas frases curtas). Se o dono ainda achar estranho, a opção é a **Raquel pura**
+    (sem conversão, voz nativa): regravar todo o português custa ~28 mil caracteres. Comparação mandada ao dono em 12/12
+    (antes / tratada / Raquel pura, 3 frases).
+  - Pronúncias a vigiar: "Downtempo" saiu como "da um tempo"; "NY" foi lida letra por letra.
 - **Cérebro da Mandy (`api/mandy.js`, Claude Haiku):** só recebe o que o motor local não entendeu. Precisa de
   `ANTHROPIC_API_KEY` na Vercel; sem ela, tudo continua local.
 - Tradução das respostas com dados: moldes `RE` + `WORDS` (BULLISH → EM ALTA, HIGH → ALTO…, aplicadas depois dos moldes;
@@ -679,6 +716,8 @@ scripts/galaxy_style.py                   → novo visual das bolhas da página 
 scripts/trade.py, fomo.py                 → botão TRADE (Altcoinist/BasedBot) e página "Mandy no FOMO" (Fase D8)
 scripts/radio_fm.py, radio_fm.js, radio_fm_lines.py → NEXORA FM: estúdio da rádio com a Mandy locutora (Fase D9)
 scripts/radio_tuner.js                    → sintonizador da NEXORA FM: frequências, botão giratório, chiado e mistura (Fase D9)
+scripts/radio_page.js                     → na página, a Mandy dança a cada troca de estação e comenta de vez em quando (Fase D9)
+scripts/voice_post.py                     → acabamento das gravações (ritmo, pausas, altura, picos), usado pelo mandy_tts.py
 scripts/features.py                       → chaves para ligar/desligar cada novidade (D6 a D9, cabalas)
 scripts/fm_loops.py                       → codifica os loops de dança da NEXORA FM (assets/fm/, data/fm_loops.json)
 scripts/base_index.html                   → index.html original da v0.5.2 (base de todo build: build_site.py base_index.html index.html)

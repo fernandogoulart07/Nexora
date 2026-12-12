@@ -191,6 +191,13 @@ SAY = {
 }
 
 # textos que só aparecem na tela (sem voz)
+# comentários curtos da Mandy na página ao trocar de estação (radio_page.js; texto em scripts/radio_fm_lines.py)
+import os as _os, sys as _sys  # noqa: E402
+_sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..'))
+from radio_fm_lines import PAGE as _PAGE, PAGE_BACK as _PAGE_BACK  # noqa: E402
+for _e, _p in _PAGE + _PAGE_BACK:
+    SAY.setdefault(_e, _p)
+
 UI = {
     # botão TRADE (scripts/trade.py) e cartão "Mandy no FOMO" (scripts/fomo.py)
     'TRADE ▾': 'NEGOCIAR ▾',

@@ -268,12 +268,32 @@ function nxfmSpeak(item, o) {
     if (o.q) F.qT = setTimeout(() => el && el.querySelector(".lt").classList.remove("ask"), 7000);
     if (o.then) setTimeout(() => F.on && o.then(), 250);
   };
-  if (F.voice === 0 || !url || !we.ctx || we.ctx.state !== "running") { sp.to = setTimeout(end, sp.dur * 1000 + 600); return }
+  if (F.voice === 0 || !url || !we.ctx) { sp.to = setTimeout(end, sp.dur * 1000 + 600); return }
+  // o iPhone pausa o áudio do site (outra fala, chamada, tela bloqueada): religa antes de falar, em vez de ficar muda
+  if (we.ctx.state !== "running") {
+    const c = we.ctx; let ok = 0;
+    try { c.resume().then(() => { ok = 1 }).catch(() => {}) } catch (e) {}
+    sp.to = setTimeout(function wait(t) {
+      if (F.sp !== sp) return;
+      if (c.state === "running") return nxfmSpeak(item, o);
+      if ((t = (t || 0) + 1) < 8 && !ok) return void (sp.to = setTimeout(wait, 150, t));
+      F.vfail = (F.vfail || 0) + 1; sp.t0 = performance.now(); sp.to = setTimeout(end, sp.dur * 1000);
+    }, 150);
+    return;
+  }
   nxfmDuck(1);
   const play = buf => {
     if (F.sp !== sp) return;
     const c = we.ctx, s = c.createBufferSource(); s.buffer = buf;
-    if (!F.vg) { F.vg = c.createGain(); F.vg.gain.value = 1; F.va = c.createAnalyser(); F.va.fftSize = 256; F.vg.connect(F.va); F.va.connect(nxfmZero()); F.vg.connect(c.destination); F.vb = new Uint8Array(F.va.fftSize) }
+    if (!F.vg) {
+      // voz → limitador → saída: somada à música, a voz nunca estoura (estalo no alto-falante do celular)
+      F.vg = c.createGain(); F.vg.gain.value = 1; F.va = c.createAnalyser(); F.va.fftSize = 256; F.vg.connect(F.va); F.va.connect(nxfmZero());
+      // o compressor do navegador soma um ganho automático de ~+5 dB com esse ajuste: o pré-ganho de 0,565 desfaz, então
+      // abaixo de 0,63 a voz sai igual e só os picos acima disso são segurados
+      const L = c.createDynamicsCompressor(), pre = c.createGain(); pre.gain.value = .565;
+      L.threshold.value = -9; L.knee.value = 3; L.ratio.value = 12; L.attack.value = .003; L.release.value = .15;
+      F.vg.connect(pre); pre.connect(L); L.connect(c.destination); F.vb = new Uint8Array(F.va.fftSize);
+    }
     s.connect(F.vg); sp.src = s; sp.t0 = performance.now(); sp.dur = buf.duration; s.onended = end;
     try { i("blip") } catch (e) {}
     s.start();
@@ -544,7 +564,7 @@ function nxfmViz(now) {
 })();
 // estado para os testes automáticos (o script do site não fica no escopo global)
 NXFM.dbg = () => ({tu: NXTU.f == null ? null : {f: +NXTU.f.toFixed(2), s: +NXTU.s.toFixed(2), k: NXTU.k, lk: NXTU.lk, i: NXR.i, mv: NXTU.moving, sw: !!NXTU.sw, att: !!NXTU.tg, gm: NXTU.tg && +NXTU.tg.gain.value.toFixed(3), gs: NXTU.sg && +NXTU.sg.gain.value.toFixed(3), lp: NXTU.tf && Math.round(NXTU.tf.frequency.value), rms: NXFM.an ? (() => { const b = new Float32Array(NXFM.an.fftSize); NXFM.an.getFloatTimeDomainData(b); let q = 0; for (const x of b) q += x * x; return +Math.sqrt(q / b.length).toFixed(4) })() : null, fq: NXTU.ui.fq && NXTU.ui.fq.textContent, ts: NXTU.ui.ts && NXTU.ui.ts.textContent, nm: NXFMD.el && NXFMD.el.querySelector(".np .nm").textContent}, mon: Oe.on, spk: Ht.spk, say: (X("#say") || {}).textContent, on: NXFM.on, gl: !!NXFMV.gl, nogl: NXFMV.nogl, bad: NXFMV.bad, codec: NXFMV.codec, cur: NXFMV.cur && NXFMV.cur.src.split("/").pop(),
-  rs: NXFMV.cur && NXFMV.cur.readyState, rate: NXFMV.cur && +NXFMV.cur.playbackRate.toFixed(3), sp: NXFM.sp && NXFM.sp.text, src: !!(NXFM.sp && NXFM.sp.src),
+  rs: NXFMV.cur && NXFMV.cur.readyState, rate: NXFMV.cur && +NXFMV.cur.playbackRate.toFixed(3), sp: NXFM.sp && NXFM.sp.text, src: !!(NXFM.sp && NXFM.sp.src), vfail: NXFM.vfail || 0,
   ctx: we.ctx && we.ctx.state, run: xe.run, g: xe.g && +xe.g.gain.value.toFixed(3), st: NXR.st[NXR.i].n, an: !!NXFM.an, kick: NXFM.kick && +NXFM.kick.toFixed(2), title: document.title, hash: location.hash});
 function nxfmMenuBtn(m) {
   let b = m.querySelector(".nxrm-fm");

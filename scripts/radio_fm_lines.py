@@ -410,6 +410,30 @@ QA_GROUPS = [('st', ("THIS STATION", "ESTA ESTAÇÃO")), ('rec', ("PICK FOR ME",
              ('radio', ("THE RADIO", "O RÁDIO")), ('talk', ("CHAT", "PAPO"))]
 
 
+# Página inicial (radio_page.js, 12/12/2026, pedido do dono): a cada troca de estação ela só dança; comentário curto
+# só de vez em quando (a cada ~10 trocas, ou se ficou 10 minutos calada). Nada de descrever o gênero.
+# Entram no dicionário de falas do site (scripts/i18n/pt.py) e são gravadas com as outras falas da página.
+PAGE = [
+    ("Ooh, I love this one.", "Ai, eu adoro essa."),
+    ("Good pick!", "Boa escolha!"),
+    ("Turn it up!", "Aumenta aí!"),
+    ("Yes! This one.", "Isso! Essa mesmo."),
+    ("Now we're talking.", "Agora sim."),
+    ("Okay, I'm dancing.", "Tá, agora eu danço."),
+    ("This one's my vibe.", "Essa é a minha vibe."),
+    ("Can't stand still with this one.", "Com essa não dá pra ficar parada."),
+    ("Great taste.", "Bom gosto, hein."),
+    ("Oh, that's a good one.", "Ah, essa é boa."),
+    ("Love the energy.", "Que energia boa."),
+    ("Nice. Keep them coming.", "Boa. Pode mandar mais."),
+]
+# quando ela ficou 10 minutos sem falar nada na página
+PAGE_BACK = [
+    ("Still here. Still dancing.", "Ainda tô aqui. Ainda dançando."),
+    ("Missed me? I've been dancing the whole time.", "Sentiu minha falta? Eu tava dançando o tempo todo."),
+]
+
+
 def pairs():
     """Todas as falas como (en, pt)."""
     out = []
@@ -431,3 +455,4 @@ assert set(KEYS) == set(ST) and all(len(ST[k]) == 6 for k in KEYS)
 assert set(NEXT_TO) == set(KEYS) and all(NEXT_TO[k] != k and NEXT_TO[k] in ST for k in KEYS)
 assert all(len(e['to']) == len(e['a']) and all(t in ST for t in e['to']) for e in QA.values() if 'to' in e)
 assert {e['g'] for e in QA.values()} == {g for g, _ in QA_GROUPS}
+assert len({e for e, _ in PAGE + PAGE_BACK}) == len(PAGE + PAGE_BACK)

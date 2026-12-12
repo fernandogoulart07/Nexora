@@ -21,6 +21,7 @@ sys.path.insert(0, os.path.join(ROOT, 'scripts', 'i18n'))
 import pt  # noqa: E402
 sys.path.insert(0, os.path.join(ROOT, 'scripts'))
 import radio_fm_lines  # noqa: E402
+import voice_post  # noqa: E402
 
 MANIFEST = os.path.join(ROOT, 'data', 'voice_lines.json')
 VOICES = {
@@ -30,9 +31,13 @@ VOICES = {
     # PT: Jessica (escolha do dono) com sotaque BRASILEIRO garantido: a fala é gravada primeiro pela Raquel (voz nativa
     # brasileira, tag rq1) e convertida para o timbre da Jessica (speech-to-speech): a pronúncia vem da falante
     # brasileira. Regra do dono: nunca português de Portugal.
-    'pt': dict(tag='js2', name='Jessica', id='cgSgspJ2msm6clMCkdW9', model='eleven_multilingual_v2', lc=None,
+    # Acabamento (scripts/voice_post.py, 12/12/2026): a conversão herdava o ritmo apressado da Raquel, pausas de até 1 s
+    # no meio da frase e 4 dB a mais que o inglês (picos de 0,8: somada à música, a saída estalava). js3 = as mesmas
+    # gravações da js2 com acabamento (reuse: não gasta crédito); falas novas: Raquel um pouco mais lenta → Jessica → acabamento.
+    'pt': dict(tag='js3', name='Jessica', id='cgSgspJ2msm6clMCkdW9', model='eleven_multilingual_v2', lc=None,
                sts=dict(src_tag='rq1', src_id='GDzHdQOi6jjf8zaXhCYD', model='eleven_multilingual_sts_v2'),
-               settings=dict(stability=0.5, similarity_boost=0.8, style=0.1, use_speaker_boost=True)),
+               post=True, reuse='js2',
+               settings=dict(stability=0.5, similarity_boost=0.8, style=0.1, use_speaker_boost=True, speed=0.9)),
 }
 
 
@@ -99,21 +104,33 @@ def main():
             group[k] = rel
             if not os.path.exists(os.path.join(ROOT, rel)) and (text, rel) not in todo:
                 todo.append((text, rel))
-    print(f'{lang}: {len(files)} falas + {len(fm)} da NEXORA FM, faltam {len(todo)} ({sum(len(t) for t, _ in todo)} caracteres), voz {v["name"]}')
+    reuse = lambda rel: v.get('reuse') and os.path.join(ROOT, rel.replace('.' + v['tag'] + '.', '.' + v['reuse'] + '.'))
+    old = [t for t, rel in todo if reuse(rel) and os.path.exists(reuse(rel))]
+    print(f'{lang}: {len(files)} falas + {len(fm)} da NEXORA FM, faltam {len(todo)}: {len(old)} reaproveitadas da {v.get("reuse")} (sem custo), '
+          f'{len(todo) - len(old)} novas ({sum(len(t) for t, rel in todo if t not in old)} caracteres), voz {v["name"]}')
     if '--dry' in sys.argv:
         return
     key = os.environ.get('ELEVENLABS_API_KEY', 'proxy-injected')
     for i, (text, rel) in enumerate(todo, 1):
         sts = v.get('sts')
+        dst = os.path.join(ROOT, rel)
+        if reuse(rel) and os.path.exists(reuse(rel)):          # mesma fala já gravada com a tag anterior: só o acabamento
+            with open(dst, 'wb') as f:
+                f.write(voice_post.post(open(reuse(rel), 'rb').read(), text))
+            print(f'  [{i}/{len(todo)}] {rel} (acabamento)')
+            continue
         if sts:
             src = os.path.join(ROOT, rel.replace('.' + v['tag'] + '.', '.' + sts['src_tag'] + '.'))
             base = open(src, 'rb').read() if os.path.exists(src) else tts(key, sts['src_id'], v['model'], None, v['settings'], text)
             raw = speech_to_speech(key, v['id'], sts['model'], base)
         else:
             raw = tts(key, v['id'], v['model'], v.get('lc', lang), v['settings'], text)
-        dst = os.path.join(ROOT, rel)
-        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', '-', '-ac', '1', '-ar', '24000', '-b:a', '48k', dst],
-                       input=raw, check=True)
+        if v.get('post'):
+            with open(dst, 'wb') as f:
+                f.write(voice_post.post(raw, text))
+        else:
+            subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', '-', '-ac', '1', '-ar', '24000', '-b:a', '48k', dst],
+                           input=raw, check=True)
         print(f'  [{i}/{len(todo)}] {rel}')
     # remove gravações velhas desta língua (voz antiga ou frase que saiu)
     keep = set(files.values()) | set(fm.values())
