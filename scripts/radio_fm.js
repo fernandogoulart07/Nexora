@@ -1,0 +1,434 @@
+/* NEXORA FM (Fase D9 do CLAUDE.md): o estúdio da rádio com a Mandy de locutora. Sem dados, só diversão.
+   Fonte legível; scripts/radio_fm.py injeta este arquivo no index.html (mesmo escopo do motor da rádio: NXR, nxRSet,
+   nxRadio, nxRFav, we, xe, Ht, i() = efeitos do site). O pacote assets/fm.<hash>.json (falas com as vozes, temas, loops da
+   Mandy) só é baixado ao abrir. Tudo com prefixo nxfm. */
+const NXFMD = {u: "__URL__", d: null, el: null};
+const NXFMT = {
+  en: {back: "‹ NEXORA", tag: "LIVE WITH MANDY · 19 ORIGINAL STATIONS", von: "VOICE ON", voff: "VOICE OFF", air: "ON AIR", auto: "AUTO DJ",
+    np: "NOW PLAYING", bar: "BAR", what: "WHAT IS IT?", like: "DO YOU LIKE IT?", dance: "DANCE!", shuf: "SHUFFLE", next: "UP NEXT",
+    arrows: "ON THE ARROWS", all: "ALL STATIONS", sess: "SESSION", lis: "LISTENING", played: "STATIONS PLAYED", chat: "MANDY: CHATTY",
+    quiet: "MANDY: QUIET", live: "LIVE", dm: "DANCE MODE", hud1: "LOADING MODULE", hud2: "LIVE WITH MANDY", menu: "NEXORA FM", menu2: "LIVE WITH MANDY",
+    fav: "Favorite", prev: "Previous station", nx: "Next station", close: "Back to NEXORA", orig: "ORIGINAL", wm: "Mandy talks less: only the station names"},
+  pt: {back: "‹ NEXORA", tag: "AO VIVO COM A MANDY · 19 ESTAÇÕES ORIGINAIS", von: "VOZ LIGADA", voff: "VOZ DESLIGADA", air: "NO AR", auto: "AUTO DJ",
+    np: "TOCANDO AGORA", bar: "COMPASSO", what: "O QUE É?", like: "VOCÊ GOSTA?", dance: "DANÇA!", shuf: "ALEATÓRIO", next: "A SEGUIR",
+    arrows: "NAS SETINHAS", all: "TODAS AS ESTAÇÕES", sess: "SESSÃO", lis: "OUVINDO", played: "ESTAÇÕES TOCADAS", chat: "MANDY: FALANTE",
+    quiet: "MANDY: QUIETA", live: "AO VIVO", dm: "MODO DANÇA", hud1: "CARREGANDO MÓDULO", hud2: "AO VIVO COM A MANDY", menu: "NEXORA FM", menu2: "AO VIVO COM A MANDY",
+    fav: "Favorita", prev: "Estação anterior", nx: "Próxima estação", close: "Voltar para a NEXORA", orig: "ORIGINAL", wm: "A Mandy fala menos: só os nomes das estações"}
+};
+function nxfmL() { return window.NXI && NXI.lang === "pt" ? "pt" : "en" }
+function nxfmT(k) { return NXFMT[nxfmL()][k] || NXFMT.en[k] || k }
+function nxfmLS(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v) } catch (e) {} return null }
+function nxfmName(i) { const n = NXR.st[i] ? NXR.st[i].n : ""; return nxfmL() === "pt" && n === "ORCHESTRAL" ? "ORQUESTRAL" : n }
+function nxfmBpm(i) { const s = NXR.st[i]; return s && s.e ? Math.round(15 / s.e) : 66 }
+function nxfmKey(i) { return NXFMD.d ? NXFMD.d.K[i] : "fm" }
+function nxfmEsc(s) { return String(s).replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"})[c]) }
+
+/* ---------- carregamento (mesma ideia da NEXORA CABALS) ---------- */
+function nxfmHud(on, big) {
+  let h = document.getElementById("nxfmhud");
+  if (!h) {
+    h = document.createElement("div"); h.id = "nxfmhud"; h.dataset.noi18n = 1; h.setAttribute("aria-hidden", "true");
+    h.innerHTML = '<div class="b"><span class="t"></span><span class="n"></span><span class="s"></span><span class="bar"><i></i></span></div>';
+    document.body.appendChild(h);
+  }
+  if (on) {
+    h.querySelector(".t").textContent = big === "NEXORA" ? "" : nxfmT("hud1");
+    h.querySelector(".n").innerHTML = big === "NEXORA" ? "NEXORA" : 'NEXORA <u>FM</u>';
+    h.querySelector(".s").textContent = big === "NEXORA" ? "" : nxfmT("hud2");
+    h.classList.remove("on"); void h.offsetWidth; h.classList.add("on");
+  } else h.classList.remove("on");
+}
+function nxfmOpen() {
+  const F = NXFM;
+  if (F.on || F.opening) return;
+  F.opening = 1;
+  try { n() } catch (e) {}
+  try { i("swell") } catch (e) {}
+  try { nxRMenu(!1) } catch (e) {}
+  nxfmHud(1, "FM");
+  const t0 = performance.now();
+  (NXFMD.d ? Promise.resolve() : fetch(NXFMD.u).then(r => { if (!r.ok) throw 0; return r.json() }).then(j => { NXFMD.d = j }))
+    .then(() => setTimeout(() => {
+      nxfmMount(); F.on = !0; F.opening = 0;
+      document.documentElement.classList.add("fm-on");
+      F.title = document.title; document.title = "NEXORA FM";
+      try { history.replaceState(null, "", "#fm") } catch (e) {}
+      F.t0 = performance.now(); F.played = new Set([NXR.i]); F.k = NXR.i; F.said = {}; F.visit = performance.now();
+      nxfmTheme(NXR.i, 1); nxfmLabels(); nxfmRender();
+      requestAnimationFrame(() => NXFMD.el.classList.add("in"));
+      if (!(xe.run && we.on && xe.on)) { F.mute = 1; nxRSet(NXR.i); F.mute = 0 }
+      nxfmSize(); nxfmMandy(NXR.i);
+      cancelAnimationFrame(F.raf); F.raf = requestAnimationFrame(nxfmFrame);
+      setTimeout(() => nxfmHud(0), 180);
+      const back = +nxfmLS("nx_fmn") > 0; nxfmLS("nx_fmn", (+nxfmLS("nx_fmn") || 0) + 1);
+      setTimeout(() => { F.on && nxfmSay(back ? "_back" : "_hello") }, 900);
+      nxfmPlan();
+    }, Math.max(0, 760 - (performance.now() - t0))))
+    .catch(() => { F.opening = 0; nxfmHud(0) });
+}
+function nxfmClose() {
+  const F = NXFM;
+  if (!F.on) return;
+  try { i("rev") } catch (e) {}
+  const long = performance.now() - F.t0 > 20000;
+  if (long && F.voice !== 0 && !F.sp) nxfmSay("_bye", null, 1); else if (!(F.sp && F.sp.bye)) nxfmStop();
+  nxfmHud(1, "NEXORA");
+  setTimeout(() => {
+    F.on = !1; clearTimeout(F.tA); clearTimeout(F.tB); clearTimeout(F.tI); clearTimeout(F.stT); cancelAnimationFrame(F.raf);
+    NXFMD.el.classList.remove("in", "dance", "tune");
+    document.documentElement.classList.remove("fm-on");
+    document.title = F.title || document.title;
+    nxfmVid(0);
+    if (F.an) { try { xe.g.disconnect(F.an); F.an.disconnect() } catch (e) {} F.an = null }
+    try { history.replaceState(null, "", location.pathname + location.search) } catch (e) {}
+    setTimeout(() => nxfmHud(0), 160);
+  }, 420);
+}
+
+/* ---------- tela ---------- */
+function nxfmMount() {
+  if (NXFMD.el) return;
+  const el = document.createElement("div"); el.id = "nxfm"; el.dataset.noi18n = 1; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", "NEXORA FM");
+  el.innerHTML = `<div class="bgc"><i class="l1"></i><i class="l2"></i><i class="l3"></i></div><div class="sc"></div><div class="st"></div>
+<header class="tb"><button type="button" class="bk" data-a="close"></button><div class="lg"><span class="w">NEXORA</span><span class="fm">FM</span></div>
+<div class="tg"></div><span class="sp"></span><button type="button" class="vo" data-a="voice" aria-pressed="true"><i></i><span></span></button>
+<div class="air"><i></i><span></span></div><div class="ck"><b></b><small></small></div></header>
+<main class="bd"><section class="mz"><div class="halo"></div><canvas class="mc" aria-hidden="true"></canvas><img class="mp" alt="" hidden>
+<div class="lt"><div class="hd"><span class="lv"></span><b>MANDY</b><span class="dm"></span><span class="mt"><i></i><i></i><i></i><i></i><i></i></span></div><div class="tx" aria-live="polite"></div></div>
+<div class="ch"><button type="button" data-a="what"></button><button type="button" data-a="like"></button><button type="button" class="d" data-a="dance"></button><button type="button" data-a="shuf"></button></div></section>
+<section class="rt"><div class="pn np"><div class="ph"><b class="h1"></b><span class="br"></span></div><div class="nm"></div><div class="set"></div><div class="pl"></div>
+<div class="ctl"><button type="button" data-a="prev">‹</button><button type="button" class="fv" data-a="fav">☆</button><button type="button" data-a="next">›</button></div>
+<div class="disc"><i></i></div><div class="pg"><span class="t0"></span><span class="bar"><i></i></span><span class="t1"></span></div></div>
+<div class="pn vz"><canvas aria-hidden="true"></canvas></div>
+<div class="duo"><div class="pn nx"><div class="ph"><b class="h2"></b><span class="h2b"></span></div><div class="ls"></div></div>
+<div class="pn wk"><div class="ph"><b class="h3"></b></div><svg class="rg" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="42"/><circle class="p" cx="50" cy="50" r="42"/></svg>
+<div class="wt"><b class="t"></b><small class="w1"></small><small class="w2"></small><button type="button" class="q" data-a="quiet"></button></div></div></div></section></main>
+<footer class="dl"><div class="dh"></div><div class="dw"><div class="tr"><div class="tk"></div><div class="nd"></div></div></div></footer>`;
+  document.body.appendChild(el); NXFMD.el = el;
+  const tr = el.querySelector(".tr");
+  NXR.st.forEach((s, k) => {
+    const b = document.createElement("button"); b.type = "button"; b.className = "lb"; b.dataset.i = k;
+    b.style.left = (3.5 + k * 93 / (NXR.st.length - 1)) + "%"; b.innerHTML = "<span></span><em></em>"; tr.appendChild(b);
+  });
+  el.addEventListener("click", e => {
+    const b = e.target.closest("button"); if (!b) return;
+    if (b.classList.contains("lb")) { try { i("tick") } catch (x) {} return void nxRSet(+b.dataset.i) }
+    const a = b.dataset.a; if (!a) return;
+    try { i("tick") } catch (x) {}
+    if (a === "close") nxfmClose();
+    else if (a === "prev" || a === "next") nxRadio(a === "next" ? 1 : -1);
+    else if (a === "fav") { nxRFav(NXR.i); nxfmRender() }
+    else if (a === "what" || a === "like") nxfmSay(a, nxfmKey(NXR.i));
+    else if (a === "dance") nxfmDance();
+    else if (a === "shuf") nxfmShuffle();
+    else if (a === "voice") { NXFM.voice = NXFM.voice === 0 ? 1 : 0; nxfmLS("nx_fmv", NXFM.voice); NXFM.voice === 0 && nxfmStop(); nxfmLabels() }
+    else if (a === "quiet") { NXFM.quiet = NXFM.quiet ? 0 : 1; nxfmLS("nx_fmq", NXFM.quiet); nxfmLabels(); nxfmPlan() }
+  });
+  // aberto pelo link #fm sem toque na página: o som só pode começar no primeiro toque
+  el.addEventListener("pointerdown", () => { try { n() } catch (e) {} if (NXFM.on && !(xe.run && we.on && xe.on)) { NXFM.mute = 1; nxRSet(NXR.i); NXFM.mute = 0 } }, !0);
+  NXFM.voice = nxfmLS("nx_fmv") === "0" ? 0 : 1; NXFM.quiet = nxfmLS("nx_fmq") === "1" ? 1 : 0;
+  addEventListener("resize", () => NXFM.on && nxfmSize());
+}
+function nxfmLabels() {
+  const el = NXFMD.el, T = nxfmT, F = NXFM; if (!el) return;
+  const q = s => el.querySelector(s);
+  q(".bk").textContent = T("back"); q(".bk").title = T("close"); q(".tg").textContent = T("tag");
+  q(".vo span").textContent = F.voice === 0 ? T("voff") : T("von"); q(".vo").setAttribute("aria-pressed", F.voice !== 0); q(".vo").classList.toggle("off", F.voice === 0);
+  q(".h1").textContent = T("np"); q(".h2").textContent = T("next"); q(".h3").textContent = T("sess"); q(".dh").textContent = T("all");
+  q(".lv").textContent = "● " + T("live"); q(".dm").textContent = T("dm");
+  el.querySelectorAll(".ch button").forEach(b => b.textContent = T(b.dataset.a));
+  q(".wt .w1").textContent = T("lis"); q(".q").textContent = F.quiet ? T("quiet") : T("chat"); q(".q").title = T("wm"); q(".q").classList.toggle("on", !!F.quiet);
+  q('[data-a="prev"]').setAttribute("aria-label", T("prev")); q('[data-a="next"]').setAttribute("aria-label", T("nx")); q(".fv").setAttribute("aria-label", T("fav"));
+}
+function nxfmTheme(k, now) {
+  const el = NXFMD.el, th = NXFMD.d.TH[nxfmKey(k)]; if (!el || !th) return;
+  el.style.setProperty("--a", th.a); el.style.setProperty("--b", th.b); el.style.setProperty("--g", th.g); el.style.setProperty("--bg", th.bg);
+  el.className = el.className.replace(/\bm-\w+/g, "").trim() + " m-" + th.m;
+  el.style.setProperty("--spb", (60 / nxfmBpm(k)).toFixed(3) + "s");
+  if (!now) { el.classList.remove("tune"); void el.offsetWidth; el.classList.add("tune"); clearTimeout(NXFM.tuT); NXFM.tuT = setTimeout(() => el.classList.remove("tune"), 700) }
+}
+function nxfmRender() {
+  const el = NXFMD.el, F = NXFM, k = NXR.i, th = NXFMD.d.TH[nxfmKey(k)], L = nxfmL(); if (!el) return;
+  const q = s => el.querySelector(s);
+  q(".nm").textContent = nxfmName(k);
+  q(".set").innerHTML = "<small>SET</small>" + nxfmEsc(th.set);
+  const tags = (L === "pt" ? th.tp : th.te) || th.te;
+  q(".pl").innerHTML = `<span class="pill k">${NXR.st[k].e ? nxfmBpm(k) + " BPM" : nxfmT("orig")}</span>` + tags.map(t => `<span class="pill">${nxfmEsc(t)}</span>`).join("");
+  const fav = NXR.fav.includes(k); q(".fv").textContent = fav ? "★" : "☆"; q(".fv").classList.toggle("on", fav); q(".fv").setAttribute("aria-pressed", fav);
+  // a seguir = a ordem das setinhas (favoritas; sem favoritas, todas)
+  const Fv = (NXR.fav.length ? NXR.fav : NXR.st.map((x, j) => j)).slice().sort((a, b) => a - b);
+  let p = Fv.indexOf(k); if (p < 0) p = Fv.findIndex(j => j > k) - 1;
+  const nx = []; for (let j = 1; j <= Math.min(3, Fv.length); j++) { const x = Fv[(p + j + Fv.length) % Fv.length]; x !== k && !nx.includes(x) && nx.push(x) }
+  q(".h2b").textContent = NXR.fav.length ? nxfmT("arrows") : "";
+  q(".ls").innerHTML = nx.map((x, j) => { const t = NXFMD.d.TH[nxfmKey(x)]; return `<button type="button" class="lb lb2" data-i="${x}"><i style="background:${t.a}"></i>${nxfmEsc(nxfmName(x))}<span>${NXR.st[x].e ? nxfmBpm(x) + " BPM" : nxfmT("orig")}</span></button>` }).join("");
+  el.querySelectorAll(".tr .lb").forEach(b => {
+    const j = +b.dataset.i; b.classList.toggle("on", j === k); b.classList.toggle("pl", F.played.has(j)); b.classList.toggle("fav", NXR.fav.includes(j));
+    b.querySelector("span").textContent = nxfmName(j); b.querySelector("em").textContent = (NXR.fav.includes(j) ? "★ " : "") + (NXR.st[j].e ? nxfmBpm(j) : "FM");
+  });
+  q(".nd").style.left = (3.5 + k * 93 / (NXR.st.length - 1)) + "%";
+  q(".wt .w2").textContent = F.played.size + " " + nxfmT("played");
+  const dw = q(".dw"), on = q(".tr .lb.on");
+  if (dw.scrollWidth > dw.clientWidth + 4 && on) dw.scrollTo({left: on.offsetLeft - dw.clientWidth / 2, behavior: "smooth"});
+}
+
+/* ---------- troca de estação (chamado pelo nxRSet, venha de onde vier: dial, setinhas do site, menu) ---------- */
+function nxfmSt(k) {
+  const F = NXFM; if (!F.on || F.mute) return;
+  const same = k === F.k; F.k = k; F.played.add(k); F.visit = performance.now(); F.danceUntil = 0;
+  NXFMD.el.classList.remove("dance");
+  nxfmTheme(k); nxfmRender(); nxfmMandy(k);
+  if (same) return;
+  if (F.sp && !F.sp.bye) nxfmStop();
+  clearTimeout(F.stT); F.stT = setTimeout(() => { F.on && NXR.i === k && nxfmSay("on", nxfmKey(k)) }, 650);
+  nxfmPlan();
+}
+function nxfmShuffle() {
+  let k = NXR.i; while (k === NXR.i) k = Math.random() * NXR.st.length | 0;
+  nxfmSay("_shuffle"); setTimeout(() => NXFM.on && nxRSet(k), 1700);
+}
+// comentários automáticos: depois do anúncio, explica o gênero; mais tarde diz se gosta ou dança; e de vez em quando um
+// comentário de locutora. No modo "quieta" ela só anuncia as estações.
+function nxfmPlan() {
+  const F = NXFM; clearTimeout(F.tA); clearTimeout(F.tB); clearTimeout(F.tI);
+  if (F.quiet) return;
+  const k = NXR.i, key = nxfmKey(k), s = F.said[key] || (F.said[key] = {});
+  const later = (fn, ms) => setTimeout(function go() { if (!F.on || NXR.i !== k) return; if (F.sp) return void setTimeout(go, 2500); fn() }, ms);
+  if (!s.what) F.tA = later(() => nxfmSay("what", key), 16000);
+  if (!s.like || !s.dance) F.tB = later(() => (!s.dance && Math.random() < .6) ? nxfmDance(1) : nxfmSay(s.like ? "dance" : "like", key), 44000);
+  F.tI = later(function idle() { nxfmSay("_idle"); F.tI = later(idle, 95000 + Math.random() * 40000) }, 80000 + Math.random() * 30000);
+}
+function nxfmDance(auto) {
+  const F = NXFM, k = NXR.i, key = nxfmKey(k), m = NXFMD.d.M[key] || ["chill", "groove"], lp = NXFMD.d.V[m[1]];
+  nxfmSay("dance", key);
+  F.danceUntil = performance.now() + Math.max(9000, lp ? lp.d * 2400 : 9000);
+  NXFMD.el.classList.add("dance"); nxfmMandy(k);
+  clearTimeout(F.dT); F.dT = setTimeout(function back() {
+    if (!F.on) return; if (performance.now() < F.danceUntil) return void (F.dT = setTimeout(back, 400));
+    NXFMD.el.classList.remove("dance"); nxfmMandy(NXR.i);
+  }, 1000);
+}
+
+/* ---------- voz: a gravação da frase toca pela Web Audio (dá para medir o microfone) e abaixa a música como no site ---------- */
+const NXFMB = new Map();
+// analisadores precisam estar ligados até a saída para o Safari processar: ganho zero
+function nxfmZero() { const F = NXFM; if (!F.z) { F.z = we.ctx.createGain(); F.z.gain.value = 0; F.z.connect(we.ctx.destination) } return F.z }
+function nxfmDuck(on) {
+  Ht.spk = !!on;
+  if (xe.run && xe.g) try { xe.g.gain.setTargetAtTime(on ? .2 : .55, we.ctx.currentTime, .25) } catch (e) {}
+}
+function nxfmStop() {
+  const F = NXFM, sp = F.sp; F.sp = null;
+  if (sp) { try { sp.src && (sp.src.onended = null, sp.src.stop()) } catch (e) {} clearTimeout(sp.to); nxfmDuck(0) }
+  NXFMD.el && NXFMD.el.classList.remove("talk");
+}
+function nxfmPick(group) {
+  const F = NXFM, arr = NXFMD.d.L[nxfmL()][group]; F.last = F.last || {};
+  const prev = F.last[group] || []; let c = arr.map((x, j) => j).filter(j => !prev.includes(j)); if (!c.length) c = arr.map((x, j) => j);
+  const j = c[Math.random() * c.length | 0]; F.last[group] = prev.concat(j).slice(-Math.max(1, arr.length - 1)); return arr[j];
+}
+function nxfmSay(kind, key, bye) {
+  const F = NXFM, d = NXFMD.d; if (!d) return;
+  const item = kind[0] === "_" ? nxfmPick(kind) : d.L[nxfmL()].st[key] && d.L[nxfmL()].st[key][kind];
+  if (!item) return;
+  if (key) (F.said[key] || (F.said[key] = {}))[kind] = 1;
+  nxfmStop();
+  const [text, url] = item, sp = F.sp = {text, t0: performance.now(), dur: Math.max(1.6, text.length / 15), bye: !!bye, w: text.split(/\s+/)};
+  const el = NXFMD.el, tx = el && el.querySelector(".lt .tx");
+  if (tx) { tx.innerHTML = sp.w.map(w => "<span>" + nxfmEsc(w) + "</span>").join(" "); sp.spans = [...tx.children] }
+  el && el.classList.add("talk");
+  const end = () => { if (F.sp !== sp) return; F.sp = null; nxfmDuck(0); el && el.classList.remove("talk"); sp.spans && sp.spans.forEach(s => s.classList.add("v")) };
+  if (F.voice === 0 || !url || !we.ctx || we.ctx.state !== "running") { sp.to = setTimeout(end, sp.dur * 1000 + 600); return }
+  nxfmDuck(1);
+  const play = buf => {
+    if (F.sp !== sp) return;
+    const c = we.ctx, s = c.createBufferSource(); s.buffer = buf;
+    if (!F.vg) { F.vg = c.createGain(); F.vg.gain.value = 1; F.va = c.createAnalyser(); F.va.fftSize = 256; F.vg.connect(F.va); F.va.connect(nxfmZero()); F.vg.connect(c.destination); F.vb = new Uint8Array(F.va.fftSize) }
+    s.connect(F.vg); sp.src = s; sp.t0 = performance.now(); sp.dur = buf.duration; s.onended = end;
+    try { i("blip") } catch (e) {}
+    s.start();
+  };
+  const b = NXFMB.get(url);
+  if (b) return void play(b);
+  fetch(url).then(r => { if (!r.ok) throw 0; return r.arrayBuffer() })
+    .then(ab => new Promise((res, rej) => we.ctx.decodeAudioData(ab, res, rej)))
+    .then(buf => { NXFMB.size > 40 && NXFMB.delete(NXFMB.keys().next().value); NXFMB.set(url, buf); play(buf) })
+    .catch(() => { if (F.sp === sp) { sp.t0 = performance.now(); sp.to = setTimeout(end, sp.dur * 1000) } });
+}
+
+/* ---------- Mandy dançando: loops em alfa empilhado (cor em cima, transparência embaixo) desenhados em WebGL ---------- */
+const NXFMV = {vids: {}, cur: null, want: null, swT: -9, gl: null};
+function nxfmCodec() {
+  if (NXFMV.codec) return NXFMV.codec;
+  const v = document.createElement("video"), av1 = v.canPlayType('video/mp4; codecs="av01.0.05M.08"'), avc = v.canPlayType('video/mp4; codecs="avc1.640028"');
+  return NXFMV.codec = av1 === "probably" && (!/iPhone|iPad|Macintosh/.test(navigator.userAgent) || !avc) ? "av1" : avc ? "avc" : av1 ? "av1" : "";
+}
+function nxfmMandy(k) {
+  const F = NXFM, d = NXFMD.d, key = nxfmKey(k), m = d.M[key] || ["chill", "groove"];
+  const id = performance.now() < (F.danceUntil || 0) ? m[1] : m[0];
+  nxfmUse(id, nxfmBpm(k));
+}
+function nxfmRate(lp, bpm) {
+  if (!lp || lp.free) return 1;
+  let r = bpm / lp.bpm; while (r > 1.42) r /= 2; while (r < .71) r *= 2; return r;
+}
+function nxfmUse(id, bpm) {
+  const V = NXFMV, d = NXFMD.d, lp = d.V[id]; if (!lp) return;
+  const rate = nxfmRate(lp, bpm);
+  if (V.want === id) { const v = V.vids[id]; v && (v.playbackRate = rate); return }
+  V.want = id;
+  if (!nxfmGL()) return nxfmPoster(lp, bpm);
+  let v = V.vids[id];
+  if (!v) {
+    v = V.vids[id] = document.createElement("video");
+    v.muted = !0; v.loop = !0; v.playsInline = !0; v.setAttribute("playsinline", ""); v.preload = "auto"; v.crossOrigin = "anonymous";
+    v.src = lp[nxfmCodec()] || lp.avc;
+    v.addEventListener("error", () => { V.bad = 1; nxfmPoster(lp, bpm) });
+  }
+  v.playbackRate = rate;
+  const go = () => { if (V.want !== id) return; V.next = v; V.swT = performance.now() };
+  v.play().then(() => v.readyState >= 2 ? go() : v.addEventListener("loadeddata", go, {once: !0})).catch(() => nxfmPoster(lp, bpm));
+}
+function nxfmPoster(lp, bpm) {
+  const el = NXFMD.el, img = el.querySelector(".mp");
+  img.src = NXFMD.d.P; img.hidden = !1; el.querySelector(".mc").hidden = !0;
+  img.style.animationDuration = (60 / (bpm || 90) * 2).toFixed(3) + "s";
+}
+function nxfmVid(on) { Object.values(NXFMV.vids).forEach(v => { try { on ? 0 : v.pause() } catch (e) {} }); if (!on) NXFMV.want = null, NXFMV.cur = null, NXFMV.next = null }
+function nxfmGL() {
+  const V = NXFMV; if (V.gl) return V.gl; if (V.nogl || V.bad) return null;
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches || !nxfmCodec()) { V.nogl = 1; return null }
+  const cv = NXFMD.el.querySelector(".mc"), gl = cv.getContext("webgl", {premultipliedAlpha: !0, alpha: !0, antialias: !1});
+  if (!gl) { V.nogl = 1; return null }
+  // WebGL por software (sem GPU): Mandy menor e a 15 qps, para não pesar a CPU
+  let rn = gl.getParameter(gl.RENDERER) || ""; const di = gl.getExtension("WEBGL_debug_renderer_info"); di && (rn = gl.getParameter(di.UNMASKED_RENDERER_WEBGL) || rn);
+  V.sw = /swiftshader|llvmpipe|softpipe|software|basic render/i.test(rn);
+  const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); return o };
+  const p = gl.createProgram();
+  gl.attachShader(p, sh(gl.VERTEX_SHADER, "attribute vec2 q;varying vec2 u;void main(){u=q;gl_Position=vec4(q.x*2.-1.,1.-q.y*2.,0.,1.);}"));
+  gl.attachShader(p, sh(gl.FRAGMENT_SHADER, `precision mediump float;varying vec2 u;uniform sampler2D t;uniform float g,tm,k;uniform vec3 c;
+float h(float n){return fract(sin(n)*43758.5453);}
+void main(){vec2 p=u;float bd=floor(p.y*28.+floor(tm*24.)*3.1),r=h(bd*12.9898);p.x+=g*(r-.5)*.16*step(.5,r);float d=g*.014;
+vec4 s=texture2D(t,vec2(p.x,p.y*.5));vec3 o=vec3(texture2D(t,vec2(p.x+d,p.y*.5)).r,s.g,texture2D(t,vec2(p.x-d,p.y*.5)).b);
+float a=texture2D(t,vec2(p.x,.5+p.y*.5)).g;a=clamp((a-.02)*1.03,0.,1.);
+float e=clamp(a*(1.-a)*3.2,0.,1.);o=min(o+c*e*(.35+.5*k),vec3(a));
+o*=1.-g*.3*step(.5,fract(gl_FragCoord.y*.5));gl_FragColor=vec4(o*step(.0,a),a);}`));
+  gl.linkProgram(p);
+  if (!gl.getProgramParameter(p, gl.LINK_STATUS)) { V.nogl = 1; return null }
+  gl.useProgram(p);
+  const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([0, 0, 1, 0, 0, 1, 1, 1]), gl.STATIC_DRAW);
+  const lq = gl.getAttribLocation(p, "q"); gl.enableVertexAttribArray(lq); gl.vertexAttribPointer(lq, 2, gl.FLOAT, !1, 0, 0);
+  const tx = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tx);
+  [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T].forEach(x => gl.texParameteri(gl.TEXTURE_2D, x, gl.CLAMP_TO_EDGE));
+  [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER].forEach(x => gl.texParameteri(gl.TEXTURE_2D, x, gl.LINEAR));
+  V.U = {g: gl.getUniformLocation(p, "g"), tm: gl.getUniformLocation(p, "tm"), k: gl.getUniformLocation(p, "k"), c: gl.getUniformLocation(p, "c")};
+  V.gl = gl; nxfmSize(); return gl;
+}
+function nxfmSize() {
+  const cv = NXFMD.el && NXFMD.el.querySelector(".mc"); if (!cv) return;
+  const r = cv.getBoundingClientRect(), s = NXFMV.sw ? 1 : Math.min(devicePixelRatio || 1, 2), w = Math.round(Math.min(r.width * s, NXFMV.sw ? 520 : 1100)), h = Math.round(w * 5 / 4);
+  if (w > 0 && (cv.width !== w || cv.height !== h)) { cv.width = w; cv.height = h; NXFMV.gl && NXFMV.gl.viewport(0, 0, w, h) }
+  const vz = NXFMD.el.querySelector(".vz canvas"), q = vz.parentNode.getBoundingClientRect();
+  vz.width = Math.round(q.width * s); vz.height = Math.round(q.height * s);
+}
+function nxfmHex(h) { const n = parseInt(h.slice(1), 16); return [(n >> 16 & 255) / 255, (n >> 8 & 255) / 255, (n & 255) / 255] }
+function nxfmDrawMandy(now) {
+  const V = NXFMV, gl = V.gl; if (!gl) return;
+  const T = (now - V.swT) / 320;                       // troca de loop: glitch de sintonia de 0,32 s (como no vídeo)
+  if (V.next && (T >= .5 || !V.cur)) { const o = V.cur; V.cur = V.next; V.next = null; o && o !== V.cur && o.pause() }
+  const v = V.cur; if (!v || v.readyState < 2) return;
+  const g = T >= 0 && T < 1 ? Math.pow(1 - Math.abs(T - .5) * 2, 1.4) : 0;
+  // só envia a textura quando o vídeo tem quadro novo (≈30 qps), não a cada quadro da tela
+  if (v !== V.lastV) {
+    V.lastV = v; V.frN = 1; V.fr = 0;
+    if (v.requestVideoFrameCallback && !v.nxcb) { v.nxcb = 1; const cb = () => { V.lastV === v && V.frN++; v.requestVideoFrameCallback(cb) }; v.requestVideoFrameCallback(cb) }
+  }
+  const fresh = v.requestVideoFrameCallback ? V.fr !== V.frN : (V.fc2 = (V.fc2 || 0) + 1) % 2 === 0;
+  if (!fresh && !g) return;
+  if (V.sw && !g && (V.frN & 1)) return;              // sem GPU: um quadro de vídeo sim, outro não
+  V.fr = V.frN;
+  try { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, v) } catch (e) { V.bad = 1; return }
+  const th = NXFMD.d.TH[nxfmKey(NXR.i)];
+  gl.uniform1f(V.U.g, g); gl.uniform1f(V.U.tm, now / 1000); gl.uniform1f(V.U.k, NXFM.kick || 0); gl.uniform3fv(V.U.c, nxfmHex(th.a));
+  gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+}
+
+/* ---------- quadro: visualizador, batida, relógio, medidor do microfone ---------- */
+function nxfmFrame(now) {
+  const F = NXFM; if (!F.on) return;
+  F.raf = requestAnimationFrame(nxfmFrame);
+  const el = NXFMD.el, c = we.ctx;
+  if (!F.an && c && xe.g) { F.an = c.createAnalyser(); F.an.fftSize = 2048; F.an.smoothingTimeConstant = .55; xe.g.connect(F.an); F.an.connect(nxfmZero()); F.fb = new Uint8Array(F.an.frequencyBinCount); F.tb = new Uint8Array(F.an.fftSize); F.hold = new Float32Array(44) }
+  // batida: energia dos graves acima da média recente
+  let low = 0;
+  if (F.an) {
+    F.an.getByteFrequencyData(F.fb);
+    const hz = c.sampleRate / F.an.fftSize; for (let j = Math.floor(40 / hz); j < Math.ceil(130 / hz); j++) low += F.fb[j]; low /= Math.ceil(130 / hz) - Math.floor(40 / hz);
+    F.lavg = (F.lavg || low) * .94 + low * .06;
+    if (low > F.lavg * 1.18 + 6 && now - (F.lk || 0) > 180) { F.kick = 1; F.lk = now } else F.kick = (F.kick || 0) * .9;
+  }
+  const kk = Math.round((F.kick || 0) * 50) / 50; if (kk !== F.kk0) { F.kk0 = kk; el.style.setProperty("--kk", kk) }
+  nxfmDrawMandy(now);
+  (F.fc & 1) || nxfmViz(now);                          // visualizador a 30 qps (metade do custo, igual a olho nu)
+  // fala: palavras aparecem no tempo da gravação, medidor do microfone
+  const sp = F.sp;
+  if (sp && sp.spans) { const e = (now - sp.t0) / 1000 / sp.dur, n = sp.spans.length; let ch = 0; const tot = sp.text.length;
+    sp.spans.forEach((s, j) => { ch += sp.w[j].length + 1; (ch - sp.w[j].length) / tot <= e * 1.04 + .02 && s.classList.add("v") }) }
+  if ((F.fc = (F.fc || 0) + 1) % 2 === 0) {
+    let lv = 0; if (sp && sp.src && F.va) { F.va.getByteTimeDomainData(F.vb); for (let j = 0; j < F.vb.length; j++) { const x = (F.vb[j] - 128) / 128; lv += x * x } lv = Math.min(1, Math.sqrt(lv / F.vb.length) * 5) }
+    else if (sp) lv = .3 + .3 * Math.sin(now / 90);
+    if (lv || F.mtOn) { F.mtOn = !!lv; el.querySelectorAll(".mt i").forEach((b, j) => b.style.transform = "scaleY(" + Math.max(.12, lv * (.55 + .45 * Math.sin(now / 70 + j * 1.7))).toFixed(2) + ")") }
+  }
+  if (F.fc % 15 === 0) {                                // 4×/s: relógio, tempo na estação, compasso
+    const d = new Date(), q = s => el.querySelector(s), mm = x => String(Math.floor(x / 60)).padStart(2, "0") + ":" + String(Math.floor(x % 60)).padStart(2, "0");
+    q(".ck b").textContent = String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
+    q(".ck small").textContent = d.toLocaleDateString(nxfmL() === "pt" ? "pt-BR" : "en-US", {weekday: "short", day: "2-digit", month: "short"}).toUpperCase();
+    const on = (now - F.visit) / 1000, ses = (now - F.t0) / 1000, st = Math.max(0, xe.step || 0);
+    q(".pg .t0").textContent = mm(on); q(".pg .t1").textContent = nxfmT("bar") + " " + ((st >> 4) % 8 + 1) + "/8";
+    q(".pg .bar i").style.transform = "scaleX(" + ((st % 128) / 128).toFixed(3) + ")";
+    q(".br").textContent = nxfmT("bar") + " " + ((st >> 4) + 1);
+    q(".wt .t").textContent = mm(ses); q(".rg .p").style.strokeDashoffset = (264 * (1 - (ses % 1500) / 1500)).toFixed(1);
+    el.querySelector(".air").classList.toggle("on", !!sp); q(".air span").textContent = sp ? nxfmT("air") : nxfmT("auto");
+  }
+}
+function nxfmViz(now) {
+  const F = NXFM, cv = NXFMD.el.querySelector(".vz canvas"), x = cv.getContext("2d"), W = cv.width, H = cv.height; if (!W || !F.an) return;
+  const th = NXFMD.d.TH[nxfmKey(NXR.i)], N = F.hold.length, hz = we.ctx.sampleRate / F.an.fftSize;
+  x.clearRect(0, 0, W, H);
+  const g = x.createLinearGradient(0, H, 0, 0); g.addColorStop(0, th.a); g.addColorStop(1, th.b);
+  const bw = W / N; x.fillStyle = g;
+  for (let j = 0; j < N; j++) {
+    const f0 = 40 * Math.pow(7500 / 40, j / N), f1 = 40 * Math.pow(7500 / 40, (j + 1) / N); let s = 0, n = 0;
+    for (let b = Math.floor(f0 / hz); b <= Math.ceil(f1 / hz); b++) { s += F.fb[b] || 0; n++ }
+    const v = Math.pow(s / n / 255, 1.4); F.hold[j] = Math.max(v, F.hold[j] * .93);
+    const h = Math.max(2, v * H * .86); x.globalAlpha = .9; x.fillRect(j * bw + bw * .18, H - h, bw * .64, h);
+    x.globalAlpha = .55; x.fillRect(j * bw + bw * .18, H - F.hold[j] * H * .86 - 3, bw * .64, 2);
+  }
+  x.globalAlpha = .8; x.strokeStyle = th.b; x.lineWidth = Math.max(1, W / 600); x.beginPath();
+  F.an.getByteTimeDomainData(F.tb); const st = Math.max(1, Math.floor(F.tb.length / 220));
+  for (let j = 0, k = 0; j < F.tb.length; j += st, k++) { const px = j / F.tb.length * W, py = H * .38 + (F.tb[j] - 128) / 128 * H * .3; k ? x.lineTo(px, py) : x.moveTo(px, py) }
+  x.stroke(); x.globalAlpha = 1;
+}
+
+/* ---------- entradas: botão no menu de estações, link #fm, teclas ---------- */
+(function () {
+  addEventListener("keydown", e => {
+    if (!NXFM.on) return;
+    const a = document.activeElement; if (a && /INPUT|TEXTAREA/.test(a.tagName)) return;
+    if (e.key === "Escape") { e.preventDefault(); e.stopImmediatePropagation(); nxfmClose() }
+    else if (e.key === "ArrowRight" || e.key === "ArrowLeft") { e.preventDefault(); e.stopImmediatePropagation(); nxRadio(e.key === "ArrowRight" ? 1 : -1) }
+  }, !0);
+  document.addEventListener("click", e => { if (e.target.closest(".nxrm-fm")) { e.stopPropagation(); nxfmOpen() } }, !0);
+  const go = () => /^#fm$/.test(location.hash) && setTimeout(nxfmOpen, 400);
+  addEventListener("hashchange", () => { if (/^#fm$/.test(location.hash)) NXFM.on || nxfmOpen(); else NXFM.on && location.hash && nxfmClose() });
+  document.readyState === "complete" ? go() : addEventListener("load", go);
+  document.addEventListener("visibilitychange", () => { if (!NXFM.on) return; document.hidden ? nxfmVid(0) : nxfmMandy(NXR.i) });
+})();
+// estado para os testes automáticos (o script do site não fica no escopo global)
+NXFM.dbg = () => ({on: NXFM.on, gl: !!NXFMV.gl, nogl: NXFMV.nogl, bad: NXFMV.bad, codec: NXFMV.codec, cur: NXFMV.cur && NXFMV.cur.src.split("/").pop(),
+  rs: NXFMV.cur && NXFMV.cur.readyState, rate: NXFMV.cur && +NXFMV.cur.playbackRate.toFixed(3), sp: NXFM.sp && NXFM.sp.text, src: !!(NXFM.sp && NXFM.sp.src),
+  ctx: we.ctx && we.ctx.state, run: xe.run, g: xe.g && +xe.g.gain.value.toFixed(3), st: NXR.st[NXR.i].n, an: !!NXFM.an, kick: NXFM.kick && +NXFM.kick.toFixed(2), title: document.title, hash: location.hash});
+function nxfmMenuBtn(m) {
+  let b = m.querySelector(".nxrm-fm");
+  if (!b) { b = document.createElement("button"); b.type = "button"; b.className = "nxrm-fm"; b.dataset.noi18n = 1; m.querySelector(".nxrm-t").after(b) }
+  b.innerHTML = '<i></i><span><b>▶ ' + nxfmT("menu") + '</b><small>' + nxfmT("menu2") + '</small></span><em>›</em>';
+}

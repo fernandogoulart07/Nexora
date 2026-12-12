@@ -1,0 +1,327 @@
+"""NEXORA FM no site (Fase D9 do CLAUDE.md): o estúdio da rádio com a Mandy de locutora. Sem dados, só diversão.
+
+Pedido do dono (12/12/2026): dentro do menu de estações (o que abre ao tocar no nome da estação, no topo) um botão leva para
+o terminal da rádio, com o mesmo visual do vídeo da NEXORA RADIO FM. A pessoa troca de estação e a Mandy conversa, narra as
+músicas como uma locutora (anuncia, explica o gênero, diz se gosta e dança).
+
+- Entrada: botão "▶ NEXORA FM · AO VIVO COM A MANDY" no menu de estações, ou o link #fm. Carregamento como o da NEXORA CABALS.
+  Sai com "‹ NEXORA" ou Esc; ← → trocam de estação.
+- Tela: barra (NO AR, relógio, voz liga/desliga), Mandy grande dançando (loops em alfa empilhado, WebGL), terço inferior com a
+  fala, botões O QUE É? / VOCÊ GOSTA? / DANÇA! / ALEATÓRIO, TOCANDO AGORA (estação, set, BPM, compasso de verdade), visualizador
+  da música real (AnalyserNode na saída da música), A SEGUIR (a ordem das setinhas), SESSÃO (tempo ouvindo e estações tocadas,
+  Mandy falante/quieta) e o dial com as 19 estações. Cada estação tem paleta e fundo próprios.
+- Falas: scripts/radio_fm_lines.py (gravadas pelo scripts/mandy_tts.py; chave 'fm' do data/voice_lines.json).
+- Loops da Mandy: scripts/fm_loops.py → assets/fm/ + data/fm_loops.json. Estação → (loop parada, loop da dança) em MOVES.
+- Pacote assets/fm.<hash>.json (falas com as vozes, temas, loops): só baixado ao abrir.
+Código legível em scripts/radio_fm.js. Aplicado pelo scripts/build_site.py depois do fomo (antes do i18n_site).
+"""
+import hashlib, json, os, sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(ROOT, 'scripts'))
+import radio_fm_lines as LN  # noqa: E402
+from mandy_tts import vk  # noqa: E402
+
+MARK = '/*nx-radio-fm*/'
+
+# tema de cada estação: a = cor principal, b = segunda cor, g = brilho, bg = fundo, m = fundo animado, set = nome do "programa",
+# te/tp = etiquetas (inglês/português). LO-FI e NEXORA FM usam as cores do site.
+TH = {
+    'fm': dict(a='#4f6dff', b='#ffd8ac', g='#2445ff', bg='#030409', m='site', set='The Original', te=['HOME', 'AMBIENT', 'NEXORA'], tp=['CASA', 'AMBIENTE', 'NEXORA']),
+    'lofi': dict(a='#7d8fff', b='#ffcf9e', g='#3a4fd0', bg='#04050c', m='rain', set='Slow Research', te=['FOCUS', 'CALM', 'RAINY DAY'], tp=['FOCO', 'CALMA', 'DIA DE CHUVA']),
+    'synth': dict(a='#ff4fd8', b='#3de0ff', g='#a63cff', bg='#09030f', m='sun', set='Late Night Charts', te=['NIGHT DRIVE', 'NEON', 'RETRO'], tp=['ESTRADA À NOITE', 'NEON', 'RETRÔ']),
+    'ambient': dict(a='#9fd8ff', b='#e6f3ff', g='#3b7fb8', bg='#02060a', m='fog', set='Low Tide', te=['NO DRUMS', 'SPACE', 'BREATHE'], tp=['SEM BATERIA', 'ESPAÇO', 'RESPIRA']),
+    'boombap': dict(a='#ffb347', b='#f4e3c3', g='#b8661a', bg='#0a0603', m='vinyl', set='Golden Era', te=['90s', 'DRUMS', 'SAMPLES'], tp=['ANOS 90', 'BATERIA', 'SAMPLES']),
+    'chillhop': dict(a='#ffd166', b='#9be3c5', g='#c98b16', bg='#070604', m='sun2', set='Sunny Side', te=['SUNNY', 'JAZZY', 'EASY'], tp=['SOL', 'JAZZ', 'LEVE']),
+    'jazz': dict(a='#e0b25c', b='#f2e6cf', g='#8a5a1e', bg='#080503', m='smoke', set='Midnight Bar', te=['SWING', 'BRUSHES', 'WALKING BASS'], tp=['SWING', 'VASSOURINHA', 'BAIXO CAMINHANDO']),
+    'house': dict(a='#2fd3ff', b='#7cf5d4', g='#0a9fd8', bg='#020b10', m='beams', set='Wallets in Motion', te=['GROOVE', 'WARM', '4 ON THE FLOOR'], tp=['GROOVE', 'QUENTE', 'BUMBO RETO']),
+    'techno': dict(a='#e9eeff', b='#7f9cff', g='#8d9bd6', bg='#040508', m='strobe', set='Night Shift', te=['WAREHOUSE', 'ACID', '4 / 4'], tp=['GALPÃO', 'ÁCIDO', '4 / 4']),
+    'dnb': dict(a='#b4ff3b', b='#3bffd8', g='#5fa80f', bg='#040801', m='speed', set='Rolling Out', te=['FAST', 'BREAKS', 'SUB BASS'], tp=['RÁPIDO', 'BREAKS', 'SUBGRAVE']),
+    'trap': dict(a='#b86bff', b='#ff5d8f', g='#6a1fb8', bg='#07030c', m='smoke', set='Heavy Bags', te=['808', 'HI-HAT ROLLS', 'HALF-TIME'], tp=['808', 'CHIMBAL ROLANDO', 'MEIO TEMPO']),
+    'citypop': dict(a='#ff8fb1', b='#7fd6ff', g='#d6487a', bg='#0a0410', m='city', set='Tokyo 1985', te=['80s', 'FUNK', 'CITY LIGHTS'], tp=['ANOS 80', 'FUNK', 'LUZES DA CIDADE']),
+    'downtempo': dict(a='#7fb7a4', b='#f0d9b5', g='#3b6f60', bg='#030706', m='fog', set='Slow Motion', te=['CHILL-OUT', 'BROKEN BEAT', 'DEEP'], tp=['CHILL-OUT', 'BATIDA QUEBRADA', 'GRAVE']),
+    'chip': dict(a='#5cff7a', b='#ffe14d', g='#1fae3a', bg='#020602', m='pixel', set='Insert Coin', te=['8-BIT', 'SQUARE WAVE', 'ARCADE'], tp=['8 BITS', 'ONDA QUADRADA', 'FLIPERAMA']),
+    'space': dict(a='#a99bff', b='#7fe9ff', g='#5a46c8', bg='#020210', m='stars', set='Orbit', te=['NO GRAVITY', 'STARS', 'DRIFT'], tp=['SEM GRAVIDADE', 'ESTRELAS', 'À DERIVA']),
+    'metal': dict(a='#ff3b3b', b='#d4dae4', g='#c40f0f', bg='#0c0202', m='hazard', set='Vertical Candle', te=['HEAVY', '16-BIT', 'E MINOR'], tp=['PESADO', '16 BITS', 'MI MENOR']),
+    'aku': dict(a='#3ddc97', b='#ffd166', g='#14a866', bg='#020d08', m='ripples', set='Island Break', te=['TROPICAL', 'MARIMBA', 'BONGOS'], tp=['TROPICAL', 'MARIMBA', 'BONGÔS']),
+    'orch': dict(a='#ffd27a', b='#f5efe0', g='#b8862a', bg='#070502', m='rays', set='Final Act', te=['STRINGS', 'CHOIR', 'TAIKO'], tp=['CORDAS', 'CORO', 'TAIKÔ']),
+    'ny': dict(a='#c9ced9', b='#ffcc33', g='#6b7385', bg='#050506', m='vinyl', set='Rooftop Session', te=['BOOM BAP', 'PIANO', 'SCRATCH'], tp=['BOOM BAP', 'PIANO', 'SCRATCH']),
+}
+
+# estação → (loop enquanto toca, loop quando ela dança). Loops atuais (data/fm_loops.json): chill (curtindo com os fones),
+# groove (dança com passos), house (groove com as mãos no peito), claps (palmas), metal (bate-cabeça), aku (máscara).
+# Quando chegarem animações novas do dono: gerar com o fm_loops.py e trocar aqui.
+MOVES = {
+    'fm': ('chill', 'groove'), 'lofi': ('chill', 'groove'), 'synth': ('groove', 'groove'), 'ambient': ('chill', 'chill'),
+    'boombap': ('house', 'groove'), 'chillhop': ('chill', 'groove'), 'jazz': ('chill', 'groove'), 'house': ('groove', 'house'),
+    'techno': ('house', 'claps'), 'dnb': ('house', 'claps'), 'trap': ('house', 'groove'), 'citypop': ('groove', 'claps'),
+    'downtempo': ('chill', 'groove'), 'chip': ('groove', 'claps'), 'space': ('chill', 'chill'), 'metal': ('metal', 'metal'),
+    'aku': ('aku', 'aku'), 'orch': ('chill', 'claps'), 'ny': ('house', 'groove'),
+}
+
+CSS = r'''
+@property --a{syntax:'<color>';inherits:true;initial-value:#4f6dff}
+@property --b{syntax:'<color>';inherits:true;initial-value:#ffd8ac}
+@property --g{syntax:'<color>';inherits:true;initial-value:#2445ff}
+@property --bg{syntax:'<color>';inherits:true;initial-value:#030409}
+html.fm-on,.fm-on body{overflow:hidden}
+.fm-on #app,.fm-on #crt,.fm-on #hud,.fm-on #plinth,.fm-on #mandy,.fm-on footer.ver,.fm-on #scene,.fm-on #dust,.fm-on #vig,.fm-on #grade,.fm-on #intro,.fm-on #nxcab{visibility:hidden}
+#nxrm .nxrm-fm{display:flex;align-items:center;gap:10px;width:100%;margin:0 0 10px;padding:10px 12px;border-radius:3px;cursor:pointer;text-align:left;color:#fff;
+ font:inherit;background:linear-gradient(90deg,rgba(79,109,255,.28),rgba(255,216,172,.08));border:1px solid rgba(143,163,255,.45);box-shadow:0 0 18px rgba(79,109,255,.25),inset 0 1px 0 rgba(255,255,255,.08)}
+#nxrm .nxrm-fm:hover,#nxrm .nxrm-fm:focus-visible{border-color:#cfd8ff;box-shadow:0 0 22px rgba(79,109,255,.55);outline:none}
+#nxrm .nxrm-fm i{width:9px;height:9px;border-radius:50%;background:#ff3b4e;box-shadow:0 0 10px #ff3b4e;flex:none;animation:nxfmp 1.6s ease-in-out infinite}
+#nxrm .nxrm-fm span{display:grid;gap:3px;flex:1}#nxrm .nxrm-fm b{letter-spacing:.2em;font-size:12px;font-weight:500}
+#nxrm .nxrm-fm small{font-size:10px;letter-spacing:.18em;opacity:.65}#nxrm .nxrm-fm em{font-style:normal;font-size:18px;opacity:.7}
+@keyframes nxfmp{50%{opacity:.35}}
+#nxfmhud{position:fixed;inset:0;z-index:9998;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 50%,rgba(24,36,110,.85),rgba(2,3,10,.95));backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);opacity:0;pointer-events:none;transition:opacity .2s}
+#nxfmhud.on{opacity:1;pointer-events:auto}
+#nxfmhud .b{display:grid;gap:14px;justify-items:center;font:500 13px/1 var(--f1);letter-spacing:.42em;color:#cdd6ff;text-transform:uppercase}
+#nxfmhud .n{font-size:30px;letter-spacing:.32em;color:#fff;text-shadow:0 0 18px rgba(79,109,255,.8)}
+#nxfmhud .n u{text-decoration:none;color:#030409;background:#4f6dff;padding:2px 8px 0 11px;border-radius:3px;letter-spacing:.18em;box-shadow:0 0 18px rgba(79,109,255,.8)}
+#nxfmhud .s{font:400 10px/1 var(--f2);letter-spacing:.26em;color:rgba(205,214,255,.6)}
+#nxfmhud .bar{width:min(340px,72vw);height:3px;background:rgba(79,109,255,.2);overflow:hidden}
+#nxfmhud .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#4f6dff,#ffd8ac);box-shadow:0 0 12px rgba(79,109,255,.9)}
+#nxfmhud.on .bar i{animation:nxfmlb .8s cubic-bezier(.3,.7,.3,1) forwards}
+@keyframes nxfmlb{to{width:100%}}
+#nxfm{--a:#4f6dff;--b:#ffd8ac;--g:#2445ff;--bg:#030409;--kk:0;--dim:#8d97ad;--spb:.5s;position:fixed;inset:0;z-index:9000;display:none;grid-template-rows:auto 1fr auto;
+ background:var(--bg);color:#e6ebf7;font-family:var(--f1);overflow:hidden;opacity:0;transition:opacity .35s,--a .8s,--b .8s,--g .8s,--bg .8s}
+.fm-on #nxfm{display:grid}#nxfm.in{opacity:1}
+#nxfm button{font:inherit;color:inherit;cursor:pointer}
+#nxfm .bgc,#nxfm .sc,#nxfm .st{position:absolute;inset:0;pointer-events:none}
+#nxfm .bgc{background:radial-gradient(ellipse 48% 62% at 28% 58%,color-mix(in srgb,var(--g) calc(30% + var(--kk)*16%),transparent),transparent 72%),
+ radial-gradient(ellipse 50% 40% at 78% 22%,color-mix(in srgb,var(--g) 13%,transparent),transparent 70%)}
+#nxfm .bgc:before{content:'';position:absolute;inset:0;background-image:linear-gradient(rgba(143,163,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(143,163,255,.05) 1px,transparent 1px);
+ background-size:60px 60px;-webkit-mask-image:radial-gradient(ellipse at 50% 45%,#000 20%,transparent 75%);mask-image:radial-gradient(ellipse at 50% 45%,#000 20%,transparent 75%)}
+#nxfm .bgc i{position:absolute;inset:0;opacity:0;transition:opacity .8s}
+#nxfm .sc{background:repeating-linear-gradient(0deg,rgba(255,255,255,.028) 0 1px,transparent 1px 3px),radial-gradient(ellipse at 42% 50%,transparent 50%,rgba(0,0,0,.7))}
+#nxfm .st{opacity:0;mix-blend-mode:screen;background:repeating-linear-gradient(0deg,rgba(255,255,255,.4) 0 1px,transparent 1px 3px),repeating-linear-gradient(90deg,rgba(255,255,255,.16) 0 2px,transparent 2px 7px);
+ -webkit-mask-image:linear-gradient(transparent 0,#000 10%,#000 22%,transparent 30%,transparent 55%,#000 62%,#000 70%,transparent 78%);mask-image:linear-gradient(transparent 0,#000 10%,#000 22%,transparent 30%,transparent 55%,#000 62%,#000 70%,transparent 78%)}
+#nxfm.tune .st{animation:nxfmst .6s steps(6) forwards}
+@keyframes nxfmst{0%{opacity:.9;-webkit-mask-position:0 0;mask-position:0 0}50%{opacity:.6;-webkit-mask-position:0 -300px;mask-position:0 -300px}100%{opacity:0;-webkit-mask-position:0 -600px;mask-position:0 -600px}}
+/* fundos animados por estação (só transform/opacity) */
+#nxfm.m-rain .l1{opacity:.5;inset:-20% 0 0;background:repeating-linear-gradient(100deg,transparent 0 22px,color-mix(in srgb,var(--a) 22%,transparent) 22px 23px,transparent 23px 61px);animation:nxfmrain 1.1s linear infinite}
+@keyframes nxfmrain{to{transform:translate(-14px,20%)}}
+#nxfm.m-sun .l1,#nxfm.m-city .l1{opacity:1;top:auto;height:44%;background:linear-gradient(transparent,color-mix(in srgb,var(--a) 10%,transparent)),repeating-linear-gradient(0deg,color-mix(in srgb,var(--a) 30%,transparent) 0 2px,transparent 2px 46px);
+ -webkit-mask-image:linear-gradient(transparent,#000 60%);mask-image:linear-gradient(transparent,#000 60%);transform:perspective(500px) rotateX(58deg);transform-origin:50% 100%;animation:nxfmgrid calc(var(--spb)*2) linear infinite}
+@keyframes nxfmgrid{to{background-position:0 0,0 46px}}
+#nxfm.m-sun .l2,#nxfm.m-city .l2{opacity:.8;left:-40%;right:-40%;top:auto;height:44%;background:repeating-linear-gradient(90deg,color-mix(in srgb,var(--b) 30%,transparent) 0 2px,transparent 2px 120px);
+ -webkit-mask-image:linear-gradient(transparent,#000 70%);mask-image:linear-gradient(transparent,#000 70%);transform:perspective(500px) rotateX(62deg);transform-origin:50% 100%}
+#nxfm.m-sun .l3{opacity:.7;left:calc(27% - 17vmin);right:auto;top:13%;width:34vmin;height:34vmin;border-radius:50%;background:repeating-linear-gradient(0deg,transparent 0 6%,var(--bg) 6% 8%),linear-gradient(var(--b),var(--a));
+ -webkit-mask-image:linear-gradient(#000 40%,transparent);mask-image:linear-gradient(#000 40%,transparent);filter:blur(.3px)}
+#nxfm.m-city .l3{opacity:.55;top:auto;height:30%;background:linear-gradient(90deg,transparent 0 3%,color-mix(in srgb,var(--a) 22%,#000) 3% 7%,transparent 7% 9%,color-mix(in srgb,var(--b) 18%,#000) 9% 12%,transparent 12% 15%,color-mix(in srgb,var(--a) 16%,#000) 15% 21%,transparent 21% 70%,color-mix(in srgb,var(--b) 16%,#000) 70% 74%,transparent 74% 77%,color-mix(in srgb,var(--a) 22%,#000) 77% 83%,transparent 83%);
+ -webkit-mask-image:linear-gradient(0deg,#000,transparent);mask-image:linear-gradient(0deg,#000,transparent)}
+#nxfm.m-fog .l1,#nxfm.m-smoke .l1{opacity:.6;inset:-20%;background:radial-gradient(ellipse 30% 22% at 30% 70%,color-mix(in srgb,var(--a) 22%,transparent),transparent 70%),radial-gradient(ellipse 34% 26% at 72% 40%,color-mix(in srgb,var(--b) 14%,transparent),transparent 70%);animation:nxfmfog 22s ease-in-out infinite alternate}
+#nxfm.m-smoke .l1{animation-duration:14s}
+@keyframes nxfmfog{to{transform:translate(6%,-4%) scale(1.12)}}
+#nxfm.m-vinyl .l1{opacity:.7;background:repeating-linear-gradient(90deg,color-mix(in srgb,var(--a) 4%,transparent) 0 1px,transparent 1px 4px)}
+#nxfm.m-vinyl .l2,#nxfm.m-sun2 .l2{opacity:.35;left:-25vmin;top:auto;bottom:-25vmin;width:70vmin;height:70vmin;border-radius:50%;background:repeating-radial-gradient(circle,color-mix(in srgb,var(--a) 18%,transparent) 0 1px,transparent 1px 7px),radial-gradient(circle,transparent 16%,#000 17% 70%,transparent 71%);animation:nxfmspin 3s linear infinite}
+#nxfm.m-sun2 .l1{opacity:.6;inset:-30%;background:conic-gradient(from 0deg at 75% 20%,transparent 0 10deg,color-mix(in srgb,var(--a) 12%,transparent) 10deg 20deg,transparent 20deg 40deg,color-mix(in srgb,var(--b) 8%,transparent) 40deg 50deg,transparent 50deg 360deg);animation:nxfmspin 60s linear infinite}
+#nxfm.m-sun2 .l2{opacity:0}
+@keyframes nxfmspin{to{transform:rotate(1turn)}}
+#nxfm.m-beams .l1{opacity:1;inset:-30%;background:linear-gradient(115deg,transparent 30%,color-mix(in srgb,var(--a) 10%,transparent) 38%,transparent 46%),linear-gradient(115deg,transparent 52%,color-mix(in srgb,var(--b) 8%,transparent) 58%,transparent 64%),linear-gradient(65deg,transparent 60%,color-mix(in srgb,var(--a) 8%,transparent) 68%,transparent 75%);animation:nxfmsway calc(var(--spb)*8) ease-in-out infinite alternate}
+@keyframes nxfmsway{to{transform:rotate(6deg) translateX(3%)}}
+#nxfm.m-strobe .l1{opacity:calc(.25 + var(--kk)*.75);background:linear-gradient(90deg,rgba(235,240,255,.22),transparent 9%,transparent 91%,rgba(235,240,255,.22)),repeating-linear-gradient(90deg,transparent 0 180px,rgba(200,210,255,.035) 180px 186px)}
+#nxfm.m-speed .l1{opacity:.6;inset:0 -50%;background:repeating-linear-gradient(0deg,transparent 0 30px,color-mix(in srgb,var(--a) 14%,transparent) 30px 31px,transparent 31px 77px),repeating-linear-gradient(0deg,transparent 0 51px,color-mix(in srgb,var(--b) 10%,transparent) 51px 52px,transparent 52px 113px);
+ -webkit-mask-image:linear-gradient(90deg,transparent,#000 30%,#000 70%,transparent);mask-image:linear-gradient(90deg,transparent,#000 30%,#000 70%,transparent);animation:nxfmspd .5s linear infinite}
+@keyframes nxfmspd{to{transform:translateX(-12%)}}
+#nxfm.m-pixel .l1{opacity:.55;background:linear-gradient(color-mix(in srgb,var(--a) 7%,transparent) 1px,transparent 1px) 0 0/16px 16px,linear-gradient(90deg,color-mix(in srgb,var(--a) 7%,transparent) 1px,transparent 1px) 0 0/16px 16px}
+#nxfm.m-pixel .l2{opacity:.7;background:radial-gradient(8px 8px at 12% 30%,var(--a) 50%,transparent 51%),radial-gradient(8px 8px at 82% 18%,var(--b) 50%,transparent 51%),radial-gradient(8px 8px at 64% 74%,var(--a) 50%,transparent 51%),radial-gradient(8px 8px at 30% 86%,var(--b) 50%,transparent 51%);animation:nxfmblink calc(var(--spb)*2) steps(2) infinite}
+@keyframes nxfmblink{50%{opacity:.15}}
+#nxfm.m-stars .l1,#nxfm.m-stars .l2{opacity:.8;inset:-10%;background:radial-gradient(1.5px 1.5px at 10% 20%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 30% 70%,#fff 50%,transparent 51%),radial-gradient(1.5px 1.5px at 55% 35%,var(--b) 50%,transparent 51%),radial-gradient(1px 1px at 70% 80%,#fff 50%,transparent 51%),radial-gradient(1.5px 1.5px at 88% 15%,var(--a) 50%,transparent 51%),radial-gradient(1px 1px at 45% 90%,#fff 50%,transparent 51%);background-size:340px 340px;animation:nxfmdrift 90s linear infinite}
+#nxfm.m-stars .l2{opacity:.5;background-size:520px 520px;animation-duration:150s}
+@keyframes nxfmdrift{to{transform:translate(-340px,-120px)}}
+#nxfm.m-hazard .l1{opacity:1;top:0;bottom:auto;height:10px;background:repeating-linear-gradient(-45deg,#ff3b3b 0 14px,#111 14px 28px)}
+#nxfm.m-hazard .l2{opacity:1;top:auto;bottom:0;height:10px;background:repeating-linear-gradient(-45deg,#ff3b3b 0 14px,#111 14px 28px)}
+#nxfm.m-hazard .l3{opacity:1;background:repeating-linear-gradient(90deg,rgba(255,40,40,.035) 0 1px,transparent 1px 4px)}
+#nxfm.m-hazard .bd{transform:translate(calc(var(--kk)*2px),calc(var(--kk)*-1px))}
+#nxfm.m-ripples .l1,#nxfm.m-ripples .l2{opacity:.6;left:28%;top:58%;right:auto;bottom:auto;width:0;height:0}
+#nxfm.m-ripples .l1:before,#nxfm.m-ripples .l2:before{content:'';position:absolute;left:-40vmin;top:-40vmin;width:80vmin;height:80vmin;border-radius:50%;border:2px solid color-mix(in srgb,var(--a) 45%,transparent);animation:nxfmrip calc(var(--spb)*4) ease-out infinite}
+#nxfm.m-ripples .l2:before{border-color:color-mix(in srgb,var(--b) 40%,transparent);animation-delay:calc(var(--spb)*2)}
+@keyframes nxfmrip{from{transform:scale(.15);opacity:1}to{transform:scale(1.3);opacity:0}}
+#nxfm.m-rays .l1{opacity:.7;inset:-40%;background:repeating-conic-gradient(from 0deg at 50% 60%,color-mix(in srgb,var(--a) 9%,transparent) 0 6deg,transparent 6deg 18deg);animation:nxfmspin 80s linear infinite}
+/* barra de cima */
+#nxfm .tb{position:relative;display:flex;align-items:center;gap:22px;padding:22px 40px 18px;border-bottom:1px solid transparent;
+ border-image:linear-gradient(90deg,color-mix(in srgb,var(--a) 60%,transparent),rgba(143,163,255,.08) 60%,color-mix(in srgb,var(--a) 40%,transparent)) 1}
+#nxfm .bk{background:rgba(6,9,20,.6);border:1px solid rgba(143,163,255,.3);border-radius:3px;padding:8px 14px;font:400 12px/1 var(--f2);letter-spacing:.2em}
+#nxfm .bk:hover,#nxfm .bk:focus-visible{border-color:var(--a);box-shadow:0 0 14px color-mix(in srgb,var(--a) 50%,transparent);outline:none}
+#nxfm .lg{display:flex;align-items:center;gap:12px}
+#nxfm .lg .w{font-weight:300;font-size:38px;letter-spacing:.32em;color:#fff;text-shadow:0 0 26px color-mix(in srgb,var(--a) 70%,transparent)}
+#nxfm .lg .fm{font-weight:500;font-size:20px;letter-spacing:.18em;color:var(--bg);background:var(--a);padding:4px 10px 2px 13px;border-radius:4px;box-shadow:0 0 22px color-mix(in srgb,var(--a) 70%,transparent)}
+#nxfm .tg{font:400 11px/1.6 var(--f2);letter-spacing:.26em;color:var(--dim);max-width:260px}
+#nxfm .sp{flex:1}
+#nxfm .vo{display:flex;align-items:center;gap:8px;background:none;border:1px solid rgba(143,163,255,.25);border-radius:20px;padding:7px 14px 6px;font:400 11px/1 var(--f2);letter-spacing:.18em;color:#dfe5ff}
+#nxfm .vo i{width:8px;height:8px;border-radius:50%;background:var(--b);box-shadow:0 0 8px var(--b)}#nxfm .vo.off{color:var(--dim)}#nxfm .vo.off i{background:#555;box-shadow:none}
+#nxfm .air{display:flex;align-items:center;gap:10px;font-weight:500;font-size:20px;letter-spacing:.22em;padding:7px 16px 5px;border-radius:6px;border:1px solid rgba(255,70,80,.35);color:rgba(255,120,128,.5);min-width:120px;justify-content:center;transition:background .2s,box-shadow .2s,color .2s}
+#nxfm .air i{width:12px;height:12px;border-radius:50%;background:rgba(255,70,80,.35)}
+#nxfm .air.on{color:#fff;background:linear-gradient(180deg,#ff3b4e,#c8162b);border-color:#ff7a86;box-shadow:0 0 30px rgba(255,59,78,.7),inset 0 1px 0 rgba(255,255,255,.4)}
+#nxfm .air.on i{background:#fff;box-shadow:0 0 12px #fff}
+#nxfm .ck{text-align:right;display:grid}#nxfm .ck b{font-weight:300;font-size:38px;letter-spacing:.06em;color:#fff;line-height:1}
+#nxfm .ck small{font:400 11px/1 var(--f2);letter-spacing:.24em;color:var(--dim);margin-top:4px}
+/* corpo */
+#nxfm .bd{position:relative;display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);gap:22px;padding:18px 40px 8px;min-height:0}
+#nxfm .mz{position:relative;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end}
+#nxfm .halo{position:absolute;left:50%;top:42%;width:70%;aspect-ratio:1;transform:translate(-50%,-50%) scale(calc(1 + var(--kk)*.04));border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--g) 40%,transparent),transparent 65%);filter:blur(10px)}
+#nxfm.talk .halo{animation:nxfmh 1.2s ease-in-out infinite}@keyframes nxfmh{50%{opacity:.7}}
+#nxfm .mz{container-type:size}
+#nxfm .mc,#nxfm .mp,#nxfm .halo{pointer-events:none}
+#nxfm .mc,#nxfm .mp{position:absolute;left:50%;bottom:0;height:100%;height:min(100cqh,125cqw);width:auto;aspect-ratio:4/5;transform:translateX(-50%);object-fit:contain}
+#nxfm .mp{transform-origin:50% 100%;animation:nxfmbob .9s ease-in-out infinite}
+@keyframes nxfmbob{0%,100%{transform:translateX(-50%)}50%{transform:translateX(-50%) translateY(1.2%) rotate(.6deg)}}
+#nxfm .lt{position:relative;width:min(100%,860px);box-sizing:border-box;padding:14px 22px 16px 26px;border-radius:10px;margin-bottom:12px;
+ background:linear-gradient(90deg,rgba(6,9,20,.9),rgba(6,9,20,.7));border:1px solid rgba(143,163,255,.18);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+#nxfm .lt:before{content:'';position:absolute;left:0;top:12px;bottom:12px;width:4px;border-radius:2px;background:var(--a);box-shadow:0 0 14px var(--a)}
+#nxfm .lt .hd{display:flex;align-items:center;gap:12px;font:400 11px/1 var(--f2);letter-spacing:.26em;color:var(--dim)}
+#nxfm .lt .lv{color:#ff5a68}#nxfm .lt .hd b{color:#fff;font-weight:400}
+#nxfm .lt .dm{display:none;color:var(--bg);background:var(--b);padding:3px 7px 2px;border-radius:3px;letter-spacing:.2em}#nxfm.dance .lt .dm{display:inline-block;animation:nxfmp calc(var(--spb)) steps(2) infinite}
+#nxfm .lt .mt{display:flex;gap:3px;align-items:flex-end;height:16px;margin-left:auto}
+#nxfm .lt .mt i{width:5px;height:16px;background:var(--a);border-radius:1px;transform-origin:50% 100%;transform:scaleY(.12)}
+#nxfm .lt .tx{font-weight:300;font-size:clamp(20px,2.1vw,32px);line-height:1.2;color:#f2f5ff;margin-top:8px;min-height:1.2em}
+#nxfm .lt .tx span{opacity:.18;transition:opacity .12s}#nxfm .lt .tx span.v{opacity:1}
+#nxfm .ch{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-bottom:6px}
+#nxfm .ch button{background:rgba(6,9,20,.7);border:1px solid color-mix(in srgb,var(--a) 50%,transparent);border-radius:20px;padding:9px 16px 8px;font:400 12px/1 var(--f2);letter-spacing:.18em;color:#e6ebff;transition:background .15s,box-shadow .15s}
+#nxfm .ch button:hover,#nxfm .ch button:focus-visible{background:color-mix(in srgb,var(--a) 22%,rgba(6,9,20,.8));box-shadow:0 0 14px color-mix(in srgb,var(--a) 45%,transparent);outline:none}
+#nxfm .ch button.d{border-color:var(--b);color:var(--b)}#nxfm.dance .ch button.d{background:var(--b);color:var(--bg)}
+#nxfm .rt{display:grid;grid-template-rows:auto minmax(90px,1fr) auto;gap:14px;min-height:0}
+#nxfm .pn{position:relative;background:linear-gradient(180deg,rgba(14,18,36,.62),rgba(6,8,18,.62));border:1px solid rgba(143,163,255,.16);border-radius:10px;box-shadow:0 1px 0 rgba(255,255,255,.06) inset,0 18px 50px rgba(0,0,0,.45);overflow:hidden}
+#nxfm .pn:before{content:'';position:absolute;left:18px;right:18px;top:0;height:1px;background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--a) 70%,#fff),transparent);opacity:.6}
+#nxfm .ph{display:flex;gap:10px;padding:14px 20px 0;font:400 11px/1 var(--f2);letter-spacing:.28em;color:var(--dim)}#nxfm .ph b{color:#fff;font-weight:400}#nxfm .ph span{margin-left:auto}
+#nxfm .np{padding-bottom:16px}
+#nxfm .np .nm{padding:8px 20px 0;font-weight:300;font-size:clamp(40px,5.2vw,86px);letter-spacing:.05em;line-height:1.02;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:calc(100% - 150px)}
+#nxfm.tune .np .nm{animation:nxfmg .5s steps(5)}
+@keyframes nxfmg{0%{text-shadow:-6px 0 #ff2a6a,6px 0 #2af0ff;transform:translateX(4px)}40%{text-shadow:4px 0 #ff2a6a,-4px 0 #2af0ff;transform:translateX(-3px);clip-path:inset(10% 0 40% 0)}70%{clip-path:inset(50% 0 5% 0)}100%{text-shadow:none;transform:none;clip-path:none}}
+#nxfm .np .set{padding:4px 22px 0;font-weight:400;font-size:clamp(18px,1.9vw,28px);color:var(--b)}#nxfm .np .set small{font:400 11px/1 var(--f2);letter-spacing:.28em;color:var(--dim);margin-right:12px;vertical-align:middle}
+#nxfm .np .pl{display:flex;flex-wrap:wrap;gap:8px;padding:12px 20px 0}
+#nxfm .pill{font:400 11px/1 var(--f2);letter-spacing:.18em;padding:6px 11px 5px;border-radius:20px;border:1px solid color-mix(in srgb,var(--a) 55%,transparent);color:#dfe5ff}#nxfm .pill.k{background:var(--a);color:var(--bg);border-color:var(--a)}
+#nxfm .np .ctl{position:absolute;right:20px;bottom:56px;display:flex;gap:8px}
+#nxfm .np .ctl button{width:40px;height:40px;border-radius:50%;background:rgba(6,9,20,.7);border:1px solid color-mix(in srgb,var(--a) 50%,transparent);font-size:20px;line-height:1}
+#nxfm .np .ctl button:hover,#nxfm .np .ctl button:focus-visible{background:color-mix(in srgb,var(--a) 25%,rgba(6,9,20,.8));outline:none}#nxfm .np .ctl .fv.on{color:#ffd36a;border-color:#ffd36a}
+#nxfm .disc{position:absolute;right:26px;top:40px;width:96px;height:96px;border-radius:50%;background:repeating-radial-gradient(circle,#0b0d14 0 2px,#141826 2px 3px);box-shadow:0 0 0 1px rgba(143,163,255,.2),0 0 calc(10px + var(--kk)*24px) color-mix(in srgb,var(--a) 60%,transparent);animation:nxfmspin calc(var(--spb)*4) linear infinite}
+#nxfm .disc i{position:absolute;inset:34%;border-radius:50%;background:conic-gradient(var(--a),var(--b),var(--a))}
+#nxfm .np .pg{display:flex;align-items:center;gap:12px;padding:14px 20px 0;font:400 11px/1 var(--f2);letter-spacing:.2em;color:var(--dim);max-width:calc(100% - 150px)}
+#nxfm .np .pg .bar{flex:1;height:4px;border-radius:2px;background:rgba(143,163,255,.15);overflow:hidden}
+#nxfm .np .pg .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--a),var(--b));box-shadow:0 0 10px var(--a);transform-origin:0 50%;transform:scaleX(0)}
+#nxfm .vz canvas{position:absolute;inset:0;width:100%;height:100%}
+#nxfm .duo{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+#nxfm .nx .ls{display:grid;gap:4px;padding:10px 14px 14px}
+#nxfm .nx .lb2{display:flex;align-items:center;gap:10px;background:none;border:0;border-radius:4px;padding:6px 8px;font-size:clamp(17px,1.5vw,22px);letter-spacing:.06em;text-align:left}
+#nxfm .nx .lb2:hover,#nxfm .nx .lb2:focus-visible{background:rgba(143,163,255,.1);outline:none}
+#nxfm .nx .lb2 i{width:9px;height:9px;border-radius:50%;flex:none}#nxfm .nx .lb2 span{margin-left:auto;font:400 10px/1 var(--f2);letter-spacing:.18em;color:var(--dim)}
+#nxfm .wk{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto 1fr;align-items:center}
+#nxfm .wk .ph{grid-column:1/3}
+#nxfm .wk .rg{width:84px;height:84px;margin:8px 4px 12px 18px;transform:rotate(-90deg)}
+#nxfm .wk .rg circle{fill:none;stroke:rgba(143,163,255,.15);stroke-width:6}#nxfm .wk .rg .p{stroke:var(--a);stroke-dasharray:264;stroke-linecap:round;filter:drop-shadow(0 0 4px var(--a))}
+#nxfm .wt{display:grid;gap:4px;padding:6px 14px 10px 8px;justify-items:start}
+#nxfm .wt .t{font-weight:300;font-size:clamp(28px,2.6vw,42px);color:#fff;line-height:1}#nxfm .wt small{font:400 10px/1.5 var(--f2);letter-spacing:.2em;color:var(--dim)}
+#nxfm .wt .q{margin-top:4px;background:none;border:1px solid rgba(143,163,255,.3);border-radius:14px;padding:5px 10px 4px;font:400 10px/1 var(--f2);letter-spacing:.16em}
+#nxfm .wt .q.on{border-color:var(--b);color:var(--b)}
+/* dial */
+#nxfm .dl{position:relative;padding:4px 40px 16px}
+#nxfm .dh{font:400 10px/1 var(--f2);letter-spacing:.3em;color:var(--dim);margin-bottom:2px}
+#nxfm .dw{overflow-x:auto;scrollbar-width:none}#nxfm .dw::-webkit-scrollbar{display:none}
+#nxfm .tr{position:relative;height:84px;min-width:1120px}
+#nxfm .tk{position:absolute;left:0;right:0;bottom:0;height:28px;background:repeating-linear-gradient(90deg,rgba(143,163,255,.35) 0 1px,transparent 1px 12px),linear-gradient(0deg,rgba(143,163,255,.25),rgba(143,163,255,.25)) 0 100%/100% 1px no-repeat;
+ -webkit-mask-image:linear-gradient(0deg,#000 40%,transparent);mask-image:linear-gradient(0deg,#000 40%,transparent)}
+#nxfm .tr .lb{position:absolute;top:6px;transform:translateX(-50%);background:none;border:0;padding:2px 3px;font:400 10px/1.25 var(--f2);letter-spacing:.04em;color:rgba(141,151,173,.6);max-width:76px;text-align:center;display:grid;gap:1px;justify-items:center}
+#nxfm .tr .lb em{font-style:normal;font-size:9.5px;opacity:.7}
+#nxfm .tr .lb:hover,#nxfm .tr .lb:focus-visible{color:#fff;outline:none}
+#nxfm .tr .lb.pl{color:color-mix(in srgb,var(--a) 60%,#fff)}#nxfm .tr .lb.fav em{color:#ffd36a;opacity:1}
+#nxfm .tr .lb.on{color:#fff;font-size:11.5px;text-shadow:0 0 12px var(--a);top:2px;background:var(--bg);z-index:2;max-width:96px}
+#nxfm .nd{position:absolute;top:30px;bottom:0;width:2px;margin-left:-1px;background:var(--b);box-shadow:0 0 16px var(--b);transition:left .6s cubic-bezier(.4,0,.2,1)}
+#nxfm .nd:before{content:'';position:absolute;left:-7px;bottom:-2px;border:8px solid transparent;border-bottom-color:var(--b)}
+@media (max-width:1180px){#nxfm .tg{display:none}#nxfm .bd{gap:16px;padding:14px 24px 6px}#nxfm .tb{padding:16px 24px 14px}#nxfm .dl{padding:4px 24px 12px}}
+@media (max-height:760px) and (min-width:861px) and (orientation:landscape){#nxfm .duo{display:none}#nxfm .rt{grid-template-rows:auto minmax(80px,1fr)}#nxfm .lg .w{font-size:30px}#nxfm .ck b{font-size:30px}}
+@media (max-width:860px),(orientation:portrait) and (max-width:1180px){
+ #nxfm{display:none;grid-template-rows:auto auto auto;overflow-y:auto;-webkit-overflow-scrolling:touch}
+ .fm-on #nxfm{display:block}
+ #nxfm .bgc,#nxfm .sc,#nxfm .st{position:fixed}
+ #nxfm .tb{gap:10px;padding:max(12px,env(safe-area-inset-top)) 14px 10px;flex-wrap:nowrap}
+ #nxfm .lg{gap:7px}#nxfm .lg .w{font-size:19px;letter-spacing:.2em}#nxfm .lg .fm{font-size:12px;padding:3px 7px 1px 9px}#nxfm .ck{display:none}#nxfm .bk{padding:7px 9px;font-size:10px;letter-spacing:.12em;white-space:nowrap}
+ #nxfm .air{font-size:12px;min-width:0;padding:6px 9px 4px;gap:6px;white-space:nowrap;letter-spacing:.14em}#nxfm .air i{width:8px;height:8px}
+ #nxfm .vo{padding:6px 9px 5px;font-size:0;gap:0}#nxfm .vo i{width:10px;height:10px}
+ #nxfm .bd{display:block;padding:8px 14px 0}
+ #nxfm .mz{height:min(66vh,128vw);justify-content:flex-end}
+ #nxfm .lt{padding:10px 14px 12px 18px;margin-bottom:8px}#nxfm .lt .tx{font-size:18px}#nxfm .lt .hd{font-size:10px;letter-spacing:.2em}
+ #nxfm .ch{gap:8px}
+ #nxfm .ch button{padding:9px 13px 8px;font-size:11px}
+ #nxfm .rt{display:grid;grid-template-rows:none;gap:10px;margin-top:10px}
+ #nxfm .np .nm{font-size:40px;max-width:calc(100% - 96px)}#nxfm .disc{width:62px;height:62px;right:16px;top:36px}
+ #nxfm .np .ctl{position:static;padding:12px 20px 0}#nxfm .np .ctl button{width:38px;height:38px}
+ #nxfm .np .pg{max-width:none}
+ #nxfm .vz{height:96px}
+ #nxfm .duo{grid-template-columns:1fr;gap:10px}#nxfm .wk .rg{width:64px;height:64px}#nxfm .wt{padding:8px 14px 12px}
+ #nxfm .nx .lb2{font-size:16px;padding:5px 6px}
+ #nxfm .dl{padding:10px 0 max(16px,env(safe-area-inset-bottom))}#nxfm .dh{padding:0 14px}#nxfm .tr{min-width:1180px;margin:0 20px}
+}
+@media (prefers-reduced-motion:reduce){#nxfm .bgc i,#nxfm .disc,#nxfm .mp,#nxfm.tune .st,#nxfm.tune .np .nm{animation:none!important}}
+.lite #nxfm .bgc i{animation:none}
+'''
+
+
+def write_pack(pack):
+    raw = json.dumps(pack, separators=(',', ':'), ensure_ascii=False).encode()
+    h = hashlib.sha1(raw).hexdigest()[:8]
+    for f in os.listdir(os.path.join(ROOT, 'assets')):
+        if f.startswith('fm.') and f.endswith('.json'):
+            os.remove(os.path.join(ROOT, 'assets', f))
+    name = f'assets/fm.{h}.json'
+    open(os.path.join(ROOT, name), 'wb').write(raw)
+    return name, len(raw)
+
+
+def build_pack():
+    man = json.load(open(os.path.join(ROOT, 'data', 'voice_lines.json')))
+    loops = json.load(open(os.path.join(ROOT, 'data', 'fm_loops.json')))
+    L = {}
+    for li, lang in enumerate(('en', 'pt')):
+        files = man.get(lang, {}).get('fm', {})
+        def item(p):
+            t = p[li]; f = files.get(vk(t))
+            return [t, f if f and os.path.exists(os.path.join(ROOT, f)) else '']
+        L[lang] = {'st': {k: {kind: item(p) for kind, p in LN.ST[k].items()} for k in LN.KEYS}}
+        for g, arr in LN.GEN.items():
+            L[lang][g] = [item(p) for p in arr]
+    miss = [(lang, t[:40]) for lang in L for k in L[lang]['st'] for t, f in L[lang]['st'][k].values() if not f]
+    if miss:
+        print(f'radio_fm: {len(miss)} falas sem gravação (rode scripts/mandy_tts.py en|pt): {miss[:3]}')
+    V = {}
+    for lid, e in loops['loops'].items():
+        if all(os.path.exists(os.path.join(ROOT, e[c])) for c in ('av1', 'avc')):
+            V[lid] = {'av1': e['av1'], 'avc': e['avc'], 'bpm': e['bpm'], 'd': e['d'], **({'free': 1} if e.get('free') else {})}
+    if not V:
+        raise SystemExit('radio_fm: nenhum loop da Mandy em data/fm_loops.json (rode scripts/fm_loops.py)')
+    M = {}
+    for k, pair in MOVES.items():
+        M[k] = [x if x in V else ('chill' if 'chill' in V else next(iter(V))) for x in pair]
+        if M[k] != list(pair):
+            print(f'radio_fm: estação {k}: loop {pair} ainda não gerado, usando {M[k]}')
+    assert list(TH) == LN.KEYS and list(MOVES) == LN.KEYS
+    return {'K': LN.KEYS, 'TH': TH, 'M': M, 'V': V, 'P': loops['poster'], 'L': L}
+
+
+def apply(html: str) -> str:
+    if MARK in html:
+        return html
+    url, size = write_pack(build_pack())
+    print(f'radio_fm: pacote {size / 1024:.0f} KB ({url})')
+
+    def once(old, new):
+        nonlocal html
+        if html.count(old) != 1:
+            raise SystemExit(f'radio_fm: ponto de inserção não encontrado/ambíguo: {old[:70]}')
+        html = html.replace(old, new)
+
+    js = open(os.path.join(ROOT, 'scripts', 'radio_fm.js'), encoding='utf-8').read()
+    js = js.split('*/', 1)[1] if js.startswith('/*') else js   # o cabeçalho fica só no arquivo-fonte
+    once('</style>', CSS + '</style>')
+    once('</head>', '<script>var NXFM={on:!1}</script></head>')
+    # botão no menu de estações (com o texto no idioma atual) e aviso de troca de estação para a NEXORA FM
+    once('function nxRList(){const m=X("#nxrm");if(!m||m.hidden)return;', 'function nxRList(){const m=X("#nxrm");if(!m||m.hidden)return;nxfmMenuBtn(m);')
+    once('NXR.i=i;try{localStorage.setItem("nx_radio",NXR.i)}catch(e){}nxRName();', 'NXR.i=i;try{localStorage.setItem("nx_radio",NXR.i)}catch(e){}nxRName();nxfmSt(i);')
+    # animações do site paradas com a NEXORA FM aberta (os mesmos 3 laços que a NEXORA CABALS para)
+    once('!a.matches&&!Ht.open&&!NXC.on){', '!a.matches&&!Ht.open&&!NXC.on&&!NXFM.on){')
+    once('!document.hidden&&!Tt&&!Ht.open&&!NXC.on){t.clearRect', '!document.hidden&&!Tt&&!Ht.open&&!NXC.on&&!NXFM.on){t.clearRect')
+    once('||document.hidden||Ht.open||NXC.on)return void requestAnimationFrame(e)', '||document.hidden||Ht.open||NXC.on||NXFM.on)return void requestAnimationFrame(e)')
+    # com a NEXORA FM por cima, o terminal da Mandy não captura as teclas
+    once('function nxOvl(){', 'function nxOvl(){if(NXFM.on)return!0;')
+    once('function P(e,t,n=!0,a){', MARK + js.replace('__URL__', url) + 'function P(e,t,n=!0,a){')
+    return html

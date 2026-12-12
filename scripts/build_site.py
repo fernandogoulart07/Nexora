@@ -248,6 +248,8 @@ import trade
 s=trade.apply(s)  # botão TRADE nos tokens: copia o contrato e abre o Altcoinist / BasedBot no Telegram (Fase D8)
 import fomo
 s=fomo.apply(s)  # 4º item do menu: a página da Mandy no FOMO, onde saem os sinais (Fase D8)
+import radio_fm
+s=radio_fm.apply(s)  # NEXORA FM: o estúdio da rádio com a Mandy de locutora, aberto pelo menu de estações (Fase D9)
 import i18n_site
 s=i18n_site.apply(s)  # idiomas: seletor no topo, tradução e voz por idioma (Fase N)
 import limits

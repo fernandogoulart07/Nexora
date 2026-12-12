@@ -1,0 +1,171 @@
+{
+ "_sobre": "Loops de dança da Mandy para a NEXORA FM do site (Fase D9). montar.py edl_site.json SAIDA --rgba --so <ids> grava SAIDA/rgba/<id>/NNNN.webp (busto sem fundo, 1080², 30 qps); scripts/fm_loops.py codifica em alfa empilhado para assets/fm/. Pontos de emenda achados pela pose do busto (loopfind2) e conferidos nas mãos e na cabeça; bpm × batidas = duração do ciclo na velocidade natural do movimento (o site acelera ou desacelera pelo BPM da estação).",
+ "fps": 30,
+ "master_fps": 120,
+ "quadro": [
+  1080,
+  1080
+ ],
+ "escala": 1.65,
+ "altura_ref": 1075,
+ "ancora": [
+  540,
+  96
+ ],
+ "fade": [
+  870,
+  1005
+ ],
+ "rampa": 0.25,
+ "fusao_corte": 0.1,
+ "fusao_estacoes": 0.3,
+ "transicao_estacoes": "sintonia",
+ "clips": {
+  "g01": {
+   "video": "g01_fones_curtindo_dancando.mp4",
+   "altura0": 1075,
+   "ref": [
+    390.5,
+    43
+   ]
+  },
+  "g02": {
+   "video": "g02_metal_original.mp4",
+   "altura0": 1063,
+   "ref": [
+    391.0,
+    51
+   ],
+   "zoom": "g02_zoom.json"
+  },
+  "g03": {
+   "video": "g03_aku_original.mp4",
+   "altura0": 1064,
+   "ref": [
+    390.0,
+    52
+   ]
+  },
+  "g04": {
+   "video": "g04_danca_house_original.mp4",
+   "altura0": 1075,
+   "ref": [
+    391.0,
+    43
+   ],
+   "master_fps": 240,
+   "ritmo": "g04_ritmo.json"
+  },
+  "g04L": {
+   "base": "g04",
+   "loop": {
+    "de": 158,
+    "ate": 269,
+    "ponte": 3
+   },
+   "_": "groove com as mãos no peito (6,58–11,21 s). Pontos achados pela posição das mãos (pele sobre o moletom) e pela pose; do quadro 269 volta ao 158 por uma ponte de 3 intervalos interpolada por movimento (sem fusão, sem imagem dupla)"
+  },
+  "g05": {
+   "video": "g05_danca_palmas_original.mp4",
+   "altura0": 1068,
+   "ref": [
+    387.5,
+    50
+   ],
+   "master_fps": 240,
+   "ritmo": "g05_ritmo.json"
+  },
+  "g01C": {
+   "base": "g01",
+   "loop": {
+    "de": 17,
+    "ate": 99,
+    "ponte": 3
+   },
+   "_": "curtindo parada com os fones (0,71–4,12 s)"
+  },
+  "g01D": {
+   "base": "g01",
+   "loop": {
+    "de": 150,
+    "ate": 255,
+    "ponte": 3
+   },
+   "_": "dança com as mãos no peito e passos (6,25–10,62 s)"
+  },
+  "g02L": {
+   "base": "g02",
+   "loop": {
+    "de": 170,
+    "ate": 211,
+    "ponte": 2
+   },
+   "zoom_fixo": 2.08,
+   "_": "bate-cabeça com chifrinho (7,08–8,79 s), câmera já parada no zoom 2,08"
+  },
+  "g03L": {
+   "base": "g03",
+   "loop": {
+    "de": 45,
+    "ate": 88,
+    "ponte": 3
+   },
+   "_": "pulinhos atrás da máscara (1,88–3,67 s)"
+  },
+  "g05L": {
+   "base": "g05",
+   "loop": {
+    "de": 170,
+    "ate": 265,
+    "ponte": 3
+   },
+   "_": "palmas e groove (7,08–11,04 s)"
+  }
+ },
+ "estacoes": [],
+ "loops": [
+  {
+   "id": "chill",
+   "clip": "g01C",
+   "bpm": 76,
+   "batidas": 4.5,
+   "cor": "#4f6dff",
+   "_": "velocidade natural (sem BPM no site)"
+  },
+  {
+   "id": "groove",
+   "clip": "g01D",
+   "bpm": 108,
+   "batidas": 8,
+   "cor": "#ff4fd8"
+  },
+  {
+   "id": "house",
+   "clip": "g04L",
+   "bpm": 104,
+   "batidas": 8,
+   "cor": "#2fd3ff"
+  },
+  {
+   "id": "claps",
+   "clip": "g05L",
+   "bpm": 120,
+   "batidas": 8,
+   "cor": "#e9eeff"
+  },
+  {
+   "id": "metal",
+   "clip": "g02L",
+   "bpm": 140,
+   "batidas": 4,
+   "cor": "#ff3b3b"
+  },
+  {
+   "id": "aku",
+   "clip": "g03L",
+   "bpm": 125,
+   "batidas": 4,
+   "cor": "#3ddc97"
+  }
+ ]
+}

@@ -1,0 +1,54 @@
+{
+ "crop": [
+  90,
+  -44,
+  989,
+  1080
+ ],
+ "loops": {
+  "aku": {
+   "av1": "assets/fm/aku.c99c9671.av1.mp4",
+   "avc": "assets/fm/aku.400e0744.avc.mp4",
+   "bpm": 125,
+   "d": 1.933,
+   "n": 58
+  },
+  "chill": {
+   "av1": "assets/fm/chill.474b975e.av1.mp4",
+   "avc": "assets/fm/chill.03ae29d1.avc.mp4",
+   "bpm": 76,
+   "d": 3.567,
+   "free": 1,
+   "n": 107
+  },
+  "claps": {
+   "av1": "assets/fm/claps.1ed7af66.av1.mp4",
+   "avc": "assets/fm/claps.c22e50da.avc.mp4",
+   "bpm": 120,
+   "d": 4.0,
+   "n": 120
+  },
+  "groove": {
+   "av1": "assets/fm/groove.b6c61051.av1.mp4",
+   "avc": "assets/fm/groove.c4688526.avc.mp4",
+   "bpm": 108,
+   "d": 4.433,
+   "n": 133
+  },
+  "house": {
+   "av1": "assets/fm/house.ea6b866b.av1.mp4",
+   "avc": "assets/fm/house.651d94e4.avc.mp4",
+   "bpm": 104,
+   "d": 4.6,
+   "n": 138
+  },
+  "metal": {
+   "av1": "assets/fm/metal.8e22288b.av1.mp4",
+   "avc": "assets/fm/metal.a7a70463.avc.mp4",
+   "bpm": 140,
+   "d": 1.7,
+   "n": 51
+  }
+ },
+ "poster": "assets/fm/mandy.1f2884fb.webp"
+}

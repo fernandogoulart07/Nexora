@@ -243,6 +243,8 @@ def figure(c, t):
     z, cx, cy = 1.0, 0.0, 0.0
     if c in ZOOM:
         zz, zf, cc = ZOOM[c]; z = float(np.interp(t * zf, np.arange(len(zz)), zz)); cx, cy = cc
+    elif CLIPS[c].get('zoom_fixo') and src_of(c) in ZOOM:                   # loop num trecho em que a câmera já parou
+        z = float(CLIPS[c]['zoom_fixo']); cx, cy = ZOOM[src_of(c)][2]
     f = s / z                                                                # escala final do quadro de origem
     qx = OX + s * (cx * (1 - 1 / z) - rx); qy = OY + s * (cy * (1 - 1 / z) - ry)
     im = rgb.convert('RGBa').transform((W, H), Image.AFFINE, (1 / f, 0, -qx / f, 0, 1 / f, -qy / f), resample=Image.BICUBIC).convert('RGBA')

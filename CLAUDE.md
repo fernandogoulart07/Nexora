@@ -4,7 +4,7 @@
 > Este arquivo é o `CLAUDE.md` do repositório e é lido automaticamente no início de cada sessão.
 > Ele está no `.vercelignore` e não fica público no site.
 > O dono do projeto fala português: responda sempre em português.
-> Última atualização: 12/12/2026 (vídeo v1 da NEXORA RADIO FM com os efeitos sonoros reais do site, Fase D5; antes: tranco de 4 quadros e loop sem emenda das animações da rádio)
+> Última atualização: 12/12/2026 (NEXORA FM no site: estúdio da rádio com a Mandy de locutora, aberto pelo menu de estações, Fase D9; antes: vídeo v1 da NEXORA RADIO FM com os efeitos sonoros reais do site)
 >
 > **DECISÃO DO DONO (01/12/2026): BNB Chain está FORA do projeto.** Não usar BNB/BSC em nada: sem wallets, tokens, cabalas, RPCs ou análises da BNB.
 > **Foco (decisão do dono em 08/12/2026): a NEXORA é multirrede: Robinhood Chain em primeiro, depois Base e Elysium.** A Elysium não é a única rede: o filme de 58 s e o snapshot atual são só o caso da Elysium. Ethereum depois; Solana fica para depois.
@@ -348,6 +348,51 @@ Mandy, onde eu vou criar um perfil para ela e soltar sinais de tokens lá".
     Gershon Kingsley, 1969, protegida até ~2090). Não copiar; se ele quiser, fazer uma estação **original** no clima do
     synth-pop dos anos 80.
 
+### Fase D9: NEXORA FM no site (feito em 12/12/2026, no branch `claude/beautiful-heisenberg-uo6822`)
+Pedido do dono: no menu de estações da rádio, um botão que leva para o terminal da rádio (o visual do vídeo da NEXORA RADIO
+FM), "sem nenhuma função, só diversão": a pessoa troca de música e a Mandy conversa, narra as estações como numa rádio ou
+podcast, explica o gênero, diz se gosta e dança.
+- **Entrada:** no topo do menu de estações (tocar no nome da estação) há o botão **"▶ NEXORA FM · LIVE WITH MANDY"** (PT: AO VIVO
+  COM A MANDY). Abre com o HUD de carregamento (como a NEXORA CABALS) e o site some (classe `fm-on`). Link direto: `#fm`.
+  Volta com "‹ NEXORA" ou Esc. Título da aba vira "NEXORA FM". As animações do site ficam paradas enquanto está aberto.
+- **Tela:** Mandy grande à esquerda (dançando, com o aro de luz na cor da estação e glitch de sintonia ao trocar de loop),
+  terço inferior com a fala dela (palavras aparecem no tempo da voz, medidor do microfone, luz ON AIR quando fala), botões
+  O QUE É? · VOCÊ GOSTA? · DANÇA! · ALEATÓRIO; à direita TOCANDO AGORA (nome, "set", BPM e etiquetas, ‹ ★ ›, compasso),
+  visualizador ligado na música de verdade, A SEGUIR (a ordem das setinhas) e SESSÃO; embaixo o dial com as 19 estações.
+  Cada estação troca a paleta e o fundo (chuva no LO-FI, sol no SYNTHWAVE, feixes no DEEP HOUSE, faixas de perigo no METAL,
+  ondas no AKU AKU…). As cores e fundos ficam em `TH` no `radio_fm.py`.
+- **A música é a mesma do site** (`nxRSet`, `nxRadio`): trocar de estação dentro da FM troca no widget de cima e vice-versa;
+  favoritas e setinhas valem igual. Teclas ← → trocam de estação. Ao fechar, a música continua.
+- **Falas (90 por idioma, EN Brittney `bt1` + PT Jessica `js2`):** por estação `on` (anúncio na troca), `what` (explica o
+  gênero), `like` (se gosta) e `dance` (chama a dança), mais saudação (1ª vez e de volta), despedida, comentários soltos e
+  "aleatório". Texto em `scripts/radio_fm_lines.py`; gravar com `python3 scripts/mandy_tts.py en` e `pt` (ficam em
+  `data/voice_lines.json` → `[idioma]['fm']`, fora do pacote embutido do site). Custo da 1ª gravação: ~12 mil caracteres
+  da ElevenLabs (65.300 de 126.754 usados no mês).
+- **Roteiro automático:** ao entrar numa estação ela anuncia; aos 16 s explica o gênero, aos 44 s diz se gosta ou dança
+  (60% dança), depois comenta de vez em quando (a cada 95–135 s). Botão "MANDY: FALANTE / QUIETA" desliga o roteiro; "VOZ"
+  desliga só o som (o texto continua). Sem repetir as últimas falas. Enquanto ela fala, a música abaixa como no site (0,55 → 0,2).
+  Os efeitos são os do site (`swell` ao abrir, `blip` quando ela fala, `rev` ao fechar).
+- **Danças (loops sem emenda, alfa empilhado AV1 + H.264, 576×720, 30 qps):** `chill`, `groove` (g01), `house` (g04),
+  `claps` (g05), `metal` (g02) e `aku` (g03), 90–250 KB cada em AV1. A velocidade acompanha o BPM da estação (entre 0,71× e
+  1,42×; `chill` fica em 1×). Qual loop cada estação usa (parada / dançando): `MOVES` no `radio_fm.py`.
+  - **Nova animação do dono:** 1) clipe em `w90-radio-fm/clips/` e entrada em `clips/edl_site.json` (`clips` com `loop: {de,
+    ate, ponte}` e `loops` com BPM e batidas), 2) `NXFM_WORK=… python3 out/nexora-cinco/w90-radio-fm/clips/montar.py
+    clips/edl_site.json --rgba-seq PASTA` (gera os quadros RGBA de cada loop), 3) `python3 scripts/fm_loops.py
+    out/nexora-cinco/w90-radio-fm/clips/edl_site.json PASTA [ids]` (codifica e grava `data/fm_loops.json`; o recorte fica
+    salvo no manifesto para todos terem o mesmo tamanho; para recalcular, apagar o manifesto e `assets/fm/`), 4) apontar a
+    estação em `MOVES` e rodar o build.
+- **Desempenho:** pacote `assets/fm.<hash>.json` (~27 KB, falas e temas) e os loops só baixam ao abrir; só o codec do aparelho
+  (AV1 quando decodifica bem, senão H.264/iPhone). A textura só sobe quando o vídeo tem quadro novo; visualizador a 30 qps.
+  Sem GPU (WebGL por software) a Mandy é desenhada menor e a 15 qps. Medido (computador 1600×900, Chromium sem GPU, a cada
+  5 s): site parado ~0,7 s de CPU; FM aberta ~0,95 s (antes do ajuste 3,0 s); depois de fechar ~0,9 s (o loop para).
+  "Reduzir movimento" ou sem WebGL → imagem parada da Mandy (`mandy.<hash>.webp`) com leve balanço em CSS.
+- Celular e tablet em pé: uma coluna rolável (Mandy em cima, painéis embaixo, dial com rolagem). Testado em 1600×900,
+  1366×768, 1280×720, 1920×1080, 1024×1366 e iPhone 13, inglês e português, sem erros de página.
+- Código: `scripts/radio_fm.js` (fonte legível) + `scripts/radio_fm.py` (CSS, temas, pacote e remendos; aplicado pelo
+  `build_site.py` depois do `fomo`). Remendos: botão no `nxRList`, `nxfmSt(i)` no `nxRSet`, os 3 loops de animação param
+  com `NXFM.on`, `nxOvl()` devolve verdadeiro com a FM aberta. Tudo com prefixo `nxfm`/`NXFM`. Para testes, `NXFM.dbg()`
+  mostra o estado (loop, codec, fala, volume).
+
 ### Fase J: página de músicas estilo Def Jam (FUTURO, pedido do dono)
 - [ ] Uma página/tela de **configurações de música** inspirada no menu de músicas do Def Jam (PS2): lista de faixas/estações, a faixa tocando agora em destaque, botões para pular, escolher e ligar/desligar faixas da rotação.
 - [ ] Mostrar "tocando agora" com nome da faixa ao trocar de música (como no jogo).
@@ -580,6 +625,8 @@ scripts/cabals.py                         → NEXORA CABALS (Fase F): menu, HUD,
 scripts/mandy_map.py, mandy_map.js        → mapa de bolhas dentro do terminal da Mandy (Fase D6)
 scripts/galaxy_style.py                   → novo visual das bolhas da página inicial (Fase D7)
 scripts/trade.py, fomo.py                 → botão TRADE (Altcoinist/BasedBot) e página "Mandy no FOMO" (Fase D8)
+scripts/radio_fm.py, radio_fm.js, radio_fm_lines.py → NEXORA FM: estúdio da rádio com a Mandy locutora (Fase D9)
+scripts/fm_loops.py                       → codifica os loops de dança da NEXORA FM (assets/fm/, data/fm_loops.json)
 scripts/base_index.html                   → index.html original da v0.5.2 (base de todo build: build_site.py base_index.html index.html)
 scripts/mandy_loops.py, mandy_video.py    → Mandy em vídeo: conversor dos loops e tocador do site (Fase M)
 CLAUDE.md                                 → este arquivo
