@@ -222,9 +222,15 @@ BANK += [x for x, k in (
 ) if _features.on(k)]
 
 
+# ao ser ligada (botão MANDY : ON ou TURN ON MANDY), ela diz como abrir o terminal: clicar nela (figura no computador,
+# rosto do painel no celular). Pedido do dono em 12/12/2026. Chave 'clique_terminal' em features.py.
+CLICK_OLD = "Hi, I'm Mandy, your NEXORA guide. Ask me about any wallet, token or score, or tap a question below."
+CLICK_NEW = "Hi, I'm Mandy. Click me and I'll take you to the terminal."
+
+
 def lines():
     """Todas as falas novas em inglês (para conferir se estão traduzidas e gravadas)."""
-    out = [FIN_NEW, NICE_SAY] + [say for _, say in EXACT]
+    out = [FIN_NEW, NICE_SAY, CLICK_NEW] + [say for _, say in EXACT]
     for _, _, _, says, *_x in BANK + GROUPS:
         out += says
     return out
@@ -241,6 +247,8 @@ def apply(html: str) -> str:
         html = html.replace(old, new)
 
     once(json.dumps(FIN_OLD), json.dumps(FIN_NEW))
+    if _features.on('clique_terminal'):
+        once('t||m(' + json.dumps(CLICK_OLD) + '+(Oe.voice', 't||m(' + json.dumps(CLICK_NEW) + '+(Oe.voice')
     # carteiras 1 a 50 (antes só 1 a 10: "wallet 12" não era entendido)
     once('(?:\\bwallet|\\bcarteira|\\bw|#|\\bnumber|\\bnumero)\\s*#?\\s*(10|[1-9])\\b/',
          '(?:\\bwallet|\\bcarteira|\\bw|#|\\bnumber|\\bnumero)\\s*#?\\s*(50|[1-4][0-9]|[1-9])\\b/')

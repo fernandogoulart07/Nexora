@@ -84,6 +84,8 @@ SAY = {
         "Oi! Acabei de carregar dados novos. Escolha uma carteira, pergunte sobre um token, ou cole um contrato que eu dou a nota.",
     "Hi, I'm Mandy, your NEXORA guide. Ask me about any wallet, token or score, or tap a question below.":
         "Oi, eu sou a Mandy, sua guia na NEXORA. Me pergunte sobre qualquer carteira, token ou score, ou toque numa pergunta aqui embaixo.",
+    "Hi, I'm Mandy. Click me and I'll take you to the terminal.":
+        "Oi, eu sou a Mandy. Clique em mim para ser direcionado ao terminal.",
     "Hi, I'm Mandy. Ask me about wallets, tokens or scores, or paste a token CA or wallet address and I'll score it.":
         "Oi, eu sou a Mandy. Me pergunte sobre carteiras, tokens ou scores, ou cole o CA de um token ou o endereço de uma carteira que eu dou a nota.",
     "Welcome to Nexora. I can open any wallet's galaxy for you, compare tokens, or explain how the scores work.":

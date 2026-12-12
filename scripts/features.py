@@ -27,6 +27,7 @@ FEATURES = {
     'sintonizador': True,     # Fase D9: na NEXORA FM, frequências, botão giratório, chiado e mistura
     'perguntas_radio': True,  # Fase D9: na NEXORA FM, botão PERGUNTAR com perguntas prontas e respostas gravadas
     'danca_pagina': True,     # Fase D9: na página, a Mandy dança a cada troca de estação e comenta só de vez em quando
+    'clique_terminal': True,  # ao ser ligada, a Mandy diz "clique em mim para ser direcionado ao terminal" (12/12/2026)
     # feitas entre 04 e 07/12/2026 no branch mandy-video e trazidas para o main em 12/12/2026
     'fundo_palco': True,      # Fase O: fundo PALCO (holofote na Mandy, chão com grade; sem a poeira de tela cheia)
     'idioma_portal': True,    # Fase P: animação Portal ao trocar de idioma (globo com a Mandy)

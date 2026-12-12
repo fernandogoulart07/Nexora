@@ -4,7 +4,7 @@
 > Este arquivo é o `CLAUDE.md` do repositório e é lido automaticamente no início de cada sessão.
 > Ele está no `.vercelignore` e não fica público no site.
 > O dono do projeto fala português: responda sempre em português.
-> Última atualização: 12/12/2026 (NEXORA FM com PERGUNTAR; na página a Mandy dança a cada troca, dentro do quadro, e comenta só de vez em quando; voz em português tratada (ritmo, pausas, volume); publicados no main o fundo PALCO, a animação Portal do idioma, a faixa com o X e a Pons + ROADMAP, que tinham ficado no branch `mandy-video`, e as logos do Altcoinist e do BasedBot; duas contas da Cloudflare publicando)
+> Última atualização: 12/12/2026 (ao ser ligada, a Mandy diz "clique em mim para ser direcionado ao terminal"; NEXORA FM com PERGUNTAR; na página a Mandy dança a cada troca, dentro do quadro, e comenta só de vez em quando; voz em português tratada (ritmo, pausas, volume); publicados no main o fundo PALCO, a animação Portal do idioma, a faixa com o X e a Pons + ROADMAP, que tinham ficado no branch `mandy-video`, e as logos do Altcoinist e do BasedBot; duas contas da Cloudflare publicando)
 >
 > **DECISÃO DO DONO (01/12/2026): BNB Chain está FORA do projeto.** Não usar BNB/BSC em nada: sem wallets, tokens, cabalas, RPCs ou análises da BNB.
 > **Foco (decisão do dono em 08/12/2026): a NEXORA é multirrede: Robinhood Chain em primeiro, depois Base e Elysium.** A Elysium não é a única rede: o filme de 58 s e o snapshot atual são só o caso da Elysium. Ethereum depois; Solana fica para depois.
@@ -56,7 +56,7 @@
   NEXORA CABALS; `checkpoint-tudo-ligado-2026-12-12` = o site com tudo ligado no dia da publicação. Para voltar o site inteiro:
   restaurar os arquivos do checkpoint num commit novo no `main` (nunca force-push).
 - **Chaves** em `scripts/features.py` (`True`/`False`): `bolhas_novas` (D7), `cabalas` (F), `mapa_terminal` (D6), `trade` e
-  `fomo` (D8), `radio_fm`, `sintonizador`, `perguntas_radio` e `danca_pagina` (D9), `fundo_palco` (O), `idioma_portal` (P),
+  `fomo` (D8), `radio_fm`, `sintonizador`, `perguntas_radio` e `danca_pagina` (D9), `clique_terminal` (D4), `fundo_palco` (O), `idioma_portal` (P),
   `faixa_token` (S) e `bolhas_vidro` (R, desligada; só funciona com a `bolhas_novas` desligada). Desligar = trocar para `False`, rodar o build e publicar. Desligada, a parte
   some e o site volta ao que era antes dela (menu com LOCKED, botões das respostas levando para a página…); as outras seguem
   funcionando. `sintonizador`, `perguntas_radio` e `danca_pagina` precisam da `radio_fm`; sem o `trade`, o FOMO e a Mandy não mostram TRADE. Teste sem mexer no
@@ -193,6 +193,12 @@ Pedido do dono: o 3º item do menu abre uma tela de carregamento igual à da tro
 ### Fase D4: voz e presença da Mandy (feito em 01/12/2026)
 - [x] Celular: áudio e voz destravados no toque que abre o terminal e no envio (exigência do iOS); botão de microfone sempre visível (sem reconhecimento de fala no navegador → abre o teclado para ditar; microfone bloqueado → avisa).
 - [x] Sem falas repetidas: 12 saudações (com hora do dia), 6 "bem-vindo de volta" e dicas de tela variadas, sem repetir as últimas (guardado no navegador); pose aleatória.
+- [x] **Ao ser ligada, ela diz como abrir o terminal (12/12/2026, pedido do dono):** o site abre com a Mandy desligada; ao
+  ligar (MANDY : ON ou TURN ON MANDY), no lugar de "Oi, eu sou a Mandy, sua guia na NEXORA…" ela diz **"Oi, eu sou a Mandy.
+  Clique em mim para ser direcionado ao terminal."** (EN: "Hi, I'm Mandy. Click me and I'll take you to the terminal."),
+  gravada nas duas vozes. Clicar na figura (computador) ou no rosto do painel (celular) já abria o terminal; a dança da página
+  e o vídeo da Mandy não bloqueiam o clique (`pointer-events:none`). Código: `CLICK_NEW` em `mandy_chat.py`; chave
+  `clique_terminal`. Ao abrir o terminal por outro caminho (botão TALK, tecla T) ela liga calada, como antes.
 - [x] Voz do navegador mais natural (tom 1.03 em vez de 1.22) e leitura de valores ("$319K" → "319 thousand dollars", "x3.7" → "3.7 times").
 - [x] **Voz nas respostas com dados SEM API (03/12/2026, pedido do dono: "a API da fala é muito cara"):** quando a resposta não tem
   gravação (nomes de tokens, carteiras, scores), ela fala uma frase curta gravada ("Aqui está essa carteira. O score e as
