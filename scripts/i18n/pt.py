@@ -229,6 +229,7 @@ UI = {
     '@title:MANDY ON FOMO': 'MANDY NO FOMO',
     '@aria-label:Mandy on FOMO': 'Mandy no FOMO',
     '@aria-label:Trade': 'Negociar',
+    '@title:TELEGRAM · COPIES THE CA': 'TELEGRAM · COPIA O CA',
     '@aria-label:Close': 'Fechar',
     # menu de estações do rádio (scripts/radio.py)
     "RADIO STATIONS": "ESTAÇÕES DE RÁDIO",
@@ -332,7 +333,7 @@ UI = {
     "Positioning, not financial advice": "Posicionamento, não conselho financeiro", "Scores shown on demo data until live": "Scores com dados de demonstração até ficar ao vivo",
     "As reported for Pons launches · not financial advice": "Conforme informado para lançamentos na Pons · não é conselho financeiro",
     "ENTER TO SEND · ESC TO CLOSE ·": "ENTER PARA ENVIAR · ESC PARA FECHAR ·", "‹ BACK": "‹ VOLTAR", "SKIP ›": "PULAR ›", "FILTER": "FILTRO",
-    "LOCKED": "BLOQUEADO", "SCAN": "ANALISAR", "SHOW MORE": "VER MAIS", "SHOW LESS": "VER MENOS",
+    "LOCKED": "BLOQUEADO", "SOON": "EM BREVE", "COPIED": "COPIADO", "Copy the token contract address": "Copiar o endereço do contrato do token", "NEXORA on X": "NEXORA no X", "Token page on Pons": "Página do token na Pons", "Contract address copied": "Endereço do contrato copiado", "Roadmap coming soon": "Roadmap em breve", "SCAN": "ANALISAR", "SHOW MORE": "VER MAIS", "SHOW LESS": "VER MENOS",
     "session.open": "sessão.aberta", "link": "conexão", "encrypted · channel 01": "criptografada · canal 01", "online": "online",
     "NEXORA v0.5 · CINEMATIC BUILD": "NEXORA v0.5 · VERSÃO CINEMATOGRÁFICA",
     "@placeholder:Ask Mandy or paste a CA / wallet…": "Pergunte à Mandy ou cole um CA / carteira…",

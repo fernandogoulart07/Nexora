@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fundos NEXORA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE  ferramenta de trabalho do dono do site: calma, precisa, no clima HUD da NEXORA
+   IDEA   a mesa de luz de um diretor de arte: a tela do site grande, os controles ao lado
+   PICTURE a pré-visualização do site real (interface + Mandy) sobre o fundo que está sendo editado
+   COLOUR azul-noite da NEXORA, tinta clara, azul elétrico para ação, pêssego para destaque
+   TYPE   Barlow Condensed (rótulos e títulos, como no site) + IBM Plex Mono (valores e código)
+   LAYOUT computador: prévia à esquerda fixa, painel de controles à direita; celular: prévia fixa no topo, controles embaixo */
+:root{color-scheme:dark;--bg:#04060d;--pan:#0a0f20;--pan2:#0e1530;--line:rgba(168,185,255,.16);--ink:#e9edff;--mute:#a3add6;--acc:#5c76ff;--acc2:#2b4bff;--hot:#ffdcb0}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Barlow Condensed",system-ui,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+h1{font-size:26px;font-weight:500;letter-spacing:.06em;margin:0;line-height:1.05}
+h2{font-size:15px;font-weight:600;letter-spacing:.08em;margin:0 0 10px;color:var(--hot)}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:14px max(16px,2vw);border-bottom:1px solid var(--line)}
+.top p{margin:0;color:var(--mute);font-size:15px;flex:1 1 260px}
+.acts{display:flex;flex-wrap:wrap;gap:8px}
+.b{min-height:44px;padding:0 14px;border:1px solid var(--line);background:var(--pan);border-radius:4px;cursor:pointer;letter-spacing:.04em;font-size:16px}
+.b:hover{border-color:rgba(168,185,255,.45)}
+.b:focus-visible,.seg button:focus-visible,.card:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--hot);outline-offset:2px}
+.b.pri{background:var(--acc2);border-color:var(--acc2);color:#fff}
+.b.pri:hover{background:var(--acc)}
+.b[disabled]{opacity:.4;cursor:default}
+.b[aria-pressed=true]{background:#1b2758;border-color:var(--acc)}
+.app{display:grid;grid-template-columns:minmax(0,1fr);gap:0}
+.stage{position:sticky;top:0;z-index:5;background:var(--bg);padding:12px max(16px,2vw) 10px;border-bottom:1px solid var(--line)}
+.pv{position:relative;aspect-ratio:16/10;width:min(100%,calc(36vh * 1.6));overflow:hidden;border:1px solid var(--line);border-radius:4px;background:#000;margin:0 auto}
+.pvi{position:absolute;left:0;top:0;width:1440px;height:900px;transform-origin:0 0;overflow:hidden}
+.L{position:absolute;left:0;top:0;width:1440px;height:900px;display:block}
+.an{will-change:transform,opacity;animation-timing-function:linear;animation-iteration-count:infinite}
+.a-spin{animation-name:spin}.a-spinr{animation-name:spinr}.a-tw{animation-name:tw;animation-timing-function:ease-in-out}.a-br{animation-name:br;animation-timing-function:ease-in-out}.a-drift{animation-name:drift;animation-timing-function:ease-in-out}.a-rise{animation-name:rise}.a-pulse{animation-name:pulse;animation-timing-function:ease-out}.a-sweep{animation-name:sweep}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes spinr{to{transform:rotate(-360deg)}}
+@keyframes tw{0%,100%{opacity:.15}50%{opacity:1}}
+@keyframes br{0%,100%{opacity:.55}50%{opacity:1}}
+@keyframes drift{0%,100%{transform:translateX(-40px)}50%{transform:translateX(40px)}}
+@keyframes rise{0%{transform:translateY(30px);opacity:0}20%{opacity:1}80%{opacity:1}100%{transform:translateY(-160px);opacity:0}}
+@keyframes pulse{0%{transform:scale(.7);opacity:0}25%{opacity:.9}100%{transform:scale(2.1);opacity:0}}
+@keyframes sweep{0%{transform:translateX(-200px)}100%{transform:translateX(1640px)}}
+.paused .an{animation-play-state:paused}
+#vg,#gr,#atual{position:absolute;inset:0;pointer-events:none}
+#atual{width:1440px;height:900px;display:none}
+.cmp #atual{display:block}.cmp #bgl,.cmp #vg,.cmp #gr,.cmp #mref{display:none!important}
+.mimg{position:absolute;left:146px;top:323px;width:235px;height:353px}
+#mref{transform-origin:50% 98.6%;transform:scaleY(-1);-webkit-mask-image:linear-gradient(to top,#000 0%,transparent 42%);mask-image:linear-gradient(to top,#000 0%,transparent 42%)}
+.gl{position:absolute;border-radius:2px}
+#ui{position:absolute;left:0;top:0;width:1440px;height:900px}
+.noui .gl,.noui #ui{display:none}.nomandy .mimg{display:none!important}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin-top:10px}
+.bar .b{min-height:40px;font-size:15px;padding:0 12px}
+.peso{margin-left:auto;font:13px/1.3 "IBM Plex Mono",monospace;color:var(--mute);text-align:right}
+.peso b{color:#9dffb0;font-weight:500}
+.peso b.m{color:var(--hot)}
+.side{padding:6px max(16px,2vw) 40px}
+.sec{padding:16px 0;border-bottom:1px solid var(--line)}
+.sec:last-child{border-bottom:0}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.card{display:block;width:100%;padding:0;border:1px solid var(--line);background:var(--pan);border-radius:4px;cursor:pointer;text-align:left;overflow:hidden}
+.card svg,.card img{display:block;width:100%;aspect-ratio:16/10;height:auto}
+.card span{display:block;padding:6px 8px;font-size:15px;letter-spacing:.05em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card[aria-pressed=true]{border-color:var(--hot);box-shadow:0 0 0 1px var(--hot)}
+.card:hover{border-color:rgba(168,185,255,.5)}
+.desc{margin:10px 0 0;color:var(--mute);font-size:16px}
+.row3{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.row3 .b{flex:1 1 30%}
+.pals{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.pal{display:flex;align-items:center;gap:6px;min-height:40px;padding:0 10px;border:1px solid var(--line);border-radius:20px;background:var(--pan);cursor:pointer;font-size:15px}
+.pal i{display:flex}.pal i b{width:12px;height:12px;border-radius:50%;margin-right:-3px;border:1px solid rgba(0,0,0,.5)}
+.pal[aria-pressed=true]{border-color:var(--hot)}
+.cols{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.cols label{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--mute)}
+.cols input{width:100%;height:44px;padding:2px;border:1px solid var(--line);border-radius:4px;background:var(--pan);cursor:pointer}
+.ctl{padding:8px 0}
+.ctl .lb{display:flex;justify-content:space-between;gap:10px;font-size:16px}
+.ctl .lb output{font:13px/1.6 "IBM Plex Mono",monospace;color:var(--hot);white-space:nowrap}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:32px;background:transparent;cursor:pointer;margin:2px 0 0}
+input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:linear-gradient(90deg,var(--acc) var(--p,50%),rgba(168,185,255,.2) var(--p,50%))}
+input[type=range]::-moz-range-track{height:4px;border-radius:2px;background:rgba(168,185,255,.2)}
+input[type=range]::-moz-range-progress{height:4px;border-radius:2px;background:var(--acc)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:#fff;border:3px solid var(--acc2);margin-top:-8px;box-shadow:0 0 0 4px rgba(43,75,255,.25)}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:#fff;border:3px solid var(--acc2)}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.seg button{flex:1 1 auto;min-height:40px;padding:0 10px;border:1px solid var(--line);border-radius:4px;background:var(--pan);cursor:pointer;font-size:15px}
+.seg button[aria-pressed=true]{background:#1b2758;border-color:var(--acc)}
+.favs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
+.fav{position:relative}
+.fav .x{position:absolute;top:4px;right:4px;width:32px;height:32px;border-radius:50%;border:1px solid var(--line);background:rgba(4,6,13,.8);cursor:pointer;line-height:1;font-size:18px}
+.empty{color:var(--mute);font-size:15px;margin:8px 0 0}
+textarea{width:100%;min-height:76px;padding:10px;border:1px solid var(--line);border-radius:4px;background:var(--pan);font:13px/1.45 "IBM Plex Mono",monospace;resize:vertical;overflow-wrap:anywhere}
+.cbar{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.msg{min-height:20px;margin:6px 0 0;font-size:15px;color:var(--hot)}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%) translateY(20px);background:#1b2758;border:1px solid var(--acc);padding:10px 16px;border-radius:4px;opacity:0;transition:.25s;pointer-events:none;z-index:20}
+.toast.on{opacity:1;transform:translateX(-50%)}
+.pv:fullscreen{width:100%;border:0;background:#000}
+@media(min-width:1000px){body{overflow:hidden;display:flex;flex-direction:column}.app{grid-template-columns:minmax(0,1fr) 400px;flex:1 1 auto;min-height:0}.stage{position:relative;border-bottom:0;border-right:1px solid var(--line);padding:18px 24px;overflow:auto}.pv{width:100%}.side{overflow:auto;padding:6px 22px 40px}}
+@media(max-width:600px){.cols{grid-template-columns:repeat(2,minmax(0,1fr))}.peso{margin-left:0;text-align:left;width:100%}h1{font-size:22px}.bar .b{min-height:38px;font-size:14px;padding:0 9px}.top p{font-size:14px}}
+@media(prefers-reduced-motion:reduce){.an{animation-play-state:paused}}
+</style>
+</head>
+<body>
+<header class="top">
+<h1>FUNDOS · NEXORA</h1>
+<p>Escolha uma cena, gere variações e ajuste. Quando gostar, copie o código e cole no chat.</p>
+<div class="acts">
+<button class="b" id="undo" type="button" disabled>↶ Desfazer</button>
+<button class="b" id="redo" type="button" disabled>↷ Refazer</button>
+<button class="b pri" id="copy" type="button">Copiar código</button>
+</div>
+</header>
+<div class="app">
+<section class="stage" aria-label="Prévia do site">
+<div class="pv" id="pv">
+<div class="pvi" id="pvi">
+<div id="bgl"></div>
+<img id="atual" src="atual.webp" alt="">
+<img class="mimg" id="mref" src="mandy.webp" alt="">
+<img class="mimg" id="mimg" src="mandy.webp" alt="Mandy">
+<div id="vg"></div>
+<div id="gr"></div>
+<div id="glass"></div>
+<img id="ui" src="ui.webp" alt="Interface do site">
+</div>
+</div>
+<div class="bar">
+<button class="b" id="tUi" type="button" aria-pressed="true">Interface do site</button>
+<button class="b" id="tMandy" type="button" aria-pressed="true">Mandy</button>
+<button class="b" id="tMov" type="button" aria-pressed="true">Movimento</button>
+<button class="b" id="tCmp" type="button" aria-pressed="false">Ver fundo atual</button>
+<button class="b" id="tFull" type="button">Tela cheia</button>
+<div class="peso" id="peso"></div>
+</div>
+</section>
+<aside class="side">
+<section class="sec"><h2>CENA</h2><div class="cards" id="scenes"></div><p class="desc" id="sdesc"></p></section>
+<section class="sec"><h2>VARIAÇÕES</h2>
+<div class="row3"><button class="b" type="button" data-v="tudo">Variar tudo</button><button class="b" type="button" data-v="cores">Só as cores</button><button class="b" type="button" data-v="formas">Só as formas</button></div>
+<div class="cards" id="vars"></div><p class="empty" id="vhint">Toque em uma variação para usá-la. Dá para desfazer.</p></section>
+<section class="sec"><h2>CORES</h2><div class="pals" id="pals"></div>
+<div class="cols">
+<label>Fundo<input type="color" id="c_bg"></label>
+<label>Cor principal<input type="color" id="c_a"></label>
+<label>Luz quente<input type="color" id="c_w"></label>
+<label>Brilho<input type="color" id="c_h"></label>
+</div></section>
+<section class="sec"><h2 id="spt">AJUSTES DA CENA</h2><div id="sp"></div><button class="b" id="seed" type="button" style="margin-top:8px">Embaralhar posições</button></section>
+<section class="sec"><h2>AJUSTES GERAIS</h2><div id="gp"></div></section>
+<section class="sec"><h2>MEUS FUNDOS</h2><button class="b" id="save" type="button">Salvar este fundo</button><div class="favs" id="favs"></div><p class="empty" id="fempty">Os fundos salvos ficam neste navegador.</p></section>
+<section class="sec"><h2>CÓDIGO</h2>
+<textarea id="code" readonly aria-label="Código do fundo atual"></textarea>
+<div class="cbar"><button class="b pri" id="copy2" type="button">Copiar código</button></div>
+<label for="inp" style="display:block;margin-top:14px;color:var(--mute);font-size:15px">Colar um código para abrir</label>
+<textarea id="inp" placeholder="NXBG1:…"></textarea>
+<div class="cbar"><button class="b" id="load" type="button">Abrir código</button><button class="b" id="reset" type="button">Voltar ao início</button></div>
+<p class="msg" id="msg" role="status"></p>
+</section>
+</aside>
+</div>
+<div class="toast" id="toast" role="status"></div>
+<script>
+{
+const W=1440,H=900,MX=258,FY=671,HAND=[358,394];
+const $=s=>document.querySelector(s);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const f1=v=>Math.round(v*10)/10,f2=v=>Math.round(v*100)/100;
+const h2r=h=>{h=String(h).replace('#','');if(h.length===3)h=[...h].map(c=>c+c).join('');const n=parseInt(h,16)||0;return[n>>16&255,n>>8&255,n&255]};
+const r2h=a=>'#'+a.map(v=>Math.round(clamp(v,0,255)).toString(16).padStart(2,'0')).join('');
+const mix=(a,b,t)=>{const A=h2r(a),B=h2r(b);return r2h(A.map((v,i)=>v+(B[i]-v)*t))};
+const toHsl=h=>{const[r,g,b]=h2r(h).map(v=>v/255),mx=Math.max(r,g,b),mn=Math.min(r,g,b);let hh=0,s=0;const l=(mx+mn)/2;if(mx!==mn){const d=mx-mn;s=l>.5?d/(2-mx-mn):d/(mx+mn);hh=mx===r?(g-b)/d+(g<b?6:0):mx===g?(b-r)/d+2:(r-g)/d+4;hh*=60}return[hh,s,l]};
+const fromHsl=(hh,s,l)=>{hh=((hh%360)+360)%360;const k=n=>(n+hh/30)%12,a=s*Math.min(l,1-l),f=n=>l-a*Math.max(-1,Math.min(k(n)-3,9-k(n),1));return r2h([f(0),f(8),f(4)].map(v=>v*255))};
+const RNG=seed=>{let s=(seed>>>0)||1;return()=>{s=(s+0x6D2B79F5)>>>0;let t=s;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}};
+const ST=s=>s.map(([o,c,a])=>`<stop offset="${o}" stop-color="${c}"${a==null?'':` stop-opacity="${f2(clamp(a,0,1))}"`}/>`).join('');
+let RID=0;
+function ctx(){const P='n'+(++RID)+'_';let n=0;const defs=[];return{defs,
+ id(){return P+(n++)},
+ rad(s,at=''){const i=this.id();defs.push(`<radialGradient id="${i}" ${at}>${ST(s)}</radialGradient>`);return`url(#${i})`},
+ lin(x1,y1,x2,y2,s){const i=this.id();defs.push(`<linearGradient id="${i}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}">${ST(s)}</linearGradient>`);return`url(#${i})`},
+ clip(inner){const i=this.id();defs.push(`<clipPath id="${i}">${inner}</clipPath>`);return`url(#${i})`},
+ mask(inner){const i=this.id();defs.push(`<mask id="${i}" maskUnits="userSpaceOnUse" x="0" y="0" width="${W}" height="${H}">${inner}</mask>`);return`url(#${i})`}}}
+function stars(X,n,y0=0,y1=H,col='#ffffff',x0=0,x1=W){const r=X.rnd;let s='';for(let i=0;i<n;i++){const z=r();s+=`<circle cx="${(x0+r()*(x1-x0))|0}" cy="${(y0+r()*(y1-y0))|0}" r="${f2(.35+z*z*1.3)}" opacity="${f2(.15+z*.75)}"/>`}return n?`<g fill="${col}">${s}</g>`:''}
+function twk(X,n,y1=H*.8){const r=X.rnd,out=[];for(let k=0;k<3;k++){let b='';for(let i=0;i<n/3;i++)b+=`<circle cx="${(r()*W)|0}" cy="${(r()*y1)|0}" r="${f2(1+r()*1.2)}"/>`;out.push({b:`<g fill="#ffffff">${b}</g>`,a:'tw',d:5+k*2.3,dl:-k*1.7})}return out}
+
+const S={
+orbita:{n:'ÓRBITA',d:'O anel do terminal da Mandy em tamanho gigante. Ele gira devagar atrás dela e liga a cena aos painéis.',
+ p:[['size','Tamanho do anel','r',.5,1.6,.05,1],['rings','Anéis','r',1,5,1,3],['ticks','Marcações','r',0,1,.05,.7],['pos','Centro do anel','e',[['mandy','Atrás da Mandy'],['centro','Atrás do painel'],['direita','À direita']],'mandy'],['conn','Linhas de rede','r',0,1,.05,.5]],
+ g(X){const{C,G,P,rnd}=X;const[cx,cy]={mandy:[MX,480],centro:[813,340],direita:[1180,470]}[P.pos]||[MX,480],r0=330*P.size;
+  let s=`<rect width="${W}" height="${H}" fill="${X.lin(0,0,0,1,[[0,mix(C.bg,C.a,.1)],[.6,C.bg],[1,mix(C.bg,'#000000',.3)]])}"/>`+stars(X,Math.round(320*G.star));
+  if(P.conn>0){const pts=[];for(let i=0;i<40;i++)pts.push([rnd()*W,rnd()*H]);let l='';pts.forEach((p,i)=>{let q=null,bd=1e9;pts.forEach((o,j)=>{if(j>i){const d=Math.hypot(p[0]-o[0],p[1]-o[1]);if(d<bd){bd=d;q=o}}});if(q&&bd<320&&rnd()<P.conn)l+=`<line x1="${p[0]|0}" y1="${p[1]|0}" x2="${q[0]|0}" y2="${q[1]|0}"/>`});
+   s+=`<g stroke="${C.h}" stroke-width=".7" opacity="${f2(.3*G.lum)}">${l}</g><g fill="${C.h}" opacity="${f2(.65*G.lum)}">${pts.map(p=>`<circle cx="${p[0]|0}" cy="${p[1]|0}" r="1.5"/>`).join('')}</g>`}
+  s+=`<circle cx="${cx}" cy="${cy}" r="${r0*1.45|0}" fill="${X.rad([[0,C.a,.42*G.lum],[.5,C.a,.14*G.lum],[1,C.a,0]])}"/><circle cx="${cx}" cy="${cy}" r="${r0*.7|0}" fill="${X.rad([[0,C.h,.16*G.lum],[1,C.h,0]])}"/>`;
+  for(let i=0;i<P.rings;i++)s+=`<circle cx="${cx}" cy="${cy}" r="${r0*(.5+.2*i)|0}" fill="none" stroke="${C.h}" stroke-width="${i===P.rings-1?1.2:.8}" opacity="${f2((.13+.06*i)*G.lum)}"${i%2?' stroke-dasharray="2 7"':''}/>`;
+  const anim=[];
+  if(P.ticks>0){const n=Math.round(48+132*P.ticks),R1=r0*1.08;let t='';for(let i=0;i<n;i++){const a=i/n*Math.PI*2,L=i%10===0?16:i%5===0?10:5,c=Math.cos(a),si=Math.sin(a);t+=`M${f1(cx+c*R1)} ${f1(cy+si*R1)}L${f1(cx+c*(R1+L))} ${f1(cy+si*(R1+L))}`}
+   anim.push({b:`<path d="${t}" stroke="${C.h}" stroke-width="1" opacity="${f2(.5*G.lum)}"/>`,a:'spin',d:240,o:[cx,cy]})}
+  const arc=(R,a0,a1)=>`M${f1(cx+Math.cos(a0)*R)} ${f1(cy+Math.sin(a0)*R)}A${R|0} ${R|0} 0 0 1 ${f1(cx+Math.cos(a1)*R)} ${f1(cy+Math.sin(a1)*R)}`;
+  const R2=r0*.92,R3=r0*1.22;let ar='';[[R2,.2,1.3],[R2,3.4,4],[R3,2,2.9],[R3,5,5.9]].forEach(([R,a,b])=>ar+=`<path d="${arc(R,a,b)}"/>`);
+  anim.push({b:`<g fill="none" stroke="${C.h}" stroke-width="1.6" stroke-linecap="round" opacity="${f2(.65*G.lum)}">${ar}</g><circle cx="${f1(cx+Math.cos(1.3)*R2)}" cy="${f1(cy+Math.sin(1.3)*R2)}" r="3" fill="${C.w}"/>`,a:'spinr',d:110,o:[cx,cy]});
+  return{back:s,anim,hz:FY+20,mref:0}}},
+constel:{n:'CONSTELAÇÃO',d:'O céu estrelado da intro virou a rede: cada estrela forte é uma carteira, e as mais próximas mandam linhas até a mão da Mandy.',
+ p:[['nodes','Carteiras (estrelas fortes)','r',10,60,1,28],['links','Ligações','r',0,1,.05,.6],['neb','Nebulosa','r',0,1,.05,.55],['hand','Linhas até a Mandy','e',[['sim','Sim'],['nao','Não']],'sim']],
+ g(X){const{C,G,P,rnd}=X;let s=`<rect width="${W}" height="${H}" fill="${X.lin(0,0,0,1,[[0,C.bg],[1,mix(C.bg,C.a,.16)]])}"/>`;
+  const nc=[C.a,C.h,C.w,C.a];for(let i=0;i<4;i++){const x=(150+rnd()*1140)|0,y=(80+rnd()*500)|0;s+=`<ellipse cx="${x}" cy="${y}" rx="${(260+rnd()*340)|0}" ry="${(110+rnd()*160)|0}" transform="rotate(${(rnd()*60-30)|0} ${x} ${y})" fill="${X.rad([[0,nc[i],(i===2?.1:.22)*P.neb*G.lum],[1,nc[i],0]])}"/>`}
+  s+=stars(X,Math.round(480*G.star));
+  const pts=[];for(let i=0;i<(P.nodes|0);i++)pts.push([40+rnd()*1360,50+rnd()*720,rnd()]);
+  if(P.links>0){const k=1+Math.round(2*P.links);let ln='';pts.forEach((p,i)=>pts.map((q,j)=>[j,Math.hypot(p[0]-q[0],p[1]-q[1])]).filter(([j,d])=>j>i&&d<280).sort((a,b)=>a[1]-b[1]).slice(0,k).forEach(([j])=>{ln+=`<line x1="${p[0]|0}" y1="${p[1]|0}" x2="${pts[j][0]|0}" y2="${pts[j][1]|0}"/>`}));s+=`<g stroke="${C.h}" stroke-width=".8" opacity="${f2((.12+.3*P.links)*G.lum)}">${ln}</g>`}
+  if(P.hand==='sim'){const near=pts.map(p=>[p,Math.hypot(p[0]-HAND[0],p[1]-HAND[1])]).sort((a,b)=>a[1]-b[1]).slice(0,4);s+=`<g stroke="${C.h}" stroke-width="1" stroke-dasharray="3 5" opacity="${f2(.45*G.lum)}">${near.map(([p])=>`<line x1="${p[0]|0}" y1="${p[1]|0}" x2="${HAND[0]}" y2="${HAND[1]}"/>`).join('')}</g><circle cx="${HAND[0]}" cy="${HAND[1]}" r="40" fill="${X.rad([[0,C.w,.55*G.lum],[1,C.w,0]])}"/>`}
+  const gl=X.rad([[0,C.h,.55],[.3,C.a,.18],[1,C.a,0]]),core=mix(C.h,'#ffffff',.6);
+  s+=`<g opacity="${f2(Math.min(1,.8*G.lum))}">${pts.map(p=>`<circle cx="${p[0]|0}" cy="${p[1]|0}" r="${(10+p[2]*18)|0}" fill="${gl}"/>`).join('')}</g><g fill="${core}">${pts.map(p=>`<circle cx="${p[0]|0}" cy="${p[1]|0}" r="${f2(1.4+p[2]*1.8)}"/>`).join('')}</g>`;
+  return{back:s,anim:twk(X,Math.round(60*G.star+12)),hz:780,mref:0}}},
+eclipse:{n:'ECLIPSE',d:'A luz que nasce embaixo do logo na intro vira um horizonte: um planeta escuro com borda de luz e chão espelhado. A Mandy pisa na linha de luz e aparece refletida.',
+ p:[['size','Tamanho do planeta','r',.5,1.5,.05,1],['px','Posição do planeta','r',0,1,.01,.62],['hor','Altura do horizonte','r',.62,.76,.005,.745],['corona','Brilho da borda','r',0,1,.05,.75],['refl','Reflexo no chão','r',0,1,.05,.6]],
+ g(X){const{C,G,P}=X;const hy=Math.round(H*P.hor),R=Math.round(300*P.size),cx=Math.round(220+P.px*1000),cy=Math.round(hy+R*.3);
+  let s=`<rect width="${W}" height="${hy}" fill="${X.lin(0,0,0,1,[[0,C.bg],[.7,mix(C.bg,C.a,.18)],[1,mix(C.bg,C.a,.42)]])}"/>`+stars(X,Math.round(320*G.star),0,hy-40);
+  const sky=X.clip(`<rect width="${W}" height="${hy}"/>`),flr=X.clip(`<rect y="${hy}" width="${W}" height="${H-hy}"/>`);
+  const cor=X.rad([[0,C.a,0],[.62,C.a,0],[.665,C.h,.9*P.corona*G.lum],[.7,C.a,.45*P.corona*G.lum],[1,C.a,0]]);
+  const disk=`<circle cx="${cx}" cy="${cy}" r="${R}" fill="${mix(C.bg,'#000000',.45)}"/><circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="${X.lin(0,0,0,1,[[0,C.w,.95*P.corona],[.45,C.h,.25*P.corona],[1,C.h,0]])}" stroke-width="2.5"/>`;
+  s+=`<g clip-path="${sky}">${disk}</g>`;
+  s+=`<rect y="${hy}" width="${W}" height="${H-hy}" fill="${X.lin(0,0,0,1,[[0,mix(C.bg,C.a,.22)],[.4,C.bg],[1,mix(C.bg,'#000000',.4)]])}"/>`;
+  let fl='';for(let i=-8;i<=8;i++)fl+=`M${cx} ${hy}L${cx+i*260} ${H}`;s+=`<path d="${fl}" stroke="${C.h}" stroke-width="1" opacity="${f2(.07*G.lum)}" clip-path="${flr}"/>`;
+  if(P.refl>0)s+=`<g clip-path="${flr}" opacity="${f2(P.refl*.45)}"><g transform="matrix(1 0 0 -1 0 ${2*hy})"><circle cx="${cx}" cy="${cy}" r="${R*1.5|0}" fill="${cor}"/>${disk}</g></g><ellipse cx="${cx}" cy="${hy+100}" rx="56" ry="150" fill="${X.rad([[0,C.w,.5*P.refl],[1,C.w,0]])}"/>`;
+  s+=`<rect y="${hy-30}" width="${W}" height="60" fill="${X.lin(0,0,0,1,[[0,C.a,0],[.5,C.a,.45*G.lum],[1,C.a,0]])}"/><rect y="${hy-1}" width="${W}" height="2" fill="${C.w}" opacity="${f2(Math.min(1,.85*G.lum))}"/><ellipse cx="${cx}" cy="${hy}" rx="420" ry="10" fill="${X.rad([[0,C.w,.85*G.lum],[1,C.w,0]])}"/>`;
+  const anim=[{b:`<g clip-path="${sky}"><circle cx="${cx}" cy="${cy}" r="${R*1.5|0}" fill="${cor}"/></g>`,a:'br',d:9},{b:`<ellipse cx="0" cy="${hy}" rx="130" ry="3" fill="${X.rad([[0,'#ffffff',.9],[1,'#ffffff',0]])}"/>`,a:'sweep',d:16}];
+  return{back:s,anim,hz:hy,mref:.45*P.refl}}},
+palco:{n:'PALCO',d:'A Mandy ganha o próprio palco: um holofote de cima, anéis de luz no chão em volta dela e uma grade que some na névoa.',
+ p:[['beam','Abertura do holofote','r',.4,1.5,.05,1],['rings','Anéis no chão','r',0,4,1,3],['grid','Grade no chão','r',0,1,.05,.5],['back','Fundo','e',[['colunas','Colunas de luz'],['telas','Telas flutuando'],['escuro','Escuro']],'colunas']],
+ g(X){const{C,G,P,rnd}=X;const hz=560,vx=720;
+  let s=`<rect width="${W}" height="${H}" fill="${X.lin(0,0,0,1,[[0,mix(C.bg,'#000000',.5)],[.55,mix(C.bg,C.a,.1)],[.62,mix(C.bg,C.a,.16)],[1,mix(C.bg,'#000000',.4)]])}"/>`+stars(X,Math.round(140*G.star),0,hz,C.h);
+  if(P.back==='colunas'){const cg=X.lin(0,0,0,1,[[0,mix(C.a,C.h,.5),0],[.5,mix(C.a,C.h,.5),.32*G.lum],[1,C.a,.12*G.lum]]);let c='';for(let i=0;i<9;i++){const x=60+i*165+rnd()*60,top=60+rnd()*200;c+=`<rect x="${x|0}" y="${top|0}" width="${(10+rnd()*16)|0}" height="${(hz-top)|0}"/>`}s+=`<g fill="${cg}">${c}</g>`}
+  if(P.back==='telas'){for(let i=0;i<7;i++){const w=90+rnd()*160,h=w*.58,x=rnd()*(W-w),y=110+rnd()*300;let ln='';for(let k=1;k<5;k++)ln+=`M${f1(x+10)} ${f1(y+h*k/5)}H${f1(x+10+(w-20)*(.4+rnd()*.6))}`;s+=`<g opacity="${f2((.25+rnd()*.3)*G.lum)}"><rect x="${x|0}" y="${y|0}" width="${w|0}" height="${h|0}" fill="${mix(C.bg,C.a,.25)}" stroke="${C.h}" stroke-width="1"/><path d="${ln}" stroke="${C.h}" stroke-width="1.5" opacity=".6"/></g>`}}
+  s+=`<rect y="${hz}" width="${W}" height="${H-hz}" fill="${X.lin(0,0,0,1,[[0,mix(C.bg,C.a,.2)],[.35,C.bg],[1,mix(C.bg,'#000000',.45)]])}"/><rect y="${hz-1}" width="${W}" height="2" fill="${C.h}" opacity="${f2(.25*G.lum)}"/>`;
+  if(P.grid>0){let g='';for(let i=1;i<=14;i++){const t=i/14;g+=`M0 ${f1(hz+(H-hz)*t*t)}H${W}`}for(let i=-12;i<=12;i++)g+=`M${vx} ${hz}L${vx+i*190} ${H}`;const m=X.mask(`<rect y="${hz}" width="${W}" height="${H-hz}" fill="${X.lin(0,0,0,1,[[0,'#ffffff',0],[1,'#ffffff',1]])}"/>`);s+=`<path d="${g}" stroke="${C.h}" stroke-width="1" fill="none" opacity="${f2(P.grid*.5*G.lum)}" mask="${m}"/>`}
+  const bw=150*P.beam;s+=`<polygon points="${MX-22},0 ${MX+22},0 ${(MX+bw)|0},${FY} ${(MX-bw)|0},${FY}" fill="${X.lin(0,0,0,1,[[0,C.w,.3*G.lum],[.7,C.h,.1*G.lum],[1,C.h,.04*G.lum]])}"/><ellipse cx="${MX}" cy="${FY}" rx="${bw*1.15|0}" ry="${bw*.17|0}" fill="${X.rad([[0,C.w,.55*G.lum],[1,C.w,0]])}"/>`;
+  for(let i=0;i<P.rings;i++){const rx=105+i*72;s+=`<ellipse cx="${MX}" cy="${FY}" rx="${rx}" ry="${rx*.16|0}" fill="none" stroke="${C.h}" stroke-width="${i?1:1.6}" opacity="${f2((.6-i*.12)*G.lum)}"${i===2?' stroke-dasharray="4 8"':''}/>`}
+  const anim=[];if(P.rings>0)anim.push({b:`<ellipse cx="${MX}" cy="${FY}" rx="110" ry="18" fill="none" stroke="${C.w}" stroke-width="1.5"/>`,a:'pulse',d:4.5,o:[MX,FY]});
+  let d='';for(let i=0;i<34;i++){const t=rnd(),y=40+t*(FY-80),hw=22+(bw-22)*(y/FY);d+=`<circle cx="${(MX+(rnd()*2-1)*hw)|0}" cy="${y|0}" r="${f2(.6+rnd()*1.2)}"/>`}anim.push({b:`<g fill="${C.w}" opacity="${f2(.7*G.lum)}">${d}</g>`,a:'rise',d:12,o:[MX,FY]});
+  return{back:s,anim,hz,mref:.18}}},
+aurora:{n:'AURORA',d:'As linhas de onda das telas do site viram um céu: faixas feitas de muitas ondas finas, que se movem bem devagar.',
+ p:[['bands','Faixas','r',1,5,1,3],['hgt','Altura no céu','r',.15,.65,.01,.32],['wave','Ondulação','r',0,1,.05,.6],['line','Linha de sinal','r',0,1,.05,.6]],
+ g(X){const{C,G,P,rnd}=X;let s=`<rect width="${W}" height="${H}" fill="${X.lin(0,0,0,1,[[0,C.bg],[.75,mix(C.bg,C.a,.1)],[1,mix(C.bg,C.a,.18)]])}"/>`+stars(X,Math.round(260*G.star),0,H*.7);
+  const cols=[C.a,C.h,C.w,mix(C.a,C.h,.5),C.h],lay=[[],[]];
+  for(let b=0;b<P.bands;b++){const yc=H*P.hgt+(b-(P.bands-1)/2)*70+(rnd()-.5)*40,amp=20+P.wave*110*(.6+rnd()*.6),q1=.002+rnd()*.003,p1=rnd()*6.28,q2=.006+rnd()*.004,p2=rnd()*6.28,th=50+rnd()*70;let g='';
+   for(let i=0;i<14;i++){const t=i/13,off=(t-.5)*th,op=Math.exp(-((t-.5)**2)/.06)*.5;let d='';for(let x=-120;x<=W+120;x+=24)d+=(x===-120?'M':'L')+x+' '+f1(yc+off+Math.sin(x*q1+p1)*amp+Math.sin(x*q2+p2+t*1.5)*amp*.25);g+=`<path d="${d}" opacity="${f2(op)}"/>`}
+   s+=`<ellipse cx="720" cy="${f1(yc)}" rx="900" ry="${(th+amp)|0}" fill="${X.rad([[0,cols[b%cols.length],.13*G.lum],[1,cols[b%cols.length],0]])}"/>`;
+   lay[b%2].push(`<g fill="none" stroke="${cols[b%cols.length]}" stroke-width="1.2" opacity="${f2(Math.min(1,.9*G.lum))}">${g}</g>`)}
+  const anim=[];lay.forEach((L,i)=>L.length&&anim.push({b:L.join(''),a:'drift',d:26+i*9,dl:-i*6}));
+  if(P.line>0){const y0=H*.82;let d='';for(let x=0;x<=W;x+=6)d+=(x?'L':'M')+x+' '+f1(y0+Math.sin(x*.03)*Math.sin(x*.004+1)*26*Math.sin(x/W*Math.PI));s+=`<path d="${d}" fill="none" stroke="${C.h}" stroke-width="1.4" opacity="${f2(.7*P.line*G.lum)}"/><rect y="${y0}" width="${W}" height="1" fill="${C.h}" opacity="${f2(.15*P.line)}"/>`}
+  return{back:s,anim,hz:H*.86,mref:0}}},
+observ:{n:'OBSERVATÓRIO',d:'Uma janela enorme para a galáxia das carteiras. A mão da Mandy já aponta para ela, e a luz da janela ilumina o chão.',
+ p:[['win','Janela','e',[['arco','Arco'],['redonda','Redonda'],['panoramica','Panorâmica']],'arco'],['gal','Tamanho da galáxia','r',.4,1.4,.05,1],['arms','Braços da galáxia','r',2,5,1,3],['frame','Estrutura da janela','r',0,1,.05,.6]],
+ g(X){const{C,G,P,rnd}=X;const fl=610;let wp,cx=860,cy=330,bb;
+  if(P.win==='redonda'){const r=270;wp=`M${cx-r} ${cy}A${r} ${r} 0 1 1 ${cx+r} ${cy}A${r} ${r} 0 1 1 ${cx-r} ${cy}Z`;bb=[cx-r,cy-r,cx+r,cy+r]}
+  else if(P.win==='panoramica'){wp='M420 560L420 170Q860 60 1300 170L1300 560Z';cy=340;bb=[420,110,1300,560]}
+  else{wp=`M560 ${fl-20}L560 330A300 300 0 0 1 1160 330L1160 ${fl-20}Z`;bb=[560,30,1160,fl-20]}
+  const wc=X.clip(`<path d="${wp}"/>`),fc=X.clip(`<rect y="${fl}" width="${W}" height="${H-fl}"/>`);
+  let s=`<rect width="${W}" height="${H}" fill="${X.lin(0,0,0,1,[[0,mix(C.bg,'#000000',.35)],[.66,mix(C.bg,C.a,.08)],[1,mix(C.bg,'#000000',.4)]])}"/>`;
+  s+=`<rect y="${fl}" width="${W}" height="${H-fl}" fill="${X.lin(0,0,0,1,[[0,mix(C.bg,C.a,.14)],[1,mix(C.bg,'#000000',.5)]])}"/><rect y="${fl}" width="${W}" height="1.5" fill="${C.h}" opacity="${f2(.2*G.lum)}"/>`;
+  s+=`<g clip-path="${wc}"><rect x="${bb[0]}" y="${bb[1]}" width="${bb[2]-bb[0]}" height="${bb[3]-bb[1]}" fill="${X.rad([[0,mix(C.bg,C.a,.35)],[1,mix(C.bg,'#000000',.2)]])}"/>${stars(X,Math.round(220*G.star),bb[1],bb[3],'#ffffff',bb[0],bb[2])}</g>`;
+  const gR=230*P.gal,ga=P.arms|0,gc=[C.w,C.h,mix(C.h,C.a,.5)];let gd='';const per=Math.round(560/ga);
+  for(let a=0;a<ga;a++)for(let i=0;i<per;i++){const t=rnd(),ang=a/ga*6.283+t*4.2+(rnd()-.5)*.55,rr=t*gR+(rnd()-.5)*18;gd+=`<circle cx="${f1(cx+Math.cos(ang)*rr)}" cy="${f1(cy+Math.sin(ang)*rr)}" r="${f2(.5+rnd()*1.4*(1-t*.6))}" fill="${gc[(rnd()*3)|0]}" opacity="${f2(.25+rnd()*.6)}"/>`}
+  gd=`<circle cx="${cx}" cy="${cy}" r="${gR*.55|0}" fill="${X.rad([[0,C.w,.75*G.lum],[.25,C.h,.3*G.lum],[1,C.h,0]])}"/>`+gd;
+  const anim=[{b:gd,a:'spin',d:360,o:[cx,cy],clip:wp}];
+  let fr='';const nv=Math.round(1+5*P.frame),nh=Math.round(1+2*P.frame);for(let i=1;i<=nv;i++){const x=f1(bb[0]+(bb[2]-bb[0])*i/(nv+1));fr+=`M${x} ${bb[1]}V${bb[3]}`}for(let i=1;i<=nh;i++){const y=f1(bb[1]+(bb[3]-bb[1])*i/(nh+1));fr+=`M${bb[0]} ${y}H${bb[2]}`}
+  const pm=X.mask(`<rect x="0" y="${fl}" width="${W}" height="${H-fl}" fill="${X.lin(0,0,1,0,[[0,'#ffffff',0],[.3,'#ffffff',1],[.7,'#ffffff',1],[1,'#ffffff',0]])}"/>`);
+  let front=`<polygon points="${bb[0]+30},${fl} ${bb[2]-30},${fl} ${bb[2]+120},${H} ${bb[0]-120},${H}" fill="${X.lin(0,0,0,1,[[0,C.h,.12*G.lum],[.6,C.h,.03*G.lum],[1,C.h,0]])}" mask="${pm}"/>`;
+  front+=`<g clip-path="${fc}" opacity="${f2(.22*G.lum)}"><g transform="matrix(1 0 0 -1 0 ${2*fl})"><path d="${wp}" fill="${X.lin(0,0,0,1,[[0,C.h,0],[.75,C.h,.12],[1,C.h,.5]])}"/></g></g>`;
+  front+=`<g clip-path="${wc}" fill="none"><path d="${fr}" stroke="${mix(C.bg,'#000000',.3)}" stroke-width="5"/><path d="${fr}" stroke="${C.h}" stroke-width="1" opacity=".18" transform="translate(2 0)"/></g><path d="${wp}" fill="none" stroke="${mix(C.h,C.bg,.55)}" stroke-width="7"/>`;
+  return{back:s,anim,front,hz:fl,mref:.14}}},
+salao:{n:'SALÃO',d:'O cenário de hoje, para você ajustar: colunas, abóbada de vidro e o sol no fim do corredor.',
+ p:[['cols','Colunas de cada lado','r',2,7,1,5],['vault','Abóbada de vidro','r',0,1,.05,.8],['sun','Sol','r',0,1,.05,.8],['steps','Escada','e',[['sim','Sim'],['nao','Não']],'sim']],
+ g(X){const{C,G,P,rnd}=X;const vx=720,vy=430,ow=300,ot=60,ob=vy+40;
+  let s=`<rect width="${W}" height="${H}" fill="${X.lin(0,0,0,1,[[0,mix(C.bg,'#000000',.4)],[.5,mix(C.bg,C.a,.06)],[1,mix(C.bg,'#000000',.3)]])}"/>`;
+  s+=`<path d="M${vx-ow/2} ${ob}L${vx-ow/2} ${ot+ow/2}A${ow/2} ${ow/2} 0 0 1 ${vx+ow/2} ${ot+ow/2}L${vx+ow/2} ${ob}Z" fill="${X.lin(0,0,0,1,[[0,mix(C.a,C.bg,.55)],[.45,C.a],[.78,C.h],[1,C.w]])}"/>`;
+  if(P.sun>0){let ry='';for(let i=0;i<5;i++){const a=-.9+i*.45;ry+=`<polygon points="${vx-8},${vy} ${vx+8},${vy} ${f1(vx+Math.sin(a+.06)*900)},${H} ${f1(vx+Math.sin(a-.06)*900)},${H}"/>`}s+=`<g fill="${C.w}" opacity="${f2(.05*G.lum*P.sun)}">${ry}</g>`}
+  s+=`<rect y="${ob}" width="${W}" height="${H-ob}" fill="${X.lin(0,0,0,1,[[0,mix(C.bg,C.a,.16)],[.5,C.bg],[1,mix(C.bg,'#000000',.4)]])}"/>`;
+  if(P.steps==='sim'){let st='';for(let k=4;k>=0;k--){const w=360+k*130,y=ob+k*20;st+=`<rect x="${vx-w/2}" y="${y}" width="${w}" height="22" fill="${mix(C.bg,'#000000',.15+k*.04)}"/><rect x="${vx-w/2}" y="${y}" width="${w}" height="1" fill="${C.h}" opacity="${f2(.25*G.lum)}"/>`}s+=st}
+  s+=`<ellipse cx="${vx}" cy="${ob+230}" rx="260" ry="36" fill="${X.rad([[0,C.w,.28*P.sun*G.lum],[1,C.w,0]])}"/>`;
+  const n=P.cols|0,zs=[...Array(n)].map((_,i)=>.3+.7*Math.pow(i/Math.max(1,n-1),1.4));
+  const cl=X.lin(0,0,1,0,[[0,mix(C.bg,'#000000',.3)],[.7,mix(C.a,C.bg,.55)],[1,mix(C.h,C.a,.3)]]),cr=X.lin(1,0,0,0,[[0,mix(C.bg,'#000000',.3)],[.7,mix(C.a,C.bg,.55)],[1,mix(C.h,C.a,.3)]]);
+  let co='',va='';zs.forEach(z=>{const w=70*z,xl=vx-600*z,xr=vx+600*z-w,top=vy-480*z,bot=vy+330*z;co+=`<rect x="${f1(xl)}" y="${f1(top)}" width="${f1(w)}" height="${f1(bot-top)}" fill="${cl}"/><rect x="${f1(xr)}" y="${f1(top)}" width="${f1(w)}" height="${f1(bot-top)}" fill="${cr}"/>`;va+=`M${f1(xl+w)} ${f1(top)}Q${vx} ${f1(top-170*z)} ${f1(xr)} ${f1(top)}`});
+  if(P.vault>0)s+=`<path d="${va}" fill="none" stroke="${C.h}" stroke-width="2" opacity="${f2(.35*P.vault*G.lum)}"/>`;
+  s+=co;
+  const anim=[];if(P.sun>0)anim.push({b:`<circle cx="${vx}" cy="${vy-20}" r="${(120+200*P.sun)|0}" fill="${X.rad([[0,'#ffffff',.95*P.sun],[.15,C.w,.8*P.sun],[.5,C.h,.25*P.sun],[1,C.h,0]])}"/>`,a:'br',d:10});
+  let d='';for(let i=0;i<40;i++)d+=`<circle cx="${(rnd()*W)|0}" cy="${(250+rnd()*600)|0}" r="${f2(.6+rnd()*1.1)}"/>`;anim.push({b:`<g fill="${C.w}" opacity="${f2(.55*G.lum*G.star*2)}">${d}</g>`,a:'rise',d:18});
+  return{back:s,anim,hz:vy+120,mref:.15}}},
+cidade:{n:'CIDADE DE DADOS',d:'Um horizonte de prédios que lembra um gráfico de barras, com janelas acesas como dados. A Mandy fica num terraço na frente da cidade.',
+ p:[['hgt','Altura dos prédios','r',.3,1,.05,.7],['dens','Densidade','r',.3,1,.05,.7],['lights','Janelas acesas','r',0,1,.05,.5],['layers','Camadas de prédios','r',1,3,1,3]],
+ g(X){const{C,G,P,rnd}=X;const base=610;
+  let s=`<rect width="${W}" height="${H}" fill="${X.lin(0,0,0,1,[[0,C.bg],[.55,mix(C.bg,C.a,.22)],[.67,mix(C.a,C.w,.25)],[.7,mix(C.bg,C.a,.3)],[1,mix(C.bg,'#000000',.4)]])}"/>`+stars(X,Math.round(200*G.star),0,380);
+  s+=`<ellipse cx="720" cy="${base}" rx="900" ry="150" fill="${X.rad([[0,C.w,.25*G.lum],[.5,C.a,.15*G.lum],[1,C.a,0]])}"/>`;
+  const L=P.layers|0,bl=[];let wins=0;
+  for(let k=0;k<L;k++){const t=L===1?1:k/(L-1),col=mix(mix(C.bg,C.a,.42),mix(C.bg,'#000000',.25),t);let x=-20,b='',w8='';
+   while(x<W+20){const w=(26+rnd()*58)*(.75+t*.5),h=(40+Math.pow(rnd(),1.5)*320*P.hgt)*(1-t*.35);b+=`<rect x="${x|0}" y="${(base-h)|0}" width="${w|0}" height="${(h+2)|0}"/>`;
+    if(rnd()<.15)b+=`<rect x="${(x+w/2)|0}" y="${(base-h-24)|0}" width="2" height="24"/>`;
+    const gx=6+t*4,gy=9+t*5;for(let yy=base-h+8;yy<base-6;yy+=gy)for(let xx=x+5;xx<x+w-5;xx+=gx)if(wins<700&&rnd()<P.lights*.28){wins++;w8+=`<rect x="${xx|0}" y="${yy|0}" width="${f1(2+t*1.5)}" height="${f1(3+t*2)}"/>`;if(rnd()<.04)bl.push([xx|0,yy|0,f1(2+t*1.5),f1(3+t*2)])}
+    x+=w+(1-P.dens)*50*rnd()}
+   s+=`<g fill="${col}">${b}</g><g fill="${k%2?C.h:C.w}" opacity="${f2(Math.min(1,.55*G.lum*(.5+.5*t)))}">${w8}</g>`}
+  s+=`<rect y="640" width="${W}" height="${H-640}" fill="${X.lin(0,0,0,1,[[0,mix(C.bg,'#000000',.1)],[1,mix(C.bg,'#000000',.55)]])}"/><rect y="640" width="${W}" height="2" fill="${C.h}" opacity="${f2(.3*G.lum)}"/>`;
+  let posts='';for(let x=20;x<W;x+=70)posts+=`M${x} 600V640`;
+  const front=`<g stroke="${mix(C.h,C.bg,.45)}" opacity="${f2(Math.min(1,.6*G.lum))}" fill="none"><path d="M0 600H${W}" stroke-width="2.5"/><path d="M0 621H${W}" stroke-width="1.2"/><path d="${posts}" stroke-width="2"/></g>`;
+  const anim=[];const half=Math.ceil(bl.length/2);[bl.slice(0,half),bl.slice(half)].forEach((B,i)=>B.length&&anim.push({b:`<g fill="${C.w}">${B.map(q=>`<rect x="${q[0]}" y="${q[1]}" width="${q[2]}" height="${q[3]}"/>`).join('')}</g>`,a:'tw',d:4+i*2.5,dl:-i*1.3}));
+  anim.push({b:`<circle cx="0" cy="210" r="2.2" fill="${C.w}"/><circle cx="0" cy="210" r="12" fill="${X.rad([[0,C.w,.6],[1,C.w,0]])}"/>`,a:'sweep',d:40});
+  return{back:s,anim,front,hz:base,mref:.1}}}};
+const SK=Object.keys(S);
+const PAL=[{n:'NEXORA',c:{bg:'#03050d',a:'#2b4bff',w:'#ffdcb0',h:'#a8b9ff'}},{n:'Meia-noite',c:{bg:'#020309',a:'#1c2c96',w:'#c9d4ff',h:'#7f95ff'}},{n:'Pôr do sol',c:{bg:'#07040d',a:'#3a2cff',w:'#ffa36b',h:'#ffcfa3'}},{n:'Neon',c:{bg:'#04020a',a:'#5a2bff',w:'#ff4fa3',h:'#4ff3ff'}},{n:'Gelo',c:{bg:'#02070c',a:'#1f6fff',w:'#eef7ff',h:'#9cd6ff'}},{n:'Esmeralda',c:{bg:'#020806',a:'#1660ff',w:'#8affc1',h:'#bfffe0'}},{n:'Âmbar',c:{bg:'#080503',a:'#2b4bff',w:'#ffb547',h:'#ffe2ad'}},{n:'Grafite',c:{bg:'#050507',a:'#5d6475',w:'#f4f4f6',h:'#b9bdc9'}}];
+const GP=[['lum','Brilho',.3,1.5,.05,1],['fog','Névoa',0,1,.05,.4],['star','Estrelas e poeira',0,1,.05,.5],['ml','Luz em volta da Mandy',0,1,.05,.6],['spd','Velocidade do movimento',0,2,.05,1],['vig','Bordas escuras',0,1,.05,.5],['grain','Granulado',0,1,.05,.3]];
+const GDEF=Object.fromEntries(GP.map(q=>[q[0],q[5]]));
+function fillP(k,p){const o={};S[k].p.forEach(q=>{const v=p&&p[q[0]];if(q[2]==='e')o[q[0]]=q[3].some(x=>x[0]===v)?v:q[4];else o[q[0]]=typeof v==='number'&&isFinite(v)?clamp(v,q[3],q[4]):q[6]});return o}
+const okC=v=>/^#[0-9a-f]{6}$/i.test(v);
+const fresh=()=>({s:'orbita',seed:7,c:{...PAL[0].c},g:{...GDEF},ps:{}});
+let cur=fresh(),cmp=false,mov=true;
+const cfgOf=st=>({s:st.s,seed:st.seed,c:st.c,g:st.g,p:fillP(st.s,st.ps[st.s])});
+
+function build(cfg){const sc=S[cfg.s];const X=ctx();X.C=cfg.c;X.G=cfg.g;X.P=fillP(cfg.s,cfg.p);X.rnd=RNG(cfg.seed);const r=sc.g(X);let front=r.front||'';const G=cfg.g,C=cfg.c;
+ if(G.fog>0){const fc=mix(C.h,C.a,.45);front+=`<rect y="${(r.hz-220)|0}" width="${W}" height="440" fill="${X.lin(0,0,0,1,[[0,fc,0],[.5,fc,.34*G.fog],[1,fc,0]])}"/>`}
+ if(G.ml>0)front+=`<ellipse cx="${MX}" cy="${FY-180}" rx="220" ry="300" fill="${X.rad([[0,mix(C.a,C.h,.5),.45*G.ml*G.lum],[.6,C.a,.12*G.ml*G.lum],[1,C.a,0]])}"/><ellipse cx="${MX}" cy="${FY}" rx="175" ry="26" fill="${X.rad([[0,C.h,.6*G.ml*G.lum],[.55,C.a,.22*G.ml*G.lum],[1,C.a,0]])}"/>`;
+ front+=`<ellipse cx="${MX}" cy="${FY+2}" rx="80" ry="8" fill="${X.rad([[0,'#000000',.7],[1,'#000000',0]])}"/>`;
+ return{r,X,front}}
+const T0=performance.now();
+function mainHTML(cfg){const{r,X,front}=build(cfg);const spd=cfg.g.spd;const el=(performance.now()-T0)/1000;
+ let h=`<svg class="L" viewBox="0 0 ${W} ${H}" aria-hidden="true"><defs>${X.defs.join('')}</defs>${r.back}</svg>`;
+ r.anim.forEach(a=>{const d=a.d/Math.max(.05,spd||.05),dl=(a.dl||0)-(el%d);const sv=`<svg class="L an a-${a.a}" viewBox="0 0 ${W} ${H}" aria-hidden="true" style="transform-origin:${a.o?a.o[0]+'px '+a.o[1]+'px':'50% 50%'};animation-duration:${f2(d)}s;animation-delay:${f2(dl)}s">${a.b}</svg>`;h+=a.clip?`<div class="L" style="clip-path:path('${a.clip}')">${sv}</div>`:sv});
+ h+=`<svg class="L" viewBox="0 0 ${W} ${H}" aria-hidden="true">${front}</svg>`;
+ const shapes=(h.match(/<(circle|rect|path|line|ellipse|polygon)\b/g)||[]).length;return{h,r,shapes,anims:spd>0?r.anim.length:0}}
+function thumb(cfg){const{r,X,front}=build(cfg);const parts=r.anim.map(a=>a.clip?`<g clip-path="${X.clip(`<path d="${a.clip}"/>`)}">${a.b}</g>`:a.b).join('');
+ const vg=X.rad([[.5,cfg.c.bg,0],[1,cfg.c.bg,.9*cfg.g.vig]],'cx=".5" cy=".45" r=".75"');
+ return`<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs>${X.defs.join('')}</defs>${r.back}${parts}${front}<image href="mandy.webp" x="146" y="323" width="235" height="353"/><rect width="${W}" height="${H}" fill="${vg}"/></svg>`}
+
+/* ----- prévia ----- */
+const pv=$('#pv'),pvi=$('#pvi'),bgl=$('#bgl');
+const fit=()=>{pvi.style.transform=`scale(${pv.clientWidth/W})`};new ResizeObserver(fit).observe(pv);
+const GLASS=[[[579,18,149,36],"blur(10px) saturate(1.3)"],[[737,18,96,36],"blur(10px) saturate(1.3)"],[[841,18,207,36],"blur(10px) saturate(1.3)"],[[1056,18,83,36],"blur(10px) saturate(1.3)"],[[1146,18,132,36],"blur(10px) saturate(1.3)"],[[1287,18,135,36],"blur(10px) saturate(1.3)"],[[17,685,325,201],"blur(14px) saturate(1.3)"],[[1281,75,149,152],"blur(8px)"],[[1275,236,150,151],"blur(8px)"],[[1281,397,149,152],"blur(8px)"],[[1275,559,150,151],"blur(8px)"],[[1281,719,149,152],"blur(8px)"],[[360,70,907,545],"blur(16px) saturate(1.35)"],[[360,645,907,1873],"blur(16px) saturate(1.35)"]];
+$('#glass').innerHTML=GLASS.map(([[x,y,w,h],bf])=>`<div class="gl" style="left:${x}px;top:${y}px;width:${w}px;height:${Math.min(h,H-y)}px;-webkit-backdrop-filter:${bf};backdrop-filter:${bf}"></div>`).join('');
+(()=>{const c=document.createElement('canvas');c.width=c.height=160;const x=c.getContext('2d'),im=x.createImageData(160,160);for(let i=0;i<im.data.length;i+=4){const v=Math.random()*255;im.data[i]=im.data[i+1]=im.data[i+2]=v;im.data[i+3]=Math.random()*46}x.putImageData(im,0,0);$('#gr').style.backgroundImage=`url(${c.toDataURL()})`})();
+let raf=0;const draw=()=>{if(raf)return;raf=requestAnimationFrame(()=>{raf=0;const cfg=cfgOf(cur),m=mainHTML(cfg);bgl.innerHTML=m.h;
+ $('#vg').style.background=`radial-gradient(ellipse 75% 75% at 50% 45%,transparent 50%,${cfg.c.bg} 100%)`;$('#vg').style.opacity=f2(.9*cfg.g.vig);$('#gr').style.opacity=f2(cfg.g.grain*.7);
+ const mr=$('#mref');mr.style.display=m.r.mref>0?'block':'none';mr.style.opacity=f2(m.r.mref);
+ const lv=m.anims<=3&&m.shapes<1600?'LEVE':m.anims<=5&&m.shapes<3000?'MÉDIO':'PESADO';$('#peso').innerHTML=`PESO: <b class="${lv==='LEVE'?'':'m'}">${lv}</b> · ${m.anims} ${m.anims===1?'animação':'animações'} · ${m.shapes} formas`;
+ $('#code').value=enc();syncCtl()})};
+
+/* ----- controles ----- */
+function rangeHTML(id,label,mn,mx,stp,v,disp){return`<div class="ctl"><div class="lb"><label for="${id}">${label}</label><output id="${id}_o">${disp}</output></div><input type="range" id="${id}" min="${mn}" max="${mx}" step="${stp}" value="${v}" style="--p:${f2((v-mn)/(mx-mn)*100)}%"></div>`}
+function sceneCtl(){const sc=S[cur.s],p=fillP(cur.s,cur.ps[cur.s]);$('#spt').textContent='AJUSTES · '+sc.n;
+ $('#sp').innerHTML=sc.p.map(q=>q[2]==='e'?`<div class="ctl"><div class="lb"><span>${q[1]}</span></div><div class="seg" data-k="${q[0]}">${q[3].map(o=>`<button type="button" data-o="${o[0]}" aria-pressed="${p[q[0]]===o[0]}">${o[1]}</button>`).join('')}</div></div>`:rangeHTML('p_'+q[0],q[1],q[3],q[4],q[5],p[q[0]],q[5]>=1?String(p[q[0]]):Math.round(p[q[0]]*100)+'%')).join('');
+ $('#sdesc').textContent=sc.d}
+$('#gp').innerHTML=GP.map(q=>rangeHTML('g_'+q[0],q[1],q[2],q[3],q[4],q[5],'')).join('');
+function syncCtl(){GP.forEach(q=>{const i=$('#g_'+q[0]),v=cur.g[q[0]];if(+i.value!==v)i.value=v;i.style.setProperty('--p',f2((v-q[2])/(q[3]-q[2])*100)+'%');$('#g_'+q[0]+'_o').textContent=q[0]==='spd'?(v>0?'×'+v.toFixed(2):'parado'):Math.round(v*100)+'%'});
+ ['bg','a','w','h'].forEach(k=>{const i=$('#c_'+k);if(i.value!==cur.c[k])i.value=cur.c[k]});
+ document.querySelectorAll('.pal').forEach((b,i)=>b.setAttribute('aria-pressed',String(['bg','a','w','h'].every(k=>PAL[i].c[k]===cur.c[k]))));
+ document.querySelectorAll('#scenes .card').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.s===cur.s)))}
+$('#sp').addEventListener('input',e=>{const i=e.target;if(!i.id.startsWith('p_'))return;const k=i.id.slice(2),q=S[cur.s].p.find(x=>x[0]===k),v=+i.value;(cur.ps[cur.s]=cur.ps[cur.s]||{})[k]=v;$('#'+i.id+'_o').textContent=q[5]>=1?String(v):Math.round(v*100)+'%';i.style.setProperty('--p',f2((v-q[3])/(q[4]-q[3])*100)+'%');change()});
+$('#sp').addEventListener('click',e=>{const b=e.target.closest('.seg button');if(!b)return;const k=b.parentNode.dataset.k;(cur.ps[cur.s]=cur.ps[cur.s]||{})[k]=b.dataset.o;b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));change(true)});
+$('#gp').addEventListener('input',e=>{const k=e.target.id.slice(2);cur.g[k]=+e.target.value;change()});
+['bg','a','w','h'].forEach(k=>$('#c_'+k).addEventListener('input',e=>{cur.c[k]=e.target.value;change();cardsLater()}));
+$('#pals').innerHTML=PAL.map((p,i)=>`<button class="pal" type="button" data-i="${i}" aria-pressed="false"><i>${['bg','a','w','h'].map(k=>`<b style="background:${p.c[k]}"></b>`).join('')}</i>${p.n}</button>`).join('');
+$('#pals').addEventListener('click',e=>{const b=e.target.closest('.pal');if(!b)return;cur.c={...PAL[+b.dataset.i].c};change(true);cardsLater()});
+$('#seed').addEventListener('click',()=>{cur.seed=(Math.random()*1e9)|0;change(true)});
+let ct=0;const cardsLater=()=>{clearTimeout(ct);ct=setTimeout(cards,300)};
+function cards(){$('#scenes').innerHTML=SK.map(k=>`<button class="card" type="button" data-s="${k}" aria-pressed="${k===cur.s}">${thumb({s:k,seed:7,c:cur.c,g:{...cur.g},p:cur.ps[k]})}<span>${S[k].n}</span></button>`).join('')}
+$('#scenes').addEventListener('click',e=>{const b=e.target.closest('.card');if(!b||b.dataset.s===cur.s)return;cur.s=b.dataset.s;sceneCtl();change(true);$('#vars').innerHTML=''});
+
+/* ----- variações ----- */
+const pick=a=>a[(Math.random()*a.length)|0],rv=(mn,mx,st)=>f2(Math.round((mn+Math.random()*(mx-mn))/st)*st);
+function vary(mode){const n=JSON.parse(JSON.stringify(cur));n.seed=(Math.random()*1e9)|0;
+ if(mode!=='cores'){const p={};S[n.s].p.forEach(q=>{p[q[0]]=q[2]==='e'?pick(q[3])[0]:rv(q[3]+(q[4]-q[3])*.1,q[4]-(q[4]-q[3])*.1,q[5])});n.ps[n.s]=p}
+ if(mode!=='formas'){if(Math.random()<.5)n.c={...pick(PAL).c};else{const rot=(Math.random()*120-60);n.c=Object.fromEntries(Object.entries(cur.c).map(([k,v])=>{const[h,s,l]=toHsl(v);return[k,fromHsl(h+rot,clamp(s*(.85+Math.random()*.3),0,1),l)]}))}}
+ if(mode==='tudo')Object.assign(n.g,{lum:rv(.75,1.3,.05),fog:rv(.1,.7,.05),star:rv(.2,.9,.05),ml:rv(.3,.9,.05),vig:rv(.3,.8,.05)});
+ return n}
+let VS=[];
+document.querySelectorAll('[data-v]').forEach(b=>b.addEventListener('click',()=>{VS=[0,1,2,3,4,5].map(()=>vary(b.dataset.v));$('#vars').innerHTML=VS.map((v,i)=>`<button class="card" type="button" data-i="${i}">${thumb(cfgOf(v))}<span>Variação ${i+1}</span></button>`).join('')}));
+$('#vars').addEventListener('click',e=>{const b=e.target.closest('.card');if(!b)return;cur=JSON.parse(JSON.stringify(VS[+b.dataset.i]));sceneCtl();change(true);cardsLater();document.querySelectorAll('#vars .card').forEach(x=>x.setAttribute('aria-pressed',String(x===b)))});
+
+/* ----- histórico, rascunho, código ----- */
+let hist=[],hi=-1,ht=0;
+const snap=()=>JSON.stringify(cur);
+function commit(){const s=snap();if(hist[hi]===s)return;hist=hist.slice(0,hi+1);hist.push(s);if(hist.length>80)hist.shift();hi=hist.length-1;undoBtns();try{localStorage.setItem('nxbg_draft',s)}catch(e){}}
+const undoBtns=()=>{$('#undo').disabled=hi<=0;$('#redo').disabled=hi>=hist.length-1};
+function change(now){draw();clearTimeout(ht);if(now)commit();else ht=setTimeout(commit,450)}
+function go(d){const j=hi+d;if(j<0||j>=hist.length)return;hi=j;cur=JSON.parse(hist[hi]);sceneCtl();draw();cardsLater();undoBtns();try{localStorage.setItem('nxbg_draft',hist[hi])}catch(e){}}
+$('#undo').addEventListener('click',()=>go(-1));$('#redo').addEventListener('click',()=>go(1));
+document.addEventListener('keydown',e=>{if(!(e.ctrlKey||e.metaKey)||/textarea|input/i.test(e.target.tagName)&&e.target.type!=='range')return;const k=e.key.toLowerCase();if(k==='z'){e.preventDefault();go(e.shiftKey?1:-1)}else if(k==='y'){e.preventDefault();go(1)}});
+addEventListener('pagehide',()=>{try{localStorage.setItem('nxbg_draft',snap())}catch(e){}});
+const b64e=s=>btoa(String.fromCharCode(...new TextEncoder().encode(s))),b64d=s=>new TextDecoder().decode(Uint8Array.from(atob(s),c=>c.charCodeAt(0)));
+function enc(){const c=cfgOf(cur);return'NXBG1:'+b64e(JSON.stringify({v:1,s:c.s,seed:c.seed,c:c.c,g:c.g,p:c.p}))}
+function dec(t){t=String(t).trim().replace(/\s+/g,'');if(!t.startsWith('NXBG1:'))throw 0;const o=JSON.parse(b64d(t.slice(6)));if(!S[o.s])throw 0;const n=fresh();n.s=o.s;n.seed=(o.seed>>>0)||7;['bg','a','w','h'].forEach(k=>{if(o.c&&okC(o.c[k]))n.c[k]=o.c[k].toLowerCase()});GP.forEach(q=>{const v=o.g&&o.g[q[0]];if(typeof v==='number'&&isFinite(v))n.g[q[0]]=clamp(v,q[2],q[3])});n.ps[o.s]=fillP(o.s,o.p);return n}
+const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),1800)};
+async function copy(){const t=enc();try{await navigator.clipboard.writeText(t);toast('Código copiado. Cole no chat.')}catch(e){const a=$('#code');a.focus();a.select();toast('Selecionei o código: copie com Ctrl+C')}}
+$('#copy').addEventListener('click',copy);$('#copy2').addEventListener('click',copy);
+$('#load').addEventListener('click',()=>{try{cur=dec($('#inp').value);sceneCtl();change(true);cardsLater();$('#msg').textContent='Código aberto.';$('#inp').value=''}catch(e){$('#msg').textContent='Esse código não é de um fundo NEXORA (começa com NXBG1:).'}});
+$('#reset').addEventListener('click',()=>{cur=fresh();sceneCtl();change(true);cardsLater();$('#msg').textContent='Voltou ao fundo inicial. Dá para desfazer.'});
+
+/* ----- meus fundos ----- */
+let favs=[];try{favs=JSON.parse(localStorage.getItem('nxbg_favs')||'[]').filter(f=>f&&f.code)}catch(e){favs=[]}
+const saveFavs=()=>{try{localStorage.setItem('nxbg_favs',JSON.stringify(favs))}catch(e){}};
+function favList(){$('#fempty').style.display=favs.length?'none':'block';$('#favs').innerHTML=favs.map((f,i)=>{let svg='';try{svg=thumb(cfgOf(dec(f.code)))}catch(e){}return`<div class="fav"><button class="card" type="button" data-i="${i}">${svg}<span>${f.n.replace(/[<>&"]/g,'')}</span></button><button class="x" type="button" data-x="${i}" aria-label="Apagar ${f.n.replace(/[<>&"]/g,'')}">×</button></div>`}).join('')}
+$('#save').addEventListener('click',()=>{const n=S[cur.s].n+' '+(favs.length+1);favs.unshift({n,code:enc()});if(favs.length>24)favs.pop();saveFavs();favList();toast('Salvo em Meus fundos')});
+$('#favs').addEventListener('click',e=>{const x=e.target.closest('[data-x]');if(x){favs.splice(+x.dataset.x,1);saveFavs();favList();return}const b=e.target.closest('.card');if(!b)return;try{cur=dec(favs[+b.dataset.i].code);sceneCtl();change(true);cardsLater()}catch(err){}});
+
+/* ----- botões da prévia ----- */
+const tog=(id,fn)=>$(id).addEventListener('click',e=>{const b=e.currentTarget,on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',String(on));fn(on)});
+tog('#tUi',on=>pvi.classList.toggle('noui',!on));
+tog('#tMandy',on=>pvi.classList.toggle('nomandy',!on));
+tog('#tMov',on=>{mov=on;pvi.classList.toggle('paused',!on)});
+tog('#tCmp',on=>{cmp=on;pvi.classList.toggle('cmp',on)});
+$('#tFull').addEventListener('click',async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await pv.requestFullscreen()}catch(e){toast('Tela cheia não está disponível aqui')}});
+document.addEventListener('fullscreenchange',()=>setTimeout(fit,50));
+
+/* ----- início ----- */
+try{const d=localStorage.getItem('nxbg_draft');if(d){const o=JSON.parse(d);if(S[o.s]&&o.c&&o.g){cur=Object.assign(fresh(),o);cur.g=Object.assign({...GDEF},o.g);cur.ps=o.ps||{}}}}catch(e){cur=fresh()}
+sceneCtl();cards();favList();draw();commit();fit();
+}
+</script>
+</body>
+</html>
