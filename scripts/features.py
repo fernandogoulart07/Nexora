@@ -7,7 +7,7 @@ e publicar (commit + push no main; a Cloudflare publica sozinha).
 
 Desligada, a parte some do site e ele volta a ser como era antes dela (o menu volta a mostrar LOCKED, os botões voltam ao
 que eram). As outras continuam funcionando sozinhas, com estas exceções:
-  - 'sintonizador' só existe com a 'radio_fm' ligada.
+  - 'sintonizador' e 'perguntas_radio' só existem com a 'radio_fm' ligada.
   - Sem o 'trade', a página do FOMO e a Mandy não mostram TRADE (a Mandy também não explica como negociar).
 
 Checkpoints (branches no GitHub): checkpoint-antes-tudo-2026-12-12 = o site de 03/12, antes de todas estas novidades;
@@ -25,9 +25,10 @@ FEATURES = {
     'fomo': True,             # Fase D8: página "Mandy no FOMO" (menu 04, #fomo)
     'radio_fm': True,         # Fase D9: NEXORA FM, o estúdio da rádio com a Mandy locutora (menu de estações, #fm)
     'sintonizador': True,     # Fase D9: na NEXORA FM, frequências, botão giratório, chiado e mistura
+    'perguntas_radio': True,  # Fase D9: na NEXORA FM, botão PERGUNTAR com perguntas prontas e respostas gravadas
 }
 
-NEEDS = {'sintonizador': 'radio_fm'}
+NEEDS = {'sintonizador': 'radio_fm', 'perguntas_radio': 'radio_fm'}
 
 _OFF = {x.strip() for x in os.environ.get('NEXORA_OFF', '').split(',') if x.strip()}
 assert _OFF <= set(FEATURES), f'NEXORA_OFF com chave desconhecida: {_OFF - set(FEATURES)}'

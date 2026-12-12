@@ -252,6 +252,31 @@ html.fm-on,.fm-on body{overflow:hidden}
  #nxfm .nx .lb2{font-size:16px;padding:5px 6px}
  #nxfm .dl{padding:10px 0 max(16px,env(safe-area-inset-bottom))}#nxfm .dh{padding:0 14px}#nxfm .tr{min-width:1180px;margin:0 20px}
 }
+/* PERGUNTAR: chip, painel de perguntas e a pergunta do ouvinte acima da resposta */
+#nxfm .ch button.ak{border-color:color-mix(in srgb,var(--b) 70%,transparent);color:var(--b)}#nxfm .ch button.ak.on{background:var(--b);color:var(--bg)}
+#nxfm .akp{position:absolute;left:50%;transform:translateX(-50%);bottom:180px;width:min(100%,780px);box-sizing:border-box;overflow:auto;overscroll-behavior:contain;z-index:6;padding:14px 18px 16px;border-radius:12px;background:rgba(5,8,18,.94);border:1px solid color-mix(in srgb,var(--a) 45%,transparent);box-shadow:0 18px 50px rgba(0,0,0,.6),0 0 30px color-mix(in srgb,var(--a) 16%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);animation:nxfmak .18s ease-out}
+#nxfm .akp[hidden]{display:none}
+#nxfm .akf{display:block;position:sticky;bottom:-16px;height:48px;margin:-48px -18px -16px;pointer-events:none;background:linear-gradient(rgba(5,8,18,0),rgba(5,8,18,.97) 72%);opacity:0;transition:opacity .2s}
+#nxfm .akp.more .akf{opacity:1}
+#nxfm .akf::after{content:"\25BE";position:absolute;left:50%;bottom:8px;transform:translateX(-50%);color:var(--a);font-size:13px;line-height:1}
+@keyframes nxfmak{from{opacity:0;transform:translate(-50%,8px)}}
+#nxfm .akh{display:flex;align-items:center;justify-content:space-between;gap:12px;font:400 11px/1.3 var(--f2);letter-spacing:.22em;color:var(--dim);margin-bottom:12px}
+#nxfm .akh b{color:#fff;font-weight:400}
+#nxfm .akx{flex:none;width:30px;height:30px;border-radius:50%;background:none;border:1px solid rgba(255,255,255,.2);color:#d6dcf0;font-size:12px}
+#nxfm .akx:hover,#nxfm .akx:focus-visible{border-color:var(--a);color:#fff;outline:none}
+#nxfm .akg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 18px}
+#nxfm .akg small{display:block;font:400 10px/1 var(--f2);letter-spacing:.24em;color:var(--a);margin:2px 0 8px}
+#nxfm .akg button{display:block;width:100%;text-align:left;box-sizing:border-box;margin-bottom:6px;padding:9px 12px 8px;border-radius:8px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.09);color:#eaf0ff;font-weight:300;font-size:14.5px;line-height:1.25;transition:background .15s,border-color .15s}
+#nxfm .akg button:hover,#nxfm .akg button:focus-visible{background:color-mix(in srgb,var(--a) 20%,rgba(6,9,20,.85));border-color:var(--a);outline:none}
+#nxfm .lt .qq{display:none;align-items:baseline;gap:10px;margin-top:9px;color:#cfd7ef;font-size:15px;font-weight:300}
+#nxfm .lt.ask .qq{display:flex}
+#nxfm .lt .qq small{flex:none;font:400 10px/1 var(--f2);letter-spacing:.22em;color:var(--b)}
+#nxfm .lt .qq span{font-style:italic;opacity:.9}
+@media (max-width:860px),(orientation:portrait) and (max-width:1180px){
+ #nxfm .akp{width:calc(100% - 8px);padding:12px 12px 14px}#nxfm .akf{bottom:-14px;margin:-48px -12px -14px}#nxfm .akg{grid-template-columns:1fr;gap:6px}#nxfm .akg button{font-size:14px;padding:9px 11px 8px}
+ #nxfm .lt .qq{font-size:13px;margin-top:6px}
+}
+@media (prefers-reduced-motion:reduce){#nxfm .akp{animation:none}}
 @media (prefers-reduced-motion:reduce){#nxfm .bgc i,#nxfm .disc,#nxfm .mp,#nxfm.tune .st,#nxfm.tune .np .nm{animation:none!important}}
 .lite #nxfm .bgc i{animation:none}
 '''
@@ -319,6 +344,8 @@ def write_pack(pack):
 def build_pack():
     man = json.load(open(os.path.join(ROOT, 'data', 'voice_lines.json')))
     loops = json.load(open(os.path.join(ROOT, 'data', 'fm_loops.json')))
+    import features
+    qa_on = features.on('perguntas_radio')
     L = {}
     for li, lang in enumerate(('en', 'pt')):
         files = man.get(lang, {}).get('fm', {})
@@ -328,7 +355,12 @@ def build_pack():
         L[lang] = {'st': {k: {kind: item(p) for kind, p in LN.ST[k].items()} for k in LN.KEYS}}
         for g, arr in LN.GEN.items():
             L[lang][g] = [item(p) for p in arr]
+        if qa_on:   # PERGUNTAR: respostas, texto das perguntas e grupos do painel
+            L[lang]['qa'] = {q: [item(p) for p in e['a']] for q, e in LN.QA.items() if 'a' in e}
+            L[lang]['qq'] = {q: e['q'][li] for q, e in LN.QA.items()}
+            L[lang]['qg'] = [[g, lab[li], [q for q, e in LN.QA.items() if e['g'] == g]] for g, lab in LN.QA_GROUPS]
     miss = [(lang, t[:40]) for lang in L for k in L[lang]['st'] for t, f in L[lang]['st'][k].values() if not f]
+    miss += [(lang, t[:40]) for lang in L for arr in L[lang].get('qa', {}).values() for t, f in arr if not f]
     if miss:
         print(f'radio_fm: {len(miss)} falas sem gravação (rode scripts/mandy_tts.py en|pt): {miss[:3]}')
     V = {}
@@ -343,7 +375,11 @@ def build_pack():
         if M[k] != list(pair):
             print(f'radio_fm: estação {k}: loop {pair} ainda não gerado, usando {M[k]}')
     assert list(TH) == LN.KEYS and list(MOVES) == LN.KEYS
-    return {'K': LN.KEYS, 'TH': TH, 'M': M, 'V': V, 'P': loops['poster'], 'L': L}
+    QA = {}
+    if qa_on:   # estação de cada resposta (índice em NXR.st) e o "o que ouvir depois" de cada estação
+        QA = {'QA': {q: ({'to': [LN.KEYS.index(t) for t in e['to']]} if 'to' in e else {}) for q, e in LN.QA.items()},
+              'NX': [LN.KEYS.index(LN.NEXT_TO[k]) for k in LN.KEYS]}
+    return {'K': LN.KEYS, 'TH': TH, 'M': M, 'V': V, 'P': loops['poster'], 'L': L, **QA}
 
 
 def apply(html: str) -> str:

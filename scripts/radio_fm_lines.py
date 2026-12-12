@@ -317,6 +317,8 @@ GEN = {
          "Esse é o único lugar da NEXORA sem números. Aproveita."),
         ("Ask me what's playing, and I'll tell you how it's made.",
          "Me pergunta o que tá tocando, que eu te conto como é feito."),
+        ("Got a question? Tap Ask and call in, just like a real radio show.",
+         "Tem uma pergunta? Toca em Perguntar e liga pro programa, igual rádio de verdade."),
     ],
     '_shuffle': [
         ("Let me pick one for you...",
@@ -327,6 +329,87 @@ GEN = {
 }
 
 
+# estação para onde o "o que ouvir depois?" (fala 'next' de cada estação) leva; a fala diz o nome dela
+NEXT_TO = {'fm': 'ambient', 'lofi': 'chillhop', 'synth': 'citypop', 'ambient': 'space', 'boombap': 'ny', 'chillhop': 'jazz',
+           'jazz': 'lofi', 'house': 'techno', 'techno': 'dnb', 'dnb': 'metal', 'trap': 'boombap', 'citypop': 'house',
+           'downtempo': 'chillhop', 'chip': 'metal', 'space': 'orch', 'metal': 'orch', 'aku': 'chillhop', 'orch': 'metal',
+           'ny': 'trap'}
+
+# Perguntas prontas do botão PERGUNTAR (a pessoa "liga" para o programa e a Mandy responde).
+# 'g' = grupo no painel; 'q' = pergunta (inglês, português); 'a' = respostas (sorteadas sem repetir a última);
+# 'to' = estação de cada resposta (depois de falar, a Mandy sintoniza nela; a resposta já diz o nome, então não há anúncio).
+# 'when' e 'next' usam as falas da estação que está tocando (ST[...]['when'] / ['next']).
+QA = {
+    'when': {'g': 'st', 'q': ("When should I listen to this?", "Quando ouvir essa?")},
+    'next': {'g': 'st', 'q': ("What should I play next?", "O que ouvir depois?")},
+    'fav': {'g': 'rec', 'q': ("What's your favorite station?", "Qual é a sua estação favorita?"), 'to': ['house', 'citypop', 'lofi'], 'a': [
+        ("Deep House, no doubt. Hold on, I'll tune it in for you.", "Deep House, sem dúvida. Espera que eu sintonizo pra você."),
+        ("Today? City Pop. Let me find it on the dial.", "Hoje? City Pop. Deixa eu achar no dial."),
+        ("Lo-fi Beats. It's where I go to think. Tuning in.", "Lo-fi Beats. É pra onde eu vou quando quero pensar. Sintonizando.")]},
+    'focus': {'g': 'rec', 'q': ("Something to focus", "Algo pra focar"), 'to': ['lofi', 'downtempo', 'techno'], 'a': [
+        ("For focus, Lo-fi Beats. Soft drums, no surprises. Here it comes.", "Pra focar, Lo-fi Beats. Bateria macia e nenhuma surpresa. Lá vai."),
+        ("Try Downtempo. Slow, deep and steady, perfect for long tasks. Tuning in.", "Experimenta o Downtempo. Lento, grave e constante, perfeito pra tarefa longa. Sintonizando."),
+        ("If you focus better with energy, Techno. It repeats so your brain can lock in.", "Se você foca melhor com energia, Techno. Ele repete pra sua cabeça travar no ritmo.")]},
+    'energy': {'g': 'rec', 'q': ("Something with energy!", "Algo com energia!"), 'to': ['dnb', 'metal', 'house'], 'a': [
+        ("Drum and Bass. Fast drums, huge bass. Hold on tight.", "Drum and bass. Bateria rápida, grave enorme. Segura firme."),
+        ("You asked for it. Metal, coming up!", "Você pediu. Metal, lá vai!"),
+        ("Deep House. Energy with a smile. Let's go.", "Deep House. Energia com sorriso. Bora.")]},
+    'relax': {'g': 'rec', 'q': ("Something to relax", "Algo pra relaxar"), 'to': ['ambient', 'space', 'jazz'], 'a': [
+        ("Deep Ambient. Long chords, no drums. Breathe with me.", "Deep Ambient. Acordes longos, sem bateria. Respira comigo."),
+        ("Let's leave the planet for a bit. Space Drift.", "Vamos sair do planeta um pouquinho. Space Drift."),
+        ("Jazz Lounge. Low lights, slow bass, nothing to worry about.", "Jazz Lounge. Luz baixa, baixo lento e nada pra se preocupar.")]},
+    'how': {'g': 'radio', 'q': ("How does the radio work?", "Como funciona o rádio?"), 'a': [
+        ("Just like a real radio. The arrows jump to the next station. Turn the knob to tune by hand: between stations you hear static, and near one the music fades in.",
+         "Igual a um rádio de verdade. As setinhas pulam pra próxima estação. Gira o botão pra sintonizar na mão: entre as estações tem chiado, e chegando perto a música vai aparecendo."),
+        ("Every station has its own frequency, from eighty-eight point one to one hundred seven point nine. Star your favorites and the arrows only stop on them.",
+         "Cada estação tem a sua frequência, de oitenta e oito ponto um até cento e sete ponto nove. Marca as favoritas com estrela e as setinhas só param nelas.")]},
+    'static': {'g': 'radio', 'q': ("Why is there static?", "Por que tem chiado?"), 'a': [
+        ("That's the space between stations. Nothing is on air there, so you only hear noise. Get close to a station and the music comes through.",
+         "Isso é o espaço entre as estações. Ali não tem nada no ar, então só sobra o ruído. Chega perto de uma estação que a música aparece."),
+        ("Old radios hiss when they're lost. I kept it on purpose. It makes finding the music feel better.",
+         "Rádio antigo chia quando tá perdido. Eu deixei de propósito. Assim achar a música fica mais gostoso.")]},
+    'who': {'g': 'radio', 'q': ("Who makes the music?", "Quem faz as músicas?"), 'a': [
+        ("Your browser does, live. Every station is a little program that plays each note in real time. Nothing here is a recording.",
+         "O seu navegador, ao vivo. Cada estação é um programinha que toca cada nota na hora. Nada aqui é gravação."),
+        ("All nineteen stations were composed from scratch for NEXORA. Original music, made with code.",
+         "As dezenove estações foram compostas do zero pra NEXORA. Música original, feita com código.")]},
+    'you': {'g': 'talk', 'q': ("Who are you?", "Quem é você?"), 'a': [
+        ("I'm Mandy. By day I read wallets and tokens on NEXORA. In here, I'm your radio host.",
+         "Eu sou a Mandy. De dia eu leio carteiras e tokens na NEXORA. Aqui dentro, eu sou a sua locutora."),
+        ("Mandy, live on NEXORA FM. Part analyst, part DJ, full time music fan.",
+         "A Mandy, ao vivo na NEXORA FM. Um pouco analista, um pouco DJ e fã de música em tempo integral.")]},
+    'hi': {'g': 'talk', 'q': ("How are you?", "Tudo bem?"), 'a': [
+        ("I'm great. Music on, no charts, good company. What else could I want?", "Tô ótima. Música tocando, nenhum gráfico e boa companhia. Quer mais o quê?"),
+        ("Better now that you're here. Want a song for your mood? Just ask.", "Melhor agora que você chegou. Quer uma música pro seu humor? É só pedir."),
+        ("Good! A little sleepy, so maybe play something with energy.", "Tudo! Tô meio com sono, então bota algo com energia aí.")]},
+    'fact': {'g': 'talk', 'q': ("Tell me a music fact", "Me conta uma curiosidade"), 'a': [
+        ("The Roland TR-808 drum machine came out in nineteen eighty and sold badly. Years later, its deep kick became the heartbeat of hip hop and trap.",
+         "A bateria eletrônica Roland TR-808 saiu em mil novecentos e oitenta e vendeu mal. Anos depois, o bumbo grave dela virou o coração do hip hop e do trap."),
+        ("House music got its name from the Warehouse, a club in Chicago where Frankie Knuckles was the DJ.",
+         "A house music ganhou esse nome por causa do Warehouse, um clube de Chicago onde o Frankie Knuckles era o DJ."),
+        ("Techno was born in Detroit in the eighties. Three high school friends built it from funk and synthesizers.",
+         "O techno nasceu em Detroit nos anos oitenta. Três amigos de escola criaram o som misturando funk e sintetizador."),
+        ("Lo-fi means low fidelity. The crackle and the hiss used to be flaws. Now people add them on purpose.",
+         "Lo-fi quer dizer baixa fidelidade. O chiado e os estalos eram defeitos. Hoje o pessoal coloca de propósito."),
+        ("Drum and bass grew out of jungle, in the UK, in the early nineties. A few seconds of drums from a nineteen sixty-nine song, the Amen break, are all over it.",
+         "O drum and bass nasceu do jungle, no Reino Unido, no começo dos anos noventa. Uns segundos de bateria de uma música de mil novecentos e sessenta e nove, o Amen break, estão por toda parte nele."),
+        ("A walking bass in jazz plays one note on every beat, like footsteps. That's where the name comes from.",
+         "O baixo caminhante do jazz toca uma nota em cada tempo, como passos. Daí vem o nome.")]},
+    'req': {'g': 'talk', 'q': ("Can I request a song?", "Posso pedir uma música?"), 'a': [
+        ("Requests are open! As long as it's one of my nineteen stations. Try shuffle and let fate decide.",
+         "Pedidos abertos! Desde que seja uma das minhas dezenove estações. Tenta o aleatório e deixa o destino escolher."),
+        ("I don't take song requests yet, but I take station requests. Tap any name on the dial.",
+         "Ainda não aceito pedido de música, mas aceito pedido de estação. Toca em qualquer nome do dial.")]},
+    'sing': {'g': 'talk', 'q': ("Sing something!", "Canta alguma coisa!"), 'a': [
+        ("Me? Singing? I'm a radio host. I just talk over the intro, like this... and here comes the beat!",
+         "Eu? Cantar? Eu sou locutora. Só falo por cima da introdução, assim... e lá vem a batida!"),
+        ("La la la... okay, that's enough. The stations sing much better than me.",
+         "Lá lá lá... tá, chega. As estações cantam muito melhor que eu.")]},
+}
+QA_GROUPS = [('st', ("THIS STATION", "ESTA ESTAÇÃO")), ('rec', ("PICK FOR ME", "ME INDICA")),
+             ('radio', ("THE RADIO", "O RÁDIO")), ('talk', ("CHAT", "PAPO"))]
+
+
 def pairs():
     """Todas as falas como (en, pt)."""
     out = []
@@ -334,6 +417,8 @@ def pairs():
         out += list(ST[k].values())
     for v in GEN.values():
         out += v
+    for e in QA.values():
+        out += e.get('a', [])
     return out
 
 
@@ -343,3 +428,6 @@ def texts(lang):
 
 
 assert set(KEYS) == set(ST) and all(len(ST[k]) == 6 for k in KEYS)
+assert set(NEXT_TO) == set(KEYS) and all(NEXT_TO[k] != k and NEXT_TO[k] in ST for k in KEYS)
+assert all(len(e['to']) == len(e['a']) and all(t in ST for t in e['to']) for e in QA.values() if 'to' in e)
+assert {e['g'] for e in QA.values()} == {g for g, _ in QA_GROUPS}

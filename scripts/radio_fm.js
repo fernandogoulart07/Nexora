@@ -8,12 +8,14 @@ const NXFMT = {
     np: "NOW PLAYING", bar: "BAR", what: "WHAT IS IT?", like: "DO YOU LIKE IT?", dance: "DANCE!", shuf: "SHUFFLE", next: "UP NEXT",
     arrows: "ON THE ARROWS", all: "ALL STATIONS", sess: "SESSION", lis: "LISTENING", played: "STATIONS PLAYED", chat: "MANDY: CHATTY",
     quiet: "MANDY: QUIET", live: "LIVE", dm: "DANCE MODE", hud1: "LOADING MODULE", hud2: "LIVE WITH MANDY", menu: "NEXORA FM", menu2: "LIVE WITH MANDY",
-    fav: "Favorite", prev: "Previous station", nx: "Next station", close: "Back to NEXORA", orig: "ORIGINAL", wm: "Mandy talks less: only the station names"},
+    fav: "Favorite", prev: "Previous station", nx: "Next station", close: "Back to NEXORA", orig: "ORIGINAL", wm: "Mandy talks less: only the station names",
+    ask: "ASK ▾", askT: "CALL IN · ASK MANDY", caller: "LISTENER", askX: "Close questions"},
   pt: {back: "‹ NEXORA", tag: "AO VIVO COM A MANDY · 19 ESTAÇÕES ORIGINAIS", von: "VOZ LIGADA", voff: "VOZ DESLIGADA", air: "NO AR", auto: "AUTO DJ",
     np: "TOCANDO AGORA", bar: "COMPASSO", what: "O QUE É?", like: "VOCÊ GOSTA?", dance: "DANÇA!", shuf: "ALEATÓRIO", next: "A SEGUIR",
     arrows: "NAS SETINHAS", all: "TODAS AS ESTAÇÕES", sess: "SESSÃO", lis: "OUVINDO", played: "ESTAÇÕES TOCADAS", chat: "MANDY: FALANTE",
     quiet: "MANDY: QUIETA", live: "AO VIVO", dm: "MODO DANÇA", hud1: "CARREGANDO MÓDULO", hud2: "AO VIVO COM A MANDY", menu: "NEXORA FM", menu2: "AO VIVO COM A MANDY",
-    fav: "Favorita", prev: "Estação anterior", nx: "Próxima estação", close: "Voltar para a NEXORA", orig: "ORIGINAL", wm: "A Mandy fala menos: só os nomes das estações"}
+    fav: "Favorita", prev: "Estação anterior", nx: "Próxima estação", close: "Voltar para a NEXORA", orig: "ORIGINAL", wm: "A Mandy fala menos: só os nomes das estações",
+    ask: "PERGUNTAR ▾", askT: "LIGUE PRO PROGRAMA · PERGUNTE À MANDY", caller: "OUVINTE", askX: "Fechar perguntas"}
 };
 function nxfmL() { return window.NXI && NXI.lang === "pt" ? "pt" : "en" }
 function nxfmT(k) { return NXFMT[nxfmL()][k] || NXFMT.en[k] || k }
@@ -82,7 +84,7 @@ function nxfmClose() {
   nxfmHud(1, "NEXORA");
   setTimeout(() => {
     F.on = !1; clearTimeout(F.tA); clearTimeout(F.tB); clearTimeout(F.tI); clearTimeout(F.stT); cancelAnimationFrame(F.raf);
-    NXFMD.el.classList.remove("in", "dance", "tune");
+    NXFMD.el.classList.remove("in", "dance", "tune"); nxfmAskShow(0);
     document.documentElement.classList.remove("fm-on");
     document.title = F.title || document.title;
     nxfmVid(0);
@@ -102,8 +104,8 @@ function nxfmMount() {
 <div class="tg"></div><span class="sp"></span><button type="button" class="vo" data-a="voice" aria-pressed="true"><i></i><span></span></button>
 <div class="air"><i></i><span></span></div><div class="ck"><b></b><small></small></div></header>
 <main class="bd"><section class="mz"><div class="halo"></div><canvas class="mc" aria-hidden="true"></canvas><img class="mp" alt="" hidden>
-<div class="lt"><div class="hd"><span class="lv"></span><b>MANDY</b><span class="dm"></span><span class="mt"><i></i><i></i><i></i><i></i><i></i></span></div><div class="tx" aria-live="polite"></div></div>
-<div class="ch"><button type="button" data-a="what"></button><button type="button" data-a="like"></button><button type="button" class="d" data-a="dance"></button><button type="button" data-a="shuf"></button></div></section>
+<div class="lt"><div class="hd"><span class="lv"></span><b>MANDY</b><span class="dm"></span><span class="mt"><i></i><i></i><i></i><i></i><i></i></span></div><div class="qq"><small></small><span></span></div><div class="tx" aria-live="polite"></div></div>
+<div class="ch"><button type="button" data-a="what"></button><button type="button" data-a="like"></button><button type="button" class="d" data-a="dance"></button><button type="button" data-a="shuf"></button><button type="button" class="ak" data-a="ask" aria-haspopup="dialog" aria-expanded="false"></button></div><div class="akp" role="dialog" hidden><div class="akh"><b></b><button type="button" class="akx" data-a="askx">✕</button></div><div class="akg"></div><i class="akf" aria-hidden="true"></i></div></section>
 <section class="rt"><div class="pn np"><div class="ph"><b class="h1"></b><span class="br"></span></div><div class="nm"></div><div class="set"></div><div class="pl"></div>
 <div class="ctl"><button type="button" data-a="prev">‹</button><button type="button" class="fv" data-a="fav">☆</button><button type="button" data-a="next">›</button></div>
 <div class="disc"><i></i></div><div class="pg"><span class="t0"></span><span class="bar"><i></i></span><span class="t1"></span></div></div>
@@ -119,7 +121,9 @@ function nxfmMount() {
     b.style.left = (3.5 + k * 93 / (NXR.st.length - 1)) + "%"; b.innerHTML = "<span></span><em></em>"; tr.appendChild(b);
   });
   el.addEventListener("click", e => {
+    if (nxfmAskOpen() && !e.target.closest(".akp,.ak")) nxfmAskShow(0);
     const b = e.target.closest("button"); if (!b) return;
+    if (b.dataset.q) { try { i("tick") } catch (x) {} return void nxfmAsk(b.dataset.q) }
     if (b.classList.contains("lb")) { try { i("tick") } catch (x) {} return void nxRSet(+b.dataset.i) }
     const a = b.dataset.a; if (!a) return;
     try { i("tick") } catch (x) {}
@@ -129,6 +133,8 @@ function nxfmMount() {
     else if (a === "what" || a === "like") nxfmSay(a, nxfmKey(NXR.i));
     else if (a === "dance") nxfmDance();
     else if (a === "shuf") nxfmShuffle();
+    else if (a === "ask") nxfmAskShow(!nxfmAskOpen());
+    else if (a === "askx") nxfmAskShow(0, 1);
     else if (a === "voice") { NXFM.voice = NXFM.voice === 0 ? 1 : 0; nxfmLS("nx_fmv", NXFM.voice); NXFM.voice === 0 && nxfmStop(); nxfmLabels() }
     else if (a === "quiet") { NXFM.quiet = NXFM.quiet ? 0 : 1; nxfmLS("nx_fmq", NXFM.quiet); nxfmLabels(); nxfmPlan() }
   });
@@ -147,7 +153,7 @@ function nxfmLabels() {
   q(".lv").textContent = "● " + T("live"); q(".dm").textContent = T("dm");
   el.querySelectorAll(".ch button").forEach(b => b.textContent = T(b.dataset.a));
   q(".wt .w1").textContent = T("lis"); q(".q").textContent = F.quiet ? T("quiet") : T("chat"); q(".q").title = T("wm"); q(".q").classList.toggle("on", !!F.quiet);
-  nxtuLabels();
+  nxtuLabels(); nxfmAskBuild();
   q('[data-a="prev"]').setAttribute("aria-label", T("prev")); q('[data-a="next"]').setAttribute("aria-label", T("nx")); q(".fv").setAttribute("aria-label", T("fav"));
 }
 function nxfmTheme(k, now) {
@@ -189,7 +195,12 @@ function nxfmSt(k) {
   nxfmTheme(k); nxfmRender(); nxfmMandy(k);
   if (same) return;
   if (F.sp && !F.sp.bye) nxfmStop();
-  clearTimeout(F.stT); F.stT = setTimeout(() => { F.on && NXR.i === k && nxfmSay("on", nxfmKey(k)) }, 650);
+  if (F.noOn != null && F.noOn !== k) F.noOn = null;
+  clearTimeout(F.stT); F.stT = setTimeout(() => {
+    if (!F.on || NXR.i !== k) return;
+    if (F.noOn === k) { F.noOn = null; (F.said[nxfmKey(k)] || (F.said[nxfmKey(k)] = {})).on = 1; return }   // a resposta já disse o nome
+    nxfmSay("on", nxfmKey(k));
+  }, 650);
   nxfmPlan();
 }
 function nxfmShuffle() {
@@ -241,12 +252,22 @@ function nxfmSay(kind, key, bye) {
   const item = kind[0] === "_" ? nxfmPick(kind) : d.L[nxfmL()].st[key] && d.L[nxfmL()].st[key][kind];
   if (!item) return;
   if (key) (F.said[key] || (F.said[key] = {}))[kind] = 1;
+  nxfmSpeak(item, {bye});
+}
+// fala um item [texto, voz]. o.q = pergunta do ouvinte (aparece acima da resposta); o.then = depois de falar (ex.: sintonizar)
+function nxfmSpeak(item, o) {
+  const F = NXFM; o = o || {};
   nxfmStop();
-  const [text, url] = item, sp = F.sp = {text, t0: performance.now(), dur: Math.max(1.6, text.length / 15), bye: !!bye, w: text.split(/\s+/)};
+  const [text, url] = item, sp = F.sp = {text, t0: performance.now(), dur: Math.max(1.6, text.length / 15), bye: !!o.bye, w: text.split(/\s+/)};
   const el = NXFMD.el, tx = el && el.querySelector(".lt .tx");
+  if (el) { const lt = el.querySelector(".lt"); clearTimeout(F.qT); lt.classList.toggle("ask", !!o.q); if (o.q) { lt.querySelector(".qq small").textContent = nxfmT("caller"); lt.querySelector(".qq span").textContent = "“" + o.q + "”" } }
   if (tx) { tx.innerHTML = sp.w.map(w => "<span>" + nxfmEsc(w) + "</span>").join(" "); sp.spans = [...tx.children] }
   el && el.classList.add("talk");
-  const end = () => { if (F.sp !== sp) return; F.sp = null; nxfmDuck(0); el && el.classList.remove("talk"); sp.spans && sp.spans.forEach(s => s.classList.add("v")) };
+  const end = () => {
+    if (F.sp !== sp) return; F.sp = null; nxfmDuck(0); el && el.classList.remove("talk"); sp.spans && sp.spans.forEach(s => s.classList.add("v"));
+    if (o.q) F.qT = setTimeout(() => el && el.querySelector(".lt").classList.remove("ask"), 7000);
+    if (o.then) setTimeout(() => F.on && o.then(), 250);
+  };
   if (F.voice === 0 || !url || !we.ctx || we.ctx.state !== "running") { sp.to = setTimeout(end, sp.dur * 1000 + 600); return }
   nxfmDuck(1);
   const play = buf => {
@@ -263,6 +284,54 @@ function nxfmSay(kind, key, bye) {
     .then(ab => new Promise((res, rej) => we.ctx.decodeAudioData(ab, res, rej)))
     .then(buf => { NXFMB.size > 40 && NXFMB.delete(NXFMB.keys().next().value); NXFMB.set(url, buf); play(buf) })
     .catch(() => { if (F.sp === sp) { sp.t0 = performance.now(); sp.to = setTimeout(end, sp.dur * 1000) } });
+}
+
+/* ---------- PERGUNTAR: perguntas prontas, como um ouvinte ligando para o programa (radio_fm_lines.py, QA) ---------- */
+function nxfmAskOpen() { const p = NXFMD.el && NXFMD.el.querySelector(".akp"); return !!(p && !p.hidden) }
+function nxfmAskBuild() {
+  const el = NXFMD.el, d = NXFMD.d; if (!el || !d) return;
+  const L = d.L[nxfmL()], chip = el.querySelector(".ak");
+  chip.hidden = !(d.QA && L.qg);
+  if (chip.hidden) return;
+  el.querySelector(".akh b").textContent = nxfmT("askT"); el.querySelector(".akx").setAttribute("aria-label", nxfmT("askX"));
+  el.querySelector(".akp").setAttribute("aria-label", nxfmT("askT"));
+  el.querySelector(".akg").innerHTML = L.qg.map(([g, lab, ids]) => `<section><small>${nxfmEsc(lab)}</small>` +
+    ids.map(id => `<button type="button" data-q="${id}">${nxfmEsc(L.qq[id])}</button>`).join("") + "</section>").join("");
+}
+// esfumado embaixo enquanto houver perguntas escondidas (o painel rola)
+function nxfmAskMore() { const p = NXFMD.el && NXFMD.el.querySelector(".akp"); p && p.classList.toggle("more", p.scrollHeight - p.scrollTop - p.clientHeight > 6) }
+function nxfmAskShow(on, focusBack) {
+  const el = NXFMD.el; if (!el) return;
+  const p = el.querySelector(".akp"), chip = el.querySelector(".ak");
+  if (on) {
+    // o painel fica acima do terço inferior, sem passar do topo da área da Mandy
+    const mr = el.querySelector(".mz").getBoundingClientRect(), lr = el.querySelector(".lt").getBoundingClientRect();
+    p.style.bottom = Math.round(mr.bottom - lr.top + 10) + "px"; p.style.maxHeight = Math.max(170, Math.round(lr.top - mr.top - 14)) + "px";
+    p.hidden = false; chip.setAttribute("aria-expanded", "true"); chip.classList.add("on");
+    p.scrollTop = 0; p.onscroll = nxfmAskMore; nxfmAskMore();
+    const f = p.querySelector("[data-q]"); f && f.focus({preventScroll: true});
+  } else if (!p.hidden) {
+    p.hidden = true; chip.setAttribute("aria-expanded", "false"); chip.classList.remove("on");
+    focusBack && chip.focus({preventScroll: true});
+  }
+}
+function nxfmAsk(id) {
+  const F = NXFM, d = NXFMD.d; if (!d || !d.QA || !d.QA[id]) return;
+  const L = d.L[nxfmL()], meta = d.QA[id], k = NXR.i;
+  nxfmAskShow(0);
+  let item, to = -1;
+  if (id === "when" || id === "next") { item = L.st[nxfmKey(k)][id]; if (id === "next") to = d.NX[k] }
+  else {
+    const all = L.qa[id].map((x, j) => j);
+    let c = all.filter(j => !meta.to || meta.to[j] !== k);              // não indica a estação que já está tocando
+    const prev = (F.lastQ || (F.lastQ = {}))[id];
+    if (c.length > 1) c = c.filter(j => j !== prev);
+    if (!c.length) c = all;
+    const j = c[Math.random() * c.length | 0]; F.lastQ[id] = j;
+    item = L.qa[id][j]; if (meta.to) to = meta.to[j];
+  }
+  if (!item) return;
+  nxfmSpeak(item, {q: L.qq[id], then: to >= 0 && to !== NXR.i ? () => { NXFM.noOn = to; nxRSet(to) } : null});
 }
 
 /* ---------- Mandy dançando: loops em alfa empilhado (cor em cima, transparência embaixo) desenhados em WebGL ---------- */
@@ -425,7 +494,7 @@ function nxfmViz(now) {
   addEventListener("keydown", e => {
     if (!NXFM.on) return;
     const a = document.activeElement; if (a && /INPUT|TEXTAREA/.test(a.tagName)) return;
-    if (e.key === "Escape") { e.preventDefault(); e.stopImmediatePropagation(); nxfmClose() }
+    if (e.key === "Escape") { e.preventDefault(); e.stopImmediatePropagation(); nxfmAskOpen() ? nxfmAskShow(0, 1) : nxfmClose() }
     else if (e.key === "ArrowRight" || e.key === "ArrowLeft") { e.preventDefault(); e.stopImmediatePropagation(); nxtuStep(e.key === "ArrowRight" ? 1 : -1) || nxRadio(e.key === "ArrowRight" ? 1 : -1) }
   }, !0);
   document.addEventListener("click", e => { if (e.target.closest(".nxrm-fm")) { e.stopPropagation(); nxfmOpen() } }, !0);

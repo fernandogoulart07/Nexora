@@ -290,6 +290,31 @@ html.fm-on,.fm-on body{overflow:hidden}
  #nxfm .nx .lb2{font-size:16px;padding:5px 6px}
  #nxfm .dl{padding:10px 0 max(16px,env(safe-area-inset-bottom))}#nxfm .dh{padding:0 14px}#nxfm .tr{min-width:1180px;margin:0 20px}
 }
+/* PERGUNTAR: chip, painel de perguntas e a pergunta do ouvinte acima da resposta */
+#nxfm .ch button.ak{border-color:color-mix(in srgb,var(--b) 70%,transparent);color:var(--b)}#nxfm .ch button.ak.on{background:var(--b);color:var(--bg)}
+#nxfm .akp{position:absolute;left:50%;transform:translateX(-50%);bottom:180px;width:min(100%,780px);box-sizing:border-box;overflow:auto;overscroll-behavior:contain;z-index:6;padding:14px 18px 16px;border-radius:12px;background:rgba(5,8,18,.94);border:1px solid color-mix(in srgb,var(--a) 45%,transparent);box-shadow:0 18px 50px rgba(0,0,0,.6),0 0 30px color-mix(in srgb,var(--a) 16%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);animation:nxfmak .18s ease-out}
+#nxfm .akp[hidden]{display:none}
+#nxfm .akf{display:block;position:sticky;bottom:-16px;height:48px;margin:-48px -18px -16px;pointer-events:none;background:linear-gradient(rgba(5,8,18,0),rgba(5,8,18,.97) 72%);opacity:0;transition:opacity .2s}
+#nxfm .akp.more .akf{opacity:1}
+#nxfm .akf::after{content:"\25BE";position:absolute;left:50%;bottom:8px;transform:translateX(-50%);color:var(--a);font-size:13px;line-height:1}
+@keyframes nxfmak{from{opacity:0;transform:translate(-50%,8px)}}
+#nxfm .akh{display:flex;align-items:center;justify-content:space-between;gap:12px;font:400 11px/1.3 var(--f2);letter-spacing:.22em;color:var(--dim);margin-bottom:12px}
+#nxfm .akh b{color:#fff;font-weight:400}
+#nxfm .akx{flex:none;width:30px;height:30px;border-radius:50%;background:none;border:1px solid rgba(255,255,255,.2);color:#d6dcf0;font-size:12px}
+#nxfm .akx:hover,#nxfm .akx:focus-visible{border-color:var(--a);color:#fff;outline:none}
+#nxfm .akg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 18px}
+#nxfm .akg small{display:block;font:400 10px/1 var(--f2);letter-spacing:.24em;color:var(--a);margin:2px 0 8px}
+#nxfm .akg button{display:block;width:100%;text-align:left;box-sizing:border-box;margin-bottom:6px;padding:9px 12px 8px;border-radius:8px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.09);color:#eaf0ff;font-weight:300;font-size:14.5px;line-height:1.25;transition:background .15s,border-color .15s}
+#nxfm .akg button:hover,#nxfm .akg button:focus-visible{background:color-mix(in srgb,var(--a) 20%,rgba(6,9,20,.85));border-color:var(--a);outline:none}
+#nxfm .lt .qq{display:none;align-items:baseline;gap:10px;margin-top:9px;color:#cfd7ef;font-size:15px;font-weight:300}
+#nxfm .lt.ask .qq{display:flex}
+#nxfm .lt .qq small{flex:none;font:400 10px/1 var(--f2);letter-spacing:.22em;color:var(--b)}
+#nxfm .lt .qq span{font-style:italic;opacity:.9}
+@media (max-width:860px),(orientation:portrait) and (max-width:1180px){
+ #nxfm .akp{width:calc(100% - 8px);padding:12px 12px 14px}#nxfm .akf{bottom:-14px;margin:-48px -12px -14px}#nxfm .akg{grid-template-columns:1fr;gap:6px}#nxfm .akg button{font-size:14px;padding:9px 11px 8px}
+ #nxfm .lt .qq{font-size:13px;margin-top:6px}
+}
+@media (prefers-reduced-motion:reduce){#nxfm .akp{animation:none}}
 @media (prefers-reduced-motion:reduce){#nxfm .bgc i,#nxfm .disc,#nxfm .mp,#nxfm.tune .st,#nxfm.tune .np .nm{animation:none!important}}
 .lite #nxfm .bgc i{animation:none}
 
@@ -944,18 +969,20 @@ c.restore();
 }
 }
 /*nx-trade*/const NXTB=[{"id":"alt","n":"ALTCOINIST","u":"https://t.me/altcoinist_ai","c":["base","ethereum","eth","solana","monad","hyperevm","elysium","robinhood","ink","arc"]},{"id":"bb","n":"BASEDBOT","u":null,"c":null}],NXNET={"elysium":"ELYSIUM","robinhood":"ROBINHOOD","base":"BASE","eth":"ETHEREUM","ethereum":"ETHEREUM"};function nxCopy(t){const f=()=>{const a=document.createElement("textarea");a.value=t;a.setAttribute("readonly","");a.style.cssText="position:fixed;top:0;opacity:0";document.body.appendChild(a);a.select();try{document.execCommand("copy")}catch(e){}a.remove()};try{if(navigator.clipboard&&window.isSecureContext)return void navigator.clipboard.writeText(t).catch(f)}catch(e){}f()}function nxToast(m){let t=document.getElementById("nxtoast");if(!t){t=document.createElement("div");t.id="nxtoast";t.setAttribute("role","status");document.body.appendChild(t)}t.textContent=m;t.classList.add("on");clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove("on"),2600)}function nxOvl(){if(NXFM.on)return!0;const a=document.getElementById("nxtr"),b=document.getElementById("nxfo");return!!(a&&a.classList.contains("on")||b&&b.classList.contains("on"))}function nxTrX(){const p=document.getElementById("nxtr");if(p&&p.classList.contains("on")){p.classList.remove("on");return!0}return!1}document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("button.nxtrp[data-tr]");b&&se[b.dataset.tr]&&nxTrade(b,se[b.dataset.tr])});function nxTrade(btn,t){if(!t||!t.full)return;let p=document.getElementById("nxtr");if(!p){p=document.createElement("div");p.id="nxtr";p.setAttribute("role","dialog");p.setAttribute("aria-label","Trade");document.body.appendChild(p);p.addEventListener("click",e=>{e.stopPropagation();if(e.target.closest(".x"))return void nxTrX();const c=e.target.closest("[data-copy]");if(c){nxCopy(p._ca);nxToast("CA COPIED");c.lastChild.textContent="COPIED ✓";return}if(e.target.closest("a.bot")){nxCopy(p._ca);nxToast("CA COPIED · PASTE IT IN THE BOT");setTimeout(nxTrX,250)}});document.addEventListener("pointerdown",e=>{p.classList.contains("on")&&!p.contains(e.target)&&!e.target.closest("[data-tr]")&&nxTrX()},!0);addEventListener("keydown",e=>{e.key==="Escape"&&nxTrX()&&(e.preventDefault(),e.stopImmediatePropagation(),p._b&&p._b.focus&&p._b.focus())},!0);addEventListener("resize",()=>nxTrX())}if(p.classList.contains("on")&&p._b===btn)return void nxTrX();const ch=String(t.chain||"").toLowerCase(),net=NXNET[ch]||ch.toUpperCase()||"EVM";p._ca=t.full;p._b=btn;let h=`<div class="hd"><b>TRADE</b><b class="sy">${_(t.sym)}</b><span class="ch">${_(net)}</span><button class="x" type="button" aria-label="Close">✕</button></div><button class="ca" type="button" data-copy title="${_(t.full)}"><code>${_(t.full.slice(0,8)+"…"+t.full.slice(-6))}</code><span>COPY CA</span></button>`;NXTB.forEach(b=>{const ok=b.u&&(!b.c||b.c.includes(ch));h+=ok?`<a class="bot" href="${_(b.u)}" target="_blank" rel="noopener noreferrer"><i class="lg ${b.id}">${b.n[0]}</i><span><b>${b.n}</b><em>TELEGRAM · COPIES THE CA</em></span><span class="ar">↗</span></a>`:`<div class="bot off" aria-disabled="true"><i class="lg ${b.id}">${b.n[0]}</i><span><b>${b.n}</b><em>${b.u?"NOT ON THIS NETWORK":"LINK COMING SOON"}</em></span></div>`});h+=`<p class="ft">Opens the bot in Telegram and copies the contract. Paste it in the chat to trade. DYOR, not financial advice.</p>`;p.innerHTML=h;const r=btn.getBoundingClientRect(),W=Math.min(300,innerWidth-16);p.style.left=Math.min(Math.max(8,r.left),innerWidth-W-8)+"px";p.style.top=r.bottom+8+"px";p.classList.add("on");const q=p.getBoundingClientRect();q.bottom>innerHeight-8&&(p.style.top=Math.max(8,r.top-q.height-8)+"px");const f=p.querySelector("a.bot");f&&f.focus({preventScroll:!0})}/*nx-fomo*/const NXFO={"u":null,"h":null,"img":"assets/mandy-s.9806a7ce.webp","qr":""};let NXfoB=null;function nxFoX(){const p=document.getElementById("nxfo");if(!p||!p.classList.contains("on"))return!1;p.classList.remove("on");p.setAttribute("aria-hidden","true");location.hash==="#fomo"&&history.replaceState(null,"",location.pathname+location.search);NXfoB&&NXfoB.focus&&NXfoB.focus({preventScroll:!0});return!0}function nxFomo(){const L=!!NXFO.u;NXfoB=document.activeElement;let p=document.getElementById("nxfo");if(!p){p=document.createElement("div");p.id="nxfo";p.setAttribute("role","dialog");p.setAttribute("aria-modal","true");p.setAttribute("aria-label","Mandy on FOMO");document.body.appendChild(p);p.addEventListener("click",e=>{if(e.target===p||e.target.closest(".x"))return void nxFoX();const m=e.target.closest("[data-map]");if(m){let o=!1;try{o=Ht.open;o&&Ht.hide()}catch(x){}nxFoX();setTimeout(()=>{P("t",m.dataset.map);const g=document.querySelector(".gwrap");g&&g.scrollIntoView({behavior:"smooth",block:"center"})},o?450:120);return}const t=e.target.closest("[data-tr]");t&&(e.stopPropagation(),nxTrade(t,se[t.dataset.tr]))});addEventListener("keydown",e=>{if(e.key!=="Escape")return;const tr=document.getElementById("nxtr");tr&&tr.classList.contains("on")||nxFoX()&&(e.preventDefault(),e.stopImmediatePropagation())},!0)}const top=te.slice(0,3);p.innerHTML=`<div class="card"><button class="x" type="button" aria-label="Close">✕</button><div class="top"><div class="av"><img src="${NXFO.img}" alt="Mandy" width="334" height="503"></div><div class="id"><span class="kk">SIGNALS · FOMO</span><h2>MANDY ON FOMO</h2><p class="hn">${L&&NXFO.h?_(NXFO.h):"COMING SOON"}</p><p class="ds">Mandy posts NEXORA's strongest token signals on FOMO: the token, the smart wallets behind it and the score. Follow her there to catch every new call.</p><div class="cta">${L?`<a class="nxfo-b go" href="${_(NXFO.u)}" target="_blank" rel="noopener noreferrer">OPEN MANDY'S FOMO ↗</a>`:`<span class="nxfo-b off" aria-disabled="true">PROFILE COMING SOON</span>`}<a class="nxfo-b" href="https://fomo.family" target="_blank" rel="noopener noreferrer">WHAT IS FOMO? ↗</a></div></div>${L&&NXFO.qr?`<figure class="qr">${NXFO.qr}<figcaption>SCAN TO FOLLOW ON YOUR PHONE</figcaption></figure>`:""}</div><div class="sig"><h3><span>TODAY ON NEXORA</span><em>SNAPSHOT · NOT A FOMO POST</em></h3>${top.map((t,i)=>`<div class="row"><span class="rk">#${i+1}</span><b class="sy">${_(t.sym)}</b><span class="sc">${t.s.toFixed(1)}</span><span class="sg">${_(t.sig)}</span><span class="wc"><b>${t.e.length}</b> <span>${t.e.length===1?"SMART WALLET":"SMART WALLETS"}</span></span><span class="ac"><button class="nxfo-b" type="button" data-map="${t.id}">MAP ›</button>${t.full?`<button class="nxfo-b tr" type="button" data-tr="${t.id}" aria-haspopup="dialog">TRADE ▾</button>`:""}</span></div>`).join("")}</div><p class="ft">Signals are not financial advice. FOMO is a third-party app (fomo.family).</p></div>`;p.removeAttribute("aria-hidden");p.classList.add("on");const f=p.querySelector(".nxfo-b.go")||p.querySelector(".x");f&&f.focus({preventScroll:!0})}(function nxFoH(){const h=()=>{location.hash==="#fomo"&&setTimeout(nxFomo,document.readyState==="complete"?0:900)};h();addEventListener("hashchange",h)})();/*nx-radio-fm*/
-const NXFMD = {u: "assets/fm.b8ff82e0.json", d: null, el: null};
+const NXFMD = {u: "assets/fm.8f1e2fa4.json", d: null, el: null};
 const NXFMT = {
   en: {back: "‹ NEXORA", tag: "LIVE WITH MANDY · 19 ORIGINAL STATIONS", von: "VOICE ON", voff: "VOICE OFF", air: "ON AIR", auto: "AUTO DJ",
     np: "NOW PLAYING", bar: "BAR", what: "WHAT IS IT?", like: "DO YOU LIKE IT?", dance: "DANCE!", shuf: "SHUFFLE", next: "UP NEXT",
     arrows: "ON THE ARROWS", all: "ALL STATIONS", sess: "SESSION", lis: "LISTENING", played: "STATIONS PLAYED", chat: "MANDY: CHATTY",
     quiet: "MANDY: QUIET", live: "LIVE", dm: "DANCE MODE", hud1: "LOADING MODULE", hud2: "LIVE WITH MANDY", menu: "NEXORA FM", menu2: "LIVE WITH MANDY",
-    fav: "Favorite", prev: "Previous station", nx: "Next station", close: "Back to NEXORA", orig: "ORIGINAL", wm: "Mandy talks less: only the station names"},
+    fav: "Favorite", prev: "Previous station", nx: "Next station", close: "Back to NEXORA", orig: "ORIGINAL", wm: "Mandy talks less: only the station names",
+    ask: "ASK ▾", askT: "CALL IN · ASK MANDY", caller: "LISTENER", askX: "Close questions"},
   pt: {back: "‹ NEXORA", tag: "AO VIVO COM A MANDY · 19 ESTAÇÕES ORIGINAIS", von: "VOZ LIGADA", voff: "VOZ DESLIGADA", air: "NO AR", auto: "AUTO DJ",
     np: "TOCANDO AGORA", bar: "COMPASSO", what: "O QUE É?", like: "VOCÊ GOSTA?", dance: "DANÇA!", shuf: "ALEATÓRIO", next: "A SEGUIR",
     arrows: "NAS SETINHAS", all: "TODAS AS ESTAÇÕES", sess: "SESSÃO", lis: "OUVINDO", played: "ESTAÇÕES TOCADAS", chat: "MANDY: FALANTE",
     quiet: "MANDY: QUIETA", live: "AO VIVO", dm: "MODO DANÇA", hud1: "CARREGANDO MÓDULO", hud2: "AO VIVO COM A MANDY", menu: "NEXORA FM", menu2: "AO VIVO COM A MANDY",
-    fav: "Favorita", prev: "Estação anterior", nx: "Próxima estação", close: "Voltar para a NEXORA", orig: "ORIGINAL", wm: "A Mandy fala menos: só os nomes das estações"}
+    fav: "Favorita", prev: "Estação anterior", nx: "Próxima estação", close: "Voltar para a NEXORA", orig: "ORIGINAL", wm: "A Mandy fala menos: só os nomes das estações",
+    ask: "PERGUNTAR ▾", askT: "LIGUE PRO PROGRAMA · PERGUNTE À MANDY", caller: "OUVINTE", askX: "Fechar perguntas"}
 };
 function nxfmL() { return window.NXI && NXI.lang === "pt" ? "pt" : "en" }
 function nxfmT(k) { return NXFMT[nxfmL()][k] || NXFMT.en[k] || k }
@@ -1024,7 +1051,7 @@ function nxfmClose() {
   nxfmHud(1, "NEXORA");
   setTimeout(() => {
     F.on = !1; clearTimeout(F.tA); clearTimeout(F.tB); clearTimeout(F.tI); clearTimeout(F.stT); cancelAnimationFrame(F.raf);
-    NXFMD.el.classList.remove("in", "dance", "tune");
+    NXFMD.el.classList.remove("in", "dance", "tune"); nxfmAskShow(0);
     document.documentElement.classList.remove("fm-on");
     document.title = F.title || document.title;
     nxfmVid(0);
@@ -1044,8 +1071,8 @@ function nxfmMount() {
 <div class="tg"></div><span class="sp"></span><button type="button" class="vo" data-a="voice" aria-pressed="true"><i></i><span></span></button>
 <div class="air"><i></i><span></span></div><div class="ck"><b></b><small></small></div></header>
 <main class="bd"><section class="mz"><div class="halo"></div><canvas class="mc" aria-hidden="true"></canvas><img class="mp" alt="" hidden>
-<div class="lt"><div class="hd"><span class="lv"></span><b>MANDY</b><span class="dm"></span><span class="mt"><i></i><i></i><i></i><i></i><i></i></span></div><div class="tx" aria-live="polite"></div></div>
-<div class="ch"><button type="button" data-a="what"></button><button type="button" data-a="like"></button><button type="button" class="d" data-a="dance"></button><button type="button" data-a="shuf"></button></div></section>
+<div class="lt"><div class="hd"><span class="lv"></span><b>MANDY</b><span class="dm"></span><span class="mt"><i></i><i></i><i></i><i></i><i></i></span></div><div class="qq"><small></small><span></span></div><div class="tx" aria-live="polite"></div></div>
+<div class="ch"><button type="button" data-a="what"></button><button type="button" data-a="like"></button><button type="button" class="d" data-a="dance"></button><button type="button" data-a="shuf"></button><button type="button" class="ak" data-a="ask" aria-haspopup="dialog" aria-expanded="false"></button></div><div class="akp" role="dialog" hidden><div class="akh"><b></b><button type="button" class="akx" data-a="askx">✕</button></div><div class="akg"></div><i class="akf" aria-hidden="true"></i></div></section>
 <section class="rt"><div class="pn np"><div class="ph"><b class="h1"></b><span class="br"></span></div><div class="nm"></div><div class="set"></div><div class="pl"></div>
 <div class="ctl"><button type="button" data-a="prev">‹</button><button type="button" class="fv" data-a="fav">☆</button><button type="button" data-a="next">›</button></div>
 <div class="disc"><i></i></div><div class="pg"><span class="t0"></span><span class="bar"><i></i></span><span class="t1"></span></div></div>
@@ -1061,7 +1088,9 @@ function nxfmMount() {
     b.style.left = (3.5 + k * 93 / (NXR.st.length - 1)) + "%"; b.innerHTML = "<span></span><em></em>"; tr.appendChild(b);
   });
   el.addEventListener("click", e => {
+    if (nxfmAskOpen() && !e.target.closest(".akp,.ak")) nxfmAskShow(0);
     const b = e.target.closest("button"); if (!b) return;
+    if (b.dataset.q) { try { i("tick") } catch (x) {} return void nxfmAsk(b.dataset.q) }
     if (b.classList.contains("lb")) { try { i("tick") } catch (x) {} return void nxRSet(+b.dataset.i) }
     const a = b.dataset.a; if (!a) return;
     try { i("tick") } catch (x) {}
@@ -1071,6 +1100,8 @@ function nxfmMount() {
     else if (a === "what" || a === "like") nxfmSay(a, nxfmKey(NXR.i));
     else if (a === "dance") nxfmDance();
     else if (a === "shuf") nxfmShuffle();
+    else if (a === "ask") nxfmAskShow(!nxfmAskOpen());
+    else if (a === "askx") nxfmAskShow(0, 1);
     else if (a === "voice") { NXFM.voice = NXFM.voice === 0 ? 1 : 0; nxfmLS("nx_fmv", NXFM.voice); NXFM.voice === 0 && nxfmStop(); nxfmLabels() }
     else if (a === "quiet") { NXFM.quiet = NXFM.quiet ? 0 : 1; nxfmLS("nx_fmq", NXFM.quiet); nxfmLabels(); nxfmPlan() }
   });
@@ -1089,7 +1120,7 @@ function nxfmLabels() {
   q(".lv").textContent = "● " + T("live"); q(".dm").textContent = T("dm");
   el.querySelectorAll(".ch button").forEach(b => b.textContent = T(b.dataset.a));
   q(".wt .w1").textContent = T("lis"); q(".q").textContent = F.quiet ? T("quiet") : T("chat"); q(".q").title = T("wm"); q(".q").classList.toggle("on", !!F.quiet);
-  nxtuLabels();
+  nxtuLabels(); nxfmAskBuild();
   q('[data-a="prev"]').setAttribute("aria-label", T("prev")); q('[data-a="next"]').setAttribute("aria-label", T("nx")); q(".fv").setAttribute("aria-label", T("fav"));
 }
 function nxfmTheme(k, now) {
@@ -1131,7 +1162,12 @@ function nxfmSt(k) {
   nxfmTheme(k); nxfmRender(); nxfmMandy(k);
   if (same) return;
   if (F.sp && !F.sp.bye) nxfmStop();
-  clearTimeout(F.stT); F.stT = setTimeout(() => { F.on && NXR.i === k && nxfmSay("on", nxfmKey(k)) }, 650);
+  if (F.noOn != null && F.noOn !== k) F.noOn = null;
+  clearTimeout(F.stT); F.stT = setTimeout(() => {
+    if (!F.on || NXR.i !== k) return;
+    if (F.noOn === k) { F.noOn = null; (F.said[nxfmKey(k)] || (F.said[nxfmKey(k)] = {})).on = 1; return }   // a resposta já disse o nome
+    nxfmSay("on", nxfmKey(k));
+  }, 650);
   nxfmPlan();
 }
 function nxfmShuffle() {
@@ -1183,12 +1219,22 @@ function nxfmSay(kind, key, bye) {
   const item = kind[0] === "_" ? nxfmPick(kind) : d.L[nxfmL()].st[key] && d.L[nxfmL()].st[key][kind];
   if (!item) return;
   if (key) (F.said[key] || (F.said[key] = {}))[kind] = 1;
+  nxfmSpeak(item, {bye});
+}
+// fala um item [texto, voz]. o.q = pergunta do ouvinte (aparece acima da resposta); o.then = depois de falar (ex.: sintonizar)
+function nxfmSpeak(item, o) {
+  const F = NXFM; o = o || {};
   nxfmStop();
-  const [text, url] = item, sp = F.sp = {text, t0: performance.now(), dur: Math.max(1.6, text.length / 15), bye: !!bye, w: text.split(/\s+/)};
+  const [text, url] = item, sp = F.sp = {text, t0: performance.now(), dur: Math.max(1.6, text.length / 15), bye: !!o.bye, w: text.split(/\s+/)};
   const el = NXFMD.el, tx = el && el.querySelector(".lt .tx");
+  if (el) { const lt = el.querySelector(".lt"); clearTimeout(F.qT); lt.classList.toggle("ask", !!o.q); if (o.q) { lt.querySelector(".qq small").textContent = nxfmT("caller"); lt.querySelector(".qq span").textContent = "“" + o.q + "”" } }
   if (tx) { tx.innerHTML = sp.w.map(w => "<span>" + nxfmEsc(w) + "</span>").join(" "); sp.spans = [...tx.children] }
   el && el.classList.add("talk");
-  const end = () => { if (F.sp !== sp) return; F.sp = null; nxfmDuck(0); el && el.classList.remove("talk"); sp.spans && sp.spans.forEach(s => s.classList.add("v")) };
+  const end = () => {
+    if (F.sp !== sp) return; F.sp = null; nxfmDuck(0); el && el.classList.remove("talk"); sp.spans && sp.spans.forEach(s => s.classList.add("v"));
+    if (o.q) F.qT = setTimeout(() => el && el.querySelector(".lt").classList.remove("ask"), 7000);
+    if (o.then) setTimeout(() => F.on && o.then(), 250);
+  };
   if (F.voice === 0 || !url || !we.ctx || we.ctx.state !== "running") { sp.to = setTimeout(end, sp.dur * 1000 + 600); return }
   nxfmDuck(1);
   const play = buf => {
@@ -1205,6 +1251,54 @@ function nxfmSay(kind, key, bye) {
     .then(ab => new Promise((res, rej) => we.ctx.decodeAudioData(ab, res, rej)))
     .then(buf => { NXFMB.size > 40 && NXFMB.delete(NXFMB.keys().next().value); NXFMB.set(url, buf); play(buf) })
     .catch(() => { if (F.sp === sp) { sp.t0 = performance.now(); sp.to = setTimeout(end, sp.dur * 1000) } });
+}
+
+/* ---------- PERGUNTAR: perguntas prontas, como um ouvinte ligando para o programa (radio_fm_lines.py, QA) ---------- */
+function nxfmAskOpen() { const p = NXFMD.el && NXFMD.el.querySelector(".akp"); return !!(p && !p.hidden) }
+function nxfmAskBuild() {
+  const el = NXFMD.el, d = NXFMD.d; if (!el || !d) return;
+  const L = d.L[nxfmL()], chip = el.querySelector(".ak");
+  chip.hidden = !(d.QA && L.qg);
+  if (chip.hidden) return;
+  el.querySelector(".akh b").textContent = nxfmT("askT"); el.querySelector(".akx").setAttribute("aria-label", nxfmT("askX"));
+  el.querySelector(".akp").setAttribute("aria-label", nxfmT("askT"));
+  el.querySelector(".akg").innerHTML = L.qg.map(([g, lab, ids]) => `<section><small>${nxfmEsc(lab)}</small>` +
+    ids.map(id => `<button type="button" data-q="${id}">${nxfmEsc(L.qq[id])}</button>`).join("") + "</section>").join("");
+}
+// esfumado embaixo enquanto houver perguntas escondidas (o painel rola)
+function nxfmAskMore() { const p = NXFMD.el && NXFMD.el.querySelector(".akp"); p && p.classList.toggle("more", p.scrollHeight - p.scrollTop - p.clientHeight > 6) }
+function nxfmAskShow(on, focusBack) {
+  const el = NXFMD.el; if (!el) return;
+  const p = el.querySelector(".akp"), chip = el.querySelector(".ak");
+  if (on) {
+    // o painel fica acima do terço inferior, sem passar do topo da área da Mandy
+    const mr = el.querySelector(".mz").getBoundingClientRect(), lr = el.querySelector(".lt").getBoundingClientRect();
+    p.style.bottom = Math.round(mr.bottom - lr.top + 10) + "px"; p.style.maxHeight = Math.max(170, Math.round(lr.top - mr.top - 14)) + "px";
+    p.hidden = false; chip.setAttribute("aria-expanded", "true"); chip.classList.add("on");
+    p.scrollTop = 0; p.onscroll = nxfmAskMore; nxfmAskMore();
+    const f = p.querySelector("[data-q]"); f && f.focus({preventScroll: true});
+  } else if (!p.hidden) {
+    p.hidden = true; chip.setAttribute("aria-expanded", "false"); chip.classList.remove("on");
+    focusBack && chip.focus({preventScroll: true});
+  }
+}
+function nxfmAsk(id) {
+  const F = NXFM, d = NXFMD.d; if (!d || !d.QA || !d.QA[id]) return;
+  const L = d.L[nxfmL()], meta = d.QA[id], k = NXR.i;
+  nxfmAskShow(0);
+  let item, to = -1;
+  if (id === "when" || id === "next") { item = L.st[nxfmKey(k)][id]; if (id === "next") to = d.NX[k] }
+  else {
+    const all = L.qa[id].map((x, j) => j);
+    let c = all.filter(j => !meta.to || meta.to[j] !== k);              // não indica a estação que já está tocando
+    const prev = (F.lastQ || (F.lastQ = {}))[id];
+    if (c.length > 1) c = c.filter(j => j !== prev);
+    if (!c.length) c = all;
+    const j = c[Math.random() * c.length | 0]; F.lastQ[id] = j;
+    item = L.qa[id][j]; if (meta.to) to = meta.to[j];
+  }
+  if (!item) return;
+  nxfmSpeak(item, {q: L.qq[id], then: to >= 0 && to !== NXR.i ? () => { NXFM.noOn = to; nxRSet(to) } : null});
 }
 
 /* ---------- Mandy dançando: loops em alfa empilhado (cor em cima, transparência embaixo) desenhados em WebGL ---------- */
@@ -1367,7 +1461,7 @@ function nxfmViz(now) {
   addEventListener("keydown", e => {
     if (!NXFM.on) return;
     const a = document.activeElement; if (a && /INPUT|TEXTAREA/.test(a.tagName)) return;
-    if (e.key === "Escape") { e.preventDefault(); e.stopImmediatePropagation(); nxfmClose() }
+    if (e.key === "Escape") { e.preventDefault(); e.stopImmediatePropagation(); nxfmAskOpen() ? nxfmAskShow(0, 1) : nxfmClose() }
     else if (e.key === "ArrowRight" || e.key === "ArrowLeft") { e.preventDefault(); e.stopImmediatePropagation(); nxtuStep(e.key === "ArrowRight" ? 1 : -1) || nxRadio(e.key === "ArrowRight" ? 1 : -1) }
   }, !0);
   document.addEventListener("click", e => { if (e.target.closest(".nxrm-fm")) { e.stopPropagation(); nxfmOpen() } }, !0);
