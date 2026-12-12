@@ -18,7 +18,7 @@
 | Site | Raiz do repositório (`index.html`, `assets/`, `og.jpg`): v0.5.2 com **50 wallets reais da Elysium** (snapshot de 01/12/2026), os tokens que elas negociaram e os botões da Mandy. Estático, sem servidor. Os dados ficam embutidos no `index.html` (listas `ee`, `te`, `ne`), gerados por `scripts/build_site.py`. |
 | Wallets reais | `data/nexora_wallets.json`: 50 wallets da **Elysium**, sem cabala, a partir de 24.000 trades públicos (80 pools). `data/nexora_cabals.json`: 92 grupos (1.246 wallets). `data/nexora_reserve.json`: reserva para a rotação. Robinhood e Base foram coletadas mas ainda não entraram. |
 | Repositório GitHub | `fernandogoulart07/nexora`, branch `main`. A **Vercel está conectada**: cada push no `main` publica sozinho em segundos. |
-| Site público | **https://nexora-nu-ruby-30.vercel.app** (também `nexora-fernandogoulart07s-projects.vercel.app`) |
+| Site público | **Cloudflare (desde 12/12/2026):** Worker `nexora`, publicado sozinho a cada push no `main` (Workers Builds). Endereço `nexora.<subdomínio da conta>.workers.dev` (ver no painel da Cloudflare). A **Vercel está bloqueada** ("Account is blocked", erro 402 DEPLOYMENT_DISABLED) desde ~12/12: `nexora-nu-ruby-30.vercel.app` fora do ar. |
 | Próximo passo | Ligar o servidor (seção 2) para atualizar em tempo real; tokens do Top 50 por saldo atual (Fase G). |
 
 ---
@@ -28,6 +28,14 @@
 - [x] Criar o repositório **`nexora`**
 - [ ] Apagar `wojack` e `Dromedary` (Settings → Danger Zone), se ainda quiser
 - [x] Conectar o repositório na **Vercel** (feito: cada push no `main` publica sozinho)
+- [x] Conectar o repositório na **Cloudflare** (12/12/2026, Workers Builds, Worker `nexora`, ramo de produção `main`)
+  - Configuração no repositório: `wrangler.jsonc` (arquivos estáticos a partir da raiz), `.assetsignore` (o que NÃO é
+    público: CLAUDE.md, data/, scripts/, out/, api/… mesma ideia do `.vercelignore`) e `_headers` (cache igual ao `vercel.json`).
+    Ao criar pasta ou arquivo que não deve ser público na raiz, acrescentar no `.assetsignore`.
+  - Na Cloudflare não existem as funções `api/` da Vercel (`/api/mandy`, `/api/tts`): o site funciona sem elas (respostas e
+    vozes locais), como já acontecia sem as chaves.
+  - Montagens de outros branches (prévia, `wrangler versions upload`) falharam antes da 1ª publicação do `main`.
+- [ ] Ver o motivo do bloqueio da Vercel (e-mail da Vercel, Usage/Billing) ou deixar só a Cloudflare
 - [ ] Criar contas e me passar as chaves pelo formulário seguro (nunca pelo chat):
   - [ ] **Moralis** (recomendado): tokens de cada wallet com preço e liquidez, histórico de compras/vendas decodificado, Base/Ethereum + Solana. Nome da variável na Vercel: `MORALIS_API_KEY`
   - [ ] (alternativa) **Alchemy** ou **QuickNode**: RPC e webhooks das redes EVM
@@ -641,7 +649,9 @@ Pedido do dono: a Mandy vai virar animações curtas em loop (~6 s). O site já 
 
 ## 6. Como fazer atualizações
 
-- Toda mudança vira um **commit** no repositório, e a Vercel publica sozinha.
+- Toda mudança vira um **commit** no repositório. O site público sai do `main` (Cloudflare publica sozinha; a Vercel também, quando desbloqueada). O trabalho é feito no branch de desenvolvimento e só vai para o `main` com autorização do dono.
+- **12/12/2026:** o dono não via nenhuma mudança no site porque 55 commits (Fases D6 a D9 e a NEXORA CABALS multirrede) estavam
+  só no branch de desenvolvimento. Ao entregar algo pronto, perguntar com destaque se pode publicar no `main`.
 - Para mudanças, me mande o pedido no chat ou um zip novo. Eu sincronizo os arquivos (apagando os que saíram da pasta `assets/`, porque os nomes têm código de versão), faço o commit e dou push.
 - Tokens novos: mande o **CA** no chat.
 
@@ -653,6 +663,7 @@ Pedido do dono: a Mandy vai virar animações curtas em loop (~6 s). O site já 
 index.html, assets/, og.jpg, LEIA-ME.txt   → o site (servido pela Vercel)
 api/tts.js                                → voz neural da Mandy (função da Vercel; precisa de chave)
 vercel.json                               → cabeçalhos de cache (assets imutáveis por 1 ano)
+wrangler.jsonc, .assetsignore, _headers   → publicação na Cloudflare (o que é público e o cache)
 data/                                     → listas geradas pela análise (não públicas; vazia no momento)
 scripts/pipeline/                         → análise on-chain usada para achar as wallets
 scripts/build_site.py                     → injeta data/nexora_wallets.json no index.html (rótulo da rede: NEXORA_CHAIN_LABEL; relógio = hora do snapshot, `generated_at` do holdings, ou NEXORA_NOW)
