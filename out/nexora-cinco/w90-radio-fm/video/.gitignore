@@ -1,0 +1,6 @@
+# gerados pelos scripts (render_sfx.js, render_station.js, music.py, rec.js): refazer com o passo a passo do ROTEIRO.md
+audio/*.wav
+audio/takes/*.wav
+audio/st/
+audio/sfx/
+prev/
