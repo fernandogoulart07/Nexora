@@ -21,15 +21,68 @@ Links (trocar aqui quando o dono mandar os links com código de indicação):
   None = vale para todas.
 Aplicado pelo scripts/build_site.py depois do mandy_map (precisa do nxRender com nxTMopen) e antes do i18n_site.
 """
+import glob
+import hashlib
+import io
 import json
+import os
+import sys
 
 MARK = '/*nx-trade*/'
+ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
+
+# Logos dos bots (12/12/2026, pedido do dono: "coloque a logo do Alt e do BasedBot nos respectivos links; eles também devem
+# estar no terminal; tem que facilitar para o usuário ver"). Mesmas imagens e mesmo estilo dos vídeos promocionais
+# (scripts/promo/logo): quadrado preto arredondado, a do Altcoinist com 86% do tamanho. Gerar de novo (precisa do Pillow):
+#     python3 scripts/trade.py --logos
+# Grava assets/bots/<id>.<hash>.webp (96×96); o build só procura o arquivo, não precisa do Pillow.
+LOGO_SRC = {'alt': ('scripts/promo/logo/altcoinist.png', .86), 'bb': ('scripts/promo/logo/basedbot.jpg', 1.0)}
+
+
+def make_logos():
+    from PIL import Image, ImageDraw
+    os.makedirs(os.path.join(ROOT, 'assets', 'bots'), exist_ok=True)
+    S, N = 384, 96
+    for k, (src, fr) in LOGO_SRC.items():
+        im = Image.open(os.path.join(ROOT, src)).convert('RGBA')
+        side = min(im.size)
+        im = im.crop(((im.width - side) // 2, (im.height - side) // 2, (im.width + side) // 2, (im.height + side) // 2))
+        c = Image.new('RGBA', (S, S), (0, 0, 0, 255))
+        z = round(S * fr)
+        c.alpha_composite(im.resize((z, z), Image.LANCZOS), ((S - z) // 2, (S - z) // 2))
+        m = Image.new('L', (S, S), 0)
+        ImageDraw.Draw(m).rounded_rectangle((0, 0, S - 1, S - 1), radius=S // 4, fill=255)
+        c.putalpha(m)
+        c = c.resize((N, N), Image.LANCZOS)
+        b = io.BytesIO()
+        c.save(b, 'WEBP', quality=92, method=6)
+        h = hashlib.sha1(b.getvalue()).hexdigest()[:8]
+        for old in glob.glob(os.path.join(ROOT, 'assets', 'bots', k + '.*.webp')):
+            os.remove(old)
+        out = os.path.join(ROOT, 'assets', 'bots', f'{k}.{h}.webp')
+        open(out, 'wb').write(b.getvalue())
+        print('trade: logo', os.path.relpath(out, ROOT), len(b.getvalue()), 'bytes')
+
+
+def _logo(k):
+    f = glob.glob(os.path.join(ROOT, 'assets', 'bots', k + '.*.webp'))
+    if len(f) != 1:
+        raise SystemExit(f'trade: logo do bot {k!r} não encontrada em assets/bots (rode: python3 scripts/trade.py --logos)')
+    return 'assets/bots/' + os.path.basename(f[0])
+
+
+if __name__ == '__main__' and '--logos' in sys.argv:
+    make_logos()
+
 
 BOTS = [
     {'id': 'alt', 'n': 'ALTCOINIST', 'u': 'https://t.me/altcoinist_ai',
      'c': ['base', 'ethereum', 'eth', 'solana', 'monad', 'hyperevm', 'elysium', 'robinhood', 'ink', 'arc']},
     {'id': 'bb', 'n': 'BASEDBOT', 'u': None, 'c': None},
 ]
+for _b in BOTS:
+    _b['lg'] = _logo(_b['id'])
+LG = {b['id']: b['lg'] for b in BOTS}
 NETS = {'elysium': 'ELYSIUM', 'robinhood': 'ROBINHOOD', 'base': 'BASE', 'eth': 'ETHEREUM', 'ethereum': 'ETHEREUM'}
 
 CSS = (MARK +
@@ -54,8 +107,23 @@ CSS = (MARK +
        '#nxtr .bot b{display:block;font:500 15px/1.1 var(--f1);letter-spacing:.08em;color:#fff}'
        '#nxtr .bot em{display:block;font-style:normal;font-size:9px;letter-spacing:.14em;color:rgba(170,186,230,.85)}'
        '#nxtr .bot .ar{margin-left:auto;color:#ffd8ac;font-size:13px}#nxtr .bot.off{opacity:.45}'
-       '#nxtr .lg{width:24px;height:24px;border-radius:50%;flex:none;display:grid;place-items:center;font:600 12px/1 var(--f1);color:#0a0d22}'
-       '#nxtr .lg.alt{background:linear-gradient(135deg,#ffe8cc,#e9b67c)}#nxtr .lg.bb{background:linear-gradient(135deg,#c9d4ff,#4f6dff)}'
+       '#nxtr .lg{width:30px;height:30px;border-radius:8px;flex:none;display:block;box-shadow:0 0 0 1px rgba(255,255,255,.14)}'
+       # logos nos botões dos bots (terminal, painel do token) e o par de logos nos botões TRADE ▾
+       '.nxbot{display:inline-flex;align-items:center;gap:8px;text-decoration:none;cursor:pointer}'
+       '.nxbot img{width:18px;height:18px;border-radius:5px;flex:none;display:block;box-shadow:0 0 0 1px rgba(255,255,255,.14)}'
+       '.nxbot .sn{font-size:8.5px;letter-spacing:.16em;color:#ffd8ac;border:1px solid rgba(255,214,166,.4);padding:2px 5px;line-height:1}'
+       '.nxbot.off{opacity:.72}'
+       '.mt-act-b.nxbot{color:#ffe8cc;border-color:rgba(255,214,166,.55);background:rgba(255,214,166,.08);padding:5px 11px 5px 6px}'
+       '.mt-act-b.nxbot:hover,.mt-act-b.nxbot:focus-visible{background:rgba(255,214,166,.2);color:#fff}'
+       '.nxbots{margin-top:16px}.nxbots .cap{margin:0 0 8px;font-size:9.5px;letter-spacing:.22em;color:rgba(170,186,230,.85)}'
+       '.nxbots .cap b{font-weight:400;color:#ffe8cc}.nxbots .row{display:flex;flex-direction:column;gap:8px}'
+       '.nxbotp{justify-content:flex-start;padding:9px 12px 9px 9px;font:inherit;font-size:11px;letter-spacing:.14em;color:#ffe8cc;'
+       'border:1px solid rgba(255,214,166,.55);background:rgba(255,214,166,.08);border-radius:2px;transition:background .2s,color .2s}'
+       '.nxbotp:hover,.nxbotp:focus-visible{background:rgba(255,214,166,.2);color:#fff;outline:none}'
+       '.nxbotp img{width:22px;height:22px}.nxbotp .sn{margin-left:auto}'
+       '.nxtrb,.mt-act-b.tr,.nxfo-b.tr{display:inline-flex;align-items:center;gap:7px}'
+       '.nxtrb::before,.mt-act-b.tr::before,.nxfo-b.tr::before{content:"";flex:none;width:33px;height:15px;'
+       'background:url(__LGA__) 0 50%/15px 15px no-repeat,url(__LGB__) 100% 50%/15px 15px no-repeat}'
        '#nxtr .ft{margin:9px 0 0;font-size:9px;line-height:1.55;color:rgba(170,186,230,.72);letter-spacing:.05em}'
        '#nxtoast{position:fixed;left:50%;bottom:28px;z-index:201;transform:translate(-50%,10px);opacity:0;pointer-events:none;'
        'font:400 10.5px/1.4 var(--f2);letter-spacing:.14em;color:#ffe8cc;background:rgba(6,9,24,.96);'
@@ -68,11 +136,13 @@ CSS = (MARK +
        'border-color:rgba(255,214,166,.6);background:rgba(40,30,20,.78)}'
        '#nxgal .nxtrb:hover,#nxgal .nxtrb:focus-visible{background:rgba(255,214,166,.24);color:#fff}'
        '@media (max-width:640px){#nxtr{left:8px!important;right:8px;top:auto!important;bottom:8px;width:auto;max-width:none}}'
-       '@media (prefers-reduced-motion:reduce){#nxtr,#nxtoast{transition:none}}')
+       '@media (prefers-reduced-motion:reduce){#nxtr,#nxtoast{transition:none}}').replace('__LGA__', LG['alt']).replace('__LGB__', LG['bb'])
 
 JS = (MARK + 'const NXTB=' + json.dumps(BOTS, separators=(',', ':')) + ',NXNET=' + json.dumps(NETS, separators=(',', ':')) + ';' + r'''
 function nxCopy(t){const f=()=>{const a=document.createElement("textarea");a.value=t;a.setAttribute("readonly","");a.style.cssText="position:fixed;top:0;opacity:0";document.body.appendChild(a);a.select();try{document.execCommand("copy")}catch(e){}a.remove()};try{if(navigator.clipboard&&window.isSecureContext)return void navigator.clipboard.writeText(t).catch(f)}catch(e){}f()}
 function nxToast(m){let t=document.getElementById("nxtoast");if(!t){t=document.createElement("div");t.id="nxtoast";t.setAttribute("role","status");document.body.appendChild(t)}t.textContent=m;t.classList.add("on");clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove("on"),2600)}
+function nxBotH(t,c){const ch=String(t.chain||"").toLowerCase();return NXTB.map(b=>{const ok=b.u&&(!b.c||b.c.includes(ch)),i=`<img src="${_(b.lg)}" alt="" width="18" height="18">`;return ok?`<a class="${c} nxbot" data-bot="${b.id}" data-t="${t.id}" href="${_(b.u)}" target="_blank" rel="noopener noreferrer" title="TELEGRAM · COPIES THE CA">${i}<span>${b.n}</span> ↗</a>`:`<button type="button" class="${c} nxbot off" data-bot="${b.id}" data-t="${t.id}" data-tr="${t.id}" aria-haspopup="dialog">${i}<span>${b.n}</span><span class="sn">${b.u?"N/A":"SOON"}</span></button>`}).join("")}
+document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest("[data-bot]");if(!a)return;const t=se[a.dataset.t];if(!t||!t.full)return;if(a.tagName==="A"){nxCopy(t.full);nxToast("CA COPIED · PASTE IT IN THE BOT")}else{e.preventDefault();e.stopPropagation();nxTrade(a,t)}},!0);
 function nxOvl(){const a=document.getElementById("nxtr"),b=document.getElementById("nxfo");return!!(a&&a.classList.contains("on")||b&&b.classList.contains("on"))}function nxTrX(){const p=document.getElementById("nxtr");if(p&&p.classList.contains("on")){p.classList.remove("on");return!0}return!1}
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("button.nxtrp[data-tr]");b&&se[b.dataset.tr]&&nxTrade(b,se[b.dataset.tr])});function nxTrade(btn,t){if(!t||!t.full)return;let p=document.getElementById("nxtr");if(!p){p=document.createElement("div");p.id="nxtr";p.setAttribute("role","dialog");p.setAttribute("aria-label","Trade");document.body.appendChild(p);
 p.addEventListener("click",e=>{e.stopPropagation();if(e.target.closest(".x"))return void nxTrX();const c=e.target.closest("[data-copy]");if(c){nxCopy(p._ca);nxToast("CA COPIED");c.lastChild.textContent="COPIED ✓";return}if(e.target.closest("a.bot")){nxCopy(p._ca);nxToast("CA COPIED · PASTE IT IN THE BOT");setTimeout(nxTrX,250)}});
@@ -82,7 +152,7 @@ addEventListener("resize",()=>nxTrX())}
 if(p.classList.contains("on")&&p._b===btn)return void nxTrX();
 const ch=String(t.chain||"").toLowerCase(),net=NXNET[ch]||ch.toUpperCase()||"EVM";p._ca=t.full;p._b=btn;
 let h=`<div class="hd"><b>TRADE</b><b class="sy">${_(t.sym)}</b><span class="ch">${_(net)}</span><button class="x" type="button" aria-label="Close">✕</button></div><button class="ca" type="button" data-copy title="${_(t.full)}"><code>${_(t.full.slice(0,8)+"…"+t.full.slice(-6))}</code><span>COPY CA</span></button>`;
-NXTB.forEach(b=>{const ok=b.u&&(!b.c||b.c.includes(ch));h+=ok?`<a class="bot" href="${_(b.u)}" target="_blank" rel="noopener noreferrer"><i class="lg ${b.id}">${b.n[0]}</i><span><b>${b.n}</b><em>TELEGRAM · COPIES THE CA</em></span><span class="ar">↗</span></a>`:`<div class="bot off" aria-disabled="true"><i class="lg ${b.id}">${b.n[0]}</i><span><b>${b.n}</b><em>${b.u?"NOT ON THIS NETWORK":"LINK COMING SOON"}</em></span></div>`});
+NXTB.forEach(b=>{const ok=b.u&&(!b.c||b.c.includes(ch));h+=ok?`<a class="bot" href="${_(b.u)}" target="_blank" rel="noopener noreferrer"><img class="lg" src="${_(b.lg)}" alt="" width="30" height="30"><span><b>${b.n}</b><em>TELEGRAM · COPIES THE CA</em></span><span class="ar">↗</span></a>`:`<div class="bot off" aria-disabled="true"><img class="lg" src="${_(b.lg)}" alt="" width="30" height="30"><span><b>${b.n}</b><em>${b.u?"NOT ON THIS NETWORK":"LINK COMING SOON"}</em></span></div>`});
 h+=`<p class="ft">Opens the bot in Telegram and copies the contract. Paste it in the chat to trade. DYOR, not financial advice.</p>`;p.innerHTML=h;
 const r=btn.getBoundingClientRect(),W=Math.min(300,innerWidth-16);p.style.left=Math.min(Math.max(8,r.left),innerWidth-W-8)+"px";p.style.top=r.bottom+8+"px";p.classList.add("on");
 const q=p.getBoundingClientRect();q.bottom>innerHeight-8&&(p.style.top=Math.max(8,r.top-q.height-8)+"px");
@@ -107,11 +177,16 @@ def apply(html: str) -> str:
     once('if(E.open){if(t.stopImmediatePropagation(),"Escape"===t.key)', 'if(E.open&&!nxOvl()){if(t.stopImmediatePropagation(),"Escape"===t.key)')
     # página inicial, vista do token: botão "TRADE $SYM ▾" no fim do painel TOKENS INTELLIGENCE
     # (na barra do gráfico ele cobria o rótulo da bolha de baixo)
+    # 12/12/2026: no lugar do "TRADE $SYM ▾", os dois bots à vista com as logos (clicar copia o CA e abre o bot)
     once('${st("LAST SIGNIFICANT CONNECTION",t.last,0,1)}`}',
-         '${st("LAST SIGNIFICANT CONNECTION",t.last,0,1)}${t.full?`<button type="button" class="nxtrp" data-tr="${t.id}" aria-haspopup="dialog"><span>TRADE</span> ${_(t.sym)} ▾</button>`:""}`}')
+         '${st("LAST SIGNIFICANT CONNECTION",t.last,0,1)}${t.full?`<div class="nxbots"><p class="cap"><span>TRADE</span> <b>${_(t.sym)}</b></p><div class="row">${nxBotH(t,"nxbotp")}</div></div>`:""}`}')
     # respostas da Mandy sobre um token: TRADE antes do DEXSCREENER
+    # 12/12/2026: resposta sobre UM token mostra os bots à vista (logo + nome); comparação de dois tokens usa o TRADE ▾ (com as logos)
     once('t.full&&A.push({href:"https://dexscreener.com/"+(NXDS[t.chain]||t.chain||"search")+"/"+t.full,l:"DEXSCREENER ↗"})',
-         't.full&&(A.push({tr:t,l:"TRADE ▾"}),A.push({href:"https://dexscreener.com/"+(NXDS[t.chain]||t.chain||"search")+"/"+t.full,l:"DEXSCREENER ↗"}))')
+         't.full&&(c?A.push({tr:t,l:"TRADE ▾"}):A.push({bot:t}),A.push({href:"https://dexscreener.com/"+(NXDS[t.chain]||t.chain||"search")+"/"+t.full,l:"DEXSCREENER ↗"}))')
+    once('T=t=>{if(!t)return;A.push({k:"t",id:t.id,l:"OPEN "+t.sym+" MAP ›"});', 'T=(t,c)=>{if(!t)return;A.push({k:"t",id:t.id,l:"OPEN "+t.sym+" MAP ›"});')
+    once('case"cmp":T(n.a),T(n.b);break;', 'case"cmp":T(n.a,1),T(n.b,1);break;')
+    once('A.forEach(x=>{let b;if(x.href||x.ds){', 'A.forEach(x=>{let b;if(x.bot){d.insertAdjacentHTML("beforeend",nxBotH(x.bot,"mt-act-b"));return}if(x.href||x.ds){')
     # o botão das respostas abre o mapa do terminal (com o 'mapa_terminal' ligado) ou a página (desligado, nxOpen)
     for fn in ('nxTMopen', 'nxOpen'):
         o = 'else{b=document.createElement("button");b.type="button";b.addEventListener("click",()=>' + fn + '(x.k,x.id))}'
@@ -130,3 +205,4 @@ def apply(html: str) -> str:
     once('c.addEventListener("click",ev=>{const b=ev.target.closest("button");if(!b)return;ev.stopPropagation();',
          'c.addEventListener("click",ev=>{const b=ev.target.closest("button");if(!b||b.dataset.tr)return;ev.stopPropagation();')
     return html
+

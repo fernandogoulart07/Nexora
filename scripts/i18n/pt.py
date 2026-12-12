@@ -222,6 +222,7 @@ UI = {
     '@title:MANDY ON FOMO': 'MANDY NO FOMO',
     '@aria-label:Mandy on FOMO': 'Mandy no FOMO',
     '@aria-label:Trade': 'Negociar',
+    '@title:TELEGRAM · COPIES THE CA': 'TELEGRAM · COPIA O CA',
     '@aria-label:Close': 'Fechar',
     # menu de estações do rádio (scripts/radio.py)
     "RADIO STATIONS": "ESTAÇÕES DE RÁDIO",

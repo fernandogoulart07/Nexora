@@ -4,7 +4,7 @@
 > Este arquivo é o `CLAUDE.md` do repositório e é lido automaticamente no início de cada sessão.
 > Ele está no `.vercelignore` e não fica público no site.
 > O dono do projeto fala português: responda sempre em português.
-> Última atualização: 12/12/2026 (trazidos de volta o fundo PALCO, a animação Portal do idioma, a faixa com o X e a Pons + ROADMAP e um botão TRADE ao lado do DEXSCREENER, que tinham ficado no branch `mandy-video`; antes: tudo publicado de uma vez pela Cloudflare, com checkpoints e chaves para desligar cada novidade)
+> Última atualização: 12/12/2026 (publicados no main o fundo PALCO, a animação Portal do idioma, a faixa com o X e a Pons + ROADMAP, que tinham ficado no branch `mandy-video`, e as logos do Altcoinist e do BasedBot nos botões dos bots, no painel do token e no terminal da Mandy)
 >
 > **DECISÃO DO DONO (01/12/2026): BNB Chain está FORA do projeto.** Não usar BNB/BSC em nada: sem wallets, tokens, cabalas, RPCs ou análises da BNB.
 > **Foco (decisão do dono em 08/12/2026): a NEXORA é multirrede: Robinhood Chain em primeiro, depois Base e Elysium.** A Elysium não é a única rede: o filme de 58 s e o snapshot atual são só o caso da Elysium. Ethereum depois; Solana fica para depois.
@@ -443,7 +443,7 @@ podcast, explica o gênero, diz se gosta e dança.
   com `NXFM.on`, `nxOvl()` devolve verdadeiro com a FM aberta. Tudo com prefixo `nxfm`/`NXFM`. Para testes, `NXFM.dbg()`
   mostra o estado (loop, codec, fala, volume).
 
-### Fases O, P, Q, R e S: o que ficou esquecido no branch `mandy-video` (feitas de 04 a 07/12/2026; trazidas para o código atual em 12/12/2026)
+### Fases O, P, Q, R e S: o que ficou esquecido no branch `mandy-video` (feitas de 04 a 07/12/2026; no main em 12/12/2026)
 **O que aconteceu:** uma sessão trabalhou de 04 a 07/12 no branch `mandy-video` (link de teste), com a regra "main só com
 autorização". Outra sessão, de 08 a 12/12, partiu do main de 03/12 e não viu esses commits. Na publicação de 12/12 ("destrava
 tudo") só entrou o branch dessa segunda sessão, e o dono reclamou: "não alterou o background; não tem as opções do BasedBot e
@@ -472,6 +472,18 @@ repouso do busto), o nome do idioma se decodifica, gira num clarão e volta para
   `scripts/promo/` (README lá dentro).
 - No site vale o botão TRADE da Fase D8 (`scripts/trade.py`). **12/12:** o dono não achava o botão no fim do painel, então ganhou
   um "TRADE ▾" também na barra do gráfico, ao lado do DEXSCREENER ↗ (onde a Fase Q pediu).
+- **Logos dos bots (12/12/2026, pedido do dono: "coloque a logo do Alt e do BasedBot nos respectivos links; eles também devem
+  estar no terminal; tem que facilitar para o usuário ver"):**
+  - Imagens: as mesmas dos vídeos (`scripts/promo/logo`), em quadrado preto arredondado (a do Altcoinist com 86%), geradas em
+    `assets/bots/alt.<hash>.webp` e `bb.<hash>.webp` (96×96, ~2,5 KB) por `python3 scripts/trade.py --logos` (precisa do Pillow;
+    o build só procura os arquivos).
+  - **Botões dos bots à vista, com logo e nome** (`nxBotH`): no painel TOKENS INTELLIGENCE ("NEGOCIAR $SYM" + um botão embaixo do
+    outro) e nas respostas da Mandy sobre UM token, no terminal e no mapa do terminal (OPEN MAP › · ALTCOINIST ↗ · BASEDBOT EM
+    BREVE · DEXSCREENER ↗). Bot com link: tocar copia o contrato, abre o Telegram e mostra "CA COPIADO · COLE NO BOT". Bot sem
+    link (BasedBot) ou fora da rede: aparece apagado com "EM BREVE" (ou "N/A") e tocar abre o menu TRADE.
+  - Menu TRADE: as logos no lugar das letras A e B. Botões "TRADE ▾" (barra do gráfico, comparação de dois tokens na Mandy e
+    cartão do FOMO) mostram as duas logos pequenas antes do texto.
+  - O clique dos botões dos bots é tratado na captura do `document` (funciona dentro do terminal, que para a propagação).
 - [ ] **Falta o dono mandar:** o link de indicação do BasedBot (a sessão de 04/12 anotou o formato
   `telegram.me/based_eth_bot?start=r_<código>_b_<token>`, **não confirmado**: a busca de 12/12 só achou `t.me/BasedBotVerify`,
   basedbot.app e @BasedTradingBot) e o link do Altcoinist com o código dele (`@altcoinist_trenchbot` na nota de 04/12; hoje o site
