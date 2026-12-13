@@ -9,29 +9,18 @@ SAY = {
     'I post my token signals on FOMO. Tap the button below to open my page and follow me there.': 'Eu posto meus sinais de tokens no FOMO. Toque no botão abaixo para abrir minha página e me seguir lá.',
     'Open a token and tap Trade. I copy the contract and open Altcoinist on Telegram, then you paste it there to buy. Always do your own research.': 'Abra um token e toque em Negociar. Eu copio o contrato e abro o Altcoinist no Telegram, aí é só colar lá para comprar. Sempre pesquise antes.',
     # banco 2 (scripts/mandy_chat.py)
-    "A smart wallet is one that keeps getting in early on tokens that later grow, with real money, not dust. NEXORA ranks fifty of them on Elysium.": "Carteira inteligente é a que vive entrando cedo em tokens que depois crescem, com dinheiro de verdade, não poeira. A NEXORA classifica cinquenta delas na Elysium.",
-    "A signal is a move by the smart wallets, like an early entry or several strong wallets buying the same token. The stronger the wallets, the stronger the signal.": "Sinal é um movimento das carteiras inteligentes, como uma entrada cedo ou várias carteiras fortes comprando o mesmo token. Quanto mais fortes as carteiras, mais forte o sinal.",
-    "I mark tokens with tiny liquidity as high risk, and the scan drops manipulated launches. A full honeypot check comes with the live server, so always check a token yourself.": "Eu marco tokens com liquidez muito baixa como risco alto, e a análise descarta lançamentos manipulados. A checagem completa de honeypot vem com o servidor ao vivo, então sempre confira o token você mesmo.",
     "Under my answers there are buttons: tokens open on DexScreener and wallets on DeBank or the Elysium explorer, so you can check everything on-chain.": "Embaixo das minhas respostas tem botões: os tokens abrem no DexScreener e as carteiras no DeBank ou no explorador da Elysium, assim você confere tudo on-chain.",
     "Let me make it simple: each sphere is a smart wallet, and bigger means better. Tap one to see what it holds, or ask me about a token.": "Vou simplificar: cada esfera é uma carteira inteligente, e quanto maior, melhor. Toque numa para ver o que ela segura, ou me pergunte sobre um token.",
     "Try opening the token ranking, or ask me which wallet entered earliest. You can also paste any address and I'll score it.": "Experimente abrir o ranking de tokens, ou me pergunte qual carteira entrou mais cedo. Você também pode colar qualquer endereço que eu dou a nota.",
     # banco de respostas comuns (scripts/mandy_chat.py, BANK/EXACT)
     "I speak English and Portuguese. Tap the globe at the top of the page to switch.": "Eu falo inglês e português. Toque no globo no topo da página para trocar.",
-    "Bots are filtered out. Wallets with over a hundred trades in one token, or tens of thousands of transactions, never make the list.": "Os robôs ficam de fora. Carteiras com mais de cem operações num token, ou dezenas de milhares de transações, nunca entram na lista.",
     "NEXORA follows the smartest wallets on the Elysium network and shows which tokens they are holding. Think of it as a map of where the smart money is.": "A NEXORA segue as carteiras mais espertas da rede Elysium e mostra quais tokens elas estão segurando. Pense num mapa de onde está o dinheiro inteligente.",
-    "We read public trades on Elysium, score every wallet by how early and how well it entered, remove coordinated groups, and keep the top fifty. Then we look at what they hold.": "A gente lê as operações públicas da Elysium, dá nota para cada carteira pelo quão cedo e quão bem ela entrou, tira os grupos combinados e fica com as cinquenta melhores. Depois olha o que elas seguram.",
     "Yes, NEXORA is free to explore. Just ask me anything, or tap a sphere.": "Sim, a NEXORA é grátis para explorar. É só me perguntar qualquer coisa, ou tocar numa esfera.",
     "I was created by the NEXORA team to guide you through the network. My job is to make on-chain data easy to read.": "Eu fui criada pela equipe da NEXORA para te guiar pela rede. Meu trabalho é deixar os dados on-chain fáceis de entender.",
-    "Right now the data is a snapshot of the network. Soon the top fifty will refresh every day at midnight, Brasília time, with strong new wallets taking the place of the weakest ones.": "Por enquanto os dados são um retrato da rede. Em breve as cinquenta melhores vão mudar todo dia à meia-noite, horário de Brasília, com carteiras fortes novas entrando no lugar das mais fracas.",
     "NEXORA is already live in this preview, with real Elysium wallets. Live updates and new networks are coming next.": "A NEXORA já está no ar nesta prévia, com carteiras reais da Elysium. Atualização ao vivo e novas redes vêm a seguir.",
     "For now I focus on Elysium. Robinhood Chain, Base and Ethereum come next, and Solana after that.": "Por enquanto o foco é a Elysium. Depois vêm a Robinhood Chain, a Base e a Ethereum, e mais pra frente a Solana.",
     "Hyperliquid is a fast trading chain, and HYPE is its token. Elysium is a layer two built by Kinetiq on top of it, and you pay gas there in HYPE.": "A Hyperliquid é uma rede de negociação rápida, e o HYPE é o token dela. A Elysium é uma camada dois feita pela Kinetiq em cima dela, e lá o gás é pago em HYPE.",
-    "Most new Elysium tokens are born on launchpads like Montra, Ascend and Eleos. The smart wallets often get in right at the start.": "A maioria dos tokens novos da Elysium nasce em launchpads como Montra, Ascend e Eleos. As carteiras inteligentes costumam entrar logo no começo.",
-    "FDV is the fully diluted value: the token price times its total supply. The lower it is at entry, the more room a token has to grow.": "FDV é o valor totalmente diluído: o preço do token vezes a quantidade total. Quanto menor na entrada, mais espaço o token tem para crescer.",
-    "Liquidity is how much money sits in a token's pool. With little liquidity it's hard to sell without crashing the price, so it counts as risk.": "Liquidez é quanto dinheiro tem na pool do token. Com pouca liquidez fica difícil vender sem derrubar o preço, então isso conta como risco.",
-    "Risk mixes liquidity, volatility and how concentrated a position is. High risk doesn't mean bad, it just means it can swing hard.": "O risco mistura liquidez, volatilidade e o quanto a posição está concentrada. Risco alto não quer dizer ruim, só que pode oscilar forte.",
     "PnL means profit and loss. Here it's an estimate, based on the price when each wallet bought and the price now.": "PnL quer dizer lucro e prejuízo. Aqui é uma estimativa, com base no preço quando cada carteira comprou e no preço de agora.",
-    "Airdrops don't count. NEXORA only scores tokens a wallet actually bought, with at least twenty dollars.": "Airdrops não contam. A NEXORA só pontua tokens que a carteira comprou de verdade, com pelo menos vinte dólares.",
     "The wallets and trades are real and public. The scores are estimates, so use them as a map, not as a promise.": "As carteiras e as operações são reais e públicas. Os scores são estimativas, então use como um mapa, não como uma promessa.",
     "Each sphere is a smart wallet, and its size is the score. Tap one and its token galaxy opens, showing what it holds.": "Cada esfera é uma carteira inteligente, e o tamanho dela é o score. Toque numa e abre a galáxia de tokens, mostrando o que ela segura.",
     "Paste any wallet address here in the chat and I'll give it a score. For a token, paste its contract address.": "Cole aqui no chat o endereço de qualquer carteira que eu dou a nota. Para um token, cole o endereço do contrato.",
@@ -40,7 +29,6 @@ SAY = {
     "Blue, of course. Look around, it's everywhere.": "Azul, claro. Olha em volta, está em todo lugar.",
     "I'm in a serious relationship with the blockchain. It's complicated, but it works.": "Estou num relacionamento sério com a blockchain. É complicado, mas funciona.",
     "Let's fix that. Want to see the wallet with the best trade of all? It's a good story.": "Vamos resolver isso. Quer ver a carteira com a melhor operação de todas? É uma boa história.",
-    "I love catching an early entry before everyone else notices. That's my favorite kind of signal.": "Eu adoro pegar uma entrada cedo, antes de todo mundo perceber. É o meu tipo favorito de sinal.",
     "I don't follow the clock or the weather, only the blockchain. But it's always a good time to check the wallets.": "Eu não acompanho o relógio nem o clima, só a blockchain. Mas sempre é uma boa hora para olhar as carteiras.",
     "Forty two. Or finding a good token early. Probably both.": "Quarenta e dois. Ou achar um bom token cedo. Provavelmente os dois.",
     "No problem. I'm here whenever you need me.": "Sem problema. Estou aqui sempre que precisar.",
@@ -67,7 +55,6 @@ SAY = {
     "I'm a virtual guide, made of code and a lot of on-chain data. Real enough to watch fifty wallets for you.": "Sou uma guia virtual, feita de código e de muitos dados on-chain. Real o bastante para vigiar cinquenta carteiras por você.",
     "I live inside NEXORA, on the Elysium network. My home is the conviction graph you see on the screen.": "Eu moro dentro da NEXORA, na rede Elysium. Minha casa é o gráfico de convicção que você vê na tela.",
     "Elysium is a layer two network from Kinetiq, linked to Hyperliquid, with gas paid in HYPE. That's where the fifty wallets I track live.": "A Elysium é uma rede de camada dois da Kinetiq, ligada à Hyperliquid, com gás pago em HYPE. É lá que vivem as cinquenta carteiras que eu acompanho.",
-    "A cabal is a group of wallets moving together, with the same buys, the same timing and similar sizes. NEXORA spots them and keeps them off the main ranking.": "Uma cabala é um grupo de carteiras que se move junto, com as mesmas compras, no mesmo momento e com valores parecidos. A NEXORA detecta esses grupos e deixa eles fora do ranking principal.",
     "That's sweet, thank you. My heart belongs to the blockchain, but I'm really glad you're here.": "Que fofo, obrigada. Meu coração é da blockchain, mas eu fico muito feliz que você está aqui.",
     "I'm right here, listening. Ask me anything about the network.": "Estou bem aqui, ouvindo. Me pergunte qualquer coisa sobre a rede.",
     "I don't pick favorites, that would be financial advice. But I can show you the token the smart wallets are holding the most.": "Eu não escolho favoritos, isso seria conselho financeiro. Mas posso mostrar o token que as carteiras inteligentes mais seguram.",
@@ -88,8 +75,6 @@ SAY = {
         "Oi, eu sou a Mandy. Clique em mim para ser direcionado ao terminal.",
     "Hi, I'm Mandy. Ask me about wallets, tokens or scores, or paste a token CA or wallet address and I'll score it.":
         "Oi, eu sou a Mandy. Me pergunte sobre carteiras, tokens ou scores, ou cole o CA de um token ou o endereço de uma carteira que eu dou a nota.",
-    "Welcome to Nexora. I can open any wallet's galaxy for you, compare tokens, or explain how the scores work.":
-        "Bem-vindo à NEXORA. Posso abrir a galáxia de qualquer carteira, comparar tokens ou explicar como os scores funcionam.",
     "Hey. Fifty wallets, hundreds of tokens, no noise. Where do you want to start?":
         "Oi. Cinquenta carteiras, centenas de tokens, zero ruído. Por onde você quer começar?",
     "Good to see you. Should I show you the top wallet, or do we dig into a token together?":
@@ -116,27 +101,20 @@ SAY = {
     "Follow a token signal to see which wallets stand behind it.": "Siga o sinal de um token pra ver quais carteiras estão por trás dele.",
     "Tap a token to see which smart wallets are inside.": "Toque num token pra ver quais carteiras inteligentes estão dentro dele.",
     "Pick a ring and I'll show you who's holding it.": "Escolha um anel que eu mostro quem está segurando.",
-    "Tokens backed by stronger wallets rank higher. Open one.": "Tokens apoiados por carteiras mais fortes ficam mais no alto. Abra um.",
     "Click a wallet sphere to open the tokens it holds.": "Clique numa esfera pra abrir os tokens dessa carteira.",
     "Click a token ring to open the wallets behind it.": "Clique no anel de um token pra abrir as carteiras por trás dele.",
     # respostas fixas
     "Voice on. I will read my answers out loud.": "Voz ligada. Vou ler minhas respostas em voz alta.",
     "Voice off. I will keep answering in text.": "Voz desligada. Vou continuar respondendo por texto.",
     "My voice is off, so I will answer in text.": "Minha voz está desligada, então vou responder por texto.",
-    "Count alone does not make a signal.": "Só a quantidade não faz um sinal.",
-    "The Nexora Score weighs risk-adjusted performance 30%, entry timing 20%, consistency 15%, estimated PnL 15%, risk control 10% and market influence 10%.":
-        "O Nexora Score pesa o desempenho ajustado ao risco em trinta por cento, o momento da entrada em vinte, a consistência em quinze, o lucro estimado em quinze, o controle de risco em dez e a influência no mercado em dez.",
     "I can't give financial advice or price calls. I show how smart wallets are positioned, using a public on-chain snapshot.":
         "Não posso dar conselho financeiro nem prever preço. Eu mostro como as carteiras inteligentes estão posicionadas, com um retrato público da blockchain.",
     "We are already on the main ranking.": "Já estamos no ranking principal.",
     "Going back.": "Voltando.",
-    "Hi! Ask me about a wallet, a token, or how the scores work.": "Oi! Me pergunte sobre uma carteira, um token, ou como os scores funcionam.",
     "Anytime. I'm right here.": "Imagina! Estou bem aqui.",
     "See you soon. Switch me off at the top whenever you want quiet.": "Até logo. Me desligue lá em cima quando quiser silêncio.",
     "I'm Mandy, the NEXORA guide. I read the conviction graph with you and explain what each signal means.":
         "Eu sou a Mandy, a guia da NEXORA. Leio o gráfico de convicção com você e explico o que cada sinal significa.",
-    "Ask me about a token, a wallet like wallet 3 or how the scores work, or paste a token CA or wallet address and I'll score it. I can open any view for you.":
-        "Me pergunte sobre um token, uma carteira, tipo a carteira 3, ou como os scores funcionam. Ou cole o CA de um token ou o endereço de uma carteira que eu dou a nota. Posso abrir qualquer tela pra você.",
     "Wallets here are real EVM (Elysium) addresses from the Nexora scan of public DEX trades. Scores, PnL and risk are estimates, and this is a static snapshot, not live data yet.":
         "As carteiras daqui são endereços EVM reais da Elysium, tirados da análise de operações públicas em DEX. Scores, lucro e risco são estimativas, e isto é uma foto fixa dos dados, ainda não é ao vivo.",
     "This preview shows a static snapshot of real EVM (Elysium) wallets. It is not reading the chain live yet.":
@@ -145,18 +123,13 @@ SAY = {
         "A NEXORA chega em breve na Pons. Esta versão é uma prévia com dados de demonstração.",
     "Those modules are not available in the current build.": "Esses módulos ainda não estão disponíveis nesta versão.",
     "This module is not available in the current build.": "Esse módulo ainda não está disponível nesta versão.",
-    "Here are the tokens, ranked by weighted smart-wallet conviction.": "Aqui estão os tokens, ordenados pela convicção das carteiras inteligentes.",
     "Here are the smart wallets, ranked by Nexora Score.": "Aqui estão as carteiras inteligentes, ordenadas pelo Nexora Score.",
     "Here are the tokens.": "Aqui estão os tokens.",
     "Here are the smart wallets.": "Aqui estão as carteiras inteligentes.",
-    "Risk lives inside both scores: risk control is 10% of the wallet score, risk and liquidity 10% of the token score.":
-        "O risco entra nos dois scores: o controle de risco vale dez por cento do score da carteira, e risco e liquidez valem dez por cento do score do token.",
     "This is the smart wallet ranking. Sphere size is the Nexora Score and glow is data confidence. Pick any sphere to see where its conviction goes.":
         "Este é o ranking de carteiras inteligentes. O tamanho da esfera é o Nexora Score, e o brilho é a confiança dos dados. Escolha uma esfera pra ver pra onde vai a convicção dela.",
     "This is the token ranking. Ring size is the Intelligence Score and ring segments are qualified wallets. Pick a token to see who stands behind it.":
         "Este é o ranking de tokens. O tamanho do anel é o score de inteligência, e os segmentos são as carteiras qualificadas. Escolha um token pra ver quem está por trás dele.",
-    "NEXORA reads the on-chain network. Smart wallets are spheres, tokens are double rings, and the lines show where conviction flows. Quality of wallets beats their count.":
-        "A NEXORA lê a rede on-chain. As carteiras inteligentes são esferas, os tokens são anéis duplos, e as linhas mostram pra onde a convicção flui. Qualidade das carteiras vale mais que quantidade.",
     "I didn't catch that. Try a token name, a wallet like wallet 2, or paste a CA or wallet address.":
         "Não entendi. Tente o nome de um token, uma carteira, tipo a carteira 2, ou cole um CA ou o endereço de uma carteira.",
     "Token scanned. The score is high, and the signal is bullish.": "Token analisado. O score é alto, e o sinal é de alta.",
@@ -166,30 +139,57 @@ SAY = {
     "Wallet scanned. This one rates elite.": "Carteira analisada. Essa é de elite.",
     "Wallet scanned. Worth watching, not following yet.": "Carteira analisada. Vale acompanhar, mas ainda não vale seguir.",
     "Names can be faked. Addresses can't.": "Nomes podem ser falsificados. Endereços, não.",
-    "A smart wallet has a proven record: early entries, consistent wins and controlled risk. I score each one from 0 to 100.":
-        "Uma carteira inteligente tem histórico comprovado: entra cedo, acerta com frequência e controla o risco. Eu dou uma nota de zero a cem pra cada uma.",
     "On Robinhood Chain, some memes trade against stock tokens like NVIDIA or SpaceX instead of ETH. Same meme, priced in a stock.":
         "Na Robinhood Chain, algumas memecoins são negociadas contra tokens de ações, como NVIDIA ou SpaceX, em vez de ETH. A mesma meme, com preço em ação.",
     "Careful. On Pons, buys in the first five seconds pay a tax that starts at 99% and decays to zero. Snipers pay the most.":
         "Cuidado. Na Pons, compras nos primeiros cinco segundos pagam uma taxa que começa em noventa e nove por cento e cai até zero. Os snipers pagam mais.",
-    "Liquidity first, then holder spread, then who else is in. If elite wallets cluster, I flag it.":
-        "Primeiro a liquidez, depois a distribuição entre detentores, depois quem mais está dentro. Se carteiras de elite se juntarem, eu aviso.",
     "Got an address on Base. Is it a token contract or a wallet?": "Recebi um endereço na Base. É o contrato de um token ou uma carteira?",
-    "The Token Intelligence Score weighs wallet quality 35%, number of qualified wallets 20%, net accumulation 20%, entry synchronization 15% and risk and liquidity 10%.":
-        "O score do token pesa a qualidade das carteiras em trinta e cinco por cento, o número de carteiras qualificadas em vinte, a acumulação líquida em vinte, a sincronia das entradas em quinze, e o risco e a liquidez em dez.",
-    "Many wallets are connected, but most have short histories and small allocations. Wallet count does not lift the score on its own, so the signal stays weak.":
-        "Muitas carteiras estão conectadas, mas a maioria tem histórico curto e posições pequenas. A quantidade de carteiras sozinha não sobe o score, então o sinal continua fraco.",
-    "Seven wallets, little proven history. Count alone does not make a signal.": "Sete carteiras, pouco histórico comprovado. Só a quantidade não faz um sinal.",
-    **{f"{n} elite wallet{'' if n == 'One' else 's'} now control{'s' if n == 'One' else ''} most of this weighted signal.": v for n, v in [
-        ('Zero', 'Nenhuma carteira de elite controla a maior parte deste sinal ponderado.'),
-        ('One', 'Uma carteira de elite controla agora a maior parte deste sinal ponderado.'),
-        ('Two', 'Duas carteiras de elite controlam agora a maior parte deste sinal ponderado.'),
-        ('Three', 'Três carteiras de elite controlam agora a maior parte deste sinal ponderado.'),
-        ('Four', 'Quatro carteiras de elite controlam agora a maior parte deste sinal ponderado.'),
-        ('Five', 'Cinco carteiras de elite controlam agora a maior parte deste sinal ponderado.')]},
     "Guide offline. Turn me on to talk about wallets, tokens and scores.": "Guia desligada. Me ligue pra conversar sobre carteiras, tokens e scores.",
     # troca de idioma
     "Done! NEXORA is now in English.": "Pronto! Agora a NEXORA está em português.",
+    # sigilo da metodologia (13/12/2026): falas que dizem onde olhar, no lugar das que explicavam a nota
+    "The methodology stays internal to NEXORA. I can show you how to open a wallet or compare the information on the detail screens.":
+        "A metodologia fica interna à NEXORA. Posso te mostrar como abrir uma carteira ou comparar os dados que aparecem nas fichas.",
+    "Every score is on screen: on each sphere, in the ranking tables under the map and at the top of each profile. Tap a sphere to open a profile.":
+        "Toda nota está na tela: em cada esfera, nas tabelas de ranking embaixo do mapa e no topo de cada perfil. Toque numa esfera para abrir um perfil.",
+    "NEXORA reads the on-chain network. Smart wallets are spheres, tokens are double rings, and the lines show where conviction flows.":
+        "A NEXORA lê a rede on-chain. As carteiras inteligentes são esferas, os tokens são anéis duplos, e as linhas mostram pra onde a convicção flui.",
+    "Hi! Ask me about a wallet, a token, or where to find a score.":
+        "Oi! Me pergunte sobre uma carteira, um token, ou onde achar uma nota.",
+    "Ask me about a token, a wallet like wallet 3 or where to find a score, or paste a token CA or wallet address and I'll score it. I can open any view for you.":
+        "Me pergunte sobre um token, uma carteira, tipo a carteira 3, ou onde achar uma nota. Ou cole o CA de um token ou o endereço de uma carteira que eu dou a nota. Posso abrir qualquer tela pra você.",
+    "Start with the token's profile: liquidity and risk are there, and the wallet table shows who's in. Then check the chart on DexScreener.":
+        "Comece pelo perfil do token: liquidez e risco ficam ali, e a tabela de carteiras mostra quem está dentro. Depois confira o gráfico no DexScreener.",
+    "Curious how a wallet trades? Open its profile and follow the DeBank or explorer link to see every transaction it made.":
+        "Quer ver como uma carteira opera? Abra o perfil dela e siga o link do DeBank ou do explorador para ver cada transação que ela fez.",
+    "NEXORA reads public on-chain data from Elysium and turns it into a map. Wallets are the spheres, tokens are on the second tab, and each one opens a detailed profile.":
+        "A NEXORA lê dados públicos da blockchain da Elysium e transforma tudo num mapa. As carteiras são as esferas, os tokens ficam na segunda aba, e cada um abre um perfil detalhado.",
+    "Right now the data is a snapshot of the network, not a live feed. The snapshot label sits at the top of the map.":
+        "Por enquanto os dados são um retrato da rede, não uma leitura ao vivo. A etiqueta do retrato fica no topo do mapa.",
+    "Most new Elysium tokens are born on launchpads like Montra, Ascend and Eleos. Open the token tab to see the ones on the map.":
+        "A maioria dos tokens novos da Elysium nasce em launchpads como Montra, Ascend e Eleos. Abra a aba de tokens para ver os que estão no mapa.",
+    "FDV is the fully diluted value: the token price times its total supply. The DexScreener button under my answers shows it live.":
+        "FDV é o valor totalmente diluído: o preço do token vezes a quantidade total. O botão do DexScreener embaixo das minhas respostas mostra isso ao vivo.",
+    "Liquidity is how much money sits in a token's pool. With little of it, a sale can move the price a lot. Each token profile shows its liquidity.":
+        "Liquidez é quanto dinheiro tem na pool do token. Com pouca, uma venda pode mexer muito no preço. O perfil de cada token mostra a liquidez dele.",
+    "Risk is a label on each profile. High risk doesn't mean bad, it just means it can swing hard. Open a token to see its risk next to its liquidity.":
+        "Risco é uma etiqueta em cada perfil. Risco alto não quer dizer ruim, só que pode oscilar forte. Abra um token para ver o risco ao lado da liquidez.",
+    "Airdrops arrive on-chain like any other transfer. Open a wallet and use the explorer link on its profile to see where each token came from.":
+        "Airdrops chegam na blockchain como qualquer outra transferência. Abra uma carteira e use o link do explorador no perfil dela para ver de onde veio cada token.",
+    "I love the moment someone opens a wallet and finds a good story in it. That's my favorite part of the job.":
+        "Eu adoro quando alguém abre uma carteira e encontra uma boa história nela. É a minha parte favorita do trabalho.",
+    "A cabal is a group of wallets that seem to move together. You can follow the cases in NEXORA Cabals, right in the menu.":
+        "Uma cabala é um grupo de carteiras que parece se mover junto. Você pode acompanhar os casos na NEXORA Cabalas, direto no menu.",
+    "Smart wallets are the ones NEXORA highlights on the map, one sphere each. Open any sphere to see its profile, positions and trades.":
+        "Carteiras inteligentes são as que a NEXORA destaca no mapa, uma esfera para cada. Abra qualquer esfera para ver o perfil, as posições e as operações.",
+    "A signal is a move the smart wallets make on-chain, like a new entry in a token. The latest ones are under Recent Network Signals, on the home screen.":
+        "Sinal é um movimento que as carteiras inteligentes fazem na blockchain, como uma entrada nova num token. Os mais recentes ficam em Sinais Recentes da Rede, na tela inicial.",
+    "Always check a token yourself before anything. Its profile shows liquidity and risk, and the buttons under my answers open it on DexScreener.":
+        "Sempre confira um token você mesmo antes de qualquer coisa. O perfil dele mostra liquidez e risco, e os botões embaixo das minhas respostas abrem o token no DexScreener.",
+    "Welcome to Nexora. I can open any wallet's galaxy for you, compare tokens, or show you where each score lives.":
+        "Bem-vindo à NEXORA. Posso abrir a galáxia de qualquer carteira, comparar tokens ou te mostrar onde fica cada nota.",
+    "Every ring is a token. Open one to see its score up close.":
+        "Cada anel é um token. Abra um para ver a nota de perto.",
 }
 
 # textos que só aparecem na tela (sem voz)
@@ -248,9 +248,8 @@ UI = {
     "DRAG TO MOVE · CTRL / ⌘ + SCROLL TO ZOOM": "ARRASTE PARA MOVER · CTRL / ⌘ + RODA PARA ZOOM",
 
     # varredura completa (2ª rodada, 03/12/2026): o site em português fica todo em português
-    "// ADDRESS": "// ENDEREÇO", "// SCORING MODEL": "// MODELO DE SCORE", "// TOKEN RANK": "// RANKING DO TOKEN", "// TOKEN SIGNAL": "// SINAL DO TOKEN",
+    "// ADDRESS": "// ENDEREÇO", "// TOKEN RANK": "// RANKING DO TOKEN", "// TOKEN SIGNAL": "// SINAL DO TOKEN",
     "14D ACCUMULATION": "ACUMULAÇÃO 14D", "30D CHANGE": "VARIAÇÃO 30D", "90D REALIZED": "REALIZADO 90D",
-    "5 WEIGHTED COMPONENTS · 100%": "5 COMPONENTES PONDERADOS · 100%",
     "@aria-label:Breadcrumb": "Navegação", "@aria-label:Mandy is thinking": "A Mandy está pensando", "@aria-label:Zoom level": "Nível de zoom",
     "@title:Answers by Claude": "Respostas geradas pelo Claude", "@title:Language": "Idioma",
     "ACTION": "AÇÃO", "ADD": "AUMENTO", "BUY": "COMPRA", "SELL": "VENDA", "TRIM": "REDUÇÃO", "EXIT": "SAÍDA", "AMOUNT": "VALOR",
@@ -264,7 +263,7 @@ UI = {
     "HISTORICAL PERFORMANCE": "DESEMPENHO HISTÓRICO", "LARGEST POSITION": "MAIOR POSIÇÃO", "LINE = CONNECTION STRENGTH": "LINHA = FORÇA DA CONEXÃO",
     "LIQUIDITY": "LIQUIDEZ", "Loading language": "Carregando idioma", "NET ACCUMULATION": "ACUMULAÇÃO LÍQUIDA", "NOW": "AGORA",
     "NUMBER OF QUALIFIED WALLETS": "NÚMERO DE CARTEIRAS QUALIFICADAS", "QUALITY OF CONNECTED WALLETS": "QUALIDADE DAS CARTEIRAS CONECTADAS",
-    "QUALITY OF WALLETS, NOT COUNT": "QUALIDADE DAS CARTEIRAS, NÃO QUANTIDADE", "RECENT TRANSACTIONS": "TRANSAÇÕES RECENTES",
+    "RECENT TRANSACTIONS": "TRANSAÇÕES RECENTES",
     "RING SEGMENTS = QUALIFIED WALLETS": "SEGMENTOS DO ANEL = CARTEIRAS QUALIFICADAS", "RISK AND LIQUIDITY": "RISCO E LIQUIDEZ",
     "RISK LEVEL": "NÍVEL DE RISCO", "RISK PROFILE": "PERFIL DE RISCO", "SIZE": "TAMANHO", "SIZE = INTELLIGENCE SCORE": "TAMANHO = SCORE DE INTELIGÊNCIA",
     "SMART WALLETS": "CARTEIRAS INTELIGENTES", "STOP DISCIPLINE": "DISCIPLINA DE STOP", "SYNCHRONIZATION BETWEEN ENTRIES": "SINCRONIA ENTRE AS ENTRADAS",
@@ -290,13 +289,12 @@ UI = {
     "SIGNAL EXPLANATION": "EXPLICAÇÃO DO SINAL", "DOUBLE RING = TOKEN": "ANEL DUPLO = TOKEN", "TOKENS INTELLIGENCE": "INTELIGÊNCIA DE TOKENS",
     "TOKEN CONVICTION MAP": "MAPA DE CONVICÇÃO DO TOKEN", "Holder concentration": "Concentração de detentores",
     "Smart-wallet overlap": "Sobreposição de carteiras inteligentes", "SCORED FROM 0 TO 100": "NOTA DE 0 A 100", "SIZE = WEIGHTED SCORE": "TAMANHO = SCORE PONDERADO",
-    "CONNECTED WALLET RANK": "RANKING DE CARTEIRAS CONECTADAS", "TOP WALLETS BY WEIGHT": "MELHORES CARTEIRAS POR PESO", "@aria-label:Live data": "Dados ao vivo",
+    "CONNECTED WALLET RANK": "RANKING DE CARTEIRAS CONECTADAS", "LEADING WALLETS": "CARTEIRAS NA FRENTE", "@aria-label:Live data": "Dados ao vivo",
     "of the weighted signal.": "do sinal ponderado.", "TOKEN CONTRACT OR WALLET?": "CONTRATO DE TOKEN OU CARTEIRA?",
     "WALLET ENTRY SYNCHRONIZATION": "SINCRONIA DE ENTRADA DAS CARTEIRAS", "CLUSTER": "GRUPO", "CONNECTED": "CONECTADAS",
     "CONVICTION GRAPH": "GRÁFICO DE CONVICÇÃO", "INTELLIGENCE SCORE": "SCORE DE INTELIGÊNCIA", "MARKET STRUCTURE": "ESTRUTURA DE MERCADO",
     "MAX DRAWDOWN": "QUEDA MÁXIMA", "RISK FACTORS": "FATORES DE RISCO", "RISK SUMMARY": "RESUMO DE RISCO", "SCORE COMPONENTS": "COMPONENTES DO SCORE",
-    "SIGNAL": "SINAL", "BUILT FROM": "FEITO COM", "6 SIGNALS": "6 SINAIS", "TOP WEIGHT": "MAIOR PESO",
-    "RISK-ADJ. PERFORMANCE 30%": "DESEMPENHO AJUST. AO RISCO 30%", "RISK-ADJ. PERF.": "DESEMP. AJUST. RISCO",
+    "SIGNAL": "SINAL",    "RISK-ADJ. PERFORMANCE 30%": "DESEMPENHO AJUST. AO RISCO 30%", "RISK-ADJ. PERF.": "DESEMP. AJUST. RISCO",
     "White markers: entries made before that token's smart-wallet cluster formed (green line).":
         "Marcas brancas: entradas feitas antes de o grupo de carteiras inteligentes desse token se formar (linha verde).",
     "CLICK TO INITIALIZE": "CLIQUE PARA INICIAR", "NEXORA // CINEMATIC BUILD 0.5": "NEXORA // VERSÃO CINEMATOGRÁFICA 0.5",
@@ -327,11 +325,9 @@ UI = {
         "A quantidade de carteiras sozinha nunca define a posição de um token. Uma carteira excelente pode pesar mais que várias sem histórico. Carteiras marcadas como cabala (grupos coordenados, bundles e fazendas de carteiras) ficam fora deste ranking.",
     "1,280 wallets flagged as cabals (coordinated groups) were kept off this ranking": "1.280 carteiras marcadas como cabala (grupos coordenados) ficaram fora deste ranking",
     "NEXORA GUIDE": "GUIA NEXORA", "NEXORA GUIDE ·": "GUIA NEXORA ·", "ONLINE": "ONLINE", "OFFLINE": "INATIVA", "SPEAKING": "FALANDO",
-    "Best wallet?": "Melhor carteira?", "Top token?": "Melhor token?", "How is the score built?": "Como o score é calculado?",
-    "What's a smart wallet?": "O que é uma carteira inteligente?", "Latest signal": "Último sinal", "Bubble map": "Mapa de bolhas", "BUBBLE MAP ›": "MAPA DE BOLHAS ›", "What can you do?": "O que você sabe fazer?",
+    "Best wallet?": "Melhor carteira?", "Top token?": "Melhor token?",    "What's a smart wallet?": "O que é uma carteira inteligente?", "Latest signal": "Último sinal", "Bubble map": "Mapa de bolhas", "BUBBLE MAP ›": "MAPA DE BOLHAS ›", "What can you do?": "O que você sabe fazer?",
     "Is this real data?": "Os dados são reais?", "Explain this signal": "Explique este sinal", "Explain this wallet": "Explique esta carteira",
-    "Token score weights": "Pesos do score do token", "How is the wallet score built?": "Como o score da carteira é calculado?",
-    "What do smart wallets check?": "O que as carteiras inteligentes olham?", "Why are memes paired with stocks?": "Por que memes são pareadas com ações?",
+    "Why are memes paired with stocks?": "Por que memes são pareadas com ações?",
     "Positioning, not financial advice": "Posicionamento, não conselho financeiro", "Scores shown on demo data until live": "Scores com dados de demonstração até ficar ao vivo",
     "As reported for Pons launches · not financial advice": "Conforme informado para lançamentos na Pons · não é conselho financeiro",
     "ENTER TO SEND · ESC TO CLOSE ·": "ENTER PARA ENVIAR · ESC PARA FECHAR ·", "‹ BACK": "‹ VOLTAR", "SKIP ›": "PULAR ›", "FILTER": "FILTRO",
@@ -351,6 +347,61 @@ UI = {
     "@aria-label:Move left": "Mover para a esquerda", "@aria-label:Move right": "Mover para a direita",
     "@aria-label:Mini map: click or drag to move": "Minimapa: clique ou arraste para mover",
     "@aria-label:Conviction graph of smart wallets and tokens": "Gráfico de convicção das carteiras inteligentes e tokens",
+    # sigilo da metodologia (13/12/2026): falas que dizem onde olhar, no lugar das que explicavam a nota
+    "Where do I see the score?":
+        "Onde vejo a nota?",
+    "What can I check on a token?":
+        "O que dá pra conferir num token?",
+    "WHERE":
+        "ONDE",
+    "EACH SPHERE":
+        "CADA ESFERA",
+    "TAP TO SEE THE PROFILE":
+        "TOQUE PARA VER O PERFIL",
+    "YOUR CHECKLIST":
+        "SUA LISTA",
+    "WHERE TO LOOK ON NEXORA":
+        "ONDE OLHAR NA NEXORA",
+    "1 · LIQUIDITY":
+        "1 · LIQUIDEZ",
+    "TOKEN PROFILE":
+        "PERFIL DO TOKEN",
+    "2 · RISK":
+        "2 · RISCO",
+    "3 · WALLETS":
+        "3 · CARTEIRAS",
+    "WALLET TABLE":
+        "TABELA DE CARTEIRAS",
+    "4 · CONTRACT":
+        "4 · CONTRATO",
+    "5 · CHART":
+        "5 · GRÁFICO",
+    "// METHODOLOGY":
+        "// METODOLOGIA",
+    "INTERNAL":
+        "INTERNA",
+    "KEPT INTERNAL":
+        "FICA INTERNA",
+    "WHERE TO SEE A SCORE":
+        "ONDE VER UMA NOTA",
+    "EACH PROFILE":
+        "CADA PERFIL",
+    "TAP A SPHERE":
+        "TOQUE NUMA ESFERA",
+    "SECOND TAB":
+        "SEGUNDA ABA",
+    "DETAIL SCREENS":
+        "FICHAS",
+    "COMPARE":
+        "COMPARAR",
+    "WALLETS":
+        "CARTEIRAS",
+    "TAP A TOKEN TO OPEN IT":
+        "TOQUE NUM TOKEN PARA ABRIR",
+    "// CHECKLIST":
+        "// LISTA",
+    "Many wallets are connected, but most have short histories and small allocations. Wallet count does not lift the score on its own, so the signal stays weak.":
+        "Muitas carteiras estão conectadas, mas a maioria tem histórico curto e posições pequenas. A quantidade de carteiras sozinha não sobe o score, então o sinal continua fraco.",
 }
 
 RE = [
@@ -378,14 +429,14 @@ RE = [
     (r"^EARLY \((-?[\d.]+D)\)$", r"CEDO (\1)"), (r"^LATE \((-?[\d.]+D)\)$", r"TARDE (\1)"), (r"^STANDARD \((-?[\d.]+D)\)$", r"NORMAL (\1)"),
     (r"^EARLY$", r"CEDO"), (r"^LATE$", r"TARDE"), (r"^STANDARD$", r"NORMAL"),
     (r"^ALLOC ([\d.]+)%$", r"ALOC. \1%"), (r"^DOWN (.+)$", r"QUEDA \1"), (r"^UP (.+)$", r"ALTA \1"), (r"^FLAT (.+)$", r"ESTÁVEL \1"),
-    (r"^SHOW MORE \(\+(\d+)\)$", r"VER MAIS (+\1)"), (r"^OPEN (\$\S+) ›$", r"ABRIR \1 ›"), (r"^Open (\$\S+)$", r"Abrir \1"),
+    (r"^SHOW MORE \(\+(\d+)\)$", r"VER MAIS (+\1)"), (r"^OPEN (\$\S+|0x\S+) ›$", r"ABRIR \1 ›"), (r"^Open (\$\S+)$", r"Abrir \1"),
     (r"^Why is (\S+) last\?$", r"Por que \1 está em último?"), (r"^#(\d+) OF (\d+)$", r"#\1 DE \2"),
     (r"^TOP WALLETS / WALLET / (\S+)$", r"MELHORES CARTEIRAS / CARTEIRA / \1"), (r"^TOP TOKENS / WALLET / (\S+)$", r"MELHORES TOKENS / CARTEIRA / \1"),
     (r"^TOP WALLETS / TOKEN / (\S+)$", r"MELHORES CARTEIRAS / TOKEN / \1"), (r"^TOP TOKENS / TOKEN / (\S+)$", r"MELHORES TOKENS / TOKEN / \1"),
     (r"^ELITE · (.+)$", r"ELITE · \1"), (r"^STRONG · (.+)$", r"FORTE · \1"), (r"^WATCH · (.+)$", r"OBSERVAR · \1"),
     (r"^resolving(.*)$", r"entendendo\1"), (r"^nodes:(\d+) edges:(\d+)$", r"nós:\1 conexões:\2"),
     (r"^NETWORK status · live:(\d+)$", r"REDE status · ao vivo:\1"), (r"^ADDRESS evm · type:\?$", r"ENDEREÇO evm · tipo:?"),
-    (r"^WALLET (\S+) · score:([\d.]+)$", r"CARTEIRA \1 · score:\2"), (r"^MODEL (\S+) · weights:(\d+)$", r"MODELO \1 · pesos:\2"),
+    (r"^WALLET (\S+) · score:([\d.]+)$", r"CARTEIRA \1 · score:\2"), (r"^POLICY methodology_internal$", r"POLÍTICA metodologia_interna"),
     (r"^RANK tokens · n:(\d+)$", r"RANKING tokens · n:\1"), (r"^SCAN (token|wallet) · score:([\d.]+) · (cached|sim)$", r"ANÁLISE \1 · score:\2 · \3"),
 
     (r"^([\d.]+)% OF PORTFOLIO$", r"\1% DA CARTEIRA"), (r"^OPEN (\S+) MAP ›$", r"ABRIR MAPA DE \1 ›"),
@@ -406,15 +457,15 @@ RE = [
      r"\1 tem score \2, sinal \3. \4 carteiras de elite e \5 qualificadas, de \6 conectadas."),
     (r"^(.+?) has a Nexora Score of ([\d.]+), status (\w+), best trade ([\d.]+)x\. Its biggest position is (\S+) at ([\d.]+)%\.$",
      r"\1 tem Nexora Score \2, status \3, melhor operação de \4x. A maior posição é \5, com \6%."),
-    (r"^(\S+) leads at ([\d.]+) against (\S+) at ([\d.]+)\. \S+ has (\d+) elite wallets, \S+ has (\d+)\. Quality of wallets drives the gap, not their count\.$",
-     r"\1 lidera com \2, contra \4 de \3. \1 tem \5 carteiras de elite; \3 tem \6. A diferença vem da qualidade das carteiras, não da quantidade."),
+    (r"^(\S+) leads at ([\d.]+) against (\S+) at ([\d.]+)\. \S+ has (\d+) elite wallets, \S+ has (\d+)\.$",
+     r"\1 lidera com \2, contra \4 de \3. \1 tem \5 carteiras de elite; \3 tem \6."),
     (r"^(\S+) has no elite wallets connected\.$", r"\1 não tem nenhuma carteira de elite conectada."),
     (r"^(\d+) wallets are elite, with a score of 90 or more: (.+)\.$", r"\1 carteiras são de elite, com score 90 ou mais: \2."),
     (r"^(.+?) has an estimated PnL of \+(.+?) and a best trade of ([\d.]+)x\.$", r"\1 tem lucro estimado de +\2 e melhor operação de \3x."),
     (r"^Its biggest position is (\S+) at ([\d.]+)% of the portfolio, entered EARLY at ([\d.]+) days\.$", r"A maior posição é \1, com \2% da carteira, comprada CEDO, em \3 dias."),
     (r"^Its biggest position is (\S+) at ([\d.]+)% of the portfolio, entered STANDARD at ([\d.]+) days\.$", r"A maior posição é \1, com \2% da carteira, comprada NO TEMPO NORMAL, em \3 dias."),
     (r"^Its biggest position is (\S+) at ([\d.]+)% of the portfolio, entered LATE at ([\d.]+) days\.$", r"A maior posição é \1, com \2% da carteira, comprada TARDE, em \3 dias."),
-    (r"^(.+?) leads (\S+) with ([\d.]+)% of the weighted signal\.$", r"\1 lidera \2 com \3% do sinal ponderado."),
+    (r"^(.+?) is first on (\S+)'s wallet list\.$", r"\1 é a primeira da lista de carteiras de \2."),
     (r"^(.+?) has the highest estimated PnL, \+(.+?), with a best trade of ([\d.]+)x\.$", r"\1 tem o maior lucro estimado, +\2, com melhor operação de \3x."),
     (r"^(\S+) risk is (\w+), with liquidity of (.+?)\. Data confidence (\d+)%\.$", r"O risco de \1 é \2, com liquidez de \3. Confiança dos dados: \4%."),
     (r"^Risk level (\w+)\. Largest position ([\d.]+)% in (\S+)\. Data confidence (\d+)%\.$", r"Nível de risco \1. Maior posição: \2% em \3. Confiança dos dados: \4%."),
@@ -427,7 +478,6 @@ RE = [
     (r"^Entries were synchronized: the strongest wallets moved before the cluster formed at (\d+)D, and net accumulation keeps rising\.$",
      r"As entradas foram sincronizadas: as carteiras mais fortes se moveram antes de o grupo se formar, em \1D, e a acumulação líquida continua subindo."),
     (r"^This wallet entered (\S+) before the cluster began to form\.$", r"Esta carteira entrou em \1 antes de o grupo começar a se formar."),
-    (r"^The top three wallets hold ([\d.]+)% of the weighted signal\.$", r"As três maiores carteiras detêm \1% do sinal ponderado."),
     (r"^Latest signal, (.+?): (.+)\.$", r"Último sinal, \1: \2."),
     (r"^(\d+) / (\d+) TOKENS$", r"\1 / \2 TOKENS"),
 ]

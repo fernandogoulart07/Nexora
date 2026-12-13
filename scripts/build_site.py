@@ -257,6 +257,8 @@ if features.on('radio_fm'): s=radio_fm.apply(s)  # NEXORA FM: o estúdio da rád
 import wallet_identity
 if features.on('identidade_wallets'): s=wallet_identity.apply(s,ee,te,ne,OUT)  # identidade global das carteiras + FOMO (etiquetas, perfis, convergência)
 elif wallet_identity.DEMO: raise SystemExit("NEXORA_IDENTITY_DEMO=1 precisa da chave 'identidade_wallets' (NEXORA_ON=identidade_wallets)")
+import mandy_secret
+s=mandy_secret.apply(s)  # sigilo da metodologia: a Mandy nunca explica como a nota é calculada (fala fixa + onde olhar)
 import i18n_site
 s=i18n_site.apply(s)  # idiomas: seletor no topo, tradução e voz por idioma (Fase N)
 import lang_portal
@@ -271,6 +273,8 @@ if features.on('bolhas_vidro'):  # bolhas de vidro do Bubble Lab (Fase R); confl
     s=bubble_skin.apply(s)
 import token_bar
 if features.on('faixa_token'): s=token_bar.apply(s)  # faixa do token (X, Pons, CA) embaixo do logo e item ROADMAP no menu (Fase S)
+import roadmap
+if features.on('roadmap_mandy'): s=roadmap.apply(s)  # ROADMAP: visita guiada com a Mandy pelas telas reais (terminal de tela cheia + painel)
 # Keep the isolated, explicitly non-live V3 research watchlist reachable after rebuilds.
 if 'href="research-v3.html"' not in s:
     _nav = s.find('<nav aria-label="Main menu">')

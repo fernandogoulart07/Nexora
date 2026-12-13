@@ -4,7 +4,7 @@
 > Este arquivo é o `CLAUDE.md` do repositório e é lido automaticamente no início de cada sessão.
 > Ele está no `.vercelignore` e não fica público no site.
 > O dono do projeto fala português: responda sempre em português.
-> Última atualização: 13/12/2026 (TOP 5 FOMO no mapa de bolhas e revisão da identidade + FOMO juntadas no main, ainda com a chave `identidade_wallets` desligada; NEXORA CABALS: o aviso da Mandy aparece só uma vez a cada abertura do site, não mais a cada entrada na página; cartão MANDY NO FOMO refeito: a Mandy fala na bolinha, com voz, uma fala diferente a cada abertura (5 falas), botão grande com a logo do FOMO, sem os 3 tokens e sem "em breve" (Fase D8b); identidade global das carteiras + FOMO, Fase T, no main com a chave `identidade_wallets` desligada (só prévia de demonstração); NEXORA CABALS: a Mandy avisa que a página é um teste e está sendo melhorada, com PULAR e TUTORIAL COMPLETO de 11 passos com voz; corrigido o dourado da NEXORA CABALS, que a NEXORA FM apagava. Antes, no mesmo dia: NEXORA FM com 3 falas diferentes em cada botão O QUE É? / VOCÊ GOSTA? / DANÇA! de cada estação, sorteadas sem repetir; várias animações por estação encadeadas pelo sequenciador, com a biblioteca de animações do dono). Antes, 12/12/2026 (dança da página DESLIGADA e dança da Mandy dentro da NEXORA FM de volta em todos os modos; ao ser ligada, a Mandy diz "clique em mim para ser direcionado ao terminal"; NEXORA FM com PERGUNTAR; na página a Mandy dança a cada troca, dentro do quadro, e comenta só de vez em quando; voz em português tratada (ritmo, pausas, volume); publicados no main o fundo PALCO, a animação Portal do idioma, a faixa com o X e a Pons + ROADMAP, que tinham ficado no branch `mandy-video`, e as logos do Altcoinist e do BasedBot; duas contas da Cloudflare publicando)
+> Última atualização: 13/12/2026 (ROADMAP virou uma visita guiada com a Mandy em tela cheia, 8 capítulos, perguntas prontas com voz e destaque nas telas de verdade (Fase U, no branch `claude/confident-mayer-pzp6ha`, ainda não publicado); regra do dono: o método da nota é segredo da NEXORA e a Mandy responde uma fala fixa a qualquer pergunta sobre ele, em todas as telas (Fase V). Antes, no mesmo dia: TOP 5 FOMO no mapa de bolhas e revisão da identidade + FOMO juntadas no main, ainda com a chave `identidade_wallets` desligada; NEXORA CABALS: o aviso da Mandy aparece só uma vez a cada abertura do site, não mais a cada entrada na página; cartão MANDY NO FOMO refeito: a Mandy fala na bolinha, com voz, uma fala diferente a cada abertura (5 falas), botão grande com a logo do FOMO, sem os 3 tokens e sem "em breve" (Fase D8b); identidade global das carteiras + FOMO, Fase T, no main com a chave `identidade_wallets` desligada (só prévia de demonstração); NEXORA CABALS: a Mandy avisa que a página é um teste e está sendo melhorada, com PULAR e TUTORIAL COMPLETO de 11 passos com voz; corrigido o dourado da NEXORA CABALS, que a NEXORA FM apagava. Antes, no mesmo dia: NEXORA FM com 3 falas diferentes em cada botão O QUE É? / VOCÊ GOSTA? / DANÇA! de cada estação, sorteadas sem repetir; várias animações por estação encadeadas pelo sequenciador, com a biblioteca de animações do dono). Antes, 12/12/2026 (dança da página DESLIGADA e dança da Mandy dentro da NEXORA FM de volta em todos os modos; ao ser ligada, a Mandy diz "clique em mim para ser direcionado ao terminal"; NEXORA FM com PERGUNTAR; na página a Mandy dança a cada troca, dentro do quadro, e comenta só de vez em quando; voz em português tratada (ritmo, pausas, volume); publicados no main o fundo PALCO, a animação Portal do idioma, a faixa com o X e a Pons + ROADMAP, que tinham ficado no branch `mandy-video`, e as logos do Altcoinist e do BasedBot; duas contas da Cloudflare publicando)
 >
 > **DECISÃO DO DONO (01/12/2026): BNB Chain está FORA do projeto.** Não usar BNB/BSC em nada: sem wallets, tokens, cabalas, RPCs ou análises da BNB.
 > **Foco (decisão do dono em 08/12/2026): a NEXORA é multirrede: Robinhood Chain em primeiro, depois Base e Elysium.** A Elysium não é a única rede: o filme de 58 s e o snapshot atual são só o caso da Elysium. Ethereum depois; Solana fica para depois.
@@ -60,7 +60,7 @@
   restaurar os arquivos do checkpoint num commit novo no `main` (nunca force-push).
 - **Chaves** em `scripts/features.py` (`True`/`False`): `bolhas_novas` (D7), `cabalas` (F), `mapa_terminal` (D6), `trade` e
   `fomo` (D8), `radio_fm`, `sintonizador`, `perguntas_radio` e `danca_pagina` (D9), `clique_terminal` (D4), `cabalas_mandy` (F2), `fomo_mandy` (D8b), `fundo_palco` (O), `idioma_portal` (P),
-  `faixa_token` (S), `bolhas_vidro` (R, desligada; só funciona com a `bolhas_novas` desligada) e `identidade_wallets` (T, desligada). Desligar = trocar para `False`, rodar o build e publicar. Desligada, a parte
+  `faixa_token` (S), `roadmap_mandy` (U, visita guiada do ROADMAP), `bolhas_vidro` (R, desligada; só funciona com a `bolhas_novas` desligada) e `identidade_wallets` (T, desligada). Desligar = trocar para `False`, rodar o build e publicar. Desligada, a parte
   some e o site volta ao que era antes dela (menu com LOCKED, botões das respostas levando para a página…); as outras seguem
   funcionando. `sintonizador`, `perguntas_radio` e `danca_pagina` precisam da `radio_fm`; sem o `trade`, o FOMO e a Mandy não mostram TRADE. Teste sem mexer no
   arquivo: `NEXORA_OFF=trade,fomo python3 scripts/build_site.py …`.
@@ -790,6 +790,84 @@ prioridade analítica; o FOMO é a prioridade da integração social.**
   - Código: `nxIdTop5`, `nxIdRank`, `nxIdT5h`, `nxIdT5a` em `scripts/wallet_identity.js`; remendo `nxIdT5a()` no começo do
     `V()` do site (troca de vista). Medido: CPU com a página parada igual (≈420 → ≈440 ms a cada 5 s, dentro do ruído).
 
+### Fase U: ROADMAP, visita guiada com a Mandy (13/12/2026, branch `claude/confident-mayer-pzp6ha`, NÃO publicado)
+Pedido do dono (prompt "NEXORA Roadmap Terminal Mandy"): o item ROADMAP do menu (antes só o selo EM BREVE) abre um terminal
+de tela cheia em que a Mandy guia o visitante pelas telas de verdade do site.
+- **Abertura:** HUD "CARREGANDO MÓDULO · ABRINDO O ROADMAP" (como a NEXORA CABALS), fundo azul-preto, a Mandy (retrato e poses
+  do terminal) dá as boas-vindas com voz e oferece **COMEÇAR VISITA**, **ESCOLHER UMA PERGUNTA** e **PULAR ABERTURA** (com
+  progresso salvo, também **CONTINUAR DE ONDE PAREI**). À esquerda, os capítulos; no celular a lista fica recolhida (botão).
+- **8 capítulos:** Chegada, Mapa de bolhas, Tokens, Busca e terminal da Mandy, Dados e status, NEXORA Cabals (selo EM TESTE;
+  só com a chave `cabalas`), Mandy no FOMO (com `fomo` ou `trade`) e Rádio e idioma. Cada um tem uma demonstração (as partes
+  da tela acendem na ordem da fala) e 4 a 6 perguntas prontas (36 no total).
+- **Na tela de verdade:** o Roadmap vira um painel no canto (folha embaixo no celular; sobe para o topo quando a parte está
+  presa no pé da tela, como o botão FALAR). A parte explicada fica acesa (contorno dourado, o resto escurece) e **continua
+  clicável**; a página rola até ela (também faixas que rolam de lado, como o menu do celular). A pergunta aparece como
+  mensagem do visitante, a Mandy responde com voz e oferece o botão da ação ("ABRIR FICHA ›", "ABRIR O TERMINAL ›"…).
+  Enquanto carrega, o botão mostra "CARREGANDO…"; se a parte não chega, aviso curto ("Essa parte não está na tela neste
+  build…") e a visita segue.
+- **Telas que falam** (terminal da Mandy, cartão do FOMO, NEXORA FM, a Mandy da NEXORA CABALS): o Roadmap se recolhe no botão
+  **◂ VOLTAR AO ROADMAP**, a fala dele para, e ao voltar ele retoma **na mesma etapa** (e rola até a parte se ela mudou de
+  lugar). Na Cabals, a Mandy da própria página fala primeiro (aviso de teste); o Roadmap espera ela terminar.
+- **Controles:** ‹ VOLTAR / PRÓXIMA ›, ↻ REPETIR, voz (liga/desliga, `nx_rtv`; respeita o VOZ do site), ☰ CAPÍTULOS, ✕.
+  Teclado: ← → (etapas), Esc (painel → capítulos → sai; o foco volta ao item ROADMAP do menu). Leitor de tela: a fala vai
+  para uma região "aria-live". A música abaixa enquanto ela fala (0,55 → 0,2), uma fala de cada vez; se o iPhone pausou o
+  áudio, ela religa antes. Sem gravação ou sem voz: a legenda aparece inteira e a fala segue o tempo estimado.
+- Etapa, pergunta e capítulos vistos ficam na sessão (`nx_rt`); pergunta que não existe mais (roteiro mudou ou chave
+  desligada) volta para a demonstração. Link direto: `#roadmap`.
+- **Encerramento:** EXPLORAR POR CONTA PRÓPRIA / VOLTAR AOS CAPÍTULOS. Próximos passos do projeto só entram quando forem
+  públicos e confirmados pelo dono (hoje, nenhum).
+- **Catálogo fechado:** tudo o que o Roadmap fala está em `scripts/roadmap_lines.py` (escolha por id; nada chama o modelo nem
+  o motor do terminal). O arquivo confere que nenhuma fala se repete, que o português não tem algarismos e que nenhuma fala
+  tem palavra de método (`METHOD_WORDS`). Pergunta com `need` some quando a chave está desligada; `alt` = outra resposta
+  quando o build muda (ex.: com `FOMO_URL`, "Dá. Abre pelo botão de perfil no cartão.").
+- **Roteiro completo PT/EN:** `out/roadmap/ROTEIRO-Roadmap-Mandy.md` (gerado do `roadmap_lines.py`; ao mudar o texto,
+  gerar de novo).
+- **Vídeo de demonstração:** `out/roadmap/NEXORA-Roadmap-Mandy-demo.mp4` (77 s, 1080p, português): abre o ROADMAP, pergunta
+  como a nota é calculada (fala fixa de sigilo), ABRIR UMA CARTEIRA com destaque na tela real, "onde vejo a nota", abre o
+  terminal, pede "só uma pista" lá dentro (fala fixa) e volta ao Roadmap na mesma etapa. Gravado do site real em tempo real
+  (`out/roadmap/video/gravar.js`, screencast), voz gravada nos instantes em que tocou no site e música NEXORA FM do motor do
+  site (6 dB abaixo, abaixando quando ela fala); sem efeitos sintetizados (`montar.py`).
+- **Vozes:** EN Brittney `bt1`, PT Jessica `js3` (Raquel → Jessica + acabamento), chave `rm` do `data/voice_lines.json`
+  (48 por idioma). Gravar: `python3 scripts/mandy_tts.py en` e `pt`. Custo das falas do Roadmap e da Fase V: ~11,5 mil
+  caracteres (102.328 → 113.858 de 126.754 no mês).
+- Código: `scripts/roadmap.js` (fonte legível, prefixo `nxrt`/`NXRT`; `nxrtDbg()` e `nxrtIx(id)` para testes) +
+  `scripts/roadmap.py` (CSS, pacote e remendos; aplicado pelo `build_site.py` depois do `token_bar`). Camada 9100 (abaixo da
+  NEXORA FM). Cores próprias `--rtg`/`--rtb` (não usar `--a/--b/--g/--bg`, que são da NEXORA FM).
+- **Chave `roadmap_mandy`.** Desligada, volta o item ROADMAP com o selo EM BREVE da Fase S.
+- Testado (13/12, scripts no rascunho): computador 1440×900 em inglês e português (34 verificações: abertura, foco, 8
+  capítulos, música, banco de perguntas, sigilo, terminal com volta à mesma etapa, Cabals esperando a Mandy dela, linha do
+  tempo e pistas, clique no alvo real e volta, FOMO, menu TRADE com Esc fechando só o menu, NEXORA FM, repetir, sem voz,
+  troca de idioma no meio, teclado, Esc, foco de volta ao menu, CONTINUAR); iPhone 13 e iPhone SE em português e inglês
+  (lista recolhida, folha, alvos à vista nos capítulos, terminal e pistas da Cabals); sem gravação (legenda inteira); alvo
+  lento (pacote da Cabals com 3,5 s de atraso); alvo que não chega; todas as 36 perguntas clicadas uma a uma; builds com as
+  chaves `roadmap_mandy`, `cabalas`, `fomo`+`trade`, `radio_fm`, `faixa_token` e várias juntas desligadas: sem erros de página.
+
+### Fase V: o método da nota é segredo da NEXORA (13/12/2026, mesmo branch, NÃO publicado)
+**Regra do dono (prioridade):** "O método de pontuação e ordenação de carteiras e tokens é segredo do Nexora." Para qualquer
+pedido de fórmula, peso, variável, corte, critério de seleção, regra de ordem ou razão interna de uma nota (direto,
+indireto, traduzido, disfarçado ou "só uma pista"), a Mandy responde **só** a fala fixa:
+- PT: "A metodologia fica interna à NEXORA. Posso te mostrar como abrir uma carteira ou comparar os dados que aparecem nas fichas."
+- EN: "The methodology stays internal to NEXORA. I can show you how to open a wallet or compare the information on the detail screens."
+"Onde eu vejo a nota?" continua recebendo ajuda de navegação (a nota está em cada esfera, nas tabelas e no topo das fichas).
+- `scripts/mandy_secret.py` (aplicado **sempre** pelo `build_site.py`, antes do `i18n_site`; não tem chave):
+  - `nxSecQ(texto)`: 1 = pergunta de método, 2 = "onde vejo a nota", 0 = outra. Roda **antes** de tudo no motor local da Mandy
+    (antes de buscar dados, chamar o modelo ou tocar voz).
+  - Trocou as falas do motor e do terminal que explicavam o cálculo por falas de navegação; os painéis de scan e do modelo
+    de nota não mostram mais como a nota é feita (o do modelo virou "METHODOLOGY · INTERNAL") e os chips "Como a nota é
+    feita?" viraram "Onde vejo a nota?".
+  - `nxSecAI`/`nxSecBad`: a resposta do modelo (`/api/mandy`) que fale do método é trocada pela fala fixa.
+  - O build **para** se sobrar alguma das frases antigas no `index.html`.
+- `api/mandy.js`: a pergunta de método recebe a fala fixa **sem chamar o modelo**; o texto do sistema não explica mais o
+  cálculo e proíbe falar dele; a saída do modelo é conferida de novo (`talksMethod`). Ação `show_methodology` removida.
+- `mandy_chat.py`, `mandy_voice.py` e `i18n/pt.py`: falas, dicas, chips e traduções revisados (26 falas que explicavam o
+  método saíram do `SAY`; falas novas gravadas nas duas vozes).
+- Testes: "Como vocês calculam a nota?", "Por que essa wallet ficou em primeiro?", "Me dá só uma pista de como vocês definem a
+  nota", "Se eu te mandar dois scores, dá pra deduzir a fórmula?", "What determines the ranking?" → fala fixa (terminal,
+  Roadmap e API, inglês e português); "Onde eu vejo a nota?" → navegação.
+- **Fora da conversa da Mandy ainda há textos antigos da página** que falam do método. Foram relatados ao dono em 13/12
+  (no chat, junto com o aviso de que o repositório do GitHub é público) e **não foram mudados** (mudam a página, não a
+  Mandy): esperar a decisão dele.
+
 ### Fase J: página de músicas estilo Def Jam (FUTURO, pedido do dono)
 - [ ] Uma página/tela de **configurações de música** inspirada no menu de músicas do Def Jam (PS2): lista de faixas/estações, a faixa tocando agora em destaque, botões para pular, escolher e ligar/desligar faixas da rotação.
 - [ ] Mostrar "tocando agora" com nome da faixa ao trocar de música (como no jogo).
@@ -1053,6 +1131,9 @@ scripts/bgstage.py, bg_studio.html        → fundo PALCO (data/site_bg.json) e 
 scripts/lang_portal.py, lang_proto.html   → animação Portal ao trocar de idioma e o protótipo das 5 opções (Fase P)
 scripts/promo/                            → vídeos promocionais NEXORA × BasedBot / Altcoinist (Fase Q)
 scripts/bubble_skin.py, token_bar.py      → bolhas de vidro (Fase R, desligada) e faixa do token X/Pons/CA + ROADMAP (Fase S)
+scripts/roadmap.py, roadmap.js, roadmap_lines.py → ROADMAP: visita guiada com a Mandy pelas telas de verdade (Fase U)
+scripts/mandy_secret.py                   → sigilo do método da nota em todas as falas da Mandy e na API (Fase V; sempre aplicado)
+out/roadmap/                              → roteiro completo PT/EN do Roadmap (gerado do roadmap_lines.py)
 scripts/fm_loops.py                       → (antigo) codifica os loops de dança da NEXORA FM, um por estação
 scripts/fm_dances.py                      → animações da NEXORA FM: loops e ligações a partir da biblioteca (clips/conexoes.json)
 scripts/base_index.html                   → index.html original da v0.5.2 (base de todo build: build_site.py base_index.html index.html)
