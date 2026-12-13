@@ -270,7 +270,10 @@ if features.on('bolhas_vidro'):  # bolhas de vidro do Bubble Lab (Fase R); confl
     if features.on('bolhas_novas'): raise SystemExit("features: 'bolhas_vidro' precisa da 'bolhas_novas' desligada")
     s=bubble_skin.apply(s)
 import token_bar
-if features.on('faixa_token'): s=token_bar.apply(s)  # faixa do token (X, Pons, CA) embaixo do logo e item ROADMAP no menu (Fase S)
+import roadmap
+if features.on('faixa_token'):
+    s=token_bar.apply(s)  # faixa com links e item ROADMAP no menu
+    s=roadmap.apply(s)  # guia falado da Mandy no Roadmap
 # Keep the isolated, explicitly non-live V3 research watchlist reachable after rebuilds.
 if 'href="research-v3.html"' not in s:
     _nav = s.find('<nav aria-label="Main menu">')

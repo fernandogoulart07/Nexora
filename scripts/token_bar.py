@@ -3,7 +3,7 @@
 - Fica logo abaixo de "AI WALLET INTELLIGENCE", discreta, no computador e no celular.
 - Clicar no CA copia o endereço completo e mostra "COPIED" por 1,6 s; na tela ele aparece abreviado.
 - X e Pons abrem em nova aba.
-- Item "ROADMAP" com o selo "SOON" no menu (a seção detalhada vem depois). Ocupa o 1º "..." bloqueado que sobrar; com
+- Item "ROADMAP" no menu, que abre o guia da Mandy. Ocupa o 1º "..." bloqueado que sobrar; com
   03 CABALAS e 04 MANDY FOMO ligadas, entra como 05 no fim do menu.
 - Campo vazio = item escondido. Com os três vazios, a faixa não aparece (o ROADMAP aparece sempre).
 - Textos em inglês; o português está em scripts/i18n/pt.py.
@@ -29,9 +29,7 @@ CSS = MARK + r'''#nxtok{display:flex;align-items:center;gap:8px;margin-top:12px;
 #nxtok .ca:hover,#nxtok .soc:hover,#nxtok .ca:focus-visible,#nxtok .soc:focus-visible{border-color:rgba(160,180,255,.6);color:#fff;outline:0}
 #nxtok .ca.ok{border-color:rgba(255,200,90,.6);color:#ffd36a}
 .nxsr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
-.mi.rm{color:#c9d3ee}.mi.rm .soon{margin-left:10px;padding:2px 6px;border:1px solid rgba(255,200,90,.45);font:400 9px/1 var(--f2);letter-spacing:.16em;color:#ffd36a}
-.mi.rm .soon.fl{animation:nxsoon .7s}@keyframes nxsoon{30%{background:rgba(255,200,90,.28);color:#fff}}
-@media (prefers-reduced-motion:reduce){.mi.rm .soon.fl{animation:none}}
+.mi.rm{color:#c9d3ee}
 @media (min-width:861px) and (max-width:1100px){#nxtok{gap:6px;font-size:9.5px;letter-spacing:.06em}#nxtok .ca,#nxtok .soc{gap:5px;padding:0 7px}}
 @media (max-width:860px){#nxtok{margin:12px 0 4px}}'''
 
@@ -43,7 +41,8 @@ ICON_X = ('<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path
           'L7.084 4.126H5.117z"/></svg>')
 
 LOCK = '<li><button class="mi lock" data-nav data-menu="lock"><span class="bul"></span>...<span class="lk">LOCKED</span></button></li>'
-ROADMAP = '<li><button class="mi rm" type="button" data-nav><span class="bul"></span>{n:02d}  ROADMAP<span class="soon">SOON</span></button></li>'
+ROADMAP = ('<li><button class="mi rm" type="button" data-nav aria-haspopup="dialog" aria-controls="nxroadmap">'
+           '<span class="bul"></span>{n:02d}  ROADMAP</button></li>')
 MENU_END = '</ul></nav></header>'
 
 JS = MARK + r'''(function(){const sr=document.createElement("span");sr.className="nxsr";sr.setAttribute("role","status");sr.setAttribute("aria-live","polite");document.body.appendChild(sr);
@@ -52,7 +51,7 @@ const b=document.querySelector("#nxtok .ca");if(b){const v=b.querySelector(".v")
 const done=()=>{b.style.minWidth=b.offsetWidth+"px";v.textContent="COPIED";b.classList.add("ok");say("Contract address copied");clearTimeout(h);h=setTimeout(()=>{v.textContent=o;b.classList.remove("ok");b.style.minWidth=""},1600)};
 const fb=()=>{const a=document.createElement("textarea");a.value=b.dataset.ca;a.setAttribute("readonly","");a.style.cssText="position:fixed;top:-99px;left:0;opacity:0";document.body.appendChild(a);a.select();let ok=!1;try{ok=document.execCommand("copy")}catch(e){}a.remove();ok&&done()};
 b.addEventListener("click",()=>{navigator.clipboard&&window.isSecureContext?navigator.clipboard.writeText(b.dataset.ca).then(done,fb):fb()})}
-const r=document.querySelector(".mi.rm");r&&r.addEventListener("click",()=>{const s=r.querySelector(".soon");s.classList.remove("fl");s.offsetWidth;s.classList.add("fl");say("Roadmap coming soon")})})();
+})();
 '''
 
 

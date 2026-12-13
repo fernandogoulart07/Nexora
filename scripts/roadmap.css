@@ -1,0 +1,88 @@
+#nxroadmap {
+  box-sizing: border-box;
+  width: min(700px, calc(100% - 32px));
+  max-height: calc(100dvh - 32px);
+  overflow: auto;
+  padding: 24px;
+  border: 1px solid #526195;
+  border-radius: 16px;
+  background: radial-gradient(ellipse at top left, #192754, transparent 68%), #090e22;
+  color: #e6edff;
+  box-shadow: 0 24px 90px #000b;
+  font: 400 14px/1.55 var(--f2);
+  overscroll-behavior: contain;
+}
+#nxroadmap::backdrop { background: #02040bba; }
+html:has(#nxroadmap[open]) { overflow: hidden; }
+#nxroadmap [hidden] { display: none; }
+
+#nxroadmap .rd-header,
+#nxroadmap .rd-speaker { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+#nxroadmap .rd-header { position: static; margin: 0 0 16px; padding: 0; pointer-events: auto; }
+#nxroadmap h2 { color: #fff; font: 500 34px/1 var(--f1); letter-spacing: .08em; margin: 0; }
+#nxroadmap button {
+  box-sizing: border-box;
+  padding: 8px 12px;
+  min-height: 44px;
+  border: 1px solid #526195;
+  border-radius: 8px;
+  background: #111b38;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+#nxroadmap button:hover,
+#nxroadmap button[aria-pressed="true"] { border-color: #a5b7ff; background: #253d77; color: #fff; }
+#nxroadmap button:focus-visible { outline: 2px solid #ffe0ac; outline-offset: 2px; }
+#nxroadmap .rd-close { min-width: 44px; padding: 0; font-size: 24px; line-height: 1; }
+
+#nxroadmap .rd-mandy { display: flex; align-items: center; gap: 18px; }
+#nxroadmap .rd-portrait {
+  position: relative;
+  flex: 0 0 auto;
+  width: 92px;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border: 1px solid #8f9fdc;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 28%, #4567d2, #101638 76%);
+  box-shadow: 0 0 0 5px #6688ff26;
+}
+#nxroadmap .rd-portrait img { position: absolute; top: 17.7%; left: -160.75%; width: 421.5%; max-width: none; height: auto; }
+#nxroadmap.rd-talking .rd-portrait { animation: nxroadmap-voice 1.4s ease-in-out infinite alternate; }
+@keyframes nxroadmap-voice { to { box-shadow: 0 0 0 6px #9cb6ff67, 0 0 24px #688dff8c; } }
+
+#nxroadmap .rd-bubble {
+  flex: 1;
+  min-width: 0;
+  padding: 12px 16px 14px;
+  background: #101937;
+  border: 1px solid #455987;
+  border-radius: 12px;
+}
+#nxroadmap .rd-speaker strong { font: 500 23px/1 var(--f1); letter-spacing: .1em; color: #ffe0ac; }
+#nxroadmap .rd-answer { margin: 5px 0 0; min-height: 3.1em; }
+#nxroadmap .rd-listen { background: transparent; }
+#nxroadmap .rd-link { margin-top: 12px; background: #dfe8ff; color: #0b122a; }
+#nxroadmap .rd-link:hover { background: #f1f5ff; color: #0b122a; }
+#nxroadmap .rd-questions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 16px; }
+#nxroadmap .rd-questions button { text-align: left; }
+
+@media (max-width: 600px) {
+  #nxroadmap {
+    width: 100%;
+    max-width: 100%;
+    max-height: 92dvh;
+    margin: auto 0 0;
+    padding: 14px 14px calc(14px + env(safe-area-inset-bottom));
+    border-radius: 14px 14px 0 0;
+  }
+  #nxroadmap h2 { font-size: 29px; }
+  #nxroadmap .rd-mandy { gap: 10px; align-items: start; }
+  #nxroadmap .rd-portrait { width: clamp(52px, 16vw, 72px); margin-top: 5px; }
+  #nxroadmap .rd-bubble { padding: 8px 10px 10px; }
+  #nxroadmap .rd-questions button { padding: 8px 10px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #nxroadmap.rd-talking .rd-portrait { animation: none; }
+}
