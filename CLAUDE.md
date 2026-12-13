@@ -4,7 +4,7 @@
 > Este arquivo é o `CLAUDE.md` do repositório e é lido automaticamente no início de cada sessão.
 > Ele está no `.vercelignore` e não fica público no site.
 > O dono do projeto fala português: responda sempre em português.
-> Última atualização: 13/12/2026 (cartão MANDY NO FOMO refeito: a Mandy fala na bolinha, com voz, uma fala diferente a cada abertura (5 falas), botão grande com a logo do FOMO, sem os 3 tokens e sem "em breve" (Fase D8b); identidade global das carteiras + FOMO, Fase T, no main com a chave `identidade_wallets` desligada (só prévia de demonstração); NEXORA CABALS: a cada entrada a Mandy avisa que a página é um teste e está sendo melhorada, com PULAR e TUTORIAL COMPLETO de 11 passos com voz; corrigido o dourado da NEXORA CABALS, que a NEXORA FM apagava. Antes, no mesmo dia: NEXORA FM com 3 falas diferentes em cada botão O QUE É? / VOCÊ GOSTA? / DANÇA! de cada estação, sorteadas sem repetir; várias animações por estação encadeadas pelo sequenciador, com a biblioteca de animações do dono). Antes, 12/12/2026 (dança da página DESLIGADA e dança da Mandy dentro da NEXORA FM de volta em todos os modos; ao ser ligada, a Mandy diz "clique em mim para ser direcionado ao terminal"; NEXORA FM com PERGUNTAR; na página a Mandy dança a cada troca, dentro do quadro, e comenta só de vez em quando; voz em português tratada (ritmo, pausas, volume); publicados no main o fundo PALCO, a animação Portal do idioma, a faixa com o X e a Pons + ROADMAP, que tinham ficado no branch `mandy-video`, e as logos do Altcoinist e do BasedBot; duas contas da Cloudflare publicando)
+> Última atualização: 13/12/2026 (NEXORA CABALS: o aviso da Mandy aparece só uma vez a cada abertura do site, não mais a cada entrada na página; cartão MANDY NO FOMO refeito: a Mandy fala na bolinha, com voz, uma fala diferente a cada abertura (5 falas), botão grande com a logo do FOMO, sem os 3 tokens e sem "em breve" (Fase D8b); identidade global das carteiras + FOMO, Fase T, no main com a chave `identidade_wallets` desligada (só prévia de demonstração); NEXORA CABALS: a Mandy avisa que a página é um teste e está sendo melhorada, com PULAR e TUTORIAL COMPLETO de 11 passos com voz; corrigido o dourado da NEXORA CABALS, que a NEXORA FM apagava. Antes, no mesmo dia: NEXORA FM com 3 falas diferentes em cada botão O QUE É? / VOCÊ GOSTA? / DANÇA! de cada estação, sorteadas sem repetir; várias animações por estação encadeadas pelo sequenciador, com a biblioteca de animações do dono). Antes, 12/12/2026 (dança da página DESLIGADA e dança da Mandy dentro da NEXORA FM de volta em todos os modos; ao ser ligada, a Mandy diz "clique em mim para ser direcionado ao terminal"; NEXORA FM com PERGUNTAR; na página a Mandy dança a cada troca, dentro do quadro, e comenta só de vez em quando; voz em português tratada (ritmo, pausas, volume); publicados no main o fundo PALCO, a animação Portal do idioma, a faixa com o X e a Pons + ROADMAP, que tinham ficado no branch `mandy-video`, e as logos do Altcoinist e do BasedBot; duas contas da Cloudflare publicando)
 >
 > **DECISÃO DO DONO (01/12/2026): BNB Chain está FORA do projeto.** Não usar BNB/BSC em nada: sem wallets, tokens, cabalas, RPCs ou análises da BNB.
 > **Foco (decisão do dono em 08/12/2026): a NEXORA é multirrede: Robinhood Chain em primeiro, depois Base e Elysium.** A Elysium não é a única rede: o filme de 58 s e o snapshot atual são só o caso da Elysium. Ethereum depois; Solana fica para depois.
@@ -172,7 +172,8 @@ Pedido do dono: o 3º item do menu abre uma tela de carregamento igual à da tro
 ### Fase F2: a Mandy na NEXORA CABALS (feita em 13/12/2026)
 Pedido do dono: "sempre que a pessoa entrar no cabals aparecerá a Mandy explicando que aqui é um teste e que está sendo
 aprimorado, com a opção de pular o diálogo e uma opção de mostrar o tutorial completo".
-- **Toda entrada** (menu 03, `#cabals`, mesmo para quem já viu): depois do carregamento a Mandy sobe do pé da tela (busto
+- **Uma vez a cada abertura do site** (menu 03 ou `#cabals`, mesmo para quem já viu em outro dia): depois do carregamento a
+  Mandy sobe do pé da tela (busto
   grande, poses do terminal), com o carimbo vermelho **TESTE** e o selo **BETA · VERSÃO DE TESTE**, e fala com voz gravada que
   a NEXORA CABALS é um teste e está sendo melhorada. Botões **PULAR ›** e **▶ TUTORIAL COMPLETO**; Esc pula. Clicar fora não
   fecha (para ninguém pular sem querer). Enquanto fala, as palavras acendem no tempo da voz, a pose muda (aceno → cuidado →
@@ -180,6 +181,12 @@ aprimorado, com a opção de pular o diálogo e uma opção de mostrar o tutoria
   - Falas: 1ª visita = uma fala própria; depois, 3 falas em sorteio "de saquinho" (`nx_cmb`), sem repetir até passar por todas.
     O número de entradas fica no estado da NEXORA CABALS (`nx_cab`, campo `cm`).
   - Substitui o quadro "MODO DETETIVE" (que só aparecia na 1ª visita).
+  - **Só uma vez por abertura do site (13/12/2026, o dono: "o tutorial tá se repetindo muito; tem que repetir só uma vez, cada
+    vez que a pessoa abre o site; se a pessoa já está no site, não precisa repetir"):** a marca `NXCM.shown` fica só na memória
+    da página. Sair e entrar de novo na NEXORA CABALS com o site aberto não mostra a Mandy; abrir ou recarregar o site mostra
+    de novo (com uma fala de "bem-vindo de volta"). O botão **? TUTORIAL** reabre o tutorial quando quiser.
+  - [ ] **Quando houver carteira conectada (futuro, ideia do dono):** mostrar o aviso e o tutorial **uma vez por carteira**
+    (guardar no navegador os endereços que já viram, ou no servidor junto do perfil), em vez de a cada abertura do site.
 - **Tutorial completo (11 passos):** arquivos de casos, redes, busca e filtros, o caso (nota de suspeita), os números, linha do
   tempo, legenda, aba Pistas, ficha da carteira, veredito e o botão de rever o tutorial. A parte explicada fica **iluminada**
   (o resto escurece, contorno dourado pulsando) e a Mandy explica num balão com o **retrato redondo** dela (pose diferente em
@@ -1015,7 +1022,7 @@ scripts/pipeline/                         → análise on-chain usada para achar
 scripts/build_site.py                     → injeta data/nexora_wallets.json no index.html (rótulo da rede: NEXORA_CHAIN_LABEL; relógio = hora do snapshot, `generated_at` do holdings, ou NEXORA_NOW)
 scripts/polish.py, perf.py, galaxy.py…    → ajustes aplicados pelo build_site.py (polimento visual, desempenho, galáxia, Mandy, rádio)
 scripts/cabals.py                         → NEXORA CABALS (Fase F): menu, HUD, página de detetive; gera assets/cabals.<hash>.json
-scripts/cabals_mandy.py, .js, _lines.py    → a Mandy na NEXORA CABALS: aviso de teste a cada entrada e tutorial completo (Fase F2)
+scripts/cabals_mandy.py, .js, _lines.py    → a Mandy na NEXORA CABALS: aviso de teste (uma vez por abertura do site) e tutorial completo (Fase F2)
 scripts/mandy_map.py, mandy_map.js        → mapa de bolhas dentro do terminal da Mandy (Fase D6)
 scripts/galaxy_style.py                   → novo visual das bolhas da página inicial (Fase D7)
 scripts/trade.py, fomo.py                 → botão TRADE (Altcoinist/BasedBot) e página "Mandy no FOMO" (Fase D8)

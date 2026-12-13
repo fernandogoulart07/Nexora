@@ -166,7 +166,7 @@ def apply(html: str) -> str:
     data = json.dumps(build_data(html), ensure_ascii=False, separators=(',', ':'))
     once('</style>', CSS + '</style>')
     once('function P(e,t,n=!0,a){', MARK + 'const NXCMD=' + data + ';' + src + 'function P(e,t,n=!0,a){')
-    # toda entrada: a Mandy no lugar do quadro MODO DETETIVE (que só aparecia na 1ª visita)
+    # uma vez a cada abertura do site: a Mandy no lugar do quadro MODO DETETIVE (que só aparecia na 1ª visita)
     once('NXCB.st.g||setTimeout(()=>nxcbGuide(1),500)', 'setTimeout(nxcmIntro,420)')
     # botão "? TUTORIAL" ao lado do "‹ NEXORA"
     once('<button class="cb-back" data-a="back"></button>',

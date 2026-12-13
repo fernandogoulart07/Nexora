@@ -1,9 +1,10 @@
-/* NEXORA CABALS: a Mandy apresenta a página a cada entrada (é um teste e está sendo melhorada) com PULAR e TUTORIAL COMPLETO.
+/* NEXORA CABALS: a Mandy apresenta a página (é um teste e está sendo melhorada) com PULAR e TUTORIAL COMPLETO, uma vez a cada
+   abertura do site (entrar de novo na NEXORA CABALS com o site aberto não repete; recarregar conta como abrir de novo).
    O tutorial ilumina cada parte da tela (spotlight) e a Mandy explica num balão com o retrato dela, com voz gravada.
    Fonte legível; scripts/cabals_mandy.py injeta no site (dados em NXCMD: falas, vozes, passos e imagens das poses).
    Prefixo nxcm / NXCM. Usa do site: we/xe (áudio), i() (efeitos), Oe.voice (voz da Mandy), Ht; da NEXORA CABALS: NXCB,
    NXC, nxcbLg, nxcbE, nxcbS, nxcbEv, nxcbSel. */
-const NXCM = {el: null, mode: "", k: 0, li: -1, sp: null, raf: 0, prev: null, mute: 0, pose: -1, pf: 0};
+const NXCM = {el: null, mode: "", k: 0, li: -1, sp: null, raf: 0, prev: null, mute: 0, pose: -1, pf: 0, shown: 0};
 const NXCMB = new Map();
 function nxcmD() { return NXCMD.L[nxcbLg()] || NXCMD.L.en }
 function nxcmU(k) { return nxcmD().ui[k] }
@@ -142,9 +143,10 @@ function nxcmSay(tx, item, cue) {
   get();
 }
 
-/* ---------- apresentação: toda vez que a pessoa entra ---------- */
+/* ---------- apresentação: uma vez a cada abertura do site (pedido do dono, 13/12/2026) ---------- */
 function nxcmIntro() {
-  if (!NXC.on || !NXCB.el) return;
+  if (!NXC.on || !NXCB.el || NXCM.shown) return;
+  NXCM.shown = 1;   // só na memória da página: abrir ou recarregar o site mostra de novo; o "? TUTORIAL" reabre quando quiser
   nxcmMount();
   const st = NXCB.st, first = !st.cm, d = nxcmD();
   NXCM.li = first ? -1 : nxcmBag(d.back.length);
@@ -340,4 +342,4 @@ function nxcmClick(e) {
   }
 }
 // para testes: estado da Mandy na NEXORA CABALS
-function nxcmDbg() { return {mode: NXCM.mode, k: NXCM.k, li: NXCM.li, pose: NXCM.pose, mute: NXCM.mute, talk: !!(NXCM.el && NXCM.el.classList.contains("talk")), say: NXCM.sp ? 1 : 0, n: NXCMD.S.length, ctx: typeof we !== "undefined" && we.ctx ? we.ctx.state : "", g: typeof xe !== "undefined" && xe.g ? +xe.g.gain.value.toFixed(2) : -1} }
+function nxcmDbg() { return {shown: NXCM.shown, mode: NXCM.mode, k: NXCM.k, li: NXCM.li, pose: NXCM.pose, mute: NXCM.mute, talk: !!(NXCM.el && NXCM.el.classList.contains("talk")), say: NXCM.sp ? 1 : 0, n: NXCMD.S.length, ctx: typeof we !== "undefined" && we.ctx ? we.ctx.state : "", g: typeof xe !== "undefined" && xe.g ? +xe.g.gain.value.toFixed(2) : -1} }
