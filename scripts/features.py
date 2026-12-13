@@ -23,7 +23,7 @@ import os
 FEATURES = {
     'bolhas_novas': True,     # Fase D7: visual novo das bolhas da página inicial (esferas, nomes em todas, zoom inicial)
     'cabalas': True,          # Fase F: NEXORA CABALS (menu 03), página de detetive com Robinhood, Base e Elysium
-    'cabalas_mandy': True,    # na NEXORA CABALS, a Mandy avisa a cada entrada que é um teste (PULAR / TUTORIAL COMPLETO) (13/12/2026)
+    'cabalas_mandy': True,    # na NEXORA CABALS, a Mandy avisa que é um teste, uma vez por abertura do site (PULAR / TUTORIAL COMPLETO) (13/12/2026)
     'mapa_terminal': True,    # Fase D6: mapa de bolhas dentro do terminal da Mandy
     'trade': True,            # Fase D8: botão TRADE ▾ (copia o contrato e abre o Altcoinist no Telegram)
     'fomo': True,             # Fase D8: página "Mandy no FOMO" (menu 04, #fomo)
@@ -33,6 +33,7 @@ FEATURES = {
     'perguntas_radio': True,  # Fase D9: na NEXORA FM, botão PERGUNTAR com perguntas prontas e respostas gravadas
     'danca_pagina': False,    # Fase D9: na página, a Mandy dança a cada troca de estação e comenta de vez em quando (DESLIGADA pelo dono em 12/12/2026)
     'clique_terminal': True,  # ao ser ligada, a Mandy diz "clique em mim para ser direcionado ao terminal" (12/12/2026)
+    'pontuacao_secreta': True,  # a Mandy não conta como as pontuações são feitas: sem pesos, critérios nem limites (13/12/2026)
     # feitas entre 04 e 07/12/2026 no branch mandy-video e trazidas para o main em 12/12/2026
     'fundo_palco': True,      # Fase O: fundo PALCO (holofote na Mandy, chão com grade; sem a poeira de tela cheia)
     'idioma_portal': True,    # Fase P: animação Portal ao trocar de idioma (globo com a Mandy)
