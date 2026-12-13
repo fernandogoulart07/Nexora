@@ -478,10 +478,14 @@ podcast, explica o gênero, diz se gosta e dança.
       - `g07` dança animada (punho para cima e braço para o lado), energia 4: loops 17–130 e 63–175 (se encostam).
       - `g08` groove com as mãos na frente (punhos e estalos), energia 3: loops 18–150 e 33–171.
       - `g09` dança de festa (mãos no alto estalando os dedos, olhos fechados), energia 5: loop 22–144 (emenda quase perfeita).
-      - `g10` de óculos escuros ajustando os óculos, energia 2: loop 16–85. **Quadros 100–136 (ela abaixa os óculos e mostra os
-        olhos) ficam fora, a pedido do dono ("ficou estranho").**
-      - `g11` de óculos escuros, dança de robô, energia 3. `g12` (de óculos, cantando) e `g13` (de óculos, mão no fone, energia
-        4) em tratamento. `g14` descartado: a câmera fica aproximada quase o vídeo todo.
+      - `g10` de óculos escuros ajustando os óculos, energia 2: **vai e volta** 16–90 (nenhum ponto de corte fechava sem a mão
+        de baixo ficar transparente na emenda; `"vaivem": 1` no catálogo: o trecho vai e volta, desacelerando até parar em cada
+        ponta). **Quadros 100–136 (ela abaixa os óculos e mostra os olhos) ficam fora, a pedido do dono ("ficou estranho")**:
+        `"excluir"` no catálogo; nenhum loop ou ligação passa por eles.
+      - `g11` de óculos escuros, dança de robô, energia 3: loops 42–97, 65–122 e 90–149 (emendas quase perfeitas, se encostam).
+      - `g12` de óculos, dançando e cantando, energia 3: loops 17–62, 116–172 e 125–177. **Quadros 64–100 ficam fora** (a câmera
+        aproxima o rosto). `g13` (de óculos, mão no fone, energia 4) em tratamento. `g14` descartado: a câmera fica aproximada
+        quase o vídeo todo.
       - Os de óculos só se ligam entre si (óculos não podem aparecer/sumir num morph): para entrar e sair deles precisa de uma
         animação dela pondo/tirando os óculos. Estações de óculos: SYNTHWAVE, CITY POP, TRAP, BOOM BAP, NY e TECHNO.
       - Todos sem som (o dono pediu; o `montar.py` só usa a imagem).

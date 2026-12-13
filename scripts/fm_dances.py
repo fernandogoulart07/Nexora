@@ -84,6 +84,23 @@ def skin_grid(f):
     return np.asarray(B.Image.fromarray((sk * 255).astype(np.uint8)).resize((24, 30), B.Image.BILINEAR), np.float32) / 255
 
 
+def pingpong(src, de, ate, r=.14):
+    """vai e volta (gestos em que nenhuma emenda fecha sem mão "fantasma", como ajustar os óculos): o trecho [de, ate) para
+    frente e depois de volta, desacelerando até parar em cada ponta (velocidade em trapézio: rampas de r do tempo), com os
+    quadros fracionários interpolados por fluxo óptico. Sem emenda nenhuma: é sempre o mesmo movimento de verdade."""
+    L = ate - de; nh = int(round((L - 1) / (1 - r)))
+    v = np.array([min(1.0, (k + .5) / (r * nh), (nh - k - .5) / (r * nh)) for k in range(nh)])
+    pos = [float(x) for x in np.concatenate([[0], np.cumsum(v)])[:nh] * (L - 1) / v.sum()]
+    def at(p):
+        i = int(np.floor(p)); f = p - i
+        if f < .08 or i + 1 >= L: return np.asarray(src[de + min(i, L - 1)], np.float32)
+        if f > .92: return np.asarray(src[de + i + 1], np.float32)
+        return B.morph(src[de + i], src[de + i + 1], float(f))
+    fwd = [at(p) for p in pos]
+    back = [at(L - 1 - p) for p in pos]
+    return fwd + back
+
+
 def build_loops(cat, man_old):
     L = {}
     os.makedirs(CACHE, exist_ok=True)
@@ -92,6 +109,8 @@ def build_loops(cat, man_old):
             old = man_old['loops'][c['fonte'][5:]]
             fr = decode(os.path.join(ROOT, old['avc']), os.path.join(CACHE, 'site_' + os.path.basename(old['avc']) + '.npy'))
             bpm = old['bpm']
+        elif c.get('vaivem'):
+            fr = save_frames(lid, pingpong(clip(c['clipe']), c['de'], c['ate'])); bpm = None
         else:
             src = clip(c['clipe']); m = c.get('emenda', 10)
             assert c['de'] >= m, f"{lid}: o loop precisa começar depois do quadro {m} (a emenda usa os quadros antes do início)"
@@ -155,6 +174,8 @@ def clip_edge(X, Y, maxlen=48):
                 if d == 0: break
     if not best: return None
     d, k, k2 = best
+    c0 = sx + k + 1
+    if any(c0 < b and a < c0 + d for a, b in EXCL.get(cx['clipe'], [])): return None     # passaria por quadros proibidos
     return list(clip(cx['clipe'])[sx + k + 1:sx + k + 1 + d]), k, k2
 
 
@@ -201,6 +222,7 @@ def neutral_point(c, ref, cfgs, dmax, hmax, smax):
             if cf['de'] <= z < cf['de'] + n: ln = 0
             elif z < cf['de']: ln = cf['de'] - z
             else: continue
+            if any(min(z, cf['de']) < b and a <= max(z, cf['de']) for a, b in EXCL.get(c, [])): continue
             sc = d[z] + .0015 * ln                       # mais perto da pose neutra, sem andar muito no vídeo
             if best is None or sc < best[4]: best = (lid, z, ln, float(d[z]), sc)
     return best and {'loop': best[0], 'z': best[1], 'len': best[2], 'd': best[3], 'maos': float(h[best[1]]), 'sil': float(sl[best[1]])}
@@ -257,6 +279,7 @@ def encode(frames, base):
 
 
 HEADBOX = None
+EXCL = {}
 
 
 def main():
@@ -266,6 +289,7 @@ def main():
     ap.add_argument('--catalogo', default=os.path.join(CLIPS, 'conexoes.json'))
     A = ap.parse_args()
     cat = json.load(open(A.catalogo))
+    EXCL.update({k: [tuple(v) for v in vs] for k, vs in cat.get('excluir', {}).items()})
     man_old = json.load(open(MAN_OLD))
     pc = cat.get('ponte', {}); N = pc.get('quadros', 12); CMAX = pc.get('custo_max', 9.0); HMAX = pc.get('maos_max', .45)
     SMAX = pc.get('silhueta_max', .03)
@@ -274,6 +298,9 @@ def main():
     # caixa da cabeça fixa (todas as animações têm o mesmo enquadramento): medida no 1º quadro do 1º clipe
     first = next(c for c in cat['loops'].values() if 'clipe' in c)
     B.HEAD.clear(); B.head_box(clip(first['clipe'])[0]); HEADBOX = B.HEAD['b']
+    for lid, c in cat['loops'].items():
+        for a, b in cat.get('excluir', {}).get(c.get('clipe'), []):
+            assert c['ate'] <= a - 0 or c['de'] - c.get('emenda', 10) >= b, f"{lid} usa quadros proibidos {a}-{b} de {c['clipe']}"
     L = build_loops(cat, man_old)
     for lid, l in L.items():
         c = l['cfg']
@@ -287,7 +314,7 @@ def main():
         rf = clip(r['clipe'])[r.get('quadro', 0)]; ref = {'F': B.feats([rf])[0], 'S': skin_grid(rf)}
         clips_g = sorted({l['cfg']['clipe'] for l in L.values() if l['cfg'].get('clipe') and l['cfg'].get('g', 'base') == g})
         for c in clips_g:
-            cfgs = [(lid, l['cfg']) for lid, l in L.items() if l['cfg'].get('clipe') == c and l['cfg'].get('neutra', True)]
+            cfgs = [(lid, l['cfg']) for lid, l in L.items() if l['cfg'].get('clipe') == c and l['cfg'].get('neutra', True) and not l['cfg'].get('vaivem')]
             np_ = neutral_point(c, ref, cfgs, ND, NH, NS)
             if np_ and np_['len'] <= HUBMAX: hub[c] = np_
             print(f"pose neutra {g:7s} {c}: " + (f"quadro {np_['z']} (dist {np_['d']:.3f}, mãos {np_['maos']:.2f}, silhueta {np_['sil']:.3f}) "
@@ -301,7 +328,7 @@ def main():
             ca, cb = L[a]['cfg'], L[b]['cfg']
             if (a, b) in vias:
                 plan.append(('via', a, b, vias[(a, b)])); continue
-            if ca.get('clipe') and ca.get('clipe') == cb.get('clipe'):
+            if ca.get('clipe') and ca.get('clipe') == cb.get('clipe') and not ca.get('vaivem') and not cb.get('vaivem'):
                 ce = clip_edge(L[a], L[b])
                 if ce:
                     print(f"clipe {a:>10s} → {b:<10s} pelo próprio clipe ({len(ce[0])} quadros, saída {ce[1]} entrada {ce[2]})", flush=True)
