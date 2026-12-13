@@ -298,6 +298,15 @@ Mandy, onde eu vou criar um perfil para ela e soltar sinais de tokens lá".
 - Testes (scripts no rascunho, não no repositório): computador e iPhone 13, inglês e português: popup do Telegram, contrato
   na área de transferência, Esc com o terminal aberto, menu 04, `#fomo`, MAP ›, sem erros de página.
 
+### Vídeo NEXORA × FOMO para o X (13/12/2026, pedido do dono: "quero levar pessoas a usarem o FOMO")
+- `out/nexora-fomo-x/NEXORA-FOMO-16s.mp4` (16 s, 1920×1080, 30 qps, −15 LUFS) + `NEXORA-FOMO-16s.srt`: "o token que ninguém
+  estava olhando", com o token fictício DEMO-01, "SIMULATED SCENARIO" no canto o tempo todo, o site real numa **cópia local com
+  dados de demonstração** (o site do repositório não foi alterado), a Mandy (loops originais) à direita, voz Brittney.
+- Regras do pedido: nada de token real, botão de compra, promessa de retorno ou contagem regressiva; nenhum número de perfil do
+  FOMO (sem `FOMO_URL`, o fim diz "COMING SOON"); o convite é comparar sinais e acompanhar acertos e erros, não copiar ordens.
+- Passo a passo e scripts em `out/nexora-fomo-x/README.md` e `tools/`. Quando o perfil do FOMO existir, refazer só a
+  cartela final (e o cartão do site) com o link.
+
 ### Fase D5: rádio (feito em 01/12/2026; menu e favoritas em 03/12/2026)
 - [x] Widget "‹ RADIO · ESTAÇÃO ›" na barra de cima (no celular vira uma faixa abaixo do menu). Estações geradas ao vivo pelo navegador, sem arquivos e sem direitos autorais. Código: `scripts/radio.py`.
 - [x] **19 estações** (17 + ORCHESTRAL e NY, ver abaixo): NEXORA FM (a original), LO-FI BEATS, SYNTHWAVE, DEEP AMBIENT, BOOM BAP, CHILLHOP, JAZZ LOUNGE, DEEP HOUSE,
