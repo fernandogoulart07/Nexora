@@ -43,6 +43,14 @@ Status: built and tested in a DEMO preview only. The flag is OFF in production (
   button carries the official symbol + wordmark (`scripts/brand/`), larger, with a short hover sheen. No verified URL → no link.
 - Mandy terminal: the right-hand WALLET PROFILE panel shows the identity block; on phones the identity cards scroll sideways.
 
+### TOP 5 FOMO (13/12/2026)
+- Who: wallets in the Bubble Map (the tracked 50) with a **verified FOMO profile** (`FOMO` bit, not expired). Order: SMART
+  MONEY first (analytic priority), then verified realized ROI (`r`), then Nexora Score; one person (trader id / handle) once.
+  Fewer than five → only those; none → nothing rendered. This is NEXORA's ranking, not FOMO's own leaderboard.
+- Where: strip above the map (photo → verified FOMO profile; card → wallet in the map), numbered medal + dashed halo on the
+  bubbles (site graph and terminal map), and the Mandy answer to "top 5 fomo" with the five cards.
+- Rank never changes the Nexora Score and never overrides the V3 filters; it only orders already verified identities.
+
 ### Registro de identidade (`data/wallet_identities.json` → `records[]`)
 One record per chain + address. Every field is optional; a missing or stale field simply produces no label.
 ```

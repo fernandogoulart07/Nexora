@@ -172,10 +172,44 @@ CSS = (MARK +
        '#g .nxid-av,#g .nxid-fo{pointer-events:none}#g[data-v=wallets]:not(.nxlbl) .nxid-av,#g[data-v=wallets]:not(.nxlbl) .nxid-fo{display:none}'
        '#g .node.nxid-n:has(.nxid-av) .addr,#g .node.nxid-n:has(.nxid-av) .sc{opacity:0}'
        '#g.nxid-f .node.wallet:not(.nxid-ok)>*{opacity:.13}#g.nxid-f .node.wallet.nxid-ok .body{stroke:#fff;stroke-width:1.4}'
+       # TOP 5 FOMO: medalha numerada + halo nas bolhas (sem animação contínua: SVG redesenharia tudo a cada quadro)
+       '#g .nxid-t5h{fill:none;stroke:rgba(234,237,255,.75);stroke-width:1.3;stroke-dasharray:2 3;vector-effect:non-scaling-stroke;pointer-events:none}'
+       '#g .nxid-t5h.g1{stroke:#ffd27a}#g .nxid-t5{pointer-events:none}#g .nxid-t5 circle{fill:var(--nxfobg);stroke:#eaedff;stroke-width:1.3;vector-effect:non-scaling-stroke}'
+       '#g .nxid-t5.g1 circle{stroke:#ffd27a}#g .node .nxid-t5 text{display:inline!important;opacity:1!important;fill:#fff;stroke:none;font-family:var(--f1);font-weight:600;text-anchor:middle}'
+       '#g .node .nxid-t5.g1 text{fill:#ffd27a}#g .node.nxid-t5n:hover .nxid-t5h{stroke-dasharray:none}'
+       # TOP 5 FOMO: faixa logo acima do mapa (foto = perfil verificado no FOMO; o resto abre a carteira no mapa)
+       '.nxid-t5{display:flex;align-items:center;gap:14px;padding:9px 18px;margin:0 0 2px;border-top:1px solid rgba(234,237,255,.1);border-bottom:1px solid rgba(234,237,255,.1);'
+       'background:linear-gradient(90deg,rgba(11,9,31,.92),rgba(36,22,78,.55) 45%,rgba(11,9,31,.35));position:relative}'
+       '.nxid-t5 .hd{display:grid;grid-template-columns:auto auto;align-items:center;column-gap:9px;row-gap:4px;flex:none;cursor:help}'
+       '.nxid-t5 .hd img{grid-row:1/3;border-radius:7px;box-shadow:0 0 0 1px rgba(234,237,255,.35),0 0 18px rgba(169,112,255,.45)}'
+       '.nxid-t5 .tt{display:flex;align-items:center;gap:6px;color:#fff;white-space:nowrap}.nxid-t5 .tt b{font:500 15px/1 var(--f1);letter-spacing:.16em}'
+       '.nxid-t5 .tt .wm svg{display:block;height:13px;width:auto}.nxid-t5 .tt>span:not(.wm){font:500 13px/1 var(--f1);letter-spacing:.12em}'
+       '.nxid-t5 .tt .dm{font:500 7.5px/1 var(--f2);font-style:normal;letter-spacing:.14em;color:#ffd8ac;border:1px dashed rgba(255,214,166,.6);padding:2px 4px}'
+       '.nxid-t5 .hd small{font:400 7.5px/1 var(--f2);letter-spacing:.12em;color:rgba(201,212,255,.62);white-space:nowrap}'
+       '.nxid-t5 ol{display:flex;gap:8px;flex:1;min-width:0;margin:0;padding:0;list-style:none}'
+       '.nxid-t5 li{position:relative;flex:1 1 0;min-width:0;display:flex;align-items:center;gap:8px;padding:4px 10px 4px 5px;border-radius:999px;border:1px solid rgba(234,237,255,.16);'
+       'background:rgba(8,7,24,.72);transition:border-color .2s,box-shadow .25s,transform .2s;animation:nxid5in .5s calc(var(--i)*70ms) backwards}'
+       '.nxid-t5 li:hover,.nxid-t5 li.on,.nxid-t5 li:focus-within{border-color:rgba(234,237,255,.6);box-shadow:0 0 0 1px rgba(169,112,255,.35),0 8px 22px -10px rgba(169,112,255,.9);transform:translateY(-1px)}'
+       '.nxid-t5 li.on{background:rgba(48,30,104,.6)}.nxid-t5 li.g1{border-color:rgba(255,210,122,.45)}'
+       '.nxid-t5 .pf{display:inline-flex;flex:none;border-radius:50%;background:none;border:0;padding:0;cursor:pointer;text-decoration:none;color:inherit}'
+       '.nxid-t5 span.pf{cursor:default}.nxid-t5 .pf .nxid-ph{width:32px;height:32px;transition:transform .2s}.nxid-t5 .pf .nxid-ph>b{font-size:13px}'
+       '.nxid-t5 .pf .nxid-ph .fo{min-width:11px;min-height:11px;right:-4px;bottom:-4px}.nxid-t5 a.pf:hover .nxid-ph,.nxid-t5 button.pf:hover .nxid-ph{transform:scale(1.12)}'
+       '.nxid-t5 .rk{position:absolute;left:-3px;top:-5px;z-index:2;display:grid;place-items:center;width:16px;height:16px;border-radius:50%;font:600 10.5px/1 var(--f1);font-style:normal;color:#fff;'
+       'background:var(--nxfobg);box-shadow:0 0 0 1px #eaedff;pointer-events:none}.nxid-t5 li.g1 .rk{color:#ffd27a;box-shadow:0 0 0 1px #ffd27a,0 0 10px rgba(255,210,122,.5)}'
+       '.nxid-t5 .go{all:unset;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;gap:4px;flex:1;min-width:0;cursor:pointer;color:#f0eaff}'
+       '.nxid-t5 .go:focus-visible{outline:1px solid #eaedff;outline-offset:3px;border-radius:4px}'
+       '.nxid-t5 .hn{display:block;font:500 11.5px/1.1 var(--f2);letter-spacing:.03em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}'
+       '.nxid-t5 .m{display:flex;align-items:baseline;gap:5px;min-width:0;white-space:nowrap;overflow:hidden}.nxid-t5 .m b{font:500 12px/1 var(--f1);letter-spacing:.06em;color:#fff}'
+       '.nxid-t5 .m b.up{color:#d4ff8f}.nxid-t5 .m small{font:400 6.5px/1 var(--f2);letter-spacing:.12em;color:rgba(201,212,255,.6);overflow:hidden;text-overflow:ellipsis}'
+       '@keyframes nxid5in{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}'
+       '@media (max-width:860px){.nxid-t5{flex-direction:column;align-items:stretch;gap:8px;padding:9px 12px}.nxid-t5 .hd{grid-template-columns:auto 1fr}'
+       '.nxid-t5 ol{overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 2px 4px;scrollbar-width:none}.nxid-t5 ol::-webkit-scrollbar{display:none}'
+       '.nxid-t5 ol{padding:6px 4px 4px 5px}.nxid-t5 li{flex:0 0 auto;width:min(44vw,180px);scroll-snap-align:start}}'
+       '.lite .nxid-t5 li{animation:none}'
        '@media (max-width:760px){.nxid-hd{grid-template-columns:auto 1fr}.nxid-hd .cta{grid-column:1/-1;align-items:stretch}.nxid-hd .cta .nxid-fob{justify-content:center}'
        '.nxid-hd .hn{font-size:22px}.nxid-ph.xl{width:84px;height:84px}.nxid-cols{grid-template-columns:1fr}.nxid-mini b{max-width:80px}'
        '.nxid-card .nxid-fob.sm{flex:1 1 100%;justify-content:center;font-size:10px;padding:9px}#nxiddemo{font-size:7.5px;letter-spacing:.1em;left:6px;top:4px;padding:4px 7px}.nxid-cards.mt{display:flex;max-height:none;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;padding:0 0 4px}.nxid-cards.mt .nxid-card{flex:0 0 86%;box-sizing:border-box;scroll-snap-align:start}.nxid-cards.mt .nxid-card:only-child{flex-basis:100%}.nxid-cards.mt .nxid-fob.sm{flex:0 1 auto;padding:6px 8px 6px 6px;font-size:9px}}'
-       '@media (prefers-reduced-motion:reduce){.nxid-fob,.nxid-card,.nxid-ph,.nxid-load{transition:none;animation:none}.nxid-fob::after{display:none}}')
+       '@media (prefers-reduced-motion:reduce){.nxid-fob,.nxid-card,.nxid-ph,.nxid-load,.nxid-t5 li{transition:none;animation:none}.nxid-fob::after{display:none}}')
 
 
 def js_source():
@@ -512,6 +546,8 @@ def apply(html, ee, te, ne, out_path):
     once('<td>${a.a}</td><td class="n">${e.tw.toFixed(1)}%</td>', '<td>${a.a}${nxIdMini(a.full)}</td><td class="n">${e.tw.toFixed(1)}%</td>')
     # Bubble Map: anéis, foto e selo (variantes com e sem o visual novo das bolhas)
     once('je[t.id]={id:t.id,k:"w",d:t,g:a,r:n,', 'nxIdG(a,t,n),je[t.id]={id:t.id,k:"w",d:t,g:a,r:n,')
+    # TOP 5 FOMO: a faixa acima do mapa acompanha cada troca de vista (carteira aberta fica acesa)
+    once('function V(e=!0,t){R(),', 'function V(e=!0,t){nxIdT5a(),R(),')
     # Mandy: perguntas de identidade ANTES da trava de conselho financeiro ("buying" contém "buy")
     html = features.once_any(html, [
         ('if(!/[$]|0x/.test(t)&&De(t,"how to buy"', '{const nxq=nxIdAsk(t,a,s,i,o);if(nxq)return nxq}if(!/[$]|0x/.test(t)&&De(t,"how to buy"'),
