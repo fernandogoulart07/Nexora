@@ -7,7 +7,8 @@ Uso:
   python3 scripts/mandy_tts.py pt --dry   só mostra quantas falas e caracteres faltam
 
 As falas vêm de scripts/i18n/pt.py (SAY: chave = inglês, valor = português) e das falas da locutora da
-NEXORA FM (scripts/radio_fm_lines.py, Fase D9), que vão para a chave 'fm' do manifesto (o site só baixa ao abrir a FM).
+NEXORA FM (scripts/radio_fm_lines.py, Fase D9), que vão para a chave 'fm' do manifesto (o site só baixa ao abrir a FM), e
+da Mandy na NEXORA CABALS (scripts/cabals_mandy_lines.py: aviso de teste e tutorial), na chave 'cab'.
 Cada arquivo se chama assets/vo/<idioma>/<hash>.<voz>.mp3, onde <hash> é o mesmo hash FNV que o site usa
 (vk) para achar a gravação de uma frase. Trocar de voz muda <voz> no nome, então o cache imutável dos
 navegadores não toca a voz antiga. Saída em MP3 mono 24 kHz 48 kbps (mesmo formato das gravações antigas).
@@ -21,6 +22,7 @@ sys.path.insert(0, os.path.join(ROOT, 'scripts', 'i18n'))
 import pt  # noqa: E402
 sys.path.insert(0, os.path.join(ROOT, 'scripts'))
 import radio_fm_lines  # noqa: E402
+import cabals_mandy_lines  # noqa: E402
 import voice_post  # noqa: E402
 
 MANIFEST = os.path.join(ROOT, 'data', 'voice_lines.json')
@@ -87,6 +89,10 @@ def fm_lines(lang):
     return sorted(set(radio_fm_lines.texts(lang)))
 
 
+def cab_lines(lang):
+    return sorted(set(cabals_mandy_lines.texts(lang)))
+
+
 def main():
     lang = sys.argv[1] if len(sys.argv) > 1 else ''
     if lang not in VOICES:
@@ -95,9 +101,9 @@ def main():
     out_dir = os.path.join(ROOT, 'assets', 'vo', lang)
     os.makedirs(out_dir, exist_ok=True)
     man = json.load(open(MANIFEST)) if os.path.exists(MANIFEST) else {}
-    files, fm = {}, {}
+    files, fm, cab = {}, {}, {}
     todo = []
-    for group, src in ((files, lines(lang)), (fm, fm_lines(lang))):
+    for group, src in ((files, lines(lang)), (fm, fm_lines(lang)), (cab, cab_lines(lang))):
         for text in src:
             k = vk(text)
             rel = f'assets/vo/{lang}/{k}.{v["tag"]}.mp3'
@@ -106,7 +112,7 @@ def main():
                 todo.append((text, rel))
     reuse = lambda rel: v.get('reuse') and os.path.join(ROOT, rel.replace('.' + v['tag'] + '.', '.' + v['reuse'] + '.'))
     old = [t for t, rel in todo if reuse(rel) and os.path.exists(reuse(rel))]
-    print(f'{lang}: {len(files)} falas + {len(fm)} da NEXORA FM, faltam {len(todo)}: {len(old)} reaproveitadas da {v.get("reuse")} (sem custo), '
+    print(f'{lang}: {len(files)} falas + {len(fm)} da NEXORA FM + {len(cab)} da NEXORA CABALS, faltam {len(todo)}: {len(old)} reaproveitadas da {v.get("reuse")} (sem custo), '
           f'{len(todo) - len(old)} novas ({sum(len(t) for t, rel in todo if t not in old)} caracteres), voz {v["name"]}')
     if '--dry' in sys.argv:
         return
@@ -133,11 +139,11 @@ def main():
                            input=raw, check=True)
         print(f'  [{i}/{len(todo)}] {rel}')
     # remove gravações velhas desta língua (voz antiga ou frase que saiu)
-    keep = set(files.values()) | set(fm.values())
+    keep = set(files.values()) | set(fm.values()) | set(cab.values())
     for fn in os.listdir(out_dir):
         if f'assets/vo/{lang}/{fn}' not in keep:
             os.remove(os.path.join(out_dir, fn))
-    man[lang] = {'voice': v['name'], 'voice_id': v['id'], 'model': v['model'], 'files': files, 'fm': fm}
+    man[lang] = {'voice': v['name'], 'voice_id': v['id'], 'model': v['model'], 'files': files, 'fm': fm, 'cab': cab}
     json.dump(man, open(MANIFEST, 'w'), indent=1, sort_keys=True)
     print('manifesto:', os.path.relpath(MANIFEST, ROOT))
 

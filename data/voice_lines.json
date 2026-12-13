@@ -1,5 +1,22 @@
 {
  "en": {
+  "cab": {
+   "05f0fd7a": "assets/vo/en/05f0fd7a.bt1.mp3",
+   "1a4cbf30": "assets/vo/en/1a4cbf30.bt1.mp3",
+   "46b8982f": "assets/vo/en/46b8982f.bt1.mp3",
+   "49741d51": "assets/vo/en/49741d51.bt1.mp3",
+   "7edea246": "assets/vo/en/7edea246.bt1.mp3",
+   "868b6a03": "assets/vo/en/868b6a03.bt1.mp3",
+   "8eac9ec1": "assets/vo/en/8eac9ec1.bt1.mp3",
+   "8f3578b4": "assets/vo/en/8f3578b4.bt1.mp3",
+   "a3e6fa9a": "assets/vo/en/a3e6fa9a.bt1.mp3",
+   "ab842111": "assets/vo/en/ab842111.bt1.mp3",
+   "b34f684a": "assets/vo/en/b34f684a.bt1.mp3",
+   "b5985807": "assets/vo/en/b5985807.bt1.mp3",
+   "cd9bd9d2": "assets/vo/en/cd9bd9d2.bt1.mp3",
+   "ee6c19b0": "assets/vo/en/ee6c19b0.bt1.mp3",
+   "f2b9b03f": "assets/vo/en/f2b9b03f.bt1.mp3"
+  },
   "files": {
    "00ad7aba": "assets/vo/en/00ad7aba.bt1.mp3",
    "00d77e3a": "assets/vo/en/00d77e3a.bt1.mp3",
@@ -447,6 +464,23 @@
   "voice_id": "kPzsL2i3teMYv0FxEYQ6"
  },
  "pt": {
+  "cab": {
+   "0d87d3e7": "assets/vo/pt/0d87d3e7.js3.mp3",
+   "0f432eba": "assets/vo/pt/0f432eba.js3.mp3",
+   "143e53ea": "assets/vo/pt/143e53ea.js3.mp3",
+   "23bda1fd": "assets/vo/pt/23bda1fd.js3.mp3",
+   "3b9f76c4": "assets/vo/pt/3b9f76c4.js3.mp3",
+   "447adc5d": "assets/vo/pt/447adc5d.js3.mp3",
+   "610073c2": "assets/vo/pt/610073c2.js3.mp3",
+   "6a99d124": "assets/vo/pt/6a99d124.js3.mp3",
+   "a816612a": "assets/vo/pt/a816612a.js3.mp3",
+   "b0e38890": "assets/vo/pt/b0e38890.js3.mp3",
+   "b9cd248f": "assets/vo/pt/b9cd248f.js3.mp3",
+   "c07c2fa6": "assets/vo/pt/c07c2fa6.js3.mp3",
+   "d3311f4a": "assets/vo/pt/d3311f4a.js3.mp3",
+   "d81a6082": "assets/vo/pt/d81a6082.js3.mp3",
+   "f5e61b95": "assets/vo/pt/f5e61b95.js3.mp3"
+  },
   "files": {
    "00604b0a": "assets/vo/pt/00604b0a.js3.mp3",
    "045d5420": "assets/vo/pt/045d5420.js3.mp3",
