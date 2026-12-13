@@ -36,6 +36,13 @@ Status: built and tested in a DEMO preview only. The flag is OFF in production (
 - `scripts/identity_pack.mjs`: runs both on the build input. `scripts/wallet_identity.py` + `.js`: the site component
   (applied by `build_site.py` only when the flag is on). `scripts/pipeline/identity_sources.py`: server-side leads.
 
+### UI review (13/12/2026, second pass)
+- Bubble map: photos now load on every wallet/token view (lazy loader re-arms per render) and also in `lite` mode; with a
+  verified identity the bubble label shows the `@handle` instead of the address (site graph, terminal map, token holder table).
+- FOMO first: photo and `@handle` are links to the verified FOMO profile (new tab, no view change); the OPEN FOMO PROFILE
+  button carries the official symbol + wordmark (`scripts/brand/`), larger, with a short hover sheen. No verified URL → no link.
+- Mandy terminal: the right-hand WALLET PROFILE panel shows the identity block; on phones the identity cards scroll sideways.
+
 ### Registro de identidade (`data/wallet_identities.json` → `records[]`)
 One record per chain + address. Every field is optional; a missing or stale field simply produces no label.
 ```

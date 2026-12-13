@@ -754,6 +754,21 @@ prioridade analítica; o FOMO é a prioridade da integração social.**
   quarentena, reprovado), terminal, mapa do terminal, cabalas e NEXORA FM; combinações (sem mapa/cabalas/trade, sem
   `bolhas_novas`, com `bolhas_vidro`, modo real vazio) sem erros de página. CPU parada igual (452–502 ms contra 473–510 ms a
   cada 5 s). Sem `bolhas_novas`, a galáxia mostra só os anéis (sem foto).
+- **Revisão de 13/12 (2ª sessão, branch `claude/peaceful-cerf-fv2fkg`):**
+  - Corrigido: nas vistas de carteira e de token da galáxia as fotos não apareciam (só a 1ª montagem do gráfico ganhava a
+    imagem; agora `nxIdGLazy` carrega as fotos de cada vista nova). No modo `lite` as fotos também aparecem (galáxia e mapa
+    do terminal, a partir de raio 12).
+  - O **@** do trader substitui o endereço no rótulo das bolhas (galáxia e mapa do terminal) e na tabela de carteiras do token;
+    sem identidade continua o endereço.
+  - Foto e @ do ranking, dos cartões da Mandy, do painel e do perfil abrem o perfil do FOMO (só com URL verificada, em nova aba,
+    sem mudar a vista do site); no demo mostram o aviso de demonstração.
+  - Botão **OPEN FOMO PROFILE** maior: símbolo + nome "fomo" oficiais (`NXID.wm`, do `scripts/brand/fomo_wordmark.svg`, só
+    quando há identidades), brilho lilás e reflexo ao passar o mouse.
+  - Painel da direita do terminal da Mandy (WALLET PROFILE) com foto, @, etiquetas e o botão do FOMO.
+  - Celular: os cartões de identidade no terminal viram carrossel horizontal (antes era rolagem dentro de rolagem).
+  - Prévia de demonstração publicada como página privada do dono (claude.ai, artifact "NEXORA · prévia identidade + FOMO
+    (demo)"). A página aceita no máximo 512 arquivos, por isso na prévia as 916 vozes vão em 32 pacotes (`assets/vo/en-0.mp3`…)
+    com um carregador só da prévia; o site real não muda. Pasta local `.pv/` (fora do git).
 
 ### Fase J: página de músicas estilo Def Jam (FUTURO, pedido do dono)
 - [ ] Uma página/tela de **configurações de música** inspirada no menu de músicas do Def Jam (PS2): lista de faixas/estações, a faixa tocando agora em destaque, botões para pular, escolher e ligar/desligar faixas da rotação.

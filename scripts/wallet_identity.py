@@ -56,23 +56,36 @@ CSS = (MARK +
        '.nxid-ph.r-wh.r-in{box-shadow:0 0 0 2px var(--nxwh),0 0 0 4.5px var(--nxin)}.nxid-ph.r-sm.r-wh.r-in{box-shadow:0 0 0 2px var(--nxsm),0 0 0 4.5px var(--nxwh),0 0 0 7px var(--nxin)}'
        '.nxid-ph .fo{position:absolute;right:-5px;bottom:-5px;width:42%;height:42%;min-width:12px;min-height:12px;border-radius:24%;box-shadow:0 0 0 2px #05071a,0 2px 8px rgba(0,0,0,.6)}'
        # na foto pequena da tabela, um anel só (a etiqueta mais importante: smart money > baleia > influencer)
-       '.nxid-ph.xs{width:20px;height:20px}.nxid-ph.xs>b{font-size:9px}.nxid-ph.xs .fo{right:-4px;bottom:-4px;min-width:10px;min-height:10px}'
+       '.nxid-ph.xs{width:26px;height:26px}.nxid-ph.xs>b{font-size:11px}.nxid-ph.xs .fo{right:-5px;bottom:-5px;min-width:12px;min-height:12px}'
        '.nxid-ph.xs.r-in{box-shadow:0 0 0 1.5px var(--nxin)}.nxid-ph.xs.r-wh{box-shadow:0 0 0 1.5px var(--nxwh)}.nxid-ph.xs.r-sm{box-shadow:0 0 0 1.5px var(--nxsm)}'
        '.nxid-ph.sm{width:30px;height:30px}.nxid-ph.md{width:58px;height:58px}.nxid-ph.lg{width:64px;height:64px}.nxid-ph.xl{width:104px;height:104px}.nxid-ph.xl>b{font-size:40px}'
        # linha da tabela
-       '.nxid-mini{display:inline-flex;align-items:center;gap:6px;margin-left:8px;vertical-align:middle;max-width:100%}'
+       '.nxid-mini{display:inline-flex;align-items:center;gap:6px;margin:-5px 0 -5px 8px;vertical-align:middle;max-width:100%}'
        '.nxid-mini b{font:500 11px/1 var(--f2);letter-spacing:.04em;color:#f0eaff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:110px}'
        '.nxid-mini .dots{display:inline-flex;gap:3px}.nxid-mini .dots i{width:7px;height:7px;border-radius:50%;border:1.5px solid}'
        '.nxid-mini .dots .sm{border-color:var(--nxsm);background:rgba(180,255,58,.3)}.nxid-mini .dots .wh{border-color:var(--nxwh);background:rgba(61,107,255,.35)}'
        '.nxid-mini .dots .in{border-color:var(--nxin);background:rgba(169,112,255,.3)}.nxid-mini em{font:normal 7.5px var(--f2);letter-spacing:.14em;color:#ffd8ac}'
        # botão do FOMO: destaque, identidade do FOMO (fundo quase preto, lilás) sem copiar o visual deles
-       '.nxid-fob{display:inline-flex;align-items:center;gap:9px;font:500 11px/1 var(--f2);letter-spacing:.16em;color:var(--nxfo);background:var(--nxfobg);'
-       'border:1px solid rgba(234,237,255,.55);border-radius:3px;padding:9px 14px 9px 9px;text-decoration:none;cursor:pointer;position:relative;'
-       'box-shadow:0 0 0 1px rgba(11,9,31,.9),0 6px 22px rgba(120,110,255,.18);transition:transform .2s,box-shadow .25s,border-color .25s}'
-       '.nxid-fob img{border-radius:5px;flex:none}.nxid-fob em{font-style:normal;opacity:.75;transition:transform .2s}.nxid-fob small{font-size:8px;letter-spacing:.14em;color:#ffd8ac;margin-left:2px}'
-       '.nxid-fob:hover,.nxid-fob:focus-visible{transform:translateY(-1px);border-color:#fff;outline:none;box-shadow:0 0 0 1px #eaedff,0 10px 30px rgba(150,140,255,.35)}'
-       '.nxid-fob:hover em{transform:translate(2px,-2px)}.nxid-fob.lg{font-size:12.5px;padding:12px 18px 12px 12px}.nxid-fob.lg img{width:24px;height:24px}'
-       '.nxid-fob.sm{font-size:9.5px;padding:7px 10px 7px 7px;gap:7px}.nxid-fob.sm img{width:15px;height:15px}'
+       # botão do FOMO: o destaque da integração social. Cores do FOMO (#0B091F, lilás #EAEDFF/#CBD0EB), cantos arredondados
+       # como os do app, brilho lilás; no hover sobe 1 px e um reflexo atravessa o botão (0,7 s). A versão grande leva o nome "fomo".
+       '.nxid-fob{display:inline-flex;align-items:center;gap:9px;font:500 11px/1 var(--f2);letter-spacing:.16em;color:#f4f5ff;'
+       'background:radial-gradient(120% 160% at 0% 0%,rgba(234,237,255,.17),transparent 55%),linear-gradient(135deg,#1d1846,#0b091f 60%,#161036);'
+       'border:1px solid rgba(234,237,255,.55);border-radius:10px;padding:9px 14px 9px 9px;text-decoration:none;cursor:pointer;position:relative;overflow:hidden;'
+       'box-shadow:0 0 0 1px rgba(11,9,31,.9),0 8px 24px -8px rgba(150,140,255,.6);transition:transform .2s,box-shadow .25s,border-color .25s}'
+       '.nxid-fob::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(105deg,transparent 35%,rgba(234,237,255,.24) 50%,transparent 65%);transform:translateX(-120%)}'
+       '.nxid-fob:hover::after,.nxid-fob:focus-visible::after{transform:translateX(120%);transition:transform .7s cubic-bezier(.2,.7,.2,1)}'
+       '.nxid-fob img{border-radius:5px;flex:none;box-shadow:0 0 0 1px rgba(234,237,255,.25)}.nxid-fob em{font-style:normal;opacity:.8;transition:transform .2s}.nxid-fob small{font-size:8px;letter-spacing:.14em;color:#ffd8ac;margin-left:2px}'
+       '.nxid-fob:hover,.nxid-fob:focus-visible{transform:translateY(-1px);border-color:#fff;outline:none;box-shadow:0 0 0 1px #eaedff,0 12px 32px -8px rgba(160,150,255,.75)}'
+       '.nxid-fob:hover em{transform:translate(2px,-2px)}'
+       '.nxid-fob .tx{display:flex;flex-direction:column;align-items:flex-start;gap:6px}.nxid-fob .tx svg{display:block;width:54px;height:auto}'
+       '.nxid-fob.lg,.nxid-fob.wm{gap:12px;border-radius:14px;padding:10px 18px 10px 10px}.nxid-fob.lg{font-size:12px}.nxid-fob.lg img,.nxid-fob.wm img{width:38px;height:38px;border-radius:11px}'
+       '.nxid-fob.lg .tx svg{width:64px}.nxid-fob.lg em{font-size:15px;margin-left:4px}'
+       '.nxid-fob.sm{font-size:9.5px;padding:7px 10px 7px 7px;gap:7px;border-radius:8px}.nxid-fob.sm img{width:15px;height:15px;border-radius:4px}'
+       # foto e @ que abrem o perfil (link de verdade; na demonstração, botão que explica)
+       '.nxid-mini .pf,.nxid-card .pl,.nxid-card .hn,.nxid-side .pl,.nxid-side .hn,.nxid-hd .pl,.nxid-hd .hn,.nxid-mts .pl,.nxid-mts .hn{font:inherit;color:inherit;background:none;border:0;padding:0;text-decoration:none}'
+       '.nxid-mini .pf{display:inline-flex;align-items:center;gap:6px;cursor:default;border-radius:14px}a.pf,button.pf,a.pl,button.pl,a.hn,button.hn{cursor:pointer}'
+       '.nxid-mini a.pf:hover b,.nxid-mini button.pf:hover b,a.hn:hover,button.hn:hover{text-decoration:underline;text-underline-offset:3px}'
+       '.nxid-mini .pf:hover .nxid-ph{transform:scale(1.1)}.nxid-mini .nxid-ph{transition:transform .2s}'
        '.nxid-join{display:flex;flex-direction:column;gap:4px;max-width:300px}.nxid-jb{font:400 9.5px/1.2 var(--f2);letter-spacing:.14em;color:#c9d4ff;text-decoration:none;'
        'border:1px dashed rgba(234,237,255,.35);padding:7px 10px;border-radius:2px;align-self:flex-start}.nxid-jb:hover{color:#fff;border-color:#eaedff}'
        '.nxid-join small{font:9px/1.4 var(--f2);color:rgba(170,186,230,.75);letter-spacing:.03em}'
@@ -99,8 +112,12 @@ CSS = (MARK +
        # painel lateral (WALLET PROFILE)
        '.nxid-side{margin:4px 0 12px;padding:10px;border:1px solid rgba(234,237,255,.2);border-radius:3px;background:rgba(11,9,31,.55)}'
        '.nxid-side .tp{display:flex;gap:12px;align-items:center;margin-bottom:8px}.nxid-side .nxid-ch{display:flex;flex-wrap:wrap;gap:4px}'
-       '.nxid-side .k{display:block;font:9px var(--f2);letter-spacing:.2em;color:rgba(170,186,230,.75)}.nxid-side b{display:block;font:500 17px/1.2 var(--f1);color:#fff;margin:2px 0 5px;letter-spacing:.04em}'
-       '.nxid-side .nxid-fob{margin-top:9px;width:100%;justify-content:center;white-space:nowrap;font-size:9.5px;letter-spacing:.1em;padding:9px 8px;gap:6px}.nxid-side .nxid-fob img{width:15px;height:15px}'
+       '.nxid-side .k{display:block;font:9px var(--f2);letter-spacing:.2em;color:rgba(170,186,230,.75)}.nxid-side .hn{display:block;font:500 17px/1.2 var(--f1);color:#fff;margin:2px 0 5px;letter-spacing:.04em}'
+       '.nxid-side .nxid-fob{margin-top:10px;width:100%;box-sizing:border-box;white-space:nowrap;font-size:9.5px;letter-spacing:.1em}.nxid-side .nxid-fob em{margin-left:auto}'
+       # painel da direita do terminal da Mandy
+       '.nxid-mts{margin:8px 0 12px;padding:9px 10px;border:1px solid rgba(234,237,255,.2);border-radius:10px;background:rgba(11,9,31,.55)}'
+       '.nxid-mts .tp{display:flex;gap:15px;align-items:center}.nxid-mts .bd{display:flex;flex-direction:column;gap:5px;min-width:0}'
+       '.nxid-mts .hn{font:500 16px/1.1 var(--f1);letter-spacing:.04em;color:#fff}.nxid-mts .nxid-fob{margin-top:9px;width:100%;box-sizing:border-box}.nxid-mts .nxid-fob em{margin-left:auto}'
        '.nxid-tside{margin-top:10px}.nxid-tside .fc{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}.nxid-face{background:none;border:0;padding:3px;cursor:pointer;border-radius:50%}'
        '.nxid-face:hover .nxid-ph{transform:scale(1.08)}.nxid-face .nxid-ph{transition:transform .2s}.nxid-tside .pl{display:flex;flex-wrap:wrap;gap:4px}'
        # indicadores
@@ -155,11 +172,10 @@ CSS = (MARK +
        '#g .nxid-av,#g .nxid-fo{pointer-events:none}#g[data-v=wallets]:not(.nxlbl) .nxid-av,#g[data-v=wallets]:not(.nxlbl) .nxid-fo{display:none}'
        '#g .node.nxid-n:has(.nxid-av) .addr,#g .node.nxid-n:has(.nxid-av) .sc{opacity:0}'
        '#g.nxid-f .node.wallet:not(.nxid-ok)>*{opacity:.13}#g.nxid-f .node.wallet.nxid-ok .body{stroke:#fff;stroke-width:1.4}'
-       '.lite #g .nxid-av,.lite #g .nxid-fo{display:none}'
        '@media (max-width:760px){.nxid-hd{grid-template-columns:auto 1fr}.nxid-hd .cta{grid-column:1/-1;align-items:stretch}.nxid-hd .cta .nxid-fob{justify-content:center}'
        '.nxid-hd .hn{font-size:22px}.nxid-ph.xl{width:84px;height:84px}.nxid-cols{grid-template-columns:1fr}.nxid-mini b{max-width:80px}'
-       '.nxid-card .nxid-fob.sm{flex:1 1 100%;justify-content:center;font-size:10px;padding:9px}#nxiddemo{font-size:7.5px;letter-spacing:.1em;left:6px;top:4px;padding:4px 7px}.nxid-cards.mt{max-height:min(21vh,180px)}.nxid-cards.mt .nxid-fob.sm{flex:0 1 auto;padding:6px 8px 6px 6px;font-size:9px}}'
-       '@media (prefers-reduced-motion:reduce){.nxid-fob,.nxid-card,.nxid-ph,.nxid-load{transition:none;animation:none}}')
+       '.nxid-card .nxid-fob.sm{flex:1 1 100%;justify-content:center;font-size:10px;padding:9px}#nxiddemo{font-size:7.5px;letter-spacing:.1em;left:6px;top:4px;padding:4px 7px}.nxid-cards.mt{display:flex;max-height:none;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;padding:0 0 4px}.nxid-cards.mt .nxid-card{flex:0 0 86%;box-sizing:border-box;scroll-snap-align:start}.nxid-cards.mt .nxid-card:only-child{flex-basis:100%}.nxid-cards.mt .nxid-fob.sm{flex:0 1 auto;padding:6px 8px 6px 6px;font-size:9px}}'
+       '@media (prefers-reduced-motion:reduce){.nxid-fob,.nxid-card,.nxid-ph,.nxid-load{transition:none;animation:none}.nxid-fob::after{display:none}}')
 
 
 def js_source():
@@ -425,7 +441,8 @@ def build_pack(ee, te, ne, out_dir):
         with open(os.path.join(out_dir, det_url), 'wb') as f:
             f.write(raw)
     ref = CFG['fomo']['referral']
-    nx = {'on': 1, 'm': 'demo' if DEMO else 'real', 'g': int(now_ms / 1000), 'v': pk['policy_version'], 'ix': ix, 'cv': cv, 'det': det_url,
+    import fomo
+    nx = {'on': 1, 'm': 'demo' if DEMO else 'real', 'wm': fomo.wordmark() if ix else '', 'g': int(now_ms / 1000), 'v': pk['policy_version'], 'ix': ix, 'cv': cv, 'det': det_url,
           'logo': logo, 'ref': {'u': ref['url'], 'de': ref['disclosure_en'], 'dp': ref['disclosure_pt']} if ref['url'] and ref['permission_verified'] else None}
     return nx
 
@@ -501,12 +518,20 @@ def apply(html, ee, te, ne, out_path):
         ('if(De(t,"buy","sell","invest","comprar"', '{const nxq=nxIdAsk(t,a,s,i,o);if(nxq)return nxq}if(De(t,"buy","sell","invest","comprar"')], 'wallet_identity')
     once('Et(n),nxRender(e,n),', 'Et(n),nxRender(e,n),nxIdTurn(e,n),')
     once('o=a.length>30?a.slice(0,29)+"…":a,r=e.match(ke);', 'o=a.length>30?a.slice(0,29)+"…":a,r=nxIdWho(e)?null:e.match(ke);')
+    once('ct("// WALLET PROFILE","RANK #"+(t.indexOf(s)+1))+lt(s.a,1)+', 'ct("// WALLET PROFILE","RANK #"+(t.indexOf(s)+1))+nxIdMtSide(s)+lt(s.a,1)+')
+    once('rt(ae[e.w].a,e.tw.toFixed(1)+"%"', 'rt(nxIdHandle(ae[e.w].full)||ae[e.w].a,e.tw.toFixed(1)+"%"')
     if features.on('mapa_terminal'):
         once('c.drawImage(spr, n.x - r, n.y - r, 2 * r, 2 * r);', 'c.drawImage(spr, n.x - r, n.y - r, 2 * r, 2 * r);\nw && nxIdTM(c, n, w, r, lite);')
         once('html = `<b>${nxTMesc(w.a)}</b>', 'html = `<b>${nxTMesc(w.a)}</b>${nxIdTip(w.full)}')
+        # centro com foto: sem o "#16" por cima do rosto; o @ no lugar do endereço curto (centro e anéis)
+        once('nxTMtxt(c, s, n.x, n.y + fs * .36, "center", "#fff", n.a);', 'n.nxph || nxTMtxt(c, s, n.x, n.y + fs * .36, "center", "#fff", n.a);')
+        once('w.a + " · " + w.s.toFixed(1), n.x, n.y + n.r + 22', '(nxIdHandle(w.full) || w.a) + " · " + w.s.toFixed(1), n.x, n.y + n.r + 22')
+        once('nxTMtxt(c, n.lab, ox, oy, al,', 'nxTMtxt(c, nxIdLab(n), ox, oy, al,')
     if features.on('bolhas_novas'):
         # com foto dentro da bolha, o nome vai por fora (não cobre o rosto)
         once('1.84*r>=w&&1.5*r>=h&&K.unshift(', '1.84*r>=w&&1.5*r>=h&&!n.g.classList.contains("nxid-p")&&K.unshift(')
+        once('a.textContent=n.k==="w"?d.a:d.sym', 'a.textContent=n.k==="w"?nxIdHandle(d.full)||d.a:d.sym')
+        once('const nxl=e.n.k==="t"?e.n.d.sym:e.n.d.a', 'const nxl=e.n.k==="t"?e.n.d.sym:nxIdHandle(e.n.d.full)||e.n.d.a')
     if features.on('cabalas'):
         once('<span>${nxcbA(w[0])}</span></h4>', '<span>${nxcbA(w[0])}</span></h4>${nxIdStrip("0x"+w[0])}')
     return html

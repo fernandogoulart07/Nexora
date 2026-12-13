@@ -89,8 +89,9 @@ function nxIdPhoto(d, cls) {
 // FOMO button: the verified profile, opened directly (never the referral). Demo profiles have no URL.
 function nxIdFoBtn(d, cls) {
   if (!(d.lab & NXIDB.FO)) return "";
-  const u = nxIdU(d.f, ["fomo.family"]);
-  const inner = `<img src="${NXID.logo}" alt="" width="18" height="18"><span>${nxIdT("open")}</span><em>↗</em>`;
+  const u = nxIdU(d.f, ["fomo.family"]), big = /\b(lg|wm)\b/.test(cls || "");
+  const inner = big && NXID.wm ? `<img src="${NXID.logo}" alt="" width="36" height="36"><span class="tx">${NXID.wm}<span>${nxIdT("open")}</span></span><em>↗</em>`
+    : `<img src="${NXID.logo}" alt="" width="18" height="18"><span>${nxIdT("open")}</span><em>↗</em>`;
   if (u) return `<a class="nxid-fob ${cls || ""}" href="${nxIdE(u)}" target="_blank" rel="noopener noreferrer" data-noi18n>${inner}</a>`;
   return NXID.m === "demo" ? `<button type="button" class="nxid-fob ${cls || ""}" data-iddemo data-noi18n>${inner}<small>${nxIdT("demo")}</small></button>` : "";
 }
@@ -99,13 +100,20 @@ function nxIdJoin() {
   if (!r || !nxIdU(r.u, ["fomo.family"])) return "";
   return `<div class="nxid-join" data-noi18n><a class="nxid-jb" href="${nxIdE(r.u)}" target="_blank" rel="noopener noreferrer">${nxIdT("join")} ↗</a><small>${nxIdE(nxIdL() === "pt" ? r.dp : r.de)}</small></div>`;
 }
+function nxIdTo(d, html, cls) {
+  const u = d.lab & NXIDB.FO ? nxIdU(d.f, ["fomo.family"]) : "";
+  if (u) return `<a class="${cls}" href="${nxIdE(u)}" target="_blank" rel="noopener noreferrer" data-idstop title="${nxIdT("open")}">${html}</a>`;
+  if (NXID.m === "demo" && d.lab & NXIDB.FO) return `<button type="button" class="${cls}" data-iddemo title="${nxIdT("open")}">${html}</button>`;
+  return `<span class="${cls}">${html}</span>`;
+}
 // face + handle + dots: for table rows and lists
 function nxIdMini(addr) {
   const d = nxIdGet(addr);
   if (!d) return "";
   const dots = ["sm", "wh", "in"].filter((c, j) => d.lab & [1, 2, 4][j]).map(c => `<i class="${c}"></i>`).join("");
   const nm = nxIdName(d);
-  return `<span class="nxid-mini" data-noi18n>${d.a || d.lab & NXIDB.FO ? nxIdPhoto(d, "xs") : ""}${nm ? `<b>${nxIdE(nm)}</b>` : ""}<span class="dots">${dots}</span>${NXID.m === "demo" ? `<em>${nxIdT("demo")}</em>` : ""}</span>`;
+  const face = (d.a || d.lab & NXIDB.FO ? nxIdPhoto(d, "xs") : "") + (nm ? `<b>${nxIdE(nm)}</b>` : "");
+  return `<span class="nxid-mini" data-noi18n>${face ? nxIdTo(d, face, "pf") : ""}<span class="dots">${dots}</span>${NXID.m === "demo" ? `<em>${nxIdT("demo")}</em>` : ""}</span>`;
 }
 function nxIdTip(addr) { const d = nxIdGet(addr); return d ? `<span class="nxid-tip">${nxIdE(nxIdName(d))} ${nxIdChips(d, 1)}</span>` : ""; }
 
@@ -115,8 +123,8 @@ function nxIdCard(addr, o) {
   if (!d) return "";
   o = o || {};
   const w = nxIdWal(addr), nm = nxIdName(d), fo = d.lab & NXIDB.FO ? nxIdU(d.f, ["fomo.family"]) : "";
-  const ph = fo ? `<a class="pl" href="${nxIdE(fo)}" target="_blank" rel="noopener noreferrer" aria-label="${nxIdT("open")}">${nxIdPhoto(d, "md")}</a>` : nxIdPhoto(d, "md");
-  const hn = nm ? (fo ? `<a class="hn" href="${nxIdE(fo)}" target="_blank" rel="noopener noreferrer">${nxIdE(nm)}</a>` : `<b class="hn">${nxIdE(nm)}</b>`) : `<b class="hn">${nxIdE(w ? w.a : addr.slice(0, 6) + "…" + addr.slice(-4))}</b>`;
+  const ph = nxIdTo(d, nxIdPhoto(d, "md"), "pl");
+  const hn = nm ? nxIdTo(d, nxIdE(nm), "hn") : `<b class="hn">${nxIdE(w ? w.a : addr.slice(0, 6) + "…" + addr.slice(-4))}</b>`;
   const kv = [];
   w && kv.push(`${nxIdT("score")} <b>${w.s.toFixed(1)}</b>`);
   d.r != null && kv.push(`ROI <b>${d.r >= 0 ? "+" : ""}${Math.round(d.r)}%</b>`);
@@ -146,7 +154,13 @@ function nxIdDet() {
 function nxIdSide(w) {
   const d = w && nxIdGet(w.full);
   if (!d) return "";
-  return `<div class="nxid-side" data-noi18n><div class="tp">${nxIdPhoto(d, "lg")}<div><span class="k">${nxIdT("side")}</span><b>${nxIdE(nxIdName(d) || w.a)}</b></div></div>${nxIdChips(d)}${nxIdFoBtn(d)}</div>`;
+  return `<div class="nxid-side" data-noi18n><div class="tp">${nxIdTo(d, nxIdPhoto(d, "lg"), "pl")}<div><span class="k">${nxIdT("side")}</span>${nxIdTo(d, nxIdE(nxIdName(d) || w.a), "hn")}</div></div>${nxIdChips(d)}${nxIdFoBtn(d, "wm")}</div>`;
+}
+// Mandy terminal, right panel (WALLET PROFILE): the same identity block, compact
+function nxIdMtSide(w) {
+  const d = w && nxIdGet(w.full);
+  if (!d) return "";
+  return `<div class="nxid-mts" data-noi18n><div class="tp">${nxIdTo(d, nxIdPhoto(d, "md"), "pl")}<div class="bd">${nxIdName(d) ? nxIdTo(d, nxIdE(nxIdName(d)), "hn") : ""}${nxIdChips(d, 1)}</div></div>${nxIdFoBtn(d, "sm")}</div>`;
 }
 // ---- full profile section (wallet view)
 function nxIdProf(w) {
@@ -155,10 +169,10 @@ function nxIdProf(w) {
   queueMicrotask(() => nxIdFill(w.full));
   const fo = d.lab & NXIDB.FO ? nxIdU(d.f, ["fomo.family"]) : "";
   const net = {elysium: "ELYSIUM", robinhood: "ROBINHOOD", base: "BASE", eth: "ETHEREUM"}[w.net] || String(w.net || "").toUpperCase();
-  const big = fo ? `<a class="pl" href="${nxIdE(fo)}" target="_blank" rel="noopener noreferrer" aria-label="${nxIdT("open")}">${nxIdPhoto(d, "xl")}</a>` : nxIdPhoto(d, "xl");
+  const big = nxIdTo(d, nxIdPhoto(d, "xl"), "pl");
   const nm = nxIdName(d);
   const head = `<div class="nxid-hd">${big}<div class="who">${d.n && d.h ? `<span class="dn">${nxIdE(d.n)}</span>` : ""}`
-    + `${nm ? (fo ? `<a class="hn" href="${nxIdE(fo)}" target="_blank" rel="noopener noreferrer">${nxIdE(nm)}</a>` : `<b class="hn">${nxIdE(nm)}</b>`) : ""}`
+    + `${nm ? nxIdTo(d, nxIdE(nm), "hn") : ""}`
     + `${nxIdChips(d)}<div class="ad"><span>${nxIdT("addr")}</span><code>${nxIdE(w.full)}</code><button type="button" class="nxid-cp" data-idcopy="${nxIdE(w.full)}">${nxIdT("copy")}</button></div>`
     + `<div class="ad"><span>${nxIdT("net")}</span><b>${net}</b><span>${nxIdT("score")}</span><b>${w.s.toFixed(1)}</b><small>${nxIdT("snap")}</small></div></div>`
     + `<div class="cta">${nxIdFoBtn(d, "lg")}${nxIdJoin()}</div></div>`;
@@ -280,28 +294,37 @@ function nxIdG1(g, w, r) {
   if (d.lab & NXIDB.FO) { const s = Math.max(7, r * .5); mk("image", {"data-href": NXID.logo, x: r * .72 - s / 2, y: r * .72 - s / 2, width: s, height: s, class: "nxid-fo"}); }
   nxIdGLazy();
 }
-let NXIDio = null;
+// first time: wait until the map is near the screen; after that (wallet / token views redraw the map) load right away,
+// once per redraw (one timer for all the bubbles of that redraw)
+let NXIDio = null, NXIDgo = 0;
+function nxIdGGo() { NXIDgo = 0; document.querySelectorAll("#g image[data-href]").forEach(e => { e.setAttribute("href", e.getAttribute("data-href")); e.removeAttribute("data-href"); }); }
 function nxIdGLazy() {
+  if (NXIDio === 1 || !("IntersectionObserver" in window)) { NXIDgo || (NXIDgo = setTimeout(nxIdGGo, 0)); return; }
   if (NXIDio) return;
-  const go = () => document.querySelectorAll("#g image[data-href]").forEach(e => { e.setAttribute("href", e.getAttribute("data-href")); e.removeAttribute("data-href"); });
   const g = document.getElementById("g");
-  if (!g || !("IntersectionObserver" in window)) { setTimeout(go, 0); return; }
-  NXIDio = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { go(); NXIDio.disconnect(); NXIDio = 1; } }, {rootMargin: "200px"});
+  if (!g) { NXIDgo || (NXIDgo = setTimeout(nxIdGGo, 0)); return; }
+  NXIDio = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { NXIDio.disconnect(); NXIDio = 1; nxIdGGo(); } }, {rootMargin: "200px"});
   NXIDio.observe(g);
 }
 // ---- terminal Bubble Map (canvas): same rings; photo only when the sphere is big enough and not in lite mode
 const NXIDI = {};
 function nxIdTM(c, n, w, r, lite) {
+  n.nxph = 0;
   const d = nxIdGet(w.full);
   if (!d) return;
   let k = 0;
   c.lineWidth = 1.4;
   [[1, "rgba(180,255,58,.9)"], [2, "rgba(70,110,255,.95)"], [4, "rgba(176,120,255,.95)"]].forEach(([b, col]) => { if (d.lab & b) { c.strokeStyle = col; c.beginPath(); c.arc(n.x, n.y, r + 2.5 + 2.8 * k++, 0, 7); c.stroke(); } });
-  if (lite || r < 9) return;
+  // photo on the bigger bubbles only (also in lite mode: a cached 128 px image is cheap); far / small bubbles keep just the rings
+  if (r < (lite ? 12 : 9)) return;
   const im = d.a && (NXIDI[d.a] || (NXIDI[d.a] = Object.assign(new Image(), {src: d.a, decoding: "async", referrerPolicy: "no-referrer"})));
-  if (im && im.complete && im.naturalWidth) { c.save(); c.beginPath(); c.arc(n.x, n.y, r * .9, 0, 7); c.clip(); c.drawImage(im, n.x - r * .9, n.y - r * .9, 1.8 * r, 1.8 * r); c.restore(); }
+  if (im && im.complete && im.naturalWidth) { c.save(); c.beginPath(); c.arc(n.x, n.y, r * .9, 0, 7); c.clip(); c.drawImage(im, n.x - r * .9, n.y - r * .9, 1.8 * r, 1.8 * r); c.restore(); n.nxph = 1; }
   if (d.lab & NXIDB.FO) { const fo = NXIDI.fo || (NXIDI.fo = Object.assign(new Image(), {src: NXID.logo})); const s = Math.max(8, r * .5); fo.complete && fo.naturalWidth && c.drawImage(fo, n.x + r * .72 - s / 2, n.y + r * .72 - s / 2, s, s); }
 }
+
+// labels: the public @handle replaces the short address wherever a verified identity exists
+function nxIdHandle(addr) { const d = nxIdGet(addr); return d && d.h ? d.h : ""; }
+function nxIdLab(n) { if (!n || n.k !== "w" || !n.lab) return n && n.lab; try { const w = nxTMdata().W[n.id]; return w && nxIdHandle(w.full) || n.lab; } catch (e) { return n.lab; } }
 
 // ---- cabals: identity strip in the wallet record (only when that member has a verified identity)
 function nxIdStrip(addr) { const d = nxIdGet(addr); return d ? `<div class="nxid-strip" data-noi18n>${nxIdMini(addr)}${nxIdFoBtn(d, "sm")}</div>` : ""; }
@@ -407,8 +430,9 @@ function nxIdToast(msg) {
   el.textContent = msg; el.classList.add("on"); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove("on"), 2600);
 }
 document.addEventListener("click", e => {
-  const x = e.target.closest("[data-iddemo],[data-idcopy],[data-idgraph],[data-idf],[data-idcard]");
+  const x = e.target.closest("[data-iddemo],[data-idcopy],[data-idgraph],[data-idf],[data-idcard],[data-idstop],.nxid-fob,.nxid-lk,.nxid-jb");
   if (!x) return;
+  if (x.tagName === "A") { e.stopPropagation(); return; }
   if (x.hasAttribute("data-iddemo")) { e.preventDefault(); e.stopPropagation(); nxIdToast(nxIdT("demoClick")); return; }
   if (x.dataset.idcopy) { e.stopPropagation(); try { navigator.clipboard.writeText(x.dataset.idcopy); } catch (z) {} x.textContent = nxIdT("copied"); setTimeout(() => x.textContent = nxIdT("copy"), 1400); return; }
   if (x.dataset.idgraph) { e.stopPropagation(); const id = x.dataset.idgraph; let open = !1; try { open = Ht.open; } catch (z) {} if (open && typeof nxTMopen === "function") nxTMopen("w", id); else if (open) nxOpen("w", id); else { P("w", id); const g = document.querySelector(".gwrap"); g && g.scrollIntoView({behavior: "smooth", block: "center"}); } return; }
