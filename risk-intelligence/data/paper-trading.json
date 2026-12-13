@@ -1,0 +1,170 @@
+{
+  "schema_version": "1.0",
+  "purpose": "Immutable paper-trading entries and append-only evaluation checkpoints for calibration, not live trading signals",
+  "rules": {
+    "include_all_outcomes": true,
+    "unknown_is_null": true,
+    "never_rewrite_entry": true,
+    "never_use_future_data_for_original_signal": true,
+    "record_source_and_market_timestamp": true,
+    "verified_survival_requires_evidence_of_active_market_and_executable_exit": true,
+    "separate_watchlist_from_approved_cohorts": true,
+    "calibrate_on_separate_time_periods": true
+  },
+  "target_checkpoints_minutes": [
+    5,
+    15,
+    60,
+    360,
+    720,
+    1440,
+    2880,
+    10080,
+    43200
+  ],
+  "experiments": [
+    {
+      "id": "NEXORA-PT-001",
+      "methodology": "V3.1",
+      "mode": "paper",
+      "cohort": "watchlist_unapproved",
+      "entry_recorded_at": "2026-12-13T05:16:00Z",
+      "capital_usd": 300,
+      "assets": [
+        {
+          "chain": "robinhood",
+          "symbol": "RATCHET",
+          "contract": "0x1ec194f06bbafc3e815464d2adde3647c84679e6",
+          "entry_price_usd": 0.0000254,
+          "allocation_usd": 100,
+          "quantity_simulated": 3937007.874015748,
+          "initial_status": "QUARANTINE",
+          "entry_source": "PAPER_TRADING_001.md; conversational record, not independently verified",
+          "entry_market_timestamp": null
+        },
+        {
+          "chain": "robinhood",
+          "symbol": "PONDEX",
+          "contract": "0x3fc5df57bdf3605dd67f8da2515e39a4d80fa261",
+          "entry_price_usd": 0.000003015,
+          "allocation_usd": 100,
+          "quantity_simulated": 33167495.85406302,
+          "initial_status": "QUARANTINE",
+          "entry_source": "PAPER_TRADING_001.md; conversational record, not independently verified",
+          "entry_market_timestamp": null
+        },
+        {
+          "chain": "robinhood",
+          "symbol": "ARROW",
+          "contract": "0xf2915d1e3c1b0c769d0c756ec43f1c1f6c99cd03",
+          "entry_price_usd": 0.1326,
+          "allocation_usd": 100,
+          "quantity_simulated": 754.1478129713424,
+          "initial_status": "QUARANTINE",
+          "entry_source": "PAPER_TRADING_001.md; conversational record, not independently verified",
+          "entry_market_timestamp": null
+        }
+      ],
+      "checkpoints": [
+        {
+          "id": "PT001-20261213T174200Z",
+          "recorded_at": "2026-12-13T17:42:00Z",
+          "elapsed_minutes": 746,
+          "evidence_status": "historical_report_unverified",
+          "observations": [
+            {
+              "chain": "robinhood",
+              "contract": "0x1ec194f06bbafc3e815464d2adde3647c84679e6",
+              "price_usd": 0.00001777,
+              "value_usd_gross_calculated": 69.96062992125985,
+              "roi_pct_gross_calculated": -30.039370078740156,
+              "value_usd_original_report": 69.96,
+              "quote_source": "PAPER_TRADING_001.md; prior conversational report, not independently revalidated",
+              "quote_market_timestamp": null,
+              "price_positive_reported": true,
+              "survival_verified": null,
+              "sellable_verified": null,
+              "rug_verified": null,
+              "liquidity_usd": null,
+              "fees_usd": null,
+              "slippage_usd": null,
+              "net_return_usd": null,
+              "ath_drawdown_pct": null,
+              "mfe_pct": null,
+              "mae_pct": null,
+              "multiple_2x_verified": null,
+              "multiple_3x_verified": null,
+              "multiple_4x_verified": null,
+              "multiple_5x_verified": null
+            },
+            {
+              "chain": "robinhood",
+              "contract": "0x3fc5df57bdf3605dd67f8da2515e39a4d80fa261",
+              "price_usd": 0.00000263,
+              "value_usd_gross_calculated": 87.23051409618574,
+              "roi_pct_gross_calculated": -12.769485903814271,
+              "value_usd_original_report": 87.23,
+              "quote_source": "PAPER_TRADING_001.md; prior conversational report, not independently revalidated",
+              "quote_market_timestamp": null,
+              "price_positive_reported": true,
+              "survival_verified": null,
+              "sellable_verified": null,
+              "rug_verified": null,
+              "liquidity_usd": null,
+              "fees_usd": null,
+              "slippage_usd": null,
+              "net_return_usd": null,
+              "ath_drawdown_pct": null,
+              "mfe_pct": null,
+              "mae_pct": null,
+              "multiple_2x_verified": null,
+              "multiple_3x_verified": null,
+              "multiple_4x_verified": null,
+              "multiple_5x_verified": null
+            },
+            {
+              "chain": "robinhood",
+              "contract": "0xf2915d1e3c1b0c769d0c756ec43f1c1f6c99cd03",
+              "price_usd": 0.1346,
+              "value_usd_gross_calculated": 101.50829562594268,
+              "roi_pct_gross_calculated": 1.5082956259426794,
+              "value_usd_original_report": 101.51,
+              "quote_source": "PAPER_TRADING_001.md; prior conversational report, not independently revalidated",
+              "quote_market_timestamp": null,
+              "price_positive_reported": true,
+              "survival_verified": null,
+              "sellable_verified": null,
+              "rug_verified": null,
+              "liquidity_usd": null,
+              "fees_usd": null,
+              "slippage_usd": null,
+              "net_return_usd": null,
+              "ath_drawdown_pct": null,
+              "mfe_pct": null,
+              "mae_pct": null,
+              "multiple_2x_verified": null,
+              "multiple_3x_verified": null,
+              "multiple_4x_verified": null,
+              "multiple_5x_verified": null
+            }
+          ],
+          "metrics": {
+            "gross_value_usd_calculated": 258.69943964338825,
+            "gross_pnl_usd_calculated": -41.300560356611754,
+            "gross_roi_pct_calculated": -13.76685345220392,
+            "gross_value_usd_original_report": 258.7,
+            "positive_positions_reported": 1,
+            "positive_price_count_reported": 3,
+            "zero_price_count_reported": 0,
+            "verified_survival_count": null,
+            "verified_rug_count": null,
+            "verified_sellability_count": null,
+            "net_pnl_usd": null
+          },
+          "owner_note": "Nenhum token zerou segundo a coleta reportada; registrar sobrevivência separadamente do retorno."
+        }
+      ],
+      "next_target_at": "2026-12-14T05:16:00Z"
+    }
+  ]
+}
