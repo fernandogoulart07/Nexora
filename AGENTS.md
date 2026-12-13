@@ -1,0 +1,2 @@
+# AGENTS.md — NEXORA
+Responda ao dono em português. Antes de pesquisar/atualizar dados, leia CLAUDE.md e risk-intelligence/METHODOLOGY_V3.md, policy.json, wallet-policy.json e WALLET_LABELS_FOMO.md. A metodologia V3 é obrigatória para qualquer agente. Não preencher quotas, não apresentar snapshot como oportunidade atual, não promover quarentena ou reprovação. Robinhood > Base > Elysium; BNB/BSC fora. Preserve produção; ativação dos filtros somente após testes, modo sombra e aprovação explícita. Documente limitações e resultados reais. Nunca invente dados ou perfis.
