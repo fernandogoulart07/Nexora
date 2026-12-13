@@ -715,13 +715,15 @@ cada carteira. Troca a mesma parte que a D7 (`bolhas_novas`, pedida depois, em 1
 duas estiverem ligadas. Testada em 12/12 com a D7 desligada: funciona. Código: `scripts/bubble_skin.py`.
 
 **Fase S, faixa do token e ROADMAP** (`faixa_token`): faixa fina embaixo de "AI WALLET INTELLIGENCE": `CA 0x12…ab8f ⧉ · 𝕏 · PONS ↗`
-(o dono aprovou a simulação). Clicar no CA copia o endereço; X e Pons abrem em nova aba. Item **ROADMAP** com selo SOON/EM BREVE
-no menu (clicar só pisca o selo): ocupa o 1º "..." bloqueado que sobrar; com CABALAS e MANDY FOMO ligadas, é o **05**.
+(o dono aprovou a simulação). Clicar no CA copia o endereço; X e Pons abrem em nova aba. O item **ROADMAP** abre o guia da Mandy
+e ocupa o 1º "..." bloqueado que sobrar. Com CABALAS e MANDY FOMO ligadas, é o **05**.
+- O guia (`scripts/roadmap.py`) usa perguntas prontas, falas gravadas nos dois idiomas e atalhos para as telas do site.
+  As falas descrevem o uso das funções e preservam o método de pontuação.
 - Dados em `TOKEN` no `scripts/token_bar.py` (`ca`, `x`, `pons`, `ticker`); campo vazio = item escondido. O build confere o formato
   do CA e dos links.
 - [x] X da NEXORA: **@nexora_Pons** (https://x.com/nexora_Pons, enviado pelo dono em 07/12/2026). Hoje a faixa mostra só o X.
 - [ ] **Falta o dono mandar:** link da página do token na Pons, CA e ticker. Depois: preencher `TOKEN` e rodar o build.
-- [ ] Seção detalhada do ROADMAP (CA completo, rede, Pons, X, etapas). Quando o token estiver no ar, a resposta da Mandy
+- [ ] Adicionar os dados públicos do token e as etapas ao ROADMAP. Quando o token estiver no ar, a resposta da Mandy
   "NEXORA is coming soon on Pons" deve apontar para a faixa.
 
 **Testado (12/12):** computador 1440×900 e iPhone 13, inglês e português: fundo, faixa, ROADMAP, TRADE na barra e no painel (menu
