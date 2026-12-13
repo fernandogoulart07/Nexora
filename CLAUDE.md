@@ -4,7 +4,7 @@
 > Este arquivo é o `CLAUDE.md` do repositório e é lido automaticamente no início de cada sessão.
 > Ele está no `.vercelignore` e não fica público no site.
 > O dono do projeto fala português: responda sempre em português.
-> Última atualização: 13/12/2026 (cartão MANDY NO FOMO refeito: a Mandy fala na bolinha, com voz, uma fala diferente a cada abertura (5 falas), botão grande com a logo do FOMO, sem os 3 tokens e sem "em breve". Antes, no mesmo dia: NEXORA CABALS: a cada entrada a Mandy avisa que a página é um teste e está sendo melhorada, com PULAR e TUTORIAL COMPLETO de 11 passos com voz; corrigido o dourado da NEXORA CABALS, que a NEXORA FM apagava. Antes, no mesmo dia: NEXORA FM com 3 falas diferentes em cada botão O QUE É? / VOCÊ GOSTA? / DANÇA! de cada estação, sorteadas sem repetir; várias animações por estação encadeadas pelo sequenciador, com a biblioteca de animações do dono). Antes, 12/12/2026 (dança da página DESLIGADA e dança da Mandy dentro da NEXORA FM de volta em todos os modos; ao ser ligada, a Mandy diz "clique em mim para ser direcionado ao terminal"; NEXORA FM com PERGUNTAR; na página a Mandy dança a cada troca, dentro do quadro, e comenta só de vez em quando; voz em português tratada (ritmo, pausas, volume); publicados no main o fundo PALCO, a animação Portal do idioma, a faixa com o X e a Pons + ROADMAP, que tinham ficado no branch `mandy-video`, e as logos do Altcoinist e do BasedBot; duas contas da Cloudflare publicando)
+> Última atualização: 13/12/2026 (cartão MANDY NO FOMO refeito: a Mandy fala na bolinha, com voz, uma fala diferente a cada abertura (5 falas), botão grande com a logo do FOMO, sem os 3 tokens e sem "em breve" (Fase D8b); identidade global das carteiras + FOMO, Fase T, no main com a chave `identidade_wallets` desligada (só prévia de demonstração); NEXORA CABALS: a cada entrada a Mandy avisa que a página é um teste e está sendo melhorada, com PULAR e TUTORIAL COMPLETO de 11 passos com voz; corrigido o dourado da NEXORA CABALS, que a NEXORA FM apagava. Antes, no mesmo dia: NEXORA FM com 3 falas diferentes em cada botão O QUE É? / VOCÊ GOSTA? / DANÇA! de cada estação, sorteadas sem repetir; várias animações por estação encadeadas pelo sequenciador, com a biblioteca de animações do dono). Antes, 12/12/2026 (dança da página DESLIGADA e dança da Mandy dentro da NEXORA FM de volta em todos os modos; ao ser ligada, a Mandy diz "clique em mim para ser direcionado ao terminal"; NEXORA FM com PERGUNTAR; na página a Mandy dança a cada troca, dentro do quadro, e comenta só de vez em quando; voz em português tratada (ritmo, pausas, volume); publicados no main o fundo PALCO, a animação Portal do idioma, a faixa com o X e a Pons + ROADMAP, que tinham ficado no branch `mandy-video`, e as logos do Altcoinist e do BasedBot; duas contas da Cloudflare publicando)
 >
 > **DECISÃO DO DONO (01/12/2026): BNB Chain está FORA do projeto.** Não usar BNB/BSC em nada: sem wallets, tokens, cabalas, RPCs ou análises da BNB.
 > **Foco (decisão do dono em 08/12/2026): a NEXORA é multirrede: Robinhood Chain em primeiro, depois Base e Elysium.** A Elysium não é a única rede: o filme de 58 s e o snapshot atual são só o caso da Elysium. Ethereum depois; Solana fica para depois.
@@ -60,7 +60,7 @@
   restaurar os arquivos do checkpoint num commit novo no `main` (nunca force-push).
 - **Chaves** em `scripts/features.py` (`True`/`False`): `bolhas_novas` (D7), `cabalas` (F), `mapa_terminal` (D6), `trade` e
   `fomo` (D8), `radio_fm`, `sintonizador`, `perguntas_radio` e `danca_pagina` (D9), `clique_terminal` (D4), `cabalas_mandy` (F2), `fomo_mandy` (D8b), `fundo_palco` (O), `idioma_portal` (P),
-  `faixa_token` (S) e `bolhas_vidro` (R, desligada; só funciona com a `bolhas_novas` desligada). Desligar = trocar para `False`, rodar o build e publicar. Desligada, a parte
+  `faixa_token` (S), `bolhas_vidro` (R, desligada; só funciona com a `bolhas_novas` desligada) e `identidade_wallets` (T, desligada). Desligar = trocar para `False`, rodar o build e publicar. Desligada, a parte
   some e o site volta ao que era antes dela (menu com LOCKED, botões das respostas levando para a página…); as outras seguem
   funcionando. `sintonizador`, `perguntas_radio` e `danca_pagina` precisam da `radio_fm`; sem o `trade`, o FOMO e a Mandy não mostram TRADE. Teste sem mexer no
   arquivo: `NEXORA_OFF=trade,fomo python3 scripts/build_site.py …`.
@@ -721,6 +721,40 @@ no menu (clicar só pisca o selo): ocupa o 1º "..." bloqueado que sobrar; com C
 abre e fecha com Esc), troca de idioma com o Portal, NEXORA CABALS e NEXORA FM; e builds com cada chave nova desligada, com
 cabalas+fomo desligadas (ROADMAP vira 03), com tudo desligado e com `bolhas_vidro` no lugar da D7: sem erros de página.
 
+### Fase T: identidade global das carteiras + FOMO (13/12/2026; no main desde 13/12 com a chave DESLIGADA)
+Pedido do dono: "NEXORA — GLOBAL WALLET IDENTITY & FOMO INTEGRATION" (etiquetas SMART MONEY / WHALE / INFLUENCER cumulativas,
+FOMO como integração social em destaque, convergência de influencers, filtros, Mandy). Regra final dele: **smart money é a
+prioridade analítica; o FOMO é a prioridade da integração social.**
+- **Chave `identidade_wallets` = False.** Liga só com aprovação do dono **e** autorização por escrito da FOMO Labs para usar
+  nome e logo num site promocional/afiliado (termos do FOMO, 8.3(e)(iii) e 13). Prévia: `NEXORA_ON=identidade_wallets`.
+- **Hoje não há nenhuma identidade real** (`data/wallet_identities.json` vazio): no modo real nada aparece (zero é válido).
+  `NEXORA_IDENTITY_DEMO=1` gera a prévia com identidades **fictícias** presas a carteiras do snapshot, marcadas
+  "DEMO · FICTIONAL IDENTITIES" em todas as telas; o build recusa o modo demo sem a chave ligada. **Nunca publicar o demo.**
+- Fonte única: registros verificados em `data/wallet_identities.json` (formato em `risk-intelligence/WALLET_LABELS_FOMO.md`,
+  "Registro de identidade") → `risk-intelligence/wallet-labels.mjs` (`walletIdentity`) e `convergence.mjs` (via
+  `scripts/identity_pack.mjs`) → pacote pequeno embutido (`NXID`) + `assets/identity.<hash>.json` (detalhes, baixado ao abrir
+  um perfil) + `assets/id/` (logo do FOMO e fotos em WebP 128 px). Configuração: `risk-intelligence/identity-config.json`.
+- Onde aparece (um componente só, `scripts/wallet_identity.py` + `.js`, prefixo `nxId`): ranking (foto, @, pontos das etiquetas,
+  filtros cumulativos ALL / SMART MONEY / WHALES / INFLUENCERS / FOMO TRADERS / HIGH ROI / RECENT ACCUMULATION + busca @/0x),
+  galáxia (anéis lima/cobalto/violeta, foto dentro da bolha só com os nomes à vista, selo FOMO; com foto o nome vai por fora),
+  painel e seção WALLET IDENTITY da carteira (ROI/PnL realizados, acerto, seguidores, tokens, compras e vendas, outros perfis,
+  fontes), painel e seção INFLUENCER CONVERGENCE do token (segurança V3, indicadores, suprimidos, pessoas, sobreposições,
+  compradores, alertas), tabela de carteiras do token, terminal da Mandy (cartões compactos), mapa do terminal (anéis, foto,
+  dica) e NEXORA CABALS (faixa no registro da carteira).
+- Mandy responde (EN/PT): quem é esse trader, top influencers, influencers comprando um token, smart money no FOMO, baleias
+  acumulando, influencers por ROI, tokens com vários influencers. Endereço completo + "quem é" responde identidade em vez do
+  scan simulado. `api/mandy.js` ganhou a regra de nunca inventar identidades.
+- Botão OPEN FOMO PROFILE: só com URL de perfil verificada (o formato público do perfil do FOMO não é documentado; nunca montar
+  a partir do @, nunca usar convite `/r/`). JOIN FOMO VIA NEXORA: só com o link de indicação do dono e permissão confirmada.
+- Pistas de terceiros (só servidor, nunca etiquetas): `scripts/pipeline/identity_sources.py` (OKX, DeBank, X API, fomoapi.io).
+  Variáveis: `OKX_API_KEY`, `OKX_SECRET_KEY`, `OKX_API_PASSPHRASE`, `DEBANK_ACCESS_KEY`, `X_BEARER_TOKEN`, `FOMOAPI_KEY`,
+  `FOMOAPI_BASE_URL`, `FOMOAPI_AUTH_HEADER`. `--dry` mostra as chamadas.
+- Testado (13/12): 35 testes `node --test risk-intelligence/*.test.mjs`; build com a chave desligada idêntico ao `index.html`;
+  prévia no computador (1440×900) e iPhone 13, inglês e português, ranking, filtros, galáxia, perfil, 3 tokens (aprovado,
+  quarentena, reprovado), terminal, mapa do terminal, cabalas e NEXORA FM; combinações (sem mapa/cabalas/trade, sem
+  `bolhas_novas`, com `bolhas_vidro`, modo real vazio) sem erros de página. CPU parada igual (452–502 ms contra 473–510 ms a
+  cada 5 s). Sem `bolhas_novas`, a galáxia mostra só os anéis (sem foto).
+
 ### Fase J: página de músicas estilo Def Jam (FUTURO, pedido do dono)
 - [ ] Uma página/tela de **configurações de música** inspirada no menu de músicas do Def Jam (PS2): lista de faixas/estações, a faixa tocando agora em destaque, botões para pular, escolher e ligar/desligar faixas da rotação.
 - [ ] Mostrar "tocando agora" com nome da faixa ao trocar de música (como no jogo).
@@ -976,7 +1010,10 @@ scripts/radio_fm.py, radio_fm.js, radio_fm_lines.py → NEXORA FM: estúdio da r
 scripts/radio_tuner.js                    → sintonizador da NEXORA FM: frequências, botão giratório, chiado e mistura (Fase D9)
 scripts/radio_page.js                     → na página, a Mandy dança a cada troca de estação e comenta de vez em quando (Fase D9)
 scripts/voice_post.py                     → acabamento das gravações (ritmo, pausas, altura, picos), usado pelo mandy_tts.py
-scripts/features.py                       → chaves para ligar/desligar cada novidade (D6 a D9, cabalas, O, P, R, S)
+scripts/features.py                       → chaves para ligar/desligar cada novidade (D6 a D9, cabalas, O, P, R, S, T)
+scripts/wallet_identity.py, .js          → identidade das carteiras + FOMO em todas as telas (Fase T, desligada)
+scripts/identity_pack.mjs                 → roda wallet-labels.mjs e convergence.mjs sobre os dados do build (Fase T)
+scripts/pipeline/identity_sources.py      → pistas de OKX, DeBank, X e fomoapi.io (só servidor; nunca etiquetas)
 scripts/bgstage.py, bg_studio.html        → fundo PALCO (data/site_bg.json) e o editor de fundos (Fase O)
 scripts/lang_portal.py, lang_proto.html   → animação Portal ao trocar de idioma e o protótipo das 5 opções (Fase P)
 scripts/promo/                            → vídeos promocionais NEXORA × BasedBot / Altcoinist (Fase Q)

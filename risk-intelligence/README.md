@@ -11,6 +11,9 @@ Versão inicial 0.1.0 — política obrigatória para novas pesquisas, módulo e
 - patterns.md: biblioteca de risco e critérios de investigação.
 - data/historical-seed.json: observações históricas do mapa, não rótulos de fraude.
 - data/README.md: esquema e processo de evolução do banco.
+- identity-config.json, wallet-labels.mjs, convergence.mjs, identity.test.mjs: identidade das carteiras (SMART MONEY, WHALE,
+  INFLUENCER, FOMO) e convergência por pessoas. Ver WALLET_LABELS_FOMO.md (V0.2). Desligado na produção (chave
+  `identidade_wallets`). Todos os testes: `node --test risk-intelligence/*.test.mjs`.
 
 ## Contrato de integração
 1. Descobrir candidatos por rede + contrato real. Validar ERC-20/identidade e pares com RPC e provedores; não deduplicar por ticker. Pool é entidade distinta, inclusive IDs de Uniswap v4.

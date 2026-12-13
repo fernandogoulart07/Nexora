@@ -15,7 +15,8 @@ que eram). As outras continuam funcionando sozinhas, com estas exceções:
 Checkpoints (branches no GitHub): checkpoint-antes-tudo-2026-12-12 = o site de 03/12, antes de todas estas novidades;
 checkpoint-tudo-ligado-2026-12-12 = o site com tudo ligado, no dia em que foi publicado de uma vez.
 
-Para testar sem mexer aqui: NEXORA_OFF=trade,fomo python3 scripts/build_site.py ... (desliga só nesse build).
+Para testar sem mexer aqui: NEXORA_OFF=trade,fomo python3 scripts/build_site.py ... (desliga só nesse build);
+NEXORA_ON=identidade_wallets liga só nesse build (prévia). NEXORA_IDENTITY_DEMO=1 usa identidades fictícias (nunca publicar).
 """
 import os
 
@@ -37,6 +38,9 @@ FEATURES = {
     'idioma_portal': True,    # Fase P: animação Portal ao trocar de idioma (globo com a Mandy)
     'faixa_token': True,      # Fase S: faixa embaixo do logo (X @nexora_Pons, Pons, CA) e item ROADMAP no menu
     'bolhas_vidro': False,    # Fase R: bolhas de vidro do Bubble Lab (07/12); a D7 'bolhas_novas' (10/12) é a escolha mais nova
+    # 13/12/2026: identidade global das carteiras (SMART MONEY / WHALE / INFLUENCER + FOMO) em todas as telas.
+    # DESLIGADA até o dono aprovar a prévia e o FOMO autorizar por escrito o uso da marca (risk-intelligence/identity-config.json).
+    'identidade_wallets': False,
 }
 
 NEEDS = {'sintonizador': 'radio_fm', 'perguntas_radio': 'radio_fm', 'danca_pagina': 'radio_fm', 'cabalas_mandy': 'cabalas', 'fomo_mandy': 'fomo'}
@@ -44,12 +48,15 @@ NEEDS = {'sintonizador': 'radio_fm', 'perguntas_radio': 'radio_fm', 'danca_pagin
 
 _OFF = {x.strip() for x in os.environ.get('NEXORA_OFF', '').split(',') if x.strip()}
 assert _OFF <= set(FEATURES), f'NEXORA_OFF com chave desconhecida: {_OFF - set(FEATURES)}'
+# NEXORA_ON=identidade_wallets liga uma chave só nesse build (prévias; não muda este arquivo)
+_ON = {x.strip() for x in os.environ.get('NEXORA_ON', '').split(',') if x.strip()}
+assert _ON <= set(FEATURES), f'NEXORA_ON com chave desconhecida: {_ON - set(FEATURES)}'
 
 
 def on(name):
     if name not in FEATURES:
         raise KeyError(f'features: chave desconhecida {name!r}')
-    if name in _OFF or not FEATURES[name]:
+    if name in _OFF or not (FEATURES[name] or name in _ON):
         return False
     return on(NEEDS[name]) if name in NEEDS else True
 

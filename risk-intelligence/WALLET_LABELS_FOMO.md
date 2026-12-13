@@ -21,3 +21,63 @@ Pure classifier in wallet-labels.mjs; not connected to site, API, production or 
 - Influencer Convergence: count distinct verified public trader IDs, not wallets/accounts; group linked funding/coordination into a single independent cluster pending review. A token with two or more independent verified creators making recent paid net purchases and still holding can receive a social-convergence indicator. Show distinct creators, distinct independent clusters, independent APPROVED smart money, and overlap explicitly; never add these counts as if disjoint. An influencer alone does not become SMART MONEY. A social signal cannot bypass token safety or entry-timing filters. Coordinated promotions, suspicious trades, insider distribution and stale holdings remain risk flags. No minimum token count.
 - Bubble Map: influencer nodes connect to approved token nodes only after confirmed on-chain positions; link each creator card to verified profiles. Social mentions may appear in a separate research tab, not active conviction edges. Show sales or exit history in audit, remove active edges after exit. Keep UI and scoring changes behind a feature flag and test in shadow mode.
 - Referral: primary profile action must lead directly to the influencer, not a forced invite interstitial. Keep JOIN FOMO VIA NEXORA as separate optional disclosed action. Do not claim commissions from direct profile clicks unless FOMO confirms attribution support. Do not assume BasedBot or other platform referrals can be combined with profile links.
+
+## V0.2 implementation (13/12/2026): global wallet identity, behind the `identidade_wallets` flag
+Status: built and tested in a DEMO preview only. The flag is OFF in production (`scripts/features.py`). Nothing is real yet:
+`data/wallet_identities.json` has zero records, so the real build shows no label, no photo and no FOMO button.
+
+### Pieces (one source of metadata, one component)
+- `risk-intelligence/identity-config.json`: thresholds, label expiry, allowed link and avatar domains, FOMO brand and
+  referral settings (`brand_authorization_verified: false`, `referral.url: null`, `permission_verified: false`).
+- `risk-intelligence/wallet-labels.mjs`: `walletLabels()` (unchanged contract, stricter) + `verifiedLinks()` + `walletIdentity()`.
+- `risk-intelligence/convergence.mjs`: `tokenConvergence()`: people (trader_id / cluster), not wallets; paid, fresh and still
+  held buys only; positive indicators only when the token is APPROVED by `filter.mjs` (otherwise listed as suppressed).
+- `risk-intelligence/identity.test.mjs`: 18 tests. Run everything with `node --test risk-intelligence/*.test.mjs`.
+- `scripts/identity_pack.mjs`: runs both on the build input. `scripts/wallet_identity.py` + `.js`: the site component
+  (applied by `build_site.py` only when the flag is on). `scripts/pipeline/identity_sources.py`: server-side leads.
+
+### Registro de identidade (`data/wallet_identities.json` → `records[]`)
+One record per chain + address. Every field is optional; a missing or stale field simply produces no label.
+```
+{
+  "chain": "base", "address": "0x…",                         // canonical, lowercase
+  "wallet_quality_status": "APPROVED", "wallet_quality_verified_at_ms": 0,   // SMART MONEY: V3 wallet filter result
+  "portfolio_verified": true, "liquid_portfolio_usd": 0, "portfolio_verified_at_ms": 0,   // WHALE: on-chain liquid value
+  "public_identity_verified": true, "identity_verified_at_ms": 0,             // wallet ownership proven publicly
+  "association_status": "VERIFIED" | "CONFLICT",              // CONFLICT => quarantine, nothing shown
+  "public_creator_verified": true, "public_followers": 0, "followers_observed_at_ms": 0, "followers_source": "x_api_v2",
+  "trader_id": "fomo:handle",                                 // same person across wallets (counted once)
+  "display_name": "…", "avatar_url": "https://pbs.twimg.com/…",   // only domains in identity-config avatar_domains
+  "fomo_handle": "handle", "fomo_profile_url": "https://fomo.family/…", "fomo_wallet_match_verified": true,
+  "links": [{"platform": "x", "url": "https://x.com/…", "verified": true, "verified_at_ms": 0}],
+  "stats": {"verified": true, "observed_at_ms": 0, "realized_roi_pct": 0, "realized_pnl_usd": 0, "win_rate": 0,
+            "closed_positions": 0, "source": "nexora_onchain"},
+  "evidence": [{"kind": "…", "url": "…", "observed_at_ms": 0}]      // audit trail, not shown
+}
+```
+- Labels expire `labels.max_evidence_age_hours` after their own evidence (24 h). The site re-checks the expiry in the browser.
+- The FOMO profile URL is never built from a handle: the public profile URL format is not documented by FOMO. Invite links
+  (`/r/…`) are never profile links. The influencer's referral never replaces Nexora's.
+- Live positions for convergence go in `data/identity_positions.json` (`positions[]` with token, address, position
+  {status ACCUMULATING|HOLDING|DISTRIBUTING|EXITED, paid_net_buy_usd, first_buy_ms, last_buy_ms, last_swap_ms,
+  observed_at_ms, entry_valuation_usd, transfer_only, airdrop}, `tokens{}` with the V3 observation or status, `mentions{}`).
+  It does not exist yet (needs the server, Fase B).
+
+### Leads from third parties (server only; never labels)
+`python3 scripts/pipeline/identity_sources.py --dry` lists the calls and the missing keys. Output: `data/identity_leads.json`.
+| Source | Use | Environment variables |
+|---|---|---|
+| OKX Onchain OS leaderboard | discovery of KOL / smart money / whale addresses (Base chainIndex 8453; Robinhood/Elysium not confirmed) | `OKX_API_KEY`, `OKX_SECRET_KEY`, `OKX_API_PASSPHRASE` |
+| DeBank Cloud | portfolio estimate of tracked wallets (Base `base`, Robinhood `hood`, Elysium `elysium`) | `DEBANK_ACCESS_KEY` |
+| X API v2 | public follower count of a handle already linked to a wallet | `X_BEARER_TOKEN` |
+| fomoapi.io (unofficial) | public FOMO profile data; FOMO-reported PnL is never ROI | `FOMOAPI_KEY`, `FOMOAPI_BASE_URL`, `FOMOAPI_AUTH_HEADER` |
+BasedBot (basedbot.app, docs) refused automated reads (403); CoinGecko public portfolios are self-reported and are shown
+as such. No key ever reaches the frontend or the repository.
+
+### Before turning the flag on in production
+1. Written authorization from FOMO Labs for the name/logo on a promotional/affiliate site (terms 8.3(e)(iii) and 13);
+   then `fomo.brand_authorization_verified: true`. The logo file is `scripts/brand/fomo_symbol.png` (official favicon).
+2. Real, verified records (zero is valid) and, for convergence, the live positions feed.
+3. Replay, shadow mode and the owner's approval of the preview (METHODOLOGY_V3).
+4. Referral: only the owner's own `fomo.family/r/<code>` with `referral.permission_verified: true`; disclosure is shown next
+   to JOIN FOMO VIA NEXORA.
