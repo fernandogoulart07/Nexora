@@ -1,0 +1,18 @@
+{
+  "version": "0.1.0",
+  "status": "experimental_shadow_only",
+  "min_distinct_tokens": 5,
+  "min_verified_closed_positions": 5,
+  "min_realized_2x_tokens": 3,
+  "min_closed_win_rate": 0.55,
+  "min_net_realized_pnl_usd_exclusive": 0,
+  "history_days": 90,
+  "min_history_days": 30,
+  "min_paid_entry_usd": 20,
+  "require_complete_cost_basis": true,
+  "require_fees_and_transfers": true,
+  "require_independence_verified": true,
+  "require_recent_activity_for_signals": true,
+  "min_wallet_count": 0,
+  "notes": "Thresholds provisional; full on-chain evidence mandatory. Snapshot proxy screening is not approval."
+}
