@@ -162,6 +162,26 @@
    ],
    "master_fps": 240,
    "_": "13/12/2026: dança de festa, as duas mãos no alto estalando os dedos e o corpo balançando de um lado para o outro (6 s). Sem tranco (pesos 0,98–1,02)"
+  },
+  "g10": {
+   "video": "g10_oculos_ajusta_original.mp4",
+   "altura0": 1273,
+   "ref": [
+    463,
+    47
+   ],
+   "master_fps": 240,
+   "_": "13/12/2026: de óculos escuros, ajusta os óculos (abaixa e levanta) com pose de estilo, balançando de leve (6 s). Vídeo HD (928×1376): mesma câmera das outras em escala 1,184 (altura 1273, pernas em x≈459), por isso altura0 1273 e ref [463, 47]. Sem tranco"
+  },
+  "g11": {
+   "video": "g11_oculos_robo_original.mp4",
+   "altura0": 1273,
+   "ref": [
+    463,
+    47
+   ],
+   "master_fps": 240,
+   "_": "13/12/2026: de óculos escuros, dança de robô com os braços na frente do corpo (6 s). Vídeo HD (928×1376): mesma câmera das outras em escala 1,184 (altura 1273, pernas em x≈459), por isso altura0 1273 e ref [463, 47]. Sem tranco"
   }
  },
  "estacoes": [],

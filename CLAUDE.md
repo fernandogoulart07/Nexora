@@ -452,6 +452,16 @@ podcast, explica o gênero, diz se gosta e dança.
       - `g06` (13/12): de olhos fechados, balança a cabeça de um lado para o outro. Interação, energia 1. Loop 28–181 (5,1 s,
         emenda de 14 quadros); entrada 0–28 (olha para a câmera e fecha os olhos). Combina com NEXORA FM, LO-FI, AMBIENT,
         CHILLHOP, JAZZ, DOWNTEMPO e SPACE (nunca METAL, TECHNO, DnB, AKU).
+      - Recebidos em 13/12 (tratamento em andamento): `g07` dança animada (punho para cima e braço para o lado), `g08` groove
+        com as mãos na frente (punhos e estalos), `g09` dança de festa (mãos no alto estalando os dedos), `g10` de óculos
+        escuros ajustando os óculos, `g11` de óculos escuros, dança de robô. Os de óculos só se ligam entre si (óculos não podem
+        aparecer/sumir num morph): para entrar e sair deles precisa de uma animação dela pondo/tirando os óculos.
+    - **Câmera igual em todos os vídeos do gerador:** pernas em x≈387 e altura ≈1075 nos de 784×1168; os "_hd" (928×1376) são a
+      mesma câmera em escala 1,184 (altura 1273, ref [463, 47]). Usar sempre esses valores (não a cabeça do 1º quadro, que muda
+      com a pose) para todas ficarem no mesmo lugar.
+    - **Para ir mais rápido:** o master de 240 qps (minterpolate) usa um núcleo só e leva ~10 min por clipe de 6 s; com vários
+      clipes, gerar os masters em paralelo (mesmo comando do `ensure_master`, gravando `PASTA_TRABALHO/gNN_240.mp4`) e deixar
+      o `montar.py --rgba-clipe` (fundo tirado, que já usa todos os núcleos) numa fila, um de cada vez.
     - Todas as animações do gerador começam na mesma pose neutra (de pé, olhando para a câmera, braços para baixo): é o
       "ponto de encontro" para ligar animações que não têm pose parecida no meio (mãos aparecendo do nada no morph = fantasma).
       Teste de 13/12: ponte direta do `chill` (mãos fora do quadro) para o `groove` (mãos no peito) por fluxo óptico deixou as
