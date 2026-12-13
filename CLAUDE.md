@@ -39,6 +39,9 @@
     vozes locais), como já acontecia sem as chaves.
   - Montagens de outros branches (prévia, `wrangler versions upload`) **sempre falham** (de novo em 12/12); só a do `main` vale.
     Um "failure" no commit do branch de desenvolvimento não quer dizer que o site quebrou: conferir a montagem do `main`.
+    Quando o mesmo commit vai para o branch e para o `main`, o GitHub mostra só a última montagem de cada nome (a prévia, com
+    falha): ver todas com `gh api "repos/fernandogoulart07/nexora/commits/SHA/check-runs?filter=all"` (13/12: as duas contas
+    publicaram o `main` com sucesso ~2 min depois do push).
   - **Há duas contas da Cloudflare montando o mesmo repositório** (ids que começam com `0438e4` e `1cff9a` nos links das
     montagens no GitHub); em 12/12 as duas publicaram o `main`. Vale o dono ver qual endereço é o oficial.
 - [ ] Ver o motivo do bloqueio da Vercel (e-mail da Vercel, Usage/Billing) ou deixar só a Cloudflare
