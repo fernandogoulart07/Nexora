@@ -1007,7 +1007,7 @@ scripts/pipeline/                         → análise on-chain usada para achar
 scripts/build_site.py                     → injeta data/nexora_wallets.json no index.html (rótulo da rede: NEXORA_CHAIN_LABEL; relógio = hora do snapshot, `generated_at` do holdings, ou NEXORA_NOW)
 scripts/polish.py, perf.py, galaxy.py…    → ajustes aplicados pelo build_site.py (polimento visual, desempenho, galáxia, Mandy, rádio)
 scripts/cabals.py                         → NEXORA CABALS (Fase F): menu, HUD, página de detetive; gera assets/cabals.<hash>.json
-scripts/cabals_mandy.py, .js, _lines.py    → a Mandy na NEXORA CABALS: aviso de teste a cada entrada e tutorial completo (Fase F2)
+scripts/cabals_mandy.py, .js, _lines.py    → a Mandy na NEXORA CABALS: aviso de teste (uma vez por abertura do site) e tutorial completo (Fase F2)
 scripts/mandy_map.py, mandy_map.js        → mapa de bolhas dentro do terminal da Mandy (Fase D6)
 scripts/galaxy_style.py                   → novo visual das bolhas da página inicial (Fase D7)
 scripts/trade.py, fomo.py                 → botão TRADE (Altcoinist/BasedBot) e página "Mandy no FOMO" (Fase D8)
