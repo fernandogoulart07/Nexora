@@ -4,7 +4,7 @@
 > Este arquivo é o `CLAUDE.md` do repositório e é lido automaticamente no início de cada sessão.
 > Ele está no `.vercelignore` e não fica público no site.
 > O dono do projeto fala português: responda sempre em português.
-> Última atualização: 13/12/2026 (NEXORA CABALS: a cada entrada a Mandy avisa que a página é um teste e está sendo melhorada, com PULAR e TUTORIAL COMPLETO de 11 passos com voz; corrigido o dourado da NEXORA CABALS, que a NEXORA FM apagava. Antes, no mesmo dia: NEXORA FM com 3 falas diferentes em cada botão O QUE É? / VOCÊ GOSTA? / DANÇA! de cada estação, sorteadas sem repetir; várias animações por estação encadeadas pelo sequenciador, com a biblioteca de animações do dono). Antes, 12/12/2026 (dança da página DESLIGADA e dança da Mandy dentro da NEXORA FM de volta em todos os modos; ao ser ligada, a Mandy diz "clique em mim para ser direcionado ao terminal"; NEXORA FM com PERGUNTAR; na página a Mandy dança a cada troca, dentro do quadro, e comenta só de vez em quando; voz em português tratada (ritmo, pausas, volume); publicados no main o fundo PALCO, a animação Portal do idioma, a faixa com o X e a Pons + ROADMAP, que tinham ficado no branch `mandy-video`, e as logos do Altcoinist e do BasedBot; duas contas da Cloudflare publicando)
+> Última atualização: 13/12/2026 (cartão MANDY NO FOMO refeito: a Mandy fala na bolinha, com voz, uma fala diferente a cada abertura (5 falas), botão grande com a logo do FOMO, sem os 3 tokens e sem "em breve". Antes, no mesmo dia: NEXORA CABALS: a cada entrada a Mandy avisa que a página é um teste e está sendo melhorada, com PULAR e TUTORIAL COMPLETO de 11 passos com voz; corrigido o dourado da NEXORA CABALS, que a NEXORA FM apagava. Antes, no mesmo dia: NEXORA FM com 3 falas diferentes em cada botão O QUE É? / VOCÊ GOSTA? / DANÇA! de cada estação, sorteadas sem repetir; várias animações por estação encadeadas pelo sequenciador, com a biblioteca de animações do dono). Antes, 12/12/2026 (dança da página DESLIGADA e dança da Mandy dentro da NEXORA FM de volta em todos os modos; ao ser ligada, a Mandy diz "clique em mim para ser direcionado ao terminal"; NEXORA FM com PERGUNTAR; na página a Mandy dança a cada troca, dentro do quadro, e comenta só de vez em quando; voz em português tratada (ritmo, pausas, volume); publicados no main o fundo PALCO, a animação Portal do idioma, a faixa com o X e a Pons + ROADMAP, que tinham ficado no branch `mandy-video`, e as logos do Altcoinist e do BasedBot; duas contas da Cloudflare publicando)
 >
 > **DECISÃO DO DONO (01/12/2026): BNB Chain está FORA do projeto.** Não usar BNB/BSC em nada: sem wallets, tokens, cabalas, RPCs ou análises da BNB.
 > **Foco (decisão do dono em 08/12/2026): a NEXORA é multirrede: Robinhood Chain em primeiro, depois Base e Elysium.** A Elysium não é a única rede: o filme de 58 s e o snapshot atual são só o caso da Elysium. Ethereum depois; Solana fica para depois.
@@ -59,7 +59,7 @@
   NEXORA CABALS; `checkpoint-tudo-ligado-2026-12-12` = o site com tudo ligado no dia da publicação. Para voltar o site inteiro:
   restaurar os arquivos do checkpoint num commit novo no `main` (nunca force-push).
 - **Chaves** em `scripts/features.py` (`True`/`False`): `bolhas_novas` (D7), `cabalas` (F), `mapa_terminal` (D6), `trade` e
-  `fomo` (D8), `radio_fm`, `sintonizador`, `perguntas_radio` e `danca_pagina` (D9), `clique_terminal` (D4), `cabalas_mandy` (F2), `fundo_palco` (O), `idioma_portal` (P),
+  `fomo` (D8), `radio_fm`, `sintonizador`, `perguntas_radio` e `danca_pagina` (D9), `clique_terminal` (D4), `cabalas_mandy` (F2), `fomo_mandy` (D8b), `fundo_palco` (O), `idioma_portal` (P),
   `faixa_token` (S) e `bolhas_vidro` (R, desligada; só funciona com a `bolhas_novas` desligada). Desligar = trocar para `False`, rodar o build e publicar. Desligada, a parte
   some e o site volta ao que era antes dela (menu com LOCKED, botões das respostas levando para a página…); as outras seguem
   funcionando. `sintonizador`, `perguntas_radio` e `danca_pagina` precisam da `radio_fm`; sem o `trade`, o FOMO e a Mandy não mostram TRADE. Teste sem mexer no
@@ -339,6 +339,7 @@ Mandy, onde eu vou criar um perfil para ela e soltar sinais de tokens lá".
   - O FOMO (app da FOMO Labs) **não tem API pública nem incorporação**: o cartão leva para o perfil e mostra os sinais da NEXORA.
   - **Quando o perfil existir:** pôr `FOMO_URL` (ex.: `https://fomo.family/r/USUARIO`) e `FOMO_HANDLE` em `scripts/fomo.py` e
     rodar o build. Sem link, o botão aparece desativado ("PROFILE COMING SOON") e a Mandy diz que a página chega em breve.
+    (Isso era o cartão antigo; desde 13/12 vale o cartão novo da Fase D8b, abaixo: sem link, o botão grande abre o fomo.family.)
 - **Mandy:** "fomo", "seus sinais", "onde você posta", "te seguir"… → fala do FOMO + botão "MANDY ON FOMO ›". "Como comprar",
   "onde compro", "altcoinist", "basedbot"… → explica o TRADE (com um token aberto na página, mostra os botões dele). Essa
   resposta vem **antes** da trava de conselho financeiro; com `$TOKEN` ou `0x` na pergunta a trava continua valendo.
@@ -350,6 +351,36 @@ Mandy, onde eu vou criar um perfil para ela e soltar sinais de tokens lá".
   `mandy_chat.py` importa as palavras e falas do `fomo.py`). Tudo com prefixo `nxTr`/`nxFo`.
 - Testes (scripts no rascunho, não no repositório): computador e iPhone 13, inglês e português: popup do Telegram, contrato
   na área de transferência, Esc com o terminal aberto, menu 04, `#fomo`, MAP ›, sem erros de página.
+
+### Fase D8b: cartão MANDY NO FOMO refeito (feito em 13/12/2026)
+Pedido do dono: "faça o mesmo [que na CABALS] no FOMO: adicione um botão bem grande com a logo do FOMO, e na bolinha coloque
+ela falando algo como 'ei, entre no FOMO e veja os resultados'; tire os tokens de baixo e deixe mais limpo; cada vez que
+entrar, uma linha de diálogo diferente, pelo menos umas 3".
+- **A cada abertura** (menu 04, `#fomo` ou o botão "MANDY NO FOMO ›" das respostas do terminal) a Mandy fala na **bolinha**
+  (retrato redondo, poses do busto do terminal) um balão com uma das **5 falas** de `scripts/fomo_lines.py`, com voz gravada
+  (EN Brittney `bt1`, PT Jessica `js3`): as palavras acendem no tempo da voz, a pose muda (só poses de frente; as de perfil
+  ficam olhando para o lado na bolinha), o anel pulsa, a música abaixa (0,55 → 0,2) e, no fim, o botão do FOMO brilha.
+  - Sorteio "de saquinho" (`nx_fob`): passa pelas 5 antes de repetir e a rodada nova não começa pela última dita (conferido:
+    as 120 ordens aparecem; nenhuma repetição seguida em 5.000 aberturas). Botão de voz no balão (`nx_fov`); respeita o VOZ.
+- **Botão grande do FOMO:** símbolo oficial + nome "fomo" (`scripts/brand/fomo_symbol.png`, do favicon de fomo.family, e
+  `scripts/brand/fomo_wordmark.svg`, do topo do site deles, lidos em 13/12/2026) e "ENTRAR ↗". **Sem `FOMO_URL` ele abre o
+  fomo.family**; com `FOMO_URL`/`FOMO_HANDLE` vira "VER PERFIL ↗" com o @ embaixo e abre o perfil da Mandy (o QR aparece no
+  computador se o `segno` estiver instalado no build). A logo em WebP: `python3 scripts/fomo.py --logo` (precisa do Pillow;
+  grava `assets/fomo/sym.<hash>.webp`, ~2 KB).
+- Saíram os 3 tokens ("HOJE NA NEXORA") e o "EM BREVE". Ficou o aviso "Sinais não são recomendação de investimento…".
+- A resposta do terminal sobre o FOMO passou a ser a `SAY_LIVE` ("Eu posto meus sinais de tokens no FOMO…"), já gravada;
+  a `SAY_SOON` ("chega em breve") só volta com a chave desligada. Segue a correção do dono: o FOMO é o canal dos sinais.
+- **Marca do FOMO:** os termos do FOMO (fomo.family/terms, 8.3(e)(iii)) pedem autorização por escrito para página
+  promocional ou de indicação que use o nome ou o logo deles **quando ligada a indicação (código de referral, comissão)**.
+  Antes de pôr um link com código de indicação no botão, pedir a autorização (fomo.family/affiliates). O kit oficial de marca
+  está no link "Brand" do rodapé do site deles.
+- Telas: computador (cartão de 600 px no meio), celular (folha embaixo; o "SINAIS NO FOMO" some do balão), celular deitado e
+  tablet. Testado em 1440×900, 1366×768, 1280×720, iPad Pro 11, iPhone 13, iPhone SE e iPhone 13 deitado, inglês e português,
+  com perfil de teste, com "reduzir movimento" e com as chaves `fomo_mandy`, `fomo` e `trade` desligadas: sem erros.
+- Código: `scripts/fomo_card.js` (fonte legível, prefixo `nxFo`/`NXFOS`; `nxFoDbg()` mostra o estado para testes),
+  `scripts/fomo_lines.py` (falas e textos; confere que são 3 ou mais, sem repetir, e o português sem algarismos) e o `CSS2`
+  e `card_cfg` do `scripts/fomo.py`. Mais falas = itens em `LINES` + `python3 scripts/mandy_tts.py en` e `pt` (chave `fo`).
+- Chave `fomo_mandy` (precisa da `fomo`). Desligada, volta o cartão antigo (3 tokens, "em breve").
 
 ### Fase D5: rádio (feito em 01/12/2026; menu e favoritas em 03/12/2026)
 - [x] Widget "‹ RADIO · ESTAÇÃO ›" na barra de cima (no celular vira uma faixa abaixo do menu). Estações geradas ao vivo pelo navegador, sem arquivos e sem direitos autorais. Código: `scripts/radio.py`.
@@ -939,6 +970,8 @@ scripts/cabals_mandy.py, .js, _lines.py    → a Mandy na NEXORA CABALS: aviso d
 scripts/mandy_map.py, mandy_map.js        → mapa de bolhas dentro do terminal da Mandy (Fase D6)
 scripts/galaxy_style.py                   → novo visual das bolhas da página inicial (Fase D7)
 scripts/trade.py, fomo.py                 → botão TRADE (Altcoinist/BasedBot) e página "Mandy no FOMO" (Fase D8)
+scripts/fomo_card.js, fomo_lines.py       → cartão novo do FOMO: a Mandy falando na bolinha + botão grande (Fase D8b)
+scripts/brand/                            → logo do FOMO (símbolo e nome), fonte do assets/fomo/ (Fase D8b)
 scripts/radio_fm.py, radio_fm.js, radio_fm_lines.py → NEXORA FM: estúdio da rádio com a Mandy locutora (Fase D9)
 scripts/radio_tuner.js                    → sintonizador da NEXORA FM: frequências, botão giratório, chiado e mistura (Fase D9)
 scripts/radio_page.js                     → na página, a Mandy dança a cada troca de estação e comenta de vez em quando (Fase D9)

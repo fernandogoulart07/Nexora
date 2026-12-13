@@ -459,6 +459,13 @@
    "fdb91bf9": "assets/vo/en/fdb91bf9.bt1.mp3",
    "fe632612": "assets/vo/en/fe632612.bt1.mp3"
   },
+  "fo": {
+   "04417a12": "assets/vo/en/04417a12.bt1.mp3",
+   "3ffa5e79": "assets/vo/en/3ffa5e79.bt1.mp3",
+   "430cea25": "assets/vo/en/430cea25.bt1.mp3",
+   "78f22134": "assets/vo/en/78f22134.bt1.mp3",
+   "8bdee6d6": "assets/vo/en/8bdee6d6.bt1.mp3"
+  },
   "model": "eleven_multilingual_v2",
   "voice": "Brittney",
   "voice_id": "kPzsL2i3teMYv0FxEYQ6"
@@ -922,6 +929,13 @@
    "fb7dabe0": "assets/vo/pt/fb7dabe0.js3.mp3",
    "fc2cd112": "assets/vo/pt/fc2cd112.js3.mp3",
    "fc8cb248": "assets/vo/pt/fc8cb248.js3.mp3"
+  },
+  "fo": {
+   "008b5fb4": "assets/vo/pt/008b5fb4.js3.mp3",
+   "184f2c47": "assets/vo/pt/184f2c47.js3.mp3",
+   "898ab23d": "assets/vo/pt/898ab23d.js3.mp3",
+   "b7a9492a": "assets/vo/pt/b7a9492a.js3.mp3",
+   "e3502b8b": "assets/vo/pt/e3502b8b.js3.mp3"
   },
   "model": "eleven_multilingual_v2",
   "voice": "Jessica",
