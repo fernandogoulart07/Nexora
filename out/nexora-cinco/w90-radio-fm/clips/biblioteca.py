@@ -59,8 +59,21 @@ def feats(fr):
         a = f[..., 3] / 255; lum = (.3 * f[..., 0] + .59 * f[..., 1] + .11 * f[..., 2]) / 255
         _, skin, _ = masks(f)
         ds = lambda x: np.asarray(Image.fromarray((np.clip(x, 0, 1) * 255).astype(np.uint8)).resize((48, 60), Image.BILINEAR), np.float32) / 255
-        out.append(np.concatenate([ds(a).ravel(), ds(lum).ravel(), 2 * ds(skin.astype(np.float32)).ravel()]))
+        # rosto em detalhe (olhos abertos/fechados, boca, para onde olha): no corpo inteiro reduzido isso some
+        hy, hx = head_box(f); face = lum[hy[0]:hy[1], hx[0]:hx[1]]
+        fd = np.asarray(Image.fromarray((np.clip(face, 0, 1) * 255).astype(np.uint8)).resize((40, 44), Image.BILINEAR), np.float32) / 255
+        out.append(np.concatenate([ds(a).ravel(), ds(lum).ravel(), 2 * ds(skin.astype(np.float32)).ravel(), 1.5 * fd.ravel()]))
     return np.array(out)
+
+
+HEAD = {}
+def head_box(f):
+    """Caixa fixa em volta da cabeça (medida uma vez, no 1º quadro analisado: todas as animações têm o mesmo enquadramento)."""
+    if 'b' not in HEAD:
+        a = f[..., 3] > 128; ys, xs = np.nonzero(a); top = ys.min()
+        row = np.nonzero(a[top + 40])[0]; cx = int((row.min() + row.max()) / 2)
+        HEAD['b'] = ((max(0, top - 20), top + 260), (max(0, cx - 140), min(OW, cx + 140)))
+    return HEAD['b']
 
 
 # ---------- ponte por fluxo óptico ----------
@@ -94,6 +107,12 @@ def close_loop(fr, s, e, m):
 
 
 # ---------- busca dos loops ----------
+def seam(D, s, e, m):
+    """custo da emenda e → s: a janela [e-m, e+1] tem de bater com [s-m, s+1] (mesma pose e mesmo movimento)"""
+    ks = [k for k in range(-m, 2) if e + k < len(D)]
+    return np.mean([D[e + k, s + k] for k in ks]) if len(ks) > m // 2 else 9
+
+
 def find_loops(F, fps, lmin, lmax, m, want):
     n = len(F); D = np.sqrt(((F[:, None] - F[None]) ** 2).mean(-1))
     step = np.array([D[i, i + 1] for i in range(n - 1)]); mv = np.median(step)
@@ -102,14 +121,13 @@ def find_loops(F, fps, lmin, lmax, m, want):
         for e in range(s + int(lmin * fps), min(n, s + int(lmax * fps)) + 1):
             if e - m < s + 4: continue
             # a pose de e (e o movimento em volta) tem de bater com a de s: compara a janela [e-m, e+1] com [s-m, s+1]
-            ks = [k for k in range(-m, 2) if e + k < n]
-            c = np.mean([D[e + k, s + k] for k in ks]) if len(ks) > m // 2 else 9
-            cand.append((c / mv, s, e))
+            cand.append((seam(D, s, e, m) / mv, s, e))
     cand.sort()
     pick = []
     for c, s, e in cand:
-        if all(e <= s2 or s >= e2 or (abs(s - s2) > fps * .5 or abs(e - e2) > fps * .5) and min(e, e2) - max(s, s2) < .6 * min(e - s, e2 - s2)
-               for _, s2, e2 in pick):
+        if c > 2 * cand[0][0] + 4: break                       # emenda bem pior que a melhor: não vale
+        # diferente dos já escolhidos: não pode ser quase o mesmo trecho (pontas a menos de 0,5 s ou 60% em comum)
+        if all((abs(s - s2) > fps * .5 or abs(e - e2) > fps * .5) and min(e, e2) - max(s, s2) < .6 * min(e - s, e2 - s2) for _, s2, e2 in pick):
             pick.append((c, s, e))
         if len(pick) >= want: break
     return pick, mv, D
@@ -142,7 +160,7 @@ def preview(loops, path, cor='#7d8fff', secs=8):
                           '-c:v', 'libx264', '-crf', '18', '-preset', 'medium', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', path], stdin=subprocess.PIPE)
     ox, oy = (W - OW) // 2, 120
     for seg in loops:
-        reps = max(2, int(round(secs * FPS / len(seg))))
+        reps = max(2, int(round(secs * FPS / len(seg)))) if secs else 1
         for _ in range(reps):
             for f in seg:
                 a = f[..., 3:4] / 255
@@ -164,6 +182,8 @@ def main():
     ap.add_argument('--lmin', type=float, default=1.5); ap.add_argument('--lmax', type=float, default=8)
     ap.add_argument('--emenda', type=int, default=6, help='quadros da ponte que fecha cada loop')
     ap.add_argument('--fixo', default='', help='loops escolhidos à mão: de-ate,de-ate (quadros), no lugar da busca')
+    ap.add_argument('--entrada', default='', help='de-ate: trecho natural da pose neutra até o começo do loop (para frente = entra, '
+                    'ao contrário = sai); a prévia mostra entrada, loop e saída')
     ap.add_argument('--cor', default='#7d8fff', help='cor da estação na prévia')
     A = ap.parse_args()
     man = json.load(open(os.path.join(ROOT, 'data', 'fm_loops.json')))
@@ -181,11 +201,11 @@ def main():
     fr[..., :3] = np.minimum(fr[..., :3] * gain, fr[..., 3:4])
     print('cor: moletom', hood.round(1), 'pele', skin.round(1), '→ ganho', gain.round(3))
 
-    # alinhamento: a pose neutra (1º quadro) tem de cair no mesmo lugar das outras animações (referência: topo da cabeça)
+    # loops: busca automática ou trechos escolhidos à mão (conferidos na prévia: olhos, mãos, rosto)
     F = feats(fr)
     if A.fixo:
         D = np.sqrt(((F[:, None] - F[None]) ** 2).mean(-1)); mv = np.median([D[i, i + 1] for i in range(len(F) - 1)])
-        pick = [(D[e, s] / mv, s, e) for s, e in (map(int, x.split('-')) for x in A.fixo.split(','))]
+        pick = [(seam(D, s, e, A.emenda) / mv, s, e) for s, e in (map(int, x.split('-')) for x in A.fixo.split(','))]
     else:
         pick, mv, D = find_loops(F, FPS, A.lmin, A.lmax, A.emenda, A.loops)
     os.makedirs(os.path.join(BIB, A.id), exist_ok=True)
@@ -199,10 +219,17 @@ def main():
         print(f'loop {k + 1}: quadros {s}–{e} ({(e - s) / FPS:.2f} s) · emenda {c:.2f}× o movimento de 1 quadro', flush=True)
     neutral = [round(float(x / mv), 2) for x in D[0]]          # distância de cada quadro até a pose do 1º quadro
     enc(fr, os.path.join(BIB, A.id, 'clipe.mp4'), 14)
-    preview(segs, os.path.join(BIB, A.id, 'previa.mp4'), A.cor)
+    ent = None
+    if A.entrada:
+        a, b = map(int, A.entrada.split('-')); ent = {'de': a, 'ate': b, 'seg': round((b - a) / FPS, 3)}
+        show = [list(fr[a:b])] + [seg * max(2, int(round(8 * FPS / len(seg)))) for seg in segs[:1]] + [list(fr[a:b][::-1])]
+        show += [seg * max(2, int(round(6 * FPS / len(seg)))) for seg in segs[1:]]
+        preview(show, os.path.join(BIB, A.id, 'previa.mp4'), A.cor, secs=0)
+    else:
+        preview(segs, os.path.join(BIB, A.id, 'previa.mp4'), A.cor)
     info = {'id': A.id, 'tipo': A.tipo, 'energia': A.energia, 'tags': [t for t in A.tags.split(',') if t], 'desc': A.desc,
             'fps': FPS, 'quadros': len(fr), 'recorte': list(box), 'ganho_cor': [round(float(x), 4) for x in gain],
-            'loops': loops, 'dist_neutra': neutral, 'movimento_quadro': round(float(mv), 5),
+            'loops': loops, 'entrada': ent, 'dist_neutra': neutral, 'movimento_quadro': round(float(mv), 5),
             'origem': json.load(open(os.path.join(A.rgba, 'info.json'))) if os.path.exists(os.path.join(A.rgba, 'info.json')) else {}}
     info['origem'].pop('tempo_origem', None)
     json.dump(info, open(os.path.join(BIB, A.id, 'info.json'), 'w'), indent=1, ensure_ascii=False)

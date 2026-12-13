@@ -444,6 +444,14 @@ podcast, explica o gênero, diz se gosta e dança.
       `loop_K.mp4` (loops achados sozinhos e fechados por ponte de fluxo óptico), `previa.mp4` (como fica na rádio: mandar ao
       dono) e `info.json` (loops, energia, etiquetas, distância de cada quadro até a pose neutra = pontos de ligação).
     - A cor é igualada à dos loops do site (`biblioteca/_ref_cor.json`, ganho por canal no moletom e na pele, limitado a ±15%).
+    - `--entrada de-ate`: trecho natural da pose neutra até o começo do loop (para frente = entra; ao contrário = sai). A prévia
+      mostra entrada, loop duas vezes e saída. **Conferir olhos e mãos na emenda:** a busca automática não vê olho aberto ×
+      fechado (no g06 ela escolheu o clipe inteiro, e os olhos abririam de repente na volta); nesses casos usar `--fixo de-ate`.
+    - Tempo: ~10 min por clipe de 6 s (master de 240 qps + fundo tirado quadro a quadro, 4 núcleos).
+    - **Na biblioteca:**
+      - `g06` (13/12): de olhos fechados, balança a cabeça de um lado para o outro. Interação, energia 1. Loop 28–181 (5,1 s,
+        emenda de 14 quadros); entrada 0–28 (olha para a câmera e fecha os olhos). Combina com NEXORA FM, LO-FI, AMBIENT,
+        CHILLHOP, JAZZ, DOWNTEMPO e SPACE (nunca METAL, TECHNO, DnB, AKU).
     - Todas as animações do gerador começam na mesma pose neutra (de pé, olhando para a câmera, braços para baixo): é o
       "ponto de encontro" para ligar animações que não têm pose parecida no meio (mãos aparecendo do nada no morph = fantasma).
       Teste de 13/12: ponte direta do `chill` (mãos fora do quadro) para o `groove` (mãos no peito) por fluxo óptico deixou as
