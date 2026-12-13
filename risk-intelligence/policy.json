@@ -1,0 +1,32 @@
+{
+  "version": "0.1.0",
+  "status": "experimental_not_calibrated",
+  "enabled_in_production": false,
+  "market_cap": {
+    "minimum_usd": null,
+    "early_upper_usd": 25000,
+    "alpha_upper_usd": 150000
+  },
+  "thresholds": {
+    "max_data_age_seconds": 120,
+    "max_drawdown_pct": 80,
+    "critical_drawdown_pct": 90,
+    "rapid_drop_15m_pct": 50,
+    "liquidity_loss_pct": 70,
+    "min_liquidity_usd": 2000,
+    "min_liquidity_to_valuation_ratio": 0.05,
+    "max_sell_impact_pct": 5,
+    "quote_size_usd": 100,
+    "min_independent_buyers": 2,
+    "max_entry_multiple": 2,
+    "turnover_review_ratio": 30,
+    "max_cabal_volume_share": 0.5
+  },
+  "principles": {
+    "no_minimum_token_count": true,
+    "fail_closed": true,
+    "retain_rejected_history": true,
+    "never_use_pool_as_token": true,
+    "require_recent_real_buys": true
+  }
+}

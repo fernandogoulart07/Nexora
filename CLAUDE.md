@@ -9,6 +9,9 @@
 > **DECISÃO DO DONO (01/12/2026): BNB Chain está FORA do projeto.** Não usar BNB/BSC em nada: sem wallets, tokens, cabalas, RPCs ou análises da BNB.
 > **Foco (decisão do dono em 08/12/2026): a NEXORA é multirrede: Robinhood Chain em primeiro, depois Base e Elysium.** A Elysium não é a única rede: o filme de 58 s e o snapshot atual são só o caso da Elysium. Ethereum depois; Solana fica para depois.
 
+## 0. REGRA OBRIGATÓRIA — NEXORA INTELLIGENCE V3 (13/12/2026)
+**Antes de qualquer pesquisa ou atualização de wallets, tokens, rankings, mapas, sinais ou dados da Mandy, leia e aplique [risk-intelligence/METHODOLOGY_V3.md](risk-intelligence/METHODOLOGY_V3.md), policy.json, wallet-policy.json, WALLET_FILTER.md e WALLET_LABELS_FOMO.md.** Esta decisão do dono prevalece sobre regras antigas de preencher 50 wallets e usar todos os tokens negociados: quantidade pode ser zero. ROI realizado e consistência em primeiro lugar; compras recentes independentes, segurança e liquidez obrigatórias. Separar APPROVED, QUARANTINE/WATCHLIST e REJECTED; dados históricos não são sinais atuais. O filtro ainda está em modo experimental, sem integração ao site; NÃO ativar produção sem replay, testes, modo sombra e aprovação do dono. O estado e tarefas históricas abaixo descrevem o sistema legado, não autorizam ignorar V3. Ver AGENTS.md para instruções comuns.
+
 ---
 
 ## 1. Estado atual (o que já existe)
