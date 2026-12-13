@@ -33,6 +33,7 @@ ap.add_argument('--sem-sequencia', action='store_true')
 ap.add_argument('--plano', action='store_true', help='só mostra os tempos de cada estação')
 ap.add_argument('--so-masters', action='store_true', help='só gera os masters que faltam')
 ap.add_argument('--rgba-seq', default='', help='grava a sequência inteira com transparência (PASTA/NNNNN.webp), para o vídeo do terminal')
+ap.add_argument('--rgba-clipe', default='', help='grava o clipe inteiro sem fundo, no enquadramento do terminal (SAIDA/NNNN.webp), para a biblioteca')
 A = ap.parse_args()
 BASE = os.path.dirname(os.path.abspath(A.edl))
 cfg = json.load(open(A.edl)); os.makedirs(A.out, exist_ok=True); os.makedirs(A.work, exist_ok=True)
@@ -334,6 +335,20 @@ lplans = {lp['id']: loop_frames(lp) for lp in LOOPS}
 if A.so_masters:
     for c in CLIPS: ensure_master(c)
     sys.exit()
+if A.rgba_clipe:
+    # o clipe inteiro, quadro a quadro (30 qps no tempo igualado: sem o tranco do gerador), já sem fundo e no enquadramento
+    # do terminal: base da biblioteca de animações (biblioteca.py), de onde saem os loops e as emendas entre animações
+    c = A.rgba_clipe; INFO[c] = master_info(c)
+    _, _, ns, r = probe(os.path.join(BASE, CLIPS[c]['video'])); L = (ns - 1) / eval(r); Le = float(E(c, L))
+    ts = [float(Einv(c, k * DT)) for k in range(int(Le * FPS + 1e-6) + 1)]
+    extract(c, {idx_of(c, t) for t in ts}); print('quadros', c, len(ts), flush=True)
+    os.makedirs(A.out, exist_ok=True)
+    for k, t in enumerate(ts):
+        figure(c, t).save(os.path.join(A.out, f'{k:04d}.webp'), quality=92)
+        if k % 30 == 0: print('rgba', c, k, '/', len(ts), flush=True)
+    json.dump({'clip': c, 'video': CLIPS[c]['video'], 'fps': FPS, 'quadros': len(ts), 'tempo_origem': [round(t, 4) for t in ts]},
+              open(os.path.join(A.out, 'info.json'), 'w'))
+    print('ok rgba-clipe', c, len(ts), 'quadros', flush=True); sys.exit()
 if A.plano:
     for sid in order:
         fr, ea, eb = plans[sid]; t = np.array([sum(w * x for w, x in c) for c in fr]); v = np.diff(t) * FPS

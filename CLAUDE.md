@@ -431,6 +431,27 @@ podcast, explica o gênero, diz se gosta e dança.
       (0,3–0,6 s) gerada fora do site; no site, um sequenciador escolhe o próximo trecho (conjunto por estação, com peso pela
       energia: LO-FI calmas, METAL/AKU agitadas) no fim de cada frase musical ou quando ela começa a falar, e troca pela ponte,
       sem o glitch. Baixar só os trechos da estação atual (o pacote cresce com as danças). **Não cortar a dança para economizar.**
+  - **BIBLIOTECA DE ANIMAÇÕES (13/12/2026, pedido do dono):** "não só dança: interações, várias animações fluidas se
+    conectando de maneira fluida e inteligente". O dono manda as animações uma a uma; **cada uma é tratada e guardada na
+    biblioteca, SEM ligar no site**; quando ele mandar todas e pedir, **tudo é conectado de uma vez** (pontes entre as
+    animações, conjuntos por estação, sequenciador). Não ligar nada no site antes desse pedido.
+    - Por animação: 1) copiar o vídeo para `w90-radio-fm/clips/gNN_nome_original.mp4`; 2) `python3 ritmo.py VIDEO gNN_ritmo.json`
+      (tranco de quadros); 3) medir altura e cabeça no 1º quadro (rembg; topo da cabeça e altura da figura) e pôr o clipe em
+      `clips/edl_site.json` (`altura0`, `ref`, `master_fps` 240 e `ritmo`; `zoom` se a câmera aproximar); 4)
+      `NXFM_WORK=PASTA python3 montar.py edl_site.json PASTA_RGBA --rgba-clipe gNN` (clipe inteiro sem fundo, sem tranco, 30 qps,
+      no enquadramento do terminal); 5) `python3 biblioteca.py PASTA_RGBA gNN --tipo interacao|danca --energia 1-5 --tags …
+      --desc "…"` → `clips/biblioteca/gNN/` com `clipe.mp4` (clipe tratado inteiro, alfa empilhado, base para as pontes),
+      `loop_K.mp4` (loops achados sozinhos e fechados por ponte de fluxo óptico), `previa.mp4` (como fica na rádio: mandar ao
+      dono) e `info.json` (loops, energia, etiquetas, distância de cada quadro até a pose neutra = pontos de ligação).
+    - A cor é igualada à dos loops do site (`biblioteca/_ref_cor.json`, ganho por canal no moletom e na pele, limitado a ±15%).
+    - Todas as animações do gerador começam na mesma pose neutra (de pé, olhando para a câmera, braços para baixo): é o
+      "ponto de encontro" para ligar animações que não têm pose parecida no meio (mãos aparecendo do nada no morph = fantasma).
+      Teste de 13/12: ponte direta do `chill` (mãos fora do quadro) para o `groove` (mãos no peito) por fluxo óptico deixou as
+      mãos surgindo em transparência: **ligar só poses com as mãos nos mesmos lugares**; o resto passa pela pose neutra.
+    - Na hora de conectar: decodificar os `clipe.mp4` da biblioteca (não precisa do rembg de novo), calcular as pontes entre
+      os loops (custo de pose numa janela, as duas pontas andando, e mãos nos mesmos lugares), gerar os trechos finais em
+      `assets/fm/` e trocar o `MOVES` (um loop por estação) por conjuntos por estação (energia e etiquetas) + o sequenciador
+      no `radio_fm.js`.
 - **Desempenho:** pacote `assets/fm.<hash>.json` (~27 KB, falas e temas) e os loops só baixam ao abrir; só o codec do aparelho
   (AV1 quando decodifica bem, senão H.264/iPhone). A textura só sobe quando o vídeo tem quadro novo; visualizador a 30 qps.
   Sem GPU (WebGL por software) a Mandy é desenhada menor e a 15 qps. Medido (computador 1600×900, Chromium sem GPU, a cada
