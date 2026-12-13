@@ -152,6 +152,16 @@
    ],
    "master_fps": 240,
    "_": "13/12/2026: groove com as mãos na frente do corpo, punhos e estalos pequenos (6 s). Quase sem tranco (ritmo.py: pesos 0,97–1,02), sem correção"
+  },
+  "g09": {
+   "video": "g09_danca_maos_alto_original.mp4",
+   "altura0": 1075,
+   "ref": [
+    390.5,
+    43
+   ],
+   "master_fps": 240,
+   "_": "13/12/2026: dança de festa, as duas mãos no alto estalando os dedos e o corpo balançando de um lado para o outro (6 s). Sem tranco (pesos 0,98–1,02)"
   }
  },
  "estacoes": [],
