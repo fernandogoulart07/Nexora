@@ -8,6 +8,7 @@ e publicar (commit + push no main; a Cloudflare publica sozinha).
 Desligada, a parte some do site e ele volta a ser como era antes dela (o menu volta a mostrar LOCKED, os botões voltam ao
 que eram). As outras continuam funcionando sozinhas, com estas exceções:
   - 'sintonizador', 'perguntas_radio' e 'danca_pagina' só existem com a 'radio_fm' ligada (usam o pacote e as danças dela).
+  - 'cabalas_mandy' só existe com a 'cabalas' ligada; desligada, volta o quadro MODO DETETIVE na 1ª visita.
   - Sem o 'trade', a página do FOMO e a Mandy não mostram TRADE (a Mandy também não explica como negociar).
 
 Checkpoints (branches no GitHub): checkpoint-antes-tudo-2026-12-12 = o site de 03/12, antes de todas estas novidades;
@@ -20,6 +21,7 @@ import os
 FEATURES = {
     'bolhas_novas': True,     # Fase D7: visual novo das bolhas da página inicial (esferas, nomes em todas, zoom inicial)
     'cabalas': True,          # Fase F: NEXORA CABALS (menu 03), página de detetive com Robinhood, Base e Elysium
+    'cabalas_mandy': True,    # na NEXORA CABALS, a Mandy avisa a cada entrada que é um teste (PULAR / TUTORIAL COMPLETO) (13/12/2026)
     'mapa_terminal': True,    # Fase D6: mapa de bolhas dentro do terminal da Mandy
     'trade': True,            # Fase D8: botão TRADE ▾ (copia o contrato e abre o Altcoinist no Telegram)
     'fomo': True,             # Fase D8: página "Mandy no FOMO" (menu 04, #fomo)
@@ -35,7 +37,7 @@ FEATURES = {
     'bolhas_vidro': False,    # Fase R: bolhas de vidro do Bubble Lab (07/12); a D7 'bolhas_novas' (10/12) é a escolha mais nova
 }
 
-NEEDS = {'sintonizador': 'radio_fm', 'perguntas_radio': 'radio_fm', 'danca_pagina': 'radio_fm'}
+NEEDS = {'sintonizador': 'radio_fm', 'perguntas_radio': 'radio_fm', 'danca_pagina': 'radio_fm', 'cabalas_mandy': 'cabalas'}
 # 'bolhas_vidro' troca a mesma parte que a 'bolhas_novas': só funciona com a 'bolhas_novas' desligada (o build avisa).
 
 _OFF = {x.strip() for x in os.environ.get('NEXORA_OFF', '').split(',') if x.strip()}
