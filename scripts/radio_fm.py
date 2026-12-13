@@ -11,7 +11,8 @@ músicas como uma locutora (anuncia, explica o gênero, diz se gosta e dança).
   da música real (AnalyserNode na saída da música), A SEGUIR (a ordem das setinhas), SESSÃO (tempo ouvindo e estações tocadas,
   Mandy falante/quieta) e o dial com as 19 estações. Cada estação tem paleta e fundo próprios.
 - Falas: scripts/radio_fm_lines.py (gravadas pelo scripts/mandy_tts.py; chave 'fm' do data/voice_lines.json).
-- Loops da Mandy: scripts/fm_loops.py → assets/fm/ + data/fm_loops.json. Estação → (loop parada, loop da dança) em MOVES.
+- Loops da Mandy e pontes entre eles: scripts/fm_dances.py → assets/fm/ + data/fm_loops.json. Animações de cada estação em POOLS
+  (grupo e energia); o sequenciador do radio_fm.js emenda uma na outra.
 - Pacote assets/fm.<hash>.json (falas com as vozes, temas, loops): só baixado ao abrir.
 Código legível em scripts/radio_fm.js. Aplicado pelo scripts/build_site.py depois do fomo (antes do i18n_site).
 """
@@ -48,16 +49,45 @@ TH = {
     'ny': dict(a='#c9ced9', b='#ffcc33', g='#6b7385', bg='#050506', m='vinyl', set='Rooftop Session', te=['BOOM BAP', 'PIANO', 'SCRATCH'], tp=['BOOM BAP', 'PIANO', 'SCRATCH']),
 }
 
-# estação → (loop enquanto toca, loop quando ela dança). Loops atuais (data/fm_loops.json): chill (curtindo com os fones),
-# groove (dança com passos), house (groove com as mãos no peito), claps (palmas), metal (bate-cabeça), aku (máscara).
-# Quando chegarem animações novas do dono: gerar com o fm_loops.py e trocar aqui.
-MOVES = {
-    'fm': ('chill', 'groove'), 'lofi': ('chill', 'groove'), 'synth': ('groove', 'groove'), 'ambient': ('chill', 'chill'),
-    'boombap': ('house', 'groove'), 'chillhop': ('chill', 'groove'), 'jazz': ('chill', 'groove'), 'house': ('groove', 'house'),
-    'techno': ('house', 'claps'), 'dnb': ('house', 'claps'), 'trap': ('house', 'groove'), 'citypop': ('groove', 'claps'),
-    'downtempo': ('chill', 'groove'), 'chip': ('groove', 'claps'), 'space': ('chill', 'chill'), 'metal': ('metal', 'metal'),
-    'aku': ('aku', 'aku'), 'orch': ('chill', 'claps'), 'ny': ('house', 'groove'),
+# animações de cada estação (pedido do dono, 13/12/2026: "várias animações fluidas, nada de uma só por rádio; nunca uma suave
+# numa rádio de metal"). Cada loop de data/fm_loops.json tem energia (e: 1 = calma … 5 = agitada) e grupo (g: base = de fones,
+# oculos = de óculos escuros, mascara = com a máscara do AKU, metal = bate-cabeça). Loops de grupos diferentes não se ligam
+# (óculos e máscara não podem aparecer ou sumir no meio de uma ponte), então cada estação usa um grupo só.
+# estação → (grupo, energia quando ela só curte [mín, máx], energia quando ela dança [mín, máx])
+POOLS = {
+    'fm': ('base', (1, 3), (3, 5)), 'lofi': ('base', (1, 2), (2, 3)), 'ambient': ('base', (1, 1), (1, 2)),
+    'chillhop': ('base', (1, 3), (3, 4)), 'jazz': ('base', (1, 3), (3, 4)), 'downtempo': ('base', (1, 2), (2, 3)),
+    'space': ('base', (1, 1), (1, 2)), 'orch': ('base', (1, 2), (2, 4)), 'house': ('base', (3, 4), (3, 5)),
+    'dnb': ('base', (3, 5), (4, 5)), 'chip': ('base', (3, 4), (4, 5)),
+    'synth': ('oculos', (2, 3), (3, 4)), 'citypop': ('oculos', (2, 3), (3, 4)), 'trap': ('oculos', (2, 3), (3, 4)),
+    'boombap': ('oculos', (2, 3), (3, 4)), 'ny': ('oculos', (2, 4), (3, 4)), 'techno': ('oculos', (3, 4), (3, 4)),
+    'metal': ('metal', (1, 5), (1, 5)), 'aku': ('mascara', (1, 5), (1, 5)),
 }
+
+
+def pools(V, E):
+    """conjuntos por estação: os loops do grupo na faixa de energia que se ligam a outro do conjunto (senão ela ficaria presa
+    nele ou só sairia com o glitch). Sem nenhum loop na faixa, abre a faixa até achar."""
+    S, warn = {}, []
+    for k, (g, rb, rd) in POOLS.items():
+        grp = [i for i, e in V.items() if e.get('g', 'base') == g]
+        out = {}
+        for tag, (lo, hi) in (('b', rb), ('d', rd)):
+            pick = []
+            for wid in range(0, 5):
+                pick = [i for i in grp if lo - wid <= V[i].get('e', 3) <= hi + wid]
+                if pick: break
+            if len(pick) > 1:   # só os que têm ponte para algum outro do conjunto e recebem ponte de algum
+                lk = [i for i in pick if any(f'{i}>{j}' in E for j in pick) and any(f'{j}>{i}' in E for j in pick)]
+                pick = lk or pick[:1]
+            out[tag] = pick
+        if not out['b']:
+            warn.append(k); out = {'b': [next(iter(V))], 'd': [next(iter(V))]}
+        S[k] = out
+    if warn:
+        print('radio_fm: estações sem animação do grupo certo:', warn)
+    return S
+
 
 CSS = r'''
 @property --a{syntax:'<color>';inherits:true;initial-value:#4f6dff}
@@ -380,20 +410,24 @@ def build_pack():
     V = {}
     for lid, e in loops['loops'].items():
         if all(os.path.exists(os.path.join(ROOT, e[c])) for c in ('av1', 'avc')):
-            V[lid] = {'av1': e['av1'], 'avc': e['avc'], 'bpm': e['bpm'], 'd': e['d'], **({'free': 1} if e.get('free') else {})}
+            V[lid] = {'av1': e['av1'], 'avc': e['avc'], 'bpm': e['bpm'], 'd': e['d'], 'n': e.get('n', round(e['d'] * 30)),
+                      'e': e.get('e', 3), 'g': e.get('g', 'base'), **({'free': 1} if e.get('free') else {})}
     if not V:
-        raise SystemExit('radio_fm: nenhum loop da Mandy em data/fm_loops.json (rode scripts/fm_loops.py)')
-    M = {}
-    for k, pair in MOVES.items():
-        M[k] = [x if x in V else ('chill' if 'chill' in V else next(iter(V))) for x in pair]
-        if M[k] != list(pair):
-            print(f'radio_fm: estação {k}: loop {pair} ainda não gerado, usando {M[k]}')
-    assert list(TH) == LN.KEYS and list(MOVES) == LN.KEYS
+        raise SystemExit('radio_fm: nenhum loop da Mandy em data/fm_loops.json (rode scripts/fm_dances.py)')
+    E = {}
+    for k, e in loops.get('edges', {}).items():
+        a, b = k.split('>')
+        if a in V and b in V and (e['n'] == 0 or all(os.path.exists(os.path.join(ROOT, e[c])) for c in ('av1', 'avc'))):
+            E[k] = {'a': e['a'], 'b': e['b'], 'n': e['n'], **({'av1': e['av1'], 'avc': e['avc']} if e['n'] else {})}
+    S = pools(V, E)
+    # M: a dupla antiga (parada, dança) de cada estação, para quem ainda lê (dança da página, radio_page.js)
+    M = {k: [S[k]['b'][0], S[k]['d'][0]] for k in S}
+    assert list(TH) == LN.KEYS and set(POOLS) == set(LN.KEYS)
     QA = {}
     if qa_on:   # estação de cada resposta (índice em NXR.st) e o "o que ouvir depois" de cada estação
         QA = {'QA': {q: ({'to': [LN.KEYS.index(t) for t in e['to']]} if 'to' in e else {}) for q, e in LN.QA.items()},
               'NX': [LN.KEYS.index(LN.NEXT_TO[k]) for k in LN.KEYS]}
-    return {'K': LN.KEYS, 'TH': TH, 'M': M, 'V': V, 'P': loops['poster'], 'L': L, **QA}
+    return {'K': LN.KEYS, 'TH': TH, 'M': M, 'V': V, 'E': E, 'S': S, 'P': loops['poster'], 'L': L, **QA}
 
 
 def apply(html: str) -> str:

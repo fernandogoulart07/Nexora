@@ -29,7 +29,8 @@
    "quadros": 153,
    "seg": 5.1,
    "emenda": 14,
-   "custo_emenda": 10.9
+   "custo_emenda": 10.9,
+   "ritmo": "livre"
   }
  ],
  "entrada": {

@@ -182,6 +182,27 @@
    ],
    "master_fps": 240,
    "_": "13/12/2026: de óculos escuros, dança de robô com os braços na frente do corpo (6 s). Vídeo HD (928×1376): mesma câmera das outras em escala 1,184 (altura 1273, pernas em x≈459), por isso altura0 1273 e ref [463, 47]. Sem tranco"
+  },
+  "g12": {
+   "video": "g12_oculos_canta_original.mp4",
+   "altura0": 1273,
+   "ref": [
+    463,
+    47
+   ],
+   "master_fps": 240,
+   "_": "13/12/2026: de óculos escuros, mãos no peito e cordões do moletom, cantando; a câmera aproxima no meio (≈1,9–3,6 s): esse trecho não é usado. Vídeo HD: altura0 1273 e ref [463, 47] (mesma câmera das outras em escala 1,184). Sem tranco"
+  },
+  "g13": {
+   "video": "g13_oculos_fone_original.mp4",
+   "altura0": 1273,
+   "ref": [
+    463,
+    47
+   ],
+   "master_fps": 240,
+   "_": "13/12/2026: de óculos escuros, mão no fone e o outro braço na frente, curtindo e cantando animada (6 s). Vídeo HD: altura0 1273 e ref [463, 47] (mesma câmera das outras em escala 1,184) (tranco de 4 quadros: corrigido com g13_ritmo.json)",
+   "ritmo": "g13_ritmo.json"
   }
  },
  "estacoes": [],

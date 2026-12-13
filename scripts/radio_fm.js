@@ -219,13 +219,13 @@ function nxfmPlan() {
   F.tI = later(function idle() { nxfmSay("_idle"); F.tI = later(idle, 95000 + Math.random() * 40000) }, 80000 + Math.random() * 30000);
 }
 function nxfmDance(auto) {
-  const F = NXFM, k = NXR.i, key = nxfmKey(k), m = NXFMD.d.M[key] || ["chill", "groove"], lp = NXFMD.d.V[m[1]];
+  const F = NXFM, k = NXR.i, key = nxfmKey(k);
   nxfmSay("dance", key);
-  F.danceUntil = performance.now() + Math.max(9000, lp ? lp.d * 2400 : 9000);
-  NXFMD.el.classList.add("dance"); nxfmMandy(k);
+  F.danceUntil = performance.now() + 14000 + Math.random() * 8000;   // dança por 2 ou 3 animações da estação
+  NXFMD.el.classList.add("dance"); nxfmMandy(k, "cut");
   clearTimeout(F.dT); F.dT = setTimeout(function back() {
     if (!F.on) return; if (performance.now() < F.danceUntil) return void (F.dT = setTimeout(back, 400));
-    NXFMD.el.classList.remove("dance"); nxfmMandy(NXR.i);
+    NXFMD.el.classList.remove("dance"); nxfmMandy(NXR.i, "cut");
   }, 1000);
 }
 
@@ -257,7 +257,7 @@ function nxfmSay(kind, key, bye) {
 // fala um item [texto, voz]. o.q = pergunta do ouvinte (aparece acima da resposta); o.then = depois de falar (ex.: sintonizar)
 function nxfmSpeak(item, o) {
   const F = NXFM; o = o || {};
-  nxfmStop();
+  nxfmStop(); nxfmSeqKick();                                   // cada fala dela puxa uma animação nova
   const [text, url] = item, sp = F.sp = {text, t0: performance.now(), dur: Math.max(1.6, text.length / 15), bye: !!o.bye, w: text.split(/\s+/)};
   const el = NXFMD.el, tx = el && el.querySelector(".lt .tx");
   if (el) { const lt = el.querySelector(".lt"); clearTimeout(F.qT); lt.classList.toggle("ask", !!o.q); if (o.q) { lt.querySelector(".qq small").textContent = nxfmT("caller"); lt.querySelector(".qq span").textContent = "“" + o.q + "”" } }
@@ -361,50 +361,177 @@ function nxfmCodec() {
   const v = document.createElement("video"), av1 = v.canPlayType('video/mp4; codecs="av01.0.05M.08"'), avc = v.canPlayType('video/mp4; codecs="avc1.640028"');
   return NXFMV.codec = av1 === "probably" && (!/iPhone|iPad|Macintosh/.test(navigator.userAgent) || !avc) ? "av1" : avc ? "avc" : av1 ? "av1" : "";
 }
-function nxfmMandy(k) {
-  const F = NXFM, d = NXFMD.d, key = nxfmKey(k), m = d.M[key] || ["chill", "groove"];
-  const id = performance.now() < (F.danceUntil || 0) ? m[1] : m[0];
-  nxfmUse(id, nxfmBpm(k));
+/* ---------- sequenciador: várias animações por estação, uma emendada na outra (pedido do dono, 13/12/2026) ----------
+   d.V[id] = loop {av1, avc, bpm, d, n, free, e (energia), g (grupo)}; d.E["A>B"] = ponte {a, b, n, av1, avc}: depois do quadro
+   a do loop A toca a ponte (n quadros, interpolada por movimento, sem fusão) e entra no loop B no quadro b.
+   d.S[estação] = {b: loops quando ela só curte, d: loops quando ela dança}. A troca acontece no fim de uma frase musical
+   (2 a 4 frases de 8 tempos, pelo BPM da estação) ou quando ela começa a falar; sem ordem fixa e sem repetir as últimas. */
+const NXSQ = {cur: null, hist: [], plan: null, t0: 0, len: 9e9};
+function nxfmMandy(k, how) {
+  const F = NXFM, d = NXFMD.d, S = nxfmPool(k), pool = performance.now() < (F.danceUntil || 0) ? S.d : S.b;
+  const cur = NXSQ.cur, V = NXFMV;
+  if (cur && pool.includes(cur)) {                      // a animação de agora serve na estação: continua, só acerta a velocidade
+    if (V.cur && !V.cur.paused) { nxfmRates(); return nxfmSeqArm() }
+    return nxfmUse(cur, nxfmBpm(k));
+  }
+  const via = cur && V.cur && !V.next ? pool.filter(t => d.E[cur + ">" + t]) : [];
+  if (via.length && nxfmGL()) return nxfmGo(nxfmChoose(via));
+  if (how === "cut" && cur && V.cur && nxfmGL()) return nxfmCut(nxfmChoose(pool));   // mesma estação: corte no tempo
+  nxfmUse(nxfmChoose(pool), nxfmBpm(k));                // outra estação (ou outro grupo, como a máscara do AKU): glitch de sintonia
+}
+function nxfmPool(k) {
+  const d = NXFMD.d, S = d.S && d.S[nxfmKey(k)], ok = a => (a || []).filter(id => d.V[id]);
+  const b = S ? ok(S.b) : [], dd = S ? ok(S.d) : [];
+  const any = Object.keys(d.V); return {b: b.length ? b : [any[0]], d: dd.length ? dd : (b.length ? b : [any[0]])};
+}
+// próxima animação: nunca a mesma de agora e, se der, nenhuma das últimas
+function nxfmChoose(arr) {
+  const cur = NXSQ.cur, h = NXSQ.hist;
+  let c = arr.filter(x => x !== cur && !h.slice(-Math.min(3, arr.length - 2)).includes(x));
+  if (!c.length) c = arr.filter(x => x !== cur);
+  if (!c.length) c = arr;
+  return c[Math.random() * c.length | 0];
 }
 function nxfmRate(lp, bpm) {
   if (!lp || lp.free) return 1;
   let r = bpm / lp.bpm; while (r > 1.42) r /= 2; while (r < .71) r *= 2; return r;
 }
+function nxfmRates() {
+  const d = NXFMD.d, bpm = nxfmBpm(NXR.i), V = NXFMV, P = NXSQ.plan, lp = d.V[NXSQ.cur];
+  if (V.cur && lp && (!P || P.ph !== "br")) V.cur.playbackRate = nxfmRate(lp, bpm);
+}
+// quanto tempo esta animação fica: 2 a 4 frases de 8 tempos (as calmas, sem BPM, 9 a 16 s)
+function nxfmSeqArm() {
+  const lp = NXFMD.d.V[NXSQ.cur], bpm = nxfmBpm(NXR.i);
+  NXSQ.t0 = performance.now();
+  NXSQ.len = lp && !lp.free ? (2 + (Math.random() * 3 | 0)) * 8 * 60000 / bpm : 9000 + Math.random() * 7000;
+  NXSQ.len = Math.max(NXSQ.len, 6500);
+}
+// ela começou a falar: troca de animação junto (se a de agora já teve pelo menos uns segundos)
+function nxfmSeqKick() {
+  if (!NXFM.on || NXSQ.plan || !NXSQ.cur) return;
+  if (performance.now() - NXSQ.t0 > 3500) NXSQ.len = 0;
+}
+function nxfmVidEl(url, loop) {
+  const V = NXFMV; let v = V.vids[url];
+  if (!v) {
+    v = V.vids[url] = document.createElement("video");
+    v.muted = !0; v.playsInline = !0; v.setAttribute("playsinline", ""); v.preload = "auto"; v.crossOrigin = "anonymous";
+    v.addEventListener("error", () => {
+      v.nxbad = 1;
+      if (NXSQ.plan && (NXSQ.plan.br === v || NXSQ.plan.tv === v)) NXSQ.plan = null, nxfmSeqArm();
+      if (V.cur === v || V.next === v) { V.bad = 1; nxfmVid(); nxfmPoster(nxfmBpm(NXR.i)) }
+    });
+    v.src = url;
+  }
+  v.loop = !!loop;
+  // no máximo 6 vídeos carregados (o celular tem poucos decodificadores): solta os mais antigos que não estão em uso
+  V.lru = (V.lru || []).filter(u => u !== url).concat(url);
+  const P = NXSQ.plan, busy = o => o === V.cur || o === V.next || (P && (o === P.br || o === P.tv));
+  for (let j = 0; V.lru.length > 6 && j < V.lru.length; j++) {
+    const u = V.lru[j], o = V.vids[u];
+    if (u === url || (o && busy(o))) continue;
+    if (o) { o.pause(); o.removeAttribute("src"); try { o.load() } catch (e) {} }
+    delete V.vids[u]; V.lru.splice(j--, 1);
+  }
+  return v;
+}
+function nxfmSrc(e) { return e[nxfmCodec()] || e.avc }
+// troca dura (abrir a FM, estação de outro grupo, voltar do chiado): glitch de sintonia de 0,32 s
 function nxfmUse(id, bpm) {
   const V = NXFMV, d = NXFMD.d, lp = d.V[id]; if (!lp) return;
+  NXSQ.plan = null;
+  if (NXSQ.cur !== id) NXSQ.hist = NXSQ.hist.concat(id).slice(-6);
+  NXSQ.cur = id; nxfmSeqArm();
   const rate = nxfmRate(lp, bpm);
-  if (V.want === id) { const v = V.vids[id]; v && (v.playbackRate = rate); return }
-  const previous = V.vids[V.want];
-  if (previous && previous !== V.cur) previous.pause();
-  V.next = null;
-  V.want = id;
+  if (!nxfmGL()) { nxfmVid(); return nxfmPoster(bpm) }
+  const v = nxfmVidEl(nxfmSrc(lp), 1);
+  if (V.cur === v && !v.paused) { v.playbackRate = rate; return }
+  V.next = null; V.want = id;
   const request = ++V.request;
-  if (!nxfmGL()) {
-    nxfmVid();
-    return nxfmPoster(bpm);
-  }
-  let v = V.vids[id];
-  if (!v) {
-    v = V.vids[id] = document.createElement("video");
-    v.muted = !0; v.loop = !0; v.playsInline = !0; v.setAttribute("playsinline", ""); v.preload = "auto"; v.crossOrigin = "anonymous";
-    v.src = lp[nxfmCodec()] || lp.avc;
-    v.addEventListener("error", () => {
-      if (V.vids[V.want] !== v && V.cur !== v) return;
-      V.bad = 1;
-      nxfmVid();
-      nxfmPoster(nxfmBpm(NXR.i));
-    });
-  }
   v.playbackRate = rate;
   v.play().then(() => {
     if (request !== V.request) return;
-    V.next = v;
-    V.swT = performance.now();
+    if (V.cur === v) return;
+    V.next = v; V.swT = performance.now();
   }).catch(() => {
     if (request !== V.request) return;
-    nxfmVid();
-    nxfmPoster(bpm);
+    nxfmVid(); nxfmPoster(bpm);
   });
+}
+// troca suave: prepara a ponte e o próximo loop (parado no quadro de entrada) e espera o loop de agora chegar ao quadro de saída
+function nxfmGo(to) {
+  const d = NXFMD.d, from = NXSQ.cur, e = d.E[from + ">" + to], V = NXFMV;
+  if (!e || !V.cur) return nxfmUse(to, nxfmBpm(NXR.i));
+  const P = NXSQ.plan = {from, to, e, ph: "prep", t: performance.now(), ok: e.n ? 0 : 1, lf: -1};
+  P.br = e.n ? nxfmVidEl(nxfmSrc(e), 0) : null; P.tv = nxfmVidEl(nxfmSrc(d.V[to]), 1);
+  P.br && nxfmPrime(P, P.br, 0); nxfmPrime(P, P.tv, e.b / 30);
+  return P;
+}
+// sem caminho por movimento entre as duas animações (vídeos diferentes, mãos em outro lugar): corte seco NA BATIDA, com um
+// "punch" de câmera (aproxima 5% e volta) e um brilho curto, como corte de clipe musical. Nada de fusão.
+function nxfmCut(to) {
+  const d = NXFMD.d, V = NXFMV, lp = d.V[to]; if (!V.cur || !lp) return nxfmUse(to, nxfmBpm(NXR.i));
+  const P = NXSQ.plan = {from: NXSQ.cur, to, e: null, ph: "prep", t: performance.now(), ok: 1, lf: -1, br: null};
+  P.tv = nxfmVidEl(nxfmSrc(lp), 1);
+  nxfmPrime(P, P.tv, ((Math.random() * (lp.n || 30)) | 0) / 30);
+  return P;
+}
+// deixa o vídeo pronto, parado no quadro certo (o iPhone só mostra o quadro de um vídeo que já tocou uma vez: toca, pausa e posiciona)
+function nxfmPrime(P, v, t) {
+  let done = 0;
+  const fin = () => { if (done || NXSQ.plan !== P) return; done = 1; v.removeEventListener("seeked", fin); P.ok++ };
+  const seek = () => { if (NXSQ.plan !== P) return; v.addEventListener("seeked", fin); v.currentTime = t; if (Math.abs(v.currentTime - t) < 1e-3 && v.readyState >= 2) setTimeout(fin, 60) };
+  const go = () => v.play().then(() => { v.pause(); seek() }).catch(seek);
+  v.readyState >= 2 ? go() : v.addEventListener("loadeddata", go, {once: !0});
+}
+function nxfmSeqTick(now) {
+  const V = NXFMV, d = NXFMD.d, P = NXSQ.plan;
+  if (!P) {
+    if (!NXSQ.cur || V.next || !V.cur || now - NXSQ.t0 < NXSQ.len) return;
+    // fim da frase musical (passo do motor da rádio: 32 semicolcheias = 8 tempos); sem o passo, troca na hora
+    const st = xe.step; if (st > 0 && st % 32 > 2 && now - NXSQ.t0 < NXSQ.len + 8000) return;
+    const S = nxfmPool(NXR.i), pool = now < (NXFM.danceUntil || 0) ? S.d : S.b;
+    const via = pool.filter(t => t !== NXSQ.cur && d.E[NXSQ.cur + ">" + t]), jump = pool.filter(t => t !== NXSQ.cur && !via.includes(t));
+    if (via.length && (!jump.length || Math.random() < .6)) return nxfmGo(nxfmChoose(via));
+    if (jump.length) return nxfmCut(nxfmChoose(jump));
+    return nxfmSeqArm();
+  }
+  const bpm = nxfmBpm(NXR.i);
+  if (P.ph === "prep") {
+    if (P.ok < 2) { if (now - P.t > 6000) { NXSQ.plan = null; nxfmSeqArm() } return }
+    P.ph = P.e ? "wait" : "cut"; P.t = now;
+  }
+  if (P.ph === "wait") {
+    const v = V.cur, lp = d.V[P.from]; if (!v || !lp) return void (NXSQ.plan = null);
+    const n = lp.n || Math.round(lp.d * 30), f = Math.floor(v.currentTime * 30 + .02) % n, x = (P.e.a + 1) % n;
+    const crossed = P.lf >= 0 && (P.lf <= f ? P.lf < x && x <= f : x > P.lf || x <= f);   // passou pelo quadro de saída (com a volta do loop)
+    P.lf = f;
+    if (!(f === x || crossed)) { if (now - P.t > 9000) { NXSQ.plan = null; nxfmSeqArm() } return }
+    const old = V.cur, rA = nxfmRate(lp, bpm), rB = nxfmRate(d.V[P.to], bpm);
+    if (!P.br) { P.ph = "br"; P.br = null; return nxfmSeqLand(P, old, bpm) }      // trechos encostados: entra direto
+    P.br.playbackRate = (rA + rB) / 2; P.br.play().catch(() => {});
+    V.cur = P.br; V.next = null; old.pause(); P.ph = "br";
+    return;
+  }
+  if (P.ph === "cut") {
+    // espera a batida: começo de um tempo no motor da rádio (4 semicolcheias) ou o bumbo medido no som
+    const st = xe.step, beat = st > 0 ? st % 4 === 0 && st !== P.ls : NXFM.kick > .9;
+    P.ls = st;
+    if (!beat && now - P.t < 2500) return;
+    V.punch = now; return nxfmSeqLand(P, V.cur, bpm);
+  }
+  if (P.ph === "br") {
+    const b = P.br, n = P.e.n;
+    if (!(b.ended || b.currentTime >= (n - .6) / 30)) return;
+    nxfmSeqLand(P, b, bpm);
+  }
+}
+function nxfmSeqLand(P, old, bpm) {
+  const V = NXFMV, d = NXFMD.d, tv = P.tv;
+  tv.playbackRate = nxfmRate(d.V[P.to], bpm); tv.play().catch(() => {});
+  V.cur = tv; V.next = null; V.want = P.to; old && old !== tv && old.pause();
+  NXSQ.plan = null; NXSQ.cur = P.to; NXSQ.hist = NXSQ.hist.concat(P.to).slice(-6); nxfmSeqArm();
 }
 function nxfmPoster(bpm) {
   const el = NXFMD.el, img = el.querySelector(".mp");
@@ -415,7 +542,7 @@ function nxfmPoster(bpm) {
 }
 function nxfmVid() {
   const V = NXFMV;
-  V.request++;
+  V.request++; NXSQ.plan = null;
   V.want = V.cur = V.next = null;
   Object.values(V.vids).forEach(v => v.pause());
 }
@@ -462,6 +589,7 @@ function nxfmSize() {
 function nxfmHex(h) { const n = parseInt(h.slice(1), 16); return [(n >> 16 & 255) / 255, (n >> 8 & 255) / 255, (n & 255) / 255] }
 function nxfmDrawMandy(now) {
   const V = NXFMV, gl = V.gl; if (!gl) return;
+  nxfmSeqTick(now);
   const T = (now - V.swT) / 320;                       // troca de loop: glitch de sintonia de 0,32 s (como no vídeo)
   if (V.next && (T >= .5 || !V.cur)) { const o = V.cur; V.cur = V.next; V.next = null; o && o !== V.cur && o.pause() }
   const v = V.cur; if (!v || v.readyState < 2) return;
@@ -563,7 +691,7 @@ function nxfmViz(now) {
 })();
 // estado para os testes automáticos (o script do site não fica no escopo global)
 NXFM.dbg = () => ({tu: NXTU.f == null ? null : {f: +NXTU.f.toFixed(2), s: +NXTU.s.toFixed(2), k: NXTU.k, lk: NXTU.lk, i: NXR.i, mv: NXTU.moving, sw: !!NXTU.sw, att: !!NXTU.tg, gm: NXTU.tg && +NXTU.tg.gain.value.toFixed(3), gs: NXTU.sg && +NXTU.sg.gain.value.toFixed(3), lp: NXTU.tf && Math.round(NXTU.tf.frequency.value), rms: NXFM.an ? (() => { const b = new Float32Array(NXFM.an.fftSize); NXFM.an.getFloatTimeDomainData(b); let q = 0; for (const x of b) q += x * x; return +Math.sqrt(q / b.length).toFixed(4) })() : null, fq: NXTU.ui.fq && NXTU.ui.fq.textContent, ts: NXTU.ui.ts && NXTU.ui.ts.textContent, nm: NXFMD.el && NXFMD.el.querySelector(".np .nm").textContent}, mon: Oe.on, spk: Ht.spk, say: (X("#say") || {}).textContent, on: NXFM.on, gl: !!NXFMV.gl, nogl: NXFMV.nogl, bad: NXFMV.bad, codec: NXFMV.codec, cur: NXFMV.cur && NXFMV.cur.src.split("/").pop(),
-  rs: NXFMV.cur && NXFMV.cur.readyState, rate: NXFMV.cur && +NXFMV.cur.playbackRate.toFixed(3), sp: NXFM.sp && NXFM.sp.text, src: !!(NXFM.sp && NXFM.sp.src), vfail: NXFM.vfail || 0,
+  rs: NXFMV.cur && NXFMV.cur.readyState, seq: NXSQ.cur, ph: NXSQ.plan && NXSQ.plan.ph + ":" + NXSQ.plan.to, hist: NXSQ.hist.join(","), left: Math.round((NXSQ.len - (performance.now() - NXSQ.t0)) / 100) / 10, rate: NXFMV.cur && +NXFMV.cur.playbackRate.toFixed(3), sp: NXFM.sp && NXFM.sp.text, src: !!(NXFM.sp && NXFM.sp.src), vfail: NXFM.vfail || 0,
   ctx: we.ctx && we.ctx.state, run: xe.run, g: xe.g && +xe.g.gain.value.toFixed(3), st: NXR.st[NXR.i].n, an: !!NXFM.an, kick: NXFM.kick && +NXFM.kick.toFixed(2), title: document.title, hash: location.hash});
 function nxfmMenuBtn(m) {
   let b = m.querySelector(".nxrm-fm");

@@ -24,12 +24,15 @@ OW, OH, FPS = 576, 720, 30
 
 
 # ---------- quadros ----------
+_x = np.arange(OW, dtype=np.float32)
+EDGE = np.clip(np.minimum(_x + .5, OW - .5 - _x) / 26, 0, 1)[None, :] ** 1.5   # 26 px de esfumado nas laterais
 def load(d, box):
     fs = sorted(f for f in os.listdir(d) if f.endswith('.webp'))
     out = []
     for f in fs:
         im = Image.open(os.path.join(d, f)).convert('RGBA').crop(box).resize((OW, OH), Image.LANCZOS)
         a = np.asarray(im, np.float32)
+        a[..., 3] *= EDGE                                     # braço que passa da moldura some suave, sem corte reto
         a[..., :3] *= a[..., 3:4] / 255                     # cor pré-multiplicada (como no site)
         out.append(a)
     return np.array(out)
@@ -140,9 +143,11 @@ def beats(F, s, e, fps):
     mm = np.concatenate([m, m])                                           # o loop se repete: correlação circular
     ac = lambda lag: float(np.dot(m, mm[lag:lag + len(m)]) / max(np.dot(m, m), 1e-9))
     best = None
-    for b in range(1, 33):
+    # loop de dança = compassos inteiros (4 tempos): é o que deixa trocar de animação no fim da frase musical
+    bs = [b for b in range(4, 33, 4) if .33 <= L / b <= .9] or [b for b in range(2, 33, 2) if .33 <= L / b <= .9] or list(range(1, 33))
+    for b in bs:
         per = L / b
-        if not .33 <= per <= .9: continue
+        if not .3 <= per <= 1.2: continue
         lag = per * fps; sc = (ac(int(np.floor(lag))) * (1 - lag % 1) + ac(int(np.ceil(lag))) * (lag % 1))
         sc += .15 * (b % 2 == 0) + .1 * (b % 4 == 0)                       # frases de 2 e 4 tempos são mais comuns
         sc -= .4 * abs(np.log2(60 / per / 115))                             # dança de rádio: perto de 90–140 BPM
