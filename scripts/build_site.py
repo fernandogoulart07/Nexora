@@ -271,13 +271,8 @@ if features.on('bolhas_vidro'):  # bolhas de vidro do Bubble Lab (Fase R); confl
     s=bubble_skin.apply(s)
 import token_bar
 if features.on('faixa_token'): s=token_bar.apply(s)  # faixa do token (X, Pons, CA) embaixo do logo e item ROADMAP no menu (Fase S)
-# Keep the isolated, explicitly non-live V3 research watchlist reachable after rebuilds.
-if 'href="research-v3.html"' not in s:
-    _nav = s.find('<nav aria-label="Main menu">')
-    _end = s.find('</nav>', _nav) if _nav >= 0 else -1
-    _list = s.rfind('</ul>', _nav, _end) if _end >= 0 else -1
-    if _list >= 0:
-        s = s[:_list] + "<li><a class=\"mi\" href=\"research-v3.html\" style=\"display:flex;text-decoration:none;color:inherit\"><span class=\"bul\"></span>V3 RESEARCH / WATCHLIST ↗</a></li>" + s[_list:]
+# V3 RESEARCH / WATCHLIST: fora do menu e fora do site por pedido do dono (13/12/2026: "tira esse v3 watchlist").
+# A página research-v3.html continua no repositório, mas não é publicada (.assetsignore / .vercelignore).
 open(OUT,'w').write(s)
 print('ok wallets',len(ee),'tokens',len(te),[ (t['sym'],t['s'],t['sig']) for t in te])
 print('scores',ee[0]['s'],ee[-1]['s'])

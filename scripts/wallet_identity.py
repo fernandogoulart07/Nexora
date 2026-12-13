@@ -172,44 +172,29 @@ CSS = (MARK +
        '#g .nxid-av,#g .nxid-fo{pointer-events:none}#g[data-v=wallets]:not(.nxlbl) .nxid-av,#g[data-v=wallets]:not(.nxlbl) .nxid-fo{display:none}'
        '#g .node.nxid-n:has(.nxid-av) .addr,#g .node.nxid-n:has(.nxid-av) .sc{opacity:0}'
        '#g.nxid-f .node.wallet:not(.nxid-ok)>*{opacity:.13}#g.nxid-f .node.wallet.nxid-ok .body{stroke:#fff;stroke-width:1.4}'
-       # TOP 5 FOMO: medalha numerada + halo nas bolhas (sem animação contínua: SVG redesenharia tudo a cada quadro)
-       '#g .nxid-t5h{fill:none;stroke:rgba(234,237,255,.75);stroke-width:1.3;stroke-dasharray:2 3;vector-effect:non-scaling-stroke;pointer-events:none}'
-       '#g .nxid-t5h.g1{stroke:#ffd27a}#g .nxid-t5{pointer-events:none}#g .nxid-t5 circle{fill:var(--nxfobg);stroke:#eaedff;stroke-width:1.3;vector-effect:non-scaling-stroke}'
-       '#g .nxid-t5.g1 circle{stroke:#ffd27a}#g .node .nxid-t5 text{display:inline!important;opacity:1!important;fill:#fff;stroke:none;font-family:var(--f1);font-weight:600;text-anchor:middle}'
-       '#g .node .nxid-t5.g1 text{fill:#ffd27a}#g .node.nxid-t5n:hover .nxid-t5h{stroke-dasharray:none}'
-       # TOP 5 FOMO: faixa logo acima do mapa (foto = perfil verificado no FOMO; o resto abre a carteira no mapa)
-       '.nxid-t5{display:flex;align-items:center;gap:14px;padding:9px 18px;margin:0 0 2px;border-top:1px solid rgba(234,237,255,.1);border-bottom:1px solid rgba(234,237,255,.1);'
-       'background:linear-gradient(90deg,rgba(11,9,31,.92),rgba(36,22,78,.55) 45%,rgba(11,9,31,.35));position:relative}'
-       '.nxid-t5 .hd{display:grid;grid-template-columns:auto auto;align-items:center;column-gap:9px;row-gap:4px;flex:none;cursor:help}'
-       '.nxid-t5 .hd img{grid-row:1/3;border-radius:7px;box-shadow:0 0 0 1px rgba(234,237,255,.35),0 0 18px rgba(169,112,255,.45)}'
-       '.nxid-t5 .tt{display:flex;align-items:center;gap:6px;color:#fff;white-space:nowrap}.nxid-t5 .tt b{font:500 15px/1 var(--f1);letter-spacing:.16em}'
-       '.nxid-t5 .tt .wm svg{display:block;height:13px;width:auto}.nxid-t5 .tt>span:not(.wm){font:500 13px/1 var(--f1);letter-spacing:.12em}'
-       '.nxid-t5 .tt .dm{font:500 7.5px/1 var(--f2);font-style:normal;letter-spacing:.14em;color:#ffd8ac;border:1px dashed rgba(255,214,166,.6);padding:2px 4px}'
-       '.nxid-t5 .hd small{font:400 7.5px/1 var(--f2);letter-spacing:.12em;color:rgba(201,212,255,.62);white-space:nowrap}'
-       '.nxid-t5 ol{display:flex;gap:8px;flex:1;min-width:0;margin:0;padding:0;list-style:none}'
-       '.nxid-t5 li{position:relative;flex:1 1 0;min-width:0;display:flex;align-items:center;gap:8px;padding:4px 10px 4px 5px;border-radius:999px;border:1px solid rgba(234,237,255,.16);'
-       'background:rgba(8,7,24,.72);transition:border-color .2s,box-shadow .25s,transform .2s;animation:nxid5in .5s calc(var(--i)*70ms) backwards}'
-       '.nxid-t5 li:hover,.nxid-t5 li.on,.nxid-t5 li:focus-within{border-color:rgba(234,237,255,.6);box-shadow:0 0 0 1px rgba(169,112,255,.35),0 8px 22px -10px rgba(169,112,255,.9);transform:translateY(-1px)}'
-       '.nxid-t5 li.on{background:rgba(48,30,104,.6)}.nxid-t5 li.g1{border-color:rgba(255,210,122,.45)}'
-       '.nxid-t5 .pf{display:inline-flex;flex:none;border-radius:50%;background:none;border:0;padding:0;cursor:pointer;text-decoration:none;color:inherit}'
-       '.nxid-t5 span.pf{cursor:default}.nxid-t5 .pf .nxid-ph{width:32px;height:32px;transition:transform .2s}.nxid-t5 .pf .nxid-ph>b{font-size:13px}'
-       '.nxid-t5 .pf .nxid-ph .fo{min-width:11px;min-height:11px;right:-4px;bottom:-4px}.nxid-t5 a.pf:hover .nxid-ph,.nxid-t5 button.pf:hover .nxid-ph{transform:scale(1.12)}'
-       '.nxid-t5 .rk{position:absolute;left:-3px;top:-5px;z-index:2;display:grid;place-items:center;width:16px;height:16px;border-radius:50%;font:600 10.5px/1 var(--f1);font-style:normal;color:#fff;'
-       'background:var(--nxfobg);box-shadow:0 0 0 1px #eaedff;pointer-events:none}.nxid-t5 li.g1 .rk{color:#ffd27a;box-shadow:0 0 0 1px #ffd27a,0 0 10px rgba(255,210,122,.5)}'
-       '.nxid-t5 .go{all:unset;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;gap:4px;flex:1;min-width:0;cursor:pointer;color:#f0eaff}'
-       '.nxid-t5 .go:focus-visible{outline:1px solid #eaedff;outline-offset:3px;border-radius:4px}'
-       '.nxid-t5 .hn{display:block;font:500 11.5px/1.1 var(--f2);letter-spacing:.03em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}'
-       '.nxid-t5 .m{display:flex;align-items:baseline;gap:5px;min-width:0;white-space:nowrap;overflow:hidden}.nxid-t5 .m b{font:500 12px/1 var(--f1);letter-spacing:.06em;color:#fff}'
-       '.nxid-t5 .m b.up{color:#d4ff8f}.nxid-t5 .m small{font:400 6.5px/1 var(--f2);letter-spacing:.12em;color:rgba(201,212,255,.6);overflow:hidden;text-overflow:ellipsis}'
-       '@keyframes nxid5in{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}'
-       '@media (max-width:860px){.nxid-t5{flex-direction:column;align-items:stretch;gap:8px;padding:9px 12px}.nxid-t5 .hd{grid-template-columns:auto 1fr}'
-       '.nxid-t5 ol{overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 2px 4px;scrollbar-width:none}.nxid-t5 ol::-webkit-scrollbar{display:none}'
-       '.nxid-t5 ol{padding:6px 4px 4px 5px}.nxid-t5 li{flex:0 0 auto;width:min(44vw,180px);scroll-snap-align:start}}'
-       '.lite .nxid-t5 li{animation:none}'
+       # traders do FOMO fora do Top 50, sorteados a cada visita e postos no meio das bolhas (TOP WALLETS); cartão ao tocar
+       '#nxidfx{transition:opacity .35s,visibility 0s}#g:not([data-v=wallets]) #nxidfx{opacity:0;visibility:hidden;pointer-events:none;transition:opacity .2s,visibility 0s linear .2s}'
+       '#nxidfx .nxfx{cursor:pointer;outline:0}#nxidfx .nxfx .glow{pointer-events:none}'
+       '#g #nxidfx .nxfx.on .body,#g #nxidfx .nxfx:focus-visible .body{stroke:#fff;stroke-width:1.6;transform:scale(1.08)}'
+       '#nxidfx .nxlb text{font:500 8px var(--f1);fill:#eef2ff;paint-order:stroke;stroke:rgba(3,5,16,.82);stroke-width:2px;stroke-linejoin:round}'
+       '#nxidfx .nxlb .n2{font:6px var(--f2);letter-spacing:.12em}#g #nxidfx .nxlb .n2{fill:rgba(214,196,255,.95)}'
+       '#g[data-v=wallets].nxlbl #nxidfx .nxlb,#g #nxidfx .nxfx:hover .nxlb,#g #nxidfx .nxfx.on .nxlb,#g #nxidfx .nxfx:focus-visible .nxlb{visibility:visible;opacity:1;transition-delay:0s}'
+       '#g.nxid-f .nxfx:not(.nxid-ok)>*{opacity:.13}'
+       '#nxidfxp{position:fixed;z-index:9300;width:340px;max-width:calc(100vw - 24px);padding:10px 12px 12px;border:1px solid rgba(214,196,255,.4);border-radius:6px;'
+       'background:linear-gradient(180deg,#1a123a,#080716);box-shadow:0 18px 44px -12px rgba(0,0,0,.85),0 0 0 1px rgba(169,112,255,.18),0 0 34px -8px rgba(169,112,255,.55);'
+       'opacity:0;visibility:hidden;transform:translateY(6px);transition:opacity .18s,transform .18s,visibility 0s linear .18s}'
+       '#nxidfxp.on{opacity:1;visibility:visible;transform:none;transition-delay:0s}'
+       '#nxidfxp .hd{display:flex;align-items:center;gap:7px;margin:0 0 8px;font:500 11px/1 var(--f1);letter-spacing:.16em;color:#efe6ff}#nxidfxp .hd img{border-radius:4px}'
+       '#nxidfxp .hd .dm{font:500 7.5px/1 var(--f2);font-style:normal;letter-spacing:.14em;color:#ffd8ac;border:1px dashed rgba(255,214,166,.6);padding:2px 4px}'
+       '#nxidfxp .x{margin-left:auto;width:28px;height:28px;border:1px solid rgba(234,237,255,.25);border-radius:50%;background:none;color:#eaedff;font-size:12px;cursor:pointer}'
+       '#nxidfxp .x:hover,#nxidfxp .x:focus-visible{border-color:#fff;outline:0}'
+       '#nxidfxp .nxid-card{margin:0}#nxidfxp .nt{margin:9px 0 0;font:400 8.5px/1.5 var(--f2);letter-spacing:.06em;color:rgba(201,212,255,.66)}'
+       '#nxidfxp.nxsh{left:0;right:0;bottom:0;top:auto;width:auto;max-width:none;border-radius:12px 12px 0 0;padding:12px 14px calc(14px + env(safe-area-inset-bottom));transform:translateY(16px)}'
+       '#nxidfxp.nxsh.on{transform:none}'
        '@media (max-width:760px){.nxid-hd{grid-template-columns:auto 1fr}.nxid-hd .cta{grid-column:1/-1;align-items:stretch}.nxid-hd .cta .nxid-fob{justify-content:center}'
        '.nxid-hd .hn{font-size:22px}.nxid-ph.xl{width:84px;height:84px}.nxid-cols{grid-template-columns:1fr}.nxid-mini b{max-width:80px}'
        '.nxid-card .nxid-fob.sm{flex:1 1 100%;justify-content:center;font-size:10px;padding:9px}#nxiddemo{font-size:7.5px;letter-spacing:.1em;left:6px;top:4px;padding:4px 7px}.nxid-cards.mt{display:flex;max-height:none;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;padding:0 0 4px}.nxid-cards.mt .nxid-card{flex:0 0 86%;box-sizing:border-box;scroll-snap-align:start}.nxid-cards.mt .nxid-card:only-child{flex-basis:100%}.nxid-cards.mt .nxid-fob.sm{flex:0 1 auto;padding:6px 8px 6px 6px;font-size:9px}}'
-       '@media (prefers-reduced-motion:reduce){.nxid-fob,.nxid-card,.nxid-ph,.nxid-load,.nxid-t5 li{transition:none;animation:none}.nxid-fob::after{display:none}}')
+       '@media (prefers-reduced-motion:reduce){.nxid-fob,.nxid-card,.nxid-ph,.nxid-load,#nxidfxp{transition:none;animation:none}.nxid-fob::after{display:none}}')
 
 
 def js_source():
@@ -259,6 +244,25 @@ DEMO_PEOPLE = [
     ('w1', None, None, 'SM', None, None, None, None, None, None),
     ('w2', None, None, 'WH', None, None, None, None, None, 2300000),
 ]
+# traders do FOMO FICTÍCIOS fora do Top 50 (o site sorteia alguns a cada visita e põe no meio das bolhas). Os endereços são
+# SINTÉTICOS (hash do apelido): não são carteiras de ninguém, para nenhuma pessoa real ficar ligada a um perfil inventado.
+DEMO_FX = [
+    # apelido, nome, etiquetas, rede, seguidores, ROI, PnL, acerto, posições fechadas, carteira líquida
+    ('lumen', 'Lumen', 'SM FO', 'robinhood', 3400, 184, 26400, .6, 22, None),
+    ('orbit', 'Orbit', 'IN FO', 'base', 21800, 72, 9100, .54, 31, None),
+    ('sable', 'Sable', 'WH FO', 'robinhood', 5200, None, None, None, None, 820000),
+    ('pixel', 'Pixel', 'FO', 'elysium', 900, 41, 1300, .5, 9, None),
+    ('tundra', 'Tundra', 'SM WH FO', 'base', 7600, 233, 96000, .63, 38, 410000),
+    ('mira', 'Mira', 'IN FO', 'robinhood', 64000, None, None, None, None, None),
+    ('koi', 'Koi', 'FO', 'base', 1500, 118, 5400, .57, 14, None),
+    ('zephyr', 'Zephyr', 'SM FO', 'elysium', 2700, 96, 12800, .59, 17, None),
+]
+
+
+def demo_fx_addr(handle):
+    return '0x' + hashlib.sha1(('nexora-demo-fomo:' + handle).encode()).hexdigest()[:40]
+
+
 # tons neutros: nada de lima, cobalto ou violeta (as cores das etiquetas)
 PALETTE = [('#ff9b5c', '#8a2f3f'), ('#2ec4b6', '#14505c'), ('#ff6f91', '#6b2a5c'), ('#e8c07a', '#6a4a2a'), ('#9aa4b8', '#2f3648'), ('#ff8a3d', '#3a2a5c')]
 
@@ -268,10 +272,11 @@ def demo_input(ee, te, ne, now_ms):
     T = {t['sym']: t for t in te}
     h = 3600e3
     recs = []
-    for k, (wid, handle, name, labs, fol, roi, pnl, win, cp, liq) in enumerate(DEMO_PEOPLE):
-        w = W[wid]
+    people = [(W[wid]['net'], W[wid]['full'], *x) for wid, *x in DEMO_PEOPLE]
+    people += [(net, demo_fx_addr(hd), hd, nm, labs, *x) for hd, nm, labs, net, *x in DEMO_FX]
+    for chain, addr, handle, name, labs, fol, roi, pnl, win, cp, liq in people:
         L = labs.split()
-        r = {'chain': w['net'], 'address': w['full'], 'demo': True}
+        r = {'chain': chain, 'address': addr, 'demo': True}
         if 'SM' in L:
             r.update(wallet_quality_status='APPROVED', wallet_quality_verified_at_ms=now_ms - 2 * h)
         if 'WH' in L:
@@ -474,9 +479,22 @@ def build_pack(ee, te, ne, out_dir):
         os.makedirs(os.path.join(out_dir, 'assets'), exist_ok=True)
         with open(os.path.join(out_dir, det_url), 'wb') as f:
             f.write(raw)
+    # traders do FOMO fora do Top 50 (sorteados no site a cada visita): sem cabalas e uma carteira por pessoa;
+    # quem já tem carteira no Top 50 com perfil do FOMO não entra de novo
+    ee_a = {w['full'].lower() for w in ee if w.get('full')}
+    cab = {a.lower() for a in inp['cabal_addrs']}
+    seen = {e.get('t') or e.get('h') or a for a, e in ix.items() if a in ee_a and e['l'] & BITS['FOMO']}
+    fx = []
+    for a, e in ix.items():
+        k = e.get('t') or e.get('h') or a
+        if a in ee_a or a in cab or not e['l'] & BITS['FOMO'] or k in seen:
+            continue
+        seen.add(k)
+        fx.append(a)
     ref = CFG['fomo']['referral']
     import fomo
     nx = {'on': 1, 'm': 'demo' if DEMO else 'real', 'wm': fomo.wordmark() if ix else '', 'g': int(now_ms / 1000), 'v': pk['policy_version'], 'ix': ix, 'cv': cv, 'det': det_url,
+          'fx': fx, 'fn': int(CFG['fomo'].get('bubble_map_random', 5)),
           'logo': logo, 'ref': {'u': ref['url'], 'de': ref['disclosure_en'], 'dp': ref['disclosure_pt']} if ref['url'] and ref['permission_verified'] else None}
     return nx
 
@@ -513,7 +531,7 @@ def apply(html, ee, te, ne, out_path):
     out_dir = os.path.dirname(os.path.abspath(out_path))
     nx = build_pack(ee, te, ne, out_dir)
     export_ai(nx, ee)
-    print(f"wallet_identity: modo {nx['m']}, {len(nx['ix'])} carteiras com etiqueta, {len(nx['cv'])} tokens com convergência"
+    print(f"wallet_identity: modo {nx['m']}, {len(nx['ix'])} carteiras com etiqueta, {len(nx['fx'])} traders do FOMO fora do Top 50, {len(nx['cv'])} tokens com convergência"
           + (' — DEMONSTRAÇÃO, NÃO PUBLICAR' if DEMO else ''))
 
     def once(old, new):
@@ -546,8 +564,15 @@ def apply(html, ee, te, ne, out_path):
     once('<td>${a.a}</td><td class="n">${e.tw.toFixed(1)}%</td>', '<td>${a.a}${nxIdMini(a.full)}</td><td class="n">${e.tw.toFixed(1)}%</td>')
     # Bubble Map: anéis, foto e selo (variantes com e sem o visual novo das bolhas)
     once('je[t.id]={id:t.id,k:"w",d:t,g:a,r:n,', 'nxIdG(a,t,n),je[t.id]={id:t.id,k:"w",d:t,g:a,r:n,')
-    # TOP 5 FOMO: a faixa acima do mapa acompanha cada troca de vista (carteira aberta fica acesa)
-    once('function V(e=!0,t){R(),', 'function V(e=!0,t){nxIdT5a(),R(),')
+    # traders do FOMO sorteados no meio das bolhas: criados na 1ª vista; o cartão aberto fecha a cada troca de vista
+    once('function V(e=!0,t){R(),', 'function V(e=!0,t){nxIdFxV(),R(),')
+    # sugestão "FOMO bubbles" entre as perguntas prontas do terminal (só quando existe algum perfil do FOMO)
+    if nx['fx'] or any(e['l'] & BITS['FOMO'] for e in nx['ix'].values()):
+        html = features.once_any(html, [('"Bubble map",', '"Bubble map","FOMO bubbles",'), ('"Best wallet?","Top token?","How is the score built?",', '"Best wallet?","FOMO bubbles","Top token?","How is the score built?",')], 'wallet_identity')
+        # tradução da sugestão só com a chave ligada (o pacote de português do site público não muda)
+        import sys
+        sys.path.insert(0, os.path.join(HERE, 'i18n'))
+        __import__('pt').UI.setdefault('FOMO bubbles', 'Bolhas do FOMO')
     # Mandy: perguntas de identidade ANTES da trava de conselho financeiro ("buying" contém "buy")
     html = features.once_any(html, [
         ('if(!/[$]|0x/.test(t)&&De(t,"how to buy"', '{const nxq=nxIdAsk(t,a,s,i,o);if(nxq)return nxq}if(!/[$]|0x/.test(t)&&De(t,"how to buy"'),
@@ -563,11 +588,32 @@ def apply(html, ee, te, ne, out_path):
         once('nxTMtxt(c, s, n.x, n.y + fs * .36, "center", "#fff", n.a);', 'n.nxph || nxTMtxt(c, s, n.x, n.y + fs * .36, "center", "#fff", n.a);')
         once('w.a + " · " + w.s.toFixed(1), n.x, n.y + n.r + 22', '(nxIdHandle(w.full) || w.a) + " · " + w.s.toFixed(1), n.x, n.y + n.r + 22')
         once('nxTMtxt(c, n.lab, ox, oy, al,', 'nxTMtxt(c, nxIdLab(n), ox, oy, al,')
+        # vista "f" (bolhas do FOMO): FOMO no centro, os traders do FOMO do mapa em volta (sem ranking) e os tokens que seguram
+        once('const at = (a, R) => [g.cx + Math.cos(a) * R * ax, g.cy + Math.sin(a) * R];\nif (v.k === "o") {',
+             'const at = (a, R) => [g.cx + Math.cos(a) * R * ax, g.cy + Math.sin(a) * R];\nif (v.k === "f") return nxIdTMf(S, at);\nif (v.k === "o") {')
+        once('k !== "w" && k !== "t") { k = "o"; id = ""; }', 'k !== "w" && k !== "t" && k !== "f") { k = "o"; id = ""; }')
+        once('v.k === "o" ? B("wallets") : P(v.k, v.id)', 'v.k === "o" || v.k === "f" ? B("wallets") : P(v.k, v.id)')
+        once('if (b.dataset.k) { const v = {k: b.dataset.k, id: b.dataset.id || ""};', 'if (b.dataset.k === "x") return nxIdTMx(b.dataset.id);\nif (b.dataset.k) { const v = {k: b.dataset.k, id: b.dataset.id || ""};')
+        once('let html;\nif (n.k === "w") {', 'let html;\nif (n.k === "x" || n.k === "f") html = nxIdTMtip(n);\nelse if (n.k === "w") {')
+        once('if (n.ring === 0) { nxTMsnd("metal");', 'if (n.k === "x") return nxIdTMx(n.id);\nif (n.ring === 0) { nxTMsnd("metal");')
+        once('const S = nxTMS; if (!S || v.k === "o") return;', 'const S = nxTMS; if (!S || v.k === "o" || v.k === "f") return;')
+        once('else if (n.k === "wallets") v = {k: "o", id: ""};', 'else if (n.k === "wallets") v = {k: "o", id: ""};\nif (nxIdFxWant()) v = {k: "f", id: ""};')
+        once('} else if (/\\b(maps?|mapa|', '} else if (v && v.k === "f" || /\\b(maps?|mapa|')
+        once('x.k === "w" ? D.W[x.id].a : D.T[x.id].sym, on =', 'x.k === "w" ? D.W[x.id].a : x.k === "f" ? "FOMO" : D.T[x.id].sym, on =')
+        once('S.leg.textContent = v.k === "o" ?', 'S.leg.textContent = v.k === "f" ? nxIdT("fxleg") : v.k === "o" ?')
+        once(': v.k === "w" ? D.W[v.id].a : D.T[v.id].sym;', ': v.k === "w" ? D.W[v.id].a : v.k === "f" ? "FOMO" : D.T[v.id].sym;')
+        once('(n.k === "w" ? D.W[n.id].a : D.T[n.id].sym)', '(n.k === "w" ? D.W[n.id].a : n.k === "x" ? n.lab : D.T[n.id].sym)')
+        once('const w = n.k === "w" ? D.W[n.id] : null, tk = n.k === "t" ? D.T[n.id] : null, hov = n.key === hk;',
+             'const w = n.k === "w" ? D.W[n.id] : n.k === "x" ? nxIdTMw(n.id) : null, tk = n.k === "t" ? D.T[n.id] : null, hov = n.key === hk;')
+        once('const tk = n.k === "t" ? D.T[n.id] : null, w = n.k === "w" ? D.W[n.id] : null, s = tk ? tk.sym : "#" + D.rk[w.id];',
+             'if (n.k === "f") { nxIdTMhub(c, S, n); continue; }\nconst tk = n.k === "t" ? D.T[n.id] : null, w = n.k === "w" ? D.W[n.id] : null, s = tk ? tk.sym : "#" + D.rk[w.id];')
     if features.on('bolhas_novas'):
         # com foto dentro da bolha, o nome vai por fora (não cobre o rosto)
         once('1.84*r>=w&&1.5*r>=h&&K.unshift(', '1.84*r>=w&&1.5*r>=h&&!n.g.classList.contains("nxid-p")&&K.unshift(')
         once('a.textContent=n.k==="w"?d.a:d.sym', 'a.textContent=n.k==="w"?nxIdHandle(d.full)||d.a:d.sym')
         once('const nxl=e.n.k==="t"?e.n.d.sym:e.n.d.a', 'const nxl=e.n.k==="t"?e.n.d.sym:nxIdHandle(e.n.d.full)||e.n.d.a')
+        # os nomes das bolhas do FOMO entram na mesma arrumação dos nomes (ninguém cobre ninguém)
+        once('C.push([p[0]*P,p[1]*P,n.r*n.ts*P,n])});C.forEach(', 'C.push([p[0]*P,p[1]*P,n.r*n.ts*P,n])});v==="wallets"&&nxIdFxC(C,P);C.forEach(')
     if features.on('cabalas'):
         once('<span>${nxcbA(w[0])}</span></h4>', '<span>${nxcbA(w[0])}</span></h4>${nxIdStrip("0x"+w[0])}')
     return html

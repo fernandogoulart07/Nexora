@@ -4,7 +4,7 @@
 > Este arquivo é o `CLAUDE.md` do repositório e é lido automaticamente no início de cada sessão.
 > Ele está no `.vercelignore` e não fica público no site.
 > O dono do projeto fala português: responda sempre em português.
-> Última atualização: 13/12/2026 (TOP 5 FOMO no mapa de bolhas e revisão da identidade + FOMO juntadas no main, ainda com a chave `identidade_wallets` desligada; NEXORA CABALS: o aviso da Mandy aparece só uma vez a cada abertura do site, não mais a cada entrada na página; cartão MANDY NO FOMO refeito: a Mandy fala na bolinha, com voz, uma fala diferente a cada abertura (5 falas), botão grande com a logo do FOMO, sem os 3 tokens e sem "em breve" (Fase D8b); identidade global das carteiras + FOMO, Fase T, no main com a chave `identidade_wallets` desligada (só prévia de demonstração); NEXORA CABALS: a Mandy avisa que a página é um teste e está sendo melhorada, com PULAR e TUTORIAL COMPLETO de 11 passos com voz; corrigido o dourado da NEXORA CABALS, que a NEXORA FM apagava. Antes, no mesmo dia: NEXORA FM com 3 falas diferentes em cada botão O QUE É? / VOCÊ GOSTA? / DANÇA! de cada estação, sorteadas sem repetir; várias animações por estação encadeadas pelo sequenciador, com a biblioteca de animações do dono). Antes, 12/12/2026 (dança da página DESLIGADA e dança da Mandy dentro da NEXORA FM de volta em todos os modos; ao ser ligada, a Mandy diz "clique em mim para ser direcionado ao terminal"; NEXORA FM com PERGUNTAR; na página a Mandy dança a cada troca, dentro do quadro, e comenta só de vez em quando; voz em português tratada (ritmo, pausas, volume); publicados no main o fundo PALCO, a animação Portal do idioma, a faixa com o X e a Pons + ROADMAP, que tinham ficado no branch `mandy-video`, e as logos do Altcoinist e do BasedBot; duas contas da Cloudflare publicando)
+> Última atualização: 13/12/2026 (o TOP 5 FOMO saiu a pedido do dono: no lugar, traders do FOMO sorteados no meio das bolhas e "Bolhas do FOMO" no terminal da Mandy, ainda com a chave `identidade_wallets` desligada; o V3 RESEARCH / WATCHLIST saiu do menu e do site; corrigidos os nomes postos ao lado das bolhas, que ficavam em cima da própria bolha; antes, revisão da identidade + FOMO juntada no main; NEXORA CABALS: o aviso da Mandy aparece só uma vez a cada abertura do site, não mais a cada entrada na página; cartão MANDY NO FOMO refeito: a Mandy fala na bolinha, com voz, uma fala diferente a cada abertura (5 falas), botão grande com a logo do FOMO, sem os 3 tokens e sem "em breve" (Fase D8b); identidade global das carteiras + FOMO, Fase T, no main com a chave `identidade_wallets` desligada (só prévia de demonstração); NEXORA CABALS: a Mandy avisa que a página é um teste e está sendo melhorada, com PULAR e TUTORIAL COMPLETO de 11 passos com voz; corrigido o dourado da NEXORA CABALS, que a NEXORA FM apagava. Antes, no mesmo dia: NEXORA FM com 3 falas diferentes em cada botão O QUE É? / VOCÊ GOSTA? / DANÇA! de cada estação, sorteadas sem repetir; várias animações por estação encadeadas pelo sequenciador, com a biblioteca de animações do dono). Antes, 12/12/2026 (dança da página DESLIGADA e dança da Mandy dentro da NEXORA FM de volta em todos os modos; ao ser ligada, a Mandy diz "clique em mim para ser direcionado ao terminal"; NEXORA FM com PERGUNTAR; na página a Mandy dança a cada troca, dentro do quadro, e comenta só de vez em quando; voz em português tratada (ritmo, pausas, volume); publicados no main o fundo PALCO, a animação Portal do idioma, a faixa com o X e a Pons + ROADMAP, que tinham ficado no branch `mandy-video`, e as logos do Altcoinist e do BasedBot; duas contas da Cloudflare publicando)
 >
 > **DECISÃO DO DONO (01/12/2026): BNB Chain está FORA do projeto.** Não usar BNB/BSC em nada: sem wallets, tokens, cabalas, RPCs ou análises da BNB.
 > **Foco (decisão do dono em 08/12/2026): a NEXORA é multirrede: Robinhood Chain em primeiro, depois Base e Elysium.** A Elysium não é a única rede: o filme de 58 s e o snapshot atual são só o caso da Elysium. Ethereum depois; Solana fica para depois.
@@ -777,18 +777,37 @@ prioridade analítica; o FOMO é a prioridade da integração social.**
     (demo)"). A página aceita no máximo 512 arquivos, por isso na prévia as 916 vozes vão em 32 pacotes (`assets/vo/en-0.mp3`…)
     com um carregador só da prévia; o site real não muda. Pasta local `.pv/` (fora do git).
   - Revisão aprovada pelo dono e juntada no `main` em 13/12 (chave ainda desligada; o `index.html` público ficou idêntico).
-- **TOP 5 FOMO no mapa de bolhas (13/12/2026, pedido do dono: "coloque o top 5 do fomo no mapa de bolhas"):**
-  - Quem entra: as carteiras do mapa (as 50) com **perfil verificado no FOMO**. Ordem: **smart money primeiro** (prioridade
-    analítica), depois **ROI realizado verificado**, depois Nexora Score; a mesma pessoa conta uma vez. Menos de 5 perfis =
-    só os que existem; nenhum = nada aparece (zero é válido). Não é o ranking do próprio FOMO (não há API pública dele).
-  - Faixa **TOP 5 fomo** logo acima do mapa (todas as vistas): foto (abre o perfil verificado no FOMO), medalha com a posição,
-    @ e ROI (ou score). Tocar no cartão abre a carteira no mapa; passar o mouse destaca a bolha; a carteira aberta fica acesa.
-    No celular a faixa rola para o lado e mantém a carteira aberta à vista.
-  - Nas bolhas (mapa da página e mapa do terminal): **medalha numerada** no canto de cima (o 1º em dourado) e halo tracejado,
-    visíveis em qualquer zoom. Sem animação contínua (SVG).
-  - Mandy: "top 5 do fomo", "ranking do fomo", "best fomo traders"… → lista os 5 com cartões e abre TOP WALLETS.
-  - Código: `nxIdTop5`, `nxIdRank`, `nxIdT5h`, `nxIdT5a` em `scripts/wallet_identity.js`; remendo `nxIdT5a()` no começo do
-    `V()` do site (troca de vista). Medido: CPU com a página parada igual (≈420 → ≈440 ms a cada 5 s, dentro do ruído).
+- **TOP 5 FOMO: feito e retirado no mesmo dia (13/12/2026).** O dono pediu "coloque o top 5 do fomo no mapa de bolhas" e
+  depois: "não é pra deixar o top 5 fomo escancarado no site, pois serão aleatórias as wallets do fomo que serão escolhidas e
+  estarão entre o mapa de bolhas, e também terá a opção no terminal para pedir bolhas do site fomo". Saíram a faixa TOP 5,
+  as medalhas numeradas (página e terminal) e a resposta "top 5 do fomo" da Mandy. **Não fazer ranking do FOMO no site.**
+- **Traders do FOMO sorteados no meio das bolhas (13/12/2026):**
+  - Quem: perfis **verificados** no FOMO de carteiras **fora** das 50 (`NXID.fx`, montado no build): sem carteiras de cabala
+    e uma carteira por pessoa; quem já tem carteira no Top 50 não entra de novo. Nenhum perfil = nada aparece.
+  - A cada abertura do site o navegador sorteia até 5 (`fomo.bubble_map_random` no `risk-intelligence/identity-config.json`)
+    e põe no meio das bolhas do TOP WALLETS, nos espaços livres mais perto do centro (posição também sorteada entre os 12
+    espaços mais centrais). Bolha menor que as das 50, com foto, anéis das etiquetas e selo do FOMO; o nome (@) entra na
+    mesma arrumação dos nomes das outras bolhas. Sem número, sem lista, sem ranking. Só na vista TOP WALLETS.
+  - Tocar abre um cartão (computador: ao lado da bolha; celular: folha embaixo): foto, @, etiquetas, ROI verificado,
+    ABRIR PERFIL NO FOMO e o aviso "Fora do Top 50 da Nexora · sorteado entre perfis verificados no FOMO · não é ranking".
+    Fecha com ✕, Esc, clique fora, rolagem (computador) ou troca de vista. Os filtros do ranking também valem para elas.
+  - **Terminal da Mandy, "Bolhas do FOMO"** (EN "FOMO bubbles"): sugestão nova entre as perguntas prontas (só existe quando
+    há algum perfil do FOMO) ou perguntas como "bolhas do fomo", "traders do fomo", "fomo map". A Mandy responde com os
+    nomes e até 3 cartões e o mapa do terminal abre na vista nova **"f"**: logo do FOMO no centro, os traders do FOMO do mapa
+    em volta (os sorteados + as carteiras do Top 50 com perfil do FOMO, embaralhados) e, por fora, os tokens que as do Top 50
+    seguram. Tocar num trader de fora do Top 50 pergunta "quem é 0x…" e a Mandy responde com o cartão dele; tocar numa do
+    Top 50 abre a carteira; GRÁFICO COMPLETO ↗ leva ao TOP WALLETS da página (onde estão as bolhas sorteadas).
+  - Prévia: 8 traders do FOMO **fictícios** com endereços **sintéticos** (hash do apelido, não são carteiras de ninguém:
+    `DEMO_FX` no `wallet_identity.py`), marcados DEMO.
+  - Código: `nxIdFx*` (página) e `nxIdTM*` (terminal) em `scripts/wallet_identity.js`; remendos no `mandy_map.js` (vista "f",
+    tipo de bolha "x") e no `nxLbPlace` feitos pelo `wallet_identity.py`, só com a chave ligada. A tradução da sugestão
+    também só entra com a chave ligada (o pacote de português do site público não muda).
+- **V3 RESEARCH / WATCHLIST fora do site (13/12/2026, o dono: "tira esse v3 watchlist"):** o item do menu saiu do
+  `build_site.py` e a `research-v3.html` não é mais publicada (`.assetsignore` e `.vercelignore`); o arquivo continua no
+  repositório.
+- **Nomes ao lado das bolhas (corrigido em 13/12/2026, vale para o site público):** a regra antiga `.node text{text-anchor:middle}`
+  passava por cima do alinhamento calculado pelo `nxLbPlace` (Fase D7), e todo nome posto à direita ou à esquerda de uma bolha
+  ficava centralizado na borda, em cima da própria bolha. Agora o alinhamento vai também no estilo do texto (`galaxy_style.py`).
 
 ### Fase J: página de músicas estilo Def Jam (FUTURO, pedido do dono)
 - [ ] Uma página/tela de **configurações de música** inspirada no menu de músicas do Def Jam (PS2): lista de faixas/estações, a faixa tocando agora em destaque, botões para pular, escolher e ligar/desligar faixas da rotação.

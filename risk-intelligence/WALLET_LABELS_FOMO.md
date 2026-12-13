@@ -43,13 +43,16 @@ Status: built and tested in a DEMO preview only. The flag is OFF in production (
   button carries the official symbol + wordmark (`scripts/brand/`), larger, with a short hover sheen. No verified URL → no link.
 - Mandy terminal: the right-hand WALLET PROFILE panel shows the identity block; on phones the identity cards scroll sideways.
 
-### TOP 5 FOMO (13/12/2026)
-- Who: wallets in the Bubble Map (the tracked 50) with a **verified FOMO profile** (`FOMO` bit, not expired). Order: SMART
-  MONEY first (analytic priority), then verified realized ROI (`r`), then Nexora Score; one person (trader id / handle) once.
-  Fewer than five → only those; none → nothing rendered. This is NEXORA's ranking, not FOMO's own leaderboard.
-- Where: strip above the map (photo → verified FOMO profile; card → wallet in the map), numbered medal + dashed halo on the
-  bubbles (site graph and terminal map), and the Mandy answer to "top 5 fomo" with the five cards.
-- Rank never changes the Nexora Score and never overrides the V3 filters; it only orders already verified identities.
+### FOMO bubbles (13/12/2026; replaces the TOP 5 FOMO, removed at the owner's request)
+- No FOMO ranking anywhere on the site. Pool (`NXID.fx`, built at build time): verified FOMO profiles (`FOMO` bit, not
+  expired) of wallets **outside** the tracked 50, no cabal wallets, one wallet per person (trader id / handle), people who
+  already have a tracked wallet excluded. Empty pool → nothing rendered.
+- Each visit the browser picks up to `fomo.bubble_map_random` (identity-config, default 5) at random and places them in free
+  spots among the TOP WALLETS bubbles (no number, no list). Tap → identity card with the verified FOMO profile button and the
+  note "outside the Nexora Top 50 · picked at random · not a ranking".
+- Mandy terminal: "FOMO bubbles" opens terminal map view `f` (FOMO hub, the map's FOMO traders shuffled, tokens held by the
+  tracked ones). Tapping an outside trader asks "who is 0x…"; the answer only uses the verified record.
+- Picks never change the Nexora Score, never enter the tracked 50 and never override the V3 filters.
 
 ### Registro de identidade (`data/wallet_identities.json` → `records[]`)
 One record per chain + address. Every field is optional; a missing or stale field simply produces no label.
