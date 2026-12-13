@@ -1,0 +1,48 @@
+{
+  "version": "0.2.0",
+  "status": "experimental_shadow_only",
+  "enabled_in_production": false,
+  "notes": "Central configuration for wallet identity labels, public profiles, influencer convergence and the FOMO referral. Thresholds are provisional. Editing this file never activates production: the site flag 'identidade_wallets' in scripts/features.py stays off until the owner approves the preview and FOMO's written authorization for the brand is on file.",
+  "labels": {
+    "whale_min_liquid_usd": 100000,
+    "influencer_min_followers": 1000,
+    "max_evidence_age_hours": 24,
+    "high_roi_min_realized_pct": 100
+  },
+  "convergence": {
+    "recent_buy_window_hours": 24,
+    "max_position_age_hours": 6,
+    "min_independent_smart_money": 2,
+    "min_independent_influencers": 2,
+    "min_independent_whales": 1,
+    "whale_min_net_buy_usd": 1000,
+    "early_entry_max_valuation_usd": 25000,
+    "cabal_cluster_min_wallets": 3,
+    "positive_indicators_require_token_status": "APPROVED"
+  },
+  "fomo": {
+    "brand_authorization_verified": false,
+    "brand_authorization_note": "fomo.family/terms sections 8.3(e)(iii) and 13: a promotional or affiliate site using FOMO's name or logo needs FOMO's prior written authorization. Apply via https://fomo.family/affiliates and record the written answer here before enabling production.",
+    "profile_origin": "https://fomo.family",
+    "referral": {
+      "url": null,
+      "permission_verified": false,
+      "disclosure_en": "NEXORA may earn a commission from trading fees of users who join FOMO through this link. Opening a trader's profile never uses this link.",
+      "disclosure_pt": "A NEXORA pode receber comissão sobre as taxas de quem entrar no FOMO por este link. Abrir o perfil de um trader nunca usa este link.",
+      "documented_format": "https://fomo.family/r/USERNAME (help.fomo.family article 15171268, read 13/12/2026)",
+      "combine_with_profile_supported": false
+    }
+  },
+  "link_domains": {
+    "x": ["x.com", "twitter.com"],
+    "basedbot": ["basedbot.app", "docs.basedbot.app"],
+    "coingecko": ["www.coingecko.com", "coingecko.com"],
+    "okx": ["web3.okx.com", "www.okx.com", "okx.com"],
+    "debank": ["debank.com"],
+    "explorer": ["robinhoodchain.blockscout.com", "basescan.org", "elysium.kinetiq.xyz", "etherscan.io"],
+    "other": []
+  },
+  "self_reported_platforms": ["coingecko"],
+  "avatar_domains": ["pbs.twimg.com", "fomo.family"],
+  "chains": ["robinhood", "base", "elysium", "eth"]
+}
