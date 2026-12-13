@@ -4,7 +4,7 @@
 > Este arquivo é o `CLAUDE.md` do repositório e é lido automaticamente no início de cada sessão.
 > Ele está no `.vercelignore` e não fica público no site.
 > O dono do projeto fala português: responda sempre em português.
-> Última atualização: 12/12/2026 (dança da página DESLIGADA e dança da Mandy dentro da NEXORA FM de volta em todos os modos; ao ser ligada, a Mandy diz "clique em mim para ser direcionado ao terminal"; NEXORA FM com PERGUNTAR; na página a Mandy dança a cada troca, dentro do quadro, e comenta só de vez em quando; voz em português tratada (ritmo, pausas, volume); publicados no main o fundo PALCO, a animação Portal do idioma, a faixa com o X e a Pons + ROADMAP, que tinham ficado no branch `mandy-video`, e as logos do Altcoinist e do BasedBot; duas contas da Cloudflare publicando)
+> Última atualização: 13/12/2026 (NEXORA FM: 3 falas diferentes em cada botão O QUE É? / VOCÊ GOSTA? / DANÇA! de cada estação, sorteadas sem repetir; várias animações por estação encadeadas pelo sequenciador, com a biblioteca de animações do dono). Antes, 12/12/2026 (dança da página DESLIGADA e dança da Mandy dentro da NEXORA FM de volta em todos os modos; ao ser ligada, a Mandy diz "clique em mim para ser direcionado ao terminal"; NEXORA FM com PERGUNTAR; na página a Mandy dança a cada troca, dentro do quadro, e comenta só de vez em quando; voz em português tratada (ritmo, pausas, volume); publicados no main o fundo PALCO, a animação Portal do idioma, a faixa com o X e a Pons + ROADMAP, que tinham ficado no branch `mandy-video`, e as logos do Altcoinist e do BasedBot; duas contas da Cloudflare publicando)
 >
 > **DECISÃO DO DONO (01/12/2026): BNB Chain está FORA do projeto.** Não usar BNB/BSC em nada: sem wallets, tokens, cabalas, RPCs ou análises da BNB.
 > **Foco (decisão do dono em 08/12/2026): a NEXORA é multirrede: Robinhood Chain em primeiro, depois Base e Elysium.** A Elysium não é a única rede: o filme de 58 s e o snapshot atual são só o caso da Elysium. Ethereum depois; Solana fica para depois.
@@ -397,24 +397,47 @@ podcast, explica o gênero, diz se gosta e dança.
   ondas no AKU AKU…). As cores e fundos ficam em `TH` no `radio_fm.py`.
 - **A música é a mesma do site** (`nxRSet`, `nxRadio`): trocar de estação dentro da FM troca no widget de cima e vice-versa;
   favoritas e setinhas valem igual. Teclas ← → trocam de estação. Ao fechar, a música continua.
-- **Falas (162 por idioma com as do PERGUNTAR, EN Brittney `bt1` + PT Jessica `js3`):** por estação `on` (anúncio na troca), `what` (explica o
+- **Falas (276 por idioma com as do PERGUNTAR, EN Brittney `bt1` + PT Jessica `js3`):** por estação `on` (anúncio na troca), `what` (explica o
   gênero), `like` (se gosta) e `dance` (chama a dança), mais saudação (1ª vez e de volta), despedida, comentários soltos e
   "aleatório". Texto em `scripts/radio_fm_lines.py`; gravar com `python3 scripts/mandy_tts.py en` e `pt` (ficam em
   `data/voice_lines.json` → `[idioma]['fm']`, fora do pacote embutido do site). Custo da 1ª gravação: ~12 mil caracteres
   da ElevenLabs (65.300 de 126.754 usados no mês).
+  - **3 falas por botão (13/12/2026, o dono: "O que é? Você gosta? Dança... todas as opções fornecem falas repetitivas; comece
+    com 3 variações de cada para cada estação, não deixe que diálogos se repitam"):** `what`, `like` e `dance` de cada estação
+    têm 3 falas (a de `ST` + as duas de `VARIA`, cada uma por outro ângulo: história do gênero, como a estação foi feita, um
+    comentário pessoal, um passo de dança diferente). No pacote elas vão como lista; o site sorteia "de saquinho" (`nxfmBag`):
+    passa pelas 3 em ordem embaralhada antes de repetir, a rodada nova nunca começa pela última dita, e a posição fica no
+    navegador (`nx_fmb`), então também não repete de uma visita para a outra. As falas gerais (`_hello`, `_idle`…) usam o mesmo
+    sorteio. Mais variações = mais itens em `VARIA` (o build e o site aceitam qualquer quantidade) + `mandy_tts.py en|pt`.
+    O arquivo confere que nenhuma fala se repete e que o português novo não tem algarismos (a voz lê melhor por extenso).
+    Gravação das 228 falas novas (114 por idioma): ~23 mil caracteres de texto.
 - **Roteiro automático:** ao entrar numa estação ela anuncia; aos 16 s explica o gênero, aos 44 s diz se gosta ou dança
   (60% dança), depois comenta de vez em quando (a cada 95–135 s). Botão "MANDY: FALANTE / QUIETA" desliga o roteiro; "VOZ"
   desliga só o som (o texto continua). Sem repetir as últimas falas. Enquanto ela fala, a música abaixa como no site (0,55 → 0,2).
   Os efeitos são os do site (`swell` ao abrir, `blip` quando ela fala, `rev` ao fechar).
-- **Danças (loops sem emenda, alfa empilhado AV1 + H.264, 576×720, 30 qps):** `chill`, `groove` (g01), `house` (g04),
-  `claps` (g05), `metal` (g02) e `aku` (g03), 90–250 KB cada em AV1. A velocidade acompanha o BPM da estação (entre 0,71× e
-  1,42×; `chill` fica em 1×). Qual loop cada estação usa (parada / dançando): `MOVES` no `radio_fm.py`.
+- **Danças (loops sem emenda, alfa empilhado AV1 + H.264, 576×720, 30 qps):** os 6 loops antigos (`chill`, `groove`, `house`,
+  `claps`, `metal`, `aku`) + os da biblioteca, 90–400 KB cada em AV1. A velocidade acompanha o BPM da estação (entre 0,71× e
+  1,42×; os calmos, `free`, ficam em 1×).
+  - **Várias animações por estação (13/12/2026, sequenciador `NXSQ` no `radio_fm.js`):** `POOLS` no `radio_fm.py` diz o grupo
+    e a faixa de energia de cada estação (parada / dançando); o build monta o conjunto de cada uma com os loops do catálogo.
+    Ela troca de animação no fim de uma frase musical (2 a 4 frases de 8 tempos; as calmas 9–16 s) e **a cada fala**, sem
+    repetir as últimas. Como chega na próxima, nesta ordem: (1) **trechos do mesmo vídeo que se encostam** (0 quadros de
+    ponte: é o próprio vídeo continuando); (2) **ponte por fluxo óptico** só quando pose, mãos e silhueta batem; (3) **pela pose
+    neutra** (ela volta à pose de pé pelo próprio vídeo e entra no outro pelo começo dele), só entre vídeos que passam de
+    verdade por essa pose; até 3 ligações seguidas (`nxfmRoute`). **Sem caminho: corte seco NA BATIDA** com um "soco" de
+    câmera (aproxima 7% e volta em 0,4 s) e um glitch curto (shader, uniform `z`), como corte de videoclipe. Nada de fusão.
+    Troca de estação para outro grupo (óculos, máscara, metal) continua com o glitch de sintonia.
+  - **Medido em 13/12:** entre vídeos diferentes do gerador a ponte direta nunca passa (silhueta 15–26% diferente: braço ou
+    manga aparecendo em transparência), e o g07/g08 nem começam na pose neutra (já começam com o braço esticado / mãos no
+    peito). Por isso a maioria das trocas entre vídeos é o corte na batida, e dentro do mesmo vídeo é contínuo.
+    **Pedir ao dono:** animações que comecem E terminem na mesma pose neutra (de pé, braços para baixo, olhando para a
+    câmera) ligam todas entre si sem corte.
   - **Nova animação do dono:** 1) clipe em `w90-radio-fm/clips/` e entrada em `clips/edl_site.json` (`clips` com `loop: {de,
     ate, ponte}` e `loops` com BPM e batidas), 2) `NXFM_WORK=… python3 out/nexora-cinco/w90-radio-fm/clips/montar.py
     clips/edl_site.json --rgba-seq PASTA` (gera os quadros RGBA de cada loop), 3) `python3 scripts/fm_loops.py
     out/nexora-cinco/w90-radio-fm/clips/edl_site.json PASTA [ids]` (codifica e grava `data/fm_loops.json`; o recorte fica
     salvo no manifesto para todos terem o mesmo tamanho; para recalcular, apagar o manifesto e `assets/fm/`), 4) apontar a
-    estação em `MOVES` e rodar o build.
+    estação em `POOLS` e rodar o build. (Fluxo antigo; o atual é o da biblioteca + `fm_dances.py`, abaixo.)
   - **REGRA DO DONO PARA AS DANÇAS (12/12/2026, vale para toda animação que ele mandar daqui em diante):** ele vai mandar
     muitas danças (pode chegar a 50). Para **cada uma**:
     1. **Otimizar e deixar mais bonita e mais fluida:** fundo tirado com IA, sem tranco de quadros (`ritmo.py`), interpolada,
@@ -425,8 +448,8 @@ podcast, explica o gênero, diz se gosta e dança.
        pose como no `montar.py`; **nunca fusão simples**, que deixa imagem dupla), trocando no tempo da música (fim de frase
        de 4 ou 8 tempos, pelo BPM da estação) e **a cada fala / linha de diálogo** da Mandy. Sem ordem fixa e sem repetir o
        mesmo trecho em seguida, para **não parecer robótico**. Quanto mais danças, mais variada a sequência (com 50, usar as 50).
-    3. Hoje (12/12) são 6 loops, um por estação (`MOVES`): no LO-FI ela fica quase parada, balançando a cabeça (`chill`). O
-       dono gosta da do AKU AKU (ela se mexe bastante).
+    3. Em 12/12 eram 6 loops, um por estação: no LO-FI ela fica quase parada, balançando a cabeça (`chill`). O dono gosta
+       da do AKU AKU (ela se mexe bastante). Desde 13/12, vários por estação (sequenciador acima).
     - Caminho técnico pensado: para cada par de trechos, quadros de saída/entrada com pose parecida + ponte curta interpolada
       (0,3–0,6 s) gerada fora do site; no site, um sequenciador escolhe o próximo trecho (conjunto por estação, com peso pela
       energia: LO-FI calmas, METAL/AKU agitadas) no fim de cada frase musical ou quando ela começa a falar, e troca pela ponte,
@@ -452,24 +475,36 @@ podcast, explica o gênero, diz se gosta e dança.
       - `g06` (13/12): de olhos fechados, balança a cabeça de um lado para o outro. Interação, energia 1. Loop 28–181 (5,1 s,
         emenda de 14 quadros); entrada 0–28 (olha para a câmera e fecha os olhos). Combina com NEXORA FM, LO-FI, AMBIENT,
         CHILLHOP, JAZZ, DOWNTEMPO e SPACE (nunca METAL, TECHNO, DnB, AKU).
-      - Recebidos em 13/12 (tratamento em andamento): `g07` dança animada (punho para cima e braço para o lado), `g08` groove
-        com as mãos na frente (punhos e estalos), `g09` dança de festa (mãos no alto estalando os dedos), `g10` de óculos
-        escuros ajustando os óculos, `g11` de óculos escuros, dança de robô. Os de óculos só se ligam entre si (óculos não podem
-        aparecer/sumir num morph): para entrar e sair deles precisa de uma animação dela pondo/tirando os óculos.
+      - `g07` dança animada (punho para cima e braço para o lado), energia 4: loops 17–130 e 63–175 (se encostam).
+      - `g08` groove com as mãos na frente (punhos e estalos), energia 3: loops 18–150 e 33–171.
+      - `g09` dança de festa (mãos no alto estalando os dedos, olhos fechados), energia 5: loop 22–144 (emenda quase perfeita).
+      - `g10` de óculos escuros ajustando os óculos, energia 2: loop 16–85. **Quadros 100–136 (ela abaixa os óculos e mostra os
+        olhos) ficam fora, a pedido do dono ("ficou estranho").**
+      - `g11` de óculos escuros, dança de robô, energia 3. `g12` (de óculos, cantando) e `g13` (de óculos, mão no fone, energia
+        4) em tratamento. `g14` descartado: a câmera fica aproximada quase o vídeo todo.
+      - Os de óculos só se ligam entre si (óculos não podem aparecer/sumir num morph): para entrar e sair deles precisa de uma
+        animação dela pondo/tirando os óculos. Estações de óculos: SYNTHWAVE, CITY POP, TRAP, BOOM BAP, NY e TECHNO.
+      - Todos sem som (o dono pediu; o `montar.py` só usa a imagem).
     - **Câmera igual em todos os vídeos do gerador:** pernas em x≈387 e altura ≈1075 nos de 784×1168; os "_hd" (928×1376) são a
       mesma câmera em escala 1,184 (altura 1273, ref [463, 47]). Usar sempre esses valores (não a cabeça do 1º quadro, que muda
       com a pose) para todas ficarem no mesmo lugar.
     - **Para ir mais rápido:** o master de 240 qps (minterpolate) usa um núcleo só e leva ~10 min por clipe de 6 s; com vários
       clipes, gerar os masters em paralelo (mesmo comando do `ensure_master`, gravando `PASTA_TRABALHO/gNN_240.mp4`) e deixar
       o `montar.py --rgba-clipe` (fundo tirado, que já usa todos os núcleos) numa fila, um de cada vez.
-    - Todas as animações do gerador começam na mesma pose neutra (de pé, olhando para a câmera, braços para baixo): é o
-      "ponto de encontro" para ligar animações que não têm pose parecida no meio (mãos aparecendo do nada no morph = fantasma).
+    - Muitas animações do gerador começam numa pose neutra (de pé, olhando para a câmera, braços para baixo), mas **não todas**
+      (g07 e g08 não): o `fm_dances.py` mede cada vídeo contra o quadro de referência do grupo (`neutra` no catálogo) e só
+      usa a pose neutra onde ela existe de verdade (distância ≤ 0,07, mãos ≤ 0,2, silhueta ≤ 3%).
       Teste de 13/12: ponte direta do `chill` (mãos fora do quadro) para o `groove` (mãos no peito) por fluxo óptico deixou as
       mãos surgindo em transparência: **ligar só poses com as mãos nos mesmos lugares**; o resto passa pela pose neutra.
-    - Na hora de conectar: decodificar os `clipe.mp4` da biblioteca (não precisa do rembg de novo), calcular as pontes entre
-      os loops (custo de pose numa janela, as duas pontas andando, e mãos nos mesmos lugares), gerar os trechos finais em
-      `assets/fm/` e trocar o `MOVES` (um loop por estação) por conjuntos por estação (energia e etiquetas) + o sequenciador
-      no `radio_fm.js`.
+    - **Conectar (feito em 13/12, a pedido do dono: "após isso pode começar a encaixar e gerar variações e loopings para cada
+      rádio"):** catálogo `clips/conexoes.json` (cada loop: clipe, quadros `de`/`ate`, `emenda`, energia `e`, grupo `g`, `free`,
+      `olhos`, `batidas` ou `bpm`; `vias` = trechos naturais entre dois loops; `neutra` = quadro de referência de cada grupo) →
+      `python3 scripts/fm_dances.py` (`--plano` só mostra; `--folhas PASTA` grava a emenda de cada loop e cada ponte para
+      conferir) → `assets/fm/` + `assets/fm/br/` (pontes) + `data/fm_loops.json` → build. Os quadros ficam em disco
+      (`NXFM_CACHE`, uint8): tudo na memória em float passava de 10 GB e o sistema matava o processo. Loops `fonte: site:ID`
+      reaproveitam os arquivos que já estavam no site, sem codificar de novo.
+    - **BPM:** a estimativa automática erra o dobro/metade em alguns (g08 deu 157 num trecho e 109 no outro); conferir e pôr
+      `batidas` (contadas olhando) no catálogo.
 - **Desempenho:** pacote `assets/fm.<hash>.json` (~27 KB, falas e temas) e os loops só baixam ao abrir; só o codec do aparelho
   (AV1 quando decodifica bem, senão H.264/iPhone). A textura só sobe quando o vídeo tem quadro novo; visualizador a 30 qps.
   Sem GPU (WebGL por software) a Mandy é desenhada menor e a 15 qps. Medido (computador 1600×900, Chromium sem GPU, a cada
@@ -861,7 +896,8 @@ scripts/bgstage.py, bg_studio.html        → fundo PALCO (data/site_bg.json) e 
 scripts/lang_portal.py, lang_proto.html   → animação Portal ao trocar de idioma e o protótipo das 5 opções (Fase P)
 scripts/promo/                            → vídeos promocionais NEXORA × BasedBot / Altcoinist (Fase Q)
 scripts/bubble_skin.py, token_bar.py      → bolhas de vidro (Fase R, desligada) e faixa do token X/Pons/CA + ROADMAP (Fase S)
-scripts/fm_loops.py                       → codifica os loops de dança da NEXORA FM (assets/fm/, data/fm_loops.json)
+scripts/fm_loops.py                       → (antigo) codifica os loops de dança da NEXORA FM, um por estação
+scripts/fm_dances.py                      → animações da NEXORA FM: loops e ligações a partir da biblioteca (clips/conexoes.json)
 scripts/base_index.html                   → index.html original da v0.5.2 (base de todo build: build_site.py base_index.html index.html)
 scripts/mandy_loops.py, mandy_video.py    → Mandy em vídeo: conversor dos loops e tocador do site (Fase M)
 CLAUDE.md                                 → este arquivo

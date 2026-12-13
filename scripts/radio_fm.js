@@ -242,14 +242,28 @@ function nxfmStop() {
   if (sp) { try { sp.src && (sp.src.onended = null, sp.src.stop()) } catch (e) {} clearTimeout(sp.to); nxfmDuck(0) }
   NXFMD.el && NXFMD.el.classList.remove("talk");
 }
-function nxfmPick(group) {
-  const F = NXFM, arr = NXFMD.d.L[nxfmL()][group]; F.last = F.last || {};
-  const prev = F.last[group] || []; let c = arr.map((x, j) => j).filter(j => !prev.includes(j)); if (!c.length) c = arr.map((x, j) => j);
-  const j = c[Math.random() * c.length | 0]; F.last[group] = prev.concat(j).slice(-Math.max(1, arr.length - 1)); return arr[j];
+// sorteio "de saquinho": passa por todas as falas de um grupo, em ordem embaralhada, antes de repetir alguma; a nova rodada
+// nunca começa pela última que ela disse. A posição fica guardada no navegador (nx_fmb), então também não repete de uma
+// visita para a outra. O índice vale para os dois idiomas (as falas estão na mesma ordem em inglês e em português).
+function nxfmBag(id, n) {
+  const F = NXFM;
+  if (!F.bag) { try { F.bag = JSON.parse(localStorage.getItem("nx_fmb") || "{}") } catch (e) { F.bag = {} } }
+  let b = F.bag[id];
+  if (!b || !Array.isArray(b.o) || b.o.length !== n || b.p >= n) {
+    const last = b && Array.isArray(b.o) && b.o.length === n ? b.o[n - 1] : -1, o = [...Array(n).keys()];
+    for (let i = n - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [o[i], o[j]] = [o[j], o[i]] }
+    if (n > 1 && o[0] === last) [o[0], o[1]] = [o[1], o[0]];
+    b = F.bag[id] = {o, p: 0};
+  }
+  const j = b.o[b.p++];
+  try { localStorage.setItem("nx_fmb", JSON.stringify(F.bag)) } catch (e) {}
+  return j;
 }
+function nxfmPick(group) { const arr = NXFMD.d.L[nxfmL()][group]; return arr[nxfmBag(group, arr.length)] }
 function nxfmSay(kind, key, bye) {
   const F = NXFM, d = NXFMD.d; if (!d) return;
-  const item = kind[0] === "_" ? nxfmPick(kind) : d.L[nxfmL()].st[key] && d.L[nxfmL()].st[key][kind];
+  let item = kind[0] === "_" ? nxfmPick(kind) : d.L[nxfmL()].st[key] && d.L[nxfmL()].st[key][kind];
+  if (item && Array.isArray(item[0])) item = item[nxfmBag(key + "." + kind, item.length)];   // várias falas: sem repetir
   if (!item) return;
   if (key) (F.said[key] || (F.said[key] = {}))[kind] = 1;
   nxfmSpeak(item, {bye});
@@ -366,7 +380,26 @@ function nxfmCodec() {
    a do loop A toca a ponte (n quadros, interpolada por movimento, sem fusão) e entra no loop B no quadro b.
    d.S[estação] = {b: loops quando ela só curte, d: loops quando ela dança}. A troca acontece no fim de uma frase musical
    (2 a 4 frases de 8 tempos, pelo BPM da estação) ou quando ela começa a falar; sem ordem fixa e sem repetir as últimas. */
-const NXSQ = {cur: null, hist: [], plan: null, t0: 0, len: 9e9};
+const NXSQ = {cur: null, hist: [], plan: null, t0: 0, len: 9e9, route: []};
+// caminho de uma animação até outra pelas pontes do pacote (até 3 pontes; ex.: outro trecho do mesmo vídeo e depois a pose
+// neutra): a mais curta em número de pontes e, entre essas, em quadros de ponte
+function nxfmRoute(from, to) {
+  const E = NXFMD.d.E || {}; if (!from || from === to) return null;
+  if (!NXSQ.adj) { NXSQ.adj = {}; for (const k in E) { const [a, b] = k.split(">"); (NXSQ.adj[a] = NXSQ.adj[a] || []).push(b) } }
+  let best = null, fr = [[from]];
+  for (let d = 0; d < 3 && !best; d++) {
+    const nx = [];
+    for (const p of fr) for (const b of NXSQ.adj[p[p.length - 1]] || []) {
+      if (p.includes(b)) continue;
+      const q = p.concat(b);
+      if (b === to) { const w = q.slice(1).reduce((s, x, i) => s + E[q[i] + ">" + x].n, 0); if (!best || w < best.w) best = {p: q.slice(1), w} }
+      else nx.push(q);
+    }
+    fr = nx;
+  }
+  return best && best.p;
+}
+function nxfmGoRoute(r) { NXSQ.route = r.slice(1); return nxfmGo(r[0]) }
 function nxfmMandy(k, how) {
   const F = NXFM, d = NXFMD.d, S = nxfmPool(k), pool = performance.now() < (F.danceUntil || 0) ? S.d : S.b;
   const cur = NXSQ.cur, V = NXFMV;
@@ -374,8 +407,8 @@ function nxfmMandy(k, how) {
     if (V.cur && !V.cur.paused) { nxfmRates(); return nxfmSeqArm() }
     return nxfmUse(cur, nxfmBpm(k));
   }
-  const via = cur && V.cur && !V.next ? pool.filter(t => d.E[cur + ">" + t]) : [];
-  if (via.length && nxfmGL()) return nxfmGo(nxfmChoose(via));
+  const via = cur && V.cur && !V.next ? pool.filter(t => nxfmRoute(cur, t)) : [];
+  if (via.length && nxfmGL()) return nxfmGoRoute(nxfmRoute(cur, nxfmChoose(via)));
   if (how === "cut" && cur && V.cur && nxfmGL()) return nxfmCut(nxfmChoose(pool));   // mesma estação: corte no tempo
   nxfmUse(nxfmChoose(pool), nxfmBpm(k));                // outra estação (ou outro grupo, como a máscara do AKU): glitch de sintonia
 }
@@ -387,7 +420,8 @@ function nxfmPool(k) {
 // próxima animação: nunca a mesma de agora e, se der, nenhuma das últimas
 function nxfmChoose(arr) {
   const cur = NXSQ.cur, h = NXSQ.hist;
-  let c = arr.filter(x => x !== cur && !h.slice(-Math.min(3, arr.length - 2)).includes(x));
+  const m = Math.min(3, arr.length - 2), rec = m > 0 ? h.slice(-m) : [];
+  let c = arr.filter(x => x !== cur && !rec.includes(x));
   if (!c.length) c = arr.filter(x => x !== cur);
   if (!c.length) c = arr;
   return c[Math.random() * c.length | 0];
@@ -419,7 +453,7 @@ function nxfmVidEl(url, loop) {
     v.muted = !0; v.playsInline = !0; v.setAttribute("playsinline", ""); v.preload = "auto"; v.crossOrigin = "anonymous";
     v.addEventListener("error", () => {
       v.nxbad = 1;
-      if (NXSQ.plan && (NXSQ.plan.br === v || NXSQ.plan.tv === v)) NXSQ.plan = null, nxfmSeqArm();
+      if (NXSQ.plan && (NXSQ.plan.br === v || NXSQ.plan.tv === v)) NXSQ.plan = null, NXSQ.route = [], nxfmSeqArm();
       if (V.cur === v || V.next === v) { V.bad = 1; nxfmVid(); nxfmPoster(nxfmBpm(NXR.i)) }
     });
     v.src = url;
@@ -440,7 +474,7 @@ function nxfmSrc(e) { return e[nxfmCodec()] || e.avc }
 // troca dura (abrir a FM, estação de outro grupo, voltar do chiado): glitch de sintonia de 0,32 s
 function nxfmUse(id, bpm) {
   const V = NXFMV, d = NXFMD.d, lp = d.V[id]; if (!lp) return;
-  NXSQ.plan = null;
+  NXSQ.plan = null; NXSQ.route = [];
   if (NXSQ.cur !== id) NXSQ.hist = NXSQ.hist.concat(id).slice(-6);
   NXSQ.cur = id; nxfmSeqArm();
   const rate = nxfmRate(lp, bpm);
@@ -492,23 +526,26 @@ function nxfmSeqTick(now) {
     // fim da frase musical (passo do motor da rádio: 32 semicolcheias = 8 tempos); sem o passo, troca na hora
     const st = xe.step; if (st > 0 && st % 32 > 2 && now - NXSQ.t0 < NXSQ.len + 8000) return;
     const S = nxfmPool(NXR.i), pool = now < (NXFM.danceUntil || 0) ? S.d : S.b;
-    const via = pool.filter(t => t !== NXSQ.cur && d.E[NXSQ.cur + ">" + t]), jump = pool.filter(t => t !== NXSQ.cur && !via.includes(t));
-    if (via.length && (!jump.length || Math.random() < .6)) return nxfmGo(nxfmChoose(via));
-    if (jump.length) return nxfmCut(nxfmChoose(jump));
-    return nxfmSeqArm();
+    // próxima animação da estação (sem repetir as últimas); chega nela pelo próprio vídeo / pela pose neutra quando há
+    // caminho, senão corta na batida
+    const cand = pool.filter(t => t !== NXSQ.cur);
+    if (!cand.length) return nxfmSeqArm();
+    const to = nxfmChoose(cand), r = nxfmRoute(NXSQ.cur, to);
+    return r ? nxfmGoRoute(r) : nxfmCut(to);
   }
   const bpm = nxfmBpm(NXR.i);
   if (P.ph === "prep") {
-    if (P.ok < 2) { if (now - P.t > 6000) { NXSQ.plan = null; nxfmSeqArm() } return }
+    if (P.ok < 2) { if (now - P.t > 6000) { NXSQ.plan = null; NXSQ.route = []; nxfmSeqArm() } return }
     P.ph = P.e ? "wait" : "cut"; P.t = now;
   }
   if (P.ph === "wait") {
-    const v = V.cur, lp = d.V[P.from]; if (!v || !lp) return void (NXSQ.plan = null);
+    const v = V.cur, lp = d.V[P.from]; if (!v || !lp) return void (NXSQ.plan = null, NXSQ.route = []);
     const n = lp.n || Math.round(lp.d * 30), f = Math.floor(v.currentTime * 30 + .02) % n, x = (P.e.a + 1) % n;
     const crossed = P.lf >= 0 && (P.lf <= f ? P.lf < x && x <= f : x > P.lf || x <= f);   // passou pelo quadro de saída (com a volta do loop)
     P.lf = f;
-    if (!(f === x || crossed)) { if (now - P.t > 9000) { NXSQ.plan = null; nxfmSeqArm() } return }
+    if (!(f === x || crossed)) { if (now - P.t > 9000) { NXSQ.plan = null; NXSQ.route = []; nxfmSeqArm() } return }
     const old = V.cur, rA = nxfmRate(lp, bpm), rB = nxfmRate(d.V[P.to], bpm);
+    NXSQ.brs = (NXSQ.brs || 0) + 1;
     if (!P.br) { P.ph = "br"; P.br = null; return nxfmSeqLand(P, old, bpm) }      // trechos encostados: entra direto
     P.br.playbackRate = (rA + rB) / 2; P.br.play().catch(() => {});
     V.cur = P.br; V.next = null; old.pause(); P.ph = "br";
@@ -516,10 +553,10 @@ function nxfmSeqTick(now) {
   }
   if (P.ph === "cut") {
     // espera a batida: começo de um tempo no motor da rádio (4 semicolcheias) ou o bumbo medido no som
-    const st = xe.step, beat = st > 0 ? st % 4 === 0 && st !== P.ls : NXFM.kick > .9;
-    P.ls = st;
+    const sn = nxfmStepNow(), bt = Math.floor(sn / 4), beat = sn >= 0 ? P.lb !== undefined && bt !== P.lb : NXFM.kick > .9;
+    P.lb = bt;
     if (!beat && now - P.t < 2500) return;
-    V.punch = now; return nxfmSeqLand(P, V.cur, bpm);
+    V.punch = now; NXSQ.cuts = (NXSQ.cuts || 0) + 1; return nxfmSeqLand(P, V.cur, bpm);
   }
   if (P.ph === "br") {
     const b = P.br, n = P.e.n;
@@ -527,11 +564,18 @@ function nxfmSeqTick(now) {
     nxfmSeqLand(P, b, bpm);
   }
 }
+// semicolcheia que está tocando AGORA (o motor da rádio agenda até 0,3 s adiantado: xe.step é a próxima a agendar)
+function nxfmStepNow() {
+  const c = we.ctx, S = NXR.st[NXR.i] || {}, T = S.e || (typeof Ee !== "undefined" ? Ee : .13);
+  return c && xe.run && xe.step > 0 ? xe.step - Math.max(0, xe.t - c.currentTime) / T : -1;
+}
 function nxfmSeqLand(P, old, bpm) {
   const V = NXFMV, d = NXFMD.d, tv = P.tv;
   tv.playbackRate = nxfmRate(d.V[P.to], bpm); tv.play().catch(() => {});
   V.cur = tv; V.next = null; V.want = P.to; old && old !== tv && old.pause();
-  NXSQ.plan = null; NXSQ.cur = P.to; NXSQ.hist = NXSQ.hist.concat(P.to).slice(-6); nxfmSeqArm();
+  NXSQ.plan = null; NXSQ.cur = P.to;
+  if (NXSQ.route.length) return nxfmGo(NXSQ.route.shift());   // caminho com mais de uma ponte: segue para a próxima
+  NXSQ.hist = NXSQ.hist.concat(P.to).slice(-6); nxfmSeqArm();
 }
 function nxfmPoster(bpm) {
   const el = NXFMD.el, img = el.querySelector(".mp");
@@ -542,7 +586,7 @@ function nxfmPoster(bpm) {
 }
 function nxfmVid() {
   const V = NXFMV;
-  V.request++; NXSQ.plan = null;
+  V.request++; NXSQ.plan = null; NXSQ.route = [];
   V.want = V.cur = V.next = null;
   Object.values(V.vids).forEach(v => v.pause());
 }
@@ -561,12 +605,12 @@ function nxfmGL() {
   const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); return o };
   const p = gl.createProgram();
   gl.attachShader(p, sh(gl.VERTEX_SHADER, "attribute vec2 q;varying vec2 u;void main(){u=q;gl_Position=vec4(q.x*2.-1.,1.-q.y*2.,0.,1.);}"));
-  gl.attachShader(p, sh(gl.FRAGMENT_SHADER, `precision mediump float;varying vec2 u;uniform sampler2D t;uniform float g,tm,k;uniform vec3 c;
+  gl.attachShader(p, sh(gl.FRAGMENT_SHADER, `precision mediump float;varying vec2 u;uniform sampler2D t;uniform float g,tm,k,z;uniform vec3 c;
 float h(float n){return fract(sin(n)*43758.5453);}
-void main(){vec2 p=u;float bd=floor(p.y*28.+floor(tm*24.)*3.1),r=h(bd*12.9898);p.x+=g*(r-.5)*.16*step(.5,r);float d=g*.014;
+void main(){vec2 p=vec2(.5,.3)+(u-vec2(.5,.3))/(1.+.07*z);float bd=floor(p.y*28.+floor(tm*24.)*3.1),r=h(bd*12.9898);p.x+=g*(r-.5)*.16*step(.5,r);float d=g*.014;
 vec4 s=texture2D(t,vec2(p.x,p.y*.5));vec3 o=vec3(texture2D(t,vec2(p.x+d,p.y*.5)).r,s.g,texture2D(t,vec2(p.x-d,p.y*.5)).b);
 float a=texture2D(t,vec2(p.x,.5+p.y*.5)).g;a=clamp((a-.02)*1.03,0.,1.);
-float e=clamp(a*(1.-a)*3.2,0.,1.);o=min(o+c*e*(.35+.5*k),vec3(a));
+float e=clamp(a*(1.-a)*3.2,0.,1.);o=min(o+c*e*(.35+.5*k+z)+c*a*z*.18,vec3(a));
 o*=1.-g*.3*step(.5,fract(gl_FragCoord.y*.5));gl_FragColor=vec4(o*step(.0,a),a);}`));
   gl.linkProgram(p);
   if (!gl.getProgramParameter(p, gl.LINK_STATUS)) { V.nogl = 1; return null }
@@ -576,7 +620,7 @@ o*=1.-g*.3*step(.5,fract(gl_FragCoord.y*.5));gl_FragColor=vec4(o*step(.0,a),a);}
   const tx = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tx);
   [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T].forEach(x => gl.texParameteri(gl.TEXTURE_2D, x, gl.CLAMP_TO_EDGE));
   [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER].forEach(x => gl.texParameteri(gl.TEXTURE_2D, x, gl.LINEAR));
-  V.U = {g: gl.getUniformLocation(p, "g"), tm: gl.getUniformLocation(p, "tm"), k: gl.getUniformLocation(p, "k"), c: gl.getUniformLocation(p, "c")};
+  V.U = {g: gl.getUniformLocation(p, "g"), tm: gl.getUniformLocation(p, "tm"), k: gl.getUniformLocation(p, "k"), z: gl.getUniformLocation(p, "z"), c: gl.getUniformLocation(p, "c")};
   V.gl = gl; nxfmSize(); return gl;
 }
 function nxfmSize() {
@@ -593,15 +637,18 @@ function nxfmDrawMandy(now) {
   const T = (now - V.swT) / 320;                       // troca de loop: glitch de sintonia de 0,32 s (como no vídeo)
   if (V.next && (T >= .5 || !V.cur)) { const o = V.cur; V.cur = V.next; V.next = null; o && o !== V.cur && o.pause() }
   const v = V.cur; if (!v || v.readyState < 2) return;
-  const g = T >= 0 && T < 1 ? Math.pow(1 - Math.abs(T - .5) * 2, 1.4) : 0;
+  let g = T >= 0 && T < 1 ? Math.pow(1 - Math.abs(T - .5) * 2, 1.4) : 0;
+  // corte na batida: a câmera "dá um soco" (aproxima 7%) e volta em 0,4 s, com um brilho na cor da estação
+  const zt = V.punch ? 1 - (now - V.punch) / 400 : 0, z = zt > 0 ? zt * zt : 0;
+  g = Math.max(g, z * .6);                             // e um glitch curto, mais fraco que o da troca de estação
   // só envia a textura quando o vídeo tem quadro novo (≈30 qps), não a cada quadro da tela
   if (v !== V.lastV) {
     V.lastV = v; V.frN = 1; V.fr = 0;
     if (v.requestVideoFrameCallback && !v.nxcb) { v.nxcb = 1; const cb = () => { V.lastV === v && V.frN++; v.requestVideoFrameCallback(cb) }; v.requestVideoFrameCallback(cb) }
   }
   const fresh = v.requestVideoFrameCallback ? V.fr !== V.frN : (V.fc2 = (V.fc2 || 0) + 1) % 2 === 0;
-  if (!fresh && !g) return;
-  if (V.sw && !g && (V.frN & 1)) return;              // sem GPU: um quadro de vídeo sim, outro não
+  if (!fresh && !g && !z) return;
+  if (V.sw && !g && !z && (V.frN & 1)) return;              // sem GPU: um quadro de vídeo sim, outro não
   V.fr = V.frN;
   try { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, v) } catch (e) {
     V.bad = 1;
@@ -609,7 +656,7 @@ function nxfmDrawMandy(now) {
     return nxfmPoster(nxfmBpm(NXR.i));
   }
   const th = NXFMD.d.TH[nxfmKey(NXR.i)];
-  gl.uniform1f(V.U.g, g); gl.uniform1f(V.U.tm, now / 1000); gl.uniform1f(V.U.k, NXFM.kick || 0); gl.uniform3fv(V.U.c, nxfmHex(th.a));
+  gl.uniform1f(V.U.g, g); gl.uniform1f(V.U.tm, now / 1000); gl.uniform1f(V.U.k, NXFM.kick || 0); gl.uniform1f(V.U.z, z); gl.uniform3fv(V.U.c, nxfmHex(th.a));
   gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
   if (gl.canvas.style.visibility === "hidden") {
     gl.canvas.style.visibility = "";
@@ -691,7 +738,7 @@ function nxfmViz(now) {
 })();
 // estado para os testes automáticos (o script do site não fica no escopo global)
 NXFM.dbg = () => ({tu: NXTU.f == null ? null : {f: +NXTU.f.toFixed(2), s: +NXTU.s.toFixed(2), k: NXTU.k, lk: NXTU.lk, i: NXR.i, mv: NXTU.moving, sw: !!NXTU.sw, att: !!NXTU.tg, gm: NXTU.tg && +NXTU.tg.gain.value.toFixed(3), gs: NXTU.sg && +NXTU.sg.gain.value.toFixed(3), lp: NXTU.tf && Math.round(NXTU.tf.frequency.value), rms: NXFM.an ? (() => { const b = new Float32Array(NXFM.an.fftSize); NXFM.an.getFloatTimeDomainData(b); let q = 0; for (const x of b) q += x * x; return +Math.sqrt(q / b.length).toFixed(4) })() : null, fq: NXTU.ui.fq && NXTU.ui.fq.textContent, ts: NXTU.ui.ts && NXTU.ui.ts.textContent, nm: NXFMD.el && NXFMD.el.querySelector(".np .nm").textContent}, mon: Oe.on, spk: Ht.spk, say: (X("#say") || {}).textContent, on: NXFM.on, gl: !!NXFMV.gl, nogl: NXFMV.nogl, bad: NXFMV.bad, codec: NXFMV.codec, cur: NXFMV.cur && NXFMV.cur.src.split("/").pop(),
-  rs: NXFMV.cur && NXFMV.cur.readyState, seq: NXSQ.cur, ph: NXSQ.plan && NXSQ.plan.ph + ":" + NXSQ.plan.to, hist: NXSQ.hist.join(","), left: Math.round((NXSQ.len - (performance.now() - NXSQ.t0)) / 100) / 10, rate: NXFMV.cur && +NXFMV.cur.playbackRate.toFixed(3), sp: NXFM.sp && NXFM.sp.text, src: !!(NXFM.sp && NXFM.sp.src), vfail: NXFM.vfail || 0,
+  rs: NXFMV.cur && NXFMV.cur.readyState, seq: NXSQ.cur, ph: NXSQ.plan && NXSQ.plan.ph + ":" + NXSQ.plan.to, hist: NXSQ.hist.join(","), route: NXSQ.route.join(","), cuts: NXSQ.cuts || 0, brs: NXSQ.brs || 0, left: Math.round((NXSQ.len - (performance.now() - NXSQ.t0)) / 100) / 10, rate: NXFMV.cur && +NXFMV.cur.playbackRate.toFixed(3), sp: NXFM.sp && NXFM.sp.text, src: !!(NXFM.sp && NXFM.sp.src), vfail: NXFM.vfail || 0,
   ctx: we.ctx && we.ctx.state, run: xe.run, g: xe.g && +xe.g.gain.value.toFixed(3), st: NXR.st[NXR.i].n, an: !!NXFM.an, kick: NXFM.kick && +NXFM.kick.toFixed(2), title: document.title, hash: location.hash});
 function nxfmMenuBtn(m) {
   let b = m.querySelector(".nxrm-fm");

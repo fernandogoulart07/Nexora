@@ -5,12 +5,63 @@
   989,
   1080
  ],
+ "edges": {
+  "chill>sway": {
+   "a": 0,
+   "av1": "assets/fm/br/chill-sway.aad44901.av1.mp4",
+   "avc": "assets/fm/br/chill-sway.becec462.avc.mp4",
+   "b": 0,
+   "c": 2.36,
+   "k": "via",
+   "n": 28
+  },
+  "fists2>fists": {
+   "a": 0,
+   "b": 16,
+   "c": 0.0,
+   "k": "clip",
+   "n": 0
+  },
+  "fists>fists2": {
+   "a": 14,
+   "b": 0,
+   "c": 0.0,
+   "k": "clip",
+   "n": 0
+  },
+  "pump2>pump": {
+   "a": 0,
+   "b": 47,
+   "c": 0.0,
+   "k": "clip",
+   "n": 0
+  },
+  "pump>pump2": {
+   "a": 45,
+   "b": 0,
+   "c": 0.0,
+   "k": "clip",
+   "n": 0
+  },
+  "sway>chill": {
+   "a": 152,
+   "av1": "assets/fm/br/sway-chill.fef0c759.av1.mp4",
+   "avc": "assets/fm/br/sway-chill.ac3bfbd6.avc.mp4",
+   "b": 1,
+   "c": 2.36,
+   "k": "via",
+   "n": 28
+  }
+ },
  "loops": {
   "aku": {
    "av1": "assets/fm/aku.c99c9671.av1.mp4",
    "avc": "assets/fm/aku.400e0744.avc.mp4",
    "bpm": 125,
    "d": 1.933,
+   "desc": "dança tribal com a máscara (g03)",
+   "e": 5,
+   "g": "mascara",
    "n": 58
   },
   "chill": {
@@ -18,7 +69,10 @@
    "avc": "assets/fm/chill.03ae29d1.avc.mp4",
    "bpm": 76,
    "d": 3.567,
+   "desc": "quase parada, balançando a cabeça (g01)",
+   "e": 1,
    "free": 1,
+   "g": "base",
    "n": 107
   },
   "claps": {
@@ -26,13 +80,39 @@
    "avc": "assets/fm/claps.c22e50da.avc.mp4",
    "bpm": 120,
    "d": 4.0,
+   "desc": "palmas (g05)",
+   "e": 4,
+   "g": "base",
    "n": 120
+  },
+  "fists": {
+   "av1": "assets/fm/fists.3ca28d8e.av1.mp4",
+   "avc": "assets/fm/fists.0f3a5d15.avc.mp4",
+   "bpm": 109.09,
+   "d": 4.4,
+   "desc": "groove com as mãos na frente: punhos e estalos",
+   "e": 3,
+   "g": "base",
+   "n": 132
+  },
+  "fists2": {
+   "av1": "assets/fm/fists2.626b1d64.av1.mp4",
+   "avc": "assets/fm/fists2.cec99bc7.avc.mp4",
+   "bpm": 156.52,
+   "d": 4.6,
+   "desc": "groove com as mãos na frente (2ª metade)",
+   "e": 3,
+   "g": "base",
+   "n": 138
   },
   "groove": {
    "av1": "assets/fm/groove.b6c61051.av1.mp4",
    "avc": "assets/fm/groove.c4688526.avc.mp4",
    "bpm": 108,
    "d": 4.433,
+   "desc": "groove com os fones (g01)",
+   "e": 3,
+   "g": "base",
    "n": 133
   },
   "house": {
@@ -40,6 +120,9 @@
    "avc": "assets/fm/house.651d94e4.avc.mp4",
    "bpm": 104,
    "d": 4.6,
+   "desc": "dança house (g04)",
+   "e": 3,
+   "g": "base",
    "n": 138
   },
   "metal": {
@@ -47,8 +130,42 @@
    "avc": "assets/fm/metal.a7a70463.avc.mp4",
    "bpm": 140,
    "d": 1.7,
+   "desc": "headbang (g02)",
+   "e": 5,
+   "g": "metal",
    "n": 51
+  },
+  "pump": {
+   "av1": "assets/fm/pump.48427525.av1.mp4",
+   "avc": "assets/fm/pump.a482467c.avc.mp4",
+   "bpm": 127.43,
+   "d": 3.767,
+   "desc": "punho para cima e braço para o lado",
+   "e": 4,
+   "g": "base",
+   "n": 113
+  },
+  "pump2": {
+   "av1": "assets/fm/pump2.1dd104ce.av1.mp4",
+   "avc": "assets/fm/pump2.c62fd254.avc.mp4",
+   "bpm": 128.57,
+   "d": 3.733,
+   "desc": "punho para cima e braço para o lado (2ª metade)",
+   "e": 4,
+   "g": "base",
+   "n": 112
+  },
+  "sway": {
+   "av1": "assets/fm/sway.981024b4.av1.mp4",
+   "avc": "assets/fm/sway.d3cfde23.avc.mp4",
+   "bpm": 76,
+   "d": 5.1,
+   "desc": "de olhos fechados, balança a cabeça",
+   "e": 1,
+   "free": 1,
+   "g": "base",
+   "n": 153
   }
  },
- "poster": "assets/fm/mandy.1f2884fb.webp"
+ "poster": "assets/fm/mandy.5b319589.webp"
 }

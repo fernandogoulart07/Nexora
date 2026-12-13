@@ -1,0 +1,22 @@
+{
+ "sobre": "Catálogo das animações da Mandy na NEXORA FM (scripts/fm_dances.py). Cada loop: clipe da biblioteca e quadros [de, ate), emenda (quadros que fecham o loop), e = energia 1-5, g = grupo (base, oculos, mascara, metal: grupos não se misturam), free = sem BPM, olhos = fechados (só liga por via ou pela pose neutra). fonte site:ID = loop que já estava no site, reaproveitado como está.",
+ "ponte": {"quadros": 12, "custo_max": 9.0, "maos_max": 0.3, "silhueta_max": 0.03, "neutra_max": 60},
+ "neutra": {"base": {"clipe": "g06", "quadro": 0}},
+ "loops": {
+  "chill": {"fonte": "site:chill", "e": 1, "g": "base", "free": 1, "desc": "quase parada, balançando a cabeça (g01)"},
+  "groove": {"fonte": "site:groove", "e": 3, "g": "base", "desc": "groove com os fones (g01)"},
+  "house": {"fonte": "site:house", "e": 3, "g": "base", "desc": "dança house (g04)"},
+  "claps": {"fonte": "site:claps", "e": 4, "g": "base", "desc": "palmas (g05)"},
+  "metal": {"fonte": "site:metal", "e": 5, "g": "metal", "desc": "headbang (g02)"},
+  "aku": {"fonte": "site:aku", "e": 5, "g": "mascara", "desc": "dança tribal com a máscara (g03)"},
+  "sway": {"clipe": "g06", "de": 28, "ate": 181, "emenda": 14, "e": 1, "g": "base", "free": 1, "olhos": "fechados", "desc": "de olhos fechados, balança a cabeça"},
+  "pump": {"clipe": "g07", "de": 17, "ate": 130, "emenda": 10, "e": 4, "g": "base", "desc": "punho para cima e braço para o lado"},
+  "pump2": {"clipe": "g07", "de": 63, "ate": 175, "emenda": 10, "e": 4, "g": "base", "desc": "punho para cima e braço para o lado (2ª metade)"},
+  "fists": {"clipe": "g08", "de": 18, "ate": 150, "emenda": 10, "e": 3, "g": "base", "desc": "groove com as mãos na frente: punhos e estalos"},
+  "fists2": {"clipe": "g08", "de": 33, "ate": 171, "emenda": 10, "e": 3, "g": "base", "desc": "groove com as mãos na frente (2ª metade)"}
+ },
+ "vias": [
+  {"de": "chill", "para": "sway", "clipe": "g06", "trecho": [0, 28]},
+  {"de": "sway", "para": "chill", "clipe": "g06", "trecho": [28, 0]}
+ ]
+}

@@ -396,14 +396,16 @@ def build_pack():
         def item(p):
             t = p[li]; f = files.get(vk(t))
             return [t, f if f and os.path.exists(os.path.join(ROOT, f)) else '']
-        L[lang] = {'st': {k: {kind: item(p) for kind, p in LN.ST[k].items()} for k in LN.KEYS}}
+        # botões com várias falas (O QUE É?, VOCÊ GOSTA?, DANÇA!) vão como lista: [[texto, voz], ...]
+        L[lang] = {'st': {k: {kind: [item(x) for x in p] if isinstance(p, list) else item(p) for kind, p in LN.ST[k].items()} for k in LN.KEYS}}
         for g, arr in LN.GEN.items():
             L[lang][g] = [item(p) for p in arr]
         if qa_on:   # PERGUNTAR: respostas, texto das perguntas e grupos do painel
             L[lang]['qa'] = {q: [item(p) for p in e['a']] for q, e in LN.QA.items() if 'a' in e}
             L[lang]['qq'] = {q: e['q'][li] for q, e in LN.QA.items()}
             L[lang]['qg'] = [[g, lab[li], [q for q, e in LN.QA.items() if e['g'] == g]] for g, lab in LN.QA_GROUPS]
-    miss = [(lang, t[:40]) for lang in L for k in L[lang]['st'] for t, f in L[lang]['st'][k].values() if not f]
+    flat = lambda v: v if isinstance(v[0], list) else [v]
+    miss = [(lang, t[:40]) for lang in L for k in L[lang]['st'] for v in L[lang]['st'][k].values() for t, f in flat(v) if not f]
     miss += [(lang, t[:40]) for lang in L for arr in L[lang].get('qa', {}).values() for t, f in arr if not f]
     if miss:
         print(f'radio_fm: {len(miss)} falas sem gravação (rode scripts/mandy_tts.py en|pt): {miss[:3]}')

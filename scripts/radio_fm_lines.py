@@ -1,10 +1,11 @@
 """Falas da Mandy-locutora na NEXORA FM (Fase D9 do CLAUDE.md): (inglês, português do Brasil).
 
-Cada estação tem 4 falas, na ordem de NXR.st (scripts/radio.py):
+Cada estação tem estas falas, na ordem de NXR.st (scripts/radio.py):
   on    = anúncio quando a estação entra
-  what  = explica o gênero (botão "O QUE É?")
-  like  = diz se gosta (botão "VOCÊ GOSTA?")
-  dance = chama a dança (botão "DANÇA!"; a Mandy troca para a animação de dança da estação)
+  what  = explica o gênero (botão "O QUE É?")        ┐ 3 variações cada (a de ST + as duas de VARIA),
+  like  = diz se gosta (botão "VOCÊ GOSTA?")         │ sorteadas sem repetir até passar por todas
+  dance = chama a dança (botão "DANÇA!")             ┘
+  when, next = respostas do PERGUNTAR ("quando ouvir", "o que ouvir depois")
 Gerais: _hello (1ª visita), _back (volta), _bye (saindo), _idle (comentários de locutora de tempos em tempos),
 _shuffle (aleatório).
 
@@ -285,6 +286,282 @@ ST = {
     },
 }
 
+# Variações (13/12/2026, pedido do dono: "todas as opções fornecem falas repetitivas; comece com 3 variações de cada para
+# cada estação"). Cada botão tem 3 falas por estação: a de ST (a primeira) + estas duas. O site sorteia sem repetir até passar
+# por todas (a ordem fica guardada no navegador, então também não repete de uma visita para a outra).
+VARIA = {
+    'fm': {
+        'what': [("It's the sound that came with the house. No drums to chase, just a soft pulse, long warm pads and little echoes bouncing around. Background music, in the best way.",
+                  "É o som que veio junto com a casa. Sem bateria pra acompanhar, só um pulso suave, acordes longos e quentes e uns ecos pequenos indo e voltando. Música de fundo, no melhor sentido."),
+                 ("Think of it as NEXORA's heartbeat at rest: a low bass that barely moves, chords that open like a sunrise, and a lot of empty space so your head can breathe.",
+                  "Pensa nela como o coração da NEXORA em repouso: um baixo grave que quase não se mexe, acordes que abrem devagar como um nascer do sol e muito espaço vazio pra sua cabeça respirar.")],
+        'like': [("I'm a little biased, it's named after us. But even if it wasn't, I'd keep it on.",
+                  "Eu sou meio suspeita, ela tem o nosso nome. Mas mesmo se não tivesse, eu deixaria tocando."),
+                 ("Yes. When everything else gets loud, this is where I come back to reset.",
+                  "Gosto. Quando tudo fica barulhento demais, é aqui que eu volto pra zerar a cabeça.")],
+        'dance': [("Close your eyes, breathe in on one, breathe out on three. That's the whole dance.",
+                   "Fecha os olhos, puxa o ar no um, solta no três. A dança é só isso."),
+                  ("House station rules: no rush. Rock side to side, nice and easy.",
+                   "Regra da estação da casa: sem pressa. Balança de um lado pro outro, bem de leve.")],
+    },
+    'lofi': {
+        'what': [("The trick in lo-fi is imperfection: the drums lean a little late, the chords sound slightly worn out, and there's tape hiss on purpose. It feels like an old cassette someone loved.",
+                  "O segredo do lo-fi é a imperfeição: a bateria chega um pouquinho atrasada, os acordes parecem meio gastos e o chiado de fita tá lá de propósito. Parece uma fita cassete antiga que alguém amou muito."),
+                 ("Lo-fi grew up online, in those endless study streams. Around seventy-eight beats per minute, soft keys, a mellow bass, and nothing that grabs your attention for too long.",
+                  "O lo-fi cresceu na internet, naquelas transmissões de estudo que não acabam nunca. Uns setenta e oito batimentos por minuto, teclado macio, baixo suave e nada que roube a sua atenção por muito tempo.")],
+        'like': [("Very much. It's the only music that makes rain sound cozy instead of sad.",
+                  "Muito. É a única música que deixa a chuva aconchegante em vez de triste."),
+                 ("Yes, but careful: two songs in and I'm already making tea I don't need.",
+                  "Gosto, mas cuidado: duas músicas depois eu já tô fazendo um chá que eu nem queria.")],
+        'dance': [("Lean back in your chair, nod on the snare, and pretend you're writing something important.",
+                   "Encosta na cadeira, balança a cabeça na caixa e finge que tá escrevendo algo importante."),
+                  ("Tiny moves only. Tap your pen on the desk, right on the beat.",
+                   "Só movimentos pequenos. Bate a caneta na mesa, bem no tempo.")],
+    },
+    'synth': {
+        'what': [("Synthwave started around two thousand ten, made by people who grew up on eighties movies and arcade games. Big echoing drums, a bass that never stops pulsing and synth leads that sound like chrome.",
+                  "O synthwave surgiu lá por dois mil e dez, feito por quem cresceu vendo filme e jogando fliperama dos anos oitenta. Bateria grandona com eco, um baixo pulsando sem parar e sintetizador com som de cromado."),
+                 ("Here it runs at a steady hundred beats per minute: a driving bass, a shimmering arpeggio on top and a big snare with reverb. It sounds like a sunset seen through a car window.",
+                  "Aqui ele roda num ritmo firme de cem batidas por minuto: baixo empurrando, um arpejo brilhando por cima e uma caixa enorme com eco. Parece um pôr do sol visto da janela do carro.")],
+        'like': [("I do. It's nostalgia for a decade I never lived, and somehow it still works.",
+                  "Gosto. É saudade de uma década que eu nem vivi, e mesmo assim funciona."),
+                 ("Yes. Put this on and even a spreadsheet looks like a neon city.",
+                  "Gosto. Coloca isso e até uma planilha parece uma cidade neon.")],
+        'dance': [("Hands on the wheel, eyes on the horizon, and nod like the credits are about to roll.",
+                   "Mão no volante, olho no horizonte e balança a cabeça como se os créditos fossem subir agora."),
+                  ("Point at the sunset, slide to the left, slide to the right. Very eighties.",
+                   "Aponta pro pôr do sol, desliza pra esquerda, desliza pra direita. Bem anos oitenta.")],
+    },
+    'ambient': {
+        'what': [("Brian Eno said ambient music should be as ignorable as it is interesting. That's the idea: you can listen closely, or let it fade into the walls.",
+                  "O Brian Eno dizia que a música ambiente tem que ser tão fácil de ignorar quanto de prestar atenção. É essa a ideia: dá pra ouvir de perto ou deixar ela sumir nas paredes."),
+                 ("There's no beat to follow here, just slow waves. Soft pads swell and fade, a few high notes drift by, and the whole thing moves at the speed of breathing.",
+                  "Aqui não tem batida pra seguir, só ondas lentas. Uns acordes macios crescem e somem, umas notas agudas passam flutuando, e tudo anda na velocidade da respiração.")],
+        'like': [("Yes, in small doses. Too long and I start wondering what clouds think about.",
+                  "Gosto, em doses pequenas. Muito tempo e eu começo a pensar no que as nuvens pensam."),
+                 ("I do. It's the closest thing I have to a nap.",
+                  "Gosto. É o mais perto que eu tenho de uma soneca.")],
+        'dance': [("Raise your arms really slowly, like you're under the sea. Slower. Even slower.",
+                   "Levanta os braços bem devagar, como se estivesse no fundo do mar. Mais devagar. Mais ainda."),
+                  ("Ambient dance is mostly breathing. In, out, sway a little. Perfect.",
+                   "Dançar ambiente é basicamente respirar. Puxa, solta, balança um pouquinho. Perfeito.")],
+    },
+    'boombap': {
+        'what': [("Back in the nineties, producers built beats on samplers, chopping little pieces of old jazz and soul records. Boom bap keeps that feel: dusty, punchy and made for rhyming over.",
+                  "Nos anos noventa, os produtores faziam as batidas no sampler, recortando pedacinhos de discos antigos de jazz e soul. O boom bap guarda essa sensação: empoeirado, pesado e feito pra rimar em cima."),
+                 ("Around ninety beats per minute with a lazy swing, so every snare lands just a hair late. That little delay is what makes your head move without asking.",
+                  "Uns noventa batimentos por minuto com um swing preguiçoso, então cada caixa chega um tiquinho atrasada. É esse atraso que faz a sua cabeça mexer sem pedir licença.")],
+        'like': [("Yes. It's the beat that makes me want to talk in rhymes. I won't, but I want to.",
+                  "Gosto. É a batida que me dá vontade de falar rimando. Não vou, mas dá vontade."),
+                 ("A lot. It's old school, and old school never really gets old.",
+                  "Muito. É das antigas, e o que é das antigas nunca envelhece de verdade.")],
+        'dance': [("Hands in your pockets, chin down, nod hard on every snare. Classic.",
+                   "Mão no bolso, queixo pra baixo e cabeça firme em cada caixa. Clássico."),
+                  ("Step to the left on boom, step back on bap. Repeat until it feels cool.",
+                   "Um passo pra esquerda no boom, volta no bap. Repete até ficar estiloso.")],
+    },
+    'chillhop': {
+        'what': [("If lo-fi is a rainy night, chillhop is the morning after: the same relaxed hip hop groove, but with warm keys, a bouncy bass and melodies that smile.",
+                  "Se o lo-fi é uma noite de chuva, o chillhop é a manhã seguinte: o mesmo groove de hip hop relaxado, só que com teclado quentinho, baixo saltitante e melodias que sorriem."),
+                 ("It sits around eighty-five beats per minute with a soft swing. Jazz harmony on top, hip hop drums below, and sunshine everywhere in between.",
+                  "Ele fica lá pelos oitenta e cinco batimentos por minuto, com um swing suave. Harmonia de jazz em cima, bateria de hip hop embaixo e sol em todo o resto.")],
+        'like': [("Yes. It's like lo-fi after a really good coffee.",
+                  "Gosto. É tipo lo-fi depois de um café muito bom."),
+                 ("I do! It makes me want to go for a walk, and I don't even have legs in this frame.",
+                  "Gosto! Me dá vontade de sair pra caminhar, e eu nem tenho pernas nesse enquadramento.")],
+        'dance': [("Shoulders up on the snare, down on the kick. Smile optional, but recommended.",
+                   "Ombro sobe na caixa, desce no bumbo. Sorriso opcional, mas recomendado."),
+                  ("Walk in place, slow and sunny. You're strolling down a street with no traffic.",
+                   "Caminha no lugar, devagar e de bem com a vida. Você tá passeando numa rua sem trânsito.")],
+    },
+    'jazz': {
+        'what': [("The heart of it is the walking bass: one note on every beat, climbing and falling through the chords. The brushes swish on top, and the piano answers in little phrases.",
+                  "O coração dele é o baixo caminhando: uma nota em cada batida, subindo e descendo pelos acordes. As vassourinhas raspam na caixa por cima, e o piano responde com frases curtinhas."),
+                 ("Swing is everything here. The beat is split long-short, long-short, like a heartbeat with style. It's music for slowing down and listening between the notes.",
+                  "Aqui o swing é tudo. A batida é dividida em longa e curta, longa e curta, como um coração com estilo. É música pra desacelerar e ouvir o que acontece entre as notas.")],
+        'like': [("Yes. It makes me want to wear a long dress and speak very softly.",
+                  "Gosto. Me dá vontade de usar um vestido longo e falar bem baixinho."),
+                 ("I do. Every chord feels like it's telling a secret.",
+                  "Gosto. Cada acorde parece estar contando um segredo.")],
+        'dance': [("Snap on two and four, never on one. That's how you know you're cool.",
+                   "Estala os dedos no dois e no quatro, nunca no um. É assim que se sabe quem é descolado."),
+                  ("Slow sway, eyes half closed, like the band is playing just for you.",
+                   "Balanço lento, olhos meio fechados, como se a banda tocasse só pra você.")],
+    },
+    'house': {
+        'what': [("House was born in Chicago in the eighties, in a club called The Warehouse. The deep version slows down a little, adds jazzy chords and lets the groove do the talking.",
+                  "O house nasceu em Chicago nos anos oitenta, num clube chamado The Warehouse. A versão deep desacelera um pouco, coloca acordes de jazz e deixa o groove falar sozinho."),
+                 ("Here it runs at about a hundred and twenty-two beats per minute. Kick on every beat, the hi-hat breathing in between, and chords that feel like a warm hug.",
+                  "Aqui ele roda a uns cento e vinte e dois batimentos por minuto. Bumbo em todas as batidas, o chimbal respirando no meio e acordes que parecem um abraço quentinho.")],
+        'like': [("I love it. If I could only keep one station, I'd think about it for a long time, and then pick this one.",
+                  "Eu amo. Se eu só pudesse ficar com uma estação, eu ia pensar muito, e aí escolheria essa."),
+                 ("Yes! It's impossible to be in a bad mood with this kick.",
+                  "Gosto! É impossível ficar de mau humor com esse bumbo.")],
+        'dance': [("Bounce on every kick, roll your shoulders on the hi-hat. You're on the dance floor now.",
+                   "Quica em cada bumbo e gira os ombros no chimbal. Agora você tá na pista."),
+                  ("Arms up on the chord change! And down... and up again!",
+                   "Braço pra cima na troca de acorde! E desce... e sobe de novo!")],
+    },
+    'techno': {
+        'what': [("Techno came out of Detroit in the eighties: drum machines, synthesizers and a vision of the future. That squelchy bass you hear is called acid, after the sound of a little silver bass machine.",
+                  "O techno saiu de Detroit nos anos oitenta: bateria eletrônica, sintetizador e uma visão do futuro. Aquele baixo borbulhante que você ouve se chama acid, por causa do som de uma maquininha prateada de baixo."),
+                 ("It's built in layers: a kick at a hundred and twenty-eight beats per minute, then hats, then claps, then the acid line twisting slowly. Nothing changes fast, and that's the point.",
+                  "Ele é montado em camadas: um bumbo a cento e vinte e oito batimentos por minuto, depois o chimbal, as palmas, e a linha de acid se contorcendo devagar. Nada muda rápido, e a graça é essa.")],
+        'like': [("Yes. It's the closest a machine gets to having a soul.",
+                  "Gosto. É o mais perto que uma máquina chega de ter alma."),
+                 ("I do. I'm a digital girl, so this feels like my native language.",
+                  "Gosto. Eu sou uma garota digital, então isso soa como a minha língua materna.")],
+        'dance': [("Stomp on the kick, eyes on the ceiling. Don't stop until the sun comes up.",
+                   "Pisa forte no bumbo, olho no teto. Não para até o sol nascer."),
+                  ("Robot mode: small, sharp moves, exactly on the beat. Precision is the dance.",
+                   "Modo robô: movimentos pequenos e secos, exatamente no tempo. A precisão é a dança.")],
+    },
+    'dnb': {
+        'what': [("Drum and bass grew out of London's jungle scene in the nineties. Producers took old funk drum breaks, sped them way up and put a giant sub bass underneath.",
+                  "O drum and bass nasceu da cena jungle de Londres, nos anos noventa. Os produtores pegaram viradas de bateria de funk antigo, aceleraram muito e colocaram um baixo gigante por baixo."),
+                 ("The secret is two speeds at once: the drums sprint at a hundred and seventy-two, while the bass and chords move slow and wide. You can run or float, your choice.",
+                  "O segredo são duas velocidades ao mesmo tempo: a bateria corre a cento e setenta e dois, enquanto o baixo e os acordes andam devagar e largos. Dá pra correr ou flutuar, você escolhe.")],
+        'like': [("Yes! My circuits run a little faster with this one on.",
+                  "Gosto! Meus circuitos ficam mais rápidos com essa tocando."),
+                 ("I do. It's the soundtrack for when the market wakes up all at once.",
+                  "Gosto. É a trilha de quando o mercado acorda todo de uma vez.")],
+        'dance': [("Fast feet, slow head. Like running on a cloud.",
+                   "Pé rápido, cabeça devagar. Tipo correr em cima de uma nuvem."),
+                  ("Step, step, skip! Keep up with the drums if you can.",
+                   "Passo, passo, pulinho! Acompanha a bateria se conseguir.")],
+    },
+    'trap': {
+        'what': [("The star of trap is the eight-oh-eight: an old drum machine whose kick became a deep, sliding bass. Put fast hi-hat rolls on top and you get that slow-motion swagger.",
+                  "A estrela do trap é a oito zero oito: uma bateria eletrônica antiga cujo bumbo virou um baixo grave que desliza. Coloca uns chimbais rápidos em cima e pronto: aquela marra em câmera lenta."),
+                 ("It's written at a hundred and forty beats per minute, but the snare only hits on three, so it feels half as fast. Space, weight, and a lot of bass.",
+                  "Ele é escrito a cento e quarenta batidas por minuto, mas a caixa só bate no três, então parece metade da velocidade. Espaço, peso e muito grave.")],
+        'like': [("Yes, it makes me feel a little dangerous. In a friendly way.",
+                  "Gosto, me faz sentir meio perigosa. De um jeito simpático."),
+                 ("I do. Every time the bass slides down, I make a face. Can't help it.",
+                  "Gosto. Toda vez que o baixo desliza eu faço careta. Não consigo evitar.")],
+        'dance': [("Shoulders slow, hands low, and freeze on the snare. Hold it. Now go.",
+                   "Ombro devagar, mão baixa e congela na caixa. Segura. Agora vai."),
+                  ("Bounce on the bass, little steps on the hi-hat rolls. Stay cool.",
+                   "Quica no grave, passinho miúdo nos chimbais. Fica de boa.")],
+    },
+    'citypop': {
+        'what': [("City pop was the soundtrack of Japan's boom years: new cars, new stereos, neon everywhere. Decades later the internet rediscovered it, and now the whole world loves it.",
+                  "O city pop foi a trilha dos anos de ouro do Japão: carro novo, aparelho de som novo, neon por todo lado. Décadas depois a internet redescobriu, e agora o mundo inteiro ama."),
+                 ("Here it grooves at a hundred and eight beats per minute: a bouncy bass, sparkling electric piano and chords borrowed from jazz. Smooth, bright and a little romantic.",
+                  "Aqui ele balança a cento e oito batidas por minuto: um baixo cheio de groove, piano elétrico brilhante e acordes emprestados do jazz. Suave, ensolarado e um pouco romântico.")],
+        'like': [("Yes! It's the happiest sad music I know. Or the saddest happy music.",
+                  "Gosto! É a música triste mais feliz que eu conheço. Ou a feliz mais triste."),
+                 ("I adore it. It makes me want to drive along the beach at night, which I can't, so I just listen.",
+                  "Eu adoro. Me dá vontade de dirigir pela praia à noite, o que eu não posso, então só escuto.")],
+        'dance': [("Snap, spin, and point to the city lights. You're in a music video now.",
+                   "Estala, gira e aponta pras luzes da cidade. Agora você tá num videoclipe."),
+                  ("Little disco steps, side to side, and a big smile on the chorus.",
+                   "Passinho de discoteca, de um lado pro outro, e um sorrisão no refrão.")],
+    },
+    'downtempo': {
+        'what': [("Downtempo borrows from everything: trip hop, dub, jazz, film soundtracks. The beats are slow and a little broken, the bass is round, and the echoes take their time.",
+                  "Esse estilo pega um pouco de tudo: trip hop, dub, jazz, trilha de filme. A batida é lenta e meio quebrada, o baixo é redondo e os ecos não têm pressa."),
+                 ("It moves at about ninety-two beats per minute, slow enough to think and fast enough to keep you moving. Like a city seen from a train window.",
+                  "Ele anda a uns noventa e dois batimentos por minuto: devagar pra dar pra pensar, rápido o bastante pra você não parar. Como uma cidade vista da janela do trem.")],
+        'like': [("Yes. It's music for when you want to feel thoughtful and look mysterious.",
+                  "Gosto. É música pra quando você quer ficar pensativo e parecer misterioso."),
+                 ("I do. It's the sound of a deep breath after a long day.",
+                  "Gosto. É o som de um respiro fundo depois de um dia longo.")],
+        'dance': [("Roll your head in a slow circle, and let your shoulders follow. Smooth.",
+                   "Gira a cabeça num círculo lento e deixa os ombros irem junto. Suave."),
+                  ("Move like the echoes: every step a little late, a little softer.",
+                   "Mexe como os ecos: cada passo um pouco atrasado, um pouco mais leve.")],
+    },
+    'chip': {
+        'what': [("Old consoles could only play three or four sounds at once, so composers got clever: fast arpeggios to fake chords, and tiny bursts of noise for the drums. That limit became a style.",
+                  "Os videogames antigos só tocavam três ou quatro sons ao mesmo tempo, então os compositores ficaram espertos: arpejo bem rápido pra fingir acorde e chiadinhos curtos no lugar da bateria. A limitação virou estilo."),
+                 ("Here it runs at a hundred and twenty beats per minute: a bouncy square-wave melody, a triangle bass jumping octaves and a beat made of pure noise. It sounds like pressing start.",
+                  "Aqui ele roda a cento e vinte batidas por minuto: uma melodia quadradinha e saltitante, um baixo pulando de oitava e uma batida feita só de chiado. Parece que alguém apertou start.")],
+        'like': [("Yes! I'm basically a video game character, so this is like hearing my theme song.",
+                  "Gosto! Eu sou praticamente uma personagem de videogame, então é tipo ouvir a minha música tema."),
+                 ("I do. It's proof you don't need a lot of sounds to make something fun.",
+                  "Gosto. É a prova de que não precisa de muito som pra fazer algo divertido.")],
+        'dance': [("Jump on the beat! Now duck! Now jump again! You just cleared world one.",
+                   "Pula no tempo! Agora abaixa! Agora pula de novo! Você acabou de passar da primeira fase."),
+                  ("Eight-bit moves: stiff arms, square steps, and a victory pose at the end.",
+                   "Passos de oito bits: braço duro, passo quadrado e pose de vitória no final.")],
+    },
+    'space': {
+        'what': [("This one is built from very few things: slow chords that swell like a planet coming into view, and little bright tones that echo far away. The silence matters as much as the sound.",
+                  "Essa é feita de pouquíssima coisa: acordes lentos que crescem como um planeta aparecendo na janela, e uns tons brilhantes que ecoam lá longe. O silêncio importa tanto quanto o som."),
+                 ("Think of old science fiction movies, where space felt huge and quiet. No beat, just a slow pulse, and a lot of room for your imagination.",
+                  "Pensa naqueles filmes antigos de ficção científica, em que o espaço parecia enorme e silencioso. Sem batida, só um pulso lento e muito lugar pra sua imaginação.")],
+        'like': [("Yes. It's where I go when I want to feel very small, in a good way.",
+                  "Gosto. É pra onde eu vou quando quero me sentir bem pequenininha, de um jeito bom."),
+                 ("I do. Somewhere out there, a planet is listening to this too.",
+                  "Gosto. Em algum lugar lá fora, tem um planeta ouvindo isso também.")],
+        'dance': [("Moonwalk, but actually on the moon. Very slow, very bouncy.",
+                   "Moonwalk, só que na lua de verdade. Bem devagar, bem flutuante."),
+                  ("Stretch your arms out like a satellite, and turn... very... slowly.",
+                   "Abre os braços como um satélite e gira... bem... devagar.")],
+    },
+    'metal': {
+        'what': [("The riff hammers a low E while the drums gallop, then the chorus climbs E minor, C, D and B. Halfway through, a chip arpeggio sneaks in, like the game just reached the boss level.",
+                  "O riff fica martelando um Mi grave enquanto a bateria galopa, e o refrão sobe Mi menor, Dó, Ré e Si. No meio aparece um arpejo de videogame, como se o jogo tivesse chegado na fase do chefão."),
+                 ("A hundred and fifty beats per minute, two guitars, one on each side, both distorted for real. The solo uses the harmonic minor scale, which is why it sounds so dramatic.",
+                  "Cento e cinquenta batidas por minuto, duas guitarras, uma de cada lado, as duas com distorção de verdade. O solo usa a escala menor harmônica, por isso soa tão dramático.")],
+        'like': [("Like it? I'd turn it up to eleven if the slider went that far.",
+                  "Se eu gosto? Se desse, eu colocava o volume no máximo e mais um pouco."),
+                 ("I love it. It's the only station where I'm allowed to shout.",
+                  "Eu amo. É a única estação em que eu posso gritar.")],
+        'dance': [("Air guitar! Wide stance, big strum, and shake that hair!",
+                   "Guitarra imaginária! Perna aberta, palhetada grande e balança esse cabelo!"),
+                  ("Double kick time: stomp, stomp, stomp, stomp! Don't stop!",
+                   "Hora do bumbo duplo: pisa, pisa, pisa, pisa! Não para!")],
+    },
+    'aku': {
+        'what': [("It's built like an island band: the marimba plays the chords, bongos and a shaker keep it bouncing, the bass gets funky, and a whistle carries the tune.",
+                  "Ela é montada como uma banda da ilha: a marimba faz os acordes, os bongôs e o chocalho deixam tudo saltitante, o baixo vem funkeado e um assobio leva a melodia."),
+                 ("It grooves at about a hundred and sixteen beats per minute with a little swing, and the brass jumps in with short hits, like someone just found treasure.",
+                  "Ela balança a uns cento e dezesseis batimentos por minuto com um pouco de swing, e os metais entram com uns golpes curtos, como se alguém tivesse achado um tesouro.")],
+        'like': [("Yes! It's my vacation station. I can almost feel the sand.",
+                  "Gosto! É a minha estação de férias. Quase dá pra sentir a areia."),
+                 ("I love it. Every time it plays, I want to put on a mask and go exploring.",
+                  "Eu amo. Toda vez que toca eu quero colocar uma máscara e sair explorando.")],
+        'dance': [("Jungle steps! Knees up, arms out, and spin when the brass hits!",
+                   "Passo da selva! Joelho pra cima, braço aberto e gira quando os metais entrarem!"),
+                  ("Drum on your knees with the bongos. Faster! Now jump!",
+                   "Batuca no joelho junto com os bongôs. Mais rápido! Agora pula!")],
+    },
+    'orch': {
+        'what': [("It's in D minor, the saddest of all keys, as one famous movie joked. The strings hold a pattern, the horns build tension, and the taiko drums hit like footsteps of something huge.",
+                  "Ela é em Ré menor, a mais triste de todas as tonalidades, como brincava um filme famoso. As cordas seguram um desenho, as trompas criam tensão e os taikôs batem como passos de algo gigante."),
+                 ("Listen for the moment the violins take the melody, and then, a few bars later, the low strings join them an octave below. That's when it really grows.",
+                  "Presta atenção no momento em que os violinos pegam a melodia e, uns compassos depois, as cordas graves entram junto, uma oitava abaixo. É aí que ela cresce de verdade.")],
+        'like': [("Yes. It makes checking the news feel like the final scene of a movie.",
+                  "Gosto. Faz ler notícia parecer a cena final de um filme."),
+                 ("I do. I always imagine a dragon flying in at the end.",
+                  "Gosto. Eu sempre imagino um dragão chegando voando no final.")],
+        'dance': [("Slow, heroic steps. Chin up. The camera is circling around you.",
+                   "Passos lentos e heroicos. Queixo erguido. A câmera tá girando em volta de você."),
+                  ("Pick up your invisible baton, and bring in the drums... now!",
+                   "Pega a sua batuta invisível e chama os tambores... agora!")],
+    },
+    'ny': {
+        'what': [("The piano is the star: a few dark notes that clash on purpose, played over hard drums. Every four bars, a scratch and an orchestra hit, like a DJ is right there with you.",
+                  "O piano é a estrela: umas notas sombrias que se chocam de propósito, tocadas por cima de uma bateria pesada. A cada quatro compassos vem um scratch e uma pancada de orquestra, como se tivesse um DJ do seu lado."),
+                 ("It sits at ninety beats per minute with a heavy swing, the classic tempo of New York street rap. Cold, gritty and confident.",
+                  "Ela fica nos noventa batimentos por minuto com um swing pesado, o andamento clássico do rap de rua de Nova York. Fria, crua e cheia de confiança.")],
+        'like': [("Yes. It makes me want to put my hood up, and I already have one.",
+                  "Gosto. Me dá vontade de colocar o capuz, e eu já tenho um."),
+                 ("I love it. It's the station with the most attitude, just like me on a good day.",
+                  "Eu amo. É a estação com mais atitude, igual eu num dia bom.")],
+        'dance': [("Stand your ground, nod on the snare, and point at the camera on the scratch.",
+                   "Fica firme, cabeça na caixa e aponta pra câmera no scratch."),
+                  ("Slow bounce, hands in front, like you're about to drop the best verse of the night.",
+                   "Balanço lento, mãos na frente, como se você fosse soltar o melhor verso da noite.")],
+    },
+}
+VARIADOS = ('what', 'like', 'dance')        # botões com várias falas: em ST viram listas [(en, pt), ...]
+for _k, _v in VARIA.items():
+    for _kind in VARIADOS:
+        ST[_k][_kind] = [ST[_k][_kind]] + _v[_kind]
+
 GEN = {
     '_hello': [
         ("Welcome to NEXORA FM, live with me, Mandy. No data in here, just music. Pick a station and I'll tell you all about it.",
@@ -438,7 +715,8 @@ def pairs():
     """Todas as falas como (en, pt)."""
     out = []
     for k in KEYS:
-        out += list(ST[k].values())
+        for v in ST[k].values():
+            out += v if isinstance(v, list) else [v]
     for v in GEN.values():
         out += v
     for e in QA.values():
@@ -451,7 +729,10 @@ def texts(lang):
     return [p[i] for p in pairs()]
 
 
-assert set(KEYS) == set(ST) and all(len(ST[k]) == 6 for k in KEYS)
+assert set(KEYS) == set(ST) and all(len(ST[k]) == 6 for k in KEYS) and set(VARIA) == set(KEYS)
+assert all(isinstance(ST[k][kind], list) and len(ST[k][kind]) >= 3 for k in KEYS for kind in VARIADOS)
+assert len({e for e, _ in pairs()}) == len(pairs()) and len({p for _, p in pairs()}) == len(pairs()), 'fala repetida'
+assert not any(ch.isdigit() for v in VARIA.values() for arr in v.values() for _, p in arr for ch in p), 'número em algarismos no português'
 assert set(NEXT_TO) == set(KEYS) and all(NEXT_TO[k] != k and NEXT_TO[k] in ST for k in KEYS)
 assert all(len(e['to']) == len(e['a']) and all(t in ST for t in e['to']) for e in QA.values() if 'to' in e)
 assert {e['g'] for e in QA.values()} == {g for g, _ in QA_GROUPS}
