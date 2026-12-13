@@ -4,7 +4,7 @@
 > Este arquivo é o `CLAUDE.md` do repositório e é lido automaticamente no início de cada sessão.
 > Ele está no `.vercelignore` e não fica público no site.
 > O dono do projeto fala português: responda sempre em português.
-> Última atualização: 12/12/2026 (ao ser ligada, a Mandy diz "clique em mim para ser direcionado ao terminal"; NEXORA FM com PERGUNTAR; na página a Mandy dança a cada troca, dentro do quadro, e comenta só de vez em quando; voz em português tratada (ritmo, pausas, volume); publicados no main o fundo PALCO, a animação Portal do idioma, a faixa com o X e a Pons + ROADMAP, que tinham ficado no branch `mandy-video`, e as logos do Altcoinist e do BasedBot; duas contas da Cloudflare publicando)
+> Última atualização: 13/12/2026 (como falar do FOMO: é o app onde a Mandy solta os sinais; textos levam a clicar no link). Antes, 12/12/2026 (ao ser ligada, a Mandy diz "clique em mim para ser direcionado ao terminal"; NEXORA FM com PERGUNTAR; na página a Mandy dança a cada troca, dentro do quadro, e comenta só de vez em quando; voz em português tratada (ritmo, pausas, volume); publicados no main o fundo PALCO, a animação Portal do idioma, a faixa com o X e a Pons + ROADMAP, que tinham ficado no branch `mandy-video`, e as logos do Altcoinist e do BasedBot; duas contas da Cloudflare publicando)
 >
 > **DECISÃO DO DONO (01/12/2026): BNB Chain está FORA do projeto.** Não usar BNB/BSC em nada: sem wallets, tokens, cabalas, RPCs ou análises da BNB.
 > **Foco (decisão do dono em 08/12/2026): a NEXORA é multirrede: Robinhood Chain em primeiro, depois Base e Elysium.** A Elysium não é a única rede: o filme de 58 s e o snapshot atual são só o caso da Elysium. Ethereum depois; Solana fica para depois.
@@ -292,6 +292,12 @@ Mandy, onde eu vou criar um perfil para ela e soltar sinais de tokens lá".
   - O FOMO (app da FOMO Labs) **não tem API pública nem incorporação**: o cartão leva para o perfil e mostra os sinais da NEXORA.
   - **Quando o perfil existir:** pôr `FOMO_URL` (ex.: `https://fomo.family/r/USUARIO`) e `FOMO_HANDLE` em `scripts/fomo.py` e
     rodar o build. Sem link, o botão aparece desativado ("PROFILE COMING SOON") e a Mandy diz que a página chega em breve.
+  - **Como falar do FOMO (13/12/2026, o dono corrigiu):** o FOMO é o **aplicativo onde a Mandy vai soltar os sinais** para a
+    comunidade acompanhar. Em legendas, posts, vídeos e textos, o recado é: **"os sinais da Mandy saem no FOMO; clique no
+    link e siga para acompanhar"**. O objetivo é **levar a pessoa a clicar no link**. Não tratar o FOMO como coisa do futuro
+    ("coming soon", "em breve", "um dia"): é o canal dos sinais. Sem o link do perfil ainda, deixar o lugar marcado
+    (`[LINK DO FOMO]`) e pedir o link ao dono; nunca inventar link nem @. Resultados simulados continuam marcados como
+    simulados.
 - **Mandy:** "fomo", "seus sinais", "onde você posta", "te seguir"… → fala do FOMO + botão "MANDY ON FOMO ›". "Como comprar",
   "onde compro", "altcoinist", "basedbot"… → explica o TRADE (com um token aberto na página, mostra os botões dele). Essa
   resposta vem **antes** da trava de conselho financeiro; com `$TOKEN` ou `0x` na pergunta a trava continua valendo.
