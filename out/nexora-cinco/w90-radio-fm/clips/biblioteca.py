@@ -133,6 +133,24 @@ def find_loops(F, fps, lmin, lmax, m, want):
     return pick, mv, D
 
 
+def beats(F, s, e, fps):
+    """BPM natural do loop [s, e): o loop tem um número inteiro de batidas b; escolhe o b cuja batida (L/b) mais se repete no
+    movimento (autocorrelação da quantidade de movimento quadro a quadro). Batida entre 0,33 e 0,9 s (67–180 BPM)."""
+    m = np.sqrt(((F[s + 1:e] - F[s:e - 1]) ** 2).mean(-1)); m = m - m.mean(); L = (e - s) / fps
+    mm = np.concatenate([m, m])                                           # o loop se repete: correlação circular
+    ac = lambda lag: float(np.dot(m, mm[lag:lag + len(m)]) / max(np.dot(m, m), 1e-9))
+    best = None
+    for b in range(1, 33):
+        per = L / b
+        if not .33 <= per <= .9: continue
+        lag = per * fps; sc = (ac(int(np.floor(lag))) * (1 - lag % 1) + ac(int(np.ceil(lag))) * (lag % 1))
+        sc += .15 * (b % 2 == 0) + .1 * (b % 4 == 0)                       # frases de 2 e 4 tempos são mais comuns
+        sc -= .4 * abs(np.log2(60 / per / 115))                             # dança de rádio: perto de 90–140 BPM
+        if best is None or sc > best[0]: best = (sc, b)
+    if not best: return None
+    return {'batidas': best[1], 'bpm': round(60 * best[1] / L, 2), 'confianca': round(float(best[0]), 2)}
+
+
 # ---------- vídeo ----------
 def stacked(f):
     a = np.clip(f[..., 3:4], 0, 255)
@@ -214,9 +232,11 @@ def main():
         seg = close_loop(fr, s, e, A.emenda)
         enc(seg, os.path.join(BIB, A.id, f'loop_{k + 1}.mp4'), 20)
         segs.append(seg)
+        bt = beats(F, s, e, FPS) if A.tipo == 'danca' else None
         loops.append({'n': k + 1, 'de': s, 'ate': e, 'quadros': e - s, 'seg': round((e - s) / FPS, 3), 'emenda': A.emenda,
-                      'custo_emenda': round(float(c), 2)})
-        print(f'loop {k + 1}: quadros {s}–{e} ({(e - s) / FPS:.2f} s) · emenda {c:.2f}× o movimento de 1 quadro', flush=True)
+                      'custo_emenda': round(float(c), 2), 'ritmo': bt or 'livre'})
+        print(f'loop {k + 1}: quadros {s}–{e} ({(e - s) / FPS:.2f} s) · emenda {c:.2f}× o movimento de 1 quadro'
+              + (f" · {bt['batidas']} batidas, {bt['bpm']} BPM (confiança {bt['confianca']})" if bt else ' · velocidade livre'), flush=True)
     neutral = [round(float(x / mv), 2) for x in D[0]]          # distância de cada quadro até a pose do 1º quadro
     enc(fr, os.path.join(BIB, A.id, 'clipe.mp4'), 14)
     ent = None

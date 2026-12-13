@@ -131,6 +131,27 @@
    "master_fps": 240,
    "ritmo": "g06_ritmo.json",
    "_": "13/12/2026: de olhos fechados, balança a cabeça para um lado e para o outro e volta a olhar para a câmera (6 s, calma)"
+  },
+  "g07": {
+   "video": "g07_danca_braco_original.mp4",
+   "altura0": 1075,
+   "ref": [
+    390.5,
+    43
+   ],
+   "master_fps": 240,
+   "ritmo": "g07_ritmo.json",
+   "_": "13/12/2026: dança animada, punho para cima e braço para o lado, alternando (6 s). Mesma câmera das outras: pernas em x≈387, altura ≈1075"
+  },
+  "g08": {
+   "video": "g08_danca_punhos_original.mp4",
+   "altura0": 1075,
+   "ref": [
+    390.5,
+    43
+   ],
+   "master_fps": 240,
+   "_": "13/12/2026: groove com as mãos na frente do corpo, punhos e estalos pequenos (6 s). Quase sem tranco (ritmo.py: pesos 0,97–1,02), sem correção"
   }
  },
  "estacoes": [],
