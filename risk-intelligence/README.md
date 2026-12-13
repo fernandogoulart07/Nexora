@@ -1,5 +1,7 @@
 # NEXORA Risk Intelligence
 
+**Metodologia obrigatória a partir de 13/12/2026:** [METHODOLOGY_V3.md](METHODOLOGY_V3.md). Ler antes de qualquer pesquisa ou atualização. A regra já vale para agentes; a integração automática ainda depende de implementação e testes.
+
 Versão inicial 0.1.0 — política obrigatória para novas pesquisas, módulo experimental ainda não ligado ao Bubble Map nem à API. Qualidade acima de quantidade: zero tokens é um resultado válido. Não existe market cap mínimo eliminatório: US$ 10K recém-lançado pode ser elegível; US$ 10K após colapso não.
 
 ## Arquivos
