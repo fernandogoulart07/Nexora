@@ -43,6 +43,52 @@
    "k": "clip",
    "n": 0
   },
+  "robot2>robot": {
+   "a": 0,
+   "b": 24,
+   "c": 0.0,
+   "k": "clip",
+   "n": 0
+  },
+  "robot2>robot3": {
+   "a": 24,
+   "b": 0,
+   "c": 0.0,
+   "k": "clip",
+   "n": 0
+  },
+  "robot3>robot": {
+   "a": 52,
+   "av1": "assets/fm/br/robot3-robot.a0293e6e.av1.mp4",
+   "avc": "assets/fm/br/robot3-robot.b540e8e2.avc.mp4",
+   "b": 54,
+   "c": 0.34,
+   "k": "dir",
+   "n": 12
+  },
+  "robot3>robot2": {
+   "a": 0,
+   "b": 26,
+   "c": 0.0,
+   "k": "clip",
+   "n": 0
+  },
+  "robot>robot2": {
+   "a": 22,
+   "b": 0,
+   "c": 0.0,
+   "k": "clip",
+   "n": 0
+  },
+  "robot>robot3": {
+   "a": 44,
+   "av1": "assets/fm/br/robot-robot3.d9e0a756.av1.mp4",
+   "avc": "assets/fm/br/robot-robot3.a028ccee.avc.mp4",
+   "b": 0,
+   "c": 0.0,
+   "k": "clip",
+   "n": 3
+  },
   "sway>chill": {
    "a": 152,
    "av1": "assets/fm/br/sway-chill.fef0c759.av1.mp4",
@@ -98,7 +144,7 @@
   "fists2": {
    "av1": "assets/fm/fists2.626b1d64.av1.mp4",
    "avc": "assets/fm/fists2.cec99bc7.avc.mp4",
-   "bpm": 156.52,
+   "bpm": 104.35,
    "d": 4.6,
    "desc": "groove com as mãos na frente (2ª metade)",
    "e": 3,
@@ -135,6 +181,16 @@
    "g": "metal",
    "n": 51
   },
+  "party": {
+   "av1": "assets/fm/party.bd4a4e44.av1.mp4",
+   "avc": "assets/fm/party.73260eed.avc.mp4",
+   "bpm": 118.03,
+   "d": 4.067,
+   "desc": "festa: mãos no alto estalando os dedos, de olhos fechados",
+   "e": 5,
+   "g": "base",
+   "n": 122
+  },
   "pump": {
    "av1": "assets/fm/pump.48427525.av1.mp4",
    "avc": "assets/fm/pump.a482467c.avc.mp4",
@@ -154,6 +210,47 @@
    "e": 4,
    "g": "base",
    "n": 112
+  },
+  "robot": {
+   "av1": "assets/fm/robot.81c4b009.av1.mp4",
+   "avc": "assets/fm/robot.4eeeeb5d.avc.mp4",
+   "bpm": 130.91,
+   "d": 1.833,
+   "desc": "de óculos, dança de robô",
+   "e": 3,
+   "g": "oculos",
+   "n": 55
+  },
+  "robot2": {
+   "av1": "assets/fm/robot2.9adc744e.av1.mp4",
+   "avc": "assets/fm/robot2.b2c02dc4.avc.mp4",
+   "bpm": 126.32,
+   "d": 1.9,
+   "desc": "de óculos, dança de robô (meio)",
+   "e": 3,
+   "g": "oculos",
+   "n": 57
+  },
+  "robot3": {
+   "av1": "assets/fm/robot3.4458b205.av1.mp4",
+   "avc": "assets/fm/robot3.3dfd0e9e.avc.mp4",
+   "bpm": 122.03,
+   "d": 1.967,
+   "desc": "de óculos, dança de robô (fim)",
+   "e": 3,
+   "g": "oculos",
+   "n": 59
+  },
+  "shades": {
+   "av1": "assets/fm/shades.b46439a5.av1.mp4",
+   "avc": "assets/fm/shades.a88df77b.avc.mp4",
+   "bpm": 76,
+   "d": 5.667,
+   "desc": "de óculos escuros, ajusta os óculos (vai e volta; sem os quadros 100-136, em que ela mostra os olhos)",
+   "e": 2,
+   "free": 1,
+   "g": "oculos",
+   "n": 170
   },
   "sway": {
    "av1": "assets/fm/sway.981024b4.av1.mp4",
