@@ -306,6 +306,10 @@ Mandy, onde eu vou criar um perfil para ela e soltar sinais de tokens lá".
   FOMO (sem `FOMO_URL`, o fim diz "COMING SOON"); o convite é comparar sinais e acompanhar acertos e erros, não copiar ordens.
 - Passo a passo e scripts em `out/nexora-fomo-x/README.md` e `tools/`. Quando o perfil do FOMO existir, refazer só a
   cartela final (e o cartão do site) com o link.
+- **2º vídeo (13/12/2026, pedido do dono: "ela pega o telefone e mostra a página do FOMO original"):**
+  `out/nexora-fomo-celular/NEXORA-Mandy-FOMO-celular-19s.mp4` (+ `.srt`): a Mandy (loop `point`) apontando para um celular com
+  a página **real** fomo.family (gravada quadro a quadro) e depois o cartão real "MANDY ON FOMO" da NEXORA. Prova social só a do
+  próprio FOMO ("4,000,000+ users"). Sem perfil, seguidor ou trade inventado ("soon" / "COMING SOON"). Passo a passo no README da pasta.
 
 ### Fase D5: rádio (feito em 01/12/2026; menu e favoritas em 03/12/2026)
 - [x] Widget "‹ RADIO · ESTAÇÃO ›" na barra de cima (no celular vira uma faixa abaixo do menu). Estações geradas ao vivo pelo navegador, sem arquivos e sem direitos autorais. Código: `scripts/radio.py`.
