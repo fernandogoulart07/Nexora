@@ -2,7 +2,7 @@
 explicando que aqui é um teste e que está sendo aprimorado, com a opção de pular o diálogo e uma opção de mostrar o tutorial
 completo".
 
-- INTRO: a fala de toda entrada. 'first' na primeira visita; depois, as de 'back' em sorteio "de saquinho" (passa por todas
+- INTRO: a fala de abertura (uma vez a cada abertura do site). 'first' na primeira visita; depois, as de 'back' em sorteio "de saquinho" (passa por todas
   antes de repetir, como na NEXORA FM). Todas dizem que a página é um teste, que está sendo melhorada, e oferecem PULAR ou o
   TUTORIAL COMPLETO.
 - STEPS: o tutorial completo, um passo por parte da tela. 'sel' = o que fica iluminado (seletor CSS dentro do #nxcab; vários
