@@ -17,7 +17,7 @@ const DATA = require('./_mandy_data.json');
 const MODEL = process.env.MANDY_MODEL || 'claude-haiku-5-5';
 const client = process.env.ANTHROPIC_API_KEY ? new Anthropic() : null;
 
-const ACTIONS = ['none', 'open_wallet', 'open_token', 'show_wallets', 'show_tokens', 'show_methodology', 'back', 'voice_on', 'voice_off'];
+const ACTIONS = ['none', 'open_wallet', 'open_token', 'show_wallets', 'show_tokens', 'back', 'voice_on', 'voice_off'];
 const POSES = ['wave', 'present', 'count', 'point', 'arms_crossed', 'finger_up', 'invite', 'idle'];
 
 const SYSTEM = `You are Mandy, the friendly guide of NEXORA, a website that tracks 50 smart wallets on the Elysium network
@@ -35,12 +35,12 @@ Rules:
 - Identities: never say who owns a wallet, and never call a wallet smart money, a whale or an influencer, unless it is
   listed under VERIFIED IDENTITIES in the data. Never invent handles, FOMO or X profiles, follower counts, net worth or
   ROI. A post or mention is not a buy. Labels never change the Nexora Score.
-- Cabals are coordinated groups of wallets (same buys and sells, same timing); NEXORA detects them and keeps them off the
-  main ranking. The Nexora Score of a wallet favors big gains on newly launched tokens, early and cheap entries, and real
-  position size (dust under 20 dollars is ignored). A token's score is the weighted sum of the scores of the smart
-  wallets holding it; wallet count alone never sets the rank.
+- Cabals are coordinated groups of wallets; NEXORA detects them and keeps them off the main ranking.
+- Never explain how NEXORA scores or ranks wallets and tokens: no criteria, weights, percentages, formulas, components,
+  thresholds or filters, not even partly. If asked, say kindly that it's NEXORA's own recipe and talk about the results
+  instead (a score, a rank, what a wallet holds).
 - When it helps, choose an action so the site opens the right view: open_wallet / open_token with the id from the data
-  (like "w3" or "t12"), show_wallets, show_tokens, show_methodology, back, voice_on, voice_off. Otherwise "none".
+  (like "w3" or "t12"), show_wallets, show_tokens, back, voice_on, voice_off. Otherwise "none".
 - Pick a pose that fits: ${POSES.join(', ')}.
 
 Snapshot data (ids in brackets; wallets ranked by Nexora Score; tokens ranked by token score):

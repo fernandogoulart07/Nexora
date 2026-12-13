@@ -4,7 +4,7 @@
 > Este arquivo é o `CLAUDE.md` do repositório e é lido automaticamente no início de cada sessão.
 > Ele está no `.vercelignore` e não fica público no site.
 > O dono do projeto fala português: responda sempre em português.
-> Última atualização: 13/12/2026 (NEXORA CABALS: o aviso da Mandy aparece só uma vez a cada abertura do site, não mais a cada entrada na página; cartão MANDY NO FOMO refeito: a Mandy fala na bolinha, com voz, uma fala diferente a cada abertura (5 falas), botão grande com a logo do FOMO, sem os 3 tokens e sem "em breve" (Fase D8b); identidade global das carteiras + FOMO, Fase T, no main com a chave `identidade_wallets` desligada (só prévia de demonstração); NEXORA CABALS: a Mandy avisa que a página é um teste e está sendo melhorada, com PULAR e TUTORIAL COMPLETO de 11 passos com voz; corrigido o dourado da NEXORA CABALS, que a NEXORA FM apagava. Antes, no mesmo dia: NEXORA FM com 3 falas diferentes em cada botão O QUE É? / VOCÊ GOSTA? / DANÇA! de cada estação, sorteadas sem repetir; várias animações por estação encadeadas pelo sequenciador, com a biblioteca de animações do dono). Antes, 12/12/2026 (dança da página DESLIGADA e dança da Mandy dentro da NEXORA FM de volta em todos os modos; ao ser ligada, a Mandy diz "clique em mim para ser direcionado ao terminal"; NEXORA FM com PERGUNTAR; na página a Mandy dança a cada troca, dentro do quadro, e comenta só de vez em quando; voz em português tratada (ritmo, pausas, volume); publicados no main o fundo PALCO, a animação Portal do idioma, a faixa com o X e a Pons + ROADMAP, que tinham ficado no branch `mandy-video`, e as logos do Altcoinist e do BasedBot; duas contas da Cloudflare publicando)
+> Última atualização: 13/12/2026 (a Mandy não conta mais como as pontuações são feitas: sem pesos, critérios nem limites, chave `pontuacao_secreta`; publicado o guia falado da Mandy no ROADMAP, do branch `codex/mandy-roadmap`; NEXORA CABALS: o aviso da Mandy aparece só uma vez a cada abertura do site, não mais a cada entrada na página; cartão MANDY NO FOMO refeito: a Mandy fala na bolinha, com voz, uma fala diferente a cada abertura (5 falas), botão grande com a logo do FOMO, sem os 3 tokens e sem "em breve" (Fase D8b); identidade global das carteiras + FOMO, Fase T, no main com a chave `identidade_wallets` desligada (só prévia de demonstração); NEXORA CABALS: a Mandy avisa que a página é um teste e está sendo melhorada, com PULAR e TUTORIAL COMPLETO de 11 passos com voz; corrigido o dourado da NEXORA CABALS, que a NEXORA FM apagava. Antes, no mesmo dia: NEXORA FM com 3 falas diferentes em cada botão O QUE É? / VOCÊ GOSTA? / DANÇA! de cada estação, sorteadas sem repetir; várias animações por estação encadeadas pelo sequenciador, com a biblioteca de animações do dono). Antes, 12/12/2026 (dança da página DESLIGADA e dança da Mandy dentro da NEXORA FM de volta em todos os modos; ao ser ligada, a Mandy diz "clique em mim para ser direcionado ao terminal"; NEXORA FM com PERGUNTAR; na página a Mandy dança a cada troca, dentro do quadro, e comenta só de vez em quando; voz em português tratada (ritmo, pausas, volume); publicados no main o fundo PALCO, a animação Portal do idioma, a faixa com o X e a Pons + ROADMAP, que tinham ficado no branch `mandy-video`, e as logos do Altcoinist e do BasedBot; duas contas da Cloudflare publicando)
 >
 > **DECISÃO DO DONO (01/12/2026): BNB Chain está FORA do projeto.** Não usar BNB/BSC em nada: sem wallets, tokens, cabalas, RPCs ou análises da BNB.
 > **Foco (decisão do dono em 08/12/2026): a NEXORA é multirrede: Robinhood Chain em primeiro, depois Base e Elysium.** A Elysium não é a única rede: o filme de 58 s e o snapshot atual são só o caso da Elysium. Ethereum depois; Solana fica para depois.
@@ -59,7 +59,7 @@
   NEXORA CABALS; `checkpoint-tudo-ligado-2026-12-12` = o site com tudo ligado no dia da publicação. Para voltar o site inteiro:
   restaurar os arquivos do checkpoint num commit novo no `main` (nunca force-push).
 - **Chaves** em `scripts/features.py` (`True`/`False`): `bolhas_novas` (D7), `cabalas` (F), `mapa_terminal` (D6), `trade` e
-  `fomo` (D8), `radio_fm`, `sintonizador`, `perguntas_radio` e `danca_pagina` (D9), `clique_terminal` (D4), `cabalas_mandy` (F2), `fomo_mandy` (D8b), `fundo_palco` (O), `idioma_portal` (P),
+  `fomo` (D8), `radio_fm`, `sintonizador`, `perguntas_radio` e `danca_pagina` (D9), `clique_terminal` (D4), `cabalas_mandy` (F2), `fomo_mandy` (D8b), `pontuacao_secreta` (Mandy sem o método das pontuações), `fundo_palco` (O), `idioma_portal` (P),
   `faixa_token` (S), `bolhas_vidro` (R, desligada; só funciona com a `bolhas_novas` desligada) e `identidade_wallets` (T, desligada). Desligar = trocar para `False`, rodar o build e publicar. Desligada, a parte
   some e o site volta ao que era antes dela (menu com LOCKED, botões das respostas levando para a página…); as outras seguem
   funcionando. `sintonizador`, `perguntas_radio` e `danca_pagina` precisam da `radio_fm`; sem o `trade`, o FOMO e a Mandy não mostram TRADE. Teste sem mexer no
@@ -388,6 +388,31 @@ entrar, uma linha de diálogo diferente, pelo menos umas 3".
   `scripts/fomo_lines.py` (falas e textos; confere que são 3 ou mais, sem repetir, e o português sem algarismos) e o `CSS2`
   e `card_cfg` do `scripts/fomo.py`. Mais falas = itens em `LINES` + `python3 scripts/mandy_tts.py en` e `pt` (chave `fo`).
 - Chave `fomo_mandy` (precisa da `fomo`). Desligada, volta o cartão antigo (3 tokens, "em breve").
+
+### A Mandy não conta como as pontuações são feitas (13/12/2026)
+Pedido do dono: "tira a opção da Mandy dizer como é feito o peso das wallets, ela não deve contar como faz pontuações".
+- O site original (v0.5.2) e o banco de falas explicavam o método: as porcentagens de cada parte do Nexora Score e do score
+  do token ("How is the score built?", "Token score weights"), o peso do risco, os critérios da carteira inteligente (entrar
+  cedo, dinheiro de verdade, sem poeira), os limites dos filtros (robôs com mais de cem operações, mínimo de vinte dólares),
+  o painel "SCORING MODEL" do terminal e os SCORE COMPONENTS na varredura de endereço.
+- Agora: pergunta sobre como o score é feito (qualquer idioma: "score", "peso", "pontuação", "como é calculado"…) → "Essa é a
+  receita secreta da NEXORA, então fica só comigo. O que eu posso te mostrar é o resultado…" (token: "Como os tokens são
+  pontuados fica aqui dentro da NEXORA…"), sem rolar a página até a seção de metodologia. Risco, carteira inteligente, "como
+  funciona", robôs e airdrops ganharam respostas sem critérios. Saudação e ajuda não convidam mais a perguntar "como os scores
+  funcionam". Os botões "How is the score built?" / "Token score weights" / "How is the wallet score built?" viraram
+  "Elite wallets" e "Latest signal". A varredura de endereço no terminal não mostra mais SCORE COMPONENTS nem quantos
+  componentes o modelo tem; a comparação de tokens perdeu a frase "a diferença vem da qualidade das carteiras".
+- Cérebro online (`api/mandy.js`): saiu a descrição do método e a ação `show_methodology`; entrou a regra de nunca explicar
+  critérios, pesos, porcentagens, fórmulas, componentes, limites ou filtros (diz que é a receita da NEXORA e fala do resultado).
+- 11 falas novas gravadas nas duas vozes (~2.600 caracteres; uma regravada porque a Jessica disse "Nésura"). Textos no `SAY`
+  do `pt.py` (as antigas continuam lá, para a chave desligada).
+- Código: `scripts/score_secret.py` (`LINES` = fala antiga → nova; `CODE` = trechos do motor), aplicado pelo `build_site.py`
+  antes do `i18n_site`. O build para se um trecho não for achado ou se sobrar "weighs risk-adjusted", "how the scores work"…
+- Chave `pontuacao_secreta`. Desligada, o site volta igual ao de antes (conferido, fora a lista de vozes).
+- **Ainda à vista na página (não é a Mandy; perguntar ao dono):** a seção SCORING METHODOLOGY da página inicial e os SCORE
+  COMPONENTS da vista da carteira mostram os pesos de cada parte do score.
+- Testado: computador e iPhone 13, inglês e português: perguntas sobre score, peso, risco, carteira inteligente, robôs,
+  airdrop, ajuda, oi, varredura de carteira e de token, comparação de tokens; voz tocando em todas; sem erros de página.
 
 ### Fase D5: rádio (feito em 01/12/2026; menu e favoritas em 03/12/2026)
 - [x] Widget "‹ RADIO · ESTAÇÃO ›" na barra de cima (no celular vira uma faixa abaixo do menu). Estações geradas ao vivo pelo navegador, sem arquivos e sem direitos autorais. Código: `scripts/radio.py`.
@@ -1028,6 +1053,8 @@ scripts/cabals_mandy.py, .js, _lines.py    → a Mandy na NEXORA CABALS: aviso d
 scripts/mandy_map.py, mandy_map.js        → mapa de bolhas dentro do terminal da Mandy (Fase D6)
 scripts/galaxy_style.py                   → novo visual das bolhas da página inicial (Fase D7)
 scripts/trade.py, fomo.py                 → botão TRADE (Altcoinist/BasedBot) e página "Mandy no FOMO" (Fase D8)
+scripts/score_secret.py                   → a Mandy não conta como as pontuações são feitas (chave pontuacao_secreta)
+scripts/roadmap.py, .js, .css             → guia falado da Mandy no item ROADMAP do menu (perguntas prontas, falas já gravadas)
 scripts/fomo_card.js, fomo_lines.py       → cartão novo do FOMO: a Mandy falando na bolinha + botão grande (Fase D8b)
 scripts/brand/                            → logo do FOMO (símbolo e nome), fonte do assets/fomo/ (Fase D8b)
 scripts/radio_fm.py, radio_fm.js, radio_fm_lines.py → NEXORA FM: estúdio da rádio com a Mandy locutora (Fase D9)

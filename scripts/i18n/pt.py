@@ -177,6 +177,29 @@ SAY = {
     "Got an address on Base. Is it a token contract or a wallet?": "Recebi um endereço na Base. É o contrato de um token ou uma carteira?",
     "The Token Intelligence Score weighs wallet quality 35%, number of qualified wallets 20%, net accumulation 20%, entry synchronization 15% and risk and liquidity 10%.":
         "O score do token pesa a qualidade das carteiras em trinta e cinco por cento, o número de carteiras qualificadas em vinte, a acumulação líquida em vinte, a sincronia das entradas em quinze, e o risco e a liquidez em dez.",
+    # a Mandy não conta como a pontuação é feita (scripts/score_secret.py, chave pontuacao_secreta; 13/12/2026)
+    "That's NEXORA's secret recipe, so it stays with me. What I can show you is the result: the higher the score, the stronger the wallet.":
+        "Essa é a receita secreta da NEXORA, então fica só comigo. O que eu posso te mostrar é o resultado: quanto maior o score, mais forte a carteira.",
+    "How tokens get scored stays inside NEXORA. What I can show you is the result: the higher the score, the stronger the signal.":
+        "Como os tokens são pontuados fica aqui dentro da NEXORA. O que eu posso te mostrar é o resultado: quanto maior o score, mais forte o sinal.",
+    "Risk shows how hard a wallet or a token can swing. High risk doesn't mean bad, it just means it can move fast.":
+        "O risco mostra o quanto uma carteira ou um token pode oscilar. Risco alto não quer dizer ruim, só que pode mexer rápido.",
+    "A smart wallet has a proven record on chain, the kind worth following. I score each one from 0 to 100.":
+        "Uma carteira inteligente tem um histórico comprovado na blockchain, do tipo que vale a pena seguir. Eu dou uma nota de zero a cem pra cada uma.",
+    "We read public trades on Elysium, pick out the strongest wallets, remove coordinated groups, and keep the top fifty. Then we look at what they hold.":
+        "A gente lê as operações públicas da Elysium, separa as carteiras mais fortes, tira os grupos combinados e fica com as cinquenta melhores. Depois olha o que elas seguram.",
+    "Bots are filtered out. Wallets that trade like machines never make the list.":
+        "Os robôs ficam de fora. Carteiras que operam feito máquina nunca entram na lista.",
+    "Airdrops don't count. Only tokens a wallet really bought make it into NEXORA.":
+        "Airdrops não contam. Só entram na NEXORA os tokens que a carteira comprou de verdade.",
+    "Hi! Ask me about a wallet or a token, or paste any address.":
+        "Oi! Me pergunte sobre uma carteira ou um token, ou cole qualquer endereço.",
+    "Ask me about a token or a wallet like wallet 3, or paste a token CA or wallet address and I'll score it. I can open any view for you.":
+        "Me pergunte sobre um token ou uma carteira, tipo a carteira três, ou cole o CA de um token ou o endereço de uma carteira que eu dou a nota. Posso abrir qualquer tela pra você.",
+    "Welcome to Nexora. I can open any wallet's galaxy for you, compare tokens, or show you the latest signal.":
+        "Bem-vindo à NEXORA. Posso abrir a galáxia de qualquer carteira, comparar tokens ou te mostrar o último sinal.",
+    "NEXORA reads the on-chain network. Smart wallets are spheres, tokens are double rings, and the lines show where conviction flows.":
+        "A NEXORA lê a rede on-chain. As carteiras inteligentes são esferas, os tokens são anéis duplos, e as linhas mostram pra onde a convicção flui.",
     "Many wallets are connected, but most have short histories and small allocations. Wallet count does not lift the score on its own, so the signal stays weak.":
         "Muitas carteiras estão conectadas, mas a maioria tem histórico curto e posições pequenas. A quantidade de carteiras sozinha não sobe o score, então o sinal continua fraco.",
     "Seven wallets, little proven history. Count alone does not make a signal.": "Sete carteiras, pouco histórico comprovado. Só a quantidade não faz um sinal.",
@@ -408,6 +431,8 @@ RE = [
      r"\1 tem Nexora Score \2, status \3, melhor operação de \4x. A maior posição é \5, com \6%."),
     (r"^(\S+) leads at ([\d.]+) against (\S+) at ([\d.]+)\. \S+ has (\d+) elite wallets, \S+ has (\d+)\. Quality of wallets drives the gap, not their count\.$",
      r"\1 lidera com \2, contra \4 de \3. \1 tem \5 carteiras de elite; \3 tem \6. A diferença vem da qualidade das carteiras, não da quantidade."),
+    (r"^(\S+) leads at ([\d.]+) against (\S+) at ([\d.]+)\. \S+ has (\d+) elite wallets, \S+ has (\d+)\.$",
+     r"\1 lidera com \2, contra \4 de \3. \1 tem \5 carteiras de elite; \3 tem \6."),
     (r"^(\S+) has no elite wallets connected\.$", r"\1 não tem nenhuma carteira de elite conectada."),
     (r"^(\d+) wallets are elite, with a score of 90 or more: (.+)\.$", r"\1 carteiras são de elite, com score 90 ou mais: \2."),
     (r"^(.+?) has an estimated PnL of \+(.+?) and a best trade of ([\d.]+)x\.$", r"\1 tem lucro estimado de +\2 e melhor operação de \3x."),

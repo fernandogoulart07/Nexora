@@ -257,6 +257,8 @@ if features.on('radio_fm'): s=radio_fm.apply(s)  # NEXORA FM: o estúdio da rád
 import wallet_identity
 if features.on('identidade_wallets'): s=wallet_identity.apply(s,ee,te,ne,OUT)  # identidade global das carteiras + FOMO (etiquetas, perfis, convergência)
 elif wallet_identity.DEMO: raise SystemExit("NEXORA_IDENTITY_DEMO=1 precisa da chave 'identidade_wallets' (NEXORA_ON=identidade_wallets)")
+import score_secret
+if features.on('pontuacao_secreta'): s=score_secret.apply(s)  # a Mandy não conta como as pontuações são feitas (pesos, critérios, limites)
 import i18n_site
 s=i18n_site.apply(s)  # idiomas: seletor no topo, tradução e voz por idioma (Fase N)
 import lang_portal
