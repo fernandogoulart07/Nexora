@@ -29,8 +29,18 @@ def money(v):
     return f'${v:.0f}'
 
 
-def export(ee, te, ne, top_tokens=80):
+def export(ee, te, ne, top_tokens=80, *, research=None):
     """Resumo compacto (texto) dos dados do site para o prompt da Mandy no servidor."""
+    if research:
+        rows = [
+            'HISTORICAL RESEARCH ONLY. All tracked wallets are under observation.',
+            'Do not name a best wallet, infer profit or balances, or present any asset as a live opportunity.',
+            f"Snapshot {research['observed_at']}: {len(ee)} wallets, {len(te)} historical tokens.",
+        ]
+        with open(OUT, 'w') as f:
+            json.dump({'text': '\n'.join(rows)}, f, ensure_ascii=False)
+            f.write('\n')
+        return
     sym = {t['id']: t['sym'] for t in te}
     rows = ['WALLETS:']
     for i, w in enumerate(ee, 1):
