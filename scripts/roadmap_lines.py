@@ -203,14 +203,14 @@ CHAPTERS = [
                       "É um retrato dos dados em um momento, não uma leitura ao vivo. Procura esse selo em cada tela.")),
              dict(id='network', acts=['cab_chains'], need='cabalas',
                   en=("How do I pick another network?",
-                      "The main map shows Elysium. To see Robinhood and Base, the network selector is in Cabals."),
+                      "The main map currently shows historical wallets from Robinhood Chain and Base. The network selector in Cabals lets you explore other networks."),
                   pt=("Como escolho outra rede?",
-                      "O mapa principal mostra a Elysium. Pra ver Robinhood e Base, o seletor de redes fica no Cabals."),
+                      "O mapa principal mostra carteiras históricas da Robinhood Chain e da Base. O seletor de redes no Cabals permite explorar outras redes."),
                   alt=dict(when='!cabalas', acts=['net_label'],
-                           en="For now, the main map shows only the Elysium network. The network name is in the "
-                              "panel next to the map.",
-                           pt="Por enquanto, o mapa principal mostra só a rede Elysium. O nome da rede fica no "
-                              "painel ao lado do mapa.")),
+                           en="For now, the main map shows historical wallets from Robinhood Chain and Base. The network "
+                              "name is in the panel next to the map.",
+                           pt="Por enquanto, o mapa principal mostra carteiras históricas da Robinhood Chain e da Base. "
+                              "O nome da rede fica no painel ao lado do mapa.")),
              dict(id='verify', acts=['token_links'],
                   en=("Where do I check the warnings and the data's origin?",
                       "Open a profile with me. The links to check the source are here, next to the map controls."),

@@ -158,10 +158,10 @@ Rótulo: DADOS / DATA
   - EN: It's a picture of the data at one moment. Look for the label that comes with each screen.
   - Botão: MOSTRAR O SELO › (`snapshot`)
 - **Como escolho outra rede?** / *How do I pick another network?*  (chave `cabalas`)
-  - PT: O mapa principal mostra a Elysium. Pra ver Robinhood e Base, o seletor de redes fica no Cabals.
-  - EN: The main map shows Elysium. To see Robinhood and Base, the network selector is in Cabals.
+  - PT: O mapa principal mostra carteiras históricas da Robinhood Chain e da Base. O seletor de redes no Cabals permite explorar outras redes.
+  - EN: The main map currently shows historical wallets from Robinhood Chain and Base. The network selector in Cabals lets you explore other networks.
   - Botão: ABRIR CABALS › (`cab_chains`)
-  - Outra resposta quando `!cabalas`: PT: Por enquanto, o mapa principal mostra só a rede Elysium. O nome da rede fica no painel ao lado do mapa. / EN: For now, the main map shows only the Elysium network. The network name is in the panel next to the map.
+  - Outra resposta quando `!cabalas`: PT: Por enquanto, o mapa principal mostra carteiras históricas da Robinhood Chain e da Base. O nome da rede fica no painel ao lado do mapa. / EN: For now, the main map shows historical wallets from Robinhood Chain and Base. The network name is in the panel next to the map.
 - **Onde confiro os avisos e a origem dos dados?** / *Where do I check the warnings and the data's origin?*
   - PT: Abre uma ficha comigo. Os links pra conferir na fonte ficam aqui, junto dos controles do mapa.
   - EN: Open a profile with me. The links to check the source are here, next to the map controls.

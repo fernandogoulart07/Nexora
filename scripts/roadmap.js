@@ -75,7 +75,10 @@ function nxrtSphere() {
 }
 function nxrtScoreCol() {
   const sec = nxrtQ("#secs > .sec")[0]; if (!sec) return [];
-  const th = sec.querySelector("thead th:nth-child(3)"), td = [...sec.querySelectorAll("tbody tr")].slice(0, 6).map(r => r.children[2]);
+  // coluna da nota pelo título (a tabela da retrospectiva tem outra ordem de colunas); sem título, a 3ª
+  const ths = [...sec.querySelectorAll("thead th")];
+  let c = ths.findIndex(e => /score|nota/i.test(e.textContent)); if (c < 0) c = 2;
+  const th = ths[c], td = [...sec.querySelectorAll("tbody tr")].slice(0, 6).map(r => r.children[c]);
   return [th, ...td].filter(e => e && e.getClientRects().length);
 }
 function nxrtOwn(sel) { const e = NXRT.el && NXRT.el.querySelector(sel); return e && e.getClientRects().length ? [e] : [] }

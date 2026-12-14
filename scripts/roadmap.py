@@ -248,7 +248,10 @@ def apply(html: str) -> str:
     once('</style>', CSS + '</style>')
     # item ROADMAP do menu: sai o selo SOON (e o aviso "Roadmap coming soon"), entra o NEW; sem a faixa do token, o item é criado
     i = html.find(ITEM_OLD)
-    if i >= 0:
+    current = re.search(r'<li><button class="mi rm" type="button" data-nav aria-haspopup="dialog" aria-controls="nxroadmap"><span class="bul"></span>(\d\d)  ROADMAP</button></li>', html)
+    if current:
+        once(current.group(0), _item(current.group(1)))
+    elif i >= 0:
         j = html.rfind('<li><button class="mi rm"', 0, i)
         n = re.search(r'(\d\d)  ROADMAP', html[j:i + len(ITEM_OLD)]).group(1)
         html = html[:j] + _item(n) + html[i + len(ITEM_OLD):]
