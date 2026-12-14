@@ -24,6 +24,8 @@
     "brand_authorization_verified": false,
     "brand_authorization_note": "fomo.family/terms sections 8.3(e)(iii) and 13: a promotional or affiliate site using FOMO's name or logo needs FOMO's prior written authorization. Apply via https://fomo.family/affiliates and record the written answer here before enabling production.",
     "profile_origin": "https://fomo.family",
+    "bubble_map_random": 5,
+    "bubble_map_random_note": "Verified FOMO profiles outside the Nexora Top 50 (no cabal wallets, one wallet per person): the site picks up to this many at random on each visit and places them among the TOP WALLETS bubbles. Never a ranking.",
     "referral": {
       "url": null,
       "permission_verified": false,

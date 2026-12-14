@@ -22,7 +22,8 @@ const NXIDT = {
     SMART_MONEY_CONVERGENCE: "SMART MONEY CONVERGENCE", INFLUENCER_CONVERGENCE: "INFLUENCER CONVERGENCE", WHALE_ACCUMULATION: "WHALE ACCUMULATION",
     EARLY_CONVICTION: "EARLY CONVICTION", DISTRIBUTION_ALERT: "DISTRIBUTION ALERT", CABAL_WARNING: "CABAL WARNING",
     APPROVED: "APPROVED", QUARANTINE: "QUARANTINE", REJECTED: "REJECTED", UNKNOWN: "NOT EVALUATED", disc: "Disclosure",
-    more: "MORE", sold: "EXITED", side: "PUBLIC PROFILE", t5s: "SMART MONEY → REALIZED ROI", t5t: "Wallets in this map with a verified FOMO profile. Order: smart money first, then verified realized ROI, then Nexora Score. One person counts once."},
+    more: "MORE", sold: "EXITED", side: "PUBLIC PROFILE", fx: "FOMO TRADER", fxn: "Outside the Nexora Top 50 · picked at random among verified FOMO profiles · not a ranking",
+    fxleg: "● FOMO TRADERS IN THE BUBBLE MAP · PICKED AT RANDOM · NO RANKING · GOLD LINE = HOLDS THE TOKEN", fxh: "FOMO TRADERS", close: "Close"},
   pt: {sm: "SMART MONEY", wh: "BALEIA", in: "INFLUENCER", fo: "FOMO", all: "TODAS AS CARTEIRAS", fot: "TRADERS NO FOMO", roi: "ROI ALTO", acc: "ACUMULAÇÃO RECENTE",
     wis: "INFLUENCERS", whs: "BALEIAS", open: "ABRIR PERFIL NO FOMO", join: "ENTRAR NO FOMO PELA NEXORA", graph: "ABRIR NO GRÁFICO ›", demo: "DEMO",
     demoBan: "MODO DEMONSTRAÇÃO · IDENTIDADES FICTÍCIAS EM CARTEIRAS DO SNAPSHOT · NÃO SÃO PERFIS REAIS · NÃO PUBLICAR",
@@ -39,7 +40,8 @@ const NXIDT = {
     SMART_MONEY_CONVERGENCE: "CONVERGÊNCIA DE SMART MONEY", INFLUENCER_CONVERGENCE: "CONVERGÊNCIA DE INFLUENCERS", WHALE_ACCUMULATION: "ACUMULAÇÃO DE BALEIAS",
     EARLY_CONVICTION: "CONVICÇÃO ANTECIPADA", DISTRIBUTION_ALERT: "ALERTA DE DISTRIBUIÇÃO", CABAL_WARNING: "ALERTA DE CABALA",
     APPROVED: "APROVADO", QUARANTINE: "QUARENTENA", REJECTED: "REPROVADO", UNKNOWN: "NÃO AVALIADO", disc: "Aviso",
-    more: "MAIS", sold: "SAIU", side: "PERFIL PÚBLICO", t5s: "SMART MONEY → ROI REALIZADO", t5t: "Carteiras deste mapa com perfil verificado no FOMO. Ordem: smart money primeiro, depois ROI realizado verificado, depois Nexora Score. Cada pessoa conta uma vez."}
+    more: "MAIS", sold: "SAIU", side: "PERFIL PÚBLICO", fx: "TRADER NO FOMO", fxn: "Fora do Top 50 da Nexora · sorteado entre perfis verificados no FOMO · não é ranking",
+    fxleg: "● TRADERS DO FOMO NO MAPA · SORTEADOS · SEM RANKING · DOURADA = SEGURA O TOKEN", fxh: "TRADERS NO FOMO", close: "Fechar"}
 };
 function nxIdL() { let l = ""; try { l = NXI.lang; } catch (e) {} if (!l) l = /^pt/i.test(document.documentElement.lang || "") ? "pt" : "en"; return l === "pt" ? "pt" : "en"; }
 function nxIdT(k) { const d = NXIDT[nxIdL()]; return d[k] != null ? d[k] : NXIDT.en[k] != null ? NXIDT.en[k] : k; }
@@ -275,59 +277,8 @@ function nxIdFApply() {
   if (g) {
     g.classList.toggle("nxid-f", !!on);
     g.querySelectorAll(".node.wallet").forEach(e => { const w = ae[e.dataset.id]; e.classList.toggle("nxid-ok", !!(on && w && nxIdOk(w))); });
+    g.querySelectorAll(".nxfx").forEach(e => { const a = e.dataset.idfx; e.classList.toggle("nxid-ok", !!(on && nxIdOk({full: a, a: nxIdShort(a)}))); });
   }
-}
-
-// ---- TOP 5 FOMO: the tracked wallets (the ones in the Bubble Map) with a verified FOMO profile.
-// Order: SMART MONEY first (analytic priority), then verified realized ROI, then Nexora Score. One person counts once.
-// Fewer than five verified profiles => only those; none => nothing is shown (zero is a valid result).
-let NXID5 = null;
-function nxIdTop5() {
-  const now = Date.now();
-  if (NXID5 && now - NXID5.t < 3e4) return NXID5.v;
-  const L = [], seen = new Set(), roi = d => d.r != null ? +d.r : -1e9;
-  if (NXID.on) ee.forEach(w => { const d = nxIdGet(w.full); d && d.lab & NXIDB.FO && L.push([w, d]); });
-  L.sort((p, q) => (q[1].lab & NXIDB.SM) - (p[1].lab & NXIDB.SM) || roi(q[1]) - roi(p[1]) || q[0].s - p[0].s);
-  const v = L.filter(([w, d]) => { const k = d.t || d.h || w.full; return seen.has(k) ? !1 : (seen.add(k), !0); }).slice(0, 5);
-  v.rk = new Map(v.map((x, j) => [x[0].id, j + 1]));
-  NXID5 = {t: now, v};
-  return v;
-}
-function nxIdRank(id) { return nxIdTop5().rk.get(id) || 0; }
-// strip above the Bubble Map: photo (opens the verified FOMO profile) + rank, @ and metric (opens the wallet in the map)
-function nxIdT5h() {
-  const L = nxIdTop5();
-  if (!L.length) return "";
-  let cur = null;
-  try { cur = ut.view === "wallet" ? ut.id : null; } catch (e) {}
-  const li = L.map(([w, d], j) => {
-    const nm = nxIdE(nxIdName(d) || w.a), m = d.r != null ? `<b class="up">+${Math.round(d.r)}%</b><small>ROI</small>` : `<b>${w.s.toFixed(1)}</b><small>SCORE</small>`;
-    return `<li class="${w.id === cur ? "on" : ""}${j ? "" : " g1"}" data-hl="${w.id}" style="--i:${j}"><i class="rk" aria-hidden="true">${j + 1}</i>${nxIdTo(d, nxIdPhoto(d, "t5"), "pf")}`
-      + `<button type="button" class="go" data-open="w:${w.id}" aria-label="${j + 1}. ${nm} · ${nxIdT("graph").replace(" ›", "")}"><span class="hn">${nm}</span><span class="m">${m}</span></button></li>`;
-  }).join("");
-  return `<div class="hd" title="${nxIdT("t5t")}"><img src="${NXID.logo}" alt="" width="26" height="26"><span class="tt"><b>TOP ${L.length}</b>${NXID.wm ? `<span class="wm">${NXID.wm}</span>` : "<span>FOMO</span>"}${NXID.m === "demo" ? `<i class="dm">${nxIdT("demo")}</i>` : ""}</span><small>${nxIdT("t5s")}</small></div><ol>${li}</ol>`;
-}
-function nxIdT5a() {
-  try {
-    if (!NXID.on) return;
-    let el = document.getElementById("nxidt5");
-    const h = nxIdT5h();
-    if (!h) { el && el.remove(); return; }
-    if (!el) {
-      const g = document.querySelector("#console .gwrap");
-      if (!g) return;
-      el = document.createElement("section");
-      el.id = "nxidt5"; el.className = "nxid-t5"; el.setAttribute("data-noi18n", "");
-      g.before(el);
-    }
-    el.setAttribute("aria-label", "TOP 5 FOMO");
-    if (el._h !== h) {
-      el.innerHTML = h; el._h = h;
-      // phone: the list scrolls sideways; keep the open wallet in view (sideways only, the page does not move)
-      const ol = el.querySelector("ol"), on = el.querySelector("li.on");
-      if (ol && on && ol.scrollWidth > ol.clientWidth) ol.scrollLeft = on.offsetLeft - ol.offsetLeft - 12;
-    }
-  } catch (e) {}
 }
 
 // ---- Bubble Map (page): concentric rings + photo inside the sphere + FOMO badge. Photos load when the map is on screen.
@@ -344,17 +295,6 @@ function nxIdG1(g, w, r) {
   [[1, "sm"], [2, "wh"], [4, "in"]].forEach(([b, c]) => { if (d.lab & b) mk("circle", {r: (r + 2.4 + 2.8 * k++).toFixed(1), class: "nxid-r " + c}); });
   if (d.a) { const q = r * .9; mk("image", {"data-href": d.a, x: -q, y: -q, width: 2 * q, height: 2 * q, class: "nxid-av", "clip-path": "url(#nxidclip)", preserveAspectRatio: "xMidYMid slice"}); }
   if (d.lab & NXIDB.FO) { const s = Math.max(7, r * .5); mk("image", {"data-href": NXID.logo, x: r * .72 - s / 2, y: r * .72 - s / 2, width: s, height: s, class: "nxid-fo"}); }
-  // TOP 5 FOMO: halo + numbered medal (top-left, opposite the FOMO badge); visible at every zoom level
-  const rk = nxIdRank(w.id);
-  if (rk) {
-    g.classList.add("nxid-t5n");
-    mk("circle", {r: (r + 3.4 + 2.8 * k).toFixed(1), class: "nxid-t5h" + (rk === 1 ? " g1" : "")});
-    const s = Math.max(6.5, r * .3), m = mk("g", {class: "nxid-t5" + (rk === 1 ? " g1" : ""), transform: `translate(${(-r * .74).toFixed(1)},${(-r * .74).toFixed(1)})`});
-    const c1 = document.createElementNS(NS, "circle"), tx = document.createElementNS(NS, "text");
-    c1.setAttribute("r", s.toFixed(1));
-    tx.setAttribute("y", (s * .38).toFixed(1)); tx.setAttribute("font-size", (s * 1.12).toFixed(1)); tx.textContent = rk;
-    m.append(c1, tx);
-  }
   nxIdGLazy();
 }
 // first time: wait until the map is near the screen; after that (wallet / token views redraw the map) load right away,
@@ -384,16 +324,159 @@ function nxIdTM(c, n, w, r, lite) {
     if (im && im.complete && im.naturalWidth) { c.save(); c.beginPath(); c.arc(n.x, n.y, r * .9, 0, 7); c.clip(); c.drawImage(im, n.x - r * .9, n.y - r * .9, 1.8 * r, 1.8 * r); c.restore(); n.nxph = 1; }
     if (d.lab & NXIDB.FO) { const fo = NXIDI.fo || (NXIDI.fo = Object.assign(new Image(), {src: NXID.logo})); const s = Math.max(8, r * .5); fo.complete && fo.naturalWidth && c.drawImage(fo, n.x + r * .72 - s / 2, n.y + r * .72 - s / 2, s, s); }
   }
-  // TOP 5 FOMO medal (same as the page map)
-  const rk = nxIdRank(w.id);
-  if (rk && r >= 6) {
-    const s = Math.max(6.5, r * .3), x = n.x - r * .74, y = n.y - r * .74, f = c.font;
-    c.beginPath(); c.arc(x, y, s, 0, 7); c.fillStyle = "#0b091f"; c.fill();
-    c.lineWidth = 1.3; c.strokeStyle = rk === 1 ? "#ffd27a" : "#eaedff"; c.stroke();
-    c.font = `600 ${(s * 1.12).toFixed(1)}px "Barlow Condensed", sans-serif`; c.textAlign = "center"; c.fillStyle = rk === 1 ? "#ffd27a" : "#fff";
-    c.fillText(rk, x, y + s * .38); c.font = f;
-  }
 }
+
+// ---- FOMO traders in the Bubble Map: verified FOMO profiles OUTSIDE the Top 50 (NXID.fx: built without cabal wallets, one
+// wallet per person). On each visit up to NXID.fn of them are picked at random and placed among the bubbles of TOP WALLETS:
+// no ranking and no list. Tapping one opens its identity card. The terminal map shows the same picks ("FOMO bubbles").
+const NXIDX = {sel: null, all: null, g: null, n: [], want: 0, pop: null, el: null};
+function nxIdShuf(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function nxIdShort(a) { a = String(a); return "0x" + a.slice(2, 6).toUpperCase() + "..." + a.slice(-4).toUpperCase(); }
+function nxIdFxSel() {
+  if (!NXIDX.sel) NXIDX.sel = NXID.on ? nxIdShuf((NXID.fx || []).filter(a => { const d = nxIdGet(a); return d && d.lab & NXIDB.FO; })).slice(0, NXID.fn || 5) : [];
+  return NXIDX.sel.filter(a => nxIdGet(a));
+}
+// every FOMO trader of the map: the random picks + the tracked wallets with a verified FOMO profile (one per person), shuffled once per visit
+function nxIdFxAll() {
+  if (!NXIDX.all) {
+    const seen = new Set(), L = [];
+    if (NXID.on) ee.forEach(w => { const d = nxIdGet(w.full); if (d && d.lab & NXIDB.FO) { const k = d.t || d.h || w.full.toLowerCase(); seen.has(k) || (seen.add(k), L.push({w, a: w.full.toLowerCase()})); } });
+    nxIdFxSel().forEach(a => { const d = nxIdGet(a), k = d.t || d.h || a; seen.has(k) || (seen.add(k), L.push({w: null, a})); });
+    NXIDX.all = nxIdShuf(L);
+  }
+  return NXIDX.all.filter(x => nxIdGet(x.a));
+}
+// free spots among the bubbles of TOP WALLETS (same coordinates as the map): the most central ones, then a random few of them
+function nxIdFxSpots(n, rf) {
+  const big = ee.length > 12, C = [], S = [];
+  const O = ee.map(w => { const p = _e[w.id]; return p && [p[0], p[1], big ? 12 + .6 * (w.s - 60) : 34 + 1.9 * (w.s - 74)]; }).filter(Boolean);
+  for (let x = 130; x <= 870; x += 6) for (let y = 70; y <= 490; y += 6) {
+    let d = 1e9;
+    for (const o of O) { d = Math.min(d, Math.hypot(x - o[0], y - o[1]) - o[2]); if (d < rf + 9) break; }
+    d >= rf + 9 && C.push([Math.hypot(x - 500, (y - 280) * 1.78), x, y]);
+  }
+  C.sort((p, q) => p[0] - q[0]);
+  for (const [, x, y] of C) { S.every(s => Math.hypot(x - s[0], y - s[1]) > 2 * rf + 30) && S.push([x, y]); if (S.length >= 2 * n + 2) break; }
+  return nxIdShuf(S).slice(0, n);
+}
+function nxIdFxG() {
+  if (NXIDX.g || !NXID.on) return;
+  const nodes = document.getElementById("nodes"), sel = nxIdFxSel();
+  if (!nodes || !sel.length || typeof _e === "undefined") return;
+  const NS = "http://www.w3.org/2000/svg", mk = (t, at, p) => { const e = document.createElementNS(NS, t); for (const k in at) e.setAttribute(k, at[k]); p.appendChild(e); return e; };
+  const rf = 11, sp = nxIdFxSpots(sel.length, rf), root = mk("g", {id: "nxidfx"}, nodes);
+  NXIDX.g = root;
+  sp.forEach(([x, y], j) => {
+    const a = sel[j], d = nxIdGet(a), nm = nxIdName(d) || nxIdShort(a);
+    const g = mk("g", {class: "node nxfx", "data-idfx": a, transform: `translate(${x},${y})`, tabindex: 0, role: "button", "aria-label": `${nm} · ${nxIdT("fx")}`}, root);
+    mk("circle", {r: (rf * 1.75).toFixed(1), fill: "url(#gG)", opacity: ".45", class: "glow"}, g);
+    mk("circle", {r: rf, fill: "url(#gWs)", class: "body"}, g);
+    nxIdG1(g, {full: a}, rf);
+    const o = mk("g", {class: "nxlb", "aria-hidden": "true"}, g), t1 = mk("text", {class: "n1", x: 0, y: rf + 11, "text-anchor": "middle"}, o), t2 = mk("text", {class: "n2", x: 0, y: rf + 20, "text-anchor": "middle"}, o);
+    t1.textContent = nm; t2.textContent = "FOMO";
+    o.style.setProperty("--i", "1");
+    NXIDX.n.push({k: "w", x, y, r: rf, ts: 1, g, lb: {o, a: t1, b: t2, s: "", w1: 0, w2: 0}});
+  });
+  typeof nxLbPlace === "function" && nxLbPlace();
+}
+// labels of the FOMO bubbles take part in the label placement of TOP WALLETS (nobody's name covers another)
+function nxIdFxC(C, P) { NXIDX.n.forEach(n => C.push([n.x * P, n.y * P, n.r * P, n])); }
+function nxIdFxV() { nxIdFxClose(); nxIdFxG(); }
+// identity card of a FOMO bubble: next to it on the computer, a sheet at the bottom on the phone
+function nxIdFxPop(a, el) {
+  const d = nxIdGet(a);
+  if (!d) return;
+  let p = document.getElementById("nxidfxp");
+  if (!p) { p = document.createElement("div"); p.id = "nxidfxp"; p.setAttribute("role", "dialog"); p.setAttribute("data-noi18n", ""); p.tabIndex = -1; document.body.appendChild(p); }
+  p.innerHTML = `<div class="hd"><img src="${NXID.logo}" alt="" width="16" height="16"><b>${nxIdT("fx")}</b>${NXID.m === "demo" ? `<i class="dm">${nxIdT("demo")}</i>` : ""}`
+    + `<button type="button" class="x" data-idfxx aria-label="${nxIdT("close")}">✕</button></div>${nxIdCard(a)}<p class="nt">${nxIdT("fxn")}</p>`;
+  p.setAttribute("aria-label", (nxIdName(d) || nxIdShort(a)) + " · " + nxIdT("fx"));
+  const mob = innerWidth < 640;
+  p.classList.toggle("nxsh", mob);
+  p.style.left = p.style.top = p.style.width = "";
+  p.classList.add("on");
+  if (!mob) {
+    const r = el.getBoundingClientRect(), w = Math.min(340, innerWidth - 24);
+    p.style.width = w + "px";
+    const h = p.offsetHeight;
+    let x = r.right + 12, y = r.top + r.height / 2 - h / 2;
+    if (x + w > innerWidth - 12) x = r.left - 12 - w;
+    if (x < 12) { x = Math.max(12, Math.min(innerWidth - w - 12, r.left + r.width / 2 - w / 2)); y = r.bottom + 10; }
+    p.style.left = x + "px"; p.style.top = Math.max(12, Math.min(innerHeight - h - 12, y)) + "px";
+  }
+  document.querySelectorAll("#nxidfx .nxfx.on").forEach(x => x.classList.remove("on"));
+  el.classList && el.classList.add("on");
+  NXIDX.pop = a; NXIDX.el = el;
+  try { i("tick"); } catch (z) {}
+  setTimeout(() => { const x = p.querySelector(".x"); x && x.focus({preventScroll: !0}); }, 30);
+}
+function nxIdFxClose(back) {
+  const p = document.getElementById("nxidfxp");
+  if (!p || !p.classList.contains("on")) return;
+  p.classList.remove("on");
+  document.querySelectorAll("#nxidfx .nxfx.on").forEach(x => x.classList.remove("on"));
+  const el = NXIDX.el;
+  NXIDX.pop = NXIDX.el = null;
+  back && el && el.focus && el.focus({preventScroll: !0});
+}
+addEventListener("keydown", e => {
+  if (NXIDX.pop && e.key === "Escape") { e.preventDefault(); e.stopPropagation(); nxIdFxClose(1); return; }
+  const x = e.target && e.target.closest && e.target.closest("[data-idfx]");
+  if (x && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); e.stopPropagation(); nxIdFxPop(x.dataset.idfx, x); }
+}, !0);
+addEventListener("resize", () => nxIdFxClose());
+addEventListener("scroll", () => { NXIDX.pop && innerWidth >= 640 && nxIdFxClose(); }, {passive: !0});
+document.readyState === "loading" ? addEventListener("DOMContentLoaded", () => setTimeout(nxIdFxG, 0)) : setTimeout(nxIdFxG, 0);
+document.fonts && document.fonts.ready.then(() => { NXIDX.n.forEach(n => { n.lb.w1 = 0; n.lb.s = ""; }); typeof nxLbPlace === "function" && NXIDX.n.length && nxLbPlace(); });
+
+// ---- terminal Bubble Map, view "f" (FOMO bubbles): FOMO in the centre, the map's FOMO traders around it (shuffled, no ranking)
+// and, outside, the tokens the tracked ones hold. "x" = a FOMO trader outside the Top 50 (tap: Mandy says who it is).
+function nxIdTMw(a) { const k = String(a).toLowerCase(); return {id: k, full: k, a: nxIdShort(k), s: 0}; }
+function nxIdTMf(S, at) {
+  const D = nxTMdata(), g = S.g, N = [], E = [], hk = "f:", L = nxIdFxAll().slice(0, S.mob ? 9 : 12), n1 = L.length, co = {};
+  N.push({key: hk, k: "f", id: "", ring: 0, x: g.cx, y: g.cy, r: g.hub});
+  L.forEach((q, j) => {
+    const a = -Math.PI / 2 + (j + .5) * 2 * Math.PI / n1, [x, y] = at(a, g.R1 * (n1 > 8 && j % 2 ? 1.08 : 1)), d = nxIdGet(q.a);
+    const nd = q.w ? {key: "w:" + q.w.id, k: "w", id: q.w.id, r: (S.mob ? 11 : 13) + (q.w.s - 60) * .12, lab: q.w.a, sub: q.w.s.toFixed(1)}
+      : {key: "x:" + q.a, k: "x", id: q.a, r: S.mob ? 12 : 14, lab: nxIdName(d) || nxIdShort(q.a), sub: "FOMO"};
+    N.push(Object.assign(nd, {ring: 1, x, y, a0: a, j}));
+    E.push({a: hk, b: nd.key, h: !1, hub: 1});
+    q.w && (D.bW[q.w.id] || []).forEach(o => { if (o.rc > .5 && D.T[o.t]) co[o.t] = (co[o.t] || 0) + 1; });
+  });
+  const seen = new Set(N.map(n => n.key)), cap2 = S.mob ? 10 : 18;
+  let n2 = 0;
+  N.filter(x => x.ring === 1 && x.k === "w").forEach(p => {
+    const os = (D.bW[p.id] || []).filter(o => o.rc > .5 && D.T[o.t]).sort((a, b) => (co[b.t] - co[a.t]) || (b.rv - a.rv)), kids = [];
+    for (const o of os) { const key = "t:" + o.t; if (seen.has(key)) { E.push({a: p.key, b: key, h: !0, x: 1}); continue; } if (kids.length >= 3 || n2 >= cap2) continue; seen.add(key); kids.push(o); n2++; }
+    kids.forEach((o, q) => {
+      const tt = D.T[o.t], c = co[o.t] || 1, sp = Math.min(.3, 2 * Math.PI / Math.max(1, n1) / (kids.length + .6)), a = p.a0 + (q - (kids.length - 1) / 2) * sp, [x, y] = at(a, g.R2 * (q % 2 ? .93 : 1));
+      N.push({key: "t:" + tt.id, k: "t", id: tt.id, ring: 2, x, y, r: 3.5 + Math.min(6, c * 1.6), par: p.key, a0: a, j: q, co: c, l: o, lab: tt.sym, sub: c > 1 ? "×" + c : ""});
+      E.push({a: p.key, b: "t:" + tt.id, h: !0});
+    });
+  });
+  return {N, E};
+}
+function nxIdTMhub(c, S, n) {
+  const fo = NXIDI.fo || (NXIDI.fo = Object.assign(new Image(), {src: NXID.logo})), r = n.r * .74;
+  if (fo.complete && fo.naturalWidth) { c.save(); c.globalAlpha = n.a; c.beginPath(); c.arc(n.x, n.y, r, 0, 7); c.clip(); c.drawImage(fo, n.x - r, n.y - r, 2 * r, 2 * r); c.restore(); }
+  c.font = `400 10px ${S.f2}`;
+  nxTMtxt(c, nxIdT("fxh") + " · " + nxIdFxAll().length + (NXID.m === "demo" ? " · " + nxIdT("demo") : ""), n.x, n.y + n.r + 22, "center", "rgba(220,204,255,.95)", n.a);
+}
+function nxIdTMtip(n) {
+  if (n.k === "f") return `<b>${nxIdT("fxh")}</b><span>${nxIdFxAll().length}${NXID.m === "demo" ? " · " + nxIdT("demo") : ""}</span><span>${nxIdT("fxn")}</span>`;
+  const d = nxIdGet(n.id);
+  if (!d) return `<b>${nxIdShort(n.id)}</b>`;
+  return `<b>${nxIdE(nxIdName(d) || nxIdShort(n.id))}</b>${nxIdTip(n.id)}<span>${nxIdT("fx")} · ${nxIdShort(n.id)}</span>${d.r != null ? `<span>${nxIdT("roiR")} ${d.r >= 0 ? "+" : ""}${Math.round(d.r)}%</span>` : ""}`;
+}
+// tap on a FOMO trader outside the Top 50: Mandy answers who it is (identity card under the answer)
+function nxIdTMx(a) {
+  const S = nxTMS;
+  if (!S) return;
+  nxTMsnd("tick");
+  S.askq = (nxIdL() === "pt" ? "quem é " : "who is ") + a;
+  nxTMsendQ(0);
+}
+function nxIdFxWant() { const w = NXIDX.want && Date.now() - NXIDX.want < 8e3; NXIDX.want = 0; return !!w; }
 
 // labels: the public @handle replaces the short address wherever a verified identity exists
 function nxIdHandle(addr) { const d = nxIdGet(addr); return d && d.h ? d.h : ""; }
@@ -410,7 +493,7 @@ const NXIDWHO = /\b(who is|whos|who owns|quem e|quem eh|de quem e|quem esta por 
 function nxIdWho(e) {
   if (!NXID.on) return false;
   const t = String(e || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""), m = t.match(/0x[0-9a-f]{40}/);
-  return !!(m && NXIDWHO.test(t) && nxIdWal(m[0]));
+  return !!(m && NXIDWHO.test(t) && (nxIdWal(m[0]) || nxIdGet(m[0])));
 }
 function nxIdAsk(t, a, s, i, o) {
   if (!NXID.on) return null;
@@ -424,6 +507,12 @@ function nxIdAsk(t, a, s, i, o) {
   // who is this trader?
   if (has(NXIDWHO) && (has(/\b(trader|wallet|carteira|this|essa|esse|isso|address|endereco|dono)\b/) || s || /0x[0-9a-f]{3,}/.test(t))) {
     const fa = t.match(/0x[0-9a-f]{40}/), w = s || (fa && nxIdWal(fa[0])) || o;
+    if (fa && !nxIdWal(fa[0]) && nxIdGet(fa[0])) {
+      const d = nxIdGet(fa[0]), lb = [d.lab & 1 && nxIdT("sm"), d.lab & 2 && nxIdT("wh"), d.lab & 4 && nxIdT("in")].filter(Boolean).join(" + "), roi = d.r != null ? (d.r >= 0 ? "+" : "") + Math.round(d.r) + "%" : "";
+      NXIDpend = {w: [fa[0]], t: Date.now()};
+      return {text: L(`${nxIdShort(fa[0])} is ${nxIdName(d) || "a labeled wallet"}${dm}: a FOMO trader outside the Nexora Top 50${lb ? ", " + lb : ""}${roi ? ", verified realized ROI " + roi : ""}. Their verified FOMO profile is on the card.`,
+        `${nxIdShort(fa[0])} é ${nxIdName(d) || "uma carteira com etiqueta"}${dm}: um trader do FOMO fora do Top 50 da Nexora${lb ? ", " + lb : ""}${roi ? ", ROI realizado verificado " + roi : ""}. O perfil verificado no FOMO está no cartão.`)};
+    }
     if (!w) return {text: L("Open a wallet or paste its address and I'll tell you what is verified about it.", "Abra uma carteira ou cole o endereço e eu digo o que está verificado sobre ela.")};
     const d = nxIdGet(w.full);
     if (!d) return {text: L(`I have no verified public identity for ${w.a}. I never guess who is behind a wallet: labels need verified evidence.`, `Não tenho identidade pública verificada para ${w.a}. Eu nunca adivinho quem está por trás de uma carteira: as etiquetas precisam de evidência verificada.`)};
@@ -449,14 +538,15 @@ function nxIdAsk(t, a, s, i, o) {
     pend(rows);
     return {text: L(`Verified influencers buying ${x.sym}${dm}: ${list(rows, 5)}. Token safety: ${nxIdT(c.st)}.`, `Influenciadores verificados comprando ${x.sym}${dm}: ${list(rows, 5)}. Segurança do token: ${nxIdT(c.st)}.`), act: e => P("t", x.id, !0, e)};
   }
-  // top 5 FOMO (the same ranking as the strip above the Bubble Map)
-  if (has(/\bfomo\b/) && !has(sm) && (has(/\b(top|ranking|rank|leaderboard|lideres|podio)\b/) || has(/\b(best|melhores|principais|maiores)\b/) && has(/\b(traders?|carteiras?|wallets?|perfis|profiles?)\b/))) {
-    const rows = nxIdTop5();
-    if (!rows.length) return {text: L("No tracked wallet has a verified FOMO profile yet, so there is no FOMO top 5. I never fill it with guesses.", "Nenhuma carteira acompanhada tem perfil verificado no FOMO ainda, então não existe top 5 do FOMO. Eu nunca completo com palpites.")};
-    pend(rows, 5);
-    const tx = rows.map(([w, d], j) => `${j + 1}. ${nxIdName(d) || w.a}${d.r != null ? " +" + Math.round(d.r) + "%" : " · " + w.s.toFixed(1)}`).join(", ");
-    return {text: L(`Top ${rows.length} FOMO traders in the map${dm}: ${tx}. Smart money first, then verified realized ROI. Each one has a numbered medal in the Bubble Map.`,
-      `Top ${rows.length} do FOMO no mapa${dm}: ${tx}. Smart money primeiro, depois ROI realizado verificado. Cada um tem uma medalha com o número no mapa de bolhas.`), act: e => B("wallets", e)};
+  // FOMO bubbles: the FOMO traders of the Bubble Map (random picks among verified profiles, never a ranking)
+  if (has(/\bfomo\b/) && !has(sm) && !has(inf) && has(/\b(bubbles?|bolhas?|maps?|mapa|traders?|perfis|profiles?|wallets?|carteiras?)\b/)) {
+    const fx = nxIdFxAll();
+    if (!fx.length) return {text: L("No wallet has a verified FOMO profile yet, so there are no FOMO bubbles. I never fill them with guesses.", "Nenhuma carteira tem perfil verificado no FOMO ainda, então não há bolhas do FOMO. Eu nunca completo com palpites.")};
+    NXIDX.want = Date.now();
+    NXIDpend = {w: fx.slice(0, 3).map(x => x.a), t: Date.now()};
+    const nm = fx.slice(0, 6).map(x => nxIdName(nxIdGet(x.a)) || (x.w ? x.w.a : nxIdShort(x.a))).join(", ");
+    return {text: L(`FOMO bubbles${dm}: ${nm}. They're picked at random among verified FOMO profiles on each visit, so there's no ranking. Tap one and I'll tell you who it is.`,
+      `Bolhas do FOMO${dm}: ${nm}. Elas são sorteadas entre perfis verificados no FOMO a cada visita, então não existe ranking. Toque numa e eu digo quem é.`), act: e => B("wallets", e)};
   }
   // smart money on FOMO
   if (has(sm) && has(/\bfomo\b/)) {
@@ -512,8 +602,11 @@ function nxIdToast(msg) {
   el.textContent = msg; el.classList.add("on"); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove("on"), 2600);
 }
 document.addEventListener("click", e => {
-  const x = e.target.closest("[data-iddemo],[data-idcopy],[data-idgraph],[data-idf],[data-idcard],[data-idstop],.nxid-fob,.nxid-lk,.nxid-jb");
+  if (NXIDX.pop && !e.target.closest("#nxidfxp,[data-idfx]")) nxIdFxClose();
+  const x = e.target.closest("[data-iddemo],[data-idcopy],[data-idgraph],[data-idf],[data-idcard],[data-idstop],[data-idfx],[data-idfxx],.nxid-fob,.nxid-lk,.nxid-jb");
   if (!x) return;
+  if (x.hasAttribute("data-idfxx")) { e.stopPropagation(); nxIdFxClose(1); return; }
+  if (x.dataset.idfx) { e.stopPropagation(); let mv = 0; try { mv = NXmoved; } catch (z) {} if (mv >= 5) return; NXIDX.pop === x.dataset.idfx ? nxIdFxClose() : nxIdFxPop(x.dataset.idfx, x); return; }
   if (x.tagName === "A") { e.stopPropagation(); return; }
   if (x.hasAttribute("data-iddemo")) { e.preventDefault(); e.stopPropagation(); nxIdToast(nxIdT("demoClick")); return; }
   if (x.dataset.idcopy) { e.stopPropagation(); try { navigator.clipboard.writeText(x.dataset.idcopy); } catch (z) {} x.textContent = nxIdT("copied"); setTimeout(() => x.textContent = nxIdT("copy"), 1400); return; }
@@ -528,6 +621,5 @@ new MutationObserver(() => {
   document.querySelectorAll(".nxid-sec").forEach(s => { const h = w ? nxIdProf(w) : t ? nxIdConvSec(t) : ""; if (h) s.outerHTML = h; });
   const fb = document.querySelector("[data-idfbar]"); fb && (fb.outerHTML = nxIdFB());
   const sd = document.querySelector(".nxid-side"); sd && w && (sd.outerHTML = nxIdSide(w));
-  nxIdT5a();
+  nxIdFxClose();
 }).observe(document.documentElement, {attributes: !0, attributeFilter: ["lang"]});
-document.readyState === "loading" ? addEventListener("DOMContentLoaded", nxIdT5a) : setTimeout(nxIdT5a, 0);

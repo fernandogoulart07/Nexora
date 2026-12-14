@@ -258,7 +258,7 @@ import wallet_identity
 if features.on('identidade_wallets'): s=wallet_identity.apply(s,ee,te,ne,OUT)  # identidade global das carteiras + FOMO (etiquetas, perfis, convergência)
 elif wallet_identity.DEMO: raise SystemExit("NEXORA_IDENTITY_DEMO=1 precisa da chave 'identidade_wallets' (NEXORA_ON=identidade_wallets)")
 import mandy_secret
-s=mandy_secret.apply(s)  # sigilo da metodologia: a Mandy nunca explica como a nota é calculada (fala fixa + onde olhar)
+s=mandy_secret.apply(s)  # sigilo da metodologia (regra do dono, sempre ligada; substituiu o score_secret/pontuacao_secreta): a Mandy nunca explica como a nota é calculada
 import i18n_site
 s=i18n_site.apply(s)  # idiomas: seletor no topo, tradução e voz por idioma (Fase N)
 import lang_portal
@@ -275,13 +275,8 @@ import token_bar
 if features.on('faixa_token'): s=token_bar.apply(s)  # faixa do token (X, Pons, CA) embaixo do logo e item ROADMAP no menu (Fase S)
 import roadmap
 if features.on('roadmap_mandy'): s=roadmap.apply(s)  # ROADMAP: visita guiada com a Mandy pelas telas reais (terminal de tela cheia + painel)
-# Keep the isolated, explicitly non-live V3 research watchlist reachable after rebuilds.
-if 'href="research-v3.html"' not in s:
-    _nav = s.find('<nav aria-label="Main menu">')
-    _end = s.find('</nav>', _nav) if _nav >= 0 else -1
-    _list = s.rfind('</ul>', _nav, _end) if _end >= 0 else -1
-    if _list >= 0:
-        s = s[:_list] + "<li><a class=\"mi\" href=\"research-v3.html\" style=\"display:flex;text-decoration:none;color:inherit\"><span class=\"bul\"></span>V3 RESEARCH / WATCHLIST ↗</a></li>" + s[_list:]
+# V3 RESEARCH / WATCHLIST: fora do menu e fora do site por pedido do dono (13/12/2026: "tira esse v3 watchlist").
+# A página research-v3.html continua no repositório, mas não é publicada (.assetsignore / .vercelignore).
 open(OUT,'w').write(s)
 print('ok wallets',len(ee),'tokens',len(te),[ (t['sym'],t['s'],t['sig']) for t in te])
 print('scores',ee[0]['s'],ee[-1]['s'])

@@ -23,7 +23,7 @@ import os
 FEATURES = {
     'bolhas_novas': True,     # Fase D7: visual novo das bolhas da página inicial (esferas, nomes em todas, zoom inicial)
     'cabalas': True,          # Fase F: NEXORA CABALS (menu 03), página de detetive com Robinhood, Base e Elysium
-    'cabalas_mandy': True,    # na NEXORA CABALS, a Mandy avisa a cada entrada que é um teste (PULAR / TUTORIAL COMPLETO) (13/12/2026)
+    'cabalas_mandy': True,    # na NEXORA CABALS, a Mandy avisa que é um teste, uma vez por abertura do site (PULAR / TUTORIAL COMPLETO) (13/12/2026)
     'mapa_terminal': True,    # Fase D6: mapa de bolhas dentro do terminal da Mandy
     'trade': True,            # Fase D8: botão TRADE ▾ (copia o contrato e abre o Altcoinist no Telegram)
     'fomo': True,             # Fase D8: página "Mandy no FOMO" (menu 04, #fomo)
