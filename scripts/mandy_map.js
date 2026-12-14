@@ -14,13 +14,26 @@ function nxTMsnd(n) { try { i(n); } catch (e) {} }
 function nxTMlite() { try { return Ie.tier === "lite"; } catch (e) { return document.documentElement.classList.contains("lite") || document.body.classList.contains("lite"); } }
 function nxTMesc(s) { return String(s).replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"})[c]); }
 
+function nxTMwalletRadius(wallet, base, scale) {
+  // Historical wallets have no performance score yet. Size represents observed buys.
+  if (wallet.evidence) return base + Math.min(6, wallet.evidence.length * 1.2);
+  return Math.max(3, base + (wallet.s - 60) * scale);
+}
+
+function nxTMwalletSubtitle(wallet) {
+  if (!wallet.evidence) return wallet.s.toFixed(1);
+  const n = wallet.evidence.length;
+  return (wallet.net === "base" ? "Base" : "Robinhood") + " · " + n + " " +
+    nxTML(n === 1 ? "buy" : "buys", n === 1 ? "compra" : "compras");
+}
+
 function nxTMdata() {
   if (nxTMdata.d) return nxTMdata.d;
   const W = {}, T = {}, bW = {}, bT = {}, rk = {};
   ee.forEach((w, k) => { W[w.id] = w; rk[w.id] = k + 1; });
   te.forEach(t => { T[t.id] = t; });
   for (const l of ne) { (bW[l.w] || (bW[l.w] = [])).push(l); (bT[l.t] || (bT[l.t] = [])).push(l); }
-  return nxTMdata.d = {W, T, bW, bT, rk};
+  return nxTMdata.d = {W, T, bW, bT, rk, historical: ee.some(w => Array.isArray(w.evidence))};
 }
 
 function nxTMspr(c0, c1, c2, rim) {
@@ -115,7 +128,9 @@ function nxTMbuild(S, v) {
     const ws = [...ee].sort((a, b) => b.s - a.s), n = ws.length, Ro = g.R2 * 1.02;
     ws.forEach((w, j) => {
       const r = Ro * Math.sqrt((j + .5) / n), a = j * 2.39996 - Math.PI / 2, [x, y] = at(a, r);
-      N.push({key: "w:" + w.id, k: "w", id: w.id, ring: 1, x, y, r: 3.5 + (w.s - 60) * (mob ? .22 : .3), j, lab: j < 3 ? w.a : "", sub: j < 3 ? "#" + (j + 1) + " · " + w.s.toFixed(1) : "", ov: 1});
+      const rWallet = nxTMwalletRadius(w, 3.5, mob ? .22 : .3);
+      const sub = w.evidence ? nxTMwalletSubtitle(w) : "#" + (j + 1) + " · " + w.s.toFixed(1);
+      N.push({key: "w:" + w.id, k: "w", id: w.id, ring: 1, x, y, r: rWallet, j, lab: j < 3 ? w.a : "", sub: j < 3 ? sub : "", ov: 1});
     });
     return {N, E};
   }
@@ -137,7 +152,7 @@ function nxTMbuild(S, v) {
       for (const o of os) { const key = "w:" + o.w; if (seen.has(key)) { E.push({a: key, b: p.key, h: o.rc > .5, x: 1}); continue; } if (kids.length >= per || n2 >= cap2) continue; seen.add(key); kids.push(o); n2++; }
       kids.forEach((o, q) => {
         const ww = D.W[o.w], sp = Math.min(.26, 2 * Math.PI / n1 / (kids.length + .6)), a = p.a0 + (q - (kids.length - 1) / 2) * sp, [x, y] = at(a, g.R2 * (q % 2 ? .93 : 1));
-        N.push({key: "w:" + ww.id, k: "w", id: ww.id, ring: 2, x, y, r: 3 + (ww.s - 60) * .16, par: p.key, a0: a, j: q, l: o, lab: ww.a, sub: ww.s.toFixed(1)});
+        N.push({key: "w:" + ww.id, k: "w", id: ww.id, ring: 2, x, y, r: nxTMwalletRadius(ww, 3, .16), par: p.key, a0: a, j: q, l: o, lab: ww.a, sub: nxTMwalletSubtitle(ww)});
         E.push({a: p.key, b: "w:" + ww.id, h: o.rc > .5});
       });
     });
@@ -151,7 +166,7 @@ function nxTMbuild(S, v) {
   L1.forEach((l, j) => {
     const w = D.W[l.w], a = -Math.PI / 2 + (j + .5) * 2 * Math.PI / n1, [x, y] = at(a, g.R1 * (n1 > 8 && j % 2 ? 1.08 : 1)), key = "w:" + w.id, h = l.rc > .5;
     seen.add(key);
-    N.push({key, k: "w", id: w.id, ring: 1, x, y, r: 5 + (w.s - 60) * .36, a0: a, j, l, lab: w.a, sub: w.s.toFixed(1) + (h ? " · " + AL + Math.round(l.al) + "%" : ""), sub2: TR});
+    N.push({key, k: "w", id: w.id, ring: 1, x, y, r: nxTMwalletRadius(w, 5, .36), a0: a, j, l, lab: w.a, sub: nxTMwalletSubtitle(w) + (h ? " · " + AL + Math.round(l.al) + "%" : ""), sub2: TR});
     E.push({a: hk, b: key, h, wt: l.al, hub: 1});
     (D.bW[w.id] || []).forEach(o => { if (o.t !== t.id && o.rc > .5 && D.T[o.t]) co[o.t] = (co[o.t] || 0) + 1; });
   });
@@ -209,13 +224,23 @@ function nxTMtip(n) {
   let html;
   if (n.k === "w") {
     const w = D.W[n.id];
-    html = `<b>${nxTMesc(w.a)}</b><span>#${D.rk[w.id]} · SCORE ${w.s.toFixed(1)}${w.s >= 90 ? " · ELITE" : ""}</span><span>${L("BEST TRADE ", "MELHOR OPERAÇÃO ")}${w.win}×</span>`;
-    if (l && S.view.k === "t" && n.ring === 1) html += `<span>${h ? L("HOLDS · ALLOC ", "SEGURA · FATIA ") + Math.round(l.al) + "%" : L("TRADED", "NEGOCIOU")}${l.hl >= 0 ? " · " + L("IN ", "ENTROU ") + nxTMh(l.hl) + L(" AFTER LAUNCH", " APÓS O LANÇAMENTO") : ""}</span>`;
+    html = `<b>${nxTMesc(w.a)}</b>`;
+    if (w.evidence) {
+      const sales = w.evidence.filter(evidence => evidence.sale).length;
+      html += `<span>${nxTMesc(nxTMwalletSubtitle(w))}</span><span>${L("OBSERVED SALES", "VENDAS OBSERVADAS")} · ${sales}</span><span>${L("SCORE PENDING", "SCORE EM ANÁLISE")}</span>`;
+    } else {
+      html += `<span>#${D.rk[w.id]} · SCORE ${w.s.toFixed(1)}${w.s >= 90 ? " · ELITE" : ""}</span><span>${L("BEST TRADE ", "MELHOR OPERAÇÃO ")}${w.win}×</span>`;
+      if (l && S.view.k === "t" && n.ring === 1) html += `<span>${h ? L("HOLDS · ALLOC ", "SEGURA · FATIA ") + Math.round(l.al) + "%" : L("TRADED", "NEGOCIOU")}${l.hl >= 0 ? " · " + L("IN ", "ENTROU ") + nxTMh(l.hl) + L(" AFTER LAUNCH", " APÓS O LANÇAMENTO") : ""}</span>`;
+    }
   } else {
     const t = D.T[n.id], c = (D.bT[t.id] || []).length;
-    html = `<b>${nxTMesc(t.sym)}</b><span>SCORE ${t.s.toFixed(1)} · ${nxTMw(t.sig)}</span><span>LIQ ${t.liq > 0 ? nxTM$(t.liq) : "—"} · ${c} ${L(c === 1 ? "WALLET" : "WALLETS", c === 1 ? "CARTEIRA" : "CARTEIRAS")}</span>`;
-    if (l && S.view.k === "w" && n.ring === 1) html += `<span>${h ? L("HELD · ALLOC ", "SEGURA · FATIA ") + Math.round(l.al) + "%" : L("TRADED", "NEGOCIADO")}${l.hl >= 0 ? " · " + L("IN ", "ENTROU ") + nxTMh(l.hl) + L(" AFTER LAUNCH", " APÓS O LANÇAMENTO") : ""}</span>`;
-    if (n.co > 1) html += `<span>${L("HELD BY ", "SEGURADO POR ")}${n.co}${L(" OF THESE WALLETS", " DESTAS CARTEIRAS")}</span>`;
+    if (t.sig === "HISTORICAL") {
+      html = `<b>${nxTMesc(t.sym)}</b><span>${L("HISTORICAL TOKEN", "TOKEN HISTÓRICO")}</span><span>${L("BUYERS IN SAMPLE", "COMPRADORES NA AMOSTRA")} · ${c}</span>`;
+    } else {
+      html = `<b>${nxTMesc(t.sym)}</b><span>SCORE ${t.s.toFixed(1)} · ${nxTMw(t.sig)}</span><span>LIQ ${t.liq > 0 ? nxTM$(t.liq) : "—"} · ${c} ${L(c === 1 ? "WALLET" : "WALLETS", c === 1 ? "CARTEIRA" : "CARTEIRAS")}</span>`;
+      if (l && S.view.k === "w" && n.ring === 1) html += `<span>${h ? L("HELD · ALLOC ", "SEGURA · FATIA ") + Math.round(l.al) + "%" : L("TRADED", "NEGOCIADO")}${l.hl >= 0 ? " · " + L("IN ", "ENTROU ") + nxTMh(l.hl) + L(" AFTER LAUNCH", " APÓS O LANÇAMENTO") : ""}</span>`;
+      if (n.co > 1) html += `<span>${L("HELD BY ", "SEGURADO POR ")}${n.co}${L(" OF THESE WALLETS", " DESTAS CARTEIRAS")}</span>`;
+    }
   }
   if (n.ring !== 0) html += `<em>${L("CLICK · MANDY EXPLAINS IT", "CLIQUE · A MANDY EXPLICA")}</em>`;
   el.innerHTML = html; el.hidden = !1;
@@ -286,12 +311,18 @@ function nxTMui() {
   bk.textContent = "‹ " + L("BACK", "VOLTAR"); bk.disabled = v.k === "o" && S.trail.length < 2;
   fu.textContent = S.mob ? "↗" : L("FULL GRAPH ↗", "GRÁFICO COMPLETO ↗"); fu.title = L("Open in the full graph", "Abrir no gráfico completo");
   cl.setAttribute("aria-label", L("Close map", "Fechar mapa"));
-  S.leg.textContent = v.k === "o" ? L("● SIZE = NEXORA SCORE · BLUE = ELITE (≥90) · SILVER = TOP 50", "● TAMANHO = NEXORA SCORE · AZUL = ELITE (≥90) · PRATA = TOP 50")
+  const historyLegend = v.k === "o"
+    ? L("SIZE = VERIFIED BUYS · BLUE = BASE · SILVER = ROBINHOOD", "TAMANHO = COMPRAS VERIFICADAS · AZUL = BASE · PRATA = ROBINHOOD")
+    : L("DASHED = VERIFIED BUY", "TRACEJADO = COMPRA VERIFICADA");
+  S.leg.textContent = D.historical ? historyLegend
+    : v.k === "o" ? L("● SIZE = NEXORA SCORE · BLUE = ELITE (≥90) · SILVER = TOP 50", "● TAMANHO = NEXORA SCORE · AZUL = ELITE (≥90) · PRATA = TOP 50")
     : v.k === "w" ? L("● SIZE = ALLOCATION · GOLD LINE = HOLDING ≥ $20 · DASHED = TRADED · OUTER RING = OTHER WALLETS IN THOSE TOKENS", "● TAMANHO = FATIA · DOURADA = SEGURA ≥ $20 · TRACEJADA = NEGOCIOU · ANEL EXTERNO = OUTRAS CARTEIRAS NOS TOKENS")
     : L("● SIZE = WALLET SCORE · GOLD LINE = HOLDING ≥ $20 · DASHED = TRADED · OUTER RING = WHAT ELSE THEY HOLD", "● TAMANHO = SCORE DA CARTEIRA · DOURADA = SEGURA ≥ $20 · TRACEJADA = NEGOCIOU · ANEL EXTERNO = O QUE MAIS SEGURAM");
   const ring = [...S.nodes.values()].filter(n => n.ring === 1 && !n.die).slice(0, 14);
-  const name = v.k === "o" ? L("top 50 smart wallets", "top 50 carteiras inteligentes") : v.k === "w" ? D.W[v.id].a : D.T[v.id].sym;
-  S.cv.setAttribute("aria-label", L("Bubble map: ", "Mapa de bolhas: ") + name + " · " + ring.length + L(" connections", " conexões"));
+  const name = v.k === "o" ? (D.historical ? L(`${ee.length} wallets under observation`, `${ee.length} carteiras em observação`) :
+    L("top 50 smart wallets", "top 50 carteiras inteligentes")) : v.k === "w" ? D.W[v.id].a : D.T[v.id].sym;
+  const relations = v.k === "o" ? "" : " · " + (v.k === "w" ? (D.bW[v.id] || []).length : (D.bT[v.id] || []).length) + L(" connections", " conexões");
+  S.cv.setAttribute("aria-label", L("Bubble map: ", "Mapa de bolhas: ") + name + relations);
   S.sr.innerHTML = ring.map(n => `<button type="button" data-k="${n.k}" data-id="${n.id}">${nxTMesc(L("Open ", "Abrir ") + (n.k === "w" ? D.W[n.id].a : D.T[n.id].sym))}</button>`).join("");
 }
 
@@ -377,7 +408,8 @@ function nxTMdraw(S, now) {
     if (n.a < .02 || n.r < .4) continue;
     const w = n.k === "w" ? D.W[n.id] : null, tk = n.k === "t" ? D.T[n.id] : null, hov = n.key === hk;
     const dim = hk && !hov && !S.adj.has(n.key) ? .38 : 1, r = n.r * (hov ? 1.15 : 1) * (n.ring === 0 ? 1 + .03 * Math.sin(t * 2.2) : 1);
-    const spr = w ? (w.s >= 90 ? S.spr.wE : S.spr.wS) : (n.l && !(n.l.rc > .5) && n.ring === 1 ? S.spr.tT : S.spr.tH);
+    const blue = w && (w.evidence ? w.net === "base" : w.s >= 90);
+    const spr = w ? (blue ? S.spr.wE : S.spr.wS) : (n.l && !(n.l.rc > .5) && n.ring === 1 ? S.spr.tT : S.spr.tH);
     c.globalAlpha = n.a * dim;
     if (!lite && (n.ring === 0 || hov || n.co > 1)) { const gs = w ? S.spr.gB : S.spr.gW, q = r * (n.ring === 0 ? 3.2 : 2.6); c.drawImage(gs, n.x - q, n.y - q, 2 * q, 2 * q); }
     c.drawImage(spr, n.x - r, n.y - r, 2 * r, 2 * r);
@@ -399,7 +431,9 @@ function nxTMdraw(S, now) {
       while (c.measureText(s).width > n.r * 1.72 && fs > 8) { fs -= 1; c.font = `500 ${fs}px ${S.f1}`; }
       nxTMtxt(c, s, n.x, n.y + fs * .36, "center", "#fff", n.a);
       c.font = `400 10px ${S.f2}`;
-      nxTMtxt(c, tk ? "SCORE " + tk.s.toFixed(1) + " · " + nxTMw(tk.sig) : w.a + " · " + w.s.toFixed(1), n.x, n.y + n.r + 22, "center", tk ? "rgba(255,216,172,.95)" : "rgba(201,212,255,.95)", n.a);
+      const sub = tk ? (tk.sig === "HISTORICAL" ? nxTML("HISTORICAL TOKEN", "TOKEN HISTÓRICO") : "SCORE " + tk.s.toFixed(1) + " · " + nxTMw(tk.sig)) :
+        w.a + " · " + nxTMwalletSubtitle(w);
+      nxTMtxt(c, sub, n.x, n.y + n.r + 22, "center", tk ? "rgba(255,216,172,.95)" : "rgba(201,212,255,.95)", n.a);
       continue;
     }
     const show = n.ov ? n.lab : n.ring === 1 || n.co > 1 || hov;
