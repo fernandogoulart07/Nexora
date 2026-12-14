@@ -1,4 +1,7 @@
 import json,math,re,time,sys,os,collections
+sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
+import features
+import research_snapshot
 DATA=os.environ.get('NEXORA_DATA',os.path.join(os.path.dirname(__file__),'..','data'))
 SRC=sys.argv[1]; OUT=sys.argv[2]
 main=json.load(open(DATA+'/nexora_wallets.json'))['wallets']
@@ -161,6 +164,11 @@ ge=[[ago(x[7]),"ENTRY",f"{ee[x[8]]['a']} entered {SY[x[1]]} {x[6]:.1f}H after la
 ge.insert(0,["SCAN","SCORE",f"{ee[0]['a']} ranks #1 with a Nexora Score of {ee[0]['s']} · best trade {ee[0]['win']}x","w:w1"])
 ge.insert(1,["SCAN","FILTER",f"{N_CABAL:,} wallets flagged as cabals (coordinated groups) were kept off this ranking",f"t:{te[0]['id']}"])
 ge=ge[:8]
+research = research_snapshot.load(DATA) if features.on('wallets_retrospectiva') else None
+if research:
+    ee, te, ne = research_snapshot.graph(research, ring_layout, short)
+    ge = []
+    CHAIN_LABEL = 'Robinhood Chain / Base'
 J=lambda o:json.dumps(o,ensure_ascii=False,separators=(',',':'))
 def jsobj(d): return '{'+','.join(f'{k}:{J(v)}' for k,v in d.items())+'}'
 ee_js='['+','.join(jsobj(e) for e in ee)+']'
@@ -218,7 +226,6 @@ rep('DEMO DATA','SNAPSHOT DATA','all')
 rep('<td class="n">+${((e.s-74)/28).toFixed(2)}</td>','<td class="n">+${e.c.toFixed(2)}</td>')
 rep('pe=e=>"$"+(e<.01?e.toFixed(5)','pe=e=>"$"+(e<1e-4?e.toPrecision(3):e<.01?e.toFixed(5)')
 rep('<td class="n">${J(o)}</td><td><span class="pill ${i}">${s}</span></td>','<td class="n">${J(e.ch)}</td><td><span class="pill ${i}">${s}</span></td>')
-sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 import mandy_links
 s=mandy_links.apply(s)
 import galaxy
@@ -231,7 +238,6 @@ import perf
 s=perf.apply(s)
 import polish
 s=polish.apply(s)
-import features
 print('features:', features.summary())
 import galaxy_style
 if features.on('bolhas_novas'): s=galaxy_style.apply(s)  # novo visual das bolhas da página inicial (Fase D7), no estilo do mapa do terminal
@@ -240,7 +246,7 @@ s=mandy_video.apply(s)  # Mandy em vídeo (só age se houver data/mandy_loops.js
 import mandy_chat
 s=mandy_chat.apply(s)  # respostas padrão (conversa casual, teste de voz), gravadas nas duas vozes
 import mandy_ai
-mandy_ai.export(ee,te,ne)  # dados compactos para o cérebro da Mandy no servidor (api/_mandy_data.json)
+mandy_ai.export(ee,te,ne,research=research)  # dados compactos para o cérebro da Mandy no servidor (api/_mandy_data.json)
 s=mandy_ai.apply(s)  # Mandy conversa: motor local primeiro, IA (/api/mandy) só no que ele não entender
 import cabals
 if features.on('cabalas'): s=cabals.apply(s)  # NEXORA CABALS: 3º item do menu, página de cabalas em modo detetive (Fase F)
@@ -278,6 +284,9 @@ if features.on('faixa_token'):
     s=roadmap.apply(s)  # guia falado da Mandy no Roadmap
 # V3 RESEARCH / WATCHLIST: fora do menu e fora do site por pedido do dono (13/12/2026: "tira esse v3 watchlist").
 # A página research-v3.html continua no repositório, mas não é publicada (.assetsignore / .vercelignore).
+if research:
+    s = research_snapshot.apply(s, research)
 open(OUT,'w').write(s)
 print('ok wallets',len(ee),'tokens',len(te),[ (t['sym'],t['s'],t['sig']) for t in te])
-print('scores',ee[0]['s'],ee[-1]['s'])
+if ee:
+    print('scores',ee[0]['s'],ee[-1]['s'])
