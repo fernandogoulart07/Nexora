@@ -1,0 +1,57 @@
+.nx-history-tag {
+  display: inline-flex;
+  padding: 3px 7px;
+  border: 1px solid #656e87;
+  border-radius: 4px;
+  color: #e5e9f6;
+  white-space: nowrap;
+}
+
+.nx-history-tag[data-network="base"] {
+  border-color: #647dff;
+  background: #172350;
+  color: #cddaff;
+}
+
+.nx-history-chart {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.nx-history-chart li {
+  display: grid;
+  gap: 6px;
+}
+
+.nx-history-bar {
+  display: grid;
+  grid-template-columns: minmax(5.5rem, auto) minmax(1rem, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  color: #d9e0f8;
+}
+
+.nx-history-track {
+  height: 7px;
+  background: #202842;
+  border-radius: 3px;
+}
+
+.nx-history-track i {
+  display: block;
+  height: 100%;
+  background: #819bff;
+  border-radius: inherit;
+}
+
+.nx-history-bar.sale .nx-history-track i {
+  background: #ffc790;
+}
+
+.nx-history-bar b {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}

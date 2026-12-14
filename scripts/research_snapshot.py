@@ -82,13 +82,16 @@ def graph(snapshot, ring_layout, short):
             days = -round((observed_ts - buy['ts']) / 86400, 2)
             edges.append([wallet_id, token_id, 0, 0.15, days, 0, 0, buy['ts'], i, 0, buy['usd']])
             multiple = buy.get('market_multiple')
+            sale = buy.get('subsequent_sell')
             evidence.append({
                 'tokenId': token_id,
                 'at': buy['ts'],
                 'usd': round(buy['usd'], 2),
                 'multiple': round(multiple, 2) if multiple is not None else None,
                 'tx': tx_link(chain, buy['tx']),
-                'sale': tx_link(chain, buy['subsequent_sell']['tx']) if buy.get('subsequent_sell') else None,
+                'sale': tx_link(chain, sale['tx']) if sale else None,
+                'saleAt': sale['ts'] if sale else None,
+                'saleUsd': round(sale['usd'], 2) if sale else None,
             })
         wallets.append(dict(
             id=wallet_id, a=short(full), full=full, s=0, c=0, win=0, pnl=0, ae=0,
@@ -112,7 +115,9 @@ def apply(html, snapshot):
         right = html.index(end, left + len(start))
         html = html[:left] + replacement + html[right:]
 
-    js = SCRIPT.read_text().replace('__OBSERVED_AT__', json.dumps(snapshot['observed_at']))
+    js = SCRIPT.read_text(encoding='utf-8').replace('__OBSERVED_AT__', json.dumps(snapshot['observed_at']))
+    css = SCRIPT.with_suffix('.css').read_text(encoding='utf-8')
+    html = html.replace('</style>', css + '</style>', 1)
     replace_between('function q(){', 'const it=', js + 'function q(){return nxResearchSidebar()}')
     replace_between('let rt;function G(){', 'function W(){', 'function G(){nxResearchSections()}')
     replace_between('function U(){', 'const dt=', 'function U(){return nxResearchHint()}')
@@ -132,6 +137,13 @@ def apply(html, snapshot):
     once('<section class="sec ${n}">', '<section class="sec in ${n}">')
     once('aria-label="Live data"', 'aria-label="Historical data"')
     once('NETWORK status · live:', 'NETWORK status · historical:')
+    replace_between('const a=je[e];let s="";if("w"===a.k){', 'n.innerHTML=s+',
+                    'const s=nxResearchTooltip(je[e]);')
+    once('n.innerHTML=s+"<em>CLICK TO OPEN · SNAPSHOT DATA</em>"', 'n.innerHTML=s')
+    once('b.textContent="#"+(j+1)+" · "+d.s.toFixed(1)', 'b.textContent=nxResearchMapLabel(d)')
+    once('.textContent="#"+(nxk+1)+" · "+t.s.toFixed(1)', '.textContent=nxResearchMapLabel(t)')
+    once('["size","SIZE = WEIGHTED SCORE"],["hold","GOLD LINE = HOLDING ≥ $20"],["trd","DASHED = TRADED"]',
+         '["elite","BLUE = BASE · SILVER = ROBINHOOD"],["trd","DASHED = VERIFIED BUY"]')
     html = html.replace("fe=e=>30+1.4*(e.s-74),me=e=>21+1.02*(e.s-65)", "fe=e=>Math.max(12,30+1.4*(e.s-74)),me=e=>Math.max(12,21+1.02*(e.s-65))")
     html = html.replace("2*Math.PI*n/t.qual-6+\" 6\"", "Math.max(1,2*Math.PI*n/Math.max(1,t.qual)-6)+\" 6\"")
     html = html.replace("fill:t.s>=90?\"url(#gW)\":\"url(#gWs)\"", "fill:t.net===\"base\"?\"url(#gW)\":\"url(#gWs)\"")
