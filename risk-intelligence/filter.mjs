@@ -5,6 +5,39 @@ const address = v => typeof v === 'string' && /^0x[a-f0-9]{40}$/i.test(v) && !/^
 const poolId = v => typeof v === 'string' && /^0x(?:[a-f0-9]{40}|[a-f0-9]{64})$/i.test(v) && !/^0x0+$/i.test(v);
 export const highRiskScore = 50;
 
+const honeypotClearSources = ['goplus', 'honeypot_is', 'onchain_simulation'];
+const honeypotAlertSources = new Set([...honeypotClearSources, 'okx']);
+const chainAliases = new Map([['8453', 'base'], ['4663', 'robinhood']]);
+const chainKey = value => {
+  const key = String(value ?? '').trim().toLowerCase();
+  return chainAliases.get(key) ?? key;
+};
+
+function honeypotEvidence(token, nowMs, thresholds) {
+  const chain = chainKey(token.chain_id);
+  const contract = String(token.token_address).toLowerCase();
+  const pair = String(token.pair_address).toLowerCase();
+  const latest = new Map();
+  for (const check of Array.isArray(token.honeypot_checks) ? token.honeypot_checks : []) {
+    if (!check || !honeypotAlertSources.has(check.source) || chainKey(check.chain_id) !== chain ||
+        String(check.token_address).toLowerCase() !== contract || typeof check.evidence_ref !== 'string' ||
+        !check.evidence_ref.trim() || !finite(check.checked_at_ms) || check.checked_at_ms <= 0 || check.checked_at_ms > nowMs) continue;
+    if (check.result === 'HONEYPOT' || check.result === 'SELL_BLOCKED') return { blocked: true, complete: false };
+    if (check.source === 'onchain_simulation' && (String(check.pair_address).toLowerCase() !== pair ||
+        check.quote_size_usd !== thresholds.quote_size_usd)) continue;
+    const previous = latest.get(check.source);
+    if (!previous || check.checked_at_ms > previous.checked_at_ms ||
+        (check.checked_at_ms === previous.checked_at_ms && check.result !== 'CLEAR')) latest.set(check.source, check);
+  }
+  return {
+    blocked: false,
+    complete: honeypotClearSources.every(source => {
+      const check = latest.get(source);
+      return check?.result === 'CLEAR' && nowMs - check.checked_at_ms <= thresholds.max_data_age_seconds * 1000;
+    }),
+  };
+}
+
 export function evaluateToken(t, { nowMs = Date.now(), config = policy } = {}) {
   const p = config.thresholds;
   const reject = [], review = [];
@@ -20,7 +53,13 @@ export function evaluateToken(t, { nowMs = Date.now(), config = policy } = {}) {
   if (!address(t.token_address) || !poolId(t.pair_address) || typeof t.chain_id !== 'string' || !t.chain_id.trim() ||
       String(t.token_address).toLowerCase()===String(t.pair_address).toLowerCase() || t.identity_verified===false) veto('R19_R20_INVALID_IDENTITY');
   else if(t.identity_verified!==true) wait('IDENTITY_UNVERIFIED');
-  for (const [key,code] of Object.entries({rug_confirmed:'R01_RUG',honeypot_confirmed:'R02_HONEYPOT',abusive_mint_confirmed:'R03_ABUSIVE_MINT',abusive_tax_confirmed:'R04_ABUSIVE_TAX',wash_trading_confirmed:'R12_WASH_TRADING',fraudulent_identity_confirmed:'R19_FRAUDULENT_IDENTITY',permanent_block:'PERMANENT_BLOCK'})) {
+  const honeypot = honeypotEvidence(t, nowMs, p);
+  if (t.honeypot_confirmed === true || honeypot.blocked) veto('R02_HONEYPOT');
+  if (!honeypot.complete) wait('R02_HONEYPOT_THREE_CHECKS_REQUIRED');
+  const reportedHoneypot = (config.honeypot_holds ?? policy.honeypot_holds).some(hold =>
+    chainKey(hold.chain_id) === chainKey(t.chain_id) && hold.token_address === String(t.token_address).toLowerCase());
+  if (reportedHoneypot) riskAlert('R02_HONEYPOT_ALERT_UNDER_REVIEW');
+  for (const [key,code] of Object.entries({rug_confirmed:'R01_RUG',abusive_mint_confirmed:'R03_ABUSIVE_MINT',abusive_tax_confirmed:'R04_ABUSIVE_TAX',wash_trading_confirmed:'R12_WASH_TRADING',fraudulent_identity_confirmed:'R19_FRAUDULENT_IDENTITY',permanent_block:'PERMANENT_BLOCK'})) {
     if(t[key]===true) veto(code); else if(t[key]!==false) wait('UNVERIFIED_'+key.toUpperCase());
   }
   for(const [key,code] of Object.entries({deployer_risk:'R05_DEPLOYER',dangerous_admin:'R07_ADMIN',insider_distribution:'R08_DISTRIBUTION',holder_concentration_risk:'R09_CONCENTRATION',funding_cluster_risk:'R10_FUNDING',liquidity_custody_risk:'R06_CUSTODY',market_activity_risk:'R16_ACTIVITY'})) {
