@@ -13,6 +13,12 @@
   color: #cddaff;
 }
 
+.nx-history-tag[data-network="robinhood"] {
+  border-color: #31ce81;
+  background: #112e25;
+  color: #c2f7d7;
+}
+
 .nx-history-chart {
   display: grid;
   gap: 12px;

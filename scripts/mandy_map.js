@@ -69,9 +69,10 @@ function nxTMinit() {
     nodes: new Map(), edges: [], trail: [], view: {k: "o", id: ""}, hover: null, adj: new Set(), prog: 0, raf: 0, lt: 0, rlUntil: 0, askq: "",
     spr: {
       wE: nxTMspr("#eef2ff", "#4f6dff", "#0f1868"), wS: nxTMspr("#ffffff", "#9aa3bd", "#1a1f33"),
+      wR: nxTMspr("#e5ffed", "#31ce81", "#073f2b"),
       tH: nxTMspr("rgba(255,240,222,.95)", "#2b3160", "#0a0d22", "rgba(255,214,166,.95)"),
       tT: nxTMspr("rgba(214,224,255,.85)", "#232a55", "#0a0d22", "rgba(143,163,255,.75)"),
-      gB: nxTMglow("79,109,255"), gW: nxTMglow("255,206,150")
+      gB: nxTMglow("79,109,255"), gR: nxTMglow("49,206,129"), gW: nxTMglow("255,206,150")
     }
   };
   S.ctx = S.cv.getContext("2d");
@@ -235,7 +236,7 @@ function nxTMtip(n) {
   } else {
     const t = D.T[n.id], c = (D.bT[t.id] || []).length;
     if (t.sig === "HISTORICAL") {
-      html = `<b>${nxTMesc(t.sym)}</b><span>${L("HISTORICAL TOKEN", "TOKEN HISTÓRICO")}</span><span>${L("BUYERS IN SAMPLE", "COMPRADORES NA AMOSTRA")} · ${c}</span>`;
+      html = `<b>${nxTMesc(t.sym)}</b><span>${nxResearchRiskLabel(t)} · ${nxResearchRiskValue(t)}</span><span>${L("BUYERS IN SAMPLE", "COMPRADORES NA AMOSTRA")} · ${c}</span>`;
     } else {
       html = `<b>${nxTMesc(t.sym)}</b><span>SCORE ${t.s.toFixed(1)} · ${nxTMw(t.sig)}</span><span>LIQ ${t.liq > 0 ? nxTM$(t.liq) : "—"} · ${c} ${L(c === 1 ? "WALLET" : "WALLETS", c === 1 ? "CARTEIRA" : "CARTEIRAS")}</span>`;
       if (l && S.view.k === "w" && n.ring === 1) html += `<span>${h ? L("HELD · ALLOC ", "SEGURA · FATIA ") + Math.round(l.al) + "%" : L("TRADED", "NEGOCIADO")}${l.hl >= 0 ? " · " + L("IN ", "ENTROU ") + nxTMh(l.hl) + L(" AFTER LAUNCH", " APÓS O LANÇAMENTO") : ""}</span>`;
@@ -311,9 +312,9 @@ function nxTMui() {
   bk.textContent = "‹ " + L("BACK", "VOLTAR"); bk.disabled = v.k === "o" && S.trail.length < 2;
   fu.textContent = S.mob ? "↗" : L("FULL GRAPH ↗", "GRÁFICO COMPLETO ↗"); fu.title = L("Open in the full graph", "Abrir no gráfico completo");
   cl.setAttribute("aria-label", L("Close map", "Fechar mapa"));
-  const historyLegend = v.k === "o"
-    ? L("SIZE = VERIFIED BUYS · BLUE = BASE · SILVER = ROBINHOOD", "TAMANHO = COMPRAS VERIFICADAS · AZUL = BASE · PRATA = ROBINHOOD")
-    : L("DASHED = VERIFIED BUY", "TRACEJADO = COMPRA VERIFICADA");
+  const networkLegend = L("BLUE = BASE · GREEN = ROBINHOOD", "AZUL = BASE · VERDE = ROBINHOOD");
+  const historyLegend = (v.k === "o" ? L("SIZE = VERIFIED BUYS", "TAMANHO = COMPRAS VERIFICADAS")
+    : L("DASHED = VERIFIED BUY", "TRACEJADO = COMPRA VERIFICADA")) + " · " + networkLegend;
   S.leg.textContent = D.historical ? historyLegend
     : v.k === "o" ? L("● SIZE = NEXORA SCORE · BLUE = ELITE (≥90) · SILVER = TOP 50", "● TAMANHO = NEXORA SCORE · AZUL = ELITE (≥90) · PRATA = TOP 50")
     : v.k === "w" ? L("● SIZE = ALLOCATION · GOLD LINE = HOLDING ≥ $20 · DASHED = TRADED · OUTER RING = OTHER WALLETS IN THOSE TOKENS", "● TAMANHO = FATIA · DOURADA = SEGURA ≥ $20 · TRACEJADA = NEGOCIOU · ANEL EXTERNO = OUTRAS CARTEIRAS NOS TOKENS")
@@ -409,9 +410,10 @@ function nxTMdraw(S, now) {
     const w = n.k === "w" ? D.W[n.id] : null, tk = n.k === "t" ? D.T[n.id] : null, hov = n.key === hk;
     const dim = hk && !hov && !S.adj.has(n.key) ? .38 : 1, r = n.r * (hov ? 1.15 : 1) * (n.ring === 0 ? 1 + .03 * Math.sin(t * 2.2) : 1);
     const blue = w && (w.evidence ? w.net === "base" : w.s >= 90);
-    const spr = w ? (blue ? S.spr.wE : S.spr.wS) : (n.l && !(n.l.rc > .5) && n.ring === 1 ? S.spr.tT : S.spr.tH);
+    const green = w && w.evidence && w.net === "robinhood";
+    const spr = w ? (green ? S.spr.wR : blue ? S.spr.wE : S.spr.wS) : (n.l && !(n.l.rc > .5) && n.ring === 1 ? S.spr.tT : S.spr.tH);
     c.globalAlpha = n.a * dim;
-    if (!lite && (n.ring === 0 || hov || n.co > 1)) { const gs = w ? S.spr.gB : S.spr.gW, q = r * (n.ring === 0 ? 3.2 : 2.6); c.drawImage(gs, n.x - q, n.y - q, 2 * q, 2 * q); }
+    if (!lite && (n.ring === 0 || hov || n.co > 1)) { const gs = w ? (green ? S.spr.gR : S.spr.gB) : S.spr.gW, q = r * (n.ring === 0 ? 3.2 : 2.6); c.drawImage(gs, n.x - q, n.y - q, 2 * q, 2 * q); }
     c.drawImage(spr, n.x - r, n.y - r, 2 * r, 2 * r);
     if (n.ring === 0) {
       c.strokeStyle = w ? "rgba(200,214,255,.75)" : "rgba(255,216,172,.85)"; c.lineWidth = 1.3;
@@ -431,7 +433,7 @@ function nxTMdraw(S, now) {
       while (c.measureText(s).width > n.r * 1.72 && fs > 8) { fs -= 1; c.font = `500 ${fs}px ${S.f1}`; }
       nxTMtxt(c, s, n.x, n.y + fs * .36, "center", "#fff", n.a);
       c.font = `400 10px ${S.f2}`;
-      const sub = tk ? (tk.sig === "HISTORICAL" ? nxTML("HISTORICAL TOKEN", "TOKEN HISTÓRICO") : "SCORE " + tk.s.toFixed(1) + " · " + nxTMw(tk.sig)) :
+      const sub = tk ? (tk.sig === "HISTORICAL" ? nxResearchRiskLabel(tk) + " · " + nxResearchRiskValue(tk) : "SCORE " + tk.s.toFixed(1) + " · " + nxTMw(tk.sig)) :
         w.a + " · " + nxTMwalletSubtitle(w);
       nxTMtxt(c, sub, n.x, n.y + n.r + 22, "center", tk ? "rgba(255,216,172,.95)" : "rgba(201,212,255,.95)", n.a);
       continue;
