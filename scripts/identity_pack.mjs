@@ -33,10 +33,12 @@ const conv = {};
 const toks = new Set([...perToken.keys(), ...Object.keys(input.tokens || {}).map(lc)]);
 for (const k of toks) {
   const t = (input.tokens || {})[k] || {};
-  // token status comes from the safety filter: an observation is evaluated here; otherwise only a filter export counts
+  // Positive indicators require re-evaluation of the source evidence, including fresh honeypot checks.
   let status = 'UNKNOWN', reasons = [];
-  if (t.observation) { const d = evaluateToken(t.observation, {nowMs}); status = d.status; reasons = d.reasons; }
-  else if (t.decision_export === true && ['APPROVED', 'QUARANTINE', 'REJECTED'].includes(t.status)) status = t.status;
+  if (t.observation && lc(t.observation.token_address) === k) {
+    const d = evaluateToken(t.observation, {nowMs}); status = d.status; reasons = d.reasons;
+  }
+  else if (t.decision_export === true && ['QUARANTINE', 'REJECTED'].includes(t.status)) status = t.status;
   const r = tokenConvergence({status, cabal_warning: t.cabal_warning === true}, perToken.get(k) || [], cfg, {nowMs, mentions: (input.mentions || {})[k] || []});
   r.token_reasons = reasons.slice(0, 6);
   conv[k] = r;

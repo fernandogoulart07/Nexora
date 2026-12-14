@@ -1,7 +1,15 @@
 {
-  "version": "0.1.0",
+  "version": "0.1.1",
   "status": "experimental_not_calibrated",
   "enabled_in_production": false,
+  "honeypot_holds": [
+    {
+      "chain_id": "base",
+      "token_address": "0xcf6e3272ab3d0b6cff9871fc17146ec0372b2298",
+      "source": "OKX alert reported by the Nexora owner",
+      "verification": "pending"
+    }
+  ],
   "market_cap": {
     "minimum_usd": null,
     "early_upper_usd": 25000,
