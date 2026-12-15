@@ -1,7 +1,7 @@
 {
   "kind": "historical_research",
   "schema_version": 1,
-  "observed_at": "2026-12-14T17:24:58+00:00",
+  "observed_at": "2026-12-15T19:43:52+00:00",
   "network_ids": {
     "robinhood": 4663,
     "base": 8453
@@ -8480,25 +8480,24 @@
       "gecko_url": "https://www.geckoterminal.com/robinhood/pools/0xd1400383e53163da1dc0c39a616e0b2670fb9c2e",
       "dexscreener_contract_confirmed": true,
       "dexscreener_pool_confirmed": true,
-      "liquidity_usd": 1.7335,
-      "price_usd": 0.0001595,
-      "market_cap_usd": 159554.0,
-      "fdv_usd": 159554.0,
-      "drawdown_from_studied_peak_pct": 0.0,
+      "liquidity_usd": 1.6895,
+      "price_usd": null,
+      "market_cap_usd": null,
+      "fdv_usd": 159409.8068,
+      "drawdown_from_studied_peak_pct": null,
       "score": 0,
       "sources": [
         "https://api.geckoterminal.com/api/v2/networks/robinhood/new_pools?page=1&include=base_token%2Cquote_token"
       ],
       "status": "REJECTED",
       "reasons": [
-        "R01_LIQUIDITY_DRAIN",
+        "PERMANENT_BLOCK",
+        "R02_HONEYPOT_THREE_CHECKS_REQUIRED",
         "UNVERIFIED_RUG_CONFIRMED",
-        "UNVERIFIED_HONEYPOT_CONFIRMED",
         "UNVERIFIED_ABUSIVE_MINT_CONFIRMED",
         "UNVERIFIED_ABUSIVE_TAX_CONFIRMED",
         "UNVERIFIED_WASH_TRADING_CONFIRMED",
         "UNVERIFIED_FRAUDULENT_IDENTITY_CONFIRMED",
-        "UNVERIFIED_PERMANENT_BLOCK",
         "UNVERIFIED_DEPLOYER_RISK",
         "UNVERIFIED_DANGEROUS_ADMIN",
         "UNVERIFIED_INSIDER_DISTRIBUTION",
@@ -8509,6 +8508,8 @@
         "STALE_OR_MISSING_DATA",
         "LOW_EXECUTABLE_LIQUIDITY",
         "LOW_RELATIVE_LIQUIDITY",
+        "MISSING_OR_INVALID_LIQUIDITY_LOSS_PCT",
+        "MISSING_OR_INVALID_DRAWDOWN_PCT",
         "MISSING_OR_INVALID_DROP_15M_PCT",
         "MISSING_OR_INVALID_SELL_IMPACT_PCT",
         "EXECUTION_QUOTE_UNVERIFIED",
@@ -8516,60 +8517,62 @@
         "R17_NO_NET_BUYING",
         "R18_REAL_SWAPS_UNVERIFIED",
         "MISSING_OR_INVALID_CABAL_VOLUME_SHARE",
-        "R13_TURNOVER_REVIEW",
+        "MISSING_OR_INVALID_VOLUME_24H_USD",
         "VOLUME_INTEGRITY_UNVERIFIED",
         "MISSING_OR_INVALID_ENTRY_MULTIPLE"
       ],
-      "policy_version": "0.1.0",
+      "policy_version": "0.1.1",
       "observation": {
         "identity_verified": true,
         "observed_at_ms": null,
-        "valuation_usd": 159554.0,
-        "valuation_type": "market_cap",
-        "liquidity_usd": 1.7335,
-        "liquidity_loss_pct": 99.993,
-        "drawdown_pct": 0.0,
-        "drop_15m_pct": null,
-        "volume_24h_usd": 96563.31
+        "valuation_usd": 159409.8068,
+        "valuation_type": "fdv",
+        "liquidity_usd": 1.6895,
+        "liquidity_loss_pct": null,
+        "drawdown_pct": null,
+        "volume_24h_usd": null,
+        "market_activity_risk": null,
+        "honeypot_checks": [
+          {
+            "source": "goplus",
+            "chain_id": "robinhood",
+            "token_address": "0x094faaabb1e7087eb1e20c47ae9367d9f5f81f26",
+            "checked_at_ms": 1797363818000,
+            "result": "INCONCLUSIVE",
+            "evidence_ref": "https://api.gopluslabs.io/api/v1/token_security/4663?contract_addresses=0x094faaabb1e7087eb1e20c47ae9367d9f5f81f26"
+          }
+        ]
       },
       "market_review": {
         "source_dates": {
-          "dexscreener": "2026-12-14T17:24:58+00:00",
-          "geckoterminal": "2026-12-14T17:24:56+00:00"
+          "dexscreener": "2026-12-15T19:41:46+00:00",
+          "geckoterminal": "2026-12-15T19:41:46+00:00"
         },
         "source_urls": [
-          "https://api.dexscreener.com/tokens/v1/robinhood/0x094faaabb1e7087eb1e20c47ae9367d9f5f81f26,0x10775e5625502f56ee89c94f04d1de5f8143b65b,0xd45f911901676dd7c7c9f946f63c55a9ebfc3bcd,0xc71658ea02d5c387bcd6a60b3f1a13ca475ef7e3,0x683cb70f23f41b5a5fdc5abe5c3ce73a6d5f8057,0xcb643a01ea14f86271185773aa53864b31857796,0xa6ba1be52abff6d9409aa5707bbcce94bd3cd3b9,0xceabf4f72b66d93ac0474dfe3e1c9d9ff4270d98,0x823eb75d699cf1de75f7b539b2a7b0ec89680d98,0x1ec194f06bbafc3e815464d2adde3647c84679e6,0x3fc5df57bdf3605dd67f8da2515e39a4d80fa261,0xf2915d1e3c1b0c769d0c756ec43f1c1f6c99cd03",
-          "https://api.geckoterminal.com/api/v2/networks/robinhood/pools/multi/0xd1400383e53163da1dc0c39a616e0b2670fb9c2e,0xd9fcc1eaa06ff5da61f315f9705d7dafba9e4790bc93cbccf2fe82a4c9cc2967,0xde31bdb923863e43e435113e71e46124f62b6fc7ff71d3034d0ce8579db04afa,0x578eee03df5afdff793a578dd801fd1fbc94c889,0xb422a01cfe5c6de24bf126946d09ef11fff2a695,0x5ed7015e350e8911a425285dea771433edf25bd158c579839054b0bb53769f77,0x0dfdbbebade4bec4331507326cb8389db05e1205,0x1903fc549051c6d726d69469ce4f5f9cf4f02044d3ad1ac23090b27d8115c335,0x6599c3ac6526b31be19ecdbbeea5fddcea019eb0c0fcdc244871935fd01ab931?include=base_token,quote_token"
+          "https://api.dexscreener.com/tokens/v1/robinhood/0x10775e5625502f56ee89c94f04d1de5f8143b65b,0xff9d8c425c8e7e1486c158a4499f4d29f904d555,0x11582724a2ff273b156a88e349b453c6c4288ab4,0x0e0d2c89a5a019fe1cf762e5e33187631dacc21b,0x094faaabb1e7087eb1e20c47ae9367d9f5f81f26,0xd45f911901676dd7c7c9f946f63c55a9ebfc3bcd,0xc71658ea02d5c387bcd6a60b3f1a13ca475ef7e3,0x683cb70f23f41b5a5fdc5abe5c3ce73a6d5f8057,0xcb643a01ea14f86271185773aa53864b31857796,0xa6ba1be52abff6d9409aa5707bbcce94bd3cd3b9,0xceabf4f72b66d93ac0474dfe3e1c9d9ff4270d98,0x823eb75d699cf1de75f7b539b2a7b0ec89680d98",
+          "https://api.geckoterminal.com/api/v2/networks/robinhood/pools/multi/0xd9fcc1eaa06ff5da61f315f9705d7dafba9e4790bc93cbccf2fe82a4c9cc2967,0x82c5e55821924726b72eb7fa967aa8be0cafa62beea04313672c2cee4def834f,0xf172e707ae15ac61c730364a6f469150ab1ca5f23e1100eb09f56112194f4244,0x714442e9a611f8561a7df108d6d925132937cfb8,0xd1400383e53163da1dc0c39a616e0b2670fb9c2e,0xde31bdb923863e43e435113e71e46124f62b6fc7ff71d3034d0ce8579db04afa,0x578eee03df5afdff793a578dd801fd1fbc94c889,0xb422a01cfe5c6de24bf126946d09ef11fff2a695,0x5ed7015e350e8911a425285dea771433edf25bd158c579839054b0bb53769f77,0x0dfdbbebade4bec4331507326cb8389db05e1205,0x1903fc549051c6d726d69469ce4f5f9cf4f02044d3ad1ac23090b27d8115c335,0x6599c3ac6526b31be19ecdbbeea5fddcea019eb0c0fcdc244871935fd01ab931"
         ],
-        "liquidity_dex_usd": 3.26,
-        "liquidity_gecko_usd": 1.7335,
+        "liquidity_dex_usd": null,
+        "liquidity_gecko_usd": 1.6895,
         "liquidity_conflict": false,
-        "volume_24h_usd": 96563.31,
-        "change_24h_dex_pct": 1940.0,
-        "change_24h_gecko_pct": 1991.926,
-        "change_1h_dex_pct": -0.13,
-        "change_1h_gecko_pct": 0.0,
-        "change_6h_dex_pct": -0.13,
-        "change_6h_gecko_pct": 0.0,
-        "buys_1h_dex": 0.0,
-        "sells_1h_dex": 0.0,
-        "buys_1h_gecko": 0.0,
-        "sells_1h_gecko": 0.0,
-        "return_since_previous_snapshot_pct": 47.549,
-        "old_score": 6,
-        "old_visibility": true,
+        "transactions_24h_dex": null,
+        "transactions_24h_gecko": 0,
+        "no_recent_market_with_liquidity": false,
+        "performance_basis": "previous_market_review",
+        "performance_reference_price_usd": 0.0001595,
+        "performance_return_pct": null,
+        "signal_valid_until": null,
         "risk_score": 100,
         "visible_on_map": false,
         "review_status": "REJECTED",
         "reasons": [
-          "R01_LIQUIDITY_DRAIN",
+          "PERMANENT_BLOCK",
+          "R02_HONEYPOT_THREE_CHECKS_REQUIRED",
           "UNVERIFIED_RUG_CONFIRMED",
-          "UNVERIFIED_HONEYPOT_CONFIRMED",
           "UNVERIFIED_ABUSIVE_MINT_CONFIRMED",
           "UNVERIFIED_ABUSIVE_TAX_CONFIRMED",
           "UNVERIFIED_WASH_TRADING_CONFIRMED",
           "UNVERIFIED_FRAUDULENT_IDENTITY_CONFIRMED",
-          "UNVERIFIED_PERMANENT_BLOCK",
           "UNVERIFIED_DEPLOYER_RISK",
           "UNVERIFIED_DANGEROUS_ADMIN",
           "UNVERIFIED_INSIDER_DISTRIBUTION",
@@ -8580,6 +8583,8 @@
           "STALE_OR_MISSING_DATA",
           "LOW_EXECUTABLE_LIQUIDITY",
           "LOW_RELATIVE_LIQUIDITY",
+          "MISSING_OR_INVALID_LIQUIDITY_LOSS_PCT",
+          "MISSING_OR_INVALID_DRAWDOWN_PCT",
           "MISSING_OR_INVALID_DROP_15M_PCT",
           "MISSING_OR_INVALID_SELL_IMPACT_PCT",
           "EXECUTION_QUOTE_UNVERIFIED",
@@ -8587,12 +8592,12 @@
           "R17_NO_NET_BUYING",
           "R18_REAL_SWAPS_UNVERIFIED",
           "MISSING_OR_INVALID_CABAL_VOLUME_SHARE",
-          "R13_TURNOVER_REVIEW",
+          "MISSING_OR_INVALID_VOLUME_24H_USD",
           "VOLUME_INTEGRITY_UNVERIFIED",
           "MISSING_OR_INVALID_ENTRY_MULTIPLE"
         ],
-        "policy_version": "0.1.0",
-        "signal_valid_until": null
+        "policy_version": "0.1.1",
+        "performance_score": null
       }
     },
     {
@@ -8607,10 +8612,10 @@
       "gecko_url": "https://www.geckoterminal.com/robinhood/pools/0xd9fcc1eaa06ff5da61f315f9705d7dafba9e4790bc93cbccf2fe82a4c9cc2967",
       "dexscreener_contract_confirmed": true,
       "dexscreener_pool_confirmed": true,
-      "liquidity_usd": 18487.9,
-      "price_usd": 3.99e-05,
-      "market_cap_usd": 38709.0,
-      "fdv_usd": 38709.0,
+      "liquidity_usd": 36758.97,
+      "price_usd": 0.0001374,
+      "market_cap_usd": 133308.0,
+      "fdv_usd": 133308.0,
       "drawdown_from_studied_peak_pct": null,
       "score": 0,
       "sources": [
@@ -8619,8 +8624,8 @@
       ],
       "status": "QUARANTINE",
       "reasons": [
+        "R02_HONEYPOT_THREE_CHECKS_REQUIRED",
         "UNVERIFIED_RUG_CONFIRMED",
-        "UNVERIFIED_HONEYPOT_CONFIRMED",
         "UNVERIFIED_ABUSIVE_MINT_CONFIRMED",
         "UNVERIFIED_ABUSIVE_TAX_CONFIRMED",
         "UNVERIFIED_WASH_TRADING_CONFIRMED",
@@ -8634,6 +8639,8 @@
         "UNVERIFIED_LIQUIDITY_CUSTODY_RISK",
         "UNVERIFIED_MARKET_ACTIVITY_RISK",
         "STALE_OR_MISSING_DATA",
+        "MISSING_OR_INVALID_DRAWDOWN_PCT",
+        "MISSING_OR_INVALID_DROP_15M_PCT",
         "MISSING_OR_INVALID_SELL_IMPACT_PCT",
         "EXECUTION_QUOTE_UNVERIFIED",
         "MISSING_OR_INVALID_INDEPENDENT_RECENT_BUYERS",
@@ -8643,50 +8650,53 @@
         "VOLUME_INTEGRITY_UNVERIFIED",
         "MISSING_OR_INVALID_ENTRY_MULTIPLE"
       ],
-      "policy_version": "0.1.0",
+      "policy_version": "0.1.1",
       "observation": {
         "identity_verified": true,
         "observed_at_ms": null,
-        "valuation_usd": 38709.0,
+        "valuation_usd": 133308.0,
         "valuation_type": "market_cap",
-        "liquidity_usd": 18487.9,
-        "liquidity_loss_pct": 0.0,
-        "drawdown_pct": 67.57,
-        "drop_15m_pct": 0,
-        "volume_24h_usd": 433902.54
+        "liquidity_usd": 36758.97,
+        "liquidity_loss_pct": 0,
+        "drawdown_pct": null,
+        "volume_24h_usd": 165774.08,
+        "market_activity_risk": null,
+        "honeypot_checks": [
+          {
+            "source": "goplus",
+            "chain_id": "robinhood",
+            "token_address": "0x10775e5625502f56ee89c94f04d1de5f8143b65b",
+            "checked_at_ms": 1797363710000,
+            "result": "CLEAR",
+            "evidence_ref": "https://api.gopluslabs.io/api/v1/token_security/4663?contract_addresses=0x10775e5625502f56ee89c94f04d1de5f8143b65b,0xff9d8c425c8e7e1486c158a4499f4d29f904d555,0x11582724a2ff273b156a88e349b453c6c4288ab4,0x0e0d2c89a5a019fe1cf762e5e33187631dacc21b,0x094faaabb1e7087eb1e20c47ae9367d9f5f81f26,0xd45f911901676dd7c7c9f946f63c55a9ebfc3bcd,0xc71658ea02d5c387bcd6a60b3f1a13ca475ef7e3,0x683cb70f23f41b5a5fdc5abe5c3ce73a6d5f8057,0xcb643a01ea14f86271185773aa53864b31857796,0xa6ba1be52abff6d9409aa5707bbcce94bd3cd3b9,0xceabf4f72b66d93ac0474dfe3e1c9d9ff4270d98,0x823eb75d699cf1de75f7b539b2a7b0ec89680d98"
+          }
+        ]
       },
       "market_review": {
         "source_dates": {
-          "dexscreener": "2026-12-14T17:24:58+00:00",
-          "geckoterminal": "2026-12-14T17:24:56+00:00"
+          "dexscreener": "2026-12-15T19:41:46+00:00",
+          "geckoterminal": "2026-12-15T19:41:46+00:00"
         },
         "source_urls": [
-          "https://api.dexscreener.com/tokens/v1/robinhood/0x094faaabb1e7087eb1e20c47ae9367d9f5f81f26,0x10775e5625502f56ee89c94f04d1de5f8143b65b,0xd45f911901676dd7c7c9f946f63c55a9ebfc3bcd,0xc71658ea02d5c387bcd6a60b3f1a13ca475ef7e3,0x683cb70f23f41b5a5fdc5abe5c3ce73a6d5f8057,0xcb643a01ea14f86271185773aa53864b31857796,0xa6ba1be52abff6d9409aa5707bbcce94bd3cd3b9,0xceabf4f72b66d93ac0474dfe3e1c9d9ff4270d98,0x823eb75d699cf1de75f7b539b2a7b0ec89680d98,0x1ec194f06bbafc3e815464d2adde3647c84679e6,0x3fc5df57bdf3605dd67f8da2515e39a4d80fa261,0xf2915d1e3c1b0c769d0c756ec43f1c1f6c99cd03",
-          "https://api.geckoterminal.com/api/v2/networks/robinhood/pools/multi/0xd1400383e53163da1dc0c39a616e0b2670fb9c2e,0xd9fcc1eaa06ff5da61f315f9705d7dafba9e4790bc93cbccf2fe82a4c9cc2967,0xde31bdb923863e43e435113e71e46124f62b6fc7ff71d3034d0ce8579db04afa,0x578eee03df5afdff793a578dd801fd1fbc94c889,0xb422a01cfe5c6de24bf126946d09ef11fff2a695,0x5ed7015e350e8911a425285dea771433edf25bd158c579839054b0bb53769f77,0x0dfdbbebade4bec4331507326cb8389db05e1205,0x1903fc549051c6d726d69469ce4f5f9cf4f02044d3ad1ac23090b27d8115c335,0x6599c3ac6526b31be19ecdbbeea5fddcea019eb0c0fcdc244871935fd01ab931?include=base_token,quote_token"
+          "https://api.dexscreener.com/tokens/v1/robinhood/0x10775e5625502f56ee89c94f04d1de5f8143b65b,0xff9d8c425c8e7e1486c158a4499f4d29f904d555,0x11582724a2ff273b156a88e349b453c6c4288ab4,0x0e0d2c89a5a019fe1cf762e5e33187631dacc21b,0x094faaabb1e7087eb1e20c47ae9367d9f5f81f26,0xd45f911901676dd7c7c9f946f63c55a9ebfc3bcd,0xc71658ea02d5c387bcd6a60b3f1a13ca475ef7e3,0x683cb70f23f41b5a5fdc5abe5c3ce73a6d5f8057,0xcb643a01ea14f86271185773aa53864b31857796,0xa6ba1be52abff6d9409aa5707bbcce94bd3cd3b9,0xceabf4f72b66d93ac0474dfe3e1c9d9ff4270d98,0x823eb75d699cf1de75f7b539b2a7b0ec89680d98",
+          "https://api.geckoterminal.com/api/v2/networks/robinhood/pools/multi/0xd9fcc1eaa06ff5da61f315f9705d7dafba9e4790bc93cbccf2fe82a4c9cc2967,0x82c5e55821924726b72eb7fa967aa8be0cafa62beea04313672c2cee4def834f,0xf172e707ae15ac61c730364a6f469150ab1ca5f23e1100eb09f56112194f4244,0x714442e9a611f8561a7df108d6d925132937cfb8,0xd1400383e53163da1dc0c39a616e0b2670fb9c2e,0xde31bdb923863e43e435113e71e46124f62b6fc7ff71d3034d0ce8579db04afa,0x578eee03df5afdff793a578dd801fd1fbc94c889,0xb422a01cfe5c6de24bf126946d09ef11fff2a695,0x5ed7015e350e8911a425285dea771433edf25bd158c579839054b0bb53769f77,0x0dfdbbebade4bec4331507326cb8389db05e1205,0x1903fc549051c6d726d69469ce4f5f9cf4f02044d3ad1ac23090b27d8115c335,0x6599c3ac6526b31be19ecdbbeea5fddcea019eb0c0fcdc244871935fd01ab931"
         ],
-        "liquidity_dex_usd": 18487.9,
-        "liquidity_gecko_usd": 18508.8231,
+        "liquidity_dex_usd": 36758.97,
+        "liquidity_gecko_usd": 36774.2209,
         "liquidity_conflict": false,
-        "volume_24h_usd": 433902.54,
-        "change_24h_dex_pct": 1216.0,
-        "change_24h_gecko_pct": 1260.371,
-        "change_1h_dex_pct": 16.31,
-        "change_1h_gecko_pct": 16.299,
-        "change_6h_dex_pct": -67.72,
-        "change_6h_gecko_pct": -67.57,
-        "buys_1h_dex": 20.0,
-        "sells_1h_dex": 14.0,
-        "buys_1h_gecko": 20.0,
-        "sells_1h_gecko": 14.0,
-        "return_since_previous_snapshot_pct": 207.633,
-        "old_score": 11,
-        "old_visibility": true,
-        "risk_score": 42,
+        "transactions_24h_dex": 2122,
+        "transactions_24h_gecko": 2113,
+        "no_recent_market_with_liquidity": false,
+        "performance_basis": "paper_entry",
+        "performance_reference_price_usd": 3.421e-05,
+        "performance_return_pct": 301.637,
+        "signal_valid_until": null,
+        "risk_score": 9,
         "visible_on_map": true,
         "review_status": "QUARANTINE",
         "reasons": [
+          "R02_HONEYPOT_THREE_CHECKS_REQUIRED",
           "UNVERIFIED_RUG_CONFIRMED",
-          "UNVERIFIED_HONEYPOT_CONFIRMED",
           "UNVERIFIED_ABUSIVE_MINT_CONFIRMED",
           "UNVERIFIED_ABUSIVE_TAX_CONFIRMED",
           "UNVERIFIED_WASH_TRADING_CONFIRMED",
@@ -8700,6 +8710,8 @@
           "UNVERIFIED_LIQUIDITY_CUSTODY_RISK",
           "UNVERIFIED_MARKET_ACTIVITY_RISK",
           "STALE_OR_MISSING_DATA",
+          "MISSING_OR_INVALID_DRAWDOWN_PCT",
+          "MISSING_OR_INVALID_DROP_15M_PCT",
           "MISSING_OR_INVALID_SELL_IMPACT_PCT",
           "EXECUTION_QUOTE_UNVERIFIED",
           "MISSING_OR_INVALID_INDEPENDENT_RECENT_BUYERS",
@@ -8709,8 +8721,8 @@
           "VOLUME_INTEGRITY_UNVERIFIED",
           "MISSING_OR_INVALID_ENTRY_MULTIPLE"
         ],
-        "policy_version": "0.1.0",
-        "signal_valid_until": null
+        "policy_version": "0.1.1",
+        "performance_score": 100
       }
     },
     {
@@ -8725,21 +8737,22 @@
       "gecko_url": "https://www.geckoterminal.com/robinhood/pools/0xde31bdb923863e43e435113e71e46124f62b6fc7ff71d3034d0ce8579db04afa",
       "dexscreener_contract_confirmed": true,
       "dexscreener_pool_confirmed": true,
-      "liquidity_usd": 25943.96,
-      "price_usd": 2.685e-05,
-      "market_cap_usd": 26830.0,
-      "fdv_usd": 26830.0,
-      "drawdown_from_studied_peak_pct": 73.301,
+      "liquidity_usd": 19701.41,
+      "price_usd": 1.974e-05,
+      "market_cap_usd": 19731.0,
+      "fdv_usd": 19731.0,
+      "drawdown_from_studied_peak_pct": 80.371,
       "score": 0,
       "sources": [
         "https://api.dexscreener.com/tokens/v1/robinhood/0xaddcea5f8ef10f3765779e089994a8b35354025c,0xc8987ff57a31c91846db18c399be56ae9f96ee7d,0xaa0a9cc9a1cc75da780b337de2a5134b1e1da4e7,0x8b53e16299df55d1019f5d1fa5f2f27ea77e3c0f,0xaeb7d9ea1310676f640496142afe254f404e8b07,0x7de5699d584cd6cc1e22a7da3d603808eac7f088,0xa61624b32742ae0561b47dc507450e35a34a9bf5,0xcb711bc07df8cca490af9fcc0110c0dd5b3a36ab,0xbbb83a26c7498ebb5fde331942d8c58db67bb2de,0x0ba7aecd561410ce393de0949788d2bc8f3c1468,0x4f5bd1f39658b504a702e91cf03883a186241e18,0xb862389bf1ad271c70edbc2249bf1b0a6cd8783b,0xf15aab29c3d22cf2b469d4a9b0c0a72f31ba0711,0xe0cd4e72769e7317891d1e49905878b7b14c67ac,0x717d38587504b79e2e888c860bd1569c0d5984af,0x48a188dc84397c9e06774c8f485c27746cebb2b7,0x5cdb7aff68bf216cc4cfbf42771c54312cf6eea1,0x2d8d6f4a93acd7a916a5a654ec8b690ba3b3eadd,0xfeb4e36fa4a2a494ff25ae4a63491e4c584a67ae,0xe0514a254b465c8c804f77230fb1059f84b21e18,0xba1a2d9783ebe2b76493c5c12eb9813a0e062843,0x4d14284afe559b7c6b9e6fad6ebaeaa0f6051818,0x67c51c928d5d8383f3a58fc591a4e6f6463949ed,0xd167df6670106e9292177144beb70d9a376b6010,0xc599ed12ce5cb9cbe54c03557da5df22bbff1873,0xd45f911901676dd7c7c9f946f63c55a9ebfc3bcd,0xa9c521f57a8b37700d61c2c2ca07e1041eca4b09,0xe3454f9a18bc89cbcb091b53569b162084b5f4f6,0x10775e5625502f56ee89c94f04d1de5f8143b65b,0xfeb5f472d0572cfb0eb858bbc85bd58d5f9d368f",
         "https://api.dexscreener.com/token-boosts/latest/v1",
         "https://api.dexscreener.com/token-boosts/top/v1"
       ],
-      "status": "QUARANTINE",
+      "status": "REJECTED",
       "reasons": [
+        "R15_DRAWDOWN",
+        "R02_HONEYPOT_THREE_CHECKS_REQUIRED",
         "UNVERIFIED_RUG_CONFIRMED",
-        "UNVERIFIED_HONEYPOT_CONFIRMED",
         "UNVERIFIED_ABUSIVE_MINT_CONFIRMED",
         "UNVERIFIED_ABUSIVE_TAX_CONFIRMED",
         "UNVERIFIED_WASH_TRADING_CONFIRMED",
@@ -8753,6 +8766,7 @@
         "UNVERIFIED_LIQUIDITY_CUSTODY_RISK",
         "UNVERIFIED_MARKET_ACTIVITY_RISK",
         "STALE_OR_MISSING_DATA",
+        "MISSING_OR_INVALID_DROP_15M_PCT",
         "MISSING_OR_INVALID_SELL_IMPACT_PCT",
         "EXECUTION_QUOTE_UNVERIFIED",
         "MISSING_OR_INVALID_INDEPENDENT_RECENT_BUYERS",
@@ -8762,50 +8776,54 @@
         "VOLUME_INTEGRITY_UNVERIFIED",
         "MISSING_OR_INVALID_ENTRY_MULTIPLE"
       ],
-      "policy_version": "0.1.0",
+      "policy_version": "0.1.1",
       "observation": {
         "identity_verified": true,
         "observed_at_ms": null,
-        "valuation_usd": 26830.0,
+        "valuation_usd": 19731.0,
         "valuation_type": "market_cap",
-        "liquidity_usd": 25943.96,
-        "liquidity_loss_pct": 0.0,
-        "drawdown_pct": 73.301,
-        "drop_15m_pct": 0,
-        "volume_24h_usd": 14360.61
+        "liquidity_usd": 19701.41,
+        "liquidity_loss_pct": 23.176,
+        "drawdown_pct": 80.371,
+        "volume_24h_usd": 736.94,
+        "market_activity_risk": null,
+        "honeypot_checks": [
+          {
+            "source": "goplus",
+            "chain_id": "robinhood",
+            "token_address": "0xd45f911901676dd7c7c9f946f63c55a9ebfc3bcd",
+            "checked_at_ms": 1797363818000,
+            "result": "CLEAR",
+            "evidence_ref": "https://api.gopluslabs.io/api/v1/token_security/4663?contract_addresses=0xd45f911901676dd7c7c9f946f63c55a9ebfc3bcd"
+          }
+        ]
       },
       "market_review": {
         "source_dates": {
-          "dexscreener": "2026-12-14T17:24:58+00:00",
-          "geckoterminal": "2026-12-14T17:24:56+00:00"
+          "dexscreener": "2026-12-15T19:41:46+00:00",
+          "geckoterminal": "2026-12-15T19:41:46+00:00"
         },
         "source_urls": [
-          "https://api.dexscreener.com/tokens/v1/robinhood/0x094faaabb1e7087eb1e20c47ae9367d9f5f81f26,0x10775e5625502f56ee89c94f04d1de5f8143b65b,0xd45f911901676dd7c7c9f946f63c55a9ebfc3bcd,0xc71658ea02d5c387bcd6a60b3f1a13ca475ef7e3,0x683cb70f23f41b5a5fdc5abe5c3ce73a6d5f8057,0xcb643a01ea14f86271185773aa53864b31857796,0xa6ba1be52abff6d9409aa5707bbcce94bd3cd3b9,0xceabf4f72b66d93ac0474dfe3e1c9d9ff4270d98,0x823eb75d699cf1de75f7b539b2a7b0ec89680d98,0x1ec194f06bbafc3e815464d2adde3647c84679e6,0x3fc5df57bdf3605dd67f8da2515e39a4d80fa261,0xf2915d1e3c1b0c769d0c756ec43f1c1f6c99cd03",
-          "https://api.geckoterminal.com/api/v2/networks/robinhood/pools/multi/0xd1400383e53163da1dc0c39a616e0b2670fb9c2e,0xd9fcc1eaa06ff5da61f315f9705d7dafba9e4790bc93cbccf2fe82a4c9cc2967,0xde31bdb923863e43e435113e71e46124f62b6fc7ff71d3034d0ce8579db04afa,0x578eee03df5afdff793a578dd801fd1fbc94c889,0xb422a01cfe5c6de24bf126946d09ef11fff2a695,0x5ed7015e350e8911a425285dea771433edf25bd158c579839054b0bb53769f77,0x0dfdbbebade4bec4331507326cb8389db05e1205,0x1903fc549051c6d726d69469ce4f5f9cf4f02044d3ad1ac23090b27d8115c335,0x6599c3ac6526b31be19ecdbbeea5fddcea019eb0c0fcdc244871935fd01ab931?include=base_token,quote_token"
+          "https://api.dexscreener.com/tokens/v1/robinhood/0x10775e5625502f56ee89c94f04d1de5f8143b65b,0xff9d8c425c8e7e1486c158a4499f4d29f904d555,0x11582724a2ff273b156a88e349b453c6c4288ab4,0x0e0d2c89a5a019fe1cf762e5e33187631dacc21b,0x094faaabb1e7087eb1e20c47ae9367d9f5f81f26,0xd45f911901676dd7c7c9f946f63c55a9ebfc3bcd,0xc71658ea02d5c387bcd6a60b3f1a13ca475ef7e3,0x683cb70f23f41b5a5fdc5abe5c3ce73a6d5f8057,0xcb643a01ea14f86271185773aa53864b31857796,0xa6ba1be52abff6d9409aa5707bbcce94bd3cd3b9,0xceabf4f72b66d93ac0474dfe3e1c9d9ff4270d98,0x823eb75d699cf1de75f7b539b2a7b0ec89680d98",
+          "https://api.geckoterminal.com/api/v2/networks/robinhood/pools/multi/0xd9fcc1eaa06ff5da61f315f9705d7dafba9e4790bc93cbccf2fe82a4c9cc2967,0x82c5e55821924726b72eb7fa967aa8be0cafa62beea04313672c2cee4def834f,0xf172e707ae15ac61c730364a6f469150ab1ca5f23e1100eb09f56112194f4244,0x714442e9a611f8561a7df108d6d925132937cfb8,0xd1400383e53163da1dc0c39a616e0b2670fb9c2e,0xde31bdb923863e43e435113e71e46124f62b6fc7ff71d3034d0ce8579db04afa,0x578eee03df5afdff793a578dd801fd1fbc94c889,0xb422a01cfe5c6de24bf126946d09ef11fff2a695,0x5ed7015e350e8911a425285dea771433edf25bd158c579839054b0bb53769f77,0x0dfdbbebade4bec4331507326cb8389db05e1205,0x1903fc549051c6d726d69469ce4f5f9cf4f02044d3ad1ac23090b27d8115c335,0x6599c3ac6526b31be19ecdbbeea5fddcea019eb0c0fcdc244871935fd01ab931"
         ],
-        "liquidity_dex_usd": 25943.96,
-        "liquidity_gecko_usd": 26553.3457,
+        "liquidity_dex_usd": 19701.41,
+        "liquidity_gecko_usd": 19931.2203,
         "liquidity_conflict": false,
-        "volume_24h_usd": 14360.61,
-        "change_24h_dex_pct": -12.12,
-        "change_24h_gecko_pct": -9.848,
-        "change_1h_dex_pct": 1.93,
-        "change_1h_gecko_pct": 0.0,
-        "change_6h_dex_pct": 1.93,
-        "change_6h_gecko_pct": 5.139,
-        "buys_1h_dex": 0.0,
-        "sells_1h_dex": 1.0,
-        "buys_1h_gecko": 0.0,
-        "sells_1h_gecko": 1.0,
-        "return_since_previous_snapshot_pct": 1.898,
-        "old_score": 46,
-        "old_visibility": true,
-        "risk_score": 46,
-        "visible_on_map": true,
-        "review_status": "QUARANTINE",
+        "transactions_24h_dex": 15,
+        "transactions_24h_gecko": 15,
+        "no_recent_market_with_liquidity": false,
+        "performance_basis": "previous_market_review",
+        "performance_reference_price_usd": 2.685e-05,
+        "performance_return_pct": -26.48,
+        "signal_valid_until": null,
+        "risk_score": 100,
+        "visible_on_map": false,
+        "review_status": "REJECTED",
         "reasons": [
+          "R15_DRAWDOWN",
+          "R02_HONEYPOT_THREE_CHECKS_REQUIRED",
           "UNVERIFIED_RUG_CONFIRMED",
-          "UNVERIFIED_HONEYPOT_CONFIRMED",
           "UNVERIFIED_ABUSIVE_MINT_CONFIRMED",
           "UNVERIFIED_ABUSIVE_TAX_CONFIRMED",
           "UNVERIFIED_WASH_TRADING_CONFIRMED",
@@ -8819,6 +8837,7 @@
           "UNVERIFIED_LIQUIDITY_CUSTODY_RISK",
           "UNVERIFIED_MARKET_ACTIVITY_RISK",
           "STALE_OR_MISSING_DATA",
+          "MISSING_OR_INVALID_DROP_15M_PCT",
           "MISSING_OR_INVALID_SELL_IMPACT_PCT",
           "EXECUTION_QUOTE_UNVERIFIED",
           "MISSING_OR_INVALID_INDEPENDENT_RECENT_BUYERS",
@@ -8828,8 +8847,8 @@
           "VOLUME_INTEGRITY_UNVERIFIED",
           "MISSING_OR_INVALID_ENTRY_MULTIPLE"
         ],
-        "policy_version": "0.1.0",
-        "signal_valid_until": null
+        "policy_version": "0.1.1",
+        "performance_score": 37
       }
     },
     {
@@ -8844,25 +8863,24 @@
       "gecko_url": "https://www.geckoterminal.com/robinhood/pools/0x578eee03df5afdff793a578dd801fd1fbc94c889",
       "dexscreener_contract_confirmed": true,
       "dexscreener_pool_confirmed": true,
-      "liquidity_usd": 57.0609,
-      "price_usd": 0.0004493,
+      "liquidity_usd": 55.6132,
+      "price_usd": null,
       "market_cap_usd": null,
       "fdv_usd": 451007.2286,
-      "drawdown_from_studied_peak_pct": 0.0,
+      "drawdown_from_studied_peak_pct": null,
       "score": 0,
       "sources": [
         "https://api.geckoterminal.com/api/v2/networks/robinhood/new_pools?page=1&include=base_token%2Cquote_token"
       ],
       "status": "REJECTED",
       "reasons": [
-        "R01_LIQUIDITY_DRAIN",
+        "PERMANENT_BLOCK",
+        "R02_HONEYPOT_THREE_CHECKS_REQUIRED",
         "UNVERIFIED_RUG_CONFIRMED",
-        "UNVERIFIED_HONEYPOT_CONFIRMED",
         "UNVERIFIED_ABUSIVE_MINT_CONFIRMED",
         "UNVERIFIED_ABUSIVE_TAX_CONFIRMED",
         "UNVERIFIED_WASH_TRADING_CONFIRMED",
         "UNVERIFIED_FRAUDULENT_IDENTITY_CONFIRMED",
-        "UNVERIFIED_PERMANENT_BLOCK",
         "UNVERIFIED_DEPLOYER_RISK",
         "UNVERIFIED_DANGEROUS_ADMIN",
         "UNVERIFIED_INSIDER_DISTRIBUTION",
@@ -8873,6 +8891,8 @@
         "STALE_OR_MISSING_DATA",
         "LOW_EXECUTABLE_LIQUIDITY",
         "LOW_RELATIVE_LIQUIDITY",
+        "MISSING_OR_INVALID_LIQUIDITY_LOSS_PCT",
+        "MISSING_OR_INVALID_DRAWDOWN_PCT",
         "MISSING_OR_INVALID_DROP_15M_PCT",
         "MISSING_OR_INVALID_SELL_IMPACT_PCT",
         "EXECUTION_QUOTE_UNVERIFIED",
@@ -8880,60 +8900,62 @@
         "R17_NO_NET_BUYING",
         "R18_REAL_SWAPS_UNVERIFIED",
         "MISSING_OR_INVALID_CABAL_VOLUME_SHARE",
-        "R13_TURNOVER_REVIEW",
+        "MISSING_OR_INVALID_VOLUME_24H_USD",
         "VOLUME_INTEGRITY_UNVERIFIED",
         "MISSING_OR_INVALID_ENTRY_MULTIPLE"
       ],
-      "policy_version": "0.1.0",
+      "policy_version": "0.1.1",
       "observation": {
         "identity_verified": true,
         "observed_at_ms": null,
         "valuation_usd": 451007.2286,
         "valuation_type": "fdv",
-        "liquidity_usd": 57.0609,
-        "liquidity_loss_pct": 99.79,
-        "drawdown_pct": 0.0,
-        "drop_15m_pct": null,
-        "volume_24h_usd": 51612.61
+        "liquidity_usd": 55.6132,
+        "liquidity_loss_pct": null,
+        "drawdown_pct": null,
+        "volume_24h_usd": null,
+        "market_activity_risk": null,
+        "honeypot_checks": [
+          {
+            "source": "goplus",
+            "chain_id": "robinhood",
+            "token_address": "0xc71658ea02d5c387bcd6a60b3f1a13ca475ef7e3",
+            "checked_at_ms": 1797363818000,
+            "result": "INCONCLUSIVE",
+            "evidence_ref": "https://api.gopluslabs.io/api/v1/token_security/4663?contract_addresses=0xc71658ea02d5c387bcd6a60b3f1a13ca475ef7e3"
+          }
+        ]
       },
       "market_review": {
         "source_dates": {
-          "dexscreener": "2026-12-14T17:24:58+00:00",
-          "geckoterminal": "2026-12-14T17:24:56+00:00"
+          "dexscreener": "2026-12-15T19:41:46+00:00",
+          "geckoterminal": "2026-12-15T19:41:46+00:00"
         },
         "source_urls": [
-          "https://api.dexscreener.com/tokens/v1/robinhood/0x094faaabb1e7087eb1e20c47ae9367d9f5f81f26,0x10775e5625502f56ee89c94f04d1de5f8143b65b,0xd45f911901676dd7c7c9f946f63c55a9ebfc3bcd,0xc71658ea02d5c387bcd6a60b3f1a13ca475ef7e3,0x683cb70f23f41b5a5fdc5abe5c3ce73a6d5f8057,0xcb643a01ea14f86271185773aa53864b31857796,0xa6ba1be52abff6d9409aa5707bbcce94bd3cd3b9,0xceabf4f72b66d93ac0474dfe3e1c9d9ff4270d98,0x823eb75d699cf1de75f7b539b2a7b0ec89680d98,0x1ec194f06bbafc3e815464d2adde3647c84679e6,0x3fc5df57bdf3605dd67f8da2515e39a4d80fa261,0xf2915d1e3c1b0c769d0c756ec43f1c1f6c99cd03",
-          "https://api.geckoterminal.com/api/v2/networks/robinhood/pools/multi/0xd1400383e53163da1dc0c39a616e0b2670fb9c2e,0xd9fcc1eaa06ff5da61f315f9705d7dafba9e4790bc93cbccf2fe82a4c9cc2967,0xde31bdb923863e43e435113e71e46124f62b6fc7ff71d3034d0ce8579db04afa,0x578eee03df5afdff793a578dd801fd1fbc94c889,0xb422a01cfe5c6de24bf126946d09ef11fff2a695,0x5ed7015e350e8911a425285dea771433edf25bd158c579839054b0bb53769f77,0x0dfdbbebade4bec4331507326cb8389db05e1205,0x1903fc549051c6d726d69469ce4f5f9cf4f02044d3ad1ac23090b27d8115c335,0x6599c3ac6526b31be19ecdbbeea5fddcea019eb0c0fcdc244871935fd01ab931?include=base_token,quote_token"
+          "https://api.dexscreener.com/tokens/v1/robinhood/0x10775e5625502f56ee89c94f04d1de5f8143b65b,0xff9d8c425c8e7e1486c158a4499f4d29f904d555,0x11582724a2ff273b156a88e349b453c6c4288ab4,0x0e0d2c89a5a019fe1cf762e5e33187631dacc21b,0x094faaabb1e7087eb1e20c47ae9367d9f5f81f26,0xd45f911901676dd7c7c9f946f63c55a9ebfc3bcd,0xc71658ea02d5c387bcd6a60b3f1a13ca475ef7e3,0x683cb70f23f41b5a5fdc5abe5c3ce73a6d5f8057,0xcb643a01ea14f86271185773aa53864b31857796,0xa6ba1be52abff6d9409aa5707bbcce94bd3cd3b9,0xceabf4f72b66d93ac0474dfe3e1c9d9ff4270d98,0x823eb75d699cf1de75f7b539b2a7b0ec89680d98",
+          "https://api.geckoterminal.com/api/v2/networks/robinhood/pools/multi/0xd9fcc1eaa06ff5da61f315f9705d7dafba9e4790bc93cbccf2fe82a4c9cc2967,0x82c5e55821924726b72eb7fa967aa8be0cafa62beea04313672c2cee4def834f,0xf172e707ae15ac61c730364a6f469150ab1ca5f23e1100eb09f56112194f4244,0x714442e9a611f8561a7df108d6d925132937cfb8,0xd1400383e53163da1dc0c39a616e0b2670fb9c2e,0xde31bdb923863e43e435113e71e46124f62b6fc7ff71d3034d0ce8579db04afa,0x578eee03df5afdff793a578dd801fd1fbc94c889,0xb422a01cfe5c6de24bf126946d09ef11fff2a695,0x5ed7015e350e8911a425285dea771433edf25bd158c579839054b0bb53769f77,0x0dfdbbebade4bec4331507326cb8389db05e1205,0x1903fc549051c6d726d69469ce4f5f9cf4f02044d3ad1ac23090b27d8115c335,0x6599c3ac6526b31be19ecdbbeea5fddcea019eb0c0fcdc244871935fd01ab931"
         ],
-        "liquidity_dex_usd": 58.03,
-        "liquidity_gecko_usd": 57.0609,
+        "liquidity_dex_usd": null,
+        "liquidity_gecko_usd": 55.6132,
         "liquidity_conflict": false,
-        "volume_24h_usd": 51612.61,
-        "change_24h_dex_pct": 4266.0,
-        "change_24h_gecko_pct": 4359.933,
-        "change_1h_dex_pct": null,
-        "change_1h_gecko_pct": 0.0,
-        "change_6h_dex_pct": null,
-        "change_6h_gecko_pct": 0.0,
-        "buys_1h_dex": 0.0,
-        "sells_1h_dex": 0.0,
-        "buys_1h_gecko": 0.0,
-        "sells_1h_gecko": 0.0,
-        "return_since_previous_snapshot_pct": 738.716,
-        "old_score": 4,
-        "old_visibility": true,
+        "transactions_24h_dex": null,
+        "transactions_24h_gecko": 0,
+        "no_recent_market_with_liquidity": false,
+        "performance_basis": "previous_market_review",
+        "performance_reference_price_usd": 0.0004493,
+        "performance_return_pct": null,
+        "signal_valid_until": null,
         "risk_score": 100,
         "visible_on_map": false,
         "review_status": "REJECTED",
         "reasons": [
-          "R01_LIQUIDITY_DRAIN",
+          "PERMANENT_BLOCK",
+          "R02_HONEYPOT_THREE_CHECKS_REQUIRED",
           "UNVERIFIED_RUG_CONFIRMED",
-          "UNVERIFIED_HONEYPOT_CONFIRMED",
           "UNVERIFIED_ABUSIVE_MINT_CONFIRMED",
           "UNVERIFIED_ABUSIVE_TAX_CONFIRMED",
           "UNVERIFIED_WASH_TRADING_CONFIRMED",
           "UNVERIFIED_FRAUDULENT_IDENTITY_CONFIRMED",
-          "UNVERIFIED_PERMANENT_BLOCK",
           "UNVERIFIED_DEPLOYER_RISK",
           "UNVERIFIED_DANGEROUS_ADMIN",
           "UNVERIFIED_INSIDER_DISTRIBUTION",
@@ -8944,6 +8966,8 @@
           "STALE_OR_MISSING_DATA",
           "LOW_EXECUTABLE_LIQUIDITY",
           "LOW_RELATIVE_LIQUIDITY",
+          "MISSING_OR_INVALID_LIQUIDITY_LOSS_PCT",
+          "MISSING_OR_INVALID_DRAWDOWN_PCT",
           "MISSING_OR_INVALID_DROP_15M_PCT",
           "MISSING_OR_INVALID_SELL_IMPACT_PCT",
           "EXECUTION_QUOTE_UNVERIFIED",
@@ -8951,12 +8975,12 @@
           "R17_NO_NET_BUYING",
           "R18_REAL_SWAPS_UNVERIFIED",
           "MISSING_OR_INVALID_CABAL_VOLUME_SHARE",
-          "R13_TURNOVER_REVIEW",
+          "MISSING_OR_INVALID_VOLUME_24H_USD",
           "VOLUME_INTEGRITY_UNVERIFIED",
           "MISSING_OR_INVALID_ENTRY_MULTIPLE"
         ],
-        "policy_version": "0.1.0",
-        "signal_valid_until": null
+        "policy_version": "0.1.1",
+        "performance_score": null
       }
     },
     {
@@ -8972,18 +8996,18 @@
       "dexscreener_contract_confirmed": true,
       "dexscreener_pool_confirmed": true,
       "liquidity_usd": null,
-      "price_usd": 9.271e-05,
-      "market_cap_usd": 22253.0,
-      "fdv_usd": 22253.0,
-      "drawdown_from_studied_peak_pct": 0.0,
+      "price_usd": null,
+      "market_cap_usd": null,
+      "fdv_usd": 22190.7226476613,
+      "drawdown_from_studied_peak_pct": null,
       "score": 0,
       "sources": [
         "https://api.geckoterminal.com/api/v2/networks/base/new_pools?page=1&include=base_token%2Cquote_token"
       ],
       "status": "QUARANTINE",
       "reasons": [
+        "R02_HONEYPOT_THREE_CHECKS_REQUIRED",
         "UNVERIFIED_RUG_CONFIRMED",
-        "UNVERIFIED_HONEYPOT_CONFIRMED",
         "UNVERIFIED_ABUSIVE_MINT_CONFIRMED",
         "UNVERIFIED_ABUSIVE_TAX_CONFIRMED",
         "UNVERIFIED_WASH_TRADING_CONFIRMED",
@@ -8995,7 +9019,7 @@
         "UNVERIFIED_HOLDER_CONCENTRATION_RISK",
         "UNVERIFIED_FUNDING_CLUSTER_RISK",
         "UNVERIFIED_LIQUIDITY_CUSTODY_RISK",
-        "UNVERIFIED_MARKET_ACTIVITY_RISK",
+        "R16_ACTIVITY",
         "STALE_OR_MISSING_DATA",
         "MISSING_OR_INVALID_LIQUIDITY_USD",
         "MISSING_OR_INVALID_LIQUIDITY_LOSS_PCT",
@@ -9007,53 +9031,57 @@
         "R17_NO_NET_BUYING",
         "R18_REAL_SWAPS_UNVERIFIED",
         "MISSING_OR_INVALID_CABAL_VOLUME_SHARE",
+        "MISSING_OR_INVALID_VOLUME_24H_USD",
         "VOLUME_INTEGRITY_UNVERIFIED",
         "MISSING_OR_INVALID_ENTRY_MULTIPLE"
       ],
-      "policy_version": "0.1.0",
+      "policy_version": "0.1.1",
       "observation": {
         "identity_verified": true,
         "observed_at_ms": null,
-        "valuation_usd": 22253.0,
-        "valuation_type": "market_cap",
+        "valuation_usd": 22190.7226476613,
+        "valuation_type": "fdv",
         "liquidity_usd": null,
         "liquidity_loss_pct": null,
         "drawdown_pct": null,
-        "drop_15m_pct": null,
-        "volume_24h_usd": 25549.6
+        "volume_24h_usd": null,
+        "market_activity_risk": true,
+        "honeypot_checks": [
+          {
+            "source": "goplus",
+            "chain_id": "base",
+            "token_address": "0xb39afbfaf59cb6ebb80c15ab3e40179d6bc8beb4",
+            "checked_at_ms": 1797363818000,
+            "result": "CLEAR",
+            "evidence_ref": "https://api.gopluslabs.io/api/v1/token_security/8453?contract_addresses=0xb39afbfaf59cb6ebb80c15ab3e40179d6bc8beb4"
+          }
+        ]
       },
       "market_review": {
         "source_dates": {
-          "dexscreener": "2026-12-14T17:24:58+00:00",
-          "geckoterminal": "2026-12-14T17:24:56+00:00"
+          "dexscreener": "2026-12-15T19:41:39+00:00",
+          "geckoterminal": "2026-12-15T19:41:38+00:00"
         },
         "source_urls": [
-          "https://api.dexscreener.com/tokens/v1/base/0xb39afbfaf59cb6ebb80c15ab3e40179d6bc8beb4,0x07034def1528584071316c43f19fa311dea07f6c,0x283dd2a77bb56d44db116b3de13f1472a0ab9a9e,0xb63ad9d6900150b98c4a9d60cc1fc9f5f9cfed6d,0xc03928f015d8db54f9cc0d902a0b3feeb54c5b07,0xdf0d4dbc0d235021fa80597cbd085f76b72ea633,0x22c00e2609759ba1ea01c793e54251fecc43c6f4,0xe5cc0bde25b2dce45f1b9fb88989302985b4485f,0x4a4e01b2b0fcbb49a2050ccb322ac5825c7ae3eb,0x3e562c5be8f21432101fd3af804ca45da23d4fef",
-          "https://api.geckoterminal.com/api/v2/networks/base/pools/multi/0xc98d71c4be23519d823d2cbcfcefc75f0a570da9714b321d231d06f2f499f0be,0x0e9ad2f448301515ecadec1bec27996226e86f67e71668ceb92e7c9c72bc3913,0xb6a529e5ef3c5aa82ac721e735f26e9ddc76715827e513a25b5685aa3ea7e0ac,0x2928ebb4dcc992277770d9f8ebf99b267cf979575f38a4c818afc907decdba10,0x21b1a07cd2a067b81a66e23d2ae80e1402b96263dbf2b03231b37919988b7f39,0x2256f441656d41b926620f789191198a34cedf1cc284d925ff9a166ccf9d5cf3,0xfdce87536334fe4666bef701c6f8a10601cca9e62b9e665f3eb4a8437bd6348b,0xe4e675e356f05804dfed5b486aa2e58bb61ee0c4cb0bb1844f7adfbc235eb8e1,0xf3a44a7bfb83d2e0447c7cab5a1f71532cf7f747bbd3a34bcc938e581b701131,0xb96b6fe689dc2673eb76cadc755d842f61947cca236baa2190ad0bdd5b3f9bdc?include=base_token,quote_token"
+          "https://api.dexscreener.com/tokens/v1/base/0xce16ef461d88256d2d80dfd31f0d9e7a9fd59213,0xcf6e3272ab3d0b6cff9871fc17146ec0372b2298,0xa95984494ad9208d9656ad321788335d7384ee57,0xb39afbfaf59cb6ebb80c15ab3e40179d6bc8beb4,0x07034def1528584071316c43f19fa311dea07f6c,0x283dd2a77bb56d44db116b3de13f1472a0ab9a9e,0xb63ad9d6900150b98c4a9d60cc1fc9f5f9cfed6d,0xc03928f015d8db54f9cc0d902a0b3feeb54c5b07,0xdf0d4dbc0d235021fa80597cbd085f76b72ea633,0x22c00e2609759ba1ea01c793e54251fecc43c6f4,0xe5cc0bde25b2dce45f1b9fb88989302985b4485f,0x4a4e01b2b0fcbb49a2050ccb322ac5825c7ae3eb,0x3e562c5be8f21432101fd3af804ca45da23d4fef",
+          "https://api.geckoterminal.com/api/v2/networks/base/pools/multi/0x22d0b6e5b2bfa4a1bb4567114a448fe3cbfb7ba1baa79c8d974464de7e4854b3,0xfe034569734a34726d78d11e0f489a4cd1c8f9d0d934e5d308d3768b5777264b,0x82416e4624962af882c9821583a0a42de69f6c034e48900e3bbcec241e3a42f8,0xc98d71c4be23519d823d2cbcfcefc75f0a570da9714b321d231d06f2f499f0be,0x0e9ad2f448301515ecadec1bec27996226e86f67e71668ceb92e7c9c72bc3913,0xb6a529e5ef3c5aa82ac721e735f26e9ddc76715827e513a25b5685aa3ea7e0ac,0x2928ebb4dcc992277770d9f8ebf99b267cf979575f38a4c818afc907decdba10,0x21b1a07cd2a067b81a66e23d2ae80e1402b96263dbf2b03231b37919988b7f39,0x2256f441656d41b926620f789191198a34cedf1cc284d925ff9a166ccf9d5cf3,0xfdce87536334fe4666bef701c6f8a10601cca9e62b9e665f3eb4a8437bd6348b,0xe4e675e356f05804dfed5b486aa2e58bb61ee0c4cb0bb1844f7adfbc235eb8e1,0xf3a44a7bfb83d2e0447c7cab5a1f71532cf7f747bbd3a34bcc938e581b701131,0xb96b6fe689dc2673eb76cadc755d842f61947cca236baa2190ad0bdd5b3f9bdc"
         ],
-        "liquidity_dex_usd": 19632.11,
+        "liquidity_dex_usd": null,
         "liquidity_gecko_usd": 0.0,
-        "liquidity_conflict": true,
-        "volume_24h_usd": 25549.6,
-        "change_24h_dex_pct": 256.0,
-        "change_24h_gecko_pct": 253.78,
-        "change_1h_dex_pct": null,
-        "change_1h_gecko_pct": 0.0,
-        "change_6h_dex_pct": null,
-        "change_6h_gecko_pct": 0.0,
-        "buys_1h_dex": 0.0,
-        "sells_1h_dex": 0.0,
-        "buys_1h_gecko": 0.0,
-        "sells_1h_gecko": 0.0,
-        "return_since_previous_snapshot_pct": 0.0,
-        "old_score": 5,
-        "old_visibility": true,
-        "risk_score": null,
-        "visible_on_map": true,
+        "liquidity_conflict": false,
+        "transactions_24h_dex": null,
+        "transactions_24h_gecko": 0,
+        "no_recent_market_with_liquidity": true,
+        "performance_basis": "previous_market_review",
+        "performance_reference_price_usd": 9.271e-05,
+        "performance_return_pct": null,
+        "signal_valid_until": null,
+        "risk_score": 50,
+        "visible_on_map": false,
         "review_status": "QUARANTINE",
         "reasons": [
+          "R02_HONEYPOT_THREE_CHECKS_REQUIRED",
           "UNVERIFIED_RUG_CONFIRMED",
-          "UNVERIFIED_HONEYPOT_CONFIRMED",
           "UNVERIFIED_ABUSIVE_MINT_CONFIRMED",
           "UNVERIFIED_ABUSIVE_TAX_CONFIRMED",
           "UNVERIFIED_WASH_TRADING_CONFIRMED",
@@ -9065,7 +9093,7 @@
           "UNVERIFIED_HOLDER_CONCENTRATION_RISK",
           "UNVERIFIED_FUNDING_CLUSTER_RISK",
           "UNVERIFIED_LIQUIDITY_CUSTODY_RISK",
-          "UNVERIFIED_MARKET_ACTIVITY_RISK",
+          "R16_ACTIVITY",
           "STALE_OR_MISSING_DATA",
           "MISSING_OR_INVALID_LIQUIDITY_USD",
           "MISSING_OR_INVALID_LIQUIDITY_LOSS_PCT",
@@ -9077,11 +9105,12 @@
           "R17_NO_NET_BUYING",
           "R18_REAL_SWAPS_UNVERIFIED",
           "MISSING_OR_INVALID_CABAL_VOLUME_SHARE",
+          "MISSING_OR_INVALID_VOLUME_24H_USD",
           "VOLUME_INTEGRITY_UNVERIFIED",
           "MISSING_OR_INVALID_ENTRY_MULTIPLE"
         ],
-        "policy_version": "0.1.0",
-        "signal_valid_until": null
+        "policy_version": "0.1.1",
+        "performance_score": null
       }
     },
     {
@@ -9097,18 +9126,18 @@
       "dexscreener_contract_confirmed": true,
       "dexscreener_pool_confirmed": true,
       "liquidity_usd": null,
-      "price_usd": 8.844e-05,
-      "market_cap_usd": 21228.0,
-      "fdv_usd": 21228.0,
-      "drawdown_from_studied_peak_pct": 0.0,
+      "price_usd": null,
+      "market_cap_usd": null,
+      "fdv_usd": 20843.3160748472,
+      "drawdown_from_studied_peak_pct": null,
       "score": 0,
       "sources": [
         "https://api.geckoterminal.com/api/v2/networks/base/new_pools?page=2&include=base_token%2Cquote_token"
       ],
       "status": "QUARANTINE",
       "reasons": [
+        "R02_HONEYPOT_THREE_CHECKS_REQUIRED",
         "UNVERIFIED_RUG_CONFIRMED",
-        "UNVERIFIED_HONEYPOT_CONFIRMED",
         "UNVERIFIED_ABUSIVE_MINT_CONFIRMED",
         "UNVERIFIED_ABUSIVE_TAX_CONFIRMED",
         "UNVERIFIED_WASH_TRADING_CONFIRMED",
@@ -9120,7 +9149,7 @@
         "UNVERIFIED_HOLDER_CONCENTRATION_RISK",
         "UNVERIFIED_FUNDING_CLUSTER_RISK",
         "UNVERIFIED_LIQUIDITY_CUSTODY_RISK",
-        "UNVERIFIED_MARKET_ACTIVITY_RISK",
+        "R16_ACTIVITY",
         "STALE_OR_MISSING_DATA",
         "MISSING_OR_INVALID_LIQUIDITY_USD",
         "MISSING_OR_INVALID_LIQUIDITY_LOSS_PCT",
@@ -9132,53 +9161,57 @@
         "R17_NO_NET_BUYING",
         "R18_REAL_SWAPS_UNVERIFIED",
         "MISSING_OR_INVALID_CABAL_VOLUME_SHARE",
+        "MISSING_OR_INVALID_VOLUME_24H_USD",
         "VOLUME_INTEGRITY_UNVERIFIED",
         "MISSING_OR_INVALID_ENTRY_MULTIPLE"
       ],
-      "policy_version": "0.1.0",
+      "policy_version": "0.1.1",
       "observation": {
         "identity_verified": true,
         "observed_at_ms": null,
-        "valuation_usd": 21228.0,
-        "valuation_type": "market_cap",
+        "valuation_usd": 20843.3160748472,
+        "valuation_type": "fdv",
         "liquidity_usd": null,
         "liquidity_loss_pct": null,
         "drawdown_pct": null,
-        "drop_15m_pct": null,
-        "volume_24h_usd": 21710.05
+        "volume_24h_usd": null,
+        "market_activity_risk": true,
+        "honeypot_checks": [
+          {
+            "source": "goplus",
+            "chain_id": "base",
+            "token_address": "0x07034def1528584071316c43f19fa311dea07f6c",
+            "checked_at_ms": 1797363818000,
+            "result": "CLEAR",
+            "evidence_ref": "https://api.gopluslabs.io/api/v1/token_security/8453?contract_addresses=0x07034def1528584071316c43f19fa311dea07f6c"
+          }
+        ]
       },
       "market_review": {
         "source_dates": {
-          "dexscreener": "2026-12-14T17:24:58+00:00",
-          "geckoterminal": "2026-12-14T17:24:56+00:00"
+          "dexscreener": "2026-12-15T19:41:39+00:00",
+          "geckoterminal": "2026-12-15T19:41:38+00:00"
         },
         "source_urls": [
-          "https://api.dexscreener.com/tokens/v1/base/0xb39afbfaf59cb6ebb80c15ab3e40179d6bc8beb4,0x07034def1528584071316c43f19fa311dea07f6c,0x283dd2a77bb56d44db116b3de13f1472a0ab9a9e,0xb63ad9d6900150b98c4a9d60cc1fc9f5f9cfed6d,0xc03928f015d8db54f9cc0d902a0b3feeb54c5b07,0xdf0d4dbc0d235021fa80597cbd085f76b72ea633,0x22c00e2609759ba1ea01c793e54251fecc43c6f4,0xe5cc0bde25b2dce45f1b9fb88989302985b4485f,0x4a4e01b2b0fcbb49a2050ccb322ac5825c7ae3eb,0x3e562c5be8f21432101fd3af804ca45da23d4fef",
-          "https://api.geckoterminal.com/api/v2/networks/base/pools/multi/0xc98d71c4be23519d823d2cbcfcefc75f0a570da9714b321d231d06f2f499f0be,0x0e9ad2f448301515ecadec1bec27996226e86f67e71668ceb92e7c9c72bc3913,0xb6a529e5ef3c5aa82ac721e735f26e9ddc76715827e513a25b5685aa3ea7e0ac,0x2928ebb4dcc992277770d9f8ebf99b267cf979575f38a4c818afc907decdba10,0x21b1a07cd2a067b81a66e23d2ae80e1402b96263dbf2b03231b37919988b7f39,0x2256f441656d41b926620f789191198a34cedf1cc284d925ff9a166ccf9d5cf3,0xfdce87536334fe4666bef701c6f8a10601cca9e62b9e665f3eb4a8437bd6348b,0xe4e675e356f05804dfed5b486aa2e58bb61ee0c4cb0bb1844f7adfbc235eb8e1,0xf3a44a7bfb83d2e0447c7cab5a1f71532cf7f747bbd3a34bcc938e581b701131,0xb96b6fe689dc2673eb76cadc755d842f61947cca236baa2190ad0bdd5b3f9bdc?include=base_token,quote_token"
+          "https://api.dexscreener.com/tokens/v1/base/0xce16ef461d88256d2d80dfd31f0d9e7a9fd59213,0xcf6e3272ab3d0b6cff9871fc17146ec0372b2298,0xa95984494ad9208d9656ad321788335d7384ee57,0xb39afbfaf59cb6ebb80c15ab3e40179d6bc8beb4,0x07034def1528584071316c43f19fa311dea07f6c,0x283dd2a77bb56d44db116b3de13f1472a0ab9a9e,0xb63ad9d6900150b98c4a9d60cc1fc9f5f9cfed6d,0xc03928f015d8db54f9cc0d902a0b3feeb54c5b07,0xdf0d4dbc0d235021fa80597cbd085f76b72ea633,0x22c00e2609759ba1ea01c793e54251fecc43c6f4,0xe5cc0bde25b2dce45f1b9fb88989302985b4485f,0x4a4e01b2b0fcbb49a2050ccb322ac5825c7ae3eb,0x3e562c5be8f21432101fd3af804ca45da23d4fef",
+          "https://api.geckoterminal.com/api/v2/networks/base/pools/multi/0x22d0b6e5b2bfa4a1bb4567114a448fe3cbfb7ba1baa79c8d974464de7e4854b3,0xfe034569734a34726d78d11e0f489a4cd1c8f9d0d934e5d308d3768b5777264b,0x82416e4624962af882c9821583a0a42de69f6c034e48900e3bbcec241e3a42f8,0xc98d71c4be23519d823d2cbcfcefc75f0a570da9714b321d231d06f2f499f0be,0x0e9ad2f448301515ecadec1bec27996226e86f67e71668ceb92e7c9c72bc3913,0xb6a529e5ef3c5aa82ac721e735f26e9ddc76715827e513a25b5685aa3ea7e0ac,0x2928ebb4dcc992277770d9f8ebf99b267cf979575f38a4c818afc907decdba10,0x21b1a07cd2a067b81a66e23d2ae80e1402b96263dbf2b03231b37919988b7f39,0x2256f441656d41b926620f789191198a34cedf1cc284d925ff9a166ccf9d5cf3,0xfdce87536334fe4666bef701c6f8a10601cca9e62b9e665f3eb4a8437bd6348b,0xe4e675e356f05804dfed5b486aa2e58bb61ee0c4cb0bb1844f7adfbc235eb8e1,0xf3a44a7bfb83d2e0447c7cab5a1f71532cf7f747bbd3a34bcc938e581b701131,0xb96b6fe689dc2673eb76cadc755d842f61947cca236baa2190ad0bdd5b3f9bdc"
         ],
         "liquidity_dex_usd": null,
         "liquidity_gecko_usd": 0.0,
         "liquidity_conflict": false,
-        "volume_24h_usd": 21710.05,
-        "change_24h_dex_pct": 239.0,
-        "change_24h_gecko_pct": 231.49,
-        "change_1h_dex_pct": null,
-        "change_1h_gecko_pct": 0.0,
-        "change_6h_dex_pct": null,
-        "change_6h_gecko_pct": 0.0,
-        "buys_1h_dex": 0.0,
-        "sells_1h_dex": 0.0,
-        "buys_1h_gecko": 0.0,
-        "sells_1h_gecko": 0.0,
-        "return_since_previous_snapshot_pct": 0.0,
-        "old_score": 0,
-        "old_visibility": true,
-        "risk_score": null,
-        "visible_on_map": true,
+        "transactions_24h_dex": null,
+        "transactions_24h_gecko": 0,
+        "no_recent_market_with_liquidity": true,
+        "performance_basis": "previous_market_review",
+        "performance_reference_price_usd": 8.844e-05,
+        "performance_return_pct": null,
+        "signal_valid_until": null,
+        "risk_score": 50,
+        "visible_on_map": false,
         "review_status": "QUARANTINE",
         "reasons": [
+          "R02_HONEYPOT_THREE_CHECKS_REQUIRED",
           "UNVERIFIED_RUG_CONFIRMED",
-          "UNVERIFIED_HONEYPOT_CONFIRMED",
           "UNVERIFIED_ABUSIVE_MINT_CONFIRMED",
           "UNVERIFIED_ABUSIVE_TAX_CONFIRMED",
           "UNVERIFIED_WASH_TRADING_CONFIRMED",
@@ -9190,7 +9223,7 @@
           "UNVERIFIED_HOLDER_CONCENTRATION_RISK",
           "UNVERIFIED_FUNDING_CLUSTER_RISK",
           "UNVERIFIED_LIQUIDITY_CUSTODY_RISK",
-          "UNVERIFIED_MARKET_ACTIVITY_RISK",
+          "R16_ACTIVITY",
           "STALE_OR_MISSING_DATA",
           "MISSING_OR_INVALID_LIQUIDITY_USD",
           "MISSING_OR_INVALID_LIQUIDITY_LOSS_PCT",
@@ -9202,11 +9235,12 @@
           "R17_NO_NET_BUYING",
           "R18_REAL_SWAPS_UNVERIFIED",
           "MISSING_OR_INVALID_CABAL_VOLUME_SHARE",
+          "MISSING_OR_INVALID_VOLUME_24H_USD",
           "VOLUME_INTEGRITY_UNVERIFIED",
           "MISSING_OR_INVALID_ENTRY_MULTIPLE"
         ],
-        "policy_version": "0.1.0",
-        "signal_valid_until": null
+        "policy_version": "0.1.1",
+        "performance_score": null
       }
     },
     {
@@ -9222,18 +9256,18 @@
       "dexscreener_contract_confirmed": true,
       "dexscreener_pool_confirmed": true,
       "liquidity_usd": null,
-      "price_usd": 9.107e-05,
-      "market_cap_usd": 29312.0,
-      "fdv_usd": 29312.0,
-      "drawdown_from_studied_peak_pct": 13.389,
+      "price_usd": null,
+      "market_cap_usd": null,
+      "fdv_usd": 32029.2097547334,
+      "drawdown_from_studied_peak_pct": null,
       "score": 0,
       "sources": [
         "https://api.geckoterminal.com/api/v2/networks/base/new_pools?page=2&include=base_token%2Cquote_token"
       ],
       "status": "QUARANTINE",
       "reasons": [
+        "R02_HONEYPOT_THREE_CHECKS_REQUIRED",
         "UNVERIFIED_RUG_CONFIRMED",
-        "UNVERIFIED_HONEYPOT_CONFIRMED",
         "UNVERIFIED_ABUSIVE_MINT_CONFIRMED",
         "UNVERIFIED_ABUSIVE_TAX_CONFIRMED",
         "UNVERIFIED_WASH_TRADING_CONFIRMED",
@@ -9245,7 +9279,7 @@
         "UNVERIFIED_HOLDER_CONCENTRATION_RISK",
         "UNVERIFIED_FUNDING_CLUSTER_RISK",
         "UNVERIFIED_LIQUIDITY_CUSTODY_RISK",
-        "UNVERIFIED_MARKET_ACTIVITY_RISK",
+        "R16_ACTIVITY",
         "STALE_OR_MISSING_DATA",
         "MISSING_OR_INVALID_LIQUIDITY_USD",
         "MISSING_OR_INVALID_LIQUIDITY_LOSS_PCT",
@@ -9257,53 +9291,57 @@
         "R17_NO_NET_BUYING",
         "R18_REAL_SWAPS_UNVERIFIED",
         "MISSING_OR_INVALID_CABAL_VOLUME_SHARE",
+        "MISSING_OR_INVALID_VOLUME_24H_USD",
         "VOLUME_INTEGRITY_UNVERIFIED",
         "MISSING_OR_INVALID_ENTRY_MULTIPLE"
       ],
-      "policy_version": "0.1.0",
+      "policy_version": "0.1.1",
       "observation": {
         "identity_verified": true,
         "observed_at_ms": null,
-        "valuation_usd": 29312.0,
-        "valuation_type": "market_cap",
+        "valuation_usd": 32029.2097547334,
+        "valuation_type": "fdv",
         "liquidity_usd": null,
         "liquidity_loss_pct": null,
         "drawdown_pct": null,
-        "drop_15m_pct": null,
-        "volume_24h_usd": 34774.03
+        "volume_24h_usd": null,
+        "market_activity_risk": true,
+        "honeypot_checks": [
+          {
+            "source": "goplus",
+            "chain_id": "base",
+            "token_address": "0x283dd2a77bb56d44db116b3de13f1472a0ab9a9e",
+            "checked_at_ms": 1797363822000,
+            "result": "CLEAR",
+            "evidence_ref": "https://api.gopluslabs.io/api/v1/token_security/8453?contract_addresses=0x283dd2a77bb56d44db116b3de13f1472a0ab9a9e"
+          }
+        ]
       },
       "market_review": {
         "source_dates": {
-          "dexscreener": "2026-12-14T17:24:58+00:00",
-          "geckoterminal": "2026-12-14T17:24:56+00:00"
+          "dexscreener": "2026-12-15T19:41:39+00:00",
+          "geckoterminal": "2026-12-15T19:41:38+00:00"
         },
         "source_urls": [
-          "https://api.dexscreener.com/tokens/v1/base/0xb39afbfaf59cb6ebb80c15ab3e40179d6bc8beb4,0x07034def1528584071316c43f19fa311dea07f6c,0x283dd2a77bb56d44db116b3de13f1472a0ab9a9e,0xb63ad9d6900150b98c4a9d60cc1fc9f5f9cfed6d,0xc03928f015d8db54f9cc0d902a0b3feeb54c5b07,0xdf0d4dbc0d235021fa80597cbd085f76b72ea633,0x22c00e2609759ba1ea01c793e54251fecc43c6f4,0xe5cc0bde25b2dce45f1b9fb88989302985b4485f,0x4a4e01b2b0fcbb49a2050ccb322ac5825c7ae3eb,0x3e562c5be8f21432101fd3af804ca45da23d4fef",
-          "https://api.geckoterminal.com/api/v2/networks/base/pools/multi/0xc98d71c4be23519d823d2cbcfcefc75f0a570da9714b321d231d06f2f499f0be,0x0e9ad2f448301515ecadec1bec27996226e86f67e71668ceb92e7c9c72bc3913,0xb6a529e5ef3c5aa82ac721e735f26e9ddc76715827e513a25b5685aa3ea7e0ac,0x2928ebb4dcc992277770d9f8ebf99b267cf979575f38a4c818afc907decdba10,0x21b1a07cd2a067b81a66e23d2ae80e1402b96263dbf2b03231b37919988b7f39,0x2256f441656d41b926620f789191198a34cedf1cc284d925ff9a166ccf9d5cf3,0xfdce87536334fe4666bef701c6f8a10601cca9e62b9e665f3eb4a8437bd6348b,0xe4e675e356f05804dfed5b486aa2e58bb61ee0c4cb0bb1844f7adfbc235eb8e1,0xf3a44a7bfb83d2e0447c7cab5a1f71532cf7f747bbd3a34bcc938e581b701131,0xb96b6fe689dc2673eb76cadc755d842f61947cca236baa2190ad0bdd5b3f9bdc?include=base_token,quote_token"
+          "https://api.dexscreener.com/tokens/v1/base/0xce16ef461d88256d2d80dfd31f0d9e7a9fd59213,0xcf6e3272ab3d0b6cff9871fc17146ec0372b2298,0xa95984494ad9208d9656ad321788335d7384ee57,0xb39afbfaf59cb6ebb80c15ab3e40179d6bc8beb4,0x07034def1528584071316c43f19fa311dea07f6c,0x283dd2a77bb56d44db116b3de13f1472a0ab9a9e,0xb63ad9d6900150b98c4a9d60cc1fc9f5f9cfed6d,0xc03928f015d8db54f9cc0d902a0b3feeb54c5b07,0xdf0d4dbc0d235021fa80597cbd085f76b72ea633,0x22c00e2609759ba1ea01c793e54251fecc43c6f4,0xe5cc0bde25b2dce45f1b9fb88989302985b4485f,0x4a4e01b2b0fcbb49a2050ccb322ac5825c7ae3eb,0x3e562c5be8f21432101fd3af804ca45da23d4fef",
+          "https://api.geckoterminal.com/api/v2/networks/base/pools/multi/0x22d0b6e5b2bfa4a1bb4567114a448fe3cbfb7ba1baa79c8d974464de7e4854b3,0xfe034569734a34726d78d11e0f489a4cd1c8f9d0d934e5d308d3768b5777264b,0x82416e4624962af882c9821583a0a42de69f6c034e48900e3bbcec241e3a42f8,0xc98d71c4be23519d823d2cbcfcefc75f0a570da9714b321d231d06f2f499f0be,0x0e9ad2f448301515ecadec1bec27996226e86f67e71668ceb92e7c9c72bc3913,0xb6a529e5ef3c5aa82ac721e735f26e9ddc76715827e513a25b5685aa3ea7e0ac,0x2928ebb4dcc992277770d9f8ebf99b267cf979575f38a4c818afc907decdba10,0x21b1a07cd2a067b81a66e23d2ae80e1402b96263dbf2b03231b37919988b7f39,0x2256f441656d41b926620f789191198a34cedf1cc284d925ff9a166ccf9d5cf3,0xfdce87536334fe4666bef701c6f8a10601cca9e62b9e665f3eb4a8437bd6348b,0xe4e675e356f05804dfed5b486aa2e58bb61ee0c4cb0bb1844f7adfbc235eb8e1,0xf3a44a7bfb83d2e0447c7cab5a1f71532cf7f747bbd3a34bcc938e581b701131,0xb96b6fe689dc2673eb76cadc755d842f61947cca236baa2190ad0bdd5b3f9bdc"
         ],
-        "liquidity_dex_usd": 23317.73,
+        "liquidity_dex_usd": null,
         "liquidity_gecko_usd": 0.0,
-        "liquidity_conflict": true,
-        "volume_24h_usd": 34774.03,
-        "change_24h_dex_pct": 480.0,
-        "change_24h_gecko_pct": 531.506,
-        "change_1h_dex_pct": null,
-        "change_1h_gecko_pct": 0.0,
-        "change_6h_dex_pct": null,
-        "change_6h_gecko_pct": 0.0,
-        "buys_1h_dex": 0.0,
-        "sells_1h_dex": 0.0,
-        "buys_1h_gecko": 0.0,
-        "sells_1h_gecko": 0.0,
-        "return_since_previous_snapshot_pct": 0.0,
-        "old_score": 8,
-        "old_visibility": true,
-        "risk_score": null,
-        "visible_on_map": true,
+        "liquidity_conflict": false,
+        "transactions_24h_dex": null,
+        "transactions_24h_gecko": 0,
+        "no_recent_market_with_liquidity": true,
+        "performance_basis": "previous_market_review",
+        "performance_reference_price_usd": 9.107e-05,
+        "performance_return_pct": null,
+        "signal_valid_until": null,
+        "risk_score": 50,
+        "visible_on_map": false,
         "review_status": "QUARANTINE",
         "reasons": [
+          "R02_HONEYPOT_THREE_CHECKS_REQUIRED",
           "UNVERIFIED_RUG_CONFIRMED",
-          "UNVERIFIED_HONEYPOT_CONFIRMED",
           "UNVERIFIED_ABUSIVE_MINT_CONFIRMED",
           "UNVERIFIED_ABUSIVE_TAX_CONFIRMED",
           "UNVERIFIED_WASH_TRADING_CONFIRMED",
@@ -9315,7 +9353,7 @@
           "UNVERIFIED_HOLDER_CONCENTRATION_RISK",
           "UNVERIFIED_FUNDING_CLUSTER_RISK",
           "UNVERIFIED_LIQUIDITY_CUSTODY_RISK",
-          "UNVERIFIED_MARKET_ACTIVITY_RISK",
+          "R16_ACTIVITY",
           "STALE_OR_MISSING_DATA",
           "MISSING_OR_INVALID_LIQUIDITY_USD",
           "MISSING_OR_INVALID_LIQUIDITY_LOSS_PCT",
@@ -9327,11 +9365,12 @@
           "R17_NO_NET_BUYING",
           "R18_REAL_SWAPS_UNVERIFIED",
           "MISSING_OR_INVALID_CABAL_VOLUME_SHARE",
+          "MISSING_OR_INVALID_VOLUME_24H_USD",
           "VOLUME_INTEGRITY_UNVERIFIED",
           "MISSING_OR_INVALID_ENTRY_MULTIPLE"
         ],
-        "policy_version": "0.1.0",
-        "signal_valid_until": null
+        "policy_version": "0.1.1",
+        "performance_score": null
       }
     },
     {
@@ -9347,18 +9386,18 @@
       "dexscreener_contract_confirmed": true,
       "dexscreener_pool_confirmed": true,
       "liquidity_usd": null,
-      "price_usd": 5.181e-05,
-      "market_cap_usd": 16675.0,
-      "fdv_usd": 16675.0,
-      "drawdown_from_studied_peak_pct": 0.0,
+      "price_usd": null,
+      "market_cap_usd": null,
+      "fdv_usd": 16467.596246135,
+      "drawdown_from_studied_peak_pct": null,
       "score": 0,
       "sources": [
         "https://api.geckoterminal.com/api/v2/networks/base/new_pools?page=1&include=base_token%2Cquote_token"
       ],
       "status": "QUARANTINE",
       "reasons": [
+        "R02_HONEYPOT_THREE_CHECKS_REQUIRED",
         "UNVERIFIED_RUG_CONFIRMED",
-        "UNVERIFIED_HONEYPOT_CONFIRMED",
         "UNVERIFIED_ABUSIVE_MINT_CONFIRMED",
         "UNVERIFIED_ABUSIVE_TAX_CONFIRMED",
         "UNVERIFIED_WASH_TRADING_CONFIRMED",
@@ -9370,7 +9409,7 @@
         "UNVERIFIED_HOLDER_CONCENTRATION_RISK",
         "UNVERIFIED_FUNDING_CLUSTER_RISK",
         "UNVERIFIED_LIQUIDITY_CUSTODY_RISK",
-        "UNVERIFIED_MARKET_ACTIVITY_RISK",
+        "R16_ACTIVITY",
         "STALE_OR_MISSING_DATA",
         "MISSING_OR_INVALID_LIQUIDITY_USD",
         "MISSING_OR_INVALID_LIQUIDITY_LOSS_PCT",
@@ -9382,53 +9421,57 @@
         "R17_NO_NET_BUYING",
         "R18_REAL_SWAPS_UNVERIFIED",
         "MISSING_OR_INVALID_CABAL_VOLUME_SHARE",
+        "MISSING_OR_INVALID_VOLUME_24H_USD",
         "VOLUME_INTEGRITY_UNVERIFIED",
         "MISSING_OR_INVALID_ENTRY_MULTIPLE"
       ],
-      "policy_version": "0.1.0",
+      "policy_version": "0.1.1",
       "observation": {
         "identity_verified": true,
         "observed_at_ms": null,
-        "valuation_usd": 16675.0,
-        "valuation_type": "market_cap",
+        "valuation_usd": 16467.596246135,
+        "valuation_type": "fdv",
         "liquidity_usd": null,
         "liquidity_loss_pct": null,
         "drawdown_pct": null,
-        "drop_15m_pct": null,
-        "volume_24h_usd": 9137.85
+        "volume_24h_usd": null,
+        "market_activity_risk": true,
+        "honeypot_checks": [
+          {
+            "source": "goplus",
+            "chain_id": "base",
+            "token_address": "0xb63ad9d6900150b98c4a9d60cc1fc9f5f9cfed6d",
+            "checked_at_ms": 1797363822000,
+            "result": "CLEAR",
+            "evidence_ref": "https://api.gopluslabs.io/api/v1/token_security/8453?contract_addresses=0xb63ad9d6900150b98c4a9d60cc1fc9f5f9cfed6d"
+          }
+        ]
       },
       "market_review": {
         "source_dates": {
-          "dexscreener": "2026-12-14T17:24:58+00:00",
-          "geckoterminal": "2026-12-14T17:24:56+00:00"
+          "dexscreener": "2026-12-15T19:41:39+00:00",
+          "geckoterminal": "2026-12-15T19:41:38+00:00"
         },
         "source_urls": [
-          "https://api.dexscreener.com/tokens/v1/base/0xb39afbfaf59cb6ebb80c15ab3e40179d6bc8beb4,0x07034def1528584071316c43f19fa311dea07f6c,0x283dd2a77bb56d44db116b3de13f1472a0ab9a9e,0xb63ad9d6900150b98c4a9d60cc1fc9f5f9cfed6d,0xc03928f015d8db54f9cc0d902a0b3feeb54c5b07,0xdf0d4dbc0d235021fa80597cbd085f76b72ea633,0x22c00e2609759ba1ea01c793e54251fecc43c6f4,0xe5cc0bde25b2dce45f1b9fb88989302985b4485f,0x4a4e01b2b0fcbb49a2050ccb322ac5825c7ae3eb,0x3e562c5be8f21432101fd3af804ca45da23d4fef",
-          "https://api.geckoterminal.com/api/v2/networks/base/pools/multi/0xc98d71c4be23519d823d2cbcfcefc75f0a570da9714b321d231d06f2f499f0be,0x0e9ad2f448301515ecadec1bec27996226e86f67e71668ceb92e7c9c72bc3913,0xb6a529e5ef3c5aa82ac721e735f26e9ddc76715827e513a25b5685aa3ea7e0ac,0x2928ebb4dcc992277770d9f8ebf99b267cf979575f38a4c818afc907decdba10,0x21b1a07cd2a067b81a66e23d2ae80e1402b96263dbf2b03231b37919988b7f39,0x2256f441656d41b926620f789191198a34cedf1cc284d925ff9a166ccf9d5cf3,0xfdce87536334fe4666bef701c6f8a10601cca9e62b9e665f3eb4a8437bd6348b,0xe4e675e356f05804dfed5b486aa2e58bb61ee0c4cb0bb1844f7adfbc235eb8e1,0xf3a44a7bfb83d2e0447c7cab5a1f71532cf7f747bbd3a34bcc938e581b701131,0xb96b6fe689dc2673eb76cadc755d842f61947cca236baa2190ad0bdd5b3f9bdc?include=base_token,quote_token"
+          "https://api.dexscreener.com/tokens/v1/base/0xce16ef461d88256d2d80dfd31f0d9e7a9fd59213,0xcf6e3272ab3d0b6cff9871fc17146ec0372b2298,0xa95984494ad9208d9656ad321788335d7384ee57,0xb39afbfaf59cb6ebb80c15ab3e40179d6bc8beb4,0x07034def1528584071316c43f19fa311dea07f6c,0x283dd2a77bb56d44db116b3de13f1472a0ab9a9e,0xb63ad9d6900150b98c4a9d60cc1fc9f5f9cfed6d,0xc03928f015d8db54f9cc0d902a0b3feeb54c5b07,0xdf0d4dbc0d235021fa80597cbd085f76b72ea633,0x22c00e2609759ba1ea01c793e54251fecc43c6f4,0xe5cc0bde25b2dce45f1b9fb88989302985b4485f,0x4a4e01b2b0fcbb49a2050ccb322ac5825c7ae3eb,0x3e562c5be8f21432101fd3af804ca45da23d4fef",
+          "https://api.geckoterminal.com/api/v2/networks/base/pools/multi/0x22d0b6e5b2bfa4a1bb4567114a448fe3cbfb7ba1baa79c8d974464de7e4854b3,0xfe034569734a34726d78d11e0f489a4cd1c8f9d0d934e5d308d3768b5777264b,0x82416e4624962af882c9821583a0a42de69f6c034e48900e3bbcec241e3a42f8,0xc98d71c4be23519d823d2cbcfcefc75f0a570da9714b321d231d06f2f499f0be,0x0e9ad2f448301515ecadec1bec27996226e86f67e71668ceb92e7c9c72bc3913,0xb6a529e5ef3c5aa82ac721e735f26e9ddc76715827e513a25b5685aa3ea7e0ac,0x2928ebb4dcc992277770d9f8ebf99b267cf979575f38a4c818afc907decdba10,0x21b1a07cd2a067b81a66e23d2ae80e1402b96263dbf2b03231b37919988b7f39,0x2256f441656d41b926620f789191198a34cedf1cc284d925ff9a166ccf9d5cf3,0xfdce87536334fe4666bef701c6f8a10601cca9e62b9e665f3eb4a8437bd6348b,0xe4e675e356f05804dfed5b486aa2e58bb61ee0c4cb0bb1844f7adfbc235eb8e1,0xf3a44a7bfb83d2e0447c7cab5a1f71532cf7f747bbd3a34bcc938e581b701131,0xb96b6fe689dc2673eb76cadc755d842f61947cca236baa2190ad0bdd5b3f9bdc"
         ],
-        "liquidity_dex_usd": 17424.09,
+        "liquidity_dex_usd": null,
         "liquidity_gecko_usd": 0.0,
-        "liquidity_conflict": true,
-        "volume_24h_usd": 9137.85,
-        "change_24h_dex_pct": 235.0,
-        "change_24h_gecko_pct": 229.532,
-        "change_1h_dex_pct": null,
-        "change_1h_gecko_pct": 0.0,
-        "change_6h_dex_pct": null,
-        "change_6h_gecko_pct": 0.0,
-        "buys_1h_dex": 0.0,
-        "sells_1h_dex": 0.0,
-        "buys_1h_gecko": 0.0,
-        "sells_1h_gecko": 0.0,
-        "return_since_previous_snapshot_pct": 0.0,
-        "old_score": 6,
-        "old_visibility": true,
-        "risk_score": null,
-        "visible_on_map": true,
+        "liquidity_conflict": false,
+        "transactions_24h_dex": null,
+        "transactions_24h_gecko": 0,
+        "no_recent_market_with_liquidity": true,
+        "performance_basis": "previous_market_review",
+        "performance_reference_price_usd": 5.181e-05,
+        "performance_return_pct": null,
+        "signal_valid_until": null,
+        "risk_score": 50,
+        "visible_on_map": false,
         "review_status": "QUARANTINE",
         "reasons": [
+          "R02_HONEYPOT_THREE_CHECKS_REQUIRED",
           "UNVERIFIED_RUG_CONFIRMED",
-          "UNVERIFIED_HONEYPOT_CONFIRMED",
           "UNVERIFIED_ABUSIVE_MINT_CONFIRMED",
           "UNVERIFIED_ABUSIVE_TAX_CONFIRMED",
           "UNVERIFIED_WASH_TRADING_CONFIRMED",
@@ -9440,7 +9483,7 @@
           "UNVERIFIED_HOLDER_CONCENTRATION_RISK",
           "UNVERIFIED_FUNDING_CLUSTER_RISK",
           "UNVERIFIED_LIQUIDITY_CUSTODY_RISK",
-          "UNVERIFIED_MARKET_ACTIVITY_RISK",
+          "R16_ACTIVITY",
           "STALE_OR_MISSING_DATA",
           "MISSING_OR_INVALID_LIQUIDITY_USD",
           "MISSING_OR_INVALID_LIQUIDITY_LOSS_PCT",
@@ -9452,11 +9495,12 @@
           "R17_NO_NET_BUYING",
           "R18_REAL_SWAPS_UNVERIFIED",
           "MISSING_OR_INVALID_CABAL_VOLUME_SHARE",
+          "MISSING_OR_INVALID_VOLUME_24H_USD",
           "VOLUME_INTEGRITY_UNVERIFIED",
           "MISSING_OR_INVALID_ENTRY_MULTIPLE"
         ],
-        "policy_version": "0.1.0",
-        "signal_valid_until": null
+        "policy_version": "0.1.1",
+        "performance_score": null
       }
     },
     {
@@ -9472,18 +9516,18 @@
       "dexscreener_contract_confirmed": true,
       "dexscreener_pool_confirmed": true,
       "liquidity_usd": null,
-      "price_usd": 1.086e-06,
-      "market_cap_usd": 108616.0,
-      "fdv_usd": 108616.0,
-      "drawdown_from_studied_peak_pct": 0.0,
+      "price_usd": null,
+      "market_cap_usd": null,
+      "fdv_usd": 109474.0497,
+      "drawdown_from_studied_peak_pct": null,
       "score": 0,
       "sources": [
         "https://api.geckoterminal.com/api/v2/networks/base/new_pools?page=2&include=base_token%2Cquote_token"
       ],
       "status": "QUARANTINE",
       "reasons": [
+        "R02_HONEYPOT_THREE_CHECKS_REQUIRED",
         "UNVERIFIED_RUG_CONFIRMED",
-        "UNVERIFIED_HONEYPOT_CONFIRMED",
         "UNVERIFIED_ABUSIVE_MINT_CONFIRMED",
         "UNVERIFIED_ABUSIVE_TAX_CONFIRMED",
         "UNVERIFIED_WASH_TRADING_CONFIRMED",
@@ -9495,7 +9539,7 @@
         "UNVERIFIED_HOLDER_CONCENTRATION_RISK",
         "UNVERIFIED_FUNDING_CLUSTER_RISK",
         "UNVERIFIED_LIQUIDITY_CUSTODY_RISK",
-        "UNVERIFIED_MARKET_ACTIVITY_RISK",
+        "R16_ACTIVITY",
         "STALE_OR_MISSING_DATA",
         "MISSING_OR_INVALID_LIQUIDITY_USD",
         "MISSING_OR_INVALID_LIQUIDITY_LOSS_PCT",
@@ -9507,53 +9551,57 @@
         "R17_NO_NET_BUYING",
         "R18_REAL_SWAPS_UNVERIFIED",
         "MISSING_OR_INVALID_CABAL_VOLUME_SHARE",
+        "MISSING_OR_INVALID_VOLUME_24H_USD",
         "VOLUME_INTEGRITY_UNVERIFIED",
         "MISSING_OR_INVALID_ENTRY_MULTIPLE"
       ],
-      "policy_version": "0.1.0",
+      "policy_version": "0.1.1",
       "observation": {
         "identity_verified": true,
         "observed_at_ms": null,
-        "valuation_usd": 108616.0,
-        "valuation_type": "market_cap",
+        "valuation_usd": 109474.0497,
+        "valuation_type": "fdv",
         "liquidity_usd": null,
         "liquidity_loss_pct": null,
         "drawdown_pct": null,
-        "drop_15m_pct": null,
-        "volume_24h_usd": 633086.42
+        "volume_24h_usd": null,
+        "market_activity_risk": true,
+        "honeypot_checks": [
+          {
+            "source": "goplus",
+            "chain_id": "base",
+            "token_address": "0xc03928f015d8db54f9cc0d902a0b3feeb54c5b07",
+            "checked_at_ms": 1797363822000,
+            "result": "CLEAR",
+            "evidence_ref": "https://api.gopluslabs.io/api/v1/token_security/8453?contract_addresses=0xc03928f015d8db54f9cc0d902a0b3feeb54c5b07"
+          }
+        ]
       },
       "market_review": {
         "source_dates": {
-          "dexscreener": "2026-12-14T17:24:58+00:00",
-          "geckoterminal": "2026-12-14T17:24:56+00:00"
+          "dexscreener": "2026-12-15T19:41:39+00:00",
+          "geckoterminal": "2026-12-15T19:41:38+00:00"
         },
         "source_urls": [
-          "https://api.dexscreener.com/tokens/v1/base/0xb39afbfaf59cb6ebb80c15ab3e40179d6bc8beb4,0x07034def1528584071316c43f19fa311dea07f6c,0x283dd2a77bb56d44db116b3de13f1472a0ab9a9e,0xb63ad9d6900150b98c4a9d60cc1fc9f5f9cfed6d,0xc03928f015d8db54f9cc0d902a0b3feeb54c5b07,0xdf0d4dbc0d235021fa80597cbd085f76b72ea633,0x22c00e2609759ba1ea01c793e54251fecc43c6f4,0xe5cc0bde25b2dce45f1b9fb88989302985b4485f,0x4a4e01b2b0fcbb49a2050ccb322ac5825c7ae3eb,0x3e562c5be8f21432101fd3af804ca45da23d4fef",
-          "https://api.geckoterminal.com/api/v2/networks/base/pools/multi/0xc98d71c4be23519d823d2cbcfcefc75f0a570da9714b321d231d06f2f499f0be,0x0e9ad2f448301515ecadec1bec27996226e86f67e71668ceb92e7c9c72bc3913,0xb6a529e5ef3c5aa82ac721e735f26e9ddc76715827e513a25b5685aa3ea7e0ac,0x2928ebb4dcc992277770d9f8ebf99b267cf979575f38a4c818afc907decdba10,0x21b1a07cd2a067b81a66e23d2ae80e1402b96263dbf2b03231b37919988b7f39,0x2256f441656d41b926620f789191198a34cedf1cc284d925ff9a166ccf9d5cf3,0xfdce87536334fe4666bef701c6f8a10601cca9e62b9e665f3eb4a8437bd6348b,0xe4e675e356f05804dfed5b486aa2e58bb61ee0c4cb0bb1844f7adfbc235eb8e1,0xf3a44a7bfb83d2e0447c7cab5a1f71532cf7f747bbd3a34bcc938e581b701131,0xb96b6fe689dc2673eb76cadc755d842f61947cca236baa2190ad0bdd5b3f9bdc?include=base_token,quote_token"
+          "https://api.dexscreener.com/tokens/v1/base/0xce16ef461d88256d2d80dfd31f0d9e7a9fd59213,0xcf6e3272ab3d0b6cff9871fc17146ec0372b2298,0xa95984494ad9208d9656ad321788335d7384ee57,0xb39afbfaf59cb6ebb80c15ab3e40179d6bc8beb4,0x07034def1528584071316c43f19fa311dea07f6c,0x283dd2a77bb56d44db116b3de13f1472a0ab9a9e,0xb63ad9d6900150b98c4a9d60cc1fc9f5f9cfed6d,0xc03928f015d8db54f9cc0d902a0b3feeb54c5b07,0xdf0d4dbc0d235021fa80597cbd085f76b72ea633,0x22c00e2609759ba1ea01c793e54251fecc43c6f4,0xe5cc0bde25b2dce45f1b9fb88989302985b4485f,0x4a4e01b2b0fcbb49a2050ccb322ac5825c7ae3eb,0x3e562c5be8f21432101fd3af804ca45da23d4fef",
+          "https://api.geckoterminal.com/api/v2/networks/base/pools/multi/0x22d0b6e5b2bfa4a1bb4567114a448fe3cbfb7ba1baa79c8d974464de7e4854b3,0xfe034569734a34726d78d11e0f489a4cd1c8f9d0d934e5d308d3768b5777264b,0x82416e4624962af882c9821583a0a42de69f6c034e48900e3bbcec241e3a42f8,0xc98d71c4be23519d823d2cbcfcefc75f0a570da9714b321d231d06f2f499f0be,0x0e9ad2f448301515ecadec1bec27996226e86f67e71668ceb92e7c9c72bc3913,0xb6a529e5ef3c5aa82ac721e735f26e9ddc76715827e513a25b5685aa3ea7e0ac,0x2928ebb4dcc992277770d9f8ebf99b267cf979575f38a4c818afc907decdba10,0x21b1a07cd2a067b81a66e23d2ae80e1402b96263dbf2b03231b37919988b7f39,0x2256f441656d41b926620f789191198a34cedf1cc284d925ff9a166ccf9d5cf3,0xfdce87536334fe4666bef701c6f8a10601cca9e62b9e665f3eb4a8437bd6348b,0xe4e675e356f05804dfed5b486aa2e58bb61ee0c4cb0bb1844f7adfbc235eb8e1,0xf3a44a7bfb83d2e0447c7cab5a1f71532cf7f747bbd3a34bcc938e581b701131,0xb96b6fe689dc2673eb76cadc755d842f61947cca236baa2190ad0bdd5b3f9bdc"
         ],
-        "liquidity_dex_usd": 65321.22,
+        "liquidity_dex_usd": null,
         "liquidity_gecko_usd": 0.0,
-        "liquidity_conflict": true,
-        "volume_24h_usd": 633086.42,
-        "change_24h_dex_pct": 624.0,
-        "change_24h_gecko_pct": 634.237,
-        "change_1h_dex_pct": null,
-        "change_1h_gecko_pct": 0.0,
-        "change_6h_dex_pct": null,
-        "change_6h_gecko_pct": 0.0,
-        "buys_1h_dex": 0.0,
-        "sells_1h_dex": 0.0,
-        "buys_1h_gecko": 0.0,
-        "sells_1h_gecko": 0.0,
-        "return_since_previous_snapshot_pct": 74.71,
-        "old_score": 3,
-        "old_visibility": true,
-        "risk_score": null,
-        "visible_on_map": true,
+        "liquidity_conflict": false,
+        "transactions_24h_dex": null,
+        "transactions_24h_gecko": 0,
+        "no_recent_market_with_liquidity": true,
+        "performance_basis": "previous_market_review",
+        "performance_reference_price_usd": 1.086e-06,
+        "performance_return_pct": null,
+        "signal_valid_until": null,
+        "risk_score": 50,
+        "visible_on_map": false,
         "review_status": "QUARANTINE",
         "reasons": [
+          "R02_HONEYPOT_THREE_CHECKS_REQUIRED",
           "UNVERIFIED_RUG_CONFIRMED",
-          "UNVERIFIED_HONEYPOT_CONFIRMED",
           "UNVERIFIED_ABUSIVE_MINT_CONFIRMED",
           "UNVERIFIED_ABUSIVE_TAX_CONFIRMED",
           "UNVERIFIED_WASH_TRADING_CONFIRMED",
@@ -9565,7 +9613,7 @@
           "UNVERIFIED_HOLDER_CONCENTRATION_RISK",
           "UNVERIFIED_FUNDING_CLUSTER_RISK",
           "UNVERIFIED_LIQUIDITY_CUSTODY_RISK",
-          "UNVERIFIED_MARKET_ACTIVITY_RISK",
+          "R16_ACTIVITY",
           "STALE_OR_MISSING_DATA",
           "MISSING_OR_INVALID_LIQUIDITY_USD",
           "MISSING_OR_INVALID_LIQUIDITY_LOSS_PCT",
@@ -9577,11 +9625,12 @@
           "R17_NO_NET_BUYING",
           "R18_REAL_SWAPS_UNVERIFIED",
           "MISSING_OR_INVALID_CABAL_VOLUME_SHARE",
+          "MISSING_OR_INVALID_VOLUME_24H_USD",
           "VOLUME_INTEGRITY_UNVERIFIED",
           "MISSING_OR_INVALID_ENTRY_MULTIPLE"
         ],
-        "policy_version": "0.1.0",
-        "signal_valid_until": null
+        "policy_version": "0.1.1",
+        "performance_score": null
       }
     },
     {
@@ -9597,18 +9646,18 @@
       "dexscreener_contract_confirmed": true,
       "dexscreener_pool_confirmed": true,
       "liquidity_usd": null,
-      "price_usd": 9.597e-05,
-      "market_cap_usd": 23035.0,
-      "fdv_usd": 23035.0,
-      "drawdown_from_studied_peak_pct": 0.0,
+      "price_usd": null,
+      "market_cap_usd": null,
+      "fdv_usd": 22928.2779835345,
+      "drawdown_from_studied_peak_pct": null,
       "score": 0,
       "sources": [
         "https://api.geckoterminal.com/api/v2/networks/base/new_pools?page=2&include=base_token%2Cquote_token"
       ],
       "status": "QUARANTINE",
       "reasons": [
+        "R02_HONEYPOT_THREE_CHECKS_REQUIRED",
         "UNVERIFIED_RUG_CONFIRMED",
-        "UNVERIFIED_HONEYPOT_CONFIRMED",
         "UNVERIFIED_ABUSIVE_MINT_CONFIRMED",
         "UNVERIFIED_ABUSIVE_TAX_CONFIRMED",
         "UNVERIFIED_WASH_TRADING_CONFIRMED",
@@ -9620,7 +9669,7 @@
         "UNVERIFIED_HOLDER_CONCENTRATION_RISK",
         "UNVERIFIED_FUNDING_CLUSTER_RISK",
         "UNVERIFIED_LIQUIDITY_CUSTODY_RISK",
-        "UNVERIFIED_MARKET_ACTIVITY_RISK",
+        "R16_ACTIVITY",
         "STALE_OR_MISSING_DATA",
         "MISSING_OR_INVALID_LIQUIDITY_USD",
         "MISSING_OR_INVALID_LIQUIDITY_LOSS_PCT",
@@ -9632,53 +9681,57 @@
         "R17_NO_NET_BUYING",
         "R18_REAL_SWAPS_UNVERIFIED",
         "MISSING_OR_INVALID_CABAL_VOLUME_SHARE",
+        "MISSING_OR_INVALID_VOLUME_24H_USD",
         "VOLUME_INTEGRITY_UNVERIFIED",
         "MISSING_OR_INVALID_ENTRY_MULTIPLE"
       ],
-      "policy_version": "0.1.0",
+      "policy_version": "0.1.1",
       "observation": {
         "identity_verified": true,
         "observed_at_ms": null,
-        "valuation_usd": 23035.0,
-        "valuation_type": "market_cap",
+        "valuation_usd": 22928.2779835345,
+        "valuation_type": "fdv",
         "liquidity_usd": null,
         "liquidity_loss_pct": null,
         "drawdown_pct": null,
-        "drop_15m_pct": null,
-        "volume_24h_usd": 22905.8
+        "volume_24h_usd": null,
+        "market_activity_risk": true,
+        "honeypot_checks": [
+          {
+            "source": "goplus",
+            "chain_id": "base",
+            "token_address": "0xdf0d4dbc0d235021fa80597cbd085f76b72ea633",
+            "checked_at_ms": 1797363822000,
+            "result": "CLEAR",
+            "evidence_ref": "https://api.gopluslabs.io/api/v1/token_security/8453?contract_addresses=0xdf0d4dbc0d235021fa80597cbd085f76b72ea633"
+          }
+        ]
       },
       "market_review": {
         "source_dates": {
-          "dexscreener": "2026-12-14T17:24:58+00:00",
-          "geckoterminal": "2026-12-14T17:24:56+00:00"
+          "dexscreener": "2026-12-15T19:41:39+00:00",
+          "geckoterminal": "2026-12-15T19:41:38+00:00"
         },
         "source_urls": [
-          "https://api.dexscreener.com/tokens/v1/base/0xb39afbfaf59cb6ebb80c15ab3e40179d6bc8beb4,0x07034def1528584071316c43f19fa311dea07f6c,0x283dd2a77bb56d44db116b3de13f1472a0ab9a9e,0xb63ad9d6900150b98c4a9d60cc1fc9f5f9cfed6d,0xc03928f015d8db54f9cc0d902a0b3feeb54c5b07,0xdf0d4dbc0d235021fa80597cbd085f76b72ea633,0x22c00e2609759ba1ea01c793e54251fecc43c6f4,0xe5cc0bde25b2dce45f1b9fb88989302985b4485f,0x4a4e01b2b0fcbb49a2050ccb322ac5825c7ae3eb,0x3e562c5be8f21432101fd3af804ca45da23d4fef",
-          "https://api.geckoterminal.com/api/v2/networks/base/pools/multi/0xc98d71c4be23519d823d2cbcfcefc75f0a570da9714b321d231d06f2f499f0be,0x0e9ad2f448301515ecadec1bec27996226e86f67e71668ceb92e7c9c72bc3913,0xb6a529e5ef3c5aa82ac721e735f26e9ddc76715827e513a25b5685aa3ea7e0ac,0x2928ebb4dcc992277770d9f8ebf99b267cf979575f38a4c818afc907decdba10,0x21b1a07cd2a067b81a66e23d2ae80e1402b96263dbf2b03231b37919988b7f39,0x2256f441656d41b926620f789191198a34cedf1cc284d925ff9a166ccf9d5cf3,0xfdce87536334fe4666bef701c6f8a10601cca9e62b9e665f3eb4a8437bd6348b,0xe4e675e356f05804dfed5b486aa2e58bb61ee0c4cb0bb1844f7adfbc235eb8e1,0xf3a44a7bfb83d2e0447c7cab5a1f71532cf7f747bbd3a34bcc938e581b701131,0xb96b6fe689dc2673eb76cadc755d842f61947cca236baa2190ad0bdd5b3f9bdc?include=base_token,quote_token"
+          "https://api.dexscreener.com/tokens/v1/base/0xce16ef461d88256d2d80dfd31f0d9e7a9fd59213,0xcf6e3272ab3d0b6cff9871fc17146ec0372b2298,0xa95984494ad9208d9656ad321788335d7384ee57,0xb39afbfaf59cb6ebb80c15ab3e40179d6bc8beb4,0x07034def1528584071316c43f19fa311dea07f6c,0x283dd2a77bb56d44db116b3de13f1472a0ab9a9e,0xb63ad9d6900150b98c4a9d60cc1fc9f5f9cfed6d,0xc03928f015d8db54f9cc0d902a0b3feeb54c5b07,0xdf0d4dbc0d235021fa80597cbd085f76b72ea633,0x22c00e2609759ba1ea01c793e54251fecc43c6f4,0xe5cc0bde25b2dce45f1b9fb88989302985b4485f,0x4a4e01b2b0fcbb49a2050ccb322ac5825c7ae3eb,0x3e562c5be8f21432101fd3af804ca45da23d4fef",
+          "https://api.geckoterminal.com/api/v2/networks/base/pools/multi/0x22d0b6e5b2bfa4a1bb4567114a448fe3cbfb7ba1baa79c8d974464de7e4854b3,0xfe034569734a34726d78d11e0f489a4cd1c8f9d0d934e5d308d3768b5777264b,0x82416e4624962af882c9821583a0a42de69f6c034e48900e3bbcec241e3a42f8,0xc98d71c4be23519d823d2cbcfcefc75f0a570da9714b321d231d06f2f499f0be,0x0e9ad2f448301515ecadec1bec27996226e86f67e71668ceb92e7c9c72bc3913,0xb6a529e5ef3c5aa82ac721e735f26e9ddc76715827e513a25b5685aa3ea7e0ac,0x2928ebb4dcc992277770d9f8ebf99b267cf979575f38a4c818afc907decdba10,0x21b1a07cd2a067b81a66e23d2ae80e1402b96263dbf2b03231b37919988b7f39,0x2256f441656d41b926620f789191198a34cedf1cc284d925ff9a166ccf9d5cf3,0xfdce87536334fe4666bef701c6f8a10601cca9e62b9e665f3eb4a8437bd6348b,0xe4e675e356f05804dfed5b486aa2e58bb61ee0c4cb0bb1844f7adfbc235eb8e1,0xf3a44a7bfb83d2e0447c7cab5a1f71532cf7f747bbd3a34bcc938e581b701131,0xb96b6fe689dc2673eb76cadc755d842f61947cca236baa2190ad0bdd5b3f9bdc"
         ],
-        "liquidity_dex_usd": 20010.9,
+        "liquidity_dex_usd": null,
         "liquidity_gecko_usd": 0.0,
-        "liquidity_conflict": true,
-        "volume_24h_usd": 22905.8,
-        "change_24h_dex_pct": 268.0,
-        "change_24h_gecko_pct": 265.121,
-        "change_1h_dex_pct": null,
-        "change_1h_gecko_pct": 0.0,
-        "change_6h_dex_pct": null,
-        "change_6h_gecko_pct": 0.0,
-        "buys_1h_dex": 0.0,
-        "sells_1h_dex": 0.0,
-        "buys_1h_gecko": 0.0,
-        "sells_1h_gecko": 0.0,
-        "return_since_previous_snapshot_pct": 0.0,
-        "old_score": 5,
-        "old_visibility": true,
-        "risk_score": null,
-        "visible_on_map": true,
+        "liquidity_conflict": false,
+        "transactions_24h_dex": null,
+        "transactions_24h_gecko": 0,
+        "no_recent_market_with_liquidity": true,
+        "performance_basis": "previous_market_review",
+        "performance_reference_price_usd": 9.597e-05,
+        "performance_return_pct": null,
+        "signal_valid_until": null,
+        "risk_score": 50,
+        "visible_on_map": false,
         "review_status": "QUARANTINE",
         "reasons": [
+          "R02_HONEYPOT_THREE_CHECKS_REQUIRED",
           "UNVERIFIED_RUG_CONFIRMED",
-          "UNVERIFIED_HONEYPOT_CONFIRMED",
           "UNVERIFIED_ABUSIVE_MINT_CONFIRMED",
           "UNVERIFIED_ABUSIVE_TAX_CONFIRMED",
           "UNVERIFIED_WASH_TRADING_CONFIRMED",
@@ -9690,7 +9743,7 @@
           "UNVERIFIED_HOLDER_CONCENTRATION_RISK",
           "UNVERIFIED_FUNDING_CLUSTER_RISK",
           "UNVERIFIED_LIQUIDITY_CUSTODY_RISK",
-          "UNVERIFIED_MARKET_ACTIVITY_RISK",
+          "R16_ACTIVITY",
           "STALE_OR_MISSING_DATA",
           "MISSING_OR_INVALID_LIQUIDITY_USD",
           "MISSING_OR_INVALID_LIQUIDITY_LOSS_PCT",
@@ -9702,11 +9755,12 @@
           "R17_NO_NET_BUYING",
           "R18_REAL_SWAPS_UNVERIFIED",
           "MISSING_OR_INVALID_CABAL_VOLUME_SHARE",
+          "MISSING_OR_INVALID_VOLUME_24H_USD",
           "VOLUME_INTEGRITY_UNVERIFIED",
           "MISSING_OR_INVALID_ENTRY_MULTIPLE"
         ],
-        "policy_version": "0.1.0",
-        "signal_valid_until": null
+        "policy_version": "0.1.1",
+        "performance_score": null
       }
     },
     {
@@ -9722,18 +9776,18 @@
       "dexscreener_contract_confirmed": true,
       "dexscreener_pool_confirmed": true,
       "liquidity_usd": null,
-      "price_usd": 7.207e-05,
-      "market_cap_usd": 17297.0,
-      "fdv_usd": 17297.0,
-      "drawdown_from_studied_peak_pct": 0.0,
+      "price_usd": null,
+      "market_cap_usd": null,
+      "fdv_usd": 17169.2089339384,
+      "drawdown_from_studied_peak_pct": null,
       "score": 0,
       "sources": [
         "https://api.geckoterminal.com/api/v2/networks/base/new_pools?page=2&include=base_token%2Cquote_token"
       ],
       "status": "QUARANTINE",
       "reasons": [
+        "R02_HONEYPOT_THREE_CHECKS_REQUIRED",
         "UNVERIFIED_RUG_CONFIRMED",
-        "UNVERIFIED_HONEYPOT_CONFIRMED",
         "UNVERIFIED_ABUSIVE_MINT_CONFIRMED",
         "UNVERIFIED_ABUSIVE_TAX_CONFIRMED",
         "UNVERIFIED_WASH_TRADING_CONFIRMED",
@@ -9745,7 +9799,7 @@
         "UNVERIFIED_HOLDER_CONCENTRATION_RISK",
         "UNVERIFIED_FUNDING_CLUSTER_RISK",
         "UNVERIFIED_LIQUIDITY_CUSTODY_RISK",
-        "UNVERIFIED_MARKET_ACTIVITY_RISK",
+        "R16_ACTIVITY",
         "STALE_OR_MISSING_DATA",
         "MISSING_OR_INVALID_LIQUIDITY_USD",
         "MISSING_OR_INVALID_LIQUIDITY_LOSS_PCT",
@@ -9757,53 +9811,57 @@
         "R17_NO_NET_BUYING",
         "R18_REAL_SWAPS_UNVERIFIED",
         "MISSING_OR_INVALID_CABAL_VOLUME_SHARE",
+        "MISSING_OR_INVALID_VOLUME_24H_USD",
         "VOLUME_INTEGRITY_UNVERIFIED",
         "MISSING_OR_INVALID_ENTRY_MULTIPLE"
       ],
-      "policy_version": "0.1.0",
+      "policy_version": "0.1.1",
       "observation": {
         "identity_verified": true,
         "observed_at_ms": null,
-        "valuation_usd": 17297.0,
-        "valuation_type": "market_cap",
+        "valuation_usd": 17169.2089339384,
+        "valuation_type": "fdv",
         "liquidity_usd": null,
         "liquidity_loss_pct": null,
         "drawdown_pct": null,
-        "drop_15m_pct": null,
-        "volume_24h_usd": 17228.32
+        "volume_24h_usd": null,
+        "market_activity_risk": true,
+        "honeypot_checks": [
+          {
+            "source": "goplus",
+            "chain_id": "base",
+            "token_address": "0x22c00e2609759ba1ea01c793e54251fecc43c6f4",
+            "checked_at_ms": 1797363822000,
+            "result": "CLEAR",
+            "evidence_ref": "https://api.gopluslabs.io/api/v1/token_security/8453?contract_addresses=0x22c00e2609759ba1ea01c793e54251fecc43c6f4"
+          }
+        ]
       },
       "market_review": {
         "source_dates": {
-          "dexscreener": "2026-12-14T17:24:58+00:00",
-          "geckoterminal": "2026-12-14T17:24:56+00:00"
+          "dexscreener": "2026-12-15T19:41:39+00:00",
+          "geckoterminal": "2026-12-15T19:41:38+00:00"
         },
         "source_urls": [
-          "https://api.dexscreener.com/tokens/v1/base/0xb39afbfaf59cb6ebb80c15ab3e40179d6bc8beb4,0x07034def1528584071316c43f19fa311dea07f6c,0x283dd2a77bb56d44db116b3de13f1472a0ab9a9e,0xb63ad9d6900150b98c4a9d60cc1fc9f5f9cfed6d,0xc03928f015d8db54f9cc0d902a0b3feeb54c5b07,0xdf0d4dbc0d235021fa80597cbd085f76b72ea633,0x22c00e2609759ba1ea01c793e54251fecc43c6f4,0xe5cc0bde25b2dce45f1b9fb88989302985b4485f,0x4a4e01b2b0fcbb49a2050ccb322ac5825c7ae3eb,0x3e562c5be8f21432101fd3af804ca45da23d4fef",
-          "https://api.geckoterminal.com/api/v2/networks/base/pools/multi/0xc98d71c4be23519d823d2cbcfcefc75f0a570da9714b321d231d06f2f499f0be,0x0e9ad2f448301515ecadec1bec27996226e86f67e71668ceb92e7c9c72bc3913,0xb6a529e5ef3c5aa82ac721e735f26e9ddc76715827e513a25b5685aa3ea7e0ac,0x2928ebb4dcc992277770d9f8ebf99b267cf979575f38a4c818afc907decdba10,0x21b1a07cd2a067b81a66e23d2ae80e1402b96263dbf2b03231b37919988b7f39,0x2256f441656d41b926620f789191198a34cedf1cc284d925ff9a166ccf9d5cf3,0xfdce87536334fe4666bef701c6f8a10601cca9e62b9e665f3eb4a8437bd6348b,0xe4e675e356f05804dfed5b486aa2e58bb61ee0c4cb0bb1844f7adfbc235eb8e1,0xf3a44a7bfb83d2e0447c7cab5a1f71532cf7f747bbd3a34bcc938e581b701131,0xb96b6fe689dc2673eb76cadc755d842f61947cca236baa2190ad0bdd5b3f9bdc?include=base_token,quote_token"
+          "https://api.dexscreener.com/tokens/v1/base/0xce16ef461d88256d2d80dfd31f0d9e7a9fd59213,0xcf6e3272ab3d0b6cff9871fc17146ec0372b2298,0xa95984494ad9208d9656ad321788335d7384ee57,0xb39afbfaf59cb6ebb80c15ab3e40179d6bc8beb4,0x07034def1528584071316c43f19fa311dea07f6c,0x283dd2a77bb56d44db116b3de13f1472a0ab9a9e,0xb63ad9d6900150b98c4a9d60cc1fc9f5f9cfed6d,0xc03928f015d8db54f9cc0d902a0b3feeb54c5b07,0xdf0d4dbc0d235021fa80597cbd085f76b72ea633,0x22c00e2609759ba1ea01c793e54251fecc43c6f4,0xe5cc0bde25b2dce45f1b9fb88989302985b4485f,0x4a4e01b2b0fcbb49a2050ccb322ac5825c7ae3eb,0x3e562c5be8f21432101fd3af804ca45da23d4fef",
+          "https://api.geckoterminal.com/api/v2/networks/base/pools/multi/0x22d0b6e5b2bfa4a1bb4567114a448fe3cbfb7ba1baa79c8d974464de7e4854b3,0xfe034569734a34726d78d11e0f489a4cd1c8f9d0d934e5d308d3768b5777264b,0x82416e4624962af882c9821583a0a42de69f6c034e48900e3bbcec241e3a42f8,0xc98d71c4be23519d823d2cbcfcefc75f0a570da9714b321d231d06f2f499f0be,0x0e9ad2f448301515ecadec1bec27996226e86f67e71668ceb92e7c9c72bc3913,0xb6a529e5ef3c5aa82ac721e735f26e9ddc76715827e513a25b5685aa3ea7e0ac,0x2928ebb4dcc992277770d9f8ebf99b267cf979575f38a4c818afc907decdba10,0x21b1a07cd2a067b81a66e23d2ae80e1402b96263dbf2b03231b37919988b7f39,0x2256f441656d41b926620f789191198a34cedf1cc284d925ff9a166ccf9d5cf3,0xfdce87536334fe4666bef701c6f8a10601cca9e62b9e665f3eb4a8437bd6348b,0xe4e675e356f05804dfed5b486aa2e58bb61ee0c4cb0bb1844f7adfbc235eb8e1,0xf3a44a7bfb83d2e0447c7cab5a1f71532cf7f747bbd3a34bcc938e581b701131,0xb96b6fe689dc2673eb76cadc755d842f61947cca236baa2190ad0bdd5b3f9bdc"
         ],
-        "liquidity_dex_usd": 17338.2,
+        "liquidity_dex_usd": null,
         "liquidity_gecko_usd": 0.0,
-        "liquidity_conflict": true,
-        "volume_24h_usd": 17228.32,
-        "change_24h_dex_pct": 176.0,
-        "change_24h_gecko_pct": 172.815,
-        "change_1h_dex_pct": null,
-        "change_1h_gecko_pct": 0.0,
-        "change_6h_dex_pct": null,
-        "change_6h_gecko_pct": 0.0,
-        "buys_1h_dex": 0.0,
-        "sells_1h_dex": 0.0,
-        "buys_1h_gecko": 0.0,
-        "sells_1h_gecko": 0.0,
-        "return_since_previous_snapshot_pct": 0.0,
-        "old_score": 6,
-        "old_visibility": true,
-        "risk_score": null,
-        "visible_on_map": true,
+        "liquidity_conflict": false,
+        "transactions_24h_dex": null,
+        "transactions_24h_gecko": 0,
+        "no_recent_market_with_liquidity": true,
+        "performance_basis": "previous_market_review",
+        "performance_reference_price_usd": 7.207e-05,
+        "performance_return_pct": null,
+        "signal_valid_until": null,
+        "risk_score": 50,
+        "visible_on_map": false,
         "review_status": "QUARANTINE",
         "reasons": [
+          "R02_HONEYPOT_THREE_CHECKS_REQUIRED",
           "UNVERIFIED_RUG_CONFIRMED",
-          "UNVERIFIED_HONEYPOT_CONFIRMED",
           "UNVERIFIED_ABUSIVE_MINT_CONFIRMED",
           "UNVERIFIED_ABUSIVE_TAX_CONFIRMED",
           "UNVERIFIED_WASH_TRADING_CONFIRMED",
@@ -9815,7 +9873,7 @@
           "UNVERIFIED_HOLDER_CONCENTRATION_RISK",
           "UNVERIFIED_FUNDING_CLUSTER_RISK",
           "UNVERIFIED_LIQUIDITY_CUSTODY_RISK",
-          "UNVERIFIED_MARKET_ACTIVITY_RISK",
+          "R16_ACTIVITY",
           "STALE_OR_MISSING_DATA",
           "MISSING_OR_INVALID_LIQUIDITY_USD",
           "MISSING_OR_INVALID_LIQUIDITY_LOSS_PCT",
@@ -9827,11 +9885,12 @@
           "R17_NO_NET_BUYING",
           "R18_REAL_SWAPS_UNVERIFIED",
           "MISSING_OR_INVALID_CABAL_VOLUME_SHARE",
+          "MISSING_OR_INVALID_VOLUME_24H_USD",
           "VOLUME_INTEGRITY_UNVERIFIED",
           "MISSING_OR_INVALID_ENTRY_MULTIPLE"
         ],
-        "policy_version": "0.1.0",
-        "signal_valid_until": null
+        "policy_version": "0.1.1",
+        "performance_score": null
       }
     },
     {
@@ -9847,18 +9906,18 @@
       "dexscreener_contract_confirmed": true,
       "dexscreener_pool_confirmed": true,
       "liquidity_usd": 0.01835909026,
-      "price_usd": 1.975e-05,
-      "market_cap_usd": 19758.0,
-      "fdv_usd": 19758.0,
-      "drawdown_from_studied_peak_pct": 2.239,
+      "price_usd": null,
+      "market_cap_usd": null,
+      "fdv_usd": 19831.94272,
+      "drawdown_from_studied_peak_pct": null,
       "score": 0,
       "sources": [
         "https://api.geckoterminal.com/api/v2/networks/robinhood/new_pools?page=2&include=base_token%2Cquote_token"
       ],
       "status": "QUARANTINE",
       "reasons": [
+        "R02_HONEYPOT_THREE_CHECKS_REQUIRED",
         "UNVERIFIED_RUG_CONFIRMED",
-        "UNVERIFIED_HONEYPOT_CONFIRMED",
         "UNVERIFIED_ABUSIVE_MINT_CONFIRMED",
         "UNVERIFIED_ABUSIVE_TAX_CONFIRMED",
         "UNVERIFIED_WASH_TRADING_CONFIRMED",
@@ -9874,6 +9933,8 @@
         "STALE_OR_MISSING_DATA",
         "LOW_EXECUTABLE_LIQUIDITY",
         "LOW_RELATIVE_LIQUIDITY",
+        "MISSING_OR_INVALID_LIQUIDITY_LOSS_PCT",
+        "MISSING_OR_INVALID_DRAWDOWN_PCT",
         "MISSING_OR_INVALID_DROP_15M_PCT",
         "MISSING_OR_INVALID_SELL_IMPACT_PCT",
         "EXECUTION_QUOTE_UNVERIFIED",
@@ -9881,54 +9942,57 @@
         "R17_NO_NET_BUYING",
         "R18_REAL_SWAPS_UNVERIFIED",
         "MISSING_OR_INVALID_CABAL_VOLUME_SHARE",
-        "R13_TURNOVER_REVIEW",
+        "MISSING_OR_INVALID_VOLUME_24H_USD",
         "VOLUME_INTEGRITY_UNVERIFIED",
         "MISSING_OR_INVALID_ENTRY_MULTIPLE"
       ],
-      "policy_version": "0.1.0",
+      "policy_version": "0.1.1",
       "observation": {
         "identity_verified": true,
         "observed_at_ms": null,
-        "valuation_usd": 19758.0,
-        "valuation_type": "market_cap",
+        "valuation_usd": 19831.94272,
+        "valuation_type": "fdv",
         "liquidity_usd": 0.01835909026,
-        "liquidity_loss_pct": 0.0,
-        "drawdown_pct": 2.239,
-        "drop_15m_pct": null,
-        "volume_24h_usd": 10825.72
+        "liquidity_loss_pct": null,
+        "drawdown_pct": null,
+        "volume_24h_usd": null,
+        "market_activity_risk": null,
+        "honeypot_checks": [
+          {
+            "source": "goplus",
+            "chain_id": "robinhood",
+            "token_address": "0x683cb70f23f41b5a5fdc5abe5c3ce73a6d5f8057",
+            "checked_at_ms": 1797363827000,
+            "result": "CLEAR",
+            "evidence_ref": "https://api.gopluslabs.io/api/v1/token_security/4663?contract_addresses=0x683cb70f23f41b5a5fdc5abe5c3ce73a6d5f8057"
+          }
+        ]
       },
       "market_review": {
         "source_dates": {
-          "dexscreener": "2026-12-14T17:24:58+00:00",
-          "geckoterminal": "2026-12-14T17:24:56+00:00"
+          "dexscreener": "2026-12-15T19:41:46+00:00",
+          "geckoterminal": "2026-12-15T19:41:46+00:00"
         },
         "source_urls": [
-          "https://api.dexscreener.com/tokens/v1/robinhood/0x094faaabb1e7087eb1e20c47ae9367d9f5f81f26,0x10775e5625502f56ee89c94f04d1de5f8143b65b,0xd45f911901676dd7c7c9f946f63c55a9ebfc3bcd,0xc71658ea02d5c387bcd6a60b3f1a13ca475ef7e3,0x683cb70f23f41b5a5fdc5abe5c3ce73a6d5f8057,0xcb643a01ea14f86271185773aa53864b31857796,0xa6ba1be52abff6d9409aa5707bbcce94bd3cd3b9,0xceabf4f72b66d93ac0474dfe3e1c9d9ff4270d98,0x823eb75d699cf1de75f7b539b2a7b0ec89680d98,0x1ec194f06bbafc3e815464d2adde3647c84679e6,0x3fc5df57bdf3605dd67f8da2515e39a4d80fa261,0xf2915d1e3c1b0c769d0c756ec43f1c1f6c99cd03",
-          "https://api.geckoterminal.com/api/v2/networks/robinhood/pools/multi/0xd1400383e53163da1dc0c39a616e0b2670fb9c2e,0xd9fcc1eaa06ff5da61f315f9705d7dafba9e4790bc93cbccf2fe82a4c9cc2967,0xde31bdb923863e43e435113e71e46124f62b6fc7ff71d3034d0ce8579db04afa,0x578eee03df5afdff793a578dd801fd1fbc94c889,0xb422a01cfe5c6de24bf126946d09ef11fff2a695,0x5ed7015e350e8911a425285dea771433edf25bd158c579839054b0bb53769f77,0x0dfdbbebade4bec4331507326cb8389db05e1205,0x1903fc549051c6d726d69469ce4f5f9cf4f02044d3ad1ac23090b27d8115c335,0x6599c3ac6526b31be19ecdbbeea5fddcea019eb0c0fcdc244871935fd01ab931?include=base_token,quote_token"
+          "https://api.dexscreener.com/tokens/v1/robinhood/0x10775e5625502f56ee89c94f04d1de5f8143b65b,0xff9d8c425c8e7e1486c158a4499f4d29f904d555,0x11582724a2ff273b156a88e349b453c6c4288ab4,0x0e0d2c89a5a019fe1cf762e5e33187631dacc21b,0x094faaabb1e7087eb1e20c47ae9367d9f5f81f26,0xd45f911901676dd7c7c9f946f63c55a9ebfc3bcd,0xc71658ea02d5c387bcd6a60b3f1a13ca475ef7e3,0x683cb70f23f41b5a5fdc5abe5c3ce73a6d5f8057,0xcb643a01ea14f86271185773aa53864b31857796,0xa6ba1be52abff6d9409aa5707bbcce94bd3cd3b9,0xceabf4f72b66d93ac0474dfe3e1c9d9ff4270d98,0x823eb75d699cf1de75f7b539b2a7b0ec89680d98",
+          "https://api.geckoterminal.com/api/v2/networks/robinhood/pools/multi/0xd9fcc1eaa06ff5da61f315f9705d7dafba9e4790bc93cbccf2fe82a4c9cc2967,0x82c5e55821924726b72eb7fa967aa8be0cafa62beea04313672c2cee4def834f,0xf172e707ae15ac61c730364a6f469150ab1ca5f23e1100eb09f56112194f4244,0x714442e9a611f8561a7df108d6d925132937cfb8,0xd1400383e53163da1dc0c39a616e0b2670fb9c2e,0xde31bdb923863e43e435113e71e46124f62b6fc7ff71d3034d0ce8579db04afa,0x578eee03df5afdff793a578dd801fd1fbc94c889,0xb422a01cfe5c6de24bf126946d09ef11fff2a695,0x5ed7015e350e8911a425285dea771433edf25bd158c579839054b0bb53769f77,0x0dfdbbebade4bec4331507326cb8389db05e1205,0x1903fc549051c6d726d69469ce4f5f9cf4f02044d3ad1ac23090b27d8115c335,0x6599c3ac6526b31be19ecdbbeea5fddcea019eb0c0fcdc244871935fd01ab931"
         ],
-        "liquidity_dex_usd": 0.07,
+        "liquidity_dex_usd": null,
         "liquidity_gecko_usd": 0.01835909026,
         "liquidity_conflict": false,
-        "volume_24h_usd": 10825.72,
-        "change_24h_dex_pct": 167.0,
-        "change_24h_gecko_pct": 167.477,
-        "change_1h_dex_pct": null,
-        "change_1h_gecko_pct": 0.0,
-        "change_6h_dex_pct": null,
-        "change_6h_gecko_pct": 0.0,
-        "buys_1h_dex": 0.0,
-        "sells_1h_dex": 0.0,
-        "buys_1h_gecko": 0.0,
-        "sells_1h_gecko": 0.0,
-        "return_since_previous_snapshot_pct": 0.0,
-        "old_score": 99,
-        "old_visibility": false,
+        "transactions_24h_dex": null,
+        "transactions_24h_gecko": 0,
+        "no_recent_market_with_liquidity": false,
+        "performance_basis": "previous_market_review",
+        "performance_reference_price_usd": 1.975e-05,
+        "performance_return_pct": null,
+        "signal_valid_until": null,
         "risk_score": 99,
         "visible_on_map": false,
         "review_status": "QUARANTINE",
         "reasons": [
+          "R02_HONEYPOT_THREE_CHECKS_REQUIRED",
           "UNVERIFIED_RUG_CONFIRMED",
-          "UNVERIFIED_HONEYPOT_CONFIRMED",
           "UNVERIFIED_ABUSIVE_MINT_CONFIRMED",
           "UNVERIFIED_ABUSIVE_TAX_CONFIRMED",
           "UNVERIFIED_WASH_TRADING_CONFIRMED",
@@ -9944,6 +10008,8 @@
           "STALE_OR_MISSING_DATA",
           "LOW_EXECUTABLE_LIQUIDITY",
           "LOW_RELATIVE_LIQUIDITY",
+          "MISSING_OR_INVALID_LIQUIDITY_LOSS_PCT",
+          "MISSING_OR_INVALID_DRAWDOWN_PCT",
           "MISSING_OR_INVALID_DROP_15M_PCT",
           "MISSING_OR_INVALID_SELL_IMPACT_PCT",
           "EXECUTION_QUOTE_UNVERIFIED",
@@ -9951,12 +10017,12 @@
           "R17_NO_NET_BUYING",
           "R18_REAL_SWAPS_UNVERIFIED",
           "MISSING_OR_INVALID_CABAL_VOLUME_SHARE",
-          "R13_TURNOVER_REVIEW",
+          "MISSING_OR_INVALID_VOLUME_24H_USD",
           "VOLUME_INTEGRITY_UNVERIFIED",
           "MISSING_OR_INVALID_ENTRY_MULTIPLE"
         ],
-        "policy_version": "0.1.0",
-        "signal_valid_until": null
+        "policy_version": "0.1.1",
+        "performance_score": null
       }
     },
     {
@@ -9972,18 +10038,18 @@
       "dexscreener_contract_confirmed": true,
       "dexscreener_pool_confirmed": true,
       "liquidity_usd": null,
-      "price_usd": 8.074e-05,
-      "market_cap_usd": 19378.0,
-      "fdv_usd": 19378.0,
-      "drawdown_from_studied_peak_pct": 0.166,
+      "price_usd": null,
+      "market_cap_usd": null,
+      "fdv_usd": 19944.1459311006,
+      "drawdown_from_studied_peak_pct": null,
       "score": 0,
       "sources": [
         "https://api.geckoterminal.com/api/v2/networks/base/new_pools?page=1&include=base_token%2Cquote_token"
       ],
       "status": "QUARANTINE",
       "reasons": [
+        "R02_HONEYPOT_THREE_CHECKS_REQUIRED",
         "UNVERIFIED_RUG_CONFIRMED",
-        "UNVERIFIED_HONEYPOT_CONFIRMED",
         "UNVERIFIED_ABUSIVE_MINT_CONFIRMED",
         "UNVERIFIED_ABUSIVE_TAX_CONFIRMED",
         "UNVERIFIED_WASH_TRADING_CONFIRMED",
@@ -9995,7 +10061,7 @@
         "UNVERIFIED_HOLDER_CONCENTRATION_RISK",
         "UNVERIFIED_FUNDING_CLUSTER_RISK",
         "UNVERIFIED_LIQUIDITY_CUSTODY_RISK",
-        "UNVERIFIED_MARKET_ACTIVITY_RISK",
+        "R16_ACTIVITY",
         "STALE_OR_MISSING_DATA",
         "MISSING_OR_INVALID_LIQUIDITY_USD",
         "MISSING_OR_INVALID_LIQUIDITY_LOSS_PCT",
@@ -10007,53 +10073,57 @@
         "R17_NO_NET_BUYING",
         "R18_REAL_SWAPS_UNVERIFIED",
         "MISSING_OR_INVALID_CABAL_VOLUME_SHARE",
+        "MISSING_OR_INVALID_VOLUME_24H_USD",
         "VOLUME_INTEGRITY_UNVERIFIED",
         "MISSING_OR_INVALID_ENTRY_MULTIPLE"
       ],
-      "policy_version": "0.1.0",
+      "policy_version": "0.1.1",
       "observation": {
         "identity_verified": true,
         "observed_at_ms": null,
-        "valuation_usd": 19378.0,
-        "valuation_type": "market_cap",
+        "valuation_usd": 19944.1459311006,
+        "valuation_type": "fdv",
         "liquidity_usd": null,
         "liquidity_loss_pct": null,
         "drawdown_pct": null,
-        "drop_15m_pct": null,
-        "volume_24h_usd": 19881.5
+        "volume_24h_usd": null,
+        "market_activity_risk": true,
+        "honeypot_checks": [
+          {
+            "source": "goplus",
+            "chain_id": "base",
+            "token_address": "0xe5cc0bde25b2dce45f1b9fb88989302985b4485f",
+            "checked_at_ms": 1797363827000,
+            "result": "INCONCLUSIVE",
+            "evidence_ref": "https://api.gopluslabs.io/api/v1/token_security/8453?contract_addresses=0xe5cc0bde25b2dce45f1b9fb88989302985b4485f"
+          }
+        ]
       },
       "market_review": {
         "source_dates": {
-          "dexscreener": "2026-12-14T17:24:58+00:00",
-          "geckoterminal": "2026-12-14T17:24:56+00:00"
+          "dexscreener": "2026-12-15T19:41:39+00:00",
+          "geckoterminal": "2026-12-15T19:41:38+00:00"
         },
         "source_urls": [
-          "https://api.dexscreener.com/tokens/v1/base/0xb39afbfaf59cb6ebb80c15ab3e40179d6bc8beb4,0x07034def1528584071316c43f19fa311dea07f6c,0x283dd2a77bb56d44db116b3de13f1472a0ab9a9e,0xb63ad9d6900150b98c4a9d60cc1fc9f5f9cfed6d,0xc03928f015d8db54f9cc0d902a0b3feeb54c5b07,0xdf0d4dbc0d235021fa80597cbd085f76b72ea633,0x22c00e2609759ba1ea01c793e54251fecc43c6f4,0xe5cc0bde25b2dce45f1b9fb88989302985b4485f,0x4a4e01b2b0fcbb49a2050ccb322ac5825c7ae3eb,0x3e562c5be8f21432101fd3af804ca45da23d4fef",
-          "https://api.geckoterminal.com/api/v2/networks/base/pools/multi/0xc98d71c4be23519d823d2cbcfcefc75f0a570da9714b321d231d06f2f499f0be,0x0e9ad2f448301515ecadec1bec27996226e86f67e71668ceb92e7c9c72bc3913,0xb6a529e5ef3c5aa82ac721e735f26e9ddc76715827e513a25b5685aa3ea7e0ac,0x2928ebb4dcc992277770d9f8ebf99b267cf979575f38a4c818afc907decdba10,0x21b1a07cd2a067b81a66e23d2ae80e1402b96263dbf2b03231b37919988b7f39,0x2256f441656d41b926620f789191198a34cedf1cc284d925ff9a166ccf9d5cf3,0xfdce87536334fe4666bef701c6f8a10601cca9e62b9e665f3eb4a8437bd6348b,0xe4e675e356f05804dfed5b486aa2e58bb61ee0c4cb0bb1844f7adfbc235eb8e1,0xf3a44a7bfb83d2e0447c7cab5a1f71532cf7f747bbd3a34bcc938e581b701131,0xb96b6fe689dc2673eb76cadc755d842f61947cca236baa2190ad0bdd5b3f9bdc?include=base_token,quote_token"
+          "https://api.dexscreener.com/tokens/v1/base/0xce16ef461d88256d2d80dfd31f0d9e7a9fd59213,0xcf6e3272ab3d0b6cff9871fc17146ec0372b2298,0xa95984494ad9208d9656ad321788335d7384ee57,0xb39afbfaf59cb6ebb80c15ab3e40179d6bc8beb4,0x07034def1528584071316c43f19fa311dea07f6c,0x283dd2a77bb56d44db116b3de13f1472a0ab9a9e,0xb63ad9d6900150b98c4a9d60cc1fc9f5f9cfed6d,0xc03928f015d8db54f9cc0d902a0b3feeb54c5b07,0xdf0d4dbc0d235021fa80597cbd085f76b72ea633,0x22c00e2609759ba1ea01c793e54251fecc43c6f4,0xe5cc0bde25b2dce45f1b9fb88989302985b4485f,0x4a4e01b2b0fcbb49a2050ccb322ac5825c7ae3eb,0x3e562c5be8f21432101fd3af804ca45da23d4fef",
+          "https://api.geckoterminal.com/api/v2/networks/base/pools/multi/0x22d0b6e5b2bfa4a1bb4567114a448fe3cbfb7ba1baa79c8d974464de7e4854b3,0xfe034569734a34726d78d11e0f489a4cd1c8f9d0d934e5d308d3768b5777264b,0x82416e4624962af882c9821583a0a42de69f6c034e48900e3bbcec241e3a42f8,0xc98d71c4be23519d823d2cbcfcefc75f0a570da9714b321d231d06f2f499f0be,0x0e9ad2f448301515ecadec1bec27996226e86f67e71668ceb92e7c9c72bc3913,0xb6a529e5ef3c5aa82ac721e735f26e9ddc76715827e513a25b5685aa3ea7e0ac,0x2928ebb4dcc992277770d9f8ebf99b267cf979575f38a4c818afc907decdba10,0x21b1a07cd2a067b81a66e23d2ae80e1402b96263dbf2b03231b37919988b7f39,0x2256f441656d41b926620f789191198a34cedf1cc284d925ff9a166ccf9d5cf3,0xfdce87536334fe4666bef701c6f8a10601cca9e62b9e665f3eb4a8437bd6348b,0xe4e675e356f05804dfed5b486aa2e58bb61ee0c4cb0bb1844f7adfbc235eb8e1,0xf3a44a7bfb83d2e0447c7cab5a1f71532cf7f747bbd3a34bcc938e581b701131,0xb96b6fe689dc2673eb76cadc755d842f61947cca236baa2190ad0bdd5b3f9bdc"
         ],
-        "liquidity_dex_usd": 18338.28,
+        "liquidity_dex_usd": null,
         "liquidity_gecko_usd": 0.0,
-        "liquidity_conflict": true,
-        "volume_24h_usd": 19881.5,
-        "change_24h_dex_pct": 210.0,
-        "change_24h_gecko_pct": 217.401,
-        "change_1h_dex_pct": null,
-        "change_1h_gecko_pct": 0.0,
-        "change_6h_dex_pct": null,
-        "change_6h_gecko_pct": 0.0,
-        "buys_1h_dex": 0.0,
-        "sells_1h_dex": 0.0,
-        "buys_1h_gecko": 0.0,
-        "sells_1h_gecko": 0.0,
-        "return_since_previous_snapshot_pct": 0.0,
-        "old_score": 5,
-        "old_visibility": true,
-        "risk_score": null,
-        "visible_on_map": true,
+        "liquidity_conflict": false,
+        "transactions_24h_dex": null,
+        "transactions_24h_gecko": 0,
+        "no_recent_market_with_liquidity": true,
+        "performance_basis": "previous_market_review",
+        "performance_reference_price_usd": 8.074e-05,
+        "performance_return_pct": null,
+        "signal_valid_until": null,
+        "risk_score": 50,
+        "visible_on_map": false,
         "review_status": "QUARANTINE",
         "reasons": [
+          "R02_HONEYPOT_THREE_CHECKS_REQUIRED",
           "UNVERIFIED_RUG_CONFIRMED",
-          "UNVERIFIED_HONEYPOT_CONFIRMED",
           "UNVERIFIED_ABUSIVE_MINT_CONFIRMED",
           "UNVERIFIED_ABUSIVE_TAX_CONFIRMED",
           "UNVERIFIED_WASH_TRADING_CONFIRMED",
@@ -10065,7 +10135,7 @@
           "UNVERIFIED_HOLDER_CONCENTRATION_RISK",
           "UNVERIFIED_FUNDING_CLUSTER_RISK",
           "UNVERIFIED_LIQUIDITY_CUSTODY_RISK",
-          "UNVERIFIED_MARKET_ACTIVITY_RISK",
+          "R16_ACTIVITY",
           "STALE_OR_MISSING_DATA",
           "MISSING_OR_INVALID_LIQUIDITY_USD",
           "MISSING_OR_INVALID_LIQUIDITY_LOSS_PCT",
@@ -10077,11 +10147,12 @@
           "R17_NO_NET_BUYING",
           "R18_REAL_SWAPS_UNVERIFIED",
           "MISSING_OR_INVALID_CABAL_VOLUME_SHARE",
+          "MISSING_OR_INVALID_VOLUME_24H_USD",
           "VOLUME_INTEGRITY_UNVERIFIED",
           "MISSING_OR_INVALID_ENTRY_MULTIPLE"
         ],
-        "policy_version": "0.1.0",
-        "signal_valid_until": null
+        "policy_version": "0.1.1",
+        "performance_score": null
       }
     },
     {
@@ -10096,19 +10167,19 @@
       "gecko_url": "https://www.geckoterminal.com/robinhood/pools/0x5ed7015e350e8911a425285dea771433edf25bd158c579839054b0bb53769f77",
       "dexscreener_contract_confirmed": true,
       "dexscreener_pool_confirmed": true,
-      "liquidity_usd": 26095.9043,
-      "price_usd": 0.0001084,
-      "market_cap_usd": 24771.0,
-      "fdv_usd": 24771.0,
-      "drawdown_from_studied_peak_pct": 0.101,
+      "liquidity_usd": 25433.8331,
+      "price_usd": null,
+      "market_cap_usd": null,
+      "fdv_usd": 24815.9224780604,
+      "drawdown_from_studied_peak_pct": null,
       "score": 0,
       "sources": [
         "https://api.geckoterminal.com/api/v2/networks/robinhood/new_pools?page=2&include=base_token%2Cquote_token"
       ],
       "status": "QUARANTINE",
       "reasons": [
+        "R02_HONEYPOT_THREE_CHECKS_REQUIRED",
         "UNVERIFIED_RUG_CONFIRMED",
-        "UNVERIFIED_HONEYPOT_CONFIRMED",
         "UNVERIFIED_ABUSIVE_MINT_CONFIRMED",
         "UNVERIFIED_ABUSIVE_TAX_CONFIRMED",
         "UNVERIFIED_WASH_TRADING_CONFIRMED",
@@ -10123,6 +10194,7 @@
         "UNVERIFIED_MARKET_ACTIVITY_RISK",
         "STALE_OR_MISSING_DATA",
         "MISSING_OR_INVALID_LIQUIDITY_LOSS_PCT",
+        "MISSING_OR_INVALID_DRAWDOWN_PCT",
         "MISSING_OR_INVALID_DROP_15M_PCT",
         "MISSING_OR_INVALID_SELL_IMPACT_PCT",
         "EXECUTION_QUOTE_UNVERIFIED",
@@ -10130,53 +10202,57 @@
         "R17_NO_NET_BUYING",
         "R18_REAL_SWAPS_UNVERIFIED",
         "MISSING_OR_INVALID_CABAL_VOLUME_SHARE",
+        "MISSING_OR_INVALID_VOLUME_24H_USD",
         "VOLUME_INTEGRITY_UNVERIFIED",
         "MISSING_OR_INVALID_ENTRY_MULTIPLE"
       ],
-      "policy_version": "0.1.0",
+      "policy_version": "0.1.1",
       "observation": {
         "identity_verified": true,
         "observed_at_ms": null,
-        "valuation_usd": 24771.0,
-        "valuation_type": "market_cap",
-        "liquidity_usd": 26095.9043,
+        "valuation_usd": 24815.9224780604,
+        "valuation_type": "fdv",
+        "liquidity_usd": 25433.8331,
         "liquidity_loss_pct": null,
-        "drawdown_pct": 0.101,
-        "drop_15m_pct": null,
-        "volume_24h_usd": 30059.9
+        "drawdown_pct": null,
+        "volume_24h_usd": null,
+        "market_activity_risk": null,
+        "honeypot_checks": [
+          {
+            "source": "goplus",
+            "chain_id": "robinhood",
+            "token_address": "0xcb643a01ea14f86271185773aa53864b31857796",
+            "checked_at_ms": 1797363827000,
+            "result": "CLEAR",
+            "evidence_ref": "https://api.gopluslabs.io/api/v1/token_security/4663?contract_addresses=0xcb643a01ea14f86271185773aa53864b31857796"
+          }
+        ]
       },
       "market_review": {
         "source_dates": {
-          "dexscreener": "2026-12-14T17:24:58+00:00",
-          "geckoterminal": "2026-12-14T17:24:56+00:00"
+          "dexscreener": "2026-12-15T19:41:46+00:00",
+          "geckoterminal": "2026-12-15T19:41:46+00:00"
         },
         "source_urls": [
-          "https://api.dexscreener.com/tokens/v1/robinhood/0x094faaabb1e7087eb1e20c47ae9367d9f5f81f26,0x10775e5625502f56ee89c94f04d1de5f8143b65b,0xd45f911901676dd7c7c9f946f63c55a9ebfc3bcd,0xc71658ea02d5c387bcd6a60b3f1a13ca475ef7e3,0x683cb70f23f41b5a5fdc5abe5c3ce73a6d5f8057,0xcb643a01ea14f86271185773aa53864b31857796,0xa6ba1be52abff6d9409aa5707bbcce94bd3cd3b9,0xceabf4f72b66d93ac0474dfe3e1c9d9ff4270d98,0x823eb75d699cf1de75f7b539b2a7b0ec89680d98,0x1ec194f06bbafc3e815464d2adde3647c84679e6,0x3fc5df57bdf3605dd67f8da2515e39a4d80fa261,0xf2915d1e3c1b0c769d0c756ec43f1c1f6c99cd03",
-          "https://api.geckoterminal.com/api/v2/networks/robinhood/pools/multi/0xd1400383e53163da1dc0c39a616e0b2670fb9c2e,0xd9fcc1eaa06ff5da61f315f9705d7dafba9e4790bc93cbccf2fe82a4c9cc2967,0xde31bdb923863e43e435113e71e46124f62b6fc7ff71d3034d0ce8579db04afa,0x578eee03df5afdff793a578dd801fd1fbc94c889,0xb422a01cfe5c6de24bf126946d09ef11fff2a695,0x5ed7015e350e8911a425285dea771433edf25bd158c579839054b0bb53769f77,0x0dfdbbebade4bec4331507326cb8389db05e1205,0x1903fc549051c6d726d69469ce4f5f9cf4f02044d3ad1ac23090b27d8115c335,0x6599c3ac6526b31be19ecdbbeea5fddcea019eb0c0fcdc244871935fd01ab931?include=base_token,quote_token"
+          "https://api.dexscreener.com/tokens/v1/robinhood/0x10775e5625502f56ee89c94f04d1de5f8143b65b,0xff9d8c425c8e7e1486c158a4499f4d29f904d555,0x11582724a2ff273b156a88e349b453c6c4288ab4,0x0e0d2c89a5a019fe1cf762e5e33187631dacc21b,0x094faaabb1e7087eb1e20c47ae9367d9f5f81f26,0xd45f911901676dd7c7c9f946f63c55a9ebfc3bcd,0xc71658ea02d5c387bcd6a60b3f1a13ca475ef7e3,0x683cb70f23f41b5a5fdc5abe5c3ce73a6d5f8057,0xcb643a01ea14f86271185773aa53864b31857796,0xa6ba1be52abff6d9409aa5707bbcce94bd3cd3b9,0xceabf4f72b66d93ac0474dfe3e1c9d9ff4270d98,0x823eb75d699cf1de75f7b539b2a7b0ec89680d98",
+          "https://api.geckoterminal.com/api/v2/networks/robinhood/pools/multi/0xd9fcc1eaa06ff5da61f315f9705d7dafba9e4790bc93cbccf2fe82a4c9cc2967,0x82c5e55821924726b72eb7fa967aa8be0cafa62beea04313672c2cee4def834f,0xf172e707ae15ac61c730364a6f469150ab1ca5f23e1100eb09f56112194f4244,0x714442e9a611f8561a7df108d6d925132937cfb8,0xd1400383e53163da1dc0c39a616e0b2670fb9c2e,0xde31bdb923863e43e435113e71e46124f62b6fc7ff71d3034d0ce8579db04afa,0x578eee03df5afdff793a578dd801fd1fbc94c889,0xb422a01cfe5c6de24bf126946d09ef11fff2a695,0x5ed7015e350e8911a425285dea771433edf25bd158c579839054b0bb53769f77,0x0dfdbbebade4bec4331507326cb8389db05e1205,0x1903fc549051c6d726d69469ce4f5f9cf4f02044d3ad1ac23090b27d8115c335,0x6599c3ac6526b31be19ecdbbeea5fddcea019eb0c0fcdc244871935fd01ab931"
         ],
         "liquidity_dex_usd": null,
-        "liquidity_gecko_usd": 26095.9043,
+        "liquidity_gecko_usd": 25433.8331,
         "liquidity_conflict": false,
-        "volume_24h_usd": 30059.9,
-        "change_24h_dex_pct": 224.0,
-        "change_24h_gecko_pct": 220.427,
-        "change_1h_dex_pct": null,
-        "change_1h_gecko_pct": 0.0,
-        "change_6h_dex_pct": null,
-        "change_6h_gecko_pct": 0.0,
-        "buys_1h_dex": 0.0,
-        "sells_1h_dex": 0.0,
-        "buys_1h_gecko": 0.0,
-        "sells_1h_gecko": 0.0,
-        "return_since_previous_snapshot_pct": 0.0,
-        "old_score": 0,
-        "old_visibility": true,
+        "transactions_24h_dex": null,
+        "transactions_24h_gecko": 0,
+        "no_recent_market_with_liquidity": false,
+        "performance_basis": "previous_market_review",
+        "performance_reference_price_usd": 0.0001084,
+        "performance_return_pct": null,
+        "signal_valid_until": null,
         "risk_score": 4,
         "visible_on_map": true,
         "review_status": "QUARANTINE",
         "reasons": [
+          "R02_HONEYPOT_THREE_CHECKS_REQUIRED",
           "UNVERIFIED_RUG_CONFIRMED",
-          "UNVERIFIED_HONEYPOT_CONFIRMED",
           "UNVERIFIED_ABUSIVE_MINT_CONFIRMED",
           "UNVERIFIED_ABUSIVE_TAX_CONFIRMED",
           "UNVERIFIED_WASH_TRADING_CONFIRMED",
@@ -10191,6 +10267,7 @@
           "UNVERIFIED_MARKET_ACTIVITY_RISK",
           "STALE_OR_MISSING_DATA",
           "MISSING_OR_INVALID_LIQUIDITY_LOSS_PCT",
+          "MISSING_OR_INVALID_DRAWDOWN_PCT",
           "MISSING_OR_INVALID_DROP_15M_PCT",
           "MISSING_OR_INVALID_SELL_IMPACT_PCT",
           "EXECUTION_QUOTE_UNVERIFIED",
@@ -10198,11 +10275,12 @@
           "R17_NO_NET_BUYING",
           "R18_REAL_SWAPS_UNVERIFIED",
           "MISSING_OR_INVALID_CABAL_VOLUME_SHARE",
+          "MISSING_OR_INVALID_VOLUME_24H_USD",
           "VOLUME_INTEGRITY_UNVERIFIED",
           "MISSING_OR_INVALID_ENTRY_MULTIPLE"
         ],
-        "policy_version": "0.1.0",
-        "signal_valid_until": null
+        "policy_version": "0.1.1",
+        "performance_score": null
       }
     },
     {
@@ -10218,9 +10296,9 @@
       "dexscreener_contract_confirmed": true,
       "dexscreener_pool_confirmed": true,
       "liquidity_usd": 2.816636041e-14,
-      "price_usd": 1.627e-05,
-      "market_cap_usd": 16279.0,
-      "fdv_usd": 16279.0,
+      "price_usd": null,
+      "market_cap_usd": null,
+      "fdv_usd": 16273.03429,
       "drawdown_from_studied_peak_pct": null,
       "score": 0,
       "sources": [
@@ -10228,8 +10306,8 @@
       ],
       "status": "QUARANTINE",
       "reasons": [
+        "R02_HONEYPOT_THREE_CHECKS_REQUIRED",
         "UNVERIFIED_RUG_CONFIRMED",
-        "UNVERIFIED_HONEYPOT_CONFIRMED",
         "UNVERIFIED_ABUSIVE_MINT_CONFIRMED",
         "UNVERIFIED_ABUSIVE_TAX_CONFIRMED",
         "UNVERIFIED_WASH_TRADING_CONFIRMED",
@@ -10254,54 +10332,57 @@
         "R17_NO_NET_BUYING",
         "R18_REAL_SWAPS_UNVERIFIED",
         "MISSING_OR_INVALID_CABAL_VOLUME_SHARE",
-        "R13_TURNOVER_REVIEW",
+        "MISSING_OR_INVALID_VOLUME_24H_USD",
         "VOLUME_INTEGRITY_UNVERIFIED",
         "MISSING_OR_INVALID_ENTRY_MULTIPLE"
       ],
-      "policy_version": "0.1.0",
+      "policy_version": "0.1.1",
       "observation": {
         "identity_verified": true,
         "observed_at_ms": null,
-        "valuation_usd": 16279.0,
-        "valuation_type": "market_cap",
+        "valuation_usd": 16273.03429,
+        "valuation_type": "fdv",
         "liquidity_usd": 2.816636041e-14,
         "liquidity_loss_pct": null,
         "drawdown_pct": null,
-        "drop_15m_pct": null,
-        "volume_24h_usd": 3574.04
+        "volume_24h_usd": null,
+        "market_activity_risk": null,
+        "honeypot_checks": [
+          {
+            "source": "goplus",
+            "chain_id": "robinhood",
+            "token_address": "0xa6ba1be52abff6d9409aa5707bbcce94bd3cd3b9",
+            "checked_at_ms": 1797363827000,
+            "result": "INCONCLUSIVE",
+            "evidence_ref": "https://api.gopluslabs.io/api/v1/token_security/4663?contract_addresses=0xa6ba1be52abff6d9409aa5707bbcce94bd3cd3b9"
+          }
+        ]
       },
       "market_review": {
         "source_dates": {
-          "dexscreener": "2026-12-14T17:24:58+00:00",
-          "geckoterminal": "2026-12-14T17:24:56+00:00"
+          "dexscreener": "2026-12-15T19:41:46+00:00",
+          "geckoterminal": "2026-12-15T19:41:46+00:00"
         },
         "source_urls": [
-          "https://api.dexscreener.com/tokens/v1/robinhood/0x094faaabb1e7087eb1e20c47ae9367d9f5f81f26,0x10775e5625502f56ee89c94f04d1de5f8143b65b,0xd45f911901676dd7c7c9f946f63c55a9ebfc3bcd,0xc71658ea02d5c387bcd6a60b3f1a13ca475ef7e3,0x683cb70f23f41b5a5fdc5abe5c3ce73a6d5f8057,0xcb643a01ea14f86271185773aa53864b31857796,0xa6ba1be52abff6d9409aa5707bbcce94bd3cd3b9,0xceabf4f72b66d93ac0474dfe3e1c9d9ff4270d98,0x823eb75d699cf1de75f7b539b2a7b0ec89680d98,0x1ec194f06bbafc3e815464d2adde3647c84679e6,0x3fc5df57bdf3605dd67f8da2515e39a4d80fa261,0xf2915d1e3c1b0c769d0c756ec43f1c1f6c99cd03",
-          "https://api.geckoterminal.com/api/v2/networks/robinhood/pools/multi/0xd1400383e53163da1dc0c39a616e0b2670fb9c2e,0xd9fcc1eaa06ff5da61f315f9705d7dafba9e4790bc93cbccf2fe82a4c9cc2967,0xde31bdb923863e43e435113e71e46124f62b6fc7ff71d3034d0ce8579db04afa,0x578eee03df5afdff793a578dd801fd1fbc94c889,0xb422a01cfe5c6de24bf126946d09ef11fff2a695,0x5ed7015e350e8911a425285dea771433edf25bd158c579839054b0bb53769f77,0x0dfdbbebade4bec4331507326cb8389db05e1205,0x1903fc549051c6d726d69469ce4f5f9cf4f02044d3ad1ac23090b27d8115c335,0x6599c3ac6526b31be19ecdbbeea5fddcea019eb0c0fcdc244871935fd01ab931?include=base_token,quote_token"
+          "https://api.dexscreener.com/tokens/v1/robinhood/0x10775e5625502f56ee89c94f04d1de5f8143b65b,0xff9d8c425c8e7e1486c158a4499f4d29f904d555,0x11582724a2ff273b156a88e349b453c6c4288ab4,0x0e0d2c89a5a019fe1cf762e5e33187631dacc21b,0x094faaabb1e7087eb1e20c47ae9367d9f5f81f26,0xd45f911901676dd7c7c9f946f63c55a9ebfc3bcd,0xc71658ea02d5c387bcd6a60b3f1a13ca475ef7e3,0x683cb70f23f41b5a5fdc5abe5c3ce73a6d5f8057,0xcb643a01ea14f86271185773aa53864b31857796,0xa6ba1be52abff6d9409aa5707bbcce94bd3cd3b9,0xceabf4f72b66d93ac0474dfe3e1c9d9ff4270d98,0x823eb75d699cf1de75f7b539b2a7b0ec89680d98",
+          "https://api.geckoterminal.com/api/v2/networks/robinhood/pools/multi/0xd9fcc1eaa06ff5da61f315f9705d7dafba9e4790bc93cbccf2fe82a4c9cc2967,0x82c5e55821924726b72eb7fa967aa8be0cafa62beea04313672c2cee4def834f,0xf172e707ae15ac61c730364a6f469150ab1ca5f23e1100eb09f56112194f4244,0x714442e9a611f8561a7df108d6d925132937cfb8,0xd1400383e53163da1dc0c39a616e0b2670fb9c2e,0xde31bdb923863e43e435113e71e46124f62b6fc7ff71d3034d0ce8579db04afa,0x578eee03df5afdff793a578dd801fd1fbc94c889,0xb422a01cfe5c6de24bf126946d09ef11fff2a695,0x5ed7015e350e8911a425285dea771433edf25bd158c579839054b0bb53769f77,0x0dfdbbebade4bec4331507326cb8389db05e1205,0x1903fc549051c6d726d69469ce4f5f9cf4f02044d3ad1ac23090b27d8115c335,0x6599c3ac6526b31be19ecdbbeea5fddcea019eb0c0fcdc244871935fd01ab931"
         ],
-        "liquidity_dex_usd": 0.0,
+        "liquidity_dex_usd": null,
         "liquidity_gecko_usd": 2.816636041e-14,
         "liquidity_conflict": false,
-        "volume_24h_usd": 3574.04,
-        "change_24h_dex_pct": 120.0,
-        "change_24h_gecko_pct": 119.49,
-        "change_1h_dex_pct": null,
-        "change_1h_gecko_pct": 0.0,
-        "change_6h_dex_pct": null,
-        "change_6h_gecko_pct": 0.0,
-        "buys_1h_dex": 0.0,
-        "sells_1h_dex": 0.0,
-        "buys_1h_gecko": 0.0,
-        "sells_1h_gecko": 0.0,
-        "return_since_previous_snapshot_pct": 0.0,
-        "old_score": null,
-        "old_visibility": true,
+        "transactions_24h_dex": null,
+        "transactions_24h_gecko": 0,
+        "no_recent_market_with_liquidity": false,
+        "performance_basis": "previous_market_review",
+        "performance_reference_price_usd": 1.627e-05,
+        "performance_return_pct": null,
+        "signal_valid_until": null,
         "risk_score": 99,
         "visible_on_map": false,
         "review_status": "QUARANTINE",
         "reasons": [
+          "R02_HONEYPOT_THREE_CHECKS_REQUIRED",
           "UNVERIFIED_RUG_CONFIRMED",
-          "UNVERIFIED_HONEYPOT_CONFIRMED",
           "UNVERIFIED_ABUSIVE_MINT_CONFIRMED",
           "UNVERIFIED_ABUSIVE_TAX_CONFIRMED",
           "UNVERIFIED_WASH_TRADING_CONFIRMED",
@@ -10326,12 +10407,12 @@
           "R17_NO_NET_BUYING",
           "R18_REAL_SWAPS_UNVERIFIED",
           "MISSING_OR_INVALID_CABAL_VOLUME_SHARE",
-          "R13_TURNOVER_REVIEW",
+          "MISSING_OR_INVALID_VOLUME_24H_USD",
           "VOLUME_INTEGRITY_UNVERIFIED",
           "MISSING_OR_INVALID_ENTRY_MULTIPLE"
         ],
-        "policy_version": "0.1.0",
-        "signal_valid_until": null
+        "policy_version": "0.1.1",
+        "performance_score": null
       }
     },
     {
@@ -10347,9 +10428,9 @@
       "dexscreener_contract_confirmed": true,
       "dexscreener_pool_confirmed": true,
       "liquidity_usd": null,
-      "price_usd": 6.314e-05,
-      "market_cap_usd": 20324.0,
-      "fdv_usd": 20324.0,
+      "price_usd": null,
+      "market_cap_usd": null,
+      "fdv_usd": 19653.4612766403,
       "drawdown_from_studied_peak_pct": null,
       "score": 0,
       "sources": [
@@ -10357,8 +10438,8 @@
       ],
       "status": "QUARANTINE",
       "reasons": [
+        "R02_HONEYPOT_THREE_CHECKS_REQUIRED",
         "UNVERIFIED_RUG_CONFIRMED",
-        "UNVERIFIED_HONEYPOT_CONFIRMED",
         "UNVERIFIED_ABUSIVE_MINT_CONFIRMED",
         "UNVERIFIED_ABUSIVE_TAX_CONFIRMED",
         "UNVERIFIED_WASH_TRADING_CONFIRMED",
@@ -10370,7 +10451,7 @@
         "UNVERIFIED_HOLDER_CONCENTRATION_RISK",
         "UNVERIFIED_FUNDING_CLUSTER_RISK",
         "UNVERIFIED_LIQUIDITY_CUSTODY_RISK",
-        "UNVERIFIED_MARKET_ACTIVITY_RISK",
+        "R16_ACTIVITY",
         "STALE_OR_MISSING_DATA",
         "MISSING_OR_INVALID_LIQUIDITY_USD",
         "MISSING_OR_INVALID_LIQUIDITY_LOSS_PCT",
@@ -10382,53 +10463,57 @@
         "R17_NO_NET_BUYING",
         "R18_REAL_SWAPS_UNVERIFIED",
         "MISSING_OR_INVALID_CABAL_VOLUME_SHARE",
+        "MISSING_OR_INVALID_VOLUME_24H_USD",
         "VOLUME_INTEGRITY_UNVERIFIED",
         "MISSING_OR_INVALID_ENTRY_MULTIPLE"
       ],
-      "policy_version": "0.1.0",
+      "policy_version": "0.1.1",
       "observation": {
         "identity_verified": true,
         "observed_at_ms": null,
-        "valuation_usd": 20324.0,
-        "valuation_type": "market_cap",
+        "valuation_usd": 19653.4612766403,
+        "valuation_type": "fdv",
         "liquidity_usd": null,
         "liquidity_loss_pct": null,
         "drawdown_pct": null,
-        "drop_15m_pct": null,
-        "volume_24h_usd": 10073.65
+        "volume_24h_usd": null,
+        "market_activity_risk": true,
+        "honeypot_checks": [
+          {
+            "source": "goplus",
+            "chain_id": "base",
+            "token_address": "0x4a4e01b2b0fcbb49a2050ccb322ac5825c7ae3eb",
+            "checked_at_ms": 1797363832000,
+            "result": "INCONCLUSIVE",
+            "evidence_ref": "https://api.gopluslabs.io/api/v1/token_security/8453?contract_addresses=0x4a4e01b2b0fcbb49a2050ccb322ac5825c7ae3eb"
+          }
+        ]
       },
       "market_review": {
         "source_dates": {
-          "dexscreener": "2026-12-14T17:24:58+00:00",
-          "geckoterminal": "2026-12-14T17:24:56+00:00"
+          "dexscreener": "2026-12-15T19:41:39+00:00",
+          "geckoterminal": "2026-12-15T19:41:38+00:00"
         },
         "source_urls": [
-          "https://api.dexscreener.com/tokens/v1/base/0xb39afbfaf59cb6ebb80c15ab3e40179d6bc8beb4,0x07034def1528584071316c43f19fa311dea07f6c,0x283dd2a77bb56d44db116b3de13f1472a0ab9a9e,0xb63ad9d6900150b98c4a9d60cc1fc9f5f9cfed6d,0xc03928f015d8db54f9cc0d902a0b3feeb54c5b07,0xdf0d4dbc0d235021fa80597cbd085f76b72ea633,0x22c00e2609759ba1ea01c793e54251fecc43c6f4,0xe5cc0bde25b2dce45f1b9fb88989302985b4485f,0x4a4e01b2b0fcbb49a2050ccb322ac5825c7ae3eb,0x3e562c5be8f21432101fd3af804ca45da23d4fef",
-          "https://api.geckoterminal.com/api/v2/networks/base/pools/multi/0xc98d71c4be23519d823d2cbcfcefc75f0a570da9714b321d231d06f2f499f0be,0x0e9ad2f448301515ecadec1bec27996226e86f67e71668ceb92e7c9c72bc3913,0xb6a529e5ef3c5aa82ac721e735f26e9ddc76715827e513a25b5685aa3ea7e0ac,0x2928ebb4dcc992277770d9f8ebf99b267cf979575f38a4c818afc907decdba10,0x21b1a07cd2a067b81a66e23d2ae80e1402b96263dbf2b03231b37919988b7f39,0x2256f441656d41b926620f789191198a34cedf1cc284d925ff9a166ccf9d5cf3,0xfdce87536334fe4666bef701c6f8a10601cca9e62b9e665f3eb4a8437bd6348b,0xe4e675e356f05804dfed5b486aa2e58bb61ee0c4cb0bb1844f7adfbc235eb8e1,0xf3a44a7bfb83d2e0447c7cab5a1f71532cf7f747bbd3a34bcc938e581b701131,0xb96b6fe689dc2673eb76cadc755d842f61947cca236baa2190ad0bdd5b3f9bdc?include=base_token,quote_token"
+          "https://api.dexscreener.com/tokens/v1/base/0xce16ef461d88256d2d80dfd31f0d9e7a9fd59213,0xcf6e3272ab3d0b6cff9871fc17146ec0372b2298,0xa95984494ad9208d9656ad321788335d7384ee57,0xb39afbfaf59cb6ebb80c15ab3e40179d6bc8beb4,0x07034def1528584071316c43f19fa311dea07f6c,0x283dd2a77bb56d44db116b3de13f1472a0ab9a9e,0xb63ad9d6900150b98c4a9d60cc1fc9f5f9cfed6d,0xc03928f015d8db54f9cc0d902a0b3feeb54c5b07,0xdf0d4dbc0d235021fa80597cbd085f76b72ea633,0x22c00e2609759ba1ea01c793e54251fecc43c6f4,0xe5cc0bde25b2dce45f1b9fb88989302985b4485f,0x4a4e01b2b0fcbb49a2050ccb322ac5825c7ae3eb,0x3e562c5be8f21432101fd3af804ca45da23d4fef",
+          "https://api.geckoterminal.com/api/v2/networks/base/pools/multi/0x22d0b6e5b2bfa4a1bb4567114a448fe3cbfb7ba1baa79c8d974464de7e4854b3,0xfe034569734a34726d78d11e0f489a4cd1c8f9d0d934e5d308d3768b5777264b,0x82416e4624962af882c9821583a0a42de69f6c034e48900e3bbcec241e3a42f8,0xc98d71c4be23519d823d2cbcfcefc75f0a570da9714b321d231d06f2f499f0be,0x0e9ad2f448301515ecadec1bec27996226e86f67e71668ceb92e7c9c72bc3913,0xb6a529e5ef3c5aa82ac721e735f26e9ddc76715827e513a25b5685aa3ea7e0ac,0x2928ebb4dcc992277770d9f8ebf99b267cf979575f38a4c818afc907decdba10,0x21b1a07cd2a067b81a66e23d2ae80e1402b96263dbf2b03231b37919988b7f39,0x2256f441656d41b926620f789191198a34cedf1cc284d925ff9a166ccf9d5cf3,0xfdce87536334fe4666bef701c6f8a10601cca9e62b9e665f3eb4a8437bd6348b,0xe4e675e356f05804dfed5b486aa2e58bb61ee0c4cb0bb1844f7adfbc235eb8e1,0xf3a44a7bfb83d2e0447c7cab5a1f71532cf7f747bbd3a34bcc938e581b701131,0xb96b6fe689dc2673eb76cadc755d842f61947cca236baa2190ad0bdd5b3f9bdc"
         ],
-        "liquidity_dex_usd": 19363.54,
+        "liquidity_dex_usd": null,
         "liquidity_gecko_usd": 0.0,
-        "liquidity_conflict": true,
-        "volume_24h_usd": 10073.65,
-        "change_24h_dex_pct": 304.0,
-        "change_24h_gecko_pct": 288.652,
-        "change_1h_dex_pct": null,
-        "change_1h_gecko_pct": 0.0,
-        "change_6h_dex_pct": null,
-        "change_6h_gecko_pct": 0.0,
-        "buys_1h_dex": 0.0,
-        "sells_1h_dex": 0.0,
-        "buys_1h_gecko": 0.0,
-        "sells_1h_gecko": 0.0,
-        "return_since_previous_snapshot_pct": 0.0,
-        "old_score": 5,
-        "old_visibility": true,
-        "risk_score": null,
-        "visible_on_map": true,
+        "liquidity_conflict": false,
+        "transactions_24h_dex": null,
+        "transactions_24h_gecko": 0,
+        "no_recent_market_with_liquidity": true,
+        "performance_basis": "previous_market_review",
+        "performance_reference_price_usd": 6.314e-05,
+        "performance_return_pct": null,
+        "signal_valid_until": null,
+        "risk_score": 50,
+        "visible_on_map": false,
         "review_status": "QUARANTINE",
         "reasons": [
+          "R02_HONEYPOT_THREE_CHECKS_REQUIRED",
           "UNVERIFIED_RUG_CONFIRMED",
-          "UNVERIFIED_HONEYPOT_CONFIRMED",
           "UNVERIFIED_ABUSIVE_MINT_CONFIRMED",
           "UNVERIFIED_ABUSIVE_TAX_CONFIRMED",
           "UNVERIFIED_WASH_TRADING_CONFIRMED",
@@ -10440,7 +10525,7 @@
           "UNVERIFIED_HOLDER_CONCENTRATION_RISK",
           "UNVERIFIED_FUNDING_CLUSTER_RISK",
           "UNVERIFIED_LIQUIDITY_CUSTODY_RISK",
-          "UNVERIFIED_MARKET_ACTIVITY_RISK",
+          "R16_ACTIVITY",
           "STALE_OR_MISSING_DATA",
           "MISSING_OR_INVALID_LIQUIDITY_USD",
           "MISSING_OR_INVALID_LIQUIDITY_LOSS_PCT",
@@ -10452,11 +10537,12 @@
           "R17_NO_NET_BUYING",
           "R18_REAL_SWAPS_UNVERIFIED",
           "MISSING_OR_INVALID_CABAL_VOLUME_SHARE",
+          "MISSING_OR_INVALID_VOLUME_24H_USD",
           "VOLUME_INTEGRITY_UNVERIFIED",
           "MISSING_OR_INVALID_ENTRY_MULTIPLE"
         ],
-        "policy_version": "0.1.0",
-        "signal_valid_until": null
+        "policy_version": "0.1.1",
+        "performance_score": null
       }
     },
     {
@@ -10471,10 +10557,10 @@
       "gecko_url": "https://www.geckoterminal.com/base/pools/0xb96b6fe689dc2673eb76cadc755d842f61947cca236baa2190ad0bdd5b3f9bdc",
       "dexscreener_contract_confirmed": true,
       "dexscreener_pool_confirmed": true,
-      "liquidity_usd": 16900.49,
-      "price_usd": 4.86e-05,
-      "market_cap_usd": 15643.0,
-      "fdv_usd": 15643.0,
+      "liquidity_usd": 18551.0829,
+      "price_usd": null,
+      "market_cap_usd": null,
+      "fdv_usd": 15380.7961941758,
       "drawdown_from_studied_peak_pct": null,
       "score": 0,
       "sources": [
@@ -10482,8 +10568,8 @@
       ],
       "status": "QUARANTINE",
       "reasons": [
+        "R02_HONEYPOT_THREE_CHECKS_REQUIRED",
         "UNVERIFIED_RUG_CONFIRMED",
-        "UNVERIFIED_HONEYPOT_CONFIRMED",
         "UNVERIFIED_ABUSIVE_MINT_CONFIRMED",
         "UNVERIFIED_ABUSIVE_TAX_CONFIRMED",
         "UNVERIFIED_WASH_TRADING_CONFIRMED",
@@ -10497,6 +10583,7 @@
         "UNVERIFIED_LIQUIDITY_CUSTODY_RISK",
         "UNVERIFIED_MARKET_ACTIVITY_RISK",
         "STALE_OR_MISSING_DATA",
+        "MISSING_OR_INVALID_LIQUIDITY_LOSS_PCT",
         "MISSING_OR_INVALID_DRAWDOWN_PCT",
         "MISSING_OR_INVALID_DROP_15M_PCT",
         "MISSING_OR_INVALID_SELL_IMPACT_PCT",
@@ -10505,53 +10592,57 @@
         "R17_NO_NET_BUYING",
         "R18_REAL_SWAPS_UNVERIFIED",
         "MISSING_OR_INVALID_CABAL_VOLUME_SHARE",
+        "MISSING_OR_INVALID_VOLUME_24H_USD",
         "VOLUME_INTEGRITY_UNVERIFIED",
         "MISSING_OR_INVALID_ENTRY_MULTIPLE"
       ],
-      "policy_version": "0.1.0",
+      "policy_version": "0.1.1",
       "observation": {
         "identity_verified": true,
         "observed_at_ms": null,
-        "valuation_usd": 15643.0,
-        "valuation_type": "market_cap",
-        "liquidity_usd": 16900.49,
-        "liquidity_loss_pct": 0.0,
+        "valuation_usd": 15380.7961941758,
+        "valuation_type": "fdv",
+        "liquidity_usd": 18551.0829,
+        "liquidity_loss_pct": null,
         "drawdown_pct": null,
-        "drop_15m_pct": null,
-        "volume_24h_usd": 7646.6
+        "volume_24h_usd": null,
+        "market_activity_risk": null,
+        "honeypot_checks": [
+          {
+            "source": "goplus",
+            "chain_id": "base",
+            "token_address": "0x3e562c5be8f21432101fd3af804ca45da23d4fef",
+            "checked_at_ms": 1797363832000,
+            "result": "CLEAR",
+            "evidence_ref": "https://api.gopluslabs.io/api/v1/token_security/8453?contract_addresses=0x3e562c5be8f21432101fd3af804ca45da23d4fef"
+          }
+        ]
       },
       "market_review": {
         "source_dates": {
-          "dexscreener": "2026-12-14T17:24:58+00:00",
-          "geckoterminal": "2026-12-14T17:24:56+00:00"
+          "dexscreener": "2026-12-15T19:41:39+00:00",
+          "geckoterminal": "2026-12-15T19:41:38+00:00"
         },
         "source_urls": [
-          "https://api.dexscreener.com/tokens/v1/base/0xb39afbfaf59cb6ebb80c15ab3e40179d6bc8beb4,0x07034def1528584071316c43f19fa311dea07f6c,0x283dd2a77bb56d44db116b3de13f1472a0ab9a9e,0xb63ad9d6900150b98c4a9d60cc1fc9f5f9cfed6d,0xc03928f015d8db54f9cc0d902a0b3feeb54c5b07,0xdf0d4dbc0d235021fa80597cbd085f76b72ea633,0x22c00e2609759ba1ea01c793e54251fecc43c6f4,0xe5cc0bde25b2dce45f1b9fb88989302985b4485f,0x4a4e01b2b0fcbb49a2050ccb322ac5825c7ae3eb,0x3e562c5be8f21432101fd3af804ca45da23d4fef",
-          "https://api.geckoterminal.com/api/v2/networks/base/pools/multi/0xc98d71c4be23519d823d2cbcfcefc75f0a570da9714b321d231d06f2f499f0be,0x0e9ad2f448301515ecadec1bec27996226e86f67e71668ceb92e7c9c72bc3913,0xb6a529e5ef3c5aa82ac721e735f26e9ddc76715827e513a25b5685aa3ea7e0ac,0x2928ebb4dcc992277770d9f8ebf99b267cf979575f38a4c818afc907decdba10,0x21b1a07cd2a067b81a66e23d2ae80e1402b96263dbf2b03231b37919988b7f39,0x2256f441656d41b926620f789191198a34cedf1cc284d925ff9a166ccf9d5cf3,0xfdce87536334fe4666bef701c6f8a10601cca9e62b9e665f3eb4a8437bd6348b,0xe4e675e356f05804dfed5b486aa2e58bb61ee0c4cb0bb1844f7adfbc235eb8e1,0xf3a44a7bfb83d2e0447c7cab5a1f71532cf7f747bbd3a34bcc938e581b701131,0xb96b6fe689dc2673eb76cadc755d842f61947cca236baa2190ad0bdd5b3f9bdc?include=base_token,quote_token"
+          "https://api.dexscreener.com/tokens/v1/base/0xce16ef461d88256d2d80dfd31f0d9e7a9fd59213,0xcf6e3272ab3d0b6cff9871fc17146ec0372b2298,0xa95984494ad9208d9656ad321788335d7384ee57,0xb39afbfaf59cb6ebb80c15ab3e40179d6bc8beb4,0x07034def1528584071316c43f19fa311dea07f6c,0x283dd2a77bb56d44db116b3de13f1472a0ab9a9e,0xb63ad9d6900150b98c4a9d60cc1fc9f5f9cfed6d,0xc03928f015d8db54f9cc0d902a0b3feeb54c5b07,0xdf0d4dbc0d235021fa80597cbd085f76b72ea633,0x22c00e2609759ba1ea01c793e54251fecc43c6f4,0xe5cc0bde25b2dce45f1b9fb88989302985b4485f,0x4a4e01b2b0fcbb49a2050ccb322ac5825c7ae3eb,0x3e562c5be8f21432101fd3af804ca45da23d4fef",
+          "https://api.geckoterminal.com/api/v2/networks/base/pools/multi/0x22d0b6e5b2bfa4a1bb4567114a448fe3cbfb7ba1baa79c8d974464de7e4854b3,0xfe034569734a34726d78d11e0f489a4cd1c8f9d0d934e5d308d3768b5777264b,0x82416e4624962af882c9821583a0a42de69f6c034e48900e3bbcec241e3a42f8,0xc98d71c4be23519d823d2cbcfcefc75f0a570da9714b321d231d06f2f499f0be,0x0e9ad2f448301515ecadec1bec27996226e86f67e71668ceb92e7c9c72bc3913,0xb6a529e5ef3c5aa82ac721e735f26e9ddc76715827e513a25b5685aa3ea7e0ac,0x2928ebb4dcc992277770d9f8ebf99b267cf979575f38a4c818afc907decdba10,0x21b1a07cd2a067b81a66e23d2ae80e1402b96263dbf2b03231b37919988b7f39,0x2256f441656d41b926620f789191198a34cedf1cc284d925ff9a166ccf9d5cf3,0xfdce87536334fe4666bef701c6f8a10601cca9e62b9e665f3eb4a8437bd6348b,0xe4e675e356f05804dfed5b486aa2e58bb61ee0c4cb0bb1844f7adfbc235eb8e1,0xf3a44a7bfb83d2e0447c7cab5a1f71532cf7f747bbd3a34bcc938e581b701131,0xb96b6fe689dc2673eb76cadc755d842f61947cca236baa2190ad0bdd5b3f9bdc"
         ],
-        "liquidity_dex_usd": 16900.49,
-        "liquidity_gecko_usd": 18963.9215,
+        "liquidity_dex_usd": null,
+        "liquidity_gecko_usd": 18551.0829,
         "liquidity_conflict": false,
-        "volume_24h_usd": 7646.6,
-        "change_24h_dex_pct": 214.0,
-        "change_24h_gecko_pct": 207.52,
-        "change_1h_dex_pct": null,
-        "change_1h_gecko_pct": 0.0,
-        "change_6h_dex_pct": null,
-        "change_6h_gecko_pct": 0.0,
-        "buys_1h_dex": 0.0,
-        "sells_1h_dex": 0.0,
-        "buys_1h_gecko": 0.0,
-        "sells_1h_gecko": 0.0,
-        "return_since_previous_snapshot_pct": 0.0,
-        "old_score": 6,
-        "old_visibility": true,
-        "risk_score": 6,
+        "transactions_24h_dex": null,
+        "transactions_24h_gecko": 0,
+        "no_recent_market_with_liquidity": false,
+        "performance_basis": "previous_market_review",
+        "performance_reference_price_usd": 4.86e-05,
+        "performance_return_pct": null,
+        "signal_valid_until": null,
+        "risk_score": 5,
         "visible_on_map": true,
         "review_status": "QUARANTINE",
         "reasons": [
+          "R02_HONEYPOT_THREE_CHECKS_REQUIRED",
           "UNVERIFIED_RUG_CONFIRMED",
-          "UNVERIFIED_HONEYPOT_CONFIRMED",
           "UNVERIFIED_ABUSIVE_MINT_CONFIRMED",
           "UNVERIFIED_ABUSIVE_TAX_CONFIRMED",
           "UNVERIFIED_WASH_TRADING_CONFIRMED",
@@ -10565,6 +10656,7 @@
           "UNVERIFIED_LIQUIDITY_CUSTODY_RISK",
           "UNVERIFIED_MARKET_ACTIVITY_RISK",
           "STALE_OR_MISSING_DATA",
+          "MISSING_OR_INVALID_LIQUIDITY_LOSS_PCT",
           "MISSING_OR_INVALID_DRAWDOWN_PCT",
           "MISSING_OR_INVALID_DROP_15M_PCT",
           "MISSING_OR_INVALID_SELL_IMPACT_PCT",
@@ -10573,11 +10665,12 @@
           "R17_NO_NET_BUYING",
           "R18_REAL_SWAPS_UNVERIFIED",
           "MISSING_OR_INVALID_CABAL_VOLUME_SHARE",
+          "MISSING_OR_INVALID_VOLUME_24H_USD",
           "VOLUME_INTEGRITY_UNVERIFIED",
           "MISSING_OR_INVALID_ENTRY_MULTIPLE"
         ],
-        "policy_version": "0.1.0",
-        "signal_valid_until": null
+        "policy_version": "0.1.1",
+        "performance_score": null
       }
     },
     {
@@ -10593,9 +10686,9 @@
       "dexscreener_contract_confirmed": true,
       "dexscreener_pool_confirmed": true,
       "liquidity_usd": 0.01151530981,
-      "price_usd": 0.0001238,
-      "market_cap_usd": 28294.0,
-      "fdv_usd": 28294.0,
+      "price_usd": null,
+      "market_cap_usd": null,
+      "fdv_usd": 28374.8472295004,
       "drawdown_from_studied_peak_pct": null,
       "score": 0,
       "sources": [
@@ -10603,8 +10696,8 @@
       ],
       "status": "QUARANTINE",
       "reasons": [
+        "R02_HONEYPOT_THREE_CHECKS_REQUIRED",
         "UNVERIFIED_RUG_CONFIRMED",
-        "UNVERIFIED_HONEYPOT_CONFIRMED",
         "UNVERIFIED_ABUSIVE_MINT_CONFIRMED",
         "UNVERIFIED_ABUSIVE_TAX_CONFIRMED",
         "UNVERIFIED_WASH_TRADING_CONFIRMED",
@@ -10629,54 +10722,57 @@
         "R17_NO_NET_BUYING",
         "R18_REAL_SWAPS_UNVERIFIED",
         "MISSING_OR_INVALID_CABAL_VOLUME_SHARE",
-        "R13_TURNOVER_REVIEW",
+        "MISSING_OR_INVALID_VOLUME_24H_USD",
         "VOLUME_INTEGRITY_UNVERIFIED",
         "MISSING_OR_INVALID_ENTRY_MULTIPLE"
       ],
-      "policy_version": "0.1.0",
+      "policy_version": "0.1.1",
       "observation": {
         "identity_verified": true,
         "observed_at_ms": null,
-        "valuation_usd": 28294.0,
-        "valuation_type": "market_cap",
+        "valuation_usd": 28374.8472295004,
+        "valuation_type": "fdv",
         "liquidity_usd": 0.01151530981,
         "liquidity_loss_pct": null,
         "drawdown_pct": null,
-        "drop_15m_pct": null,
-        "volume_24h_usd": 29456.65
+        "volume_24h_usd": null,
+        "market_activity_risk": null,
+        "honeypot_checks": [
+          {
+            "source": "goplus",
+            "chain_id": "robinhood",
+            "token_address": "0xceabf4f72b66d93ac0474dfe3e1c9d9ff4270d98",
+            "checked_at_ms": 1797363832000,
+            "result": "INCONCLUSIVE",
+            "evidence_ref": "https://api.gopluslabs.io/api/v1/token_security/4663?contract_addresses=0xceabf4f72b66d93ac0474dfe3e1c9d9ff4270d98"
+          }
+        ]
       },
       "market_review": {
         "source_dates": {
-          "dexscreener": "2026-12-14T17:24:58+00:00",
-          "geckoterminal": "2026-12-14T17:24:56+00:00"
+          "dexscreener": "2026-12-15T19:41:46+00:00",
+          "geckoterminal": "2026-12-15T19:41:46+00:00"
         },
         "source_urls": [
-          "https://api.dexscreener.com/tokens/v1/robinhood/0x094faaabb1e7087eb1e20c47ae9367d9f5f81f26,0x10775e5625502f56ee89c94f04d1de5f8143b65b,0xd45f911901676dd7c7c9f946f63c55a9ebfc3bcd,0xc71658ea02d5c387bcd6a60b3f1a13ca475ef7e3,0x683cb70f23f41b5a5fdc5abe5c3ce73a6d5f8057,0xcb643a01ea14f86271185773aa53864b31857796,0xa6ba1be52abff6d9409aa5707bbcce94bd3cd3b9,0xceabf4f72b66d93ac0474dfe3e1c9d9ff4270d98,0x823eb75d699cf1de75f7b539b2a7b0ec89680d98,0x1ec194f06bbafc3e815464d2adde3647c84679e6,0x3fc5df57bdf3605dd67f8da2515e39a4d80fa261,0xf2915d1e3c1b0c769d0c756ec43f1c1f6c99cd03",
-          "https://api.geckoterminal.com/api/v2/networks/robinhood/pools/multi/0xd1400383e53163da1dc0c39a616e0b2670fb9c2e,0xd9fcc1eaa06ff5da61f315f9705d7dafba9e4790bc93cbccf2fe82a4c9cc2967,0xde31bdb923863e43e435113e71e46124f62b6fc7ff71d3034d0ce8579db04afa,0x578eee03df5afdff793a578dd801fd1fbc94c889,0xb422a01cfe5c6de24bf126946d09ef11fff2a695,0x5ed7015e350e8911a425285dea771433edf25bd158c579839054b0bb53769f77,0x0dfdbbebade4bec4331507326cb8389db05e1205,0x1903fc549051c6d726d69469ce4f5f9cf4f02044d3ad1ac23090b27d8115c335,0x6599c3ac6526b31be19ecdbbeea5fddcea019eb0c0fcdc244871935fd01ab931?include=base_token,quote_token"
+          "https://api.dexscreener.com/tokens/v1/robinhood/0x10775e5625502f56ee89c94f04d1de5f8143b65b,0xff9d8c425c8e7e1486c158a4499f4d29f904d555,0x11582724a2ff273b156a88e349b453c6c4288ab4,0x0e0d2c89a5a019fe1cf762e5e33187631dacc21b,0x094faaabb1e7087eb1e20c47ae9367d9f5f81f26,0xd45f911901676dd7c7c9f946f63c55a9ebfc3bcd,0xc71658ea02d5c387bcd6a60b3f1a13ca475ef7e3,0x683cb70f23f41b5a5fdc5abe5c3ce73a6d5f8057,0xcb643a01ea14f86271185773aa53864b31857796,0xa6ba1be52abff6d9409aa5707bbcce94bd3cd3b9,0xceabf4f72b66d93ac0474dfe3e1c9d9ff4270d98,0x823eb75d699cf1de75f7b539b2a7b0ec89680d98",
+          "https://api.geckoterminal.com/api/v2/networks/robinhood/pools/multi/0xd9fcc1eaa06ff5da61f315f9705d7dafba9e4790bc93cbccf2fe82a4c9cc2967,0x82c5e55821924726b72eb7fa967aa8be0cafa62beea04313672c2cee4def834f,0xf172e707ae15ac61c730364a6f469150ab1ca5f23e1100eb09f56112194f4244,0x714442e9a611f8561a7df108d6d925132937cfb8,0xd1400383e53163da1dc0c39a616e0b2670fb9c2e,0xde31bdb923863e43e435113e71e46124f62b6fc7ff71d3034d0ce8579db04afa,0x578eee03df5afdff793a578dd801fd1fbc94c889,0xb422a01cfe5c6de24bf126946d09ef11fff2a695,0x5ed7015e350e8911a425285dea771433edf25bd158c579839054b0bb53769f77,0x0dfdbbebade4bec4331507326cb8389db05e1205,0x1903fc549051c6d726d69469ce4f5f9cf4f02044d3ad1ac23090b27d8115c335,0x6599c3ac6526b31be19ecdbbeea5fddcea019eb0c0fcdc244871935fd01ab931"
         ],
         "liquidity_dex_usd": null,
         "liquidity_gecko_usd": 0.01151530981,
         "liquidity_conflict": false,
-        "volume_24h_usd": 29456.65,
-        "change_24h_dex_pct": 269.0,
-        "change_24h_gecko_pct": 265.822,
-        "change_1h_dex_pct": null,
-        "change_1h_gecko_pct": 0.0,
-        "change_6h_dex_pct": null,
-        "change_6h_gecko_pct": 0.0,
-        "buys_1h_dex": 0.0,
-        "sells_1h_dex": 0.0,
-        "buys_1h_gecko": 0.0,
-        "sells_1h_gecko": 0.0,
-        "return_since_previous_snapshot_pct": 0.0,
-        "old_score": null,
-        "old_visibility": true,
+        "transactions_24h_dex": null,
+        "transactions_24h_gecko": 0,
+        "no_recent_market_with_liquidity": false,
+        "performance_basis": "previous_market_review",
+        "performance_reference_price_usd": 0.0001238,
+        "performance_return_pct": null,
+        "signal_valid_until": null,
         "risk_score": 99,
         "visible_on_map": false,
         "review_status": "QUARANTINE",
         "reasons": [
+          "R02_HONEYPOT_THREE_CHECKS_REQUIRED",
           "UNVERIFIED_RUG_CONFIRMED",
-          "UNVERIFIED_HONEYPOT_CONFIRMED",
           "UNVERIFIED_ABUSIVE_MINT_CONFIRMED",
           "UNVERIFIED_ABUSIVE_TAX_CONFIRMED",
           "UNVERIFIED_WASH_TRADING_CONFIRMED",
@@ -10701,12 +10797,12 @@
           "R17_NO_NET_BUYING",
           "R18_REAL_SWAPS_UNVERIFIED",
           "MISSING_OR_INVALID_CABAL_VOLUME_SHARE",
-          "R13_TURNOVER_REVIEW",
+          "MISSING_OR_INVALID_VOLUME_24H_USD",
           "VOLUME_INTEGRITY_UNVERIFIED",
           "MISSING_OR_INVALID_ENTRY_MULTIPLE"
         ],
-        "policy_version": "0.1.0",
-        "signal_valid_until": null
+        "policy_version": "0.1.1",
+        "performance_score": null
       }
     },
     {
@@ -10722,9 +10818,9 @@
       "dexscreener_contract_confirmed": true,
       "dexscreener_pool_confirmed": true,
       "liquidity_usd": 0.01122920871,
-      "price_usd": 0.0001236,
-      "market_cap_usd": 28241.0,
-      "fdv_usd": 28241.0,
+      "price_usd": null,
+      "market_cap_usd": null,
+      "fdv_usd": 27995.6566717974,
       "drawdown_from_studied_peak_pct": null,
       "score": 0,
       "sources": [
@@ -10732,8 +10828,8 @@
       ],
       "status": "QUARANTINE",
       "reasons": [
+        "R02_HONEYPOT_THREE_CHECKS_REQUIRED",
         "UNVERIFIED_RUG_CONFIRMED",
-        "UNVERIFIED_HONEYPOT_CONFIRMED",
         "UNVERIFIED_ABUSIVE_MINT_CONFIRMED",
         "UNVERIFIED_ABUSIVE_TAX_CONFIRMED",
         "UNVERIFIED_WASH_TRADING_CONFIRMED",
@@ -10758,54 +10854,57 @@
         "R17_NO_NET_BUYING",
         "R18_REAL_SWAPS_UNVERIFIED",
         "MISSING_OR_INVALID_CABAL_VOLUME_SHARE",
-        "R13_TURNOVER_REVIEW",
+        "MISSING_OR_INVALID_VOLUME_24H_USD",
         "VOLUME_INTEGRITY_UNVERIFIED",
         "MISSING_OR_INVALID_ENTRY_MULTIPLE"
       ],
-      "policy_version": "0.1.0",
+      "policy_version": "0.1.1",
       "observation": {
         "identity_verified": true,
         "observed_at_ms": null,
-        "valuation_usd": 28241.0,
-        "valuation_type": "market_cap",
+        "valuation_usd": 27995.6566717974,
+        "valuation_type": "fdv",
         "liquidity_usd": 0.01122920871,
         "liquidity_loss_pct": null,
         "drawdown_pct": null,
-        "drop_15m_pct": null,
-        "volume_24h_usd": 29801.59
+        "volume_24h_usd": null,
+        "market_activity_risk": null,
+        "honeypot_checks": [
+          {
+            "source": "goplus",
+            "chain_id": "robinhood",
+            "token_address": "0x823eb75d699cf1de75f7b539b2a7b0ec89680d98",
+            "checked_at_ms": 1797363832000,
+            "result": "INCONCLUSIVE",
+            "evidence_ref": "https://api.gopluslabs.io/api/v1/token_security/4663?contract_addresses=0x823eb75d699cf1de75f7b539b2a7b0ec89680d98"
+          }
+        ]
       },
       "market_review": {
         "source_dates": {
-          "dexscreener": "2026-12-14T17:24:58+00:00",
-          "geckoterminal": "2026-12-14T17:24:56+00:00"
+          "dexscreener": "2026-12-15T19:41:46+00:00",
+          "geckoterminal": "2026-12-15T19:41:46+00:00"
         },
         "source_urls": [
-          "https://api.dexscreener.com/tokens/v1/robinhood/0x094faaabb1e7087eb1e20c47ae9367d9f5f81f26,0x10775e5625502f56ee89c94f04d1de5f8143b65b,0xd45f911901676dd7c7c9f946f63c55a9ebfc3bcd,0xc71658ea02d5c387bcd6a60b3f1a13ca475ef7e3,0x683cb70f23f41b5a5fdc5abe5c3ce73a6d5f8057,0xcb643a01ea14f86271185773aa53864b31857796,0xa6ba1be52abff6d9409aa5707bbcce94bd3cd3b9,0xceabf4f72b66d93ac0474dfe3e1c9d9ff4270d98,0x823eb75d699cf1de75f7b539b2a7b0ec89680d98,0x1ec194f06bbafc3e815464d2adde3647c84679e6,0x3fc5df57bdf3605dd67f8da2515e39a4d80fa261,0xf2915d1e3c1b0c769d0c756ec43f1c1f6c99cd03",
-          "https://api.geckoterminal.com/api/v2/networks/robinhood/pools/multi/0xd1400383e53163da1dc0c39a616e0b2670fb9c2e,0xd9fcc1eaa06ff5da61f315f9705d7dafba9e4790bc93cbccf2fe82a4c9cc2967,0xde31bdb923863e43e435113e71e46124f62b6fc7ff71d3034d0ce8579db04afa,0x578eee03df5afdff793a578dd801fd1fbc94c889,0xb422a01cfe5c6de24bf126946d09ef11fff2a695,0x5ed7015e350e8911a425285dea771433edf25bd158c579839054b0bb53769f77,0x0dfdbbebade4bec4331507326cb8389db05e1205,0x1903fc549051c6d726d69469ce4f5f9cf4f02044d3ad1ac23090b27d8115c335,0x6599c3ac6526b31be19ecdbbeea5fddcea019eb0c0fcdc244871935fd01ab931?include=base_token,quote_token"
+          "https://api.dexscreener.com/tokens/v1/robinhood/0x10775e5625502f56ee89c94f04d1de5f8143b65b,0xff9d8c425c8e7e1486c158a4499f4d29f904d555,0x11582724a2ff273b156a88e349b453c6c4288ab4,0x0e0d2c89a5a019fe1cf762e5e33187631dacc21b,0x094faaabb1e7087eb1e20c47ae9367d9f5f81f26,0xd45f911901676dd7c7c9f946f63c55a9ebfc3bcd,0xc71658ea02d5c387bcd6a60b3f1a13ca475ef7e3,0x683cb70f23f41b5a5fdc5abe5c3ce73a6d5f8057,0xcb643a01ea14f86271185773aa53864b31857796,0xa6ba1be52abff6d9409aa5707bbcce94bd3cd3b9,0xceabf4f72b66d93ac0474dfe3e1c9d9ff4270d98,0x823eb75d699cf1de75f7b539b2a7b0ec89680d98",
+          "https://api.geckoterminal.com/api/v2/networks/robinhood/pools/multi/0xd9fcc1eaa06ff5da61f315f9705d7dafba9e4790bc93cbccf2fe82a4c9cc2967,0x82c5e55821924726b72eb7fa967aa8be0cafa62beea04313672c2cee4def834f,0xf172e707ae15ac61c730364a6f469150ab1ca5f23e1100eb09f56112194f4244,0x714442e9a611f8561a7df108d6d925132937cfb8,0xd1400383e53163da1dc0c39a616e0b2670fb9c2e,0xde31bdb923863e43e435113e71e46124f62b6fc7ff71d3034d0ce8579db04afa,0x578eee03df5afdff793a578dd801fd1fbc94c889,0xb422a01cfe5c6de24bf126946d09ef11fff2a695,0x5ed7015e350e8911a425285dea771433edf25bd158c579839054b0bb53769f77,0x0dfdbbebade4bec4331507326cb8389db05e1205,0x1903fc549051c6d726d69469ce4f5f9cf4f02044d3ad1ac23090b27d8115c335,0x6599c3ac6526b31be19ecdbbeea5fddcea019eb0c0fcdc244871935fd01ab931"
         ],
         "liquidity_dex_usd": null,
         "liquidity_gecko_usd": 0.01122920871,
         "liquidity_conflict": false,
-        "volume_24h_usd": 29801.59,
-        "change_24h_dex_pct": 268.0,
-        "change_24h_gecko_pct": 260.88,
-        "change_1h_dex_pct": null,
-        "change_1h_gecko_pct": 0.0,
-        "change_6h_dex_pct": null,
-        "change_6h_gecko_pct": 0.0,
-        "buys_1h_dex": 0.0,
-        "sells_1h_dex": 0.0,
-        "buys_1h_gecko": 0.0,
-        "sells_1h_gecko": 0.0,
-        "return_since_previous_snapshot_pct": 0.0,
-        "old_score": null,
-        "old_visibility": true,
+        "transactions_24h_dex": null,
+        "transactions_24h_gecko": 0,
+        "no_recent_market_with_liquidity": false,
+        "performance_basis": "previous_market_review",
+        "performance_reference_price_usd": 0.0001236,
+        "performance_return_pct": null,
+        "signal_valid_until": null,
         "risk_score": 99,
         "visible_on_map": false,
         "review_status": "QUARANTINE",
         "reasons": [
+          "R02_HONEYPOT_THREE_CHECKS_REQUIRED",
           "UNVERIFIED_RUG_CONFIRMED",
-          "UNVERIFIED_HONEYPOT_CONFIRMED",
           "UNVERIFIED_ABUSIVE_MINT_CONFIRMED",
           "UNVERIFIED_ABUSIVE_TAX_CONFIRMED",
           "UNVERIFIED_WASH_TRADING_CONFIRMED",
@@ -10830,12 +10929,12 @@
           "R17_NO_NET_BUYING",
           "R18_REAL_SWAPS_UNVERIFIED",
           "MISSING_OR_INVALID_CABAL_VOLUME_SHARE",
-          "R13_TURNOVER_REVIEW",
+          "MISSING_OR_INVALID_VOLUME_24H_USD",
           "VOLUME_INTEGRITY_UNVERIFIED",
           "MISSING_OR_INVALID_ENTRY_MULTIPLE"
         ],
-        "policy_version": "0.1.0",
-        "signal_valid_until": null
+        "policy_version": "0.1.1",
+        "performance_score": null
       }
     },
     {
@@ -10857,8 +10956,8 @@
       ],
       "status": "QUARANTINE",
       "reasons": [
+        "R02_HONEYPOT_THREE_CHECKS_REQUIRED",
         "UNVERIFIED_RUG_CONFIRMED",
-        "UNVERIFIED_HONEYPOT_CONFIRMED",
         "UNVERIFIED_ABUSIVE_MINT_CONFIRMED",
         "UNVERIFIED_ABUSIVE_TAX_CONFIRMED",
         "UNVERIFIED_WASH_TRADING_CONFIRMED",
@@ -10870,70 +10969,76 @@
         "UNVERIFIED_HOLDER_CONCENTRATION_RISK",
         "UNVERIFIED_FUNDING_CLUSTER_RISK",
         "UNVERIFIED_LIQUIDITY_CUSTODY_RISK",
-        "UNVERIFIED_MARKET_ACTIVITY_RISK",
+        "R16_ACTIVITY",
         "STALE_OR_MISSING_DATA",
+        "MISSING_OR_INVALID_LIQUIDITY_USD",
         "MISSING_OR_INVALID_LIQUIDITY_LOSS_PCT",
         "MISSING_OR_INVALID_DRAWDOWN_PCT",
+        "MISSING_OR_INVALID_DROP_15M_PCT",
         "MISSING_OR_INVALID_SELL_IMPACT_PCT",
         "EXECUTION_QUOTE_UNVERIFIED",
         "MISSING_OR_INVALID_INDEPENDENT_RECENT_BUYERS",
         "R17_NO_NET_BUYING",
         "R18_REAL_SWAPS_UNVERIFIED",
         "MISSING_OR_INVALID_CABAL_VOLUME_SHARE",
+        "MISSING_OR_INVALID_VOLUME_24H_USD",
         "VOLUME_INTEGRITY_UNVERIFIED",
         "MISSING_OR_INVALID_ENTRY_MULTIPLE"
       ],
-      "policy_version": "0.1.0",
+      "policy_version": "0.1.1",
       "observation": {
         "identity_verified": true,
         "observed_at_ms": null,
-        "valuation_usd": 27642.0,
-        "valuation_type": "market_cap",
-        "liquidity_usd": 22273.42,
+        "valuation_usd": 29338.4800498602,
+        "valuation_type": "fdv",
+        "liquidity_usd": null,
         "liquidity_loss_pct": null,
         "drawdown_pct": null,
-        "drop_15m_pct": 0,
-        "volume_24h_usd": 34493.08
+        "volume_24h_usd": null,
+        "market_activity_risk": true,
+        "honeypot_checks": [
+          {
+            "source": "goplus",
+            "chain_id": "base",
+            "token_address": "0xa95984494ad9208d9656ad321788335d7384ee57",
+            "checked_at_ms": 1797363813000,
+            "result": "CLEAR",
+            "evidence_ref": "https://api.gopluslabs.io/api/v1/token_security/8453?contract_addresses=0xa95984494ad9208d9656ad321788335d7384ee57"
+          }
+        ]
       },
       "dex_url": "https://dexscreener.com/base/0x82416e4624962af882c9821583a0a42de69f6c034e48900e3bbcec241e3a42f8",
       "gecko_url": "https://www.geckoterminal.com/base/pools/0x82416e4624962af882c9821583a0a42de69f6c034e48900e3bbcec241e3a42f8",
-      "price_usd": 8.588e-05,
-      "liquidity_usd": 22273.42,
-      "market_cap_usd": 27642.0,
-      "fdv_usd": 27642.0,
+      "price_usd": null,
+      "liquidity_usd": null,
+      "market_cap_usd": null,
+      "fdv_usd": 29338.4800498602,
       "drawdown_from_studied_peak_pct": null,
       "market_review": {
         "source_dates": {
-          "dexscreener": "2026-12-14T17:23:43+00:00",
-          "geckoterminal": "2026-12-14T17:23:39+00:00"
+          "dexscreener": "2026-12-15T19:41:39+00:00",
+          "geckoterminal": "2026-12-15T19:41:38+00:00"
         },
         "source_urls": [
-          "https://api.dexscreener.com/tokens/v1/base/0xce16ef461d88256d2d80dfd31f0d9e7a9fd59213,0xcf6e3272ab3d0b6cff9871fc17146ec0372b2298,0xa95984494ad9208d9656ad321788335d7384ee57",
-          "https://api.geckoterminal.com/api/v2/networks/base/pools/multi/0x22d0b6e5b2bfa4a1bb4567114a448fe3cbfb7ba1baa79c8d974464de7e4854b3,0xfe034569734a34726d78d11e0f489a4cd1c8f9d0d934e5d308d3768b5777264b,0x82416e4624962af882c9821583a0a42de69f6c034e48900e3bbcec241e3a42f8?include=base_token,quote_token"
+          "https://api.dexscreener.com/tokens/v1/base/0xce16ef461d88256d2d80dfd31f0d9e7a9fd59213,0xcf6e3272ab3d0b6cff9871fc17146ec0372b2298,0xa95984494ad9208d9656ad321788335d7384ee57,0xb39afbfaf59cb6ebb80c15ab3e40179d6bc8beb4,0x07034def1528584071316c43f19fa311dea07f6c,0x283dd2a77bb56d44db116b3de13f1472a0ab9a9e,0xb63ad9d6900150b98c4a9d60cc1fc9f5f9cfed6d,0xc03928f015d8db54f9cc0d902a0b3feeb54c5b07,0xdf0d4dbc0d235021fa80597cbd085f76b72ea633,0x22c00e2609759ba1ea01c793e54251fecc43c6f4,0xe5cc0bde25b2dce45f1b9fb88989302985b4485f,0x4a4e01b2b0fcbb49a2050ccb322ac5825c7ae3eb,0x3e562c5be8f21432101fd3af804ca45da23d4fef",
+          "https://api.geckoterminal.com/api/v2/networks/base/pools/multi/0x22d0b6e5b2bfa4a1bb4567114a448fe3cbfb7ba1baa79c8d974464de7e4854b3,0xfe034569734a34726d78d11e0f489a4cd1c8f9d0d934e5d308d3768b5777264b,0x82416e4624962af882c9821583a0a42de69f6c034e48900e3bbcec241e3a42f8,0xc98d71c4be23519d823d2cbcfcefc75f0a570da9714b321d231d06f2f499f0be,0x0e9ad2f448301515ecadec1bec27996226e86f67e71668ceb92e7c9c72bc3913,0xb6a529e5ef3c5aa82ac721e735f26e9ddc76715827e513a25b5685aa3ea7e0ac,0x2928ebb4dcc992277770d9f8ebf99b267cf979575f38a4c818afc907decdba10,0x21b1a07cd2a067b81a66e23d2ae80e1402b96263dbf2b03231b37919988b7f39,0x2256f441656d41b926620f789191198a34cedf1cc284d925ff9a166ccf9d5cf3,0xfdce87536334fe4666bef701c6f8a10601cca9e62b9e665f3eb4a8437bd6348b,0xe4e675e356f05804dfed5b486aa2e58bb61ee0c4cb0bb1844f7adfbc235eb8e1,0xf3a44a7bfb83d2e0447c7cab5a1f71532cf7f747bbd3a34bcc938e581b701131,0xb96b6fe689dc2673eb76cadc755d842f61947cca236baa2190ad0bdd5b3f9bdc"
         ],
-        "liquidity_dex_usd": 22273.42,
-        "liquidity_gecko_usd": 22955.6518,
+        "liquidity_dex_usd": null,
+        "liquidity_gecko_usd": 0.0,
         "liquidity_conflict": false,
-        "volume_24h_usd": 34493.08,
-        "change_24h_dex_pct": 463.0,
-        "change_24h_gecko_pct": 495.42,
-        "change_1h_dex_pct": 463.0,
-        "change_1h_gecko_pct": 495.42,
-        "change_6h_dex_pct": 463.0,
-        "change_6h_gecko_pct": null,
-        "buys_1h_dex": 75.0,
-        "sells_1h_dex": 41.0,
-        "buys_1h_gecko": 70.0,
-        "sells_1h_gecko": 37.0,
-        "return_since_previous_snapshot_pct": null,
-        "old_score": null,
-        "old_visibility": false,
-        "risk_score": 4,
-        "visible_on_map": true,
+        "transactions_24h_dex": null,
+        "transactions_24h_gecko": 0,
+        "no_recent_market_with_liquidity": true,
+        "performance_basis": "paper_entry",
+        "performance_reference_price_usd": 8.588e-05,
+        "performance_return_pct": null,
+        "signal_valid_until": null,
+        "risk_score": 50,
+        "visible_on_map": false,
         "review_status": "QUARANTINE",
         "reasons": [
+          "R02_HONEYPOT_THREE_CHECKS_REQUIRED",
           "UNVERIFIED_RUG_CONFIRMED",
-          "UNVERIFIED_HONEYPOT_CONFIRMED",
           "UNVERIFIED_ABUSIVE_MINT_CONFIRMED",
           "UNVERIFIED_ABUSIVE_TAX_CONFIRMED",
           "UNVERIFIED_WASH_TRADING_CONFIRMED",
@@ -10945,24 +11050,27 @@
           "UNVERIFIED_HOLDER_CONCENTRATION_RISK",
           "UNVERIFIED_FUNDING_CLUSTER_RISK",
           "UNVERIFIED_LIQUIDITY_CUSTODY_RISK",
-          "UNVERIFIED_MARKET_ACTIVITY_RISK",
+          "R16_ACTIVITY",
           "STALE_OR_MISSING_DATA",
+          "MISSING_OR_INVALID_LIQUIDITY_USD",
           "MISSING_OR_INVALID_LIQUIDITY_LOSS_PCT",
           "MISSING_OR_INVALID_DRAWDOWN_PCT",
+          "MISSING_OR_INVALID_DROP_15M_PCT",
           "MISSING_OR_INVALID_SELL_IMPACT_PCT",
           "EXECUTION_QUOTE_UNVERIFIED",
           "MISSING_OR_INVALID_INDEPENDENT_RECENT_BUYERS",
           "R17_NO_NET_BUYING",
           "R18_REAL_SWAPS_UNVERIFIED",
           "MISSING_OR_INVALID_CABAL_VOLUME_SHARE",
+          "MISSING_OR_INVALID_VOLUME_24H_USD",
           "VOLUME_INTEGRITY_UNVERIFIED",
           "MISSING_OR_INVALID_ENTRY_MULTIPLE"
         ],
-        "policy_version": "0.1.0",
-        "signal_valid_until": null
+        "policy_version": "0.1.1",
+        "performance_score": null
       }
     }
   ],
   "trade_sample_observed_at": "2026-12-14T03:18:33+00:00",
-  "previous_market_review_at": "2026-12-14T03:18:33+00:00"
+  "previous_market_review_at": "2026-12-14T17:24:58+00:00"
 }

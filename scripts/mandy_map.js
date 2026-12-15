@@ -228,7 +228,7 @@ function nxTMtip(n) {
     html = `<b>${nxTMesc(w.a)}</b>`;
     if (w.evidence) {
       const sales = w.evidence.filter(evidence => evidence.sale).length;
-      html += `<span>${nxTMesc(nxTMwalletSubtitle(w))}</span><span>${L("OBSERVED SALES", "VENDAS OBSERVADAS")} · ${sales}</span><span>${L("SCORE PENDING", "SCORE EM ANÁLISE")}</span>`;
+      html += `<span>${nxTMesc(nxTMwalletSubtitle(w))}</span><span>${L("OBSERVED SALES", "VENDAS OBSERVADAS")} · ${sales}</span><span>${nxResearchPerformanceLabel(true)} · ${nxResearchPerformance(w)}</span>`;
     } else {
       html += `<span>#${D.rk[w.id]} · SCORE ${w.s.toFixed(1)}${w.s >= 90 ? " · ELITE" : ""}</span><span>${L("BEST TRADE ", "MELHOR OPERAÇÃO ")}${w.win}×</span>`;
       if (l && S.view.k === "t" && n.ring === 1) html += `<span>${h ? L("HOLDS · ALLOC ", "SEGURA · FATIA ") + Math.round(l.al) + "%" : L("TRADED", "NEGOCIOU")}${l.hl >= 0 ? " · " + L("IN ", "ENTROU ") + nxTMh(l.hl) + L(" AFTER LAUNCH", " APÓS O LANÇAMENTO") : ""}</span>`;
@@ -236,7 +236,7 @@ function nxTMtip(n) {
   } else {
     const t = D.T[n.id], c = (D.bT[t.id] || []).length;
     if (t.sig === "HISTORICAL") {
-      html = `<b>${nxTMesc(t.sym)}</b><span>${nxResearchRiskLabel(t)} · ${nxResearchRiskValue(t)}</span><span>${L("BUYERS IN SAMPLE", "COMPRADORES NA AMOSTRA")} · ${c}</span>`;
+      html = `<b>${nxTMesc(t.sym)}</b><span>${nxResearchPerformanceLabel()} · ${nxResearchPerformance(t)}</span><span>${nxResearchRiskLabel(t)} · ${nxResearchRiskValue(t)}</span><span>${L("BUYERS IN SAMPLE", "COMPRADORES NA AMOSTRA")} · ${c}</span>`;
     } else {
       html = `<b>${nxTMesc(t.sym)}</b><span>SCORE ${t.s.toFixed(1)} · ${nxTMw(t.sig)}</span><span>LIQ ${t.liq > 0 ? nxTM$(t.liq) : "—"} · ${c} ${L(c === 1 ? "WALLET" : "WALLETS", c === 1 ? "CARTEIRA" : "CARTEIRAS")}</span>`;
       if (l && S.view.k === "w" && n.ring === 1) html += `<span>${h ? L("HELD · ALLOC ", "SEGURA · FATIA ") + Math.round(l.al) + "%" : L("TRADED", "NEGOCIADO")}${l.hl >= 0 ? " · " + L("IN ", "ENTROU ") + nxTMh(l.hl) + L(" AFTER LAUNCH", " APÓS O LANÇAMENTO") : ""}</span>`;

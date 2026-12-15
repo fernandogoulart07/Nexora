@@ -1,10 +1,12 @@
 """Historical on-chain evidence used by the opt-in Robinhood/Base preview."""
 
 import json
+import math
 import re
 import subprocess
 from datetime import datetime
 from pathlib import Path
+from statistics import median
 
 
 SCRIPT = Path(__file__).with_suffix('.js')
@@ -43,9 +45,37 @@ def tx_link(chain, tx):
     return f'{EXPLORER[chain]}/tx/{tx}'
 
 
+def performance_score(return_pct):
+    if type(return_pct) not in (int, float) or not math.isfinite(return_pct):
+        return None
+    return round(max(0, min(100, 50 + return_pct / 2)))
+
+
+def paired_wallet_sample(wallet):
+    returns = []
+    used_sales = set()
+    for buy in wallet['entries']:
+        sale = buy.get('subsequent_sell')
+        if not sale or sale.get('buy') is not False or sale.get('ts', 0) <= buy['ts']:
+            continue
+        if any(sale.get(key) != buy.get(key) for key in ('chain', 'address', 'token')):
+            continue
+        if not all(TRANSACTION.fullmatch(row.get('tx', '')) for row in (buy, sale)) or sale['tx'] in used_sales:
+            continue
+        bought = buy.get('token_delta_raw', '')
+        sold = sale.get('token_delta_raw', '')
+        if not isinstance(bought, str) or not bought.isdigit() or int(bought) <= 0 or sold != f'-{bought}':
+            continue
+        cost, proceeds = buy.get('usd'), sale.get('usd')
+        if type(cost) not in (int, float) or type(proceeds) not in (int, float) or not 0 < cost < math.inf or not 0 < proceeds < math.inf:
+            continue
+        used_sales.add(sale['tx'])
+        returns.append(100 * (proceeds / cost - 1))
+    return performance_score(median(returns) if returns else None), len(returns)
+
+
 def graph(snapshot, ring_layout, short):
     wallets, tokens, edges, token_ids = [], [], [], {}
-    wallet_positions = ring_layout(len(snapshot['wallets']))
     reviews = json.loads(subprocess.run(
         ['node', str(SCRIPT.with_name('research_risk.mjs'))],
         input=json.dumps({'observed_at': snapshot['observed_at'], 'tokens': snapshot['tokens']}),
@@ -66,12 +96,15 @@ def graph(snapshot, ring_layout, short):
             print(f"Research map: hidden {chain}/{contract} (risk {review['risk_score']}/100, {review['status']})")
             continue
         x, y = token_positions[len(tokens)] if len(tokens) < len(token_positions) else (500, 280)
+        change = row.get('market_review', {}).get('performance_return_pct')
         tokens.append(dict(
             id=token_id, sym=symbol(row['symbol']), full=contract, chain=chain, s=0,
             nw=0, net=0, risk='UNREVIEWED', liq=row.get('liquidity_usd') or 0,
             sig='HISTORICAL', c=0, last='', cl=None, px=row.get('price_usd') or 0,
             x=x, y=y, comp=[0, 0, 0, 0, 0], status=review['status'],
             riskScore=review['risk_score'], riskAt=review['observed_at_ms'],
+            performanceScore=performance_score(change), performanceReturn=change,
+            performanceBasis=row.get('market_review', {}).get('performance_basis'),
             dex=row['dex_url'] if MARKET_URL.fullmatch(row['dex_url']) else f'https://dexscreener.com/{chain}/{contract}',
         ))
 
@@ -81,7 +114,10 @@ def graph(snapshot, ring_layout, short):
             raise ValueError(f'Duplicate wallet: {full}')
         wallet_ids.add(full)
         wallet_id = f'w{i + 1}'
-        x, y = wallet_positions[i]
+        if not any(token_ids[(chain, address(buy['token']))] is not None for buy in row['entries']):
+            continue
+        wallet_index = len(wallets)
+        score, sample_count = paired_wallet_sample(row)
         evidence = []
         linked = set()
         for buy in row['entries']:
@@ -92,7 +128,7 @@ def graph(snapshot, ring_layout, short):
                 raise ValueError(f'Duplicate wallet-token evidence: {full}/{token_id}')
             linked.add(token_id)
             days = -round((observed_ts - buy['ts']) / 86400, 2)
-            edges.append([wallet_id, token_id, 0, 0.15, days, 0, 0, buy['ts'], i, 0, buy['usd']])
+            edges.append([wallet_id, token_id, 0, 0.15, days, 0, 0, buy['ts'], wallet_index, 0, buy['usd']])
             multiple = buy.get('market_multiple')
             sale = buy.get('subsequent_sell')
             evidence.append({
@@ -108,9 +144,11 @@ def graph(snapshot, ring_layout, short):
         wallets.append(dict(
             id=wallet_id, a=short(full), full=full, s=0, c=0, win=0, pnl=0, ae=0,
             risk='UNREVIEWED', early=len(evidence), age='', cat=LABEL[chain], net=chain,
-            x=x, y=y, status='WATCHLIST', evidence=evidence,
+            status='WATCHLIST', evidence=evidence, performanceScore=score, pairedTrades=sample_count,
             explorer=f'{EXPLORER[chain]}/address/{full}',
         ))
+    for wallet, (x, y) in zip(wallets, ring_layout(len(wallets)), strict=True):
+        wallet.update(x=x, y=y)
     return wallets, tokens, edges
 
 
