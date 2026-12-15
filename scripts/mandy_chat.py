@@ -11,6 +11,23 @@ import json
 MARK = '/*nx-chat*/'
 FIN_OLD = "I can't give financial advice or price calls. I show how smart wallets are positioned, and in this build every number is demo data."
 FIN_NEW = "I can't give financial advice or price calls. I show how smart wallets are positioned, using a public on-chain snapshot."
+INTRO = "Hi, I'm Mandy, your NEXORA guide. Ask me about any wallet, token or score, or tap a question below."
+COVERAGE = (
+    "The main map currently shows historical wallets from Robinhood Chain and Base. "
+    "The network selector in Cabals lets you explore other networks. Pick a network here. Robinhood, Base or Elysium."
+)
+COVERAGE_WORDS = [
+    'which network', 'which networks', 'what network', 'what networks', 'which chain', 'which chains',
+    'what chain', 'what chains', 'which blockchain', 'which blockchains', 'what blockchain', 'network coverage',
+    'supported networks', 'qual rede', 'qual a rede', 'que rede', 'quais redes', 'quais sao as redes',
+    'redes suportadas', 'qual blockchain', 'que blockchain', 'quais blockchains',
+    'rede base', 'base chain', 'outras redes', 'other networks', 'other chains', 'multichain', 'mais redes',
+    'more networks', 'what is elysium', 'what is the elysium', "what's elysium", 'o que e elysium',
+    'o que e a elysium', 'supports robinhood', 'supports base', 'supports elysium', 'support robinhood',
+    'support base', 'support elysium', 'suporta robinhood', 'suporta base', 'suporta elysium',
+    'what is nexora', "what's nexora", 'o que e a nexora', 'o que e nexora', 'what does nexora do',
+    'what is this site', 'que site e esse', 'o que e esse site',
+]
 
 # (chave da rotação, palavras/frases (palavra inteira), só frases curtas?, respostas em inglês (sorteadas em rodízio))
 GROUPS = [
@@ -39,11 +56,7 @@ GROUPS = [
      ["I'm a virtual guide, made of code and a lot of on-chain data. Real enough to watch fifty wallets for you."]),
     ('home', ['where are you from', 'where do you live', 'de onde voce e', 'de onde vc e', 'onde voce mora',
               'onde vc mora'], False,
-     ["I live inside NEXORA, on the Elysium network. My home is the conviction graph you see on the screen."]),
-    ('chain', ['what is elysium', 'what is the elysium', "what's elysium", 'o que e elysium', 'o que e a elysium',
-               'que rede', 'qual rede', 'which network', 'what network', 'which chain', 'what chain',
-               'qual blockchain', 'que blockchain'], False,
-     ["Elysium is a layer two network from Kinetiq, linked to Hyperliquid, with gas paid in HYPE. That's where the fifty wallets I track live."]),
+     [INTRO]),
     ('cabal', ['cabal', 'cabals', 'cabala', 'cabalas', 'sybil', 'bundle', 'bundles'], False,
      ["A cabal is a group of wallets that seem to move together. You can follow the cases in NEXORA Cabals, right in the menu."]),
     ('love', ['i love you', 'love you', 'te amo', 'linda', 'bonita', 'gata', 'cute', 'pretty', 'beautiful',
@@ -72,13 +85,10 @@ BANK = [
      ["I speak English and Portuguese. Tap the globe at the top of the page to switch."]),
     ('bots', ['bots', 'robos', 'robot wallets', 'carteiras robo', 'trading bots'], False,
      ["Curious how a wallet trades? Open its profile and follow the DeBank or explorer link to see every transaction it made."]),
-    ('nexora', ['what is nexora', "what's nexora", 'o que e a nexora', 'o que e nexora', 'what does nexora do',
-                'pra que serve', 'para que serve', 'what is this site', 'que site e esse', 'o que e esse site',
-                'o que e isso aqui'], False,
-     ["NEXORA follows the smartest wallets on the Elysium network and shows which tokens they are holding. Think of it as a map of where the smart money is."]),
-    ('works', ['how does it work', 'how does nexora work', 'how does this work', 'como funciona', 'como isso funciona',
+    ('works', ['pra que serve', 'para que serve', 'o que e isso aqui',
+               'how does it work', 'how does nexora work', 'how does this work', 'como funciona', 'como isso funciona',
                'como funciona o site', 'como funciona a nexora'], False,
-     ["NEXORA reads public on-chain data from Elysium and turns it into a map. Wallets are the spheres, tokens are on the second tab, and each one opens a detailed profile."],
+     ["The wallets and trades are real and public. The scores are estimates, so use them as a map, not as a promise."],
      '!qe(t,"score","scores","pontuacao","token","tokens")'),
     ('free', ['is it free', 'e gratis', 'e de graca', 'quanto custa', 'how much does it cost', 'tem que pagar',
               'do i have to pay', 'precisa pagar'], False,
@@ -91,15 +101,10 @@ BANK = [
      ["Right now the data is a snapshot of the network, not a live feed. The snapshot label sits at the top of the map."]),
     ('launch', ['pons', 'when will it launch', 'release', 'lancamento', 'quando sai', 'quando lanca', 'quando vai lancar',
                 'is it live', 'ja esta no ar', 'ta no ar'], False,
-     ["NEXORA is already live in this preview, with real Elysium wallets. Live updates and new networks are coming next."]),
-    ('nets', ['solana', 'ethereum', 'base chain', 'rede base', 'na base', 'robinhood', 'outras redes', 'other networks',
-              'other chains', 'multichain', 'mais redes', 'more networks'], False,
-     ["For now I focus on Elysium. Robinhood Chain, Base and Ethereum come next, and Solana after that."]),
+     ["Right now the data is a snapshot of the network, not a live feed. The snapshot label sits at the top of the map."]),
     ('hype', ['what is hype', 'o que e hype', 'o que e o hype', 'what is hyperliquid', 'o que e hyperliquid',
               'o que e a hyperliquid', 'hyperliquid', 'kinetiq'], False,
-     ["Hyperliquid is a fast trading chain, and HYPE is its token. Elysium is a layer two built by Kinetiq on top of it, and you pay gas there in HYPE."]),
-    ('pads', ['launchpad', 'launchpads', 'montra', 'ascend', 'eleos', 'onde nascem os tokens', 'where do tokens launch'], False,
-     ["Most new Elysium tokens are born on launchpads like Montra, Ascend and Eleos. Open the token tab to see the ones on the map."]),
+     ["Hyperliquid is a fast trading chain, and HYPE is its token."]),
     ('fdv', ['fdv', 'what is fdv', 'o que e fdv', 'market cap', 'marketcap', 'valor de mercado'], False,
      ["FDV is the fully diluted value: the token price times its total supply. The DexScreener button under my answers shows it live."],
      NO_ADDR),
@@ -205,7 +210,7 @@ BANK += [
      ["Always check a token yourself before anything. Its profile shows liquidity and risk, and the buttons under my answers open it on DexScreener."]),
     ('links', ['dexscreener', 'dex screener', 'debank', 'explorer', 'explorador', 'block explorer', 'onde vejo',
                'where can i see', 'link', 'links'], False,
-     ["Under my answers there are buttons: tokens open on DexScreener and wallets on DeBank or the Elysium explorer, so you can check everything on-chain."]),
+     ["Open a profile with me. The links to check the source are here, next to the map controls."]),
     ('lost', ['nao entendi', 'nao entendo', 'explica melhor', 'explique melhor', "i don't understand", 'i dont understand',
               'explain better', 'confuso', 'confusing', 'como assim'], False,
      ["Let me make it simple: each sphere is a smart wallet, and bigger means better. Tap one to see what it holds, or ask me about a token."]),
@@ -224,13 +229,12 @@ BANK += [x for x, k in (
 
 # ao ser ligada (botão MANDY : ON ou TURN ON MANDY), ela diz como abrir o terminal: clicar nela (figura no computador,
 # rosto do painel no celular). Pedido do dono em 12/12/2026. Chave 'clique_terminal' em features.py.
-CLICK_OLD = "Hi, I'm Mandy, your NEXORA guide. Ask me about any wallet, token or score, or tap a question below."
 CLICK_NEW = "Hi, I'm Mandy. Click me and I'll take you to the terminal."
 
 
 def lines():
     """Todas as falas novas em inglês (para conferir se estão traduzidas e gravadas)."""
-    out = [FIN_NEW, NICE_SAY, CLICK_NEW] + [say for _, say in EXACT]
+    out = [FIN_NEW, NICE_SAY, CLICK_NEW, COVERAGE] + [say for _, say in EXACT]
     for _, _, _, says, *_x in BANK + GROUPS:
         out += says
     return out
@@ -248,7 +252,7 @@ def apply(html: str) -> str:
 
     once(json.dumps(FIN_OLD), json.dumps(FIN_NEW))
     if _features.on('clique_terminal'):
-        once('t||m(' + json.dumps(CLICK_OLD) + '+(Oe.voice', 't||m(' + json.dumps(CLICK_NEW) + '+(Oe.voice')
+        once('t||m(' + json.dumps(INTRO) + '+(Oe.voice', 't||m(' + json.dumps(CLICK_NEW) + '+(Oe.voice')
     # carteiras 1 a 50 (antes só 1 a 10: "wallet 12" não era entendido)
     once('(?:\\bwallet|\\bcarteira|\\bw|#|\\bnumber|\\bnumero)\\s*#?\\s*(10|[1-9])\\b/',
          '(?:\\bwallet|\\bcarteira|\\bw|#|\\bnumber|\\bnumero)\\s*#?\\s*(50|[1-4][0-9]|[1-9])\\b/')
@@ -268,12 +272,18 @@ def apply(html: str) -> str:
     once('Ge=e=>{const t=e.split(/[^a-z0-9$]+/).map(e=>e.replace(/^\\$/,""));return te.filter(e=>t.includes(e.id))}',
          'Ge=e=>{const w=e.split(/[^a-z0-9$]+/),d=new Set(w.filter(x=>x[0]==="$").map(x=>x.slice(1))),b=new Set(w.filter(x=>x.length>=3&&x[0]!=="$"&&!NXSTOP.has(x)));'
          'return te.filter(e=>{const y=e.sym.toLowerCase().replace(/^\\$/,"");return d.has(e.id)||b.has(e.id)||d.has(y)||b.has(y)})}')
-    once('const NXF=', 'const NXSTOP=new Set(' + json.dumps(STOP) + ');const NXF=')
+    once('const NXF=', 'const NXSTOP=new Set(' + json.dumps(STOP) + ');'
+         'const NX_COVERAGE=' + json.dumps(COVERAGE) + ';'
+         'function nxMandyCoverageQuestion(t){'
+         'return /^(?:(?:e|and|a|the) )*(?:robinhood(?: chain)?|base(?: chain)?|h?elysium|solana|ethereum)$/.test(t)'
+         '||qe(t,...' + json.dumps(COVERAGE_WORDS) + ')}'
+         'const NXF=')
     js = ['{' + MARK + 'const C=window.nxCR||(window.nxCR={}),R=(k,a)=>({text:a[(C[k]=(C[k]|0)+1)%a.length]});'
           'window.NXSAY=window.NXSAY||new Set(' + json.dumps(lines()) + ');']
     js.append('if(' + json.dumps(NICE) + '.includes(t))return{text:' + json.dumps(NICE_SAY) + '};')
     js.append('if(' + json.dumps(YES) + '.includes(t))return h(r[0]);')
     js.append(DATA_JS)  # "sim/quero" depois de uma oferta: abre a melhor carteira
+    js.append('if(nxMandyCoverageQuestion(t))return{text:NX_COVERAGE};')
     for key, words, short, says, *extra in BANK + GROUPS:
         cond = ('l&&' if short else '') + (f'({extra[0]})&&' if extra else '') + 'qe(t,' + ','.join(json.dumps(w) for w in words) + ')'
         js.append(f'if({cond})return R({json.dumps(key)},{json.dumps(says)});')
