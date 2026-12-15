@@ -23,6 +23,21 @@ function nxResearchScore() {
   return nxResearchText("PENDING REVIEW", "EM ANÁLISE");
 }
 
+function nxResearchPerformance(item) {
+  return Number.isFinite(item.performanceScore) ? `${item.performanceScore}/100` : nxResearchScore();
+}
+
+function nxResearchPerformanceLabel(wallet = false) {
+  return wallet ? nxResearchText("PAIRED TRADE SCORE", "NOTA DE OPERAÇÕES PAREADAS")
+    : nxResearchText("PERFORMANCE SCORE", "NOTA DE DESEMPENHO");
+}
+
+function nxResearchReturn(value) {
+  return Number.isFinite(value) ? new Intl.NumberFormat(nxResearchText("en-US", "pt-BR"), {
+    style: "percent", maximumFractionDigits: 2, signDisplay: "exceptZero",
+  }).format(value / 100) : "—";
+}
+
 function nxResearchRiskLabel(token) {
   return token.status === "APPROVED" ? nxResearchText("OBSERVED RISK", "RISCO OBSERVADO")
     : nxResearchText("PARTIAL RISK", "RISCO PARCIAL");
@@ -58,9 +73,11 @@ function nxResearchTooltip(node) {
     return `<h5>${_(item.a)}</h5><div>${nxResearchWalletTag(item)}</div>
       <div>${nxResearchText("VERIFIED BUYS", "COMPRAS VERIFICADAS")}<span>${item.evidence.length}</span></div>
       <div>${nxResearchText("OBSERVED SALES", "VENDAS OBSERVADAS")}<span>${nxResearchSales(item)}</span></div>
+      <div>${nxResearchPerformanceLabel(true)}<span>${nxResearchPerformance(item)}</span></div>
       <em>${nxResearchState()}</em>`;
   }
   return `<h5>${_(item.sym)}</h5><div>${item.chain === "base" ? "Base" : "Robinhood Chain"}</div>
+    <div>${nxResearchPerformanceLabel()}<span>${nxResearchPerformance(item)}</span></div>
     <div>${nxResearchRiskLabel(item)}<span>${nxResearchRiskValue(item)}</span></div>
     <div>${nxResearchText("BUYERS IN SAMPLE", "COMPRADORES NA AMOSTRA")}<span>${item.e.length}</span></div>
     <em>${nxResearchText("HISTORICAL TOKEN", "TOKEN HISTÓRICO")}</em>`;
@@ -89,14 +106,19 @@ function nxResearchHint() {
 function nxResearchSidebar() {
   if (ut.view === "wallet") {
     const wallet = ae[ut.id];
-    return `<h3>${nxResearchState()}</h3>${st("NEXORA SCORE", nxResearchScore())}
+    return `<h3>${nxResearchState()}</h3>${st(nxResearchPerformanceLabel(true), nxResearchPerformance(wallet))}
+      ${st(nxResearchText("MATCHED BUY–SELL PAIRS", "COMPRAS E VENDAS PAREADAS"), wallet.pairedTrades)}
       ${st(nxResearchText("NETWORK", "REDE"), nxResearchWalletTag(wallet))}
       ${st(nxResearchText("VERIFIED BUYS", "COMPRAS VERIFICADAS"), wallet.evidence.length)}
-      ${st(nxResearchText("OBSERVED SALES", "VENDAS OBSERVADAS"), nxResearchSales(wallet))}`;
+      ${st(nxResearchText("OBSERVED SALES", "VENDAS OBSERVADAS"), nxResearchSales(wallet))}
+      <p class="note">${nxResearchText("Partial score from matched quantities in the trade sample, before fees.", "Nota parcial de operações com a mesma quantidade comprada e vendida, antes de taxas.")}</p>`;
   }
   if (ut.view === "token") {
     const token = se[ut.id];
     return `<h3>${nxResearchText("HISTORICAL TOKEN", "TOKEN HISTÓRICO")}</h3>
+      ${st(nxResearchPerformanceLabel(), nxResearchPerformance(token))}
+      ${st(token.performanceBasis === "paper_entry" ? nxResearchText("SINCE SIMULATED ENTRY", "DESDE A ENTRADA SIMULADA") :
+        nxResearchText("SINCE PRIOR MARKET REVIEW", "DESDE A REVISÃO ANTERIOR"), nxResearchReturn(token.performanceReturn))}
       ${st(nxResearchRiskLabel(token), nxResearchRiskValue(token))}
       ${st(nxResearchText("RISK SNAPSHOT", "RECORTE DO RISCO"), nxResearchTime(token.riskAt ? token.riskAt / 1000 : undefined))}
       ${st(nxResearchText("NETWORK", "REDE"), token.chain === "base" ? "Base" : "Robinhood Chain")}
@@ -152,33 +174,34 @@ function nxResearchSections() {
       const wallet = ae[edge.w];
       const evidence = wallet.evidence.find(row => row.tokenId === token.id);
       return `<tr data-open="w:${wallet.id}" data-hl="${wallet.id}" data-nav tabindex="0">
-        <td>${wallet.a}</td><td>${nxResearchTime(evidence.at)}</td><td>${nxResearchScore()}</td>
+        <td>${wallet.a}</td><td>${nxResearchTime(evidence.at)}</td><td>${nxResearchPerformance(wallet)}</td>
       </tr>`;
     }).join("");
     const source = token.dex.includes("geckoterminal.com") ? "GeckoTerminal" : "DEX Screener";
     sections.innerHTML = it(titlePurchases, `<p class="note"><a href="${token.dex}" target="_blank" rel="noopener noreferrer">${token.full} · ${source} ↗</a></p>` +
-      ot([["WALLET"], ["UTC"], ["NEXORA SCORE"]], body));
+      ot([["WALLET"], ["UTC"], [nxResearchPerformanceLabel(true)]], body));
     return;
   }
   const top = it("TOP TOKENS", `<p class="note" data-nx-top-empty>${nxResearchNoTokens()}</p>`, "half r");
   if (ut.view === "tokens") {
     const body = te.map(token => `<tr data-open="t:${token.id}" data-hl="${token.id}" data-nav tabindex="0">
       <td>${_(token.sym)}</td><td>${token.chain === "base" ? "Base" : "Robinhood Chain"}</td><td>${token.e.length}</td>
+      <td>${nxResearchPerformance(token)}</td>
       <td>${nxResearchRiskValue(token)}</td>
     </tr>`).join("");
-    const summary = `<p class="note">${nxResearchText("Risk reflects the evidence available at each review.", "O risco reflete os dados disponíveis em cada revisão.")}</p>`;
+    const summary = `<p class="note">${nxResearchText("Lower performance scores reflect weaker returns. Higher risk scores reflect more observed risk.", "Notas de desempenho mais baixas refletem retornos piores. Notas de risco mais altas indicam mais risco observado.")}</p>`;
     const table = body ? ot([["TOKEN"], [nxResearchText("NETWORK", "REDE")], [nxResearchText("BUYERS", "COMPRADORES")],
-      [nxResearchText("OBSERVED RISK", "RISCO OBSERVADO")]], body)
+      [nxResearchPerformanceLabel()], [nxResearchText("OBSERVED RISK", "RISCO OBSERVADO")]], body)
       : `<p class="note">${nxResearchText("No tokens on the map.", "Nenhum token no mapa.")}</p>`;
     sections.innerHTML = it(nxResearchText("HISTORICAL TOKEN MAP", "MAPA HISTÓRICO DE TOKENS"),
       summary + table, "half") + top;
     return;
   }
   const body = ee.map(wallet => `<tr data-open="w:${wallet.id}" data-hl="${wallet.id}" data-nav tabindex="0">
-    <td>${wallet.a}</td><td>${nxResearchWalletTag(wallet)}</td><td>${wallet.evidence.length}</td><td>${nxResearchScore()}</td>
+    <td>${wallet.a}</td><td>${nxResearchWalletTag(wallet)}</td><td>${wallet.evidence.length}</td><td>${nxResearchPerformance(wallet)}</td>
   </tr>`).join("");
   sections.innerHTML = it(nxResearchText("WALLETS UNDER OBSERVATION", "WALLETS EM OBSERVAÇÃO"),
-    ot([["WALLET"], [nxResearchText("NETWORK", "REDE")], [nxResearchText("BUYS", "COMPRAS")], ["NEXORA SCORE"]], body), "half") + top;
+    ot([["WALLET"], [nxResearchText("NETWORK", "REDE")], [nxResearchText("BUYS", "COMPRAS")], [nxResearchPerformanceLabel(true)]], body), "half") + top;
 }
 
 function nxResearchChips() {
@@ -195,13 +218,14 @@ function nxResearchContext(context, ct, lt, rt) {
   if (context.k === "wallet" && context.w) {
     const wallet = context.w;
     return ct(nxResearchState(), wallet.cat) + lt(wallet.a, 1) +
-      rt("NEXORA SCORE", nxResearchScore()) +
+      rt(nxResearchPerformanceLabel(true), nxResearchPerformance(wallet)) +
       rt(nxResearchText("VERIFIED BUYS", "COMPRAS VERIFICADAS"), wallet.evidence.length) +
       rt(nxResearchText("OBSERVED SALES", "VENDAS OBSERVADAS"), nxResearchSales(wallet));
   }
   if (context.k === "token" && context.t) {
     const token = context.t;
     return ct(nxResearchText("HISTORICAL", "HISTÓRICO"), token.chain.toUpperCase()) + lt(token.sym) +
+      rt(nxResearchPerformanceLabel(), nxResearchPerformance(token)) +
       rt(nxResearchRiskLabel(token), nxResearchRiskValue(token)) +
       rt(nxResearchText("BUYERS IN SAMPLE", "COMPRADORES NA AMOSTRA"), token.e.length);
   }
