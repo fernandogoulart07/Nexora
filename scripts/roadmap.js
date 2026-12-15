@@ -60,10 +60,13 @@ function nxrtNat() {
   return "";
 }
 // primeira carteira e primeiro token das listas (lidos da tabela; guardados para quando a lista não está na tela)
+// carteira com algo para mostrar: na retrospectiva há carteiras sem nenhuma compra nos tokens do mapa (ficha vazia)
+function nxrtBuys(id) { return nxrtT(() => { const w = ae[id]; return !w || !Array.isArray(w.evidence) || w.evidence.length > 0 }) !== false }
 function nxrtFirst(k) {
-  const r = document.querySelector(`#secs tr[data-open^="${k}:"]`);
+  const rs = [...document.querySelectorAll(`#secs tr[data-open^="${k}:"]`)];
+  const r = k === "w" ? rs.find(e => nxrtBuys(e.dataset.open.slice(2))) || rs[0] : rs[0];
   if (r && (ut.view === "wallets" || ut.view === "tokens")) { const id = r.dataset.open.slice(2); k === "w" ? NXRT.fw = id : NXRT.ft = id }
-  if (k === "w") return NXRT.fw || "w1";
+  if (k === "w") return NXRT.fw || nxrtT(() => { const w = ee.find(x => nxrtBuys(x.id)); return w && w.id }) || "w1";
   if (NXRT.ft) return NXRT.ft;
   const t = nxrtT(() => Object.values(se).sort((a, b) => b.s - a.s)[0]);
   return t ? t.id : "t1";
@@ -118,7 +121,8 @@ const NXRTA = {
   talk_btn: {ok: () => !!document.getElementById("mtopen"), sel: () => nxrtQ("#mtopen")},
   terminal_input: {nat: "term", ring: 1, run: () => Ht.show(), sel: () => nxrtQ("#mtin")},
   back_btn: {pill: 1},
-  status: {v: "page", sel: () => nxrtQ(".tbar .demo")},
+  // o rótulo de dados fixos e, na retrospectiva, o HISTÓRICO ao lado; nunca um "LIVE"
+  status: {v: "page", sel: () => [...nxrtQ(".tbar .demo"), ...nxrtQ(".tbar .live").filter(e => !/\bLIVE\b|AO VIVO/i.test(e.textContent))]},
   snapshot: {v: "page", sel: () => nxrtQ("#secs > .sec .sh .demo").slice(0, 1)},
   cab_chains: {v: "cab", ok: nxrtHas.cab, sel: () => nxrtQ("#nxcab .cb-chn")},
   net_label: {v: "wallets", sel: () => nxrtQ("#side .note")},

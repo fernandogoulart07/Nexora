@@ -313,6 +313,25 @@ UI = {
         "Clique numa esfera pra abrir os tokens dessa carteira. Os rankings abaixo são clicáveis. Carteiras EVM reais (Elysium) · métricas estimadas a partir de uma foto fixa dos dados.",
     "SIZE = NEXORA SCORE": "TAMANHO = NEXORA SCORE", "BLUE = ELITE (≥90) · SILVER = TOP 50": "AZUL = ELITE (≥90) · PRATA = TOP 50", "SPINNING ARCS = LAST SELECTED": "ARCOS GIRANDO = ÚLTIMA ESCOLHIDA", "GOLD LINE = HOLDING ≥ $20": "DOURADA = SEGURA ≥ $20", "DASHED = TRADED": "TRACEJADA = NEGOCIOU", "RINGED SPHERE = TOKEN": "ESFERA COM ARO = TOKEN", "GLOW = CONFIDENCE": "BRILHO = CONFIANÇA", "DOUBLE OUTLINE = LAST SELECTED": "CONTORNO DUPLO = ÚLTIMA ESCOLHIDA",
     "BLUE = BASE · GREEN = ROBINHOOD": "AZUL = BASE · VERDE = ROBINHOOD",
+    # retrospectiva (research_snapshot.js): os mesmos textos do nxResearchText, para a 1ª montagem da tela já sair em português
+    "UNDER OBSERVATION": "EM OBSERVAÇÃO", "PENDING REVIEW": "EM ANÁLISE",
+    "OBSERVED RISK": "RISCO OBSERVADO", "PARTIAL RISK": "RISCO PARCIAL",
+    "VERIFIED BUYS": "COMPRAS VERIFICADAS", "OBSERVED SALES": "VENDAS OBSERVADAS",
+    "BUYERS IN SAMPLE": "COMPRADORES NA AMOSTRA", "HISTORICAL TOKEN": "TOKEN HISTÓRICO",
+    "No token cleared the checks for a current signal.": "Nenhum token passou pelas verificações para virar sinal atual.", "These are verified historical buys by this wallet.": "Estas são compras históricas confirmadas desta wallet.",
+    "These wallets bought this token in the period studied.": "Estas wallets compraram este token no período analisado.", "Explore the Robinhood Chain and Base wallets and their historical trades.": "Explore as wallets da Robinhood Chain e da Base e seus trades históricos.",
+    "NETWORK": "REDE", "RISK SNAPSHOT": "RECORTE DO RISCO",
+    "VERIFIED BUYERS IN SAMPLE": "COMPRADORES VERIFICADOS NA AMOSTRA", "Higher scores mean more observed risk.": "Quanto maior a nota, maior o risco observado.",
+    "PERIOD STUDIED": "RECORTE HISTÓRICO", "MAPPED TOKENS": "TOKENS NO MAPA",
+    "SNAPSHOT": "RECORTE", "Buy": "Compra",
+    "Later sale": "Venda posterior", "OBSERVED TRADE VALUES": "VALORES DAS TRANSAÇÕES OBSERVADAS",
+    "VERIFIED HISTORICAL BUYS": "COMPRAS HISTÓRICAS VERIFICADAS", "Buy transaction": "Transação de compra",
+    "BUY SIZE": "VALOR DA COMPRA", "LATER MARKET MOVE": "ALTA POSTERIOR DO TOKEN",
+    "No purchases among tokens shown on the map.": "Nenhuma compra nos tokens exibidos no mapa.", "Risk reflects the evidence available at each review.": "O risco reflete os dados disponíveis em cada revisão.",
+    "BUYERS": "COMPRADORES", "No tokens on the map.": "Nenhum token no mapa.",
+    "HISTORICAL TOKEN MAP": "MAPA HISTÓRICO DE TOKENS", "WALLETS UNDER OBSERVATION": "WALLETS EM OBSERVAÇÃO",
+    "BUYS": "COMPRAS", "About the sample": "Sobre a amostra",
+    "HISTORICAL": "HISTÓRICO", "Research sample": "Amostra de pesquisa",
     "SIZE = VERIFIED BUYS": "TAMANHO = COMPRAS VERIFICADAS", "DASHED = VERIFIED BUY": "TRACEJADO = COMPRA VERIFICADA",
     "SIZE = HISTORICAL BUYERS": "TAMANHO = COMPRADORES HISTÓRICOS", "GOLD RING = TOKEN": "ARO DOURADO = TOKEN",
     "SMART WALLET RANK": "RANKING DE CARTEIRAS INTELIGENTES", "TOKENS INTELLIGENCE RANK": "RANKING DE INTELIGÊNCIA DE TOKENS",
@@ -408,6 +427,9 @@ UI = {
 }
 
 RE = [
+    # rótulo das bolhas da retrospectiva montado antes do pacote de português chegar ("Robinhood · 3 buys")
+    (r"^(Robinhood|Base) · 1 buy$", r"\1 · 1 compra"),
+    (r"^(Robinhood|Base) · (\d+) buys$", r"\1 · \2 compras"),
     (r"^(.+?) has a Nexora Score of ([\d.]+), status (\w+), best trade ([\d.]+)x\. It has no open position right now\.$",
      r"\1 tem Nexora Score \2, status \3, melhor operação de \4x. No momento não tem nenhuma posição aberta."),
     (r"^(\S+) risk is (\w+), with no liquidity reported \(launchpad tokens often don't report it\)\.$",
