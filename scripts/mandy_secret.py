@@ -155,8 +155,8 @@ def apply(html: str) -> str:
     once('"xwallet"===e.k?["How is the wallet score built?",', '"xwallet"===e.k?[' + json.dumps(CHIP_WHERE) + ',')
     once('"Why is "+te[te.length-1].sym+" last?","Token score weights"', '"Latest signal",' + json.dumps(CHIP_WHERE))
     once('"How is the score built?"', json.dumps(CHIP_WHERE), 2)
-    # 5) botões depois da fala de sigilo: abrir a melhor carteira e o mapa
-    opt('switch(n&&n.k){case"fomo":', 'switch(n&&n.k){case"method":{const w=[...ee].sort((a,b)=>b.s-a.s)[0];'
+    # 5) botões depois da fala de sigilo: abrir a melhor carteira (na retrospectiva, uma com compras para mostrar) e o mapa
+    opt('switch(n&&n.k){case"fomo":', 'switch(n&&n.k){case"method":{const w=[...ee].filter(x=>!Array.isArray(x.evidence)||x.evidence.length).sort((a,b)=>b.s-a.s)[0]||ee[0];'
         'w&&A.push({k:"w",id:w.id,l:"OPEN "+w.a+" ›"});A.push({k:"o",id:"",l:"BUBBLE MAP ›"});break}case"fomo":')
     # 6) IA: resposta sobre o método vira a fala fixa; show_methodology não leva mais à seção com os pesos
     once('if(S(!1),!Oe.on)return;!function(e){', 'if(S(!1),!Oe.on)return;nxSecAI(s);!function(e){')

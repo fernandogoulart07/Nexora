@@ -4,6 +4,9 @@
 GOOD = {'morning': 'Bom dia', 'afternoon': 'Boa tarde', 'evening': 'Boa noite'}
 
 SAY = {
+    # retrospectiva: "onde vejo a nota?" (research_snapshot.js)
+    "The NEXORA Score is in the last column of the wallet table and at the top of each wallet profile. In this historical sample it shows as pending review.":
+        "A NEXORA Score fica na última coluna da tabela de carteiras e no topo da ficha de cada carteira. Nesta amostra histórica ela aparece como em análise.",
     # página da Mandy no FOMO e como comprar (scripts/fomo.py)
     "My FOMO page is coming soon. That's where I'll post my token signals, so tap the button below to see it.": 'Minha página no FOMO chega em breve. É lá que eu vou postar meus sinais de tokens, então toque no botão abaixo para ver.',
     'I post my token signals on FOMO. Tap the button below to open my page and follow me there.': 'Eu posto meus sinais de tokens no FOMO. Toque no botão abaixo para abrir minha página e me seguir lá.',

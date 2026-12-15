@@ -220,7 +220,15 @@ function nxResearchAnswer(question) {
   const knownToken = exactAddress && te.find(token => token.full === exactAddress) ||
     ticker && te.find(token => token.sym.slice(1).toLowerCase() === ticker);
   let answer;
-  if (knownWallet) {
+  if (typeof nxSecQ === "function" && nxSecQ(text) === 2) {
+    // "onde vejo a nota?": a nota fica na última coluna da tabela e no topo da ficha (fala gravada, chave no SAY do pt.py)
+    answer = nxResearchText(
+      "The NEXORA Score is in the last column of the wallet table and at the top of each wallet profile. In this historical sample it shows as pending review.",
+      "A NEXORA Score fica na última coluna da tabela de carteiras e no topo da ficha de cada carteira. Nesta amostra histórica ela aparece como em análise."
+    );
+    m(answer);
+    if (ut.view === "wallets") setTimeout(() => { const sec = document.querySelector("#secs > .sec"); sec && sec.scrollIntoView({behavior: "smooth", block: "start"}) }, 450);
+  } else if (knownWallet) {
     answer = nxResearchText(
       `Wallet ${knownWallet.a} is under observation. There are ${knownWallet.evidence.length} verified buys in this sample.`,
       `A wallet ${knownWallet.a} está em observação. Há ${knownWallet.evidence.length} compras verificadas nesta amostra.`
