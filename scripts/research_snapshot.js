@@ -261,6 +261,9 @@ function nxResearchAnswer(question) {
   } else if (knownToken) {
     answer = nxResearchText(`${knownToken.sym} is in the historical sample.`, `${knownToken.sym} faz parte da amostra histórica.`);
     P("t", knownToken.id, true, answer);
+  } else if (nxMandyCoverageQuestion(text)) {
+    answer = NX_COVERAGE;
+    m(answer);
   } else if (/\b(tokens?|coin|buy|sell|signals?|sina(is|l)|trade|comprar|vender|alpha|liquidity|liquidez)\b/.test(text) || exactAddress) {
     answer = nxResearchNoTokens();
     m(answer);

@@ -12,17 +12,20 @@ SAY = {
     'I post my token signals on FOMO. Tap the button below to open my page and follow me there.': 'Eu posto meus sinais de tokens no FOMO. Toque no botão abaixo para abrir minha página e me seguir lá.',
     'Open a token and tap Trade. I copy the contract and open Altcoinist on Telegram, then you paste it there to buy. Always do your own research.': 'Abra um token e toque em Negociar. Eu copio o contrato e abro o Altcoinist no Telegram, aí é só colar lá para comprar. Sempre pesquise antes.',
     # banco 2 (scripts/mandy_chat.py)
-    "Under my answers there are buttons: tokens open on DexScreener and wallets on DeBank or the Elysium explorer, so you can check everything on-chain.": "Embaixo das minhas respostas tem botões: os tokens abrem no DexScreener e as carteiras no DeBank ou no explorador da Elysium, assim você confere tudo on-chain.",
+    "Open a profile with me. The links to check the source are here, next to the map controls.":
+        "Abre uma ficha comigo. Os links pra conferir na fonte ficam aqui, junto dos controles do mapa.",
     "Let me make it simple: each sphere is a smart wallet, and bigger means better. Tap one to see what it holds, or ask me about a token.": "Vou simplificar: cada esfera é uma carteira inteligente, e quanto maior, melhor. Toque numa para ver o que ela segura, ou me pergunte sobre um token.",
     "Try opening the token ranking, or ask me which wallet entered earliest. You can also paste any address and I'll score it.": "Experimente abrir o ranking de tokens, ou me pergunte qual carteira entrou mais cedo. Você também pode colar qualquer endereço que eu dou a nota.",
     # banco de respostas comuns (scripts/mandy_chat.py, BANK/EXACT)
     "I speak English and Portuguese. Tap the globe at the top of the page to switch.": "Eu falo inglês e português. Toque no globo no topo da página para trocar.",
-    "NEXORA follows the smartest wallets on the Elysium network and shows which tokens they are holding. Think of it as a map of where the smart money is.": "A NEXORA segue as carteiras mais espertas da rede Elysium e mostra quais tokens elas estão segurando. Pense num mapa de onde está o dinheiro inteligente.",
+    "The main map currently shows historical wallets from Robinhood Chain and Base. "
+    "The network selector in Cabals lets you explore other networks. Pick a network here. Robinhood, Base or Elysium.":
+        "O mapa principal mostra carteiras históricas da Robinhood Chain e da Base. "
+        "O seletor de redes no Cabals permite explorar outras redes. Aqui você escolhe a rede. Robinhood, Base ou Elysium.",
     "Yes, NEXORA is free to explore. Just ask me anything, or tap a sphere.": "Sim, a NEXORA é grátis para explorar. É só me perguntar qualquer coisa, ou tocar numa esfera.",
     "I was created by the NEXORA team to guide you through the network. My job is to make on-chain data easy to read.": "Eu fui criada pela equipe da NEXORA para te guiar pela rede. Meu trabalho é deixar os dados on-chain fáceis de entender.",
-    "NEXORA is already live in this preview, with real Elysium wallets. Live updates and new networks are coming next.": "A NEXORA já está no ar nesta prévia, com carteiras reais da Elysium. Atualização ao vivo e novas redes vêm a seguir.",
-    "For now I focus on Elysium. Robinhood Chain, Base and Ethereum come next, and Solana after that.": "Por enquanto o foco é a Elysium. Depois vêm a Robinhood Chain, a Base e a Ethereum, e mais pra frente a Solana.",
-    "Hyperliquid is a fast trading chain, and HYPE is its token. Elysium is a layer two built by Kinetiq on top of it, and you pay gas there in HYPE.": "A Hyperliquid é uma rede de negociação rápida, e o HYPE é o token dela. A Elysium é uma camada dois feita pela Kinetiq em cima dela, e lá o gás é pago em HYPE.",
+    "Hyperliquid is a fast trading chain, and HYPE is its token.":
+        "A Hyperliquid é uma rede de negociação rápida, e o HYPE é o token dela.",
     "PnL means profit and loss. Here it's an estimate, based on the price when each wallet bought and the price now.": "PnL quer dizer lucro e prejuízo. Aqui é uma estimativa, com base no preço quando cada carteira comprou e no preço de agora.",
     "The wallets and trades are real and public. The scores are estimates, so use them as a map, not as a promise.": "As carteiras e as operações são reais e públicas. Os scores são estimativas, então use como um mapa, não como uma promessa.",
     "Each sphere is a smart wallet, and its size is the score. Tap one and its token galaxy opens, showing what it holds.": "Cada esfera é uma carteira inteligente, e o tamanho dela é o score. Toque numa e abre a galáxia de tokens, mostrando o que ela segura.",
@@ -56,20 +59,14 @@ SAY = {
     "I asked a whale for trading advice. It just said: keep swimming.": "Pedi uma dica de investimento para uma baleia. Ela só disse: continue nadando.",
     "My favorite workout? Scrolling through on-chain data. Great for the brain, terrible for sleep.": "Meu exercício favorito? Ficar rolando dados on-chain. Ótimo para o cérebro, péssimo para o sono.",
     "I'm a virtual guide, made of code and a lot of on-chain data. Real enough to watch fifty wallets for you.": "Sou uma guia virtual, feita de código e de muitos dados on-chain. Real o bastante para vigiar cinquenta carteiras por você.",
-    "I live inside NEXORA, on the Elysium network. My home is the conviction graph you see on the screen.": "Eu moro dentro da NEXORA, na rede Elysium. Minha casa é o gráfico de convicção que você vê na tela.",
-    "Elysium is a layer two network from Kinetiq, linked to Hyperliquid, with gas paid in HYPE. That's where the fifty wallets I track live.": "A Elysium é uma rede de camada dois da Kinetiq, ligada à Hyperliquid, com gás pago em HYPE. É lá que vivem as cinquenta carteiras que eu acompanho.",
     "That's sweet, thank you. My heart belongs to the blockchain, but I'm really glad you're here.": "Que fofo, obrigada. Meu coração é da blockchain, mas eu fico muito feliz que você está aqui.",
     "I'm right here, listening. Ask me anything about the network.": "Estou bem aqui, ouvindo. Me pergunte qualquer coisa sobre a rede.",
     "I don't pick favorites, that would be financial advice. But I can show you the token the smart wallets are holding the most.": "Eu não escolho favoritos, isso seria conselho financeiro. Mas posso mostrar o token que as carteiras inteligentes mais seguram.",
     "I'd love to, but my radio sings better than me. Try the stations at the top of the page.": "Eu adoraria, mas o meu rádio canta melhor do que eu. Experimente as estações no topo da página.",
     "Glad you liked it. Want to see the strongest wallet next?": "Que bom que você gostou. Quer ver a carteira mais forte agora?",
     # saudações (nxGreet)
-    **{f"Good {t}. I'm Mandy. Want the strongest wallet on Elysium right now, or a quick read on a token?":
-       f"{p}. Eu sou a Mandy. Quer ver a carteira mais forte da Elysium agora, ou uma leitura rápida de um token?" for t, p in GOOD.items()},
     **{f"Good {t}, and welcome. Curious where the smart money is sitting today? Just ask.":
        f"{p}, e seja bem-vindo. Curioso pra saber onde o dinheiro esperto está hoje? É só perguntar." for t, p in GOOD.items()},
-    "Hey, welcome in. I'm watching fifty smart wallets on Elysium. Ask me who's leading, or paste any address.":
-        "Oi, seja bem-vindo. Estou de olho em cinquenta carteiras inteligentes na Elysium. Me pergunte quem está na frente, ou cole qualquer endereço.",
     "Hi there. Fresh snapshot loaded. Pick a wallet, ask about a token, or drop a contract address and I'll score it.":
         "Oi! Acabei de carregar dados novos. Escolha uma carteira, pergunte sobre um token, ou cole um contrato que eu dou a nota.",
     "Hi, I'm Mandy, your NEXORA guide. Ask me about any wallet, token or score, or tap a question below.":
@@ -78,8 +75,6 @@ SAY = {
         "Oi, eu sou a Mandy. Clique em mim para ser direcionado ao terminal.",
     "Hi, I'm Mandy. Ask me about wallets, tokens or scores, or paste a token CA or wallet address and I'll score it.":
         "Oi, eu sou a Mandy. Me pergunte sobre carteiras, tokens ou scores, ou cole o CA de um token ou o endereço de uma carteira que eu dou a nota.",
-    "Hey. Fifty wallets, hundreds of tokens, no noise. Where do you want to start?":
-        "Oi. Cinquenta carteiras, centenas de tokens, zero ruído. Por onde você quer começar?",
     "Good to see you. Should I show you the top wallet, or do we dig into a token together?":
         "Que bom te ver. Quer que eu mostre a melhor carteira, ou a gente investiga um token juntos?",
     "Hello. I just went through the network. Ask me what the best wallets are holding, or paste an address.":
@@ -165,12 +160,8 @@ SAY = {
         "Comece pelo perfil do token: liquidez e risco ficam ali, e a tabela de carteiras mostra quem está dentro. Depois confira o gráfico no DexScreener.",
     "Curious how a wallet trades? Open its profile and follow the DeBank or explorer link to see every transaction it made.":
         "Quer ver como uma carteira opera? Abra o perfil dela e siga o link do DeBank ou do explorador para ver cada transação que ela fez.",
-    "NEXORA reads public on-chain data from Elysium and turns it into a map. Wallets are the spheres, tokens are on the second tab, and each one opens a detailed profile.":
-        "A NEXORA lê dados públicos da blockchain da Elysium e transforma tudo num mapa. As carteiras são as esferas, os tokens ficam na segunda aba, e cada um abre um perfil detalhado.",
     "Right now the data is a snapshot of the network, not a live feed. The snapshot label sits at the top of the map.":
         "Por enquanto os dados são um retrato da rede, não uma leitura ao vivo. A etiqueta do retrato fica no topo do mapa.",
-    "Most new Elysium tokens are born on launchpads like Montra, Ascend and Eleos. Open the token tab to see the ones on the map.":
-        "A maioria dos tokens novos da Elysium nasce em launchpads como Montra, Ascend e Eleos. Abra a aba de tokens para ver os que estão no mapa.",
     "FDV is the fully diluted value: the token price times its total supply. The DexScreener button under my answers shows it live.":
         "FDV é o valor totalmente diluído: o preço do token vezes a quantidade total. O botão do DexScreener embaixo das minhas respostas mostra isso ao vivo.",
     "Liquidity is how much money sits in a token's pool. With little of it, a sale can move the price a lot. Each token profile shows its liquidity.":
