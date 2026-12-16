@@ -15,9 +15,9 @@ let busy=false;
 /* ── textos EN/PT (o i18n do site pula [data-noi18n]; aqui o idioma vem do NXI.lang) ── */
 const S=CFG.token.symbol,N=CFG.chain.name,Q=CFG.token.min;
 const TX={
- en:{k:"NEXORA · ACCESS",t:"CONNECT WALLET",s:["01 CONNECT","02 SIGN","03 VERIFY"],f:"FREE SIGNATURE · READ-ONLY BALANCE CHECK · NO TRANSACTION",
+ en:{k:"NEXORA · ACCESS",t:"CONNECT WALLET",s:["01 CONNECT","02 VERIFY"],f:"READ-ONLY BALANCE CHECK · NO TRANSACTION · NOTHING LEAVES YOUR WALLET",
   rq:`Hold at least <b>${Q} ${esc(S)}</b> on <b>${esc(N)}</b> to unlock NEXORA.`,det:"DETECTED IN THIS BROWSER",none:"NO BROWSER WALLET FOUND",app:"OPEN IN WALLET APP",inst:"INSTALLED",
-  w0:"Approve the connection in your wallet…",w1:"Sign the message to prove you own this wallet (free, no gas)…",w2:`Checking ${S} balance on ${N}…`,wc:"Loading WalletConnect…",
+  w0:"Approve the connection in your wallet…",w1:`Checking ${S} balance on ${N}…`,wc:"Loading WalletConnect…",
   cw:"WALLET",cn:"NETWORK",cb:"BALANCE",cs:"STATUS",ok:"ACCESS GRANTED",no:"INSUFFICIENT",enter:"ENTER NEXORA",out:"DISCONNECT",re:"CHECK AGAIN",chg:"CHANGE WALLET",retry:"TRY AGAIN",
   need:`You need at least <b>${Q} ${esc(S)}</b> on ${esc(N)} in this wallet. Add funds and check again.`,
   e1:"Request rejected in your wallet.",e2:"Your wallet already has a pending request — open it to continue.",e3:"Couldn't reach the wallet. Unlock it and try again.",
@@ -27,11 +27,10 @@ const TX={
   cn2:"CONNECT WALLET",later:"NOT NOW",
   low:"NOT ENOUGH BALANCE",lowt:(h,m)=>`This wallet has <b>${h} ${esc(S)}</b> on ${esc(N)}. Add <b>${m} ${esc(S)}</b> more to unlock NEXORA.`,
   okh:"ACCESS GRANTED",okt:(h)=>`Welcome to NEXORA. Your wallet holds <b>${h} ${esc(S)}</b> on ${esc(N)}: everything is unlocked.`,
-  ap:"OPEN IN YOUR WALLET",apt:"On a phone, NEXORA connects inside your wallet's own browser. Pick your wallet app:",
-  cp:"COPY SITE LINK",cpd:"Any other wallet: paste the link in its browser.",cpk:"LINK COPIED ✓",more:"OTHER WALLETS · WALLETCONNECT ›",title:"Connect wallet"},
- pt:{k:"NEXORA · ACESSO",t:"CONECTAR WALLET",s:["01 CONECTAR","02 ASSINAR","03 VERIFICAR"],f:"ASSINATURA GRÁTIS · SÓ LEITURA DO SALDO · NENHUMA TRANSAÇÃO",
+ title:"Connect wallet"},
+ pt:{k:"NEXORA · ACESSO",t:"CONECTAR WALLET",s:["01 CONECTAR","02 VERIFICAR"],f:"SÓ LEITURA DO SALDO · NENHUMA TRANSAÇÃO · NADA SAI DA SUA WALLET",
   rq:`Tenha pelo menos <b>${Q} ${esc(S)}</b> na <b>${esc(N)}</b> para liberar a NEXORA.`,det:"DETECTADAS NESTE NAVEGADOR",none:"NENHUMA WALLET NO NAVEGADOR",app:"ABRIR NO APP DA WALLET",inst:"INSTALADA",
-  w0:"Aprove a conexão na sua wallet…",w1:"Assine a mensagem para provar que a wallet é sua (grátis, sem gas)…",w2:`Conferindo o saldo de ${S} na ${N}…`,wc:"Carregando o WalletConnect…",
+  w0:"Aprove a conexão na sua wallet…",w1:`Conferindo o saldo de ${S} na ${N}…`,wc:"Carregando o WalletConnect…",
   cw:"WALLET",cn:"REDE",cb:"SALDO",cs:"STATUS",ok:"ACESSO LIBERADO",no:"INSUFICIENTE",enter:"ENTRAR NA NEXORA",out:"DESCONECTAR",re:"CONFERIR DE NOVO",chg:"TROCAR WALLET",retry:"TENTAR DE NOVO",
   need:`Você precisa de pelo menos <b>${Q} ${esc(S)}</b> na ${esc(N)} nesta wallet. Adicione saldo e confira de novo.`,
   e1:"Pedido recusado na wallet.",e2:"Sua wallet já tem um pedido aberto — abra a wallet para continuar.",e3:"Não deu para falar com a wallet. Desbloqueie e tente de novo.",
@@ -41,24 +40,13 @@ const TX={
   cn2:"CONECTAR WALLET",later:"AGORA NÃO",
   low:"SALDO INSUFICIENTE",lowt:(h,m)=>`Esta wallet tem <b>${h} ${esc(S)}</b> na ${esc(N)}. Faltam <b>${m} ${esc(S)}</b> para liberar a NEXORA.`,
   okh:"ACESSO LIBERADO",okt:(h)=>`Bem-vindo à NEXORA. Sua wallet tem <b>${h} ${esc(S)}</b> na ${esc(N)}: tudo liberado.`,
-  ap:"ABRA NA SUA WALLET",apt:"No celular, a NEXORA conecta dentro do navegador da sua wallet. Escolha o app:",
-  cp:"COPIAR LINK DO SITE",cpd:"Outra wallet: cole o link no navegador dela.",cpk:"LINK COPIADO ✓",more:"OUTRAS WALLETS · WALLETCONNECT ›",title:"Conectar wallet"}};
+ title:"Conectar wallet"}};
 const T=()=>TX[(window.NXI&&NXI.lang)==="pt"?"pt":"en"];
 
 /* ── descoberta de wallets EVM (EIP-6963 + window.ethereum) ── */
 addEventListener("eip6963:announceProvider",e=>{const d=e.detail,k=d&&d.info&&(d.info.rdns||d.info.uuid);if(k&&d.provider&&!wallets.has(k)){wallets.delete("legacy");wallets.set(k,d);if(!M.hidden&&st.view==="list")render()}});
 dispatchEvent(new Event("eip6963:requestProvider"));
 function legacy(){const e=window.ethereum;if(!e||wallets.size)return;wallets.set("legacy",{info:{name:e.isRabby?"Rabby":e.isCoinbaseWallet?"Coinbase Wallet":e.isMetaMask?"MetaMask":"Browser Wallet",icon:""},provider:e})}
-
-/* ── celular sem wallet no navegador: abrir o site dentro do app da wallet (funciona sempre) ── */
-const MOB=/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Mac/.test(navigator.platform||""));
-const inWallet=()=>!!(window.ethereum||wallets.size);
-function appLinks(){const u=location.href.split("#")[0],e=encodeURIComponent(u),h=location.host+location.pathname;return[
-  ["OKX Wallet","https://web3.okx.com/download?deeplink="+encodeURIComponent("okx://wallet/dapp/url?dappUrl="+e)],
-  ["MetaMask","https://metamask.app.link/dapp/"+h],
-  ["Coinbase Wallet","https://go.cb-w.com/dapp?cb_url="+e],
-  ["Trust Wallet","https://link.trustwallet.com/open_url?coin_id=60&url="+e],
-  ["Phantom","https://phantom.app/ul/browse/"+e+"?ref="+encodeURIComponent(location.origin)]]}
 
 /* ── tela ── */
 const ico={lock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="5" y="10.5" width="14" height="10" rx="1.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15.5" r="1.3" fill="currentColor"/></svg>',ok:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><path d="M7.5 12.5l3 3 6-6.5" stroke-linecap="round" stroke-linejoin="round"/></svg>',wc:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M5 9.5c3.9-3.6 10.1-3.6 14 0M7.6 12.2c2.4-2.2 6.4-2.2 8.8 0M10.3 14.9c1-.9 2.4-.9 3.4 0" stroke-linecap="round"/></svg>',lk:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M14 4h6v6M20 4l-9 9M18 14v5H5V6h5" stroke-linecap="round" stroke-linejoin="round"/></svg>',wl:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M16 12.5h2M3 9h15V6"/></svg>'};
@@ -69,13 +57,11 @@ function card(t){return `<div class="cd"><div><span>${t.cw}</span><b>${esc(short
 function render(){
   const t=T(),v=st.view;
   M.dataset.v=v==="res"?(st.ok?"ok":"low"):v;
-  $("#nxw-k").textContent=t.k;$("#nxw-t").textContent=v==="lock"?t.lk:v==="apps"?t.ap:v==="res"?(st.ok?t.okh:t.low):t.t;$("#nxw-f").textContent=t.f;$("#nxw-rq").innerHTML=t.rq;
+  $("#nxw-k").textContent=t.k;$("#nxw-t").textContent=v==="lock"?t.lk:v==="res"?(st.ok?t.okh:t.low):t.t;$("#nxw-f").textContent=t.f;$("#nxw-rq").innerHTML=t.rq;
   steps.forEach((li,i)=>li.textContent=t.s[i]);M.querySelector(".x").setAttribute("aria-label",t.close);
   if(v==="lock"){setStep(0,0);
     if(st.addr&&st.bal!=null&&!st.ok){M.dataset.v="low";$("#nxw-t").textContent=t.low;B.innerHTML=lowH(t);return}
     B.innerHTML=`<div class="hero"><div class="lki">${ico.lock}</div><p class="big">${t.lkt}</p><p class="sm">${t.lkd}</p></div><div class="ac"><button class="bt pr" type="button" data-go>${t.cn2}</button><button class="bt" type="button" data-x>${t.later}</button></div>`;return}
-  if(v==="apps"){setStep(0,0);
-    B.innerHTML=`<p class="sm">${t.apt}</p><div class="ls">${appLinks().map(([n,u])=>`<a class="w" href="${esc(u)}" rel="noopener"><span class="ic">${ico.lk}</span>${esc(n)}<em>APP</em></a>`).join("")}</div><div class="ac"><button class="bt" type="button" data-cp>${t.cp}</button></div><p class="sm c">${t.cpd}</p>${CFG.ak?`<div class="ac"><button class="bt" type="button" data-ak>${t.more}</button></div>`:""}`;return}
   if(v==="list"){
     legacy();setStep(0,0);
     const here=encodeURIComponent(location.href),host=location.host+location.pathname;
@@ -85,14 +71,14 @@ function render(){
     if(!wallets.size)h+=`<div class="gp">${t.app}</div><a class="w" href="https://metamask.app.link/dapp/${esc(host)}" target="_blank" rel="noopener"><span class="ic">${ico.lk}</span>MetaMask<em>APP</em></a><a class="w" href="https://go.cb-w.com/dapp?cb_url=${here}" target="_blank" rel="noopener"><span class="ic">${ico.lk}</span>Coinbase Wallet<em>APP</em></a><a class="w" href="https://link.trustwallet.com/open_url?coin_id=8453&url=${here}" target="_blank" rel="noopener"><span class="ic">${ico.lk}</span>Trust Wallet<em>APP</em></a>`;
     B.innerHTML=h+"</div>";
   }else if(v[0]==="w"){const n=+v[1];setStep(n,n);B.innerHTML=`<div class="bz"><div class="sp"></div>${esc(t["w"+(v.length>2?"c":n)])}</div>`}
-  else if(v==="res"){if(st.ok){setStep(3,3);B.innerHTML=`<div class="hero"><div class="lki ok">${ico.ok}</div><p class="big">${t.okt(units(st.bal))}</p></div>`+card(t)+`<div class="ac"><button class="bt pr" type="button" data-x>${t.enter}</button><button class="bt" type="button" data-out>${t.out}</button></div>`}
-    else{setStep(2,2);B.innerHTML=lowH(t)}}
+  else if(v==="res"){if(st.ok){setStep(2,2);B.innerHTML=`<div class="hero"><div class="lki ok">${ico.ok}</div><p class="big">${t.okt(units(st.bal))}</p></div>`+card(t)+`<div class="ac"><button class="bt pr" type="button" data-x>${t.enter}</button><button class="bt" type="button" data-out>${t.out}</button></div>`}
+    else{setStep(1,1);B.innerHTML=lowH(t)}}
   else if(v==="err"){setStep(0,0);B.innerHTML=`<p class="ms no">${esc(t[st.err]||t.e3)}</p><div class="ac"><button class="bt pr" type="button" data-back>${t.retry}</button></div>`}
 }
 const go=v=>{st.view=v;render()};
 function show(v){M.hidden=false;go(v);setTimeout(()=>M.querySelector(".pn button,.pn a")?.focus(),30)}
 function open(){if(!M.hidden||busy)return;if(st.addr&&st.bal!=null)return show("res");connectStart()}
-function connectStart(){if(MOB&&!inWallet())return show("apps");if(CFG.ak){M.hidden=true;return openAK()}show("list")}
+function connectStart(){st.want=1;if(CFG.ak){M.hidden=true;return openAK()}show("list")}
 function lock(){if(busy)return;if(!M.hidden&&st.view==="lock")return;show("lock")}
 function close(){M.hidden=true;BTN.focus({preventScroll:true})}
 new MutationObserver(()=>{syncBtn();if(!M.hidden)render()}).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]});
@@ -103,7 +89,7 @@ function loadAK(){
   if(akP)return akP;
   akP=import(new URL(CFG.ak,location.href).href).then(()=>{ak=window.nxAKInit({projectId:CFG.wcProjectId});
     ak.subscribeAccount(a=>{const ad=a&&a.isConnected&&a.address?String(a.address).toLowerCase():null;
-      if(ad&&ad!==st.addr&&!busy)viaAK(ad);else if(!ad&&st.viaAK&&st.addr)out(true)});
+      if(ad&&ad!==st.addr&&!busy&&st.want)viaAK(ad);else if(!ad&&st.viaAK&&st.addr)out(true)});
     return ak}).catch(e=>{akP=null;throw e});
   return akP;
 }
@@ -111,7 +97,7 @@ async function akProv(){for(let i=0;i<30;i++){const p=ak&&ak.getWalletProvider()
 async function viaAK(){try{const p=await akProv();try{await ak.close()}catch(_){}st.viaAK=1;M.hidden=false;connect(p)}catch(e){show("list")}}
 function openAK(){
   const t=T();LBL.textContent=t.load;BTN.classList.add("ld");
-  loadAK().then(k=>{if(k.getIsConnectedState&&k.getIsConnectedState()&&!st.addr)return viaAK();return k.open()})
+  st.want=1;loadAK().then(k=>{if(k.getIsConnectedState&&k.getIsConnectedState()&&!st.addr)return viaAK();return k.open()})
     .catch(()=>show("list")).finally(()=>{BTN.classList.remove("ld");syncBtn()});
 }
 
@@ -130,7 +116,6 @@ async function balance(addr,p){
 }
 
 /* ── fluxo: conectar → assinar (prova de posse) → verificar saldo ── */
-const hexMsg=s=>"0x"+[...new TextEncoder().encode(s)].map(b=>b.toString(16).padStart(2,"0")).join("");
 function why(e){const c=e?.code??e?.data?.originalError?.code;if(c===4001||/reject|denied|cancel/i.test(e?.message||""))return"e1";if(c===-32002)return"e2";return"e3"}
 function fail(e){st.err=why(e);go("err")}
 async function connect(p){
@@ -140,11 +125,8 @@ async function connect(p){
     const [a]=await p.request({method:"eth_requestAccounts"});if(!a)throw Error("no account");
     st.addr=a.toLowerCase();
     go("w1");
-    const msg=`NEXORA · Access verification\n\nWallet: ${a}\nRequirement: hold ≥ ${Q} ${S} on ${N}\nNonce: ${crypto.getRandomValues(new Uint32Array(2)).join("")}\nIssued: ${new Date().toISOString()}\n\nThis signature is free and sends no transaction.`;
-    const sig=await p.request({method:"personal_sign",params:[hexMsg(msg),a]});
-    go("w2");
     st.bal=await balance(st.addr,p);st.ok=st.bal>=MIN;
-    try{localStorage.setItem(LS,JSON.stringify({a:st.addr,m:msg,s:sig,t:Date.now(),b:st.bal.toString()}))}catch(_){}
+    try{localStorage.setItem(LS,JSON.stringify({a:st.addr,t:Date.now(),b:st.bal.toString()}))}catch(_){}
     watch(p);syncBtn();go("res");
   }catch(e){if(st.bal==null)st.addr=null;syncBtn();fail(e)}
   finally{busy=false}
@@ -160,15 +142,13 @@ function out(silent){
 
 /* ── eventos ── */
 BTN.addEventListener("click",open);
-M.addEventListener("click",e=>{const t=e.target.closest("[data-x],[data-w],[data-wc],[data-out],[data-re],[data-back],[data-go],[data-cp],[data-ak]");if(!t)return;
+M.addEventListener("click",e=>{const t=e.target.closest("[data-x],[data-w],[data-wc],[data-out],[data-re],[data-back],[data-go]");if(!t)return;
   if(t.hasAttribute("data-go"))return connectStart();
-  if(t.hasAttribute("data-ak")){M.hidden=true;return openAK()}
-  if(t.hasAttribute("data-cp")){const u=location.href.split("#")[0],k=T().cpk,d=()=>{t.textContent=k};f=()=>{if(M.querySelector(".cpu"))return;const i=document.createElement("input");i.value=u;i.readOnly=true;i.className="cpu";t.parentNode.after(i);i.select()};try{navigator.clipboard.writeText(u).then(d,f)}catch(_){f()}return}
   if(t.hasAttribute("data-x"))close();
   else if(t.dataset.w)connect(wallets.get(t.dataset.w).provider);
   else if(t.hasAttribute("data-out"))out();
   else if(t.hasAttribute("data-back"))connectStart();
-  else if(t.hasAttribute("data-re")){go("w2");balance(st.addr,st.prov).then(b=>{st.bal=b;st.ok=b>=MIN;syncBtn();go("res")}).catch(fail)}
+  else if(t.hasAttribute("data-re")){go("w1");balance(st.addr,st.prov).then(b=>{st.bal=b;st.ok=b>=MIN;syncBtn();go("res")}).catch(fail)}
 });
 M.addEventListener("keydown",e=>{if(e.key==="Escape"){e.stopPropagation();close()}else if(e.key==="Tab"){const f=[...M.querySelectorAll("button,a")];if(!f.length)return;const i=f.indexOf(document.activeElement);if(e.shiftKey&&i<=0){e.preventDefault();f.at(-1).focus()}else if(!e.shiftKey&&i===f.length-1){e.preventDefault();f[0].focus()}}});
 
@@ -186,6 +166,7 @@ for(const ev of["pointerdown","click","keydown"])addEventListener(ev,guard,true)
 try{const s=JSON.parse(localStorage.getItem(LS)||"null");if(s&&s.a&&Date.now()-s.t<CFG.sessionHours*36e5){st.addr=s.a;st.bal=BigInt(s.b||0);st.ok=st.bal>=MIN;balance(st.addr).then(b=>{st.bal=b;st.ok=b>=MIN;if(!st.ok)try{localStorage.removeItem(LS)}catch(_){}syncBtn()}).catch(()=>{})}else localStorage.removeItem(LS)}catch(_){}
 /* ── celular: o botão vai para a linha do X (embaixo do logo), à direita, rolando com a página; no topo ele cobria o texto ── */
 {const mq=matchMedia("(max-width:520px)"),top=BTN.parentNode,place=()=>{const row=document.querySelector("#nxtok");if(mq.matches&&row){if(BTN.parentNode!==row)row.appendChild(BTN);BTN.classList.add("row")}else{if(BTN.parentNode!==top)top.appendChild(BTN);BTN.classList.remove("row")}};place();mq.addEventListener?mq.addEventListener("change",place):mq.addListener(place)}
+if(CFG.ak&&CFG.gate&&!st.ok){const pre=()=>loadAK().catch(()=>{});addEventListener("load",()=>setTimeout(()=>("requestIdleCallback"in window?requestIdleCallback(pre,{timeout:4000}):pre()),2500),{once:true})}
 syncBtn();
 window.nxwDbg=()=>({ak:!!ak,viaAK:st.viaAK,addr:st.addr,bal:st.bal==null?null:units(st.bal),ok:st.ok,view:st.view,wallets:[...wallets.keys()],cfg:CFG});
 }

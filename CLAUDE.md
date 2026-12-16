@@ -933,8 +933,23 @@ Virtuals Protocol, "aonde tem todas as wallets EVM".
   - Conectou no AppKit → a janela fecha e a assinatura e o saldo seguem no modal da NEXORA. Desconectar desconecta o AppKit.
   - Sem o pacote (ou se ele não carregar), fica a lista própria: wallets do navegador (EIP-6963) e links para os apps.
   - Na Reown (cloud.reown.com → projeto → Domain): o endereço do site precisa estar na lista de domínios permitidos.
-- Fluxo: conectar → assinar mensagem (grátis, prova de posse) → saldo do token pelo RPC público da rede (se falhar, pela
-  wallet, pedindo a troca de rede). Interpretação: a pessoa precisa **ter** ≥ 1 USDC, não pagar.
+- Fluxo: conectar → saldo do token pelo RPC público da rede (se falhar, pela wallet, pedindo a troca de rede). **Sem
+  assinatura desde 16/12/2026** (no celular era um 2º redirecionamento para o app; o dono pediu rápido e prático). Interpretação: a pessoa precisa **ter** ≥ 1 USDC, não pagar.
+- **Tela de aviso (16/12/2026, pedido do dono):** sem acesso, clicar em qualquer parte do site (menu, Mandy, terminal, tabelas,
+  tecla T) abre a tela **NEXORA BLOQUEADA** ("Para liberar a NEXORA você precisa ter pelo menos 1 USDC na rede Base"), com
+  CONECTAR WALLET / AGORA NÃO; não abre mais a janela de wallets direto. Wallet conectada sem saldo: **SALDO INSUFICIENTE**
+  (quanto tem e quanto falta). Depois da verificação: tela grande **ACESSO LIBERADO** ou **SALDO INSUFICIENTE**. Topo, intro e
+  o modal ficam livres.
+- **Uma janela só, no computador e no celular (16/12/2026, o dono: "não quero a opção de entrar na wallet; quero abrir direto
+  um negócio com várias wallets, clicar, ser redirecionado e conectar, como todos os sites fazem"):** CONECTAR WALLET abre
+  sempre o AppKit (a tela "ABRA NA SUA WALLET" com links para o navegador do app foi tirada). Carteiras em destaque no topo:
+  MetaMask, OKX, Trust, Coinbase/Base e Rainbow (`featuredWalletIds` no `entry.js`). O AppKit é pré-carregado ~2,5 s depois
+  da página abrir (só para quem ainda não tem acesso), então o clique abre a janela na hora; a reconexão silenciosa dele só
+  dispara a verificação depois de um clique da pessoa (`st.want`).
+  - No celular a ida para o app da wallet depende do WalletConnect, que só aceita os domínios cadastrados no projeto da
+    Reown (cloud.reown.com → Domain): cadastrar **todos** os endereços do site (nexorapons.app, www, e o .vercel.app).
+- Fluxo: conectar → saldo do token pelo RPC público da rede (se falhar, pela wallet, pedindo a troca de rede). **Sem
+  assinatura desde 16/12/2026** (no celular era um 2º redirecionamento para o app; o dono pediu rápido e prático). Interpretação: a pessoa precisa **ter** ≥ 1 USDC, não pagar.
 - **Tela de aviso (16/12/2026, pedido do dono):** sem acesso, clicar em qualquer parte do site (menu, Mandy, terminal, tabelas,
   tecla T) abre a tela **NEXORA BLOQUEADA** ("Para liberar a NEXORA você precisa ter pelo menos 1 USDC na rede Base"), com
   CONECTAR WALLET / AGORA NÃO; não abre mais a janela de wallets direto. Wallet conectada sem saldo: **SALDO INSUFICIENTE**
@@ -943,8 +958,8 @@ Virtuals Protocol, "aonde tem todas as wallets EVM".
 - **Celular (16/12/2026, o dono: "dentro da OKX consigo abrir, mas no navegador do telefone não entro em nenhuma carteira"):**
   sem wallet no navegador, CONECTAR abre **ABRA NA SUA WALLET**: links que abrem o site dentro do navegador do app
   (OKX pelo link universal oficial, MetaMask, Coinbase, Trust, Phantom), COPIAR LINK DO SITE e, por último, OUTRAS WALLETS
-  (AppKit/WalletConnect). Dentro do app da wallet a conexão é direta (wallet injetada). Verificação guardada 24 h no navegador (`nxw.v1`, com mensagem e assinatura) e saldo conferido de novo ao voltar.
-- **A trava é só no navegador.** Com servidor: conferir a assinatura e o saldo na API antes de entregar dados.
+  (AppKit/WalletConnect). Dentro do app da wallet a conexão é direta (wallet injetada). Verificação guardada 24 h no navegador (`nxw.v1`) e saldo conferido de novo ao voltar.
+- **A trava é só no navegador.** Com servidor: pedir uma assinatura (SIWE) e conferir o saldo na API antes de entregar dados.
 - **Trocar para o token na Robinhood:** só o `CFG` em `scripts/wallet_gate.py` (chain id 4663, RPC, explorador, contrato,
   decimais, mínimo) e rodar o build.
 - Textos EN/PT no próprio JS (`[data-noi18n]`, idioma de `NXI.lang`, re-desenha ao trocar). `nxwDbg()` para testes.

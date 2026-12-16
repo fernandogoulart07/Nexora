@@ -51,7 +51,7 @@ CSS = """/* ── NEXORA · Wallet gate ─────────────
 #nxw h2{margin:6px 0 0;font:500 26px/1.05 var(--f1);letter-spacing:.08em}
 #nxw .x{width:36px;height:36px;flex:none;border:1px solid var(--line);background:transparent;color:var(--dim);font-size:20px;line-height:1;cursor:pointer}
 #nxw .x:hover,#nxw .x:focus-visible{color:#fff;border-color:#fff;outline:0}
-#nxw .st{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin:16px 0 14px;padding:0;list-style:none;font:400 11px/1 var(--f2);letter-spacing:.12em;color:var(--dim)}
+#nxw .st{display:grid;grid-template-columns:repeat(2,1fr);gap:4px;margin:16px 0 14px;padding:0;list-style:none;font:400 11px/1 var(--f2);letter-spacing:.12em;color:var(--dim)}
 #nxw .st li{padding:8px 0 0;border-top:2px solid var(--line2);transition:color .3s,border-color .3s}
 #nxw .st li.a{color:#fff;border-color:var(--cob2)}
 #nxw .st li.d{color:var(--acid);border-color:var(--acid)}
@@ -79,7 +79,7 @@ CSS = """/* ── NEXORA · Wallet gate ─────────────
 #nxw .bt:hover,#nxw .bt:focus-visible{border-color:#fff;outline:0}
 #nxw .ft{margin-top:14px;padding-top:12px;border-top:1px solid var(--line2);font:400 10px/1.5 var(--f2);letter-spacing:.12em;color:var(--dim);text-align:center}
 #nxw[data-v=lock] .pn,#nxw[data-v=ok] .pn,#nxw[data-v=low] .pn{width:min(520px,100%);padding:28px 28px 18px}
-#nxw[data-v=lock] .st,#nxw[data-v=lock] .rq,#nxw[data-v=apps] .st,#nxw[data-v=apps] .rq,#nxw[data-v=ok] .rq,#nxw[data-v=low] .rq{display:none}
+#nxw[data-v=lock] .st,#nxw[data-v=lock] .rq,#nxw[data-v=ok] .rq,#nxw[data-v=low] .rq{display:none}
 #nxw[data-v=lock] h2,#nxw[data-v=ok] h2,#nxw[data-v=low] h2{font-size:clamp(30px,6vw,40px);letter-spacing:.06em}
 #nxw[data-v=ok] h2{color:var(--acid);text-shadow:0 0 24px rgba(180,255,58,.35)}
 #nxw[data-v=low] h2{color:#ff7088}
@@ -101,7 +101,7 @@ CSS = """/* ── NEXORA · Wallet gate ─────────────
 #nxwb.row svg{width:14px;height:14px}
 @media (prefers-reduced-motion:reduce){#nxwb.need,#nxw .bd,#nxw .pn,#nxw .sp{animation:none}}"""
 
-MODAL = """<div id="nxw" hidden role="dialog" aria-modal="true" aria-labelledby="nxw-t" data-noi18n><div class="bd" data-x></div><div class="pn"><div class="hd"><div><small id="nxw-k"></small><h2 id="nxw-t"></h2></div><button class="x" type="button" data-x>×</button></div><ol class="st"><li></li><li></li><li></li></ol><p class="rq" id="nxw-rq"></p><div id="nxw-b"></div><div class="ft" id="nxw-f"></div></div></div>"""
+MODAL = """<div id="nxw" hidden role="dialog" aria-modal="true" aria-labelledby="nxw-t" data-noi18n><div class="bd" data-x></div><div class="pn"><div class="hd"><div><small id="nxw-k"></small><h2 id="nxw-t"></h2></div><button class="x" type="button" data-x>×</button></div><ol class="st"><li></li><li></li></ol><p class="rq" id="nxw-rq"></p><div id="nxw-b"></div><div class="ft" id="nxw-f"></div></div></div>"""
 
 BTN = (' <button class="tbtn need" id="nxwb" type="button" aria-haspopup="dialog" aria-pressed="false" data-noi18n>'
        '<span class="dot"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="6" '
