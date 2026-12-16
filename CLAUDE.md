@@ -961,8 +961,8 @@ Pedido do dono: "a direita mais no canto preciso que o usuário conecte a wallet
 ### Tela inicial BETA 1.0 (16/12/2026)
 Pedido do dono: "na primeira página a logo NEXORA, tira tudo que está escrito embaixo, coloca bem grande BETA 1.0; assim que a
 pessoa clicar, o menu se inicia normalmente". A logo já aparece na abertura; saíram "CLICK TO INITIALIZE", "NEXORA //
-CINEMATIC BUILD 0.5" e "AI WALLET INTELLIGENCE"; no lugar, BETA 1.0 grande, pulsando. Clique em qualquer parte entra no site
-em ~1,8 s (antes 5,6 s), com os mesmos sons e luz. Código: `scripts/intro_beta.py`; chave `intro_beta`.
+CINEMATIC BUILD 0.5" e "AI WALLET INTELLIGENCE"; no lugar, BETA 1.0 grande, pulsando. Ao clicar, roda a intro completa de antes
+(~5,6 s: as letras se formam de novo, partículas, linha de luz, sons) e o site entra (cortar em 1,8 s deixou a intro "incompleta"). Código: `scripts/intro_beta.py`; chave `intro_beta`.
 Embaixo do BETA 1.0, **"CLICK TO START"** (PT: CLIQUE PARA INICIAR) piscando devagar; se a pessoa não clicar, o site
 **abre sozinho** em 7 s. O mouse e o anel do 1º teste saíram (o dono: "ficou horrível").
 **O site abre sempre em inglês** (16/12/2026, o dono: "o padrão é em inglês"); português só quando a pessoa escolhe no globo
