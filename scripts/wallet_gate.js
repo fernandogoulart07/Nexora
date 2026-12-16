@@ -1,0 +1,143 @@
+/* NEXORA · conexão de wallet e acesso por saldo (Fase W). Fonte legível; o wallet_gate.py injeta no index.html.
+   Prefixo nxw/NXW. CFG vem do wallet_gate.py (troca de token/rede: só lá). nxwDbg() mostra o estado para testes. */
+{
+const CFG=__NXW_CFG__;
+const LS="nxw.v1",HEX="0x"+CFG.chain.id.toString(16),$=s=>document.querySelector(s);
+const M=$("#nxw"),B=$("#nxw-b"),BTN=$("#nxwb"),LBL=BTN.querySelector(".tx"),steps=M.querySelectorAll(".st li");
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+const short=a=>a.slice(0,6)+"…"+a.slice(-4);
+const units=b=>{const d=10n**BigInt(CFG.token.decimals),w=b/d,f=(b%d).toString().padStart(CFG.token.decimals,"0").slice(0,2);return Number(w).toLocaleString("en-US")+"."+f};
+const MIN=BigInt(Math.round(CFG.token.min*10**CFG.token.decimals));
+const st={addr:null,bal:null,ok:false,prov:null,wc:null,view:"list",err:""};
+const wallets=new Map();
+let busy=false;
+
+/* ── textos EN/PT (o i18n do site pula [data-noi18n]; aqui o idioma vem do NXI.lang) ── */
+const S=CFG.token.symbol,N=CFG.chain.name,Q=CFG.token.min;
+const TX={
+ en:{k:"NEXORA · ACCESS",t:"CONNECT WALLET",s:["01 CONNECT","02 SIGN","03 VERIFY"],f:"FREE SIGNATURE · READ-ONLY BALANCE CHECK · NO TRANSACTION",
+  rq:`Hold at least <b>${Q} ${esc(S)}</b> on <b>${esc(N)}</b> to unlock NEXORA.`,det:"DETECTED IN THIS BROWSER",none:"NO BROWSER WALLET FOUND",app:"OPEN IN WALLET APP",inst:"INSTALLED",
+  w0:"Approve the connection in your wallet…",w1:"Sign the message to prove you own this wallet (free, no gas)…",w2:`Checking ${S} balance on ${N}…`,wc:"Loading WalletConnect…",
+  cw:"WALLET",cn:"NETWORK",cb:"BALANCE",cs:"STATUS",ok:"ACCESS GRANTED",no:"INSUFFICIENT",enter:"ENTER NEXORA",out:"DISCONNECT",re:"CHECK AGAIN",chg:"CHANGE WALLET",retry:"TRY AGAIN",
+  need:`You need at least <b>${Q} ${esc(S)}</b> on ${esc(N)} in this wallet. Add funds and check again.`,
+  e1:"Request rejected in your wallet.",e2:"Your wallet already has a pending request — open it to continue.",e3:"Couldn't reach the wallet. Unlock it and try again.",
+  btn:"CONNECT WALLET",close:"Close",title:"Connect wallet"},
+ pt:{k:"NEXORA · ACESSO",t:"CONECTAR WALLET",s:["01 CONECTAR","02 ASSINAR","03 VERIFICAR"],f:"ASSINATURA GRÁTIS · SÓ LEITURA DO SALDO · NENHUMA TRANSAÇÃO",
+  rq:`Tenha pelo menos <b>${Q} ${esc(S)}</b> na <b>${esc(N)}</b> para liberar a NEXORA.`,det:"DETECTADAS NESTE NAVEGADOR",none:"NENHUMA WALLET NO NAVEGADOR",app:"ABRIR NO APP DA WALLET",inst:"INSTALADA",
+  w0:"Aprove a conexão na sua wallet…",w1:"Assine a mensagem para provar que a wallet é sua (grátis, sem gas)…",w2:`Conferindo o saldo de ${S} na ${N}…`,wc:"Carregando o WalletConnect…",
+  cw:"WALLET",cn:"REDE",cb:"SALDO",cs:"STATUS",ok:"ACESSO LIBERADO",no:"INSUFICIENTE",enter:"ENTRAR NA NEXORA",out:"DESCONECTAR",re:"CONFERIR DE NOVO",chg:"TROCAR WALLET",retry:"TENTAR DE NOVO",
+  need:`Você precisa de pelo menos <b>${Q} ${esc(S)}</b> na ${esc(N)} nesta wallet. Adicione saldo e confira de novo.`,
+  e1:"Pedido recusado na wallet.",e2:"Sua wallet já tem um pedido aberto — abra a wallet para continuar.",e3:"Não deu para falar com a wallet. Desbloqueie e tente de novo.",
+  btn:"CONECTAR WALLET",close:"Fechar",title:"Conectar wallet"}};
+const T=()=>TX[(window.NXI&&NXI.lang)==="pt"?"pt":"en"];
+
+/* ── descoberta de wallets EVM (EIP-6963 + window.ethereum) ── */
+addEventListener("eip6963:announceProvider",e=>{const d=e.detail,k=d&&d.info&&(d.info.rdns||d.info.uuid);if(k&&d.provider&&!wallets.has(k)){wallets.delete("legacy");wallets.set(k,d);if(!M.hidden&&st.view==="list")render()}});
+dispatchEvent(new Event("eip6963:requestProvider"));
+function legacy(){const e=window.ethereum;if(!e||wallets.size)return;wallets.set("legacy",{info:{name:e.isRabby?"Rabby":e.isCoinbaseWallet?"Coinbase Wallet":e.isMetaMask?"MetaMask":"Browser Wallet",icon:""},provider:e})}
+
+/* ── tela ── */
+const ico={wc:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M5 9.5c3.9-3.6 10.1-3.6 14 0M7.6 12.2c2.4-2.2 6.4-2.2 8.8 0M10.3 14.9c1-.9 2.4-.9 3.4 0" stroke-linecap="round"/></svg>',lk:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M14 4h6v6M20 4l-9 9M18 14v5H5V6h5" stroke-linecap="round" stroke-linejoin="round"/></svg>',wl:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M16 12.5h2M3 9h15V6"/></svg>'};
+function setStep(n,done){steps.forEach((li,i)=>{li.className=i<done?"d":i===n?"a":""})}
+function syncBtn(){const t=T();BTN.classList.toggle("on",st.ok);BTN.classList.toggle("bad",!!st.addr&&!st.ok);BTN.classList.toggle("need",!st.addr);BTN.setAttribute("aria-pressed",st.ok);BTN.title=t.title;LBL.textContent=st.addr?short(st.addr)+(st.bal!=null?" · "+units(st.bal)+" "+S:""):t.btn;document.documentElement.classList.toggle("nxw-ok",st.ok)}
+function card(t){return `<div class="cd"><div><span>${t.cw}</span><b>${esc(short(st.addr))}</b></div><div><span>${t.cn}</span><b>${esc(N)}</b></div><div><span>${t.cb}</span><b class="${st.ok?"ok":"no"}">${st.bal!=null?units(st.bal):"—"} ${esc(S)}</b></div><div><span>${t.cs}</span><b class="${st.ok?"ok":"no"}">${st.ok?t.ok:t.no}</b></div></div>`}
+function render(){
+  const t=T(),v=st.view;
+  $("#nxw-k").textContent=t.k;$("#nxw-t").textContent=t.t;$("#nxw-f").textContent=t.f;$("#nxw-rq").innerHTML=t.rq;
+  steps.forEach((li,i)=>li.textContent=t.s[i]);M.querySelector(".x").setAttribute("aria-label",t.close);
+  if(v==="list"){
+    legacy();setStep(0,0);
+    const here=encodeURIComponent(location.href),host=location.host+location.pathname;
+    let h='<div class="ls">';
+    if(wallets.size){h+=`<div class="gp">${t.det}</div>`;for(const[k,w]of wallets)h+=`<button class="w" type="button" data-w="${esc(k)}">${w.info.icon&&/^data:image\//.test(w.info.icon)?`<img src="${esc(w.info.icon)}" alt="">`:`<span class="ic">${ico.wl}</span>`}${esc(w.info.name)}<em>${t.inst}</em></button>`}
+    else h+=`<div class="gp">${t.none}</div>`;
+    if(CFG.wcProjectId)h+=`<button class="w" type="button" data-wc><span class="ic">${ico.wc}</span>WalletConnect<em>QR · MOBILE</em></button>`;
+    if(!wallets.size)h+=`<div class="gp">${t.app}</div><a class="w" href="https://metamask.app.link/dapp/${esc(host)}" target="_blank" rel="noopener"><span class="ic">${ico.lk}</span>MetaMask<em>APP</em></a><a class="w" href="https://go.cb-w.com/dapp?cb_url=${here}" target="_blank" rel="noopener"><span class="ic">${ico.lk}</span>Coinbase Wallet<em>APP</em></a><a class="w" href="https://link.trustwallet.com/open_url?coin_id=8453&url=${here}" target="_blank" rel="noopener"><span class="ic">${ico.lk}</span>Trust Wallet<em>APP</em></a>`;
+    B.innerHTML=h+"</div>";
+  }else if(v[0]==="w"){const n=+v[1];setStep(n,n);B.innerHTML=`<div class="bz"><div class="sp"></div>${esc(t["w"+(v.length>2?"c":n)])}</div>`}
+  else if(v==="res"){if(st.ok){setStep(3,3);B.innerHTML=card(t)+`<div class="ac"><button class="bt pr" type="button" data-x>${t.enter}</button><button class="bt" type="button" data-out>${t.out}</button></div>`}
+    else{setStep(2,2);B.innerHTML=card(t)+`<p class="ms">${t.need}</p><div class="ac"><button class="bt pr" type="button" data-re>${t.re}</button><button class="bt" type="button" data-out>${t.chg}</button></div>`}}
+  else if(v==="err"){setStep(0,0);B.innerHTML=`<p class="ms no">${esc(t[st.err]||t.e3)}</p><div class="ac"><button class="bt pr" type="button" data-back>${t.retry}</button></div>`}
+}
+const go=v=>{st.view=v;render()};
+function open(){if(!M.hidden)return;M.hidden=false;go(st.addr&&st.bal!=null?"res":"list");setTimeout(()=>M.querySelector(".pn button,.pn a")?.focus(),30)}
+function close(){M.hidden=true;BTN.focus({preventScroll:true})}
+new MutationObserver(()=>{syncBtn();if(!M.hidden)render()}).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]});
+
+/* ── rede e saldo: RPC público primeiro (sem pedir nada à wallet); se falhar, pela própria wallet na rede certa ── */
+async function rpc(u,method,params){const r=await fetch(u,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({jsonrpc:"2.0",id:1,method,params})});const j=await r.json();if(j.error)throw Error(j.error.message);return j.result}
+async function onChain(p){
+  if((await p.request({method:"eth_chainId"}))?.toLowerCase()===HEX)return;
+  try{await p.request({method:"wallet_switchEthereumChain",params:[{chainId:HEX}]})}
+  catch(e){if(e?.code!==4902&&e?.data?.originalError?.code!==4902)throw e;await p.request({method:"wallet_addEthereumChain",params:[{chainId:HEX,chainName:N,rpcUrls:CFG.chain.rpc,nativeCurrency:CFG.chain.currency,blockExplorerUrls:[CFG.chain.explorer]}]})}
+}
+async function balance(addr,p){
+  const call=[{to:CFG.token.address,data:"0x70a08231"+addr.slice(2).toLowerCase().padStart(64,"0")},"latest"],big=r=>BigInt(!r||r==="0x"?0:r);
+  for(const u of CFG.chain.rpc){try{return big(await rpc(u,"eth_call",call))}catch(_){}}
+  if(!p)throw Error("rpc");
+  await onChain(p);return big(await p.request({method:"eth_call",params:call}));
+}
+
+/* ── fluxo: conectar → assinar (prova de posse) → verificar saldo ── */
+const hexMsg=s=>"0x"+[...new TextEncoder().encode(s)].map(b=>b.toString(16).padStart(2,"0")).join("");
+function why(e){const c=e?.code??e?.data?.originalError?.code;if(c===4001||/reject|denied|cancel/i.test(e?.message||""))return"e1";if(c===-32002)return"e2";return"e3"}
+function fail(e){st.err=why(e);go("err")}
+async function connect(p){
+  if(busy)return;busy=true;st.prov=p;
+  try{
+    go("w0");
+    const [a]=await p.request({method:"eth_requestAccounts"});if(!a)throw Error("no account");
+    st.addr=a.toLowerCase();
+    go("w1");
+    const msg=`NEXORA · Access verification\n\nWallet: ${a}\nRequirement: hold ≥ ${Q} ${S} on ${N}\nNonce: ${crypto.getRandomValues(new Uint32Array(2)).join("")}\nIssued: ${new Date().toISOString()}\n\nThis signature is free and sends no transaction.`;
+    const sig=await p.request({method:"personal_sign",params:[hexMsg(msg),a]});
+    go("w2");
+    st.bal=await balance(st.addr,p);st.ok=st.bal>=MIN;
+    try{localStorage.setItem(LS,JSON.stringify({a:st.addr,m:msg,s:sig,t:Date.now(),b:st.bal.toString()}))}catch(_){}
+    watch(p);syncBtn();go("res");
+  }catch(e){if(st.bal==null)st.addr=null;syncBtn();fail(e)}
+  finally{busy=false}
+}
+async function connectWC(){
+  if(busy)return;go("w0c");
+  try{
+    if(!st.wc){const {EthereumProvider}=await import("https://cdn.jsdelivr.net/npm/@walletconnect/ethereum-provider@2.17.0/+esm");st.wc=await EthereumProvider.init({projectId:CFG.wcProjectId,chains:[CFG.chain.id],showQrModal:true,metadata:{name:"NEXORA",description:"AI Wallet Intelligence",url:location.origin,icons:[location.origin+"/og.jpg"]}})}
+    M.hidden=true;await st.wc.connect();M.hidden=false;connect(st.wc);
+  }catch(e){M.hidden=false;fail(e)}
+}
+let watched=null;
+function watch(p){if(watched===p||!p?.on)return;watched=p;p.on("accountsChanged",a=>{if(!a?.[0]||a[0].toLowerCase()!==st.addr)out(true)});p.on("disconnect",()=>out(true))}
+function out(silent){
+  try{localStorage.removeItem(LS)}catch(_){}
+  try{st.prov?.request?.({method:"wallet_revokePermissions",params:[{eth_accounts:{}}]})?.catch(()=>{})}catch(_){}
+  try{st.wc?.disconnect?.()}catch(_){}
+  Object.assign(st,{addr:null,bal:null,ok:false,prov:null});syncBtn();if(!silent||!M.hidden)go("list");
+}
+
+/* ── eventos ── */
+BTN.addEventListener("click",open);
+M.addEventListener("click",e=>{const t=e.target.closest("[data-x],[data-w],[data-wc],[data-out],[data-re],[data-back]");if(!t)return;
+  if(t.hasAttribute("data-x"))close();
+  else if(t.dataset.w)connect(wallets.get(t.dataset.w).provider);
+  else if(t.hasAttribute("data-wc"))connectWC();
+  else if(t.hasAttribute("data-out"))out();
+  else if(t.hasAttribute("data-back"))go("list");
+  else if(t.hasAttribute("data-re")){go("w2");balance(st.addr,st.prov).then(b=>{st.bal=b;st.ok=b>=MIN;syncBtn();go("res")}).catch(fail)}
+});
+M.addEventListener("keydown",e=>{if(e.key==="Escape"){e.stopPropagation();close()}else if(e.key==="Tab"){const f=[...M.querySelectorAll("button,a")];if(!f.length)return;const i=f.indexOf(document.activeElement);if(e.shiftKey&&i<=0){e.preventDefault();f.at(-1).focus()}else if(!e.shiftKey&&i===f.length-1){e.preventDefault();f[0].focus()}}});
+
+/* ── trava: sem acesso, clicar em qualquer parte do site abre a conexão (topo, intro e o próprio modal ficam livres) ── */
+const FREE="#topr,#nxw,#intro",INT="a,button,input,select,textarea,summary,label,[data-nav],[data-open],[data-menu],[data-hl],[role=button],[tabindex],#mimg,.m-in";
+function guard(e){
+  if(st.ok||!CFG.gate)return;const t=e.target;if(!(t instanceof Element)||t.closest(FREE))return;
+  if(e.type==="keydown"){const k=e.key;if(!(k==="t"||k==="T"||((k==="Enter"||k===" ")&&t.closest(INT))))return;if(t.closest("input,textarea,[contenteditable]")&&k!=="Enter")return}
+  else if(!t.closest(INT))return;
+  e.preventDefault();e.stopImmediatePropagation();if(e.type!=="pointerdown")open();
+}
+for(const ev of["pointerdown","click","keydown"])addEventListener(ev,guard,true);
+
+/* ── sessão salva: restaura e reconfere o saldo em silêncio ── */
+try{const s=JSON.parse(localStorage.getItem(LS)||"null");if(s&&s.a&&Date.now()-s.t<CFG.sessionHours*36e5){st.addr=s.a;st.bal=BigInt(s.b||0);st.ok=st.bal>=MIN;balance(st.addr).then(b=>{st.bal=b;st.ok=b>=MIN;if(!st.ok)try{localStorage.removeItem(LS)}catch(_){}syncBtn()}).catch(()=>{})}else localStorage.removeItem(LS)}catch(_){}
+syncBtn();
+window.nxwDbg=()=>({addr:st.addr,bal:st.bal==null?null:units(st.bal),ok:st.ok,view:st.view,wallets:[...wallets.keys()],cfg:CFG});
+}

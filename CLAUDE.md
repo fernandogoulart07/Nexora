@@ -4,7 +4,7 @@
 > Este arquivo é o `CLAUDE.md` do repositório e é lido automaticamente no início de cada sessão.
 > Ele está no `.vercelignore` e não fica público no site.
 > O dono do projeto fala português: responda sempre em português.
-> Última atualização: 15/12/2026 (Roadmap finalizado para a retrospectiva: a visita abre uma carteira com compras, "Esses dados são de agora?" acende também o HISTÓRICO e os textos da retrospectiva saem em português já na 1ª montagem; no terminal da Mandy, "Onde vejo a nota?" ganhou resposta gravada e o botão depois da fala de sigilo abre uma carteira com compras; vídeo do Roadmap regravado). Antes, 14/12/2026 (o main ganhou a retrospectiva: mapa com 100 wallets históricas da Robinhood e da Base, chave `wallets_retrospectiva`, e trouxe o ROADMAP do branch de revisão; juntados: o sigilo completo da Fase V no lugar do `score_secret`, o destaque da coluna da nota do Roadmap na tabela nova e a frase das redes gravada). Antes, 13/12/2026 (ROADMAP no ar com a Mandy: visita guiada em tela cheia, 8 capítulos, perguntas prontas com voz e destaque nas telas de verdade (Fase U; substituiu o guia falado do branch `codex/mandy-roadmap`); o método da nota é segredo da NEXORA: fala fixa a qualquer pergunta sobre ele em todas as telas da Mandy e na API (Fase V, sempre ligada; substituiu a chave `pontuacao_secreta`); antes, no mesmo dia: o TOP 5 FOMO saiu a pedido do dono: no lugar, traders do FOMO sorteados no meio das bolhas e "Bolhas do FOMO" no terminal da Mandy, ainda com a chave `identidade_wallets` desligada; o V3 RESEARCH / WATCHLIST saiu do menu e do site; corrigidos os nomes postos ao lado das bolhas, que ficavam em cima da própria bolha; antes, revisão da identidade + FOMO juntada no main; NEXORA CABALS: o aviso da Mandy aparece só uma vez a cada abertura do site, não mais a cada entrada na página; cartão MANDY NO FOMO refeito: a Mandy fala na bolinha, com voz, uma fala diferente a cada abertura (5 falas), botão grande com a logo do FOMO, sem os 3 tokens e sem "em breve" (Fase D8b); identidade global das carteiras + FOMO, Fase T, no main com a chave `identidade_wallets` desligada (só prévia de demonstração); NEXORA CABALS: a Mandy avisa que a página é um teste e está sendo melhorada, com PULAR e TUTORIAL COMPLETO de 11 passos com voz; corrigido o dourado da NEXORA CABALS, que a NEXORA FM apagava. Antes, no mesmo dia: NEXORA FM com 3 falas diferentes em cada botão O QUE É? / VOCÊ GOSTA? / DANÇA! de cada estação, sorteadas sem repetir; várias animações por estação encadeadas pelo sequenciador, com a biblioteca de animações do dono). Antes, 12/12/2026 (dança da página DESLIGADA e dança da Mandy dentro da NEXORA FM de volta em todos os modos; ao ser ligada, a Mandy diz "clique em mim para ser direcionado ao terminal"; NEXORA FM com PERGUNTAR; na página a Mandy dança a cada troca, dentro do quadro, e comenta só de vez em quando; voz em português tratada (ritmo, pausas, volume); publicados no main o fundo PALCO, a animação Portal do idioma, a faixa com o X e a Pons + ROADMAP, que tinham ficado no branch `mandy-video`, e as logos do Altcoinist e do BasedBot; duas contas da Cloudflare publicando)
+> Última atualização: 16/12/2026 (site de volta na Vercel, Cloudflare tirada do repositório; Fase W: CONNECT WALLET no canto superior direito com acesso por 1 USDC na Base). Antes, 15/12/2026 (Roadmap finalizado para a retrospectiva: a visita abre uma carteira com compras, "Esses dados são de agora?" acende também o HISTÓRICO e os textos da retrospectiva saem em português já na 1ª montagem; no terminal da Mandy, "Onde vejo a nota?" ganhou resposta gravada e o botão depois da fala de sigilo abre uma carteira com compras; vídeo do Roadmap regravado). Antes, 14/12/2026 (o main ganhou a retrospectiva: mapa com 100 wallets históricas da Robinhood e da Base, chave `wallets_retrospectiva`, e trouxe o ROADMAP do branch de revisão; juntados: o sigilo completo da Fase V no lugar do `score_secret`, o destaque da coluna da nota do Roadmap na tabela nova e a frase das redes gravada). Antes, 13/12/2026 (ROADMAP no ar com a Mandy: visita guiada em tela cheia, 8 capítulos, perguntas prontas com voz e destaque nas telas de verdade (Fase U; substituiu o guia falado do branch `codex/mandy-roadmap`); o método da nota é segredo da NEXORA: fala fixa a qualquer pergunta sobre ele em todas as telas da Mandy e na API (Fase V, sempre ligada; substituiu a chave `pontuacao_secreta`); antes, no mesmo dia: o TOP 5 FOMO saiu a pedido do dono: no lugar, traders do FOMO sorteados no meio das bolhas e "Bolhas do FOMO" no terminal da Mandy, ainda com a chave `identidade_wallets` desligada; o V3 RESEARCH / WATCHLIST saiu do menu e do site; corrigidos os nomes postos ao lado das bolhas, que ficavam em cima da própria bolha; antes, revisão da identidade + FOMO juntada no main; NEXORA CABALS: o aviso da Mandy aparece só uma vez a cada abertura do site, não mais a cada entrada na página; cartão MANDY NO FOMO refeito: a Mandy fala na bolinha, com voz, uma fala diferente a cada abertura (5 falas), botão grande com a logo do FOMO, sem os 3 tokens e sem "em breve" (Fase D8b); identidade global das carteiras + FOMO, Fase T, no main com a chave `identidade_wallets` desligada (só prévia de demonstração); NEXORA CABALS: a Mandy avisa que a página é um teste e está sendo melhorada, com PULAR e TUTORIAL COMPLETO de 11 passos com voz; corrigido o dourado da NEXORA CABALS, que a NEXORA FM apagava. Antes, no mesmo dia: NEXORA FM com 3 falas diferentes em cada botão O QUE É? / VOCÊ GOSTA? / DANÇA! de cada estação, sorteadas sem repetir; várias animações por estação encadeadas pelo sequenciador, com a biblioteca de animações do dono). Antes, 12/12/2026 (dança da página DESLIGADA e dança da Mandy dentro da NEXORA FM de volta em todos os modos; ao ser ligada, a Mandy diz "clique em mim para ser direcionado ao terminal"; NEXORA FM com PERGUNTAR; na página a Mandy dança a cada troca, dentro do quadro, e comenta só de vez em quando; voz em português tratada (ritmo, pausas, volume); publicados no main o fundo PALCO, a animação Portal do idioma, a faixa com o X e a Pons + ROADMAP, que tinham ficado no branch `mandy-video`, e as logos do Altcoinist e do BasedBot; duas contas da Cloudflare publicando)
 >
 > **DECISÃO DO DONO (01/12/2026): BNB Chain está FORA do projeto.** Não usar BNB/BSC em nada: sem wallets, tokens, cabalas, RPCs ou análises da BNB.
 > **Foco (decisão do dono em 08/12/2026): a NEXORA é multirrede: Robinhood Chain em primeiro, depois Base e Elysium.** A Elysium não é a única rede: o filme de 58 s e o snapshot atual são só o caso da Elysium. Ethereum depois; Solana fica para depois.
@@ -21,7 +21,7 @@
 | Site | Raiz do repositório (`index.html`, `assets/`, `og.jpg`): v0.5.2 com **50 wallets reais da Elysium** (snapshot de 01/12/2026), os tokens que elas negociaram e os botões da Mandy. Estático, sem servidor. Os dados ficam embutidos no `index.html` (listas `ee`, `te`, `ne`), gerados por `scripts/build_site.py`. |
 | Wallets reais | `data/nexora_wallets.json`: 50 wallets da **Elysium**, sem cabala, a partir de 24.000 trades públicos (80 pools). `data/nexora_cabals.json`: 92 grupos (1.246 wallets). `data/nexora_reserve.json`: reserva para a rotação. Robinhood e Base foram coletadas mas ainda não entraram. |
 | Repositório GitHub | `fernandogoulart07/nexora`, branch `main`. A **Vercel está conectada**: cada push no `main` publica sozinho em segundos. |
-| Site público | **Cloudflare (desde 12/12/2026):** Worker `nexora`, publicado sozinho a cada push no `main` (Workers Builds). Endereço `nexora.<subdomínio da conta>.workers.dev` (ver no painel da Cloudflare). **Duas contas da Cloudflare** estão ligadas ao repositório e publicam o mesmo Worker a cada push (os resultados no GitHub mostram duas contas diferentes): confirmar com o dono qual vale. A **Vercel está bloqueada** ("Account is blocked", erro 402 DEPLOYMENT_DISABLED) desde ~12/12: `nexora-nu-ruby-30.vercel.app` fora do ar. |
+| Site público | **Vercel (desde 16/12/2026, decisão do dono: "não estamos mais usando o Cloudflare, estamos usando o Vercel agora").** Cada push no `main` publica sozinho; outros branches viram prévia da Vercel. A Cloudflare foi tirada do repositório (`wrangler.jsonc`, `.assetsignore` e `_headers` apagados); o cache continua no `vercel.json` e o que não é público, no `.vercelignore`. As funções `api/` (`/api/mandy`, `/api/tts`) voltam a existir no site (precisam das chaves nas variáveis da Vercel). |
 | Próximo passo | Ligar o servidor (seção 2) para atualizar em tempo real; tokens do Top 50 por saldo atual (Fase G). |
 
 ---
@@ -31,17 +31,9 @@
 - [x] Criar o repositório **`nexora`**
 - [ ] Apagar `wojack` e `Dromedary` (Settings → Danger Zone), se ainda quiser
 - [x] Conectar o repositório na **Vercel** (feito: cada push no `main` publica sozinho)
-- [x] Conectar o repositório na **Cloudflare** (12/12/2026, Workers Builds, Worker `nexora`, ramo de produção `main`)
-  - Configuração no repositório: `wrangler.jsonc` (arquivos estáticos a partir da raiz), `.assetsignore` (o que NÃO é
-    público: CLAUDE.md, data/, scripts/, out/, api/… mesma ideia do `.vercelignore`) e `_headers` (cache igual ao `vercel.json`).
-    Ao criar pasta ou arquivo que não deve ser público na raiz, acrescentar no `.assetsignore`.
-  - Na Cloudflare não existem as funções `api/` da Vercel (`/api/mandy`, `/api/tts`): o site funciona sem elas (respostas e
-    vozes locais), como já acontecia sem as chaves.
-  - Montagens de outros branches (prévia, `wrangler versions upload`) **sempre falham** (de novo em 12/12); só a do `main` vale.
-    Um "failure" no commit do branch de desenvolvimento não quer dizer que o site quebrou: conferir a montagem do `main`.
-  - **Há duas contas da Cloudflare montando o mesmo repositório** (ids que começam com `0438e4` e `1cff9a` nos links das
-    montagens no GitHub); em 12/12 as duas publicaram o `main`. Vale o dono ver qual endereço é o oficial.
-- [ ] Ver o motivo do bloqueio da Vercel (e-mail da Vercel, Usage/Billing) ou deixar só a Cloudflare
+- [x] ~~Cloudflare~~ (12 a 16/12/2026): tirada do projeto em 16/12/2026; o site voltou para a Vercel. Se as duas contas da
+  Cloudflare (ids `0438e4` e `1cff9a`) continuarem ligadas ao repositório, o dono pode desligar o Workers Builds no painel delas.
+  Ao criar pasta ou arquivo que não deve ser público na raiz, acrescentar no `.vercelignore`.
 - [ ] Criar contas e me passar as chaves pelo formulário seguro (nunca pelo chat):
   - [ ] **Moralis** (recomendado): tokens de cada wallet com preço e liquidez, histórico de compras/vendas decodificado, Base/Ethereum + Solana. Nome da variável na Vercel: `MORALIS_API_KEY`
   - [ ] (alternativa) **Alchemy** ou **QuickNode**: RPC e webhooks das redes EVM
@@ -922,6 +914,27 @@ indireto, traduzido, disfarçado ou "só uma pista"), a Mandy responde **só** a
   **não foram mudados** (mudam a página, não a Mandy): esperar a decisão dele. Com a `wallets_retrospectiva` ligada (hoje)
   essas seções não aparecem, porque a retrospectiva troca as seções da página; voltam se a chave for desligada.
 
+### Fase W: conectar a wallet e acesso por saldo (16/12/2026)
+Pedido do dono: "a direita mais no canto preciso que o usuário conecte a wallet dele e tenha tokens para usar o site";
+"inicialmente 1 USDC Base para verificação, depois trocaremos para meu token lançado na Robinhood"; referência: a conexão da
+Virtuals Protocol, "aonde tem todas as wallets EVM".
+- Botão **CONNECT WALLET** (PT: CONECTAR WALLET) no fim do `#topr`. Celular (≤ 520 px): numa 2ª linha embaixo dos botões
+  do topo (na mesma linha cobria o "RA" do logo). Ponto cinza = desconectada (borda pulsando), verde = acesso, vermelho = sem saldo.
+- Wallets: todas as EVM instaladas (EIP-6963) e `window.ethereum`; celular sem extensão: abrir no app MetaMask/Coinbase/Trust.
+  **WalletConnect** (QR + wallets de celular) só aparece com o ID público do projeto (grátis em cloud.reown.com) em
+  `NEXORA_WC_PROJECT_ID` na hora do build ou em `CFG['wcProjectId']`. Não foi confirmado qual SDK a Virtuals usa.
+- Fluxo: conectar → assinar mensagem (grátis, prova de posse) → saldo do token pelo RPC público da rede (se falhar, pela
+  wallet, pedindo a troca de rede). Interpretação: a pessoa precisa **ter** ≥ 1 USDC, não pagar.
+- Sem acesso, clique em qualquer parte do site (menu, Mandy, terminal, tabelas, tecla T) abre a conexão; topo, intro e o modal
+  ficam livres. Verificação guardada 24 h no navegador (`nxw.v1`, com mensagem e assinatura) e saldo conferido de novo ao voltar.
+- **A trava é só no navegador.** Com servidor: conferir a assinatura e o saldo na API antes de entregar dados.
+- **Trocar para o token na Robinhood:** só o `CFG` em `scripts/wallet_gate.py` (chain id 4663, RPC, explorador, contrato,
+  decimais, mínimo) e rodar o build.
+- Textos EN/PT no próprio JS (`[data-noi18n]`, idioma de `NXI.lang`, re-desenha ao trocar). `nxwDbg()` para testes.
+- Chave `wallet_gate`; desligada, o build fica idêntico ao de antes (conferido).
+- Testado (16/12, wallet simulada): computador 1440×900 e iPhone 13: clique bloqueado abre o modal, conectar/assinar/saldo,
+  acesso liberado, menu volta a funcionar; sem erros de página. Ainda falta teste com wallet de verdade na prévia da Vercel.
+
 ### Fase J: página de músicas estilo Def Jam (FUTURO, pedido do dono)
 - [ ] Uma página/tela de **configurações de música** inspirada no menu de músicas do Def Jam (PS2): lista de faixas/estações, a faixa tocando agora em destaque, botões para pular, escolher e ligar/desligar faixas da rotação.
 - [ ] Mostrar "tocando agora" com nome da faixa ao trocar de música (como no jogo).
@@ -1147,7 +1160,7 @@ Pedido do dono: a Mandy vai virar animações curtas em loop (~6 s). O site já 
 
 ## 6. Como fazer atualizações
 
-- Toda mudança vira um **commit** no repositório. O site público sai do `main` (Cloudflare publica sozinha; a Vercel também, quando desbloqueada). O trabalho é feito no branch de desenvolvimento; em 12/12/2026 o dono autorizou publicar tudo ("destrava tudo de uma vez").
+- Toda mudança vira um **commit** no repositório. O site público sai do `main` (a Vercel publica sozinha; os outros branches viram prévia). O trabalho é feito no branch de desenvolvimento; em 12/12/2026 o dono autorizou publicar tudo ("destrava tudo de uma vez").
 - **12/12/2026:** o dono não via nenhuma mudança no site porque 55 commits (Fases D6 a D9 e a NEXORA CABALS multirrede) estavam
   só no branch de desenvolvimento. Ao entregar algo pronto, perguntar com destaque se pode publicar no `main`.
 - Para mudanças, me mande o pedido no chat ou um zip novo. Eu sincronizo os arquivos (apagando os que saíram da pasta `assets/`, porque os nomes têm código de versão), faço o commit e dou push.
@@ -1161,7 +1174,8 @@ Pedido do dono: a Mandy vai virar animações curtas em loop (~6 s). O site já 
 index.html, assets/, og.jpg, LEIA-ME.txt   → o site (servido pela Vercel)
 api/tts.js                                → voz neural da Mandy (função da Vercel; precisa de chave)
 vercel.json                               → cabeçalhos de cache (assets imutáveis por 1 ano)
-wrangler.jsonc, .assetsignore, _headers   → publicação na Cloudflare (o que é público e o cache)
+.vercelignore                             → o que não é publicado na Vercel
+scripts/wallet_gate.py, wallet_gate.js    → CONNECT WALLET no canto superior direito e acesso por saldo de token (Fase W)
 data/                                     → listas geradas pela análise (não públicas; vazia no momento)
 scripts/pipeline/                         → análise on-chain usada para achar as wallets
 scripts/build_site.py                     → injeta data/nexora_wallets.json no index.html (rótulo da rede: NEXORA_CHAIN_LABEL; relógio = hora do snapshot, `generated_at` do holdings, ou NEXORA_NOW)

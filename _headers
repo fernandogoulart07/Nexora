@@ -1,5 +1,0 @@
-# Cache (equivale ao vercel.json): os arquivos de assets/ têm código de versão no nome, então ficam guardados por 1 ano.
-/assets/*
-  Cache-Control: public, max-age=31536000, immutable
-/og.jpg
-  Cache-Control: public, max-age=86400, stale-while-revalidate=604800

@@ -3,7 +3,7 @@ ruim, vamos ativando aos poucos").
 
 True = ligada, False = desligada. Para mudar: trocar aqui, rodar
     python3 scripts/build_site.py scripts/base_index.html index.html
-e publicar (commit + push no main; a Cloudflare publica sozinha).
+e publicar (commit + push no main; a Vercel publica sozinha).
 
 Desligada, a parte some do site e ele volta a ser como era antes dela (o menu volta a mostrar LOCKED, os botões voltam ao
 que eram). As outras continuam funcionando sozinhas, com estas exceções:
@@ -42,6 +42,7 @@ FEATURES = {
     # 13/12/2026: identidade global das carteiras (SMART MONEY / WHALE / INFLUENCER + FOMO) em todas as telas.
     # DESLIGADA até o dono aprovar a prévia e o FOMO autorizar por escrito o uso da marca (risk-intelligence/identity-config.json).
     'identidade_wallets': False,
+    'wallet_gate': True,      # Fase W (16/12/2026): CONNECT WALLET no canto superior direito; acesso com 1 USDC na Base (depois o token na Robinhood)
     'wallets_retrospectiva': True,  # recorte histórico Robinhood/Base e Top Tokens sem sinais pendentes de validação
 }
 

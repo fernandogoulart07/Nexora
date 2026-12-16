@@ -3,9 +3,6 @@ data/
 scripts/
 .gitignore
 out/
-wrangler.jsonc
-.assetsignore
-_headers
 AGENTS.md
 risk-intelligence/
 research-v3.html
