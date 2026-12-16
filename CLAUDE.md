@@ -958,6 +958,12 @@ Pedido do dono: "a direita mais no canto preciso que o usuário conecte a wallet
 - Testado com wallet simulada (computador 1440×900 e iPhone 13): bloqueio, janela de wallets, conexão, saldo insuficiente,
   conferir de novo, acesso liberado, cartãozinho, brilho do ROADMAP; sem erros de página.
 
+### Tela inicial BETA 1.0 (16/12/2026)
+Pedido do dono: "na primeira página a logo NEXORA, tira tudo que está escrito embaixo, coloca bem grande BETA 1.0; assim que a
+pessoa clicar, o menu se inicia normalmente". A logo já aparece na abertura; saíram "CLICK TO INITIALIZE", "NEXORA //
+CINEMATIC BUILD 0.5" e "AI WALLET INTELLIGENCE"; no lugar, BETA 1.0 grande, pulsando. Clique em qualquer parte entra no site
+em ~1,8 s (antes 5,6 s), com os mesmos sons e luz. Código: `scripts/intro_beta.py`; chave `intro_beta`.
+
 ### Fase J: página de músicas estilo Def Jam (FUTURO, pedido do dono)
 - [ ] Uma página/tela de **configurações de música** inspirada no menu de músicas do Def Jam (PS2): lista de faixas/estações, a faixa tocando agora em destaque, botões para pular, escolher e ligar/desligar faixas da rotação.
 - [ ] Mostrar "tocando agora" com nome da faixa ao trocar de música (como no jogo).
