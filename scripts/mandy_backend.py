@@ -32,10 +32,10 @@ def apply(html: str) -> str:
          'case"lookup":return nxMandyLookupLinks(n.results);case"xtoken":{const a=n.d&&n.d.a,')
     once('headers:{"content-type":"application/json"},signal:t.signal,body:JSON.stringify({q:e,ctx:',
          'headers:{"content-type":"text/plain;charset=UTF-8"},signal:t.signal,body:JSON.stringify({q:e,ctx:')
-    once('nxSecAI(s);!function(e){', 
-         'nxSecAI(s);if(typeof nxResearchModelWalletAction==="function"&&nxResearchModelWalletAction(e,s))return;!function(e){')
+    once('nxSecAI(s);!function(e){',
+         'nxSecAI(s);if(typeof nxResearchModelAction==="function"&&nxResearchModelAction(e,s))return;!function(e){')
     once('case"voice_on":y(!0,!0)}m(t)}(s),M(e,s.say)',
-         'case"voice_on":y(!0,!0)}m(t,!1)}(s),M(e,s.say)')
+         'case"voice_on":y(!0,!0)}nxMandyWrite(t)}(s),M(e,s.say)')
     # The readiness badge is informational. A visitor can ask before its probe resolves.
     once('!Be.ready||Ye(Fe(e))||!I.f', 'Ye(Fe(e))||!I.f')
     once("if(Be.ready&&!L.na&&/^I didn't catch that/", "if(/^I didn't catch that/")

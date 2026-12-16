@@ -105,6 +105,24 @@
 .nx-wallet-history {
   display: none;
 }
+.nx-navigation-choice {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}
+.nx-navigation-choice button {
+  padding: 7px 12px;
+  border: 1px solid rgba(143, 163, 255, .5);
+  border-radius: 3px;
+  background: rgba(79, 109, 255, .14);
+  color: #dce5ff;
+  font: 400 12px/1.3 var(--f2);
+  cursor: pointer;
+}
+.nx-navigation-choice button:is(:hover, :focus-visible) {
+  background: rgba(79, 109, 255, .28);
+  color: #fff;
+}
 @media (max-width: 859px) {
   #mt .nx-wallet-history {
     display: grid;
