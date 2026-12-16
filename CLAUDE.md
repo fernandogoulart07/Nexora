@@ -963,6 +963,9 @@ Pedido do dono: "na primeira página a logo NEXORA, tira tudo que está escrito 
 pessoa clicar, o menu se inicia normalmente". A logo já aparece na abertura; saíram "CLICK TO INITIALIZE", "NEXORA //
 CINEMATIC BUILD 0.5" e "AI WALLET INTELLIGENCE"; no lugar, BETA 1.0 grande, pulsando. Clique em qualquer parte entra no site
 em ~1,8 s (antes 5,6 s), com os mesmos sons e luz. Código: `scripts/intro_beta.py`; chave `intro_beta`.
+Embaixo do BETA 1.0, um **mouse clicando** (no celular, um **toque pulsando**) dentro de um anel que se completa em 7 s; se a
+pessoa não clicar, o site **abre sozinho** quando o anel fecha (o dono: "faltou algo que peça para clicar; se não clicar, o
+site abre sozinho"). Abrindo sozinho, o navegador pode segurar o som até o primeiro toque na página (regra dos navegadores).
 
 ### Fase J: página de músicas estilo Def Jam (FUTURO, pedido do dono)
 - [ ] Uma página/tela de **configurações de música** inspirada no menu de músicas do Def Jam (PS2): lista de faixas/estações, a faixa tocando agora em destaque, botões para pular, escolher e ligar/desligar faixas da rotação.
