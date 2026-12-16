@@ -43,7 +43,7 @@ FEATURES = {
     # DESLIGADA até o dono aprovar a prévia e o FOMO autorizar por escrito o uso da marca (risk-intelligence/identity-config.json).
     'identidade_wallets': False,
     'intro_beta': True,       # 16/12/2026: tela inicial com a logo NEXORA e BETA 1.0 grande; o clique entra no site
-    'wallet_icon': True,      # ícone de carteira apenas visual; sem integração ou controle de acesso
+    'wallet_icon': True,      # conexão opcional RainbowKit; sem controle de acesso
     'wallets_retrospectiva': True,  # recorte histórico Robinhood/Base e Top Tokens sem sinais pendentes de validação
 }
 
