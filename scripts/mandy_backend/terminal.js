@@ -24,8 +24,9 @@ function nxMandyAssetQuery(question) {
     if (token && !wallet) return { kind: "token", reference, chain: token.chain, known: token };
     return { kind: saysWallet && !saysToken ? "wallet" : saysToken ? "token" : "address", reference, chain };
   }
-  const number = text.match(/^(?:(?:open|abrir|abre|mostre|ver) )?(?:wallet|carteira|w)\s*#?([0-9]{1,3})$/);
-  const wallet = number && ae["w" + number[1]];
+  const number = text.match(/^(?:(?:open|show(?: me)?|abrir|abre|mostre|mostra|me mostra|ver)(?: (?:a|the))? )?(?:wallet|carteira)\s*(?:(?:numero|number)\s*)?#?\s*([0-9]{1,3})$/);
+  const wallet = number && (typeof nxResearchWalletNumber === "function"
+    ? nxResearchWalletNumber(number[1]) : ae["w" + number[1]]);
   if (wallet) return { kind: "wallet", reference: wallet.full.toLowerCase(), chain: wallet.net, known: wallet };
   if (nxMandyCoverageQuestion(text)) return null;
   const assetText = text.replace(/\s+(?:on|em|na|no|da|do|rede) (?:robinhood|base|elysium)(?: chain)?$/, "");
@@ -66,8 +67,10 @@ function nxMandyLookup(question, show) {
   if (query.known) {
     const context = query.kind === "token" ? { k: "token", t: query.known } : { k: "wallet", w: query.known };
     const present = (saved) => {
-      const profile = nxLookupText("Encontrei este perfil na amostra histórica do Nexora.",
-        "I found this profile in Nexora's historical sample.");
+      const profile = query.kind === "wallet" && typeof nxResearchWalletSummary === "function"
+        ? nxResearchWalletSummary(query.known)
+        : nxLookupText("Encontrei este perfil na amostra histórica do Nexora.",
+          "I found this profile in Nexora's historical sample.");
       const receipt = saved ? nxLookupText(" Guardei a busca para avaliação.", " I saved the search for review.")
         : nxLookupText(" O registro da busca está indisponível.", " The search could not be saved.");
       show(profile + receipt, context);

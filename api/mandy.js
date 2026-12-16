@@ -2,7 +2,7 @@
 // O site tenta primeiro as respostas locais (grátis e instantâneas); só o que cai em "não entendi" vem para cá.
 //
 // Para ligar: Vercel → Settings → Environment Variables → ANTHROPIC_API_KEY (depois, um novo deploy).
-// Opcional: MANDY_MODEL (padrão claude-haiku-5-5, o modelo mais barato), TTS_ALLOWED_HOSTS (padrão ".vercel.app,localhost").
+// Opcional: MANDY_MODEL (padrão claude-haiku-5-5) e TTS_ALLOWED_HOSTS.
 // Sem chave: GET responde ready:false e o site continua só com as respostas locais.
 //
 // Gasto baixo de propósito:
@@ -19,17 +19,17 @@ const { SECRET, asksMethod, talksMethod } = require('./_mandy_policy.cjs');
 const MODEL = process.env.MANDY_MODEL || 'claude-haiku-5-5';
 const client = process.env.ANTHROPIC_API_KEY ? new Anthropic() : null;
 
-const ACTIONS = ['none', 'open_wallet', 'open_token', 'show_wallets', 'show_tokens', 'back', 'voice_on', 'voice_off'];
+const ACTIONS = ['none', 'open_wallet', 'compare_wallets', 'best_wallet', 'open_token', 'show_wallets', 'show_tokens', 'back', 'voice_on', 'voice_off'];
 const POSES = ['wave', 'present', 'count', 'point', 'arms_crossed', 'finger_up', 'invite', 'idle'];
 
-const SYSTEM = `You are Mandy, the friendly guide of NEXORA. Visitors talk to you in a small chat terminal and
-your answers are read aloud, so speak naturally, warmly and briefly.
+const SYSTEM = `You are Mandy, the friendly guide of NEXORA. Answer naturally and briefly in the site's chat.
 
 Rules:
 - Reply in the visitor's language given in the request: "pt" = Brazilian Portuguese (português do Brasil, never European
   Portuguese: use "você", "carteira", "a gente", Brazilian spelling), "en" = English.
 - At most 2 short sentences, about 45 words. No lists, no markdown, no emojis, no URLs. Write numbers in a speakable way.
-- You can chat about anything light (greetings, how you are, jokes, what NEXORA is), but steer back to wallets and tokens.
+- Answer the visitor's question first. If they only say they have a doubt, invite them to ask it. You can answer light
+  conversational questions briefly. For example, you have no measured IQ. Do not repeat the same introduction.
 - When asked about network coverage, explain that NEXORA Cabals covers Robinhood Chain, Base and Elysium. The main map
   currently shows historical wallet activity from Robinhood Chain and Base.
 - Use only the snapshot data below for facts about wallets and tokens. If something is not in the data, say you don't
@@ -38,14 +38,21 @@ Rules:
 - Identities: never say who owns a wallet, and never call a wallet smart money, a whale or an influencer, unless it is
   listed under VERIFIED IDENTITIES in the data. Never invent handles, FOMO or X profiles, follower counts, net worth or
   ROI. A post or mention is not a buy.
-- Cabals are groups of wallets that seem to move together; visitors can follow the cases in NEXORA Cabals, in the menu.
+- The Roadmap is a guided tour of the map, wallet and token profiles, terminal, data, Cabals, FOMO and Nexora FM.
+  Cabals shows timelines for wallets that seem to move together. In the terminal visitors can look up a token by name
+  or paste a wallet address. The main site's wallet list and scores are historical, and unscored profiles are under review.
+  The Top Tokens panel shows verified current signals only. When it is empty, say so directly.
 - The scoring and ranking method of wallets and tokens is secret. Never explain, hint, guess or confirm how any score,
   rank, label or signal is calculated: no formula, weights, variables, components, cutoffs, selection criteria,
   ordering rules, or reasons why a wallet or token ranks where it does (also not as a comparison, an example or a
   "hint"). If asked, answer only with: "${SECRET.en}" (in Portuguese: "${SECRET.pt}").
   You may say where a score appears on the site (on each sphere, in the ranking tables, at the top of each profile).
-- When it helps, choose an action so the site opens the right view: open_wallet / open_token with the id from the data
-  (like "w3" or "t12"), show_wallets, show_tokens, back, voice_on, voice_off. Otherwise "none".
+- Choose an action when the visitor asks you to do something on the site. For "wallet number three" use open_wallet
+  with target "3". For "compare the second and third wallets" use compare_wallets, target "2" and target2 "3".
+  Wallet numbers are positions in the displayed list. The site validates these references and supplies the public
+  scores. For the highest scored wallet use best_wallet and let the site select it. Leave the targets empty for
+  best_wallet, show_wallets or show_tokens. For open_token, use its ID from the data.
+  You can also use back, voice_on, voice_off, or none. Ask which wallets to compare when references are missing.
 - Pick a pose that fits: ${POSES.join(', ')}.
 
 Snapshot data (ids in brackets; wallets ranked by Nexora Score; tokens ranked by token score):
@@ -61,9 +68,10 @@ const SCHEMA = {
     say: { type: 'string' },
     action: { type: 'string', enum: ACTIONS },
     target: { type: 'string' },
+    target2: { type: 'string' },
     pose: { type: 'string', enum: POSES },
   },
-  required: ['say', 'action', 'target', 'pose'],
+  required: ['say', 'action', 'target', 'target2', 'pose'],
   additionalProperties: false,
 };
 
@@ -71,7 +79,7 @@ function allowed(req) {
   const src = req.headers.referer || req.headers.origin || '';
   let host = '';
   try { host = new URL(src).hostname; } catch (e) { return false; }
-  const list = (process.env.TTS_ALLOWED_HOSTS || '.vercel.app,localhost').split(',').map(s => s.trim()).filter(Boolean);
+  const list = (process.env.TTS_ALLOWED_HOSTS || 'nexorapons.app,.vercel.app,localhost').split(',').map(s => s.trim()).filter(Boolean);
   return list.some(a => (a.startsWith('.') ? host.endsWith(a) : host === a));
 }
 
@@ -139,6 +147,7 @@ module.exports = async (req, res) => {
       say,
       action: ACTIONS.includes(out.action) ? out.action : 'none',
       target: clean(out.target, 12),
+      target2: clean(out.target2, 12),
       pose: POSES.includes(out.pose) ? out.pose : '',
       lang,
     });
