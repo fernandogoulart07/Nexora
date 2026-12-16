@@ -285,6 +285,8 @@ if features.on('roadmap_mandy'): s=roadmap.apply(s)  # ROADMAP: visita guiada co
 # A página research-v3.html continua no repositório, mas não é publicada (.assetsignore / .vercelignore).
 if research:
     s = research_snapshot.apply(s, research)
+import mandy_backend
+s = mandy_backend.apply(s)
 open(OUT,'w').write(s)
 print('ok wallets',len(ee),'tokens',len(te),[ (t['sym'],t['s'],t['sig']) for t in te])
 if ee:

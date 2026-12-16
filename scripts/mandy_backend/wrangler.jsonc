@@ -1,0 +1,15 @@
+{
+  "name": "nexora-mandy-api",
+  "main": "worker.mjs",
+  "compatibility_date": "2026-12-15",
+  "workers_dev": true,
+  "preview_urls": false,
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "nexora-mandy-searches",
+      "database_id": "84b6ced2-e978-49ff-ba0f-43e738ce4897"
+    }
+  ],
+  "ratelimits": [{ "name": "REQUEST_LIMIT", "namespace_id": "604521", "simple": { "limit": 12, "period": 60 } }]
+}
