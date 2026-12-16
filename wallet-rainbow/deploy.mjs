@@ -1,0 +1,12 @@
+import { cpSync, copyFileSync, mkdirSync, rmSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { resolve } from 'node:path';
+const root = fileURLToPath(new URL('../',import.meta.url));
+const dist = resolve(root,'dist');
+rmSync(dist,{recursive:true,force:true});
+mkdirSync(dist,{recursive:true});
+cpSync(resolve(root,'assets'),resolve(dist,'assets'),{recursive:true});
+copyFileSync(resolve(root,'index.html'),resolve(dist,'index.html'));
+copyFileSync(resolve(root,'og.jpg'),resolve(dist,'og.jpg'));
+process.env.NEXORA_WALLET_OUT=resolve(dist,'wallet-ui');
+await import('./build.mjs');
