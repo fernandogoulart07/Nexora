@@ -30,7 +30,7 @@ CFG = {
     # (janela com todas as wallets EVM + QR, como na Virtuals). Vazio = só a lista própria (wallets do navegador).
     'wcProjectId': os.environ.get('NEXORA_WC_PROJECT_ID', '4650bc45d0e2509749fdcaedf0c85bf8'),
     'sessionHours': 24,
-    'gate': True,  # False = site livre; o botão continua funcionando
+    'gate': False,  # acesso livre temporário; True restaura a exigência de saldo
 }
 
 CSS = """/* ── NEXORA · Wallet gate ─────────────────────────────── */
