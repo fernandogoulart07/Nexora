@@ -920,9 +920,18 @@ Pedido do dono: "a direita mais no canto preciso que o usuário conecte a wallet
 Virtuals Protocol, "aonde tem todas as wallets EVM".
 - Botão **CONNECT WALLET** (PT: CONECTAR WALLET) no fim do `#topr`. Celular (≤ 520 px): numa 2ª linha embaixo dos botões
   do topo (na mesma linha cobria o "RA" do logo). Ponto cinza = desconectada (borda pulsando), verde = acesso, vermelho = sem saldo.
-- Wallets: todas as EVM instaladas (EIP-6963) e `window.ethereum`; celular sem extensão: abrir no app MetaMask/Coinbase/Trust.
-  **WalletConnect** (QR + wallets de celular) só aparece com o ID público do projeto (grátis em cloud.reown.com) em
-  `NEXORA_WC_PROJECT_ID` na hora do build ou em `CFG['wcProjectId']`. Não foi confirmado qual SDK a Virtuals usa.
+- **Janela de wallets = AppKit da Reown (16/12/2026, pedido do dono: "igual ao app.virtuals.io, para ter todas")**: todas as
+  wallets EVM (lista da Reown, busca, QR do WalletConnect para celular, wallets instaladas no navegador). Project ID público
+  `4650bc45d0e2509749fdcaedf0c85bf8` (conta do dono em cloud.reown.com; no `CFG` do `wallet_gate.py`). Não foi confirmado
+  qual SDK a própria Virtuals usa (o site deles não mostra sem JavaScript).
+  - Pacote próprio em `assets/ak/` (ESM dividido em ~138 arquivos, ~4,6 MB no total; só baixa no 1º clique do botão ou da
+    trava; ~70 arquivos na abertura). Gerar de novo: `sh scripts/appkit/build.sh` (versões fixas em
+    `scripts/appkit/package.json`: AppKit 2.0.0 + wagmi 3 + viem) e depois o build do site. Só a rede Base por enquanto
+    (`entry.js`); para a Robinhood, acrescentar a rede lá (chain id 4663) e no `CFG`.
+  - Camada do AppKit 9400 (abaixo do cursor próprio do site, 9500). Email, redes sociais, swaps e compra com cartão desligados.
+  - Conectou no AppKit → a janela fecha e a assinatura e o saldo seguem no modal da NEXORA. Desconectar desconecta o AppKit.
+  - Sem o pacote (ou se ele não carregar), fica a lista própria: wallets do navegador (EIP-6963) e links para os apps.
+  - Na Reown (cloud.reown.com → projeto → Domain): o endereço do site precisa estar na lista de domínios permitidos.
 - Fluxo: conectar → assinar mensagem (grátis, prova de posse) → saldo do token pelo RPC público da rede (se falhar, pela
   wallet, pedindo a troca de rede). Interpretação: a pessoa precisa **ter** ≥ 1 USDC, não pagar.
 - Sem acesso, clique em qualquer parte do site (menu, Mandy, terminal, tabelas, tecla T) abre a conexão; topo, intro e o modal
@@ -932,7 +941,7 @@ Virtuals Protocol, "aonde tem todas as wallets EVM".
   decimais, mínimo) e rodar o build.
 - Textos EN/PT no próprio JS (`[data-noi18n]`, idioma de `NXI.lang`, re-desenha ao trocar). `nxwDbg()` para testes.
 - Chave `wallet_gate`; desligada, o build fica idêntico ao de antes (conferido).
-- Testado (16/12, wallet simulada): computador 1440×900 e iPhone 13: clique bloqueado abre o modal, conectar/assinar/saldo,
+- Testado (16/12, wallet simulada): computador 1440×900 e iPhone 13: clique bloqueado abre o modal (depois, o AppKit), conectar/assinar/saldo,
   acesso liberado, menu volta a funcionar; sem erros de página. Ainda falta teste com wallet de verdade na prévia da Vercel.
 
 ### Fase J: página de músicas estilo Def Jam (FUTURO, pedido do dono)

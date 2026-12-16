@@ -8,7 +8,7 @@ const esc=v=>String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"
 const short=a=>a.slice(0,6)+"…"+a.slice(-4);
 const units=b=>{const d=10n**BigInt(CFG.token.decimals),w=b/d,f=(b%d).toString().padStart(CFG.token.decimals,"0").slice(0,2);return Number(w).toLocaleString("en-US")+"."+f};
 const MIN=BigInt(Math.round(CFG.token.min*10**CFG.token.decimals));
-const st={addr:null,bal:null,ok:false,prov:null,wc:null,view:"list",err:""};
+const st={addr:null,bal:null,ok:false,prov:null,viaAK:0,view:"list",err:""};
 const wallets=new Map();
 let busy=false;
 
@@ -21,14 +21,14 @@ const TX={
   cw:"WALLET",cn:"NETWORK",cb:"BALANCE",cs:"STATUS",ok:"ACCESS GRANTED",no:"INSUFFICIENT",enter:"ENTER NEXORA",out:"DISCONNECT",re:"CHECK AGAIN",chg:"CHANGE WALLET",retry:"TRY AGAIN",
   need:`You need at least <b>${Q} ${esc(S)}</b> on ${esc(N)} in this wallet. Add funds and check again.`,
   e1:"Request rejected in your wallet.",e2:"Your wallet already has a pending request — open it to continue.",e3:"Couldn't reach the wallet. Unlock it and try again.",
-  btn:"CONNECT WALLET",close:"Close",title:"Connect wallet"},
+  btn:"CONNECT WALLET",load:"LOADING…",close:"Close",title:"Connect wallet"},
  pt:{k:"NEXORA · ACESSO",t:"CONECTAR WALLET",s:["01 CONECTAR","02 ASSINAR","03 VERIFICAR"],f:"ASSINATURA GRÁTIS · SÓ LEITURA DO SALDO · NENHUMA TRANSAÇÃO",
   rq:`Tenha pelo menos <b>${Q} ${esc(S)}</b> na <b>${esc(N)}</b> para liberar a NEXORA.`,det:"DETECTADAS NESTE NAVEGADOR",none:"NENHUMA WALLET NO NAVEGADOR",app:"ABRIR NO APP DA WALLET",inst:"INSTALADA",
   w0:"Aprove a conexão na sua wallet…",w1:"Assine a mensagem para provar que a wallet é sua (grátis, sem gas)…",w2:`Conferindo o saldo de ${S} na ${N}…`,wc:"Carregando o WalletConnect…",
   cw:"WALLET",cn:"REDE",cb:"SALDO",cs:"STATUS",ok:"ACESSO LIBERADO",no:"INSUFICIENTE",enter:"ENTRAR NA NEXORA",out:"DESCONECTAR",re:"CONFERIR DE NOVO",chg:"TROCAR WALLET",retry:"TENTAR DE NOVO",
   need:`Você precisa de pelo menos <b>${Q} ${esc(S)}</b> na ${esc(N)} nesta wallet. Adicione saldo e confira de novo.`,
   e1:"Pedido recusado na wallet.",e2:"Sua wallet já tem um pedido aberto — abra a wallet para continuar.",e3:"Não deu para falar com a wallet. Desbloqueie e tente de novo.",
-  btn:"CONECTAR WALLET",close:"Fechar",title:"Conectar wallet"}};
+  btn:"CONECTAR WALLET",load:"CARREGANDO…",close:"Fechar",title:"Conectar wallet"}};
 const T=()=>TX[(window.NXI&&NXI.lang)==="pt"?"pt":"en"];
 
 /* ── descoberta de wallets EVM (EIP-6963 + window.ethereum) ── */
@@ -51,7 +51,6 @@ function render(){
     let h='<div class="ls">';
     if(wallets.size){h+=`<div class="gp">${t.det}</div>`;for(const[k,w]of wallets)h+=`<button class="w" type="button" data-w="${esc(k)}">${w.info.icon&&/^data:image\//.test(w.info.icon)?`<img src="${esc(w.info.icon)}" alt="">`:`<span class="ic">${ico.wl}</span>`}${esc(w.info.name)}<em>${t.inst}</em></button>`}
     else h+=`<div class="gp">${t.none}</div>`;
-    if(CFG.wcProjectId)h+=`<button class="w" type="button" data-wc><span class="ic">${ico.wc}</span>WalletConnect<em>QR · MOBILE</em></button>`;
     if(!wallets.size)h+=`<div class="gp">${t.app}</div><a class="w" href="https://metamask.app.link/dapp/${esc(host)}" target="_blank" rel="noopener"><span class="ic">${ico.lk}</span>MetaMask<em>APP</em></a><a class="w" href="https://go.cb-w.com/dapp?cb_url=${here}" target="_blank" rel="noopener"><span class="ic">${ico.lk}</span>Coinbase Wallet<em>APP</em></a><a class="w" href="https://link.trustwallet.com/open_url?coin_id=8453&url=${here}" target="_blank" rel="noopener"><span class="ic">${ico.lk}</span>Trust Wallet<em>APP</em></a>`;
     B.innerHTML=h+"</div>";
   }else if(v[0]==="w"){const n=+v[1];setStep(n,n);B.innerHTML=`<div class="bz"><div class="sp"></div>${esc(t["w"+(v.length>2?"c":n)])}</div>`}
@@ -60,9 +59,28 @@ function render(){
   else if(v==="err"){setStep(0,0);B.innerHTML=`<p class="ms no">${esc(t[st.err]||t.e3)}</p><div class="ac"><button class="bt pr" type="button" data-back>${t.retry}</button></div>`}
 }
 const go=v=>{st.view=v;render()};
-function open(){if(!M.hidden)return;M.hidden=false;go(st.addr&&st.bal!=null?"res":"list");setTimeout(()=>M.querySelector(".pn button,.pn a")?.focus(),30)}
+function show(v){M.hidden=false;go(v);setTimeout(()=>M.querySelector(".pn button,.pn a")?.focus(),30)}
+function open(){if(!M.hidden||busy)return;if(st.addr&&st.bal!=null)return show("res");if(CFG.ak)return openAK();show("list")}
 function close(){M.hidden=true;BTN.focus({preventScroll:true})}
 new MutationObserver(()=>{syncBtn();if(!M.hidden)render()}).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]});
+
+/* ── AppKit da Reown (o mesmo tipo de janela da Virtuals: todas as wallets EVM + QR), baixado só no 1º clique ── */
+let ak=null,akP=null;
+function loadAK(){
+  if(akP)return akP;
+  akP=import(new URL(CFG.ak,location.href).href).then(()=>{ak=window.nxAKInit({projectId:CFG.wcProjectId});
+    ak.subscribeAccount(a=>{const ad=a&&a.isConnected&&a.address?String(a.address).toLowerCase():null;
+      if(ad&&ad!==st.addr&&!busy)viaAK(ad);else if(!ad&&st.viaAK&&st.addr)out(true)});
+    return ak}).catch(e=>{akP=null;throw e});
+  return akP;
+}
+async function akProv(){for(let i=0;i<30;i++){const p=ak&&ak.getWalletProvider();if(p&&p.request)return p;await new Promise(r=>setTimeout(r,100))}throw Error("no provider")}
+async function viaAK(){try{const p=await akProv();try{await ak.close()}catch(_){}st.viaAK=1;M.hidden=false;connect(p)}catch(e){show("list")}}
+function openAK(){
+  const t=T();LBL.textContent=t.load;BTN.classList.add("ld");
+  loadAK().then(k=>{if(k.getIsConnectedState&&k.getIsConnectedState()&&!st.addr)return viaAK();return k.open()})
+    .catch(()=>show("list")).finally(()=>{BTN.classList.remove("ld");syncBtn()});
+}
 
 /* ── rede e saldo: RPC público primeiro (sem pedir nada à wallet); se falhar, pela própria wallet na rede certa ── */
 async function rpc(u,method,params){const r=await fetch(u,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({jsonrpc:"2.0",id:1,method,params})});const j=await r.json();if(j.error)throw Error(j.error.message);return j.result}
@@ -98,20 +116,13 @@ async function connect(p){
   }catch(e){if(st.bal==null)st.addr=null;syncBtn();fail(e)}
   finally{busy=false}
 }
-async function connectWC(){
-  if(busy)return;go("w0c");
-  try{
-    if(!st.wc){const {EthereumProvider}=await import("https://cdn.jsdelivr.net/npm/@walletconnect/ethereum-provider@2.17.0/+esm");st.wc=await EthereumProvider.init({projectId:CFG.wcProjectId,chains:[CFG.chain.id],showQrModal:true,metadata:{name:"NEXORA",description:"AI Wallet Intelligence",url:location.origin,icons:[location.origin+"/og.jpg"]}})}
-    M.hidden=true;await st.wc.connect();M.hidden=false;connect(st.wc);
-  }catch(e){M.hidden=false;fail(e)}
-}
 let watched=null;
 function watch(p){if(watched===p||!p?.on)return;watched=p;p.on("accountsChanged",a=>{if(!a?.[0]||a[0].toLowerCase()!==st.addr)out(true)});p.on("disconnect",()=>out(true))}
 function out(silent){
   try{localStorage.removeItem(LS)}catch(_){}
   try{st.prov?.request?.({method:"wallet_revokePermissions",params:[{eth_accounts:{}}]})?.catch(()=>{})}catch(_){}
-  try{st.wc?.disconnect?.()}catch(_){}
-  Object.assign(st,{addr:null,bal:null,ok:false,prov:null});syncBtn();if(!silent||!M.hidden)go("list");
+  if(ak){try{ak.disconnect().catch(()=>{})}catch(_){}}else try{for(const k of Object.keys(localStorage))if(/^(wagmi|@appkit|@w3m|W3M|wc@2)/.test(k))localStorage.removeItem(k)}catch(_){}
+  Object.assign(st,{addr:null,bal:null,ok:false,prov:null,viaAK:0});syncBtn();if(!silent||!M.hidden)go("list");
 }
 
 /* ── eventos ── */
@@ -119,9 +130,8 @@ BTN.addEventListener("click",open);
 M.addEventListener("click",e=>{const t=e.target.closest("[data-x],[data-w],[data-wc],[data-out],[data-re],[data-back]");if(!t)return;
   if(t.hasAttribute("data-x"))close();
   else if(t.dataset.w)connect(wallets.get(t.dataset.w).provider);
-  else if(t.hasAttribute("data-wc"))connectWC();
   else if(t.hasAttribute("data-out"))out();
-  else if(t.hasAttribute("data-back"))go("list");
+  else if(t.hasAttribute("data-back")){if(CFG.ak){M.hidden=true;openAK()}else go("list")}
   else if(t.hasAttribute("data-re")){go("w2");balance(st.addr,st.prov).then(b=>{st.bal=b;st.ok=b>=MIN;syncBtn();go("res")}).catch(fail)}
 });
 M.addEventListener("keydown",e=>{if(e.key==="Escape"){e.stopPropagation();close()}else if(e.key==="Tab"){const f=[...M.querySelectorAll("button,a")];if(!f.length)return;const i=f.indexOf(document.activeElement);if(e.shiftKey&&i<=0){e.preventDefault();f.at(-1).focus()}else if(!e.shiftKey&&i===f.length-1){e.preventDefault();f[0].focus()}}});
@@ -139,5 +149,5 @@ for(const ev of["pointerdown","click","keydown"])addEventListener(ev,guard,true)
 /* ── sessão salva: restaura e reconfere o saldo em silêncio ── */
 try{const s=JSON.parse(localStorage.getItem(LS)||"null");if(s&&s.a&&Date.now()-s.t<CFG.sessionHours*36e5){st.addr=s.a;st.bal=BigInt(s.b||0);st.ok=st.bal>=MIN;balance(st.addr).then(b=>{st.bal=b;st.ok=b>=MIN;if(!st.ok)try{localStorage.removeItem(LS)}catch(_){}syncBtn()}).catch(()=>{})}else localStorage.removeItem(LS)}catch(_){}
 syncBtn();
-window.nxwDbg=()=>({addr:st.addr,bal:st.bal==null?null:units(st.bal),ok:st.ok,view:st.view,wallets:[...wallets.keys()],cfg:CFG});
+window.nxwDbg=()=>({ak:!!ak,viaAK:st.viaAK,addr:st.addr,bal:st.bal==null?null:units(st.bal),ok:st.ok,view:st.view,wallets:[...wallets.keys()],cfg:CFG});
 }

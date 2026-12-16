@@ -1,0 +1,12 @@
+{
+  "private": true,
+  "description": "AppKit da Reown para o CONNECT WALLET da NEXORA (Fase W). Build: sh scripts/appkit/build.sh",
+  "dependencies": {
+    "@reown/appkit": "2.0.0",
+    "@reown/appkit-adapter-wagmi": "2.0.0",
+    "wagmi": "3.7.12",
+    "viem": "2.58.13",
+    "@tanstack/query-core": "5.108.7",
+    "esbuild": "0.28.2"
+  }
+}

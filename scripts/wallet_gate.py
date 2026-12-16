@@ -6,7 +6,9 @@ Pedido do dono: "a direita mais no canto, o usuário conecta a wallet dele e tem
 - Botão CONNECT WALLET / CONECTAR WALLET no fim do #topr (canto superior direito).
 - Wallets: todas as EVM instaladas no navegador (EIP-6963: MetaMask, Rabby, Coinbase, OKX, Phantom…). No celular sem
   extensão: links para abrir o site dentro do app MetaMask / Coinbase / Trust. Com `wcProjectId` (grátis em
-  cloud.reown.com), aparece também o WalletConnect (QR + centenas de wallets de celular).
+  cloud.reown.com) e o pacote em assets/ak/ (scripts/appkit/build.sh), o botão abre o AppKit da Reown: a janela com
+  todas as wallets EVM e QR para celular (mesmo tipo da Virtuals), baixada só no 1º clique. Depois da conexão no AppKit,
+  a assinatura e o saldo seguem no modal da NEXORA. Sem o pacote, fica a lista própria (wallets do navegador + apps).
 - Fluxo: conectar → assinar uma mensagem (grátis, sem gas; prova que a wallet é da pessoa) → ler o saldo do token
   (RPC público da rede; se falhar, pela própria wallet, pedindo a troca para a rede certa).
 - Sem acesso, clicar em qualquer parte do site abre a conexão (topo, intro e o modal ficam livres). Verificação salva no
@@ -24,7 +26,9 @@ CFG = {
     'chain': {'id': 8453, 'name': 'Base', 'explorer': 'https://basescan.org',
               'rpc': ['https://mainnet.base.org', 'https://base-rpc.publicnode.com', 'https://base.llamarpc.com'],
               'currency': {'name': 'Ether', 'symbol': 'ETH', 'decimals': 18}},
-    'wcProjectId': os.environ.get('NEXORA_WC_PROJECT_ID', ''),  # ID público do WalletConnect (cloud.reown.com); vazio = sem WalletConnect
+    # Project ID público da Reown (cloud.reown.com, enviado pelo dono em 16/12/2026). Com ele, o botão abre o AppKit
+    # (janela com todas as wallets EVM + QR, como na Virtuals). Vazio = só a lista própria (wallets do navegador).
+    'wcProjectId': os.environ.get('NEXORA_WC_PROJECT_ID', '4650bc45d0e2509749fdcaedf0c85bf8'),
     'sessionHours': 24,
     'gate': True,  # False = site livre; o botão continua funcionando
 }
@@ -35,6 +39,7 @@ CSS = """/* ── NEXORA · Wallet gate ─────────────
 #nxwb.bad .dot{background:#ff5470;box-shadow:0 0 10px #ff5470}
 #nxwb.need{border-color:rgba(143,163,255,.75);animation:nxwP 2.4s ease-in-out infinite}
 #nxwb .tx{font-variant-numeric:tabular-nums}
+#nxwb.ld{opacity:.7;pointer-events:none}
 @keyframes nxwP{0%,100%{box-shadow:0 0 0 rgba(79,109,255,0)}50%{box-shadow:0 0 22px rgba(79,109,255,.55)}}
 #nxw{position:fixed;inset:0;z-index:140;display:flex;align-items:center;justify-content:center;padding:16px;font-family:var(--f1);color:var(--ink)}
 #nxw[hidden]{display:none}
@@ -94,7 +99,13 @@ def apply(s):
     t = CFG['token']
     assert t['address'].startswith('0x') and len(t['address']) == 42 and t['min'] > 0, 'wallet_gate: CFG do token inválido'
     js = open(os.path.join(os.path.dirname(__file__), 'wallet_gate.js'), encoding='utf-8').read()
-    js = js.replace('__NXW_CFG__', json.dumps(CFG, separators=(',', ':')))
+    cfg = dict(CFG)
+    akd = os.path.join(os.path.dirname(__file__), '..', 'assets', 'ak')
+    ent = sorted(f for f in os.listdir(akd) if f.startswith('ak-') and f.endswith('.js')) if os.path.isdir(akd) else []
+    if len(ent) > 1:
+        raise SystemExit(f'wallet_gate: mais de um pacote do AppKit em assets/ak: {ent} (apague a pasta e gere de novo)')
+    cfg['ak'] = f'assets/ak/{ent[0]}' if ent and cfg['wcProjectId'] else ''
+    js = js.replace('__NXW_CFG__', json.dumps(cfg, separators=(',', ':')))
     s = s.replace(ANCHOR, ANCHOR.replace('</button></div>', '</button>' + BTN + '</div>'))
     s = s.replace('</head>', '<style id="nxw-css">' + CSS + '</style></head>', 1)
     return s.replace('</body>', MODAL + '<script id="nxw-js">' + js + '</script></body>')
