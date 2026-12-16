@@ -287,8 +287,8 @@ if research:
     s = research_snapshot.apply(s, research)
 import intro_beta
 if features.on('intro_beta'): s=intro_beta.apply(s)  # tela inicial: logo NEXORA + BETA 1.0, clique entra no site (16/12/2026)
-import wallet_gate
-if features.on('wallet_gate'): s=wallet_gate.apply(s)  # conexão de wallet no canto superior direito + acesso por saldo (Fase W; 1 USDC na Base por enquanto)
+import wallet_icon
+if features.on('wallet_icon'): s=wallet_icon.apply(s)  # somente o símbolo visual, sem conexão ou acesso por saldo
 import mandy_backend
 s = mandy_backend.apply(s)
 open(OUT,'w').write(s)

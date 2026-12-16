@@ -4,7 +4,7 @@
 > Este arquivo é o `CLAUDE.md` do repositório e é lido automaticamente no início de cada sessão.
 > Ele está no `.vercelignore` e não fica público no site.
 > O dono do projeto fala português: responda sempre em português.
-> Última atualização: 16/12/2026 (site de volta na Vercel, Cloudflare tirada do repositório; Fase W: CONNECT WALLET no canto superior direito com acesso por 1 USDC na Base). Antes, 15/12/2026 (Roadmap finalizado para a retrospectiva: a visita abre uma carteira com compras, "Esses dados são de agora?" acende também o HISTÓRICO e os textos da retrospectiva saem em português já na 1ª montagem; no terminal da Mandy, "Onde vejo a nota?" ganhou resposta gravada e o botão depois da fala de sigilo abre uma carteira com compras; vídeo do Roadmap regravado). Antes, 14/12/2026 (o main ganhou a retrospectiva: mapa com 100 wallets históricas da Robinhood e da Base, chave `wallets_retrospectiva`, e trouxe o ROADMAP do branch de revisão; juntados: o sigilo completo da Fase V no lugar do `score_secret`, o destaque da coluna da nota do Roadmap na tabela nova e a frase das redes gravada). Antes, 13/12/2026 (ROADMAP no ar com a Mandy: visita guiada em tela cheia, 8 capítulos, perguntas prontas com voz e destaque nas telas de verdade (Fase U; substituiu o guia falado do branch `codex/mandy-roadmap`); o método da nota é segredo da NEXORA: fala fixa a qualquer pergunta sobre ele em todas as telas da Mandy e na API (Fase V, sempre ligada; substituiu a chave `pontuacao_secreta`); antes, no mesmo dia: o TOP 5 FOMO saiu a pedido do dono: no lugar, traders do FOMO sorteados no meio das bolhas e "Bolhas do FOMO" no terminal da Mandy, ainda com a chave `identidade_wallets` desligada; o V3 RESEARCH / WATCHLIST saiu do menu e do site; corrigidos os nomes postos ao lado das bolhas, que ficavam em cima da própria bolha; antes, revisão da identidade + FOMO juntada no main; NEXORA CABALS: o aviso da Mandy aparece só uma vez a cada abertura do site, não mais a cada entrada na página; cartão MANDY NO FOMO refeito: a Mandy fala na bolinha, com voz, uma fala diferente a cada abertura (5 falas), botão grande com a logo do FOMO, sem os 3 tokens e sem "em breve" (Fase D8b); identidade global das carteiras + FOMO, Fase T, no main com a chave `identidade_wallets` desligada (só prévia de demonstração); NEXORA CABALS: a Mandy avisa que a página é um teste e está sendo melhorada, com PULAR e TUTORIAL COMPLETO de 11 passos com voz; corrigido o dourado da NEXORA CABALS, que a NEXORA FM apagava. Antes, no mesmo dia: NEXORA FM com 3 falas diferentes em cada botão O QUE É? / VOCÊ GOSTA? / DANÇA! de cada estação, sorteadas sem repetir; várias animações por estação encadeadas pelo sequenciador, com a biblioteca de animações do dono). Antes, 12/12/2026 (dança da página DESLIGADA e dança da Mandy dentro da NEXORA FM de volta em todos os modos; ao ser ligada, a Mandy diz "clique em mim para ser direcionado ao terminal"; NEXORA FM com PERGUNTAR; na página a Mandy dança a cada troca, dentro do quadro, e comenta só de vez em quando; voz em português tratada (ritmo, pausas, volume); publicados no main o fundo PALCO, a animação Portal do idioma, a faixa com o X e a Pons + ROADMAP, que tinham ficado no branch `mandy-video`, e as logos do Altcoinist e do BasedBot; duas contas da Cloudflare publicando)
+> Última atualização: 16/12/2026 (site de volta na Vercel, Cloudflare tirada do repositório; Fase W: conexão de wallet removida a pedido do dono; ícone exclusivamente visual). Antes, 15/12/2026 (Roadmap finalizado para a retrospectiva: a visita abre uma carteira com compras, "Esses dados são de agora?" acende também o HISTÓRICO e os textos da retrospectiva saem em português já na 1ª montagem; no terminal da Mandy, "Onde vejo a nota?" ganhou resposta gravada e o botão depois da fala de sigilo abre uma carteira com compras; vídeo do Roadmap regravado). Antes, 14/12/2026 (o main ganhou a retrospectiva: mapa com 100 wallets históricas da Robinhood e da Base, chave `wallets_retrospectiva`, e trouxe o ROADMAP do branch de revisão; juntados: o sigilo completo da Fase V no lugar do `score_secret`, o destaque da coluna da nota do Roadmap na tabela nova e a frase das redes gravada). Antes, 13/12/2026 (ROADMAP no ar com a Mandy: visita guiada em tela cheia, 8 capítulos, perguntas prontas com voz e destaque nas telas de verdade (Fase U; substituiu o guia falado do branch `codex/mandy-roadmap`); o método da nota é segredo da NEXORA: fala fixa a qualquer pergunta sobre ele em todas as telas da Mandy e na API (Fase V, sempre ligada; substituiu a chave `pontuacao_secreta`); antes, no mesmo dia: o TOP 5 FOMO saiu a pedido do dono: no lugar, traders do FOMO sorteados no meio das bolhas e "Bolhas do FOMO" no terminal da Mandy, ainda com a chave `identidade_wallets` desligada; o V3 RESEARCH / WATCHLIST saiu do menu e do site; corrigidos os nomes postos ao lado das bolhas, que ficavam em cima da própria bolha; antes, revisão da identidade + FOMO juntada no main; NEXORA CABALS: o aviso da Mandy aparece só uma vez a cada abertura do site, não mais a cada entrada na página; cartão MANDY NO FOMO refeito: a Mandy fala na bolinha, com voz, uma fala diferente a cada abertura (5 falas), botão grande com a logo do FOMO, sem os 3 tokens e sem "em breve" (Fase D8b); identidade global das carteiras + FOMO, Fase T, no main com a chave `identidade_wallets` desligada (só prévia de demonstração); NEXORA CABALS: a Mandy avisa que a página é um teste e está sendo melhorada, com PULAR e TUTORIAL COMPLETO de 11 passos com voz; corrigido o dourado da NEXORA CABALS, que a NEXORA FM apagava. Antes, no mesmo dia: NEXORA FM com 3 falas diferentes em cada botão O QUE É? / VOCÊ GOSTA? / DANÇA! de cada estação, sorteadas sem repetir; várias animações por estação encadeadas pelo sequenciador, com a biblioteca de animações do dono). Antes, 12/12/2026 (dança da página DESLIGADA e dança da Mandy dentro da NEXORA FM de volta em todos os modos; ao ser ligada, a Mandy diz "clique em mim para ser direcionado ao terminal"; NEXORA FM com PERGUNTAR; na página a Mandy dança a cada troca, dentro do quadro, e comenta só de vez em quando; voz em português tratada (ritmo, pausas, volume); publicados no main o fundo PALCO, a animação Portal do idioma, a faixa com o X e a Pons + ROADMAP, que tinham ficado no branch `mandy-video`, e as logos do Altcoinist e do BasedBot; duas contas da Cloudflare publicando)
 >
 > **DECISÃO DO DONO (01/12/2026): BNB Chain está FORA do projeto.** Não usar BNB/BSC em nada: sem wallets, tokens, cabalas, RPCs ou análises da BNB.
 > **Foco (decisão do dono em 08/12/2026): a NEXORA é multirrede: Robinhood Chain em primeiro, depois Base e Elysium.** A Elysium não é a única rede: o filme de 58 s e o snapshot atual são só o caso da Elysium. Ethereum depois; Solana fica para depois.
@@ -914,49 +914,13 @@ indireto, traduzido, disfarçado ou "só uma pista"), a Mandy responde **só** a
   **não foram mudados** (mudam a página, não a Mandy): esperar a decisão dele. Com a `wallets_retrospectiva` ligada (hoje)
   essas seções não aparecem, porque a retrospectiva troca as seções da página; voltam se a chave for desligada.
 
-### Fase W: conectar a wallet e acesso por saldo (16/12/2026)
-Pedido do dono: "a direita mais no canto preciso que o usuário conecte a wallet dele e tenha tokens para usar o site";
-"inicialmente 1 USDC Base para verificação, depois trocaremos para meu token lançado na Robinhood"; a janela de wallets
-"igual à do app.virtuals.io, com todas as wallets EVM"; "rápido, fácil, prático, como todos os sites fazem".
-- **Botão sempre pequeno** (o dono: "a wallet vai ficar sempre pequenininha, senão tampa tudo"): ícone + bolinha no fim do
-  `#topr` (cinza com borda pulsando = sem wallet, verde = acesso, vermelha = sem saldo); o texto só aparece ao passar o mouse.
-  Celular (≤ 520 px): o botão vai para a linha do X, embaixo do logo, à direita, e rola com a página (no topo cobria o logo e
-  o subtítulo). Sem a faixa do X (`faixa_token` desligada), fica fixo no topo.
-- **Janela de wallets = AppKit da Reown**, a mesma no computador e no celular: lista de wallets EVM, busca, QR do
-  WalletConnect, wallets instaladas no navegador; em destaque MetaMask, OKX, Trust, Coinbase/Base e Rainbow
-  (`featuredWalletIds`). Project ID público `4650bc45d0e2509749fdcaedf0c85bf8` (conta do dono em cloud.reown.com; no `CFG` do
-  `wallet_gate.py`). **No projeto da Reown (Domain) precisam estar todos os endereços do site** (nexorapons.app, www e o
-  .vercel.app): sem isso o WalletConnect recusa e o celular não vai para o app. Não foi confirmado qual SDK a Virtuals usa.
-  - **AppKit 1.8.24** (estável). A 2.0.0 foi usada primeiro, mas no Safari do iPhone tocar numa wallet fechava a janela sem
-    ir para o app. Versões fixas em `scripts/appkit/package.json` com `overrides` (`@wagmi/connectors` 6.2.0 +
-    `@wagmi/core` 2.22.1; sem isso o adaptador puxa o `@wagmi/connectors` 8, que exige o `@wagmi/core` 3, e o build quebra em
-    `@wagmi/core/tempo`). Gerar de novo: `sh scripts/appkit/build.sh` e depois o build do site. Pacote em `assets/ak/`
-    (~249 arquivos, 7,7 MB no total; só baixa o que a janela usa). **Ainda não confirmado num iPhone de verdade.**
-  - Pré-carregado ~2,5 s depois que a página abre (só para quem ainda não tem acesso), para a janela abrir na hora; a
-    reconexão silenciosa dele só dispara a verificação depois de um clique da pessoa (`st.want`).
-  - Camada 9400 (abaixo do cursor próprio do site, 9500). Email, redes sociais, swaps e compra com cartão desligados.
-  - Só a rede Base por enquanto (`entry.js`); para a Robinhood, acrescentar a rede lá (chain id 4663) e no `CFG`.
-  - Sem o pacote (ou se ele não carregar), fica a lista própria: wallets do navegador (EIP-6963) e links para os apps.
-- **Fluxo:** conectar → saldo do token pelo RPC público da rede (se falhar, pela wallet, pedindo a troca de rede) → a janela
-  fecha e o botão pisca na cor do resultado. **Sem assinatura** (no celular era um 2º redirecionamento para o app).
-  Interpretação: a pessoa precisa **ter** ≥ 1 USDC, não pagar. Verificação guardada 24 h no navegador (`nxw.v1`) e saldo
-  conferido de novo ao voltar.
-- **Cartãozinho da wallet** (`#nxwp`): clicar no botão com wallet conectada abre, embaixo dele, status, wallet, rede, saldo,
-  quanto falta, CONFERIR DE NOVO (mostra CONFERINDO… e avisa se não conseguir ler o saldo) e DESCONECTAR. Fecha com ✕, Esc
-  ou clique fora.
-- **Tela NEXORA BLOQUEADA:** sem acesso, clicar em qualquer parte do site (menu, Mandy, terminal, tabelas, tecla T) abre
-  "Para liberar a NEXORA você precisa ter pelo menos 1 USDC na rede Base" com CONECTAR WALLET / AGORA NÃO; com wallet sem
-  saldo, SALDO INSUFICIENTE (quanto tem e quanto falta). Topo, intro, botão, cartão e modal ficam livres.
-- **Menu (pedido do dono):** 03 CABALS com o selo **IN TEST / EM TESTE** (no lugar de NEW); 04 MANDY FOMO e 05 ROADMAP sem
-  selo. **ROADMAP brilha como notificação de videogame** (contorno dourado pulsando + "!" pulando) só depois que a wallet
-  libera o acesso, até a pessoa clicar nele uma vez (`nx_rmg` no navegador); depois nunca mais (`rmGlow` no `wallet_gate.js`).
-- **A trava é só no navegador.** Com servidor: pedir uma assinatura (SIWE) e conferir o saldo na API antes de entregar dados.
-- **Trocar para o token na Robinhood:** `CFG` em `scripts/wallet_gate.py` (chain id 4663, RPC, explorador, contrato,
-  decimais, mínimo) + a rede no `scripts/appkit/entry.js`, e rodar os dois builds.
-- Textos EN/PT no próprio JS (`[data-noi18n]`, idioma de `NXI.lang`, re-desenha ao trocar). `nxwDbg()` para testes.
-- Chave `wallet_gate`; desligada, o build fica idêntico ao de antes (conferido).
-- Testado com wallet simulada (computador 1440×900 e iPhone 13): bloqueio, janela de wallets, conexão, saldo insuficiente,
-  conferir de novo, acesso liberado, cartãozinho, brilho do ROADMAP; sem erros de página.
+### Fase W: ícone de carteira (16/12/2026)
+
+Pedido do dono: remover completamente a integração de conexão de wallet e deixar somente o símbolo, sem função, até escolher uma nova integração.
+- Sem SDK de wallet, identificador de projeto, verificação de saldo, popup, QR, links de aplicativo, eventos de conexão ou bloqueio.
+- O site continua aberto sem necessidade de wallet ou token. O ícone estático fica no topo no desktop e na faixa do X no celular.
+- Código: `scripts/wallet_icon.py`, chave `wallet_icon`. Sem JavaScript. As integrações de pesquisa, rankings e mapa das carteiras monitoradas não mudam.
+- Não reintroduzir conexão ou conta sem solicitação explícita do dono.
 
 ### Tela inicial BETA 1.0 (16/12/2026)
 Pedido do dono: "na primeira página a logo NEXORA, tira tudo que está escrito embaixo, coloca bem grande BETA 1.0; assim que a
@@ -1208,7 +1172,7 @@ index.html, assets/, og.jpg, LEIA-ME.txt   → o site (servido pela Vercel)
 api/tts.js                                → voz neural da Mandy (função da Vercel; precisa de chave)
 vercel.json                               → cabeçalhos de cache (assets imutáveis por 1 ano)
 .vercelignore                             → o que não é publicado na Vercel
-scripts/wallet_gate.py, wallet_gate.js    → CONNECT WALLET no canto superior direito e acesso por saldo de token (Fase W)
+scripts/wallet_icon.py                    → ícone de carteira estático, sem função (Fase W)
 data/                                     → listas geradas pela análise (não públicas; vazia no momento)
 scripts/pipeline/                         → análise on-chain usada para achar as wallets
 scripts/build_site.py                     → injeta data/nexora_wallets.json no index.html (rótulo da rede: NEXORA_CHAIN_LABEL; relógio = hora do snapshot, `generated_at` do holdings, ou NEXORA_NOW)
