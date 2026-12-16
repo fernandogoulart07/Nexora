@@ -56,7 +56,7 @@ if(!quiet){setTimeout(()=>{h&&h.classList.remove("on");Oe.on&&m("Done! NEXORA is
 const hd=document.createElement("div");hd.id="nxlhud";hd.setAttribute("aria-hidden","true");hd.innerHTML='<div class="b"><span>Loading language</span><span class="n"></span><span class="bar"><i></i></span></div>';document.body.appendChild(hd);
 const close=()=>{mn.hidden=!0;b.setAttribute("aria-expanded","false")};b.addEventListener("click",e=>{e.stopPropagation();const o=mn.hidden;mn.hidden=!o;b.setAttribute("aria-expanded",o?"true":"false");o&&(mn.querySelector('[aria-checked="true"]')||mn.firstChild).focus()});
 mn.addEventListener("click",e=>{const x=e.target.closest("button");if(!x)return;e.stopPropagation();close();x.dataset.l!==NXI.lang&&nxSet(x.dataset.l)});document.addEventListener("click",close);mn.addEventListener("keydown",e=>{if(e.key==="Escape"){close();b.focus()}});
-let l="en";try{l=localStorage.getItem("nx_lang")||(/^pt/i.test(navigator.language||"")?"pt":"en")}catch(e){}l!=="en"&&nxSet(l,!0)})();
+let l="en";try{l=localStorage.getItem("nx_lang")||"en"}catch(e){}l!=="en"&&nxSet(l,!0)})();
 '''
 
 

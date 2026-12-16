@@ -291,7 +291,7 @@ UI = {
     "SIGNAL": "SINAL",    "RISK-ADJ. PERFORMANCE 30%": "DESEMPENHO AJUST. AO RISCO 30%", "RISK-ADJ. PERF.": "DESEMP. AJUST. RISCO",
     "White markers: entries made before that token's smart-wallet cluster formed (green line).":
         "Marcas brancas: entradas feitas antes de o grupo de carteiras inteligentes desse token se formar (linha verde).",
-    "CLICK TO INITIALIZE": "CLIQUE PARA INICIAR", "NEXORA // CINEMATIC BUILD 0.5": "NEXORA // VERSÃO CINEMATOGRÁFICA 0.5",
+    "CLICK TO INITIALIZE": "CLIQUE PARA INICIAR", "CLICK TO START": "CLIQUE PARA INICIAR", "NEXORA // CINEMATIC BUILD 0.5": "NEXORA // VERSÃO CINEMATOGRÁFICA 0.5",
     "AI WALLET INTELLIGENCE": "INTELIGÊNCIA DE CARTEIRAS COM IA", "INTRO": "INTRO", "RADIO": "RÁDIO",
     "MUSIC : ON": "MÚSICA : LIGADA", "MUSIC : OFF": "MÚSICA : DESLIGADA", "SOUND : ON": "SOM : LIGADO", "SOUND : OFF": "SOM : DESLIGADO",
     "MANDY : ON": "MANDY : LIGADA", "MANDY : OFF": "MANDY : DESLIGADA", "VOICE : ON": "VOZ : LIGADA", "VOICE : OFF": "VOZ : DESLIGADA",
