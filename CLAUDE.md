@@ -916,56 +916,47 @@ indireto, traduzido, disfarçado ou "só uma pista"), a Mandy responde **só** a
 
 ### Fase W: conectar a wallet e acesso por saldo (16/12/2026)
 Pedido do dono: "a direita mais no canto preciso que o usuário conecte a wallet dele e tenha tokens para usar o site";
-"inicialmente 1 USDC Base para verificação, depois trocaremos para meu token lançado na Robinhood"; referência: a conexão da
-Virtuals Protocol, "aonde tem todas as wallets EVM".
-- Botão **CONNECT WALLET** (PT: CONECTAR WALLET) no fim do `#topr`. Celular (≤ 520 px, 16/12/2026, o dono: "no telefone está tampando as
-  palavras"): o botão vai para a linha do X, embaixo do logo, à direita, com o texto CONECTAR WALLET, e rola com a página (no topo
-  cobria o "RA" do logo e, numa 2ª linha fixa, o "COM IA" do subtítulo). Sem a faixa do X (`faixa_token` desligada), fica fixo no topo. Ponto cinza = desconectada (borda pulsando), verde = acesso, vermelho = sem saldo.
-- **Janela de wallets = AppKit da Reown (16/12/2026, pedido do dono: "igual ao app.virtuals.io, para ter todas")**: todas as
-  wallets EVM (lista da Reown, busca, QR do WalletConnect para celular, wallets instaladas no navegador). Project ID público
-  `4650bc45d0e2509749fdcaedf0c85bf8` (conta do dono em cloud.reown.com; no `CFG` do `wallet_gate.py`). Não foi confirmado
-  qual SDK a própria Virtuals usa (o site deles não mostra sem JavaScript).
-  - Pacote próprio em `assets/ak/` (ESM dividido em ~138 arquivos, ~4,6 MB no total; só baixa no 1º clique do botão ou da
-    trava; ~70 arquivos na abertura). Gerar de novo: `sh scripts/appkit/build.sh` (versões fixas em
-    `scripts/appkit/package.json`: AppKit 2.0.0 + wagmi 3 + viem) e depois o build do site. Só a rede Base por enquanto
-    (`entry.js`); para a Robinhood, acrescentar a rede lá (chain id 4663) e no `CFG`.
-  - Camada do AppKit 9400 (abaixo do cursor próprio do site, 9500). Email, redes sociais, swaps e compra com cartão desligados.
-  - Conectou no AppKit → a janela fecha e a assinatura e o saldo seguem no modal da NEXORA. Desconectar desconecta o AppKit.
+"inicialmente 1 USDC Base para verificação, depois trocaremos para meu token lançado na Robinhood"; a janela de wallets
+"igual à do app.virtuals.io, com todas as wallets EVM"; "rápido, fácil, prático, como todos os sites fazem".
+- **Botão sempre pequeno** (o dono: "a wallet vai ficar sempre pequenininha, senão tampa tudo"): ícone + bolinha no fim do
+  `#topr` (cinza com borda pulsando = sem wallet, verde = acesso, vermelha = sem saldo); o texto só aparece ao passar o mouse.
+  Celular (≤ 520 px): o botão vai para a linha do X, embaixo do logo, à direita, e rola com a página (no topo cobria o logo e
+  o subtítulo). Sem a faixa do X (`faixa_token` desligada), fica fixo no topo.
+- **Janela de wallets = AppKit da Reown**, a mesma no computador e no celular: lista de wallets EVM, busca, QR do
+  WalletConnect, wallets instaladas no navegador; em destaque MetaMask, OKX, Trust, Coinbase/Base e Rainbow
+  (`featuredWalletIds`). Project ID público `4650bc45d0e2509749fdcaedf0c85bf8` (conta do dono em cloud.reown.com; no `CFG` do
+  `wallet_gate.py`). **No projeto da Reown (Domain) precisam estar todos os endereços do site** (nexorapons.app, www e o
+  .vercel.app): sem isso o WalletConnect recusa e o celular não vai para o app. Não foi confirmado qual SDK a Virtuals usa.
+  - **AppKit 1.8.24** (estável). A 2.0.0 foi usada primeiro, mas no Safari do iPhone tocar numa wallet fechava a janela sem
+    ir para o app. Versões fixas em `scripts/appkit/package.json` com `overrides` (`@wagmi/connectors` 6.2.0 +
+    `@wagmi/core` 2.22.1; sem isso o adaptador puxa o `@wagmi/connectors` 8, que exige o `@wagmi/core` 3, e o build quebra em
+    `@wagmi/core/tempo`). Gerar de novo: `sh scripts/appkit/build.sh` e depois o build do site. Pacote em `assets/ak/`
+    (~249 arquivos, 7,7 MB no total; só baixa o que a janela usa). **Ainda não confirmado num iPhone de verdade.**
+  - Pré-carregado ~2,5 s depois que a página abre (só para quem ainda não tem acesso), para a janela abrir na hora; a
+    reconexão silenciosa dele só dispara a verificação depois de um clique da pessoa (`st.want`).
+  - Camada 9400 (abaixo do cursor próprio do site, 9500). Email, redes sociais, swaps e compra com cartão desligados.
+  - Só a rede Base por enquanto (`entry.js`); para a Robinhood, acrescentar a rede lá (chain id 4663) e no `CFG`.
   - Sem o pacote (ou se ele não carregar), fica a lista própria: wallets do navegador (EIP-6963) e links para os apps.
-  - Na Reown (cloud.reown.com → projeto → Domain): o endereço do site precisa estar na lista de domínios permitidos.
-- Fluxo: conectar → saldo do token pelo RPC público da rede (se falhar, pela wallet, pedindo a troca de rede). **Sem
-  assinatura desde 16/12/2026** (no celular era um 2º redirecionamento para o app; o dono pediu rápido e prático). Interpretação: a pessoa precisa **ter** ≥ 1 USDC, não pagar.
-- **Tela de aviso (16/12/2026, pedido do dono):** sem acesso, clicar em qualquer parte do site (menu, Mandy, terminal, tabelas,
-  tecla T) abre a tela **NEXORA BLOQUEADA** ("Para liberar a NEXORA você precisa ter pelo menos 1 USDC na rede Base"), com
-  CONECTAR WALLET / AGORA NÃO; não abre mais a janela de wallets direto. Wallet conectada sem saldo: **SALDO INSUFICIENTE**
-  (quanto tem e quanto falta). Depois da verificação: tela grande **ACESSO LIBERADO** ou **SALDO INSUFICIENTE**. Topo, intro e
-  o modal ficam livres.
-- **Uma janela só, no computador e no celular (16/12/2026, o dono: "não quero a opção de entrar na wallet; quero abrir direto
-  um negócio com várias wallets, clicar, ser redirecionado e conectar, como todos os sites fazem"):** CONECTAR WALLET abre
-  sempre o AppKit (a tela "ABRA NA SUA WALLET" com links para o navegador do app foi tirada). Carteiras em destaque no topo:
-  MetaMask, OKX, Trust, Coinbase/Base e Rainbow (`featuredWalletIds` no `entry.js`). O AppKit é pré-carregado ~2,5 s depois
-  da página abrir (só para quem ainda não tem acesso), então o clique abre a janela na hora; a reconexão silenciosa dele só
-  dispara a verificação depois de um clique da pessoa (`st.want`).
-  - No celular a ida para o app da wallet depende do WalletConnect, que só aceita os domínios cadastrados no projeto da
-    Reown (cloud.reown.com → Domain): cadastrar **todos** os endereços do site (nexorapons.app, www, e o .vercel.app).
-- Fluxo: conectar → saldo do token pelo RPC público da rede (se falhar, pela wallet, pedindo a troca de rede). **Sem
-  assinatura desde 16/12/2026** (no celular era um 2º redirecionamento para o app; o dono pediu rápido e prático). Interpretação: a pessoa precisa **ter** ≥ 1 USDC, não pagar.
-- **Tela de aviso (16/12/2026, pedido do dono):** sem acesso, clicar em qualquer parte do site (menu, Mandy, terminal, tabelas,
-  tecla T) abre a tela **NEXORA BLOQUEADA** ("Para liberar a NEXORA você precisa ter pelo menos 1 USDC na rede Base"), com
-  CONECTAR WALLET / AGORA NÃO; não abre mais a janela de wallets direto. Wallet conectada sem saldo: **SALDO INSUFICIENTE**
-  (quanto tem e quanto falta). Depois da verificação: tela grande **ACESSO LIBERADO** ou **SALDO INSUFICIENTE**. Topo, intro e
-  o modal ficam livres.
-- **Celular (16/12/2026, o dono: "dentro da OKX consigo abrir, mas no navegador do telefone não entro em nenhuma carteira"):**
-  sem wallet no navegador, CONECTAR abre **ABRA NA SUA WALLET**: links que abrem o site dentro do navegador do app
-  (OKX pelo link universal oficial, MetaMask, Coinbase, Trust, Phantom), COPIAR LINK DO SITE e, por último, OUTRAS WALLETS
-  (AppKit/WalletConnect). Dentro do app da wallet a conexão é direta (wallet injetada). Verificação guardada 24 h no navegador (`nxw.v1`) e saldo conferido de novo ao voltar.
+- **Fluxo:** conectar → saldo do token pelo RPC público da rede (se falhar, pela wallet, pedindo a troca de rede) → a janela
+  fecha e o botão pisca na cor do resultado. **Sem assinatura** (no celular era um 2º redirecionamento para o app).
+  Interpretação: a pessoa precisa **ter** ≥ 1 USDC, não pagar. Verificação guardada 24 h no navegador (`nxw.v1`) e saldo
+  conferido de novo ao voltar.
+- **Cartãozinho da wallet** (`#nxwp`): clicar no botão com wallet conectada abre, embaixo dele, status, wallet, rede, saldo,
+  quanto falta, CONFERIR DE NOVO (mostra CONFERINDO… e avisa se não conseguir ler o saldo) e DESCONECTAR. Fecha com ✕, Esc
+  ou clique fora.
+- **Tela NEXORA BLOQUEADA:** sem acesso, clicar em qualquer parte do site (menu, Mandy, terminal, tabelas, tecla T) abre
+  "Para liberar a NEXORA você precisa ter pelo menos 1 USDC na rede Base" com CONECTAR WALLET / AGORA NÃO; com wallet sem
+  saldo, SALDO INSUFICIENTE (quanto tem e quanto falta). Topo, intro, botão, cartão e modal ficam livres.
+- **Menu (pedido do dono):** 03 CABALS com o selo **IN TEST / EM TESTE** (no lugar de NEW); 04 MANDY FOMO e 05 ROADMAP sem
+  selo. **ROADMAP brilha como notificação de videogame** (contorno dourado pulsando + "!" pulando) só depois que a wallet
+  libera o acesso, até a pessoa clicar nele uma vez (`nx_rmg` no navegador); depois nunca mais (`rmGlow` no `wallet_gate.js`).
 - **A trava é só no navegador.** Com servidor: pedir uma assinatura (SIWE) e conferir o saldo na API antes de entregar dados.
-- **Trocar para o token na Robinhood:** só o `CFG` em `scripts/wallet_gate.py` (chain id 4663, RPC, explorador, contrato,
-  decimais, mínimo) e rodar o build.
+- **Trocar para o token na Robinhood:** `CFG` em `scripts/wallet_gate.py` (chain id 4663, RPC, explorador, contrato,
+  decimais, mínimo) + a rede no `scripts/appkit/entry.js`, e rodar os dois builds.
 - Textos EN/PT no próprio JS (`[data-noi18n]`, idioma de `NXI.lang`, re-desenha ao trocar). `nxwDbg()` para testes.
 - Chave `wallet_gate`; desligada, o build fica idêntico ao de antes (conferido).
-- Testado (16/12, wallet simulada): computador 1440×900 e iPhone 13: clique bloqueado abre o modal (depois, o AppKit), conectar/assinar/saldo,
-  acesso liberado, menu volta a funcionar; sem erros de página. Ainda falta teste com wallet de verdade na prévia da Vercel.
+- Testado com wallet simulada (computador 1440×900 e iPhone 13): bloqueio, janela de wallets, conexão, saldo insuficiente,
+  conferir de novo, acesso liberado, cartãozinho, brilho do ROADMAP; sem erros de página.
 
 ### Fase J: página de músicas estilo Def Jam (FUTURO, pedido do dono)
 - [ ] Uma página/tela de **configurações de música** inspirada no menu de músicas do Def Jam (PS2): lista de faixas/estações, a faixa tocando agora em destaque, botões para pular, escolher e ligar/desligar faixas da rotação.
