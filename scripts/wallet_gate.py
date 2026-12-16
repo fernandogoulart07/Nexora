@@ -94,10 +94,38 @@ CSS = """/* ── NEXORA · Wallet gate ─────────────
 #nxw .sm{margin:0 0 10px;font:400 15px/1.45 var(--f1);letter-spacing:.03em;color:var(--dim)}
 #nxw .sm.c{text-align:center;margin-top:8px}
 #nxw .cpu{width:100%;margin-top:8px;min-height:44px;padding:0 10px;border:1px solid var(--line);background:rgba(255,255,255,.03);color:var(--ink);font:400 16px var(--f2)}
+/* botão sempre pequeno (ícone + bolinha); o texto aparece só ao passar o mouse no computador */
+#nxwb .tx{display:inline-block;max-width:0;overflow:hidden;white-space:nowrap;opacity:0;transition:max-width .35s ease,opacity .25s}
+#nxwb{gap:0}
+@media (hover:hover){#nxwb:hover .tx,#nxwb:focus-visible .tx{max-width:240px;opacity:1;margin-left:8px}}
+#nxwb .dot{margin-right:8px}
+#nxwb.fl{animation:nxwFl 1.2s ease 2}
+#nxwb.on.fl{--fc:rgba(180,255,58,.6)}#nxwb.bad.fl{--fc:rgba(255,84,112,.6)}
+@keyframes nxwFl{50%{box-shadow:0 0 0 4px var(--fc,rgba(79,109,255,.5)),0 0 26px var(--fc,rgba(79,109,255,.5))}}
+#nxwp{position:fixed;z-index:145;background:linear-gradient(180deg,rgba(14,19,40,.97),rgba(4,6,14,.98));border:1px solid rgba(160,180,255,.3);box-shadow:0 18px 50px rgba(0,0,0,.55),0 0 40px rgba(36,69,255,.15);padding:12px;font-family:var(--f1);color:var(--ink);animation:nxwU .2s ease}
+#nxwp[hidden]{display:none}
+#nxwp .ph{display:flex;align-items:center;gap:8px;margin-bottom:10px;font:500 14px/1 var(--f1);letter-spacing:.14em}
+#nxwp .ph i{width:8px;height:8px;border-radius:50%;background:var(--acid);box-shadow:0 0 10px var(--acid)}
+#nxwp.no .ph i{background:#ff5470;box-shadow:0 0 10px #ff5470}
+#nxwp.ok .ph b{color:var(--acid);font-weight:500}#nxwp.no .ph b{color:#ff7088;font-weight:500}
+#nxwp .px{margin-left:auto;width:28px;height:28px;border:1px solid var(--line2);background:none;color:var(--dim);font-size:16px;cursor:pointer}
+#nxwp .cd{border:1px solid var(--line2);background:rgba(255,255,255,.02);padding:10px 12px;display:grid;gap:6px;font:400 12px/1.3 var(--f2)}
+#nxwp .cd div{display:flex;justify-content:space-between;gap:10px}#nxwp .cd span{color:var(--dim)}#nxwp .cd b{font-weight:400;color:#fff}
+#nxwp .ok{color:var(--acid)!important}#nxwp .no{color:#ff7088!important}
+#nxwp .pm{margin:8px 0 0;font:400 13px/1.4 var(--f1);color:var(--silver)}#nxwp .pm b{color:#fff}
+#nxwp .pa{display:flex;gap:6px;margin-top:10px}
+#nxwp .pa button{flex:1;min-height:38px;border:1px solid var(--line);background:transparent;color:var(--ink);font:500 12px/1 var(--f1);letter-spacing:.14em;cursor:pointer}
+#nxwp .pa button:hover,#nxwp .pa button:focus-visible{border-color:#fff;outline:0}
+#nxwp .pa button:disabled{opacity:.6}
+/* ROADMAP com brilho de notificação (videogame) até o 1º clique depois do acesso liberado */
+#menu .mi.rm.nxglow{position:relative;color:#fff;animation:nxwRm 1.6s ease-in-out infinite;border-radius:2px}
+#menu .mi.rm.nxglow::after{content:"!";position:absolute;right:10px;top:50%;width:18px;height:18px;margin-top:-9px;border-radius:50%;display:grid;place-items:center;font:600 12px/1 var(--f1);color:#030409;background:#ffd36a;box-shadow:0 0 12px #ffd36a;animation:nxwRmB 1.6s ease-in-out infinite}
+@keyframes nxwRm{0%,100%{box-shadow:inset 0 0 0 1px rgba(255,211,106,.35),0 0 0 rgba(255,211,106,0);text-shadow:0 0 0 rgba(255,211,106,0)}50%{box-shadow:inset 0 0 0 1px rgba(255,211,106,.9),0 0 22px rgba(255,211,106,.45);text-shadow:0 0 10px rgba(255,211,106,.8)}}
+@keyframes nxwRmB{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-3px) scale(1.12)}}
+@media (prefers-reduced-motion:reduce){#menu .mi.rm.nxglow,#menu .mi.rm.nxglow::after{animation:none}#menu .mi.rm.nxglow{box-shadow:inset 0 0 0 1px rgba(255,211,106,.8)}}
 @keyframes nxwF{from{opacity:0}}@keyframes nxwU{from{opacity:0;transform:translateY(12px) scale(.98)}}@keyframes nxwR{to{transform:rotate(1turn)}}
 @media (max-width:520px){#nxwb:not(.row){position:fixed;top:54px;right:12px;z-index:60}.cab-sc #nxwb{opacity:0;pointer-events:none}}
-#nxwb.row{margin-left:auto;height:30px;padding:0 10px;gap:7px;font-size:11px;letter-spacing:.12em}
-#nxwb.row .tx{display:inline}
+#nxwb.row{margin-left:auto;height:30px;padding:0 10px;font-size:11px;letter-spacing:.12em}
 #nxwb.row svg{width:14px;height:14px}
 @media (prefers-reduced-motion:reduce){#nxwb.need,#nxw .bd,#nxw .pn,#nxw .sp{animation:none}}"""
 

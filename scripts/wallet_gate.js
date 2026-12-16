@@ -24,7 +24,7 @@ const TX={
   btn:"CONNECT WALLET",load:"LOADING…",close:"Close",
   lk:"NEXORA LOCKED",lkt:`To unlock NEXORA you need at least <b>${Q} ${esc(S)}</b> on the <b>${esc(N)}</b> network.`,
   lkd:"Connect your wallet and we only read the balance. No transaction, nothing leaves your wallet.",
-  cn2:"CONNECT WALLET",later:"NOT NOW",
+  cn2:"CONNECT WALLET",later:"NOT NOW",chk:"CHECKING…",fail:"Couldn't read the balance right now. Try again.",
   low:"NOT ENOUGH BALANCE",lowt:(h,m)=>`This wallet has <b>${h} ${esc(S)}</b> on ${esc(N)}. Add <b>${m} ${esc(S)}</b> more to unlock NEXORA.`,
   okh:"ACCESS GRANTED",okt:(h)=>`Welcome to NEXORA. Your wallet holds <b>${h} ${esc(S)}</b> on ${esc(N)}: everything is unlocked.`,
  title:"Connect wallet"},
@@ -37,7 +37,7 @@ const TX={
   btn:"CONECTAR WALLET",load:"CARREGANDO…",close:"Fechar",
   lk:"NEXORA BLOQUEADA",lkt:`Para liberar a NEXORA você precisa ter pelo menos <b>${Q} ${esc(S)}</b> na rede <b>${esc(N)}</b>.`,
   lkd:"Conecte sua wallet: a gente só confere o saldo. Nenhuma transação, nada sai da sua carteira.",
-  cn2:"CONECTAR WALLET",later:"AGORA NÃO",
+  cn2:"CONECTAR WALLET",later:"AGORA NÃO",chk:"CONFERINDO…",fail:"Não deu para ler o saldo agora. Tente de novo.",
   low:"SALDO INSUFICIENTE",lowt:(h,m)=>`Esta wallet tem <b>${h} ${esc(S)}</b> na ${esc(N)}. Faltam <b>${m} ${esc(S)}</b> para liberar a NEXORA.`,
   okh:"ACESSO LIBERADO",okt:(h)=>`Bem-vindo à NEXORA. Sua wallet tem <b>${h} ${esc(S)}</b> na ${esc(N)}: tudo liberado.`,
  title:"Conectar wallet"}};
@@ -52,7 +52,10 @@ function legacy(){const e=window.ethereum;if(!e||wallets.size)return;wallets.set
 const ico={lock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="5" y="10.5" width="14" height="10" rx="1.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15.5" r="1.3" fill="currentColor"/></svg>',ok:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><path d="M7.5 12.5l3 3 6-6.5" stroke-linecap="round" stroke-linejoin="round"/></svg>',wc:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M5 9.5c3.9-3.6 10.1-3.6 14 0M7.6 12.2c2.4-2.2 6.4-2.2 8.8 0M10.3 14.9c1-.9 2.4-.9 3.4 0" stroke-linecap="round"/></svg>',lk:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M14 4h6v6M20 4l-9 9M18 14v5H5V6h5" stroke-linecap="round" stroke-linejoin="round"/></svg>',wl:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M16 12.5h2M3 9h15V6"/></svg>'};
 function lowH(t){const m=st.bal<MIN?MIN-st.bal:0n;return `<div class="hero"><div class="lki no">${ico.lock}</div><p class="big">${t.lowt(units(st.bal),units(m))}</p></div>`+card(t)+`<div class="ac"><button class="bt pr" type="button" data-re>${t.re}</button><button class="bt" type="button" data-out>${t.chg}</button></div>`}
 function setStep(n,done){steps.forEach((li,i)=>{li.className=i<done?"d":i===n?"a":""})}
-function syncBtn(){const t=T();BTN.classList.toggle("on",st.ok);BTN.classList.toggle("bad",!!st.addr&&!st.ok);BTN.classList.toggle("need",!st.addr);BTN.setAttribute("aria-pressed",st.ok);BTN.title=t.title;LBL.textContent=st.addr?short(st.addr)+(st.bal!=null?" · "+units(st.bal)+" "+S:""):t.btn;document.documentElement.classList.toggle("nxw-ok",st.ok)}
+/* ROADMAP brilha como notificação de videogame: só depois que a wallet libera o acesso, até a pessoa clicar nele uma vez (nx_rmg) */
+function rmGlow(){const b=document.querySelector("#nxrtb");if(!b)return;let seen=0;try{seen=localStorage.getItem("nx_rmg")}catch(_){}b.classList.toggle("nxglow",st.ok&&!seen);
+  if(!b.dataset.g){b.dataset.g=1;b.addEventListener("click",()=>{b.classList.remove("nxglow");try{localStorage.setItem("nx_rmg","1")}catch(_){}})}}
+function syncBtn(){rmGlow();const t=T();BTN.classList.toggle("on",st.ok);BTN.classList.toggle("bad",!!st.addr&&!st.ok);BTN.classList.toggle("need",!st.addr);BTN.setAttribute("aria-pressed",st.ok);BTN.title=t.title;LBL.textContent=st.addr?short(st.addr)+(st.bal!=null?" · "+units(st.bal)+" "+S:""):t.btn;document.documentElement.classList.toggle("nxw-ok",st.ok)}
 function card(t){return `<div class="cd"><div><span>${t.cw}</span><b>${esc(short(st.addr))}</b></div><div><span>${t.cn}</span><b>${esc(N)}</b></div><div><span>${t.cb}</span><b class="${st.ok?"ok":"no"}">${st.bal!=null?units(st.bal):"—"} ${esc(S)}</b></div><div><span>${t.cs}</span><b class="${st.ok?"ok":"no"}">${st.ok?t.ok:t.no}</b></div></div>`}
 function render(){
   const t=T(),v=st.view;
@@ -127,7 +130,7 @@ async function connect(p){
     go("w1");
     st.bal=await balance(st.addr,p);st.ok=st.bal>=MIN;
     try{localStorage.setItem(LS,JSON.stringify({a:st.addr,t:Date.now(),b:st.bal.toString()}))}catch(_){}
-    watch(p);syncBtn();go("res");
+    watch(p);syncBtn();M.hidden=true;flash();
   }catch(e){if(st.bal==null)st.addr=null;syncBtn();fail(e)}
   finally{busy=false}
 }
@@ -137,23 +140,37 @@ function out(silent){
   try{localStorage.removeItem(LS)}catch(_){}
   try{st.prov?.request?.({method:"wallet_revokePermissions",params:[{eth_accounts:{}}]})?.catch(()=>{})}catch(_){}
   if(ak){try{ak.disconnect().catch(()=>{})}catch(_){}}else try{for(const k of Object.keys(localStorage))if(/^(wagmi|@appkit|@w3m|W3M|wc@2)/.test(k))localStorage.removeItem(k)}catch(_){}
-  Object.assign(st,{addr:null,bal:null,ok:false,prov:null,viaAK:0});syncBtn();if(!silent||!M.hidden)go("list");
+  Object.assign(st,{addr:null,bal:null,ok:false,prov:null,viaAK:0});P.hidden=true;syncBtn();if(!silent||!M.hidden)go("list");
 }
 
 /* ── eventos ── */
-BTN.addEventListener("click",open);
+BTN.addEventListener("click",e=>{e.stopPropagation();if(st.addr&&st.bal!=null)return pop(P.hidden);open()});
+/* ── cartão pequeno da wallet conectada (abre no clique do botão, perto dele; não cobre o site) ── */
+const P=document.createElement("div");P.id="nxwp";P.hidden=true;P.setAttribute("data-noi18n","");P.setAttribute("role","dialog");document.body.appendChild(P);
+function recheck(){return balance(st.addr,st.prov).then(b=>{st.bal=b;st.ok=b>=MIN;try{const s0=JSON.parse(localStorage.getItem(LS)||"null");if(s0){s0.b=b.toString();s0.t=Date.now();localStorage.setItem(LS,JSON.stringify(s0))}}catch(_){}syncBtn()})}
+function popH(msg){const t=T();P.className=st.ok?"ok":"no";P.innerHTML=`<div class="ph"><i></i><b>${st.ok?t.ok:t.no}</b><button type="button" class="px" data-pc aria-label="${t.close}">×</button></div>`+card(t)+(st.ok?"":`<p class="pm">${t.lowt(units(st.bal),units(st.bal<MIN?MIN-st.bal:0n))}</p>`)+(msg?`<p class="pm no">${esc(msg)}</p>`:"")+`<div class="pa"><button type="button" data-pr>${t.re}</button><button type="button" data-po>${t.out}</button></div>`}
+function place(){const r=BTN.getBoundingClientRect(),w=Math.min(300,innerWidth-16);P.style.width=w+"px";P.style.top=Math.round(r.bottom+8)+"px";P.style.left=Math.round(Math.max(8,Math.min(innerWidth-w-8,r.right-w)))+"px"}
+function pop(on){if(!on){P.hidden=true;return}popH();place();P.hidden=false}
+P.addEventListener("click",e=>{e.stopPropagation();const t=e.target.closest("[data-pc],[data-pr],[data-po]");if(!t)return;
+  if(t.hasAttribute("data-pc"))return pop(false);
+  if(t.hasAttribute("data-po")){pop(false);return out(true)}
+  t.textContent=T().chk;t.disabled=true;recheck().then(()=>{popH();place()}).catch(()=>{popH(T().fail);place()})});
+addEventListener("click",e=>{if(!P.hidden&&!P.contains(e.target))pop(false)});
+addEventListener("keydown",e=>{if(e.key==="Escape"&&!P.hidden)pop(false)});
+addEventListener("resize",()=>{if(!P.hidden)place()});addEventListener("scroll",()=>{if(!P.hidden)place()},{passive:true});
+function flash(){BTN.classList.remove("fl");void BTN.offsetWidth;BTN.classList.add("fl")}
 M.addEventListener("click",e=>{const t=e.target.closest("[data-x],[data-w],[data-wc],[data-out],[data-re],[data-back],[data-go]");if(!t)return;
   if(t.hasAttribute("data-go"))return connectStart();
   if(t.hasAttribute("data-x"))close();
   else if(t.dataset.w)connect(wallets.get(t.dataset.w).provider);
   else if(t.hasAttribute("data-out"))out();
   else if(t.hasAttribute("data-back"))connectStart();
-  else if(t.hasAttribute("data-re")){go("w1");balance(st.addr,st.prov).then(b=>{st.bal=b;st.ok=b>=MIN;syncBtn();go("res")}).catch(fail)}
+  else if(t.hasAttribute("data-re")){go("w1");recheck().then(()=>{if(st.ok){M.hidden=true;flash()}else go("res")}).catch(fail)}
 });
 M.addEventListener("keydown",e=>{if(e.key==="Escape"){e.stopPropagation();close()}else if(e.key==="Tab"){const f=[...M.querySelectorAll("button,a")];if(!f.length)return;const i=f.indexOf(document.activeElement);if(e.shiftKey&&i<=0){e.preventDefault();f.at(-1).focus()}else if(!e.shiftKey&&i===f.length-1){e.preventDefault();f[0].focus()}}});
 
 /* ── trava: sem acesso, clicar em qualquer parte do site abre a conexão (topo, intro e o próprio modal ficam livres) ── */
-const FREE="#topr,#nxw,#intro,#nxwb",INT="a,button,input,select,textarea,summary,label,[data-nav],[data-open],[data-menu],[data-hl],[role=button],[tabindex],#mimg,.m-in";
+const FREE="#topr,#nxw,#intro,#nxwb,#nxwp",INT="a,button,input,select,textarea,summary,label,[data-nav],[data-open],[data-menu],[data-hl],[role=button],[tabindex],#mimg,.m-in";
 function guard(e){
   if(st.ok||!CFG.gate)return;const t=e.target;if(!(t instanceof Element)||t.closest(FREE))return;
   if(e.type==="keydown"){const k=e.key;if(!(k==="t"||k==="T"||((k==="Enter"||k===" ")&&t.closest(INT))))return;if(t.closest("input,textarea,[contenteditable]")&&k!=="Enter")return}

@@ -279,4 +279,4 @@ def apply(html: str) -> str:
 
 def _item(n):
     return (f'<li><button class="mi rm" id="nxrtb" type="button" data-nav aria-haspopup="dialog" title="NEXORA ROADMAP">'
-            f'<span class="bul"></span>{n}  ROADMAP<span class="nw">NEW</span></button></li>')
+            f'<span class="bul"></span>{n}  ROADMAP</button></li>')

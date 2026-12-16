@@ -494,7 +494,7 @@ def apply(html: str) -> str:
     if html.count(lock) < 1:
         raise SystemExit('cabals: item LOCKED do menu não encontrado')
     html = html.replace(lock, '<li><button class="mi nxcab" id="nxcabb" data-nav data-menu="cabals" title="NEXORA CABALS">'
-                        '<span class="bul"></span>03  CABALS<span class="nw">NEW</span></button></li>', 1)
+                        '<span class="bul"></span>03  CABALS<span class="nw">IN TEST</span></button></li>', 1)
     # clique pelo teclado (Enter no menu) também abre, e B("cabals") nunca é chamado
     once('if(n)"lock"===n.dataset.menu?(', 'if(n)"cabals"===n.dataset.menu?nxcbOpen():"lock"===n.dataset.menu?(')
     # animações do site principal ficam paradas com a NEXORA CABALS aberta

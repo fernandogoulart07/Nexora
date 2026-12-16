@@ -274,7 +274,7 @@ def apply(html: str) -> str:
     # menu: o último "LOCKED" vira "04 MANDY FOMO"
     lock = '<li><button class="mi lock" data-nav data-menu="lock"><span class="bul"></span>...<span class="lk">LOCKED</span></button></li>'
     item = ('<li><button class="mi nxfob" id="nxfob" data-nav data-menu="fomo" title="MANDY ON FOMO" aria-haspopup="dialog">'
-            '<span class="bul"></span>04  MANDY FOMO<span class="nw">NEW</span></button></li>')
+            '<span class="bul"></span>04  MANDY FOMO</button></li>')
     if html.count(lock) == 2:   # NEXORA CABALS desligada (scripts/features.py): os dois LOCKED estão lá; troca o último
         i = html.rindex(lock); html = html[:i] + item + html[i + len(lock):]
     else:
