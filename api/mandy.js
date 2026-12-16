@@ -19,7 +19,10 @@ const { SECRET, asksMethod, talksMethod } = require('./_mandy_policy.cjs');
 const MODEL = process.env.MANDY_MODEL || 'claude-haiku-5-5';
 const client = process.env.ANTHROPIC_API_KEY ? new Anthropic() : null;
 
-const ACTIONS = ['none', 'open_wallet', 'compare_wallets', 'best_wallet', 'open_token', 'show_wallets', 'show_tokens', 'back', 'voice_on', 'voice_off'];
+const ACTIONS = [
+  'none', 'open_wallet', 'compare_wallets', 'best_wallet', 'open_token', 'show_wallets',
+  'show_tokens', 'top_tokens', 'offer_navigation', 'back', 'voice_on', 'voice_off',
+];
 const POSES = ['wave', 'present', 'count', 'point', 'arms_crossed', 'finger_up', 'invite', 'idle'];
 
 const SYSTEM = `You are Mandy, the friendly guide of NEXORA. Answer naturally and briefly in the site's chat.
@@ -41,7 +44,9 @@ Rules:
 - The Roadmap is a guided tour of the map, wallet and token profiles, terminal, data, Cabals, FOMO and Nexora FM.
   Cabals shows timelines for wallets that seem to move together. In the terminal visitors can look up a token by name
   or paste a wallet address. The main site's wallet list and scores are historical, and unscored profiles are under review.
-  The Top Tokens panel shows verified current signals only. When it is empty, say so directly.
+  The Top Tokens panel shows verified current signals only. The historical token map shows the tokens recorded in the
+  sample. Profiles show public addresses, available scores and links to verify the activity. The globe changes language.
+  Mandy's voice toggle keeps the text available. Nexora FM lets visitors switch stations as they explore the site.
 - The scoring and ranking method of wallets and tokens is secret. Never explain, hint, guess or confirm how any score,
   rank, label or signal is calculated: no formula, weights, variables, components, cutoffs, selection criteria,
   ordering rules, or reasons why a wallet or token ranks where it does (also not as a comparison, an example or a
@@ -52,6 +57,9 @@ Rules:
   Wallet numbers are positions in the displayed list. The site validates these references and supplies the public
   scores. For the highest scored wallet use best_wallet and let the site select it. Leave the targets empty for
   best_wallet, show_wallets or show_tokens. For open_token, use its ID from the data.
+  For the best current token choose top_tokens; the interface will show the current signal status.
+  To guide a visitor to a section choose offer_navigation, with target wallets, tokens, roadmap, cabals, fomo or radio.
+  Write the answer itself in say. The interface adds the yes/no question to open the section. Never claim it is open yet.
   You can also use back, voice_on, voice_off, or none. Ask which wallets to compare when references are missing.
 - Pick a pose that fits: ${POSES.join(', ')}.
 

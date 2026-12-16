@@ -60,6 +60,12 @@ function nxResearchWalletComparison(wallets) {
 }
 
 function nxResearchWalletHistory(turn, context) {
+  if (context.destination) {
+    const prompt = document.createElement("div");
+    prompt.innerHTML = nxResearchNavigationButtons(context.destination);
+    turn.insertBefore(prompt.firstElementChild, turn.querySelector(".mt-code"));
+    return;
+  }
   if (!["wallets", "wallet", "compare_wallets"].includes(context.k) || turn.querySelector(".nx-wallet-history")) return;
   const card = document.createElement("div");
   card.className = "nx-wallet-history";
@@ -77,12 +83,116 @@ function nxResearchWalletHistory(turn, context) {
 }
 
 document.addEventListener("click", event => {
+  const choice = event.target.closest("[data-nx-navigation-choice]");
+  if (choice) {
+    const controls = choice.closest(".nx-navigation-choice");
+    nxResearchConfirmNavigation(controls.dataset.destination, choice.dataset.nxNavigationChoice === "yes");
+    return;
+  }
   const row = event.target.closest("[data-nx-research-wallet]");
   if (row && Ht.open) {
     const position = ee.indexOf(ae[row.dataset.nxResearchWallet]);
     if (position >= 0) Ht.send(nxResearchText("Show wallet #", "Mostra a carteira #") + (position + 1));
   }
 });
+
+const nxResearchDestinations = {
+  wallets: {
+    label: ["the wallet map", "o mapa de carteiras"],
+    open: () => B("wallets", false),
+  },
+  tokens: {
+    label: ["the historical token map", "o mapa histórico de tokens"],
+    open: () => B("tokens", false),
+  },
+  roadmap: {
+    label: ["the Roadmap", "o Roadmap"],
+    open: () => nxrtOpen(),
+  },
+  cabals: {
+    label: ["Cabals", "o Cabals"],
+    open: () => nxcbOpen(),
+  },
+  fomo: {
+    label: ["the FOMO card", "o cartão da Mandy no FOMO"],
+    open: () => nxFomo(),
+  },
+  radio: {
+    label: ["NEXORA FM", "a NEXORA FM"],
+    open: () => nxfmOpen(),
+  },
+};
+
+function nxResearchNavigationButtons(destination) {
+  return `<div class="nx-navigation-choice" data-destination="${_(destination)}" role="group"
+    aria-label="${nxResearchText("Confirm navigation", "Confirmar navegação")}">
+    <button type="button" data-nx-navigation-choice="yes">${nxResearchText("Yes", "Sim")}</button>
+    <button type="button" data-nx-navigation-choice="no">${nxResearchText("No", "Não")}</button>
+  </div>`;
+}
+
+function nxResearchConfirmNavigation(destination, confirmed) {
+  if (!Object.hasOwn(nxResearchDestinations, destination)) return false;
+  document.querySelectorAll(`.nx-navigation-choice[data-destination="${destination}"]`).forEach(choice => choice.remove());
+  if (Ht.lastCtx?.destination === destination) Ht.lastCtx.destination = null;
+  if (!Ht.open) nxResearchChips();
+  if (!confirmed) {
+    nxMandyWrite(nxResearchText("All right. What else would you like to explore?",
+      "Tudo bem. O que mais você quer explorar?"), false);
+    return true;
+  }
+  if (Ht.open) {
+    Ht.hide();
+    setTimeout(nxResearchDestinations[destination].open, 450);
+  } else {
+    nxResearchDestinations[destination].open();
+  }
+  return true;
+}
+
+function nxResearchOfferNavigation(question, destination, answer = "", kind = "navigation") {
+  if (!Object.hasOwn(nxResearchDestinations, destination)) return false;
+  const [en, pt] = nxResearchDestinations[destination].label;
+  const prompt = nxResearchText(`Would you like me to open ${en}?`, `Quer que eu abra ${pt}?`);
+  const reply = answer ? `${answer} ${prompt}` : prompt;
+  if (Ht.open) {
+    nxTMclose(true);
+    Ht.nextCtx = { k: kind, destination };
+  } else {
+    if (kind === "top_tokens") {
+      B("tokens", false);
+      setTimeout(() => X("[data-nx-top-empty]")?.closest("section")?.scrollIntoView({
+        behavior: "smooth", block: "start"
+      }), 450);
+    }
+    nxResearchChips(destination);
+  }
+  nxMandyWrite(reply);
+  M(question, reply);
+  return true;
+}
+
+function nxResearchSiteRequest(question) {
+  const text = Fe(question);
+  if (nxSecQ(text)) return false;
+  if (/^(?:sim|yes|nao|no)$/.test(text)) {
+    const destination = Ht.open ? Ht.lastCtx?.destination : X("#chips .nx-navigation-choice")?.dataset.destination;
+    if (destination) return nxResearchConfirmNavigation(destination, text === "sim" || text === "yes");
+  }
+  if (/\b(?:melhor token|melhores tokens|top tokens?|best tokens?|latest signal|sinal atual|sinais atuais)\b/.test(text)) {
+    return nxResearchOfferNavigation(question, "tokens", nxResearchNoTokens(), "top_tokens");
+  }
+  const request = text.match(/^(?:mandy )?(?:(?:me )?(?:mostra|mostre|abre|abra|abrir|ver|open|show)(?: me)? (?:(?:o|a|the) )?|(?:quero (?:ver|abrir) )(?:(?:o|a) )?)(roadmap|cabals|fomo|nexora fm|radio|mapa de carteiras|mapa historico de tokens|wallet map|historical token map)$/);
+  if (!request) return false;
+  const destination = {
+    "nexora fm": "radio",
+    "mapa de carteiras": "wallets",
+    "wallet map": "wallets",
+    "mapa historico de tokens": "tokens",
+    "historical token map": "tokens",
+  }[request[1]] ?? request[1];
+  return nxResearchOfferNavigation(question, destination);
+}
 
 function nxResearchWalletNumber(number) {
   return ee[Number(number) - 1];
@@ -193,7 +303,13 @@ function nxResearchWalletCommand(question) {
   return nxResearchWalletResult(question, result, answer);
 }
 
-function nxResearchModelWalletAction(question, result) {
+function nxResearchModelAction(question, result) {
+  if (result.action === "offer_navigation") {
+    return nxResearchOfferNavigation(question, result.target, result.say);
+  }
+  if (result.action === "top_tokens") {
+    return nxResearchOfferNavigation(question, "tokens", nxResearchNoTokens(), "top_tokens");
+  }
   if (!["show_wallets", "open_wallet", "compare_wallets", "best_wallet"].includes(result.action)) return false;
   if (result.action === "best_wallet") return nxResearchBestWalletResult(question, ee, false);
   const wallet = reference => /^#?\d{1,3}$/.test(reference)
@@ -224,8 +340,9 @@ function nxResearchRoadmapAnswer(text) {
   if (typeof NXRTD === "undefined") return;
   const entries = NXRTD.L[nxResearchText("en", "pt")].q;
   const id = [
-    "start.start", "start.menu", "map.bubbles", "map.zoom", "terminal.name",
-    "data.snapshot", "data.network", "fm.fm", "fm.lang",
+    "start.start", "start.menu", "start.news", "map.bubbles", "map.list", "map.zoom",
+    "tokens.links", "terminal.name", "terminal.where", "data.snapshot", "data.network", "data.verify",
+    "cabals.clues", "cabals.wallet", "cabals.tour", "fomo.profile", "fm.fm", "fm.station", "fm.quiet", "fm.lang",
   ].find(key => Fe(entries[key][0]) === text);
   return id && entries[id][1][0];
 }
@@ -402,18 +519,27 @@ function nxResearchSections() {
     ot([["WALLET"], [nxResearchText("NETWORK", "REDE")], [nxResearchText("BUYS", "COMPRAS")], [nxResearchPerformanceLabel(true)]], body), "half") + top;
 }
 
-function nxResearchChips() {
+function nxResearchChips(destination) {
   const element = X("#chips");
   if (!element || !Oe.on) return;
+  if (Object.hasOwn(nxResearchDestinations, destination)) {
+    element.innerHTML = nxResearchNavigationButtons(destination);
+    return;
+  }
   const questions = [
     nxResearchText("Show wallets", "Mostrar carteiras"),
+    nxResearchText("Best wallet?", "Melhor carteira?"),
     nxResearchText("Top token?", "Melhor token?"),
-    nxResearchText("About the sample", "Sobre a amostra"),
+    nxResearchText("Where do I start?", "Por onde começo?"),
   ];
   element.innerHTML = questions.map(question => `<button class="chip" type="button">${_(question)}</button>`).join("");
 }
 
 function nxResearchContext(context, ct, lt, rt) {
+  if (context.k === "top_tokens") {
+    return ct("TOP TOKENS", nxResearchText("CURRENT SIGNALS", "SINAIS ATUAIS")) +
+      `<p class="note">${nxResearchNoTokens()}</p>`;
+  }
   if (context.k === "compare_wallets") {
     return ct(nxResearchText("WALLET COMPARISON", "COMPARAÇÃO DE CARTEIRAS"), nxResearchText("HISTORICAL", "HISTÓRICO")) +
       nxResearchWalletComparison(context.wallets);
@@ -445,7 +571,7 @@ function nxResearchAnswer(question) {
   // Sigilo do método (Fase V): pergunta sobre como a nota é feita vai para o motor da Mandy, que responde a fala fixa.
   const text = Fe(question);
   if (typeof nxSecQ === "function" && nxSecQ(text) === 1) return false;
-  if (nxResearchWalletCommand(question)) return true;
+  if (nxResearchSiteRequest(question) || nxResearchWalletCommand(question)) return true;
   const exactAddress = text.match(/0x[0-9a-f]{40}/)?.[0];
   const walletNumber = text.match(/\b(?:wallet|carteira)\s*(?:(?:numero|number)\s*)?#?\s*(\d+)\b/)?.[1];
   const walletId = text.match(/\bw\d+\b/)?.[0];
@@ -490,7 +616,7 @@ function nxResearchAnswer(question) {
   } else if (/^(?:mandy )?(?:tenho (?:uma|alguma) duvida|(?:pode )?me tira(?:r)? uma duvida|tira uma duvida|me ajuda|i have a question|can you help|can i ask a question)(?: sobre (?:o site|o nexora)| about the site)?$/.test(text)) {
     answer = nxResearchText("Sure. What do you want to know about Nexora?", "Claro. O que você quer saber sobre o Nexora?");
     m(answer, false);
-  } else if (/\b(?:melhor token|melhores tokens|top tokens?|best tokens?|latest signal|sinal atual|sinais atuais|what should i buy|o que devo comprar)\b/.test(text) || Ye(text)) {
+  } else if (/\b(?:what should i buy|o que devo comprar)\b/.test(text) || Ye(text)) {
     answer = nxResearchNoTokens();
     m(answer);
   } else if (/\b(?:quantas (?:carteiras|wallets)|how many wallets|sobre a amostra|about the sample)\b/.test(text)) {

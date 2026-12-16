@@ -6,6 +6,12 @@ const nxLookupNetworks = {
 const nxLookupAddress = /^0x[0-9a-f]{40}$/i;
 const nxLookupText = (pt, en) => NXI.lang === "pt" ? pt : en;
 
+function nxMandyWrite(say, cue = true) {
+  m(say, false);
+  const line = "Here's what I found. The details are on the screen.";
+  if (cue && Oe.on && Oe.voice && nxVoH(vk(nxT(line)))) Sp(line);
+}
+
 function nxMandyAssetQuery(question) {
   const text = Fe(question);
   if (nxSecQ(text) === 1) return null;

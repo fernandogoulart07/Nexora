@@ -154,11 +154,11 @@ def graph(snapshot, ring_layout, short):
 
 def apply_wallet_terminal(html):
     replacements = (
-        ('},17e3);', '},17e3);if(nxResearchWalletCommand(e))return;'),
+        ('},17e3);', '},17e3);if(nxResearchSiteRequest(e)||nxResearchWalletCommand(e))return;'),
         ('E.nextCtx=null,E.nextPose=-1,Le', 'E.nextCtx=null,E.lastCtx=n,E.nextPose=-1,Le'),
         ('L=[],Et({k:"network"})', 'L=[],E.lastCtx=null,Et({k:"network"})'),
-        ('e.k==="token"||e.k==="wallet"||e.k==="network"', 
-         'e.k==="token"||e.k==="wallet"||e.k==="wallets"||e.k==="compare_wallets"||e.k==="network"'),
+        ('e.k==="token"||e.k==="wallet"||e.k==="network"',
+         'e.k==="token"||e.k==="wallet"||e.k==="wallets"||e.k==="compare_wallets"||e.k==="top_tokens"||e.k==="network"'),
         ('Et(n),nxRender(e,n),nxTMctx(e,n),',
          'Et(n),nxResearchWalletHistory(e,n),n.k==="wallets"||n.k==="compare_wallets"||nxRender(e,n),nxTMctx(e,n),'),
         ('WALLET ${e.w.a} · score:${e.w.s.toFixed(1)}', 'WALLET ${e.w.a} · ${nxResearchPerformance(e.w)}'),
