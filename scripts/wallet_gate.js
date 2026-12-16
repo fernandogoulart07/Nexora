@@ -173,7 +173,7 @@ M.addEventListener("click",e=>{const t=e.target.closest("[data-x],[data-w],[data
 M.addEventListener("keydown",e=>{if(e.key==="Escape"){e.stopPropagation();close()}else if(e.key==="Tab"){const f=[...M.querySelectorAll("button,a")];if(!f.length)return;const i=f.indexOf(document.activeElement);if(e.shiftKey&&i<=0){e.preventDefault();f.at(-1).focus()}else if(!e.shiftKey&&i===f.length-1){e.preventDefault();f[0].focus()}}});
 
 /* ── trava: sem acesso, clicar em qualquer parte do site abre a conexão (topo, intro e o próprio modal ficam livres) ── */
-const FREE="#topr,#nxw,#intro",INT="a,button,input,select,textarea,summary,label,[data-nav],[data-open],[data-menu],[data-hl],[role=button],[tabindex],#mimg,.m-in";
+const FREE="#topr,#nxw,#intro,#nxwb",INT="a,button,input,select,textarea,summary,label,[data-nav],[data-open],[data-menu],[data-hl],[role=button],[tabindex],#mimg,.m-in";
 function guard(e){
   if(st.ok||!CFG.gate)return;const t=e.target;if(!(t instanceof Element)||t.closest(FREE))return;
   if(e.type==="keydown"){const k=e.key;if(!(k==="t"||k==="T"||((k==="Enter"||k===" ")&&t.closest(INT))))return;if(t.closest("input,textarea,[contenteditable]")&&k!=="Enter")return}
@@ -184,6 +184,8 @@ for(const ev of["pointerdown","click","keydown"])addEventListener(ev,guard,true)
 
 /* ── sessão salva: restaura e reconfere o saldo em silêncio ── */
 try{const s=JSON.parse(localStorage.getItem(LS)||"null");if(s&&s.a&&Date.now()-s.t<CFG.sessionHours*36e5){st.addr=s.a;st.bal=BigInt(s.b||0);st.ok=st.bal>=MIN;balance(st.addr).then(b=>{st.bal=b;st.ok=b>=MIN;if(!st.ok)try{localStorage.removeItem(LS)}catch(_){}syncBtn()}).catch(()=>{})}else localStorage.removeItem(LS)}catch(_){}
+/* ── celular: o botão vai para a linha do X (embaixo do logo), à direita, rolando com a página; no topo ele cobria o texto ── */
+{const mq=matchMedia("(max-width:520px)"),top=BTN.parentNode,place=()=>{const row=document.querySelector("#nxtok");if(mq.matches&&row){if(BTN.parentNode!==row)row.appendChild(BTN);BTN.classList.add("row")}else{if(BTN.parentNode!==top)top.appendChild(BTN);BTN.classList.remove("row")}};place();mq.addEventListener?mq.addEventListener("change",place):mq.addListener(place)}
 syncBtn();
 window.nxwDbg=()=>({ak:!!ak,viaAK:st.viaAK,addr:st.addr,bal:st.bal==null?null:units(st.bal),ok:st.ok,view:st.view,wallets:[...wallets.keys()],cfg:CFG});
 }

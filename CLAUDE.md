@@ -918,8 +918,9 @@ indireto, traduzido, disfarçado ou "só uma pista"), a Mandy responde **só** a
 Pedido do dono: "a direita mais no canto preciso que o usuário conecte a wallet dele e tenha tokens para usar o site";
 "inicialmente 1 USDC Base para verificação, depois trocaremos para meu token lançado na Robinhood"; referência: a conexão da
 Virtuals Protocol, "aonde tem todas as wallets EVM".
-- Botão **CONNECT WALLET** (PT: CONECTAR WALLET) no fim do `#topr`. Celular (≤ 520 px): numa 2ª linha embaixo dos botões
-  do topo (na mesma linha cobria o "RA" do logo). Ponto cinza = desconectada (borda pulsando), verde = acesso, vermelho = sem saldo.
+- Botão **CONNECT WALLET** (PT: CONECTAR WALLET) no fim do `#topr`. Celular (≤ 520 px, 16/12/2026, o dono: "no telefone está tampando as
+  palavras"): o botão vai para a linha do X, embaixo do logo, à direita, com o texto CONECTAR WALLET, e rola com a página (no topo
+  cobria o "RA" do logo e, numa 2ª linha fixa, o "COM IA" do subtítulo). Sem a faixa do X (`faixa_token` desligada), fica fixo no topo. Ponto cinza = desconectada (borda pulsando), verde = acesso, vermelho = sem saldo.
 - **Janela de wallets = AppKit da Reown (16/12/2026, pedido do dono: "igual ao app.virtuals.io, para ter todas")**: todas as
   wallets EVM (lista da Reown, busca, QR do WalletConnect para celular, wallets instaladas no navegador). Project ID público
   `4650bc45d0e2509749fdcaedf0c85bf8` (conta do dono em cloud.reown.com; no `CFG` do `wallet_gate.py`). Não foi confirmado

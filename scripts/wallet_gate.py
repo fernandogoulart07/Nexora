@@ -95,7 +95,10 @@ CSS = """/* ── NEXORA · Wallet gate ─────────────
 #nxw .sm.c{text-align:center;margin-top:8px}
 #nxw .cpu{width:100%;margin-top:8px;min-height:44px;padding:0 10px;border:1px solid var(--line);background:rgba(255,255,255,.03);color:var(--ink);font:400 16px var(--f2)}
 @keyframes nxwF{from{opacity:0}}@keyframes nxwU{from{opacity:0;transform:translateY(12px) scale(.98)}}@keyframes nxwR{to{transform:rotate(1turn)}}
-@media (max-width:520px){#nxwb{position:fixed;top:54px;right:12px;z-index:60}.cab-sc #nxwb{opacity:0;pointer-events:none}}
+@media (max-width:520px){#nxwb:not(.row){position:fixed;top:54px;right:12px;z-index:60}.cab-sc #nxwb{opacity:0;pointer-events:none}}
+#nxwb.row{margin-left:auto;height:30px;padding:0 10px;gap:7px;font-size:11px;letter-spacing:.12em}
+#nxwb.row .tx{display:inline}
+#nxwb.row svg{width:14px;height:14px}
 @media (prefers-reduced-motion:reduce){#nxwb.need,#nxw .bd,#nxw .pn,#nxw .sp{animation:none}}"""
 
 MODAL = """<div id="nxw" hidden role="dialog" aria-modal="true" aria-labelledby="nxw-t" data-noi18n><div class="bd" data-x></div><div class="pn"><div class="hd"><div><small id="nxw-k"></small><h2 id="nxw-t"></h2></div><button class="x" type="button" data-x>×</button></div><ol class="st"><li></li><li></li><li></li></ol><p class="rq" id="nxw-rq"></p><div id="nxw-b"></div><div class="ft" id="nxw-f"></div></div></div>"""
