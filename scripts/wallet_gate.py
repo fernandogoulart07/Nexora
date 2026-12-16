@@ -78,6 +78,22 @@ CSS = """/* ── NEXORA · Wallet gate ─────────────
 #nxw .bt.pr{background:linear-gradient(180deg,var(--cob2),var(--cob));border-color:var(--cob3);color:#fff;box-shadow:0 0 24px rgba(36,69,255,.35)}
 #nxw .bt:hover,#nxw .bt:focus-visible{border-color:#fff;outline:0}
 #nxw .ft{margin-top:14px;padding-top:12px;border-top:1px solid var(--line2);font:400 10px/1.5 var(--f2);letter-spacing:.12em;color:var(--dim);text-align:center}
+#nxw[data-v=lock] .pn,#nxw[data-v=ok] .pn,#nxw[data-v=low] .pn{width:min(520px,100%);padding:28px 28px 18px}
+#nxw[data-v=lock] .st,#nxw[data-v=lock] .rq,#nxw[data-v=apps] .st,#nxw[data-v=apps] .rq,#nxw[data-v=ok] .rq,#nxw[data-v=low] .rq{display:none}
+#nxw[data-v=lock] h2,#nxw[data-v=ok] h2,#nxw[data-v=low] h2{font-size:clamp(30px,6vw,40px);letter-spacing:.06em}
+#nxw[data-v=ok] h2{color:var(--acid);text-shadow:0 0 24px rgba(180,255,58,.35)}
+#nxw[data-v=low] h2{color:#ff7088}
+#nxw .hero{display:flex;flex-direction:column;align-items:center;text-align:center;gap:14px;margin:18px 0 16px}
+#nxw .lki{width:72px;height:72px;border-radius:50%;display:grid;place-items:center;color:var(--cob3);border:1px solid rgba(143,163,255,.45);background:radial-gradient(circle,rgba(36,69,255,.28),rgba(36,69,255,0) 70%);box-shadow:0 0 40px rgba(36,69,255,.3)}
+#nxw .lki svg{width:34px;height:34px}
+#nxw .lki.ok{color:var(--acid);border-color:rgba(180,255,58,.5);background:radial-gradient(circle,rgba(180,255,58,.18),rgba(180,255,58,0) 70%);box-shadow:0 0 40px rgba(180,255,58,.25)}
+#nxw .lki.no{color:#ff7088;border-color:rgba(255,112,136,.5);background:radial-gradient(circle,rgba(255,84,112,.18),rgba(255,84,112,0) 70%);box-shadow:0 0 40px rgba(255,84,112,.22)}
+#nxw .big{margin:0;font:400 clamp(20px,4.6vw,25px)/1.3 var(--f1);letter-spacing:.02em;color:var(--ink)}
+#nxw .big b{color:#fff;font-weight:600;white-space:nowrap}
+#nxw[data-v=ok] .big b{color:var(--acid)}
+#nxw .sm{margin:0 0 10px;font:400 15px/1.45 var(--f1);letter-spacing:.03em;color:var(--dim)}
+#nxw .sm.c{text-align:center;margin-top:8px}
+#nxw .cpu{width:100%;margin-top:8px;min-height:44px;padding:0 10px;border:1px solid var(--line);background:rgba(255,255,255,.03);color:var(--ink);font:400 16px var(--f2)}
 @keyframes nxwF{from{opacity:0}}@keyframes nxwU{from{opacity:0;transform:translateY(12px) scale(.98)}}@keyframes nxwR{to{transform:rotate(1turn)}}
 @media (max-width:520px){#nxwb{position:fixed;top:54px;right:12px;z-index:60}.cab-sc #nxwb{opacity:0;pointer-events:none}}
 @media (prefers-reduced-motion:reduce){#nxwb.need,#nxw .bd,#nxw .pn,#nxw .sp{animation:none}}"""

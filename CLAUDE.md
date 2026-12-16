@@ -934,8 +934,15 @@ Virtuals Protocol, "aonde tem todas as wallets EVM".
   - Na Reown (cloud.reown.com → projeto → Domain): o endereço do site precisa estar na lista de domínios permitidos.
 - Fluxo: conectar → assinar mensagem (grátis, prova de posse) → saldo do token pelo RPC público da rede (se falhar, pela
   wallet, pedindo a troca de rede). Interpretação: a pessoa precisa **ter** ≥ 1 USDC, não pagar.
-- Sem acesso, clique em qualquer parte do site (menu, Mandy, terminal, tabelas, tecla T) abre a conexão; topo, intro e o modal
-  ficam livres. Verificação guardada 24 h no navegador (`nxw.v1`, com mensagem e assinatura) e saldo conferido de novo ao voltar.
+- **Tela de aviso (16/12/2026, pedido do dono):** sem acesso, clicar em qualquer parte do site (menu, Mandy, terminal, tabelas,
+  tecla T) abre a tela **NEXORA BLOQUEADA** ("Para liberar a NEXORA você precisa ter pelo menos 1 USDC na rede Base"), com
+  CONECTAR WALLET / AGORA NÃO; não abre mais a janela de wallets direto. Wallet conectada sem saldo: **SALDO INSUFICIENTE**
+  (quanto tem e quanto falta). Depois da verificação: tela grande **ACESSO LIBERADO** ou **SALDO INSUFICIENTE**. Topo, intro e
+  o modal ficam livres.
+- **Celular (16/12/2026, o dono: "dentro da OKX consigo abrir, mas no navegador do telefone não entro em nenhuma carteira"):**
+  sem wallet no navegador, CONECTAR abre **ABRA NA SUA WALLET**: links que abrem o site dentro do navegador do app
+  (OKX pelo link universal oficial, MetaMask, Coinbase, Trust, Phantom), COPIAR LINK DO SITE e, por último, OUTRAS WALLETS
+  (AppKit/WalletConnect). Dentro do app da wallet a conexão é direta (wallet injetada). Verificação guardada 24 h no navegador (`nxw.v1`, com mensagem e assinatura) e saldo conferido de novo ao voltar.
 - **A trava é só no navegador.** Com servidor: conferir a assinatura e o saldo na API antes de entregar dados.
 - **Trocar para o token na Robinhood:** só o `CFG` em `scripts/wallet_gate.py` (chain id 4663, RPC, explorador, contrato,
   decimais, mínimo) e rodar o build.
