@@ -18,7 +18,7 @@ def apply(html: str) -> str:
     once('const Pe={endpoint:"/api/mandy",timeout:12e3,history:4}',
          "const nxMandyMarket=(()=>{" + market + "\nreturn{lookupMarket}})();\n" +
          (BACKEND / "terminal.js").read_text() +
-         f'\nconst Pe={{endpoint:location.origin==="{ORIGIN}"?"{ENDPOINT}":"/api/mandy",timeout:9e3}}')
+         f'\nconst Pe={{endpoint:location.origin==="{ORIGIN}"?"{ENDPOINT}":"/api/mandy",timeout:9e3,history:2}}')
     once('if(ke.test(e))return E.open?E.send(e):E.show(e),!0;',
          'if(ke.test(e)||nxMandyAssetQuery(e))return E.open?E.send(e):E.show(e),!0;')
     once('const c=!r&&nt(e);',
@@ -32,12 +32,16 @@ def apply(html: str) -> str:
          'case"lookup":return nxMandyLookupLinks(n.results);case"xtoken":{const a=n.d&&n.d.a,')
     once('headers:{"content-type":"application/json"},signal:t.signal,body:JSON.stringify({q:e,ctx:',
          'headers:{"content-type":"text/plain;charset=UTF-8"},signal:t.signal,body:JSON.stringify({q:e,ctx:')
-    once(',hist:Be.hist.slice(-Pe.history),lang:', ',lang:')
+    once('nxSecAI(s);!function(e){', 
+         'nxSecAI(s);if(typeof nxResearchModelWalletAction==="function"&&nxResearchModelWalletAction(e,s))return;!function(e){')
+    once('case"voice_on":y(!0,!0)}m(t)}(s),M(e,s.say)',
+         'case"voice_on":y(!0,!0)}m(t,!1)}(s),M(e,s.say)')
     # The readiness badge is informational. A visitor can ask before its probe resolves.
     once('!Be.ready||Ye(Fe(e))||!I.f', 'Ye(Fe(e))||!I.f')
     once("if(Be.ready&&!L.na&&/^I didn't catch that/", "if(/^I didn't catch that/")
     once('return(Be.ready&&!L.na?qe(t,"nexora"):De(t,"nexora","what is","o que e","about","sobre","how does","como funciona"))?',
          'return qe(t,"nexora")?')
     once('catch(t){S(!1),Oe.on&&(L.na=1,L(e),L.na=0)}finally',
-         'catch(t){S(!1),Oe.on&&m("Hi! Ask me about a wallet, a token, or where to find a score.")}finally')
+         'catch(t){S(!1),Oe.on&&m(nxLookupText("As respostas livres estão indisponíveis agora. Posso abrir carteiras, comparar fichas ou mostrar o Roadmap.",'
+         '"Free-form answers are unavailable right now. I can open wallets, compare profiles or show you the Roadmap."),!1)}finally')
     return html

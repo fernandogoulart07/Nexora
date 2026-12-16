@@ -32,6 +32,204 @@ function nxResearchPerformanceLabel(wallet = false) {
     : nxResearchText("PERFORMANCE SCORE", "NOTA DE DESEMPENHO");
 }
 
+function nxResearchWalletSummary(wallet) {
+  const score = nxResearchPerformance(wallet);
+  return nxResearchText(
+    `Wallet ${wallet.a} on ${wallet.cat}. Paired trade score ${score}.`,
+    `Carteira ${wallet.a} na rede ${wallet.cat}. Nota de operações pareadas ${score}.`
+  );
+}
+
+function nxResearchWalletList(wallets) {
+  if (!wallets.length) return `<p class="note">${nxResearchText(
+    "There are no wallets in this historical view.", "Nenhuma carteira neste recorte histórico."
+  )}</p>`;
+  return `<div class="nx-wallet-list" role="group" aria-label="${nxResearchText("Historical wallets", "Carteiras históricas")}">${wallets.map(wallet =>
+    `<button class="nx-wallet-row" type="button" data-nx-research-wallet="${_(wallet.id)}">
+      <span><strong>#${ee.indexOf(wallet) + 1} · ${_(wallet.a)}</strong><small>${_(wallet.cat)}</small></span>
+      <span>${nxResearchPerformance(wallet)}</span>
+    </button>`
+  ).join("")}</div>`;
+}
+
+function nxResearchWalletComparison(wallets) {
+  return `<div class="nx-wallet-comparison">${wallets.map(wallet => `<button class="nx-wallet-row" type="button"
+    data-nx-research-wallet="${_(wallet.id)}"><span><strong>#${ee.indexOf(wallet) + 1} · ${_(wallet.a)}</strong>
+    <small>${_(wallet.cat)} · ${nxResearchText("Verified buys", "Compras verificadas")} ${wallet.evidence.length}</small></span>
+    <span>${nxResearchPerformance(wallet)}</span></button>`).join("")}</div>`;
+}
+
+function nxResearchWalletHistory(turn, context) {
+  if (!["wallets", "wallet", "compare_wallets"].includes(context.k) || turn.querySelector(".nx-wallet-history")) return;
+  const card = document.createElement("div");
+  card.className = "nx-wallet-history";
+  if (context.k === "wallets") {
+    card.innerHTML = nxResearchWalletList(context.wallets ?? ee);
+  } else if (context.k === "compare_wallets") {
+    card.innerHTML = nxResearchWalletComparison(context.wallets);
+  } else {
+    const wallet = context.w;
+    card.innerHTML = `<strong>${_(wallet.cat)}</strong>
+      <code>${_(wallet.full)}</code>
+      <span>${nxResearchPerformanceLabel(true)} <strong>${nxResearchPerformance(wallet)}</strong></span>`;
+  }
+  turn.insertBefore(card, turn.querySelector(".mt-code"));
+}
+
+document.addEventListener("click", event => {
+  const row = event.target.closest("[data-nx-research-wallet]");
+  if (row && Ht.open) {
+    const position = ee.indexOf(ae[row.dataset.nxResearchWallet]);
+    if (position >= 0) Ht.send(nxResearchText("Show wallet #", "Mostra a carteira #") + (position + 1));
+  }
+});
+
+function nxResearchWalletNumber(number) {
+  return ee[Number(number) - 1];
+}
+
+function nxResearchBestWallet(wallets) {
+  return wallets.reduce((best, wallet) =>
+    Number.isFinite(wallet.performanceScore) && (!best || wallet.performanceScore > best.performanceScore) ? wallet : best, null);
+}
+
+function nxResearchBestWalletResult(question, wallets, voice = true) {
+  const best = nxResearchBestWallet(wallets);
+  if (best) {
+    const intro = nxResearchText("Highest available score in the historical sample. ", "Maior nota disponível no recorte histórico. ");
+    return nxResearchWalletResult(question, { k: "wallet", w: best }, intro + nxResearchWalletSummary(best), voice);
+  }
+  const answer = wallets.length
+    ? nxResearchText("The scores are still under review. Here are the wallets in the sample.",
+      "As notas ainda estão em análise. Aqui estão as carteiras da amostra.")
+    : nxResearchText("There are no wallets in this historical view.", "Nenhuma carteira neste recorte histórico.");
+  return nxResearchWalletResult(question, { k: "wallets", wallets }, answer, voice);
+}
+
+function nxResearchWalletResult(question, context, answer, voice = true) {
+  if (Ht.open) {
+    nxTMclose(true);
+    Ht.nextCtx = context;
+    m(answer, voice);
+  } else if (context.k === "wallet") {
+    P("w", context.w.id, true, answer);
+  } else if (context.k === "compare_wallets") {
+    Ht.show(question);
+    return true;
+  } else {
+    B("wallets", answer);
+    setTimeout(() => X("#secs > .sec")?.scrollIntoView({ behavior: "smooth", block: "start" }), 450);
+  }
+  M(question, answer);
+  return true;
+}
+
+function nxResearchCompareWallets(question, text) {
+  const addresses = [...text.matchAll(/\b0x[0-9a-f]{40}\b/g)].map(match => match[0]);
+  const numbers = [...text.replace(/\b0x[0-9a-f]{40}\b/g, "").matchAll(/\b\d{1,3}\b/g)].map(match => match[0]);
+  const wallets = [...addresses.map(address => {
+    const matches = ee.filter(wallet => wallet.full === address);
+    return matches.length === 1 ? matches[0] : null;
+  }), ...numbers.map(nxResearchWalletNumber)];
+  if (wallets.length !== 2 || !wallets[0] || !wallets[1] || wallets[0] === wallets[1]) {
+    m(nxResearchText("Which two wallets should I compare? Send their numbers in the list.",
+      "Quais duas carteiras você quer comparar? Me mande os números da lista."), false);
+    return true;
+  }
+  const [first, second] = wallets;
+  const answer = nxResearchText(
+    `Here are ${first.a} and ${second.a}, with their scores in the historical sample.`,
+    `Aqui estão ${first.a} e ${second.a}, com as notas do recorte histórico.`
+  );
+  return nxResearchWalletResult(question, { k: "compare_wallets", wallets }, answer, false);
+}
+
+function nxResearchWalletCommand(question) {
+  const text = Fe(question);
+  if (nxSecQ(text) || /\b(?:tokens?|moedas?|coins?)\b/.test(text)) return false;
+  const previous = Ht.open ? Ht.lastCtx : { k: ut.view, w: ae[ut.id] };
+  const asksBest = /\b(?:melhor|maior (?:nota|pontuacao)|(?:nota|pontuacao) mais alta|mais bem pontuada|best|highest (?:score|scoring)|top)\b/.test(text);
+  const namesWallet = /\b(?:wallets?|carteiras?)\b/.test(text);
+  const followsWallet = ["wallet", "wallets", "compare_wallets"].includes(previous?.k);
+  if (/\b(?:compar\w*|vs|versus|diferenca entre|difference between)\b/.test(text) &&
+      (namesWallet || followsWallet || /\b0x[0-9a-f]{40}\b/.test(text))) {
+    return nxResearchCompareWallets(question, text);
+  }
+  const asksBestOfList = followsWallet && /^(?:(?:e|entao|agora|me|mostra|mostre|show|which|qual|is|e|the|a) )*(?:melhor|best)(?: delas| one)?$/.test(text);
+  const opens = /\b(?:mostra[rs]?|mostre|abre|abra|abrir|ver|veja|listar|lista|liste|exibe|exiba|exibir|show|open|display|list|see)\b/.test(text);
+  const pointsToWallet = followsWallet && /\b(?:dessa|dessas|desta|dela|essa|esta|that|this)\b/.test(text);
+  const asksScore = /\b(?:nota|pontuacao|score)\b/.test(text);
+  const namesNumber = /\b(?:wallet|carteira|w)\s*(?:(?:numero|number)\s*)?#?\s*\d+\b/.test(text);
+  if (namesNumber || /\b0x[0-9a-f]+\b/.test(text) ||
+      !asksBestOfList && !(namesWallet && (opens || asksBest)) && !(pointsToWallet && (opens || asksScore))) return false;
+
+  const network = text.match(/\b(?:na|da|no|do|em|on|from|in) (?:rede )?(base|robinhood|elysium|solana|ethereum)\b/)?.[1];
+  const wallets = network ? ee.filter(wallet => wallet.net === network) : ee;
+  const top = text.match(/\btop (\d{1,2}|cinco|five|dez|ten)\b/)?.[1];
+  if (top && (namesWallet || followsWallet)) {
+    const count = Number(top) || ({ cinco: 5, five: 5, dez: 10, ten: 10 })[top] || 1;
+    const ranked = wallets.filter(wallet => Number.isFinite(wallet.performanceScore))
+      .sort((a, b) => b.performanceScore - a.performanceScore).slice(0, count);
+    if (!ranked.length) return nxResearchBestWalletResult(question, wallets);
+    return nxResearchWalletResult(question, { k: "wallets", wallets: ranked },
+      nxResearchText(`Here are the ${ranked.length} highest scored wallets in the historical sample.`,
+        `Aqui estão as ${ranked.length} maiores notas do recorte histórico.`));
+  }
+  if (asksBest || asksBestOfList) return nxResearchBestWalletResult(question, wallets);
+  const one = /\b(?:uma(?: das| dessas)? (?:carteiras?|wallets?)|(?:one|any|a) (?:of (?:the|these|those) )?wallets?)\b/.test(text);
+  const asksList = !one && /\b(?:wallets|carteiras|lista|list|todas|all)\b/.test(text);
+  const wallet = asksList ? null : pointsToWallet && wallets.includes(previous.w)
+    ? previous.w : nxResearchBestWallet(wallets) ?? wallets[0];
+  const result = wallet ? { k: "wallet", w: wallet } : { k: "wallets", wallets };
+  let answer;
+  if (wallet) {
+    answer = nxResearchWalletSummary(wallet);
+  } else if (!wallets.length) {
+    answer = nxResearchText("There are no wallets in this historical view.", "Nenhuma carteira neste recorte histórico.");
+  } else {
+    answer = nxResearchText(`Here are the ${wallets.length} wallets under observation.`,
+      `Aqui estão as ${wallets.length} carteiras em observação.`);
+  }
+  return nxResearchWalletResult(question, result, answer);
+}
+
+function nxResearchModelWalletAction(question, result) {
+  if (!["show_wallets", "open_wallet", "compare_wallets", "best_wallet"].includes(result.action)) return false;
+  if (result.action === "best_wallet") return nxResearchBestWalletResult(question, ee, false);
+  const wallet = reference => /^#?\d{1,3}$/.test(reference)
+    ? nxResearchWalletNumber(reference.replace("#", "")) : /^w\d+$/.test(reference) ? ae[reference] : undefined;
+  if (result.action === "show_wallets") {
+    return nxResearchWalletResult(question, { k: "wallets", wallets: ee },
+      nxResearchText("Here are the wallets under observation.", "Aqui estão as carteiras em observação."), false);
+  }
+  if (result.action === "open_wallet") {
+    const match = wallet(result.target);
+    if (match) {
+      return nxResearchWalletResult(question, { k: "wallet", w: match }, nxResearchWalletSummary(match), false);
+    }
+  }
+  if (result.action === "compare_wallets") {
+    const first = wallet(result.target), second = wallet(result.target2);
+    if (first && second && first !== second) {
+      return nxResearchWalletResult(question, { k: "compare_wallets", wallets: [first, second] },
+        nxResearchText("Here are both profiles from the historical sample.", "Aqui estão as duas fichas da amostra histórica."), false);
+    }
+  }
+  m(nxResearchText("Which wallet numbers from the list should I open?",
+    "Quais números da lista de carteiras você quer abrir?"), false);
+  return true;
+}
+
+function nxResearchRoadmapAnswer(text) {
+  if (typeof NXRTD === "undefined") return;
+  const entries = NXRTD.L[nxResearchText("en", "pt")].q;
+  const id = [
+    "start.start", "start.menu", "map.bubbles", "map.zoom", "terminal.name",
+    "data.snapshot", "data.network", "fm.fm", "fm.lang",
+  ].find(key => Fe(entries[key][0]) === text);
+  return id && entries[id][1][0];
+}
+
 function nxResearchReturn(value) {
   return Number.isFinite(value) ? new Intl.NumberFormat(nxResearchText("en-US", "pt-BR"), {
     style: "percent", maximumFractionDigits: 2, signDisplay: "exceptZero",
@@ -208,6 +406,7 @@ function nxResearchChips() {
   const element = X("#chips");
   if (!element || !Oe.on) return;
   const questions = [
+    nxResearchText("Show wallets", "Mostrar carteiras"),
     nxResearchText("Top token?", "Melhor token?"),
     nxResearchText("About the sample", "Sobre a amostra"),
   ];
@@ -215,9 +414,18 @@ function nxResearchChips() {
 }
 
 function nxResearchContext(context, ct, lt, rt) {
+  if (context.k === "compare_wallets") {
+    return ct(nxResearchText("WALLET COMPARISON", "COMPARAÇÃO DE CARTEIRAS"), nxResearchText("HISTORICAL", "HISTÓRICO")) +
+      nxResearchWalletComparison(context.wallets);
+  }
+  if (context.k === "wallets") {
+    return ct(nxResearchText("WALLETS UNDER OBSERVATION", "CARTEIRAS EM OBSERVAÇÃO"),
+      String((context.wallets ?? ee).length)) + nxResearchWalletList(context.wallets ?? ee);
+  }
   if (context.k === "wallet" && context.w) {
     const wallet = context.w;
     return ct(nxResearchState(), wallet.cat) + lt(wallet.a, 1) +
+      `<code class="nx-wallet-address">${_(wallet.full)}</code>` +
       rt(nxResearchPerformanceLabel(true), nxResearchPerformance(wallet)) +
       rt(nxResearchText("VERIFIED BUYS", "COMPRAS VERIFICADAS"), wallet.evidence.length) +
       rt(nxResearchText("OBSERVED SALES", "VENDAS OBSERVADAS"), nxResearchSales(wallet));
@@ -237,9 +445,12 @@ function nxResearchAnswer(question) {
   // Sigilo do método (Fase V): pergunta sobre como a nota é feita vai para o motor da Mandy, que responde a fala fixa.
   const text = Fe(question);
   if (typeof nxSecQ === "function" && nxSecQ(text) === 1) return false;
+  if (nxResearchWalletCommand(question)) return true;
   const exactAddress = text.match(/0x[0-9a-f]{40}/)?.[0];
-  const walletNumber = text.match(/\b(?:wallet|carteira|w)\s*(\d+)\b/)?.[1];
-  const knownWallet = exactAddress && ee.find(wallet => wallet.full === exactAddress) || ae["w" + walletNumber];
+  const walletNumber = text.match(/\b(?:wallet|carteira)\s*(?:(?:numero|number)\s*)?#?\s*(\d+)\b/)?.[1];
+  const walletId = text.match(/\bw\d+\b/)?.[0];
+  const knownWallet = (exactAddress && ee.find(wallet => wallet.full === exactAddress)) ||
+    (walletNumber ? nxResearchWalletNumber(walletNumber) : ae[walletId]);
   const ticker = text.match(/\$([\w.-]+)/)?.[1];
   const knownToken = exactAddress && te.find(token => token.full === exactAddress) ||
     ticker && te.find(token => token.sym.slice(1).toLowerCase() === ticker);
@@ -253,26 +464,46 @@ function nxResearchAnswer(question) {
     m(answer);
     if (ut.view === "wallets") setTimeout(() => { const sec = document.querySelector("#secs > .sec"); sec && sec.scrollIntoView({behavior: "smooth", block: "start"}) }, 450);
   } else if (knownWallet) {
-    answer = nxResearchText(
-      `Wallet ${knownWallet.a} is under observation. There are ${knownWallet.evidence.length} verified buys in this sample.`,
-      `A wallet ${knownWallet.a} está em observação. Há ${knownWallet.evidence.length} compras verificadas nesta amostra.`
-    );
-    P("w", knownWallet.id, true, answer);
+    answer = nxResearchWalletSummary(knownWallet);
+    if (Ht.open) {
+      Ht.nextCtx = { k: "wallet", w: knownWallet };
+      m(answer);
+    } else {
+      P("w", knownWallet.id, true, answer);
+    }
+  } else if (walletNumber) {
+    answer = nxResearchText("I couldn't find that wallet number in the sample. Try asking for the list.",
+      "Essa carteira não aparece na amostra. Peça a lista de carteiras para ver quais estão disponíveis.");
+    m(answer, false);
   } else if (knownToken) {
     answer = nxResearchText(`${knownToken.sym} is in the historical sample.`, `${knownToken.sym} faz parte da amostra histórica.`);
     P("t", knownToken.id, true, answer);
   } else if (nxMandyCoverageQuestion(text)) {
     answer = NX_COVERAGE;
     m(answer);
-  } else if (/\b(tokens?|coin|buy|sell|signals?|sina(is|l)|trade|comprar|vender|alpha|liquidity|liquidez)\b/.test(text) || exactAddress) {
+  } else if ((answer = nxResearchRoadmapAnswer(text))) {
+    m(answer);
+  } else if (/\b(?:qi|iq)\b/.test(text)) {
+    answer = nxResearchText("I've never taken an IQ test. Give me a Nexora question and let's see how I do.",
+      "Nunca fiz um teste de QI. Me faz uma pergunta sobre o Nexora e vamos ver como eu me saio.");
+    m(answer, false);
+  } else if (/^(?:mandy )?(?:tenho (?:uma|alguma) duvida|(?:pode )?me tira(?:r)? uma duvida|tira uma duvida|me ajuda|i have a question|can you help|can i ask a question)(?: sobre (?:o site|o nexora)| about the site)?$/.test(text)) {
+    answer = nxResearchText("Sure. What do you want to know about Nexora?", "Claro. O que você quer saber sobre o Nexora?");
+    m(answer, false);
+  } else if (/\b(?:melhor token|melhores tokens|top tokens?|best tokens?|latest signal|sinal atual|sinais atuais|what should i buy|o que devo comprar)\b/.test(text) || Ye(text)) {
     answer = nxResearchNoTokens();
     m(answer);
-  } else if (/\b(nexora|wallets?|carteiras?|pnl|profit|lucro|whale|baleia|score|pontuacao|posicao|risk|risco|elite|smart money|sample|amostra|data|dados|explain|explique|best|melhor|ranking|lead|lider)\b/.test(text)) {
+  } else if (/\b(?:quantas (?:carteiras|wallets)|how many wallets|sobre a amostra|about the sample)\b/.test(text)) {
     answer = nxResearchText(
-      `There are ${ee.length} wallets under observation. Open a wallet to see verified historical buys.`,
-      `Há ${ee.length} wallets em observação. Abra uma wallet para ver as compras históricas verificadas.`
+      `The historical sample contains ${ee.length} wallets. Open a profile to see its verified buys.`,
+      `O recorte histórico tem ${ee.length} carteiras. Abra uma ficha para ver as compras verificadas.`
     );
     m(answer);
+  } else if (/\b(?:nexora|site|mandy|roadmap|cabals|mapa|bubbles?|map|wallets?|carteiras?|tokens?|nota|pontuacao|score|historico|sample|amostra|dados|radio|fomo)\b/.test(text)) {
+    I.f = 1;
+    Ht.via = 1;
+    try { I(question); } finally { Ht.via = 0; }
+    return true;
   }
   if (!answer) return false;
   M(question, answer);

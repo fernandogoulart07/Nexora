@@ -152,6 +152,24 @@ def graph(snapshot, ring_layout, short):
     return wallets, tokens, edges
 
 
+def apply_wallet_terminal(html):
+    replacements = (
+        ('},17e3);', '},17e3);if(nxResearchWalletCommand(e))return;'),
+        ('E.nextCtx=null,E.nextPose=-1,Le', 'E.nextCtx=null,E.lastCtx=n,E.nextPose=-1,Le'),
+        ('L=[],Et({k:"network"})', 'L=[],E.lastCtx=null,Et({k:"network"})'),
+        ('e.k==="token"||e.k==="wallet"||e.k==="network"', 
+         'e.k==="token"||e.k==="wallet"||e.k==="wallets"||e.k==="compare_wallets"||e.k==="network"'),
+        ('Et(n),nxRender(e,n),nxTMctx(e,n),',
+         'Et(n),nxResearchWalletHistory(e,n),n.k==="wallets"||n.k==="compare_wallets"||nxRender(e,n),nxTMctx(e,n),'),
+        ('WALLET ${e.w.a} · score:${e.w.s.toFixed(1)}', 'WALLET ${e.w.a} · ${nxResearchPerformance(e.w)}'),
+    )
+    for old, new in replacements:
+        if html.count(old) != 1:
+            raise ValueError(f'Ambiguous wallet terminal anchor: {old[:70]}')
+        html = html.replace(old, new, 1)
+    return html
+
+
 def apply(html, snapshot):
     def once(old, new):
         nonlocal html
@@ -210,4 +228,4 @@ def apply(html, snapshot):
     html = html.replace("TAMANHO = NEXORA SCORE", "TAMANHO = COMPRAS VERIFICADAS")
     html = html.replace("TAMANHO = SCORE DE INTELIGÊNCIA", "TAMANHO = COMPRADORES HISTÓRICOS")
     html = html.replace("BRILHO = CONFIANÇA", "ARO DOURADO = TOKEN")
-    return html
+    return apply_wallet_terminal(html)
