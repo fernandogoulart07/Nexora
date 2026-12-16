@@ -131,14 +131,18 @@ function nxResearchNavigationButtons(destination) {
   </div>`;
 }
 
-function nxResearchConfirmNavigation(destination, confirmed) {
+function nxResearchConfirmNavigation(destination, confirmed, typed = false) {
   if (!Object.hasOwn(nxResearchDestinations, destination)) return false;
   document.querySelectorAll(`.nx-navigation-choice[data-destination="${destination}"]`).forEach(choice => choice.remove());
   if (Ht.lastCtx?.destination === destination) Ht.lastCtx.destination = null;
   if (!Ht.open) nxResearchChips();
   if (!confirmed) {
-    nxMandyWrite(nxResearchText("All right. What else would you like to explore?",
-      "Tudo bem. O que mais você quer explorar?"), false);
+    if (Ht.open && !typed) {
+      X("#mtin")?.focus({ preventScroll: true });
+    } else {
+      nxMandyWrite(nxResearchText("All right. What else would you like to explore?",
+        "Tudo bem. O que mais você quer explorar?"), false);
+    }
     return true;
   }
   if (Ht.open) {
@@ -177,7 +181,7 @@ function nxResearchSiteRequest(question) {
   if (nxSecQ(text)) return false;
   if (/^(?:sim|yes|nao|no)$/.test(text)) {
     const destination = Ht.open ? Ht.lastCtx?.destination : X("#chips .nx-navigation-choice")?.dataset.destination;
-    if (destination) return nxResearchConfirmNavigation(destination, text === "sim" || text === "yes");
+    if (destination) return nxResearchConfirmNavigation(destination, text === "sim" || text === "yes", true);
   }
   if (/\b(?:melhor token|melhores tokens|top tokens?|best tokens?|latest signal|sinal atual|sinais atuais)\b/.test(text)) {
     return nxResearchOfferNavigation(question, "tokens", nxResearchNoTokens(), "top_tokens");
