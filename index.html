@@ -4786,14 +4786,16 @@ const units=b=>{const d=10n**BigInt(CFG.token.decimals),w=b/d,f=(b%d).toString()
 const MIN=BigInt(Math.round(CFG.token.min*10**CFG.token.decimals));
 const st={addr:null,bal:null,ok:false,prov:null,viaAK:0,view:"list",err:""};
 const wallets=new Map();
-let busy=false;
+let busy=false,akConnecting=false;
+const isMobile=()=>/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+const validAddress=a=>typeof a==="string"&&/^0x[0-9a-f]{40}$/i.test(a);
 
 /* ── textos EN/PT (o i18n do site pula [data-noi18n]; aqui o idioma vem do NXI.lang) ── */
 const S=CFG.token.symbol,N=CFG.chain.name,Q=CFG.token.min;
 const TX={
  en:{k:"NEXORA · ACCESS",t:"CONNECT WALLET",s:["01 CONNECT","02 VERIFY"],f:"READ-ONLY BALANCE CHECK · NO TRANSACTION · NOTHING LEAVES YOUR WALLET",
   rq:`Hold at least <b>${Q} ${esc(S)}</b> on <b>${esc(N)}</b> to unlock NEXORA.`,det:"DETECTED IN THIS BROWSER",none:"NO BROWSER WALLET FOUND",app:"OPEN IN WALLET APP",inst:"INSTALLED",
-  w0:"Approve the connection in your wallet…",w1:`Checking ${S} balance on ${N}…`,wc:"Loading WalletConnect…",
+  w0:"Approve the connection in your wallet…",w1:`Checking ${S} balance on ${N}…`,wc:"Loading WalletConnect…",wcBtn:"WalletConnect · All wallets",wcHint:"If your wallet does not open, try the app links below or open this site in your wallet’s browser.",
   cw:"WALLET",cn:"NETWORK",cb:"BALANCE",cs:"STATUS",ok:"ACCESS GRANTED",no:"INSUFFICIENT",enter:"ENTER NEXORA",out:"DISCONNECT",re:"CHECK AGAIN",chg:"CHANGE WALLET",retry:"TRY AGAIN",
   need:`You need at least <b>${Q} ${esc(S)}</b> on ${esc(N)} in this wallet. Add funds and check again.`,
   e1:"Request rejected in your wallet.",e2:"Your wallet already has a pending request — open it to continue.",e3:"Couldn't reach the wallet. Unlock it and try again.",
@@ -4806,7 +4808,7 @@ const TX={
  title:"Connect wallet"},
  pt:{k:"NEXORA · ACESSO",t:"CONECTAR WALLET",s:["01 CONECTAR","02 VERIFICAR"],f:"SÓ LEITURA DO SALDO · NENHUMA TRANSAÇÃO · NADA SAI DA SUA WALLET",
   rq:`Tenha pelo menos <b>${Q} ${esc(S)}</b> na <b>${esc(N)}</b> para liberar a NEXORA.`,det:"DETECTADAS NESTE NAVEGADOR",none:"NENHUMA WALLET NO NAVEGADOR",app:"ABRIR NO APP DA WALLET",inst:"INSTALADA",
-  w0:"Aprove a conexão na sua wallet…",w1:`Conferindo o saldo de ${S} na ${N}…`,wc:"Carregando o WalletConnect…",
+  w0:"Aprove a conexão na sua wallet…",w1:`Conferindo o saldo de ${S} na ${N}…`,wc:"Carregando o WalletConnect…",wcBtn:"WalletConnect · Todas as wallets",wcHint:"Se a wallet não abrir, use os links de app abaixo ou abra o site pelo navegador da própria carteira.",
   cw:"WALLET",cn:"REDE",cb:"SALDO",cs:"STATUS",ok:"ACESSO LIBERADO",no:"INSUFICIENTE",enter:"ENTRAR NA NEXORA",out:"DESCONECTAR",re:"CONFERIR DE NOVO",chg:"TROCAR WALLET",retry:"TENTAR DE NOVO",
   need:`Você precisa de pelo menos <b>${Q} ${esc(S)}</b> na ${esc(N)} nesta wallet. Adicione saldo e confira de novo.`,
   e1:"Pedido recusado na wallet.",e2:"Sua wallet já tem um pedido aberto — abra a wallet para continuar.",e3:"Não deu para falar com a wallet. Desbloqueie e tente de novo.",
@@ -4852,7 +4854,8 @@ function render(){
     let h='<div class="ls">';
     if(wallets.size){h+=`<div class="gp">${t.det}</div>`;for(const[k,w]of wallets)h+=`<button class="w" type="button" data-w="${esc(k)}">${w.info.icon&&/^data:image\//.test(w.info.icon)?`<img src="${esc(w.info.icon)}" alt="">`:`<span class="ic">${ico.wl}</span>`}${esc(w.info.name)}<em>${t.inst}</em></button>`}
     else h+=`<div class="gp">${t.none}</div>`;
-    if(!wallets.size)h+=`<div class="gp">${t.app}</div><a class="w" href="https://metamask.app.link/dapp/${esc(host)}" target="_blank" rel="noopener"><span class="ic">${ico.lk}</span>MetaMask<em>APP</em></a><a class="w" href="https://go.cb-w.com/dapp?cb_url=${here}" target="_blank" rel="noopener"><span class="ic">${ico.lk}</span>Coinbase Wallet<em>APP</em></a><a class="w" href="https://link.trustwallet.com/open_url?coin_id=8453&url=${here}" target="_blank" rel="noopener"><span class="ic">${ico.lk}</span>Trust Wallet<em>APP</em></a>`;
+    if(CFG.ak)h+=`<button class="w" type="button" data-wc><span class="ic">${ico.wc}</span>${esc(t.wcBtn)}</button>`;
+    if(!wallets.size)h+=`<p class="sm">${esc(t.wcHint)}</p><div class="gp">${t.app}</div><a class="w" href="https://metamask.app.link/dapp/${esc(host)}" rel="noopener"><span class="ic">${ico.lk}</span>MetaMask<em>APP</em></a><a class="w" href="https://go.cb-w.com/dapp?cb_url=${here}" rel="noopener"><span class="ic">${ico.lk}</span>Coinbase Wallet<em>APP</em></a><a class="w" href="https://link.trustwallet.com/open_url?coin_id=8453&url=${here}" rel="noopener"><span class="ic">${ico.lk}</span>Trust Wallet<em>APP</em></a>`;
     B.innerHTML=h+"</div>";
   }else if(v[0]==="w"){const n=+v[1];setStep(n,n);B.innerHTML=`<div class="bz"><div class="sp"></div>${esc(t["w"+(v.length>2?"c":n)])}</div>`}
   else if(v==="res"){if(st.ok){setStep(2,2);B.innerHTML=`<div class="hero"><div class="lki ok">${ico.ok}</div><p class="big">${t.okt(units(st.bal))}</p></div>`+card(t)+`<div class="ac"><button class="bt pr" type="button" data-x>${t.enter}</button><button class="bt" type="button" data-out>${t.out}</button></div>`}
@@ -4862,7 +4865,7 @@ function render(){
 const go=v=>{st.view=v;render()};
 function show(v){M.hidden=false;go(v);setTimeout(()=>M.querySelector(".pn button,.pn a")?.focus(),30)}
 function open(){if(!M.hidden||busy)return;if(st.addr&&st.bal!=null)return show("res");connectStart()}
-function connectStart(){st.want=1;if(CFG.ak){M.hidden=true;return openAK()}show("list")}
+function connectStart(){st.want=1;legacy();if(CFG.ak&&!isMobile()){M.hidden=true;return openAK()}show("list")}
 function lock(){if(busy)return;if(!M.hidden&&st.view==="lock")return;show("lock")}
 function close(){M.hidden=true;BTN.focus({preventScroll:true})}
 new MutationObserver(()=>{syncBtn();if(!M.hidden)render()}).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]});
@@ -4878,8 +4881,19 @@ function loadAK(){
   return akP;
 }
 async function akProv(){for(let i=0;i<30;i++){const p=ak&&ak.getWalletProvider();if(p&&p.request)return p;await new Promise(r=>setTimeout(r,100))}throw Error("no provider")}
-async function viaAK(){try{const p=await akProv();try{await ak.close()}catch(_){}st.viaAK=1;M.hidden=false;connect(p)}catch(e){show("list")}}
+async function viaAK(address){
+  if(akConnecting||busy)return;akConnecting=true;
+  try{
+    const p=await akProv();
+    // AppKit already negotiated the session. Never prompt the mobile app a second time.
+    const a=validAddress(address)?address:(await p.request({method:"eth_accounts"}))?.[0];
+    if(!validAddress(a))throw Error("no authorized account");
+    try{await ak.close()}catch(_){}
+    st.viaAK=1;M.hidden=false;await connect(p,a);
+  }catch(e){show("list")}finally{akConnecting=false}
+}
 function openAK(){
+  if(BTN.classList.contains("ld"))return;
   const t=T();LBL.textContent=t.load;BTN.classList.add("ld");
   st.want=1;loadAK().then(k=>{if(k.getIsConnectedState&&k.getIsConnectedState()&&!st.addr)return viaAK();return k.open()})
     .catch(()=>show("list")).finally(()=>{BTN.classList.remove("ld");syncBtn()});
@@ -4902,11 +4916,11 @@ async function balance(addr,p){
 /* ── fluxo: conectar → assinar (prova de posse) → verificar saldo ── */
 function why(e){const c=e?.code??e?.data?.originalError?.code;if(c===4001||/reject|denied|cancel/i.test(e?.message||""))return"e1";if(c===-32002)return"e2";return"e3"}
 function fail(e){st.err=why(e);go("err")}
-async function connect(p){
+async function connect(p,authorizedAddress){
   if(busy)return;busy=true;st.prov=p;
   try{
     go("w0");
-    const [a]=await p.request({method:"eth_requestAccounts"});if(!a)throw Error("no account");
+    const a=authorizedAddress??(await p.request({method:"eth_requestAccounts"}))?.[0];if(!validAddress(a))throw Error("no account");
     st.addr=a.toLowerCase();
     if(CFG.gate){
       go("w1");st.bal=await balance(st.addr,p);st.ok=st.bal>=MIN;
@@ -4944,7 +4958,8 @@ function flash(){BTN.classList.remove("fl");void BTN.offsetWidth;BTN.classList.a
 M.addEventListener("click",e=>{const t=e.target.closest("[data-x],[data-w],[data-wc],[data-out],[data-re],[data-back],[data-go]");if(!t)return;
   if(t.hasAttribute("data-go"))return connectStart();
   if(t.hasAttribute("data-x"))close();
-  else if(t.dataset.w)connect(wallets.get(t.dataset.w).provider);
+  else if(t.hasAttribute("data-wc"))openAK();
+  else if(t.dataset.w){const w=wallets.get(t.dataset.w);if(w)connect(w.provider)}
   else if(t.hasAttribute("data-out"))out();
   else if(t.hasAttribute("data-back"))connectStart();
   else if(t.hasAttribute("data-re")){go("w1");recheck().then(()=>{if(st.ok){M.hidden=true;flash()}else go("res")}).catch(fail)}
