@@ -2366,7 +2366,7 @@ function nxTMsnd(n) { try { i(n); } catch (e) {} }
 function nxTMlite() { try { return Ie.tier === "lite"; } catch (e) { return document.documentElement.classList.contains("lite") || document.body.classList.contains("lite"); } }
 function nxTMesc(s) { return String(s).replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"})[c]); }
 function nxTMwalletRadius(wallet, base, scale) {
-if (wallet.evidence) return base + Math.min(6, wallet.evidence.length * 1.2);
+if (wallet.evidence) return base * 2.2 + Math.min(8, wallet.evidence.length * 1.6) + .04 * (wallet.s || 0);
 return Math.max(3, base + (wallet.s - 60) * scale);
 }
 function nxTMwalletSubtitle(wallet) {
@@ -2470,9 +2470,9 @@ if (v.k === "o") {
 const ws = [...ee].sort((a, b) => b.s - a.s), n = ws.length, Ro = g.R2 * 1.02;
 ws.forEach((w, j) => {
 const r = Ro * Math.sqrt((j + .5) / n), a = j * 2.39996 - Math.PI / 2, [x, y] = at(a, r);
-const rWallet = nxTMwalletRadius(w, 3.5, mob ? .22 : .3);
-const sub = w.evidence ? nxTMwalletSubtitle(w) : "#" + (j + 1) + " · " + w.s.toFixed(1);
-N.push({key: "w:" + w.id, k: "w", id: w.id, ring: 1, x, y, r: rWallet, j, lab: j < 3 ? w.a : "", sub: j < 3 ? sub : "", ov: 1});
+const ev = !!w.evidence, rWallet = ev ? Math.min(Ro * Math.sqrt(Math.PI / n) * .3, (14 + Math.min(8, 2 * w.evidence.length) + .18 * (w.s || 0)) * Ro / 330) : nxTMwalletRadius(w, 3.5, mob ? .22 : .3);
+const sub = ev ? nxTMwalletSubtitle(w) : "#" + (j + 1) + " · " + w.s.toFixed(1), named = j < 3 || (ev && n <= (mob ? 16 : 30));
+N.push({key: "w:" + w.id, k: "w", id: w.id, ring: 1, x, y, r: rWallet, j, lab: named ? w.a : "", sub: named ? sub : "", ov: 1});
 });
 return {N, E};
 }
