@@ -1,0 +1,5 @@
+# Live market quotes (display only)
+Source: DEX Screener public token endpoint, https://docs.dexscreener.com/api/reference.
+`/api/market` serves normalized selected-pool quotes for the visible Robinhood/Base historical map contracts. The manifest is generated on the canonical site build; no external address input. Browser polls every 10 seconds when visible, CDN cache 10 seconds, backs off to 30 seconds on API errors. Region-local in-flight deduplication. Query time is the time of fetching the provider, not a guaranteed onchain timestamp. Missing quotes are shown as unavailable. No credentials or new dependencies.
+
+This does not change V3 scoring, risk, Top Tokens, historical performance, balances, individual wallet trades, or eligibility. Pool activity counts are aggregate, not wallet-level. No approval or current signal is inferred. Actual position valuation needs verified current balances and wallet-specific swaps, an independent integration. See API terms before commercial use: https://docs.dexscreener.com/api/api-terms-and-conditions.

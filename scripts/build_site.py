@@ -169,6 +169,13 @@ if research:
     ee, te, ne = research_snapshot.graph(research, ring_layout, short)
     ge = []
     CHAIN_LABEL = 'Robinhood Chain / Base'
+# Quote allowlist is generated from visible historical token contracts, not approval decisions.
+project_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+if os.path.abspath(OUT) == os.path.join(project_root, 'index.html'):
+    with open(os.path.join(project_root, 'api', '_market_tokens.json'), 'w') as market_file:
+        json.dump([{'chain': token['chain'], 'address': token['full']} for token in te
+                   if research and token['chain'] in ('robinhood','base')], market_file, indent=2)
+        market_file.write('\n')
 J=lambda o:json.dumps(o,ensure_ascii=False,separators=(',',':'))
 def jsobj(d): return '{'+','.join(f'{k}:{J(v)}' for k,v in d.items())+'}'
 ee_js='['+','.join(jsobj(e) for e in ee)+']'

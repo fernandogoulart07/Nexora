@@ -1,0 +1,79 @@
+// Display-only Dex Screener adapter. Never changes risk, wallet history or scores.
+const ADDRESS = /^0x[0-9a-f]{40}$/i;
+const CHAINS = new Set(['robinhood', 'base']);
+const TTL = 10000;
+const finite = (v, positive = false) => {
+  if (typeof v !== 'number' && (typeof v !== 'string' || !v.trim())) return null;
+  const n = Number(v);
+  return Number.isFinite(n) && (!positive || n > 0) ? n : null;
+};
+const nonnegative = v => { const n = finite(v); return n !== null && n >= 0 ? n : null; };
+const keyOf = (chain, address) => chain + ':' + address.toLowerCase();
+
+function selectQuote(pairs, chain, address, queriedAt) {
+  // priceUsd applies to baseToken, never mistakenly price a quoteToken or clone.
+  const candidates = pairs.filter(p => p && p.chainId === chain &&
+    p.baseToken?.address?.toLowerCase() === address.toLowerCase() &&
+    finite(p.priceUsd, true) !== null && finite(p.liquidity?.usd, true) !== null)
+    .sort((a,b) => Number(b.liquidity.usd) - Number(a.liquidity.usd));
+  const p = candidates[0];
+  if (!p) return null;
+  return { chain, address, source: 'dexscreener', queriedAt,
+    priceUsd: finite(p.priceUsd,true), marketCap: nonnegative(p.marketCap),
+    fdv: nonnegative(p.fdv), liquidityUsd: nonnegative(p.liquidity?.usd),
+    volume24h: nonnegative(p.volume?.h24), change24h: finite(p.priceChange?.h24),
+    buys5m: nonnegative(p.txns?.m5?.buys), sells5m: nonnegative(p.txns?.m5?.sells) };
+}
+
+function createMarketFeed(tokens, fetcher = (...args) => fetch(...args), now = Date.now) {
+  const byChain = {};
+  for (const {chain,address} of tokens) {
+    if (!CHAINS.has(chain) || !ADDRESS.test(address)) continue;
+    const group = byChain[chain] ||= new Set();
+    group.add(address.toLowerCase());
+  }
+  let cached, expires = 0, pending;
+  async function read() {
+    const quotes = {}, status = {};
+    const jobs = [];
+    for (const [chain,set] of Object.entries(byChain)) {
+      const addresses = [...set].sort();
+      for (let i=0; i<addresses.length; i+=30) {
+        const batch = addresses.slice(i,i+30);
+        jobs.push((async () => {
+          try {
+            const r = await fetcher('https://api.dexscreener.com/tokens/v1/' + chain + '/' + batch.join(','), {
+              headers: {Accept:'application/json'}, redirect:'error', signal:AbortSignal.timeout(5000)
+            });
+            if (!r.ok) throw Error('HTTP ' + r.status);
+            const pairs = await r.json();
+            if (!Array.isArray(pairs)) throw Error('Invalid pairs');
+            const queriedAt = now();
+            for (const address of batch) {
+              const key = keyOf(chain,address);
+              const quote = selectQuote(pairs,chain,address,queriedAt);
+              if (quote) quotes[key] = quote;
+              status[key] = quote ? 'available' : 'unavailable';
+            }
+          } catch (err) {
+            console.warn('[market] provider unavailable:', chain, err?.message);
+            for (const address of batch) status[keyOf(chain,address)] = 'provider_error';
+          }
+        })());
+      }
+    }
+    await Promise.all(jobs);
+    return {source:'dexscreener', queriedAt:now(), quotes, status};
+  }
+  return async function get() {
+    if (cached && now() < expires) return cached;
+    if (!pending) pending = read().then(value => {
+      cached = value;
+      // Cache errors longer to back off after an upstream rate limit.
+      expires = now() + (Object.values(value.status).includes('provider_error') ? 30000 : TTL);
+      return value;
+    }).finally(() => { pending = null; });
+    return pending;
+  };
+}
+module.exports = {createMarketFeed, selectQuote};

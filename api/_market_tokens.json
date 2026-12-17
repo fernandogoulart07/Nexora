@@ -1,0 +1,14 @@
+[
+  {
+    "chain": "robinhood",
+    "address": "0x10775e5625502f56ee89c94f04d1de5f8143b65b"
+  },
+  {
+    "chain": "robinhood",
+    "address": "0xcb643a01ea14f86271185773aa53864b31857796"
+  },
+  {
+    "chain": "base",
+    "address": "0x3e562c5be8f21432101fd3af804ca45da23d4fef"
+  }
+]
