@@ -22,6 +22,13 @@ for attempt in 1 2 3 4 5; do
   if git -C "$STATE" diff --cached --quiet; then echo "nothing to commit"; exit $FAILED; fi
   git -C "$STATE" commit -q -m "$MSG"
   if git -C "$STATE" push -q origin "HEAD:refs/heads/$BRANCH"; then exit $FAILED; fi
-  echo "push conflict, retry $attempt"; sleep $((attempt * 7))
+  # The other radar job writes different files: replay this commit on top of it.
+  for replay in 1 2 3; do
+    sleep $((replay * 3))
+    git -C "$STATE" fetch -q --depth 5 origin "$BRANCH" || break
+    git -C "$STATE" rebase -q FETCH_HEAD || { git -C "$STATE" rebase --abort; break; }
+    if git -C "$STATE" push -q origin "HEAD:refs/heads/$BRANCH"; then exit $FAILED; fi
+  done
+  echo "push conflict, full retry $attempt"; sleep $((attempt * 7))
 done
 exit 1

@@ -30,5 +30,4 @@ jobs:
           TRIGGER: ${{ github.event_name }}
         run: |
           scripts/radar/commit_state.sh "$BRANCH" "radar: hourly review ($TRIGGER)" '
-            node scripts/radar/run.cjs collect "$STATE" --trigger "review-$TRIGGER"
-            node scripts/radar/run.cjs review "$STATE" --trigger "$TRIGGER"'
+            node scripts/radar/run.cjs review "$STATE" --collect --trigger "$TRIGGER"'

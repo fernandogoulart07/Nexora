@@ -3,7 +3,7 @@
 // Backend scheduler entry point (GitHub Actions). Writes only data files under
 // STATE_DIR/radar/ of the state branch checkout; never app code.
 //   node scripts/radar/run.cjs collect STATE_DIR [--trigger schedule|push|manual]
-//   node scripts/radar/run.cjs review  STATE_DIR [--trigger ...] [--policy FILE]
+//   node scripts/radar/run.cjs review  STATE_DIR [--collect] [--trigger ...] [--policy FILE]
 // Lot: data/nexora_radar_lote.json (100 wallets / 31 tokens). Policy: risk-intelligence/policy.json.
 const fs = require('fs');
 const path = require('path');
@@ -43,7 +43,11 @@ const trigger = opt('trigger') || 'schedule';
   try {
     const policy = readJson(opt('policy') || path.join(ROOT, 'risk-intelligence/policy.json'));
     const security = readJson(path.join(dir, 'security.json'), {});
-    const quotes = readJson(path.join(dir, 'quotes.json'));
+    // --collect: a fresh in-memory collection right before the review (the policy's data-age
+    // limit is 120 s). It is not written to quotes.json, which only the quotes job writes,
+    // so the two jobs never touch the same file.
+    let quotes = readJson(path.join(dir, 'quotes.json'));
+    if (rest.includes('--collect')) quotes = E.applyCollection(quotes, active, await E.collectQuotes(active), {trigger: 'review-' + trigger});
     const histFile = path.join(dir, 'history', E.dayOf(now) + '.json');
     const collectedAt = quotes && Date.parse(quotes.collectedAt);
     const collectionOk = Number.isFinite(collectedAt) && now - collectedAt <= 15 * 60e3;
