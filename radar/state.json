@@ -316,7 +316,22 @@
         "sellSimulation": "UNVERIFIED",
         "devHistory": "UNVERIFIED",
         "washCabals": "UNVERIFIED",
-        "independentNetBuyers": "UNVERIFIED"
+        "independentNetBuyers": "UNVERIFIED",
+        "attemptedAt": "2026-12-17T19:00:34.973Z",
+        "attemptedSources": [
+          {
+            "source": "goplus",
+            "result": "INCONCLUSIVE",
+            "reason": "SOURCE_NOT_ACCESSIBLE",
+            "url": "https://api.gopluslabs.io/api/v1/token_security/8453?contract_addresses=0x3ec2156d4c0a9cbdab4a016633b7bcf6a8d68ea2"
+          },
+          {
+            "source": "honeypot_is",
+            "result": "INCONCLUSIVE",
+            "reason": "SOURCE_NOT_ACCESSIBLE",
+            "url": "https://api.honeypot.is/v2/IsHoneypot?address=0x3ec2156d4c0a9cbdab4a016633b7bcf6a8d68ea2&chainID=8453&pair=0x5116773e18a9c7bb03ebb961b38678e45e238923"
+          }
+        ]
       },
       "marketActivity": {
         "buys1h": 14,
@@ -2574,7 +2589,12 @@
       "category": "dex_trade_sender",
       "reviewedAt": "2026-12-17T18:15:33.876Z",
       "lastRadarReviewAt": "2026-12-17T18:59:40.668Z",
-      "receiptReviewStatus": "NO_NEW_VERIFIED_RECEIPT_PAIR"
+      "receiptReviewStatus": "RECEIPT_SOURCE_INACCESSIBLE",
+      "receiptAttemptAt": "2026-12-17T19:00:34.973Z",
+      "receiptAttemptRefs": [
+        "https://base.blockscout.com/api/v2/transactions/0xc7e6aa244f2e8d0dcfd5e58cc05f40611f96911793234cc9c4eccf06055132fe",
+        "https://base.blockscout.com/api/v2/transactions/0x8370a07051098b54f6bff853b452f3f160ca209d25eea8ec6de25d1da3258bcc"
+      ]
     },
     "base:0xb9e646b8eb4601c39fd64aedd5f67f7768ff8a12": {
       "status": "EM_OBSERVACAO",
@@ -3141,7 +3161,14 @@
     "walletsWithoutNewReceiptPair": 100,
     "apiPairedSamplesExisting": 1,
     "walletsFullyVerified": 0,
-    "walletEvidenceCoverage": "COHORT_REVIEW_ONLY; NO NEW ONCHAIN RECEIPTS YET"
+    "walletEvidenceCoverage": "100 COHORT RECORDS REVIEWED; ONE RECEIPT PAIR REQUESTED BUT SOURCE INACCESSIBLE; 99 NOT INDEPENDENTLY RECHECKED",
+    "directDexCrosscheck": "SOURCE_NOT_ACCESSIBLE_IN_RESEARCH_TOOL; VERCEL_ADAPTER_EXACT_IDENTITY_VALIDATED",
+    "walletReceiptPairsAttempted": 1,
+    "walletReceiptPairsInaccessible": 1,
+    "walletReceiptPairsNotIndependentlyRechecked": 99,
+    "securityApiTokensAttempted": 1,
+    "securityApiTokensInaccessible": 1,
+    "securitySimulationsConclusive": 0
   },
   "decisions": {
     "APROVADO": 0,
