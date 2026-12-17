@@ -25,5 +25,17 @@
     "deploymentEnabled": {
       "nexora-radar-state": false
     }
-  }
+  },
+  "redirects": [
+    {
+      "source": "/radar.html",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/radar",
+      "destination": "/",
+      "permanent": false
+    }
+  ]
 }

@@ -34,6 +34,14 @@ async function readState(){
  })().finally(()=>{pending=null});
  return pending;
 }
+const addr=/^0x[0-9a-f]{40}$/i,tx=/^0x[0-9a-f]{64}$/i,raw=/^[0-9]{1,78}$/;
+function verifiedPairedSample(r,w,now){
+ if(!r||r.verifiedReceiptPair!==true||r.chain!==w.chain||typeof r.address!=='string'||r.address.toLowerCase()!==w.address.toLowerCase()||!addr.test(r.token||'')||!addr.test(r.quoteAsset||'')||r.token.toLowerCase()===r.quoteAsset.toLowerCase()||!tx.test(r.buyTx||'')||!tx.test(r.sellTx||'')||r.buyTx===r.sellTx||![r.buyTokenRaw,r.sellTokenRaw,r.quotePaidRaw,r.quoteReceivedRaw].every(x=>typeof x==='string'&&raw.test(x))||!Number.isFinite(Date.parse(r.observedAt))||Date.parse(r.observedAt)>now+1000)return null;
+ const amount=BigInt(r.buyTokenRaw),paid=BigInt(r.quotePaidRaw),received=BigInt(r.quoteReceivedRaw);
+ if(amount<=0n||amount!==BigInt(r.sellTokenRaw)||paid<=0n||received<=0n)return null;
+ const roiPct=Number(received-paid)/Number(paid)*100;if(!Number.isFinite(roiPct))return null;
+ return {score:Math.max(0,Math.min(100,Math.round(50+roiPct/2))),roiPct,quoteAsset:r.quoteAsset,quotePaidRaw:r.quotePaidRaw,quoteReceivedRaw:r.quoteReceivedRaw,buyTx:r.buyTx,sellTx:r.sellTx,token:r.token,matchedTokenRaw:r.buyTokenRaw,closedSampleCount:1,observedAt:r.observedAt,netPnlVerified:false,approved:false};
+}
 module.exports=async(req,res)=>{
  if(req.method!=='GET'){res.setHeader('Allow','GET');return res.status(405).json({error:'method_not_allowed'});}
  if(Object.keys(req.query||{}).some(k=>k!=='_vercel_share'))return res.status(400).json({error:'unexpected_query'});
@@ -46,9 +54,11 @@ module.exports=async(req,res)=>{
    const cp=state.data.tokens[k];
    const evaluated=evaluate(t,market.quotes[k],historicalExclusion?{...cp,pool:t.pool,excluded:true,reason:'HISTORICAL_DAILY_CLOSE_DRAWDOWN_90_PERCENT'}:cp,state.available,now);
    const mature=info?.stage==='MATURE_MARKET_REVIEW'&&evaluated.status==='WATCHLIST';
-   return {...evaluated,performancePoints:mature?evaluated.performancePoints:null,marketReview:info?{...info,marketStabilityPoints:mature?info.marketStabilityPoints:null}:null};
+   const hourlyAt=Date.parse(cp?.hourlyScoredAt);
+   const hourly=mature&&cp?.pool===t.pool&&Number.isInteger(cp.hourlyMarketPoints)&&cp.hourlyMarketPoints>=0&&cp.hourlyMarketPoints<=100&&Number.isFinite(hourlyAt)&&hourlyAt<=now+1000&&now-hourlyAt<=7200000;
+   return {...evaluated,performancePoints:mature?evaluated.performancePoints:null,hourlyMarketPoints:hourly?cp.hourlyMarketPoints:null,hourlyScoredAt:hourly?cp.hourlyScoredAt:null,marketReview:info?{...info,marketStabilityPoints:mature?info.marketStabilityPoints:null}:null};
   });
-  const wallets=manifest.wallets.map(w=>({...w,pnlReview:review.wallets[w.chain+':'+w.address.toLowerCase()]||null}));
+  const wallets=manifest.wallets.map(w=>{const k=w.chain+':'+w.address.toLowerCase(),historic=review.wallets[k]||null,newSample=verifiedPairedSample(state.data.walletReviews?.[k],w,now);return {...w,pnlReview:newSample&&Date.parse(newSample.observedAt)>Date.parse(historic?.observedAt||'1970-01-01T00:00:00Z')?newSample:historic};});
   res.setHeader('Cache-Control','public, max-age=0, must-revalidate');
   res.setHeader('Vercel-CDN-Cache-Control',Object.keys(req.query||{}).length?'no-store':'public, s-maxage=10');
   return res.status(200).json({version:1,source:'dexscreener',queriedAt:now,observedAt:manifest.observedAt,reviewedAt:state.data.reviewedAt,reviewCoverage:state.data.coverage||null,stateAvailable:state.available,marketStatus:market.status,counts:{...manifest.counts,available:tokens.filter(t=>t.status==='WATCHLIST').length,excluded:tokens.filter(t=>t.status==='EXCLUDED').length,approved:0},tokens,wallets,historicalWallets:review.historicalWallets,historyReviewedAt:review.reviewedAt});
