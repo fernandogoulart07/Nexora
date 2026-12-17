@@ -20,5 +20,10 @@
     }
   ],
   "buildCommand": "npm --prefix wallet-rainbow ci --no-audit --no-fund && node wallet-rainbow/deploy.mjs",
-  "outputDirectory": "dist"
+  "outputDirectory": "dist",
+  "git": {
+    "deploymentEnabled": {
+      "nexora-radar-state": false
+    }
+  }
 }
