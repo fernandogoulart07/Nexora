@@ -216,6 +216,10 @@ def add_radar_lot(wallets, tokens, edges, wallet_ids, token_ids, observed_ts, sh
     for link in links:
         by_wallet.setdefault((link['chain'], link['wallet']), []).append(link)
     known_wallets = {(w['net'], w['full']) for w in wallets}
+    # Wallets the owner took out (bot executors: the token went to a contract, not to them).
+    exclusions = Path(__file__).resolve().parent.parent / 'data' / 'nexora_radar_wallet_exclusions.json'
+    if exclusions.exists():
+        known_wallets |= {(x['network'], x['address'].lower()) for x in json.loads(exclusions.read_text())['wallets']}
     for row in lot['wallets']:
         chain, full = row['network'], address(row['address'].lower())
         if (chain, full) in known_wallets:

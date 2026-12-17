@@ -21,7 +21,10 @@ const writeJson = (f, v) => { const tmp = f + '.tmp'; fs.writeFileSync(tmp, JSON
 
 const lotFile = readJson(path.join(ROOT, 'data/nexora_radar_lote.json'));
 const tokens = lotFile.tokens.map(t => ({chain: t.network, address: t.contract.toLowerCase(), pool: t.pool.toLowerCase(), symbol: t.symbol, status: t.status, reason: t.review_reason}));
-const wallets = lotFile.wallets.map(w => ({chain: w.network, address: w.address.toLowerCase(), category: w.category}));
+const excluded = new Map((readJson(path.join(ROOT, 'data/nexora_radar_wallet_exclusions.json'), {wallets: []}).wallets)
+  .map(x => [x.network + ':' + x.address.toLowerCase(), x.reason]));
+const wallets = lotFile.wallets.map(w => ({chain: w.network, address: w.address.toLowerCase(), category: w.category,
+  excludedReason: excluded.get(w.network + ':' + w.address.toLowerCase()) || null}));
 const lot = Object.fromEntries(tokens.map(t => [E.obsKey(t), {status: t.status, reason: t.reason}]));
 // Only the active set is quoted; discarded tokens stay in history and are not collected.
 const active = tokens.filter(t => t.status !== 'DESCARTADO');

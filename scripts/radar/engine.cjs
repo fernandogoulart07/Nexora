@@ -221,9 +221,12 @@ function review({tokens, wallets, lot, prevState, prevHistory, quotes, policy, s
     };
   }
   for (const w of wallets) {
-    state.wallets[w.chain + ':' + lc(w.address)] = {status: 'EM_OBSERVACAO', category: w.category || null, reviewedAt: at};
+    state.wallets[w.chain + ':' + lc(w.address)] = w.excludedReason
+      ? {status: 'DESCARTADO', reason: w.excludedReason, category: w.category || null, reviewedAt: at}
+      : {status: 'EM_OBSERVACAO', category: w.category || null, reviewedAt: at};
   }
-  state.coverage = {tokens: tokens.length, freshQuotes: fresh, staleQuotes: stale, noQuote: none, wallets: wallets.length};
+  const activeWallets = wallets.filter(w => !w.excludedReason).length;
+  state.coverage = {tokens: tokens.length, freshQuotes: fresh, staleQuotes: stale, noQuote: none, wallets: activeWallets, walletsDiscarded: wallets.length - activeWallets};
   return {state, history};
 }
 

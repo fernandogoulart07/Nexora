@@ -1,0 +1,578 @@
+{
+ "version": 1,
+ "decidedAt": "2026-12-17",
+ "decidedBy": "owner (\"Take bot wallets out\")",
+ "rule": "Robinhood lot wallets whose recorded buy delivered the token to a contract, not to the wallet (transaction receipt read from the official RPC). Kept in this file as history; out of the map and out of the active observation set.",
+ "wallets": [
+  {
+   "network": "robinhood",
+   "address": "0x00d656c41d7d3895dcc545968d1be02ca41a9841",
+   "reason": "BOT_EXECUTOR_TOKENS_TO_CONTRACT",
+   "evidence_tx": "0xd0b7d63c484261b56aa8991b58a4874070c6a7656d6e0b37e5dae506167b47fe",
+   "tx_to": "0xe4a42541e0f1623539652d33c612e9aee950c827",
+   "token_receivers": [
+    "0xe4a42541e0f1623539652d33c612e9aee950c827"
+   ]
+  },
+  {
+   "network": "robinhood",
+   "address": "0x00ea08869f2c3e5aad4bcebf6d66dc4e0ea59b45",
+   "reason": "BOT_EXECUTOR_TOKENS_TO_CONTRACT",
+   "evidence_tx": "0xbaba4730946f5c75a592695ca0788919e9fc8b9ed45a7eb19511d2add1f83100",
+   "tx_to": "0xe4a42541e0f1623539652d33c612e9aee950c827",
+   "token_receivers": [
+    "0xe4a42541e0f1623539652d33c612e9aee950c827"
+   ]
+  },
+  {
+   "network": "robinhood",
+   "address": "0x020c648c49b85034b742aaf4193faaa3a8483248",
+   "reason": "BOT_EXECUTOR_TOKENS_TO_CONTRACT",
+   "evidence_tx": "0x58b1705c1e55ec71a7fcc6528c803e23433ee7c1a1cc8eb8b2bd488ca9754c08",
+   "tx_to": "0xe4a42541e0f1623539652d33c612e9aee950c827",
+   "token_receivers": [
+    "0xe4a42541e0f1623539652d33c612e9aee950c827"
+   ]
+  },
+  {
+   "network": "robinhood",
+   "address": "0x06a05494302d4ffeb31e008a7f3a828697dd6b50",
+   "reason": "BOT_EXECUTOR_TOKENS_TO_CONTRACT",
+   "evidence_tx": "0x006df5b178c630985dcec631b9b01b6b47267065fa079bee12db6ff85dfdeb38",
+   "tx_to": "0xe4a42541e0f1623539652d33c612e9aee950c827",
+   "token_receivers": [
+    "0xe4a42541e0f1623539652d33c612e9aee950c827"
+   ]
+  },
+  {
+   "network": "robinhood",
+   "address": "0x0cd4e23cc1b3d0b788263b785ddd6abd3d79fa15",
+   "reason": "BOT_EXECUTOR_TOKENS_TO_CONTRACT",
+   "evidence_tx": "0x8881f6f6081f9462ebf54805dfc023d42d25526284519d2e7eb522b8a86294ca",
+   "tx_to": "0x278d858f05b94576c1e6f73285886876ff6ef8d2",
+   "token_receivers": [
+    "0x278d858f05b94576c1e6f73285886876ff6ef8d2"
+   ]
+  },
+  {
+   "network": "robinhood",
+   "address": "0x0dc4e1fa1a5ca856c3bbbf9bd4aac30dc99b905f",
+   "reason": "BOT_EXECUTOR_TOKENS_TO_CONTRACT",
+   "evidence_tx": "0x53b73e4935a7fa13af5b8ea7bf3a86dcc6159914ad4b20840e2f1b04540c043f",
+   "tx_to": "0x520ed467860d840ec6ca20f1dacb9c0fa5168aa7",
+   "token_receivers": [
+    "0x51c72848c68a965f66fa7a88855f9f7784502a7f"
+   ]
+  },
+  {
+   "network": "robinhood",
+   "address": "0x18ff1e6d78a3a362e389beaf094637728560193f",
+   "reason": "BOT_EXECUTOR_TOKENS_TO_CONTRACT",
+   "evidence_tx": "0x4003b3261e225526fd5f4874fda215612a239259dbe3d676f63a22a00a5b232b",
+   "tx_to": "0x29d8d0a5c38716ebb4ae1786a46cf0ab74d480db",
+   "token_receivers": [
+    "0x2417c0170e63a1d41ec8d1d819b857f09e3d48bb"
+   ]
+  },
+  {
+   "network": "robinhood",
+   "address": "0x1dbc26258ca23d95714a30df73f808e2c2ddf56c",
+   "reason": "BOT_EXECUTOR_TOKENS_TO_CONTRACT",
+   "evidence_tx": "0x927cde924a30a48cbbdd08a6a97101800a520e16b8f645fcd8af19e56c4c77ae",
+   "tx_to": "0xc33acc93942105c57602e59e8e448c20ba718a85",
+   "token_receivers": [
+    "0xc33acc93942105c57602e59e8e448c20ba718a85"
+   ]
+  },
+  {
+   "network": "robinhood",
+   "address": "0x225ebe0218a8d442924597242bf6e21c163c7e89",
+   "reason": "BOT_EXECUTOR_TOKENS_TO_CONTRACT",
+   "evidence_tx": "0xe7b957464ac3a33a9183d522f7b1cb816b11ede38df51e3dbf7d8aca49867b81",
+   "tx_to": "0xc33acc93942105c57602e59e8e448c20ba718a85",
+   "token_receivers": [
+    "0xc33acc93942105c57602e59e8e448c20ba718a85"
+   ]
+  },
+  {
+   "network": "robinhood",
+   "address": "0x26518093c74f6a4f49900d267acb8db04c409614",
+   "reason": "BOT_EXECUTOR_TOKENS_TO_CONTRACT",
+   "evidence_tx": "0x181d154fd36150659be7d09adafb03c30ad9b625dcf4a67a1a3d74b0e674c698",
+   "tx_to": "0xc33acc93942105c57602e59e8e448c20ba718a85",
+   "token_receivers": [
+    "0xc33acc93942105c57602e59e8e448c20ba718a85"
+   ]
+  },
+  {
+   "network": "robinhood",
+   "address": "0x32353d96e64b0ed6a4de2ccab5935e6f4f464f77",
+   "reason": "BOT_EXECUTOR_TOKENS_TO_CONTRACT",
+   "evidence_tx": "0x561c91f6b17c4febdb20d62b21efb208ba7e6397b34ad657c7be3488cac606a1",
+   "tx_to": "0xe4a42541e0f1623539652d33c612e9aee950c827",
+   "token_receivers": [
+    "0xe4a42541e0f1623539652d33c612e9aee950c827"
+   ]
+  },
+  {
+   "network": "robinhood",
+   "address": "0x330af12276d8ee69151507d4ae2e248aea944819",
+   "reason": "BOT_EXECUTOR_TOKENS_TO_CONTRACT",
+   "evidence_tx": "0x6c1f5fea231fd9b70bddbe9673c5299f561dc9cad2dd238ad89cf0f3f228b5b9",
+   "tx_to": "0x520ed467860d840ec6ca20f1dacb9c0fa5168aa7",
+   "token_receivers": [
+    "0x51c72848c68a965f66fa7a88855f9f7784502a7f"
+   ]
+  },
+  {
+   "network": "robinhood",
+   "address": "0x390777a566ced4d41b27d2e475d773d645a54848",
+   "reason": "BOT_EXECUTOR_TOKENS_TO_CONTRACT",
+   "evidence_tx": "0xac9e7d82ab0d3759f977744ec86ea55c5a733873b791a00327e5f997e352af7d",
+   "tx_to": "0x520ed467860d840ec6ca20f1dacb9c0fa5168aa7",
+   "token_receivers": [
+    "0x51c72848c68a965f66fa7a88855f9f7784502a7f"
+   ]
+  },
+  {
+   "network": "robinhood",
+   "address": "0x3d8f0c85b118a1238c54df859a8968039ae6be43",
+   "reason": "BOT_EXECUTOR_TOKENS_TO_CONTRACT",
+   "evidence_tx": "0x27705dffa9976ab19d5c3b458d1c2a9758b3a1cf55e701f3ad12c5e9d7748983",
+   "tx_to": "0x520ed467860d840ec6ca20f1dacb9c0fa5168aa7",
+   "token_receivers": [
+    "0x51c72848c68a965f66fa7a88855f9f7784502a7f"
+   ]
+  },
+  {
+   "network": "robinhood",
+   "address": "0x3e4a3e5b684d099f455d462ba8cacf75510d0a79",
+   "reason": "BOT_EXECUTOR_TOKENS_TO_CONTRACT",
+   "evidence_tx": "0xd24319ba32da9398ea9ef6e8f5943114fa5f8eee1418bafbe481869d3f554728",
+   "tx_to": "0x29d8d0a5c38716ebb4ae1786a46cf0ab74d480db",
+   "token_receivers": [
+    "0x2417c0170e63a1d41ec8d1d819b857f09e3d48bb"
+   ]
+  },
+  {
+   "network": "robinhood",
+   "address": "0x3fdada27c6663a423388a18339b11b8cd94c9476",
+   "reason": "BOT_EXECUTOR_TOKENS_TO_CONTRACT",
+   "evidence_tx": "0xa1400eeb2667192500b3ad2f2bdd3df18182e36ca77606024d6d8bc4ea717a89",
+   "tx_to": "0x520ed467860d840ec6ca20f1dacb9c0fa5168aa7",
+   "token_receivers": [
+    "0x51c72848c68a965f66fa7a88855f9f7784502a7f"
+   ]
+  },
+  {
+   "network": "robinhood",
+   "address": "0x470220728d27f4ce0a7b8878ec5028b0f6e61379",
+   "reason": "BOT_EXECUTOR_TOKENS_TO_CONTRACT",
+   "evidence_tx": "0xd97a01849f1b355693185191a5dce4c9b684d7e886951c9bf1fce9c7e336b7cf",
+   "tx_to": "0x520ed467860d840ec6ca20f1dacb9c0fa5168aa7",
+   "token_receivers": [
+    "0x51c72848c68a965f66fa7a88855f9f7784502a7f"
+   ]
+  },
+  {
+   "network": "robinhood",
+   "address": "0x49123cad9e3ed5f042cf9822efd07f2c965f5759",
+   "reason": "BOT_EXECUTOR_TOKENS_TO_CONTRACT",
+   "evidence_tx": "0x5cb37ef780157ad93d6a10814de85ab20e768b7ba1f036b17c20dd105d2653d8",
+   "tx_to": "0x520ed467860d840ec6ca20f1dacb9c0fa5168aa7",
+   "token_receivers": [
+    "0x51c72848c68a965f66fa7a88855f9f7784502a7f"
+   ]
+  },
+  {
+   "network": "robinhood",
+   "address": "0x500c71a50aee5a134058779075508f94c6f772c7",
+   "reason": "BOT_EXECUTOR_TOKENS_TO_CONTRACT",
+   "evidence_tx": "0x93b54c1e22346495976e4742c23cad6d0a97c030f82892a83bbc3900c5218348",
+   "tx_to": "0xc33acc93942105c57602e59e8e448c20ba718a85",
+   "token_receivers": [
+    "0xc33acc93942105c57602e59e8e448c20ba718a85"
+   ]
+  },
+  {
+   "network": "robinhood",
+   "address": "0x570056a241aa083f138c202da7840752b6bc63cf",
+   "reason": "BOT_EXECUTOR_TOKENS_TO_CONTRACT",
+   "evidence_tx": "0xf4bfe04e42951b285e2e3ed7106387951d67bf6137fe746c8d596802768a1087",
+   "tx_to": "0xc33acc93942105c57602e59e8e448c20ba718a85",
+   "token_receivers": [
+    "0xc33acc93942105c57602e59e8e448c20ba718a85"
+   ]
+  },
+  {
+   "network": "robinhood",
+   "address": "0x647939b3cb1b933298369f658c47231c8b8459af",
+   "reason": "BOT_EXECUTOR_TOKENS_TO_CONTRACT",
+   "evidence_tx": "0x4f4bc879561dfd93abc53d61a5b9e52d0fd82e7a892c09a97159f9b99c929c9d",
+   "tx_to": "0xe4a42541e0f1623539652d33c612e9aee950c827",
+   "token_receivers": [
+    "0xe4a42541e0f1623539652d33c612e9aee950c827"
+   ]
+  },
+  {
+   "network": "robinhood",
+   "address": "0x6c9406172b366d20cbe688ee7076e5aa3645d51e",
+   "reason": "BOT_EXECUTOR_TOKENS_TO_CONTRACT",
+   "evidence_tx": "0xe40ca406fb8902fe59b13466a9c0d1cb6e7271fb4146f983c9444af1a92e3281",
+   "tx_to": "0x520ed467860d840ec6ca20f1dacb9c0fa5168aa7",
+   "token_receivers": [
+    "0x51c72848c68a965f66fa7a88855f9f7784502a7f"
+   ]
+  },
+  {
+   "network": "robinhood",
+   "address": "0x6d1b9e61c1914a0ea2b36c6904453f8d4e9d19db",
+   "reason": "BOT_EXECUTOR_TOKENS_TO_CONTRACT",
+   "evidence_tx": "0x57433a4c0c41d8793e66c18b4e78bfbefa7f902e766cd5e74cfe69e9fd3b94b7",
+   "tx_to": "0xc33acc93942105c57602e59e8e448c20ba718a85",
+   "token_receivers": [
+    "0xc33acc93942105c57602e59e8e448c20ba718a85"
+   ]
+  },
+  {
+   "network": "robinhood",
+   "address": "0x725d73094a11c83a11f3cf53f3783441f585b296",
+   "reason": "BOT_EXECUTOR_TOKENS_TO_CONTRACT",
+   "evidence_tx": "0x6b3ce9e28d285995947d9f43bb1bf066ba7da6f29e7fa78c17d29d07ef0a38ee",
+   "tx_to": "0x520ed467860d840ec6ca20f1dacb9c0fa5168aa7",
+   "token_receivers": [
+    "0x51c72848c68a965f66fa7a88855f9f7784502a7f"
+   ]
+  },
+  {
+   "network": "robinhood",
+   "address": "0x73eb6ecccda9cb7ca639091ab2bcbbfc915d0491",
+   "reason": "BOT_EXECUTOR_TOKENS_TO_CONTRACT",
+   "evidence_tx": "0x18747102486baa8227d51ae33507e88839384ab3b3a19210cfdccfd579ee80db",
+   "tx_to": "0xc33acc93942105c57602e59e8e448c20ba718a85",
+   "token_receivers": [
+    "0xc33acc93942105c57602e59e8e448c20ba718a85"
+   ]
+  },
+  {
+   "network": "robinhood",
+   "address": "0x78c0b5ea5fc109ed4d57ede36e2cf0de663896fc",
+   "reason": "BOT_EXECUTOR_TOKENS_TO_CONTRACT",
+   "evidence_tx": "0x6ed8290c604b2c1f79401832f294a3989c0eef99d02cdd88343fa4ead6bded4a",
+   "tx_to": "0x520ed467860d840ec6ca20f1dacb9c0fa5168aa7",
+   "token_receivers": [
+    "0x51c72848c68a965f66fa7a88855f9f7784502a7f"
+   ]
+  },
+  {
+   "network": "robinhood",
+   "address": "0x814de89edc0def58687574480b8ee1e3408a16c8",
+   "reason": "BOT_EXECUTOR_TOKENS_TO_CONTRACT",
+   "evidence_tx": "0xf8a3963bb6c0c37d856b379736c8daf29d3a9c43ec6a6ef15ea5cc8b2b08add3",
+   "tx_to": "0xc33acc93942105c57602e59e8e448c20ba718a85",
+   "token_receivers": [
+    "0xc33acc93942105c57602e59e8e448c20ba718a85"
+   ]
+  },
+  {
+   "network": "robinhood",
+   "address": "0x85e63294285f1c49012871170254601c3c3c2685",
+   "reason": "BOT_EXECUTOR_TOKENS_TO_CONTRACT",
+   "evidence_tx": "0xf60e7a18aa48d0772fada4fe0dc8d28727edabbb7dc3fb261811e64739893339",
+   "tx_to": "0x520ed467860d840ec6ca20f1dacb9c0fa5168aa7",
+   "token_receivers": [
+    "0x51c72848c68a965f66fa7a88855f9f7784502a7f"
+   ]
+  },
+  {
+   "network": "robinhood",
+   "address": "0x8c11085f7403efb485f4915b35640ca11389f19f",
+   "reason": "BOT_EXECUTOR_TOKENS_TO_CONTRACT",
+   "evidence_tx": "0x6d144dc014f3479da1b383a3fdff299f5e65669611cfedbb5b3d0bb4d38e68e4",
+   "tx_to": "0x520ed467860d840ec6ca20f1dacb9c0fa5168aa7",
+   "token_receivers": [
+    "0x51c72848c68a965f66fa7a88855f9f7784502a7f"
+   ]
+  },
+  {
+   "network": "robinhood",
+   "address": "0x8c383bcdcb32191fb262c8194197c14437e2ecdd",
+   "reason": "BOT_EXECUTOR_TOKENS_TO_CONTRACT",
+   "evidence_tx": "0x214ecf6ce7f39e8cd977081245153aecccdb808c4ad5dc7e013edc37bbc71123",
+   "tx_to": "0x520ed467860d840ec6ca20f1dacb9c0fa5168aa7",
+   "token_receivers": [
+    "0x51c72848c68a965f66fa7a88855f9f7784502a7f"
+   ]
+  },
+  {
+   "network": "robinhood",
+   "address": "0x926a32067b2addbd8b88626d9ab1ca220e080131",
+   "reason": "BOT_EXECUTOR_TOKENS_TO_CONTRACT",
+   "evidence_tx": "0x50fb02c4b39240d61c1fe2e3fd5bd808a3a275e294165e4da4dcc5df508d2e20",
+   "tx_to": "0x520ed467860d840ec6ca20f1dacb9c0fa5168aa7",
+   "token_receivers": [
+    "0x51c72848c68a965f66fa7a88855f9f7784502a7f"
+   ]
+  },
+  {
+   "network": "robinhood",
+   "address": "0x9434a993f5f917937de3d0ac81fcf5599936273e",
+   "reason": "BOT_EXECUTOR_TOKENS_TO_CONTRACT",
+   "evidence_tx": "0xe539d28ae24ab9633ec98932309782cc194596d7ce2db41f23d81843154374e2",
+   "tx_to": "0x520ed467860d840ec6ca20f1dacb9c0fa5168aa7",
+   "token_receivers": [
+    "0x51c72848c68a965f66fa7a88855f9f7784502a7f"
+   ]
+  },
+  {
+   "network": "robinhood",
+   "address": "0x9d50006fe0bd757cd402e12121d03d527ae97cfa",
+   "reason": "BOT_EXECUTOR_TOKENS_TO_CONTRACT",
+   "evidence_tx": "0x398ea9a7bb4fa46b236354e5fdba03efad46f62ed33549045b570abe022f1ae0",
+   "tx_to": "0xc33acc93942105c57602e59e8e448c20ba718a85",
+   "token_receivers": [
+    "0xc33acc93942105c57602e59e8e448c20ba718a85"
+   ]
+  },
+  {
+   "network": "robinhood",
+   "address": "0x9e6441c6d930f2e98bfb6cae6dc46729c862055f",
+   "reason": "BOT_EXECUTOR_TOKENS_TO_CONTRACT",
+   "evidence_tx": "0x5e151054c8e4833752e811b288c5f4b9ae3e209706ec0fb084d4c4fb66a4f2f1",
+   "tx_to": "0xc33acc93942105c57602e59e8e448c20ba718a85",
+   "token_receivers": [
+    "0xc33acc93942105c57602e59e8e448c20ba718a85"
+   ]
+  },
+  {
+   "network": "robinhood",
+   "address": "0x9eb1681dddff339cee11127c571941cb697195db",
+   "reason": "BOT_EXECUTOR_TOKENS_TO_CONTRACT",
+   "evidence_tx": "0xb8f61a1df926e8fc6183bbd75e2fff255358674cf03e0a9eef615f5002be3fe7",
+   "tx_to": "0x520ed467860d840ec6ca20f1dacb9c0fa5168aa7",
+   "token_receivers": [
+    "0x51c72848c68a965f66fa7a88855f9f7784502a7f"
+   ]
+  },
+  {
+   "network": "robinhood",
+   "address": "0xa533c7062ce55c43dc8607a99388018b34af6d45",
+   "reason": "BOT_EXECUTOR_TOKENS_TO_CONTRACT",
+   "evidence_tx": "0xbd1deab19e1261670508fb0a9e294b5930d2f84249d7bff5aace0a285fd0d619",
+   "tx_to": "0x520ed467860d840ec6ca20f1dacb9c0fa5168aa7",
+   "token_receivers": [
+    "0x51c72848c68a965f66fa7a88855f9f7784502a7f"
+   ]
+  },
+  {
+   "network": "robinhood",
+   "address": "0xa7f7c556b2ec74c0436626cdb9071a34f9d98add",
+   "reason": "BOT_EXECUTOR_TOKENS_TO_CONTRACT",
+   "evidence_tx": "0x25c87a3153372af90ae803abc17f1b2e320ad1e42f0ba177a782a5fd02ea1542",
+   "tx_to": "0x520ed467860d840ec6ca20f1dacb9c0fa5168aa7",
+   "token_receivers": [
+    "0x51c72848c68a965f66fa7a88855f9f7784502a7f"
+   ]
+  },
+  {
+   "network": "robinhood",
+   "address": "0xaa0e507cc6c3478f9e857fac9979caa9f6ccf7c0",
+   "reason": "BOT_EXECUTOR_TOKENS_TO_CONTRACT",
+   "evidence_tx": "0xd16b8f29711bc5c235c86a2daaada08409d5c5a69d442aa225c1e4b95966bff4",
+   "tx_to": "0x520ed467860d840ec6ca20f1dacb9c0fa5168aa7",
+   "token_receivers": [
+    "0x51c72848c68a965f66fa7a88855f9f7784502a7f"
+   ]
+  },
+  {
+   "network": "robinhood",
+   "address": "0xab5deb06ad59e68fc936f1770e47b2a5d1983195",
+   "reason": "BOT_EXECUTOR_TOKENS_TO_CONTRACT",
+   "evidence_tx": "0xfb6f90385be28090a05592c8eac55de5446b8947cb41b25c36d6067da3f420eb",
+   "tx_to": "0x278d858f05b94576c1e6f73285886876ff6ef8d2",
+   "token_receivers": [
+    "0x278d858f05b94576c1e6f73285886876ff6ef8d2"
+   ]
+  },
+  {
+   "network": "robinhood",
+   "address": "0xac206e38a74432235458c8b7cd6ee386f9cb2c21",
+   "reason": "BOT_EXECUTOR_TOKENS_TO_CONTRACT",
+   "evidence_tx": "0x60a0e06a5d73117a856da5b98f4c5874cc50392d5aead45d70c77efde70a0a57",
+   "tx_to": "0x520ed467860d840ec6ca20f1dacb9c0fa5168aa7",
+   "token_receivers": [
+    "0x51c72848c68a965f66fa7a88855f9f7784502a7f"
+   ]
+  },
+  {
+   "network": "robinhood",
+   "address": "0xacdb2d4c3d048e32fa21b35d5edf339a554aef3a",
+   "reason": "BOT_EXECUTOR_TOKENS_TO_CONTRACT",
+   "evidence_tx": "0x3d71514ea8e0bba2a6ec54b585b98c7c019c589605326277643f92595318fce3",
+   "tx_to": "0xc33acc93942105c57602e59e8e448c20ba718a85",
+   "token_receivers": [
+    "0xc33acc93942105c57602e59e8e448c20ba718a85"
+   ]
+  },
+  {
+   "network": "robinhood",
+   "address": "0xad90a5ce3f7c790b6d33b4fd33efac85285fefde",
+   "reason": "BOT_EXECUTOR_TOKENS_TO_CONTRACT",
+   "evidence_tx": "0xb777cc4e0889d5b58a19e7187f492181f9941b2dcdb95d1a74c2ee3375789b3f",
+   "tx_to": "0x520ed467860d840ec6ca20f1dacb9c0fa5168aa7",
+   "token_receivers": [
+    "0x51c72848c68a965f66fa7a88855f9f7784502a7f"
+   ]
+  },
+  {
+   "network": "robinhood",
+   "address": "0xb544d956800283114e2a51bbe949e9a5603929e5",
+   "reason": "BOT_EXECUTOR_TOKENS_TO_CONTRACT",
+   "evidence_tx": "0xe23f4937d114d9259f1a2b2c51b9daa9967d22a19553b2ab4dbc421a764ebb7d",
+   "tx_to": "0x520ed467860d840ec6ca20f1dacb9c0fa5168aa7",
+   "token_receivers": [
+    "0x51c72848c68a965f66fa7a88855f9f7784502a7f"
+   ]
+  },
+  {
+   "network": "robinhood",
+   "address": "0xb8d70514595903426e957a2d803cb88bfa99c19f",
+   "reason": "BOT_EXECUTOR_TOKENS_TO_CONTRACT",
+   "evidence_tx": "0x5987196b629b7577fe2b99d7afb591430606c3a7813ad8ceda2b813572f3eaeb",
+   "tx_to": "0xe4a42541e0f1623539652d33c612e9aee950c827",
+   "token_receivers": [
+    "0xe4a42541e0f1623539652d33c612e9aee950c827"
+   ]
+  },
+  {
+   "network": "robinhood",
+   "address": "0xba50b043a0b6968442f888f34f0c9f95dd0a8333",
+   "reason": "BOT_EXECUTOR_TOKENS_TO_CONTRACT",
+   "evidence_tx": "0x306fdf99f12a10ba61380df0278056e20d9cc6fc58301948eae8d998c1e1d5c6",
+   "tx_to": "0x520ed467860d840ec6ca20f1dacb9c0fa5168aa7",
+   "token_receivers": [
+    "0x51c72848c68a965f66fa7a88855f9f7784502a7f"
+   ]
+  },
+  {
+   "network": "robinhood",
+   "address": "0xbb26959097986cdae8585c8a9fd5c99fc0a8356b",
+   "reason": "BOT_EXECUTOR_TOKENS_TO_CONTRACT",
+   "evidence_tx": "0x0080aeccb605096a400ea309ccd0e5ddcf3bc5a1f9c307188b61a98ceb183417",
+   "tx_to": "0x520ed467860d840ec6ca20f1dacb9c0fa5168aa7",
+   "token_receivers": [
+    "0x51c72848c68a965f66fa7a88855f9f7784502a7f"
+   ]
+  },
+  {
+   "network": "robinhood",
+   "address": "0xbc4984f8dacb34022da47fe8e43285ca4ed000af",
+   "reason": "BOT_EXECUTOR_TOKENS_TO_CONTRACT",
+   "evidence_tx": "0xdb91230f7a1194b3fba4e655f8288f831926ace57b0fe6864ef818e35b2f0c9e",
+   "tx_to": "0x520ed467860d840ec6ca20f1dacb9c0fa5168aa7",
+   "token_receivers": [
+    "0x51c72848c68a965f66fa7a88855f9f7784502a7f"
+   ]
+  },
+  {
+   "network": "robinhood",
+   "address": "0xd5daba7f64150bdbe4707cafdb16ac5d28bb3997",
+   "reason": "BOT_EXECUTOR_TOKENS_TO_CONTRACT",
+   "evidence_tx": "0x83b8eb89590606eb049182824d40546c9e71314059671cfbcc925e995ec52523",
+   "tx_to": "0x520ed467860d840ec6ca20f1dacb9c0fa5168aa7",
+   "token_receivers": [
+    "0x51c72848c68a965f66fa7a88855f9f7784502a7f"
+   ]
+  },
+  {
+   "network": "robinhood",
+   "address": "0xe0cf3e32882a7b2caa7ca10e206128937fa94678",
+   "reason": "BOT_EXECUTOR_TOKENS_TO_CONTRACT",
+   "evidence_tx": "0x09bc98959287ac1c101a96cd8faaaacce2016dca91112e90337109166548b588",
+   "tx_to": "0x520ed467860d840ec6ca20f1dacb9c0fa5168aa7",
+   "token_receivers": [
+    "0x51c72848c68a965f66fa7a88855f9f7784502a7f"
+   ]
+  },
+  {
+   "network": "robinhood",
+   "address": "0xe23137d1d94ac01773a8e2f4281780fdcdb70e59",
+   "reason": "BOT_EXECUTOR_TOKENS_TO_CONTRACT",
+   "evidence_tx": "0x935dc4b904745dd78f47c17d5b97c8e463897d7a445dd303755666b9692eebbe",
+   "tx_to": "0x520ed467860d840ec6ca20f1dacb9c0fa5168aa7",
+   "token_receivers": [
+    "0x51c72848c68a965f66fa7a88855f9f7784502a7f"
+   ]
+  },
+  {
+   "network": "robinhood",
+   "address": "0xe429478fccbb68e9d1640c061ebfc6afdf01226c",
+   "reason": "BOT_EXECUTOR_TOKENS_TO_CONTRACT",
+   "evidence_tx": "0xcdde75fd7b17b49925c7ac4a24e23acd036e4dc7effdf2bfc261fe254d62d712",
+   "tx_to": "0x520ed467860d840ec6ca20f1dacb9c0fa5168aa7",
+   "token_receivers": [
+    "0x51c72848c68a965f66fa7a88855f9f7784502a7f"
+   ]
+  },
+  {
+   "network": "robinhood",
+   "address": "0xe6fcd23aadf17190d933fd1c4ebe176e42092d85",
+   "reason": "BOT_EXECUTOR_TOKENS_TO_CONTRACT",
+   "evidence_tx": "0xbe333c9505d89fa016e26325a2e632739f0b347fd9f5387deb23280485951478",
+   "tx_to": "0x520ed467860d840ec6ca20f1dacb9c0fa5168aa7",
+   "token_receivers": [
+    "0x51c72848c68a965f66fa7a88855f9f7784502a7f"
+   ]
+  },
+  {
+   "network": "robinhood",
+   "address": "0xea018e30c1dffb072b5c6b255acebfc3c83e3b4c",
+   "reason": "BOT_EXECUTOR_TOKENS_TO_CONTRACT",
+   "evidence_tx": "0x1cc64d7d93ace4488a4854da53200da4477b8e98922ff8822778c6a54c6189b6",
+   "tx_to": "0x29d8d0a5c38716ebb4ae1786a46cf0ab74d480db",
+   "token_receivers": [
+    "0x2417c0170e63a1d41ec8d1d819b857f09e3d48bb"
+   ]
+  },
+  {
+   "network": "robinhood",
+   "address": "0xebff444b4e83f40190a84c60c216bac97ef0f1b4",
+   "reason": "BOT_EXECUTOR_TOKENS_TO_CONTRACT",
+   "evidence_tx": "0x4cb534fe1ff1099dbda382223281db718fa36ecc444be747d9b0330959790a86",
+   "tx_to": "0x29d8d0a5c38716ebb4ae1786a46cf0ab74d480db",
+   "token_receivers": [
+    "0x2417c0170e63a1d41ec8d1d819b857f09e3d48bb"
+   ]
+  },
+  {
+   "network": "robinhood",
+   "address": "0xf518200b0af79c3592a0bb2a2952d0b30c9c9bd7",
+   "reason": "BOT_EXECUTOR_TOKENS_TO_CONTRACT",
+   "evidence_tx": "0xc7cbc630f6c858acab197a7467179e8f31d548d95a16e1f257787b9201fdb369",
+   "tx_to": "0x71f314ed3f2f6d5f9eff100bdcb0596d57bb5781",
+   "token_receivers": [
+    "0x71f314ed3f2f6d5f9eff100bdcb0596d57bb5781"
+   ]
+  },
+  {
+   "network": "robinhood",
+   "address": "0xfcaaf47fc57b550f9d5f49181ba59900d3ab6f5c",
+   "reason": "BOT_EXECUTOR_TOKENS_TO_CONTRACT",
+   "evidence_tx": "0x590027bc73dc46718196f7afe8dca3f1002083d7d4d0adea3ab8ccc3844742fd",
+   "tx_to": "0x520ed467860d840ec6ca20f1dacb9c0fa5168aa7",
+   "token_receivers": [
+    "0x51c72848c68a965f66fa7a88855f9f7784502a7f"
+   ]
+  },
+  {
+   "network": "robinhood",
+   "address": "0xfe3a00c24e7fccb4ce4d91149bc9ddcf6e23444e",
+   "reason": "BOT_EXECUTOR_TOKENS_TO_CONTRACT",
+   "evidence_tx": "0x8a8110897cf547bc2053ba7a45250c7fa7703a8d1e74fe225aa9f5ae87880769",
+   "tx_to": "0x520ed467860d840ec6ca20f1dacb9c0fa5168aa7",
+   "token_receivers": [
+    "0x51c72848c68a965f66fa7a88855f9f7784502a7f"
+   ]
+  }
+ ]
+}
