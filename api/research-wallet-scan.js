@@ -14,10 +14,10 @@ function poolList(v,network){const inc=new Map((v.included||[]).map(d=>[d.id,d.a
 async function scan(network){
  const errors=[],pools=new Map();
  for(const [kind,path] of [['new','new_pools?page=1&include=base_token,quote_token'],['trending','trending_pools?duration=24h&page=1&include=base_token,quote_token']]){
-  try{for(const p of poolList(await req('/'+network+'/'+path),network)){const old=pools.get(p.token);if(!old||(p.volume24h||0)>(old.volume24h||0))pools.set(p.token,{...p,source:kind});}}catch(e){errors.push({kind,error:e.message});}
+  try{for(const p of poolList(await req('/'+network+'/'+path),network)){const old=pools.get(p.token);if(!old||(p.volume24h||0)>(old.volume24h||0))pools.set(p.token,{...p,source:kind});}}catch(e){errors.push({kind,error:e.message});if(e.message==='upstream_429')break;}
  }
  const all=[...pools.values()];const trending=all.filter(p=>p.source==='trending'&&p.liquidity>=500).sort((a,b)=>(b.volume24h||0)-(a.volume24h||0));const fresh=all.filter(p=>p.source==='new'&&p.liquidity>=500).sort((a,b)=>(b.volume24h||0)-(a.volume24h||0));
- const selected=[...trending.slice(0,6),...fresh.slice(0,4)];if(selected.length<10)for(const p of [...trending,...fresh])if(selected.length<10&&!selected.includes(p))selected.push(p);
+ const early=all.filter(p=>p.liquidity>=2000&&(p.market_cap>0?p.market_cap:p.fdv)>0&&(p.market_cap>0?p.market_cap:p.fdv)<=150000&&(p.volume24h||0)>=100).sort((a,b)=>(b.volume24h||0)-(a.volume24h||0));const selected=[...new Set([...early.slice(0,3),...trending.slice(0,4),...fresh.slice(0,2)])].slice(0,7);if(selected.length<7)for(const p of [...trending,...fresh])if(selected.length<7&&!selected.includes(p))selected.push(p);
  const wallets=new Map(),sync=new Map(),now=Date.now();
  for(const p of all){p.trade_sample='not_sampled';p.disposition='QUARANTINE';p.reasons=['INDEPENDENT_APPROVED_BUYERS_UNVERIFIED','SECURITY_CHECKS_INCOMPLETE'];if(p.liquidity!==null&&p.liquidity<2000)p.reasons.push('LOW_LIQUIDITY');if(p.change24h!==null&&p.change24h<=-90)p.reasons.push('SEVERE_24H_DROP');}
  for(const p of selected){
@@ -40,13 +40,13 @@ async function scan(network){
      sync.get(k).push({token:p.token,hashes:[a.hash,b.hash],timestamps:[a.ts,b.ts]});
   }}
   if(!p.recent_buys)p.reasons.push('NO_RECENT_PAID_BUY_IN_SAMPLE');
- }catch(e){p.trade_sample='provider_error';errors.push({pool:p.pool,error:e.message});}
+ }catch(e){p.trade_sample='provider_error';errors.push({pool:p.pool,error:e.message});if(e.message==='upstream_429')break;}
  }
  const links=[...sync].filter(([k,v])=>new Set(v.map(x=>x.token)).size>=2).map(([k,v])=>({addresses:k.split(':'),evidence:v.slice(0,4),status:'REVIEW_ONLY_NOT_PROVEN'})).slice(0,40);
  const suspects=new Set(links.flatMap(x=>x.addresses));
  const total=wallets.size, eligible=[...wallets.values()].filter(w=>w.buys>0&&w.sells>0&&!suspects.has(w.address)).sort((a,b)=>b.tokens.size-a.tokens.size||Number(b.recent_buy_count>0)-Number(a.recent_buy_count>0)||b.buys+b.sells-a.buys-a.sells||b.last_trade-a.last_trade);
  const compact=eligible.slice(0,120).map(w=>[w.address,w.tokens.size,w.buys,w.sells,w.recent_buy_count,Math.round(w.buy_usd),Math.round(w.sell_usd),w.last_trade,w.examples.buy,w.examples.sell]);
- return {network,observed_at:new Date().toISOString(),source:'GeckoTerminal public pool trades; sample not full history',wallet_fields:['address','sample_distinct_tokens','sample_buys','sample_sells','recent_buys','sample_buy_usd','sample_sell_usd','last_trade_ms','buy_example_token_tx_ms','sell_example_token_tx_ms'],counts:{pools_discovered:all.length,pools_sampled:selected.length,trades:all.reduce((s,p)=>s+(p.trade_count||0),0),unique_trade_senders:total,two_sided_candidates:eligible.length,suspects:suspects.size},tokens:all,coordination_review:links,wallets:compact,errors};
+ return {network,observed_at:new Date().toISOString(),source:'GeckoTerminal public pool trades; sample not full history',wallet_fields:['address','sample_distinct_tokens','sample_buys','sample_sells','recent_buys','sample_buy_usd','sample_sell_usd','last_trade_ms','buy_example_token_tx_ms','sell_example_token_tx_ms'],counts:{pools_discovered:all.length,pools_sampled:all.filter(p=>p.trade_sample==='observed').length,trades:all.reduce((s,p)=>s+(p.trade_count||0),0),unique_trade_senders:total,two_sided_candidates:eligible.length,suspects:suspects.size},tokens:all,coordination_review:links,wallets:compact,errors};
 }
 module.exports=async function(req,res){
  if(process.env.VERCEL_ENV!=='preview')return res.status(404).end();
