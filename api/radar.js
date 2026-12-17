@@ -4,15 +4,31 @@ const {createMarketFeed}=require('./_market_data.cjs');
 const {evaluate,validState,keyOf}=require('./_radar_core.cjs');
 const getMarket=createMarketFeed(manifest.tokens);
 const STATE_URL='https://raw.githubusercontent.com/fernandogoulart07/Nexora/nexora-radar-state/radar/state.json';
-let cached=null, expires=0, pending;
+const API_URL='https://api.github.com/repos/fernandogoulart07/Nexora/contents/radar/state.json?ref=nexora-radar-state';
+let cached=null, cachedAvailable=false, expires=0, pending, nextFallback=0;
+const stamp=x=>x?.reviewedAt?Date.parse(x.reviewedAt):0;
+const admissible=x=>validState(x)&&stamp(x)<=Date.now()+60000;
+function newest(...states){return states.filter(admissible).sort((a,b)=>stamp(b)-stamp(a))[0]||initial;}
 async function readState(){
- if(cached&&Date.now()<expires)return {data:cached,available:true};
+ if(cached&&Date.now()<expires)return {data:cached,available:cachedAvailable};
  if(!pending)pending=(async()=>{
   try{
-   const r=await fetch(STATE_URL,{headers:{Accept:'application/json'},cache:'no-store',redirect:'error',signal:AbortSignal.timeout(5000)});
+   const url=STATE_URL+'?minute='+Math.floor(Date.now()/60000);
+   const r=await fetch(url,{headers:{Accept:'application/json'},cache:'no-store',redirect:'error',signal:AbortSignal.timeout(5000)});
    if(!r.ok)throw Error('HTTP '+r.status);
-   const d=await r.json();if(!validState(d))throw Error('invalid state');
-   cached=d;expires=Date.now()+60000;return {data:d,available:true};
+   let d=await r.json();if(!admissible(d))throw Error('invalid state');
+   const previous=newest(cached,initial);
+   // A stale raw-CDN response must not erase a previously observed checkpoint.
+   // The public contents API is a bounded fallback, not a per-request dependency.
+   if((stamp(d)<stamp(previous)||!stamp(d)||Date.now()-stamp(d)>5400000)&&Date.now()>=nextFallback){
+    nextFallback=Date.now()+300000;
+    try {
+     const rr=await fetch(API_URL,{headers:{Accept:'application/vnd.github+json'},cache:'no-store',redirect:'error',signal:AbortSignal.timeout(3500)});
+     if(rr.ok){const item=await rr.json();if(item.encoding==='base64'&&typeof item.content==='string'&&item.content.length<250000){const fallback=JSON.parse(Buffer.from(item.content,'base64').toString('utf8'));if(admissible(fallback))d=newest(d,fallback);}}
+    }catch(e){console.warn('[radar] checkpoint fallback unavailable',e.message);}
+   }
+   cached=newest(d,previous);cachedAvailable=stamp(d)>=stamp(previous);expires=Date.now()+60000;
+   return {data:cached,available:cachedAvailable};
   }catch(e){console.warn('[radar] state unavailable',e.message);return {data:cached||initial,available:false};}
  })().finally(()=>{pending=null});
  return pending;
@@ -26,6 +42,6 @@ module.exports=async(req,res)=>{
   const tokens=manifest.tokens.map(t=>evaluate(t,market.quotes[keyOf(t)],state.data.tokens[keyOf(t)],state.available,now));
   res.setHeader('Cache-Control','public, max-age=0, must-revalidate');
   res.setHeader('Vercel-CDN-Cache-Control',Object.keys(req.query||{}).length?'no-store':'public, s-maxage=10');
-  return res.status(200).json({version:1,source:'dexscreener',queriedAt:now,observedAt:manifest.observedAt,reviewedAt:state.data.reviewedAt,stateAvailable:state.available,marketStatus:market.status,counts:{...manifest.counts,available:tokens.filter(t=>t.status==='WATCHLIST').length,excluded:tokens.filter(t=>t.status==='EXCLUDED').length,approved:0},tokens,wallets:manifest.wallets});
+  return res.status(200).json({version:1,source:'dexscreener',queriedAt:now,observedAt:manifest.observedAt,reviewedAt:state.data.reviewedAt,reviewCoverage:state.data.coverage||null,stateAvailable:state.available,marketStatus:market.status,counts:{...manifest.counts,available:tokens.filter(t=>t.status==='WATCHLIST').length,excluded:tokens.filter(t=>t.status==='EXCLUDED').length,approved:0},tokens,wallets:manifest.wallets});
  }catch(e){console.error('[radar] feed error',e.message);return res.status(503).json({error:'radar_unavailable'});}
 };
