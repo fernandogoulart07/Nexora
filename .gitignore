@@ -9,3 +9,4 @@ node_modules/
 
 /dist/
 /wallet-rainbow/bundle/
+.radar-state/

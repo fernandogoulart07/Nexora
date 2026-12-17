@@ -173,7 +173,7 @@ if research:
 project_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if os.path.abspath(OUT) == os.path.join(project_root, 'index.html'):
     with open(os.path.join(project_root, 'api', '_market_tokens.json'), 'w') as market_file:
-        json.dump([{'chain': token['chain'], 'address': token['full']} for token in te
+        json.dump([{'chain': token['chain'], 'address': token['full'], **({'pool': token['pool']} if token.get('pool') else {})} for token in te
                    if research and token['chain'] in ('robinhood','base')], market_file, indent=2)
         market_file.write('\n')
 J=lambda o:json.dumps(o,ensure_ascii=False,separators=(',',':'))

@@ -24,7 +24,8 @@ function selectQuote(pairs, chain, address, queriedAt, preferredPool = null) {
     fdv: nonnegative(p.fdv), liquidityUsd: nonnegative(p.liquidity?.usd),
     volume24h: nonnegative(p.volume?.h24), change24h: finite(p.priceChange?.h24),
     buys5m: nonnegative(p.txns?.m5?.buys), sells5m: nonnegative(p.txns?.m5?.sells),
-    change1h: finite(p.priceChange?.h1), buys1h: nonnegative(p.txns?.h1?.buys), sells1h: nonnegative(p.txns?.h1?.sells) };
+    change1h: finite(p.priceChange?.h1), buys1h: nonnegative(p.txns?.h1?.buys), sells1h: nonnegative(p.txns?.h1?.sells),
+    change6h: finite(p.priceChange?.h6), volume1h: nonnegative(p.volume?.h1), pairCreatedAt: finite(p.pairCreatedAt, true) };
 }
 
 function createMarketFeed(tokens, fetcher = (...args) => fetch(...args), now = Date.now) {

@@ -372,6 +372,7 @@ function nxResearchSales(wallet) {
 }
 
 function nxResearchMoney(value) {
+  if (!Number.isFinite(value)) return "—";
   return new Intl.NumberFormat(nxResearchText("en-US", "pt-BR"), {
     style: "currency", currency: "USD",
   }).format(value);
@@ -394,6 +395,7 @@ function nxResearchTooltip(node) {
       <div>${nxResearchText("VERIFIED BUYS", "COMPRAS VERIFICADAS")}<span>${item.evidence.length}</span></div>
       <div>${nxResearchText("OBSERVED SALES", "VENDAS OBSERVADAS")}<span>${nxResearchSales(item)}</span></div>
       <div>${nxResearchPerformanceLabel(true)}<span>${nxResearchPerformance(item)}</span></div>
+      ${item.lead ? `<div>${nxResearchText("HISTORICAL LEAD", "LEAD HISTÓRICO")}<span>${nxResearchText("NOT VALIDATED", "NÃO VALIDADO")}</span></div>` : ""}
       <em>${nxResearchState()}</em>`;
   }
   return `<h5>${_(item.sym)}</h5><div>${item.chain === "base" ? "Base" : "Robinhood Chain"}</div>
@@ -401,7 +403,8 @@ function nxResearchTooltip(node) {
     <div>${nxResearchRiskLabel(item)}<span>${nxResearchRiskValue(item)}</span></div>
     <div>${nxResearchText("BUYERS IN SAMPLE", "COMPRADORES NA AMOSTRA")}<span>${item.e.length}</span></div>
     <div>${nxResearchText("DEX SCREENER PRICE","PREÇO DEX SCREENER")}<span>${nxMarketSlot(item,"priceUsd")}</span></div>
-    <em>${nxResearchText("HISTORICAL TOKEN", "TOKEN HISTÓRICO")}</em>`;
+    ${item.lot ? `<div>${nxResearchText("LAST REVIEW", "ÚLTIMA REVISÃO")}<span>${nxRadarSlot(item,"reviewedAt")}</span></div>` : ""}
+    <em>${item.lot ? nxRadarSlot(item,"decision") : nxResearchText("HISTORICAL TOKEN", "TOKEN HISTÓRICO")}</em>`;
 }
 
 function nxResearchNoTokens() {
@@ -439,11 +442,61 @@ function nxMarketFormat(value, field) {
 }
 function nxMarketValue(token, field) {
   const q = nxMarket.quotes[nxMarketKey(token)];
-  if (!q || !Number.isFinite(q.queriedAt) || Date.now()-q.queriedAt > 30000)
+  if (!q || !Number.isFinite(q.queriedAt) || Date.now()-q.queriedAt > 30000 || (token.pool && q.pairAddress !== token.pool)) {
+    // No fresh exact-pool quote: the radar's last valid quote, visibly dated. Never a zero.
+    const old = nxRadar.tokens[nxMarketKey(token)]?.lastValidQuote;
+    if (old && old.pool === token.pool && Number.isFinite(Date.parse(old.quotedAt))) {
+      if (field === "time") return nxResearchTime(Date.parse(old.quotedAt) / 1000) + " · " + nxResearchText("STALE", "DESATUALIZADO");
+      const v = field === "change24h" ? old.change24h : old[field];
+      return Number.isFinite(v) ? nxMarketFormat(v, field) : "—";
+    }
+    if (token.lot && field === "time" && nxMarket.attempted) return nxResearchText("NO QUOTE", "SEM COTAÇÃO");
     return nxMarket.attempted ? "—" : "…";
+  }
   if (field === "time") return nxResearchTime(q.queriedAt / 1000);
   return nxMarketFormat(q[field],field);
 }
+// Radar decisions (hourly backend review). Data only: it fills existing text slots.
+const nxRadar = {tokens: {}, engine: null, attempted: false, timer: 0, pending: false};
+function nxRadarValue(token, field) {
+  const r = nxRadar.tokens[nxMarketKey(token)];
+  if (!r || r.pool !== token.pool) return nxRadar.attempted ? (field === "decision" ? nxResearchState() : "—") : "…";
+  if (field === "decision") {
+    const label = r.decision === "APROVADO" ? nxResearchText("APPROVED", "APROVADO") : r.decision === "DESCARTADO" ?
+      nxResearchText("DISCARDED", "DESCARTADO") : nxResearchState();
+    return nxRadar.engine && nxRadar.engine.stale ? label + " · " + nxResearchText("REVIEW STALE", "REVISÃO DESATUALIZADA") : label;
+  }
+  if (field === "marketScore") return Number.isFinite(r.marketScore) ? r.marketScore + "/100" : nxResearchScore();
+  if (field === "reviewedAt") return r.decisionAt ? nxResearchTime(Date.parse(r.decisionAt) / 1000) : "—";
+  return "—";
+}
+function nxRadarSlot(token, field) {
+  return '<span data-nx-radar-token="'+_(token.id)+'" data-noi18n data-nx-radar-field="'+field+'">' + _(nxRadarValue(token,field)) + '</span>';
+}
+async function nxRadarPoll() {
+  clearTimeout(nxRadar.timer);
+  if (document.hidden || nxRadar.pending || !te.some(token => token.lot)) return;
+  nxRadar.pending = true;
+  try {
+    const res = await fetch("/api/radar",{headers:{Accept:"application/json"},signal:AbortSignal.timeout(8000)});
+    if (!res.ok) throw Error("radar unavailable");
+    const data = await res.json();
+    if (data.version !== 1 || !Array.isArray(data.tokens)) throw Error("invalid radar response");
+    const tokens = {};
+    for (const t of data.tokens) if (t && t.engine) tokens[t.key] = {...t.engine, pool: t.pool};
+    nxRadar.tokens = tokens; nxRadar.engine = data.engine || null;
+  } catch {} finally {
+    nxRadar.attempted = true; nxRadar.pending = false;
+    document.querySelectorAll("[data-nx-radar-token]").forEach(el => {
+      const token = se[el.dataset.nxRadarToken];
+      if (token) { const v = nxRadarValue(token, el.dataset.nxRadarField); if (el.textContent !== v) el.textContent = v; }
+    });
+    nxMarketRefreshSlots();
+    if (!document.hidden) nxRadar.timer = setTimeout(nxRadarPoll, 60000);
+  }
+}
+document.addEventListener("visibilitychange",()=>{ clearTimeout(nxRadar.timer); if(!document.hidden) nxRadarPoll(); });
+document.addEventListener("DOMContentLoaded",nxRadarPoll,{once:true});
 function nxMarketSlot(token, field) {
   return '<span data-nx-market-token="'+_(token.id)+'" data-noi18n data-nx-market-field="'+field+'">' +
     _(nxMarketValue(token,field)) + '</span>';
@@ -528,6 +581,16 @@ function nxResearchSidebar() {
       ${st(nxResearchText("OBSERVED SALES", "VENDAS OBSERVADAS"), nxResearchSales(wallet))}
       <p class="note">${nxResearchText("Partial score from matched quantities in the trade sample, before fees.", "Nota parcial de operações com a mesma quantidade comprada e vendida, antes de taxas.")}</p>`;
   }
+  if (ut.view === "token" && se[ut.id]?.lot) {
+    const token = se[ut.id];
+    return `<h3>${nxResearchText("TOKEN UNDER OBSERVATION", "TOKEN EM OBSERVAÇÃO")}</h3>
+      ${st(nxResearchText("NETWORK", "REDE"), token.chain === "base" ? "Base" : "Robinhood Chain")}
+      ${st("STATUS", nxRadarSlot(token,"decision"))}
+      ${st(nxResearchText("HOURLY MARKET SCORE", "NOTA HORÁRIA DE MERCADO"), nxRadarSlot(token,"marketScore"))}
+      ${st(nxResearchText("LAST REVIEW", "ÚLTIMA REVISÃO"), nxRadarSlot(token,"reviewedAt"))}
+      ${st(nxResearchText("WALLETS SEEN TRADING IT", "CARTEIRAS VISTAS NEGOCIANDO"), token.e.length)}
+      <p class="note">${nxResearchText("Observation only: not approved and not a signal.", "Só observação: não aprovado e não é sinal.")}</p>${nxMarketPanel(token)}`;
+  }
   if (ut.view === "token") {
     const token = se[ut.id];
     return `<h3>${nxResearchText("HISTORICAL TOKEN", "TOKEN HISTÓRICO")}</h3>
@@ -537,7 +600,9 @@ function nxResearchSidebar() {
       ${st(nxResearchRiskLabel(token), nxResearchRiskValue(token))}
       ${st(nxResearchText("RISK SNAPSHOT", "RECORTE DO RISCO"), nxResearchTime(token.riskAt ? token.riskAt / 1000 : undefined))}
       ${st(nxResearchText("NETWORK", "REDE"), token.chain === "base" ? "Base" : "Robinhood Chain")}
-      ${st("STATUS", nxResearchState())}
+      ${st("STATUS", token.lot ? nxRadarSlot(token,"decision") : nxResearchState())}
+      ${token.lot ? st(nxResearchText("HOURLY MARKET SCORE", "NOTA HORÁRIA DE MERCADO"), nxRadarSlot(token,"marketScore")) +
+        st(nxResearchText("LAST REVIEW", "ÚLTIMA REVISÃO"), nxRadarSlot(token,"reviewedAt")) : ""}
       ${st(nxResearchText("VERIFIED BUYERS IN SAMPLE", "COMPRADORES VERIFICADOS NA AMOSTRA"), token.e.length)}
       <p class="note">${nxResearchText("Higher scores mean more observed risk.", "Quanto maior a nota, maior o risco observado.")}</p>${nxMarketPanel(token)}`;
   }
@@ -548,13 +613,13 @@ function nxResearchSidebar() {
 }
 
 function nxResearchChart(wallet) {
-  if (!wallet.evidence.length) return "";
-  const max = Math.max(1, ...wallet.evidence.flatMap(evidence => [evidence.usd, evidence.saleUsd ?? 0]));
+  if (!wallet.evidence.some(evidence => Number.isFinite(evidence.usd))) return "";
+  const max = Math.max(1, ...wallet.evidence.flatMap(evidence => [evidence.usd ?? 0, evidence.saleUsd ?? 0]));
   const bar = (label, amount, kind) => `<div class="nx-history-bar ${kind}">
     <span>${label}</span><span class="nx-history-track" aria-hidden="true"><i style="width:${100 * amount / max}%"></i></span>
     <b>${nxResearchMoney(amount)}</b></div>`;
   const rows = wallet.evidence.map(evidence => `<li><strong>${_(se[evidence.tokenId].sym)}</strong>
-    ${bar(nxResearchText("Buy", "Compra"), evidence.usd, "buy")}
+    ${evidence.usd == null ? "" : bar(nxResearchText("Buy", "Compra"), evidence.usd, "buy")}
     ${evidence.saleUsd == null ? "" : bar(nxResearchText("Later sale", "Venda posterior"), evidence.saleUsd, "sale")}</li>`).join("");
   return it(nxResearchText("OBSERVED TRADE VALUES", "VALORES DAS TRANSAÇÕES OBSERVADAS"),
     `<ul class="nx-history-chart">${rows}</ul>`);

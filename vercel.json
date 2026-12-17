@@ -23,7 +23,8 @@
   "outputDirectory": "dist",
   "git": {
     "deploymentEnabled": {
-      "nexora-radar-state": false
+      "nexora-radar-state": false,
+      "nexora-radar-state-preview": false
     }
   },
   "redirects": [
