@@ -1,0 +1,31 @@
+<section id="nx-home-radar" class="frame nxhr" aria-labelledby="nxhr-title" data-noi18n>
+  <header class="nxhr-head">
+    <div><h2 id="nxhr-title" data-nxhr-en="LIVE RADAR" data-nxhr-pt="RADAR AO VIVO">LIVE RADAR</h2><p data-nxhr-en="Base + Robinhood · research candidates" data-nxhr-pt="Base + Robinhood · candidatos em análise">Base + Robinhood · research candidates</p></div>
+    <div class="nxhr-actions"><span id="nxhr-live" role="status">Connecting…</span><a href="/radar.html" data-nxhr-en="Full radar ↗" data-nxhr-pt="Radar completo ↗">Full radar ↗</a></div>
+  </header>
+  <div class="nxhr-metrics">
+    <div><small data-nxhr-en="WALLETS IN REVIEW" data-nxhr-pt="WALLETS EM ANÁLISE">WALLETS IN REVIEW</small><strong id="nxhr-wallet-count">—</strong></div>
+    <div><small data-nxhr-en="ACTIVE TOKEN CANDIDATES" data-nxhr-pt="TOKENS CANDIDATOS ATIVOS">ACTIVE TOKEN CANDIDATES</small><strong id="nxhr-token-count">—</strong></div>
+    <div><small data-nxhr-en="MATURE MARKET SCORES" data-nxhr-pt="NOTAS DE MERCADO MADURO">MATURE MARKET SCORES</small><strong id="nxhr-scored-count">—</strong></div>
+    <div><small data-nxhr-en="APPROVED SIGNALS" data-nxhr-pt="SINAIS APROVADOS">APPROVED SIGNALS</small><strong id="nxhr-approved-count">—</strong></div>
+  </div>
+  <div class="nxhr-toolbar">
+    <div class="nxhr-tabs" aria-label="Radar view">
+      <button type="button" data-nxhr-tab="wallets" aria-pressed="true" data-nxhr-en="Wallets" data-nxhr-pt="Carteiras">Wallets</button>
+      <button type="button" data-nxhr-tab="tokens" aria-pressed="false" data-nxhr-en="Tokens" data-nxhr-pt="Tokens">Tokens</button>
+    </div>
+    <select id="nxhr-chain" aria-label="Network"><option value="all" data-nxhr-en="All networks" data-nxhr-pt="Todas as redes">All networks</option><option value="base">Base</option><option value="robinhood">Robinhood</option></select>
+    <input id="nxhr-search" type="search" aria-label="Search radar" placeholder="Search symbol or address" autocomplete="off">
+  </div>
+  <div class="nxhr-workspace">
+    <div class="nxhr-map" id="nxhr-map" aria-label="Research candidate bubble map"><p class="nxhr-empty">Loading…</p></div>
+    <article id="nxhr-detail" class="nxhr-detail" aria-label="Selected candidate"><p data-nxhr-en="Select a bubble to inspect." data-nxhr-pt="Selecione uma bolha para analisar.">Select a bubble to inspect.</p></article>
+  </div>
+  <div class="nxhr-footer">
+    <span><i class="nxhr-legend base"></i> Base <i class="nxhr-legend robinhood"></i> Robinhood</span>
+    <span id="nxhr-caption" aria-live="polite"></span>
+    <a href="/radar.html?view=excluded#tokens" id="nxhr-archive" data-nxhr-en="Discarded tokens ↗" data-nxhr-pt="Tokens descartados ↗">Discarded tokens ↗</a>
+    <a href="#console" data-nxhr-en="Historical graph ↓" data-nxhr-pt="Mapa histórico ↓">Historical graph ↓</a>
+  </div>
+  <p class="nxhr-disclaimer" data-nxhr-en="Research only. Market and paired-trade scores do not establish safety, a confirmed position or smart-money approval. Pool buys/sells are not wallet-specific." data-nxhr-pt="Somente pesquisa. Notas de mercado e operações pareadas não comprovam segurança, posição atual ou smart money aprovado. Compras/vendas do pool não identificam carteiras.">Research only. Market and paired-trade scores do not establish safety, a confirmed position or smart-money approval. Pool buys/sells are not wallet-specific.</p>
+</section>
