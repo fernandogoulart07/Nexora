@@ -10,27 +10,30 @@ const finite = (v, positive = false) => {
 const nonnegative = v => { const n = finite(v); return n !== null && n >= 0 ? n : null; };
 const keyOf = (chain, address) => chain + ':' + address.toLowerCase();
 
-function selectQuote(pairs, chain, address, queriedAt) {
+function selectQuote(pairs, chain, address, queriedAt, preferredPool = null) {
   // priceUsd applies to baseToken, never mistakenly price a quoteToken or clone.
   const candidates = pairs.filter(p => p && p.chainId === chain &&
     p.baseToken?.address?.toLowerCase() === address.toLowerCase() &&
+    (!preferredPool || p.pairAddress?.toLowerCase() === preferredPool.toLowerCase()) &&
     finite(p.priceUsd, true) !== null && finite(p.liquidity?.usd, true) !== null)
     .sort((a,b) => Number(b.liquidity.usd) - Number(a.liquidity.usd));
   const p = candidates[0];
   if (!p) return null;
-  return { chain, address, source: 'dexscreener', queriedAt,
+  return { chain, address, source: 'dexscreener', queriedAt, pairAddress: typeof p.pairAddress === 'string' ? p.pairAddress.toLowerCase() : null,
     priceUsd: finite(p.priceUsd,true), marketCap: nonnegative(p.marketCap),
     fdv: nonnegative(p.fdv), liquidityUsd: nonnegative(p.liquidity?.usd),
     volume24h: nonnegative(p.volume?.h24), change24h: finite(p.priceChange?.h24),
-    buys5m: nonnegative(p.txns?.m5?.buys), sells5m: nonnegative(p.txns?.m5?.sells) };
+    buys5m: nonnegative(p.txns?.m5?.buys), sells5m: nonnegative(p.txns?.m5?.sells),
+    change1h: finite(p.priceChange?.h1), buys1h: nonnegative(p.txns?.h1?.buys), sells1h: nonnegative(p.txns?.h1?.sells) };
 }
 
 function createMarketFeed(tokens, fetcher = (...args) => fetch(...args), now = Date.now) {
-  const byChain = {};
-  for (const {chain,address} of tokens) {
+  const byChain = {}, preferred = new Map();
+  for (const {chain,address,pool} of tokens) {
     if (!CHAINS.has(chain) || !ADDRESS.test(address)) continue;
     const group = byChain[chain] ||= new Set();
     group.add(address.toLowerCase());
+    if (typeof pool === 'string' && /^0x(?:[0-9a-f]{40}|[0-9a-f]{64})$/i.test(pool)) preferred.set(keyOf(chain,address),pool.toLowerCase());
   }
   let cached, expires = 0, pending;
   async function read() {
@@ -51,7 +54,7 @@ function createMarketFeed(tokens, fetcher = (...args) => fetch(...args), now = D
             const queriedAt = now();
             for (const address of batch) {
               const key = keyOf(chain,address);
-              const quote = selectQuote(pairs,chain,address,queriedAt);
+              const quote = selectQuote(pairs,chain,address,queriedAt,preferred.get(key));
               if (quote) quotes[key] = quote;
               status[key] = quote ? 'available' : 'unavailable';
             }
