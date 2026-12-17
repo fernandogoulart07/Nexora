@@ -10,5 +10,150 @@
   {
     "chain": "base",
     "address": "0x3e562c5be8f21432101fd3af804ca45da23d4fef"
+  },
+  {
+    "chain": "base",
+    "address": "0x549008c39ffb3b1772211d9ddc55dc398bec1447",
+    "pool": "0xe50d98edc5727092c92cb31f47a77083ae3062b7"
+  },
+  {
+    "chain": "base",
+    "address": "0x4d9980676f9aa891d897394fbbcf47c025c88172",
+    "pool": "0xef73e5124ffb467a4790450ca246447e96150bc2"
+  },
+  {
+    "chain": "base",
+    "address": "0xdcdd3a0425770fea7f4d90fd8810e08fde6b2ca9",
+    "pool": "0x4760b87bd7d5babeab498987b94541f00ce8f04d"
+  },
+  {
+    "chain": "base",
+    "address": "0x3ec2156d4c0a9cbdab4a016633b7bcf6a8d68ea2",
+    "pool": "0x5116773e18a9c7bb03ebb961b38678e45e238923"
+  },
+  {
+    "chain": "base",
+    "address": "0xb20000000000000000000078ee7ce2fe4908108c",
+    "pool": "0xf668e21993f0acd7ab00bb1cfbaed0df28a3c8ec"
+  },
+  {
+    "chain": "base",
+    "address": "0x311935cd80b76769bf2ecc9d8ab7635b2139cf82",
+    "pool": "0xc01c2800186207270ba5386532a8173c5b7dd194"
+  },
+  {
+    "chain": "base",
+    "address": "0xacfe6019ed1a7dc6f7b508c02d1b04ec88cc21bf",
+    "pool": "0xdebaebe5b2729f7d62072b2ea40472d78d2c1626"
+  },
+  {
+    "chain": "base",
+    "address": "0x07b3d902783c3c12b077508c3b5c00113d1291d0",
+    "pool": "0x2df380544b88adb3ad0a94100dcc45fd705aae2d"
+  },
+  {
+    "chain": "base",
+    "address": "0xb2000000000000000000007b9fcbd005511acbd5",
+    "pool": "0x880db7dda4407d99508574e680d067d1164b3cfe"
+  },
+  {
+    "chain": "base",
+    "address": "0x3f5bf3edac59d650d8fdf9657a71f2f904a3a4ee",
+    "pool": "0xc85d5cb72d1aad6f152a8decad228ae4a59ac9b3"
+  },
+  {
+    "chain": "base",
+    "address": "0x22af33fe49fd1fa80c7149773dde5890d3c76f3b",
+    "pool": "0xaec085e5a5ce8d96a7bdd3eb3a62445d4f6ce703"
+  },
+  {
+    "chain": "base",
+    "address": "0xc0634090f2fe6c6d75e61be2b949464abb498973",
+    "pool": "0xd9edc75a3a797ec92ca370f19051babebfb2edee"
+  },
+  {
+    "chain": "base",
+    "address": "0x3e12b9d6a4d12cd9b4a6d613872d0eb32f68b380",
+    "pool": "0xafe30319a948f322585fafc1cab1671a47eb3786"
+  },
+  {
+    "chain": "base",
+    "address": "0x9b5e262cf9bb04869ab40b19af91d2dc85761722",
+    "pool": "0x85f1aa3a70fedd1c52705c15baed143e675cd626"
+  },
+  {
+    "chain": "base",
+    "address": "0x9d0e8f5b25384c7310cb8c6ae32c8fbeb645d083",
+    "pool": "0xa75f386c129f0478d61d1692ee7cc71beb468d92"
+  },
+  {
+    "chain": "robinhood",
+    "address": "0x4065bc57cc92e47380433e0e5055b94e578b8cbd",
+    "pool": "0x826d473341b675b7d21bdcd0147c42d171cc9c9a"
+  },
+  {
+    "chain": "robinhood",
+    "address": "0xe80e1fc7e6ecb748c9bddec2b14cef2f64fc85a0",
+    "pool": "0xc00baefba6893f64c2f3114e8a34d6a87ad62932"
+  },
+  {
+    "chain": "robinhood",
+    "address": "0xb2075e5ce1f2953613a4750f0464d69f14840e95",
+    "pool": "0xee430b7595708f7fa167a5f8efdb981db760d338"
+  },
+  {
+    "chain": "robinhood",
+    "address": "0x809c19207b7c1c161b04abb64d70164214568515",
+    "pool": "0x608cd0537ebb6710511fc830188be4950bab4e67"
+  },
+  {
+    "chain": "robinhood",
+    "address": "0x5c12e01e0701989acb241cd8ae31ed9ce2815607",
+    "pool": "0x1e96036bb0cbccd90027dfc7a9628e72c69b15ac"
+  },
+  {
+    "chain": "robinhood",
+    "address": "0x8514d076def64dde58fd80a39bf4e46d0251c8ad",
+    "pool": "0x285b75a8520d1d7a8648722bb93a9a5abc5c184b"
+  },
+  {
+    "chain": "robinhood",
+    "address": "0x020bfc650a365f8bb26819deaabf3e21291018b4",
+    "pool": "0xd42a491087a15e5afd51feb3606066cc152d2b09"
+  },
+  {
+    "chain": "robinhood",
+    "address": "0x39dbed3a2bd333467115de45665cc57f813c4571",
+    "pool": "0x51b6ca77deae9f17c1d89edfb301ae50053c57a5"
+  },
+  {
+    "chain": "robinhood",
+    "address": "0x0339f5459fc690ac85f1782e15782a151b4a9e1b",
+    "pool": "0x9501a20bedb8bea0798fe5d4c411f5e270965d49"
+  },
+  {
+    "chain": "robinhood",
+    "address": "0xbbb6c29bcc3a1028a2b54310df73f4f7a3bcb373",
+    "pool": "0x75ae79fd767a7cc410ab4eed13f8d3498e878d6a"
+  },
+  {
+    "chain": "robinhood",
+    "address": "0x9fae5c14252275bea63cb5bcaac9793cd87c1e18",
+    "pool": "0x49b920781c52eebf9c614a5f2f31eaa16db0765d"
+  },
+  {
+    "chain": "robinhood",
+    "address": "0xebcf298afefe06d3966ecd3eba442cdb5ff49134",
+    "pool": "0x27f0308dce75f267188700465b8d2b81c50b9e31"
+  },
+  {
+    "chain": "robinhood",
+    "address": "0x2cf388ae29a440a0974273c95a7a40a67c421ccd",
+    "pool": "0x0fbdb3e5ca5bf31c14b3602ada49514ce9554b09"
+  },
+  {
+    "chain": "robinhood",
+    "address": "0x8d8f2c3f64fd900a63cb5622146885bbe79b7b99",
+    "pool": "0x26142a580bb40122756f5abfe3f74c35d5dcc043"
   }
 ]
