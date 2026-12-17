@@ -932,6 +932,34 @@ Embaixo do BETA 1.0, **"CLICK TO START"** (PT: CLIQUE PARA INICIAR) piscando dev
 **O site abre sempre em inglês** (16/12/2026, o dono: "o padrão é em inglês"); português só quando a pessoa escolhe no globo
 (fica guardado em `nx_lang`). Antes, a 1ª visita seguia o idioma do navegador. Abrindo sozinho, o navegador pode segurar o som até o primeiro toque na página (regra dos navegadores).
 
+### Fase X: motor do radar no backend (17/12/2026; ligado na produção a pedido do dono: "Turn on in production")
+Pedido do dono (zip "NEXORA-Claude-100-Wallets-31-Tokens-v2"): coleta automática de cotações e revisão horária protegida,
+alimentando os mapas que já existem (página e terminal da Mandy), sem mudar design nem interação. Agendador escolhido pelo
+dono: **GitHub Actions grátis**.
+- Motor: `scripts/radar/engine.cjs` (funções puras) + `scripts/radar/run.cjs collect|review PASTA` + `commit_state.sh`
+  (grava só `radar/*.json` no branch de estado; tenta de novo se outro job empurrou antes). Lote: `data/nexora_radar_lote.json`
+  (100 wallets / 31 tokens) e ligações wallet↔token: `data/nexora_radar_links.json` (só as trocas registradas na fonte, entre os
+  31 tokens e na mesma rede; valores em US$ ficam vazios, nunca zero).
+- Workflows: `.github/workflows/radar-quotes.yml` (a cada 5 min, 5 coletas de 60 em 60 s; o GitHub não agenda menos de 5 min e
+  pode atrasar) e `radar-review.yml` (de hora em hora, minuto 7; coleta na hora e revisa). `main` → branch `nexora-radar-state`;
+  outros branches → `nexora-radar-state-preview`. **Agendamento só funciona no `main`**; nos outros branches rodam no push.
+  Trava: grupo de concorrência por workflow + checkpoint idempotente por `rede:contrato:pool@hora UTC`.
+- Arquivos no branch de estado: `radar/quotes.json` (última cotação por `rede:contrato:pool`, última válida datada, últimas
+  coletas), `radar/state.json` (decisão APROVADO / EM_OBSERVACAO / DESCARTADO, motivo, nota, pico, `engine.status`),
+  `radar/history/AAAA-MM-DD.json` (um registro por observação e hora, com o anterior) e, opcional, `radar/security.json`
+  (provas de segurança: 3 checagens de honeypot no pool exato, impacto de venda, compradores independentes; ninguém gera ainda).
+- **Lacuna da política:** `policy.json` não define pesos da nota horária de mercado. A nota fica vazia
+  (`POLICY_MARKET_SCORE_WEIGHTS_UNDEFINED`) e todo token fica EM_OBSERVACAO até o dono definir `market_score` na política.
+  Os testes usam uma política de exemplo só para mostrar o caminho de aprovação.
+- `/api/radar` ganhou campos (sem tirar nenhum): `tokens[].engine` e `engine` (última revisão, coleta, desatualizado). Na
+  prévia da Vercel lê o branch de estado da prévia (`VERCEL_ENV`). `/api/market` ganhou `change6h`, `volume1h` e `pairCreatedAt`
+  e cota os tokens do lote no pool exato.
+- Testes: `node --test risk-intelligence/radar-engine.test.cjs`.
+- O mapa mostra também tokens que as wallets do lote compraram (`data/nexora_radar_wallet_tokens.json`, gerado por
+  `scripts/radar/wallet_tokens.py` e `onchain_buys.py`); esses tokens extras não entram na revisão horária (que cobre os 31).
+- **Achado (17/12):** na Robinhood, 57 das 60 wallets de troca do lote só assinam a transação; o token vai para um contrato
+  (32 delas para 0x51c7… via 0x520ed467…), padrão de executores de bot. Continuam em observação até decisão do dono.
+
 ### Fase J: página de músicas estilo Def Jam (FUTURO, pedido do dono)
 - [ ] Uma página/tela de **configurações de música** inspirada no menu de músicas do Def Jam (PS2): lista de faixas/estações, a faixa tocando agora em destaque, botões para pular, escolher e ligar/desligar faixas da rotação.
 - [ ] Mostrar "tocando agora" com nome da faixa ao trocar de música (como no jogo).

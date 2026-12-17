@@ -1,0 +1,33 @@
+# NEXORA radar: hourly protected review (score, decision, history checkpoint).
+# A fresh collection runs right before the review so the policy's 120 s data-age
+# limit can be met. One review at a time (concurrency group = lock); a same-hour
+# rerun rewrites the same checkpoint keys. On failure the previous state is kept
+# and flagged (engine.status = failed).
+name: radar-review
+on:
+  schedule:
+    - cron: '7 * * * *'
+  workflow_dispatch:
+  push:
+    branches: [main, claude/radar-engine]
+    paths: [scripts/radar/**, data/nexora_radar_lote.json, .github/workflows/radar-*.yml]
+permissions:
+  contents: write
+concurrency:
+  group: radar-review-${{ github.ref_name }}
+  cancel-in-progress: false
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - name: Hourly review
+        env:
+          BRANCH: ${{ github.ref_name == 'main' && 'nexora-radar-state' || 'nexora-radar-state-preview' }}
+          TRIGGER: ${{ github.event_name }}
+        run: |
+          scripts/radar/commit_state.sh "$BRANCH" "radar: hourly review ($TRIGGER)" '
+            node scripts/radar/run.cjs review "$STATE" --collect --trigger "$TRIGGER"'

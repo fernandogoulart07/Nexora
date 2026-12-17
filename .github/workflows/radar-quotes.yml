@@ -1,0 +1,35 @@
+# NEXORA radar: shared market-quote collection (DexScreener, exact pools).
+# GitHub's scheduler fires at most every 5 minutes (and can be late), so each run
+# collects 5 times, 60 s apart, and commits once. Writes only radar/quotes.json
+# on the state branch (main -> nexora-radar-state, other branches -> preview).
+name: radar-quotes
+on:
+  schedule:
+    - cron: '*/5 * * * *'
+  workflow_dispatch:
+  push:
+    branches: [main, claude/radar-engine]
+    paths: [scripts/radar/**, data/nexora_radar_lote.json, .github/workflows/radar-*.yml]
+permissions:
+  contents: write
+concurrency:
+  group: radar-quotes-${{ github.ref_name }}
+  cancel-in-progress: false
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - name: Collect quotes
+        env:
+          BRANCH: ${{ github.ref_name == 'main' && 'nexora-radar-state' || 'nexora-radar-state-preview' }}
+          TRIGGER: ${{ github.event_name }}
+        run: |
+          scripts/radar/commit_state.sh "$BRANCH" "radar: market quotes ($TRIGGER)" '
+            for i in 1 2 3 4 5; do
+              node scripts/radar/run.cjs collect "$STATE" --trigger "$TRIGGER"
+              [ "$i" = 5 ] || sleep 60
+            done'
