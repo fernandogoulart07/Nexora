@@ -11,13 +11,13 @@ function poolList(v,network){const inc=new Map((v.included||[]).map(d=>[d.id,d.a
  if(!ADDR.test(token||'')||!ADDR.test(pool||'')||!sym||QUOTES.has(sym.toUpperCase())||!QUOTES.has((qs||'').toUpperCase()))return [];
  return [{chain:network,token,pool,symbol:sym,quote:qs,created:a.pool_created_at,liquidity:num(a.reserve_in_usd),fdv:num(a.fdv_usd),market_cap:num(a.market_cap_usd),price:num(a.base_token_price_usd),volume24h:num(a.volume_usd?.h24),change15m:num(a.price_change_percentage?.m15),change24h:num(a.price_change_percentage?.h24),transactions:a.transactions?.h24||null}];
 })}
-async function scan(network){
+async function scan(network,batch){
  const errors=[],pools=new Map();
  for(const [kind,path] of [['new','new_pools?page=1&include=base_token,quote_token'],['trending','trending_pools?duration=24h&page=1&include=base_token,quote_token']]){
   try{for(const p of poolList(await req('/'+network+'/'+path),network)){const old=pools.get(p.token);if(!old||(p.volume24h||0)>(old.volume24h||0))pools.set(p.token,{...p,source:kind});}}catch(e){errors.push({kind,error:e.message});if(e.message==='upstream_429')break;}
  }
  const all=[...pools.values()];const trending=all.filter(p=>p.source==='trending'&&p.liquidity>=500).sort((a,b)=>(b.volume24h||0)-(a.volume24h||0));const fresh=all.filter(p=>p.source==='new'&&p.liquidity>=500).sort((a,b)=>(b.volume24h||0)-(a.volume24h||0));
- const early=all.filter(p=>p.liquidity>=2000&&(p.market_cap>0?p.market_cap:p.fdv)>0&&(p.market_cap>0?p.market_cap:p.fdv)<=150000&&(p.volume24h||0)>=100).sort((a,b)=>(b.volume24h||0)-(a.volume24h||0));const selected=[...new Set([...early.slice(0,3),...trending.slice(0,4),...fresh.slice(0,2)])].slice(0,7);if(selected.length<7)for(const p of [...trending,...fresh])if(selected.length<7&&!selected.includes(p))selected.push(p);
+ const early=all.filter(p=>p.liquidity>=2000&&(p.market_cap>0?p.market_cap:p.fdv)>0&&(p.market_cap>0?p.market_cap:p.fdv)<=150000&&(p.volume24h||0)>=100).sort((a,b)=>(b.volume24h||0)-(a.volume24h||0));const prioritized=batch==='busy'?[...trending,...all.sort((a,b)=>(b.volume24h||0)-(a.volume24h||0))]:[...early.slice(0,3),...trending.slice(0,4),...fresh.slice(0,2),...trending,...fresh];const selected=[...new Set(prioritized)].slice(0,4);
  const wallets=new Map(),sync=new Map(),now=Date.now();
  for(const p of all){p.trade_sample='not_sampled';p.disposition='QUARANTINE';p.reasons=['INDEPENDENT_APPROVED_BUYERS_UNVERIFIED','SECURITY_CHECKS_INCOMPLETE'];if(p.liquidity!==null&&p.liquidity<2000)p.reasons.push('LOW_LIQUIDITY');if(p.change24h!==null&&p.change24h<=-90)p.reasons.push('SEVERE_24H_DROP');}
  for(const p of selected){
@@ -51,6 +51,6 @@ async function scan(network){
 module.exports=async function(req,res){
  if(process.env.VERCEL_ENV!=='preview')return res.status(404).end();
  if(req.method!=='GET')return res.status(405).end();
- const network=req.query?.network;if(!['base','robinhood'].includes(network)||Object.keys(req.query||{}).some(k=>!['network','_vercel_share'].includes(k)))return res.status(400).json({error:'invalid_network'});
- try{const data=await scan(network);res.setHeader('Cache-Control','no-store');return res.status(200).json(data)}catch(e){console.error('research scan',e.message);return res.status(503).json({error:'scan_failed'})}
+ const network=req.query?.network,batch=req.query?.batch||'early';if(!['base','robinhood'].includes(network)||!['early','busy'].includes(batch)||Object.keys(req.query||{}).some(k=>!['network','batch','_vercel_share'].includes(k)))return res.status(400).json({error:'invalid_network'});
+ try{const data=await scan(network,batch);res.setHeader('Cache-Control','no-store');return res.status(200).json(data)}catch(e){console.error('research scan',e.message);return res.status(503).json({error:'scan_failed'})}
 };
