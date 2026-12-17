@@ -1,15 +1,15 @@
 {
   "version": 1,
-  "reviewedAt": "2026-12-17T20:58:31.826Z",
-  "source": "DexScreener exact-pool feed via NEXORA /api/radar plus inconclusive public pair audit summaries",
+  "reviewedAt": "2026-12-17T21:54:02.938Z",
+  "source": "DexScreener exact-pool feed via NEXORA /api/radar; public independent contract risk research inconclusive",
   "engine": {
     "name": "nexora-radar",
     "policyVersion": "0.1.1",
     "trigger": "push",
     "hour": "2026-12-17T18",
     "status": "degraded",
-    "lastCollectionAt": "2026-12-17T20:57:44.557Z",
-    "lastHourlyReviewAt": "2026-12-17T20:58:31.826Z"
+    "lastCollectionAt": "2026-12-17T21:52:22.636Z",
+    "lastHourlyReviewAt": "2026-12-17T21:54:02.938Z"
   },
   "tokens": {
     "base:0x549008c39ffb3b1772211d9ddc55dc398bec1447": {
@@ -38,12 +38,12 @@
         "marketScore": null,
         "at": null
       },
-      "lastReviewAt": "2026-12-17T20:58:31.826Z",
+      "lastReviewAt": "2026-12-17T21:54:02.938Z",
       "security": "UNVERIFIED",
       "hourlyMarketPoints": null,
       "hourlyScoredAt": null,
-      "hourlyReviewedAt": "2026-12-17T20:58:31.826Z",
-      "marketAttemptedAt": "2026-12-17T20:58:31.826Z",
+      "hourlyReviewedAt": "2026-12-17T21:54:02.938Z",
+      "marketAttemptedAt": "2026-12-17T21:54:02.938Z",
       "evidenceRefs": [
         "https://nexorapons.app/api/radar",
         "https://dexscreener.com/base/0xe50d98edc5727092c92cb31f47a77083ae3062b7",
@@ -53,7 +53,7 @@
       "marketDataStatus": "NO_EXACT_POOL_QUOTE",
       "securityReview": {
         "status": "UNVERIFIED",
-        "checkedAt": "2026-12-17T20:58:31.826Z",
+        "checkedAt": "2026-12-17T21:54:02.938Z",
         "honeypotChecksConclusive": 0,
         "concentrationPermissions": "UNVERIFIED",
         "sellSimulation": "UNVERIFIED",
@@ -61,7 +61,7 @@
         "washCabals": "UNVERIFIED",
         "independentNetBuyers": "UNVERIFIED",
         "dexPublicSummary": null,
-        "dexPublicSummaryStatus": "PUBLIC_PAGE_UNAVAILABLE_OR_IDENTITY_UNCONFIRMED"
+        "dexPublicSummaryStatus": "NOT_RECHECKED_THIS_ROUND"
       },
       "marketActivity": {
         "buys1h": null,
@@ -96,12 +96,12 @@
         "marketScore": null,
         "at": null
       },
-      "lastReviewAt": "2026-12-17T20:58:31.826Z",
+      "lastReviewAt": "2026-12-17T21:54:02.938Z",
       "security": "UNVERIFIED",
       "hourlyMarketPoints": null,
       "hourlyScoredAt": null,
-      "hourlyReviewedAt": "2026-12-17T20:58:31.826Z",
-      "marketAttemptedAt": "2026-12-17T20:58:31.826Z",
+      "hourlyReviewedAt": "2026-12-17T21:54:02.938Z",
+      "marketAttemptedAt": "2026-12-17T21:54:02.938Z",
       "evidenceRefs": [
         "https://nexorapons.app/api/radar",
         "https://dexscreener.com/base/0xef73e5124ffb467a4790450ca246447e96150bc2",
@@ -111,7 +111,7 @@
       "marketDataStatus": "NO_EXACT_POOL_QUOTE",
       "securityReview": {
         "status": "UNVERIFIED",
-        "checkedAt": "2026-12-17T20:58:31.826Z",
+        "checkedAt": "2026-12-17T21:54:02.938Z",
         "honeypotChecksConclusive": 0,
         "concentrationPermissions": "UNVERIFIED",
         "sellSimulation": "UNVERIFIED",
@@ -119,7 +119,7 @@
         "washCabals": "UNVERIFIED",
         "independentNetBuyers": "UNVERIFIED",
         "dexPublicSummary": null,
-        "dexPublicSummaryStatus": "PUBLIC_PAGE_UNAVAILABLE_OR_IDENTITY_UNCONFIRMED"
+        "dexPublicSummaryStatus": "NOT_RECHECKED_THIS_ROUND"
       },
       "marketActivity": {
         "buys1h": null,
@@ -144,52 +144,52 @@
       "scoreGap": "POLICY_MARKET_SCORE_WEIGHTS_UNDEFINED",
       "scoreVersion": null,
       "peakPrice": 0.0313,
-      "drawdownPct": 0,
+      "drawdownPct": 1.2140575079872318,
       "quote": {
         "status": "available",
-        "quotedAt": "2026-12-17T20:57:44.557Z",
+        "quotedAt": "2026-12-17T21:52:14.067Z",
         "source": "dexscreener",
         "pool": "0x4760b87bd7d5babeab498987b94541f00ce8f04d",
         "chain": "base",
         "address": "0xdcdd3a0425770fea7f4d90fd8810e08fde6b2ca9",
-        "priceUsd": 0.0313,
-        "liquidityUsd": 851242.41,
-        "marketCap": 21078647,
-        "fdv": 19134336,
-        "volume24h": 23292777.4,
-        "volume1h": 1029582.2,
-        "change1h": 1.93,
-        "change6h": 8.02,
-        "change24h": 16.38,
+        "priceUsd": 0.03092,
+        "liquidityUsd": 848210.82,
+        "marketCap": 20819945,
+        "fdv": 18899497,
+        "volume24h": 23306330.71,
+        "volume1h": 904224.2,
+        "change1h": -1.1,
+        "change6h": 3.18,
+        "change24h": 13.99,
         "pairCreatedAt": null,
         "poolAgeDays": null,
-        "buys1h": 1771,
-        "sells1h": 1735,
-        "buys5m": 108,
-        "sells5m": 122
+        "buys1h": 1497,
+        "sells1h": 1546,
+        "buys5m": 258,
+        "sells5m": 145
       },
       "lastValidQuote": {
         "status": "available",
-        "quotedAt": "2026-12-17T20:57:44.557Z",
+        "quotedAt": "2026-12-17T21:52:14.067Z",
         "source": "dexscreener",
         "pool": "0x4760b87bd7d5babeab498987b94541f00ce8f04d",
         "chain": "base",
         "address": "0xdcdd3a0425770fea7f4d90fd8810e08fde6b2ca9",
-        "priceUsd": 0.0313,
-        "liquidityUsd": 851242.41,
-        "marketCap": 21078647,
-        "fdv": 19134336,
-        "volume24h": 23292777.4,
-        "volume1h": 1029582.2,
-        "change1h": 1.93,
-        "change6h": 8.02,
-        "change24h": 16.38,
+        "priceUsd": 0.03092,
+        "liquidityUsd": 848210.82,
+        "marketCap": 20819945,
+        "fdv": 18899497,
+        "volume24h": 23306330.71,
+        "volume1h": 904224.2,
+        "change1h": -1.1,
+        "change6h": 3.18,
+        "change24h": 13.99,
         "pairCreatedAt": null,
         "poolAgeDays": null,
-        "buys1h": 1771,
-        "sells1h": 1735,
-        "buys5m": 108,
-        "sells5m": 122
+        "buys1h": 1497,
+        "sells1h": 1546,
+        "buys5m": 258,
+        "sells5m": 145
       },
       "excluded": false,
       "revokedAt": null,
@@ -199,22 +199,25 @@
         "marketScore": null,
         "at": "2026-12-17T14:31:23.769Z"
       },
-      "lastReviewAt": "2026-12-17T20:58:31.826Z",
+      "lastReviewAt": "2026-12-17T21:54:02.938Z",
       "security": "UNVERIFIED",
       "hourlyMarketPoints": null,
       "hourlyScoredAt": null,
-      "hourlyReviewedAt": "2026-12-17T20:58:31.826Z",
-      "marketAttemptedAt": "2026-12-17T20:58:31.826Z",
+      "hourlyReviewedAt": "2026-12-17T21:54:02.938Z",
+      "marketAttemptedAt": "2026-12-17T21:54:02.938Z",
       "evidenceRefs": [
         "https://nexorapons.app/api/radar",
         "https://dexscreener.com/base/0x4760b87bd7d5babeab498987b94541f00ce8f04d",
-        "https://api.dexscreener.com/latest/dex/pairs/base/0x4760b87bd7d5babeab498987b94541f00ce8f04d"
+        "https://api.dexscreener.com/latest/dex/pairs/base/0x4760b87bd7d5babeab498987b94541f00ce8f04d",
+        "https://docs.genlayer.com/gen-token",
+        "https://www.rug.tools/token/0xdcdd3a0425770fea7f4d90fd8810e08fde6b2ca9?chain=base",
+        "https://dexpaprika.com/base/pool/0x4760b87bd7d5babeab498987b94541f00ce8f04d"
       ],
-      "marketCheckedAt": "2026-12-17T20:57:44.557Z",
+      "marketCheckedAt": "2026-12-17T21:52:14.067Z",
       "marketDataStatus": "VERIFIED_EXACT_POOL",
       "securityReview": {
         "status": "UNVERIFIED",
-        "checkedAt": "2026-12-17T20:58:31.826Z",
+        "checkedAt": "2026-12-17T21:54:02.938Z",
         "honeypotChecksConclusive": 0,
         "concentrationPermissions": "UNVERIFIED",
         "sellSimulation": "UNVERIFIED",
@@ -222,7 +225,7 @@
         "washCabals": "UNVERIFIED",
         "independentNetBuyers": "UNVERIFIED",
         "dexPublicSummary": {
-          "checkedAt": "2026-12-17T20:58:31.826Z",
+          "checkedAt": "2026-12-17T21:54:02.938Z",
           "source": "https://dexscreener.com/base/0x4760b87bd7d5babeab498987b94541f00ce8f04d",
           "crawlTimestampExact": false,
           "pairAndTokenVisibleIdentityMatch": true,
@@ -232,13 +235,40 @@
           "issueDetails": "NOT_EXPOSED_OR_INSUFFICIENT",
           "honeypotResult": "INCONCLUSIVE"
         },
-        "dexPublicSummaryStatus": "PUBLIC_SUMMARY_REVIEWED"
+        "dexPublicSummaryStatus": "PUBLIC_SUMMARY_REVIEWED",
+        "researchEvidence": {
+          "checkedAt": "2026-12-17T21:54:02.938Z",
+          "officialIdentity": {
+            "source": "https://docs.genlayer.com/gen-token",
+            "chain": "base",
+            "address": "0xdcdd3a0425770fea7f4d90fd8810e08fde6b2ca9",
+            "pool": "0x4760b87bd7d5babeab498987b94541f00ce8f04d",
+            "bridge": "Base standard bridge",
+            "identityConfirmed": true,
+            "notSecurityApproval": true
+          },
+          "thirdParty": {
+            "source": "https://www.rug.tools/token/0xdcdd3a0425770fea7f4d90fd8810e08fde6b2ca9?chain=base",
+            "reportedLargestHolderPct": 26.8,
+            "reportedSampledHoldersPct": 92.8,
+            "reportedMintCapability": true,
+            "evidenceAgeReported": "18 hours; provider explicitly reports stale/incomplete evidence",
+            "confidence": "LOW",
+            "classification": "INCONCLUSIVE",
+            "holderIdentityAndLpRightsUnverified": true
+          },
+          "crossReference": {
+            "source": "https://dexpaprika.com/base/pool/0x4760b87bd7d5babeab498987b94541f00ce8f04d",
+            "identityMatches": true,
+            "oldQuoteNotUsed": true
+          }
+        }
       },
       "marketActivity": {
-        "buys1h": 1771,
-        "sells1h": 1735,
+        "buys1h": 1497,
+        "sells1h": 1546,
         "organicActivity": "UNVERIFIED",
-        "liquidityChangeVsPreviousPct": 0.9704218849318158
+        "liquidityChangeVsPreviousPct": -0.35613709612989375
       }
     },
     "base:0x3ec2156d4c0a9cbdab4a016633b7bcf6a8d68ea2": {
@@ -256,50 +286,50 @@
       "scoreGap": "POLICY_MARKET_SCORE_WEIGHTS_UNDEFINED",
       "scoreVersion": null,
       "peakPrice": 0.00007961,
-      "drawdownPct": 0,
+      "drawdownPct": 0.08792865217938095,
       "quote": {
         "status": "available",
-        "quotedAt": "2026-12-17T20:57:44.557Z",
+        "quotedAt": "2026-12-17T21:52:14.067Z",
         "source": "dexscreener",
         "pool": "0x5116773e18a9c7bb03ebb961b38678e45e238923",
         "chain": "base",
         "address": "0x3ec2156d4c0a9cbdab4a016633b7bcf6a8d68ea2",
-        "priceUsd": 0.00007961,
-        "liquidityUsd": 749808.07,
-        "marketCap": 7856606,
-        "fdv": 7856606,
-        "volume24h": 63600.72,
-        "volume1h": 666.75,
-        "change1h": 0.42,
-        "change6h": 4.98,
-        "change24h": 13.5,
+        "priceUsd": 0.00007954,
+        "liquidityUsd": 749263.26,
+        "marketCap": 7850324,
+        "fdv": 7850324,
+        "volume24h": 62614.36,
+        "volume1h": 37.82,
+        "change1h": -0.08,
+        "change6h": 1.82,
+        "change24h": 13.53,
         "pairCreatedAt": 1741341537000,
-        "poolAgeDays": 650.4574948726852,
-        "buys1h": 2,
-        "sells1h": 8,
+        "poolAgeDays": 650.4953364236111,
+        "buys1h": 1,
+        "sells1h": 2,
         "buys5m": 0,
         "sells5m": 0
       },
       "lastValidQuote": {
         "status": "available",
-        "quotedAt": "2026-12-17T20:57:44.557Z",
+        "quotedAt": "2026-12-17T21:52:14.067Z",
         "source": "dexscreener",
         "pool": "0x5116773e18a9c7bb03ebb961b38678e45e238923",
         "chain": "base",
         "address": "0x3ec2156d4c0a9cbdab4a016633b7bcf6a8d68ea2",
-        "priceUsd": 0.00007961,
-        "liquidityUsd": 749808.07,
-        "marketCap": 7856606,
-        "fdv": 7856606,
-        "volume24h": 63600.72,
-        "volume1h": 666.75,
-        "change1h": 0.42,
-        "change6h": 4.98,
-        "change24h": 13.5,
+        "priceUsd": 0.00007954,
+        "liquidityUsd": 749263.26,
+        "marketCap": 7850324,
+        "fdv": 7850324,
+        "volume24h": 62614.36,
+        "volume1h": 37.82,
+        "change1h": -0.08,
+        "change6h": 1.82,
+        "change24h": 13.53,
         "pairCreatedAt": 1741341537000,
-        "poolAgeDays": 650.4574948726852,
-        "buys1h": 2,
-        "sells1h": 8,
+        "poolAgeDays": 650.4953364236111,
+        "buys1h": 1,
+        "sells1h": 2,
         "buys5m": 0,
         "sells5m": 0
       },
@@ -311,22 +341,22 @@
         "marketScore": null,
         "at": "2026-12-17T14:31:23.769Z"
       },
-      "lastReviewAt": "2026-12-17T20:58:31.826Z",
+      "lastReviewAt": "2026-12-17T21:54:02.938Z",
       "security": "UNVERIFIED",
       "hourlyMarketPoints": 53,
-      "hourlyScoredAt": "2026-12-17T20:57:44.557Z",
-      "hourlyReviewedAt": "2026-12-17T20:58:31.826Z",
-      "marketAttemptedAt": "2026-12-17T20:58:31.826Z",
+      "hourlyScoredAt": "2026-12-17T21:52:14.067Z",
+      "hourlyReviewedAt": "2026-12-17T21:54:02.938Z",
+      "marketAttemptedAt": "2026-12-17T21:54:02.938Z",
       "evidenceRefs": [
         "https://nexorapons.app/api/radar",
         "https://dexscreener.com/base/0x5116773e18a9c7bb03ebb961b38678e45e238923",
         "https://api.dexscreener.com/latest/dex/pairs/base/0x5116773e18a9c7bb03ebb961b38678e45e238923"
       ],
-      "marketCheckedAt": "2026-12-17T20:57:44.557Z",
+      "marketCheckedAt": "2026-12-17T21:52:14.067Z",
       "marketDataStatus": "VERIFIED_EXACT_POOL",
       "securityReview": {
         "status": "UNVERIFIED",
-        "checkedAt": "2026-12-17T20:58:31.826Z",
+        "checkedAt": "2026-12-17T21:54:02.938Z",
         "honeypotChecksConclusive": 0,
         "concentrationPermissions": "UNVERIFIED",
         "sellSimulation": "UNVERIFIED",
@@ -362,10 +392,10 @@
         "dexPublicSummaryStatus": "NOT_RECHECKED_THIS_ROUND"
       },
       "marketActivity": {
-        "buys1h": 2,
-        "sells1h": 8,
+        "buys1h": 1,
+        "sells1h": 2,
         "organicActivity": "UNVERIFIED",
-        "liquidityChangeVsPreviousPct": 0.4207743194084568
+        "liquidityChangeVsPreviousPct": -0.0726599274931683
       }
     },
     "base:0xb20000000000000000000078ee7ce2fe4908108c": {
@@ -383,52 +413,52 @@
       "scoreGap": "POLICY_MARKET_SCORE_WEIGHTS_UNDEFINED",
       "scoreVersion": null,
       "peakPrice": 137.94,
-      "drawdownPct": 0.007249528780617354,
+      "drawdownPct": 1.0584312019718767,
       "quote": {
         "status": "available",
-        "quotedAt": "2026-12-17T20:57:44.557Z",
+        "quotedAt": "2026-12-17T21:52:14.067Z",
         "source": "dexscreener",
         "pool": "0xf668e21993f0acd7ab00bb1cfbaed0df28a3c8ec",
         "chain": "base",
         "address": "0xb20000000000000000000078ee7ce2fe4908108c",
-        "priceUsd": 137.93,
-        "liquidityUsd": 4589552.45,
-        "marketCap": 15421288,
-        "fdv": 15421288,
-        "volume24h": 26772057.82,
-        "volume1h": 1373081.3,
-        "change1h": -0.1,
-        "change6h": 2.89,
-        "change24h": 11.27,
+        "priceUsd": 136.48,
+        "liquidityUsd": 4413459.63,
+        "marketCap": 15179049,
+        "fdv": 15179049,
+        "volume24h": 28615427.13,
+        "volume1h": 2732016.23,
+        "change1h": -0.69,
+        "change6h": 1.75,
+        "change24h": 10.43,
         "pairCreatedAt": null,
         "poolAgeDays": null,
-        "buys1h": 388,
-        "sells1h": 410,
-        "buys5m": 77,
-        "sells5m": 17
+        "buys1h": 461,
+        "sells1h": 509,
+        "buys5m": 31,
+        "sells5m": 18
       },
       "lastValidQuote": {
         "status": "available",
-        "quotedAt": "2026-12-17T20:57:44.557Z",
+        "quotedAt": "2026-12-17T21:52:14.067Z",
         "source": "dexscreener",
         "pool": "0xf668e21993f0acd7ab00bb1cfbaed0df28a3c8ec",
         "chain": "base",
         "address": "0xb20000000000000000000078ee7ce2fe4908108c",
-        "priceUsd": 137.93,
-        "liquidityUsd": 4589552.45,
-        "marketCap": 15421288,
-        "fdv": 15421288,
-        "volume24h": 26772057.82,
-        "volume1h": 1373081.3,
-        "change1h": -0.1,
-        "change6h": 2.89,
-        "change24h": 11.27,
+        "priceUsd": 136.48,
+        "liquidityUsd": 4413459.63,
+        "marketCap": 15179049,
+        "fdv": 15179049,
+        "volume24h": 28615427.13,
+        "volume1h": 2732016.23,
+        "change1h": -0.69,
+        "change6h": 1.75,
+        "change24h": 10.43,
         "pairCreatedAt": null,
         "poolAgeDays": null,
-        "buys1h": 388,
-        "sells1h": 410,
-        "buys5m": 77,
-        "sells5m": 17
+        "buys1h": 461,
+        "sells1h": 509,
+        "buys5m": 31,
+        "sells5m": 18
       },
       "excluded": false,
       "revokedAt": null,
@@ -438,22 +468,22 @@
         "marketScore": null,
         "at": "2026-12-17T14:31:23.769Z"
       },
-      "lastReviewAt": "2026-12-17T20:58:31.826Z",
+      "lastReviewAt": "2026-12-17T21:54:02.938Z",
       "security": "UNVERIFIED",
       "hourlyMarketPoints": null,
       "hourlyScoredAt": null,
-      "hourlyReviewedAt": "2026-12-17T20:58:31.826Z",
-      "marketAttemptedAt": "2026-12-17T20:58:31.826Z",
+      "hourlyReviewedAt": "2026-12-17T21:54:02.938Z",
+      "marketAttemptedAt": "2026-12-17T21:54:02.938Z",
       "evidenceRefs": [
         "https://nexorapons.app/api/radar",
         "https://dexscreener.com/base/0xf668e21993f0acd7ab00bb1cfbaed0df28a3c8ec",
         "https://api.dexscreener.com/latest/dex/pairs/base/0xf668e21993f0acd7ab00bb1cfbaed0df28a3c8ec"
       ],
-      "marketCheckedAt": "2026-12-17T20:57:44.557Z",
+      "marketCheckedAt": "2026-12-17T21:52:14.067Z",
       "marketDataStatus": "VERIFIED_EXACT_POOL",
       "securityReview": {
         "status": "UNVERIFIED",
-        "checkedAt": "2026-12-17T20:58:31.826Z",
+        "checkedAt": "2026-12-17T21:54:02.938Z",
         "honeypotChecksConclusive": 0,
         "concentrationPermissions": "UNVERIFIED",
         "sellSimulation": "UNVERIFIED",
@@ -474,17 +504,17 @@
         "dexPublicSummaryStatus": "NOT_RECHECKED_THIS_ROUND"
       },
       "marketActivity": {
-        "buys1h": 388,
-        "sells1h": 410,
+        "buys1h": 461,
+        "sells1h": 509,
         "organicActivity": "UNVERIFIED",
-        "liquidityChangeVsPreviousPct": -1.0490622098072389
+        "liquidityChangeVsPreviousPct": -3.8368189909236183
       }
     },
     "base:0x311935cd80b76769bf2ecc9d8ab7635b2139cf82": {
       "pool": "0xc01c2800186207270ba5386532a8173c5b7dd194",
       "symbol": "SOL",
       "decision": "EM_OBSERVACAO",
-      "reason": "PUBLIC_PAIR_FOUND_NO_FRESH_EXACT_API_QUOTE",
+      "reason": "NO_FRESH_EXACT_POOL_QUOTE",
       "gaps": [
         "NO_FRESH_EXACT_POOL_QUOTE",
         "R02_HONEYPOT_THREE_CHECKS_REQUIRED",
@@ -506,12 +536,12 @@
         "marketScore": null,
         "at": null
       },
-      "lastReviewAt": "2026-12-17T20:58:31.826Z",
+      "lastReviewAt": "2026-12-17T21:54:02.938Z",
       "security": "UNVERIFIED",
       "hourlyMarketPoints": null,
       "hourlyScoredAt": null,
-      "hourlyReviewedAt": "2026-12-17T20:58:31.826Z",
-      "marketAttemptedAt": "2026-12-17T20:58:31.826Z",
+      "hourlyReviewedAt": "2026-12-17T21:54:02.938Z",
+      "marketAttemptedAt": "2026-12-17T21:54:02.938Z",
       "evidenceRefs": [
         "https://nexorapons.app/api/radar",
         "https://dexscreener.com/base/0xc01c2800186207270ba5386532a8173c5b7dd194",
@@ -521,7 +551,7 @@
       "marketDataStatus": "NO_EXACT_POOL_QUOTE",
       "securityReview": {
         "status": "UNVERIFIED",
-        "checkedAt": "2026-12-17T20:58:31.826Z",
+        "checkedAt": "2026-12-17T21:54:02.938Z",
         "honeypotChecksConclusive": 0,
         "concentrationPermissions": "UNVERIFIED",
         "sellSimulation": "UNVERIFIED",
@@ -539,7 +569,7 @@
           "issueDetails": "NOT_EXPOSED_OR_INSUFFICIENT",
           "honeypotResult": "INCONCLUSIVE"
         },
-        "dexPublicSummaryStatus": "PUBLIC_SUMMARY_REVIEWED"
+        "dexPublicSummaryStatus": "NOT_RECHECKED_THIS_ROUND"
       },
       "marketActivity": {
         "buys1h": null,
@@ -552,7 +582,7 @@
       "pool": "0xdebaebe5b2729f7d62072b2ea40472d78d2c1626",
       "symbol": "VVV",
       "decision": "EM_OBSERVACAO",
-      "reason": "PUBLIC_PAIR_FOUND_NO_FRESH_EXACT_API_QUOTE",
+      "reason": "NO_FRESH_EXACT_POOL_QUOTE",
       "gaps": [
         "NO_FRESH_EXACT_POOL_QUOTE",
         "R02_HONEYPOT_THREE_CHECKS_REQUIRED",
@@ -574,12 +604,12 @@
         "marketScore": null,
         "at": null
       },
-      "lastReviewAt": "2026-12-17T20:58:31.826Z",
+      "lastReviewAt": "2026-12-17T21:54:02.938Z",
       "security": "UNVERIFIED",
       "hourlyMarketPoints": null,
       "hourlyScoredAt": null,
-      "hourlyReviewedAt": "2026-12-17T20:58:31.826Z",
-      "marketAttemptedAt": "2026-12-17T20:58:31.826Z",
+      "hourlyReviewedAt": "2026-12-17T21:54:02.938Z",
+      "marketAttemptedAt": "2026-12-17T21:54:02.938Z",
       "evidenceRefs": [
         "https://nexorapons.app/api/radar",
         "https://dexscreener.com/base/0xdebaebe5b2729f7d62072b2ea40472d78d2c1626",
@@ -589,7 +619,7 @@
       "marketDataStatus": "NO_EXACT_POOL_QUOTE",
       "securityReview": {
         "status": "UNVERIFIED",
-        "checkedAt": "2026-12-17T20:58:31.826Z",
+        "checkedAt": "2026-12-17T21:54:02.938Z",
         "honeypotChecksConclusive": 0,
         "concentrationPermissions": "UNVERIFIED",
         "sellSimulation": "UNVERIFIED",
@@ -607,7 +637,7 @@
           "issueDetails": "NOT_EXPOSED_OR_INSUFFICIENT",
           "honeypotResult": "INCONCLUSIVE"
         },
-        "dexPublicSummaryStatus": "PUBLIC_SUMMARY_REVIEWED"
+        "dexPublicSummaryStatus": "NOT_RECHECKED_THIS_ROUND"
       },
       "marketActivity": {
         "buys1h": null,
@@ -631,52 +661,52 @@
       "scoreGap": "POLICY_MARKET_SCORE_WEIGHTS_UNDEFINED",
       "scoreVersion": null,
       "peakPrice": 0.01031,
-      "drawdownPct": 0.8729388942773975,
+      "drawdownPct": 1.9398642095053376,
       "quote": {
         "status": "available",
-        "quotedAt": "2026-12-17T20:57:44.557Z",
+        "quotedAt": "2026-12-17T21:52:14.067Z",
         "source": "dexscreener",
         "pool": "0x2df380544b88adb3ad0a94100dcc45fd705aae2d",
         "chain": "base",
         "address": "0x07b3d902783c3c12b077508c3b5c00113d1291d0",
-        "priceUsd": 0.01022,
-        "liquidityUsd": 603943.2,
-        "marketCap": 10229054,
-        "fdv": 102290544,
-        "volume24h": 1519462.27,
-        "volume1h": 63846.7,
-        "change1h": -0.39,
-        "change6h": 0.63,
-        "change24h": -3.47,
+        "priceUsd": 0.01011,
+        "liquidityUsd": 600382.11,
+        "marketCap": 10113324,
+        "fdv": 101133241,
+        "volume24h": 1522961.65,
+        "volume1h": 64024.96,
+        "change1h": -1.37,
+        "change6h": 0.37,
+        "change24h": -3.8,
         "pairCreatedAt": 1790599925000,
-        "poolAgeDays": 80.3372633912037,
-        "buys1h": 572,
+        "poolAgeDays": 80.37510494212962,
+        "buys1h": 559,
         "sells1h": 571,
-        "buys5m": 45,
-        "sells5m": 56
+        "buys5m": 40,
+        "sells5m": 46
       },
       "lastValidQuote": {
         "status": "available",
-        "quotedAt": "2026-12-17T20:57:44.557Z",
+        "quotedAt": "2026-12-17T21:52:14.067Z",
         "source": "dexscreener",
         "pool": "0x2df380544b88adb3ad0a94100dcc45fd705aae2d",
         "chain": "base",
         "address": "0x07b3d902783c3c12b077508c3b5c00113d1291d0",
-        "priceUsd": 0.01022,
-        "liquidityUsd": 603943.2,
-        "marketCap": 10229054,
-        "fdv": 102290544,
-        "volume24h": 1519462.27,
-        "volume1h": 63846.7,
-        "change1h": -0.39,
-        "change6h": 0.63,
-        "change24h": -3.47,
+        "priceUsd": 0.01011,
+        "liquidityUsd": 600382.11,
+        "marketCap": 10113324,
+        "fdv": 101133241,
+        "volume24h": 1522961.65,
+        "volume1h": 64024.96,
+        "change1h": -1.37,
+        "change6h": 0.37,
+        "change24h": -3.8,
         "pairCreatedAt": 1790599925000,
-        "poolAgeDays": 80.3372633912037,
-        "buys1h": 572,
+        "poolAgeDays": 80.37510494212962,
+        "buys1h": 559,
         "sells1h": 571,
-        "buys5m": 45,
-        "sells5m": 56
+        "buys5m": 40,
+        "sells5m": 46
       },
       "excluded": false,
       "revokedAt": null,
@@ -686,22 +716,22 @@
         "marketScore": null,
         "at": "2026-12-17T14:31:23.769Z"
       },
-      "lastReviewAt": "2026-12-17T20:58:31.826Z",
+      "lastReviewAt": "2026-12-17T21:54:02.938Z",
       "security": "UNVERIFIED",
       "hourlyMarketPoints": null,
       "hourlyScoredAt": null,
-      "hourlyReviewedAt": "2026-12-17T20:58:31.826Z",
-      "marketAttemptedAt": "2026-12-17T20:58:31.826Z",
+      "hourlyReviewedAt": "2026-12-17T21:54:02.938Z",
+      "marketAttemptedAt": "2026-12-17T21:54:02.938Z",
       "evidenceRefs": [
         "https://nexorapons.app/api/radar",
         "https://dexscreener.com/base/0x2df380544b88adb3ad0a94100dcc45fd705aae2d",
         "https://api.dexscreener.com/latest/dex/pairs/base/0x2df380544b88adb3ad0a94100dcc45fd705aae2d"
       ],
-      "marketCheckedAt": "2026-12-17T20:57:44.557Z",
+      "marketCheckedAt": "2026-12-17T21:52:14.067Z",
       "marketDataStatus": "VERIFIED_EXACT_POOL",
       "securityReview": {
         "status": "UNVERIFIED",
-        "checkedAt": "2026-12-17T20:58:31.826Z",
+        "checkedAt": "2026-12-17T21:54:02.938Z",
         "honeypotChecksConclusive": 0,
         "concentrationPermissions": "UNVERIFIED",
         "sellSimulation": "UNVERIFIED",
@@ -722,10 +752,10 @@
         "dexPublicSummaryStatus": "NOT_RECHECKED_THIS_ROUND"
       },
       "marketActivity": {
-        "buys1h": 572,
+        "buys1h": 559,
         "sells1h": 571,
         "organicActivity": "UNVERIFIED",
-        "liquidityChangeVsPreviousPct": -0.1587492933583401
+        "liquidityChangeVsPreviousPct": -0.5896398866648278
       }
     },
     "base:0xb2000000000000000000007b9fcbd005511acbd5": {
@@ -743,52 +773,52 @@
       "scoreGap": "POLICY_MARKET_SCORE_WEIGHTS_UNDEFINED",
       "scoreVersion": null,
       "peakPrice": 152.51,
-      "drawdownPct": 0,
+      "drawdownPct": 0.655694708543697,
       "quote": {
         "status": "available",
-        "quotedAt": "2026-12-17T20:57:44.557Z",
+        "quotedAt": "2026-12-17T21:52:14.067Z",
         "source": "dexscreener",
         "pool": "0x880db7dda4407d99508574e680d067d1164b3cfe",
         "chain": "base",
         "address": "0xb2000000000000000000007b9fcbd005511acbd5",
-        "priceUsd": 152.51,
-        "liquidityUsd": 1129353.41,
-        "marketCap": 4953329,
-        "fdv": 4953329,
-        "volume24h": 7417445.55,
-        "volume1h": 234141.75,
-        "change1h": 0.25,
-        "change6h": 1.21,
-        "change24h": 3.32,
+        "priceUsd": 151.51,
+        "liquidityUsd": 1162189.11,
+        "marketCap": 4923375,
+        "fdv": 4923375,
+        "volume24h": 7572307.41,
+        "volume1h": 363548.04,
+        "change1h": -0.5,
+        "change6h": 1.07,
+        "change24h": 2.81,
         "pairCreatedAt": null,
         "poolAgeDays": null,
-        "buys1h": 335,
-        "sells1h": 339,
-        "buys5m": 36,
-        "sells5m": 20
+        "buys1h": 194,
+        "sells1h": 233,
+        "buys5m": 17,
+        "sells5m": 2
       },
       "lastValidQuote": {
         "status": "available",
-        "quotedAt": "2026-12-17T20:57:44.557Z",
+        "quotedAt": "2026-12-17T21:52:14.067Z",
         "source": "dexscreener",
         "pool": "0x880db7dda4407d99508574e680d067d1164b3cfe",
         "chain": "base",
         "address": "0xb2000000000000000000007b9fcbd005511acbd5",
-        "priceUsd": 152.51,
-        "liquidityUsd": 1129353.41,
-        "marketCap": 4953329,
-        "fdv": 4953329,
-        "volume24h": 7417445.55,
-        "volume1h": 234141.75,
-        "change1h": 0.25,
-        "change6h": 1.21,
-        "change24h": 3.32,
+        "priceUsd": 151.51,
+        "liquidityUsd": 1162189.11,
+        "marketCap": 4923375,
+        "fdv": 4923375,
+        "volume24h": 7572307.41,
+        "volume1h": 363548.04,
+        "change1h": -0.5,
+        "change6h": 1.07,
+        "change24h": 2.81,
         "pairCreatedAt": null,
         "poolAgeDays": null,
-        "buys1h": 335,
-        "sells1h": 339,
-        "buys5m": 36,
-        "sells5m": 20
+        "buys1h": 194,
+        "sells1h": 233,
+        "buys5m": 17,
+        "sells5m": 2
       },
       "excluded": false,
       "revokedAt": null,
@@ -798,22 +828,22 @@
         "marketScore": null,
         "at": "2026-12-17T14:31:23.769Z"
       },
-      "lastReviewAt": "2026-12-17T20:58:31.826Z",
+      "lastReviewAt": "2026-12-17T21:54:02.938Z",
       "security": "UNVERIFIED",
       "hourlyMarketPoints": null,
       "hourlyScoredAt": null,
-      "hourlyReviewedAt": "2026-12-17T20:58:31.826Z",
-      "marketAttemptedAt": "2026-12-17T20:58:31.826Z",
+      "hourlyReviewedAt": "2026-12-17T21:54:02.938Z",
+      "marketAttemptedAt": "2026-12-17T21:54:02.938Z",
       "evidenceRefs": [
         "https://nexorapons.app/api/radar",
         "https://dexscreener.com/base/0x880db7dda4407d99508574e680d067d1164b3cfe",
         "https://api.dexscreener.com/latest/dex/pairs/base/0x880db7dda4407d99508574e680d067d1164b3cfe"
       ],
-      "marketCheckedAt": "2026-12-17T20:57:44.557Z",
+      "marketCheckedAt": "2026-12-17T21:52:14.067Z",
       "marketDataStatus": "VERIFIED_EXACT_POOL",
       "securityReview": {
         "status": "UNVERIFIED",
-        "checkedAt": "2026-12-17T20:58:31.826Z",
+        "checkedAt": "2026-12-17T21:54:02.938Z",
         "honeypotChecksConclusive": 0,
         "concentrationPermissions": "UNVERIFIED",
         "sellSimulation": "UNVERIFIED",
@@ -824,17 +854,17 @@
         "dexPublicSummaryStatus": "NOT_RECHECKED_THIS_ROUND"
       },
       "marketActivity": {
-        "buys1h": 335,
-        "sells1h": 339,
+        "buys1h": 194,
+        "sells1h": 233,
         "organicActivity": "UNVERIFIED",
-        "liquidityChangeVsPreviousPct": -0.040158182044403024
+        "liquidityChangeVsPreviousPct": 2.90747782839742
       }
     },
     "base:0x3f5bf3edac59d650d8fdf9657a71f2f904a3a4ee": {
       "pool": "0xc85d5cb72d1aad6f152a8decad228ae4a59ac9b3",
       "symbol": "AERO",
       "decision": "EM_OBSERVACAO",
-      "reason": "PUBLIC_PAIR_FOUND_NO_FRESH_EXACT_API_QUOTE",
+      "reason": "NO_FRESH_EXACT_POOL_QUOTE",
       "gaps": [
         "NO_FRESH_EXACT_POOL_QUOTE",
         "R02_HONEYPOT_THREE_CHECKS_REQUIRED",
@@ -856,12 +886,12 @@
         "marketScore": null,
         "at": null
       },
-      "lastReviewAt": "2026-12-17T20:58:31.826Z",
+      "lastReviewAt": "2026-12-17T21:54:02.938Z",
       "security": "UNVERIFIED",
       "hourlyMarketPoints": null,
       "hourlyScoredAt": null,
-      "hourlyReviewedAt": "2026-12-17T20:58:31.826Z",
-      "marketAttemptedAt": "2026-12-17T20:58:31.826Z",
+      "hourlyReviewedAt": "2026-12-17T21:54:02.938Z",
+      "marketAttemptedAt": "2026-12-17T21:54:02.938Z",
       "evidenceRefs": [
         "https://nexorapons.app/api/radar",
         "https://dexscreener.com/base/0xc85d5cb72d1aad6f152a8decad228ae4a59ac9b3",
@@ -871,7 +901,7 @@
       "marketDataStatus": "NO_EXACT_POOL_QUOTE",
       "securityReview": {
         "status": "UNVERIFIED",
-        "checkedAt": "2026-12-17T20:58:31.826Z",
+        "checkedAt": "2026-12-17T21:54:02.938Z",
         "honeypotChecksConclusive": 0,
         "concentrationPermissions": "UNVERIFIED",
         "sellSimulation": "UNVERIFIED",
@@ -889,7 +919,7 @@
           "issueDetails": "NOT_EXPOSED_OR_INSUFFICIENT",
           "honeypotResult": "INCONCLUSIVE"
         },
-        "dexPublicSummaryStatus": "PUBLIC_SUMMARY_REVIEWED"
+        "dexPublicSummaryStatus": "NOT_RECHECKED_THIS_ROUND"
       },
       "marketActivity": {
         "buys1h": null,
@@ -913,52 +943,52 @@
       "scoreGap": "POLICY_MARKET_SCORE_WEIGHTS_UNDEFINED",
       "scoreVersion": null,
       "peakPrice": 0.0001637,
-      "drawdownPct": 1.3439218081856996,
+      "drawdownPct": 1.2828344532681668,
       "quote": {
         "status": "available",
-        "quotedAt": "2026-12-17T20:57:44.557Z",
+        "quotedAt": "2026-12-17T21:52:14.067Z",
         "source": "dexscreener",
         "pool": "0xaec085e5a5ce8d96a7bdd3eb3a62445d4f6ce703",
         "chain": "base",
         "address": "0x22af33fe49fd1fa80c7149773dde5890d3c76f3b",
-        "priceUsd": 0.0001615,
-        "liquidityUsd": 1042873.65,
-        "marketCap": 15598159,
-        "fdv": 15598159,
-        "volume24h": 14679.36,
-        "volume1h": 1292.26,
-        "change1h": -0.48,
-        "change6h": -0.51,
-        "change24h": 7.86,
+        "priceUsd": 0.0001616,
+        "liquidityUsd": 1043406.03,
+        "marketCap": 15603177,
+        "fdv": 15603177,
+        "volume24h": 14762.56,
+        "volume1h": 190.98,
+        "change1h": -0.27,
+        "change6h": 0.21,
+        "change24h": 7.87,
         "pairCreatedAt": 1733201093000,
-        "poolAgeDays": 744.6755967245371,
-        "buys1h": 3,
-        "sells1h": 24,
-        "buys5m": 0,
-        "sells5m": 1
+        "poolAgeDays": 744.713438275463,
+        "buys1h": 7,
+        "sells1h": 15,
+        "buys5m": 1,
+        "sells5m": 0
       },
       "lastValidQuote": {
         "status": "available",
-        "quotedAt": "2026-12-17T20:57:44.557Z",
+        "quotedAt": "2026-12-17T21:52:14.067Z",
         "source": "dexscreener",
         "pool": "0xaec085e5a5ce8d96a7bdd3eb3a62445d4f6ce703",
         "chain": "base",
         "address": "0x22af33fe49fd1fa80c7149773dde5890d3c76f3b",
-        "priceUsd": 0.0001615,
-        "liquidityUsd": 1042873.65,
-        "marketCap": 15598159,
-        "fdv": 15598159,
-        "volume24h": 14679.36,
-        "volume1h": 1292.26,
-        "change1h": -0.48,
-        "change6h": -0.51,
-        "change24h": 7.86,
+        "priceUsd": 0.0001616,
+        "liquidityUsd": 1043406.03,
+        "marketCap": 15603177,
+        "fdv": 15603177,
+        "volume24h": 14762.56,
+        "volume1h": 190.98,
+        "change1h": -0.27,
+        "change6h": 0.21,
+        "change24h": 7.87,
         "pairCreatedAt": 1733201093000,
-        "poolAgeDays": 744.6755967245371,
-        "buys1h": 3,
-        "sells1h": 24,
-        "buys5m": 0,
-        "sells5m": 1
+        "poolAgeDays": 744.713438275463,
+        "buys1h": 7,
+        "sells1h": 15,
+        "buys5m": 1,
+        "sells5m": 0
       },
       "excluded": false,
       "revokedAt": null,
@@ -968,22 +998,22 @@
         "marketScore": null,
         "at": "2026-12-17T14:31:23.769Z"
       },
-      "lastReviewAt": "2026-12-17T20:58:31.826Z",
+      "lastReviewAt": "2026-12-17T21:54:02.938Z",
       "security": "UNVERIFIED",
       "hourlyMarketPoints": 52,
-      "hourlyScoredAt": "2026-12-17T20:57:44.557Z",
-      "hourlyReviewedAt": "2026-12-17T20:58:31.826Z",
-      "marketAttemptedAt": "2026-12-17T20:58:31.826Z",
+      "hourlyScoredAt": "2026-12-17T21:52:14.067Z",
+      "hourlyReviewedAt": "2026-12-17T21:54:02.938Z",
+      "marketAttemptedAt": "2026-12-17T21:54:02.938Z",
       "evidenceRefs": [
         "https://nexorapons.app/api/radar",
         "https://dexscreener.com/base/0xaec085e5a5ce8d96a7bdd3eb3a62445d4f6ce703",
         "https://api.dexscreener.com/latest/dex/pairs/base/0xaec085e5a5ce8d96a7bdd3eb3a62445d4f6ce703"
       ],
-      "marketCheckedAt": "2026-12-17T20:57:44.557Z",
+      "marketCheckedAt": "2026-12-17T21:52:14.067Z",
       "marketDataStatus": "VERIFIED_EXACT_POOL",
       "securityReview": {
         "status": "UNVERIFIED",
-        "checkedAt": "2026-12-17T20:58:31.826Z",
+        "checkedAt": "2026-12-17T21:54:02.938Z",
         "honeypotChecksConclusive": 0,
         "concentrationPermissions": "UNVERIFIED",
         "sellSimulation": "UNVERIFIED",
@@ -1001,13 +1031,13 @@
           "issueDetails": "NOT_EXPOSED_OR_INSUFFICIENT",
           "honeypotResult": "INCONCLUSIVE"
         },
-        "dexPublicSummaryStatus": "PUBLIC_SUMMARY_REVIEWED"
+        "dexPublicSummaryStatus": "NOT_RECHECKED_THIS_ROUND"
       },
       "marketActivity": {
-        "buys1h": 3,
-        "sells1h": 24,
+        "buys1h": 7,
+        "sells1h": 15,
         "organicActivity": "UNVERIFIED",
-        "liquidityChangeVsPreviousPct": -0.2922441334332837
+        "liquidityChangeVsPreviousPct": 0.05104932893835734
       }
     },
     "base:0xc0634090f2fe6c6d75e61be2b949464abb498973": {
@@ -1024,51 +1054,51 @@
       "marketScore": null,
       "scoreGap": "POLICY_MARKET_SCORE_WEIGHTS_UNDEFINED",
       "scoreVersion": null,
-      "peakPrice": 0.03548,
-      "drawdownPct": 0.28184892897406,
+      "peakPrice": 0.03555,
+      "drawdownPct": 0,
       "quote": {
         "status": "available",
-        "quotedAt": "2026-12-17T20:57:44.557Z",
+        "quotedAt": "2026-12-17T21:52:14.067Z",
         "source": "dexscreener",
         "pool": "0xd9edc75a3a797ec92ca370f19051babebfb2edee",
         "chain": "base",
         "address": "0xc0634090f2fe6c6d75e61be2b949464abb498973",
-        "priceUsd": 0.03538,
-        "liquidityUsd": 2220191.94,
-        "marketCap": 23042772,
-        "fdv": 35384622,
-        "volume24h": 97760.36,
-        "volume1h": 2011.26,
-        "change1h": -0.32,
-        "change6h": 0.49,
-        "change24h": 7.75,
+        "priceUsd": 0.03555,
+        "liquidityUsd": 2228495.33,
+        "marketCap": 23152480,
+        "fdv": 35553090,
+        "volume24h": 122366.48,
+        "volume1h": 29852.02,
+        "change1h": 0.48,
+        "change6h": 2.44,
+        "change24h": 8.35,
         "pairCreatedAt": 1741199553000,
-        "poolAgeDays": 652.1008282060185,
-        "buys1h": 3,
-        "sells1h": 12,
+        "poolAgeDays": 652.1386697569444,
+        "buys1h": 250,
+        "sells1h": 287,
         "buys5m": 0,
         "sells5m": 0
       },
       "lastValidQuote": {
         "status": "available",
-        "quotedAt": "2026-12-17T20:57:44.557Z",
+        "quotedAt": "2026-12-17T21:52:14.067Z",
         "source": "dexscreener",
         "pool": "0xd9edc75a3a797ec92ca370f19051babebfb2edee",
         "chain": "base",
         "address": "0xc0634090f2fe6c6d75e61be2b949464abb498973",
-        "priceUsd": 0.03538,
-        "liquidityUsd": 2220191.94,
-        "marketCap": 23042772,
-        "fdv": 35384622,
-        "volume24h": 97760.36,
-        "volume1h": 2011.26,
-        "change1h": -0.32,
-        "change6h": 0.49,
-        "change24h": 7.75,
+        "priceUsd": 0.03555,
+        "liquidityUsd": 2228495.33,
+        "marketCap": 23152480,
+        "fdv": 35553090,
+        "volume24h": 122366.48,
+        "volume1h": 29852.02,
+        "change1h": 0.48,
+        "change6h": 2.44,
+        "change24h": 8.35,
         "pairCreatedAt": 1741199553000,
-        "poolAgeDays": 652.1008282060185,
-        "buys1h": 3,
-        "sells1h": 12,
+        "poolAgeDays": 652.1386697569444,
+        "buys1h": 250,
+        "sells1h": 287,
         "buys5m": 0,
         "sells5m": 0
       },
@@ -1080,22 +1110,22 @@
         "marketScore": null,
         "at": "2026-12-17T14:31:23.769Z"
       },
-      "lastReviewAt": "2026-12-17T20:58:31.826Z",
+      "lastReviewAt": "2026-12-17T21:54:02.938Z",
       "security": "UNVERIFIED",
       "hourlyMarketPoints": 52,
-      "hourlyScoredAt": "2026-12-17T20:57:44.557Z",
-      "hourlyReviewedAt": "2026-12-17T20:58:31.826Z",
-      "marketAttemptedAt": "2026-12-17T20:58:31.826Z",
+      "hourlyScoredAt": "2026-12-17T21:52:14.067Z",
+      "hourlyReviewedAt": "2026-12-17T21:54:02.938Z",
+      "marketAttemptedAt": "2026-12-17T21:54:02.938Z",
       "evidenceRefs": [
         "https://nexorapons.app/api/radar",
         "https://dexscreener.com/base/0xd9edc75a3a797ec92ca370f19051babebfb2edee",
         "https://api.dexscreener.com/latest/dex/pairs/base/0xd9edc75a3a797ec92ca370f19051babebfb2edee"
       ],
-      "marketCheckedAt": "2026-12-17T20:57:44.557Z",
+      "marketCheckedAt": "2026-12-17T21:52:14.067Z",
       "marketDataStatus": "VERIFIED_EXACT_POOL",
       "securityReview": {
         "status": "UNVERIFIED",
-        "checkedAt": "2026-12-17T20:58:31.826Z",
+        "checkedAt": "2026-12-17T21:54:02.938Z",
         "honeypotChecksConclusive": 0,
         "concentrationPermissions": "UNVERIFIED",
         "sellSimulation": "UNVERIFIED",
@@ -1116,10 +1146,10 @@
         "dexPublicSummaryStatus": "NOT_RECHECKED_THIS_ROUND"
       },
       "marketActivity": {
-        "buys1h": 3,
-        "sells1h": 12,
+        "buys1h": 250,
+        "sells1h": 287,
         "organicActivity": "UNVERIFIED",
-        "liquidityChangeVsPreviousPct": 0.18958789037151202
+        "liquidityChangeVsPreviousPct": 0.3739942412366526
       }
     },
     "base:0x3e12b9d6a4d12cd9b4a6d613872d0eb32f68b380": {
@@ -1137,51 +1167,51 @@
       "scoreGap": "POLICY_MARKET_SCORE_WEIGHTS_UNDEFINED",
       "scoreVersion": null,
       "peakPrice": 0.08297,
-      "drawdownPct": 1.4342533445823702,
+      "drawdownPct": 1.2173074605278944,
       "quote": {
         "status": "available",
-        "quotedAt": "2026-12-17T20:57:44.557Z",
+        "quotedAt": "2026-12-17T21:52:14.067Z",
         "source": "dexscreener",
         "pool": "0xafe30319a948f322585fafc1cab1671a47eb3786",
         "chain": "base",
         "address": "0x3e12b9d6a4d12cd9b4a6d613872d0eb32f68b380",
-        "priceUsd": 0.08178,
-        "liquidityUsd": 171725.32,
-        "marketCap": 1752746,
-        "fdv": 1752746,
-        "volume24h": 18572.01,
-        "volume1h": 451.01,
-        "change1h": -0.04,
-        "change6h": 0.88,
-        "change24h": 6.4,
+        "priceUsd": 0.08196,
+        "liquidityUsd": 171912.17,
+        "marketCap": 1756486,
+        "fdv": 1756486,
+        "volume24h": 19180.35,
+        "volume1h": 1059.01,
+        "change1h": 0.18,
+        "change6h": -2.19,
+        "change24h": 7.13,
         "pairCreatedAt": 1746673785000,
-        "poolAgeDays": 588.7416615393519,
-        "buys1h": 6,
-        "sells1h": 8,
-        "buys5m": 2,
+        "poolAgeDays": 588.7795030902778,
+        "buys1h": 10,
+        "sells1h": 11,
+        "buys5m": 0,
         "sells5m": 1
       },
       "lastValidQuote": {
         "status": "available",
-        "quotedAt": "2026-12-17T20:57:44.557Z",
+        "quotedAt": "2026-12-17T21:52:14.067Z",
         "source": "dexscreener",
         "pool": "0xafe30319a948f322585fafc1cab1671a47eb3786",
         "chain": "base",
         "address": "0x3e12b9d6a4d12cd9b4a6d613872d0eb32f68b380",
-        "priceUsd": 0.08178,
-        "liquidityUsd": 171725.32,
-        "marketCap": 1752746,
-        "fdv": 1752746,
-        "volume24h": 18572.01,
-        "volume1h": 451.01,
-        "change1h": -0.04,
-        "change6h": 0.88,
-        "change24h": 6.4,
+        "priceUsd": 0.08196,
+        "liquidityUsd": 171912.17,
+        "marketCap": 1756486,
+        "fdv": 1756486,
+        "volume24h": 19180.35,
+        "volume1h": 1059.01,
+        "change1h": 0.18,
+        "change6h": -2.19,
+        "change24h": 7.13,
         "pairCreatedAt": 1746673785000,
-        "poolAgeDays": 588.7416615393519,
-        "buys1h": 6,
-        "sells1h": 8,
-        "buys5m": 2,
+        "poolAgeDays": 588.7795030902778,
+        "buys1h": 10,
+        "sells1h": 11,
+        "buys5m": 0,
         "sells5m": 1
       },
       "excluded": false,
@@ -1192,22 +1222,22 @@
         "marketScore": null,
         "at": "2026-12-17T14:31:23.769Z"
       },
-      "lastReviewAt": "2026-12-17T20:58:31.826Z",
+      "lastReviewAt": "2026-12-17T21:54:02.938Z",
       "security": "UNVERIFIED",
-      "hourlyMarketPoints": 50,
-      "hourlyScoredAt": "2026-12-17T20:57:44.557Z",
-      "hourlyReviewedAt": "2026-12-17T20:58:31.826Z",
-      "marketAttemptedAt": "2026-12-17T20:58:31.826Z",
+      "hourlyMarketPoints": 51,
+      "hourlyScoredAt": "2026-12-17T21:52:14.067Z",
+      "hourlyReviewedAt": "2026-12-17T21:54:02.938Z",
+      "marketAttemptedAt": "2026-12-17T21:54:02.938Z",
       "evidenceRefs": [
         "https://nexorapons.app/api/radar",
         "https://dexscreener.com/base/0xafe30319a948f322585fafc1cab1671a47eb3786",
         "https://api.dexscreener.com/latest/dex/pairs/base/0xafe30319a948f322585fafc1cab1671a47eb3786"
       ],
-      "marketCheckedAt": "2026-12-17T20:57:44.557Z",
+      "marketCheckedAt": "2026-12-17T21:52:14.067Z",
       "marketDataStatus": "VERIFIED_EXACT_POOL",
       "securityReview": {
         "status": "UNVERIFIED",
-        "checkedAt": "2026-12-17T20:58:31.826Z",
+        "checkedAt": "2026-12-17T21:54:02.938Z",
         "honeypotChecksConclusive": 0,
         "concentrationPermissions": "UNVERIFIED",
         "sellSimulation": "UNVERIFIED",
@@ -1225,20 +1255,20 @@
           "issueDetails": "NOT_EXPOSED_OR_INSUFFICIENT",
           "honeypotResult": "INCONCLUSIVE"
         },
-        "dexPublicSummaryStatus": "PUBLIC_SUMMARY_REVIEWED"
+        "dexPublicSummaryStatus": "NOT_RECHECKED_THIS_ROUND"
       },
       "marketActivity": {
-        "buys1h": 6,
-        "sells1h": 8,
+        "buys1h": 10,
+        "sells1h": 11,
         "organicActivity": "UNVERIFIED",
-        "liquidityChangeVsPreviousPct": -0.01907915953186512
+        "liquidityChangeVsPreviousPct": 0.10880748395170059
       }
     },
     "base:0x9b5e262cf9bb04869ab40b19af91d2dc85761722": {
       "pool": "0x85f1aa3a70fedd1c52705c15baed143e675cd626",
       "symbol": "NOCK",
       "decision": "EM_OBSERVACAO",
-      "reason": "PUBLIC_SECURITY_ALERTS_REQUIRE_VERIFICATION",
+      "reason": "HISTORICAL_HONEYPOT_ALERT_UNVERIFIED",
       "gaps": [
         "POLICY_MARKET_SCORE_WEIGHTS_UNDEFINED",
         "LIQUIDITY_TO_VALUATION_LOW",
@@ -1250,52 +1280,52 @@
       "scoreGap": "POLICY_MARKET_SCORE_WEIGHTS_UNDEFINED",
       "scoreVersion": null,
       "peakPrice": 0.01162,
-      "drawdownPct": 3.0981067125645523,
+      "drawdownPct": 4.819277108433728,
       "quote": {
         "status": "available",
-        "quotedAt": "2026-12-17T20:57:44.557Z",
+        "quotedAt": "2026-12-17T21:52:14.067Z",
         "source": "dexscreener",
         "pool": "0x85f1aa3a70fedd1c52705c15baed143e675cd626",
         "chain": "base",
         "address": "0x9b5e262cf9bb04869ab40b19af91d2dc85761722",
-        "priceUsd": 0.01126,
-        "liquidityUsd": 626721.37,
-        "marketCap": 27193297,
-        "fdv": 18001211,
-        "volume24h": 125482.5,
-        "volume1h": 9474.72,
-        "change1h": -3.02,
-        "change6h": 2.18,
-        "change24h": 6.57,
+        "priceUsd": 0.01106,
+        "liquidityUsd": 621124.75,
+        "marketCap": 26720879,
+        "fdv": 17681145,
+        "volume24h": 128639.48,
+        "volume1h": 7490.59,
+        "change1h": -1.06,
+        "change6h": -0.45,
+        "change24h": 3.81,
         "pairCreatedAt": 1766440359000,
-        "poolAgeDays": 359.9618698726852,
-        "buys1h": 15,
-        "sells1h": 172,
-        "buys5m": 2,
-        "sells5m": 14
+        "poolAgeDays": 359.99971142361113,
+        "buys1h": 16,
+        "sells1h": 169,
+        "buys5m": 1,
+        "sells5m": 12
       },
       "lastValidQuote": {
         "status": "available",
-        "quotedAt": "2026-12-17T20:57:44.557Z",
+        "quotedAt": "2026-12-17T21:52:14.067Z",
         "source": "dexscreener",
         "pool": "0x85f1aa3a70fedd1c52705c15baed143e675cd626",
         "chain": "base",
         "address": "0x9b5e262cf9bb04869ab40b19af91d2dc85761722",
-        "priceUsd": 0.01126,
-        "liquidityUsd": 626721.37,
-        "marketCap": 27193297,
-        "fdv": 18001211,
-        "volume24h": 125482.5,
-        "volume1h": 9474.72,
-        "change1h": -3.02,
-        "change6h": 2.18,
-        "change24h": 6.57,
+        "priceUsd": 0.01106,
+        "liquidityUsd": 621124.75,
+        "marketCap": 26720879,
+        "fdv": 17681145,
+        "volume24h": 128639.48,
+        "volume1h": 7490.59,
+        "change1h": -1.06,
+        "change6h": -0.45,
+        "change24h": 3.81,
         "pairCreatedAt": 1766440359000,
-        "poolAgeDays": 359.9618698726852,
-        "buys1h": 15,
-        "sells1h": 172,
-        "buys5m": 2,
-        "sells5m": 14
+        "poolAgeDays": 359.99971142361113,
+        "buys1h": 16,
+        "sells1h": 169,
+        "buys5m": 1,
+        "sells5m": 12
       },
       "excluded": false,
       "revokedAt": null,
@@ -1305,22 +1335,25 @@
         "marketScore": null,
         "at": "2026-12-17T14:31:23.769Z"
       },
-      "lastReviewAt": "2026-12-17T20:58:31.826Z",
+      "lastReviewAt": "2026-12-17T21:54:02.938Z",
       "security": "UNVERIFIED",
-      "hourlyMarketPoints": 51,
-      "hourlyScoredAt": "2026-12-17T20:57:44.557Z",
-      "hourlyReviewedAt": "2026-12-17T20:58:31.826Z",
-      "marketAttemptedAt": "2026-12-17T20:58:31.826Z",
+      "hourlyMarketPoints": 50,
+      "hourlyScoredAt": "2026-12-17T21:52:14.067Z",
+      "hourlyReviewedAt": "2026-12-17T21:54:02.938Z",
+      "marketAttemptedAt": "2026-12-17T21:54:02.938Z",
       "evidenceRefs": [
         "https://nexorapons.app/api/radar",
         "https://dexscreener.com/base/0x85f1aa3a70fedd1c52705c15baed143e675cd626",
-        "https://api.dexscreener.com/latest/dex/pairs/base/0x85f1aa3a70fedd1c52705c15baed143e675cd626"
+        "https://api.dexscreener.com/latest/dex/pairs/base/0x85f1aa3a70fedd1c52705c15baed143e675cd626",
+        "https://www.rug.tools/token/0x9b5e262cf9bb04869ab40b19af91d2dc85761722?chain=base",
+        "https://skynet.certik.com/projects/nockchain",
+        "https://www.nockchain.org/writings/base"
       ],
-      "marketCheckedAt": "2026-12-17T20:57:44.557Z",
+      "marketCheckedAt": "2026-12-17T21:52:14.067Z",
       "marketDataStatus": "VERIFIED_EXACT_POOL",
       "securityReview": {
         "status": "UNVERIFIED",
-        "checkedAt": "2026-12-17T20:58:31.826Z",
+        "checkedAt": "2026-12-17T21:54:02.938Z",
         "honeypotChecksConclusive": 0,
         "concentrationPermissions": "UNVERIFIED",
         "sellSimulation": "UNVERIFIED",
@@ -1328,7 +1361,7 @@
         "washCabals": "UNVERIFIED",
         "independentNetBuyers": "UNVERIFIED",
         "dexPublicSummary": {
-          "checkedAt": "2026-12-17T20:58:31.826Z",
+          "checkedAt": "2026-12-17T21:54:02.938Z",
           "source": "https://dexscreener.com/base/0x85f1aa3a70fedd1c52705c15baed143e675cd626",
           "crawlTimestampExact": false,
           "pairAndTokenVisibleIdentityMatch": true,
@@ -1338,13 +1371,42 @@
           "issueDetails": "NOT_EXPOSED_OR_INSUFFICIENT",
           "honeypotResult": "INCONCLUSIVE"
         },
-        "dexPublicSummaryStatus": "PUBLIC_SUMMARY_REVIEWED"
+        "dexPublicSummaryStatus": "PUBLIC_SUMMARY_REVIEWED",
+        "researchEvidence": {
+          "checkedAt": "2026-12-17T21:54:02.938Z",
+          "thirdPartyHoneypotAlert": {
+            "source": "https://www.rug.tools/token/0x9b5e262cf9bb04869ab40b19af91d2dc85761722?chain=base",
+            "reportedHoneypot": true,
+            "reportedSellTaxPct": 100,
+            "reportedMintable": true,
+            "reportedReclaimOwnership": true,
+            "publisherConfidence": "MEDIUM",
+            "sourceCrawlAge": "approximately one month",
+            "simulationTimestampPoolAndRouteUnverified": true,
+            "classification": "HISTORICAL_ALERT_UNVERIFIED"
+          },
+          "independentPublicContext": {
+            "source": "https://skynet.certik.com/projects/nockchain",
+            "address": "0x9b5e262cf9bb04869ab40b19af91d2dc85761722",
+            "chain": "base",
+            "majorHoldingRatioReportedPct": 30.01,
+            "concentrationReported": "MODERATE",
+            "ownerAndCreatorReported": true,
+            "contractControlAndHoneypotOutcomeNotConclusive": true
+          },
+          "projectContext": {
+            "source": "https://www.nockchain.org/writings/base",
+            "baseMarketLaunch": "2025-12-22",
+            "notSecurityApproval": true
+          },
+          "currentMarketTradesNotSecurityProof": true
+        }
       },
       "marketActivity": {
-        "buys1h": 15,
-        "sells1h": 172,
+        "buys1h": 16,
+        "sells1h": 169,
         "organicActivity": "UNVERIFIED",
-        "liquidityChangeVsPreviousPct": -1.5583858400202821
+        "liquidityChangeVsPreviousPct": -0.8929997073500173
       }
     },
     "base:0x9d0e8f5b25384c7310cb8c6ae32c8fbeb645d083": {
@@ -1363,52 +1425,52 @@
       "scoreGap": "POLICY_MARKET_SCORE_WEIGHTS_UNDEFINED",
       "scoreVersion": null,
       "peakPrice": 0.33678860984685,
-      "drawdownPct": 1.154614417814881,
+      "drawdownPct": 1.540613220028264,
       "quote": {
         "status": "available",
-        "quotedAt": "2026-12-17T20:57:44.557Z",
+        "quotedAt": "2026-12-17T21:52:14.067Z",
         "source": "dexscreener",
         "pool": "0xa75f386c129f0478d61d1692ee7cc71beb468d92",
         "chain": "base",
         "address": "0x9d0e8f5b25384c7310cb8c6ae32c8fbeb645d083",
-        "priceUsd": 0.3329,
-        "liquidityUsd": 1382571.64,
-        "marketCap": 354051747,
-        "fdv": 65972223,
-        "volume24h": 1404113.6,
-        "volume1h": 32485.21,
-        "change1h": -0.43,
-        "change6h": -1.5,
-        "change24h": 9.07,
+        "priceUsd": 0.3316,
+        "liquidityUsd": 1379686.45,
+        "marketCap": 352601278,
+        "fdv": 65722102,
+        "volume24h": 1412585.67,
+        "volume1h": 30315.97,
+        "change1h": -0.52,
+        "change6h": -0.63,
+        "change24h": 8.25,
         "pairCreatedAt": null,
         "poolAgeDays": null,
-        "buys1h": 109,
-        "sells1h": 103,
-        "buys5m": 28,
-        "sells5m": 22
+        "buys1h": 125,
+        "sells1h": 114,
+        "buys5m": 7,
+        "sells5m": 7
       },
       "lastValidQuote": {
         "status": "available",
-        "quotedAt": "2026-12-17T20:57:44.557Z",
+        "quotedAt": "2026-12-17T21:52:14.067Z",
         "source": "dexscreener",
         "pool": "0xa75f386c129f0478d61d1692ee7cc71beb468d92",
         "chain": "base",
         "address": "0x9d0e8f5b25384c7310cb8c6ae32c8fbeb645d083",
-        "priceUsd": 0.3329,
-        "liquidityUsd": 1382571.64,
-        "marketCap": 354051747,
-        "fdv": 65972223,
-        "volume24h": 1404113.6,
-        "volume1h": 32485.21,
-        "change1h": -0.43,
-        "change6h": -1.5,
-        "change24h": 9.07,
+        "priceUsd": 0.3316,
+        "liquidityUsd": 1379686.45,
+        "marketCap": 352601278,
+        "fdv": 65722102,
+        "volume24h": 1412585.67,
+        "volume1h": 30315.97,
+        "change1h": -0.52,
+        "change6h": -0.63,
+        "change24h": 8.25,
         "pairCreatedAt": null,
         "poolAgeDays": null,
-        "buys1h": 109,
-        "sells1h": 103,
-        "buys5m": 28,
-        "sells5m": 22
+        "buys1h": 125,
+        "sells1h": 114,
+        "buys5m": 7,
+        "sells5m": 7
       },
       "excluded": false,
       "revokedAt": null,
@@ -1418,22 +1480,22 @@
         "marketScore": null,
         "at": "2026-12-17T14:31:23.769Z"
       },
-      "lastReviewAt": "2026-12-17T20:58:31.826Z",
+      "lastReviewAt": "2026-12-17T21:54:02.938Z",
       "security": "UNVERIFIED",
       "hourlyMarketPoints": null,
       "hourlyScoredAt": null,
-      "hourlyReviewedAt": "2026-12-17T20:58:31.826Z",
-      "marketAttemptedAt": "2026-12-17T20:58:31.826Z",
+      "hourlyReviewedAt": "2026-12-17T21:54:02.938Z",
+      "marketAttemptedAt": "2026-12-17T21:54:02.938Z",
       "evidenceRefs": [
         "https://nexorapons.app/api/radar",
         "https://dexscreener.com/base/0xa75f386c129f0478d61d1692ee7cc71beb468d92",
         "https://api.dexscreener.com/latest/dex/pairs/base/0xa75f386c129f0478d61d1692ee7cc71beb468d92"
       ],
-      "marketCheckedAt": "2026-12-17T20:57:44.557Z",
+      "marketCheckedAt": "2026-12-17T21:52:14.067Z",
       "marketDataStatus": "VERIFIED_EXACT_POOL",
       "securityReview": {
         "status": "UNVERIFIED",
-        "checkedAt": "2026-12-17T20:58:31.826Z",
+        "checkedAt": "2026-12-17T21:54:02.938Z",
         "honeypotChecksConclusive": 0,
         "concentrationPermissions": "UNVERIFIED",
         "sellSimulation": "UNVERIFIED",
@@ -1451,13 +1513,13 @@
           "issueDetails": "NOT_EXPOSED_OR_INSUFFICIENT",
           "honeypotResult": "INCONCLUSIVE"
         },
-        "dexPublicSummaryStatus": "PUBLIC_SUMMARY_REVIEWED"
+        "dexPublicSummaryStatus": "NOT_RECHECKED_THIS_ROUND"
       },
       "marketActivity": {
-        "buys1h": 109,
-        "sells1h": 103,
+        "buys1h": 125,
+        "sells1h": 114,
         "organicActivity": "UNVERIFIED",
-        "liquidityChangeVsPreviousPct": -0.19436077908757676
+        "liquidityChangeVsPreviousPct": -0.20868285711400647
       }
     },
     "robinhood:0x4065bc57cc92e47380433e0e5055b94e578b8cbd": {
@@ -1486,12 +1548,12 @@
         "marketScore": null,
         "at": null
       },
-      "lastReviewAt": "2026-12-17T20:58:31.826Z",
+      "lastReviewAt": "2026-12-17T21:54:02.938Z",
       "security": "UNVERIFIED",
       "hourlyMarketPoints": null,
       "hourlyScoredAt": null,
-      "hourlyReviewedAt": "2026-12-17T20:58:31.826Z",
-      "marketAttemptedAt": "2026-12-17T20:58:31.826Z",
+      "hourlyReviewedAt": "2026-12-17T21:54:02.938Z",
+      "marketAttemptedAt": "2026-12-17T21:54:02.938Z",
       "evidenceRefs": [
         "https://nexorapons.app/api/radar",
         "https://dexscreener.com/robinhood/0x826d473341b675b7d21bdcd0147c42d171cc9c9a",
@@ -1501,7 +1563,7 @@
       "marketDataStatus": "NO_EXACT_POOL_QUOTE",
       "securityReview": {
         "status": "UNVERIFIED",
-        "checkedAt": "2026-12-17T20:58:31.826Z",
+        "checkedAt": "2026-12-17T21:54:02.938Z",
         "honeypotChecksConclusive": 0,
         "concentrationPermissions": "UNVERIFIED",
         "sellSimulation": "UNVERIFIED",
@@ -1509,7 +1571,7 @@
         "washCabals": "UNVERIFIED",
         "independentNetBuyers": "UNVERIFIED",
         "dexPublicSummary": null,
-        "dexPublicSummaryStatus": "PUBLIC_PAGE_UNAVAILABLE_OR_IDENTITY_UNCONFIRMED"
+        "dexPublicSummaryStatus": "NOT_RECHECKED_THIS_ROUND"
       },
       "marketActivity": {
         "buys1h": null,
@@ -1544,12 +1606,12 @@
         "marketScore": null,
         "at": null
       },
-      "lastReviewAt": "2026-12-17T20:58:31.826Z",
+      "lastReviewAt": "2026-12-17T21:54:02.938Z",
       "security": "UNVERIFIED",
       "hourlyMarketPoints": null,
       "hourlyScoredAt": null,
-      "hourlyReviewedAt": "2026-12-17T20:58:31.826Z",
-      "marketAttemptedAt": "2026-12-17T20:58:31.826Z",
+      "hourlyReviewedAt": "2026-12-17T21:54:02.938Z",
+      "marketAttemptedAt": "2026-12-17T21:54:02.938Z",
       "evidenceRefs": [
         "https://nexorapons.app/api/radar",
         "https://dexscreener.com/robinhood/0xc00baefba6893f64c2f3114e8a34d6a87ad62932",
@@ -1559,7 +1621,7 @@
       "marketDataStatus": "NO_EXACT_POOL_QUOTE",
       "securityReview": {
         "status": "UNVERIFIED",
-        "checkedAt": "2026-12-17T20:58:31.826Z",
+        "checkedAt": "2026-12-17T21:54:02.938Z",
         "honeypotChecksConclusive": 0,
         "concentrationPermissions": "UNVERIFIED",
         "sellSimulation": "UNVERIFIED",
@@ -1567,7 +1629,7 @@
         "washCabals": "UNVERIFIED",
         "independentNetBuyers": "UNVERIFIED",
         "dexPublicSummary": null,
-        "dexPublicSummaryStatus": "PUBLIC_PAGE_UNAVAILABLE_OR_IDENTITY_UNCONFIRMED"
+        "dexPublicSummaryStatus": "NOT_RECHECKED_THIS_ROUND"
       },
       "marketActivity": {
         "buys1h": null,
@@ -1602,12 +1664,12 @@
         "marketScore": null,
         "at": null
       },
-      "lastReviewAt": "2026-12-17T20:58:31.826Z",
+      "lastReviewAt": "2026-12-17T21:54:02.938Z",
       "security": "UNVERIFIED",
       "hourlyMarketPoints": null,
       "hourlyScoredAt": null,
-      "hourlyReviewedAt": "2026-12-17T20:58:31.826Z",
-      "marketAttemptedAt": "2026-12-17T20:58:31.826Z",
+      "hourlyReviewedAt": "2026-12-17T21:54:02.938Z",
+      "marketAttemptedAt": "2026-12-17T21:54:02.938Z",
       "evidenceRefs": [
         "https://nexorapons.app/api/radar",
         "https://dexscreener.com/robinhood/0xee430b7595708f7fa167a5f8efdb981db760d338",
@@ -1617,7 +1679,7 @@
       "marketDataStatus": "NO_EXACT_POOL_QUOTE",
       "securityReview": {
         "status": "UNVERIFIED",
-        "checkedAt": "2026-12-17T20:58:31.826Z",
+        "checkedAt": "2026-12-17T21:54:02.938Z",
         "honeypotChecksConclusive": 0,
         "concentrationPermissions": "UNVERIFIED",
         "sellSimulation": "UNVERIFIED",
@@ -1625,7 +1687,7 @@
         "washCabals": "UNVERIFIED",
         "independentNetBuyers": "UNVERIFIED",
         "dexPublicSummary": null,
-        "dexPublicSummaryStatus": "PUBLIC_PAGE_UNAVAILABLE_OR_IDENTITY_UNCONFIRMED"
+        "dexPublicSummaryStatus": "NOT_RECHECKED_THIS_ROUND"
       },
       "marketActivity": {
         "buys1h": null,
@@ -1660,12 +1722,12 @@
         "marketScore": null,
         "at": null
       },
-      "lastReviewAt": "2026-12-17T20:58:31.826Z",
+      "lastReviewAt": "2026-12-17T21:54:02.938Z",
       "security": "UNVERIFIED",
       "hourlyMarketPoints": null,
       "hourlyScoredAt": null,
-      "hourlyReviewedAt": "2026-12-17T20:58:31.826Z",
-      "marketAttemptedAt": "2026-12-17T20:58:31.826Z",
+      "hourlyReviewedAt": "2026-12-17T21:54:02.938Z",
+      "marketAttemptedAt": "2026-12-17T21:54:02.938Z",
       "evidenceRefs": [
         "https://nexorapons.app/api/radar",
         "https://dexscreener.com/robinhood/0x608cd0537ebb6710511fc830188be4950bab4e67",
@@ -1675,7 +1737,7 @@
       "marketDataStatus": "NO_EXACT_POOL_QUOTE",
       "securityReview": {
         "status": "UNVERIFIED",
-        "checkedAt": "2026-12-17T20:58:31.826Z",
+        "checkedAt": "2026-12-17T21:54:02.938Z",
         "honeypotChecksConclusive": 0,
         "concentrationPermissions": "UNVERIFIED",
         "sellSimulation": "UNVERIFIED",
@@ -1683,7 +1745,7 @@
         "washCabals": "UNVERIFIED",
         "independentNetBuyers": "UNVERIFIED",
         "dexPublicSummary": null,
-        "dexPublicSummaryStatus": "PUBLIC_PAGE_UNAVAILABLE_OR_IDENTITY_UNCONFIRMED"
+        "dexPublicSummaryStatus": "NOT_RECHECKED_THIS_ROUND"
       },
       "marketActivity": {
         "buys1h": null,
@@ -1718,12 +1780,12 @@
         "marketScore": null,
         "at": null
       },
-      "lastReviewAt": "2026-12-17T20:58:31.826Z",
+      "lastReviewAt": "2026-12-17T21:54:02.938Z",
       "security": "UNVERIFIED",
       "hourlyMarketPoints": null,
       "hourlyScoredAt": null,
-      "hourlyReviewedAt": "2026-12-17T20:58:31.826Z",
-      "marketAttemptedAt": "2026-12-17T20:58:31.826Z",
+      "hourlyReviewedAt": "2026-12-17T21:54:02.938Z",
+      "marketAttemptedAt": "2026-12-17T21:54:02.938Z",
       "evidenceRefs": [
         "https://nexorapons.app/api/radar",
         "https://dexscreener.com/robinhood/0x1e96036bb0cbccd90027dfc7a9628e72c69b15ac",
@@ -1733,7 +1795,7 @@
       "marketDataStatus": "NO_EXACT_POOL_QUOTE",
       "securityReview": {
         "status": "UNVERIFIED",
-        "checkedAt": "2026-12-17T20:58:31.826Z",
+        "checkedAt": "2026-12-17T21:54:02.938Z",
         "honeypotChecksConclusive": 0,
         "concentrationPermissions": "UNVERIFIED",
         "sellSimulation": "UNVERIFIED",
@@ -1741,7 +1803,7 @@
         "washCabals": "UNVERIFIED",
         "independentNetBuyers": "UNVERIFIED",
         "dexPublicSummary": null,
-        "dexPublicSummaryStatus": "PUBLIC_PAGE_UNAVAILABLE_OR_IDENTITY_UNCONFIRMED"
+        "dexPublicSummaryStatus": "NOT_RECHECKED_THIS_ROUND"
       },
       "marketActivity": {
         "buys1h": null,
@@ -1776,12 +1838,12 @@
         "marketScore": null,
         "at": null
       },
-      "lastReviewAt": "2026-12-17T20:58:31.826Z",
+      "lastReviewAt": "2026-12-17T21:54:02.938Z",
       "security": "UNVERIFIED",
       "hourlyMarketPoints": null,
       "hourlyScoredAt": null,
-      "hourlyReviewedAt": "2026-12-17T20:58:31.826Z",
-      "marketAttemptedAt": "2026-12-17T20:58:31.826Z",
+      "hourlyReviewedAt": "2026-12-17T21:54:02.938Z",
+      "marketAttemptedAt": "2026-12-17T21:54:02.938Z",
       "evidenceRefs": [
         "https://nexorapons.app/api/radar",
         "https://dexscreener.com/robinhood/0x285b75a8520d1d7a8648722bb93a9a5abc5c184b",
@@ -1791,7 +1853,7 @@
       "marketDataStatus": "NO_EXACT_POOL_QUOTE",
       "securityReview": {
         "status": "UNVERIFIED",
-        "checkedAt": "2026-12-17T20:58:31.826Z",
+        "checkedAt": "2026-12-17T21:54:02.938Z",
         "honeypotChecksConclusive": 0,
         "concentrationPermissions": "UNVERIFIED",
         "sellSimulation": "UNVERIFIED",
@@ -1799,7 +1861,7 @@
         "washCabals": "UNVERIFIED",
         "independentNetBuyers": "UNVERIFIED",
         "dexPublicSummary": null,
-        "dexPublicSummaryStatus": "PUBLIC_PAGE_UNAVAILABLE_OR_IDENTITY_UNCONFIRMED"
+        "dexPublicSummaryStatus": "NOT_RECHECKED_THIS_ROUND"
       },
       "marketActivity": {
         "buys1h": null,
@@ -1812,7 +1874,7 @@
       "pool": "0xd42a491087a15e5afd51feb3606066cc152d2b09",
       "symbol": "CASHCAT",
       "decision": "EM_OBSERVACAO",
-      "reason": "PUBLIC_PAIR_FOUND_NO_FRESH_EXACT_API_QUOTE",
+      "reason": "NO_FRESH_EXACT_POOL_QUOTE",
       "gaps": [
         "NO_FRESH_EXACT_POOL_QUOTE",
         "R02_HONEYPOT_THREE_CHECKS_REQUIRED",
@@ -1834,12 +1896,12 @@
         "marketScore": null,
         "at": null
       },
-      "lastReviewAt": "2026-12-17T20:58:31.826Z",
+      "lastReviewAt": "2026-12-17T21:54:02.938Z",
       "security": "UNVERIFIED",
       "hourlyMarketPoints": null,
       "hourlyScoredAt": null,
-      "hourlyReviewedAt": "2026-12-17T20:58:31.826Z",
-      "marketAttemptedAt": "2026-12-17T20:58:31.826Z",
+      "hourlyReviewedAt": "2026-12-17T21:54:02.938Z",
+      "marketAttemptedAt": "2026-12-17T21:54:02.938Z",
       "evidenceRefs": [
         "https://nexorapons.app/api/radar",
         "https://dexscreener.com/robinhood/0xd42a491087a15e5afd51feb3606066cc152d2b09",
@@ -1849,7 +1911,7 @@
       "marketDataStatus": "NO_EXACT_POOL_QUOTE",
       "securityReview": {
         "status": "UNVERIFIED",
-        "checkedAt": "2026-12-17T20:58:31.826Z",
+        "checkedAt": "2026-12-17T21:54:02.938Z",
         "honeypotChecksConclusive": 0,
         "concentrationPermissions": "UNVERIFIED",
         "sellSimulation": "UNVERIFIED",
@@ -1867,7 +1929,7 @@
           "issueDetails": "NOT_EXPOSED_OR_INSUFFICIENT",
           "honeypotResult": "INCONCLUSIVE"
         },
-        "dexPublicSummaryStatus": "PUBLIC_SUMMARY_REVIEWED"
+        "dexPublicSummaryStatus": "NOT_RECHECKED_THIS_ROUND"
       },
       "marketActivity": {
         "buys1h": null,
@@ -1886,52 +1948,52 @@
       "scoreGap": "NO_FRESH_EXACT_POOL_QUOTE",
       "scoreVersion": null,
       "peakPrice": 0.0451001188774965,
-      "drawdownPct": 95.82927928613829,
+      "drawdownPct": 95.77162977068885,
       "quote": {
         "status": "available",
-        "quotedAt": "2026-12-17T20:57:44.452Z",
+        "quotedAt": "2026-12-17T21:52:14.070Z",
         "source": "dexscreener",
         "pool": "0x714442e9a611f8561a7df108d6d925132937cfb8",
         "chain": "robinhood",
         "address": "0x0e0d2c89a5a019fe1cf762e5e33187631dacc21b",
-        "priceUsd": 0.001881,
-        "liquidityUsd": 240577.04,
-        "marketCap": 1881069,
-        "fdv": 1881069,
-        "volume24h": 331178.27,
-        "volume1h": 13362.33,
-        "change1h": 8.15,
-        "change6h": -7.92,
-        "change24h": -17.1,
+        "priceUsd": 0.001907,
+        "liquidityUsd": 242758.62,
+        "marketCap": 1907253,
+        "fdv": 1907253,
+        "volume24h": 338649.23,
+        "volume1h": 13183.55,
+        "change1h": 4.34,
+        "change6h": -4.11,
+        "change24h": -13.66,
         "pairCreatedAt": 1785462271000,
-        "poolAgeDays": 139.80085013888888,
-        "buys1h": 20,
-        "sells1h": 29,
-        "buys5m": 2,
-        "sells5m": 2
+        "poolAgeDays": 139.83869293981482,
+        "buys1h": 18,
+        "sells1h": 21,
+        "buys5m": 0,
+        "sells5m": 1
       },
       "lastValidQuote": {
         "status": "available",
-        "quotedAt": "2026-12-17T20:57:44.452Z",
+        "quotedAt": "2026-12-17T21:52:14.070Z",
         "source": "dexscreener",
         "pool": "0x714442e9a611f8561a7df108d6d925132937cfb8",
         "chain": "robinhood",
         "address": "0x0e0d2c89a5a019fe1cf762e5e33187631dacc21b",
-        "priceUsd": 0.001881,
-        "liquidityUsd": 240577.04,
-        "marketCap": 1881069,
-        "fdv": 1881069,
-        "volume24h": 331178.27,
-        "volume1h": 13362.33,
-        "change1h": 8.15,
-        "change6h": -7.92,
-        "change24h": -17.1,
+        "priceUsd": 0.001907,
+        "liquidityUsd": 242758.62,
+        "marketCap": 1907253,
+        "fdv": 1907253,
+        "volume24h": 338649.23,
+        "volume1h": 13183.55,
+        "change1h": 4.34,
+        "change6h": -4.11,
+        "change24h": -13.66,
         "pairCreatedAt": 1785462271000,
-        "poolAgeDays": 139.80085013888888,
-        "buys1h": 20,
-        "sells1h": 29,
-        "buys5m": 2,
-        "sells5m": 2
+        "poolAgeDays": 139.83869293981482,
+        "buys1h": 18,
+        "sells1h": 21,
+        "buys5m": 0,
+        "sells5m": 1
       },
       "excluded": true,
       "revokedAt": null,
@@ -1941,22 +2003,22 @@
         "marketScore": null,
         "at": "2026-12-17T14:31:23.769Z"
       },
-      "lastReviewAt": "2026-12-17T20:58:31.826Z",
+      "lastReviewAt": "2026-12-17T21:54:02.938Z",
       "security": "UNVERIFIED",
       "hourlyMarketPoints": null,
       "hourlyScoredAt": null,
-      "hourlyReviewedAt": "2026-12-17T20:58:31.826Z",
-      "marketAttemptedAt": "2026-12-17T20:58:31.826Z",
+      "hourlyReviewedAt": "2026-12-17T21:54:02.938Z",
+      "marketAttemptedAt": "2026-12-17T21:54:02.938Z",
       "evidenceRefs": [
         "https://nexorapons.app/api/radar",
         "https://dexscreener.com/robinhood/0x714442e9a611f8561a7df108d6d925132937cfb8",
         "https://api.dexscreener.com/latest/dex/pairs/robinhood/0x714442e9a611f8561a7df108d6d925132937cfb8"
       ],
-      "marketCheckedAt": "2026-12-17T20:57:44.452Z",
+      "marketCheckedAt": "2026-12-17T21:52:14.070Z",
       "marketDataStatus": "VERIFIED_EXACT_POOL",
       "securityReview": {
         "status": "UNVERIFIED",
-        "checkedAt": "2026-12-17T20:58:31.826Z",
+        "checkedAt": "2026-12-17T21:54:02.938Z",
         "honeypotChecksConclusive": 0,
         "concentrationPermissions": "UNVERIFIED",
         "sellSimulation": "UNVERIFIED",
@@ -1977,17 +2039,17 @@
         "dexPublicSummaryStatus": "NOT_RECHECKED_THIS_ROUND"
       },
       "marketActivity": {
-        "buys1h": 20,
-        "sells1h": 29,
+        "buys1h": 18,
+        "sells1h": 21,
         "organicActivity": "UNVERIFIED",
-        "liquidityChangeVsPreviousPct": 5.802757625496202
+        "liquidityChangeVsPreviousPct": 0.9068113898150765
       }
     },
     "robinhood:0x39dbed3a2bd333467115de45665cc57f813c4571": {
       "pool": "0x51b6ca77deae9f17c1d89edfb301ae50053c57a5",
       "symbol": "PONS",
       "decision": "EM_OBSERVACAO",
-      "reason": "PUBLIC_PAIR_FOUND_NO_FRESH_EXACT_API_QUOTE",
+      "reason": "NO_FRESH_EXACT_POOL_QUOTE",
       "gaps": [
         "NO_FRESH_EXACT_POOL_QUOTE",
         "R02_HONEYPOT_THREE_CHECKS_REQUIRED",
@@ -2009,12 +2071,12 @@
         "marketScore": null,
         "at": null
       },
-      "lastReviewAt": "2026-12-17T20:58:31.826Z",
+      "lastReviewAt": "2026-12-17T21:54:02.938Z",
       "security": "UNVERIFIED",
       "hourlyMarketPoints": null,
       "hourlyScoredAt": null,
-      "hourlyReviewedAt": "2026-12-17T20:58:31.826Z",
-      "marketAttemptedAt": "2026-12-17T20:58:31.826Z",
+      "hourlyReviewedAt": "2026-12-17T21:54:02.938Z",
+      "marketAttemptedAt": "2026-12-17T21:54:02.938Z",
       "evidenceRefs": [
         "https://nexorapons.app/api/radar",
         "https://dexscreener.com/robinhood/0x51b6ca77deae9f17c1d89edfb301ae50053c57a5",
@@ -2024,7 +2086,7 @@
       "marketDataStatus": "NO_EXACT_POOL_QUOTE",
       "securityReview": {
         "status": "UNVERIFIED",
-        "checkedAt": "2026-12-17T20:58:31.826Z",
+        "checkedAt": "2026-12-17T21:54:02.938Z",
         "honeypotChecksConclusive": 0,
         "concentrationPermissions": "UNVERIFIED",
         "sellSimulation": "UNVERIFIED",
@@ -2042,7 +2104,7 @@
           "issueDetails": "NOT_EXPOSED_OR_INSUFFICIENT",
           "honeypotResult": "INCONCLUSIVE"
         },
-        "dexPublicSummaryStatus": "PUBLIC_SUMMARY_REVIEWED"
+        "dexPublicSummaryStatus": "NOT_RECHECKED_THIS_ROUND"
       },
       "marketActivity": {
         "buys1h": null,
@@ -2065,53 +2127,53 @@
       "marketScore": null,
       "scoreGap": "POLICY_MARKET_SCORE_WEIGHTS_UNDEFINED",
       "scoreVersion": null,
-      "peakPrice": 0.01395,
-      "drawdownPct": 1.3620071684587898,
+      "peakPrice": 0.01396,
+      "drawdownPct": 0,
       "quote": {
         "status": "available",
-        "quotedAt": "2026-12-17T20:57:44.452Z",
+        "quotedAt": "2026-12-17T21:52:14.070Z",
         "source": "dexscreener",
         "pool": "0x9501a20bedb8bea0798fe5d4c411f5e270965d49",
         "chain": "robinhood",
         "address": "0x0339f5459fc690ac85f1782e15782a151b4a9e1b",
-        "priceUsd": 0.01376,
-        "liquidityUsd": 1394846.48,
-        "marketCap": 13009056,
-        "fdv": 13009056,
-        "volume24h": 126685.11,
-        "volume1h": 14275.83,
-        "change1h": -0.9,
-        "change6h": -0.17,
-        "change24h": 19.31,
+        "priceUsd": 0.01396,
+        "liquidityUsd": 1409962.05,
+        "marketCap": 13201146,
+        "fdv": 13201146,
+        "volume24h": 123014.48,
+        "volume1h": 8175.12,
+        "change1h": 1.48,
+        "change6h": 2.08,
+        "change24h": 14.97,
         "pairCreatedAt": 1783645324000,
-        "poolAgeDays": 160.83032930555555,
-        "buys1h": 4,
-        "sells1h": 10,
+        "poolAgeDays": 160.8681721064815,
+        "buys1h": 10,
+        "sells1h": 4,
         "buys5m": 0,
-        "sells5m": 0
+        "sells5m": 1
       },
       "lastValidQuote": {
         "status": "available",
-        "quotedAt": "2026-12-17T20:57:44.452Z",
+        "quotedAt": "2026-12-17T21:52:14.070Z",
         "source": "dexscreener",
         "pool": "0x9501a20bedb8bea0798fe5d4c411f5e270965d49",
         "chain": "robinhood",
         "address": "0x0339f5459fc690ac85f1782e15782a151b4a9e1b",
-        "priceUsd": 0.01376,
-        "liquidityUsd": 1394846.48,
-        "marketCap": 13009056,
-        "fdv": 13009056,
-        "volume24h": 126685.11,
-        "volume1h": 14275.83,
-        "change1h": -0.9,
-        "change6h": -0.17,
-        "change24h": 19.31,
+        "priceUsd": 0.01396,
+        "liquidityUsd": 1409962.05,
+        "marketCap": 13201146,
+        "fdv": 13201146,
+        "volume24h": 123014.48,
+        "volume1h": 8175.12,
+        "change1h": 1.48,
+        "change6h": 2.08,
+        "change24h": 14.97,
         "pairCreatedAt": 1783645324000,
-        "poolAgeDays": 160.83032930555555,
-        "buys1h": 4,
-        "sells1h": 10,
+        "poolAgeDays": 160.8681721064815,
+        "buys1h": 10,
+        "sells1h": 4,
         "buys5m": 0,
-        "sells5m": 0
+        "sells5m": 1
       },
       "excluded": false,
       "revokedAt": null,
@@ -2121,22 +2183,22 @@
         "marketScore": null,
         "at": "2026-12-17T14:31:23.769Z"
       },
-      "lastReviewAt": "2026-12-17T20:58:31.826Z",
+      "lastReviewAt": "2026-12-17T21:54:02.938Z",
       "security": "UNVERIFIED",
       "hourlyMarketPoints": null,
       "hourlyScoredAt": null,
-      "hourlyReviewedAt": "2026-12-17T20:58:31.826Z",
-      "marketAttemptedAt": "2026-12-17T20:58:31.826Z",
+      "hourlyReviewedAt": "2026-12-17T21:54:02.938Z",
+      "marketAttemptedAt": "2026-12-17T21:54:02.938Z",
       "evidenceRefs": [
         "https://nexorapons.app/api/radar",
         "https://dexscreener.com/robinhood/0x9501a20bedb8bea0798fe5d4c411f5e270965d49",
         "https://api.dexscreener.com/latest/dex/pairs/robinhood/0x9501a20bedb8bea0798fe5d4c411f5e270965d49"
       ],
-      "marketCheckedAt": "2026-12-17T20:57:44.452Z",
+      "marketCheckedAt": "2026-12-17T21:52:14.070Z",
       "marketDataStatus": "VERIFIED_EXACT_POOL",
       "securityReview": {
         "status": "UNVERIFIED",
-        "checkedAt": "2026-12-17T20:58:31.826Z",
+        "checkedAt": "2026-12-17T21:54:02.938Z",
         "honeypotChecksConclusive": 0,
         "concentrationPermissions": "UNVERIFIED",
         "sellSimulation": "UNVERIFIED",
@@ -2157,10 +2219,10 @@
         "dexPublicSummaryStatus": "NOT_RECHECKED_THIS_ROUND"
       },
       "marketActivity": {
-        "buys1h": 4,
-        "sells1h": 10,
+        "buys1h": 10,
+        "sells1h": 4,
         "organicActivity": "UNVERIFIED",
-        "liquidityChangeVsPreviousPct": -0.6366132831840843
+        "liquidityChangeVsPreviousPct": 1.083672663388735
       }
     },
     "robinhood:0xbbb6c29bcc3a1028a2b54310df73f4f7a3bcb373": {
@@ -2178,52 +2240,52 @@
       "scoreGap": "POLICY_MARKET_SCORE_WEIGHTS_UNDEFINED",
       "scoreVersion": null,
       "peakPrice": 139.63,
-      "drawdownPct": 1.196018047697478,
+      "drawdownPct": 1.6185633459858129,
       "quote": {
         "status": "available",
-        "quotedAt": "2026-12-17T20:57:44.452Z",
+        "quotedAt": "2026-12-17T21:52:14.070Z",
         "source": "dexscreener",
         "pool": "0x75ae79fd767a7cc410ab4eed13f8d3498e878d6a",
         "chain": "robinhood",
         "address": "0xbbb6c29bcc3a1028a2b54310df73f4f7a3bcb373",
-        "priceUsd": 137.96,
-        "liquidityUsd": 1065753.28,
-        "marketCap": 3372071,
-        "fdv": 3372071,
-        "volume24h": 5542112.18,
-        "volume1h": 616479.76,
-        "change1h": -1.16,
-        "change6h": 3.52,
-        "change24h": 4.91,
+        "priceUsd": 137.37,
+        "liquidityUsd": 1070242.69,
+        "marketCap": 3443453,
+        "fdv": 3443453,
+        "volume24h": 5739794.75,
+        "volume1h": 634784.46,
+        "change1h": -1.28,
+        "change6h": 3.54,
+        "change24h": 3.47,
         "pairCreatedAt": 1794932034000,
-        "poolAgeDays": 30.197111712962965,
-        "buys1h": 977,
-        "sells1h": 852,
-        "buys5m": 165,
-        "sells5m": 159
+        "poolAgeDays": 30.23495451388889,
+        "buys1h": 1159,
+        "sells1h": 912,
+        "buys5m": 45,
+        "sells5m": 14
       },
       "lastValidQuote": {
         "status": "available",
-        "quotedAt": "2026-12-17T20:57:44.452Z",
+        "quotedAt": "2026-12-17T21:52:14.070Z",
         "source": "dexscreener",
         "pool": "0x75ae79fd767a7cc410ab4eed13f8d3498e878d6a",
         "chain": "robinhood",
         "address": "0xbbb6c29bcc3a1028a2b54310df73f4f7a3bcb373",
-        "priceUsd": 137.96,
-        "liquidityUsd": 1065753.28,
-        "marketCap": 3372071,
-        "fdv": 3372071,
-        "volume24h": 5542112.18,
-        "volume1h": 616479.76,
-        "change1h": -1.16,
-        "change6h": 3.52,
-        "change24h": 4.91,
+        "priceUsd": 137.37,
+        "liquidityUsd": 1070242.69,
+        "marketCap": 3443453,
+        "fdv": 3443453,
+        "volume24h": 5739794.75,
+        "volume1h": 634784.46,
+        "change1h": -1.28,
+        "change6h": 3.54,
+        "change24h": 3.47,
         "pairCreatedAt": 1794932034000,
-        "poolAgeDays": 30.197111712962965,
-        "buys1h": 977,
-        "sells1h": 852,
-        "buys5m": 165,
-        "sells5m": 159
+        "poolAgeDays": 30.23495451388889,
+        "buys1h": 1159,
+        "sells1h": 912,
+        "buys5m": 45,
+        "sells5m": 14
       },
       "excluded": false,
       "revokedAt": null,
@@ -2233,22 +2295,22 @@
         "marketScore": null,
         "at": "2026-12-17T14:31:23.769Z"
       },
-      "lastReviewAt": "2026-12-17T20:58:31.826Z",
+      "lastReviewAt": "2026-12-17T21:54:02.938Z",
       "security": "UNVERIFIED",
       "hourlyMarketPoints": null,
       "hourlyScoredAt": null,
-      "hourlyReviewedAt": "2026-12-17T20:58:31.826Z",
-      "marketAttemptedAt": "2026-12-17T20:58:31.826Z",
+      "hourlyReviewedAt": "2026-12-17T21:54:02.938Z",
+      "marketAttemptedAt": "2026-12-17T21:54:02.938Z",
       "evidenceRefs": [
         "https://nexorapons.app/api/radar",
         "https://dexscreener.com/robinhood/0x75ae79fd767a7cc410ab4eed13f8d3498e878d6a",
         "https://api.dexscreener.com/latest/dex/pairs/robinhood/0x75ae79fd767a7cc410ab4eed13f8d3498e878d6a"
       ],
-      "marketCheckedAt": "2026-12-17T20:57:44.452Z",
+      "marketCheckedAt": "2026-12-17T21:52:14.070Z",
       "marketDataStatus": "VERIFIED_EXACT_POOL",
       "securityReview": {
         "status": "UNVERIFIED",
-        "checkedAt": "2026-12-17T20:58:31.826Z",
+        "checkedAt": "2026-12-17T21:54:02.938Z",
         "honeypotChecksConclusive": 0,
         "concentrationPermissions": "UNVERIFIED",
         "sellSimulation": "UNVERIFIED",
@@ -2266,13 +2328,13 @@
           "issueDetails": "NOT_EXPOSED_OR_INSUFFICIENT",
           "honeypotResult": "INCONCLUSIVE"
         },
-        "dexPublicSummaryStatus": "PUBLIC_SUMMARY_REVIEWED"
+        "dexPublicSummaryStatus": "NOT_RECHECKED_THIS_ROUND"
       },
       "marketActivity": {
-        "buys1h": 977,
-        "sells1h": 852,
+        "buys1h": 1159,
+        "sells1h": 912,
         "organicActivity": "UNVERIFIED",
-        "liquidityChangeVsPreviousPct": -0.08402759759259526
+        "liquidityChangeVsPreviousPct": 0.42124289779337243
       }
     },
     "robinhood:0xe8ffd7e24187f72afb08d75b1bb13088a989a791": {
@@ -2285,52 +2347,52 @@
       "scoreGap": "NO_FRESH_EXACT_POOL_QUOTE",
       "scoreVersion": null,
       "peakPrice": 0.025658573658664797,
-      "drawdownPct": 87.23623517204338,
+      "drawdownPct": 87.21285117541201,
       "quote": {
         "status": "available",
-        "quotedAt": "2026-12-17T20:57:44.452Z",
+        "quotedAt": "2026-12-17T21:52:14.070Z",
         "source": "dexscreener",
         "pool": "0xd64fbda67e1015df43fa5e49f02ca844729e5f94",
         "chain": "robinhood",
         "address": "0xe8ffd7e24187f72afb08d75b1bb13088a989a791",
-        "priceUsd": 0.003275,
-        "liquidityUsd": 327065.38,
-        "marketCap": 2947744,
-        "fdv": 3252025,
-        "volume24h": 91968.46,
-        "volume1h": 9502.27,
-        "change1h": 0.06,
-        "change6h": -1.67,
-        "change24h": 24.43,
+        "priceUsd": 0.003281,
+        "liquidityUsd": 327660.21,
+        "marketCap": 2953420,
+        "fdv": 3258287,
+        "volume24h": 97575.51,
+        "volume1h": 6087.84,
+        "change1h": -0.5,
+        "change6h": -1.39,
+        "change24h": 24.83,
         "pairCreatedAt": 1785538771000,
-        "poolAgeDays": 138.91543347222222,
-        "buys1h": 6,
-        "sells1h": 12,
+        "poolAgeDays": 138.95327627314813,
+        "buys1h": 5,
+        "sells1h": 15,
         "buys5m": 0,
-        "sells5m": 2
+        "sells5m": 1
       },
       "lastValidQuote": {
         "status": "available",
-        "quotedAt": "2026-12-17T20:57:44.452Z",
+        "quotedAt": "2026-12-17T21:52:14.070Z",
         "source": "dexscreener",
         "pool": "0xd64fbda67e1015df43fa5e49f02ca844729e5f94",
         "chain": "robinhood",
         "address": "0xe8ffd7e24187f72afb08d75b1bb13088a989a791",
-        "priceUsd": 0.003275,
-        "liquidityUsd": 327065.38,
-        "marketCap": 2947744,
-        "fdv": 3252025,
-        "volume24h": 91968.46,
-        "volume1h": 9502.27,
-        "change1h": 0.06,
-        "change6h": -1.67,
-        "change24h": 24.43,
+        "priceUsd": 0.003281,
+        "liquidityUsd": 327660.21,
+        "marketCap": 2953420,
+        "fdv": 3258287,
+        "volume24h": 97575.51,
+        "volume1h": 6087.84,
+        "change1h": -0.5,
+        "change6h": -1.39,
+        "change24h": 24.83,
         "pairCreatedAt": 1785538771000,
-        "poolAgeDays": 138.91543347222222,
-        "buys1h": 6,
-        "sells1h": 12,
+        "poolAgeDays": 138.95327627314813,
+        "buys1h": 5,
+        "sells1h": 15,
         "buys5m": 0,
-        "sells5m": 2
+        "sells5m": 1
       },
       "excluded": true,
       "revokedAt": null,
@@ -2340,22 +2402,22 @@
         "marketScore": null,
         "at": "2026-12-17T14:31:23.769Z"
       },
-      "lastReviewAt": "2026-12-17T20:58:31.826Z",
+      "lastReviewAt": "2026-12-17T21:54:02.938Z",
       "security": "UNVERIFIED",
       "hourlyMarketPoints": null,
       "hourlyScoredAt": null,
-      "hourlyReviewedAt": "2026-12-17T20:58:31.826Z",
-      "marketAttemptedAt": "2026-12-17T20:58:31.826Z",
+      "hourlyReviewedAt": "2026-12-17T21:54:02.938Z",
+      "marketAttemptedAt": "2026-12-17T21:54:02.938Z",
       "evidenceRefs": [
         "https://nexorapons.app/api/radar",
         "https://dexscreener.com/robinhood/0xd64fbda67e1015df43fa5e49f02ca844729e5f94",
         "https://api.dexscreener.com/latest/dex/pairs/robinhood/0xd64fbda67e1015df43fa5e49f02ca844729e5f94"
       ],
-      "marketCheckedAt": "2026-12-17T20:57:44.452Z",
+      "marketCheckedAt": "2026-12-17T21:52:14.070Z",
       "marketDataStatus": "VERIFIED_EXACT_POOL",
       "securityReview": {
         "status": "UNVERIFIED",
-        "checkedAt": "2026-12-17T20:58:31.826Z",
+        "checkedAt": "2026-12-17T21:54:02.938Z",
         "honeypotChecksConclusive": 0,
         "concentrationPermissions": "UNVERIFIED",
         "sellSimulation": "UNVERIFIED",
@@ -2376,17 +2438,17 @@
         "dexPublicSummaryStatus": "NOT_RECHECKED_THIS_ROUND"
       },
       "marketActivity": {
-        "buys1h": 6,
-        "sells1h": 12,
+        "buys1h": 5,
+        "sells1h": 15,
         "organicActivity": "UNVERIFIED",
-        "liquidityChangeVsPreviousPct": 0.09092988685406311
+        "liquidityChangeVsPreviousPct": 0.18186883613300342
       }
     },
     "robinhood:0x9fae5c14252275bea63cb5bcaac9793cd87c1e18": {
       "pool": "0x49b920781c52eebf9c614a5f2f31eaa16db0765d",
       "symbol": "CLAWDE",
       "decision": "EM_OBSERVACAO",
-      "reason": "PUBLIC_PAIR_FOUND_NO_FRESH_EXACT_API_QUOTE",
+      "reason": "NO_FRESH_EXACT_POOL_QUOTE",
       "gaps": [
         "NO_FRESH_EXACT_POOL_QUOTE",
         "R02_HONEYPOT_THREE_CHECKS_REQUIRED",
@@ -2408,12 +2470,12 @@
         "marketScore": null,
         "at": null
       },
-      "lastReviewAt": "2026-12-17T20:58:31.826Z",
+      "lastReviewAt": "2026-12-17T21:54:02.938Z",
       "security": "UNVERIFIED",
       "hourlyMarketPoints": null,
       "hourlyScoredAt": null,
-      "hourlyReviewedAt": "2026-12-17T20:58:31.826Z",
-      "marketAttemptedAt": "2026-12-17T20:58:31.826Z",
+      "hourlyReviewedAt": "2026-12-17T21:54:02.938Z",
+      "marketAttemptedAt": "2026-12-17T21:54:02.938Z",
       "evidenceRefs": [
         "https://nexorapons.app/api/radar",
         "https://dexscreener.com/robinhood/0x49b920781c52eebf9c614a5f2f31eaa16db0765d",
@@ -2423,7 +2485,7 @@
       "marketDataStatus": "NO_EXACT_POOL_QUOTE",
       "securityReview": {
         "status": "UNVERIFIED",
-        "checkedAt": "2026-12-17T20:58:31.826Z",
+        "checkedAt": "2026-12-17T21:54:02.938Z",
         "honeypotChecksConclusive": 0,
         "concentrationPermissions": "UNVERIFIED",
         "sellSimulation": "UNVERIFIED",
@@ -2441,7 +2503,7 @@
           "issueDetails": "NOT_EXPOSED_OR_INSUFFICIENT",
           "honeypotResult": "INCONCLUSIVE"
         },
-        "dexPublicSummaryStatus": "PUBLIC_SUMMARY_REVIEWED"
+        "dexPublicSummaryStatus": "NOT_RECHECKED_THIS_ROUND"
       },
       "marketActivity": {
         "buys1h": null,
@@ -2476,12 +2538,12 @@
         "marketScore": null,
         "at": null
       },
-      "lastReviewAt": "2026-12-17T20:58:31.826Z",
+      "lastReviewAt": "2026-12-17T21:54:02.938Z",
       "security": "UNVERIFIED",
       "hourlyMarketPoints": null,
       "hourlyScoredAt": null,
-      "hourlyReviewedAt": "2026-12-17T20:58:31.826Z",
-      "marketAttemptedAt": "2026-12-17T20:58:31.826Z",
+      "hourlyReviewedAt": "2026-12-17T21:54:02.938Z",
+      "marketAttemptedAt": "2026-12-17T21:54:02.938Z",
       "evidenceRefs": [
         "https://nexorapons.app/api/radar",
         "https://dexscreener.com/robinhood/0x27f0308dce75f267188700465b8d2b81c50b9e31",
@@ -2491,7 +2553,7 @@
       "marketDataStatus": "NO_EXACT_POOL_QUOTE",
       "securityReview": {
         "status": "UNVERIFIED",
-        "checkedAt": "2026-12-17T20:58:31.826Z",
+        "checkedAt": "2026-12-17T21:54:02.938Z",
         "honeypotChecksConclusive": 0,
         "concentrationPermissions": "UNVERIFIED",
         "sellSimulation": "UNVERIFIED",
@@ -2499,7 +2561,7 @@
         "washCabals": "UNVERIFIED",
         "independentNetBuyers": "UNVERIFIED",
         "dexPublicSummary": null,
-        "dexPublicSummaryStatus": "PUBLIC_PAGE_UNAVAILABLE_OR_IDENTITY_UNCONFIRMED"
+        "dexPublicSummaryStatus": "NOT_RECHECKED_THIS_ROUND"
       },
       "marketActivity": {
         "buys1h": null,
@@ -2534,12 +2596,12 @@
         "marketScore": null,
         "at": null
       },
-      "lastReviewAt": "2026-12-17T20:58:31.826Z",
+      "lastReviewAt": "2026-12-17T21:54:02.938Z",
       "security": "UNVERIFIED",
       "hourlyMarketPoints": null,
       "hourlyScoredAt": null,
-      "hourlyReviewedAt": "2026-12-17T20:58:31.826Z",
-      "marketAttemptedAt": "2026-12-17T20:58:31.826Z",
+      "hourlyReviewedAt": "2026-12-17T21:54:02.938Z",
+      "marketAttemptedAt": "2026-12-17T21:54:02.938Z",
       "evidenceRefs": [
         "https://nexorapons.app/api/radar",
         "https://dexscreener.com/robinhood/0x0fbdb3e5ca5bf31c14b3602ada49514ce9554b09",
@@ -2549,7 +2611,7 @@
       "marketDataStatus": "NO_EXACT_POOL_QUOTE",
       "securityReview": {
         "status": "UNVERIFIED",
-        "checkedAt": "2026-12-17T20:58:31.826Z",
+        "checkedAt": "2026-12-17T21:54:02.938Z",
         "honeypotChecksConclusive": 0,
         "concentrationPermissions": "UNVERIFIED",
         "sellSimulation": "UNVERIFIED",
@@ -2557,7 +2619,7 @@
         "washCabals": "UNVERIFIED",
         "independentNetBuyers": "UNVERIFIED",
         "dexPublicSummary": null,
-        "dexPublicSummaryStatus": "PUBLIC_PAGE_UNAVAILABLE_OR_IDENTITY_UNCONFIRMED"
+        "dexPublicSummaryStatus": "NOT_RECHECKED_THIS_ROUND"
       },
       "marketActivity": {
         "buys1h": null,
@@ -2592,12 +2654,12 @@
         "marketScore": null,
         "at": null
       },
-      "lastReviewAt": "2026-12-17T20:58:31.826Z",
+      "lastReviewAt": "2026-12-17T21:54:02.938Z",
       "security": "UNVERIFIED",
       "hourlyMarketPoints": null,
       "hourlyScoredAt": null,
-      "hourlyReviewedAt": "2026-12-17T20:58:31.826Z",
-      "marketAttemptedAt": "2026-12-17T20:58:31.826Z",
+      "hourlyReviewedAt": "2026-12-17T21:54:02.938Z",
+      "marketAttemptedAt": "2026-12-17T21:54:02.938Z",
       "evidenceRefs": [
         "https://nexorapons.app/api/radar",
         "https://dexscreener.com/robinhood/0x26142a580bb40122756f5abfe3f74c35d5dcc043",
@@ -2607,7 +2669,7 @@
       "marketDataStatus": "NO_EXACT_POOL_QUOTE",
       "securityReview": {
         "status": "UNVERIFIED",
-        "checkedAt": "2026-12-17T20:58:31.826Z",
+        "checkedAt": "2026-12-17T21:54:02.938Z",
         "honeypotChecksConclusive": 0,
         "concentrationPermissions": "UNVERIFIED",
         "sellSimulation": "UNVERIFIED",
@@ -2615,7 +2677,7 @@
         "washCabals": "UNVERIFIED",
         "independentNetBuyers": "UNVERIFIED",
         "dexPublicSummary": null,
-        "dexPublicSummaryStatus": "PUBLIC_PAGE_UNAVAILABLE_OR_IDENTITY_UNCONFIRMED"
+        "dexPublicSummaryStatus": "NOT_RECHECKED_THIS_ROUND"
       },
       "marketActivity": {
         "buys1h": null,
@@ -2630,217 +2692,217 @@
       "status": "EM_OBSERVACAO",
       "category": "historical_fomo_lead",
       "reviewedAt": "2026-12-17T18:15:33.876Z",
-      "lastRadarReviewAt": "2026-12-17T20:58:31.826Z",
+      "lastRadarReviewAt": "2026-12-17T21:54:02.938Z",
       "receiptReviewStatus": "NO_NEW_VERIFIED_RECEIPT_PAIR"
     },
     "base:0x75fc514a256ba78f3369ed37070b269ad0c854e0": {
       "status": "EM_OBSERVACAO",
       "category": "historical_fomo_lead",
       "reviewedAt": "2026-12-17T18:15:33.876Z",
-      "lastRadarReviewAt": "2026-12-17T20:58:31.826Z",
+      "lastRadarReviewAt": "2026-12-17T21:54:02.938Z",
       "receiptReviewStatus": "NO_NEW_VERIFIED_RECEIPT_PAIR"
     },
     "robinhood:0x0f30f41a5dd7e14fbcddad5c345eefdd7418a7ff": {
       "status": "EM_OBSERVACAO",
       "category": "historical_fomo_lead",
       "reviewedAt": "2026-12-17T18:15:33.876Z",
-      "lastRadarReviewAt": "2026-12-17T20:58:31.826Z",
+      "lastRadarReviewAt": "2026-12-17T21:54:02.938Z",
       "receiptReviewStatus": "NO_NEW_VERIFIED_RECEIPT_PAIR"
     },
     "robinhood:0x8b1d384748b787efc3915ca02b8e7015b30fae3c": {
       "status": "EM_OBSERVACAO",
       "category": "historical_fomo_lead",
       "reviewedAt": "2026-12-17T18:15:33.876Z",
-      "lastRadarReviewAt": "2026-12-17T20:58:31.826Z",
+      "lastRadarReviewAt": "2026-12-17T21:54:02.938Z",
       "receiptReviewStatus": "NO_NEW_VERIFIED_RECEIPT_PAIR"
     },
     "robinhood:0x6802190b213325612bc709b4972f7e6f408456a9": {
       "status": "EM_OBSERVACAO",
       "category": "historical_fomo_lead",
       "reviewedAt": "2026-12-17T18:15:33.876Z",
-      "lastRadarReviewAt": "2026-12-17T20:58:31.826Z",
+      "lastRadarReviewAt": "2026-12-17T21:54:02.938Z",
       "receiptReviewStatus": "NO_NEW_VERIFIED_RECEIPT_PAIR"
     },
     "robinhood:0x6150b917c11443d5c885ea6751db92a38fd4f5a4": {
       "status": "EM_OBSERVACAO",
       "category": "historical_fomo_lead",
       "reviewedAt": "2026-12-17T18:15:33.876Z",
-      "lastRadarReviewAt": "2026-12-17T20:58:31.826Z",
+      "lastRadarReviewAt": "2026-12-17T21:54:02.938Z",
       "receiptReviewStatus": "NO_NEW_VERIFIED_RECEIPT_PAIR"
     },
     "robinhood:0x7e852343bfb6fae0fde911db16c8fcdca3b43bfd": {
       "status": "EM_OBSERVACAO",
       "category": "historical_fomo_lead",
       "reviewedAt": "2026-12-17T18:15:33.876Z",
-      "lastRadarReviewAt": "2026-12-17T20:58:31.826Z",
+      "lastRadarReviewAt": "2026-12-17T21:54:02.938Z",
       "receiptReviewStatus": "NO_NEW_VERIFIED_RECEIPT_PAIR"
     },
     "robinhood:0x84eb542f6db5ae14d7b478644f7a02200bf428f3": {
       "status": "EM_OBSERVACAO",
       "category": "historical_fomo_lead",
       "reviewedAt": "2026-12-17T18:15:33.876Z",
-      "lastRadarReviewAt": "2026-12-17T20:58:31.826Z",
+      "lastRadarReviewAt": "2026-12-17T21:54:02.938Z",
       "receiptReviewStatus": "NO_NEW_VERIFIED_RECEIPT_PAIR"
     },
     "base:0xeb0f432beecf10dcc828fc1e36a3386caf634637": {
       "status": "EM_OBSERVACAO",
       "category": "historical_fomo_lead",
       "reviewedAt": "2026-12-17T18:15:33.876Z",
-      "lastRadarReviewAt": "2026-12-17T20:58:31.826Z",
+      "lastRadarReviewAt": "2026-12-17T21:54:02.938Z",
       "receiptReviewStatus": "NO_NEW_VERIFIED_RECEIPT_PAIR"
     },
     "robinhood:0x785f963bf553f49af3932884078f41ab96df8533": {
       "status": "EM_OBSERVACAO",
       "category": "historical_fomo_lead",
       "reviewedAt": "2026-12-17T18:15:33.876Z",
-      "lastRadarReviewAt": "2026-12-17T20:58:31.826Z",
+      "lastRadarReviewAt": "2026-12-17T21:54:02.938Z",
       "receiptReviewStatus": "NO_NEW_VERIFIED_RECEIPT_PAIR"
     },
     "base:0xd410fe3ef7fd8652fd7ba1f82500acff0768a64c": {
       "status": "EM_OBSERVACAO",
       "category": "dex_trade_sender",
       "reviewedAt": "2026-12-17T18:15:33.876Z",
-      "lastRadarReviewAt": "2026-12-17T20:58:31.826Z",
+      "lastRadarReviewAt": "2026-12-17T21:54:02.938Z",
       "receiptReviewStatus": "NO_NEW_VERIFIED_RECEIPT_PAIR"
     },
     "base:0x57ac4e3def252c7a11dfd4ca8728a13b7d5ea584": {
       "status": "EM_OBSERVACAO",
       "category": "dex_trade_sender",
       "reviewedAt": "2026-12-17T18:15:33.876Z",
-      "lastRadarReviewAt": "2026-12-17T20:58:31.826Z",
+      "lastRadarReviewAt": "2026-12-17T21:54:02.938Z",
       "receiptReviewStatus": "NO_NEW_VERIFIED_RECEIPT_PAIR"
     },
     "base:0x5cd3de276e131aad5ab33d89f8bcf0346d29cf09": {
       "status": "EM_OBSERVACAO",
       "category": "dex_trade_sender",
       "reviewedAt": "2026-12-17T18:15:33.876Z",
-      "lastRadarReviewAt": "2026-12-17T20:58:31.826Z",
+      "lastRadarReviewAt": "2026-12-17T21:54:02.938Z",
       "receiptReviewStatus": "NO_NEW_VERIFIED_RECEIPT_PAIR"
     },
     "base:0xb19a48009d79e67b3cfd5a71c12ed40440c0d968": {
       "status": "EM_OBSERVACAO",
       "category": "dex_trade_sender",
       "reviewedAt": "2026-12-17T18:15:33.876Z",
-      "lastRadarReviewAt": "2026-12-17T20:58:31.826Z",
+      "lastRadarReviewAt": "2026-12-17T21:54:02.938Z",
       "receiptReviewStatus": "NO_NEW_VERIFIED_RECEIPT_PAIR"
     },
     "base:0x26dc8e937d495c0dfd7ba9baf70d957e992db77a": {
       "status": "EM_OBSERVACAO",
       "category": "dex_trade_sender",
       "reviewedAt": "2026-12-17T18:15:33.876Z",
-      "lastRadarReviewAt": "2026-12-17T20:58:31.826Z",
+      "lastRadarReviewAt": "2026-12-17T21:54:02.938Z",
       "receiptReviewStatus": "NO_NEW_VERIFIED_RECEIPT_PAIR"
     },
     "base:0x6c3f60a41cd9bd58f8deb4402c385073013124cc": {
       "status": "EM_OBSERVACAO",
       "category": "dex_trade_sender",
       "reviewedAt": "2026-12-17T18:15:33.876Z",
-      "lastRadarReviewAt": "2026-12-17T20:58:31.826Z",
+      "lastRadarReviewAt": "2026-12-17T21:54:02.938Z",
       "receiptReviewStatus": "NO_NEW_VERIFIED_RECEIPT_PAIR"
     },
     "base:0x5ca8d94832f2f0581e6700f3ed7772e310cfe55b": {
       "status": "EM_OBSERVACAO",
       "category": "dex_trade_sender",
       "reviewedAt": "2026-12-17T18:15:33.876Z",
-      "lastRadarReviewAt": "2026-12-17T20:58:31.826Z",
+      "lastRadarReviewAt": "2026-12-17T21:54:02.938Z",
       "receiptReviewStatus": "NO_NEW_VERIFIED_RECEIPT_PAIR"
     },
     "base:0x90fd21642e5597d45a58609ef3c808742f0e39d0": {
       "status": "EM_OBSERVACAO",
       "category": "dex_trade_sender",
       "reviewedAt": "2026-12-17T18:15:33.876Z",
-      "lastRadarReviewAt": "2026-12-17T20:58:31.826Z",
+      "lastRadarReviewAt": "2026-12-17T21:54:02.938Z",
       "receiptReviewStatus": "NO_NEW_VERIFIED_RECEIPT_PAIR"
     },
     "base:0xd693c8bcd348625b24e9484f73dbf7df08771666": {
       "status": "EM_OBSERVACAO",
       "category": "dex_trade_sender",
       "reviewedAt": "2026-12-17T18:15:33.876Z",
-      "lastRadarReviewAt": "2026-12-17T20:58:31.826Z",
+      "lastRadarReviewAt": "2026-12-17T21:54:02.938Z",
       "receiptReviewStatus": "NO_NEW_VERIFIED_RECEIPT_PAIR"
     },
     "base:0x5ad4f8fdfb7e2305f435ba237544f2480c397d09": {
       "status": "EM_OBSERVACAO",
       "category": "dex_trade_sender",
       "reviewedAt": "2026-12-17T18:15:33.876Z",
-      "lastRadarReviewAt": "2026-12-17T20:58:31.826Z",
+      "lastRadarReviewAt": "2026-12-17T21:54:02.938Z",
       "receiptReviewStatus": "NO_NEW_VERIFIED_RECEIPT_PAIR"
     },
     "base:0xea3d87e4f592e2420abe011582068aa31f2dcf35": {
       "status": "EM_OBSERVACAO",
       "category": "dex_trade_sender",
       "reviewedAt": "2026-12-17T18:15:33.876Z",
-      "lastRadarReviewAt": "2026-12-17T20:58:31.826Z",
+      "lastRadarReviewAt": "2026-12-17T21:54:02.938Z",
       "receiptReviewStatus": "NO_NEW_VERIFIED_RECEIPT_PAIR"
     },
     "base:0xf2ad7369cb75b219fd247e38bf71ef4e91a23af2": {
       "status": "EM_OBSERVACAO",
       "category": "dex_trade_sender",
       "reviewedAt": "2026-12-17T18:15:33.876Z",
-      "lastRadarReviewAt": "2026-12-17T20:58:31.826Z",
+      "lastRadarReviewAt": "2026-12-17T21:54:02.938Z",
       "receiptReviewStatus": "NO_NEW_VERIFIED_RECEIPT_PAIR"
     },
     "base:0x1250b3e9c289e16edad7864fa11b1a99601033b1": {
       "status": "EM_OBSERVACAO",
       "category": "dex_trade_sender",
       "reviewedAt": "2026-12-17T18:15:33.876Z",
-      "lastRadarReviewAt": "2026-12-17T20:58:31.826Z",
+      "lastRadarReviewAt": "2026-12-17T21:54:02.938Z",
       "receiptReviewStatus": "NO_NEW_VERIFIED_RECEIPT_PAIR"
     },
     "base:0x3f6e99d6d9ccc2bd9d36aa32d79cd8544ac03672": {
       "status": "EM_OBSERVACAO",
       "category": "dex_trade_sender",
       "reviewedAt": "2026-12-17T18:15:33.876Z",
-      "lastRadarReviewAt": "2026-12-17T20:58:31.826Z",
+      "lastRadarReviewAt": "2026-12-17T21:54:02.938Z",
       "receiptReviewStatus": "NO_NEW_VERIFIED_RECEIPT_PAIR"
     },
     "base:0x6a2e59383f9bcb9578527fc22c1f9dd9b71febfa": {
       "status": "EM_OBSERVACAO",
       "category": "dex_trade_sender",
       "reviewedAt": "2026-12-17T18:15:33.876Z",
-      "lastRadarReviewAt": "2026-12-17T20:58:31.826Z",
+      "lastRadarReviewAt": "2026-12-17T21:54:02.938Z",
       "receiptReviewStatus": "NO_NEW_VERIFIED_RECEIPT_PAIR"
     },
     "base:0xcbc55fa9c487bd485c1b251f7028aa0a90511b89": {
       "status": "EM_OBSERVACAO",
       "category": "dex_trade_sender",
       "reviewedAt": "2026-12-17T18:15:33.876Z",
-      "lastRadarReviewAt": "2026-12-17T20:58:31.826Z",
+      "lastRadarReviewAt": "2026-12-17T21:54:02.938Z",
       "receiptReviewStatus": "NO_NEW_VERIFIED_RECEIPT_PAIR"
     },
     "base:0x7ab8c91075bf2bd08579c9872b821216a1fb9225": {
       "status": "EM_OBSERVACAO",
       "category": "dex_trade_sender",
       "reviewedAt": "2026-12-17T18:15:33.876Z",
-      "lastRadarReviewAt": "2026-12-17T20:58:31.826Z",
+      "lastRadarReviewAt": "2026-12-17T21:54:02.938Z",
       "receiptReviewStatus": "NO_NEW_VERIFIED_RECEIPT_PAIR"
     },
     "base:0x797227111d5b2fd4b54e3c0d849781fa2746a050": {
       "status": "EM_OBSERVACAO",
       "category": "dex_trade_sender",
       "reviewedAt": "2026-12-17T18:15:33.876Z",
-      "lastRadarReviewAt": "2026-12-17T20:58:31.826Z",
+      "lastRadarReviewAt": "2026-12-17T21:54:02.938Z",
       "receiptReviewStatus": "NO_NEW_VERIFIED_RECEIPT_PAIR"
     },
     "base:0x57b027938afc58fa14d343d3d45fb954cd44fa2c": {
       "status": "EM_OBSERVACAO",
       "category": "dex_trade_sender",
       "reviewedAt": "2026-12-17T18:15:33.876Z",
-      "lastRadarReviewAt": "2026-12-17T20:58:31.826Z",
+      "lastRadarReviewAt": "2026-12-17T21:54:02.938Z",
       "receiptReviewStatus": "NO_NEW_VERIFIED_RECEIPT_PAIR"
     },
     "base:0x4ddcc9b745cfb64b195e0d1a0c8d8b9a221bb3d9": {
       "status": "EM_OBSERVACAO",
       "category": "dex_trade_sender",
       "reviewedAt": "2026-12-17T18:15:33.876Z",
-      "lastRadarReviewAt": "2026-12-17T20:58:31.826Z",
+      "lastRadarReviewAt": "2026-12-17T21:54:02.938Z",
       "receiptReviewStatus": "NO_NEW_VERIFIED_RECEIPT_PAIR"
     },
     "base:0x04e6c860c9842a0db155c38e252bdf97bfdec9f6": {
       "status": "EM_OBSERVACAO",
       "category": "dex_trade_sender",
       "reviewedAt": "2026-12-17T18:15:33.876Z",
-      "lastRadarReviewAt": "2026-12-17T20:58:31.826Z",
+      "lastRadarReviewAt": "2026-12-17T21:54:02.938Z",
       "receiptReviewStatus": "NO_NEW_VERIFIED_RECEIPT_PAIR",
       "receiptAttemptAt": "2026-12-17T19:00:34.973Z",
       "receiptAttemptRefs": [
@@ -2852,7 +2914,7 @@
       "status": "EM_OBSERVACAO",
       "category": "dex_trade_sender",
       "reviewedAt": "2026-12-17T18:15:33.876Z",
-      "lastRadarReviewAt": "2026-12-17T20:58:31.826Z",
+      "lastRadarReviewAt": "2026-12-17T21:54:02.938Z",
       "receiptReviewStatus": "NO_NEW_VERIFIED_RECEIPT_PAIR",
       "receiptAttemptAt": "2026-12-17T19:56:25.455Z",
       "receiptAttemptRefs": [
@@ -2864,56 +2926,56 @@
       "status": "EM_OBSERVACAO",
       "category": "dex_trade_sender",
       "reviewedAt": "2026-12-17T18:15:33.876Z",
-      "lastRadarReviewAt": "2026-12-17T20:58:31.826Z",
+      "lastRadarReviewAt": "2026-12-17T21:54:02.938Z",
       "receiptReviewStatus": "NO_NEW_VERIFIED_RECEIPT_PAIR"
     },
     "base:0x848a7b2f37f8fb5102aefc7a7edbc9f3f5fddf73": {
       "status": "EM_OBSERVACAO",
       "category": "dex_trade_sender",
       "reviewedAt": "2026-12-17T18:15:33.876Z",
-      "lastRadarReviewAt": "2026-12-17T20:58:31.826Z",
+      "lastRadarReviewAt": "2026-12-17T21:54:02.938Z",
       "receiptReviewStatus": "NO_NEW_VERIFIED_RECEIPT_PAIR"
     },
     "base:0x6d28addccabff5a4ca601c7518a3a08ab5be387d": {
       "status": "EM_OBSERVACAO",
       "category": "dex_trade_sender",
       "reviewedAt": "2026-12-17T18:15:33.876Z",
-      "lastRadarReviewAt": "2026-12-17T20:58:31.826Z",
+      "lastRadarReviewAt": "2026-12-17T21:54:02.938Z",
       "receiptReviewStatus": "NO_NEW_VERIFIED_RECEIPT_PAIR"
     },
     "base:0xf435a17bc3ed4130cb8b5f4cd8f4eb6a3f984d58": {
       "status": "EM_OBSERVACAO",
       "category": "dex_trade_sender",
       "reviewedAt": "2026-12-17T18:15:33.876Z",
-      "lastRadarReviewAt": "2026-12-17T20:58:31.826Z",
+      "lastRadarReviewAt": "2026-12-17T21:54:02.938Z",
       "receiptReviewStatus": "NO_NEW_VERIFIED_RECEIPT_PAIR"
     },
     "base:0xebb0dabba13c7985172eef80e4cde8669e4d8d55": {
       "status": "EM_OBSERVACAO",
       "category": "dex_trade_sender",
       "reviewedAt": "2026-12-17T18:15:33.876Z",
-      "lastRadarReviewAt": "2026-12-17T20:58:31.826Z",
+      "lastRadarReviewAt": "2026-12-17T21:54:02.938Z",
       "receiptReviewStatus": "NO_NEW_VERIFIED_RECEIPT_PAIR"
     },
     "base:0xa0f35412d7a8d3667411574b98b64b48b7584eb1": {
       "status": "EM_OBSERVACAO",
       "category": "dex_trade_sender",
       "reviewedAt": "2026-12-17T18:15:33.876Z",
-      "lastRadarReviewAt": "2026-12-17T20:58:31.826Z",
+      "lastRadarReviewAt": "2026-12-17T21:54:02.938Z",
       "receiptReviewStatus": "NO_NEW_VERIFIED_RECEIPT_PAIR"
     },
     "base:0x2174e0a59e8bb49a584f7dc5245a2c82d1f7cef5": {
       "status": "EM_OBSERVACAO",
       "category": "dex_trade_sender",
       "reviewedAt": "2026-12-17T18:15:33.876Z",
-      "lastRadarReviewAt": "2026-12-17T20:58:31.826Z",
+      "lastRadarReviewAt": "2026-12-17T21:54:02.938Z",
       "receiptReviewStatus": "NO_NEW_VERIFIED_RECEIPT_PAIR"
     },
     "base:0xaabd2aa43c25c4a191d7a9ed8f875622f1636dfd": {
       "status": "EM_OBSERVACAO",
       "category": "dex_trade_sender",
       "reviewedAt": "2026-12-17T18:15:33.876Z",
-      "lastRadarReviewAt": "2026-12-17T20:58:31.826Z",
+      "lastRadarReviewAt": "2026-12-17T21:54:02.938Z",
       "receiptReviewStatus": "NO_NEW_VERIFIED_RECEIPT_PAIR"
     },
     "robinhood:0x3d8f0c85b118a1238c54df859a8968039ae6be43": {
@@ -2921,7 +2983,7 @@
       "reason": "BOT_EXECUTOR_TOKENS_TO_CONTRACT",
       "category": "dex_trade_sender",
       "reviewedAt": "2026-12-17T18:15:33.876Z",
-      "lastRadarReviewAt": "2026-12-17T20:58:31.826Z",
+      "lastRadarReviewAt": "2026-12-17T21:54:02.938Z",
       "receiptReviewStatus": "NO_NEW_VERIFIED_RECEIPT_PAIR"
     },
     "robinhood:0xe6fcd23aadf17190d933fd1c4ebe176e42092d85": {
@@ -2929,7 +2991,7 @@
       "reason": "BOT_EXECUTOR_TOKENS_TO_CONTRACT",
       "category": "dex_trade_sender",
       "reviewedAt": "2026-12-17T18:15:33.876Z",
-      "lastRadarReviewAt": "2026-12-17T20:58:31.826Z",
+      "lastRadarReviewAt": "2026-12-17T21:54:02.938Z",
       "receiptReviewStatus": "NO_NEW_VERIFIED_RECEIPT_PAIR"
     },
     "robinhood:0xb544d956800283114e2a51bbe949e9a5603929e5": {
@@ -2937,7 +2999,7 @@
       "reason": "BOT_EXECUTOR_TOKENS_TO_CONTRACT",
       "category": "dex_trade_sender",
       "reviewedAt": "2026-12-17T18:15:33.876Z",
-      "lastRadarReviewAt": "2026-12-17T20:58:31.826Z",
+      "lastRadarReviewAt": "2026-12-17T21:54:02.938Z",
       "receiptReviewStatus": "NO_NEW_VERIFIED_RECEIPT_PAIR"
     },
     "robinhood:0xfe3a00c24e7fccb4ce4d91149bc9ddcf6e23444e": {
@@ -2945,7 +3007,7 @@
       "reason": "BOT_EXECUTOR_TOKENS_TO_CONTRACT",
       "category": "dex_trade_sender",
       "reviewedAt": "2026-12-17T18:15:33.876Z",
-      "lastRadarReviewAt": "2026-12-17T20:58:31.826Z",
+      "lastRadarReviewAt": "2026-12-17T21:54:02.938Z",
       "receiptReviewStatus": "NO_NEW_VERIFIED_RECEIPT_PAIR"
     },
     "robinhood:0x725d73094a11c83a11f3cf53f3783441f585b296": {
@@ -2953,7 +3015,7 @@
       "reason": "BOT_EXECUTOR_TOKENS_TO_CONTRACT",
       "category": "dex_trade_sender",
       "reviewedAt": "2026-12-17T18:15:33.876Z",
-      "lastRadarReviewAt": "2026-12-17T20:58:31.826Z",
+      "lastRadarReviewAt": "2026-12-17T21:54:02.938Z",
       "receiptReviewStatus": "NO_NEW_VERIFIED_RECEIPT_PAIR"
     },
     "robinhood:0xbc4984f8dacb34022da47fe8e43285ca4ed000af": {
@@ -2961,7 +3023,7 @@
       "reason": "BOT_EXECUTOR_TOKENS_TO_CONTRACT",
       "category": "dex_trade_sender",
       "reviewedAt": "2026-12-17T18:15:33.876Z",
-      "lastRadarReviewAt": "2026-12-17T20:58:31.826Z",
+      "lastRadarReviewAt": "2026-12-17T21:54:02.938Z",
       "receiptReviewStatus": "NO_NEW_VERIFIED_RECEIPT_PAIR"
     },
     "robinhood:0xe0cf3e32882a7b2caa7ca10e206128937fa94678": {
@@ -2969,7 +3031,7 @@
       "reason": "BOT_EXECUTOR_TOKENS_TO_CONTRACT",
       "category": "dex_trade_sender",
       "reviewedAt": "2026-12-17T18:15:33.876Z",
-      "lastRadarReviewAt": "2026-12-17T20:58:31.826Z",
+      "lastRadarReviewAt": "2026-12-17T21:54:02.938Z",
       "receiptReviewStatus": "NO_NEW_VERIFIED_RECEIPT_PAIR"
     },
     "robinhood:0x9434a993f5f917937de3d0ac81fcf5599936273e": {
@@ -2977,7 +3039,7 @@
       "reason": "BOT_EXECUTOR_TOKENS_TO_CONTRACT",
       "category": "dex_trade_sender",
       "reviewedAt": "2026-12-17T18:15:33.876Z",
-      "lastRadarReviewAt": "2026-12-17T20:58:31.826Z",
+      "lastRadarReviewAt": "2026-12-17T21:54:02.938Z",
       "receiptReviewStatus": "NO_NEW_VERIFIED_RECEIPT_PAIR"
     },
     "robinhood:0xe429478fccbb68e9d1640c061ebfc6afdf01226c": {
@@ -2985,7 +3047,7 @@
       "reason": "BOT_EXECUTOR_TOKENS_TO_CONTRACT",
       "category": "dex_trade_sender",
       "reviewedAt": "2026-12-17T18:15:33.876Z",
-      "lastRadarReviewAt": "2026-12-17T20:58:31.826Z",
+      "lastRadarReviewAt": "2026-12-17T21:54:02.938Z",
       "receiptReviewStatus": "NO_NEW_VERIFIED_RECEIPT_PAIR"
     },
     "robinhood:0x390777a566ced4d41b27d2e475d773d645a54848": {
@@ -2993,7 +3055,7 @@
       "reason": "BOT_EXECUTOR_TOKENS_TO_CONTRACT",
       "category": "dex_trade_sender",
       "reviewedAt": "2026-12-17T18:15:33.876Z",
-      "lastRadarReviewAt": "2026-12-17T20:58:31.826Z",
+      "lastRadarReviewAt": "2026-12-17T21:54:02.938Z",
       "receiptReviewStatus": "NO_NEW_VERIFIED_RECEIPT_PAIR"
     },
     "robinhood:0xd5daba7f64150bdbe4707cafdb16ac5d28bb3997": {
@@ -3001,7 +3063,7 @@
       "reason": "BOT_EXECUTOR_TOKENS_TO_CONTRACT",
       "category": "dex_trade_sender",
       "reviewedAt": "2026-12-17T18:15:33.876Z",
-      "lastRadarReviewAt": "2026-12-17T20:58:31.826Z",
+      "lastRadarReviewAt": "2026-12-17T21:54:02.938Z",
       "receiptReviewStatus": "NO_NEW_VERIFIED_RECEIPT_PAIR"
     },
     "robinhood:0x330af12276d8ee69151507d4ae2e248aea944819": {
@@ -3009,7 +3071,7 @@
       "reason": "BOT_EXECUTOR_TOKENS_TO_CONTRACT",
       "category": "dex_trade_sender",
       "reviewedAt": "2026-12-17T18:15:33.876Z",
-      "lastRadarReviewAt": "2026-12-17T20:58:31.826Z",
+      "lastRadarReviewAt": "2026-12-17T21:54:02.938Z",
       "receiptReviewStatus": "NO_NEW_VERIFIED_RECEIPT_PAIR"
     },
     "robinhood:0x8c383bcdcb32191fb262c8194197c14437e2ecdd": {
@@ -3017,7 +3079,7 @@
       "reason": "BOT_EXECUTOR_TOKENS_TO_CONTRACT",
       "category": "dex_trade_sender",
       "reviewedAt": "2026-12-17T18:15:33.876Z",
-      "lastRadarReviewAt": "2026-12-17T20:58:31.826Z",
+      "lastRadarReviewAt": "2026-12-17T21:54:02.938Z",
       "receiptReviewStatus": "NO_NEW_VERIFIED_RECEIPT_PAIR"
     },
     "robinhood:0xba50b043a0b6968442f888f34f0c9f95dd0a8333": {
@@ -3025,7 +3087,7 @@
       "reason": "BOT_EXECUTOR_TOKENS_TO_CONTRACT",
       "category": "dex_trade_sender",
       "reviewedAt": "2026-12-17T18:15:33.876Z",
-      "lastRadarReviewAt": "2026-12-17T20:58:31.826Z",
+      "lastRadarReviewAt": "2026-12-17T21:54:02.938Z",
       "receiptReviewStatus": "NO_NEW_VERIFIED_RECEIPT_PAIR"
     },
     "robinhood:0x26518093c74f6a4f49900d267acb8db04c409614": {
@@ -3033,7 +3095,7 @@
       "reason": "BOT_EXECUTOR_TOKENS_TO_CONTRACT",
       "category": "dex_trade_sender",
       "reviewedAt": "2026-12-17T18:15:33.876Z",
-      "lastRadarReviewAt": "2026-12-17T20:58:31.826Z",
+      "lastRadarReviewAt": "2026-12-17T21:54:02.938Z",
       "receiptReviewStatus": "NO_NEW_VERIFIED_RECEIPT_PAIR"
     },
     "robinhood:0xaa0e507cc6c3478f9e857fac9979caa9f6ccf7c0": {
@@ -3041,7 +3103,7 @@
       "reason": "BOT_EXECUTOR_TOKENS_TO_CONTRACT",
       "category": "dex_trade_sender",
       "reviewedAt": "2026-12-17T18:15:33.876Z",
-      "lastRadarReviewAt": "2026-12-17T20:58:31.826Z",
+      "lastRadarReviewAt": "2026-12-17T21:54:02.938Z",
       "receiptReviewStatus": "NO_NEW_VERIFIED_RECEIPT_PAIR"
     },
     "robinhood:0x78c0b5ea5fc109ed4d57ede36e2cf0de663896fc": {
@@ -3049,7 +3111,7 @@
       "reason": "BOT_EXECUTOR_TOKENS_TO_CONTRACT",
       "category": "dex_trade_sender",
       "reviewedAt": "2026-12-17T18:15:33.876Z",
-      "lastRadarReviewAt": "2026-12-17T20:58:31.826Z",
+      "lastRadarReviewAt": "2026-12-17T21:54:02.938Z",
       "receiptReviewStatus": "NO_NEW_VERIFIED_RECEIPT_PAIR"
     },
     "robinhood:0x570056a241aa083f138c202da7840752b6bc63cf": {
@@ -3057,7 +3119,7 @@
       "reason": "BOT_EXECUTOR_TOKENS_TO_CONTRACT",
       "category": "dex_trade_sender",
       "reviewedAt": "2026-12-17T18:15:33.876Z",
-      "lastRadarReviewAt": "2026-12-17T20:58:31.826Z",
+      "lastRadarReviewAt": "2026-12-17T21:54:02.938Z",
       "receiptReviewStatus": "NO_NEW_VERIFIED_RECEIPT_PAIR"
     },
     "robinhood:0x73eb6ecccda9cb7ca639091ab2bcbbfc915d0491": {
@@ -3065,7 +3127,7 @@
       "reason": "BOT_EXECUTOR_TOKENS_TO_CONTRACT",
       "category": "dex_trade_sender",
       "reviewedAt": "2026-12-17T18:15:33.876Z",
-      "lastRadarReviewAt": "2026-12-17T20:58:31.826Z",
+      "lastRadarReviewAt": "2026-12-17T21:54:02.938Z",
       "receiptReviewStatus": "NO_NEW_VERIFIED_RECEIPT_PAIR"
     },
     "robinhood:0xe23137d1d94ac01773a8e2f4281780fdcdb70e59": {
@@ -3073,7 +3135,7 @@
       "reason": "BOT_EXECUTOR_TOKENS_TO_CONTRACT",
       "category": "dex_trade_sender",
       "reviewedAt": "2026-12-17T18:15:33.876Z",
-      "lastRadarReviewAt": "2026-12-17T20:58:31.826Z",
+      "lastRadarReviewAt": "2026-12-17T21:54:02.938Z",
       "receiptReviewStatus": "NO_NEW_VERIFIED_RECEIPT_PAIR"
     },
     "robinhood:0xac206e38a74432235458c8b7cd6ee386f9cb2c21": {
@@ -3081,7 +3143,7 @@
       "reason": "BOT_EXECUTOR_TOKENS_TO_CONTRACT",
       "category": "dex_trade_sender",
       "reviewedAt": "2026-12-17T18:15:33.876Z",
-      "lastRadarReviewAt": "2026-12-17T20:58:31.826Z",
+      "lastRadarReviewAt": "2026-12-17T21:54:02.938Z",
       "receiptReviewStatus": "NO_NEW_VERIFIED_RECEIPT_PAIR"
     },
     "robinhood:0x9e6441c6d930f2e98bfb6cae6dc46729c862055f": {
@@ -3089,7 +3151,7 @@
       "reason": "BOT_EXECUTOR_TOKENS_TO_CONTRACT",
       "category": "dex_trade_sender",
       "reviewedAt": "2026-12-17T18:15:33.876Z",
-      "lastRadarReviewAt": "2026-12-17T20:58:31.826Z",
+      "lastRadarReviewAt": "2026-12-17T21:54:02.938Z",
       "receiptReviewStatus": "NO_NEW_VERIFIED_RECEIPT_PAIR"
     },
     "robinhood:0x6c9406172b366d20cbe688ee7076e5aa3645d51e": {
@@ -3097,7 +3159,7 @@
       "reason": "BOT_EXECUTOR_TOKENS_TO_CONTRACT",
       "category": "dex_trade_sender",
       "reviewedAt": "2026-12-17T18:15:33.876Z",
-      "lastRadarReviewAt": "2026-12-17T20:58:31.826Z",
+      "lastRadarReviewAt": "2026-12-17T21:54:02.938Z",
       "receiptReviewStatus": "NO_NEW_VERIFIED_RECEIPT_PAIR"
     },
     "robinhood:0x1dbc26258ca23d95714a30df73f808e2c2ddf56c": {
@@ -3105,7 +3167,7 @@
       "reason": "BOT_EXECUTOR_TOKENS_TO_CONTRACT",
       "category": "dex_trade_sender",
       "reviewedAt": "2026-12-17T18:15:33.876Z",
-      "lastRadarReviewAt": "2026-12-17T20:58:31.826Z",
+      "lastRadarReviewAt": "2026-12-17T21:54:02.938Z",
       "receiptReviewStatus": "NO_NEW_VERIFIED_RECEIPT_PAIR"
     },
     "robinhood:0x85e63294285f1c49012871170254601c3c3c2685": {
@@ -3113,7 +3175,7 @@
       "reason": "BOT_EXECUTOR_TOKENS_TO_CONTRACT",
       "category": "dex_trade_sender",
       "reviewedAt": "2026-12-17T18:15:33.876Z",
-      "lastRadarReviewAt": "2026-12-17T20:58:31.826Z",
+      "lastRadarReviewAt": "2026-12-17T21:54:02.938Z",
       "receiptReviewStatus": "NO_NEW_VERIFIED_RECEIPT_PAIR"
     },
     "robinhood:0x06a05494302d4ffeb31e008a7f3a828697dd6b50": {
@@ -3121,7 +3183,7 @@
       "reason": "BOT_EXECUTOR_TOKENS_TO_CONTRACT",
       "category": "dex_trade_sender",
       "reviewedAt": "2026-12-17T18:15:33.876Z",
-      "lastRadarReviewAt": "2026-12-17T20:58:31.826Z",
+      "lastRadarReviewAt": "2026-12-17T21:54:02.938Z",
       "receiptReviewStatus": "NO_NEW_VERIFIED_RECEIPT_PAIR"
     },
     "robinhood:0x00ea08869f2c3e5aad4bcebf6d66dc4e0ea59b45": {
@@ -3129,7 +3191,7 @@
       "reason": "BOT_EXECUTOR_TOKENS_TO_CONTRACT",
       "category": "dex_trade_sender",
       "reviewedAt": "2026-12-17T18:15:33.876Z",
-      "lastRadarReviewAt": "2026-12-17T20:58:31.826Z",
+      "lastRadarReviewAt": "2026-12-17T21:54:02.938Z",
       "receiptReviewStatus": "NO_NEW_VERIFIED_RECEIPT_PAIR"
     },
     "robinhood:0xb8d70514595903426e957a2d803cb88bfa99c19f": {
@@ -3137,7 +3199,7 @@
       "reason": "BOT_EXECUTOR_TOKENS_TO_CONTRACT",
       "category": "dex_trade_sender",
       "reviewedAt": "2026-12-17T18:15:33.876Z",
-      "lastRadarReviewAt": "2026-12-17T20:58:31.826Z",
+      "lastRadarReviewAt": "2026-12-17T21:54:02.938Z",
       "receiptReviewStatus": "NO_NEW_VERIFIED_RECEIPT_PAIR"
     },
     "robinhood:0x647939b3cb1b933298369f658c47231c8b8459af": {
@@ -3145,7 +3207,7 @@
       "reason": "BOT_EXECUTOR_TOKENS_TO_CONTRACT",
       "category": "dex_trade_sender",
       "reviewedAt": "2026-12-17T18:15:33.876Z",
-      "lastRadarReviewAt": "2026-12-17T20:58:31.826Z",
+      "lastRadarReviewAt": "2026-12-17T21:54:02.938Z",
       "receiptReviewStatus": "NO_NEW_VERIFIED_RECEIPT_PAIR"
     },
     "robinhood:0x3fdada27c6663a423388a18339b11b8cd94c9476": {
@@ -3153,7 +3215,7 @@
       "reason": "BOT_EXECUTOR_TOKENS_TO_CONTRACT",
       "category": "dex_trade_sender",
       "reviewedAt": "2026-12-17T18:15:33.876Z",
-      "lastRadarReviewAt": "2026-12-17T20:58:31.826Z",
+      "lastRadarReviewAt": "2026-12-17T21:54:02.938Z",
       "receiptReviewStatus": "NO_NEW_VERIFIED_RECEIPT_PAIR"
     },
     "robinhood:0xad90a5ce3f7c790b6d33b4fd33efac85285fefde": {
@@ -3161,7 +3223,7 @@
       "reason": "BOT_EXECUTOR_TOKENS_TO_CONTRACT",
       "category": "dex_trade_sender",
       "reviewedAt": "2026-12-17T18:15:33.876Z",
-      "lastRadarReviewAt": "2026-12-17T20:58:31.826Z",
+      "lastRadarReviewAt": "2026-12-17T21:54:02.938Z",
       "receiptReviewStatus": "NO_NEW_VERIFIED_RECEIPT_PAIR"
     },
     "robinhood:0xbb26959097986cdae8585c8a9fd5c99fc0a8356b": {
@@ -3169,7 +3231,7 @@
       "reason": "BOT_EXECUTOR_TOKENS_TO_CONTRACT",
       "category": "dex_trade_sender",
       "reviewedAt": "2026-12-17T18:15:33.876Z",
-      "lastRadarReviewAt": "2026-12-17T20:58:31.826Z",
+      "lastRadarReviewAt": "2026-12-17T21:54:02.938Z",
       "receiptReviewStatus": "NO_NEW_VERIFIED_RECEIPT_PAIR"
     },
     "robinhood:0x470220728d27f4ce0a7b8878ec5028b0f6e61379": {
@@ -3177,7 +3239,7 @@
       "reason": "BOT_EXECUTOR_TOKENS_TO_CONTRACT",
       "category": "dex_trade_sender",
       "reviewedAt": "2026-12-17T18:15:33.876Z",
-      "lastRadarReviewAt": "2026-12-17T20:58:31.826Z",
+      "lastRadarReviewAt": "2026-12-17T21:54:02.938Z",
       "receiptReviewStatus": "NO_NEW_VERIFIED_RECEIPT_PAIR"
     },
     "robinhood:0xa7f7c556b2ec74c0436626cdb9071a34f9d98add": {
@@ -3185,7 +3247,7 @@
       "reason": "BOT_EXECUTOR_TOKENS_TO_CONTRACT",
       "category": "dex_trade_sender",
       "reviewedAt": "2026-12-17T18:15:33.876Z",
-      "lastRadarReviewAt": "2026-12-17T20:58:31.826Z",
+      "lastRadarReviewAt": "2026-12-17T21:54:02.938Z",
       "receiptReviewStatus": "NO_NEW_VERIFIED_RECEIPT_PAIR"
     },
     "robinhood:0x49123cad9e3ed5f042cf9822efd07f2c965f5759": {
@@ -3193,7 +3255,7 @@
       "reason": "BOT_EXECUTOR_TOKENS_TO_CONTRACT",
       "category": "dex_trade_sender",
       "reviewedAt": "2026-12-17T18:15:33.876Z",
-      "lastRadarReviewAt": "2026-12-17T20:58:31.826Z",
+      "lastRadarReviewAt": "2026-12-17T21:54:02.938Z",
       "receiptReviewStatus": "NO_NEW_VERIFIED_RECEIPT_PAIR"
     },
     "robinhood:0x926a32067b2addbd8b88626d9ab1ca220e080131": {
@@ -3201,7 +3263,7 @@
       "reason": "BOT_EXECUTOR_TOKENS_TO_CONTRACT",
       "category": "dex_trade_sender",
       "reviewedAt": "2026-12-17T18:15:33.876Z",
-      "lastRadarReviewAt": "2026-12-17T20:58:31.826Z",
+      "lastRadarReviewAt": "2026-12-17T21:54:02.938Z",
       "receiptReviewStatus": "NO_NEW_VERIFIED_RECEIPT_PAIR"
     },
     "robinhood:0x020c648c49b85034b742aaf4193faaa3a8483248": {
@@ -3209,7 +3271,7 @@
       "reason": "BOT_EXECUTOR_TOKENS_TO_CONTRACT",
       "category": "dex_trade_sender",
       "reviewedAt": "2026-12-17T18:15:33.876Z",
-      "lastRadarReviewAt": "2026-12-17T20:58:31.826Z",
+      "lastRadarReviewAt": "2026-12-17T21:54:02.938Z",
       "receiptReviewStatus": "NO_NEW_VERIFIED_RECEIPT_PAIR"
     },
     "robinhood:0x0dc4e1fa1a5ca856c3bbbf9bd4aac30dc99b905f": {
@@ -3217,7 +3279,7 @@
       "reason": "BOT_EXECUTOR_TOKENS_TO_CONTRACT",
       "category": "dex_trade_sender",
       "reviewedAt": "2026-12-17T18:15:33.876Z",
-      "lastRadarReviewAt": "2026-12-17T20:58:31.826Z",
+      "lastRadarReviewAt": "2026-12-17T21:54:02.938Z",
       "receiptReviewStatus": "NO_NEW_VERIFIED_RECEIPT_PAIR"
     },
     "robinhood:0x00d656c41d7d3895dcc545968d1be02ca41a9841": {
@@ -3225,7 +3287,7 @@
       "reason": "BOT_EXECUTOR_TOKENS_TO_CONTRACT",
       "category": "dex_trade_sender",
       "reviewedAt": "2026-12-17T18:15:33.876Z",
-      "lastRadarReviewAt": "2026-12-17T20:58:31.826Z",
+      "lastRadarReviewAt": "2026-12-17T21:54:02.938Z",
       "receiptReviewStatus": "NO_NEW_VERIFIED_RECEIPT_PAIR"
     },
     "robinhood:0x9eb1681dddff339cee11127c571941cb697195db": {
@@ -3233,7 +3295,7 @@
       "reason": "BOT_EXECUTOR_TOKENS_TO_CONTRACT",
       "category": "dex_trade_sender",
       "reviewedAt": "2026-12-17T18:15:33.876Z",
-      "lastRadarReviewAt": "2026-12-17T20:58:31.826Z",
+      "lastRadarReviewAt": "2026-12-17T21:54:02.938Z",
       "receiptReviewStatus": "NO_NEW_VERIFIED_RECEIPT_PAIR"
     },
     "robinhood:0xa533c7062ce55c43dc8607a99388018b34af6d45": {
@@ -3241,7 +3303,7 @@
       "reason": "BOT_EXECUTOR_TOKENS_TO_CONTRACT",
       "category": "dex_trade_sender",
       "reviewedAt": "2026-12-17T18:15:33.876Z",
-      "lastRadarReviewAt": "2026-12-17T20:58:31.826Z",
+      "lastRadarReviewAt": "2026-12-17T21:54:02.938Z",
       "receiptReviewStatus": "NO_NEW_VERIFIED_RECEIPT_PAIR"
     },
     "robinhood:0x9d50006fe0bd757cd402e12121d03d527ae97cfa": {
@@ -3249,7 +3311,7 @@
       "reason": "BOT_EXECUTOR_TOKENS_TO_CONTRACT",
       "category": "dex_trade_sender",
       "reviewedAt": "2026-12-17T18:15:33.876Z",
-      "lastRadarReviewAt": "2026-12-17T20:58:31.826Z",
+      "lastRadarReviewAt": "2026-12-17T21:54:02.938Z",
       "receiptReviewStatus": "NO_NEW_VERIFIED_RECEIPT_PAIR"
     },
     "robinhood:0x8c11085f7403efb485f4915b35640ca11389f19f": {
@@ -3257,7 +3319,7 @@
       "reason": "BOT_EXECUTOR_TOKENS_TO_CONTRACT",
       "category": "dex_trade_sender",
       "reviewedAt": "2026-12-17T18:15:33.876Z",
-      "lastRadarReviewAt": "2026-12-17T20:58:31.826Z",
+      "lastRadarReviewAt": "2026-12-17T21:54:02.938Z",
       "receiptReviewStatus": "NO_NEW_VERIFIED_RECEIPT_PAIR"
     },
     "robinhood:0xfcaaf47fc57b550f9d5f49181ba59900d3ab6f5c": {
@@ -3265,7 +3327,7 @@
       "reason": "BOT_EXECUTOR_TOKENS_TO_CONTRACT",
       "category": "dex_trade_sender",
       "reviewedAt": "2026-12-17T18:15:33.876Z",
-      "lastRadarReviewAt": "2026-12-17T20:58:31.826Z",
+      "lastRadarReviewAt": "2026-12-17T21:54:02.938Z",
       "receiptReviewStatus": "NO_NEW_VERIFIED_RECEIPT_PAIR"
     },
     "robinhood:0xacdb2d4c3d048e32fa21b35d5edf339a554aef3a": {
@@ -3273,7 +3335,7 @@
       "reason": "BOT_EXECUTOR_TOKENS_TO_CONTRACT",
       "category": "dex_trade_sender",
       "reviewedAt": "2026-12-17T18:15:33.876Z",
-      "lastRadarReviewAt": "2026-12-17T20:58:31.826Z",
+      "lastRadarReviewAt": "2026-12-17T21:54:02.938Z",
       "receiptReviewStatus": "NO_NEW_VERIFIED_RECEIPT_PAIR"
     },
     "robinhood:0x6d1b9e61c1914a0ea2b36c6904453f8d4e9d19db": {
@@ -3281,7 +3343,7 @@
       "reason": "BOT_EXECUTOR_TOKENS_TO_CONTRACT",
       "category": "dex_trade_sender",
       "reviewedAt": "2026-12-17T18:15:33.876Z",
-      "lastRadarReviewAt": "2026-12-17T20:58:31.826Z",
+      "lastRadarReviewAt": "2026-12-17T21:54:02.938Z",
       "receiptReviewStatus": "NO_NEW_VERIFIED_RECEIPT_PAIR"
     },
     "robinhood:0x0cd4e23cc1b3d0b788263b785ddd6abd3d79fa15": {
@@ -3289,7 +3351,7 @@
       "reason": "BOT_EXECUTOR_TOKENS_TO_CONTRACT",
       "category": "dex_trade_sender",
       "reviewedAt": "2026-12-17T18:15:33.876Z",
-      "lastRadarReviewAt": "2026-12-17T20:58:31.826Z",
+      "lastRadarReviewAt": "2026-12-17T21:54:02.938Z",
       "receiptReviewStatus": "NO_NEW_VERIFIED_RECEIPT_PAIR"
     },
     "robinhood:0xab5deb06ad59e68fc936f1770e47b2a5d1983195": {
@@ -3297,22 +3359,27 @@
       "reason": "BOT_EXECUTOR_TOKENS_TO_CONTRACT",
       "category": "dex_trade_sender",
       "reviewedAt": "2026-12-17T18:15:33.876Z",
-      "lastRadarReviewAt": "2026-12-17T20:58:31.826Z",
+      "lastRadarReviewAt": "2026-12-17T21:54:02.938Z",
       "receiptReviewStatus": "NO_NEW_VERIFIED_RECEIPT_PAIR"
     },
     "robinhood:0xc63079944c0d6f02dd2cab389fa15411e5270e16": {
       "status": "EM_OBSERVACAO",
       "category": "dex_trade_sender",
       "reviewedAt": "2026-12-17T18:15:33.876Z",
-      "lastRadarReviewAt": "2026-12-17T20:58:31.826Z",
-      "receiptReviewStatus": "NO_NEW_VERIFIED_RECEIPT_PAIR"
+      "lastRadarReviewAt": "2026-12-17T21:54:02.938Z",
+      "receiptReviewStatus": "PUBLIC_RECEIPT_SEARCH_NO_MATCH",
+      "receiptAttemptAt": "2026-12-17T21:54:02.938Z",
+      "receiptAttemptRefs": [
+        "https://robin.etherscan.io/tx/0xa9039937e47d992a52be8f9a8ef4fc304020341960a54ffd6e7bd517876d4393",
+        "https://robin.etherscan.io/tx/0x260f180499e8546570b076cc11090bc3b16bb766a162278c506f95782e05c0a0"
+      ]
     },
     "robinhood:0xf518200b0af79c3592a0bb2a2952d0b30c9c9bd7": {
       "status": "DESCARTADO",
       "reason": "BOT_EXECUTOR_TOKENS_TO_CONTRACT",
       "category": "dex_trade_sender",
       "reviewedAt": "2026-12-17T18:15:33.876Z",
-      "lastRadarReviewAt": "2026-12-17T20:58:31.826Z",
+      "lastRadarReviewAt": "2026-12-17T21:54:02.938Z",
       "receiptReviewStatus": "NO_NEW_VERIFIED_RECEIPT_PAIR"
     },
     "robinhood:0xea018e30c1dffb072b5c6b255acebfc3c83e3b4c": {
@@ -3320,7 +3387,7 @@
       "reason": "BOT_EXECUTOR_TOKENS_TO_CONTRACT",
       "category": "dex_trade_sender",
       "reviewedAt": "2026-12-17T18:15:33.876Z",
-      "lastRadarReviewAt": "2026-12-17T20:58:31.826Z",
+      "lastRadarReviewAt": "2026-12-17T21:54:02.938Z",
       "receiptReviewStatus": "NO_NEW_VERIFIED_RECEIPT_PAIR"
     },
     "robinhood:0x3e4a3e5b684d099f455d462ba8cacf75510d0a79": {
@@ -3328,7 +3395,7 @@
       "reason": "BOT_EXECUTOR_TOKENS_TO_CONTRACT",
       "category": "dex_trade_sender",
       "reviewedAt": "2026-12-17T18:15:33.876Z",
-      "lastRadarReviewAt": "2026-12-17T20:58:31.826Z",
+      "lastRadarReviewAt": "2026-12-17T21:54:02.938Z",
       "receiptReviewStatus": "NO_NEW_VERIFIED_RECEIPT_PAIR"
     },
     "robinhood:0x18ff1e6d78a3a362e389beaf094637728560193f": {
@@ -3336,7 +3403,7 @@
       "reason": "BOT_EXECUTOR_TOKENS_TO_CONTRACT",
       "category": "dex_trade_sender",
       "reviewedAt": "2026-12-17T18:15:33.876Z",
-      "lastRadarReviewAt": "2026-12-17T20:58:31.826Z",
+      "lastRadarReviewAt": "2026-12-17T21:54:02.938Z",
       "receiptReviewStatus": "NO_NEW_VERIFIED_RECEIPT_PAIR"
     },
     "robinhood:0x500c71a50aee5a134058779075508f94c6f772c7": {
@@ -3344,7 +3411,7 @@
       "reason": "BOT_EXECUTOR_TOKENS_TO_CONTRACT",
       "category": "dex_trade_sender",
       "reviewedAt": "2026-12-17T18:15:33.876Z",
-      "lastRadarReviewAt": "2026-12-17T20:58:31.826Z",
+      "lastRadarReviewAt": "2026-12-17T21:54:02.938Z",
       "receiptReviewStatus": "NO_NEW_VERIFIED_RECEIPT_PAIR"
     },
     "robinhood:0xebff444b4e83f40190a84c60c216bac97ef0f1b4": {
@@ -3352,14 +3419,14 @@
       "reason": "BOT_EXECUTOR_TOKENS_TO_CONTRACT",
       "category": "dex_trade_sender",
       "reviewedAt": "2026-12-17T18:15:33.876Z",
-      "lastRadarReviewAt": "2026-12-17T20:58:31.826Z",
+      "lastRadarReviewAt": "2026-12-17T21:54:02.938Z",
       "receiptReviewStatus": "NO_NEW_VERIFIED_RECEIPT_PAIR"
     },
     "robinhood:0xf120a06ba37d0847c167342addf3057eb0de85ad": {
       "status": "EM_OBSERVACAO",
       "category": "dex_trade_sender",
       "reviewedAt": "2026-12-17T18:15:33.876Z",
-      "lastRadarReviewAt": "2026-12-17T20:58:31.826Z",
+      "lastRadarReviewAt": "2026-12-17T21:54:02.938Z",
       "receiptReviewStatus": "NO_NEW_VERIFIED_RECEIPT_PAIR"
     },
     "robinhood:0x814de89edc0def58687574480b8ee1e3408a16c8": {
@@ -3367,7 +3434,7 @@
       "reason": "BOT_EXECUTOR_TOKENS_TO_CONTRACT",
       "category": "dex_trade_sender",
       "reviewedAt": "2026-12-17T18:15:33.876Z",
-      "lastRadarReviewAt": "2026-12-17T20:58:31.826Z",
+      "lastRadarReviewAt": "2026-12-17T21:54:02.938Z",
       "receiptReviewStatus": "NO_NEW_VERIFIED_RECEIPT_PAIR"
     },
     "robinhood:0x225ebe0218a8d442924597242bf6e21c163c7e89": {
@@ -3375,15 +3442,15 @@
       "reason": "BOT_EXECUTOR_TOKENS_TO_CONTRACT",
       "category": "dex_trade_sender",
       "reviewedAt": "2026-12-17T18:15:33.876Z",
-      "lastRadarReviewAt": "2026-12-17T20:58:31.826Z",
+      "lastRadarReviewAt": "2026-12-17T21:54:02.938Z",
       "receiptReviewStatus": "NO_NEW_VERIFIED_RECEIPT_PAIR"
     },
     "robinhood:0x6b13a1f83b3603e8f60c37cbeeef2cf7c6211c46": {
       "status": "EM_OBSERVACAO",
       "category": "dex_trade_sender",
       "reviewedAt": "2026-12-17T18:15:33.876Z",
-      "lastRadarReviewAt": "2026-12-17T20:58:31.826Z",
-      "receiptReviewStatus": "RECEIPT_SOURCE_INACCESSIBLE",
+      "lastRadarReviewAt": "2026-12-17T21:54:02.938Z",
+      "receiptReviewStatus": "NO_NEW_VERIFIED_RECEIPT_PAIR",
       "receiptAttemptAt": "2026-12-17T20:58:31.826Z",
       "receiptAttemptRefs": [
         "https://robin.etherscan.io/tx/0x3ee7ff9ac8ad4e58aae8c3f58527c38a56354be23eafdfa3935365323d621c76",
@@ -3395,7 +3462,7 @@
       "reason": "BOT_EXECUTOR_TOKENS_TO_CONTRACT",
       "category": "dex_trade_sender",
       "reviewedAt": "2026-12-17T18:15:33.876Z",
-      "lastRadarReviewAt": "2026-12-17T20:58:31.826Z",
+      "lastRadarReviewAt": "2026-12-17T21:54:02.938Z",
       "receiptReviewStatus": "NO_NEW_VERIFIED_RECEIPT_PAIR"
     }
   },
@@ -3423,21 +3490,23 @@
     "walletsWithoutNewReceiptPair": 100,
     "apiPairedSamplesExisting": 1,
     "walletsFullyVerified": 0,
-    "walletEvidenceCoverage": "100 COHORT RECORDS REVIEWED; ONE RECEIPT PAIR REQUESTED BUT SOURCE INACCESSIBLE; 99 NOT INDEPENDENTLY RECHECKED",
-    "directDexCrosscheck": "PUBLIC PAIR PAGES: VISIBLE POOL AND TOKEN ABBREVIATION MATCH; FRESH FULL IDENTITY FROM ADAPTER ONLY",
+    "walletEvidenceCoverage": "100 COHORT RECORDS REVIEWED; SEARCH FOR ONE RECEIPT PAIR RETURNED NO MATCH; 99 NOT INDEPENDENTLY RECHECKED",
+    "directDexCrosscheck": "TWO PUBLIC PAIR PAGES RECHECKED; FRESH FULL IDENTITY FROM ADAPTER",
     "walletReceiptPairsAttempted": 1,
     "walletReceiptPairsInaccessible": 1,
     "walletReceiptPairsNotIndependentlyRechecked": 99,
     "securityApiTokensAttempted": 0,
     "securityApiTokensInaccessible": 0,
     "securitySimulationsConclusive": 0,
-    "directDexPublicPagesMatched": 12,
-    "directDexPublicPagesUnavailable": 11,
-    "publicSecurityAlertTokens": 8,
+    "directDexPublicPagesMatched": 2,
+    "directDexPublicPagesUnavailable": 0,
+    "publicSecurityAlertTokens": 2,
     "publicSingleLiquidityProviderTokens": 2,
-    "securityPublicSummariesReviewed": 12,
-    "directDexPublicPagesAttempted": 23,
-    "publicPairFoundWithoutFreshApiQuote": 6
+    "securityPublicSummariesReviewed": 2,
+    "directDexPublicPagesAttempted": 2,
+    "publicPairFoundWithoutFreshApiQuote": 0,
+    "independentPublicSecurityResearchTokens": 2,
+    "historicalHoneypotAlertUnverifiedTokens": 1
   },
   "decisions": {
     "APROVADO": 0,
