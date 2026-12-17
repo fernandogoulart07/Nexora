@@ -1,0 +1,198 @@
+{
+  "kind": "CABALS_REVIEW_QUEUE_ONLY",
+  "created_at": "2026-12-17T13:36:05.107Z",
+  "confirmed_fraud": false,
+  "production_activation": false,
+  "existing_catalog_matches": [
+    {
+      "chain": "robinhood",
+      "address": "0xb3421e7f399316d45b49563072c07246081e7d08",
+      "action": "EXCLUDE_FROM_NEW_COHORT",
+      "status": "HISTORICAL_CABALS_MATCH_REVIEW",
+      "historical_cabal_matches": [
+        {
+          "id": "CABALA-HOOD-057",
+          "type": "synchronized-entry",
+          "source_date": "2026-12-09"
+        }
+      ],
+      "observations": [
+        {
+          "observed_at": "2026-12-17T13:34:46.955Z",
+          "details": [
+            "0xb3421e7f399316d45b49563072c07246081e7d08",
+            3,
+            3,
+            7,
+            2,
+            1119,
+            1379,
+            1797514103000,
+            [
+              "0xbbb6c29bcc3a1028a2b54310df73f4f7a3bcb373",
+              "0x7a29a4e6d84091fdf82812b1b39ee20ad644f56243e14a2f9390b3f90b24b0c7",
+              1797514103000
+            ],
+            [
+              "0x39dbed3a2bd333467115de45665cc57f813c4571",
+              "0x2d1679b2f400e75471f2254824becd9d18043a06348ae341e7cb054d407d26d1",
+              1797513535000
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "chain": "robinhood",
+      "address": "0xe92000b48f5c809c1a781c6c41639c91045a2839",
+      "action": "EXCLUDE_FROM_NEW_COHORT",
+      "status": "HISTORICAL_CABALS_MATCH_REVIEW",
+      "historical_cabal_matches": [
+        {
+          "id": "CABALA-HOOD-057",
+          "type": "synchronized-entry",
+          "source_date": "2026-12-09"
+        }
+      ],
+      "observations": [
+        {
+          "observed_at": "2026-12-17T13:34:46.955Z",
+          "details": [
+            "0xe92000b48f5c809c1a781c6c41639c91045a2839",
+            2,
+            1,
+            7,
+            1,
+            234,
+            1938,
+            1797513411000,
+            [
+              "0x39dbed3a2bd333467115de45665cc57f813c4571",
+              "0xb4cedb79ea4c453c1698198d420dc8ab028bb4c4b3d66a74494243f2e9d93234",
+              1797512423000
+            ],
+            [
+              "0x39dbed3a2bd333467115de45665cc57f813c4571",
+              "0xe9a4927e3e469e6a87a1298af570a1eb362e43515000892ee95a63567089c514",
+              1797513411000
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "chain": "robinhood",
+      "address": "0x1e963c2c4433460b79535e9e34455209525f8317",
+      "action": "EXCLUDE_FROM_NEW_COHORT",
+      "status": "HISTORICAL_CABALS_MATCH_REVIEW",
+      "historical_cabal_matches": [
+        {
+          "id": "CABALA-HOOD-057",
+          "type": "synchronized-entry",
+          "source_date": "2026-12-09"
+        }
+      ],
+      "observations": [
+        {
+          "observed_at": "2026-12-17T13:34:46.955Z",
+          "details": [
+            "0x1e963c2c4433460b79535e9e34455209525f8317",
+            2,
+            2,
+            3,
+            2,
+            1095,
+            352,
+            1797514098000,
+            [
+              "0x39dbed3a2bd333467115de45665cc57f813c4571",
+              "0x04a998b8e16cf595b5deec4c51da55b70e90a848dd5e6d1e019ba2695a11b35c",
+              1797514098000
+            ],
+            [
+              "0x020bfc650a365f8bb26819deaabf3e21291018b4",
+              "0x245e9339941ba2ab279e81f5b8b2b3e318af0a590decdea97b94fbcabe87d83e",
+              1797512808000
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "chain": "robinhood",
+      "address": "0x5e8ec4a211fb66af31a72181fbe3905b2595d800",
+      "action": "EXCLUDE_FROM_NEW_COHORT",
+      "status": "HISTORICAL_CABALS_MATCH_REVIEW",
+      "historical_cabal_matches": [
+        {
+          "id": "CABALA-HOOD-057",
+          "type": "synchronized-entry",
+          "source_date": "2026-12-09"
+        }
+      ],
+      "observations": [
+        {
+          "observed_at": "2026-12-17T13:34:46.955Z",
+          "details": [
+            "0x5e8ec4a211fb66af31a72181fbe3905b2595d800",
+            2,
+            1,
+            2,
+            1,
+            189,
+            674,
+            1797513196000,
+            [
+              "0x020bfc650a365f8bb26819deaabf3e21291018b4",
+              "0x7ea0f9d076006f130837f94190e01c0b9b88cbd50bf61d705e1216266932649a",
+              1797513196000
+            ],
+            [
+              "0x39dbed3a2bd333467115de45665cc57f813c4571",
+              "0x83e43d4fcb9f0dd847e5d378e831ed8c0ab8db325b9b0ffec5eb327c1af7be47",
+              1797512708000
+            ]
+          ]
+        }
+      ]
+    }
+  ],
+  "groups": [
+    {
+      "chain": "robinhood",
+      "status": "PENDING_REVIEW_NOT_CONFIRMED",
+      "observed_at": "2026-12-17T13:34:46.955Z",
+      "addresses": [
+        "0xc933333c5efb91aa4453e2dcf9e6f55307656dfd",
+        "0xe7c5a51e8c4a502d57005206fc9ae2fb599e842e"
+      ],
+      "evidence": [
+        {
+          "token": "0x39dbed3a2bd333467115de45665cc57f813c4571",
+          "hashes": [
+            "0xa8a2507abc0f7a24a2b07dc39197bca709758255aa8130562352aca8c33eacc2",
+            "0xf39100dd29b3537d7ba0f9b31d75b9e03fed9d3d4b5e3f1617f0d27bb594b4cf"
+          ],
+          "timestamps": [
+            1797511225000,
+            1797511226000
+          ]
+        },
+        {
+          "token": "0x020bfc650a365f8bb26819deaabf3e21291018b4",
+          "hashes": [
+            "0x1720c0d9395a50a75d0311758fec8a673ded57d46bc008774d8effb8ec0e27a3",
+            "0x95d958661d138879aa058f8d44e9b64a360d75ddd8722c2e8b8f1b5ac29c5c22"
+          ],
+          "timestamps": [
+            1797506796000,
+            1797506796000
+          ]
+        }
+      ],
+      "source": "GeckoTerminal public DEX trades",
+      "action": "EXCLUDE_FROM_SMART_MONEY_CANDIDATES_UNTIL_INDEPENDENCE_VERIFIED"
+    }
+  ],
+  "notes": "Existing catalog matches are excluded, not a new fraud finding. New coordinated entries are review hypotheses only; no publication or promotion until evidence verified."
+}
