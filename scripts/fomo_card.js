@@ -157,7 +157,7 @@ function nxFomo() {
 <div class="fo-say"><div class="fo-av"><div class="fo-avi"></div><i class="ring"></i><i class="ring r2"></i></div>
 <div class="fo-bub"><div class="fo-hd"><b class="who">${U.who}</b><span class="role">${nxFoE(U.role)}</span><span class="fo-eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>${vo}</div><p class="fo-tx" aria-live="polite"></p></div></div>
 <a class="fo-big" href="${nxFoE(href)}" target="_blank" rel="noopener noreferrer" aria-label="${nxFoE(U.btn)}"><span class="sym"><img src="${NXFO.sym}" alt="" width="64" height="64" draggable="false"></span><span class="wm">${NXFO.wm}<small>${nxFoE(L && NXFO.h ? NXFO.h : U.sub)}</small></span><span class="go">${nxFoE(L ? U.goP : U.go)}<b aria-hidden="true">↗</b></span><i class="sh" aria-hidden="true"></i></a>
-<div class="fo-ft"><p>${nxFoE(U.ft)} (<a href="https://fomo.family" target="_blank" rel="noopener noreferrer">fomo.family</a>).</p>${L && NXFO.qr ? `<figure class="qr">${NXFO.qr}<figcaption>${nxFoE(U.qr)}</figcaption></figure>` : ""}</div></div>`;
+<div class="fo-ft"><p>${nxFoE(U.ft)} (<a href="${nxFoE(href)}" target="_blank" rel="noopener noreferrer">${nxFoE(L && NXFO.h ? NXFO.h : U.sub)}</a>).</p>${L && NXFO.qr ? `<figure class="qr">${NXFO.qr}<figcaption>${nxFoE(U.qr)}</figcaption></figure>` : ""}</div></div>`;
   nxFoVo();
   NXFOS.k = nxFoBag(d.lines.length);
   const ln = d.lines[NXFOS.k];

@@ -36,8 +36,8 @@ import features
 
 MARK = '/*nx-fomo*/'
 
-FOMO_URL = None      # ex.: 'https://fomo.family/r/USUARIO' (o dono cria o perfil e manda o link)
-FOMO_HANDLE = None   # ex.: '@mandy'
+FOMO_URL = 'https://fomo.family/profile/nexora_pons?source=share_link&r=nexora_pons&t=1797520939'
+FOMO_HANDLE = '@nexora_pons'
 
 # falas da Mandy (as duas gravadas nas duas vozes; scripts/i18n/pt.py tem a tradução)
 SAY_SOON = "My FOMO page is coming soon. That's where I'll post my token signals, so tap the button below to see it."
@@ -238,8 +238,8 @@ def qr_svg(url):
         print('fomo: pacote segno ausente, cartão sem QR (pip install segno)')
         return ''
     b = io.BytesIO()
-    segno.make(url, error='m').save(b, kind='svg', xmldecl=False, svgns=True, nl=False, border=1, dark='#05071a')
-    return re.sub(r'\s(width|height)="[^"]*"', '', b.getvalue().decode(), count=2)
+    segno.make(url, error='m').save(b, kind='svg', xmldecl=False, svgns=True, nl=False, border=4, dark='#05071a', omitsize=True)
+    return b.getvalue().decode()
 
 
 def apply(html: str) -> str:
