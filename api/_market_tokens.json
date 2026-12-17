@@ -155,5 +155,20 @@
     "chain": "robinhood",
     "address": "0x8d8f2c3f64fd900a63cb5622146885bbe79b7b99",
     "pool": "0x26142a580bb40122756f5abfe3f74c35d5dcc043"
+  },
+  {
+    "chain": "base",
+    "address": "0xb2000000000000000000006f944897540579d3f2",
+    "pool": "0x25b45ff27bd03dafa0c0bf458762ffd0911fa9de"
+  },
+  {
+    "chain": "robinhood",
+    "address": "0xc0d6457c16cc70d6790dd43521c899c87ce02f35",
+    "pool": "0xbfeb2e8adc8ad18878cb4c625e24030b9671e44d"
+  },
+  {
+    "chain": "base",
+    "address": "0xb20000000000000000000016e38fd364d271ba28",
+    "pool": "0x599c4225fe90214795a0be228d20d7680f8ced15"
   }
 ]
