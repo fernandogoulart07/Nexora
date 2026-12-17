@@ -1,0 +1,1517 @@
+{
+ "version": 1,
+ "observedAt": "2026-12-17T16:51:25+00:00",
+ "source": "GeckoTerminal public trades (last trades per pool, >= US$ 20, tx_from_address); filters from risk-intelligence/policy.json 0.1.1",
+ "note": "Trade sender links, not holdings and not signals. Nothing here is approved or scored.",
+ "tokens": [
+  {
+   "network": "base",
+   "contract": "0xb2000000000000000000006f944897540579d3f2",
+   "pool": "0x25b45ff27bd03dafa0c0bf458762ffd0911fa9de",
+   "symbol": "HOODC",
+   "fdv_usd": 379736.43,
+   "liquidity_usd": 284274.06,
+   "band": "above_alpha",
+   "pool_created_at": "2026-11-11T09:42:13+00:00",
+   "observed_change24h": 11.013
+  },
+  {
+   "network": "robinhood",
+   "contract": "0xc0d6457c16cc70d6790dd43521c899c87ce02f35",
+   "pool": "0xbfeb2e8adc8ad18878cb4c625e24030b9671e44d",
+   "symbol": "META",
+   "fdv_usd": 5967962.03,
+   "liquidity_usd": 349398.48,
+   "band": "above_alpha",
+   "pool_created_at": "2026-11-17T15:55:21+00:00",
+   "observed_change24h": 6.324
+  },
+  {
+   "network": "base",
+   "contract": "0xb20000000000000000000016e38fd364d271ba28",
+   "pool": "0x599c4225fe90214795a0be228d20d7680f8ced15",
+   "symbol": "ANTC",
+   "fdv_usd": 1813507.66,
+   "liquidity_usd": 891842.89,
+   "band": "above_alpha",
+   "pool_created_at": "2026-11-19T14:35:15+00:00",
+   "observed_change24h": 5.491
+  }
+ ],
+ "links": [
+  {
+   "chain": "robinhood",
+   "wallet": "0xc63079944c0d6f02dd2cab389fa15411e5270e16",
+   "token": "0xbbb6c29bcc3a1028a2b54310df73f4f7a3bcb373",
+   "pool": "0x75ae79fd767a7cc410ab4eed13f8d3498e878d6a",
+   "buyTx": "0xc59f0bd9243ab1f6c0696058e3079670bf6928ae918bf46f3e933dfacd7ba3b2",
+   "buyAt": "2026-12-17T16:25:07+00:00",
+   "buyUsd": 424.02,
+   "sellTx": "0x5d4919c3b5215d4fd5b5e8293aba26b7fc212623a3397e6551ef433e88848ff0",
+   "sellAt": "2026-12-17T16:26:15+00:00",
+   "sellUsd": 599.38,
+   "buys": 3,
+   "sells": 6
+  },
+  {
+   "chain": "robinhood",
+   "wallet": "0x0cd4e23cc1b3d0b788263b785ddd6abd3d79fa15",
+   "token": "0xbbb6c29bcc3a1028a2b54310df73f4f7a3bcb373",
+   "pool": "0x75ae79fd767a7cc410ab4eed13f8d3498e878d6a",
+   "buyTx": "0xcce95800d2a33334a5f7239c2f97f60c0ad486c5e35947acd2f4a0a08ee009eb",
+   "buyAt": "2026-12-17T16:25:48+00:00",
+   "buyUsd": 870.45,
+   "sellTx": "0xbc2eb610b2f56c0647705f1019205851d6ad47ec1028bf3cd1ae595549e7e4b7",
+   "sellAt": "2026-12-17T16:35:12+00:00",
+   "sellUsd": 1011.54,
+   "buys": 10,
+   "sells": 17
+  },
+  {
+   "chain": "robinhood",
+   "wallet": "0xbc4984f8dacb34022da47fe8e43285ca4ed000af",
+   "token": "0xbbb6c29bcc3a1028a2b54310df73f4f7a3bcb373",
+   "pool": "0x75ae79fd767a7cc410ab4eed13f8d3498e878d6a",
+   "buyTx": "0x33ff1fff12051d510822b58d34d9a0f7d323702982ec9aa495c89adb6e438063",
+   "buyAt": "2026-12-17T16:25:29+00:00",
+   "buyUsd": 288.66,
+   "sellTx": null,
+   "sellAt": null,
+   "sellUsd": null,
+   "buys": 1,
+   "sells": 0
+  },
+  {
+   "chain": "robinhood",
+   "wallet": "0x470220728d27f4ce0a7b8878ec5028b0f6e61379",
+   "token": "0xbbb6c29bcc3a1028a2b54310df73f4f7a3bcb373",
+   "pool": "0x75ae79fd767a7cc410ab4eed13f8d3498e878d6a",
+   "buyTx": "0x840cd812779341c2bcf8f9ef57943f3caa0f0e2548dcc2546fe544c192d65f60",
+   "buyAt": "2026-12-17T16:31:38+00:00",
+   "buyUsd": 300.31,
+   "sellTx": null,
+   "sellAt": null,
+   "sellUsd": null,
+   "buys": 1,
+   "sells": 0
+  },
+  {
+   "chain": "robinhood",
+   "wallet": "0x330af12276d8ee69151507d4ae2e248aea944819",
+   "token": "0xbbb6c29bcc3a1028a2b54310df73f4f7a3bcb373",
+   "pool": "0x75ae79fd767a7cc410ab4eed13f8d3498e878d6a",
+   "buyTx": "0x4b9d0bf1ce689fea51fb0898872f4ea3bc7ef194c7a74c3da67af8fc6f540755",
+   "buyAt": "2026-12-17T16:28:03+00:00",
+   "buyUsd": 541.78,
+   "sellTx": null,
+   "sellAt": null,
+   "sellUsd": null,
+   "buys": 1,
+   "sells": 1
+  },
+  {
+   "chain": "robinhood",
+   "wallet": "0xf120a06ba37d0847c167342addf3057eb0de85ad",
+   "token": "0xbbb6c29bcc3a1028a2b54310df73f4f7a3bcb373",
+   "pool": "0x75ae79fd767a7cc410ab4eed13f8d3498e878d6a",
+   "buyTx": "0x46db6bb52d923850c71e8dbe8ce10ee0c1eed38a823ebf6728ef8008ca0aea37",
+   "buyAt": "2026-12-17T16:28:56+00:00",
+   "buyUsd": 28.49,
+   "sellTx": "0xc638040db3eb71e62d884b9dcf09ca24da4e7a5976f090dfbc99ed0c63360d81",
+   "sellAt": "2026-12-17T16:35:04+00:00",
+   "sellUsd": 450.94,
+   "buys": 2,
+   "sells": 2
+  },
+  {
+   "chain": "robinhood",
+   "wallet": "0x390777a566ced4d41b27d2e475d773d645a54848",
+   "token": "0xbbb6c29bcc3a1028a2b54310df73f4f7a3bcb373",
+   "pool": "0x75ae79fd767a7cc410ab4eed13f8d3498e878d6a",
+   "buyTx": "0x1af8ea2a58c55041b1a1714bfb964dc36c98dd0b020d7b1566835e5f3e720728",
+   "buyAt": "2026-12-17T16:27:43+00:00",
+   "buyUsd": 511.59,
+   "sellTx": null,
+   "sellAt": null,
+   "sellUsd": null,
+   "buys": 1,
+   "sells": 0
+  },
+  {
+   "chain": "robinhood",
+   "wallet": "0xacdb2d4c3d048e32fa21b35d5edf339a554aef3a",
+   "token": "0xbbb6c29bcc3a1028a2b54310df73f4f7a3bcb373",
+   "pool": "0x75ae79fd767a7cc410ab4eed13f8d3498e878d6a",
+   "buyTx": "0xd1d660b415347dd061553042c577f753e0d91e6c09e360db9b933963b495bc0a",
+   "buyAt": "2026-12-17T16:34:34+00:00",
+   "buyUsd": 176.62,
+   "sellTx": "0x8ee3ea88eaf97668f4285a1fad19c692d682996b007bc821a1b9dde8ae964c82",
+   "sellAt": "2026-12-17T16:37:37+00:00",
+   "sellUsd": 347.0,
+   "buys": 1,
+   "sells": 1
+  },
+  {
+   "chain": "robinhood",
+   "wallet": "0xba50b043a0b6968442f888f34f0c9f95dd0a8333",
+   "token": "0xc0d6457c16cc70d6790dd43521c899c87ce02f35",
+   "pool": "0xbfeb2e8adc8ad18878cb4c625e24030b9671e44d",
+   "buyTx": "0x14d0660d89cb1f492db9437bb148263d2d84679cc0e363aae339c98da7c931b3",
+   "buyAt": "2026-12-17T15:43:31+00:00",
+   "buyUsd": 67.97,
+   "sellTx": null,
+   "sellAt": null,
+   "sellUsd": null,
+   "buys": 1,
+   "sells": 0
+  },
+  {
+   "chain": "robinhood",
+   "wallet": "0xfe3a00c24e7fccb4ce4d91149bc9ddcf6e23444e",
+   "token": "0xc0d6457c16cc70d6790dd43521c899c87ce02f35",
+   "pool": "0xbfeb2e8adc8ad18878cb4c625e24030b9671e44d",
+   "buyTx": "0xc8913b527a0755249b20ac6027871e44e6d25488026a3c988a596f7774b75f23",
+   "buyAt": "2026-12-17T16:15:37+00:00",
+   "buyUsd": 156.95,
+   "sellTx": "0x5b36938f49451f3f840dbcb39387009f4c99fad233f878acaa5acbf767f2ba98",
+   "sellAt": "2026-12-17T16:25:03+00:00",
+   "sellUsd": 1155.65,
+   "buys": 1,
+   "sells": 1
+  },
+  {
+   "chain": "robinhood",
+   "wallet": "0x0dc4e1fa1a5ca856c3bbbf9bd4aac30dc99b905f",
+   "token": "0xc0d6457c16cc70d6790dd43521c899c87ce02f35",
+   "pool": "0xbfeb2e8adc8ad18878cb4c625e24030b9671e44d",
+   "buyTx": "0xbc14099472e053c5f8494ccca43e085c2bcdad8422c49ef968f9f8e9a8005737",
+   "buyAt": "2026-12-17T15:36:35+00:00",
+   "buyUsd": 28.82,
+   "sellTx": null,
+   "sellAt": null,
+   "sellUsd": null,
+   "buys": 1,
+   "sells": 0
+  },
+  {
+   "chain": "robinhood",
+   "wallet": "0x8c383bcdcb32191fb262c8194197c14437e2ecdd",
+   "token": "0xc0d6457c16cc70d6790dd43521c899c87ce02f35",
+   "pool": "0xbfeb2e8adc8ad18878cb4c625e24030b9671e44d",
+   "buyTx": "0xd648fc3b211e8ff708977c260153cae9ab4a21d76ad27d7a17151503044d93db",
+   "buyAt": "2026-12-17T15:49:00+00:00",
+   "buyUsd": 78.63,
+   "sellTx": null,
+   "sellAt": null,
+   "sellUsd": null,
+   "buys": 2,
+   "sells": 0
+  },
+  {
+   "chain": "robinhood",
+   "wallet": "0xe0cf3e32882a7b2caa7ca10e206128937fa94678",
+   "token": "0xc0d6457c16cc70d6790dd43521c899c87ce02f35",
+   "pool": "0xbfeb2e8adc8ad18878cb4c625e24030b9671e44d",
+   "buyTx": "0xfadbbc20d978eac43ad80f7a4b3d43a91565766784f3ef9e53d049e732b90ef6",
+   "buyAt": "2026-12-17T15:34:45+00:00",
+   "buyUsd": 137.41,
+   "sellTx": null,
+   "sellAt": null,
+   "sellUsd": null,
+   "buys": 2,
+   "sells": 0
+  },
+  {
+   "chain": "robinhood",
+   "wallet": "0x926a32067b2addbd8b88626d9ab1ca220e080131",
+   "token": "0xc0d6457c16cc70d6790dd43521c899c87ce02f35",
+   "pool": "0xbfeb2e8adc8ad18878cb4c625e24030b9671e44d",
+   "buyTx": "0x3cc33e5c14933e7624dba51fd536ef1b353f93966882e8d5bc0838c74a6cafe1",
+   "buyAt": "2026-12-17T15:36:35+00:00",
+   "buyUsd": 163.77,
+   "sellTx": null,
+   "sellAt": null,
+   "sellUsd": null,
+   "buys": 1,
+   "sells": 0
+  },
+  {
+   "chain": "robinhood",
+   "wallet": "0xe23137d1d94ac01773a8e2f4281780fdcdb70e59",
+   "token": "0xc0d6457c16cc70d6790dd43521c899c87ce02f35",
+   "pool": "0xbfeb2e8adc8ad18878cb4c625e24030b9671e44d",
+   "buyTx": "0xb98e12565cbc9c2509cfa63d73eaffeb9c2a463b7229a981fb562d1169cd0914",
+   "buyAt": "2026-12-17T16:02:59+00:00",
+   "buyUsd": 147.11,
+   "sellTx": null,
+   "sellAt": null,
+   "sellUsd": null,
+   "buys": 2,
+   "sells": 0
+  },
+  {
+   "chain": "robinhood",
+   "wallet": "0x78c0b5ea5fc109ed4d57ede36e2cf0de663896fc",
+   "token": "0xc0d6457c16cc70d6790dd43521c899c87ce02f35",
+   "pool": "0xbfeb2e8adc8ad18878cb4c625e24030b9671e44d",
+   "buyTx": "0x7711e876c939a97fd481318be5a5e8685b7a93286c7571f09916785062b4f799",
+   "buyAt": "2026-12-17T16:12:44+00:00",
+   "buyUsd": 168.88,
+   "sellTx": "0x8e3a9fb67cbf0be1f92cf062f697dd7ded96529d5579d29f310a9e5fa501f90c",
+   "sellAt": "2026-12-17T16:24:39+00:00",
+   "sellUsd": 133.58,
+   "buys": 1,
+   "sells": 1
+  },
+  {
+   "chain": "robinhood",
+   "wallet": "0xe429478fccbb68e9d1640c061ebfc6afdf01226c",
+   "token": "0xc0d6457c16cc70d6790dd43521c899c87ce02f35",
+   "pool": "0xbfeb2e8adc8ad18878cb4c625e24030b9671e44d",
+   "buyTx": "0x5b9c44fd276b23ef8899b8d6066235605c9d06066f7f039c1bf716255cc1a9fb",
+   "buyAt": "2026-12-17T15:34:54+00:00",
+   "buyUsd": 168.62,
+   "sellTx": null,
+   "sellAt": null,
+   "sellUsd": null,
+   "buys": 1,
+   "sells": 0
+  },
+  {
+   "chain": "robinhood",
+   "wallet": "0x9434a993f5f917937de3d0ac81fcf5599936273e",
+   "token": "0xc0d6457c16cc70d6790dd43521c899c87ce02f35",
+   "pool": "0xbfeb2e8adc8ad18878cb4c625e24030b9671e44d",
+   "buyTx": "0xe8f8369e4f10b851481214eb3e867ee9b8f51f3606c958437be0342826047c75",
+   "buyAt": "2026-12-17T16:14:54+00:00",
+   "buyUsd": 171.11,
+   "sellTx": null,
+   "sellAt": null,
+   "sellUsd": null,
+   "buys": 1,
+   "sells": 0
+  },
+  {
+   "chain": "robinhood",
+   "wallet": "0xd5daba7f64150bdbe4707cafdb16ac5d28bb3997",
+   "token": "0xc0d6457c16cc70d6790dd43521c899c87ce02f35",
+   "pool": "0xbfeb2e8adc8ad18878cb4c625e24030b9671e44d",
+   "buyTx": "0x4549bf78cd65672e64c03f04c2823defc8ddf5aaac13fcaf87ca35ef43eabcb3",
+   "buyAt": "2026-12-17T15:34:59+00:00",
+   "buyUsd": 79.96,
+   "sellTx": null,
+   "sellAt": null,
+   "sellUsd": null,
+   "buys": 2,
+   "sells": 0
+  },
+  {
+   "chain": "robinhood",
+   "wallet": "0x9eb1681dddff339cee11127c571941cb697195db",
+   "token": "0xc0d6457c16cc70d6790dd43521c899c87ce02f35",
+   "pool": "0xbfeb2e8adc8ad18878cb4c625e24030b9671e44d",
+   "buyTx": "0xd99ce5ae226689e23c837a27656a6333d376dc1580f21d08ba918bba336f46cf",
+   "buyAt": "2026-12-17T15:57:18+00:00",
+   "buyUsd": 136.05,
+   "sellTx": null,
+   "sellAt": null,
+   "sellUsd": null,
+   "buys": 2,
+   "sells": 0
+  },
+  {
+   "chain": "robinhood",
+   "wallet": "0x390777a566ced4d41b27d2e475d773d645a54848",
+   "token": "0xc0d6457c16cc70d6790dd43521c899c87ce02f35",
+   "pool": "0xbfeb2e8adc8ad18878cb4c625e24030b9671e44d",
+   "buyTx": "0x4ffac1e283d17b1c99b756eeb5f3b233d4d18f85ff971199fbd2c2d630ca2822",
+   "buyAt": "2026-12-17T15:49:00+00:00",
+   "buyUsd": 23.18,
+   "sellTx": null,
+   "sellAt": null,
+   "sellUsd": null,
+   "buys": 2,
+   "sells": 0
+  },
+  {
+   "chain": "robinhood",
+   "wallet": "0xa7f7c556b2ec74c0436626cdb9071a34f9d98add",
+   "token": "0xc0d6457c16cc70d6790dd43521c899c87ce02f35",
+   "pool": "0xbfeb2e8adc8ad18878cb4c625e24030b9671e44d",
+   "buyTx": "0xc4ead96d41a69ea1f03835790f0816a25fcf5adac0019082231ace29abf4c1ac",
+   "buyAt": "2026-12-17T15:40:43+00:00",
+   "buyUsd": 71.31,
+   "sellTx": null,
+   "sellAt": null,
+   "sellUsd": null,
+   "buys": 2,
+   "sells": 0
+  },
+  {
+   "chain": "robinhood",
+   "wallet": "0x85e63294285f1c49012871170254601c3c3c2685",
+   "token": "0xc0d6457c16cc70d6790dd43521c899c87ce02f35",
+   "pool": "0xbfeb2e8adc8ad18878cb4c625e24030b9671e44d",
+   "buyTx": "0x37e77e1ebca049f7c21d4b41362dddef779fe9af9cc7213cb2f61d257351787b",
+   "buyAt": "2026-12-17T15:53:39+00:00",
+   "buyUsd": 96.63,
+   "sellTx": null,
+   "sellAt": null,
+   "sellUsd": null,
+   "buys": 1,
+   "sells": 0
+  },
+  {
+   "chain": "robinhood",
+   "wallet": "0x330af12276d8ee69151507d4ae2e248aea944819",
+   "token": "0xc0d6457c16cc70d6790dd43521c899c87ce02f35",
+   "pool": "0xbfeb2e8adc8ad18878cb4c625e24030b9671e44d",
+   "buyTx": "0xfe6cb10992e8b3af1ab76bfd5dee67e649b3232685258890a4e8b05950320475",
+   "buyAt": "2026-12-17T16:30:22+00:00",
+   "buyUsd": 79.51,
+   "sellTx": null,
+   "sellAt": null,
+   "sellUsd": null,
+   "buys": 1,
+   "sells": 0
+  },
+  {
+   "chain": "robinhood",
+   "wallet": "0xe6fcd23aadf17190d933fd1c4ebe176e42092d85",
+   "token": "0xc0d6457c16cc70d6790dd43521c899c87ce02f35",
+   "pool": "0xbfeb2e8adc8ad18878cb4c625e24030b9671e44d",
+   "buyTx": "0x269c8aa10cca7cf65467252000c376d23a813e213340a916584c882ddadfbebb",
+   "buyAt": "2026-12-17T15:34:52+00:00",
+   "buyUsd": 150.6,
+   "sellTx": null,
+   "sellAt": null,
+   "sellUsd": null,
+   "buys": 1,
+   "sells": 0
+  },
+  {
+   "chain": "robinhood",
+   "wallet": "0x3d8f0c85b118a1238c54df859a8968039ae6be43",
+   "token": "0xc0d6457c16cc70d6790dd43521c899c87ce02f35",
+   "pool": "0xbfeb2e8adc8ad18878cb4c625e24030b9671e44d",
+   "buyTx": "0x2f761309cdba72a99a7c003b42d8e15599a634aec53fce2545ddaa00583330e5",
+   "buyAt": "2026-12-17T15:34:48+00:00",
+   "buyUsd": 154.78,
+   "sellTx": null,
+   "sellAt": null,
+   "sellUsd": null,
+   "buys": 1,
+   "sells": 0
+  },
+  {
+   "chain": "base",
+   "wallet": "0x848a7b2f37f8fb5102aefc7a7edbc9f3f5fddf73",
+   "token": "0xdcdd3a0425770fea7f4d90fd8810e08fde6b2ca9",
+   "pool": "0x4760b87bd7d5babeab498987b94541f00ce8f04d",
+   "buyTx": "0xafa9d54a3d715d33a1005c02f91161d19df46367fd289c04dd01c0ef2ea53ebd",
+   "buyAt": "2026-12-17T16:36:01+00:00",
+   "buyUsd": 353.43,
+   "sellTx": "0x1a670210c086b73a623284592895df3b6ee05abf0dd16a218aa0b437f439ee6f",
+   "sellAt": "2026-12-17T16:38:31+00:00",
+   "sellUsd": 516.92,
+   "buys": 2,
+   "sells": 5
+  },
+  {
+   "chain": "base",
+   "wallet": "0xb9e646b8eb4601c39fd64aedd5f67f7768ff8a12",
+   "token": "0xdcdd3a0425770fea7f4d90fd8810e08fde6b2ca9",
+   "pool": "0x4760b87bd7d5babeab498987b94541f00ce8f04d",
+   "buyTx": "0x8239e239f3467740c546e0268ddf168a613bd1de7d37cfd70890f927ae00005f",
+   "buyAt": "2026-12-17T16:41:01+00:00",
+   "buyUsd": 289.99,
+   "sellTx": "0x30d16093129e0023d452873fbee2535ce7ba5e7e1120121917315d7564a07978",
+   "sellAt": "2026-12-17T16:41:31+00:00",
+   "sellUsd": 511.97,
+   "buys": 1,
+   "sells": 2
+  },
+  {
+   "chain": "base",
+   "wallet": "0x04e6c860c9842a0db155c38e252bdf97bfdec9f6",
+   "token": "0xdcdd3a0425770fea7f4d90fd8810e08fde6b2ca9",
+   "pool": "0x4760b87bd7d5babeab498987b94541f00ce8f04d",
+   "buyTx": "0xf885dc282bebeb3e6b7a42ac77acadfcb6637d28482af999037a2858a2f846ae",
+   "buyAt": "2026-12-17T16:36:30+00:00",
+   "buyUsd": 406.71,
+   "sellTx": "0x5be76bdd072a9bc688cdc8885a293f91a5e25586a6a27b20384304f7abb815d0",
+   "sellAt": "2026-12-17T16:37:01+00:00",
+   "sellUsd": 338.42,
+   "buys": 3,
+   "sells": 2
+  },
+  {
+   "chain": "base",
+   "wallet": "0xcbc55fa9c487bd485c1b251f7028aa0a90511b89",
+   "token": "0xdcdd3a0425770fea7f4d90fd8810e08fde6b2ca9",
+   "pool": "0x4760b87bd7d5babeab498987b94541f00ce8f04d",
+   "buyTx": "0x4ecf79f0c00e09820cf4515e8b57d34c5da5b26dfd3af168b2e3b0b0187a5e23",
+   "buyAt": "2026-12-17T16:36:01+00:00",
+   "buyUsd": 305.41,
+   "sellTx": "0xb4d219d15ad48bc95141f71c5e2f8bc7f5a8fd277aa23aae014a7c3892ff1619",
+   "sellAt": "2026-12-17T16:37:01+00:00",
+   "sellUsd": 523.48,
+   "buys": 3,
+   "sells": 2
+  },
+  {
+   "chain": "base",
+   "wallet": "0x2174e0a59e8bb49a584f7dc5245a2c82d1f7cef5",
+   "token": "0xdcdd3a0425770fea7f4d90fd8810e08fde6b2ca9",
+   "pool": "0x4760b87bd7d5babeab498987b94541f00ce8f04d",
+   "buyTx": "0xb86d44c3133529f9996d915ed602ecb3a1e9104ffe9cd7b3c75c4aee66424988",
+   "buyAt": "2026-12-17T16:37:02+00:00",
+   "buyUsd": 271.56,
+   "sellTx": "0x786179169a49728dca72fd4d4a61de7d69bebe85a009a7fe5e5deb0e5db8721c",
+   "sellAt": "2026-12-17T16:43:31+00:00",
+   "sellUsd": 150.15,
+   "buys": 2,
+   "sells": 2
+  },
+  {
+   "chain": "base",
+   "wallet": "0xa0f35412d7a8d3667411574b98b64b48b7584eb1",
+   "token": "0xdcdd3a0425770fea7f4d90fd8810e08fde6b2ca9",
+   "pool": "0x4760b87bd7d5babeab498987b94541f00ce8f04d",
+   "buyTx": "0x1b3cfe60f2f25e62e169741898c7fe89f51beece275743bf2a452481b7499519",
+   "buyAt": "2026-12-17T16:39:01+00:00",
+   "buyUsd": 392.24,
+   "sellTx": "0x87f31684661e979c6ad13a3a52991825e19647ac3b7a4515d50e41e9655cfdaf",
+   "sellAt": "2026-12-17T16:44:30+00:00",
+   "sellUsd": 519.8,
+   "buys": 1,
+   "sells": 2
+  },
+  {
+   "chain": "base",
+   "wallet": "0xf2ad7369cb75b219fd247e38bf71ef4e91a23af2",
+   "token": "0xdcdd3a0425770fea7f4d90fd8810e08fde6b2ca9",
+   "pool": "0x4760b87bd7d5babeab498987b94541f00ce8f04d",
+   "buyTx": "0x8587e933ef2129db60b0fd77df5ed26ee5a846867e5b09ecd1e11d26377331df",
+   "buyAt": "2026-12-17T16:42:30+00:00",
+   "buyUsd": 230.51,
+   "sellTx": null,
+   "sellAt": null,
+   "sellUsd": null,
+   "buys": 2,
+   "sells": 2
+  },
+  {
+   "chain": "base",
+   "wallet": "0xea3d87e4f592e2420abe011582068aa31f2dcf35",
+   "token": "0xdcdd3a0425770fea7f4d90fd8810e08fde6b2ca9",
+   "pool": "0x4760b87bd7d5babeab498987b94541f00ce8f04d",
+   "buyTx": "0xd6191824877e296d4496891c3885b00cc374e8e514068c04e71220aaa2cfd493",
+   "buyAt": "2026-12-17T16:35:31+00:00",
+   "buyUsd": 274.71,
+   "sellTx": "0x424886518d2db633797a389b0e6d3a03d0a667963165320cec58654b8cd9f7b3",
+   "sellAt": "2026-12-17T16:38:30+00:00",
+   "sellUsd": 281.91,
+   "buys": 5,
+   "sells": 2
+  },
+  {
+   "chain": "base",
+   "wallet": "0x6d28addccabff5a4ca601c7518a3a08ab5be387d",
+   "token": "0xdcdd3a0425770fea7f4d90fd8810e08fde6b2ca9",
+   "pool": "0x4760b87bd7d5babeab498987b94541f00ce8f04d",
+   "buyTx": "0x3038865f4c5a860bbd766e7b767c4990710ec06e17dbbc8186b70db5a3ed7e67",
+   "buyAt": "2026-12-17T16:41:01+00:00",
+   "buyUsd": 128.26,
+   "sellTx": null,
+   "sellAt": null,
+   "sellUsd": null,
+   "buys": 2,
+   "sells": 5
+  },
+  {
+   "chain": "base",
+   "wallet": "0xebb0dabba13c7985172eef80e4cde8669e4d8d55",
+   "token": "0xdcdd3a0425770fea7f4d90fd8810e08fde6b2ca9",
+   "pool": "0x4760b87bd7d5babeab498987b94541f00ce8f04d",
+   "buyTx": "0x91a5a8a06527ccf82c8aae31cf772161d071add2988bef0f96703ae2bd9d08c9",
+   "buyAt": "2026-12-17T16:35:31+00:00",
+   "buyUsd": 302.42,
+   "sellTx": "0xf6db967d7d47ad55218e0eb5b299e563a93860a307b8db148c3cc8c5876f6de5",
+   "sellAt": "2026-12-17T16:38:31+00:00",
+   "sellUsd": 120.26,
+   "buys": 2,
+   "sells": 1
+  },
+  {
+   "chain": "base",
+   "wallet": "0xd693c8bcd348625b24e9484f73dbf7df08771666",
+   "token": "0xdcdd3a0425770fea7f4d90fd8810e08fde6b2ca9",
+   "pool": "0x4760b87bd7d5babeab498987b94541f00ce8f04d",
+   "buyTx": "0x04d55134162d7b4c255d6c55fd22e2bcc2279e80b5af0168a3c8bdcffb2ec8a0",
+   "buyAt": "2026-12-17T16:39:31+00:00",
+   "buyUsd": 515.72,
+   "sellTx": "0xf12201bfe4f36c3fc565b01c62dee021422e974529fcb470e9fe057960532029",
+   "sellAt": "2026-12-17T16:40:01+00:00",
+   "sellUsd": 385.73,
+   "buys": 1,
+   "sells": 3
+  },
+  {
+   "chain": "base",
+   "wallet": "0x6c3f60a41cd9bd58f8deb4402c385073013124cc",
+   "token": "0xdcdd3a0425770fea7f4d90fd8810e08fde6b2ca9",
+   "pool": "0x4760b87bd7d5babeab498987b94541f00ce8f04d",
+   "buyTx": "0x4db9e9dcbe21031a98075c2f323385d7e92f366b65415a731ebc31c442890895",
+   "buyAt": "2026-12-17T16:43:21+00:00",
+   "buyUsd": 163.21,
+   "sellTx": null,
+   "sellAt": null,
+   "sellUsd": null,
+   "buys": 2,
+   "sells": 0
+  },
+  {
+   "chain": "base",
+   "wallet": "0xf435a17bc3ed4130cb8b5f4cd8f4eb6a3f984d58",
+   "token": "0xdcdd3a0425770fea7f4d90fd8810e08fde6b2ca9",
+   "pool": "0x4760b87bd7d5babeab498987b94541f00ce8f04d",
+   "buyTx": "0x1db2f51b698ab16bf92c0aa67955731362fa57e50de808a9f502c5d3c9e69d57",
+   "buyAt": "2026-12-17T16:35:31+00:00",
+   "buyUsd": 201.73,
+   "sellTx": "0xab9f84734781cb3a03a37f5f1c6ee01dfaa0cf121811cf0612070c81d945ec51",
+   "sellAt": "2026-12-17T16:37:31+00:00",
+   "sellUsd": 511.7,
+   "buys": 5,
+   "sells": 1
+  },
+  {
+   "chain": "base",
+   "wallet": "0xaabd2aa43c25c4a191d7a9ed8f875622f1636dfd",
+   "token": "0xdcdd3a0425770fea7f4d90fd8810e08fde6b2ca9",
+   "pool": "0x4760b87bd7d5babeab498987b94541f00ce8f04d",
+   "buyTx": "0x91b4812856e42a585fb2c4faa921e6eb0e1d612698e733453e1275e1b0e0a193",
+   "buyAt": "2026-12-17T16:43:24+00:00",
+   "buyUsd": 61.55,
+   "sellTx": null,
+   "sellAt": null,
+   "sellUsd": null,
+   "buys": 1,
+   "sells": 0
+  },
+  {
+   "chain": "base",
+   "wallet": "0x3f6e99d6d9ccc2bd9d36aa32d79cd8544ac03672",
+   "token": "0xdcdd3a0425770fea7f4d90fd8810e08fde6b2ca9",
+   "pool": "0x4760b87bd7d5babeab498987b94541f00ce8f04d",
+   "buyTx": "0x6202fa7b197dbab22a5efd7cb81816f90dadc6f45fab65197bfea09881269195",
+   "buyAt": "2026-12-17T16:39:01+00:00",
+   "buyUsd": 234.4,
+   "sellTx": "0x5794c681dabf497fd09b455d0495068da4017f1da7e9dc69393ed191aa09cac7",
+   "sellAt": "2026-12-17T16:43:01+00:00",
+   "sellUsd": 390.97,
+   "buys": 5,
+   "sells": 4
+  },
+  {
+   "chain": "base",
+   "wallet": "0x1250b3e9c289e16edad7864fa11b1a99601033b1",
+   "token": "0xdcdd3a0425770fea7f4d90fd8810e08fde6b2ca9",
+   "pool": "0x4760b87bd7d5babeab498987b94541f00ce8f04d",
+   "buyTx": "0x133f5de311d8de0f2da16a66464709448ab01da8b19a4a655c333d7d5dfb7ad5",
+   "buyAt": "2026-12-17T16:43:29+00:00",
+   "buyUsd": 63.02,
+   "sellTx": null,
+   "sellAt": null,
+   "sellUsd": null,
+   "buys": 1,
+   "sells": 2
+  },
+  {
+   "chain": "base",
+   "wallet": "0x5ad4f8fdfb7e2305f435ba237544f2480c397d09",
+   "token": "0xb2000000000000000000006f944897540579d3f2",
+   "pool": "0x25b45ff27bd03dafa0c0bf458762ffd0911fa9de",
+   "buyTx": "0xab29d8aeaf58623a0d687c2ce0b8576c297cf69936903302646aeedcc5bfd2bb",
+   "buyAt": "2026-12-17T16:14:21+00:00",
+   "buyUsd": 128.02,
+   "sellTx": null,
+   "sellAt": null,
+   "sellUsd": null,
+   "buys": 6,
+   "sells": 0
+  },
+  {
+   "chain": "base",
+   "wallet": "0x57b027938afc58fa14d343d3d45fb954cd44fa2c",
+   "token": "0xb2000000000000000000006f944897540579d3f2",
+   "pool": "0x25b45ff27bd03dafa0c0bf458762ffd0911fa9de",
+   "buyTx": "0x92c76552aa977a58a2e9d54a49e38bb72060ac2024d4d502e08560f8777633ce",
+   "buyAt": "2026-12-17T16:08:50+00:00",
+   "buyUsd": 181.83,
+   "sellTx": null,
+   "sellAt": null,
+   "sellUsd": null,
+   "buys": 5,
+   "sells": 1
+  },
+  {
+   "chain": "robinhood",
+   "wallet": "0x6b13a1f83b3603e8f60c37cbeeef2cf7c6211c46",
+   "token": "0x020bfc650a365f8bb26819deaabf3e21291018b4",
+   "pool": "0xd42a491087a15e5afd51feb3606066cc152d2b09",
+   "buyTx": "0x9a19b0293d9b4d9d6d366aded01f76bb8179d63f1d50212e41eb35bd8d2db27d",
+   "buyAt": "2026-12-14T15:45:53+00:00",
+   "buyUsd": null,
+   "sellTx": null,
+   "sellAt": null,
+   "sellUsd": null,
+   "source": "rpc_transfer_log"
+  },
+  {
+   "chain": "base",
+   "wallet": "0x26dc8e937d495c0dfd7ba9baf70d957e992db77a",
+   "token": "0xb20000000000000000000078ee7ce2fe4908108c",
+   "pool": "0xf668e21993f0acd7ab00bb1cfbaed0df28a3c8ec",
+   "buyTx": "0x7a3196a42a96c053af9f5c49991ee20024f5d69e6eb29a924ca2105429131f6b",
+   "buyAt": "2026-12-14T17:29:16+00:00",
+   "buyUsd": null,
+   "sellTx": null,
+   "sellAt": null,
+   "sellUsd": null,
+   "source": "rpc_transfer_log"
+  },
+  {
+   "chain": "base",
+   "wallet": "0x57b027938afc58fa14d343d3d45fb954cd44fa2c",
+   "token": "0xb2000000000000000000007b9fcbd005511acbd5",
+   "pool": "0x880db7dda4407d99508574e680d067d1164b3cfe",
+   "buyTx": "0xf21b4ed8c23cd4622a2b3b7aea888b6b24bb5536b64ae809e5484121329012c3",
+   "buyAt": "2026-12-14T17:36:45+00:00",
+   "buyUsd": null,
+   "sellTx": null,
+   "sellAt": null,
+   "sellUsd": null,
+   "source": "rpc_transfer_log"
+  },
+  {
+   "chain": "base",
+   "wallet": "0x57b027938afc58fa14d343d3d45fb954cd44fa2c",
+   "token": "0xb20000000000000000000016e38fd364d271ba28",
+   "pool": "0x599c4225fe90214795a0be228d20d7680f8ced15",
+   "buyTx": "0x3090d00cd4f7b6d2e92cb063933691479de1ffde81b9bd04d0f13634b8efc318",
+   "buyAt": "2026-12-14T21:44:04+00:00",
+   "buyUsd": null,
+   "sellTx": null,
+   "sellAt": null,
+   "sellUsd": null,
+   "source": "rpc_transfer_log"
+  },
+  {
+   "chain": "base",
+   "wallet": "0x5ca8d94832f2f0581e6700f3ed7772e310cfe55b",
+   "token": "0xb20000000000000000000078ee7ce2fe4908108c",
+   "pool": "0xf668e21993f0acd7ab00bb1cfbaed0df28a3c8ec",
+   "buyTx": "0x113623df1504e545e19d93ecd3bb46c3c031f0babdbe7c10d64eceebe6966421",
+   "buyAt": "2026-12-15T02:06:39+00:00",
+   "buyUsd": null,
+   "sellTx": null,
+   "sellAt": null,
+   "sellUsd": null,
+   "source": "rpc_transfer_log"
+  },
+  {
+   "chain": "base",
+   "wallet": "0x797227111d5b2fd4b54e3c0d849781fa2746a050",
+   "token": "0xdcdd3a0425770fea7f4d90fd8810e08fde6b2ca9",
+   "pool": "0x4760b87bd7d5babeab498987b94541f00ce8f04d",
+   "buyTx": "0x237cdf6d527b4bfd5cb44aa496a2894be02d3a38a9510158066d87374565e1da",
+   "buyAt": "2026-12-15T16:35:30+00:00",
+   "buyUsd": null,
+   "sellTx": null,
+   "sellAt": null,
+   "sellUsd": null,
+   "source": "rpc_transfer_log"
+  },
+  {
+   "chain": "base",
+   "wallet": "0x6a2e59383f9bcb9578527fc22c1f9dd9b71febfa",
+   "token": "0xdcdd3a0425770fea7f4d90fd8810e08fde6b2ca9",
+   "pool": "0x4760b87bd7d5babeab498987b94541f00ce8f04d",
+   "buyTx": "0x6c0b24945c2a6460da3832e81daa30d978413f9689d9202b8e2e811e608b1ea5",
+   "buyAt": "2026-12-15T16:43:01+00:00",
+   "buyUsd": null,
+   "sellTx": null,
+   "sellAt": null,
+   "sellUsd": null,
+   "source": "rpc_transfer_log"
+  },
+  {
+   "chain": "base",
+   "wallet": "0x57b027938afc58fa14d343d3d45fb954cd44fa2c",
+   "token": "0xb20000000000000000000078ee7ce2fe4908108c",
+   "pool": "0xf668e21993f0acd7ab00bb1cfbaed0df28a3c8ec",
+   "buyTx": "0xb17fbcf8686540cf9892afad79b634c4d37b1689256b359fdad64c9191bdaa34",
+   "buyAt": "2026-12-16T01:24:35+00:00",
+   "buyUsd": null,
+   "sellTx": null,
+   "sellAt": null,
+   "sellUsd": null,
+   "source": "rpc_transfer_log"
+  },
+  {
+   "chain": "base",
+   "wallet": "0x5cd3de276e131aad5ab33d89f8bcf0346d29cf09",
+   "token": "0xdcdd3a0425770fea7f4d90fd8810e08fde6b2ca9",
+   "pool": "0x4760b87bd7d5babeab498987b94541f00ce8f04d",
+   "buyTx": "0xe79d9871e8e975a765cbadf6f14160ea43e3ee339814ffc0cb40b8189fed9c39",
+   "buyAt": "2026-12-16T15:02:36+00:00",
+   "buyUsd": null,
+   "sellTx": null,
+   "sellAt": null,
+   "sellUsd": null,
+   "source": "rpc_transfer_log"
+  },
+  {
+   "chain": "base",
+   "wallet": "0xb19a48009d79e67b3cfd5a71c12ed40440c0d968",
+   "token": "0xdcdd3a0425770fea7f4d90fd8810e08fde6b2ca9",
+   "pool": "0x4760b87bd7d5babeab498987b94541f00ce8f04d",
+   "buyTx": "0xd2e056d278398b302738dc2c1365f2e9ff0192ddbe72785e032545c02c9cfb32",
+   "buyAt": "2026-12-16T17:54:06+00:00",
+   "buyUsd": null,
+   "sellTx": null,
+   "sellAt": null,
+   "sellUsd": null,
+   "source": "rpc_transfer_log"
+  }
+ ],
+ "rejected": {},
+ "onchainWindowDays": 3.0,
+ "attribution": {
+  "base:0xd410fe3ef7fd8652fd7ba1f82500acff0768a64c": {
+   "receivesTokens": false,
+   "txTo": "0x278d858f05b94576c1e6f73285886876ff6ef8d2",
+   "receivers": [
+    "0x278d858f05b94576c1e6f73285886876ff6ef8d2"
+   ],
+   "tx": "0xc13bce1bfdf786420638461aacacc2faa5a69d08dc49dc514b69a82b6dbce1fd"
+  },
+  "base:0x57ac4e3def252c7a11dfd4ca8728a13b7d5ea584": {
+   "receivesTokens": false,
+   "txTo": "0x278d858f05b94576c1e6f73285886876ff6ef8d2",
+   "receivers": [
+    "0x278d858f05b94576c1e6f73285886876ff6ef8d2"
+   ],
+   "tx": "0xd95f7588e3118b37799c1474309c7525290a9c0623c9cdc5bfb496f567880187"
+  },
+  "base:0x5cd3de276e131aad5ab33d89f8bcf0346d29cf09": {
+   "receivesTokens": true,
+   "txTo": "0xaf713b07f6e150f0d6a7225ee51e69b63ffe1bfd",
+   "receivers": [
+    "0x5cd3de276e131aad5ab33d89f8bcf0346d29cf09"
+   ],
+   "tx": "0xedce67e3ee6080e483c11896626bf723c417a43baaba69004568ab5afee4b3be"
+  },
+  "base:0xb19a48009d79e67b3cfd5a71c12ed40440c0d968": {
+   "receivesTokens": true,
+   "txTo": "0x9ee35bf1bd69a03c6f0393582030fce8bb93d418",
+   "receivers": [
+    "0xb19a48009d79e67b3cfd5a71c12ed40440c0d968"
+   ],
+   "tx": "0x2d2f56cb6a97bbfb6ed1916237969a819aa49c3bcf890ec62101c795e43cab69"
+  },
+  "base:0x26dc8e937d495c0dfd7ba9baf70d957e992db77a": {
+   "receivesTokens": true,
+   "txTo": "0x9ee35bf1bd69a03c6f0393582030fce8bb93d418",
+   "receivers": [
+    "0x26dc8e937d495c0dfd7ba9baf70d957e992db77a"
+   ],
+   "tx": "0x378fe7bdca9fbcb223bdfd19c6923eb0153d859f6bb5a40764ec75fe53139e5a"
+  },
+  "base:0x6c3f60a41cd9bd58f8deb4402c385073013124cc": {
+   "receivesTokens": true,
+   "txTo": "0x1bfb1154990254327ea928b1c0f02eeed3ead517",
+   "receivers": [
+    "0x6c3f60a41cd9bd58f8deb4402c385073013124cc"
+   ],
+   "tx": "0xdac9da40521a35440985c9d7b15004860857c69d77059b5dfa33c19be8c64e77"
+  },
+  "base:0x5ca8d94832f2f0581e6700f3ed7772e310cfe55b": {
+   "receivesTokens": true,
+   "txTo": "0xecadccaaf621a474b179d310f1a9be84336e8834",
+   "receivers": [
+    "0x5ca8d94832f2f0581e6700f3ed7772e310cfe55b"
+   ],
+   "tx": "0xbfb268d1caad83f309ba17a79f6b30f5443a37adf198f2569ffe6256889e7dd8"
+  },
+  "base:0x90fd21642e5597d45a58609ef3c808742f0e39d0": {
+   "receivesTokens": false,
+   "txTo": "0x21ca09ac1d24f4673425b59b939b05ac8a8d6f53",
+   "receivers": [
+    "0x21ca09ac1d24f4673425b59b939b05ac8a8d6f53"
+   ],
+   "tx": "0x1d3e1cf5a05a2d372c7a40f8eaaef65a57a5f4002bf6608010fc103773ac74cc"
+  },
+  "base:0xd693c8bcd348625b24e9484f73dbf7df08771666": {
+   "receivesTokens": true,
+   "txTo": "0x9ee35bf1bd69a03c6f0393582030fce8bb93d418",
+   "receivers": [
+    "0xd693c8bcd348625b24e9484f73dbf7df08771666"
+   ],
+   "tx": "0xf246c7e171471a58e18edd14619a433afb92e56f419aa1aa666497081f389d0f"
+  },
+  "base:0x5ad4f8fdfb7e2305f435ba237544f2480c397d09": {
+   "receivesTokens": false,
+   "txTo": "0xcffd7df3fb05fb7a2a27b5cbfb9e2169587d851d",
+   "receivers": [
+    "0xcffd7df3fb05fb7a2a27b5cbfb9e2169587d851d",
+    "0xf668e21993f0acd7ab00bb1cfbaed0df28a3c8ec"
+   ],
+   "tx": "0x9c6085e4ba995e7d2bf21ea5f1384b9fd1a396b28a9cc7e303ed5b0796a86458"
+  },
+  "base:0xea3d87e4f592e2420abe011582068aa31f2dcf35": {
+   "receivesTokens": true,
+   "txTo": "0x9ee35bf1bd69a03c6f0393582030fce8bb93d418",
+   "receivers": [
+    "0xea3d87e4f592e2420abe011582068aa31f2dcf35"
+   ],
+   "tx": "0x0fe144b5efd00544e2041db99725adacc00ea8a9ce325c7d7366717fce4dd857"
+  },
+  "base:0xf2ad7369cb75b219fd247e38bf71ef4e91a23af2": {
+   "receivesTokens": true,
+   "txTo": "0x9ee35bf1bd69a03c6f0393582030fce8bb93d418",
+   "receivers": [
+    "0xf2ad7369cb75b219fd247e38bf71ef4e91a23af2"
+   ],
+   "tx": "0x93f5fca26f4b7f06f3611c30f517fce461cb47e9b57d233605f823f7ab4fb75f"
+  },
+  "base:0x1250b3e9c289e16edad7864fa11b1a99601033b1": {
+   "receivesTokens": false,
+   "txTo": "0x6499fe74d8331bcb1a083c41ce96aefc4efd58e8",
+   "receivers": [
+    "0x6499fe74d8331bcb1a083c41ce96aefc4efd58e8"
+   ],
+   "tx": "0x1a880d4e86e214d3a205f682cce761761bdec2d42f58059240eb5ec0a6136475"
+  },
+  "base:0x3f6e99d6d9ccc2bd9d36aa32d79cd8544ac03672": {
+   "receivesTokens": true,
+   "txTo": "0x9ee35bf1bd69a03c6f0393582030fce8bb93d418",
+   "receivers": [
+    "0x3f6e99d6d9ccc2bd9d36aa32d79cd8544ac03672"
+   ],
+   "tx": "0xf096474dfaf1c20a14534cbacefe51ab22bddad8570a1a8557eda2b709028ba8"
+  },
+  "base:0x6a2e59383f9bcb9578527fc22c1f9dd9b71febfa": {
+   "receivesTokens": true,
+   "txTo": "0x9ee35bf1bd69a03c6f0393582030fce8bb93d418",
+   "receivers": [
+    "0x6a2e59383f9bcb9578527fc22c1f9dd9b71febfa"
+   ],
+   "tx": "0x15edb670b572d5a9b0a0d77e968d4f6885d68eaa0b35531195c547fffc0b536d"
+  },
+  "base:0xcbc55fa9c487bd485c1b251f7028aa0a90511b89": {
+   "receivesTokens": true,
+   "txTo": "0x9ee35bf1bd69a03c6f0393582030fce8bb93d418",
+   "receivers": [
+    "0xcbc55fa9c487bd485c1b251f7028aa0a90511b89"
+   ],
+   "tx": "0xa3e0bf7d5416336b38081f3cefe0015525ac338febcf40c934b6649d25db3c3d"
+  },
+  "base:0x7ab8c91075bf2bd08579c9872b821216a1fb9225": {
+   "receivesTokens": false,
+   "txTo": "0x631c0723b908fa8eb6b5a6232e9a75f97d44a22a",
+   "receivers": [
+    "0x631c0723b908fa8eb6b5a6232e9a75f97d44a22a",
+    "0xf668e21993f0acd7ab00bb1cfbaed0df28a3c8ec"
+   ],
+   "tx": "0xe7ba07e0412f01714cb962425e2599b4a28116d18e5741facc40c8b23d1cc3ac"
+  },
+  "base:0x797227111d5b2fd4b54e3c0d849781fa2746a050": {
+   "receivesTokens": true,
+   "txTo": "0x9ee35bf1bd69a03c6f0393582030fce8bb93d418",
+   "receivers": [
+    "0x797227111d5b2fd4b54e3c0d849781fa2746a050"
+   ],
+   "tx": "0xd10056fb144f53dad40656ca5087fd6df326d5944b866bc2fd3b7c04adf804f8"
+  },
+  "base:0x57b027938afc58fa14d343d3d45fb954cd44fa2c": {
+   "receivesTokens": true,
+   "txTo": "0x57b027938afc58fa14d343d3d45fb954cd44fa2c",
+   "receivers": [
+    "0x57b027938afc58fa14d343d3d45fb954cd44fa2c",
+    "0xf668e21993f0acd7ab00bb1cfbaed0df28a3c8ec"
+   ],
+   "tx": "0xdd384fbb5a889777dce3d33899bf2c5d8ccad3bdffa0748687f2e3a01012e0cd"
+  },
+  "base:0x4ddcc9b745cfb64b195e0d1a0c8d8b9a221bb3d9": {
+   "receivesTokens": false,
+   "txTo": "0xe29de34d320a712a40e08282586a1602533878fc",
+   "receivers": [
+    "0xe29de34d320a712a40e08282586a1602533878fc",
+    "0xf668e21993f0acd7ab00bb1cfbaed0df28a3c8ec"
+   ],
+   "tx": "0xff884f82ee8dcbd978561667965c77d76bbf3f728530df13980092fb4bc9cbdd"
+  },
+  "base:0x04e6c860c9842a0db155c38e252bdf97bfdec9f6": {
+   "receivesTokens": true,
+   "txTo": "0x9ee35bf1bd69a03c6f0393582030fce8bb93d418",
+   "receivers": [
+    "0x04e6c860c9842a0db155c38e252bdf97bfdec9f6"
+   ],
+   "tx": "0xc7e6aa244f2e8d0dcfd5e58cc05f40611f96911793234cc9c4eccf06055132fe"
+  },
+  "base:0xb9e646b8eb4601c39fd64aedd5f67f7768ff8a12": {
+   "receivesTokens": true,
+   "txTo": "0x9ee35bf1bd69a03c6f0393582030fce8bb93d418",
+   "receivers": [
+    "0xb9e646b8eb4601c39fd64aedd5f67f7768ff8a12"
+   ],
+   "tx": "0x097971757e6b0e91e6fd11673e2bbd757b2e0c2fe0d02f723dbd9f97f5d678a3"
+  },
+  "base:0xcd925bd5a8c8f0cfe510769cedee6fbf30d5baba": {
+   "receivesTokens": false,
+   "txTo": "0xf0f1ee2c2662e3d4b3e9e49af902c2ca83937d88",
+   "receivers": [
+    "0xf0f1ee2c2662e3d4b3e9e49af902c2ca83937d88"
+   ],
+   "tx": "0xedcda5de8d8d6b500abe0800333a4f7324ae08f27345b246205f86bcf7512413"
+  },
+  "base:0x848a7b2f37f8fb5102aefc7a7edbc9f3f5fddf73": {
+   "receivesTokens": true,
+   "txTo": "0x9ee35bf1bd69a03c6f0393582030fce8bb93d418",
+   "receivers": [
+    "0x848a7b2f37f8fb5102aefc7a7edbc9f3f5fddf73"
+   ],
+   "tx": "0xb2ee175772732fe6281205200baae594a808e07979cbf68bb673c05e028fbb89"
+  },
+  "base:0x6d28addccabff5a4ca601c7518a3a08ab5be387d": {
+   "receivesTokens": true,
+   "txTo": "0x9ee35bf1bd69a03c6f0393582030fce8bb93d418",
+   "receivers": [
+    "0x6d28addccabff5a4ca601c7518a3a08ab5be387d"
+   ],
+   "tx": "0x28376916e8c19c06cec7ab1300c0b918e754c761100e00e138e16f847b3df680"
+  },
+  "base:0xf435a17bc3ed4130cb8b5f4cd8f4eb6a3f984d58": {
+   "receivesTokens": true,
+   "txTo": "0x9ee35bf1bd69a03c6f0393582030fce8bb93d418",
+   "receivers": [
+    "0xf435a17bc3ed4130cb8b5f4cd8f4eb6a3f984d58"
+   ],
+   "tx": "0x1db6d1dd43750ea136e43e5da928199921249c08b1605836381eb0740c49fea7"
+  },
+  "base:0xebb0dabba13c7985172eef80e4cde8669e4d8d55": {
+   "receivesTokens": true,
+   "txTo": "0x9ee35bf1bd69a03c6f0393582030fce8bb93d418",
+   "receivers": [
+    "0xebb0dabba13c7985172eef80e4cde8669e4d8d55"
+   ],
+   "tx": "0xcf77ca6ddf62198514e06a59cfc6255184c7dc32551dc518ad854ac812c7a966"
+  },
+  "base:0xa0f35412d7a8d3667411574b98b64b48b7584eb1": {
+   "receivesTokens": true,
+   "txTo": "0x9ee35bf1bd69a03c6f0393582030fce8bb93d418",
+   "receivers": [
+    "0xa0f35412d7a8d3667411574b98b64b48b7584eb1"
+   ],
+   "tx": "0xf309a67c7cf61d6a2d4b7501f6f146ace2daa9b4f7f3fe871cc790dca1d19e87"
+  },
+  "base:0x2174e0a59e8bb49a584f7dc5245a2c82d1f7cef5": {
+   "receivesTokens": true,
+   "txTo": "0x9ee35bf1bd69a03c6f0393582030fce8bb93d418",
+   "receivers": [
+    "0x2174e0a59e8bb49a584f7dc5245a2c82d1f7cef5"
+   ],
+   "tx": "0x32fa149ff656c11745e8672000dee58611a5dd1db5299e7096a1b19f25ca2d04"
+  },
+  "base:0xaabd2aa43c25c4a191d7a9ed8f875622f1636dfd": {
+   "receivesTokens": false,
+   "txTo": "0x6499fe74d8331bcb1a083c41ce96aefc4efd58e8",
+   "receivers": [
+    "0x6499fe74d8331bcb1a083c41ce96aefc4efd58e8"
+   ],
+   "tx": "0xc31c5581d68ab6b9473de8ce27ebc7dd1aa8e28a6d5788056d99729562cabbe8"
+  },
+  "robinhood:0x3d8f0c85b118a1238c54df859a8968039ae6be43": {
+   "receivesTokens": false,
+   "txTo": "0x520ed467860d840ec6ca20f1dacb9c0fa5168aa7",
+   "receivers": [
+    "0x51c72848c68a965f66fa7a88855f9f7784502a7f"
+   ],
+   "tx": "0x27705dffa9976ab19d5c3b458d1c2a9758b3a1cf55e701f3ad12c5e9d7748983"
+  },
+  "robinhood:0xe6fcd23aadf17190d933fd1c4ebe176e42092d85": {
+   "receivesTokens": false,
+   "txTo": "0x520ed467860d840ec6ca20f1dacb9c0fa5168aa7",
+   "receivers": [
+    "0x51c72848c68a965f66fa7a88855f9f7784502a7f"
+   ],
+   "tx": "0xbe333c9505d89fa016e26325a2e632739f0b347fd9f5387deb23280485951478"
+  },
+  "robinhood:0xb544d956800283114e2a51bbe949e9a5603929e5": {
+   "receivesTokens": false,
+   "txTo": "0x520ed467860d840ec6ca20f1dacb9c0fa5168aa7",
+   "receivers": [
+    "0x51c72848c68a965f66fa7a88855f9f7784502a7f"
+   ],
+   "tx": "0xe23f4937d114d9259f1a2b2c51b9daa9967d22a19553b2ab4dbc421a764ebb7d"
+  },
+  "robinhood:0xfe3a00c24e7fccb4ce4d91149bc9ddcf6e23444e": {
+   "receivesTokens": false,
+   "txTo": "0x520ed467860d840ec6ca20f1dacb9c0fa5168aa7",
+   "receivers": [
+    "0x51c72848c68a965f66fa7a88855f9f7784502a7f"
+   ],
+   "tx": "0x8a8110897cf547bc2053ba7a45250c7fa7703a8d1e74fe225aa9f5ae87880769"
+  },
+  "robinhood:0x725d73094a11c83a11f3cf53f3783441f585b296": {
+   "receivesTokens": false,
+   "txTo": "0x520ed467860d840ec6ca20f1dacb9c0fa5168aa7",
+   "receivers": [
+    "0x51c72848c68a965f66fa7a88855f9f7784502a7f"
+   ],
+   "tx": "0x6b3ce9e28d285995947d9f43bb1bf066ba7da6f29e7fa78c17d29d07ef0a38ee"
+  },
+  "robinhood:0xbc4984f8dacb34022da47fe8e43285ca4ed000af": {
+   "receivesTokens": false,
+   "txTo": "0x520ed467860d840ec6ca20f1dacb9c0fa5168aa7",
+   "receivers": [
+    "0x51c72848c68a965f66fa7a88855f9f7784502a7f"
+   ],
+   "tx": "0xdb91230f7a1194b3fba4e655f8288f831926ace57b0fe6864ef818e35b2f0c9e"
+  },
+  "robinhood:0xe0cf3e32882a7b2caa7ca10e206128937fa94678": {
+   "receivesTokens": false,
+   "txTo": "0x520ed467860d840ec6ca20f1dacb9c0fa5168aa7",
+   "receivers": [
+    "0x51c72848c68a965f66fa7a88855f9f7784502a7f"
+   ],
+   "tx": "0x09bc98959287ac1c101a96cd8faaaacce2016dca91112e90337109166548b588"
+  },
+  "robinhood:0x9434a993f5f917937de3d0ac81fcf5599936273e": {
+   "receivesTokens": false,
+   "txTo": "0x520ed467860d840ec6ca20f1dacb9c0fa5168aa7",
+   "receivers": [
+    "0x51c72848c68a965f66fa7a88855f9f7784502a7f"
+   ],
+   "tx": "0xe539d28ae24ab9633ec98932309782cc194596d7ce2db41f23d81843154374e2"
+  },
+  "robinhood:0xe429478fccbb68e9d1640c061ebfc6afdf01226c": {
+   "receivesTokens": false,
+   "txTo": "0x520ed467860d840ec6ca20f1dacb9c0fa5168aa7",
+   "receivers": [
+    "0x51c72848c68a965f66fa7a88855f9f7784502a7f"
+   ],
+   "tx": "0xcdde75fd7b17b49925c7ac4a24e23acd036e4dc7effdf2bfc261fe254d62d712"
+  },
+  "robinhood:0x390777a566ced4d41b27d2e475d773d645a54848": {
+   "receivesTokens": false,
+   "txTo": "0x520ed467860d840ec6ca20f1dacb9c0fa5168aa7",
+   "receivers": [
+    "0x51c72848c68a965f66fa7a88855f9f7784502a7f"
+   ],
+   "tx": "0xac9e7d82ab0d3759f977744ec86ea55c5a733873b791a00327e5f997e352af7d"
+  },
+  "robinhood:0xd5daba7f64150bdbe4707cafdb16ac5d28bb3997": {
+   "receivesTokens": false,
+   "txTo": "0x520ed467860d840ec6ca20f1dacb9c0fa5168aa7",
+   "receivers": [
+    "0x51c72848c68a965f66fa7a88855f9f7784502a7f"
+   ],
+   "tx": "0x83b8eb89590606eb049182824d40546c9e71314059671cfbcc925e995ec52523"
+  },
+  "robinhood:0x330af12276d8ee69151507d4ae2e248aea944819": {
+   "receivesTokens": false,
+   "txTo": "0x520ed467860d840ec6ca20f1dacb9c0fa5168aa7",
+   "receivers": [
+    "0x51c72848c68a965f66fa7a88855f9f7784502a7f"
+   ],
+   "tx": "0x6c1f5fea231fd9b70bddbe9673c5299f561dc9cad2dd238ad89cf0f3f228b5b9"
+  },
+  "robinhood:0x8c383bcdcb32191fb262c8194197c14437e2ecdd": {
+   "receivesTokens": false,
+   "txTo": "0x520ed467860d840ec6ca20f1dacb9c0fa5168aa7",
+   "receivers": [
+    "0x51c72848c68a965f66fa7a88855f9f7784502a7f"
+   ],
+   "tx": "0x214ecf6ce7f39e8cd977081245153aecccdb808c4ad5dc7e013edc37bbc71123"
+  },
+  "robinhood:0xba50b043a0b6968442f888f34f0c9f95dd0a8333": {
+   "receivesTokens": false,
+   "txTo": "0x520ed467860d840ec6ca20f1dacb9c0fa5168aa7",
+   "receivers": [
+    "0x51c72848c68a965f66fa7a88855f9f7784502a7f"
+   ],
+   "tx": "0x306fdf99f12a10ba61380df0278056e20d9cc6fc58301948eae8d998c1e1d5c6"
+  },
+  "robinhood:0x26518093c74f6a4f49900d267acb8db04c409614": {
+   "receivesTokens": false,
+   "txTo": "0xc33acc93942105c57602e59e8e448c20ba718a85",
+   "receivers": [
+    "0xc33acc93942105c57602e59e8e448c20ba718a85"
+   ],
+   "tx": "0x181d154fd36150659be7d09adafb03c30ad9b625dcf4a67a1a3d74b0e674c698"
+  },
+  "robinhood:0xaa0e507cc6c3478f9e857fac9979caa9f6ccf7c0": {
+   "receivesTokens": false,
+   "txTo": "0x520ed467860d840ec6ca20f1dacb9c0fa5168aa7",
+   "receivers": [
+    "0x51c72848c68a965f66fa7a88855f9f7784502a7f"
+   ],
+   "tx": "0xd16b8f29711bc5c235c86a2daaada08409d5c5a69d442aa225c1e4b95966bff4"
+  },
+  "robinhood:0x78c0b5ea5fc109ed4d57ede36e2cf0de663896fc": {
+   "receivesTokens": false,
+   "txTo": "0x520ed467860d840ec6ca20f1dacb9c0fa5168aa7",
+   "receivers": [
+    "0x51c72848c68a965f66fa7a88855f9f7784502a7f"
+   ],
+   "tx": "0x6ed8290c604b2c1f79401832f294a3989c0eef99d02cdd88343fa4ead6bded4a"
+  },
+  "robinhood:0x570056a241aa083f138c202da7840752b6bc63cf": {
+   "receivesTokens": false,
+   "txTo": "0xc33acc93942105c57602e59e8e448c20ba718a85",
+   "receivers": [
+    "0xc33acc93942105c57602e59e8e448c20ba718a85"
+   ],
+   "tx": "0xf4bfe04e42951b285e2e3ed7106387951d67bf6137fe746c8d596802768a1087"
+  },
+  "robinhood:0x73eb6ecccda9cb7ca639091ab2bcbbfc915d0491": {
+   "receivesTokens": false,
+   "txTo": "0xc33acc93942105c57602e59e8e448c20ba718a85",
+   "receivers": [
+    "0xc33acc93942105c57602e59e8e448c20ba718a85"
+   ],
+   "tx": "0x18747102486baa8227d51ae33507e88839384ab3b3a19210cfdccfd579ee80db"
+  },
+  "robinhood:0xe23137d1d94ac01773a8e2f4281780fdcdb70e59": {
+   "receivesTokens": false,
+   "txTo": "0x520ed467860d840ec6ca20f1dacb9c0fa5168aa7",
+   "receivers": [
+    "0x51c72848c68a965f66fa7a88855f9f7784502a7f"
+   ],
+   "tx": "0x935dc4b904745dd78f47c17d5b97c8e463897d7a445dd303755666b9692eebbe"
+  },
+  "robinhood:0xac206e38a74432235458c8b7cd6ee386f9cb2c21": {
+   "receivesTokens": false,
+   "txTo": "0x520ed467860d840ec6ca20f1dacb9c0fa5168aa7",
+   "receivers": [
+    "0x51c72848c68a965f66fa7a88855f9f7784502a7f"
+   ],
+   "tx": "0x60a0e06a5d73117a856da5b98f4c5874cc50392d5aead45d70c77efde70a0a57"
+  },
+  "robinhood:0x9e6441c6d930f2e98bfb6cae6dc46729c862055f": {
+   "receivesTokens": false,
+   "txTo": "0xc33acc93942105c57602e59e8e448c20ba718a85",
+   "receivers": [
+    "0xc33acc93942105c57602e59e8e448c20ba718a85"
+   ],
+   "tx": "0x5e151054c8e4833752e811b288c5f4b9ae3e209706ec0fb084d4c4fb66a4f2f1"
+  },
+  "robinhood:0x6c9406172b366d20cbe688ee7076e5aa3645d51e": {
+   "receivesTokens": false,
+   "txTo": "0x520ed467860d840ec6ca20f1dacb9c0fa5168aa7",
+   "receivers": [
+    "0x51c72848c68a965f66fa7a88855f9f7784502a7f"
+   ],
+   "tx": "0xe40ca406fb8902fe59b13466a9c0d1cb6e7271fb4146f983c9444af1a92e3281"
+  },
+  "robinhood:0x1dbc26258ca23d95714a30df73f808e2c2ddf56c": {
+   "receivesTokens": false,
+   "txTo": "0xc33acc93942105c57602e59e8e448c20ba718a85",
+   "receivers": [
+    "0xc33acc93942105c57602e59e8e448c20ba718a85"
+   ],
+   "tx": "0x927cde924a30a48cbbdd08a6a97101800a520e16b8f645fcd8af19e56c4c77ae"
+  },
+  "robinhood:0x85e63294285f1c49012871170254601c3c3c2685": {
+   "receivesTokens": false,
+   "txTo": "0x520ed467860d840ec6ca20f1dacb9c0fa5168aa7",
+   "receivers": [
+    "0x51c72848c68a965f66fa7a88855f9f7784502a7f"
+   ],
+   "tx": "0xf60e7a18aa48d0772fada4fe0dc8d28727edabbb7dc3fb261811e64739893339"
+  },
+  "robinhood:0x06a05494302d4ffeb31e008a7f3a828697dd6b50": {
+   "receivesTokens": false,
+   "txTo": "0xe4a42541e0f1623539652d33c612e9aee950c827",
+   "receivers": [
+    "0xe4a42541e0f1623539652d33c612e9aee950c827"
+   ],
+   "tx": "0x006df5b178c630985dcec631b9b01b6b47267065fa079bee12db6ff85dfdeb38"
+  },
+  "robinhood:0x00ea08869f2c3e5aad4bcebf6d66dc4e0ea59b45": {
+   "receivesTokens": false,
+   "txTo": "0xe4a42541e0f1623539652d33c612e9aee950c827",
+   "receivers": [
+    "0xe4a42541e0f1623539652d33c612e9aee950c827"
+   ],
+   "tx": "0xbaba4730946f5c75a592695ca0788919e9fc8b9ed45a7eb19511d2add1f83100"
+  },
+  "robinhood:0xb8d70514595903426e957a2d803cb88bfa99c19f": {
+   "receivesTokens": false,
+   "txTo": "0xe4a42541e0f1623539652d33c612e9aee950c827",
+   "receivers": [
+    "0xe4a42541e0f1623539652d33c612e9aee950c827"
+   ],
+   "tx": "0x5987196b629b7577fe2b99d7afb591430606c3a7813ad8ceda2b813572f3eaeb"
+  },
+  "robinhood:0x647939b3cb1b933298369f658c47231c8b8459af": {
+   "receivesTokens": false,
+   "txTo": "0xe4a42541e0f1623539652d33c612e9aee950c827",
+   "receivers": [
+    "0xe4a42541e0f1623539652d33c612e9aee950c827"
+   ],
+   "tx": "0x4f4bc879561dfd93abc53d61a5b9e52d0fd82e7a892c09a97159f9b99c929c9d"
+  },
+  "robinhood:0x3fdada27c6663a423388a18339b11b8cd94c9476": {
+   "receivesTokens": false,
+   "txTo": "0x520ed467860d840ec6ca20f1dacb9c0fa5168aa7",
+   "receivers": [
+    "0x51c72848c68a965f66fa7a88855f9f7784502a7f"
+   ],
+   "tx": "0xa1400eeb2667192500b3ad2f2bdd3df18182e36ca77606024d6d8bc4ea717a89"
+  },
+  "robinhood:0xad90a5ce3f7c790b6d33b4fd33efac85285fefde": {
+   "receivesTokens": false,
+   "txTo": "0x520ed467860d840ec6ca20f1dacb9c0fa5168aa7",
+   "receivers": [
+    "0x51c72848c68a965f66fa7a88855f9f7784502a7f"
+   ],
+   "tx": "0xb777cc4e0889d5b58a19e7187f492181f9941b2dcdb95d1a74c2ee3375789b3f"
+  },
+  "robinhood:0xbb26959097986cdae8585c8a9fd5c99fc0a8356b": {
+   "receivesTokens": false,
+   "txTo": "0x520ed467860d840ec6ca20f1dacb9c0fa5168aa7",
+   "receivers": [
+    "0x51c72848c68a965f66fa7a88855f9f7784502a7f"
+   ],
+   "tx": "0x0080aeccb605096a400ea309ccd0e5ddcf3bc5a1f9c307188b61a98ceb183417"
+  },
+  "robinhood:0x470220728d27f4ce0a7b8878ec5028b0f6e61379": {
+   "receivesTokens": false,
+   "txTo": "0x520ed467860d840ec6ca20f1dacb9c0fa5168aa7",
+   "receivers": [
+    "0x51c72848c68a965f66fa7a88855f9f7784502a7f"
+   ],
+   "tx": "0xd97a01849f1b355693185191a5dce4c9b684d7e886951c9bf1fce9c7e336b7cf"
+  },
+  "robinhood:0xa7f7c556b2ec74c0436626cdb9071a34f9d98add": {
+   "receivesTokens": false,
+   "txTo": "0x520ed467860d840ec6ca20f1dacb9c0fa5168aa7",
+   "receivers": [
+    "0x51c72848c68a965f66fa7a88855f9f7784502a7f"
+   ],
+   "tx": "0x25c87a3153372af90ae803abc17f1b2e320ad1e42f0ba177a782a5fd02ea1542"
+  },
+  "robinhood:0x49123cad9e3ed5f042cf9822efd07f2c965f5759": {
+   "receivesTokens": false,
+   "txTo": "0x520ed467860d840ec6ca20f1dacb9c0fa5168aa7",
+   "receivers": [
+    "0x51c72848c68a965f66fa7a88855f9f7784502a7f"
+   ],
+   "tx": "0x5cb37ef780157ad93d6a10814de85ab20e768b7ba1f036b17c20dd105d2653d8"
+  },
+  "robinhood:0x926a32067b2addbd8b88626d9ab1ca220e080131": {
+   "receivesTokens": false,
+   "txTo": "0x520ed467860d840ec6ca20f1dacb9c0fa5168aa7",
+   "receivers": [
+    "0x51c72848c68a965f66fa7a88855f9f7784502a7f"
+   ],
+   "tx": "0x50fb02c4b39240d61c1fe2e3fd5bd808a3a275e294165e4da4dcc5df508d2e20"
+  },
+  "robinhood:0x020c648c49b85034b742aaf4193faaa3a8483248": {
+   "receivesTokens": false,
+   "txTo": "0xe4a42541e0f1623539652d33c612e9aee950c827",
+   "receivers": [
+    "0xe4a42541e0f1623539652d33c612e9aee950c827"
+   ],
+   "tx": "0x58b1705c1e55ec71a7fcc6528c803e23433ee7c1a1cc8eb8b2bd488ca9754c08"
+  },
+  "robinhood:0x0dc4e1fa1a5ca856c3bbbf9bd4aac30dc99b905f": {
+   "receivesTokens": false,
+   "txTo": "0x520ed467860d840ec6ca20f1dacb9c0fa5168aa7",
+   "receivers": [
+    "0x51c72848c68a965f66fa7a88855f9f7784502a7f"
+   ],
+   "tx": "0x53b73e4935a7fa13af5b8ea7bf3a86dcc6159914ad4b20840e2f1b04540c043f"
+  },
+  "robinhood:0x00d656c41d7d3895dcc545968d1be02ca41a9841": {
+   "receivesTokens": false,
+   "txTo": "0xe4a42541e0f1623539652d33c612e9aee950c827",
+   "receivers": [
+    "0xe4a42541e0f1623539652d33c612e9aee950c827"
+   ],
+   "tx": "0xd0b7d63c484261b56aa8991b58a4874070c6a7656d6e0b37e5dae506167b47fe"
+  },
+  "robinhood:0x9eb1681dddff339cee11127c571941cb697195db": {
+   "receivesTokens": false,
+   "txTo": "0x520ed467860d840ec6ca20f1dacb9c0fa5168aa7",
+   "receivers": [
+    "0x51c72848c68a965f66fa7a88855f9f7784502a7f"
+   ],
+   "tx": "0xb8f61a1df926e8fc6183bbd75e2fff255358674cf03e0a9eef615f5002be3fe7"
+  },
+  "robinhood:0xa533c7062ce55c43dc8607a99388018b34af6d45": {
+   "receivesTokens": false,
+   "txTo": "0x520ed467860d840ec6ca20f1dacb9c0fa5168aa7",
+   "receivers": [
+    "0x51c72848c68a965f66fa7a88855f9f7784502a7f"
+   ],
+   "tx": "0xbd1deab19e1261670508fb0a9e294b5930d2f84249d7bff5aace0a285fd0d619"
+  },
+  "robinhood:0x9d50006fe0bd757cd402e12121d03d527ae97cfa": {
+   "receivesTokens": false,
+   "txTo": "0xc33acc93942105c57602e59e8e448c20ba718a85",
+   "receivers": [
+    "0xc33acc93942105c57602e59e8e448c20ba718a85"
+   ],
+   "tx": "0x398ea9a7bb4fa46b236354e5fdba03efad46f62ed33549045b570abe022f1ae0"
+  },
+  "robinhood:0x8c11085f7403efb485f4915b35640ca11389f19f": {
+   "receivesTokens": false,
+   "txTo": "0x520ed467860d840ec6ca20f1dacb9c0fa5168aa7",
+   "receivers": [
+    "0x51c72848c68a965f66fa7a88855f9f7784502a7f"
+   ],
+   "tx": "0x6d144dc014f3479da1b383a3fdff299f5e65669611cfedbb5b3d0bb4d38e68e4"
+  },
+  "robinhood:0xfcaaf47fc57b550f9d5f49181ba59900d3ab6f5c": {
+   "receivesTokens": false,
+   "txTo": "0x520ed467860d840ec6ca20f1dacb9c0fa5168aa7",
+   "receivers": [
+    "0x51c72848c68a965f66fa7a88855f9f7784502a7f"
+   ],
+   "tx": "0x590027bc73dc46718196f7afe8dca3f1002083d7d4d0adea3ab8ccc3844742fd"
+  },
+  "robinhood:0xacdb2d4c3d048e32fa21b35d5edf339a554aef3a": {
+   "receivesTokens": false,
+   "txTo": "0xc33acc93942105c57602e59e8e448c20ba718a85",
+   "receivers": [
+    "0xc33acc93942105c57602e59e8e448c20ba718a85"
+   ],
+   "tx": "0x3d71514ea8e0bba2a6ec54b585b98c7c019c589605326277643f92595318fce3"
+  },
+  "robinhood:0x6d1b9e61c1914a0ea2b36c6904453f8d4e9d19db": {
+   "receivesTokens": false,
+   "txTo": "0xc33acc93942105c57602e59e8e448c20ba718a85",
+   "receivers": [
+    "0xc33acc93942105c57602e59e8e448c20ba718a85"
+   ],
+   "tx": "0x57433a4c0c41d8793e66c18b4e78bfbefa7f902e766cd5e74cfe69e9fd3b94b7"
+  },
+  "robinhood:0x0cd4e23cc1b3d0b788263b785ddd6abd3d79fa15": {
+   "receivesTokens": false,
+   "txTo": "0x278d858f05b94576c1e6f73285886876ff6ef8d2",
+   "receivers": [
+    "0x278d858f05b94576c1e6f73285886876ff6ef8d2"
+   ],
+   "tx": "0x8881f6f6081f9462ebf54805dfc023d42d25526284519d2e7eb522b8a86294ca"
+  },
+  "robinhood:0xab5deb06ad59e68fc936f1770e47b2a5d1983195": {
+   "receivesTokens": false,
+   "txTo": "0x278d858f05b94576c1e6f73285886876ff6ef8d2",
+   "receivers": [
+    "0x278d858f05b94576c1e6f73285886876ff6ef8d2"
+   ],
+   "tx": "0xfb6f90385be28090a05592c8eac55de5446b8947cb41b25c36d6067da3f420eb"
+  },
+  "robinhood:0xc63079944c0d6f02dd2cab389fa15411e5270e16": {
+   "receivesTokens": true,
+   "txTo": "0xf7d7fa6a6dcdd1e26a7cc54a92758aa85d666fec",
+   "receivers": [
+    "0xc63079944c0d6f02dd2cab389fa15411e5270e16"
+   ],
+   "tx": "0xa9039937e47d992a52be8f9a8ef4fc304020341960a54ffd6e7bd517876d4393"
+  },
+  "robinhood:0xf518200b0af79c3592a0bb2a2952d0b30c9c9bd7": {
+   "receivesTokens": false,
+   "txTo": "0x71f314ed3f2f6d5f9eff100bdcb0596d57bb5781",
+   "receivers": [
+    "0x71f314ed3f2f6d5f9eff100bdcb0596d57bb5781"
+   ],
+   "tx": "0xc7cbc630f6c858acab197a7467179e8f31d548d95a16e1f257787b9201fdb369"
+  },
+  "robinhood:0xea018e30c1dffb072b5c6b255acebfc3c83e3b4c": {
+   "receivesTokens": false,
+   "txTo": "0x29d8d0a5c38716ebb4ae1786a46cf0ab74d480db",
+   "receivers": [
+    "0x2417c0170e63a1d41ec8d1d819b857f09e3d48bb"
+   ],
+   "tx": "0x1cc64d7d93ace4488a4854da53200da4477b8e98922ff8822778c6a54c6189b6"
+  },
+  "robinhood:0x3e4a3e5b684d099f455d462ba8cacf75510d0a79": {
+   "receivesTokens": false,
+   "txTo": "0x29d8d0a5c38716ebb4ae1786a46cf0ab74d480db",
+   "receivers": [
+    "0x2417c0170e63a1d41ec8d1d819b857f09e3d48bb"
+   ],
+   "tx": "0xd24319ba32da9398ea9ef6e8f5943114fa5f8eee1418bafbe481869d3f554728"
+  },
+  "robinhood:0x18ff1e6d78a3a362e389beaf094637728560193f": {
+   "receivesTokens": false,
+   "txTo": "0x29d8d0a5c38716ebb4ae1786a46cf0ab74d480db",
+   "receivers": [
+    "0x2417c0170e63a1d41ec8d1d819b857f09e3d48bb"
+   ],
+   "tx": "0x4003b3261e225526fd5f4874fda215612a239259dbe3d676f63a22a00a5b232b"
+  },
+  "robinhood:0x500c71a50aee5a134058779075508f94c6f772c7": {
+   "receivesTokens": false,
+   "txTo": "0xc33acc93942105c57602e59e8e448c20ba718a85",
+   "receivers": [
+    "0xc33acc93942105c57602e59e8e448c20ba718a85"
+   ],
+   "tx": "0x93b54c1e22346495976e4742c23cad6d0a97c030f82892a83bbc3900c5218348"
+  },
+  "robinhood:0xebff444b4e83f40190a84c60c216bac97ef0f1b4": {
+   "receivesTokens": false,
+   "txTo": "0x29d8d0a5c38716ebb4ae1786a46cf0ab74d480db",
+   "receivers": [
+    "0x2417c0170e63a1d41ec8d1d819b857f09e3d48bb"
+   ],
+   "tx": "0x4cb534fe1ff1099dbda382223281db718fa36ecc444be747d9b0330959790a86"
+  },
+  "robinhood:0xf120a06ba37d0847c167342addf3057eb0de85ad": {
+   "receivesTokens": true,
+   "txTo": "0xcaf681a66d020601342297493863e78c959e5cb2",
+   "receivers": [
+    "0xf120a06ba37d0847c167342addf3057eb0de85ad"
+   ],
+   "tx": "0x4b3ecca9a145432f4d8f5226c914e99755503a86aa84d6ab32ecebebeeac23a6"
+  },
+  "robinhood:0x814de89edc0def58687574480b8ee1e3408a16c8": {
+   "receivesTokens": false,
+   "txTo": "0xc33acc93942105c57602e59e8e448c20ba718a85",
+   "receivers": [
+    "0xc33acc93942105c57602e59e8e448c20ba718a85"
+   ],
+   "tx": "0xf8a3963bb6c0c37d856b379736c8daf29d3a9c43ec6a6ef15ea5cc8b2b08add3"
+  },
+  "robinhood:0x225ebe0218a8d442924597242bf6e21c163c7e89": {
+   "receivesTokens": false,
+   "txTo": "0xc33acc93942105c57602e59e8e448c20ba718a85",
+   "receivers": [
+    "0xc33acc93942105c57602e59e8e448c20ba718a85"
+   ],
+   "tx": "0xe7b957464ac3a33a9183d522f7b1cb816b11ede38df51e3dbf7d8aca49867b81"
+  },
+  "robinhood:0x6b13a1f83b3603e8f60c37cbeeef2cf7c6211c46": {
+   "receivesTokens": true,
+   "txTo": "0xcaf681a66d020601342297493863e78c959e5cb2",
+   "receivers": [
+    "0x6b13a1f83b3603e8f60c37cbeeef2cf7c6211c46"
+   ],
+   "tx": "0x3ee7ff9ac8ad4e58aae8c3f58527c38a56354be23eafdfa3935365323d621c76"
+  },
+  "robinhood:0x32353d96e64b0ed6a4de2ccab5935e6f4f464f77": {
+   "receivesTokens": false,
+   "txTo": "0xe4a42541e0f1623539652d33c612e9aee950c827",
+   "receivers": [
+    "0xe4a42541e0f1623539652d33c612e9aee950c827"
+   ],
+   "tx": "0x561c91f6b17c4febdb20d62b21efb208ba7e6397b34ad657c7be3488cac606a1"
+  }
+ }
+}

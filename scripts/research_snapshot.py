@@ -170,7 +170,13 @@ def load_radar_lot(data_dir=None):
         return None, []
     lot = json.loads(lot_file.read_text())
     links = json.loads(links_file.read_text())['links'] if links_file.exists() else []
-    return lot, links
+    extra_file = root / 'nexora_radar_wallet_tokens.json'
+    extra = json.loads(extra_file.read_text()) if extra_file.exists() else {'tokens': [], 'links': []}
+    # Lot tokens plus the tokens the lot wallets were seen trading (policy filters applied).
+    for token in extra['tokens']:
+        lot['tokens'].append({'network': token['network'], 'contract': token['contract'], 'pool': token['pool'],
+                              'symbol': token['symbol'], 'status': 'EM_OBSERVACAO', 'band': token['band']})
+    return lot, extra['links'] + links   # trades with USD values first
 
 
 def iso_ts(value):
@@ -204,7 +210,7 @@ def add_radar_lot(wallets, tokens, edges, wallet_ids, token_ids, observed_ts, sh
             nw=0, net=0, risk='UNREVIEWED', liq=0, sig='WATCHLIST', c=0, last='', cl=None, px=0,
             x=500, y=280, comp=[0, 0, 0, 0, 0], status='EM_OBSERVACAO', lot=1,
             riskScore=None, riskAt=None, performanceScore=None, performanceReturn=None, performanceBasis=None,
-            dex=f'https://dexscreener.com/{chain}/{pool}',
+            dex=f'https://dexscreener.com/{chain}/{pool}', band=row.get('band'),
         ))
     by_wallet = {}
     for link in links:
@@ -221,15 +227,16 @@ def add_radar_lot(wallets, tokens, edges, wallet_ids, token_ids, observed_ts, sh
         evidence, linked = [], set()
         for link in by_wallet.get((chain, full), []):
             token_id = token_ids.get((chain, link['token']))
-            if not token_id or token_id in linked:
+            pool_of = next((t.get('pool') for t in tokens if t['id'] == token_id), None)
+            if not token_id or token_id in linked or (link.get('pool') and pool_of and link['pool'] != pool_of):
                 continue
             linked.add(token_id)
             at = iso_ts(link['buyAt'])
-            edges.append([wallet_id, token_id, 0, 0.15, -round((observed_ts - at) / 86400, 2), 0, 0, at, wallet_index, 0, None])
+            edges.append([wallet_id, token_id, 0, 0.15, -round((observed_ts - at) / 86400, 2), 0, 0, at, wallet_index, 0, link.get('buyUsd')])
             evidence.append({
-                'tokenId': token_id, 'at': at, 'usd': None, 'multiple': None, 'tx': tx_link(chain, link['buyTx']),
+                'tokenId': token_id, 'at': at, 'usd': link.get('buyUsd'), 'multiple': None, 'tx': tx_link(chain, link['buyTx']),
                 'sale': tx_link(chain, link['sellTx']) if link.get('sellTx') else None,
-                'saleAt': iso_ts(link['sellAt']) if link.get('sellAt') else None, 'saleUsd': None,
+                'saleAt': iso_ts(link['sellAt']) if link.get('sellAt') else None, 'saleUsd': link.get('sellUsd'),
             })
         lead = row['category'] == 'historical_fomo_lead'
         wallets.append(dict(
