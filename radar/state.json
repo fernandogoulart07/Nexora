@@ -221,15 +221,18 @@
     },
     "robinhood:0x0e0d2c89a5a019fe1cf762e5e33187631dacc21b": {
       "pool": "0x714442e9a611f8561a7df108d6d925132937cfb8",
-      "peakPrice": 0.002032,
-      "excluded": false,
+      "peakPrice": 0.0451001188774965,
+      "excluded": true,
       "lastReviewAt": "2026-12-17T13:53:58.799Z",
       "security": "UNVERIFIED",
-      "reason": "MARKET_QUOTE_CHECKED_SECURITY_NOT_VERIFIED",
+      "reason": "HISTORICAL_DAILY_CLOSE_DRAWDOWN_90_PERCENT",
       "marketCheckedAt": "2026-12-17T13:53:58.777Z",
       "evidenceRefs": [
-        "https://dexscreener.com/robinhood/0x714442e9a611f8561a7df108d6d925132937cfb8"
-      ]
+        "https://dexscreener.com/robinhood/0x714442e9a611f8561a7df108d6d925132937cfb8",
+        "https://api.geckoterminal.com/api/v2/networks/robinhood/pools/0x714442e9a611f8561a7df108d6d925132937cfb8/ohlcv/day?aggregate=1&limit=90&currency=usd&token=0x0e0d2c89a5a019fe1cf762e5e33187631dacc21b"
+      ],
+      "excludedAt": "2026-12-17T14:06:56.396Z",
+      "historicalDrawdownPct": 99.35188398128312
     },
     "robinhood:0x39dbed3a2bd333467115de45665cc57f813c4571": {
       "pool": "0x51b6ca77deae9f17c1d89edfb301ae50053c57a5",
@@ -265,15 +268,18 @@
     },
     "robinhood:0xe8ffd7e24187f72afb08d75b1bb13088a989a791": {
       "pool": "0xd64fbda67e1015df43fa5e49f02ca844729e5f94",
-      "peakPrice": 0.00318683994193747,
-      "excluded": false,
+      "peakPrice": 0.025658573658664797,
+      "excluded": true,
       "lastReviewAt": "2026-12-17T13:53:58.799Z",
       "security": "UNVERIFIED",
-      "reason": "MARKET_QUOTE_CHECKED_SECURITY_NOT_VERIFIED",
+      "reason": "HISTORICAL_DAILY_CLOSE_DRAWDOWN_90_PERCENT",
       "marketCheckedAt": "2026-12-17T13:53:58.777Z",
       "evidenceRefs": [
-        "https://dexscreener.com/robinhood/0xd64fbda67e1015df43fa5e49f02ca844729e5f94"
-      ]
+        "https://dexscreener.com/robinhood/0xd64fbda67e1015df43fa5e49f02ca844729e5f94",
+        "https://api.geckoterminal.com/api/v2/networks/robinhood/pools/0xd64fbda67e1015df43fa5e49f02ca844729e5f94/ohlcv/day?aggregate=1&limit=90&currency=usd&token=0xe8ffd7e24187f72afb08d75b1bb13088a989a791"
+      ],
+      "excludedAt": "2026-12-17T14:09:58.282Z",
+      "historicalDrawdownPct": 91.75106584973285
     },
     "robinhood:0x9fae5c14252275bea63cb5bcaac9793cd87c1e18": {
       "pool": "0x49b920781c52eebf9c614a5f2f31eaa16db0765d",
@@ -313,5 +319,6 @@
     "unavailable": 17,
     "excluded": 0,
     "securityConclusive": 0
-  }
+  },
+  "marketHistoryReviewAt": "2026-12-17T14:11:05.073Z"
 }
