@@ -1655,6 +1655,16 @@ function nxResearchSidebar() {
       ${st(nxResearchText("OBSERVED SALES", "VENDAS OBSERVADAS"), nxResearchSales(wallet))}
       <p class="note">${nxResearchText("Partial score from matched quantities in the trade sample, before fees.", "Nota parcial de operações com a mesma quantidade comprada e vendida, antes de taxas.")}</p>`;
   }
+  if (ut.view === "token" && se[ut.id]?.lot) {
+    const token = se[ut.id];
+    return `<h3>${nxResearchText("TOKEN UNDER OBSERVATION", "TOKEN EM OBSERVAÇÃO")}</h3>
+      ${st(nxResearchText("NETWORK", "REDE"), token.chain === "base" ? "Base" : "Robinhood Chain")}
+      ${st("STATUS", nxRadarSlot(token,"decision"))}
+      ${st(nxResearchText("HOURLY MARKET SCORE", "NOTA HORÁRIA DE MERCADO"), nxRadarSlot(token,"marketScore"))}
+      ${st(nxResearchText("LAST REVIEW", "ÚLTIMA REVISÃO"), nxRadarSlot(token,"reviewedAt"))}
+      ${st(nxResearchText("WALLETS SEEN TRADING IT", "CARTEIRAS VISTAS NEGOCIANDO"), token.e.length)}
+      <p class="note">${nxResearchText("Observation only: not approved and not a signal.", "Só observação: não aprovado e não é sinal.")}</p>${nxMarketPanel(token)}`;
+  }
   if (ut.view === "token") {
     const token = se[ut.id];
     return `<h3>${nxResearchText("HISTORICAL TOKEN", "TOKEN HISTÓRICO")}</h3>
