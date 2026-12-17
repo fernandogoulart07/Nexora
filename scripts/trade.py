@@ -12,13 +12,8 @@ O botão abre um menu com o contrato (copiar) e os bots. Tocar num bot copia o c
 pessoa cola o endereço para comprar. Nenhum dos dois bots documenta um link que já abra um token específico (só links de
 convite), por isso o contrato vai copiado.
 
-Links (trocar aqui quando o dono mandar os links com código de indicação):
-- Altcoinist: https://t.me/altcoinist_ai, o link do "Altcoinist Bot" no FAQ oficial (altcoinist.com/faq, lido em
-  10/12/2026). Redes do FAQ: Base, Ethereum, Solana, BNB Chain (fora do projeto), Monad, HyperEVM, Elysium, Robinhood, Ink
-  e Arc. O convite padrão do próprio site é https://t.me/altcoinist_ai/app?startapp=inv-ALTCOINIST.
-- BasedBot: link oficial NÃO confirmado (o site basedbot.app bloqueia leitura automática e há muitos bots falsos no
-  Telegram). Enquanto `u` for None, a opção aparece desativada ("LINK COMING SOON"). Redes: quando o link entrar, `c`
-  None = vale para todas.
+Links de indicação fornecidos pelo dono (17/12/2026): mantenha cada URL completa e preserve o parâmetro `start`.
+A lista de redes do BasedBot segue https://docs.basedbot.app/get-started/supported-chains, sem BNB Chain (fora do projeto).
 Aplicado pelo scripts/build_site.py depois do mandy_map (precisa do nxRender com nxTMopen) e antes do i18n_site.
 """
 import glob
@@ -76,9 +71,10 @@ if __name__ == '__main__' and '--logos' in sys.argv:
 
 
 BOTS = [
-    {'id': 'alt', 'n': 'ALTCOINIST', 'u': 'https://t.me/altcoinist_ai',
+    {'id': 'alt', 'n': 'ALTCOINIST', 'u': 'https://t.me/altcoinist_trenchbot?start=ref-u_8a4c1106844a0b3116bb',
      'c': ['base', 'ethereum', 'eth', 'solana', 'monad', 'hyperevm', 'elysium', 'robinhood', 'ink', 'arc']},
-    {'id': 'bb', 'n': 'BASEDBOT', 'u': None, 'c': None},
+    {'id': 'bb', 'n': 'BASEDBOT', 'u': 'https://t.me/based_eth_bot?start=r_9165236432',
+     'c': ['base', 'ethereum', 'eth', 'abstract', 'avalanche', 'hyperevm', 'arbitrum', 'ink', 'story', 'xlayer', 'plasma', 'unichain', 'monad', 'megaeth', 'tempo', 'robinhood', 'arc', 'stable', 'elysium', 'solana']},
 ]
 for _b in BOTS:
     _b['lg'] = _logo(_b['id'])
