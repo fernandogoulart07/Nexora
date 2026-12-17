@@ -8,7 +8,7 @@ mkdirSync(dist,{recursive:true});
 cpSync(resolve(root,'assets'),resolve(dist,'assets'),{recursive:true});
 let index=readFileSync(resolve(root,'index.html'),'utf8');
 function once(a,b){if(index.split(a).length!==2)throw new Error('Radar anchor changed: '+a);index=index.replace(a,()=>b);}
-once('function R(){',readFileSync(resolve(root,'scripts/observation-map.js'),'utf8')+'\nfunction R(){if(nxObserveRender())return;');
+once('function R(){',readFileSync(resolve(root,'wallet-rainbow/observation-map.js'),'utf8')+'\nfunction R(){if(nxObserveRender())return;');
 once("function q(){return nxResearchSidebar()}","function q(){return nxObserveOn()?nxObserveSidebar():nxResearchSidebar()}");
 once("function G(){nxResearchSections()}","function G(){if(!nxObserveSections())nxResearchSections()}");
 once("function W(){","function W(){if(nxObserveHead())return;");
