@@ -50,9 +50,19 @@ async function wallets(chain,part){
  catch(e){errors.push({address:w.address,chain,error:e.message});if(e.message==='HTTP_429')break;}}
  return {rows,errors};
 }
+
+async function rpcWallets(chain){
+ const url=chain==='base'?'https://mainnet.base.org':'https://rpc.mainnet.chain.robinhood.com';
+ const candidates=manifest.pairs.filter(p=>p.chain===chain);const rows=[],errors=[];
+ const transfer='0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef';
+ const call=async(method,hash)=>{const res=await fetch(url,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method,params:[hash]}),signal:AbortSignal.timeout(3500)});if(!res.ok)throw Error('HTTP_'+res.status);const r=await res.json();if(!r.result)throw Error(r.error?.message||'missing_result');return r.result};
+ async function check(w,h){const [r,t]=await Promise.all([call('eth_getTransactionReceipt',h),call('eth_getTransactionByHash',h)]);const delta={};for(const l of r.logs||[]){if(l.topics?.[0]!==transfer||l.topics.length!==3||!/^0x[0-9a-f]{64}$/i.test(l.data))continue;const a=l.address.toLowerCase(),from='0x'+l.topics[1].slice(-40).toLowerCase(),to='0x'+l.topics[2].slice(-40).toLowerCase();if(from===w.address||to===w.address){delta[a]=(delta[a]||0n)+(to===w.address?BigInt(l.data):0n)-(from===w.address?BigInt(l.data):0n)}}return {hash:h,from:t.from?.toLowerCase(),status:r.status,block:r.blockNumber,value:t.value,gasUsed:r.gasUsed,effectiveGasPrice:r.effectiveGasPrice,l1Fee:r.l1Fee??null,delta:Object.fromEntries(Object.entries(delta).filter(([k,v])=>v!==0n).map(([k,v])=>[k,v.toString()]))}}
+ for(const w of candidates){try{const [buy,sell]=await Promise.all([check(w,w.buy),check(w,w.sell)]);rows.push({...w,buy,sell,observedAt:new Date().toISOString(),source:url})}catch(e){errors.push({address:w.address,error:e.message});if(/429|403/.test(e.message))break;}}
+ return {rows,errors};
+}
 module.exports=async(req,res)=>{
  if(process.env.VERCEL_ENV!=='preview')return res.status(404).end();
  if(req.method!=='GET')return res.status(405).end();
- const mode=req.query?.mode,part=Number(req.query?.part||0);if(!['history','security','wallets-base','wallets-robinhood'].includes(mode)||![0,1].includes(part)||Object.keys(req.query||{}).some(k=>!['mode','part','_vercel_share'].includes(k)))return res.status(400).json({error:'bad query'});
- try{const d=mode==='history'?await history(part):mode==='security'?await security():await wallets(mode.slice(8),part);res.setHeader('Cache-Control','no-store');return res.status(200).json({mode,part,...d});}catch(e){return res.status(503).json({error:e.message})}
+ const mode=req.query?.mode,part=Number(req.query?.part||0);if(!['history','security','wallets-base','wallets-robinhood','rpc-base','rpc-robinhood'].includes(mode)||![0,1].includes(part)||Object.keys(req.query||{}).some(k=>!['mode','part','_vercel_share'].includes(k)))return res.status(400).json({error:'bad query'});
+ try{const d=mode==='history'?await history(part):mode==='security'?await security():mode.startsWith('rpc-')?await rpcWallets(mode.slice(4)):await wallets(mode.slice(8),part);res.setHeader('Cache-Control','no-store');return res.status(200).json({mode,part,...d});}catch(e){return res.status(503).json({error:e.message})}
 };
