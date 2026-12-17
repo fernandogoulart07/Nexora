@@ -1,5 +1,6 @@
 const manifest=require('./_radar_manifest.json');
 const initial=require('./_radar_state_initial.json');
+const review=require('./_radar_review_snapshot.json');
 const {createMarketFeed}=require('./_market_data.cjs');
 const {evaluate,validState,keyOf}=require('./_radar_core.cjs');
 const getMarket=createMarketFeed(manifest.tokens);
@@ -39,9 +40,17 @@ module.exports=async(req,res)=>{
  try{
   const [market,state]=await Promise.all([getMarket(),readState()]);
   const now=Date.now();
-  const tokens=manifest.tokens.map(t=>evaluate(t,market.quotes[keyOf(t)],state.data.tokens[keyOf(t)],state.available,now));
+  const tokens=manifest.tokens.map(t=>{
+   const k=keyOf(t),r=review.tokens[k],info=r?.pool===t.pool?r:null;
+   const historicalExclusion=info?.stage==='HISTORICAL_EXCLUSION';
+   const cp=state.data.tokens[k];
+   const evaluated=evaluate(t,market.quotes[k],historicalExclusion?{...cp,pool:t.pool,excluded:true,reason:'HISTORICAL_DAILY_CLOSE_DRAWDOWN_90_PERCENT'}:cp,state.available,now);
+   const mature=info?.stage==='MATURE_MARKET_REVIEW'&&evaluated.status==='WATCHLIST';
+   return {...evaluated,performancePoints:mature?evaluated.performancePoints:null,marketReview:info?{...info,marketStabilityPoints:mature?info.marketStabilityPoints:null}:null};
+  });
+  const wallets=manifest.wallets.map(w=>({...w,pnlReview:review.wallets[w.chain+':'+w.address.toLowerCase()]||null}));
   res.setHeader('Cache-Control','public, max-age=0, must-revalidate');
   res.setHeader('Vercel-CDN-Cache-Control',Object.keys(req.query||{}).length?'no-store':'public, s-maxage=10');
-  return res.status(200).json({version:1,source:'dexscreener',queriedAt:now,observedAt:manifest.observedAt,reviewedAt:state.data.reviewedAt,reviewCoverage:state.data.coverage||null,stateAvailable:state.available,marketStatus:market.status,counts:{...manifest.counts,available:tokens.filter(t=>t.status==='WATCHLIST').length,excluded:tokens.filter(t=>t.status==='EXCLUDED').length,approved:0},tokens,wallets:manifest.wallets});
+  return res.status(200).json({version:1,source:'dexscreener',queriedAt:now,observedAt:manifest.observedAt,reviewedAt:state.data.reviewedAt,reviewCoverage:state.data.coverage||null,stateAvailable:state.available,marketStatus:market.status,counts:{...manifest.counts,available:tokens.filter(t=>t.status==='WATCHLIST').length,excluded:tokens.filter(t=>t.status==='EXCLUDED').length,approved:0},tokens,wallets,historicalWallets:review.historicalWallets,historyReviewedAt:review.reviewedAt});
  }catch(e){console.error('[radar] feed error',e.message);return res.status(503).json({error:'radar_unavailable'});}
 };
