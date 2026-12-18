@@ -1810,8 +1810,8 @@
       "marketScore": null,
       "scoreGap": "POLICY_MARKET_SCORE_WEIGHTS_UNDEFINED",
       "scoreVersion": null,
-      "peakPrice": 0.3476,
-      "drawdownPct": 0,
+      "peakPrice": 0.3493,
+      "drawdownPct": 0.48668766103635575,
       "quote": {
         "status": "available",
         "quotedAt": "2026-12-18T11:04:22.382Z",
@@ -1969,7 +1969,12 @@
         "netIndependentBuyers": null,
         "volumeIntegrity": "UNVERIFIED",
         "volumeToLiquidityRatio": 1.6434966222216008
-      }
+      },
+      "peakObservedAt": "2026-12-18T10:58:03.545Z",
+      "peakEvidenceRefs": [
+        "https://nexorapons.app/api/radar",
+        "https://dexscreener.com/base/0xa75f386c129f0478d61d1692ee7cc71beb468d92"
+      ]
     },
     "robinhood:0x4065bc57cc92e47380433e0e5055b94e578b8cbd": {
       "pool": "0x826d473341b675b7d21bdcd0147c42d171cc9c9a",
@@ -2892,8 +2897,8 @@
       "marketScore": null,
       "scoreGap": "POLICY_MARKET_SCORE_WEIGHTS_UNDEFINED",
       "scoreVersion": null,
-      "peakPrice": 140.67,
-      "drawdownPct": 0,
+      "peakPrice": 140.74,
+      "drawdownPct": 0.04973710387951025,
       "quote": {
         "status": "available",
         "quotedAt": "2026-12-18T11:04:22.385Z",
@@ -3039,7 +3044,12 @@
         "netIndependentBuyers": null,
         "volumeIntegrity": "UNVERIFIED",
         "volumeToLiquidityRatio": 5.481956386969749
-      }
+      },
+      "peakObservedAt": "2026-12-18T11:02:03.019Z",
+      "peakEvidenceRefs": [
+        "https://nexorapons.app/api/radar",
+        "https://dexscreener.com/robinhood/0x75ae79fd767a7cc410ab4eed13f8d3498e878d6a"
+      ]
     },
     "robinhood:0xe8ffd7e24187f72afb08d75b1bb13088a989a791": {
       "pool": "0xd64fbda67e1015df43fa5e49f02ca844729e5f94",
