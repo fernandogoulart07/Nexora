@@ -1,0 +1,93 @@
+{
+ "n": 3,
+ "text": "Look at this! Three of my top wallets just bought the same brand-new token, minutes apart.",
+ "settings": {
+  "stability": 0.45,
+  "similarity_boost": 0.8,
+  "style": 0.22,
+  "use_speaker_boost": true,
+  "speed": 1.0
+ },
+ "words": [
+  [
+   "Look",
+   0.0,
+   0.232
+  ],
+  [
+   "at",
+   0.267,
+   0.325
+  ],
+  [
+   "this!",
+   0.36,
+   0.813
+  ],
+  [
+   "Three",
+   0.929,
+   1.219
+  ],
+  [
+   "of",
+   1.254,
+   1.3
+  ],
+  [
+   "my",
+   1.358,
+   1.44
+  ],
+  [
+   "top",
+   1.486,
+   1.683
+  ],
+  [
+   "wallets",
+   1.73,
+   2.032
+  ],
+  [
+   "just",
+   2.078,
+   2.229
+  ],
+  [
+   "bought",
+   2.264,
+   2.426
+  ],
+  [
+   "the",
+   2.461,
+   2.531
+  ],
+  [
+   "same",
+   2.624,
+   2.926
+  ],
+  [
+   "brand-new",
+   2.961,
+   3.297
+  ],
+  [
+   "token,",
+   3.344,
+   3.692
+  ],
+  [
+   "minutes",
+   3.75,
+   4.087
+  ],
+  [
+   "apart.",
+   4.122,
+   4.876
+  ]
+ ]
+}

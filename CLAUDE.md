@@ -467,6 +467,14 @@ A 1ª versão (`scripts/score_secret.py`, chave `pontuacao_secreta`) foi trocada
     cartão final com @nexora_Pons. Mandy = loops do site (`assets/fm`) com quadros do meio por fluxo óptico (`mandy.py`, OpenCV;
     sem fusão). Som só do site (estações, chiado, swell e rev) + voz da Brittney (tomadas do v1 + "Retro eight-bit!" nova), com
     de-esser (a música do site é abafada acima de 5,2 kHz e os "s" da voz ficavam estridentes). Passo a passo no `README.md` da pasta.
+  - **Programa de TV synthwave em inglês (18/12/2026, pedido do dono: "vídeo mostrando o site com a estética synthwave, 3D em
+    movimento, a Mandy apresentando como um programa de TV: acha um token pelas wallets, manda o sinal no Altcoinist e no FOMO e
+    mostra o token subindo muito"):** `out/nexora-cinco/w96-tv-show/NEXORA-LIVE-TV-Show-16x9-EN.mp4` (1920×1080, 30 qps, 51,6 s,
+    −14 LUFS). Mundo 3D em three.js (sol listrado, chão quadriculado, montanhas em arame, telas com capturas reais do site, rede
+    de carteiras, cartões e velas 3D) + Mandy falando (loops do site, boca pela voz) + HUD de TV e legendas. **Token `$DEMO`,
+    carteiras, sinais e gráfico (+1,140%) são simulados**, com "CONCEPT PREVIEW · SIMULATED DATA" e "NOT FINANCIAL ADVICE" na
+    tela. O FOMO aparece só pelo nome (sem a logo; ver a Fase D8b). Música = SYNTHWAVE do site; efeitos só do site. 7 falas novas
+    da Brittney (~430 caracteres). Passo a passo no `README.md` da pasta.
   - **Músicas famosas:** o dono perguntou se "Axel F" e "Popcorn" são livres. Não são (Harold Faltermeyer, 1984;
     Gershon Kingsley, 1969, protegida até ~2090). Não copiar; se ele quiser, fazer uma estação **original** no clima do
     synth-pop dos anos 80.

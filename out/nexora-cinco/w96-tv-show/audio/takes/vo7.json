@@ -1,0 +1,58 @@
+{
+ "n": 7,
+ "text": "That's NEXORA. Follow the wallets. See you on chain!",
+ "settings": {
+  "stability": 0.45,
+  "similarity_boost": 0.8,
+  "style": 0.22,
+  "use_speaker_boost": true,
+  "speed": 1.0
+ },
+ "words": [
+  [
+   "That's",
+   0.0,
+   0.29
+  ],
+  [
+   "NEXORA.",
+   0.383,
+   1.196
+  ],
+  [
+   "Follow",
+   1.347,
+   1.637
+  ],
+  [
+   "the",
+   1.683,
+   1.753
+  ],
+  [
+   "wallets.",
+   1.776,
+   2.159
+  ],
+  [
+   "See",
+   2.276,
+   2.485
+  ],
+  [
+   "you",
+   2.531,
+   2.612
+  ],
+  [
+   "on",
+   2.682,
+   2.775
+  ],
+  [
+   "chain!",
+   2.844,
+   3.297
+  ]
+ ]
+}

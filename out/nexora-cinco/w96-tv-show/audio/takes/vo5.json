@@ -1,0 +1,48 @@
+{
+ "n": 5,
+ "text": "Sending it to Altcoinist and FOMO... Done!",
+ "settings": {
+  "stability": 0.45,
+  "similarity_boost": 0.8,
+  "style": 0.22,
+  "use_speaker_boost": true,
+  "speed": 1.0
+ },
+ "words": [
+  [
+   "Sending",
+   0.0,
+   0.337
+  ],
+  [
+   "it",
+   0.383,
+   0.453
+  ],
+  [
+   "to",
+   0.488,
+   0.546
+  ],
+  [
+   "Altcoinist",
+   0.627,
+   1.242
+  ],
+  [
+   "and",
+   1.324,
+   1.544
+  ],
+  [
+   "FOMO...",
+   1.625,
+   2.252
+  ],
+  [
+   "Done!",
+   2.694,
+   3.622
+  ]
+ ]
+}

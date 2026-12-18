@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>NEXORA LIVE</title>
+<style>
+@font-face{font-family:BC;font-weight:300;src:url(../../../assets/bc300.5740e7a6.woff2)}
+@font-face{font-family:BC;font-weight:400;src:url(../../../assets/bc400.83584c73.woff2)}
+@font-face{font-family:PM;font-weight:300;src:url(../../../assets/pm300.dc19e575.woff2)}
+@font-face{font-family:PM;font-weight:400;src:url(../../../assets/pm400.bff159cb.woff2)}
+html,body{margin:0;background:#000;overflow:hidden}
+#out{display:block}
+#pre{position:absolute;left:-9999px}
+</style></head>
+<body><canvas id="out" width="1920" height="1080"></canvas>
+<div id="pre"><span style="font-family:BC;font-weight:300">a</span><span style="font-family:BC;font-weight:400">a</span><span style="font-family:PM;font-weight:300">a</span><span style="font-family:PM;font-weight:400">a</span></div>
+<script type="module">
+// NEXORA LIVE · programa de TV com a Mandy (1920×1080, 30 qps). Desenho determinístico: R(quadro).
+// Mundo synthwave em three.js (céu, sol listrado, chão quadriculado, montanhas em arame, telas com capturas reais do site,
+// rede de carteiras, cartões e gráfico em 3D) + camada 2D (Mandy falando, HUD de TV, legendas, títulos, transições).
+// Tudo depois da abertura é prévia de conceito: token, carteiras, sinais e gráfico são SIMULADOS (está escrito na tela).
+const W = 1920, H = 1080;
+const OUT = document.getElementById('out'), X = OUT.getContext('2d');
+let THREE, renderer, scene, camera, glc, TL, VIZ, LIPS, META, BASE, ALT, FPS = 30;
+const IMG = new Map(), G = {};
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), lerp = (a, b, k) => a + (b - a) * k;
+const sst = (a, b, x) => { const k = clamp((x - a) / (b - a)); return k * k * (3 - 2 * k); };
+const eio = k => (k = clamp(k), k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2);
+const eo = k => 1 - Math.pow(1 - clamp(k), 3), ei = k => Math.pow(clamp(k), 3);
+const eback = k => { k = clamp(k); const c = 1.9; return 1 + (c + 1) * Math.pow(k - 1, 3) + c * Math.pow(k - 1, 2); };
+const env = (t, a, b, fi = .3, fo = .3) => Math.min(sst(a, a + fi, t), 1 - sst(b - fo, b, t));
+const hash = n => { const s = Math.sin(n * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
+function rng(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+const rgba = (h, a) => { const n = parseInt(h.slice(1), 16); return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${a})`; };
+const C = {mag: '#ff2bd6', pink: '#ff4f9a', cyan: '#2de2ff', gold: '#ffcf5a', green: '#36ff9a', blue: '#3d5bff', red: '#ff3b5c', ink: '#0a0620', amber: '#ffb547'};
+const mk = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
+const SC = {};   // cenas por id: {t0, t1}
+
+// ------------------------------------------------------------------ ruído (montanhas)
+function vnoise(x, y) {
+  const xi = Math.floor(x), yi = Math.floor(y), xf = x - xi, yf = y - yi, h2 = (a, b) => hash(a * 57.3 + b * 131.7);
+  const u = xf * xf * (3 - 2 * xf), v = yf * yf * (3 - 2 * yf);
+  return lerp(lerp(h2(xi, yi), h2(xi + 1, yi), u), lerp(h2(xi, yi + 1), h2(xi + 1, yi + 1), u), v);
+}
+
+// ------------------------------------------------------------------ texturas de brilho
+function glowTex(inner = 'rgba(255,255,255,1)', mid = .35) {
+  const c = mk(128, 128), x = c.getContext('2d'), g = x.createRadialGradient(64, 64, 0, 64, 64, 64);
+  g.addColorStop(0, inner); g.addColorStop(.18, 'rgba(255,255,255,.85)'); g.addColorStop(mid, 'rgba(255,255,255,.25)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+  x.fillStyle = g; x.fillRect(0, 0, 128, 128); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+function ringTex() {
+  const c = mk(256, 256), x = c.getContext('2d'); x.strokeStyle = '#fff'; x.shadowColor = '#fff'; x.shadowBlur = 18; x.lineWidth = 6;
+  x.beginPath(); x.arc(128, 128, 96, 0, Math.PI * 2); x.stroke(); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+function frameTex(col) {
+  const c = mk(640, 380), x = c.getContext('2d');
+  x.strokeStyle = col; x.shadowColor = col; x.lineWidth = 5;
+  for (const b of [34, 18, 8]) { x.shadowBlur = b; rr(x, 30, 30, 580, 320, 12); x.stroke(); }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+function rr(x, a, b, w, h, r) { x.beginPath(); x.moveTo(a + r, b); x.arcTo(a + w, b, a + w, b + h, r); x.arcTo(a + w, b + h, a, b + h, r); x.arcTo(a, b + h, a, b, r); x.arcTo(a, b, a + w, b, r); x.closePath(); }
+
+// ------------------------------------------------------------------ mundo 3D
+const SKY_V = `varying vec3 vDir; void main(){ vDir = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`;
+const SKY_F = `varying vec3 vDir; uniform float uTime, uLev;
+float h21(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7)))*43758.5453); }
+void main(){
+  vec3 d = normalize(vDir); float y = d.y;
+  vec3 top = vec3(.012,.008,.06), mid = vec3(.15,.03,.30), hor = vec3(.98,.24,.56);
+  vec3 c = mix(mid, top, smoothstep(.06,.62,y));
+  c = mix(hor, c, smoothstep(-.01,.2,y));
+  vec3 sd = normalize(vec3(0.,.07,-1.));
+  float sg = pow(max(dot(d, sd),0.), 6.);
+  c += vec3(1.,.35,.55)*sg*(.32+.1*uLev);
+  vec2 sp = vec2(atan(d.z, d.x)*260., y*260.);
+  vec2 ce = floor(sp), f = fract(sp)-.5; float h = h21(ce);
+  float st = step(.986,h)*smoothstep(.16,.0,length(f))*smoothstep(.12,.45,y);
+  c += vec3(.92,.88,1.)*st*(.55+.45*sin(uTime*2.6+h*60.));
+  gl_FragColor = vec4(c,1.);
+}`;
+const SUN_F = `varying vec2 vUv; uniform float uTime, uKick, uOp;
+void main(){
+  vec2 p = (vUv*2.-1.)*2.2; float r = length(p);
+  float aa = fwidth(r)*1.5;
+  float disk = 1.-smoothstep(1.-aa, 1.+aa, r);
+  vec3 col = mix(vec3(1.,.22,.6), vec3(1.,.9,.38), smoothstep(-.85,.85,p.y));
+  float y = p.y;
+  if (y < .22){ float k = clamp((.22-y)/1.22,0.,1.); float s = fract((y + uTime*.05)/.17); float gap = mix(.05,.62,k);
+    float e = fwidth(s)*1.5; disk *= smoothstep(gap-e, gap+e, s); }
+  float glow = exp(-max(r-1.,0.)*2.6)*(.55+.35*uKick);
+  vec3 c = col*disk*1.05 + vec3(1.,.24,.62)*glow*(1.-disk)*.8;
+  gl_FragColor = vec4(c*uOp, 1.);
+}`;
+const PLANE_V = `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`;
+const FLOOR_V = `varying vec3 vW; void main(){ vec4 w = modelMatrix*vec4(position,1.); vW = w.xyz; gl_Position = projectionMatrix*viewMatrix*w; }`;
+const FLOOR_F = `varying vec3 vW; uniform vec3 uCam; uniform float uKick, uTime;
+void main(){
+  vec2 g = vW.xz/60.; vec2 fw = fwidth(g);
+  vec2 gd = abs(fract(g-.5)-.5)/fw; float line = 1.-min(min(gd.x,gd.y),1.);
+  vec2 gd2 = abs(fract(g-.5)-.5)/(fw*5.); float glow = 1.-min(min(gd2.x,gd2.y),1.);
+  float dist = length(vW.xz-uCam.xz);
+  float near = exp(-dist/1400.);
+  vec3 lc = mix(vec3(.25,.85,1.), vec3(1.,.18,.86), smoothstep(150.,1400.,dist));
+  vec3 base = vec3(.035,.0,.09);
+  vec3 c = base + lc*(line*.95+glow*.22)*(.35+.65*near)*(1.+uKick*.45);
+  float sx = abs(vW.x)/ (220.+ max(-vW.z,0.)*.35);
+  c += vec3(1.,.3,.6)*.18*exp(-sx*sx*3.)*smoothstep(300.,2400.,dist);
+  c = mix(c, vec3(.55,.12,.40), smoothstep(700.,3000.,dist)*.9);
+  gl_FragColor = vec4(c,1.);
+}`;
+const SCREEN_F = `varying vec2 vUv; uniform sampler2D map; uniform float uOp, uTime, uFl;
+void main(){
+  vec3 c = texture2D(map, vUv).rgb;
+  float sl = .9+.1*sin(vUv.y*1400.+uTime*8.);
+  float edge = smoothstep(0.,.015,vUv.x)*smoothstep(1.,.985,vUv.x)*smoothstep(0.,.02,vUv.y)*smoothstep(1.,.98,vUv.y);
+  c = c*sl*(1.+.25*uFl) + vec3(.05,.1,.25)*(1.-sl)*2.;
+  gl_FragColor = vec4(c*edge, uOp*edge);
+}`;
+
+function build() {
+  glc = mk(W, H);
+  renderer = new THREE.WebGLRenderer({canvas: glc, antialias: true, preserveDrawingBuffer: true});
+  renderer.setPixelRatio(1); renderer.setSize(W, H, false);
+  scene = new THREE.Scene(); scene.fog = new THREE.Fog(0x8c1f66, 700, 3400);
+  camera = new THREE.PerspectiveCamera(50, W / H, 1, 9000);
+  G.u = {uTime: {value: 0}, uKick: {value: 0}, uLev: {value: 0}, uCam: {value: new THREE.Vector3()}, uOp: {value: 1}};
+  // céu
+  G.sky = new THREE.Mesh(new THREE.SphereGeometry(6000, 48, 24), new THREE.ShaderMaterial({vertexShader: SKY_V, fragmentShader: SKY_F,
+    uniforms: {uTime: G.u.uTime, uLev: G.u.uLev}, side: THREE.BackSide, depthWrite: false, fog: false}));
+  G.sky.renderOrder = -10; scene.add(G.sky);
+  // sol
+  G.sun = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.ShaderMaterial({vertexShader: PLANE_V, fragmentShader: SUN_F,
+    uniforms: {uTime: G.u.uTime, uKick: G.u.uKick, uOp: G.u.uOp}, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false}));
+  G.sun.scale.set(2.2 * 2 * 560, 2.2 * 2 * 560, 1); G.sun.position.set(0, 210, -2700); G.sun.renderOrder = -5; scene.add(G.sun);
+  // chão
+  G.floor = new THREE.Mesh(new THREE.PlaneGeometry(12000, 12000), new THREE.ShaderMaterial({vertexShader: FLOOR_V, fragmentShader: FLOOR_F,
+    uniforms: {uCam: G.u.uCam, uKick: G.u.uKick, uTime: G.u.uTime}, fog: false}));
+  G.floor.rotation.x = -Math.PI / 2; G.floor.position.set(0, 0, -2000); scene.add(G.floor);
+  // montanhas em arame dos dois lados e uma serra baixa no horizonte, na frente do sol
+  G.mtn = new THREE.Group(); scene.add(G.mtn);
+  const range = (xa, xb, za, zb, nx, nz, hmax, prof, wire, op, seed) => {
+    const geo = new THREE.PlaneGeometry(1, 1, nx, nz), pos = geo.attributes.position;
+    for (let j = 0; j <= nz; j++) for (let i = 0; i <= nx; i++) {
+      const u = i / nx, v = j / nz, x = lerp(xa, xb, u), z = lerp(za, zb, v);
+      const n = vnoise(x * .0042 + seed, z * .0042) * .68 + vnoise(x * .013, z * .013 + seed) * .32;
+      pos.setXYZ(j * (nx + 1) + i, x, Math.max(0, n * hmax * prof(u, v) - 6), z);
+    }
+    geo.computeVertexNormals();
+    const fill = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({color: 0x08001c, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1}));
+    const ln = new THREE.LineSegments(new THREE.WireframeGeometry(geo), new THREE.LineBasicMaterial({color: wire, transparent: true, opacity: op}));
+    G.mtn.add(fill, ln);
+  };
+  for (const s of [-1, 1]) range(s * 430, s * 2900, 900, -3300, 30, 46, 640, (u, v) => Math.pow(Math.sin(Math.PI * Math.min(1, u * 1.25)), 1.1) * sst(0, .3, u), 0xff2bd6, .5, s * 9.1);
+  range(-1500, 1500, -2250, -2450, 44, 3, 230, (u, v) => (.35 + .65 * Math.abs(u - .5) * 2) * Math.sin(Math.PI * v), 0x2de2ff, .45, 3.3);
+  // texturas comuns
+  G.glow = glowTex(); G.ring = ringTex();
+  // telas do estúdio (capturas reais do site)
+  G.screens = new THREE.Group(); scene.add(G.screens); G.scr = [];
+  const SCR = [['home', 0, 92, -210, 210, 0, 0], ['cabals', -232, 84, -150, 150, .5, 0], ['fm', 232, 84, -150, 150, -.5, 0],
+    ['terminal', -128, 196, -250, 118, .2, .06], ['home_mandy', 132, 196, -250, 118, -.2, .06]];
+  for (const [k, x, y, z, w, ry, rx] of SCR) {
+    const g = new THREE.Group(); g.position.set(x, y, z); g.rotation.set(rx, ry, 0);
+    const mat = new THREE.ShaderMaterial({vertexShader: PLANE_V, fragmentShader: SCREEN_F, transparent: true, depthWrite: false, fog: false,
+      uniforms: {map: {value: G.tex[k]}, uOp: {value: 1}, uTime: G.u.uTime, uFl: {value: 0}}});
+    const s = new THREE.Mesh(new THREE.PlaneGeometry(w, w * 9 / 16), mat);
+    const fr = new THREE.Mesh(new THREE.PlaneGeometry(w * 1.1, w * 1.1 * 380 / 640), new THREE.MeshBasicMaterial({map: frameTex(k === 'home' ? C.cyan : C.mag),
+      transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false}));
+    fr.position.z = -.5; g.add(fr, s); G.screens.add(g); G.scr.push({g, mat, fr, x, y, z, w, k});
+  }
+  buildNet(); buildCards(); buildChart();
+}
+
+// ------------------------------------------------------------------ rede de carteiras (cena da varredura)
+const NC = {x: 0, y: 92, z: -270};
+const HL = [{id: 'W-07', at: 16.0, time: '21:02:14', p: [-125, 132, -250], dx: -40, dy: -108}, {id: 'W-23', at: 16.55, time: '21:04:51', p: [95, 150, -305], dx: 26, dy: -108},
+  {id: 'W-41', at: 17.1, time: '21:07:33', p: [110, 52, -240], dx: 26, dy: 26}];
+function buildNet() {
+  const R = rng(2026), nodes = [];
+  while (nodes.length < 74) {
+    const x = (R() * 2 - 1), y = (R() * 2 - 1), z = (R() * 2 - 1); if (x * x + y * y + z * z > 1) continue;
+    const p = new THREE.Vector3(NC.x + x * 250, NC.y + y * 100, NC.z + z * 130);
+    if (p.distanceTo(new THREE.Vector3(NC.x, NC.y, NC.z)) < 46) continue; nodes.push({p, s: 7 + R() * 7, ph: R() * 6.28, id: 'W-' + String(nodes.length + 1).padStart(2, '0')});
+  }
+  for (const h of HL) {   // as 3 carteiras destacadas ficam nos pontos marcados
+    let best = 0, bd = 1e9; nodes.forEach((n, i) => { const d = n.p.distanceTo(new THREE.Vector3(...h.p)); if (d < bd && !n.hl) { bd = d; best = i; } });
+    nodes[best].hl = h; nodes[best].p.set(...h.p); nodes[best].id = h.id;
+  }
+  G.net = new THREE.Group(); scene.add(G.net); G.nodes = nodes;
+  for (const n of nodes) {
+    n.sp = new THREE.Sprite(new THREE.SpriteMaterial({map: G.glow, color: n.hl ? 0x6f8cff : 0x4a6bff, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, fog: false}));
+    n.sp.position.copy(n.p); G.net.add(n.sp);
+    if (n.hl) { n.rg = new THREE.Sprite(new THREE.SpriteMaterial({map: G.ring, color: 0xffcf5a, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0, fog: false}));
+      n.rg.position.copy(n.p); G.net.add(n.rg); }
+  }
+  const seg = [];
+  nodes.forEach((n, i) => { const d = nodes.map((m, j) => [m.p.distanceTo(n.p), j]).sort((a, b) => a[0] - b[0]);
+    for (const [, j] of d.slice(1, 3)) if (j > i) seg.push(n.p.x, n.p.y, n.p.z, nodes[j].p.x, nodes[j].p.y, nodes[j].p.z); });
+  const lg = new THREE.BufferGeometry(); lg.setAttribute('position', new THREE.Float32BufferAttribute(seg, 3));
+  G.netL = new THREE.LineSegments(lg, new THREE.LineBasicMaterial({color: 0x3d5bff, transparent: true, opacity: .32, blending: THREE.AdditiveBlending, depthWrite: false, fog: false}));
+  G.net.add(G.netL);
+  G.tok = new THREE.Sprite(new THREE.SpriteMaterial({map: G.glow, color: 0xff4fb8, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, fog: false}));
+  G.tok.position.set(NC.x, NC.y, NC.z); G.net.add(G.tok);
+  G.tokC = new THREE.Sprite(new THREE.SpriteMaterial({map: G.glow, color: 0xfff0c0, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, fog: false}));
+  G.tokC.position.copy(G.tok.position); G.net.add(G.tokC);
+  G.tokR = new THREE.Sprite(new THREE.SpriteMaterial({map: G.ring, color: 0xff4fb8, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, fog: false}));
+  G.tokR.position.copy(G.tok.position); G.net.add(G.tokR);
+  // feixe de varredura
+  const bc = mk(64, 256), bx = bc.getContext('2d'), bg = bx.createLinearGradient(0, 0, 64, 0);
+  bg.addColorStop(0, 'rgba(45,226,255,0)'); bg.addColorStop(.5, 'rgba(45,226,255,.9)'); bg.addColorStop(1, 'rgba(45,226,255,0)'); bx.fillStyle = bg; bx.fillRect(0, 0, 64, 256);
+  const bt = new THREE.CanvasTexture(bc); bt.colorSpace = THREE.SRGBColorSpace;
+  G.beam = new THREE.Mesh(new THREE.PlaneGeometry(60, 320), new THREE.MeshBasicMaterial({map: bt, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false}));
+  G.beam.rotation.y = Math.PI / 2; G.net.add(G.beam);
+}
+
+// ------------------------------------------------------------------ cartões (texturas desenhadas em 2D e postas em planos 3D)
+function cardMesh(cw, ch, wu) {
+  const c = mk(cw, ch), t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(wu, wu * ch / cw), new THREE.MeshBasicMaterial({map: t, transparent: true, depthWrite: false, side: THREE.DoubleSide, fog: false, toneMapped: false}));
+  return {c, x: c.getContext('2d'), t, m};
+}
+function buildCards() {
+  G.card = cardMesh(1200, 760, 132); scene.add(G.card.m);
+  G.alt = cardMesh(960, 300, 112); scene.add(G.alt.m);
+  G.fomo = cardMesh(960, 300, 112); scene.add(G.fomo.m);
+  G.pk = [];   // pacotes do sinal (brilho + rastro)
+  for (let i = 0; i < 2; i++) { const arr = []; for (let k = 0; k < 9; k++) { const s = new THREE.Sprite(new THREE.SpriteMaterial({map: G.glow, color: i ? 0xff4fb8 : 0x2de2ff,
+    blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, fog: false})); scene.add(s); arr.push(s); } G.pk.push(arr); }
+}
+const CHECKS = [['LIQUIDITY', '$412K · OK', 22.5], ['CONTRACT', 'CLEAN', 23.9], ['HONEYPOT TEST', 'PASS', 24.4], ['SMART WALLETS', '3 BUYING', 24.85]];
+function spaced(x, s, px, py, sp) { let cx = px; for (const ch of s) { x.fillText(ch, cx, py); cx += x.measureText(ch).width + sp; } return cx; }
+function drawCard(t) {
+  const {x, c} = G.card, w = c.width, h = c.height;
+  x.clearRect(0, 0, w, h); x.save();
+  const g = x.createLinearGradient(0, 0, w, h); g.addColorStop(0, 'rgba(22,10,58,.94)'); g.addColorStop(1, 'rgba(8,4,28,.94)');
+  rr(x, 10, 10, w - 20, h - 20, 34); x.fillStyle = g; x.fill();
+  const bg = x.createLinearGradient(0, 0, w, 0); bg.addColorStop(0, C.mag); bg.addColorStop(1, C.cyan);
+  x.lineWidth = 5; x.strokeStyle = bg; x.shadowColor = C.mag; x.shadowBlur = 24; x.stroke(); x.shadowBlur = 0;
+  // ícone e nome
+  const ig = x.createLinearGradient(70, 70, 190, 190); ig.addColorStop(0, C.gold); ig.addColorStop(1, C.pink);
+  x.beginPath(); x.arc(130, 130, 62, 0, Math.PI * 2); x.fillStyle = ig; x.fill();
+  x.fillStyle = '#1a0838'; x.font = '400 78px BC'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('D', 130, 134);
+  x.textAlign = 'left'; x.textBaseline = 'alphabetic'; x.fillStyle = '#fff'; x.font = '400 118px BC'; x.fillText('$DEMO', 220, 168);
+  x.font = '400 22px PM'; x.fillStyle = rgba('#c9b8ff', .85); spaced(x, 'CONCEPT TOKEN · NEW', 224, 212, 3);
+  // selo SIMULATED
+  x.font = '400 20px PM'; const sw = 236; rr(x, w - 60 - sw, 64, sw, 44, 22); x.strokeStyle = C.amber; x.lineWidth = 2; x.stroke();
+  x.fillStyle = C.amber; spaced(x, 'SIMULATED', w - 60 - sw + 34, 94, 4);
+  // linhas de checagem
+  let y = 300;
+  for (const [lab, val, at] of CHECKS) {
+    const k = sst(at, at + .25, t);
+    x.globalAlpha = .35 + .65 * k; x.font = '400 30px PM'; x.fillStyle = '#e6e0ff'; spaced(x, lab, 90, y, 4);
+    x.fillStyle = rgba('#8f7fd6', .5); for (let d = 420; d < 860; d += 18) x.fillRect(d, y - 9, 6, 4);
+    x.textAlign = 'right'; x.font = '400 34px BC'; x.fillStyle = k > .5 ? C.green : '#8f86b8'; x.fillText(k > .5 ? val : 'CHECKING…', 1000, y + 2); x.textAlign = 'left';
+    // marca
+    x.beginPath(); x.arc(1060, y - 10, 24, 0, Math.PI * 2); x.lineWidth = 3; x.strokeStyle = k > .5 ? C.green : rgba('#8f86b8', .7); x.stroke();
+    if (k > 0) { x.save(); x.strokeStyle = C.green; x.lineWidth = 5; x.lineCap = 'round'; x.shadowColor = C.green; x.shadowBlur = 14;
+      x.beginPath(); const a = Math.min(1, k * 2), b = clamp(k * 2 - 1);
+      x.moveTo(1048, y - 10); x.lineTo(lerp(1048, 1057, a), lerp(y - 10, y, a)); if (b > 0) x.lineTo(lerp(1057, 1074, b), lerp(y, y - 22, b)); x.stroke(); x.restore(); }
+    x.globalAlpha = 1; y += 88;
+  }
+  // carimbo SIGNAL
+  const sk = sst(25.95, 26.2, t);
+  if (sk > 0) {
+    x.save(); x.translate(830, 676); x.rotate(-.08); const s = 1 + (1 - eo(sk)) * 1.4; x.scale(s, s); x.globalAlpha = Math.min(1, sk * 1.6);
+    x.font = '400 92px BC'; x.textAlign = 'center'; x.textBaseline = 'middle';
+    const tw = x.measureText('SIGNAL').width; rr(x, -tw / 2 - 40, -62, tw + 80, 124, 18);
+    x.lineWidth = 8; x.strokeStyle = C.mag; x.shadowColor = C.mag; x.shadowBlur = 30; x.stroke(); x.fillStyle = '#fff'; x.fillText('SIGNAL', 0, 6);
+    x.restore();
+  }
+  x.restore(); G.card.t.needsUpdate = true;
+}
+function drawSig(card, name, t, tin, sent, logo) {
+  const {x, c} = card, w = c.width, h = c.height; x.clearRect(0, 0, w, h); x.save();
+  rr(x, 8, 8, w - 16, h - 16, 30); const g = x.createLinearGradient(0, 0, w, 0); g.addColorStop(0, 'rgba(16,8,44,.95)'); g.addColorStop(1, 'rgba(26,10,60,.95)'); x.fillStyle = g; x.fill();
+  const ok = t >= sent, col = ok ? C.green : (name === 'FOMO' ? C.pink : C.cyan);
+  x.lineWidth = 4; x.strokeStyle = col; x.shadowColor = col; x.shadowBlur = 22; x.stroke(); x.shadowBlur = 0;
+  // ícone: logo do Altcoinist (do site) ou um ícone neutro de transmissão para o FOMO (sem a marca dele)
+  if (logo) { x.save(); rr(x, 46, 60, 180, 180, 36); x.clip(); x.drawImage(logo, 46, 60, 180, 180); x.restore(); }
+  else { x.save(); x.translate(136, 150); x.strokeStyle = C.pink; x.lineWidth = 9; x.lineCap = 'round';
+    x.beginPath(); x.arc(0, 0, 14, 0, Math.PI * 2); x.fillStyle = C.pink; x.fill();
+    for (const r of [44, 76]) { x.beginPath(); x.arc(0, 0, r, -.75, .75); x.stroke(); x.beginPath(); x.arc(0, 0, r, Math.PI - .75, Math.PI + .75); x.stroke(); } x.restore(); }
+  x.fillStyle = '#fff'; x.font = '400 92px BC'; x.fillText(name, 270, 140);
+  x.font = '400 26px PM'; x.fillStyle = ok ? C.green : '#d8d0ff';
+  const pr = clamp((t - tin) / Math.max(.1, sent - tin));
+  spaced(x, ok ? (name === 'FOMO' ? 'POSTED ✓ · @nexora_pons' : 'SIGNAL SENT ✓ · $DEMO') : (name === 'FOMO' ? 'POSTING $DEMO…' : 'SENDING $DEMO…'), 274, 196, 2);
+  rr(x, 274, 222, 620, 14, 7); x.fillStyle = 'rgba(255,255,255,.1)'; x.fill();
+  rr(x, 274, 222, 620 * (ok ? 1 : pr), 14, 7); x.fillStyle = col; x.fill();
+  x.font = '400 18px PM'; x.fillStyle = C.amber; spaced(x, 'SIMULATED SIGNAL · CONCEPT PREVIEW', 274, 268, 2);
+  x.restore(); card.t.needsUpdate = true;
+}
+
+// ------------------------------------------------------------------ gráfico 3D (velas subindo do chão)
+const CH = {n: 36, x0: -180, x1: 180, z: -300, sig: 4, top: 12.4};
+function buildChart() {
+  const R = rng(777), close = [], open = [], hi = [], lo = [];
+  let p = 1; const L = Math.log(CH.top), steps = [];
+  for (let i = 0; i < CH.n; i++) steps.push(i <= CH.sig ? (R() - .5) * .05 : (.6 + R() * .9) * ([15, 16, 24, 25].includes(i) ? -0.9 : 1));
+  const pos = steps.slice(CH.sig + 1).reduce((a, b) => a + b, 0), k = L / pos;
+  for (let i = 0; i < CH.n; i++) { const o = p; p = i <= CH.sig ? 1 + steps[i] : p * Math.exp(steps[i] * k); open.push(o); close.push(p);
+    hi.push(Math.max(o, p) * (1 + R() * .05)); lo.push(Math.min(o, p) * (1 - R() * .035)); }
+  close[CH.n - 1] = CH.top; hi[CH.n - 1] = Math.max(hi[CH.n - 1], CH.top * 1.02);
+  CH.close = close; CH.open = open; CH.hi = hi; CH.lo = lo;
+  G.chart = new THREE.Group(); scene.add(G.chart); G.cand = [];
+  const box = new THREE.BoxGeometry(1, 1, 1);
+  for (let i = 0; i < CH.n; i++) {
+    const up = close[i] >= open[i], col = up ? 0x2bff95 : 0xff3d7f;
+    const body = new THREE.Mesh(box, new THREE.MeshBasicMaterial({color: col, transparent: true, fog: false}));
+    const glow = new THREE.Mesh(box, new THREE.MeshBasicMaterial({color: col, transparent: true, opacity: .16, blending: THREE.AdditiveBlending, depthWrite: false, fog: false}));
+    const wick = new THREE.Mesh(box, new THREE.MeshBasicMaterial({color: col, transparent: true, fog: false}));
+    G.chart.add(glow, body, wick); G.cand.push({body, glow, wick, up});
+  }
+  const gl = [];
+  for (const m of [2, 5, 10]) { const y = cy(m); gl.push(CH.x0 - 12, y, CH.z - 8, CH.x1 + 12, y, CH.z - 8); }
+  const gg = new THREE.BufferGeometry(); gg.setAttribute('position', new THREE.Float32BufferAttribute(gl, 3));
+  G.guides = new THREE.LineSegments(gg, new THREE.LineBasicMaterial({color: 0xff2bd6, transparent: true, opacity: .4, blending: THREE.AdditiveBlending, depthWrite: false, fog: false}));
+  G.chart.add(G.guides);
+  G.sigBar = new THREE.Mesh(box, new THREE.MeshBasicMaterial({color: 0xff2bd6, transparent: true, opacity: .85, blending: THREE.AdditiveBlending, depthWrite: false, fog: false}));
+  G.chart.add(G.sigBar);
+  // faíscas no topo
+  const NP = 160, pg = new THREE.BufferGeometry(); pg.setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(NP * 3), 3));
+  G.spark = new THREE.Points(pg, new THREE.PointsMaterial({map: G.glow, size: 9, color: 0xfff0a0, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false}));
+  G.chart.add(G.spark); const R2 = rng(99); G.sp = Array.from({length: NP}, () => ({t: R2() * 4.5, vx: (R2() - .5) * 90, vy: 40 + R2() * 110, vz: (R2() - .5) * 70, life: .8 + R2() * .9}));
+}
+const cx = i => lerp(CH.x0, CH.x1, i / (CH.n - 1)), cy = p => 8 + (p - 1) * 26;
+const candT = i => i <= CH.sig ? 34.35 + i * .05 : 34.95 + (i - CH.sig - 1) * .135;
+
+// ------------------------------------------------------------------ câmera por cena
+const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
+function camAt(t) {
+  let pos, tg, fov = 50, roll = 0, off = 260;
+  if (t < SC.studio.t0) {   // abertura: voo rasante sobre o chão em direção ao sol
+    const u = t / SC.studio.t0; pos = V3(Math.sin(t * .5) * 22, 26 + 8 * Math.sin(t * .8), 520 - 640 * u - 40 * eio(u));
+    tg = V3(pos.x * .4, 92 + 10 * Math.sin(t * .6), pos.z - 900); roll = .035 * Math.sin(t * .9); fov = 58; off = 260 * sst(5.55, 6.0, t);
+  } else if (t < SC.scan.t0) {   // estúdio: órbita lenta pelas telas e mergulho na tela das carteiras
+    const u = (t - SC.studio.t0) / (SC.scan.t0 - SC.studio.t0), a = lerp(-.26, .14, eio(u)), push = ei(sst(12.9, 14.4, t));
+    const Rr = lerp(lerp(330, 290, u), 52, push), c = V3(0, 92, -210);
+    pos = V3(c.x + Math.sin(a) * Rr, lerp(118 + 8 * Math.sin(t * .7), 94, push), c.z + Math.cos(a) * Rr); tg = c; off = lerp(260, 150, push); fov = lerp(50, 44, push);
+  } else if (t < SC.token.t0) {   // varredura: órbita em volta da rede
+    const u = (t - SC.scan.t0) / (SC.token.t0 - SC.scan.t0), a = lerp(.6, -.28, eio(u)), d = sst(17.8, 19.4, t);
+    const Rr = lerp(lerp(390, 350, u), 300, d); pos = V3(NC.x + Math.sin(a) * Rr, NC.y + 60 - 30 * u, NC.z + Math.cos(a) * Rr); tg = V3(NC.x, NC.y, NC.z); roll = -.03 * Math.sin(t * .6);
+  } else if (t < SC.send.t0) {   // cartão do token
+    const u = (t - SC.token.t0) / (SC.send.t0 - SC.token.t0), a = lerp(.12, -.08, eio(u));
+    pos = V3(Math.sin(a) * 180, 104 + 4 * Math.sin(t), -150 + Math.cos(a) * 180); tg = V3(0, 100, -150);
+  } else if (t < SC.pump.t0) {   // sinal: recua um pouco, depois aproxima e treme antes da virada
+    const u = (t - SC.send.t0) / (SC.pump.t0 - SC.send.t0), pin = sst(32.2, 34.2, t);
+    pos = V3(-8 + 16 * u, 102, lerp(lerp(-150 + 180, -150 + 240, eo(u * 3)), -150 + 200, pin)); tg = V3(4, 100, -150); fov = lerp(50, 46, pin);
+  } else if (t < SC.outro.t0) {   // gráfico: corrida sobre o chão, segue a vela mais nova e abre para o gráfico inteiro
+    const rush = eo((t - SC.pump.t0) / 1.3), fol = eio(sst(35.2, 39.4, t)), wide = eio(sst(39.2, 42.2, t));
+    const last = Math.min(CH.n - 1, Math.max(0, Math.floor((t - 34.95) / .135) + CH.sig + 1)), lx = cx(last), ly = cy(CH.close[last]);
+    const tF = V3(lerp(-140, lx, fol), lerp(40, ly * .82 + 20, fol), CH.z), pF = V3(tF.x - 60, tF.y + 14, CH.z + 330);
+    const pR = V3(lerp(-80, pF.x, rush), lerp(16, pF.y, rush), lerp(420, pF.z, rush));
+    pos = pR.lerp(V3(135, 170, CH.z + 560), wide); tg = tF.lerp(V3(115, 140, CH.z), wide); fov = lerp(76, 50, rush);
+    roll = .04 * (1 - rush) * Math.sin(t * 9);
+  } else {   // encerramento: sobe e abre para o sol
+    const u = sst(SC.outro.t0, SC.outro.t0 + 1.6, t);
+    pos = V3(lerp(135, 0, u), lerp(170, 64, eio(u)), lerp(CH.z + 560, 560, eio(u)) - (t - SC.outro.t0) * 14);
+    tg = V3(lerp(115, 0, u), lerp(140, 190, u), lerp(CH.z, -2700, eio(u))); fov = lerp(50, 56, u);
+  }
+  // tremida: título da abertura, carimbo e a virada para o gráfico
+  const sh = 9 * Math.exp(-(t - 2.35) * 6) * (t > 2.35) + 3.5 * sst(32.6, 34.2, t) * (t < 34.2) + 10 * Math.exp(-(t - 34.2) * 5) * (t > 34.2);
+  if (sh > .02) { pos.x += (hash(t * 91) - .5) * sh; pos.y += (hash(t * 57 + 3) - .5) * sh; }
+  return {pos, tg, fov, roll, off};
+}
+
+// ------------------------------------------------------------------ atualiza o mundo para o instante t
+function world(t, f) {
+  const kick = VIZ.kick[f] || 0, lev = VIZ.lev[f] || 0;
+  G.u.uTime.value = t; G.u.uKick.value = kick; G.u.uLev.value = lev;
+  const c = camAt(t);
+  camera.position.copy(c.pos); camera.lookAt(c.tg); camera.rotateZ(c.roll); camera.fov = c.fov;
+  camera.setViewOffset(W, H, -c.off, 0, W, H); camera.updateProjectionMatrix(); camera.updateMatrixWorld();
+  G.u.uCam.value.copy(camera.position); G.sky.position.copy(camera.position);
+  G.$cam = c;
+  // telas do estúdio
+  const sOn = env(t, SC.studio.t0 - .2, SC.scan.t0 + .15, .6, .3);
+  G.screens.visible = sOn > 0.01;
+  G.scr.forEach((s, i) => {
+    const k = sst(SC.studio.t0 + .1 + i * .18, SC.studio.t0 + .8 + i * .18, t);
+    s.g.position.set(s.x, s.y + 4 * Math.sin(t * .9 + i) - (1 - eo(k)) * 40, s.z);
+    s.mat.uniforms.uOp.value = sOn * k * (s.k === 'home' ? 1 : lerp(1, .25, sst(12.6, 13.6, t)));
+    s.mat.uniforms.uFl.value = (hash(Math.floor(t * 20) + i * 7) > .93 ? 1 : 0) * (1 - k * .7);
+    s.fr.material.opacity = sOn * k * (.75 + .25 * kick);
+  });
+  // rede
+  const nOn = env(t, SC.scan.t0, SC.send.t0, .35, .5), dim = lerp(1, .32, sst(SC.token.t0, SC.token.t0 + .8, t));
+  G.net.visible = nOn > .01;
+  if (G.net.visible) {
+    G.net.rotation.y = t > SC.token.t0 ? (t - SC.token.t0) * .05 : 0;
+    const bx = lerp(NC.x - 300, NC.x + 300, sst(14.6, 15.9, t)); G.beam.position.set(bx, NC.y, NC.z); G.beam.material.opacity = env(t, 14.6, 15.9, .2, .2) * .8;
+    for (const n of G.nodes) {
+      const grow = sst(SC.scan.t0 + (n.p.x + 250) / 500 * .6, SC.scan.t0 + .5 + (n.p.x + 250) / 500 * .6, t);
+      const pass = Math.exp(-Math.pow((n.p.x - bx) / 22, 2)) * env(t, 14.6, 15.9, .1, .1);
+      let s = n.s * grow * (1 + .12 * Math.sin(t * 2 + n.ph) + 1.4 * pass), col = new THREE.Color(0x4a6bff);
+      if (n.hl) { const h = sst(n.hl.at, n.hl.at + .2, t); s *= 1 + 1.3 * h + .35 * Math.exp(-(t - n.hl.at) * 5) * (t > n.hl.at); col.lerp(new THREE.Color(0xffcf5a), h);
+        const rk = clamp((t - n.hl.at) / .9); n.rg.material.opacity = (1 - rk) * (t > n.hl.at) * nOn; n.rg.scale.setScalar(10 + 70 * eo(rk)); }
+      n.sp.material.color.copy(col); n.sp.material.opacity = nOn * (n.hl && t > n.hl.at ? 1 : dim); n.sp.scale.setScalar(Math.max(.01, s));
+    }
+    G.netL.material.opacity = .3 * nOn * dim * sst(SC.scan.t0 + .3, SC.scan.t0 + 1.2, t);
+    const tk = sst(18.0, 18.35, t), tp = 1 + .12 * Math.sin(t * 5);
+    G.tok.scale.setScalar(Math.max(.01, 70 * eback(tk) * tp)); G.tok.material.opacity = nOn * tk * lerp(1, .5, sst(SC.token.t0, SC.token.t0 + .6, t));
+    G.tokC.scale.setScalar(Math.max(.01, 22 * tk)); G.tokC.material.opacity = nOn * tk;
+    const rk = clamp((t - 18.0) / 1.1); G.tokR.scale.setScalar(20 + 160 * eo(rk)); G.tokR.material.opacity = (1 - rk) * (t > 18) * nOn;
+  }
+  // cartão do token
+  const cOn = env(t, SC.token.t0 + .05, SC.pump.t0 + .1, .3, .3);
+  G.card.m.visible = cOn > .01;
+  if (G.card.m.visible) {
+    drawCard(t);
+    const spin = eback(sst(SC.token.t0 + .05, SC.token.t0 + .85, t)), mv = eio(sst(28.8, 29.5, t));
+    G.card.m.position.set(lerp(0, -58, mv), 100 + 2 * Math.sin(t * 1.3), -150); G.card.m.scale.setScalar(lerp(1, .64, mv));
+    G.card.m.rotation.set(.03 * Math.sin(t * .8), lerp(-1.25, 0, spin) + .06 * Math.sin(t * .7) * spin + mv * .18, 0); G.card.m.material.opacity = cOn;
+  }
+  // cartões do sinal
+  for (const [cd, name, tin, logo, y] of [[G.alt, 'ALTCOINIST', 29.45, ALT, 129], [G.fomo, 'FOMO', 30.45, null, 71]]) {
+    const on = env(t, tin, SC.pump.t0 + .1, .3, .3); cd.m.visible = on > .01; if (!cd.m.visible) continue;
+    drawSig(cd, name, t, tin + .5, 31.2, logo);
+    const k = eback(sst(tin, tin + .5, t)), pop = 1 + .08 * Math.exp(-(t - 31.2) * 6) * (t > 31.2);
+    cd.m.position.set(lerp(150, 78, eo(sst(tin, tin + .5, t))), y, -150); cd.m.rotation.set(0, lerp(1.2, -.12, k), 0); cd.m.scale.setScalar(pop); cd.m.material.opacity = on;
+  }
+  // pacotes do sinal
+  [[29.6, 129], [30.6, 71]].forEach(([t0, y], i) => {
+    const a = V3(-58 + 41, 100, -150), b = V3(78 - 50, y, -150), m = V3((a.x + b.x) / 2, Math.max(a.y, b.y) + 28, -142);
+    G.pk[i].forEach((s, k) => { const u = clamp((t - t0 - k * .028) / .5), on = u > 0 && u < 1;
+      s.visible = on; if (!on) return; const q = 1 - u;
+      s.position.set(q * q * a.x + 2 * q * u * m.x + u * u * b.x, q * q * a.y + 2 * q * u * m.y + u * u * b.y, q * q * a.z + 2 * q * u * m.z + u * u * b.z);
+      s.scale.setScalar((k ? 12 - k : 22)); s.material.opacity = k ? (1 - k / 9) * .7 : 1; });
+  });
+  // gráfico
+  const gOn = env(t, SC.pump.t0, SC.outro.t0 + 1.2, .05, .9), sink = 1 - eio(sst(SC.outro.t0, SC.outro.t0 + 1.0, t));
+  G.chart.visible = gOn > .01;
+  if (G.chart.visible) {
+    G.chart.scale.set(1, Math.max(.001, sink), 1);
+    for (let i = 0; i < CH.n; i++) {
+      const cd = G.cand[i], k = eo(sst(candT(i), candT(i) + .2, t)), o = CH.open[i], cl = CH.close[i];
+      const yo = cy(o), yc = lerp(yo, cy(cl), k), y0 = Math.min(yo, yc), y1 = Math.max(yo, yc) + 1.6 * (k > 0), x = cx(i);
+      const vis = k > 0.001; cd.body.visible = cd.glow.visible = cd.wick.visible = vis; if (!vis) continue;
+      cd.body.position.set(x, (y0 + y1) / 2, CH.z); cd.body.scale.set(7.5, Math.max(.6, y1 - y0), 7.5);
+      cd.glow.position.copy(cd.body.position); cd.glow.scale.set(12.5, Math.max(.6, y1 - y0) + 4, 12.5); cd.glow.material.opacity = .16 * gOn * (1 + kick * .6);
+      const wh = cy(CH.hi[i]), wl = cy(CH.lo[i]); cd.wick.position.set(x, lerp(y0, (wh + wl) / 2, k), CH.z); cd.wick.scale.set(1.3, Math.max(.3, (wh - wl) * k), 1.3);
+      cd.body.material.opacity = cd.wick.material.opacity = gOn;
+    }
+    G.guides.material.opacity = .4 * gOn * sst(34.4, 35.2, t);
+    const sb = sst(34.4, 35.0, t); G.sigBar.position.set(cx(CH.sig) + 6, 175 * sb, CH.z); G.sigBar.scale.set(1.4, Math.max(.01, 350 * sb), 1.4); G.sigBar.material.opacity = .85 * gOn;
+    // faíscas a partir do topo da última vela
+    const P = G.spark.geometry.attributes.position, tx = cx(CH.n - 1), ty = cy(CH.top);
+    G.sp.forEach((p, k) => { const age = ((t - 39.1 - p.t) % 2.2 + 2.2) % 2.2, on = t > 39.1 + p.t && age < p.life;
+      P.setXYZ(k, on ? tx + p.vx * age : 0, on ? ty + p.vy * age - 90 * age * age : -999, on ? CH.z + p.vz * age : 0); });
+    P.needsUpdate = true; G.spark.material.opacity = gOn;
+  }
+  G.u.uOp.value = 1;
+}
+
+// ------------------------------------------------------------------ Mandy (quadros do site, boca falando com common/lips.json)
+const TALK_CFG = {idle: {ku: .28, teeth: 1, omax: 7}, listening: {ku: .28, teeth: 1, omax: 7}, wave: {ku: 0, teeth: 0, omax: 6}, point: {ku: .28, teeth: 1, omax: 5}};
+const TALK_C = mk(8, 8), TALK_X = TALK_C.getContext('2d', {willReadFrequently: true});
+function talkFrame(im, pose, fi, open) {
+  const L0 = LIPS[pose][fi], cfg = TALK_CFG[pose], o = clamp(open, 0, 1.2) * cfg.omax;
+  if (TALK_C.width !== im.width || TALK_C.height !== im.height) { TALK_C.width = im.width; TALK_C.height = im.height; }
+  TALK_X.clearRect(0, 0, TALK_C.width, TALK_C.height); TALK_X.drawImage(im, 0, 0);
+  if (o < .05) return TALK_C;
+  let x0 = L0.x0, x1 = L0.x1; if (pose === 'point' && x1 - x0 < 22) { const m = (x0 + x1) / 2; x0 = m - 14; x1 = m + 14; }   // quadros em que a medida falhou
+  const L = {xa: L0.xa, yl: L0.yl}, xc = (x0 + x1) / 2, hw = (x1 - x0) / 2, jw = hw * 1.6, n = L.yl.length;
+  const ylAt = x => { const j = clamp(x - L.xa, 0, n - 1), j0 = Math.floor(j), j1 = Math.min(n - 1, j0 + 1); return L.yl[j0] + (L.yl[j1] - L.yl[j0]) * (j - j0); };
+  let ymin = 1e9, ymax = -1e9; for (const v of L.yl) { ymin = Math.min(ymin, v); ymax = Math.max(ymax, v); }
+  const bx0 = Math.floor(xc - jw - 2), bx1 = Math.ceil(xc + jw + 2), by0 = Math.floor(ymin - 20), by1 = Math.ceil(ymax + 50);
+  const w = bx1 - bx0, h = by1 - by0, S = TALK_X.getImageData(bx0, by0, w, h).data, out = TALK_X.createImageData(w, h), Dd = out.data, ku = cfg.ku;
+  const samp = (xi, ys, c) => { const p = clamp(ys - .5 - by0, 0, h - 1.001), r0 = Math.floor(p), f = p - r0, i0 = (r0 * w + xi) * 4, i1 = i0 + w * 4; return S[i0 + c] + (S[i1 + c] - S[i0 + c]) * f; };
+  for (let xi = 0; xi < w; xi++) {
+    const x = bx0 + xi, s = (x - xc) / hw, sj = (x - xc) / jw;
+    const g = Math.abs(s) < 1 ? o * Math.pow(1 - s * s, .7) : 0, u = ku * g, l = (1 - ku) * g, J = Math.abs(sj) < 1 ? (1 - ku) * o * (1 - sj * sj) : 0;
+    const Y = ylAt(x) + .5, top = Y - u, bot = Y + l, Gp = Math.max(1e-3, bot - top);
+    for (let yi = 0; yi < h; yi++) {
+      const r = by0 + yi, yc = r + .5, d = yc - Y, k = (yi * w + xi) * 4; let ys;
+      if (d >= 0) ys = Math.max(yc - (l + (J - l) * sst(0, 9, d)) * (1 - sst(28, 46, d)), Y + .3); else ys = Math.min(yc + u * (1 - sst(3, 16, -d)), Y - .3);
+      const cov = Math.max(0, Math.min(r + 1, bot) - Math.max(r, top));
+      let R = samp(xi, ys, 0), Gc = samp(xi, ys, 1), B = samp(xi, ys, 2), A = samp(xi, ys, 3);
+      if (cov > 0) {
+        const ff = clamp((yc - top) / Gp), edge = 1 - .32 * s * s; let ir = 104 + (46 - 104) * ff, ig = 42 + (16 - 42) * ff, ib = 46 + (20 - 46) * ff;
+        if (cfg.teeth && Gp > 1.6) { const tb = Math.min(3.2, .42 * Gp), kt = (1 - sst(tb - .8, tb + .5, yc - top)) * (1 - sst(.45, .8, Math.abs(s))) * sst(1.6, 3, Gp), shd = .66 + .3 * Math.min(1, (yc - top) / Math.max(.5, tb));
+          ir += (228 * shd - ir) * kt; ig += (214 * shd - ig) * kt; ib += (202 * shd - ib) * kt; }
+        R += (ir * edge - R) * cov; Gc += (ig * edge - Gc) * cov; B += (ib * edge - B) * cov; A += (255 - A) * cov;
+      }
+      Dd[k] = R; Dd[k + 1] = Gc; Dd[k + 2] = B; Dd[k + 3] = A;
+    }
+  }
+  TALK_X.putImageData(out, bx0, by0); return TALK_C;
+}
+const MS = 1.13, MX0 = 330 - 575 * MS, MY0 = H - 804 * MS;   // quadro inteiro do busto (1152×804) na tela; cabeça da pose idle em x≈330
+function poseAt(t) { let p = TL.poses[0]; for (const q of TL.poses) if (t >= q.t) p = q; return p; }
+function mandyKey(t) { const p = poseAt(t), fi = ((Math.floor((t - p.t) * 24 + 1e-6) % 133) + 133) % 133; return {pose: p.pose, fi, t0: p.t, key: `${p.pose}/${String(fi).padStart(3, '0')}`}; }
+async function loadImg(key) { if (IMG.has(key)) return; const r = await fetch(`${BASE.mandy}/${key}.png`); IMG.set(key, await createImageBitmap(await r.blob())); }
+const MC = mk(1152, 804), MCX = MC.getContext('2d');
+function drawMandy(t, f) {
+  if (t < TL.mandy_in || t > 51.0) return;
+  const m = mandyKey(t), im = IMG.get(m.key); if (!im) return;
+  const open = VIZ.mouth[f] || 0, fr = open > .02 && LIPS[m.pose] ? talkFrame(im, m.pose, m.fi, open) : im, cr = META[m.pose].crop;
+  const ent = clamp((t - TL.mandy_in) / .7), bob = 3 * Math.sin(t * 1.3);
+  // luz de fundo atrás dela
+  const lg = X.createRadialGradient(330, 640, 40, 330, 640, 560); lg.addColorStop(0, rgba('#ff2bd6', .32 * ent)); lg.addColorStop(.5, rgba('#5b2bff', .16 * ent)); lg.addColorStop(1, 'rgba(0,0,0,0)');
+  X.fillStyle = lg; X.fillRect(0, 60, 900, H);
+  MCX.clearRect(0, 0, 1152, 804); MCX.drawImage(fr, cr[0], cr[1]);
+  // troca de pose: pequeno glitch de holograma no lugar de uma fusão
+  const sw = TL.poses.some(q => q.t > TL.mandy_in + .1 && Math.abs(t - q.t) < .1);
+  const dx = MX0, dy = MY0 + bob;
+  X.save();
+  if (ent < 1) { const ry = lerp(H, MY0 - 40, eo(ent)); X.beginPath(); X.rect(0, ry, 1000, H - ry); X.clip(); }
+  X.shadowColor = rgba('#ff4fd8', .55); X.shadowBlur = 40;
+  if (sw) { for (let k = 0; k < 9; k++) { const y0 = k * 90, o = (hash(k * 13 + Math.floor(t * 60)) - .5) * 40;
+    X.drawImage(MC, 0, y0, 1152, 90, dx + o, dy + y0 * MS, 1152 * MS, 90 * MS); } }
+  else X.drawImage(MC, dx, dy, 1152 * MS, 804 * MS);
+  X.shadowBlur = 0;
+  if (ent < 1) {   // entrada em holograma: linha de varredura subindo
+    const ry = lerp(H, MY0 - 40, eo(ent)); X.globalCompositeOperation = 'lighter';
+    const g = X.createLinearGradient(0, ry - 30, 0, ry + 30); g.addColorStop(0, 'rgba(45,226,255,0)'); g.addColorStop(.5, 'rgba(160,240,255,.9)'); g.addColorStop(1, 'rgba(45,226,255,0)');
+    X.fillStyle = g; X.fillRect(40, ry - 30, 720, 60); X.globalCompositeOperation = 'source-over';
+  }
+  X.restore();
+}
+
+// ------------------------------------------------------------------ camada 2D
+const proj = (x, y, z) => { const v = new THREE.Vector3(x, y, z).project(camera); return {x: (v.x + 1) / 2 * W, y: (1 - v.y) / 2 * H, ok: v.z < 1}; };
+function pill(x, y, text, col, font = '400 17px PM', sp = 3, fill = 'rgba(10,4,30,.72)', align = 'left') {
+  X.font = font; let tw = 0; for (const ch of text) tw += X.measureText(ch).width + sp; tw -= sp;
+  const h = 38, w = tw + 40, x0 = align === 'right' ? x - w : x;
+  rr(X, x0, y, w, h, h / 2); X.fillStyle = fill; X.fill(); X.lineWidth = 2; X.strokeStyle = col; X.stroke();
+  X.fillStyle = col; X.textBaseline = 'middle'; spaced(X, text, x0 + 20, y + h / 2 + 1, sp); X.textBaseline = 'alphabetic'; return w;
+}
+function spacedW(text, sp) { let w = 0; for (const ch of text) w += X.measureText(ch).width + sp; return w - sp; }
+function labelBox(x, y, lines, col, a, o) {   // o = {dx, dy}: posição em relação ao ponto (dx 'L' = à esquerda), presa dentro da tela
+  if (a <= 0) return; X.save(); X.globalAlpha = a; X.font = '400 20px PM';
+  const w = Math.max(...lines.map(l => { X.font = l[2] || '400 20px PM'; return spacedW(l[0], 2); })) + 32, h = 22 + lines.length * 28;
+  if (o) { x = clamp(x + (o.dx === 'L' ? -w - 30 : o.dx), 20, 1880 - w); y = Math.max(140, y + o.dy); }
+  rr(X, x, y, w, h, 10); X.fillStyle = 'rgba(12,6,34,.82)'; X.fill(); X.lineWidth = 2; X.strokeStyle = col; X.shadowColor = col; X.shadowBlur = 14; X.stroke(); X.shadowBlur = 0;
+  lines.forEach(([s, c, f], i) => { X.font = f || '400 20px PM'; X.fillStyle = c; spaced(X, s, x + 16, y + 36 + i * 28, 2); });
+  X.restore();
+}
+// título cromado anos 80 (desenhado numa tela à parte para poder escalar e passar o brilho)
+const TC = mk(1500, 520), TX = TC.getContext('2d');
+function chromeTitle(text, size, shine) {
+  TX.clearRect(0, 0, TC.width, TC.height); TX.save(); TX.font = `400 ${size}px BC`; TX.textAlign = 'center'; TX.textBaseline = 'alphabetic';
+  const cx0 = TC.width / 2, cy0 = TC.height / 2 + size * .36;
+  for (let i = 16; i > 0; i--) { TX.fillStyle = `rgb(${50 + i * 9},${4 + i},${80 + i * 6})`; TX.fillText(text, cx0 + i * .5, cy0 + i * 1.25); }
+  const g = TX.createLinearGradient(0, cy0 - size * .74, 0, cy0 + 4);
+  g.addColorStop(0, '#f4fbff'); g.addColorStop(.42, '#7fcfff'); g.addColorStop(.5, '#2a0f55'); g.addColorStop(.53, '#ff7a2e'); g.addColorStop(.78, '#ffe0a0'); g.addColorStop(1, '#ffffff');
+  TX.fillStyle = g; TX.fillText(text, cx0, cy0); TX.lineWidth = size * .012; TX.strokeStyle = 'rgba(255,255,255,.9)'; TX.strokeText(text, cx0, cy0);
+  if (shine > -1 && shine < 2) { TX.globalCompositeOperation = 'source-atop'; const sx = lerp(-300, TC.width + 300, shine);
+    const sg = TX.createLinearGradient(sx - 120, 0, sx + 120, 0); sg.addColorStop(0, 'rgba(255,255,255,0)'); sg.addColorStop(.5, 'rgba(255,255,255,.85)'); sg.addColorStop(1, 'rgba(255,255,255,0)');
+    TX.fillStyle = sg; TX.fillRect(0, 0, TC.width, TC.height); }
+  TX.restore(); return TC;
+}
+function neon(text, x, y, size, col, k, flick) {
+  if (k <= 0) return; X.save(); X.font = `400 ${size}px BC`; X.textAlign = 'center'; X.textBaseline = 'middle'; X.globalAlpha = k * flick;
+  X.lineWidth = size * .07; X.strokeStyle = col; X.shadowColor = col;
+  for (const b of [40, 18]) { X.shadowBlur = b; X.strokeText(text, x, y); }
+  X.shadowBlur = 6; X.lineWidth = size * .025; X.strokeStyle = '#fff'; X.strokeText(text, x, y); X.restore();
+}
+function liveFlick(t, t0) { if (t < t0) return 0; const u = t - t0; if (u > .7) return 1; return [1, 0, 1, 1, 0, 0, 1, 0, 1, 1, 1, 0, 1, 1][Math.floor(u / .05)] ?? 1; }
+
+let CAPS = [];
+function buildCaps() {
+  CAPS = [];
+  for (const v of TL.vo) { let cur = []; const flush = () => { if (cur.length) CAPS.push({w: cur, t0: cur[0][1], t1: cur[cur.length - 1][2]}); cur = []; };
+    for (const w of v.words) { cur.push(w); const s = cur.map(x => x[0]).join(' '); if ((/[,.!?…]$/.test(w[0]) && s.length > 12) || s.length > 30) flush(); } flush(); }
+  CAPS.forEach((c, i) => { const nx = CAPS[i + 1]; c.end = nx && nx.t0 - c.t1 < .9 ? nx.t0 - .04 : c.t1 + .55; });
+}
+function captions(t) {
+  const c = CAPS.find(c => t >= c.t0 - .08 && t < c.end); if (!c) return;
+  X.save(); X.font = '400 46px BC'; X.textBaseline = 'middle';
+  const words = c.w.map(w => w[0]), sp = X.measureText(' ').width, ws = words.map(w => X.measureText(w).width), tot = ws.reduce((a, b) => a + b, 0) + sp * (words.length - 1);
+  const cxp = 1300, y = 966, x0 = cxp - tot / 2, a = Math.min(sst(c.t0 - .08, c.t0 + .04, t), 1 - sst(c.end - .06, c.end, t));
+  X.globalAlpha = a; rr(X, x0 - 26, y - 34, tot + 52, 68, 14); X.fillStyle = 'rgba(22,9,52,.8)'; X.fill(); X.lineWidth = 1.5; X.strokeStyle = 'rgba(255,170,240,.28)'; X.stroke();
+  let x = x0; c.w.forEach(([w, s], i) => { const on = t >= s; X.fillStyle = on ? (t < c.w[i][2] + .05 ? '#ffffff' : '#e9e4ff') : 'rgba(233,228,255,.38)';
+    if (on && t < c.w[i][2] + .05) { X.shadowColor = C.mag; X.shadowBlur = 16; } X.fillText(w, x, y + 2); X.shadowBlur = 0; x += ws[i] + sp; });
+  X.restore();
+}
+
+function hud(t, f) {
+  const on = env(t, SC.studio.t0 + .2, SC.outro.t0 + 3.6, .5, .5);
+  if (on <= 0) return;
+  X.save(); X.globalAlpha = on;
+  // marca do programa
+  X.font = '400 46px BC'; X.fillStyle = '#fff'; X.shadowColor = C.mag; X.shadowBlur = 16; spaced(X, 'NEXORA', 56, 86, 6); X.shadowBlur = 0;
+  const blink = .55 + .45 * Math.sin(t * 6); rr(X, 260, 52, 112, 42, 8); X.fillStyle = C.red; X.fill();
+  X.beginPath(); X.arc(284, 73, 7, 0, Math.PI * 2); X.fillStyle = `rgba(255,255,255,${blink})`; X.fill();
+  X.font = '400 30px BC'; X.fillStyle = '#fff'; X.textBaseline = 'middle'; spaced(X, 'LIVE', 302, 75, 4); X.textBaseline = 'alphabetic';
+  X.font = '400 15px PM'; X.fillStyle = rgba('#d6ccff', .8); spaced(X, 'THE SMART WALLET SHOW', 58, 122, 4.5);
+  // aviso permanente
+  pill(1864, 52, 'CONCEPT PREVIEW · SIMULATED DATA', C.amber, '400 17px PM', 3, 'rgba(10,4,30,.72)', 'right');
+  // faixa de baixo com o letreiro correndo
+  const by = 1030; const bg = X.createLinearGradient(0, by, 0, H); bg.addColorStop(0, 'rgba(10,3,30,.92)'); bg.addColorStop(1, 'rgba(4,1,14,.96)');
+  X.fillStyle = bg; X.fillRect(0, by, W, H - by); const lg = X.createLinearGradient(0, 0, W, 0); lg.addColorStop(0, C.mag); lg.addColorStop(1, C.cyan);
+  X.fillStyle = lg; X.fillRect(0, by, W, 3);
+  const msg = 'FOLLOW THE SMART WALLETS   ✦   CONCEPT PREVIEW · SIMULATED DATA · NOT FINANCIAL ADVICE   ✦   NEXORA LIVE WITH MANDY   ✦   X · @nexora_Pons   ✦   ';
+  X.font = '400 20px PM'; X.fillStyle = '#e8e2ff'; X.textBaseline = 'middle'; const mw = spacedW(msg, 2.5); let mx = 300 - ((t * 130) % mw);
+  X.save(); X.beginPath(); X.rect(290, by, W - 290, H - by); X.clip(); while (mx < W) { spaced(X, msg, mx, by + 27, 2.5); mx += mw; } X.restore();
+  X.fillStyle = C.mag; X.fillRect(0, by + 3, 280, H - by - 3); X.font = '400 30px BC'; X.fillStyle = '#fff'; spaced(X, 'NEXORA LIVE', 36, by + 28, 3);
+  X.textBaseline = 'alphabetic'; X.restore();
+  // nome da Mandy (terço inferior)
+  const lt = env(t, 6.9, 10.8, .45, .4);
+  if (lt > 0) { X.save(); const sl = eo(sst(6.9, 7.4, t)); X.globalAlpha = lt;
+    const x0 = 56, y0 = 856; X.fillStyle = 'rgba(10,4,32,.86)'; X.fillRect(x0, y0, 470 * sl, 120);
+    X.fillStyle = C.mag; X.fillRect(x0, y0, 8, 120); const gl = X.createLinearGradient(x0, 0, x0 + 470, 0); gl.addColorStop(0, C.mag); gl.addColorStop(1, C.cyan);
+    X.fillStyle = gl; X.fillRect(x0, y0 + 118, 470 * sl, 3);
+    X.beginPath(); X.rect(x0, y0, 470 * sl, 122); X.clip();
+    X.font = '400 66px BC'; X.fillStyle = '#fff'; spaced(X, 'MANDY', x0 + 30, y0 + 66, 6);
+    X.font = '400 19px PM'; X.fillStyle = rgba('#d6ccff', .9); spaced(X, 'HOST · NEXORA LIVE', x0 + 32, y0 + 100, 4); X.restore(); }
+  // títulos dos blocos
+  for (const [id, n, name] of [['scan', '01', 'WALLET SCAN'], ['token', '02', 'SAFETY CHECK'], ['send', '03', 'THE SIGNAL'], ['pump', '04', 'AFTER THE SIGNAL']]) {
+    const s = SC[id], a = env(t, s.t0 + .25, s.t0 + 3.4, .35, .4); if (a <= 0) continue;
+    X.save(); X.globalAlpha = a * on; const sl = eo(sst(s.t0 + .25, s.t0 + .7, t)); X.textAlign = 'right';
+    X.font = '400 17px PM'; X.fillStyle = C.cyan; spaced(X, '', 0, 0, 0); X.fillText(`SEGMENT ${n}`, 1864, 140);
+    X.font = '400 62px BC'; X.fillStyle = '#fff'; X.shadowColor = C.mag; X.shadowBlur = 18; X.fillText(name, 1864 + (1 - sl) * 80, 200); X.restore();
+  }
+  // varredura: números da rede
+  const sa = env(t, SC.scan.t0 + .6, SC.token.t0 - .1, .4, .3);
+  if (sa > 0) { X.save(); X.globalAlpha = sa * on; X.textAlign = 'right';
+    const n = Math.round(100 * eo(sst(14.8, 16.0, t))), buys = HL.filter(h => t >= h.at).length;
+    X.font = '400 18px PM'; X.fillStyle = rgba('#d6ccff', .85);
+    X.fillText(`WALLETS ON WATCH  ${n}   ·   SAME TOKEN  ${buys}/3   ·   WINDOW  5 MIN`, 1864, 884); X.restore(); }
+}
+
+function overlays3D(t) {
+  // carteiras destacadas e o token
+  if (G.net.visible) {
+    const nOn = env(t, SC.scan.t0, SC.token.t0, .3, .4);
+    for (const n of G.nodes) { if (!n.hl) continue; const p = proj(n.p.x, n.p.y, n.p.z); const a = sst(n.hl.at + .05, n.hl.at + .3, t) * nOn; if (!p.ok) continue;
+      labelBox(p.x, p.y, [[n.id, C.gold, '400 26px BC'], [`BOUGHT $DEMO · ${n.hl.time}`, '#efe8ff']], C.gold, a, n.hl); }
+    // linhas douradas das 3 carteiras até o token
+    const tp = proj(NC.x, NC.y, NC.z);
+    X.save(); X.globalCompositeOperation = 'lighter';
+    G.nodes.filter(n => n.hl).forEach((n, i) => { const k = eo(sst(17.85 + i * .08, 18.4 + i * .08, t)) * nOn * lerp(1, .4, sst(SC.token.t0, SC.token.t0 + .6, t)); if (k <= 0) return;
+      const p = proj(n.p.x, n.p.y, n.p.z); X.strokeStyle = rgba(C.gold, .9 * Math.min(1, k * 3)); X.lineWidth = 3; X.shadowColor = C.gold; X.shadowBlur = 16;
+      X.beginPath(); X.moveTo(p.x, p.y); X.lineTo(lerp(p.x, tp.x, k), lerp(p.y, tp.y, k)); X.stroke();
+      const u = ((t - 18.4) * .9 + i * .33) % 1; if (t > 18.4) { X.fillStyle = '#fff6d0'; X.beginPath(); X.arc(lerp(p.x, tp.x, u), lerp(p.y, tp.y, u), 5, 0, Math.PI * 2); X.fill(); } });
+    X.restore();
+    const ta = sst(18.1, 18.5, t) * nOn;
+    if (ta > 0 && tp.ok) labelBox(tp.x, tp.y, [['$DEMO', C.pink, '400 34px BC'], ['NEW TOKEN · 3 SMART WALLETS IN', '#efe8ff']], C.pink, ta, {dx: 'L', dy: 30});
+  }
+  // gráfico: linha de fechamento, marcas e contador
+  if (G.chart.visible) {
+    const gOn = env(t, SC.pump.t0, SC.outro.t0 + .4, .05, .5); if (gOn <= 0) return;
+    const pts = []; let last = 1;
+    for (let i = 0; i < CH.n; i++) { const k = eo(sst(candT(i), candT(i) + .2, t)); if (k <= 0) break; const p = lerp(CH.open[i], CH.close[i], k); last = p;
+      pts.push(proj(cx(i), cy(p) + 10, CH.z + 4)); }
+    X.save(); X.globalAlpha = gOn; X.globalCompositeOperation = 'lighter'; X.lineJoin = 'round';
+    for (const [w, a] of [[10, .18], [4, .9]]) { X.strokeStyle = rgba(C.cyan, a); X.lineWidth = w; X.shadowColor = C.cyan; X.shadowBlur = 18; X.beginPath(); pts.forEach((p, i) => i ? X.lineTo(p.x, p.y) : X.moveTo(p.x, p.y)); X.stroke(); }
+    if (pts.length) { const q = pts[pts.length - 1]; X.fillStyle = '#fff'; X.beginPath(); X.arc(q.x, q.y, 7, 0, Math.PI * 2); X.fill(); }
+    X.restore();
+    X.save(); X.globalAlpha = gOn;
+    for (const m of [2, 5, 10]) { const p = proj(CH.x1 + 16, cy(m), CH.z - 8); if (p.ok) { X.font = '400 22px PM'; X.fillStyle = rgba('#ff9ae8', .85 * sst(34.6, 35.3, t)); X.fillText(`${m}×`, p.x + 8, p.y + 7); } }
+    const sp = proj(cx(CH.sig) + 6, 352, CH.z); if (sp.ok) labelBox(sp.x, sp.y, [['SIGNAL · T+0', C.mag, '400 26px BC']], C.mag, sst(34.6, 35.0, t) * sst(700, 820, sp.x) * (1 - sst(1700, 1800, sp.x)), {dx: -70, dy: -74});   // some quando a marca sai da área do gráfico
+    // contador
+    const pct = Math.round((last - 1) * 100), mult = last;
+    const a = sst(35.0, 35.4, t), x0 = 1864, y0 = 440; X.textAlign = 'right'; X.globalAlpha = a * gOn;
+    X.font = '400 20px PM'; X.fillStyle = rgba('#d6ccff', .9); X.fillText('$DEMO · SINCE THE SIGNAL', x0, y0 - 116);
+    X.font = '400 112px BC'; const txt = (pct >= 0 ? '+' : '') + pct.toLocaleString('en-US') + '%';
+    X.shadowColor = C.green; X.shadowBlur = 34; X.fillStyle = C.green; X.fillText(txt, x0, y0 + 20); X.shadowBlur = 0;
+    X.font = '400 50px BC'; X.fillStyle = '#fff'; X.fillText(`${mult.toFixed(1)}×`, x0, y0 + 84);
+    X.font = '400 17px PM'; X.fillStyle = C.amber; X.fillText('SIMULATED · NOT FINANCIAL ADVICE', x0, y0 + 122);
+    const nh = sst(39.2, 39.5, t) * (1 - sst(43.8, 44.3, t));
+    if (nh > 0) { X.globalAlpha = nh * gOn; const s = 1 + .25 * Math.exp(-(t - 39.2) * 6); X.translate(x0 - 150, y0 + 190); X.scale(s, s);
+      X.textAlign = 'center'; X.font = '400 40px BC'; X.lineWidth = 3; X.strokeStyle = C.gold; X.shadowColor = C.gold; X.shadowBlur = 20;
+      rr(X, -130, -30, 260, 60, 30); X.stroke(); X.fillStyle = C.gold; X.textBaseline = 'middle'; X.fillText('NEW HIGH', 0, 3); }
+    X.restore();
+  }
+}
+
+function titles(t) {
+  // abertura: NEXORA cromado batendo no tempo do swoosh, LIVE em neon, chamada digitando
+  if (t > 2.3 && t < 6.05) {
+    const k = sst(2.35, 2.7, t), out = sst(5.6, 6.0, t), s = lerp(1.9, 1, eback(k)) * (1 + out * .8);
+    const tc = chromeTitle('NEXORA', 300, (t - 3.0) / 1.2);
+    X.save(); X.globalAlpha = Math.min(1, k * 3) * (1 - out); X.translate(W / 2, 430); X.scale(s, s); X.drawImage(tc, -tc.width / 2, -tc.height / 2); X.restore();
+    neon('LIVE', W / 2, 640, 150, C.mag, 1 - out, liveFlick(t, 3.0));
+    const tag = 'THE SMART WALLET SHOW', n = Math.floor(clamp((t - 3.8) / .7) * tag.length);
+    X.save(); X.globalAlpha = 1 - out; X.font = '400 30px PM'; X.fillStyle = '#efe8ff'; X.textAlign = 'left'; const tw = spacedW(tag, 9);
+    spaced(X, tag.slice(0, n), W / 2 - tw / 2, 780, 9); X.restore();
+    if (t < 2.7) { X.save(); X.globalAlpha = (1 - sst(2.35, 2.7, t)) * (t > 2.35); X.fillStyle = '#ffd6f4'; X.fillRect(0, 0, W, H); X.restore(); }
+  }
+  // encerramento
+  const oa = sst(45.2, 45.9, t);
+  if (oa > 0) {
+    const cxp = 1270, s = lerp(1.4, 1, eback(sst(45.2, 45.7, t))), tc = chromeTitle('NEXORA', 220, (t - 45.9) / 1.3);
+    X.save(); X.globalAlpha = Math.min(1, oa * 2); X.translate(cxp, 330); X.scale(s, s); X.drawImage(tc, -tc.width / 2, -tc.height / 2); X.restore();
+    neon('LIVE', cxp, 488, 110, C.mag, 1, liveFlick(t, 46.0));
+    const ea = sst(47.6, 48.2, t);
+    X.save(); X.globalAlpha = ea; X.textAlign = 'center'; X.font = '400 54px BC'; X.fillStyle = '#fff'; X.shadowColor = C.cyan; X.shadowBlur = 18;
+    const fl = 'FOLLOW THE WALLETS'; spaced(X, fl, cxp - spacedW(fl, 8) / 2, 640, 8); X.shadowBlur = 0; X.restore();
+    X.save(); X.globalAlpha = sst(48.0, 48.6, t); X.textAlign = 'left'; X.font = '400 34px PM'; X.fillStyle = '#efe8ff';
+    const xh = 'X · @nexora_Pons'; spaced(X, xh, cxp - spacedW(xh, 3) / 2, 716, 3);
+    X.font = '400 19px PM'; X.fillStyle = rgba('#ffd9a0', .9); const dc = 'CONCEPT PREVIEW · SIMULATED DATA · NOT FINANCIAL ADVICE';
+    spaced(X, dc, cxp - spacedW(dc, 2.5) / 2, 1030, 2.5); X.restore();
+  }
+}
+
+// ------------------------------------------------------------------ composição e pós
+const B1 = mk(W / 4, H / 4), B1X = B1.getContext('2d'), B2 = mk(W / 12, H / 12), B2X = B2.getContext('2d'), TMP = mk(W, H), TMPX = TMP.getContext('2d');
+const GR = mk(256, 256); { const g = GR.getContext('2d'), d = g.createImageData(256, 256), R = rng(5); for (let i = 0; i < d.data.length; i += 4) { const v = R() * 255; d.data[i] = d.data[i + 1] = d.data[i + 2] = v; d.data[i + 3] = 255; } g.putImageData(d, 0, 0); }
+const SL = mk(4, 4); { const g = SL.getContext('2d'); g.fillStyle = 'rgba(0,0,0,.16)'; g.fillRect(0, 0, 4, 1); }
+const CUTS = () => [SC.studio.t0, SC.scan.t0, SC.token.t0, SC.send.t0, SC.pump.t0, SC.outro.t0];
+function post(t) {
+  // corte de cena: clarão, fatias deslocadas e separação de cor
+  let g = 0; for (const c of CUTS()) g = Math.max(g, Math.exp(-Math.pow((t - c) / .09, 2)));
+  if (g > .03) {
+    TMPX.clearRect(0, 0, W, H); TMPX.drawImage(OUT, 0, 0);
+    const n = 14; for (let k = 0; k < n; k++) { const y = Math.floor(hash(k * 7.7 + Math.floor(t * 30)) * H), h = 8 + hash(k * 3.1 + t) * 70, o = (hash(k * 1.3 + Math.floor(t * 30) * .7) - .5) * 160 * g;
+      X.drawImage(TMP, 0, y, W, h, o, y, W, h); }
+    X.save(); X.globalCompositeOperation = 'lighter'; X.globalAlpha = .35 * g; X.drawImage(TMP, 14 * g, 0); X.restore();
+    X.save(); X.globalAlpha = .55 * g * g; X.fillStyle = '#ffe2fb'; X.fillRect(0, 0, W, H); X.restore();
+  }
+  // vinheta, linhas e grão
+  const vg = X.createRadialGradient(W / 2, H / 2, H * .42, W / 2, H / 2, H * 1.05); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,.6)');
+  X.fillStyle = vg; X.fillRect(0, 0, W, H);
+  X.save(); X.fillStyle = X.createPattern(SL, 'repeat'); X.fillRect(0, 0, W, H); X.restore();
+  X.save(); X.globalCompositeOperation = 'overlay'; X.globalAlpha = .07; const ox = Math.floor(hash(t * 13) * 256), oy = Math.floor(hash(t * 29) * 256);
+  X.translate(-ox, -oy); X.fillStyle = X.createPattern(GR, 'repeat'); X.fillRect(0, 0, W + 256, H + 256); X.restore();
+  // liga (CRT) no começo e desliga no fim
+  const on = sst(0, .32, t), off = sst(51.0, 51.4, t);
+  if (on < 1 || off > 0) {
+    const hgt = on < 1 ? lerp(4, H, eo(on)) : lerp(H, 3, eo(clamp(off * 1.6))), wid = off > .62 ? lerp(W, 0, eo((off - .62) / .38)) : W;
+    TMPX.clearRect(0, 0, W, H); TMPX.drawImage(OUT, 0, 0); X.fillStyle = '#000'; X.fillRect(0, 0, W, H);
+    X.drawImage(TMP, 0, 0, W, H, (W - wid) / 2, (H - hgt) / 2, wid, hgt);
+    X.save(); X.globalCompositeOperation = 'lighter'; X.globalAlpha = (on < 1 ? 1 - on : off) * .9; X.fillStyle = '#f2e6ff'; X.fillRect((W - wid) / 2, H / 2 - Math.max(2, hgt * .08), wid, Math.max(4, hgt * .16)); X.restore();
+  }
+}
+
+window.setup = async (tl, viz, base) => {
+  TL = tl; VIZ = viz; BASE = base; FPS = tl.fps; tl.scenes.forEach(s => SC[s.id] = s);
+  await document.fonts.ready; for (const w of ['300', '400']) { await document.fonts.load(`${w} 40px BC`); await document.fonts.load(`${w} 20px PM`); }
+  THREE = await import(base.three);
+  LIPS = await (await fetch(base.lips)).json(); META = await (await fetch(base.mandy + '/meta.json')).json();
+  G.tex = {}; const L = new THREE.TextureLoader();
+  for (const k of ['home', 'cabals', 'fm', 'terminal', 'home_mandy']) { const tx = await L.loadAsync(`${base.shots}/${k}.png`); tx.colorSpace = THREE.NoColorSpace; tx.anisotropy = 8; G.tex[k] = tx; }
+  ALT = await createImageBitmap(await (await fetch(base.alt)).blob());
+  build(); buildCaps();
+  return {ok: true, three: THREE.REVISION, frames: tl.frames, caps: CAPS.length};
+};
+window.prep = async f => { const t = f / FPS; if (t >= TL.mandy_in && t <= 51.05) await loadImg(mandyKey(t).key); };
+window.R = f => {
+  const t = f / FPS;
+  world(t, f); renderer.render(scene, camera);
+  X.globalCompositeOperation = 'source-over'; X.globalAlpha = 1; X.drawImage(glc, 0, 0);
+  // brilho (bloom barato: cópias pequenas, contraste alto e desfoque, somadas)
+  B1X.filter = 'contrast(1.9) brightness(.72) blur(3px)'; B1X.clearRect(0, 0, B1.width, B1.height); B1X.drawImage(glc, 0, 0, B1.width, B1.height);
+  B2X.filter = 'blur(4px)'; B2X.clearRect(0, 0, B2.width, B2.height); B2X.drawImage(B1, 0, 0, B2.width, B2.height);
+  X.save(); X.globalCompositeOperation = 'lighter'; X.globalAlpha = .42; X.drawImage(B1, 0, 0, W, H); X.globalAlpha = .55; X.drawImage(B2, 0, 0, W, H); X.restore();
+  overlays3D(t); drawMandy(t, f); hud(t, f); captions(t); titles(t); post(t);
+  return {t: +t.toFixed(3), pose: mandyKey(t).pose};
+};
+</script></body></html>

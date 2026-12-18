@@ -1,0 +1,68 @@
+{
+ "n": 4,
+ "text": "Liquidity checks out, and the contract looks clean. That's a signal.",
+ "settings": {
+  "stability": 0.45,
+  "similarity_boost": 0.8,
+  "style": 0.22,
+  "use_speaker_boost": true,
+  "speed": 1.0
+ },
+ "words": [
+  [
+   "Liquidity",
+   0.0,
+   0.522
+  ],
+  [
+   "checks",
+   0.569,
+   0.824
+  ],
+  [
+   "out,",
+   0.871,
+   1.149
+  ],
+  [
+   "and",
+   1.173,
+   1.312
+  ],
+  [
+   "the",
+   1.347,
+   1.416
+  ],
+  [
+   "contract",
+   1.451,
+   1.846
+  ],
+  [
+   "looks",
+   1.892,
+   2.078
+  ],
+  [
+   "clean.",
+   2.125,
+   2.531
+  ],
+  [
+   "That's",
+   2.775,
+   3.053
+  ],
+  [
+   "a",
+   3.088,
+   3.111
+  ],
+  [
+   "signal.",
+   3.17,
+   3.808
+  ]
+ ]
+}

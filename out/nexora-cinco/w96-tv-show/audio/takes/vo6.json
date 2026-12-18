@@ -1,0 +1,73 @@
+{
+ "n": 6,
+ "text": "And there it goes! Up over a thousand percent since the signal!",
+ "settings": {
+  "stability": 0.45,
+  "similarity_boost": 0.8,
+  "style": 0.22,
+  "use_speaker_boost": true,
+  "speed": 1.0
+ },
+ "words": [
+  [
+   "And",
+   0.0,
+   0.313
+  ],
+  [
+   "there",
+   0.383,
+   0.569
+  ],
+  [
+   "it",
+   0.604,
+   0.662
+  ],
+  [
+   "goes!",
+   0.72,
+   1.219
+  ],
+  [
+   "Up",
+   1.463,
+   1.637
+  ],
+  [
+   "over",
+   1.695,
+   1.916
+  ],
+  [
+   "a",
+   1.985,
+   2.02
+  ],
+  [
+   "thousand",
+   2.136,
+   2.554
+  ],
+  [
+   "percent",
+   2.601,
+   2.961
+  ],
+  [
+   "since",
+   3.007,
+   3.216
+  ],
+  [
+   "the",
+   3.251,
+   3.32
+  ],
+  [
+   "signal!",
+   3.379,
+   4.272
+  ]
+ ]
+}

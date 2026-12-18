@@ -1,0 +1,58 @@
+{
+ "n": 1,
+ "text": "Good evening, and welcome to NEXORA, live! I'm Mandy.",
+ "settings": {
+  "stability": 0.45,
+  "similarity_boost": 0.8,
+  "style": 0.22,
+  "use_speaker_boost": true,
+  "speed": 1.0
+ },
+ "words": [
+  [
+   "Good",
+   0.0,
+   0.244
+  ],
+  [
+   "evening,",
+   0.29,
+   0.639
+  ],
+  [
+   "and",
+   0.662,
+   0.801
+  ],
+  [
+   "welcome",
+   0.882,
+   1.254
+  ],
+  [
+   "to",
+   1.289,
+   1.382
+  ],
+  [
+   "NEXORA,",
+   1.498,
+   2.159
+  ],
+  [
+   "live!",
+   2.31,
+   2.798
+  ],
+  [
+   "I'm",
+   3.181,
+   3.402
+  ],
+  [
+   "Mandy.",
+   3.437,
+   3.994
+  ]
+ ]
+}
