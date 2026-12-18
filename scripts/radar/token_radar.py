@@ -1,0 +1,261 @@
+"""Low-cap token radar of the Robinhood map (observation only; nothing here is approved or a buy signal).
+
+Candidates: tokens the scored wallets bought in the last days, tokens they still hold, the owner's report
+seeds and GeckoTerminal new / trending pools. For each token, current market data from DEX Screener
+(all pairs: launchpad and migrated pools), the hourly candles of GeckoTerminal for the top candidates,
+and the policy filters of risk-intelligence/policy.json.
+
+Categories (descriptive, several can apply):
+  NEW         pool younger than 48 h
+  CURVE       trades only on a launchpad venue (Pons, Clanker, Bankr, Virtuals, Hoodit...)
+  GRADUATED   has a launchpad pool and a younger AMM pool (migrated in the last 72 h)
+  SUPPORT     15–45 % below the robust 72 h high (V3.1 timing hypothesis), liquidity kept, buys in the last hour
+  VOLUME      24 h volume >= 30 % of FDV with liquidity >= US$ 2 000
+
+Status: REJECTED (policy veto), QUARANTINE (everything else). APPROVED needs the three honeypot checks of
+METHODOLOGY_V3 section 3, which this script does not run, so it never approves.
+
+Uso: python3 scripts/radar/token_radar.py
+Saída: data/nexora_token_radar.json
+"""
+import json
+import math
+import sys
+import time
+import urllib.request
+from datetime import datetime, timezone
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).parent))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import wallets_v3  # noqa: E402
+
+ROOT = Path(__file__).resolve().parents[2]
+CHAIN = 'robinhood'
+LAUNCHPADS = {'pons-dot-family', 'pons-v2', 'pons-v2-dex', 'pons-v3', 'clanker-robinhood', 'clank-trade', 'bankr-robinhood',
+              'virtuals-robinhood', 'hoodit', 'mint-club-robinhood', 'o1-launchpad-robinhood', 'frontier-fun', 'long-xyz',
+              'easya-kickstart-robinhood', 'goo-exchange', 'fobo', 'pons'}
+SKIP_SYMBOLS = {'WETH', 'ETH', 'USDG', 'USDC', 'USDT', 'PONS'}
+_last = [0.0]
+
+
+def get(url, spacing=0.0):
+    wait = _last[0] + spacing - time.time()
+    if wait > 0:
+        time.sleep(wait)
+    for i in range(4):
+        try:
+            req = urllib.request.Request(url, headers={'user-agent': 'nexora-research/0.1', 'accept': 'application/json'})
+            out = json.load(urllib.request.urlopen(req, timeout=30))
+            _last[0] = time.time()
+            return out
+        except Exception:  # noqa: BLE001
+            if i == 3:
+                return None
+            time.sleep(6 + 8 * i)
+
+
+def dex_pairs(tokens):
+    out = {}
+    tokens = sorted(set(tokens))
+    for i in range(0, len(tokens), 30):
+        pairs = get(f'https://api.dexscreener.com/tokens/v1/{CHAIN}/' + ','.join(tokens[i:i + 30]), spacing=0.3) or []
+        for p in pairs:
+            out.setdefault(p['baseToken']['address'].lower(), []).append(p)
+    return out
+
+
+def gecko_candidates():
+    found = {}
+    for path in ('trending_pools?page=1', 'trending_pools?page=2', 'new_pools?page=1', 'new_pools?page=2',
+                 'pools?page=1&sort=h24_volume_usd_desc', 'pools?page=1&sort=h24_tx_count_desc'):
+        data = get(f'https://api.geckoterminal.com/api/v2/networks/{CHAIN}/{path}', spacing=2.3) or {}
+        for p in data.get('data', []):
+            a = p['attributes']
+            base = p['relationships']['base_token']['data']['id'].split('_', 1)[1].lower()
+            found.setdefault(base, set()).add(path.split('?')[0])
+    return found
+
+
+def gecko_pools(token):
+    """Every pool GeckoTerminal knows for a token, with its venue (dex id), age and reserve."""
+    data = get(f'https://api.geckoterminal.com/api/v2/networks/{CHAIN}/tokens/{token}/pools?page=1', spacing=2.3) or {}
+    out = []
+    for p in data.get('data', []):
+        a = p['attributes']
+        try:
+            born = datetime.fromisoformat(a['pool_created_at'].replace('Z', '+00:00')).timestamp()
+        except (TypeError, ValueError, AttributeError):
+            born = None
+        out.append({'dex': p['relationships']['dex']['data']['id'], 'pool': a['address'].lower(), 'born': born,
+                    'reserve': num(a.get('reserve_in_usd')) or 0})
+    return out
+
+
+def venue_categories(pools, now, min_liq):
+    """CURVE = trades only on a launchpad venue; GRADUATED = launchpad pool plus a younger regular pool with real liquidity."""
+    launch = [q for q in pools if q['dex'] in LAUNCHPADS]
+    amm = [q for q in pools if q['dex'] not in LAUNCHPADS and q['reserve'] >= min_liq]
+    cats = []
+    if launch and not amm:
+        cats.append('CURVE')
+    if launch and amm:
+        first_amm = min((q['born'] for q in amm if q['born']), default=None)
+        first_launch = min((q['born'] for q in launch if q['born']), default=None)
+        if first_amm and first_launch and first_amm > first_launch and now - first_amm <= 72 * 3600:
+            cats.append('GRADUATED')
+    return cats
+
+
+def candles(pool):
+    url = f'https://api.geckoterminal.com/api/v2/networks/{CHAIN}/pools/{pool}/ohlcv/hour?aggregate=1&limit=168&currency=usd'
+    data = get(url, spacing=2.3) or {}
+    rows = ((data.get('data') or {}).get('attributes') or {}).get('ohlcv_list') or []
+    return sorted(rows, key=lambda r: r[0])
+
+
+def best_pair(pairs):
+    return max(pairs, key=lambda p: ((p.get('liquidity') or {}).get('usd') or 0, (p.get('volume') or {}).get('h24') or 0))
+
+
+def num(v):
+    try:
+        v = float(v)
+        return v if math.isfinite(v) else None
+    except (TypeError, ValueError):
+        return None
+
+
+def main():
+    policy = json.loads((ROOT / 'risk-intelligence/policy.json').read_text())
+    th = policy['thresholds']
+    scores = json.loads((ROOT / 'data/nexora_wallet_scores.json').read_text())
+    report = json.loads((ROOT / 'data/research/cubs-2026-12-18.json').read_text())
+    holds = {h['token_address'].lower() for h in policy.get('honeypot_holds', [])}
+    now = time.time()
+    kept = wallets_v3.kept_wallets(scores)      # the same wallets the map shows (no coordinated or losing ones)
+    weight = {w['address']: w['score'] for w in kept}
+
+    buyers, holders = {}, {}
+    for w in kept:
+        for p in w.get('positions', []):
+            if p['buys'] and p.get('firstBuyAt') and now - p['firstBuyAt'] <= 7 * 86400:
+                buyers.setdefault(p['token'], []).append({'wallet': w['address'], 'score': w['score'], 'at': p['firstBuyAt'],
+                                                         'usd': p['buyUsd'], 'tx': p['firstTx'], 'sold': p['sells'] > 0})
+            if p['openQty'] > 0 and (p.get('openUsd') or 0) >= 20:
+                holders.setdefault(p['token'], []).append({'wallet': w['address'], 'usd': p['openUsd']})
+    seeds = {t['token']: t['symbol'] for t in report['tokens']}
+    gk = gecko_candidates()
+    cands = set(buyers) | set(holders) | set(seeds) | set(gk)
+    pairs = dex_pairs(cands)
+    rows = []
+    for tok in cands:
+        ps = pairs.get(tok)
+        if not ps:
+            continue
+        p = best_pair(ps)
+        sym = p['baseToken']['symbol']
+        if sym.upper() in SKIP_SYMBOLS:
+            continue
+        fdv, mcap = num(p.get('fdv')), num(p.get('marketCap'))
+        liq = num((p.get('liquidity') or {}).get('usd')) or 0
+        vol = p.get('volume') or {}
+        txn = p.get('txns') or {}
+        chg = p.get('priceChange') or {}
+        created = min((q.get('pairCreatedAt') or now * 1000) for q in ps) / 1000
+        dexes = {q.get('dexId') for q in ps}
+        launch = [q for q in ps if q.get('dexId') in LAUNCHPADS]
+        amm = [q for q in ps if q.get('dexId') not in LAUNCHPADS]
+        value = fdv if fdv else mcap
+        cats = []
+        if now - created <= 48 * 3600:
+            cats.append('NEW')
+        if launch and not amm:
+            cats.append('CURVE')
+        if launch and amm and now - min(q.get('pairCreatedAt') or 0 for q in amm) / 1000 <= 72 * 3600:
+            cats.append('GRADUATED')
+        if value and (num(vol.get('h24')) or 0) >= 0.3 * value and liq >= th['min_liquidity_usd']:
+            cats.append('VOLUME')
+        bw = buyers.get(tok, [])
+        rows.append({
+            'token': tok, 'symbol': sym[:20], 'name': (p['baseToken'].get('name') or '')[:40], 'pool': p['pairAddress'].lower(),
+            'dex': p.get('dexId'), 'labels': p.get('labels') or [], 'dexes': sorted(d for d in dexes if d), 'url': p.get('url'),
+            'priceUsd': num(p.get('priceUsd')), 'fdv': fdv, 'marketCap': mcap, 'liquidity': liq,
+            'volume': {k: num(vol.get(k)) for k in ('m5', 'h1', 'h6', 'h24')}, 'change': {k: num(chg.get(k)) for k in ('m5', 'h1', 'h6', 'h24')},
+            'txns': {k: (txn.get(k) or {}) for k in ('m5', 'h1', 'h6', 'h24')}, 'createdAt': int(created), 'categories': cats,
+            'band': 'EARLY' if value and value <= policy['market_cap']['early_upper_usd'] else 'ALPHA' if value and value <= policy['market_cap']['alpha_upper_usd'] else 'ABOVE_ALPHA' if value else 'UNKNOWN',
+            'buyers': sorted(bw, key=lambda b: b['at']), 'holders': holders.get(tok, []), 'seed': seeds.get(tok), 'gecko': sorted(gk.get(tok, [])),
+        })
+
+    # Relevance (ranking only, never published as a score): wallet convergence first.
+    def relevance(r):
+        conv = sum(weight.get(b['wallet'], 50) / 100 for b in r['buyers'] if now - b['at'] <= 72 * 3600)
+        held = sum(1 for _ in r['holders'])
+        early = 1.0 if r['band'] == 'EARLY' else 0.7 if r['band'] == 'ALPHA' else 0.2
+        flow = (r['txns']['h1'].get('buys') or 0) - (r['txns']['h1'].get('sells') or 0)
+        vol = math.log10(1 + (r['volume']['h24'] or 0))
+        cats = len(set(r['categories']) & {'NEW', 'GRADUATED', 'SUPPORT', 'VOLUME'})
+        return 3.0 * conv + 1.2 * held + 2.0 * early + 0.6 * vol + 0.4 * cats + 0.05 * max(-20, min(20, flow))
+
+    rows.sort(key=relevance, reverse=True)
+    # Launchpad venue from GeckoTerminal (DexScreener calls almost every Robinhood pair "uniswap").
+    for r in rows[:70]:
+        pools = gecko_pools(r['token'])
+        if not pools:
+            continue
+        r['venues'] = sorted({q['dex'] for q in pools})
+        r['categories'] = [c for c in r['categories'] if c not in ('CURVE', 'GRADUATED')] + venue_categories(pools, now, th['min_liquidity_usd'])
+    # Hourly candles for the top candidates: support zone and drawdown since the robust high.
+    for r in rows[:45]:
+        c = candles(r['pool'])
+        if len(c) < 6:
+            r['drawdownPct'] = None
+            continue
+        recent = [x for x in c if x[0] >= now - 72 * 3600] or c
+        highs = sorted(x[2] for x in recent)
+        robust_high = highs[-2] if len(highs) >= 2 else highs[-1]     # second highest hour, not a single wick
+        close = c[-1][4]
+        dd = 100 * (1 - close / robust_high) if robust_high else None
+        lows = [x[3] for x in c[-6:]]
+        r['drawdownPct'] = round(dd, 1) if dd is not None else None
+        r['high72h'] = robust_high
+        r['candles'] = [[int(x[0]), x[4]] for x in c[-72:]]
+        buys1h = (r['txns']['h1'].get('buys') or 0)
+        if dd is not None and 15 <= dd <= 45 and min(lows) >= 0.85 * close and buys1h > 0 and r['liquidity'] >= th['min_liquidity_usd']:
+            r['categories'].append('SUPPORT')
+
+    for r in rows:
+        reasons = []
+        value = r['fdv'] or r['marketCap']
+        if r['token'] in holds:
+            reasons.append('HONEYPOT_HOLD_OPEN')
+        if r['liquidity'] < th['min_liquidity_usd']:
+            reasons.append('LIQUIDITY_BELOW_MIN')
+        if value and r['liquidity'] / value < th['min_liquidity_to_valuation_ratio']:
+            reasons.append('LIQUIDITY_TO_VALUATION_LOW')
+        if r.get('drawdownPct') is not None and r['drawdownPct'] >= th['max_drawdown_pct']:
+            reasons.append('DRAWDOWN_ABOVE_MAX')
+        if (r['change']['m5'] or 0) <= -th['rapid_drop_15m_pct']:
+            reasons.append('RAPID_DROP')
+        veto = bool(reasons)
+        if not (r['txns']['h1'].get('buys') or 0):
+            reasons.append('NO_BUYS_LAST_60_MIN')
+        reasons += ['HONEYPOT_CHECKS_MISSING', 'INDEPENDENCE_NOT_VERIFIED']
+        r['status'] = 'REJECTED' if veto else 'QUARANTINE'
+        r['reasons'] = reasons
+    out = {
+        'version': 1, 'chain': CHAIN, 'observedAt': datetime.fromtimestamp(now, timezone.utc).isoformat(timespec='seconds'),
+        'policy': policy['version'], 'note': 'Observation only. Nothing is approved without the three honeypot checks.',
+        'walletScoresAt': scores['observedAt'], 'keptWallets': len(kept),
+        'tokens': rows,
+    }
+    (ROOT / 'data/nexora_token_radar.json').write_text(json.dumps(out, separators=(',', ':')) + '\n')
+    q = [r for r in rows if r['status'] == 'QUARANTINE']
+    print('tokens', len(rows), 'quarantine', len(q), 'rejected', len(rows) - len(q))
+    for r in q[:15]:
+        print(f"  {r['symbol']:<12} fdv {r['fdv'] or 0:>10,.0f} liq {r['liquidity']:>9,.0f} vol24 {r['volume']['h24'] or 0:>10,.0f} "
+              f"buyers {len(r['buyers'])} holders {len(r['holders'])} {','.join(r['categories'])}")
+
+
+if __name__ == '__main__':
+    main()

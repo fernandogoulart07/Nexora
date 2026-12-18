@@ -1,0 +1,249 @@
+"""NEXORA V3 map: scored Robinhood wallets and the low-cap token radar.
+
+Same renderer and data shape as the historical preview (research_snapshot.py): wallets in `ee`,
+tokens in `te`, links in `ne`. Only the data changes. Inputs (not public, under data/):
+  nexora_wallet_scores.json  scripts/radar/wallet_history.py (30 days of on-chain trades, Score V3)
+  nexora_token_radar.json    scripts/radar/token_radar.py (new, curve, graduated, volume, support)
+The positions of each wallet go to a separate asset (assets/wallets-v3.<hash>.json), loaded only
+when a wallet is opened, so the page stays small.
+
+Rules (risk-intelligence/METHODOLOGY_V3.md): nothing here is APPROVED. Wallets on the map are a
+watchlist (independence cannot be verified from public logs); tokens are QUARANTINE or REJECTED
+(the three honeypot checks are not run). Missing data stays empty, never zero.
+"""
+
+import glob
+import hashlib
+import json
+import math
+import os
+import re
+from datetime import datetime
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+ADDRESS = re.compile(r'0x[0-9a-f]{40}')
+TX = re.compile(r'0x[0-9a-f]{64}')
+POOL = re.compile(r'0x(?:[0-9a-f]{40}|[0-9a-f]{64})')     # v2/v3 pair address or v4 pool id
+EXPLORER = 'https://robinhoodchain.blockscout.com'
+
+MIN_SCORE = float(os.environ.get('NEXORA_V3_MIN_SCORE', 55))  # map cut, set after looking at the distribution
+MAX_WALLETS = 150
+MIN_CLOSED = 3                # closed positions in the 30 days
+EDGES_PER_WALLET = 30         # the wallet galaxy shows 12, then up to 30
+RADAR_TOKENS = 150            # radar tokens nobody on the map traded yet (the linked ones always enter)
+PER_WALLET = 16               # each wallet brings its own top tokens, even outside the radar
+EXTRA_REJECTED = 20
+MARKET_TOKENS = 120          # tokens quoted live by /api/market (DEX Screener batches of 30)
+MIN_POSITION_USD = 20        # dust and airdrops stay out (project rule)
+
+
+def load(data_dir):
+    root = Path(data_dir)
+    scores, radar = root / 'nexora_wallet_scores.json', root / 'nexora_token_radar.json'
+    if not scores.exists() or not radar.exists():
+        return None
+    return {'scores': json.loads(scores.read_text()), 'radar': json.loads(radar.read_text())}
+
+
+def num(v):
+    return v if type(v) in (int, float) and math.isfinite(v) else None
+
+
+def symbol(value):
+    clean = re.sub(r'[^A-Za-z0-9_ .#-]', '', value or '').strip()[:20]
+    return '$' + (clean or 'TOKEN').upper()
+
+
+def kept_wallets(scores):
+    out = []
+    for w in scores['wallets']:
+        if w['status'] != 'WATCHLIST' or (w.get('score') or 0) < MIN_SCORE or not ADDRESS.fullmatch(w['address']):
+            continue
+        if any(r.startswith('SHARED_FUNDING_GROUP') for r in w.get('reasons', [])) or w.get('syncWith'):
+            continue      # cabal rule: coordinated wallets never go on the main map
+        st = w.get('stats') or {}
+        if (st.get('closed') or 0) < MIN_CLOSED or (st.get('realized_pnl_usd') or 0) <= 0:
+            continue      # losing or untested wallets stay out
+        out.append(w)
+    out.sort(key=lambda w: -w['score'])
+    return out[:MAX_WALLETS]
+
+
+def position_weight(p, now):
+    """Order of a wallet's tokens: what it holds now, then recent trades, then size."""
+    open_usd = p.get('openUsd') or 0
+    recent = max(0.0, 1 - (now - (p.get('lastAt') or 0)) / (30 * 86400))
+    return (2 * open_usd if open_usd >= MIN_POSITION_USD else 0) + p['buyUsd'] * (0.4 + recent)
+
+
+def graph(v3, ring_layout, short):
+    scores, radar = v3['scores'], v3['radar']
+    market, meta = scores.get('market', {}), scores.get('tokenMeta', {})
+    now = datetime.fromisoformat(radar['observedAt']).timestamp()
+    wallets = kept_wallets(scores)
+    radar_rows = {r['token']: r for r in radar['tokens'] if ADDRESS.fullmatch(r['token'])}
+
+    # Tokens: the radar first (relevance order), then what the kept wallets traded or hold.
+    order, seen = [], set()
+    for i, r in enumerate(x for x in radar['tokens'] if x['status'] != 'REJECTED'):
+        if r['token'] in radar_rows and r['token'] not in seen and (r.get('buyers') or r.get('holders') or i < RADAR_TOKENS):
+            order.append(r['token']); seen.add(r['token'])
+    per_wallet = {}
+    for w in wallets:
+        ps = [p for p in w.get('positions', []) if ADDRESS.fullmatch(p['token'])
+              and (p['buyUsd'] >= MIN_POSITION_USD or (p.get('openUsd') or 0) >= MIN_POSITION_USD)]
+        ps.sort(key=lambda p: -position_weight(p, now))
+        per_wallet[w['address']] = ps
+    for rank in range(PER_WALLET):
+        for w in wallets:
+            ps = per_wallet[w['address']]
+            if rank < len(ps) and ps[rank]['token'] not in seen:
+                order.append(ps[rank]['token']); seen.add(ps[rank]['token'])
+    traded = {p['token'] for ps in per_wallet.values() for p in ps}
+    extra = 0
+    for r in radar['tokens']:       # rejected radar tokens only if a kept wallet traded them
+        if r['token'] in radar_rows and r['token'] not in seen and r['token'] in traded and extra < EXTRA_REJECTED:
+            order.append(r['token']); seen.add(r['token']); extra += 1
+
+    tokens, token_ids = [], {}
+    for i, tok in enumerate(order):
+        r, mk = radar_rows.get(tok), market.get(tok) or {}
+        tid = f't{i + 1}'
+        token_ids[tok] = tid
+        if r:
+            pool, dex_id, sym = r['pool'], r.get('dex'), r['symbol']
+            fdv, mcap, liq, price = num(r.get('fdv')), num(r.get('marketCap')), num(r.get('liquidity')), num(r.get('priceUsd'))
+            vol = {k: num(v) for k, v in (r.get('volume') or {}).items()}
+            chg = {k: num(v) for k, v in (r.get('change') or {}).items()}
+            tx1 = r.get('txns', {}).get('h1') or {}
+            created, cats, band = r.get('createdAt'), list(r.get('categories') or []), r.get('band')
+            status, reasons, dd = r['status'], list(r.get('reasons') or []), num(r.get('drawdownPct'))
+            url = r.get('url')
+        else:
+            pool, dex_id, sym = mk.get('pool'), mk.get('dex'), mk.get('sym') or meta.get(tok, {}).get('sym')
+            fdv, mcap, liq, price = num(mk.get('fdv')), num(mk.get('mcap')), num(mk.get('liq')), num(mk.get('price'))
+            vol = {'h1': num(mk.get('vol1')), 'h24': num(mk.get('vol24'))}
+            chg = {k: num(v) for k, v in (mk.get('chg') or {}).items()}
+            tx1 = (mk.get('txns') or {}).get('h1') or {}
+            created = int(mk['created'] / 1000) if num(mk.get('created')) else None
+            value = fdv or mcap
+            cats = []
+            band = 'EARLY' if value and value <= 25_000 else 'ALPHA' if value and value <= 150_000 else 'ABOVE_ALPHA' if value else 'UNKNOWN'
+            status, reasons, dd = 'UNREVIEWED', [], None
+            url = mk.get('url')
+        pool = pool.lower() if isinstance(pool, str) and POOL.fullmatch(pool.lower()) else None
+        tokens.append(dict(
+            id=tid, sym=symbol(sym), full=tok, chain='robinhood', pool=pool, s=0, nw=0, net=0,
+            risk='UNREVIEWED', liq=liq or 0, sig='WATCHLIST', c=0, last='', cl=None, px=price or 0,
+            x=500, y=280, comp=[0, 0, 0, 0, 0], status=status, v3=1,
+            fdv=fdv, mcap=mcap, vol1=vol.get('h1'), vol24=vol.get('h24'), chg1=chg.get('h1'), chg24=chg.get('h24'),
+            buys1=num(tx1.get('buys')), sells1=num(tx1.get('sells')), born=created, cats=cats, band=band,
+            reasons=reasons, dd=dd, dexId=dex_id, rel=i + 1 if r and status != 'REJECTED' else None,
+            dex=url if url and url.startswith('https://dexscreener.com/') else f'https://dexscreener.com/robinhood/{pool or tok}',
+        ))
+
+    ee, edges, detail = [], [], {}
+    for i, w in enumerate(wallets):
+        wid = f'w{i + 1}'
+        st = w['stats']
+        ps = per_wallet[w['address']]
+        total_open = sum(p.get('openUsd') or 0 for p in ps if (p.get('openUsd') or 0) >= MIN_POSITION_USD) or 0
+        on_map, evidence = [], []
+        for p in ps:
+            tid = token_ids.get(p['token'])
+            if not tid or len(on_map) >= EDGES_PER_WALLET:
+                continue
+            open_usd = p.get('openUsd') or 0
+            held = open_usd >= MIN_POSITION_USD
+            al = round(100 * open_usd / total_open, 1) if held and total_open else 0.0
+            days = -round((now - (p.get('firstBuyAt') or p.get('lastAt') or now)) / 86400, 1)
+            change = round((p['multiple'] - 1) * 100, 1) if p.get('multiple') is not None else 0
+            born = tokens[int(tid[1:]) - 1].get('born')
+            hl = round(max(0, ((p.get('firstBuyAt') or 0) - born) / 3600), 2) if born and p.get('firstBuyAt') else 99
+            edges.append([wid, tid, al, 1.0 if held else 0.15, days, change, hl, p.get('firstBuyAt') or 0, i, 0,
+                          round(position_weight(p, now), 2)])
+            on_map.append(tid)
+            # Compact: the transaction links live in the positions file, loaded when the wallet opens.
+            ev = {'tokenId': tid, 'at': p.get('firstBuyAt'), 'usd': round(p['buyUsd'], 2) if p['buyUsd'] else None}
+            if p.get('multiple') is not None:
+                ev['multiple'] = round(p['multiple'], 3)
+            if p['sells']:
+                ev['saleUsd'] = round(p['sellUsd'] or 0, 2)
+            if held:
+                ev['open'] = round(open_usd, 2)
+            evidence.append(ev)
+        detail[wid] = [[token_ids.get(p['token'], ''), p['token'], symbol(p['sym']), p['buys'], p['sells'], p['buyUsd'], p['sellUsd'],
+                        p.get('multiple'), p.get('realizedUsd'), p.get('openUsd'), p.get('firstBuyAt'), p.get('lastAt'),
+                        p.get('firstTx') if TX.fullmatch(p.get('firstTx') or '') else None,
+                        p.get('lastTx') if p['sells'] and TX.fullmatch(p.get('lastTx') or '') else None,
+                        1 if p.get('closed') else 0, 1 if p.get('complete') else 0] for p in ps]
+        best = max((p['multiple'] for p in ps if p.get('multiple') is not None), default=None)
+        ee.append(dict(
+            id=wid, a=short(w['address']), full=w['address'], s=round(w['score'], 1), c=0,
+            win=round(best, 1) if best else 0, pnl=round(st.get('realized_pnl_usd') or 0), ae=0, risk='UNREVIEWED',
+            early=len(on_map), age=f"{w.get('trades7d') or 0} TRADES 7D", cat='Robinhood Chain', net='robinhood',
+            status='WATCHLIST', v3=1, rank=i + 1, evidence=evidence, performanceScore=round(w['score']), pairedTrades=st.get('closed') or 0,
+            closed=st.get('closed') or 0, wr=st.get('win_rate'), x2=st.get('x2') or 0, rpnl=round(st.get('realized_pnl_usd') or 0),
+            openUsd=round(total_open), paid=st.get('positions_paid') or 0, delay=st.get('entry_delay_min'),
+            lastAt=w.get('lastTradeAt'), t24=w.get('trades24h') or 0, t7=w.get('trades7d') or 0,
+            sync=1 if w.get('syncWith') else 0, meets=1 if w.get('meetsNumericCriteria') else 0,
+            src=sorted({s.split(':')[0] for s in w.get('sources', [])}), npos=w.get('positionsTotal') or len(ps),
+            explorer=f"{EXPLORER}/address/{w['address']}",
+        ))
+
+    # Token links in wallet-score order (the token view lists the first wallets first).
+    used = {e[1] for e in edges}
+    tokens = [t for t in tokens if t['id'] in used or t['rel']]
+    buyers = {}
+    for e in edges:
+        buyers.setdefault(e[1], []).append(e)
+    for t in tokens:
+        t['nw'] = len(buyers.get(t['id'], []))
+        t['last'] = ''
+    # Positions: the radar order, then the most linked tokens; the first 100 sit on the ring.
+    tokens.sort(key=lambda t: (t['rel'] is None, t['rel'] or 0, -t['nw']))
+    for t, (x, y) in zip(tokens, ring_layout(min(100, len(tokens))), strict=False):
+        t.update(x=x, y=y)
+    for w, (x, y) in zip(ee, ring_layout(len(ee)), strict=True):
+        w.update(x=x, y=y)
+    same = {}
+    for t in tokens:
+        same.setdefault(t['sym'], []).append(t)
+    for group in same.values():
+        if len(group) > 1:
+            # Some launchpads mint vanity addresses (many end in ...1e18): use the start when the ends collide.
+            ends = [t['full'][-4:] for t in group]
+            for t in group:
+                tag = t['full'][-4:] if ends.count(t['full'][-4:]) == 1 else t['full'][2:6]
+                t['sym'] = t['sym'] + '·' + tag.upper()
+    sym = {t['id']: t['sym'] for t in tokens}
+    for rows in detail.values():
+        for row in rows:
+            if row[0] in sym:
+                row[2] = sym[row[0]]
+            elif row[0]:
+                row[0] = ''
+    meta_out = {'scoresAt': scores['observedAt'], 'radarAt': radar['observedAt'], 'days': scores['window']['days'],
+                'universe': len(scores['wallets']), 'kept': len(ee),
+                'rejected': sum(1 for w in scores['wallets'] if w['status'] == 'REJECTED'),
+                'noData': sum(1 for w in scores['wallets'] if w['status'] == 'NO_DATA'),
+                'watch': sum(1 for w in scores['wallets'] if w['status'] == 'WATCHLIST')}
+    return ee, tokens, edges, detail, meta_out
+
+
+def write_detail(detail):
+    out = ROOT / 'assets'
+    raw = json.dumps(detail, ensure_ascii=False, separators=(',', ':')).encode()
+    name = f'wallets-v3.{hashlib.sha1(raw).hexdigest()[:8]}.json'
+    for old in glob.glob(str(out / 'wallets-v3.*.json')):
+        if os.path.basename(old) != name:
+            os.remove(old)
+    (out / name).write_bytes(raw)
+    return f'assets/{name}', len(raw)
+
+
+def market_tokens(tokens):
+    """Live quote allowlist for /api/market: radar first, then the most linked tokens."""
+    ranked = sorted((t for t in tokens if t.get('pool')), key=lambda t: (t['rel'] is None, t['rel'] or 0, -t['nw']))
+    return [{'chain': t['chain'], 'address': t['full'], 'pool': t['pool']} for t in ranked[:MARKET_TOKENS]]

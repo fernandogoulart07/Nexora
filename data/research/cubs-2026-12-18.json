@@ -1,0 +1,724 @@
+{
+ "version": 1,
+ "kind": "owner_research_report",
+ "title": "CUBS \u00b7 relat\u00f3rio final de pesquisa (privado)",
+ "reportDate": "2026-12-18",
+ "source": "PDF enviado pelo dono no chat em 18/12/2026 (NEXORA-CUBS-Relatorio-Final-2026-12-18); fonte prim\u00e1ria citada: NEXORA-Research-Robinhood-CUBS-2026-12-18.json v9 (n\u00e3o recebida)",
+ "chain": "robinhood",
+ "statusNote": "Nenhuma carteira validada como smart money no relat\u00f3rio; classifica\u00e7\u00e3o pendente. Grupos com financiamento relacionado n\u00e3o contam como sinais independentes.",
+ "wallets": [
+  {
+   "n": 1,
+   "address": "0xf8bcb13186e77d568ee94396767b460b5640e4fd",
+   "role": "Comprador inicial, Papel no pool",
+   "watchlist": false
+  },
+  {
+   "n": 2,
+   "address": "0xa14f3048d18768c563b953e3b87aad93c0c2403b",
+   "role": "Comprador inicial",
+   "watchlist": false
+  },
+  {
+   "n": 3,
+   "address": "0x84a52d6d5e63769a2ffb5028f52064994f517e29",
+   "role": "Comprador inicial",
+   "watchlist": false
+  },
+  {
+   "n": 4,
+   "address": "0x1ba0877d79157524a002afbfc0e33de030227263",
+   "role": "Comprador inicial, Liga\u00e7\u00e3o NEXORA",
+   "watchlist": true
+  },
+  {
+   "n": 5,
+   "address": "0x0056ab399897fc4d555ef7da974625dece281258",
+   "role": "Comprador inicial, Padr\u00e3o sincronizado",
+   "watchlist": false
+  },
+  {
+   "n": 6,
+   "address": "0x009044a477df4dcfc3ca64b150e3d9af325296ed",
+   "role": "Comprador inicial, Padr\u00e3o sincronizado",
+   "watchlist": false
+  },
+  {
+   "n": 7,
+   "address": "0x2c081e0b137000fea416dc32ad1226e43458f4ff",
+   "role": "Comprador inicial",
+   "watchlist": false
+  },
+  {
+   "n": 8,
+   "address": "0x2df883503bab3e95cdc91f9f9b7fff584e89877d",
+   "role": "Comprador inicial",
+   "watchlist": false
+  },
+  {
+   "n": 9,
+   "address": "0x557aefa43cc52b0d56b456318e16efdcacaf6b8a",
+   "role": "Comprador inicial",
+   "watchlist": false
+  },
+  {
+   "n": 10,
+   "address": "0x7b83f777ce0d87ad2d24dbffa6ce598c2dee6e25",
+   "role": "Comprador inicial",
+   "watchlist": false
+  },
+  {
+   "n": 11,
+   "address": "0xac356fee95cbcde22adf2d2a0a04bd490584d506",
+   "role": "Comprador inicial",
+   "watchlist": false
+  },
+  {
+   "n": 12,
+   "address": "0xc35ba2cdb4a08375a72b041aa979e76143c2a273",
+   "role": "Comprador inicial",
+   "watchlist": false
+  },
+  {
+   "n": 13,
+   "address": "0x6098e756fdc78a1db6b13190c6b48d00083287a0",
+   "role": "Comprador inicial, Destaque DEX",
+   "watchlist": false
+  },
+  {
+   "n": 14,
+   "address": "0x8be5fe5942b7e22b3535e8168a3e7559c6163fdc",
+   "role": "Comprador inicial, Destaque DEX",
+   "watchlist": false
+  },
+  {
+   "n": 15,
+   "address": "0xdd86c4e30ca17eb824fe8029b27bdcac5b22d7b7",
+   "role": "Comprador inicial",
+   "watchlist": true
+  },
+  {
+   "n": 16,
+   "address": "0x987a2098ca0e2fb767a252a339fae2af4b680956",
+   "role": "Comprador inicial",
+   "watchlist": true
+  },
+  {
+   "n": 17,
+   "address": "0x990dbca46a8bd54856ad55031139522d9a0813d2",
+   "role": "Comprador inicial, Destaque DEX",
+   "watchlist": false
+  },
+  {
+   "n": 18,
+   "address": "0xa09846f0214be2d23513ee23bd058f6fccceb1d2",
+   "role": "Comprador inicial, Destaque DEX",
+   "watchlist": false
+  },
+  {
+   "n": 19,
+   "address": "0xba8de1398f05217d1be0e686279b60f4a9940f46",
+   "role": "Comprador inicial, Destaque DEX",
+   "watchlist": false
+  },
+  {
+   "n": 20,
+   "address": "0x3aba9bc61363ac2e1d390a76a0c98dacddac0f38",
+   "role": "Comprador inicial, Destaque DEX",
+   "watchlist": false
+  },
+  {
+   "n": 21,
+   "address": "0xa08780279417963903218d787f54580e2c49f514",
+   "role": "Comprador inicial, Destaque DEX",
+   "watchlist": false
+  },
+  {
+   "n": 22,
+   "address": "0xf4fa0eec36107a55bef209283d20c9fefe902645",
+   "role": "Comprador inicial, Destaque DEX",
+   "watchlist": false
+  },
+  {
+   "n": 23,
+   "address": "0xfaf8f23f2c439b3e8f1dd8643b48849775ed888c",
+   "role": "Comprador inicial",
+   "watchlist": false
+  },
+  {
+   "n": 24,
+   "address": "0x27238a8309a0a1aa803eff7689b5770b6a21c7c8",
+   "role": "Comprador inicial, Destaque DEX",
+   "watchlist": true
+  },
+  {
+   "n": 25,
+   "address": "0x30d81c4695eddceb53bea0480c6183d24773a98e",
+   "role": "Comprador inicial, Destaque DEX",
+   "watchlist": false
+  },
+  {
+   "n": 26,
+   "address": "0x3d31b1e1e7dfd99c5314feee300803d6aadf0bb8",
+   "role": "Comprador inicial, Destaque DEX",
+   "watchlist": false
+  },
+  {
+   "n": 27,
+   "address": "0x4cad9e0983467670e30d8d33b0eaad0a3f80d4c3",
+   "role": "Comprador inicial, Destaque DEX",
+   "watchlist": false
+  },
+  {
+   "n": 28,
+   "address": "0xe3fdae6c6a2da32ce4b3e08b49e818cec9b0ed72",
+   "role": "Comprador inicial, Destaque DEX",
+   "watchlist": false
+  },
+  {
+   "n": 29,
+   "address": "0xed16b6fabddbeaacdba69938b8cff7423d4f9f5b",
+   "role": "Comprador inicial",
+   "watchlist": true
+  },
+  {
+   "n": 30,
+   "address": "0x4c7ac0a74b13ee418ea646dee384a0ba8383db79",
+   "role": "Comprador inicial, Destaque DEX",
+   "watchlist": false
+  },
+  {
+   "n": 31,
+   "address": "0x0a813f9dce31edbb14773596e08d1826d1e90135",
+   "role": "Comprador inicial, Destaque DEX",
+   "watchlist": false
+  },
+  {
+   "n": 32,
+   "address": "0x9beee5f677b95cb334b60962e89346c8f00f9161",
+   "role": "Comprador inicial, Destaque DEX",
+   "watchlist": false
+  },
+  {
+   "n": 33,
+   "address": "0xfb89df9261c60a69b8c8976b0fc02a40f6cca6cb",
+   "role": "Comprador inicial, Destaque DEX",
+   "watchlist": false
+  },
+  {
+   "n": 34,
+   "address": "0x2aca7d43389e4f9c224355cd5dce15f5ac622911",
+   "role": "Comprador inicial",
+   "watchlist": false
+  },
+  {
+   "n": 35,
+   "address": "0xed7d86da8a091d8bbcd3f09cd6dd6a2658edf121",
+   "role": "Comprador inicial",
+   "watchlist": false
+  },
+  {
+   "n": 36,
+   "address": "0x512fd964d8fd29d89257ca75f13a7ef9982f965f",
+   "role": "Comprador inicial",
+   "watchlist": false
+  },
+  {
+   "n": 37,
+   "address": "0x1559c731a776e1a54d6fa0251b4355afc11cae17",
+   "role": "Comprador inicial",
+   "watchlist": false
+  },
+  {
+   "n": 38,
+   "address": "0x8bad362d82bc3720d1a33bb67647b9ce9b469cba",
+   "role": "Comprador inicial, Destaque DEX",
+   "watchlist": false
+  },
+  {
+   "n": 39,
+   "address": "0x75a86b3d56deabf45627a68b1af3df217074415f",
+   "role": "Comprador inicial",
+   "watchlist": true
+  },
+  {
+   "n": 40,
+   "address": "0x0b2c08cb94232e51cc5d07c55fbcc52f91791682",
+   "role": "Comprador inicial, Padr\u00e3o sincronizado",
+   "watchlist": false
+  },
+  {
+   "n": 41,
+   "address": "0xa147624fd91da5586ed01506ddf598888e7a4631",
+   "role": "Papel no pool",
+   "watchlist": false
+  },
+  {
+   "n": 42,
+   "address": "0x8382465b2087cfdd9181ea38e6dc7a49e586f946",
+   "role": "Papel no pool, Liga\u00e7\u00e3o NEXORA",
+   "watchlist": false
+  },
+  {
+   "n": 43,
+   "address": "0x6e51ad09b3b38011481695ceafcd55a12d5e27c0",
+   "role": "Papel no pool",
+   "watchlist": false
+  },
+  {
+   "n": 44,
+   "address": "0x44fa3d58157de4c5575669ee93de9c54b7a71ee7",
+   "role": "Papel no pool",
+   "watchlist": false
+  },
+  {
+   "n": 45,
+   "address": "0xa5679d95d3883214e6a8204de940351fc0eb3cbf",
+   "role": "Papel no pool",
+   "watchlist": false
+  },
+  {
+   "n": 46,
+   "address": "0x4b6de41f5e4aa3925b5e44d5447f0511cd559484",
+   "role": "Padr\u00e3o sincronizado",
+   "watchlist": false
+  },
+  {
+   "n": 47,
+   "address": "0xe988ba469202f7c27f1860ba9641afdb4cc1e31f",
+   "role": "Padr\u00e3o sincronizado",
+   "watchlist": false
+  },
+  {
+   "n": 48,
+   "address": "0xa57fe80941b55b6bf3ae612b46937afc844c599b",
+   "role": "Padr\u00e3o sincronizado",
+   "watchlist": false
+  },
+  {
+   "n": 49,
+   "address": "0xee58f5710eedfc18b5b78a0055f69d06e846b142",
+   "role": "Padr\u00e3o sincronizado",
+   "watchlist": false
+  },
+  {
+   "n": 50,
+   "address": "0x0cd3a82f44b4afff711997e558233669652c5cfc",
+   "role": "Padr\u00e3o sincronizado",
+   "watchlist": false
+  },
+  {
+   "n": 51,
+   "address": "0x24f23467f6ed79fa6cd8a3e107cf6aa405452598",
+   "role": "Padr\u00e3o sincronizado",
+   "watchlist": false
+  },
+  {
+   "n": 52,
+   "address": "0x4337c7ab8c60e9e23a5ccd175e4858ca55e01ac2",
+   "role": "Destaque DEX",
+   "watchlist": false
+  },
+  {
+   "n": 53,
+   "address": "0x272013922dc96c814f7ebaf6753c06eb353aaca9",
+   "role": "Destaque DEX",
+   "watchlist": false
+  },
+  {
+   "n": 54,
+   "address": "0xa28103fbfa81dd7e3163102bc8b8059266982ad2",
+   "role": "Destaque DEX",
+   "watchlist": false
+  },
+  {
+   "n": 55,
+   "address": "0x01fe004d770b24ebfe771e37090addf75183b065",
+   "role": "Destaque DEX",
+   "watchlist": false
+  },
+  {
+   "n": 56,
+   "address": "0xad22994d8d176843a0390977d47d8c19bf64278c",
+   "role": "Destaque DEX",
+   "watchlist": false
+  },
+  {
+   "n": 57,
+   "address": "0x4337a9ba21ad26e856ad27bc83666e20954867fb",
+   "role": "Destaque DEX",
+   "watchlist": false
+  },
+  {
+   "n": 58,
+   "address": "0x0c31b0c394f32497871db07ebf81463526d5a1a1",
+   "role": "Destaque DEX",
+   "watchlist": false
+  },
+  {
+   "n": 59,
+   "address": "0x87aeb03aefef5224513ebbc28eff82fbccd63298",
+   "role": "Destaque DEX",
+   "watchlist": false
+  },
+  {
+   "n": 60,
+   "address": "0x5abb5b3a0298e77ef2bb5cd2668b7f441c7a4cb4",
+   "role": "Destaque DEX",
+   "watchlist": false
+  },
+  {
+   "n": 61,
+   "address": "0x1ba7b55a0ac0273da0f8579e1a995ca117000f5f",
+   "role": "Destaque DEX",
+   "watchlist": false
+  },
+  {
+   "n": 62,
+   "address": "0xdd8b85520bc3169bccc137441685090110593aea",
+   "role": "Destaque DEX",
+   "watchlist": false
+  },
+  {
+   "n": 63,
+   "address": "0xd6813e5907c30e7d2e5106f05cb1465623585097",
+   "role": "Destaque DEX",
+   "watchlist": false
+  },
+  {
+   "n": 64,
+   "address": "0xbe7b94b6d9c604d3fb4dd114b6788cd2687ee23f",
+   "role": "Destaque DEX",
+   "watchlist": false
+  },
+  {
+   "n": 65,
+   "address": "0x43371d3b83ed8fcb972c3c32802fa7204e91f1fd",
+   "role": "Destaque DEX",
+   "watchlist": false
+  },
+  {
+   "n": 66,
+   "address": "0xc8469a5b6b22b2665133b9029351ca9e00ef56b3",
+   "role": "Destaque DEX, Detentor de destaque",
+   "watchlist": false
+  },
+  {
+   "n": 67,
+   "address": "0x8366a39cc670b4001a1121b8f6a443a643e40951",
+   "role": "Detentor de destaque",
+   "watchlist": false
+  },
+  {
+   "n": 68,
+   "address": "0x80a922a53228ef7c04b4130dbcb597f87ee1024a",
+   "role": "Detentor de destaque",
+   "watchlist": false
+  },
+  {
+   "n": 69,
+   "address": "0xb3a751a6a4b6006dd1db4429a2e38ffa17f1083a",
+   "role": "Detentor de destaque",
+   "watchlist": false
+  },
+  {
+   "n": 70,
+   "address": "0xa621f3a1c6928e1bee8abc536470ebcd644d7f9e",
+   "role": "Detentor de destaque",
+   "watchlist": false
+  },
+  {
+   "n": 71,
+   "address": "0xeb269b0b036e4ab8408d5b05ed04409e3f544544",
+   "role": "Detentor de destaque",
+   "watchlist": false
+  },
+  {
+   "n": 72,
+   "address": "0xb0585e03c5fddc3f405a312a16a78d435afacc1f",
+   "role": "Detentor de destaque",
+   "watchlist": false
+  },
+  {
+   "n": 73,
+   "address": "0xe49c61e8299ee1bd26293fe028a3d287a4bae802",
+   "role": "Detentor de destaque",
+   "watchlist": false
+  },
+  {
+   "n": 74,
+   "address": "0x00000000cf1cd5867be5d90b99a6ebd683bc031c",
+   "role": "Detentor de destaque",
+   "watchlist": false
+  },
+  {
+   "n": 75,
+   "address": "0x36917567d1996e49df197409c348873a6d69b1c0",
+   "role": "Detentor de destaque",
+   "watchlist": false
+  },
+  {
+   "n": 76,
+   "address": "0x274169b62b089ffd0b8b182fae5348bcf9df3813",
+   "role": "Liga\u00e7\u00e3o NEXORA",
+   "watchlist": false
+  },
+  {
+   "n": 77,
+   "address": "0x798730b1d50adac53d575df9e7c39a04394ec5bc",
+   "role": "Liga\u00e7\u00e3o NEXORA",
+   "watchlist": false
+  },
+  {
+   "n": 78,
+   "address": "0x21add2d184195458265679ffde4f489e4495e1d4",
+   "role": "Liga\u00e7\u00e3o NEXORA",
+   "watchlist": false
+  },
+  {
+   "n": 79,
+   "address": "0x7911d69017b67afbc12d66247001c97a3264edef",
+   "role": "Liga\u00e7\u00e3o NEXORA",
+   "watchlist": false
+  },
+  {
+   "n": 80,
+   "address": "0x0061fe3a04240f84427d7d300abb3cdf82fbfdbe",
+   "role": "Liga\u00e7\u00e3o NEXORA",
+   "watchlist": false
+  },
+  {
+   "n": 81,
+   "address": "0x0afb923016cb1135dc87eed6dc58b55f971fb43c",
+   "role": "Liga\u00e7\u00e3o NEXORA",
+   "watchlist": false
+  }
+ ],
+ "watchlist": [
+  "0x67337a62e42f0e021323d4feeec22ddf431aa8ae",
+  "0x987a2098ca0e2fb767a252a339fae2af4b680956",
+  "0xf4e67d3c4f420aecb39d0a7c5c5fc63c9bafa03f",
+  "0xed16b6fabddbeaacdba69938b8cff7423d4f9f5b",
+  "0x1ba0877d79157524a002afbfc0e33de030227263",
+  "0xdd86c4e30ca17eb824fe8029b27bdcac5b22d7b7",
+  "0x27238a8309a0a1aa803eff7689b5770b6a21c7c8",
+  "0x75a86b3d56deabf45627a68b1af3df217074415f"
+ ],
+ "groups": [
+  {
+   "id": "FUND-BAD6",
+   "kind": "shared_funding",
+   "funder": "0xbad6b9cdda35aa167207cb857e39c9995fe88b0d",
+   "members": [
+    "0x987a2098ca0e2fb767a252a339fae2af4b680956",
+    "0xf4e67d3c4f420aecb39d0a7c5c5fc63c9bafa03f",
+    "0x4b6de41f5e4aa3925b5e44d5447f0511cd559484",
+    "0xe988ba469202f7c27f1860ba9641afdb4cc1e31f",
+    "0x0b2c08cb94232e51cc5d07c55fbcc52f91791682",
+    "0xa57fe80941b55b6bf3ae612b46937afc844c599b"
+   ],
+   "note": "0xbad6 funded six addresses (28/11: two transfers 2 s apart; 12/12: four deposits of 0.024 ETH in 15 s). Groups 1 and 2 of the report (BFORGE/OFFM) are inside it."
+  },
+  {
+   "id": "SYNC-RUNEBOW-ZIX",
+   "kind": "direct_funding_sync_swaps",
+   "members": [
+    "0x0056ab399897fc4d555ef7da974625dece281258",
+    "0x009044a477df4dcfc3ca64b150e3d9af325296ed"
+   ],
+   "note": "Direct transfer of 0.5859 ETH (19/07/2026) and synchronized ZIX/RUNEBOW swaps.",
+   "evidence_tx": "0x3a252f2193bbbdf9eb7c81147221bfa026b3357c6529665f8fcf3aecfc6b9e5e"
+  },
+  {
+   "id": "SYNC-GRNT-RIPA",
+   "kind": "same_second_buys",
+   "members": [
+    "0x6098e756fdc78a1db6b13190c6b48d00083287a0",
+    "0x8be5fe5942b7e22b3535e8168a3e7559c6163fdc"
+   ],
+   "note": "Bought GRNT in the same second (16:55:10 BRT) and RIPA in a close window. Recurrence, not proof of common control."
+  }
+ ],
+ "tokens": [
+  {
+   "symbol": "CALDER",
+   "token": "0x37d3d4d37baea7941e945ab30539b1e2131863df",
+   "pool": "0x1c3e1a9722cee361d22e4d4d3752bb0ac02e4c7d7ee3e9fd067923d84b218b39",
+   "quote": "ETH",
+   "dex": "uniswap-v4",
+   "role": "winner_image",
+   "image_change_pct": 314
+  },
+  {
+   "symbol": "QIW",
+   "token": "0x6143cc761677c5c536d3fd7aae74644fbd8e8b79",
+   "pool": "0x20e244bc770fcfcca7ebe43ab796d0771897dd9ce6681ad8b4a09a51f0a38f3e",
+   "quote": "ETH",
+   "dex": "uniswap-v4",
+   "role": "common_contract",
+   "image_change_pct": null
+  },
+  {
+   "symbol": "CLAWD",
+   "token": "0x3ddeea73a656cb789d5cd70f292071b14e9d8579",
+   "pool": "0x298e8b0da5345fd24205a218e37ae96ad37937ce6a4b74deee280fc47d33a329",
+   "quote": "ANT",
+   "dex": "uniswap-v4",
+   "role": "winner_image",
+   "image_change_pct": 94.3
+  },
+  {
+   "symbol": "HRGL-1",
+   "token": "0x4e25fc4ca42f79d59c5076d5c944ef69a111f086",
+   "pool": "0x2a1bc632df158e45e2117bb54f732ef6010442f47dba60236384eb892ac10869",
+   "quote": "ETH",
+   "dex": "uniswap-v4",
+   "role": "common_contract",
+   "image_change_pct": null
+  },
+  {
+   "symbol": "VELOUR",
+   "token": "0x6ec991f45a2f16b87c98a7388afebe9b1ee66f1a",
+   "pool": "0x325e0f0a727c131f03dfdd6200b01a3458d4f54b76f8b709d466ae1f188294e9",
+   "quote": "ETH",
+   "dex": "uniswap-v4",
+   "role": "winner_image",
+   "image_change_pct": 469
+  },
+  {
+   "symbol": "OVRD",
+   "token": "0x0f49c62d6b594323f7e61a8578c48d41b5e889e2",
+   "pool": "0x3753b86e98c6089145323984af7b262224d926848723facabcf1643d20623006",
+   "quote": "ETH",
+   "dex": "uniswap-v4",
+   "role": "common_contract",
+   "image_change_pct": null
+  },
+  {
+   "symbol": "CUBS",
+   "token": "0xf2883cc7f288d249eb8d707592bf262bc823b67c",
+   "pool": "0x5959f5265836bed3b3fb9105e785a00e8cf619e44f228e1f35392c149b3f13eb",
+   "quote": "ETH",
+   "dex": "uniswap-v4",
+   "role": "winner_image",
+   "image_change_pct": 1358
+  },
+  {
+   "symbol": "RIPA",
+   "token": "0xa833df99c2f098d5aa835503d34f15bfcde85685",
+   "pool": "0x5cff92d22db33b8e10048f7f621d76026c3b7bcab87fe184f0adf86b809ed9f6",
+   "quote": "USDG",
+   "dex": "uniswap-v4",
+   "role": "common_contract",
+   "image_change_pct": null
+  },
+  {
+   "symbol": "MEMVO",
+   "token": "0x13d0d673d797a3e2285cb46a251351c94bcf7f5e",
+   "pool": "0x66cac8de1709064b6d0026baac320b2e66baaf802838da1b588ed13128482e8c",
+   "quote": "ETH",
+   "dex": "uniswap-v4",
+   "role": "winner_image",
+   "image_change_pct": 434
+  },
+  {
+   "symbol": "ZIX",
+   "token": "0xca734f46715110bade32f8afbeada8156f2aa7da",
+   "pool": "0x6c7492101d3d1a2c90dda5c45ebd346cb1f78509f2084c5d1a90e77d21c5e803",
+   "quote": "ETH",
+   "dex": "uniswap-v4",
+   "role": "common_contract",
+   "image_change_pct": null
+  },
+  {
+   "symbol": "PQCA-1",
+   "token": "0x6e56b4aba1488a7c09f9b3a2c2ebd31c0235551a",
+   "pool": "0x72ddf963fe53ef9f3031df96534a4adedb03a141fa73e571d5bd75d821f27899",
+   "quote": "ETH",
+   "dex": "uniswap-v4",
+   "role": "common_contract",
+   "image_change_pct": null
+  },
+  {
+   "symbol": "TIFOX",
+   "token": "0x2a8f50c6d8bcdd3e0bced18e923a99fd6496f75e",
+   "pool": "0x757de1bb663349a92327f1b45e7d11cc45c7bbf7bc911afea43900494cd552c1",
+   "quote": "ETH",
+   "dex": "uniswap-v4",
+   "role": "common_contract",
+   "image_change_pct": null
+  },
+  {
+   "symbol": "NEXORA",
+   "token": "0xe3dc40f3951b4a4079ec689e6e59e57be2707fd6",
+   "pool": "0x8623e14a9d86672d15deaf246cde7b35c43bb5db395f926c6d363935213d6e43",
+   "quote": "ETH",
+   "dex": "uniswap-v4",
+   "role": "winner_image",
+   "image_change_pct": 405
+  },
+  {
+   "symbol": "OLLIE",
+   "token": "0x3c4c7ea6d6c9a482e0ae4c5f4c187cb167211e18",
+   "pool": "0x91bbf51fa10ceb433694920a3d47e375913f2539b1bc76aa6be7fd13418c97ea",
+   "quote": "DJT",
+   "dex": "uniswap-v4",
+   "role": "winner_image",
+   "image_change_pct": 3023
+  },
+  {
+   "symbol": "PEPECHAN",
+   "token": "0x31336cd00475af96350f81e3c9ba25d60bade5d7",
+   "pool": "0xdec8b6d4177428459bfd2b95fa6aa8f36e5e07477eebe741814d34c004b5017d",
+   "quote": "ETH",
+   "dex": "uniswap-v4",
+   "role": "winner_image",
+   "image_change_pct": 181
+  },
+  {
+   "symbol": "APE",
+   "token": "0xe08739259de3b3864417dcdea9f4aaeddb8eddb9",
+   "pool": "0xdf0d52d5a2d5c9ac2e2e0d61641b11909f5a7b5eea1e9cee75c886cb6cc5edb1",
+   "quote": "WETH",
+   "dex": "uniswap-v4",
+   "role": "winner_image",
+   "image_change_pct": 80.9
+  },
+  {
+   "symbol": "KATAKANA",
+   "token": "0xfe2eb1fd4689f6f9dd6c20702353db06d9855061",
+   "pool": "0xf5e65618fbac1bcc6071456e492e1c531044090b",
+   "quote": "WETH",
+   "dex": "uniswap-v3",
+   "role": "winner_image",
+   "image_change_pct": 1816
+  },
+  {
+   "symbol": "GRNT",
+   "token": "0x5da02dc452ec690b6f96e14acc84f754c25fd97f",
+   "pool": "0xfc6f9572eda880a15adcf7c37b268e576641447e62dd16cd58d79b7a0a5273b6",
+   "quote": "ETH",
+   "dex": "uniswap-v4",
+   "role": "common_contract",
+   "image_change_pct": null
+  }
+ ],
+ "largeSells": [
+  {
+   "tx": "0x3242aae9d3c168b31d59415f7fe8d2711bb9fee2230e9f5c3b20beb90f4a394e",
+   "wallet": "0xba8de1398f05217d1be0e686279b60f4a9940f46",
+   "token": "0xf2883cc7f288d249eb8d707592bf262bc823b67c",
+   "amount": 4193284.96
+  },
+  {
+   "tx": "0x117d56fc31ee5d7b6a54260b1d92537a7eb02459dde28c10c49b8324a3edcf7e",
+   "wallet": "0x00000000cf1cd5867be5d90b99a6ebd683bc031c",
+   "token": "0xf2883cc7f288d249eb8d707592bf262bc823b67c",
+   "amount": 4000000
+  }
+ ],
+ "notTheSameContract": {
+  "HRGL-distribution": "0x4e256623d88d179a328be9b17bc03bd28511f086",
+  "HRGL-1": "0x4e25fc4ca42f79d59c5076d5c944ef69a111f086"
+ }
+}

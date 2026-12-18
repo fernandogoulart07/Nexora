@@ -2,6 +2,7 @@ import json,math,re,time,sys,os,collections
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 import features
 import research_snapshot
+import wallets_v3
 DATA=os.environ.get('NEXORA_DATA',os.path.join(os.path.dirname(__file__),'..','data'))
 SRC=sys.argv[1]; OUT=sys.argv[2]
 main=json.load(open(DATA+'/nexora_wallets.json'))['wallets']
@@ -165,15 +166,23 @@ ge.insert(0,["SCAN","SCORE",f"{ee[0]['a']} ranks #1 with a Nexora Score of {ee[0
 ge.insert(1,["SCAN","FILTER",f"{N_CABAL:,} wallets flagged as cabals (coordinated groups) were kept off this ranking",f"t:{te[0]['id']}"])
 ge=ge[:8]
 research = research_snapshot.load(DATA) if features.on('wallets_retrospectiva') else None
+v3_meta = None
 if research:
     ee, te, ne = research_snapshot.graph(research, ring_layout, short)
     ge = []
     CHAIN_LABEL = 'Robinhood Chain / Base'
+    v3 = wallets_v3.load(DATA) if features.on('carteiras_v3') else None
+    if v3:   # carteiras pontuadas da Robinhood + radar de tokens (no lugar da retrospectiva)
+        ee, te, ne, v3_detail, v3_meta = wallets_v3.graph(v3, ring_layout, short)
+        v3_meta['detail'], v3_size = wallets_v3.write_detail(v3_detail)
+        print(f"carteiras_v3: {len(ee)} carteiras, {len(te)} tokens, {len(ne)} ligações, posições {v3_size/1024:.0f} KB")
+        CHAIN_LABEL = 'Robinhood Chain'
 # Quote allowlist is generated from visible historical token contracts, not approval decisions.
 project_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if os.path.abspath(OUT) == os.path.join(project_root, 'index.html'):
     with open(os.path.join(project_root, 'api', '_market_tokens.json'), 'w') as market_file:
-        json.dump([{'chain': token['chain'], 'address': token['full'], **({'pool': token['pool']} if token.get('pool') else {})} for token in te
+        json.dump(wallets_v3.market_tokens(te) if v3_meta else
+                  [{'chain': token['chain'], 'address': token['full'], **({'pool': token['pool']} if token.get('pool') else {})} for token in te
                    if research and token['chain'] in ('robinhood','base')], market_file, indent=2)
         market_file.write('\n')
 J=lambda o:json.dumps(o,ensure_ascii=False,separators=(',',':'))
@@ -291,7 +300,7 @@ if features.on('roadmap_mandy'): s=roadmap.apply(s)  # ROADMAP: visita guiada co
 # V3 RESEARCH / WATCHLIST: fora do menu e fora do site por pedido do dono (13/12/2026: "tira esse v3 watchlist").
 # A página research-v3.html continua no repositório, mas não é publicada (.assetsignore / .vercelignore).
 if research:
-    s = research_snapshot.apply(s, research)
+    s = research_snapshot.apply(s, research, v3_meta)
 import intro_beta
 if features.on('intro_beta'): s=intro_beta.apply(s)  # tela inicial: logo NEXORA + BETA 1.0, clique entra no site (16/12/2026)
 import wallet_icon

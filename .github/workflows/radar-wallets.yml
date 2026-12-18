@@ -1,0 +1,35 @@
+# NEXORA radar: live watch of the scored Robinhood wallets (data/nexora_watchlist.json).
+# GitHub fires a schedule at most every 5 minutes (and can be late), so each run reads the chain
+# 4 times, 60 s apart, and commits once. Writes only radar/activity.json on the state branch
+# (main -> nexora-radar-state, other branches -> nexora-radar-state-preview).
+name: radar-wallets
+on:
+  schedule:
+    - cron: '*/5 * * * *'
+  workflow_dispatch:
+  push:
+    branches: [main, claude/adoring-meitner-6tqz44]
+    paths: [scripts/radar/watch.py, scripts/radar/rpc.py, scripts/radar/wallet_history.py, data/nexora_watchlist.json, .github/workflows/radar-wallets.yml]
+permissions:
+  contents: write
+concurrency:
+  group: radar-wallets-${{ github.ref_name }}
+  cancel-in-progress: false
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 9
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - name: Watch wallets
+        env:
+          BRANCH: ${{ github.ref_name == 'main' && 'nexora-radar-state' || 'nexora-radar-state-preview' }}
+          TRIGGER: ${{ github.event_name }}
+        run: |
+          scripts/radar/commit_state.sh "$BRANCH" "radar: wallet activity ($TRIGGER)" '
+            for i in 1 2 3 4; do
+              python3 scripts/radar/watch.py "$STATE" || true
+              [ "$i" = 4 ] || sleep 60
+            done'

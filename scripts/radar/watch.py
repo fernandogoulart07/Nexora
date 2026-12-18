@@ -1,0 +1,224 @@
+"""Live watch of the scored Robinhood wallets: what they bought and sold since the last run.
+
+Reads the ERC-20 Transfer logs of the watched wallets (data/nexora_watchlist.json) from the block after the
+last one recorded in STATE/radar/activity.json up to the chain head, keeps only the movements that are
+swaps the wallet signed (same rule as wallet_history.py) and prices them from the swap legs of the receipt.
+Observation feed, not signals: tokens bought by two or more watched wallets in the last 6 h are listed as
+convergence, still unapproved (no honeypot checks here).
+
+Uso: python3 scripts/radar/watch.py STATE_DIR [--max-blocks N]
+Grava: STATE_DIR/radar/activity.json
+"""
+import json
+import sys
+import time
+import urllib.request
+from collections import defaultdict
+from datetime import datetime, timezone
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).parent))
+import rpc  # noqa: E402
+from wallet_history import (CHAIN, KEEP, NATIVE, POOL_MANAGER, T_INIT_V4, T_SWAP_V4, T_SWAP_V3, T_SWAP_PCS, T_SWAP_V2,  # noqa: E402
+                            T_TRANSFER, WETH, Pricer, decode_str, word, sint)
+
+ROOT = Path(__file__).resolve().parents[2]
+MAX_EVENTS = 400
+HORIZON = 48 * 3600
+V4_WINDOW = 10_000_000        # the Robinhood RPC accepts 10M blocks per query when the address is fixed
+V4_CACHE = 4000
+
+
+def get_json(url):
+    for i in range(3):
+        try:
+            req = urllib.request.Request(url, headers={'user-agent': 'nexora-research/0.1', 'accept': 'application/json'})
+            return json.load(urllib.request.urlopen(req, timeout=20))
+        except Exception:  # noqa: BLE001
+            time.sleep(2 + 3 * i)
+    return None
+
+
+def eth_usd():
+    pairs = get_json(f'https://api.dexscreener.com/tokens/v1/{CHAIN}/{WETH}') or []
+    best = max((p for p in pairs if p.get('baseToken', {}).get('address', '').lower() == WETH and p.get('priceUsd')),
+               key=lambda p: (p.get('liquidity') or {}).get('usd') or 0, default=None)
+    return float(best['priceUsd']) if best else None
+
+
+def resolve_v4(ids, head):
+    """pool id -> [currency0, currency1] from its PoolManager Initialize event (newest blocks first)."""
+    out = {}
+    for pid in ids:
+        for k in range(head // V4_WINDOW + 1):
+            hi = head - k * V4_WINDOW
+            lo = max(0, hi - V4_WINDOW + 1)
+            try:
+                got = rpc.call(CHAIN, 'eth_getLogs', [{'address': POOL_MANAGER, 'topics': [T_INIT_V4, pid],
+                                                       'fromBlock': hex(lo), 'toBlock': hex(hi)}])
+            except Exception:  # noqa: BLE001
+                break
+            if got:
+                out[pid] = [rpc.unpad(got[0]['topics'][2]), rpc.unpad(got[0]['topics'][3])]
+                break
+    return out
+
+
+class WatchPricer(Pricer):
+    """Pricer with the V4 pools resolved for this run; an unresolved pool only counts when both legs are clear."""
+
+    def __init__(self, meta, pairs, v4, eth_now):
+        super().__init__(meta, pairs, dict(v4), lambda ts: eth_now)
+        self.transfers = []
+
+    def legs(self, rlogs):
+        known = super().legs(rlogs)
+        moved = defaultdict(set)      # raw amount -> tokens that moved to / from the PoolManager
+        for addr, topics, data in rlogs:
+            if topics[0] == T_TRANSFER and len(topics) == 3 and POOL_MANAGER in (rpc.unpad(topics[1]), rpc.unpad(topics[2])):
+                moved[int(data, 16) if data != '0x' else 0].add(addr)
+        for addr, topics, data in rlogs:
+            if topics[0] != T_SWAP_V4 or addr != POOL_MANAGER or topics[1] in self.v4:
+                continue
+            a0, a1 = sint(word(data, 0)), sint(word(data, 1))
+            m0, m1 = moved.get(abs(a0), set()), moved.get(abs(a1), set())
+            if len(m0) == 1 and len(m1) == 1:
+                c0, c1 = next(iter(m0)), next(iter(m1))
+            else:
+                continue      # never guess a currency (a wrong guess turned 50 tokens into 50 ETH)
+            self.v4[topics[1]] = [c0, c1]
+            if a0 and a1:
+                known.append((c0, self.amount(c0, a0), c1, self.amount(c1, a1)))
+        return known
+
+
+def main(state_dir, max_blocks=120_000):
+    state_file = Path(state_dir) / 'radar' / 'activity.json'
+    state_file.parent.mkdir(parents=True, exist_ok=True)
+    state = json.loads(state_file.read_text()) if state_file.exists() else {}
+    watch = json.loads((ROOT / 'data/nexora_watchlist.json').read_text())
+    wallets = {w['address']: w for w in watch['wallets']}
+    head = rpc.head(CHAIN)
+    start = max(state.get('lastBlock', head - 36_000) + 1, head - max_blocks)
+    if start > head:
+        print('nothing new')
+        return
+    addrs = sorted(wallets)
+    rows = []
+    for i in range(0, len(addrs), 300):
+        padded = [rpc.pad(a) for a in addrs[i:i + 300]]
+        for topics in ([T_TRANSFER, None, padded], [T_TRANSFER, padded]):
+            rows += [l for l in rpc.logs(CHAIN, start, head, topics, workers=4) if len(l['topics']) == 3]
+    hashes = sorted({l['transactionHash'] for l in rows})
+    receipts = dict(zip(hashes, rpc.batch(CHAIN, [('eth_getTransactionReceipt', [h]) for h in hashes], size=40, workers=4)))
+    tokens, pools, v4_ids = set(), set(), set()
+    for r in receipts.values():
+        for g in (r or {}).get('logs', []):
+            if g['topics'] and g['topics'][0] == T_TRANSFER:
+                tokens.add(g['address'].lower())
+            elif g['topics'] and g['topics'][0] in (T_SWAP_V3, T_SWAP_PCS, T_SWAP_V2):
+                pools.add(g['address'].lower())
+            elif g['topics'] and g['topics'][0] == T_SWAP_V4 and g['address'].lower() == POOL_MANAGER and len(g['topics']) > 1:
+                v4_ids.add(g['topics'][1])
+    v4 = dict(state.get('v4', {}))
+    v4.update(resolve_v4(sorted(v4_ids - set(v4)), head))
+    tokens |= {c for pid in v4_ids if pid in v4 for c in v4[pid] if c != NATIVE}
+    meta = dict(state.get('meta', {}))
+    todo = sorted(t for t in tokens if t not in meta)
+    res = rpc.batch(CHAIN, [c for t in todo for c in (('eth_call', [{'to': t, 'data': '0x95d89b41'}, 'latest']),
+                                                         ('eth_call', [{'to': t, 'data': '0x313ce567'}, 'latest']))])
+    for k, t in enumerate(todo):
+        meta[t] = {'sym': decode_str(res[2 * k])[:20], 'dec': int(res[2 * k + 1], 16) if res[2 * k + 1] and len(res[2 * k + 1]) > 2 else 18}
+    meta[NATIVE] = {'sym': 'ETH', 'dec': 18}
+    pair_res = rpc.batch(CHAIN, [c for p in sorted(pools) for c in (('eth_call', [{'to': p, 'data': '0x0dfe1681'}, 'latest']),
+                                                                       ('eth_call', [{'to': p, 'data': '0xd21220a7'}, 'latest']))])
+    pairs = {p: [rpc.unpad(pair_res[2 * k]), rpc.unpad(pair_res[2 * k + 1])] for k, p in enumerate(sorted(pools))
+             if pair_res[2 * k] and pair_res[2 * k + 1] and len(pair_res[2 * k]) >= 66}
+    eth_now = eth_usd() or state.get('ethUsd')
+    pricer = WatchPricer(meta, pairs, v4, eth_now)
+    quote_like = {WETH, NATIVE} | pricer.stables
+    blocks = sorted({int(r['blockNumber'], 16) for r in receipts.values() if r})
+    times = rpc.block_times(CHAIN, blocks)
+    new = []
+    for h, r in receipts.items():
+        if not r or r.get('status') != '0x1':
+            continue
+        signer = r['from'].lower()
+        if signer not in wallets:
+            continue
+        rlogs = [[g['address'].lower(), g['topics'], g['data']] for g in r['logs'] if g['topics'] and g['topics'][0] in KEEP]
+        legs = pricer.legs(rlogs)
+        traded = {c for leg in legs for c in (leg[0], leg[2])}
+        delta = defaultdict(int)
+        for addr, topics, data in rlogs:
+            if topics[0] != T_TRANSFER or len(topics) != 3:
+                continue
+            amt = int(data, 16) if data != '0x' else 0
+            if rpc.unpad(topics[1]) == signer:
+                delta[addr] -= amt
+            if rpc.unpad(topics[2]) == signer:
+                delta[addr] += amt
+        ts = times.get(int(r['blockNumber'], 16))
+        for tok, d in delta.items():
+            if not d or tok in quote_like or tok not in traded:
+                continue
+            px = pricer.usd_price(tok, legs, ts)
+            qty = abs(d) / 10 ** meta.get(tok, {'dec': 18})['dec']
+            new.append({'at': ts, 'block': int(r['blockNumber'], 16), 'tx': h, 'wallet': signer, 'score': wallets[signer].get('score'),
+                        'side': 'buy' if d > 0 else 'sell', 'token': tok, 'symbol': meta.get(tok, {}).get('sym', '?'),
+                        'qty': qty, 'usd': round(qty * px, 2) if px else None})
+    seen = {(e['tx'], e['token'], e['wallet']) for e in state.get('events', [])}
+    events = [e for e in new if (e['tx'], e['token'], e['wallet']) not in seen] + state.get('events', [])
+    now = time.time()
+    events = sorted([e for e in events if e.get('at') and now - e['at'] <= HORIZON], key=lambda e: -e['at'])[:MAX_EVENTS]
+    # First buy of a token by a wallet, as far as this feed and the 30-day history know.
+    known_pos = state.get('known', {})
+    for e in sorted(new, key=lambda e: e['at'] or 0):
+        k = e['wallet'] + ':' + e['token']
+        if e['side'] == 'buy' and k not in known_pos and e['token'][:12] not in watch.get('known', {}).get(e['wallet'], []):
+            e['firstBuy'] = True
+            known_pos[k] = e['at']
+    by_tok = defaultdict(lambda: {'buyers': {}, 'sellers': set(), 'usd': 0.0, 'last': 0})
+    for e in events:
+        if now - e['at'] > 6 * 3600:
+            continue
+        t = by_tok[e['token']]
+        t['symbol'] = e['symbol']
+        if e['side'] == 'buy':
+            t['buyers'][e['wallet']] = max(t['buyers'].get(e['wallet'], 0), e['at'])
+            t['usd'] += e['usd'] or 0
+        else:
+            t['sellers'].add(e['wallet'])
+        t['last'] = max(t['last'], e['at'])
+    conv = []
+    for tok, t in by_tok.items():
+        if len(t['buyers']) >= 2:
+            conv.append({'token': tok, 'symbol': t['symbol'], 'buyers': len(t['buyers']), 'sellers': len(t['sellers']),
+                         'scoreSum': round(sum(wallets[w].get('score') or 0 for w in t['buyers']), 1), 'usd': round(t['usd'], 2),
+                         'lastAt': t['last'], 'status': 'QUARANTINE'})
+    conv.sort(key=lambda c: (-c['buyers'], -c['scoreSum']))
+    market = {}
+    want = sorted({e['token'] for e in events[:120]} | {c['token'] for c in conv})
+    for i in range(0, len(want), 30):
+        for p in get_json(f'https://api.dexscreener.com/tokens/v1/{CHAIN}/' + ','.join(want[i:i + 30])) or []:
+            a = p['baseToken']['address'].lower()
+            liq = (p.get('liquidity') or {}).get('usd') or 0
+            if a not in market or liq > market[a]['liq']:
+                market[a] = {'fdv': p.get('fdv'), 'mcap': p.get('marketCap'), 'liq': liq, 'price': p.get('priceUsd'),
+                             'pool': p.get('pairAddress', '').lower(), 'url': p.get('url'), 'created': p.get('pairCreatedAt')}
+    out = {
+        'version': 1, 'chain': CHAIN, 'updatedAt': datetime.fromtimestamp(now, timezone.utc).isoformat(timespec='seconds'),
+        'fromBlock': start, 'lastBlock': head, 'ethUsd': eth_now, 'watched': len(wallets), 'watchlistAt': watch['builtAt'],
+        'note': 'Observation feed of watched wallets. Not approved, not a buy signal.',
+        'events': events, 'convergence': conv[:30], 'market': market,
+        'meta': {k: v for k, v in meta.items() if k in {e['token'] for e in events}},
+        'known': {k: v for k, v in known_pos.items() if v and now - v <= 30 * 86400},
+        'v4': dict(list(v4.items())[-V4_CACHE:]),
+    }
+    state_file.write_text(json.dumps(out, separators=(',', ':')) + '\n')
+    print(f"blocks {start}-{head} logs {len(rows)} txs {len(hashes)} new events {len(new)} convergence {len(conv)}")
+
+
+if __name__ == '__main__':
+    mb = int(sys.argv[sys.argv.index('--max-blocks') + 1]) if '--max-blocks' in sys.argv else 120_000
+    main(sys.argv[1], mb)

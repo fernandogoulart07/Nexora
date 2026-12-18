@@ -1,0 +1,53 @@
+.nx-v3-cat {
+  display: inline-block;
+  margin: 1px 4px 1px 0;
+  padding: 2px 6px;
+  border: 1px solid rgba(240, 200, 120, .45);
+  border-radius: 3px;
+  color: #f3dca8;
+  background: rgba(240, 200, 120, .08);
+  font: 400 9.5px/1.3 var(--f2);
+  letter-spacing: .08em;
+  white-space: nowrap;
+}
+.nx-v3-cat[data-cat="NEW"] { border-color: rgba(129, 155, 255, .6); color: #cddaff; background: rgba(79, 109, 255, .14); }
+.nx-v3-cat[data-cat="SUPPORT"] { border-color: rgba(49, 206, 129, .55); color: #c2f7d7; background: rgba(49, 206, 129, .1); }
+.nx-v3-warn { color: #ffc790; }
+.nx-v3-radar { display: grid; gap: 8px; }
+.nx-v3-rt {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 5px 12px;
+  padding: 9px 10px;
+  border: 1px solid rgba(143, 163, 255, .22);
+  border-radius: 3px;
+  background: rgba(79, 109, 255, .07);
+}
+.nx-v3-rh { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; color: #eef2ff; }
+.nx-v3-rs { display: flex; flex-wrap: wrap; gap: 4px 14px; color: #aab9e0; font-size: 11px; }
+.nx-v3-rs b { color: #e5e9f6; font-weight: 400; font-variant-numeric: tabular-nums; }
+.nx-v3-open {
+  justify-self: end;
+  padding: 6px 11px;
+  border: 1px solid rgba(143, 163, 255, .5);
+  border-radius: 3px;
+  background: rgba(79, 109, 255, .14);
+  color: #dce5ff;
+  font: 400 11px/1.2 var(--f2);
+  letter-spacing: .1em;
+  cursor: pointer;
+}
+.nx-v3-open:is(:hover, :focus-visible) { background: rgba(79, 109, 255, .3); color: #fff; }
+.nx-v3-conv { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-bottom: 8px; color: #f3dca8; font-size: 11px; }
+.nx-v3-buy { color: #7ff0b4; }
+.nx-v3-sell { color: #ffb08a; }
+#secs td button[data-open] { padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; text-align: start; }
+#secs td button[data-open]:is(:hover, :focus-visible) { color: #fff; text-decoration: underline; }
+@media (max-width: 640px) {
+  .nx-v3-rt { grid-template-columns: 1fr; }
+  .nx-v3-open { justify-self: start; }
+}
+@media (max-width: 640px) {
+  :is([data-nx-v3-feed], [data-nx-v3-feed-token]) :is(th, td):nth-child(6) { display: none; }
+}

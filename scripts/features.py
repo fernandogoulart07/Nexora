@@ -45,9 +45,12 @@ FEATURES = {
     'intro_beta': True,       # 16/12/2026: tela inicial com a logo NEXORA e BETA 1.0 grande; o clique entra no site
     'wallet_icon': True,      # conexão opcional RainbowKit; sem controle de acesso
     'wallets_retrospectiva': True,  # recorte histórico Robinhood/Base e Top Tokens sem sinais pendentes de validação
+    # 18/12/2026: carteiras da Robinhood pontuadas (30 dias on-chain, Score V3) + radar de tokens de baixo valor de mercado
+    # + atividade ao vivo das carteiras vigiadas. Desligada, volta a retrospectiva.
+    'carteiras_v3': True,
 }
 
-NEEDS = {'sintonizador': 'radio_fm', 'perguntas_radio': 'radio_fm', 'danca_pagina': 'radio_fm', 'cabalas_mandy': 'cabalas', 'fomo_mandy': 'fomo'}
+NEEDS = {'sintonizador': 'radio_fm', 'perguntas_radio': 'radio_fm', 'danca_pagina': 'radio_fm', 'cabalas_mandy': 'cabalas', 'fomo_mandy': 'fomo', 'carteiras_v3': 'wallets_retrospectiva'}
 # 'bolhas_vidro' troca a mesma parte que a 'bolhas_novas': só funciona com a 'bolhas_novas' desligada (o build avisa).
 
 _OFF = {x.strip() for x in os.environ.get('NEXORA_OFF', '').split(',') if x.strip()}

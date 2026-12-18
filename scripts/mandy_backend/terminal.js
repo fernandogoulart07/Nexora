@@ -75,6 +75,7 @@ function nxMandyLookup(question, show) {
     const present = (saved) => {
       const profile = query.kind === "wallet" && typeof nxResearchWalletSummary === "function"
         ? nxResearchWalletSummary(query.known)
+        : query.known.v3 && typeof nxV3TokenSummary === "function" ? nxV3TokenSummary(query.known)
         : nxLookupText("Encontrei este perfil na amostra histórica do Nexora.",
           "I found this profile in Nexora's historical sample.");
       const receipt = saved ? nxLookupText(" Guardei a busca para avaliação.", " I saved the search for review.")

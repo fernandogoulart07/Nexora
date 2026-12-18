@@ -77,7 +77,9 @@ function nxrtSphere() {
   return b && b.getClientRects().length ? [b] : [];
 }
 function nxrtScoreCol() {
-  const sec = nxrtQ("#secs > .sec")[0]; if (!sec) return [];
+  // a 1ª seção com a coluna da nota (no mapa V3 o radar e a atividade ao vivo vêm antes da tabela de carteiras)
+  const secs = nxrtQ("#secs > .sec"), sec = secs.find(s => [...s.querySelectorAll("thead th")].some(e => /score|nota/i.test(e.textContent))) || secs[0];
+  if (!sec) return [];
   // coluna da nota pelo título (a tabela da retrospectiva tem outra ordem de colunas); sem título, a 3ª
   const ths = [...sec.querySelectorAll("thead th")];
   let c = ths.findIndex(e => /score|nota/i.test(e.textContent)); if (c < 0) c = 2;

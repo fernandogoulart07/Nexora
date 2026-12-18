@@ -4,7 +4,7 @@
 > Este arquivo é o `CLAUDE.md` do repositório e é lido automaticamente no início de cada sessão.
 > Ele está no `.vercelignore` e não fica público no site.
 > O dono do projeto fala português: responda sempre em português.
-> Última atualização: 16/12/2026 (site de volta na Vercel, Cloudflare tirada do repositório; Fase W: conexão opcional com RainbowKit a pedido do dono; sem trava de saldo). Antes, 15/12/2026 (Roadmap finalizado para a retrospectiva: a visita abre uma carteira com compras, "Esses dados são de agora?" acende também o HISTÓRICO e os textos da retrospectiva saem em português já na 1ª montagem; no terminal da Mandy, "Onde vejo a nota?" ganhou resposta gravada e o botão depois da fala de sigilo abre uma carteira com compras; vídeo do Roadmap regravado). Antes, 14/12/2026 (o main ganhou a retrospectiva: mapa com 100 wallets históricas da Robinhood e da Base, chave `wallets_retrospectiva`, e trouxe o ROADMAP do branch de revisão; juntados: o sigilo completo da Fase V no lugar do `score_secret`, o destaque da coluna da nota do Roadmap na tabela nova e a frase das redes gravada). Antes, 13/12/2026 (ROADMAP no ar com a Mandy: visita guiada em tela cheia, 8 capítulos, perguntas prontas com voz e destaque nas telas de verdade (Fase U; substituiu o guia falado do branch `codex/mandy-roadmap`); o método da nota é segredo da NEXORA: fala fixa a qualquer pergunta sobre ele em todas as telas da Mandy e na API (Fase V, sempre ligada; substituiu a chave `pontuacao_secreta`); antes, no mesmo dia: o TOP 5 FOMO saiu a pedido do dono: no lugar, traders do FOMO sorteados no meio das bolhas e "Bolhas do FOMO" no terminal da Mandy, ainda com a chave `identidade_wallets` desligada; o V3 RESEARCH / WATCHLIST saiu do menu e do site; corrigidos os nomes postos ao lado das bolhas, que ficavam em cima da própria bolha; antes, revisão da identidade + FOMO juntada no main; NEXORA CABALS: o aviso da Mandy aparece só uma vez a cada abertura do site, não mais a cada entrada na página; cartão MANDY NO FOMO refeito: a Mandy fala na bolinha, com voz, uma fala diferente a cada abertura (5 falas), botão grande com a logo do FOMO, sem os 3 tokens e sem "em breve" (Fase D8b); identidade global das carteiras + FOMO, Fase T, no main com a chave `identidade_wallets` desligada (só prévia de demonstração); NEXORA CABALS: a Mandy avisa que a página é um teste e está sendo melhorada, com PULAR e TUTORIAL COMPLETO de 11 passos com voz; corrigido o dourado da NEXORA CABALS, que a NEXORA FM apagava. Antes, no mesmo dia: NEXORA FM com 3 falas diferentes em cada botão O QUE É? / VOCÊ GOSTA? / DANÇA! de cada estação, sorteadas sem repetir; várias animações por estação encadeadas pelo sequenciador, com a biblioteca de animações do dono). Antes, 12/12/2026 (dança da página DESLIGADA e dança da Mandy dentro da NEXORA FM de volta em todos os modos; ao ser ligada, a Mandy diz "clique em mim para ser direcionado ao terminal"; NEXORA FM com PERGUNTAR; na página a Mandy dança a cada troca, dentro do quadro, e comenta só de vez em quando; voz em português tratada (ritmo, pausas, volume); publicados no main o fundo PALCO, a animação Portal do idioma, a faixa com o X e a Pons + ROADMAP, que tinham ficado no branch `mandy-video`, e as logos do Altcoinist e do BasedBot; duas contas da Cloudflare publicando)
+> Última atualização: 18/12/2026 (Fase Y no branch `claude/adoring-meitner-6tqz44`, ainda não publicada: 139 carteiras da Robinhood pontuadas em 30 dias de operações on-chain, radar de tokens de baixo valor com ABRIR GALÁXIA e atividade ao vivo das carteiras vigiadas; chave `carteiras_v3`). Antes, 16/12/2026 (site de volta na Vercel, Cloudflare tirada do repositório; Fase W: conexão opcional com RainbowKit a pedido do dono; sem trava de saldo). Antes, 15/12/2026 (Roadmap finalizado para a retrospectiva: a visita abre uma carteira com compras, "Esses dados são de agora?" acende também o HISTÓRICO e os textos da retrospectiva saem em português já na 1ª montagem; no terminal da Mandy, "Onde vejo a nota?" ganhou resposta gravada e o botão depois da fala de sigilo abre uma carteira com compras; vídeo do Roadmap regravado). Antes, 14/12/2026 (o main ganhou a retrospectiva: mapa com 100 wallets históricas da Robinhood e da Base, chave `wallets_retrospectiva`, e trouxe o ROADMAP do branch de revisão; juntados: o sigilo completo da Fase V no lugar do `score_secret`, o destaque da coluna da nota do Roadmap na tabela nova e a frase das redes gravada). Antes, 13/12/2026 (ROADMAP no ar com a Mandy: visita guiada em tela cheia, 8 capítulos, perguntas prontas com voz e destaque nas telas de verdade (Fase U; substituiu o guia falado do branch `codex/mandy-roadmap`); o método da nota é segredo da NEXORA: fala fixa a qualquer pergunta sobre ele em todas as telas da Mandy e na API (Fase V, sempre ligada; substituiu a chave `pontuacao_secreta`); antes, no mesmo dia: o TOP 5 FOMO saiu a pedido do dono: no lugar, traders do FOMO sorteados no meio das bolhas e "Bolhas do FOMO" no terminal da Mandy, ainda com a chave `identidade_wallets` desligada; o V3 RESEARCH / WATCHLIST saiu do menu e do site; corrigidos os nomes postos ao lado das bolhas, que ficavam em cima da própria bolha; antes, revisão da identidade + FOMO juntada no main; NEXORA CABALS: o aviso da Mandy aparece só uma vez a cada abertura do site, não mais a cada entrada na página; cartão MANDY NO FOMO refeito: a Mandy fala na bolinha, com voz, uma fala diferente a cada abertura (5 falas), botão grande com a logo do FOMO, sem os 3 tokens e sem "em breve" (Fase D8b); identidade global das carteiras + FOMO, Fase T, no main com a chave `identidade_wallets` desligada (só prévia de demonstração); NEXORA CABALS: a Mandy avisa que a página é um teste e está sendo melhorada, com PULAR e TUTORIAL COMPLETO de 11 passos com voz; corrigido o dourado da NEXORA CABALS, que a NEXORA FM apagava. Antes, no mesmo dia: NEXORA FM com 3 falas diferentes em cada botão O QUE É? / VOCÊ GOSTA? / DANÇA! de cada estação, sorteadas sem repetir; várias animações por estação encadeadas pelo sequenciador, com a biblioteca de animações do dono). Antes, 12/12/2026 (dança da página DESLIGADA e dança da Mandy dentro da NEXORA FM de volta em todos os modos; ao ser ligada, a Mandy diz "clique em mim para ser direcionado ao terminal"; NEXORA FM com PERGUNTAR; na página a Mandy dança a cada troca, dentro do quadro, e comenta só de vez em quando; voz em português tratada (ritmo, pausas, volume); publicados no main o fundo PALCO, a animação Portal do idioma, a faixa com o X e a Pons + ROADMAP, que tinham ficado no branch `mandy-video`, e as logos do Altcoinist e do BasedBot; duas contas da Cloudflare publicando)
 >
 > **DECISÃO DO DONO (01/12/2026): BNB Chain está FORA do projeto.** Não usar BNB/BSC em nada: sem wallets, tokens, cabalas, RPCs ou análises da BNB.
 > **Foco (decisão do dono em 08/12/2026): a NEXORA é multirrede: Robinhood Chain em primeiro, depois Base e Elysium.** A Elysium não é a única rede: o filme de 58 s e o snapshot atual são só o caso da Elysium. Ethereum depois; Solana fica para depois.
@@ -52,7 +52,7 @@
   restaurar os arquivos do checkpoint num commit novo no `main` (nunca force-push).
 - **Chaves** em `scripts/features.py` (`True`/`False`): `bolhas_novas` (D7), `cabalas` (F), `mapa_terminal` (D6), `trade` e
   `fomo` (D8), `radio_fm`, `sintonizador`, `perguntas_radio` e `danca_pagina` (D9), `clique_terminal` (D4), `cabalas_mandy` (F2), `fomo_mandy` (D8b), `fundo_palco` (O), `idioma_portal` (P),
-  `faixa_token` (S), `roadmap_mandy` (U, visita guiada do ROADMAP), `wallets_retrospectiva` (mapa com as 100 wallets históricas da Robinhood e da Base; ligada), `bolhas_vidro` (R, desligada; só funciona com a `bolhas_novas` desligada) e `identidade_wallets` (T, desligada). Desligar = trocar para `False`, rodar o build e publicar. Desligada, a parte
+  `faixa_token` (S), `roadmap_mandy` (U, visita guiada do ROADMAP), `wallets_retrospectiva` (mapa com as 100 wallets históricas da Robinhood e da Base; ligada), `carteiras_v3` (Fase Y: carteiras pontuadas da Robinhood, radar de tokens e atividade ao vivo; precisa da `wallets_retrospectiva`), `bolhas_vidro` (R, desligada; só funciona com a `bolhas_novas` desligada) e `identidade_wallets` (T, desligada). Desligar = trocar para `False`, rodar o build e publicar. Desligada, a parte
   some e o site volta ao que era antes dela (menu com LOCKED, botões das respostas levando para a página…); as outras seguem
   funcionando. `sintonizador`, `perguntas_radio` e `danca_pagina` precisam da `radio_fm`; sem o `trade`, o FOMO e a Mandy não mostram TRADE. Teste sem mexer no
   arquivo: `NEXORA_OFF=trade,fomo python3 scripts/build_site.py …`.
@@ -960,6 +960,92 @@ dono: **GitHub Actions grátis**.
 - **Achado (17/12):** na Robinhood, 57 das 60 wallets de troca do lote só assinam a transação; o token vai para um contrato
   (32 delas para 0x51c7… via 0x520ed467…), padrão de executores de bot. Continuam em observação até decisão do dono.
 
+### Fase Y: carteiras pontuadas da Robinhood, radar de tokens e atividade ao vivo (18/12/2026; branch `claude/adoring-meitner-6tqz44`, ainda não publicada)
+Pedido do dono (com o relatório `NEXORA-CUBS-Relatorio-Final-2026-12-18_2.pdf`): "deixar o site mais vivo, com mais wallets, todas
+com pontuações, API em tempo real atualizando os dados; mais tokens, os de principal relevância com opção de abrir a galáxia;
+mais tokens da carteira, mais carteiras com ligações; manter as boas, tirar as ruins; foco em token de baixo market cap que pode
+subir (volume bom no suporte, graduando ou recém-lançado); ficar de olho nessas wallets e ver o que elas estão fazendo".
+- **Chave `carteiras_v3`** (precisa da `wallets_retrospectiva`). Ligada, o mapa troca a retrospectiva pelas carteiras pontuadas;
+  desligada, volta a retrospectiva (Robinhood + Base) como estava. Mesmo desenho, mesmo renderizador, mesmas interações (AGENTS.md).
+- **Relatório do dono:** `data/research/cubs-2026-12-18.json` (81 carteiras, 8 na lista de observação, 3 grupos: FUND-BAD6 = mesmo
+  financiador, SYNC-RUNEBOW-ZIX e SYNC-GRNT-RIPA = entradas sincronizadas; 18 tokens com pool e DEX).
+- **Universo** (`scripts/radar/universe.py` → `data/nexora_universe.json`, 1.122 endereços, 96 contratos): carteiras do relatório,
+  do lote do radar e da retrospectiva (só Robinhood), os primeiros compradores (3 h depois do lançamento) de cada token do
+  relatório e as carteiras dos trades públicos do GeckoTerminal em pools novos/em alta com FDV ≤ US$ 1 milhão.
+- **Histórico de 30 dias** (`scripts/radar/wallet_history.py` → `data/nexora_wallet_scores.json`, 20 MB): todas as transferências
+  ERC-20 das carteiras pelo RPC oficial da Robinhood (consulta sem endereço de contrato aceita 30 mil blocos e listas de 300
+  carteiras), recibo de cada transação, valor pelas pernas do swap (Uniswap V2/V3/V4, PancakeSwap V3; até 3 saltos até ETH ou
+  USDG; ETH/US$ por hora do GeckoTerminal). Compra/venda = o token está nas pernas do swap **e** a carteira assinou a transação; o
+  resto é transferência. Custo médio, posições completas e fechadas, gás descontado, Score V3 experimental (METHODOLOGY_V3.md
+  seção 1). Fora: contratos, robôs (> 3.000 transações ou > 100 swaps num token), grupos com o mesmo financiador, prejuízo com
+  acerto baixo e perdas pesadas. **Nada é APROVADO:** a independência não dá para provar com dados públicos.
+  - Resultado de 18/12 (22:27 UTC): WATCHLIST 594, REPROVADAS 286, SEM DADOS 242. Motivos: entradas sincronizadas 351, prejuízo
+    com acerto baixo 99, contrato 96, perdas pesadas 49, robô 35, mesmo financiador 8. Levou 850 s com o cache cheio.
+  - Cache em `$NEXORA_CACHE` (os recibos passam de 1,8 GB). O registro de pools V4 tem mais de 1,2 milhão de pools (spam):
+    `Initialize` em janelas de 1 milhão de blocos; só os pools usados entram nos tokens (antes ele ia consultar ~1 milhão de tokens).
+  - A Robinhood responde "logs matched by query exceeds limit of 10000": `rpc.py` divide a janela na hora.
+  - Nós do RPC com cabeças diferentes: pedir até a cabeça às vezes dá "beyond current head" (o `universe.py` limita o fim).
+  - **Base fica de fora por enquanto:** os RPCs públicos da Base exigem endereço de contrato ou aceitam só ~50 blocos; sem chave
+    de provedor (Moralis/Alchemy) não dá para montar o histórico das carteiras da Base.
+- **Quem entra no mapa** (`wallets_v3.kept_wallets`, o mesmo corte da vigia): WATCHLIST, NEXORA Score ≥ 55 (`NEXORA_V3_MIN_SCORE`),
+  3+ posições fechadas, resultado realizado positivo, **sem entradas sincronizadas e sem financiador comum** (regra das cabalas:
+  nunca na lista principal). 18/12: **139 carteiras** (nota de 55,0 a 86,9). Da lista de observação do dono: 0x75a86b3d (61,1)
+  entrou; 0x1ba0877d (69,5), 0x27238a83 (65,9) e 0xed16b6fa (61,9) têm boa nota mas entradas sincronizadas e ficaram fora;
+  0x987a2098 é do grupo FUND-BAD6 (reprovada); 0xdd86c4e3 ficou sem dados.
+- **Radar de tokens** (`scripts/radar/token_radar.py` → `data/nexora_token_radar.json`, ~9 min): candidatos = compras recentes
+  das carteiras mantidas, saldos ≥ US$ 20, tokens do relatório e pools novos/em alta do GeckoTerminal; DexScreener para valor,
+  liquidez, volume e idade; velas de hora para o suporte. Momentos: RECÉM-LANÇADO (< 48 h), NO LAUNCHPAD (`CURVE`: só pools de
+  launchpad), GRADUOU (pool de launchpad + pool comum mais novo, com liquidez mínima, < 72 h), VOLUME FORTE e NO SUPORTE (15–45%
+  abaixo do topo robusto de 72 h, estabilizado, com compras na última hora). Status QUARENTENA ou REPROVADO (bloqueio de
+  honeypot, liquidez, liquidez/valor, queda) com os motivos; sempre "verificações de honeypot pendentes" e "independência não
+  verificada". A ordem do radar não é publicada como nota.
+  - **A DexScreener chama quase todo par da Robinhood de "uniswap"** (420 de 422): launchpad e graduação vêm dos pools da
+    GeckoTerminal (`/tokens/{ca}/pools`, `pons-v3`, `long-xyz`, `pons-v2`…), para os 70 primeiros do radar.
+  - 18/12: 424 tokens (362 em quarentena, 62 reprovados); recém-lançados 229, volume forte 151, no launchpad 60, no suporte 6,
+    graduou 0. Topo: BAWK (FDV US$ 22,6 mil, 17 carteiras), VELOUR, HRGL, MEMVO, GRNT, OVRD, CUBS, TESSEL, ACRD, NEMOCHONK.
+- **Site** (`scripts/wallets_v3.py` + `.js` + `.css`, ligados pelo `research_snapshot.apply`): rótulo da bolha "#posição · nota",
+  tamanho pela nota. Tokens = radar (os que alguma carteira mantida negociou, e os 150 primeiros) + os **16 principais de cada
+  carteira** (seguro agora, recente, tamanho); 18/12: 753 tokens e 2.289 ligações. Ligação dourada = segura ≥ US$ 20, tracejada
+  = negociou; até 30 tokens por carteira na galáxia (12 → MOSTRAR MAIS → 30).
+  - Visão geral: RADAR (10 tokens com momento, FDV, liquidez, volume, carteiras, idade e **ABRIR GALÁXIA ›**), AO VIVO
+    (atividade das carteiras vigiadas) e a tabela de carteiras (fechadas, no lucro, realizado, última operação, NEXORA SCORE).
+  - Ficha da carteira: nota e posição, tokens, posições fechadas, acerto, 2× ou mais, resultado realizado, segurando agora,
+    operações 24 h/7 d; tabela com **todas** as operações de 30 dias (arquivo à parte `assets/wallets-v3.<hash>.json`, ~900 KB,
+    baixado ao abrir a ficha) e o que ela fez ao vivo.
+  - Ficha do token: radar #, status, momento, carteiras ligadas e segurando, idade, compras/vendas 1 h, queda desde o topo,
+    avisos, cotação do DexScreener (ao vivo para os 120 primeiros, senão o recorte datado) e as carteiras vigiadas nele.
+  - **Pools V4 têm id de 64 caracteres** (não endereço): o `wallets_v3.py` aceita os dois (antes 728 de 753 tokens ficavam sem pool
+    e sem cotação ao vivo). Alguns launchpads criam contratos terminados em `…1e18`: o sufixo de símbolos repetidos usa o começo
+    do endereço quando o fim repete.
+  - Peso da página: `index.html` de 794 KB para ~1,56 MB (240 → 390 KB comprimido). A lista `evidence` das carteiras vai enxuta
+    (sem links; os links estão no arquivo de posições).
+  - A Mandy usa os números novos (melhor carteira, comparar, quantas carteiras, "me fala do $TOKEN" com radar/FDV/liquidez/
+    volume/situação, melhores tokens = os 5 do topo do radar, sempre "não é sinal de compra", onde vejo a nota); o método
+    continua secreto (Fase V). Falas novas sem gravação usam a frase curta gravada.
+  - Português: o pacote chega depois da 1ª montagem; com a chave ligada, o painel e as seções são redesenhados quando o idioma muda.
+  - Testado (18/12): computador 1440×900 e iPhone 13, inglês e português; galáxias de token e carteira; terminal da Mandy (6
+    perguntas nos dois idiomas); Roadmap "onde vejo a nota" (acende a coluna NEXORA SCORE); build com `NEXORA_OFF=carteiras_v3`
+    (volta a retrospectiva); `node --test` (41 + 14 + 11): sem erros de página.
+- **Ao vivo** (`scripts/radar/watch.py` + `.github/workflows/radar-wallets.yml` + `api/activity.js`): a cada execução (agenda de
+  5 em 5 min, só no `main`; nos outros branches, no push) lê a blockchain 4 vezes, de 60 em 60 s, desde o último bloco lido:
+  trocas assinadas pelas carteiras de `data/nexora_watchlist.json` (gerado por `scripts/radar/export_watchlist.py`, mesmo corte
+  do site), com valor em US$, COMPRA · NOVA quando a carteira nunca tinha tocado o token, e "convergência" (2+ carteiras
+  comprando o mesmo token em 6 h, sempre em quarentena). Grava `radar/activity.json` no branch de estado (`nexora-radar-state` /
+  `-preview`); `/api/activity` lê e limpa (cache 20–30 s); o site consulta a cada 30 s.
+  - **Pool V4 desconhecido:** as moedas vêm do evento `Initialize` do próprio pool (`getLogs` com o PoolManager e o id, janelas de
+    10 milhões de blocos, ~0,2 s), guardadas no estado (`v4`). **Nunca adivinhar a moeda:** a suposição "a outra moeda é ETH"
+    transformou 50 unidades de um token intermediário em 50 ETH (uma venda de US$ 60 saiu como US$ 76 mil).
+  - Teste de 18/12 (10 min de rede): 36 operações, todas com preço; 7 carteiras vigiadas compraram $OMEGA em minutos, e várias
+    venderam logo depois (operam lançamentos muito rápido).
+- **Atualizar as notas:** `NEXORA_CACHE=PASTA python3 scripts/radar/universe.py` (opcional, para achar carteiras novas) →
+  `NEXORA_CACHE=PASTA python3 scripts/radar/wallet_history.py 30` (~40 min na 1ª vez) → `python3 scripts/radar/token_radar.py` →
+  `python3 scripts/radar/export_watchlist.py` → build → commit. **Ainda é manual** (as notas e o radar são de 18/12; só a
+  atividade ao vivo se atualiza sozinha).
+- [ ] Base no mapa pontuado: precisa de chave de provedor (Moralis ou Alchemy).
+- [ ] Atualização automática das notas (o histórico de 30 dias leva ~15 min com cache; sem cache, ~40 min e 2 GB).
+- [ ] A frase gravada da Mandy sobre as redes ("o mapa principal mostra carteiras históricas da Robinhood Chain e da Base") ficou
+  velha com a chave ligada: regravar quando o dono aprovar o texto novo.
+
 ### Fase J: página de músicas estilo Def Jam (FUTURO, pedido do dono)
 - [ ] Uma página/tela de **configurações de música** inspirada no menu de músicas do Def Jam (PS2): lista de faixas/estações, a faixa tocando agora em destaque, botões para pular, escolher e ligar/desligar faixas da rotação.
 - [ ] Mostrar "tocando agora" com nome da faixa ao trocar de música (como no jogo).
@@ -1201,6 +1287,9 @@ api/tts.js                                → voz neural da Mandy (função da V
 vercel.json                               → cabeçalhos de cache (assets imutáveis por 1 ano)
 .vercelignore                             → o que não é publicado na Vercel
 scripts/wallet_icon.py                    → ícone pequeno e conexão opcional com RainbowKit (Fase W)
+scripts/wallets_v3.py, .js, .css          → mapa com as carteiras pontuadas, radar de tokens e atividade ao vivo (Fase Y)
+scripts/radar/universe.py, wallet_history.py, token_radar.py, export_watchlist.py, watch.py → coleta, notas, radar e vigia (Fase Y)
+api/activity.js                           → atividade ao vivo das carteiras vigiadas, lida do branch de estado (Fase Y)
 data/                                     → listas geradas pela análise (não públicas; vazia no momento)
 scripts/pipeline/                         → análise on-chain usada para achar as wallets
 scripts/build_site.py                     → injeta data/nexora_wallets.json no index.html (rótulo da rede: NEXORA_CHAIN_LABEL; relógio = hora do snapshot, `generated_at` do holdings, ou NEXORA_NOW)

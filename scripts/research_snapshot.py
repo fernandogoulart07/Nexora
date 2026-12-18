@@ -269,7 +269,8 @@ def apply_wallet_terminal(html):
     return html
 
 
-def apply(html, snapshot):
+def apply(html, snapshot, v3=None):
+    """v3: carteiras_v3 meta (scored Robinhood wallets + token radar); None keeps the historical preview."""
     def once(old, new):
         nonlocal html
         if html.count(old) != 1:
@@ -282,8 +283,13 @@ def apply(html, snapshot):
         right = html.index(end, left + len(start))
         html = html[:left] + replacement + html[right:]
 
-    js = SCRIPT.read_text(encoding='utf-8').replace('__OBSERVED_AT__', json.dumps(snapshot['observed_at']))
+    observed = v3['scoresAt'] if v3 else snapshot['observed_at']
+    js = SCRIPT.read_text(encoding='utf-8').replace('__OBSERVED_AT__', json.dumps(observed)).replace('__V3__', json.dumps(v3))
     css = SCRIPT.with_suffix('.css').read_text(encoding='utf-8')
+    if v3:
+        v3_file = SCRIPT.with_name('wallets_v3.js')
+        js += '\n' + v3_file.read_text(encoding='utf-8')
+        css += v3_file.with_suffix('.css').read_text(encoding='utf-8')
     html = html.replace('</style>', css + '</style>', 1)
     replace_between('function q(){', 'const it=', js + 'function q(){return nxResearchSidebar()}')
     replace_between('let rt;function G(){', 'function W(){', 'function G(){nxResearchSections()}')
@@ -296,20 +302,25 @@ def apply(html, snapshot):
          't.full&&(A.push({href:')
     once('e.e.forEach((t,s)=>t.tw="nxr"===e.id?ie[t.w]:a?n[s]/a*100:100/e.e.length)',
          'e.e.forEach(t=>t.tw=0)')
-    once('ee.length>12?12+.6*(e.d.s-60):34+1.9*(e.d.s-74)', '14+Math.min(8,2*(e.d.evidence?.length||0))+.18*e.d.s')
+    if v3:   # token view: each wallet shows its NEXORA Score instead of an empty weight
+        once('lab:"WEIGHT "+e.tw.toFixed(1)+"%"', 'lab:"SCORE "+ae[e.w].s.toFixed(1)')
+    once('ee.length>12?12+.6*(e.d.s-60):34+1.9*(e.d.s-74)',
+         '10+.5*(e.d.s-40)' if v3 else '14+Math.min(8,2*(e.d.evidence?.length||0))+.18*e.d.s')
     once('te.length>12?10+.45*(e.d.s-60):30+1.6*(e.d.s-65)', '15+Math.min(9,Math.sqrt(e.d.e.length)*1.8)+.18*e.d.s')
-    once('SMART WALLETS RANKED BY NEXORA SCORE', 'WALLETS UNDER OBSERVATION')
-    once('TOKENS RANKED BY WEIGHTED SMART-WALLET CONVICTION', 'HISTORICAL TOKEN MAP')
-    once('<div class="live"><i></i>LIVE</div><nav class="crumb"', '<div class="live">HISTORICAL</div><nav class="crumb"')
+    once('SMART WALLETS RANKED BY NEXORA SCORE', 'WALLETS RANKED BY NEXORA SCORE' if v3 else 'WALLETS UNDER OBSERVATION')
+    once('TOKENS RANKED BY WEIGHTED SMART-WALLET CONVICTION', 'LOW-CAP TOKEN RADAR' if v3 else 'HISTORICAL TOKEN MAP')
+    once('<div class="live"><i></i>LIVE</div><nav class="crumb"',
+         f'<div class="live">{"ON-CHAIN · 30D" if v3 else "HISTORICAL"}</div><nav class="crumb"')
     once('<section class="sec ${n}">', '<section class="sec in ${n}">')
-    once('aria-label="Live data"', 'aria-label="Historical data"')
-    once('NETWORK status · live:', 'NETWORK status · historical:')
+    once('aria-label="Live data"', 'aria-label="On-chain data"' if v3 else 'aria-label="Historical data"')
+    once('NETWORK status · live:', 'NETWORK status · on-chain:' if v3 else 'NETWORK status · historical:')
     replace_between('const a=je[e];let s="";if("w"===a.k){', 'n.innerHTML=s+',
                     'const s=nxResearchTooltip(je[e]);')
     once('n.innerHTML=s+"<em>CLICK TO OPEN · SNAPSHOT DATA</em>"', 'n.innerHTML=s')
     once('b.textContent="#"+(j+1)+" · "+d.s.toFixed(1)', 'b.textContent=nxResearchMapLabel(d)')
     once('.textContent="#"+(nxk+1)+" · "+t.s.toFixed(1)', '.textContent=nxResearchMapLabel(t)')
     once('["size","SIZE = WEIGHTED SCORE"],["hold","GOLD LINE = HOLDING ≥ $20"],["trd","DASHED = TRADED"]',
+         '["elite",nxResearchNetworkLegend()],["hold","GOLD LINE = HOLDING ≥ $20"],["trd","DASHED = TRADED"]' if v3 else
          '["elite",nxResearchNetworkLegend()],["trd",nxResearchText("DASHED = VERIFIED BUY","TRACEJADO = COMPRA VERIFICADA")]')
     once('["elite","BLUE = ELITE (≥90) · SILVER = TOP 50"]', '["elite",nxResearchNetworkLegend()]')
     once('<radialGradient id="gWs"',
@@ -320,11 +331,13 @@ def apply(html, snapshot):
     once('fill:t.s>=90?"url(#gW)":"url(#gWs)"', 'fill:t.net==="base"?"url(#gW)":"url(#gWr)"')
     html = html.replace("fe=e=>30+1.4*(e.s-74),me=e=>21+1.02*(e.s-65)", "fe=e=>Math.max(12,30+1.4*(e.s-74)),me=e=>Math.max(12,21+1.02*(e.s-65))")
     html = html.replace("2*Math.PI*n/t.qual-6+\" 6\"", "Math.max(1,2*Math.PI*n/Math.max(1,t.qual)-6)+\" 6\"")
-    html = html.replace("SIZE = NEXORA SCORE", "SIZE = VERIFIED BUYS")
-    html = html.replace("SIZE = INTELLIGENCE SCORE", "SIZE = HISTORICAL BUYERS")
-    html = html.replace("RING SEGMENTS = QUALIFIED WALLETS", "RING = HISTORICAL TOKEN")
+    if not v3:
+        html = html.replace("SIZE = NEXORA SCORE", "SIZE = VERIFIED BUYS")
+    html = html.replace("SIZE = INTELLIGENCE SCORE", "SIZE = LINKED WALLETS" if v3 else "SIZE = HISTORICAL BUYERS")
+    html = html.replace("RING SEGMENTS = QUALIFIED WALLETS", "RING = TOKEN UNDER OBSERVATION" if v3 else "RING = HISTORICAL TOKEN")
     html = html.replace("GLOW = CONFIDENCE", "GOLD RING = TOKEN")
-    html = html.replace("TAMANHO = NEXORA SCORE", "TAMANHO = COMPRAS VERIFICADAS")
-    html = html.replace("TAMANHO = SCORE DE INTELIGÊNCIA", "TAMANHO = COMPRADORES HISTÓRICOS")
+    if not v3:
+        html = html.replace("TAMANHO = NEXORA SCORE", "TAMANHO = COMPRAS VERIFICADAS")
+    html = html.replace("TAMANHO = SCORE DE INTELIGÊNCIA", "TAMANHO = CARTEIRAS LIGADAS" if v3 else "TAMANHO = COMPRADORES HISTÓRICOS")
     html = html.replace("BRILHO = CONFIANÇA", "ARO DOURADO = TOKEN")
     return apply_wallet_terminal(html)
