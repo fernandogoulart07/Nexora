@@ -460,6 +460,13 @@ A 1ª versão (`scripts/score_secret.py`, chave `pontuacao_secreta`) foi trocada
     fala, `rev` ao fechar). Nada de efeito sintetizado nos próximos vídeos. Trocas e abaixamento da música iguais ao site
     (`nxRSet`; voz: 0,55 → 0,2). Passo a passo no `ROTEIRO.md`. Quando chegarem as animações em que ela fala, entram na
     vinheta e no encerramento.
+  - **Videoclipe 1:1 em inglês (18/12/2026, pedido do dono: "vídeo estilo After Effects com a Mandy" → "videoclipe em 1:1 em
+    inglês"):** `out/nexora-cinco/w95-clipe-fm/NEXORA-FM-Clip-1x1-EN.mp4` (1080×1080, 60 qps, 41 s, −14 LUFS). 8 estações na
+    batida (NEXORA FM, LO-FI, SYNTHWAVE, DEEP HOUSE, TECHNO, RETRO 8-BIT, AKU AKU, METAL e NEXORA FM com cartão final), trocas pelo
+    sintonizador do site (chiado + glitch), nome gigante da estação atrás da Mandy, espectro circular, HUD da rádio, legendas e
+    cartão final com @nexora_Pons. Mandy = loops do site (`assets/fm`) com quadros do meio por fluxo óptico (`mandy.py`, OpenCV;
+    sem fusão). Som só do site (estações, chiado, swell e rev) + voz da Brittney (tomadas do v1 + "Retro eight-bit!" nova), com
+    de-esser (a música do site é abafada acima de 5,2 kHz e os "s" da voz ficavam estridentes). Passo a passo no `README.md` da pasta.
   - **Músicas famosas:** o dono perguntou se "Axel F" e "Popcorn" são livres. Não são (Harold Faltermeyer, 1984;
     Gershon Kingsley, 1969, protegida até ~2090). Não copiar; se ele quiser, fazer uma estação **original** no clima do
     synth-pop dos anos 80.

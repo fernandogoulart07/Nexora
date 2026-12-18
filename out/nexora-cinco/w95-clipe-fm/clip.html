@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<!-- NEXORA FM · videoclipe 1:1 (inglês). Cada quadro é desenhado por R(f) num canvas 1080×1080 (gravado pelo rec.js).
+     Camadas: fundo da estação (cores e motivos da NEXORA FM do site) → anel e espectro circular → nome da estação gigante
+     atrás da Mandy → Mandy (mandy.py) → contorno do nome por cima → partículas → HUD da rádio → chiado e glitch da sintonia
+     → vinheta e grão. Liga como um monitor de tubo no começo e desliga no fim (os sons swell e rev do site). -->
+<html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:BC;font-weight:300;src:url(../../../assets/bc300.5740e7a6.woff2)}
+@font-face{font-family:BC;font-weight:400;src:url(../../../assets/bc400.83584c73.woff2)}
+@font-face{font-family:PM;font-weight:300;src:url(../../../assets/pm300.dc19e575.woff2)}
+@font-face{font-family:PM;font-weight:400;src:url(../../../assets/pm400.bff159cb.woff2)}
+html,body{margin:0;background:#000;overflow:hidden}
+canvas{display:block}
+#pre{position:absolute;left:-9999px;font-family:BC,PM}
+</style></head><body>
+<canvas id="c" width="1080" height="1080"></canvas>
+<div id="pre"><span style="font-family:BC;font-weight:300">a</span><span style="font-family:BC;font-weight:400">a</span><span style="font-family:PM;font-weight:300">a</span><span style="font-family:PM;font-weight:400">a</span></div>
+<script>
+const S = 1080, cv = document.getElementById('c'), X = cv.getContext('2d');
+let TL, VZ, DIR, MI, SEGS;
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const seg = (t, a, b) => clamp((t - a) / (b - a));
+const eout = x => 1 - Math.pow(1 - x, 3), ein = x => x * x * x, eio = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+const eback = x => { const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); };
+const hash = n => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+const rgb = h => { const n = parseInt(h.slice(1), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; };
+const rgba = (h, a) => { const [r, g, b] = Array.isArray(h) ? h : rgb(h); return `rgba(${r | 0},${g | 0},${b | 0},${a})`; };
+const mix = (h1, h2, k) => { const a = rgb(h1), b = rgb(h2); return '#' + a.map((v, i) => Math.round(v + (b[i] - v) * k).toString(16).padStart(2, '0')).join(''); };
+const hold = (arr, f, d) => { let m = 0; for (let k = 0; k < 8 && f - k >= 0; k++) m = Math.max(m, (arr[f - k] || 0) * Math.pow(d, k)); return m; };
+
+// ruído (chiado de TV) e grão: 4 telas pré-geradas com acaso fixo
+let seed = 1234567; const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+const NZ = [], GR = [];
+function mkNoise() {
+  for (let k = 0; k < 4; k++) {
+    const c = document.createElement('canvas'); c.width = c.height = 360; const g = c.getContext('2d'), im = g.createImageData(360, 360);
+    for (let i = 0; i < im.data.length; i += 4) { const v = rnd() * 255; im.data[i] = im.data[i + 1] = im.data[i + 2] = v; im.data[i + 3] = 255; }
+    g.putImageData(im, 0, 0); NZ.push(c);
+    const d = document.createElement('canvas'); d.width = d.height = 540; const h = d.getContext('2d'), jm = h.createImageData(540, 540);
+    for (let i = 0; i < jm.data.length; i += 4) { const v = 128 + (rnd() - .5) * 120; jm.data[i] = jm.data[i + 1] = jm.data[i + 2] = v; jm.data[i + 3] = 255; }
+    h.putImageData(jm, 0, 0); GR.push(d);
+  }
+}
+// camadas auxiliares para a Mandy com as cores separadas (aberração cromática nas trocas)
+const MC = document.createElement('canvas'), MX = MC.getContext('2d');
+const CH = [document.createElement('canvas'), document.createElement('canvas')];
+
+window.setup = async (tl, viz, dir) => {
+  TL = tl; VZ = viz; DIR = dir; SEGS = tl.segs;
+  VZ.sp = VZ.spec.map(r => [...r].map(c => (c.charCodeAt(0) - 48) / 74));
+  mkNoise(); MI = new Image();
+  await document.fonts.ready;
+  for (const w of ['300', '400']) { await document.fonts.load(`${w} 40px BC`); await document.fonts.load(`${w} 20px PM`); }
+  return {segs: SEGS.length, frames: TL.frames};
+};
+
+// ---------------------------------------------------------------- de que estação é cada instante
+const segAt = t => { let k = 0; for (let i = 0; i < SEGS.length; i++) if (t >= SEGS[i].t0 - 1e-6) k = i; return k; };
+const visAt = t => { let k = 0; for (let i = 1; i < SEGS.length; i++) if (t >= SEGS[i].t0 - TL.sweep * .5) k = i; return k; };   // o visual troca no meio da varredura
+
+// ---------------------------------------------------------------- fundo de cada estação
+function background(T, t, lt, beat, fr, kick, sg) {
+  X.fillStyle = T.bg; X.fillRect(0, 0, S, S);
+  let g = X.createRadialGradient(540, 470, 0, 540, 470, 780);
+  g.addColorStop(0, rgba(T.g, .62 + .18 * kick)); g.addColorStop(.5, rgba(T.g, .16)); g.addColorStop(1, rgba(T.g, 0));
+  X.fillStyle = g; X.fillRect(0, 0, S, S);
+  X.save();
+  const m = T.m;
+  if (m === 'site') {                                     // NEXORA FM: nebulosa azul e estrelas
+    X.globalCompositeOperation = 'lighter';
+    for (let i = 0; i < 4; i++) {
+      const x = 540 + Math.sin(t * .23 + i * 1.9) * 360, y = 480 + Math.cos(t * .17 + i * 2.4) * 260, r = 330 + 80 * Math.sin(t * .3 + i);
+      const q = X.createRadialGradient(x, y, 0, x, y, r); q.addColorStop(0, rgba(i % 2 ? T.a : T.g, .16)); q.addColorStop(1, rgba(T.g, 0));
+      X.fillStyle = q; X.fillRect(0, 0, S, S);
+    }
+    for (let i = 0; i < 110; i++) {
+      const a = .25 + .75 * Math.abs(Math.sin(t * (.6 + hash(i) * 1.8) + i)); X.fillStyle = rgba('#dfe6ff', a * .7);
+      const s = .8 + hash(i + .3) * 1.8; X.fillRect(hash(i * 1.7) * S, hash(i * 2.9) * S, s, s);
+    }
+  } else if (m === 'rain') {                              // LO-FI: chuva na janela e luzes desfocadas
+    X.globalCompositeOperation = 'lighter';
+    for (let i = 0; i < 16; i++) {
+      const x = hash(i * 3.1) * S, y = hash(i * 5.3) * S, r = 40 + hash(i) * 110;
+      const q = X.createRadialGradient(x, y, 0, x, y, r); q.addColorStop(0, rgba(i % 3 ? T.a : T.b, .10 + .05 * Math.sin(t + i))); q.addColorStop(1, rgba(T.a, 0));
+      X.fillStyle = q; X.fillRect(x - r, y - r, 2 * r, 2 * r);
+    }
+    X.lineCap = 'round';
+    for (let i = 0; i < 170; i++) {
+      const z = .4 + hash(i * 7.7) * .6, L = 18 + 46 * z, sp = 700 + 700 * z;
+      const x = (hash(i) * 1250 - 80 + t * 90 * z) % 1250 - 80, y = (hash(i + .5) * 1300 + t * sp) % 1300 - 110;
+      X.strokeStyle = rgba(T.b, .07 + .16 * z); X.lineWidth = .8 + 1.2 * z;
+      X.beginPath(); X.moveTo(x, y); X.lineTo(x - L * .16, y - L); X.stroke();
+    }
+  } else if (m === 'sun') {                               // SYNTHWAVE: sol retrô com faixas e chão em grade neon
+    const cx = 540, cy = 520, R = 300;
+    X.save(); X.beginPath(); X.arc(cx, cy, R, 0, Math.PI * 2); X.clip();
+    const q = X.createLinearGradient(0, cy - R, 0, cy + R); q.addColorStop(0, '#ffe27a'); q.addColorStop(.5, '#ff8a5c'); q.addColorStop(1, T.a);
+    X.fillStyle = q; X.globalAlpha = .9; X.fillRect(cx - R, cy - R, 2 * R, 2 * R);
+    X.fillStyle = T.bg; X.globalAlpha = 1;
+    for (let i = 0; i < 9; i++) {
+      const u = ((i + (t * .7) % 1) / 9), y = cy + R * (-.05 + u * 1.1), h = 2 + u * 22;
+      if (y > cy - 20) X.fillRect(cx - R, y, 2 * R, h);
+    }
+    X.restore();
+    X.shadowColor = T.a; X.shadowBlur = 60; X.strokeStyle = rgba(T.a, .0); X.beginPath(); X.arc(cx, cy, R, 0, Math.PI * 2); X.stroke(); X.shadowBlur = 0;
+    const hz = 700; X.fillStyle = T.bg; X.fillRect(0, hz, S, S - hz);
+    const fl = X.createLinearGradient(0, hz, 0, S); fl.addColorStop(0, rgba(T.g, .45)); fl.addColorStop(1, rgba(T.g, .05)); X.fillStyle = fl; X.fillRect(0, hz, S, S - hz);
+    X.strokeStyle = rgba(T.a, .75); X.lineWidth = 2; X.shadowColor = T.a; X.shadowBlur = 12;
+    for (let i = -14; i <= 14; i++) { X.beginPath(); X.moveTo(540 + i * 14, hz); X.lineTo(540 + i * 150, S + 40); X.stroke(); }
+    for (let i = 0; i < 10; i++) { const u = (i + (lt * 1.6) % 1) / 10, y = hz + Math.pow(u, 2.2) * (S - hz + 60); X.globalAlpha = .25 + .75 * u; X.beginPath(); X.moveTo(0, y); X.lineTo(S, y); X.stroke(); }
+    X.globalAlpha = 1; X.shadowBlur = 0;
+    const hg = X.createLinearGradient(0, hz - 40, 0, hz + 40); hg.addColorStop(0, rgba(T.a, 0)); hg.addColorStop(.5, rgba(T.a, .55)); hg.addColorStop(1, rgba(T.a, 0));
+    X.fillStyle = hg; X.fillRect(0, hz - 40, S, 80);
+  } else if (m === 'beams') {                             // DEEP HOUSE: feixes de luz varrendo
+    X.globalCompositeOperation = 'lighter';
+    const src = [[120, -40], [960, -40], [540, -80], [-40, 300], [1120, 300]];
+    src.forEach(([x, y], i) => {
+      const ang = Math.PI / 2 + Math.sin(t * (.55 + i * .13) + i * 1.7) * .75 + (x < 540 ? -.25 : x > 540 ? .25 : 0);
+      const L = 1500, w = .09 + .03 * Math.sin(t + i), col = i % 2 ? T.b : T.a;
+      const q = X.createLinearGradient(x, y, x + Math.cos(ang) * L, y + Math.sin(ang) * L);
+      q.addColorStop(0, rgba(col, .34 + .2 * kick)); q.addColorStop(1, rgba(col, 0)); X.fillStyle = q;
+      X.beginPath(); X.moveTo(x, y); X.lineTo(x + Math.cos(ang - w) * L, y + Math.sin(ang - w) * L); X.lineTo(x + Math.cos(ang + w) * L, y + Math.sin(ang + w) * L); X.closePath(); X.fill();
+    });
+    X.globalCompositeOperation = 'source-over';
+    for (let i = 0; i < 60; i++) { X.fillStyle = rgba(T.b, .25 * hash(i)); X.fillRect(hash(i * 3.3) * S, (hash(i * 9.1) * S + t * 30) % S, 2, 2); }
+  } else if (m === 'strobe') {                            // TECHNO: estrobo na batida e lasers
+    X.strokeStyle = rgba(T.b, .14); X.lineWidth = 1;
+    for (let i = 0; i < 24; i++) { const y = i * 46 + (lt * 120) % 46; X.beginPath(); X.moveTo(0, y); X.lineTo(S, y); X.stroke(); }
+    X.globalCompositeOperation = 'lighter';
+    for (let i = 0; i < 3; i++) {
+      const y = 540 + Math.sin(lt * (2.2 + i * .9) + i * 2) * 420;
+      const q = X.createLinearGradient(0, y - 30, 0, y + 30); q.addColorStop(0, rgba(T.b, 0)); q.addColorStop(.5, rgba(T.a, .5)); q.addColorStop(1, rgba(T.b, 0));
+      X.fillStyle = q; X.fillRect(0, y - 30, S, 60);
+    }
+    const fl = Math.exp(-fr * 8) * (Math.floor(beat) % 4 === 0 ? .30 : .16);
+    X.fillStyle = rgba('#ffffff', fl * sg); X.fillRect(0, 0, S, S);
+  } else if (m === 'pixel') {                             // RETRO 8-BIT: grade de pixels piscando na batida
+    const P = 40, bi = Math.floor(beat);
+    for (let y = 0; y < S; y += P) for (let x = 0; x < S; x += P) {
+      const h = hash(x * .13 + y * 7.7 + bi * 3.1); if (h < .82) continue;
+      X.fillStyle = rgba(h > .94 ? T.b : T.a, (.12 + .32 * (h - .82) / .18) * (.6 + .4 * Math.exp(-fr * 4)));
+      X.fillRect(x + 3, y + 3, P - 6, P - 6);
+    }
+    X.fillStyle = rgba('#000000', .18); for (let y = 0; y < S; y += 4) X.fillRect(0, y, S, 2);
+  } else if (m === 'ripples') {                           // AKU AKU: ondas a partir do centro, uma por batida
+    for (let n = 0; n < 7; n++) {
+      const u = (n + fr) / 7, r = 60 + u * 760;
+      X.strokeStyle = rgba(n % 2 ? T.b : T.a, (1 - u) * .45); X.lineWidth = 2 + (1 - u) * 5;
+      X.beginPath(); X.ellipse(540, 640, r, r * .55, 0, 0, Math.PI * 2); X.stroke();
+    }
+    X.globalCompositeOperation = 'lighter';
+    for (let i = 0; i < 14; i++) {
+      const a = i / 14 * Math.PI * 2 + t * .2, x = 540 + Math.cos(a) * 470, y = 520 + Math.sin(a) * 430;
+      X.fillStyle = rgba(T.b, .18); X.save(); X.translate(x, y); X.rotate(a + t * .8); X.beginPath(); X.ellipse(0, 0, 34, 10, 0, 0, Math.PI * 2); X.fill(); X.restore();
+    }
+  } else if (m === 'hazard') {                            // METAL: faixas de perigo e clarões vermelhos
+    X.save(); X.translate(540, 540); X.rotate(-Math.PI / 4);
+    const w = 70, off = (lt * 260) % (2 * w);
+    for (let x = -1100; x < 1100; x += 2 * w) { X.fillStyle = rgba(T.a, .11 + .1 * kick); X.fillRect(x + off, -1100, w, 2200); }
+    X.restore();
+    const q = X.createRadialGradient(540, 540, 200, 540, 540, 820); q.addColorStop(0, rgba(T.g, 0)); q.addColorStop(1, rgba(T.g, .35 + .45 * kick));
+    X.fillStyle = q; X.fillRect(0, 0, S, S);
+  }
+  X.restore();
+}
+
+// ---------------------------------------------------------------- anel e espectro circular (o "Audio Spectrum" do After Effects)
+function ring(T, f, t, kick, alpha) {
+  if (alpha <= 0) return;
+  const cx = 540, cy = 430; X.save(); X.globalAlpha = alpha;
+  X.strokeStyle = rgba(T.a, .6); X.lineWidth = 3; X.shadowColor = T.a; X.shadowBlur = 24;
+  X.beginPath(); X.arc(cx, cy, 252 + kick * 22, 0, Math.PI * 2); X.stroke(); X.shadowBlur = 0;
+  X.save(); X.translate(cx, cy); X.rotate(t * .35); X.setLineDash([3, 15]); X.strokeStyle = rgba(T.b, .45); X.lineWidth = 2;
+  X.beginPath(); X.arc(0, 0, 292, 0, Math.PI * 2); X.stroke(); X.setLineDash([]);
+  for (let i = 0; i < 4; i++) { X.rotate(Math.PI / 2); X.fillStyle = rgba(T.b, .8); X.fillRect(286, -2, 14, 4); }
+  X.restore();
+  const N = 32, sp = VZ.sp; X.lineCap = 'round';
+  for (let side = -1; side <= 1; side += 2) for (let i = 0; i < N; i++) {
+    let v = 0; for (let k = 0; k < 6 && f - k >= 0; k++) v = Math.max(v, sp[f - k][i] * Math.pow(.82, k));
+    const a = -Math.PI / 2 + side * (i + .5) / N * Math.PI, r0 = 312, L = 6 + 118 * v * v;
+    X.strokeStyle = rgba(mix(T.a, T.b, i / N), .85); X.lineWidth = 6;
+    X.beginPath(); X.moveTo(cx + Math.cos(a) * r0, cy + Math.sin(a) * r0); X.lineTo(cx + Math.cos(a) * (r0 + L), cy + Math.sin(a) * (r0 + L)); X.stroke();
+  }
+  X.restore();
+}
+
+// ---------------------------------------------------------------- nome da estação gigante (atrás da Mandy) e contorno por cima
+function bigLayout(lines) {
+  const out = []; let size = 400;
+  X.font = `400 100px BC`;
+  for (const l of lines) { const w = X.measureText(l).width / 100; size = Math.min(size, 1020 / (w + .02 * l.length)); }
+  const lh = size * .84, H = lh * lines.length, y0 = 520 - H / 2 + lh * .5;
+  lines.forEach((l, i) => out.push({l, y: y0 + i * lh}));
+  return {size, rows: out};
+}
+function bigText(Sg, lt, fr, mode, alpha, scale) {
+  if (alpha <= 0) return;
+  const T = Sg.theme, L = Sg.__L || (Sg.__L = bigLayout(Sg.big)), sz = L.size;
+  X.save(); X.globalAlpha = alpha; X.translate(540, 520); X.scale(scale, scale); X.translate(-540, -520);
+  X.font = `400 ${sz}px BC`; X.textBaseline = 'middle';
+  let li = 0;
+  for (const r of L.rows) {
+    const chars = [...r.l], track = sz * .02, ws = chars.map(c => X.measureText(c).width);
+    const tw = ws.reduce((a, b) => a + b, 0) + track * (chars.length - 1);
+    // duas linhas: a curta encosta na borda (1ª à esquerda, 2ª à direita) para não sumir atrás da Mandy
+    let x = 540 - tw / 2; if (L.rows.length > 1 && tw < 900) x = r === L.rows[0] ? 34 : 1046 - tw;
+    chars.forEach((c, i) => {
+      const k = mode === 'fill' ? eout(seg(lt, (li + i) * .028, (li + i) * .028 + .34)) : 1;
+      const dy = (1 - k) * 140, a = k;
+      if (a > 0) {
+        if (mode === 'fill') {
+          const q = X.createLinearGradient(0, r.y - sz * .45, 0, r.y + sz * .45); q.addColorStop(0, T.b); q.addColorStop(1, T.a);
+          X.fillStyle = q; X.globalAlpha = alpha * a * .94;
+          X.shadowColor = rgba(T.a, .55); X.shadowBlur = 40; X.fillText(c, x, r.y + dy); X.shadowBlur = 0;
+        } else {
+          X.strokeStyle = rgba('#ffffff', .17); X.lineWidth = 2; X.globalAlpha = alpha; X.strokeText(c, x, r.y + dy);
+        }
+      }
+      x += ws[i] + track;
+    });
+    li += chars.length;
+  }
+  if (mode === 'fill') {                                  // ecos vazados em cima e embaixo (repetidor)
+    X.globalAlpha = alpha * .10; X.strokeStyle = T.b; X.lineWidth = 2;
+    const H = L.rows.length * sz * .84, drift = (lt * 26) % 40;
+    for (const dir of [-1, 1]) for (const r of L.rows) {
+      X.textAlign = 'center'; X.strokeText(r.l, 540 + dir * drift, r.y + dir * (H + 24));
+    }
+    X.textAlign = 'left';
+  }
+  X.restore();
+}
+
+// ---------------------------------------------------------------- Mandy
+async function loadMandy(f) {
+  const src = DIR + '/' + String(Math.min(f, TL.frames - 1)).padStart(5, '0') + '.webp';
+  if (MI.__s !== src) { MI.__s = src; MI.src = src; await MI.decode(); }
+}
+const MW = 893, MH = 1116, MX0 = 540 - MW / 2, MY0 = 125;
+function mandy(T, cam, glow, split, reveal) {
+  X.save(); X.translate(cam.px, cam.py); X.scale(cam.s, cam.s); X.translate(-cam.px + cam.dx, -cam.py + cam.dy);
+  if (reveal < 1) {                                        // aparece como holograma, de cima para baixo
+    const ry = MY0 + 150 + reveal * (MH - 150);
+    X.save(); X.beginPath(); X.rect(0, 0, S, ry); X.clip();
+    X.globalAlpha = .55 + .45 * reveal; X.drawImage(MI, MX0, MY0, MW, MH); X.restore();
+    const q = X.createLinearGradient(0, ry - 26, 0, ry + 4); q.addColorStop(0, rgba(T.b, 0)); q.addColorStop(1, rgba(T.b, .95));
+    X.save(); X.beginPath(); X.rect(0, ry - 26, S, 30); X.clip(); X.globalCompositeOperation = 'lighter'; X.fillStyle = q; X.fillRect(MX0 + 120, ry - 26, MW - 240, 30); X.restore();
+    X.restore(); return;
+  }
+  X.shadowColor = rgba(T.a, glow); X.shadowBlur = 46; X.drawImage(MI, MX0, MY0, MW, MH); X.shadowBlur = 0;
+  if (split > .4) {
+    for (const [k, col, dx] of [[0, '#ff0000', -split], [1, '#00ffff', split]]) {
+      const c = CH[k]; if (c.width !== MW) { c.width = MW; c.height = MH; }
+      const g = c.getContext('2d'); g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, MW, MH); g.drawImage(MI, 0, 0, MW, MH);
+      g.globalCompositeOperation = 'multiply'; g.fillStyle = col; g.fillRect(0, 0, MW, MH);
+      g.globalCompositeOperation = 'destination-in'; g.drawImage(MI, 0, 0, MW, MH);
+      X.globalCompositeOperation = 'lighter'; X.globalAlpha = .55; X.drawImage(c, MX0 + dx, MY0); X.globalAlpha = 1; X.globalCompositeOperation = 'source-over';
+    }
+  }
+  X.restore();
+}
+
+// ---------------------------------------------------------------- partículas e luz vazada
+function particles(T, t, kick) {
+  X.save(); X.globalCompositeOperation = 'lighter';
+  for (let i = 0; i < 70; i++) {
+    const z = .3 + hash(i * 4.1) * .7, x = (hash(i) * 1140 - 30 + Math.sin(t * .5 + i) * 22), y = 1110 - ((hash(i * 2.3) * 1300 + t * 46 * z * (1 + kick * .4)) % 1300);
+    const a = (.25 + .5 * Math.abs(Math.sin(t * 1.3 + i))) * z, r = 1 + 2.6 * z;
+    X.fillStyle = rgba(i % 3 ? T.b : '#ffffff', a); X.beginPath(); X.arc(x, y, r, 0, Math.PI * 2); X.fill();
+  }
+  X.restore();
+}
+function leak(T, k, dir) {
+  if (k <= 0 || k >= 1) return;
+  const x = dir > 0 ? -300 + k * 1700 : 1380 - k * 1700, y = 300 + 200 * Math.sin(k * 3);
+  const q = X.createRadialGradient(x, y, 0, x, y, 700); q.addColorStop(0, rgba(T.b, .42 * (1 - k))); q.addColorStop(.4, rgba(T.a, .22 * (1 - k))); q.addColorStop(1, rgba(T.a, 0));
+  X.save(); X.globalCompositeOperation = 'screen'; X.fillStyle = q; X.fillRect(0, 0, S, S); X.restore();
+}
+
+// ---------------------------------------------------------------- HUD da rádio
+function spaced(txt, x, y, sp, align = 'left') {
+  let w = 0; for (const c of txt) w += X.measureText(c).width + sp; w -= sp;
+  let cx = align === 'right' ? x - w : align === 'center' ? x - w / 2 : x;
+  for (const c of txt) { X.fillText(c, cx, y); cx += X.measureText(c).width + sp; }
+  return w;
+}
+function hud(Sg, t, f, speaking, tuning, sig, alpha, played, top = 1) {
+  if (alpha <= 0) return;
+  const T = Sg.theme; X.save(); X.globalAlpha = alpha * top; X.textBaseline = 'alphabetic';   // top: some no cartão final
+  // no ar
+  const on = speaking ? 1 : 0, blink = .55 + .45 * Math.abs(Math.sin(t * 4));
+  X.fillStyle = speaking ? rgba('#ff3b4f', blink) : rgba(T.a, .9); X.beginPath(); X.arc(50, 52, 7, 0, Math.PI * 2); X.fill();
+  if (speaking) { X.shadowColor = '#ff3b4f'; X.shadowBlur = 16; X.beginPath(); X.arc(50, 52, 7, 0, Math.PI * 2); X.fill(); X.shadowBlur = 0; }
+  X.font = '400 15px PM'; X.fillStyle = '#e8ecf8'; spaced(speaking ? 'ON AIR · MANDY' : 'LIVE · NEXORA FM', 68, 58, 3.5);
+  X.font = '300 13px PM'; X.fillStyle = rgba('#c7cfe6', .7); spaced(tuning ? 'TUNING ▸' : 'NOW PLAYING', 40, 98, 3.2);
+  X.font = '400 46px BC'; X.fillStyle = '#ffffff'; X.shadowColor = rgba(T.a, .9); X.shadowBlur = 18;
+  const nm = tuning ? Sg.name.split('').map((c, i) => c === ' ' ? ' ' : (hash(f * .7 + i) < .45 ? '▚▞#%&$@'[Math.floor(hash(f + i * 3) * 7)] : c)).join('') : Sg.name;
+  spaced(nm, 38, 146, 1.5); X.shadowBlur = 0;
+  X.font = '300 14px PM'; X.fillStyle = T.b; spaced(`“${T.set}” · ${Sg.bpm} BPM`, 40, 174, 1.6);
+  // frequência e sinal
+  X.font = '300 66px BC'; X.fillStyle = '#ffffff'; X.textAlign = 'right';
+  const fq = (VZ.dial[f] || Sg.freq).toFixed(1); X.shadowColor = rgba(T.a, .7); X.shadowBlur = 14; X.fillText(fq, 980, 104); X.shadowBlur = 0;
+  X.font = '400 16px PM'; X.fillStyle = rgba('#c7cfe6', .8); X.fillText('MHz', 1040, 104); X.textAlign = 'left';
+  for (let i = 0; i < 5; i++) { X.fillStyle = sig > i / 5 + .02 ? T.a : rgba('#ffffff', .15); X.fillRect(944 + i * 19, 138 - (i + 1) * 5, 13, (i + 1) * 5); }
+  X.font = '400 12px PM'; X.fillStyle = rgba('#c7cfe6', .8);
+  spaced(sig >= .99 ? 'STEREO' : sig > .02 ? 'TUNING' : 'NO SIGNAL', 1040, 160, 3, 'right');
+  // dial embaixo
+  X.globalAlpha = alpha;
+  const y = 1004, x0 = 70, x1 = 1010, fx = q => x0 + (q - 87.5) / (108.5 - 87.5) * (x1 - x0);
+  const pl = X.createLinearGradient(0, y - 34, 0, S); pl.addColorStop(0, 'rgba(0,0,0,0)'); pl.addColorStop(.45, 'rgba(0,0,0,.55)'); pl.addColorStop(1, 'rgba(0,0,0,.75)');
+  X.fillStyle = pl; X.fillRect(0, y - 34, S, S - y + 34);
+  X.strokeStyle = rgba('#ffffff', .22); X.lineWidth = 1;
+  for (let q = 87.5; q <= 108.51; q += .5) { const x = fx(q), mj = Math.abs(q - Math.round(q / 4) * 4) < .01; X.beginPath(); X.moveTo(x, y + 18 - (mj ? 14 : Number.isInteger(q) ? 8 : 4)); X.lineTo(x, y + 18); X.stroke(); }
+  X.font = '400 11px PM'; X.fillStyle = rgba('#c7cfe6', .65); X.textAlign = 'center';
+  for (let q = 88; q <= 108; q += 4) X.fillText(String(q), fx(q), y + 36);
+  TL.freqs.forEach((q, i) => {
+    const cur = Math.abs(q - Sg.freq) < .05 && !tuning, was = played.has(q);
+    X.fillStyle = cur ? T.a : was ? rgba(T.b, .85) : rgba('#ffffff', .25);
+    X.beginPath(); X.arc(fx(q), y - 4, cur ? 4.5 : 3, 0, Math.PI * 2); X.fill();
+  });
+  X.textAlign = 'left'; X.font = '400 12px PM'; X.fillStyle = rgba('#c7cfe6', .7); X.fillText('FM', 34, y + 22); X.textAlign = 'right'; X.fillText('MHz', 1048, y + 22); X.textAlign = 'left';
+  const nx = fx(VZ.dial[f] || Sg.freq);
+  X.strokeStyle = '#ff3b4f'; X.lineWidth = 2.5; X.shadowColor = '#ff3b4f'; X.shadowBlur = 12; X.beginPath(); X.moveTo(nx, y - 22); X.lineTo(nx, y + 22); X.stroke(); X.shadowBlur = 0;
+  X.fillStyle = '#ff3b4f'; X.beginPath(); X.moveTo(nx - 6, y - 26); X.lineTo(nx + 6, y - 26); X.lineTo(nx, y - 18); X.closePath(); X.fill();
+  X.restore();
+}
+
+// ---------------------------------------------------------------- legenda da fala (abertura e encerramento)
+function caption(t) {
+  const sgs = SEGS.filter(s => s.vo.words.length > 2);
+  const sv = sgs.find(s => t >= s.vo.words[0][1] - .15 && t < s.vo.words[s.vo.words.length - 1][2] + .7);
+  if (!sv) return;
+  const W = sv.vo.words, T = sv.theme, a0 = W[0][1], a1 = W[W.length - 1][2];
+  const A = seg(t, a0 - .15, a0) * (1 - seg(t, a1 + .45, a1 + .7));
+  X.save(); X.font = '400 44px BC'; X.textBaseline = 'middle';
+  const sp = X.measureText(' ').width, lines = [[]]; let w = 0;
+  for (const wd of W) { const ww = X.measureText(wd[0].toUpperCase()).width; if (w + ww > 880 && lines[lines.length - 1].length) { lines.push([]); w = 0; } lines[lines.length - 1].push([wd, ww]); w += ww + sp; }
+  // mostra a linha da palavra da vez (frases longas trocam de linha como legenda)
+  let li = 0; lines.forEach((ln, i) => { if (t >= ln[0][0][1] - .1) li = i; });
+  const ln = lines[li], tw = ln.reduce((s, x) => s + x[1], 0) + sp * (ln.length - 1), y = 918;
+  X.globalAlpha = A; X.fillStyle = 'rgba(4,6,14,.62)';
+  const rr = (x, y, w, h, r) => { X.beginPath(); X.moveTo(x + r, y); X.arcTo(x + w, y, x + w, y + h, r); X.arcTo(x + w, y + h, x, y + h, r); X.arcTo(x, y + h, x, y, r); X.arcTo(x, y, x + w, y, r); X.closePath(); };
+  rr(540 - tw / 2 - 26, y - 34, tw + 52, 68, 10); X.fill();
+  X.fillStyle = T.a; X.fillRect(540 - tw / 2 - 26, y - 34, 4, 68);
+  let x = 540 - tw / 2;
+  for (const [wd, ww] of ln) {
+    const k = eout(seg(t, wd[1] - .06, wd[1] + .12)), cur = t >= wd[1] - .06 && t < wd[2] + .05;
+    X.globalAlpha = A * (.18 + .82 * k);
+    X.fillStyle = cur ? T.b : '#ffffff'; if (cur) { X.shadowColor = rgba(T.b, .8); X.shadowBlur = 16; }
+    X.fillText(wd[0].toUpperCase(), x, y + (1 - k) * 10); X.shadowBlur = 0; x += ww + sp;
+  }
+  X.restore();
+}
+
+// ---------------------------------------------------------------- cartão final (texto que se decodifica)
+function endCard(T, t, b2) {
+  const k = seg(t, b2 + .1, b2 + .7); if (k <= 0) return;
+  X.save(); X.textBaseline = 'alphabetic'; X.textAlign = 'left';
+  const dec = (s, p, salt) => [...s].map((c, i) => c === ' ' ? ' ' : (p * (s.length + 4) - i > 4 ? c : (p * (s.length + 4) - i > 0 ? '▚▞#%&$@01'[Math.floor(hash(salt + i + Math.floor(t * 30)) * 9)] : ' '))).join('');
+  X.font = '300 128px BC'; X.fillStyle = '#ffffff'; X.shadowColor = rgba(T.a, .85); X.shadowBlur = 30;
+  const w1 = (() => { let w = 0; for (const c of 'NEXORA') w += X.measureText(c).width + 16; return w; })();
+  X.font = '400 128px BC'; const w2 = X.measureText('FM').width; X.font = '300 128px BC';
+  const x0 = 540 - (w1 + 26 + w2) / 2, y = 222;
+  X.globalAlpha = eout(k); spaced(dec('NEXORA', k, 5), x0, y, 16);
+  X.font = '400 128px BC'; X.fillStyle = T.a; X.fillText(dec('FM', seg(t, b2 + .35, b2 + .8), 9), x0 + w1 + 26, y); X.shadowBlur = 0;
+  const k2 = seg(t, b2 + .55, b2 + 1.2);
+  X.globalAlpha = eout(k2); X.font = '400 21px PM'; X.fillStyle = '#e8ecf8';
+  spaced(dec('19 ORIGINAL STATIONS · LIVE WITH MANDY', k2, 13), 540, 270, 4, 'center');
+  const k3 = seg(t, b2 + 1.0, b2 + 1.6);
+  X.globalAlpha = eout(k3); X.font = '400 17px PM'; X.fillStyle = T.b;
+  spaced(dec('FOLLOW ON X · @nexora_Pons', k3, 21), 540, 306, 3, 'center');
+  X.restore();
+}
+
+// ---------------------------------------------------------------- chiado, glitch, flash e acabamento
+function staticNoise(f, a) {
+  if (a <= .01) return;
+  X.save(); X.globalAlpha = a; X.imageSmoothingEnabled = false;
+  const n = NZ[f % 4], ox = -Math.floor(hash(f * 3.3) * 360), oy = -Math.floor(hash(f * 7.1) * 360);
+  for (let y = oy; y < S; y += 720) for (let x = ox; x < S; x += 720) X.drawImage(n, x, y, 720, 720);
+  X.globalAlpha = a * .5; X.fillStyle = '#000'; for (let y = f % 3; y < S; y += 3) X.fillRect(0, y, S, 1);
+  X.restore();
+}
+function glitch(f, a) {
+  if (a <= .03) return;
+  for (let i = 0; i < 9; i++) {
+    const y = Math.floor(hash(f * 1.31 + i * 9.7) * S), h = 6 + Math.floor(hash(f * 2.7 + i) * 70), dx = (hash(f * 5.1 + i * 3) - .5) * 180 * a;
+    X.drawImage(cv, 0, y, S, h, dx, y, S, h);
+  }
+}
+function post(f, t) {
+  X.save();
+  const v = X.createRadialGradient(540, 540, 360, 540, 540, 780); v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,.55)');
+  X.fillStyle = v; X.fillRect(0, 0, S, S);
+  X.globalCompositeOperation = 'overlay'; X.globalAlpha = .09; X.drawImage(GR[f % 4], 0, 0, S, S);
+  X.globalCompositeOperation = 'source-over'; X.globalAlpha = .045; X.fillStyle = '#000'; for (let y = 0; y < S; y += 3) X.fillRect(0, y, S, 1);
+  X.restore();
+}
+
+// ---------------------------------------------------------------- um quadro
+window.R = async f => {
+  const t = f / TL.fps, k = segAt(t), vk = visAt(t), Sg = SEGS[k], V = SEGS[vk], T = V.theme;
+  await loadMandy(f);
+  const lt = t - V.t0, beat = Math.max(0, lt) / V.beat, fr = beat % 1;
+  const kick = hold(VZ.kick, f, .8), sig = VZ.sig[f] || 0;
+  const first = TL.first, end = TL.end;
+  const outro = SEGS[SEGS.length - 1], b2 = outro.t0 + outro.bar;     // 2º compasso do encerramento = cartão final
+  // varredura da sintonia (do começo da varredura ao 1º tempo da estação nova)
+  const nxt = SEGS[k + 1], tuning = (nxt && t >= nxt.t0 - TL.sweep) || t < first;
+  const cutT = V.t0, sinceCut = t - cutT;
+  // câmera: soco no 1º tempo de cada estação e a cada troca de dança; empurrão lento; tremor no METAL
+  let punch = 0; for (const s of SEGS) for (const d of s.dances) { const dt = t - d.t0; if (dt >= 0 && dt < .5) punch = Math.max(punch, (d.t0 === s.t0 ? 1 : .6) * (1 - eout(dt / .5))); }
+  const bb = Math.exp(-fr * 6) * .012 * (t > first ? 1 : 0);
+  const sh = T.m === 'hazard' ? kick * 7 : 0;
+  let cs = 1 + .075 * punch + bb + .025 * seg(t, V.t0, V.t1);
+  let cam = {s: cs, px: 540, py: 600, dx: (hash(f * 1.7) - .5) * sh, dy: (hash(f * 2.3) - .5) * sh};
+  if (t >= b2) { const q = eio(seg(t, b2, b2 + .8)); cam = {s: cs * (1 - .2 * q), px: 540, py: 1080, dx: 0, dy: 0}; }
+  // fundo (com leve paralaxe da câmera)
+  X.save(); X.translate(540, 540); X.scale(1 + (cs - 1) * .4, 1 + (cs - 1) * .4); X.translate(-540, -540);
+  background(T, t, lt, beat, fr, kick, sig);
+  X.restore();
+  // anel/espectro e nome gigante
+  const ra = (t < first ? seg(t, .6, first) : 1) * (t >= b2 ? 1 - .55 * seg(t, b2, b2 + .6) : 1);
+  X.save(); X.translate(540, 600); X.scale(cam.s, cam.s); X.translate(-540, -600); ring(T, f, t, kick, ra); X.restore();
+  const out = nxt ? 1 - seg(t, nxt.t0 - TL.sweep * .5 - .12, nxt.t0 - TL.sweep * .5) : 1;
+  const bigA = (t >= b2 ? 1 - seg(t, b2, b2 + .35) : 1) * out;
+  const bsc = (1 + Math.exp(-fr * 6) * .025) * (1 + .04 * seg(t, V.t0, V.t1));
+  bigText(V, lt, fr, 'fill', t < first - .02 ? 0 : bigA, bsc);
+  // Mandy
+  const reveal = eio(seg(t, .45, 1.05));
+  const split = vk > 0 ? 16 * (1 - eout(seg(sinceCut, 0, .3))) : 0;
+  if (t > .4) mandy(T, cam, .42 + .25 * kick, split, reveal);
+  bigText(V, lt, fr, 'line', t < first - .02 ? 0 : bigA * .9, bsc);
+  particles(T, t, kick);
+  leak(T, seg(sinceCut, 0, .7), vk % 2 ? 1 : -1);
+  // HUD, legenda, cartão final
+  const played = new Set(SEGS.filter(s => s.t0 <= t + 1e-6).map(s => s.freq));
+  const speaking = SEGS.some(s => t >= s.vo.words[0][1] - .08 && t < s.vo.words[s.vo.words.length - 1][2] + .2);
+  hud(V, t, f, speaking, tuning, sig, eout(seg(t, .55, 1.0)), played, 1 - seg(t, b2, b2 + .4));
+  caption(t);
+  if (t >= b2) endCard(T, t, b2);
+  // sintonia: chiado e glitch onde não há sinal; flash no 1º tempo
+  const noise = (1 - sig) * (t < .15 ? 0 : 1);
+  glitch(f, noise * .9 + (vk > 0 ? .35 * (1 - seg(sinceCut, 0, .16)) : 0));
+  staticNoise(f, noise * .78);
+  if (vk > 0 || t >= first) { const fl = .5 * (1 - seg(t - Sg.t0, 0, .12)) * (t >= first ? 1 : 0); if (fl > 0) { X.fillStyle = rgba('#ffffff', fl); X.fillRect(0, 0, S, S); } }
+  post(f, t);
+  // monitor de tubo: liga (0–0,5 s) e desliga no fim (rev)
+  const ln = (y0, h, w, a) => { X.save(); X.globalCompositeOperation = 'lighter'; const q = X.createLinearGradient(0, y0 - h, 0, y0 + h); q.addColorStop(0, 'rgba(180,200,255,0)'); q.addColorStop(.5, `rgba(230,240,255,${a})`); q.addColorStop(1, 'rgba(180,200,255,0)'); X.fillStyle = q; X.fillRect(540 - w / 2, y0 - h, w, 2 * h); X.restore(); };
+  if (t < .55) {
+    const open = eout(seg(t, .2, .52)), hh = open * 540;
+    X.save(); X.fillStyle = '#000'; X.fillRect(0, 0, S, 540 - hh); X.fillRect(0, 540 + hh, S, 540 - hh + 1); X.restore();
+    if (t < .5) ln(540, 3 + hh * .08, S * eout(seg(t, .04, .22)), .9 * (1 - seg(t, .35, .5)));
+  }
+  if (t >= end) {
+    const c1 = eio(seg(t, end, end + .3)), c2 = eio(seg(t, end + .28, end + .45)), hh = (1 - c1) * 540, ww = (1 - c2) * 540;
+    X.save(); X.fillStyle = '#000'; X.fillRect(0, 0, S, 540 - hh); X.fillRect(0, 540 + hh, S, 540 - hh + 1); X.fillRect(0, 0, 540 - ww, S); X.fillRect(540 + ww, 0, 540 - ww + 1, S); X.restore();
+    if (c1 > .6) ln(540, 3, 2 * ww, .9 * seg(t, end + .18, end + .3) * (1 - seg(t, end + .45, end + .6)));
+    if (t > end + .6) { X.fillStyle = '#000'; X.fillRect(0, 0, S, S); }
+  }
+  return {t: +t.toFixed(3), k, vk, sig, tuning};
+};
+</script>
+</body></html>

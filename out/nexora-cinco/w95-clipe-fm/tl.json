@@ -1,0 +1,1008 @@
+{
+ "order": [
+  "NEXORA FM",
+  "LO-FI BEATS",
+  "SYNTHWAVE",
+  "DEEP AMBIENT",
+  "BOOM BAP",
+  "CHILLHOP",
+  "JAZZ LOUNGE",
+  "DEEP HOUSE",
+  "TECHNO",
+  "DRUM & BASS",
+  "TRAP",
+  "CITY POP",
+  "DOWNTEMPO",
+  "RETRO 8-BIT",
+  "SPACE DRIFT",
+  "METAL",
+  "AKU AKU BEAT",
+  "ORCHESTRAL",
+  "NY"
+ ],
+ "freqs": [
+  88.1,
+  89.2,
+  90.3,
+  91.4,
+  92.5,
+  93.6,
+  94.7,
+  95.8,
+  96.9,
+  98.0,
+  99.1,
+  100.2,
+  101.3,
+  102.4,
+  103.5,
+  104.6,
+  105.7,
+  106.8,
+  107.9
+ ],
+ "fps": 60,
+ "size": 1080,
+ "duration": 41.2584,
+ "frames": 2476,
+ "first": 1.0,
+ "sweep": 0.4,
+ "end": 40.40837,
+ "segs": [
+  {
+   "k": 0,
+   "name": "NEXORA FM",
+   "th": "fm",
+   "st": 0,
+   "bpm": 66,
+   "bar": 3.6363636363636362,
+   "beat": 0.9090909090909091,
+   "freq": 88.1,
+   "t0": 1.0,
+   "t1": 4.63636,
+   "src0": 14.595454545454546,
+   "bars": 1,
+   "dances": [
+    {
+     "t0": 1.0,
+     "t1": 4.63636,
+     "loop": "sway",
+     "speed": 1.0
+    }
+   ],
+   "outro": 0,
+   "big": [
+    "NEXORA",
+    "FM"
+   ],
+   "theme": {
+    "a": "#4f6dff",
+    "b": "#ffd8ac",
+    "g": "#2445ff",
+    "bg": "#030409",
+    "m": "site",
+    "set": "The Original",
+    "te": [
+     "HOME",
+     "AMBIENT",
+     "NEXORA"
+    ]
+   },
+   "vo": {
+    "t": 1.3,
+    "mp3": "../w90-radio-fm/video/audio/takes/vo1_a.mp3",
+    "words": [
+     [
+      "You're",
+      1.3,
+      1.544
+     ],
+     [
+      "tuned",
+      1.567,
+      1.788
+     ],
+     [
+      "in",
+      1.822,
+      1.88
+     ],
+     [
+      "to",
+      1.927,
+      1.985
+     ],
+     [
+      "Nexora",
+      2.043,
+      2.357
+     ],
+     [
+      "FM.",
+      2.415,
+      2.833
+     ]
+    ],
+    "text": "You're tuned in to Nexora FM."
+   }
+  },
+  {
+   "k": 1,
+   "name": "LO-FI BEATS",
+   "th": "lofi",
+   "st": 1,
+   "bpm": 78,
+   "bar": 3.076923076923077,
+   "beat": 0.7692307692307693,
+   "freq": 89.2,
+   "t0": 4.63636,
+   "t1": 7.71329,
+   "src0": 12.357692307692309,
+   "bars": 1,
+   "dances": [
+    {
+     "t0": 4.63636,
+     "t1": 7.71329,
+     "loop": "chill",
+     "speed": 1.02632
+    }
+   ],
+   "outro": 0,
+   "big": [
+    "LO-FI",
+    "BEATS"
+   ],
+   "theme": {
+    "a": "#7d8fff",
+    "b": "#ffcf9e",
+    "g": "#3a4fd0",
+    "bg": "#04050c",
+    "m": "rain",
+    "set": "Slow Research",
+    "te": [
+     "FOCUS",
+     "CALM",
+     "RAINY DAY"
+    ]
+   },
+   "vo": {
+    "t": 4.65636,
+    "mp3": "../w90-radio-fm/video/audio/takes/vo2_a.mp3",
+    "words": [
+     [
+      "Lo-fi",
+      4.6564,
+      5.0974
+     ],
+     [
+      "beats.",
+      5.1674,
+      6.0494
+     ]
+    ],
+    "text": "Lo-fi beats."
+   }
+  },
+  {
+   "k": 2,
+   "name": "SYNTHWAVE",
+   "th": "synth",
+   "st": 2,
+   "bpm": 100,
+   "bar": 2.4,
+   "beat": 0.6,
+   "freq": 90.3,
+   "t0": 7.71329,
+   "t1": 12.51329,
+   "src0": 9.65,
+   "bars": 2,
+   "dances": [
+    {
+     "t0": 7.71329,
+     "t1": 10.11329,
+     "loop": "shades",
+     "speed": 1.0
+    },
+    {
+     "t0": 10.11329,
+     "t1": 12.51329,
+     "loop": "robot",
+     "speed": 0.76388
+    }
+   ],
+   "outro": 0,
+   "big": [
+    "SYNTHWAVE"
+   ],
+   "theme": {
+    "a": "#ff4fd8",
+    "b": "#3de0ff",
+    "g": "#a63cff",
+    "bg": "#09030f",
+    "m": "sun",
+    "set": "Late Night Charts",
+    "te": [
+     "NIGHT DRIVE",
+     "NEON",
+     "RETRO"
+    ]
+   },
+   "vo": {
+    "t": 7.73329,
+    "mp3": "../w90-radio-fm/video/audio/takes/vo3_a.mp3",
+    "words": [
+     [
+      "Synthwave!",
+      7.7333,
+      8.4303
+     ]
+    ],
+    "text": "Synthwave!"
+   }
+  },
+  {
+   "k": 3,
+   "name": "DEEP HOUSE",
+   "th": "house",
+   "st": 3,
+   "bpm": 122,
+   "bar": 1.9672131147540983,
+   "beat": 0.4918032786885246,
+   "freq": 95.8,
+   "t0": 12.51329,
+   "t1": 16.44771,
+   "src0": 15.787704918032787,
+   "bars": 2,
+   "dances": [
+    {
+     "t0": 12.51329,
+     "t1": 14.4805,
+     "loop": "house",
+     "speed": 1.17308
+    },
+    {
+     "t0": 14.4805,
+     "t1": 16.44771,
+     "loop": "claps",
+     "speed": 1.01667
+    }
+   ],
+   "outro": 0,
+   "big": [
+    "DEEP",
+    "HOUSE"
+   ],
+   "theme": {
+    "a": "#2fd3ff",
+    "b": "#7cf5d4",
+    "g": "#0a9fd8",
+    "bg": "#020b10",
+    "m": "beams",
+    "set": "Wallets in Motion",
+    "te": [
+     "GROOVE",
+     "WARM",
+     "4 ON THE FLOOR"
+    ]
+   },
+   "vo": {
+    "t": 12.53329,
+    "mp3": "../w90-radio-fm/video/audio/takes/vo4_a.mp3",
+    "words": [
+     [
+      "Deep",
+      12.5333,
+      12.7773
+     ],
+     [
+      "house!",
+      12.8233,
+      13.1373
+     ]
+    ],
+    "text": "Deep house!"
+   }
+  },
+  {
+   "k": 4,
+   "name": "TECHNO",
+   "th": "techno",
+   "st": 4,
+   "bpm": 128,
+   "bar": 1.875,
+   "beat": 0.46875,
+   "freq": 96.9,
+   "t0": 16.44771,
+   "t1": 20.19771,
+   "src0": 15.05,
+   "bars": 2,
+   "dances": [
+    {
+     "t0": 16.44771,
+     "t1": 18.32271,
+     "loop": "robot2",
+     "speed": 1.0133
+    },
+    {
+     "t0": 18.32271,
+     "t1": 20.19771,
+     "loop": "robot3",
+     "speed": 1.04892
+    }
+   ],
+   "outro": 0,
+   "big": [
+    "TECHNO"
+   ],
+   "theme": {
+    "a": "#e9eeff",
+    "b": "#7f9cff",
+    "g": "#8d9bd6",
+    "bg": "#040508",
+    "m": "strobe",
+    "set": "Night Shift",
+    "te": [
+     "WAREHOUSE",
+     "ACID",
+     "4 / 4"
+    ]
+   },
+   "vo": {
+    "t": 16.46771,
+    "mp3": "../w90-radio-fm/video/audio/takes/vo5_a.mp3",
+    "words": [
+     [
+      "Techno!",
+      16.4677,
+      17.0247
+     ]
+    ],
+    "text": "Techno!"
+   }
+  },
+  {
+   "k": 5,
+   "name": "RETRO 8-BIT",
+   "th": "chip",
+   "st": 5,
+   "bpm": 120,
+   "bar": 2.0,
+   "beat": 0.5,
+   "freq": 102.4,
+   "t0": 20.19771,
+   "t1": 24.19771,
+   "src0": 8.05,
+   "bars": 2,
+   "dances": [
+    {
+     "t0": 20.19771,
+     "t1": 22.19771,
+     "loop": "pump",
+     "speed": 0.94169
+    },
+    {
+     "t0": 22.19771,
+     "t1": 24.19771,
+     "loop": "pump2",
+     "speed": 0.93334
+    }
+   ],
+   "outro": 0,
+   "big": [
+    "RETRO",
+    "8-BIT"
+   ],
+   "theme": {
+    "a": "#5cff7a",
+    "b": "#ffe14d",
+    "g": "#1fae3a",
+    "bg": "#020602",
+    "m": "pixel",
+    "set": "Insert Coin",
+    "te": [
+     "8-BIT",
+     "SQUARE WAVE",
+     "ARCADE"
+    ]
+   },
+   "vo": {
+    "t": 20.21771,
+    "mp3": "audio/takes/chip_a.mp3",
+    "words": [
+     [
+      "Retro",
+      20.2177,
+      20.7287
+     ],
+     [
+      "eight-bit!",
+      20.7977,
+      21.4247
+     ]
+    ],
+    "text": "Retro eight-bit!"
+   }
+  },
+  {
+   "k": 6,
+   "name": "AKU AKU BEAT",
+   "th": "aku",
+   "st": 6,
+   "bpm": 116,
+   "bar": 2.0689655172413794,
+   "beat": 0.5172413793103449,
+   "freq": 105.7,
+   "t0": 24.19771,
+   "t1": 28.33564,
+   "src0": 8.325862068965519,
+   "bars": 2,
+   "dances": [
+    {
+     "t0": 24.19771,
+     "t1": 26.26668,
+     "loop": "aku",
+     "speed": 0.928
+    },
+    {
+     "t0": 26.26668,
+     "t1": 28.33564,
+     "loop": "aku",
+     "speed": 0.928
+    }
+   ],
+   "outro": 0,
+   "big": [
+    "AKU AKU",
+    "BEAT"
+   ],
+   "theme": {
+    "a": "#3ddc97",
+    "b": "#ffd166",
+    "g": "#14a866",
+    "bg": "#020d08",
+    "m": "ripples",
+    "set": "Island Break",
+    "te": [
+     "TROPICAL",
+     "MARIMBA",
+     "BONGOS"
+    ]
+   },
+   "vo": {
+    "t": 24.21771,
+    "mp3": "../w90-radio-fm/video/audio/takes/vo6_b.mp3",
+    "words": [
+     [
+      "Aku",
+      24.2177,
+      24.4387
+     ],
+     [
+      "Aku",
+      24.4847,
+      24.6357
+     ],
+     [
+      "Beat!",
+      24.7057,
+      25.0537
+     ]
+    ],
+    "text": "Aku Aku Beat!"
+   }
+  },
+  {
+   "k": 7,
+   "name": "METAL",
+   "th": "metal",
+   "st": 7,
+   "bpm": 150,
+   "bar": 1.6,
+   "beat": 0.4,
+   "freq": 104.6,
+   "t0": 28.33564,
+   "t1": 33.13564,
+   "src0": 25.650000000000002,
+   "bars": 3,
+   "dances": [
+    {
+     "t0": 28.33564,
+     "t1": 29.93564,
+     "loop": "metal",
+     "speed": 1.07143
+    },
+    {
+     "t0": 29.93564,
+     "t1": 31.53564,
+     "loop": "metal",
+     "speed": 1.07143
+    },
+    {
+     "t0": 31.53564,
+     "t1": 33.13564,
+     "loop": "metal",
+     "speed": 1.07143
+    }
+   ],
+   "outro": 0,
+   "big": [
+    "METAL"
+   ],
+   "theme": {
+    "a": "#ff3b3b",
+    "b": "#d4dae4",
+    "g": "#c40f0f",
+    "bg": "#0c0202",
+    "m": "hazard",
+    "set": "Vertical Candle",
+    "te": [
+     "HEAVY",
+     "16-BIT",
+     "E MINOR"
+    ]
+   },
+   "vo": {
+    "t": 28.35564,
+    "mp3": "../w90-radio-fm/video/audio/takes/vo7_a.mp3",
+    "words": [
+     [
+      "Metal!",
+      28.3556,
+      29.0056
+     ]
+    ],
+    "text": "Metal!"
+   }
+  },
+  {
+   "k": 8,
+   "name": "NEXORA FM",
+   "th": "fm",
+   "st": 0,
+   "bpm": 66,
+   "bar": 3.6363636363636362,
+   "beat": 0.9090909090909091,
+   "freq": 88.1,
+   "t0": 33.13564,
+   "t1": 40.40837,
+   "src0": 29.14090909090909,
+   "bars": 2,
+   "dances": [
+    {
+     "t0": 33.13564,
+     "t1": 36.77201,
+     "loop": "party",
+     "speed": 1.11836
+    },
+    {
+     "t0": 36.77201,
+     "t1": 40.40837,
+     "loop": "sway",
+     "speed": 1.0
+    }
+   ],
+   "outro": 1,
+   "big": [
+    "NEXORA",
+    "FM"
+   ],
+   "theme": {
+    "a": "#4f6dff",
+    "b": "#ffd8ac",
+    "g": "#2445ff",
+    "bg": "#030409",
+    "m": "site",
+    "set": "The Original",
+    "te": [
+     "HOME",
+     "AMBIENT",
+     "NEXORA"
+    ]
+   },
+   "vo": {
+    "t": 33.33564,
+    "mp3": "../w90-radio-fm/video/audio/takes/vo8_a.mp3",
+    "words": [
+     [
+      "Nexora",
+      33.3356,
+      33.8236
+     ],
+     [
+      "FM.",
+      33.8816,
+      34.3926
+     ],
+     [
+      "Nineteen",
+      34.6706,
+      35.0536
+     ],
+     [
+      "stations,",
+      35.1116,
+      35.6576
+     ],
+     [
+      "all",
+      35.7156,
+      35.9246
+     ],
+     [
+      "original,",
+      35.9946,
+      36.6096
+     ],
+     [
+      "made",
+      36.6796,
+      36.8646
+     ],
+     [
+      "live",
+      36.9226,
+      37.1666
+     ],
+     [
+      "in",
+      37.2016,
+      37.2486
+     ],
+     [
+      "your",
+      37.2826,
+      37.3876
+     ],
+     [
+      "browser.",
+      37.4226,
+      38.2116
+     ]
+    ],
+    "text": "Nexora FM. Nineteen stations, all original, made live in your browser."
+   }
+  }
+ ],
+ "beats": [
+  [
+   1.0,
+   true,
+   0
+  ],
+  [
+   1.90909,
+   false,
+   0
+  ],
+  [
+   2.81818,
+   false,
+   0
+  ],
+  [
+   3.72727,
+   false,
+   0
+  ],
+  [
+   4.63636,
+   true,
+   1
+  ],
+  [
+   5.40559,
+   false,
+   1
+  ],
+  [
+   6.17482,
+   false,
+   1
+  ],
+  [
+   6.94405,
+   false,
+   1
+  ],
+  [
+   7.71329,
+   true,
+   2
+  ],
+  [
+   8.31329,
+   false,
+   2
+  ],
+  [
+   8.91329,
+   false,
+   2
+  ],
+  [
+   9.51329,
+   false,
+   2
+  ],
+  [
+   10.11329,
+   true,
+   2
+  ],
+  [
+   10.71329,
+   false,
+   2
+  ],
+  [
+   11.31329,
+   false,
+   2
+  ],
+  [
+   11.91329,
+   false,
+   2
+  ],
+  [
+   12.51329,
+   true,
+   3
+  ],
+  [
+   13.00509,
+   false,
+   3
+  ],
+  [
+   13.4969,
+   false,
+   3
+  ],
+  [
+   13.9887,
+   false,
+   3
+  ],
+  [
+   14.4805,
+   true,
+   3
+  ],
+  [
+   14.97231,
+   false,
+   3
+  ],
+  [
+   15.46411,
+   false,
+   3
+  ],
+  [
+   15.95591,
+   false,
+   3
+  ],
+  [
+   16.44771,
+   true,
+   4
+  ],
+  [
+   16.91646,
+   false,
+   4
+  ],
+  [
+   17.38521,
+   false,
+   4
+  ],
+  [
+   17.85396,
+   false,
+   4
+  ],
+  [
+   18.32271,
+   true,
+   4
+  ],
+  [
+   18.79146,
+   false,
+   4
+  ],
+  [
+   19.26021,
+   false,
+   4
+  ],
+  [
+   19.72896,
+   false,
+   4
+  ],
+  [
+   20.19771,
+   true,
+   5
+  ],
+  [
+   20.69771,
+   false,
+   5
+  ],
+  [
+   21.19771,
+   false,
+   5
+  ],
+  [
+   21.69771,
+   false,
+   5
+  ],
+  [
+   22.19771,
+   true,
+   5
+  ],
+  [
+   22.69771,
+   false,
+   5
+  ],
+  [
+   23.19771,
+   false,
+   5
+  ],
+  [
+   23.69771,
+   false,
+   5
+  ],
+  [
+   24.19771,
+   true,
+   6
+  ],
+  [
+   24.71495,
+   false,
+   6
+  ],
+  [
+   25.23219,
+   false,
+   6
+  ],
+  [
+   25.74943,
+   false,
+   6
+  ],
+  [
+   26.26668,
+   true,
+   6
+  ],
+  [
+   26.78392,
+   false,
+   6
+  ],
+  [
+   27.30116,
+   false,
+   6
+  ],
+  [
+   27.8184,
+   false,
+   6
+  ],
+  [
+   28.33564,
+   true,
+   7
+  ],
+  [
+   28.73564,
+   false,
+   7
+  ],
+  [
+   29.13564,
+   false,
+   7
+  ],
+  [
+   29.53564,
+   false,
+   7
+  ],
+  [
+   29.93564,
+   true,
+   7
+  ],
+  [
+   30.33564,
+   false,
+   7
+  ],
+  [
+   30.73564,
+   false,
+   7
+  ],
+  [
+   31.13564,
+   false,
+   7
+  ],
+  [
+   31.53564,
+   true,
+   7
+  ],
+  [
+   31.93564,
+   false,
+   7
+  ],
+  [
+   32.33564,
+   false,
+   7
+  ],
+  [
+   32.73564,
+   false,
+   7
+  ],
+  [
+   33.13564,
+   true,
+   8
+  ],
+  [
+   34.04473,
+   false,
+   8
+  ],
+  [
+   34.95382,
+   false,
+   8
+  ],
+  [
+   35.86291,
+   false,
+   8
+  ],
+  [
+   36.772,
+   true,
+   8
+  ],
+  [
+   37.68109,
+   false,
+   8
+  ],
+  [
+   38.59019,
+   false,
+   8
+  ],
+  [
+   39.49928,
+   false,
+   8
+  ]
+ ]
+}
