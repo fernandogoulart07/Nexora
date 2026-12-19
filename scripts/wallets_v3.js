@@ -2,13 +2,20 @@
 // Data only: fills the existing map, panels and tables. Nothing here is approved or a buy signal.
 // Sigilo do método (Fase V): mostra fatos on-chain (operações, resultado, valores), nunca pesos ou cortes.
 
-const nxV3Pos = {data: null, pending: null, failed: false};
+const nxV3Pos = {data: {}, pending: {}, failed: {}};
 const nxV3Act = {data: null, attempted: false, pending: false, timer: 0};
 
 function nxV3T(en, pt) { return nxResearchText(en, pt); }
 
+// one Intl.NumberFormat per locale + options (building one costs more than formatting)
+const nxV3NFc = {};
+function nxV3NF(locale, opts, key) {
+  const k = locale + (key || JSON.stringify(opts));
+  return nxV3NFc[k] || (nxV3NFc[k] = new Intl.NumberFormat(locale, opts));
+}
+
 function nxV3Num(value, digits = 0) {
-  return Number.isFinite(value) ? new Intl.NumberFormat(nxV3T("en-US", "pt-BR"), {maximumFractionDigits: digits}).format(value) : "—";
+  return Number.isFinite(value) ? nxV3NF(nxV3T("en-US", "pt-BR"), {maximumFractionDigits: digits}, "n" + digits).format(value) : "—";
 }
 
 function nxV3Usd(value) {
@@ -16,7 +23,7 @@ function nxV3Usd(value) {
   const abs = Math.abs(value);
   const opts = abs >= 1e6 ? {notation: "compact", maximumFractionDigits: 2} : abs >= 1e4 ? {notation: "compact", maximumFractionDigits: 1}
     : {maximumFractionDigits: abs >= 100 ? 0 : 2};
-  return new Intl.NumberFormat(nxV3T("en-US", "pt-BR"), {style: "currency", currency: "USD", ...opts}).format(value);
+  return nxV3NF(nxV3T("en-US", "pt-BR"), {style: "currency", currency: "USD", ...opts}, abs >= 1e6 ? "u2" : abs >= 1e4 ? "u1" : abs >= 100 ? "u0" : "uc").format(value);
 }
 
 function nxV3Pnl(value) {
@@ -221,13 +228,14 @@ function nxV3Snapshot(token, field) {
 }
 
 // ---- wallet positions (separate asset, loaded when a wallet opens)
-function nxV3LoadPositions() {
-  if (!nxV3 || nxV3Pos.data || nxV3Pos.pending || nxV3Pos.failed) return;
-  nxV3Pos.pending = fetch(nxV3.detail, {headers: {Accept: "application/json"}})
+// one small file per wallet: opening a wallet downloads only its own trades
+function nxV3LoadPositions(id) {
+  if (!nxV3 || nxV3Pos.data[id] || nxV3Pos.pending[id] || nxV3Pos.failed[id]) return;
+  nxV3Pos.pending[id] = fetch(nxV3.detail + id + ".json", {headers: {Accept: "application/json"}})
     .then(r => r.ok ? r.json() : Promise.reject(Error("positions unavailable")))
-    .then(d => { nxV3Pos.data = d; })
-    .catch(() => { nxV3Pos.failed = true; })
-    .finally(() => { nxV3Pos.pending = null; if (ut.view === "wallet") nxResearchSections(); });
+    .then(d => { nxV3Pos.data[id] = d; })
+    .catch(() => { nxV3Pos.failed[id] = true; })
+    .finally(() => { delete nxV3Pos.pending[id]; if (ut.view === "wallet" && ut.id === id) nxResearchSections(); });
 }
 
 function nxV3WalletLabel(wallet) {
@@ -330,17 +338,17 @@ function nxV3Sidebar() {
 
 // ---- sections under the map
 function nxV3PositionsTable(wallet) {
-  const rows = nxV3Pos.data?.[wallet.id];
+  const rows = nxV3Pos.data[wallet.id];
   if (!rows) {
-    if (nxV3Pos.failed) return `<p class="note">${nxV3T("Couldn't load the trades now. Try again later.", "Não deu para carregar as operações agora. Tente de novo mais tarde.")}</p>`;
-    nxV3LoadPositions();
+    if (nxV3Pos.failed[wallet.id]) return `<p class="note">${nxV3T("Couldn't load the trades now. Try again later.", "Não deu para carregar as operações agora. Tente de novo mais tarde.")}</p>`;
+    nxV3LoadPositions(wallet.id);
     return `<p class="note">${nxV3T("Loading trades…", "Carregando operações…")}</p>`;
   }
   const explorer = "https://robinhoodchain.blockscout.com/tx/";
   const body = rows.map(([tid, address, sym, buys, sells, buyUsd, sellUsd, multiple, realized, openUsd, firstAt, lastAt, firstTx, lastTx, closed]) => {
     const token = tid && se[tid];
     const name = token ? `<button data-open="t:${tid}" data-nav type="button">${_(sym)} ↗</button>`
-      : `<a href="https://dexscreener.com/robinhood/${address}" target="_blank" rel="noopener noreferrer">${_(sym)} ↗</a>`;
+      : `<span class="nx-v3-off" title="${nxV3T("Outside the NEXORA filter: no link", "Fora do filtro da NEXORA: sem link")}">${_(sym)}</span>`;
     const result = closed && Number.isFinite(multiple) ? nxV3Multiple(multiple) : sells ? nxV3T("PARTIAL", "PARCIAL") : nxV3T("OPEN", "ABERTA");
     const links = [firstTx && `<a href="${explorer}${firstTx}" target="_blank" rel="noopener noreferrer">${nxV3T("Buy", "Compra")}</a>`,
       lastTx && `<a href="${explorer}${lastTx}" target="_blank" rel="noopener noreferrer">${nxV3T("Sell", "Venda")}</a>`].filter(Boolean).join(" · ");
@@ -351,7 +359,9 @@ function nxV3PositionsTable(wallet) {
   }).join("");
   return ot([["TOKEN"], [nxV3T("FIRST BUY", "1ª COMPRA")], [nxV3T("BOUGHT", "COMPROU"), "n"], [nxV3T("SOLD", "VENDEU"), "n"],
     [nxV3T("RESULT", "RESULTADO"), "n"], [nxV3T("REALIZED", "REALIZADO"), "n"], [nxV3T("HOLDS NOW", "SEGURA AGORA"), "n"],
-    [nxV3T("TRANSACTIONS", "TRANSAÇÕES")]], body);
+    [nxV3T("TRANSACTIONS", "TRANSAÇÕES")]], body) + (rows.some(r => !(r[0] && se[r[0]])) ? `<p class="note">${nxV3T(
+      "Tokens without a link are outside the NEXORA filter today (dev sold, low liquidity, no volume or a failed contract check). They stay here only as this wallet's record.",
+      "Tokens sem link estão fora do filtro da NEXORA hoje (dev vendeu, liquidez baixa, sem volume ou contrato reprovado). Ficam aqui só como histórico desta carteira.")}</p>` : "");
 }
 
 function nxV3RadarList(limit) {

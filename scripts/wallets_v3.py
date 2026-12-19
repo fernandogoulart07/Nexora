@@ -4,7 +4,7 @@ Same renderer and data shape as the historical preview (research_snapshot.py): w
 tokens in `te`, links in `ne`. Only the data changes. Inputs (not public, under data/):
   nexora_wallet_scores.json  scripts/radar/wallet_history.py (30 days of on-chain trades, Score V3)
   nexora_token_radar.json    scripts/radar/token_radar.py (new, curve, graduated, volume, support)
-The positions of each wallet go to a separate asset (assets/wallets-v3.<hash>.json), loaded only
+The positions of each wallet go to a small file of its own (assets/wv3-<hash>/<id>.json), loaded only
 when a wallet is opened, so the page stays small.
 
 Rules (risk-intelligence/METHODOLOGY_V3.md): nothing here is APPROVED. Wallets on the map are a
@@ -21,6 +21,7 @@ import json
 import math
 import os
 import re
+import shutil
 from datetime import datetime
 from pathlib import Path
 
@@ -229,14 +230,21 @@ def graph(v3, ring_layout, short):
 
 
 def write_detail(detail):
+    """One small file per wallet (assets/wv3-<hash>/<id>.json): opening a wallet downloads only its own trades.
+
+    The folder name changes with the content, so the year-long cache of /assets/ stays correct; old folders are removed.
+    """
     out = ROOT / 'assets'
-    raw = json.dumps(detail, ensure_ascii=False, separators=(',', ':')).encode()
-    name = f'wallets-v3.{hashlib.sha1(raw).hexdigest()[:8]}.json'
-    for old in glob.glob(str(out / 'wallets-v3.*.json')):
-        if os.path.basename(old) != name:
-            os.remove(old)
-    (out / name).write_bytes(raw)
-    return f'assets/{name}', len(raw)
+    files = {wid: json.dumps(rows, ensure_ascii=False, separators=(',', ':')).encode() for wid, rows in detail.items()}
+    digest = hashlib.sha1(b''.join(wid.encode() + b'\0' + raw for wid, raw in sorted(files.items()))).hexdigest()[:8]
+    folder = out / f'wv3-{digest}'
+    for old in glob.glob(str(out / 'wv3-*')) + glob.glob(str(out / 'wallets-v3.*.json')):
+        if Path(old) != folder:
+            shutil.rmtree(old) if os.path.isdir(old) else os.remove(old)
+    folder.mkdir(exist_ok=True)
+    for wid, raw in files.items():
+        (folder / f'{wid}.json').write_bytes(raw)
+    return f'assets/wv3-{digest}/', sum(len(raw) for raw in files.values())
 
 
 def market_tokens(tokens):

@@ -7,6 +7,13 @@
 4. Seções abaixo do gráfico com content-visibility:auto (o navegador só desenha quando chegam perto da tela).
 5. Celular/toque: todas as animações (requestAnimationFrame) agrupadas e limitadas a ~30 qps, com cancelamento
    correto. CPU com a página parada caiu ~41% no teste. Computador continua a 60 qps.
+6. Página parada (19/12/2026): na visão geral (TOP WALLETS / TOP TOKENS), com as bolhas paradas, o balanço delas é de
+   menos de um pixel por quadro; ele passa a ser desenhado a ~7,5 qps (antes 30; cada passo fica abaixo de um quinto de
+   pixel). As TVs laterais desenham a 15 qps (7,5 no modo lite) nos mesmos quadros, então a página parada produz no
+   máximo ~15 quadros por segundo, e o SVG das bolhas (a parte cara) só é redesenhado em metade deles. Qualquer
+   movimento (troca de vista, mouse em cima, arrastar) volta para o ritmo cheio na hora. Nas galáxias de carteira e de
+   token continua a 30 qps (as ligações têm o fluxo tracejado). `nxFr(chave, ms)` diz se o quadro abre uma janela nova
+   de `ms` (todas as animações do mesmo quadro veem o mesmo relógio, `document.timeline`).
 Aplicado pelo scripts/build_site.py. Idempotente.
 """
 MARK = '/*nx-perf*/'
@@ -15,7 +22,7 @@ CSS = MARK + '#secs .sec{content-visibility:auto;contain-intrinsic-size:auto 680
 
 CAP = (MARK + r'''(()=>{try{if(!matchMedia("(max-width:860px),(pointer:coarse)").matches||matchMedia("(prefers-reduced-motion: reduce)").matches)return}catch(e){return}const raf=window.requestAnimationFrame.bind(window);let q=new Map,id=0,tm=null;const flush=ts=>{const c=q;q=new Map;c.forEach(f=>{try{f(ts)}catch(e){setTimeout(()=>{throw e})}})};window.requestAnimationFrame=cb=>{const i=++id;q.set(i,cb);tm||(tm=setTimeout(()=>{tm=null;raf(flush)},28));return i};window.cancelAnimationFrame=i=>{q.delete(i)}})();''')
 
-JS = (MARK + r'''const NXM=matchMedia("(max-width:860px),(pointer:coarse)").matches;function nxEdge(x){if(x.g)return x;const n=N("g",{class:"edge"},x.P),a=N("line",{class:"base"},n),s=N("line",{class:"flow"},n);s.style.opacity=.12+.8*x.e.rc;a.style.opacity=.25+.6*x.e.rc;n.style.display="none";x.g=n;x.b=a;x.f=s;return x}''')
+JS = (MARK + r'''self.nxFr=function(k,ms){const t=document.timeline&&document.timeline.currentTime||performance.now(),b=Math.floor(t/ms);if(nxFr[k]===b)return 0;nxFr[k]=b;return 1};const NXM=matchMedia("(max-width:860px),(pointer:coarse)").matches;function nxEdge(x){if(x.g)return x;const n=N("g",{class:"edge"},x.P),a=N("line",{class:"base"},n),s=N("line",{class:"flow"},n);s.style.opacity=.12+.8*x.e.rc;a.style.opacity=.25+.6*x.e.rc;n.style.display="none";x.g=n;x.b=a;x.f=s;return x}''')
 
 
 def apply(html: str) -> str:
@@ -38,4 +45,7 @@ def apply(html: str) -> str:
          'ne.forEach(e=>{Xe.push({e:e,g:null,b:null,f:null,op:0,top:0,hid:1,fd:1e3*(2.6-1.8*e.rc),P:t})})')
     once('Xe.forEach(n=>{const a="wallet"===e?n.e.w===t:n.e.t===t;n.top=a?1:0,',
          'Xe.forEach(n=>{const a="wallet"===e?n.e.w===t:n.e.t===t;if(a)nxEdge(n);else if(!n.g)return void(n.top=0);n.top=a?1:0,')
+    # 6. página parada: balanço da visão geral e TVs laterais no mesmo quadro, ~15 qps
+    once('i=!(tt&&1&++at)', 'i=!(tt&&(s?!nxFr("g",132):1&++at))')
+    once('l%("lite"===Ie.tier?5:3)==0&&', 'nxFr("tv","lite"===Ie.tier?132:66)&&')
     return html

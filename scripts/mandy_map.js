@@ -622,7 +622,10 @@ function nxTMloop(now) {
   if (now < S.rlUntil) try { Ht.rl(); } catch (e) {}
   if (!S.on && S.prog < .02 && now > S.rlUntil) { S.root.hidden = !0; S.ctx.clearRect(0, 0, S.W, S.H); return; }
   S.acc = (S.acc || 0) + dt;
-  if (!(S.lite && (S.fr = (S.fr | 0) + 1) % 2)) { nxTMstep(S, S.acc, now); S.acc = 0; nxTMdraw(S, now); }
+  // settled (nothing sliding, no mouse on a bubble, no drag or zoom): the slow loops (rings, flow dots, pulse) are drawn at
+  // ~30 fps on the computer; any movement goes back to every frame. Lite mode keeps every other frame. (19/12/2026)
+  const busy = S.moving || S.hover || S.drag || S.pan || S.pinch || S.prog < .99 || now < S.rlUntil || Math.abs(S.tz - S.z) > 1e-3;
+  if (!((S.lite || !busy && !S.mob) && (S.fr = (S.fr | 0) + 1) % 2)) { nxTMstep(S, S.acc, now); S.acc = 0; nxTMdraw(S, now); }
   S.raf = requestAnimationFrame(nxTMloop);
 }
 function nxTMstep(S, dt, now) {
@@ -630,8 +633,9 @@ function nxTMstep(S, dt, now) {
   S.z += (S.tz - S.z) * kz; S.ox += (S.tox - S.ox) * kz; S.oy += (S.toy - S.oy) * kz;
   if (Math.abs(S.tz - S.z) < 1e-3) { S.z = S.tz; S.ox = S.tox; S.oy = S.toy; }
   if (S.lbAt && now > S.lbAt) { S.lbAt = 0; nxTMlabels(S); }
+  let mv = !!S.lbAt;
   S.nodes.forEach((n, key) => {
-    if (n.dl && now - n.t0 < n.dl) return;
+    if (n.dl && now - n.t0 < n.dl) { mv = !0; return; }
     if (n === S.drag) { n.r += (n.tr - n.r) * k; return; }
     if (n.spr && !S.rm) {
       n.vx = (n.vx + (n.tx - n.x) * .1 * f) * Math.pow(.8, f); n.vy = (n.vy + (n.ty - n.y) * .1 * f) * Math.pow(.8, f);
@@ -639,8 +643,10 @@ function nxTMstep(S, dt, now) {
       if (Math.abs(n.tx - n.x) + Math.abs(n.ty - n.y) < .3 && Math.abs(n.vx) + Math.abs(n.vy) < .05) n.spr = 0;
     } else { n.spr = 0; n.x += (n.tx - n.x) * k; n.y += (n.ty - n.y) * k; }
     n.r += (n.tr - n.r) * k; n.a += (n.ta - n.a) * ka;
+    if (n.spr || Math.abs(n.tx - n.x) + Math.abs(n.ty - n.y) > .2 || Math.abs(n.tr - n.r) > .05 || Math.abs(n.ta - n.a) > .01) mv = !0;
     if (n.die && n.a < .02) S.nodes.delete(key);
   });
+  S.moving = mv;
   // physics: the bubble under the mouse (or the one being dragged) grows and its neighbours move away to make room;
   // they slide back to their place when it leaves
   const P = S.drag || S.hover;

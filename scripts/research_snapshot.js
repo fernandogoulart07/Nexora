@@ -361,8 +361,15 @@ function nxResearchRoadmapAnswer(text) {
   return id && entries[id][1][0];
 }
 
+// Intl.NumberFormat is slow to build: one formatter per locale + options, reused
+const nxNFc = {};
+function nxNF(locale, opts) {
+  const k = locale + JSON.stringify(opts || {});
+  return nxNFc[k] || (nxNFc[k] = new Intl.NumberFormat(locale, opts));
+}
+
 function nxResearchReturn(value) {
-  return Number.isFinite(value) ? new Intl.NumberFormat(nxResearchText("en-US", "pt-BR"), {
+  return Number.isFinite(value) ? nxNF(nxResearchText("en-US", "pt-BR"), {
     style: "percent", maximumFractionDigits: 2, signDisplay: "exceptZero",
   }).format(value / 100) : "—";
 }
@@ -382,7 +389,7 @@ function nxResearchSales(wallet) {
 
 function nxResearchMoney(value) {
   if (!Number.isFinite(value)) return "—";
-  return new Intl.NumberFormat(nxResearchText("en-US", "pt-BR"), {
+  return nxNF(nxResearchText("en-US", "pt-BR"), {
     style: "currency", currency: "USD",
   }).format(value);
 }
@@ -453,10 +460,10 @@ function nxMarketFormat(value, field) {
   if (!Number.isFinite(value)) return "—";
   const locale = nxResearchText("en-US","pt-BR");
   if (field === "priceUsd") {
-    return new Intl.NumberFormat(locale,{style:"currency",currency:"USD",maximumSignificantDigits:6}).format(value);
+    return nxNF(locale,{style:"currency",currency:"USD",maximumSignificantDigits:6}).format(value);
   }
   if (field === "change24h") return nxResearchReturn(value);
-  if (field === "buys5m" || field === "sells5m") return new Intl.NumberFormat(locale).format(value);
+  if (field === "buys5m" || field === "sells5m") return nxNF(locale).format(value);
   return nxResearchMoney(value);
 }
 function nxMarketValue(token, field) {

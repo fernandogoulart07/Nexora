@@ -81,3 +81,5 @@
 @media (max-width: 640px) {
   :is([data-nx-v3-feed], [data-nx-v3-feed-token]) :is(th, td):nth-child(6) { display: none; }
 }
+/* token outside the NEXORA filter in a wallet's history: plain text, no link (owner, 19/12/2026) */
+.nx-v3-off { color: rgba(220, 226, 245, .5); text-decoration: line-through rgba(220, 226, 245, .25); }
