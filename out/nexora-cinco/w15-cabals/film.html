@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>NEXORA CABALS · test version · 15 s</title>
+<style>html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:#000}canvas{display:block}</style>
+</head><body><canvas id="c" width="1920" height="1080"></canvas>
+<script src="../common/lib.js"></script>
+<script src="../common/short.js"></script>
+<script>
+'use strict';
+// ============================================================================================
+// NEXORA CABALS · 15,5 s · 120 BPM. 0 · NEXORA / CABALS com glitch · 1 · OPEN A CASE: arquivos de casos, busca, varredura,
+// trava no CABALA-HOOD-007 → zoom brusco · 2 · quadro de detetive (carteiras e fios vermelhos) → chicote · FOLLOW THE CLUES:
+// linha do tempo (entradas na mesma janela), 6 pistas, veredito SUSPECT, "never on the main list" → zoom · 3 · a Mandy:
+// "Heads up: NEXORA Cabals is still a test. We're improving it every day." (carimbo TEST no "test.") · 4 · NEXORA CABALS,
+// CASES. CLUES. e o carimbo TEST VERSION. Dados simulados (selo no canto).
+// ============================================================================================
+const FX = {flash: [[1.0, .35], [3.5, .8], [8.0, .85], [13.0, .45]], zoom: [[.78, 1.04, .7], [3.0, 3.5, 1], [7.75, 8.0, 1]],
+  whip: [[4.5, 4.75], [12.75, 13.0]], glitch: [[6.5, 1], [8.0, 1], [13.0, 1], [3.5, .6], [10.5, .7], [14.0, .8]],
+  leak: [[1.0, '167,123,255', 1, .3], [3.5, '120,90,255', -1, .24], [8.0, '167,123,255', 1, .28], [13.0, '255,214,150', -1, .14]],
+  gcols: ['#7b4dff', '#ff5470']};
+const SHOTS = [{pose: 'present', t0: 7.9, t1: 13.1, f0: 30}];
+let S = null;
+const VIO2 = '#7b5cff';
+
+// ---------------------------------------------------------------- fundo
+function bg(t) {
+  const kM = seg(t, 8.0, 8.5) * (1 - seg(t, 12.8, 13.2));
+  const rgb = [lerp(44, 58, kM), lerp(20, 24, kM), lerp(92, 110, kM)].map(Math.round).join(',');
+  const hx = t < 4.5 ? 980 : t < 8 ? 1200 : t < 13 ? 760 : 960;
+  shortBg(t, rgb, hx, 500, t < .7 ? seg(t, .05, .7) : 1, ['150,110,255', '255,197,110', '120,90,255']);
+}
+
+// ---------------------------------------------------------------- 1 · OPEN A CASE
+const CASES = [['CABALA-HOOD-003', 'SAME FUNDER', 'ROBINHOOD', 64], ['CABALA-HOOD-005', 'LAUNCH SNIPERS', 'ROBINHOOD', 71],
+  ['CABALA-HOOD-007', 'SYNCHRONIZED ENTRY', 'ROBINHOOD', 87], ['CABALA-BASE-002', 'FRESH WALLET FARM', 'BASE', 69],
+  ['CABALA-HOOD-011', 'SAME PATTERN', 'ROBINHOOD', 58], ['CABALA-014', 'CROSS-TOKEN', 'ELYSIUM', 76], ['CABALA-HOOD-021', 'SAME FUNDER', 'ROBINHOOD', 52]];
+const LP = {x: 520, y: 200, w: 880, rh: 88, top: 150};
+const rowY = i => LP.y + LP.top + i * LP.rh;
+function caseCam(t) {
+  const open = eoutq(seg(t, .85, 1.45)), push = sine(seg(t, 1.4, 3.0)), crash = ein(seg(t, ...E.zoom2));
+  const s = lerp(.82, 1, open) * (1 + .05 * push) * lerp(1, 6, crash);
+  const ty = rowY(2) + LP.rh / 2, fx = lerp(960, LP.x + 300, eio(seg(t, 2.6, 3.4))), fy = lerp(lerp(560, 600, push), ty, eio(seg(t, 2.6, 3.4)));
+  return {s, fx, fy};
+}
+function casesScene(t) {
+  if (t < .85 || t > 3.56) return;
+  const a = seg(t, .85, 1.0), c = caseCam(t);
+  X.save(); X.globalAlpha = a; X.translate(960, 560); X.scale(c.s, c.s); X.translate(-c.fx, -c.fy);
+  const ph = LP.top + CASES.length * LP.rh + 30;
+  panel(LP.x, LP.y, LP.w, ph, 1, {r: 16, border: 'rgba(167,123,255,.32)', top: 'rgba(200,170,255,.6)'});
+  txt('CASE FILES', LP.x + 40, LP.y + 56, {f: 'BC', w: 500, size: 34, ls: 6, c: '#f4f6ff'});
+  txt('126 OPEN  ·  3 NETWORKS', LP.x + 250, LP.y + 54, {size: 13, ls: 4, c: DIM});
+  // busca
+  const bx = LP.x + 40, by = LP.y + 82, bw = LP.w - 80;
+  X.save(); rrect(bx, by, bw, 46, 23); X.fillStyle = 'rgba(8,6,24,.8)'; X.fill(); X.strokeStyle = 'rgba(167,123,255,.4)'; X.lineWidth = 1.2; X.stroke();
+  X.strokeStyle = '#d9ccff'; X.lineWidth = 2; X.beginPath(); X.arc(bx + 28, by + 21, 8, 0, 7); X.moveTo(bx + 34, by + 27); X.lineTo(bx + 40, by + 33); X.stroke(); X.restore();
+  const q = 'synchronized entry · robinhood', n = Math.floor(q.length * seg(t, ...E.type));
+  const tw = txt(q.slice(0, n), bx + 56, by + 30, {f: 'Inter', w: 500, size: 18, c: '#efe9ff'});
+  if (t < 1.95 && Math.floor(t * 4) % 2 === 0) { X.fillStyle = '#d9ccff'; X.fillRect(bx + 58 + tw, by + 12, 2, 22); }
+  // linhas
+  const ksw = seg(t, ...E.sweep);
+  CASES.forEach(([id, kind, net, sc], i) => {
+    const y = rowY(i), k = eoutq(seg(t, 1.0 + i * .05, 1.35 + i * .05)), hot = i === 2 ? seg(t, E.lock, E.lock + .15) : 0, dimr = i !== 2 ? .45 * seg(t, 2.0, 2.3) : 0;
+    const ra = k * (1 - dimr);
+    X.save(); X.globalAlpha = ra; X.translate((1 - k) * 80, 0);
+    rrect(LP.x + 24, y, LP.w - 48, LP.rh - 12, 12); X.fillStyle = hot ? `rgba(255,197,110,${.06 + .1 * hot})` : 'rgba(255,255,255,.03)'; X.fill();
+    if (hot) { X.strokeStyle = `rgba(255,197,110,${.85 * hot})`; X.lineWidth = 1.5; X.shadowColor = GOLD; X.shadowBlur = 20 * hot; X.stroke(); X.shadowColor = 'transparent'; }
+    // varredura
+    const sy0 = LP.y + LP.top + (CASES.length * LP.rh) * eio(ksw), d = Math.abs(sy0 - (y + 38));
+    if (ksw > 0 && ksw < 1 && d < 80) { X.fillStyle = `rgba(167,123,255,${.16 * (1 - d / 80)})`; rrect(LP.x + 24, y, LP.w - 48, LP.rh - 12, 12); X.fill(); }
+    X.restore();
+    const dx = (1 - k) * 80;
+    txt(id, LP.x + 52 + dx, y + 36, {f: 'BC', w: 500, size: 27, ls: 2, c: hot ? GOLD : '#f1ecff', a: ra});
+    txt(kind, LP.x + 52 + dx, y + 62, {size: 12, ls: 3, c: DIM, a: ra});
+    pill(LP.x + 470 + dx, y + 38, net, ra, net === 'BASE' ? '#5a8bff' : net === 'ELYSIUM' ? '#4fd1c5' : ALTG, {size: 11, ls: 2.5, h: 26});
+    const bw2 = 150, fill = sc / 99 * eoutq(seg(t, 1.2 + i * .05, 1.7 + i * .05));
+    X.save(); X.globalAlpha = ra; X.fillStyle = 'rgba(167,123,255,.14)'; X.fillRect(LP.x + 590 + dx, y + 34, bw2, 8);
+    X.fillStyle = sc >= 80 ? RED : sc >= 65 ? '#ff9f5a' : VIO; X.fillRect(LP.x + 590 + dx, y + 34, bw2 * fill, 8); X.restore();
+    txt(String(Math.round(sc * Math.min(1, fill / (sc / 99) || 0))), LP.x + LP.w - 60 + dx, y + 46, {f: 'BC', w: 500, size: 30, c: sc >= 80 ? RED : '#f1ecff', align: 'right', a: ra});
+  });
+  X.restore();
+  // ---- trava e fichas (em tela)
+  const [sx, sy] = [960 + (LP.x + LP.w / 2 - c.fx) * c.s, 560 + (rowY(2) + 38 - c.fy) * c.s];
+  const kl = seg(t, E.lock, E.lock + .22), la = kl * (1 - seg(t, 3.0, 3.15));
+  if (la > 0) {
+    const gx = (LP.w / 2 - 6) * c.s * lerp(1.25, 1, eoutq(kl)), gy = 46 * c.s * lerp(1.6, 1, eoutq(kl));
+    X.save(); X.globalAlpha = la; X.strokeStyle = GOLD; X.lineWidth = 2.4; X.shadowColor = GOLD; X.shadowBlur = 14;
+    for (const [mx, my] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { X.beginPath(); X.moveTo(sx + mx * gx, sy + my * (gy - 18)); X.lineTo(sx + mx * gx, sy + my * gy); X.lineTo(sx + mx * (gx - 26), sy + my * gy); X.stroke(); }
+    X.restore();
+    const labs = [['SUSPICION', S.score + ' / 99', RED], ['WALLETS', String(S.wallets), '#f4f6ff'], ['TOKENS', String(S.tokens), '#f4f6ff']];
+    labs.forEach(([l, v, col], i) => {
+      const t0 = E.chips[i], k = pop(t, t0, .3), ca = seg(t, t0, t0 + .15) * (1 - seg(t, 3.0, 3.15)); if (ca <= 0) return;
+      const cx = sx + gx + 46, cy = sy - 150 + i * 84;
+      X.save(); X.translate(cx, cy + 33); X.scale(k, k); X.translate(-cx, -(cy + 33));
+      chip(cx, cy, l, v, ca, {c: col, border: 'rgba(167,123,255,.45)'}); X.restore();
+    });
+  }
+  cursorTo(t, 1580, 940, sx - 120, sy + 6, E.cur1[0], E.cur1[1], E.click1, 3.15, GOLD);
+}
+
+// ---------------------------------------------------------------- 2a · quadro do caso (carteiras ligadas por fios)
+const WAL = [['W-01 ★', '0x3f1c…a2b9'], ['W-02', '0x91ad…07ce'], ['W-03', '0x5e20…f411'], ['W-04', '0xc7b3…19d0'], ['W-05', '0x08fe…6a3c'], ['W-06', '0xd24a…b85e']];
+const wpos = i => { const q = -Math.PI / 2 + i * Math.PI * 2 / 6 + .26; return [960 + Math.cos(q) * 600, 545 + Math.sin(q) * 300]; };
+function boardScene(t) {
+  if (t < 3.45 || t > 4.8) return;
+  const kin = seg(t, 3.47, 3.8), s = lerp(1.15, 1, eoutq(kin)) * (1 + .02 * seg(t, 3.8, 4.5)), a = seg(t, 3.47, 3.6);
+  X.save(); X.translate(960, 545); X.scale(s, s); X.translate(-960, -545); X.globalAlpha = a;
+  // fios: carteira → caso (vermelho, com barriga) e entre carteiras (dourado tracejado)
+  WAL.forEach((w, i) => {
+    const [x, y] = wpos(i), k = eio(seg(t, E.strings[0] + i * .06, E.strings[0] + .3 + i * .06)); if (k <= 0) return;
+    const mx = (x + 960) / 2, my = (y + 545) / 2 + 60;
+    X.save(); X.strokeStyle = 'rgba(255,84,112,.85)'; X.lineWidth = 2.6; X.shadowColor = RED; X.shadowBlur = 12; X.beginPath(); X.moveTo(x, y);
+    for (let j = 1; j <= 24 * k; j++) { const u = j / 24; X.lineTo((1 - u) * (1 - u) * x + 2 * (1 - u) * u * mx + u * u * 960, (1 - u) * (1 - u) * y + 2 * (1 - u) * u * my + u * u * 545); }
+    X.stroke(); X.restore();
+  });
+  for (const [i, j] of [[0, 2], [2, 4], [1, 5]]) {
+    const k = eio(seg(t, 3.85 + i * .04, 4.15 + i * .04)); if (k <= 0) continue;
+    const [x0, y0] = wpos(i), [x1, y1] = wpos(j);
+    X.save(); X.strokeStyle = 'rgba(255,197,110,.55)'; X.lineWidth = 1.6; X.setLineDash([6, 8]); X.lineDashOffset = -t * 30;
+    X.beginPath(); X.moveTo(x0, y0); X.lineTo(lerp(x0, x1, k), lerp(y0, y1, k)); X.stroke(); X.restore();
+  }
+  // cartão do caso no centro
+  panel(960 - 260, 545 - 120, 520, 240, 1, {r: 16, border: 'rgba(255,197,110,.5)', top: 'rgba(255,214,160,.7)'});
+  ringArc(960 - 150, 545, 66, S.score / 99 * eoutq(seg(t, 3.55, 4.1)), 1, RED, 7);
+  txt(String(Math.round(S.score * eoutq(seg(t, 3.55, 4.1)))), 960 - 150, 545 + 16, {f: 'BC', w: 300, size: 50, c: '#f4f6ff', align: 'center'});
+  txt('SUSPICION', 960 - 150, 545 + 102, {size: 11, ls: 3, c: DIM, align: 'center'});
+  txt(S.case, 960 - 50, 545 - 34, {f: 'BC', w: 500, size: 34, ls: 2, c: GOLD, mask: seg(t, 3.5, 3.8)});
+  txt(S.kind, 960 - 50, 545 + 4, {size: 13, ls: 3, c: '#e9e1ff', a: seg(t, 3.6, 3.85)});
+  txt(S.wallets + ' WALLETS  ·  ' + S.tokens + ' TOKENS  ·  ' + S.bought, 960 - 50, 545 + 40, {size: 13, ls: 2.5, c: DIM, a: seg(t, 3.7, 3.95)});
+  dot(960, 545 - 120, 7, RED, 1); dot(960, 545 - 120, 16, 'rgba(255,84,112,.3)', 1);
+  // cartões das carteiras
+  WAL.forEach(([id, ad], i) => {
+    const [x, y] = wpos(i), k = pop(t, 3.55 + i * .05, .3), ka = seg(t, 3.55 + i * .05, 3.7 + i * .05); if (ka <= 0) return;
+    X.save(); X.translate(x, y); X.scale(k, k); X.rotate((i % 2 ? 1 : -1) * .03); X.translate(-x, -y);
+    panel(x - 120, y - 44, 240, 88, ka, {r: 10, border: i === 0 ? 'rgba(255,197,110,.6)' : 'rgba(167,123,255,.35)'});
+    txt(id, x - 96, y - 6, {f: 'BC', w: 500, size: 24, ls: 2, c: i === 0 ? GOLD : '#f1ecff', a: ka});
+    txt(ad, x - 96, y + 24, {f: 'Inter', size: 15, c: DIM, a: ka});
+    X.restore();
+    dot(x, y - 44, 6, RED, ka); dot(x, y - 44, 13, 'rgba(255,84,112,.3)', ka);
+  });
+  X.restore();
+}
+
+// ---------------------------------------------------------------- 2b · FOLLOW THE CLUES
+function cluesScene(t) {
+  if (t < 4.5 || t > 8.06) return;
+  const crash = ein(seg(t, ...E.zoom3)), push = 1 + .035 * sine(seg(t, 4.75, 7.75));
+  const px = 760, py = 150, pw = 1060, ph = 800, stx = px + 800, sty = py + 300;
+  const s = push * lerp(1, 7, crash), fx = lerp(980, stx, eio(seg(t, 7.6, 7.98))), fy = lerp(560, sty, eio(seg(t, 7.6, 7.98)));
+  X.save(); X.translate(960, 560); X.scale(s, s); X.translate(-fx, -fy);
+  stepHead(t, 4.62, 7.6, '02', 'FOLLOW THE CLUES', 'TIMELINE  ·  CLUES  ·  VERDICT', VIO);
+  const a = seg(t, 4.55, 4.7);
+  panel(px, py, pw, ph, a, {r: 16, border: 'rgba(167,123,255,.3)', top: 'rgba(200,170,255,.6)'});
+  txt('TIMELINE', px + 46, py + 58, {f: 'BC', w: 500, size: 30, ls: 5, c: '#f4f6ff', a});
+  txt('TIME AFTER LAUNCH  ·  SAME WALLET ON THE SAME ROW', px + 210, py + 56, {size: 12, ls: 3, c: DIM, a});
+  // trilhas
+  const rows = 6, ry0 = py + 130, rh = 40, toks = ['$TOKEN X', '$TOKEN Y', '$TOKEN Z'], win = [.34, .58, .22];
+  for (let r = 0; r < rows; r++) txt('W-0' + (r + 1) + (r === 0 ? ' ★' : ''), px + 46, ry0 + r * rh + 6, {f: 'BC', w: 500, size: 18, ls: 1, c: r === 0 ? GOLD : '#dcd3ff', a: a * seg(t, 4.7 + r * .03, 4.9 + r * .03)});
+  const flash = fade(t, E.checks[0], E.checks[0] + .08, E.checks[0] + .2, E.checks[0] + .6);
+  toks.forEach((tk, j) => {
+    const tx0 = px + 170 + j * 290, tw = 260, ka = a * seg(t, 4.7 + j * .06, 4.95 + j * .06);
+    txt(tk, tx0, py + 104, {f: 'BC', w: 500, size: 20, ls: 2, c: '#f1ecff', a: ka});
+    X.save(); X.globalAlpha = ka; X.strokeStyle = HAIR; X.lineWidth = 1;
+    for (let r = 0; r < rows; r++) { X.beginPath(); X.moveTo(tx0, ry0 + r * rh); X.lineTo(tx0 + tw, ry0 + r * rh); X.stroke(); }
+    const wx = tx0 + tw * win[j], ww = 26, kw = seg(t, 4.95 + j * .05, 5.15 + j * .05);
+    X.fillStyle = `rgba(255,197,110,${(.1 + .25 * flash) * kw})`; X.fillRect(wx - ww / 2, ry0 - 18, ww, rows * rh + 6);
+    X.strokeStyle = `rgba(255,197,110,${(.35 + .5 * flash) * kw})`; X.strokeRect(wx - ww / 2, ry0 - 18, ww, rows * rh + 6);
+    X.restore();
+    const r2 = rnd(31 + j);
+    for (let r = 0; r < rows; r++) {
+      const t0 = E.lanes[0] + j * .09 + r * .045, k = eoutq(seg(t, t0, t0 + .32)), x = lerp(tx0 + tw + 60, wx + (r2() - .5) * 14, k), y = ry0 + r * rh;
+      if (k <= 0) continue;
+      dot(x, y, 7, r === 0 ? GOLD : VIO, ka * k); dot(x, y, 15, r === 0 ? 'rgba(255,197,110,.25)' : 'rgba(167,123,255,.25)', ka * k * (.6 + .4 * flash));
+      if ((r === 1 || r === 3) && t > E.checks[1]) { X.save(); X.globalAlpha = ka * seg(t, E.checks[1], E.checks[1] + .15); X.strokeStyle = RED; X.lineWidth = 2; X.beginPath(); X.arc(x, y, 11, 0, 7); X.stroke(); X.restore(); }
+    }
+  });
+  txt('≤ 2 S', px + 170 + 260 * win[0] - 14, ry0 + rows * rh + 6, {size: 12, ls: 2, c: GOLD, a: a * seg(t, 5.0, 5.2)});
+  // pistas
+  const clues = ['SAME ENTRY WINDOW  ·  ≤ 2 S', 'SAME BLOCK', 'SAME BUY SIZE  ·  ±2%', 'EXIT TOGETHER', 'FUNDED BY ONE WALLET', 'REPEATS IN 3 TOKENS'];
+  const cx0 = px + 46, cy0 = py + 440;
+  txt('CLUES', cx0, cy0 - 18, {size: 12, ls: 4, c: DIM, a: a * seg(t, 4.9, 5.1)});
+  clues.forEach((s2, i) => {
+    const t0 = E.checks[i], k = seg(t, t0, t0 + .12), x0 = cx0 + (i % 2) * 492, y0 = cy0 + Math.floor(i / 2) * 72, ra = a * seg(t, 4.95, 5.15);
+    X.save(); X.globalAlpha = ra; rrect(x0, y0, 470, 58, 10); X.fillStyle = `rgba(167,123,255,${.03 + .08 * k})`; X.fill();
+    X.strokeStyle = `rgba(167,123,255,${.14 + .4 * k})`; X.lineWidth = 1; X.stroke();
+    const sw = seg(t, t0, t0 + .3); if (sw > 0 && sw < 1) { const g = X.createLinearGradient(x0 + 470 * sw - 120, 0, x0 + 470 * sw, 0); g.addColorStop(0, 'rgba(167,123,255,0)'); g.addColorStop(1, 'rgba(210,190,255,.3)'); X.fillStyle = g; rrect(x0, y0, 470, 58, 10); X.fill(); }
+    checkMark(x0 + 32, y0 + 29, k, '#c6a8ff');
+    X.restore();
+    txt(s2, x0 + 60, y0 + 37, {f: 'BC', w: 500, size: 22, ls: 2.5, c: k > 0 ? '#f3edff' : 'rgba(200,195,235,.55)', a: ra});
+  });
+  // veredito
+  const vy = py + 690, vb = [['SUSPECT', RED], ['INCONCLUSIVE', '#ff9f5a'], ['CLEARED', ALTG]], press = fade(t, 6.41, 6.45, 6.51, 6.65);
+  txt('VERDICT', cx0, vy + 8, {size: 12, ls: 4, c: DIM, a: a * seg(t, 5.3, 5.5)});
+  vb.forEach(([l, col], i) => {
+    const x0 = cx0 + 130 + i * 250, ka = a * seg(t, 5.35 + i * .05, 5.55 + i * .05), on = i === 0 ? seg(t, 6.45, 6.55) : 0;
+    X.save(); X.globalAlpha = ka; rrect(x0, vy - 22, 230, 48, 24); X.fillStyle = hexA(col, .08 + .3 * on); X.fill(); X.strokeStyle = hexA(col, .45 + .5 * on); X.lineWidth = 1.4; X.stroke(); X.restore();
+    txt(l, x0 + 115, vy + 9, {f: 'BC', w: 500, size: 20, ls: 3, c: on ? '#fff' : col, align: 'center', a: ka});
+  });
+  stamp(stx, sty, 'SUSPECT', RED, seg(t, E.stamp, E.stamp + .14), a, {size: 46, double: 1});
+  toast(t, E.toast, 7.74, 96, 676, 'NEVER ON THE MAIN LIST', '', VIO, 470);
+  X.restore();
+  const tx = 960 + (cx0 + 130 + 115 - fx) * s, ty = 560 + (vy + 2 - fy) * s;
+  cursorTo(t, 1500, 1000, tx, ty, 5.95, 6.35, 6.45, 7.0, RED);
+}
+
+// ---------------------------------------------------------------- 3 · a Mandy avisa: é um teste
+function mandyScene(t) {
+  if (t < 7.98 || t > 13.05) return;
+  const push = 1 + .04 * sine(seg(t, 8.4, 12.75));
+  X.save(); X.translate(960, 540); X.scale(push, push); X.translate(-960, -540);
+  // holofote violeta atrás dela
+  X.save(); X.globalCompositeOperation = 'lighter';
+  const sp = X.createRadialGradient(640, 520, 0, 640, 520, 640); sp.addColorStop(0, `rgba(167,123,255,${.22 + .14 * fade(t, 10.5, 10.6, 10.7, 11.6)})`); sp.addColorStop(1, 'rgba(167,123,255,0)');
+  X.fillStyle = sp; X.fillRect(0, 0, W, H); X.restore();
+  burst(t, E.test, 1420, 470, ['rgba(255,84,112,1)', 'rgba(255,197,110,1)', 'rgba(200,170,255,1)'], 911, {rx: 620, ry: 400, n: 60, ring: '#ff5470'});
+  // Mandy (pose "apresentando"): sobe do pé da tela
+  const km = eoutq(seg(t, 8.0, 8.55)), ma = seg(t, 8.0, 8.25);
+  mandy('present', t, SHOTS[0], {s: 1.14, ax: 345, ay: 804, sx: 640, sy: 1100 + (1 - km) * 260, a: ma, rim: .6, rimc: '#c9b2ff',
+    spot: {x: 900, y: 420, r: 260, rgb: '255,197,110', a: .1}});
+  // indicador de fala (barras) perto do rosto
+  const talking = TL.words.some(w => t >= w.s - .02 && t <= w.e + .04);
+  if (t > 8.2) { X.save(); X.globalAlpha = ma * .9; for (let i = 0; i < 5; i++) { const h = talking ? 8 + 26 * Math.abs(Math.sin(t * 17 + i * 1.7)) * (.5 + .5 * Math.sin(t * 5 + i)) : 6;
+    rrect(352 + i * 12, 300 - h / 2, 6, h, 3); X.fillStyle = i % 2 ? VIO : GOLD; X.fill(); } X.restore();
+    txt('MANDY', 352, 262, {f: 'BC', w: 500, size: 22, ls: 6, c: '#f4f6ff', a: ma * seg(t, 8.4, 8.7)}); }
+  // cartão à direita
+  const kc = eoutq(seg(t, 8.35, 8.8)), ca = seg(t, 8.35, 8.5), cx = 1090 + (1 - kc) * 120, cy = 250;
+  panel(cx, cy, 680, 440, ca, {r: 18, border: 'rgba(167,123,255,.45)', top: 'rgba(210,190,255,.7)'});
+  txt('NEXORA', cx + 50, cy + 92, {f: 'BC', w: 300, size: 62, ls: 18, c: '#f4f6ff', a: ca, mask: seg(t, 8.45, 8.8)});
+  txt('CABALS', cx + 50, cy + 160, {f: 'BC', w: 500, size: 62, ls: 18, c: GOLD, a: ca, mask: seg(t, 8.55, 8.9), glow: 'rgba(255,197,110,.45)', gb: 18});
+  pill(cx + 50 + 150, cy + 214, 'BETA  ·  TEST VERSION', ca * seg(t, 8.8, 9.0), GOLD, {size: 13, ls: 3.5, h: 34});
+  const lines = [['STILL IN TESTING', 9.15], ['IMPROVING EVERY DAY', E.vo + 3.05], ['A GROUP IS A LEAD, NOT PROOF', E.vo + 3.55]];
+  lines.forEach(([l, t0], i) => {
+    const k = seg(t, t0, t0 + .3); if (k <= 0) return;
+    checkMark(cx + 66, cy + 290 + i * 48, k, i === 2 ? GOLD : '#c6a8ff', 11);
+    txt(l, cx + 92, cy + 298 + i * 48, {f: 'BC', w: 500, size: 25, ls: 3, c: '#f3edff', a: ca * k, mask: k});
+  });
+  stamp(cx + 500, cy + 150, 'TEST', RED, seg(t, E.test, E.test + .14), ca, {size: 64, rot: -.16, double: 1, from: 2.4});
+  X.restore();
+}
+
+// ---------------------------------------------------------------- 4 · assinatura
+function endScene(t) {
+  if (t < 12.75) return;
+  const kl = eoutq(seg(t, 12.92, 13.35)), y = 456;
+  txt('NEXORA', 960 - 30, y, {f: 'BC', w: 300, size: 104, ls: 32, c: '#f4f6ff', align: 'right', a: kl, glow: 'rgba(150,120,255,.5)', gb: 30, mask: kl});
+  txt('CABALS', 960 + 10, y, {f: 'BC', w: 500, size: 104, ls: 32, c: GOLD, a: kl, glow: 'rgba(255,197,110,.5)', gb: 30, mask: seg(t, 13.0, 13.4)});
+  endWords(t, ['CASES.', 'CLUES.'], E.words, ['#f4f6ff', '#f4f6ff'], 616, {size: 66});
+  stamp(960, 786, 'TEST VERSION', RED, seg(t, E.test2, E.test2 + .14), 1, {size: 54, rot: -.05, double: 1, from: 2.2});
+  txt('BETA  ·  A GROUP IS A LEAD, NOT PROOF  ·  X @nexora_Pons', 960, 905, {size: 16, ls: 5, c: 'rgba(225,215,250,.8)', align: 'center', a: seg(t, E.foot, E.foot + .4)});
+  txt('ILLUSTRATIVE SIMULATION  ·  SIMULATED DATA  ·  NOT FINANCIAL ADVICE', 960, 1030, {size: 13, ls: 4, c: 'rgba(170,160,215,.6)', align: 'center', a: seg(t, E.foot + .1, E.foot + .5)});
+}
+
+// ---------------------------------------------------------------- legenda da fala (palavra acende quando é dita)
+function subtitle(t) {
+  const W0 = TL.words; if (!W0.length || t < W0[0].s - .25 || t > W0[W0.length - 1].e + .45) return;
+  const cut = W0.findIndex(w => /\.$/.test(w.w)) + 1, part = t < W0[cut].s - .08 ? W0.slice(0, cut) : W0.slice(cut);
+  const a = Math.min(seg(t, W0[0].s - .25, W0[0].s), 1 - seg(t, W0[W0.length - 1].e + .2, W0[W0.length - 1].e + .45));
+  const o = {f: 'BC', w: 500, size: 44, ls: 1.2}, sp = measure(' ', o) + 6;
+  const ws = part.map(w => measure(w.w, o)), tot = ws.reduce((p, q) => p + q, 0) + sp * (part.length - 1); let x = 960 - tot / 2;
+  X.save(); const g = X.createLinearGradient(0, H - 240, 0, H); g.addColorStop(0, 'rgba(6,3,14,0)'); g.addColorStop(1, `rgba(6,3,14,${.7 * a})`); X.fillStyle = g; X.fillRect(0, H - 240, W, 240); X.restore();
+  part.forEach((w, i) => {
+    const said = seg(t, w.s - .04, w.s + .06);
+    txt(w.w, x, H - 92, {...o, c: said > .5 ? '#ffffff' : 'rgba(210,200,240,.5)', a, glow: 'rgba(0,0,0,.9)', gb: 12});
+    if (said > 0 && /test/i.test(w.w)) txt(w.w, x, H - 92, {...o, c: RED, a: a * said, glow: 'rgba(255,84,112,.6)', gb: 18});
+    x += ws[i] + sp;
+  });
+}
+
+function scene(t) {
+  bg(t);
+  logoIntro(t, 'CASES  ·  CLUES  ·  VERDICT', {tag: 'CABALS', tagY: 712, tags: 46, tagls: 34, subY: 790, rgb: '167,123,255', tagc: GOLD});
+  casesScene(t);
+  const kw1 = eio(seg(t, ...E.whip1)), kw2 = eio(seg(t, ...E.whip2));
+  X.save(); X.translate(-W * kw1, 0); boardScene(t); X.restore();
+  X.save(); X.translate(W * (1 - kw1), 0); cluesScene(t); X.restore();
+  X.save(); X.translate(-W * kw2, 0); mandyScene(t); X.restore();
+  X.save(); X.translate(W * (1 - kw2), 0); endScene(t); X.restore();
+  simTag(t, 1.2, 12.7);
+}
+function R(t) { shortR(t, scene, subtitle); }
+async function init() { await initShort(); S = TL.sim; }
+</script>
+</body></html>

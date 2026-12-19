@@ -1,0 +1,7 @@
+1
+00:00:08,229 --> 00:00:11,077
+Heads up: NEXORA Cabals is still a test.
+
+2
+00:00:11,097 --> 00:00:13,234
+We're improving it every day.

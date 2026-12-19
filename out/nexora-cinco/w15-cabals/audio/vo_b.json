@@ -1,0 +1,78 @@
+{
+ "text": "Heads up: NEXORA Cabals is still a test. We're improving it every day.",
+ "settings": {
+  "stability": 0.55,
+  "similarity_boost": 0.8,
+  "style": 0.08,
+  "use_speaker_boost": true,
+  "speed": 1.0
+ },
+ "seed": 777,
+ "words": [
+  [
+   "Heads",
+   0.0,
+   0.255
+  ],
+  [
+   "up:",
+   0.313,
+   0.522
+  ],
+  [
+   "NEXORA",
+   0.697,
+   1.126
+  ],
+  [
+   "Cabals",
+   1.161,
+   1.498
+  ],
+  [
+   "is",
+   1.579,
+   1.683
+  ],
+  [
+   "still",
+   1.718,
+   1.927
+  ],
+  [
+   "a",
+   1.985,
+   2.009
+  ],
+  [
+   "test.",
+   2.055,
+   2.543
+  ],
+  [
+   "We're",
+   2.694,
+   2.879
+  ],
+  [
+   "improving",
+   2.902,
+   3.367
+  ],
+  [
+   "it",
+   3.413,
+   3.471
+  ],
+  [
+   "every",
+   3.518,
+   3.692
+  ],
+  [
+   "day.",
+   3.75,
+   4.365
+  ]
+ ]
+}
