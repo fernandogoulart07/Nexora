@@ -1278,13 +1278,19 @@ Pedido do dono: a Mandy vai virar animações curtas em loop (~6 s). O site já 
   da silhueta. Agora a luz fica *dentro* do corpo (mais fraca) e a borda do alfa é suavizada (média com os vizinhos e leve
   encolhimento). O conversor também encolhe o alfa 1 px e esfuma (`refine_edge`) nos próximos vídeos.
 - [ ] (Se vierem com fundo comum, não verde) acrescentar remoção de fundo por IA ao conversor (ex.: RobustVideoMatting).
-- **5 animações novas (19/12/2026, pedido do dono: "quero criar mais 5 animações"):** o dono passa um pacote ao GPT, que
-  escreve os prompts do Grok (frame inicial + final), e gera os vídeos no Grok. Pacote: `out/mandy-animacoes-gpt/`
-  (`python3 scripts/mandy_anim_pack.py`): instruções para o GPT, os 5 frames no formato do kit (1080×1920, verde) e 2
-  referências. Escolhidas pelo uso: `present`, `count`, `finger_up` e `invite` (com elas, as 6 poses que a figura da página
-  sorteia ao falar passam a ter vídeo) e `thinking` (terminal, a cada pergunta enviada).
-  - Frame inicial = frame final (a mesma imagem): o loop fecha sem pulo. O GPT **não redesenha** a Mandy (as imagens são as
+- **5 animações novas (19/12/2026, pedido do dono: "quero criar mais 5 animações"):** o dono passa o pacote ao Grok, que
+  gera os vídeos (no começo o plano era o GPT escrever os prompts; o dono trocou para o Grok direto). Pacote:
+  `out/mandy-animacoes-grok/`: `00_INSTRUCOES_PARA_O_GROK.md` (regras, táticas de fluidez e os 5 prompts prontos em inglês,
+  com linha do tempo de 6 s) e os 5 frames no formato do kit (1080×1920, verde; `python3 scripts/mandy_anim_pack.py`).
+  Escolhidas pelo uso: `present`, `count`, `finger_up` e `invite` (com elas, as 6 poses que a figura da página sorteia ao
+  falar passam a ter vídeo) e `thinking` (terminal, a cada pergunta enviada).
+  - Frame inicial = frame final (a mesma imagem): o loop fecha sem pulo. O Grok **não redesenha** a Mandy (as imagens são as
     do site; um rosto diferente apareceria na troca imagem parada ↔ vídeo).
+  - Táticas nos prompts: um gesto principal + respirar/piscar, movimento pequeno com ease-in/ease-out, ida e volta pelo mesmo
+    caminho, 0–1 s respira, 1–4 s gesto, 4–5 s volta, 5–6 s pose do começo (onde o loop emenda), olhos abertos no começo e no
+    fim (piscar só no meio), mão do gesto sem mudar de formato, boca fechada.
+  - Se o Grok não tiver último quadro, o loop é fechado aqui (ponte por fluxo óptico, como na biblioteca da NEXORA FM, se a
+    mistura de 0,5 s do `mandy_loops.py` deixar imagem dupla). Movimento em rajadas: `clips/ritmo.py` antes de converter.
   - `thinking` só existia como busto do terminal: o frame de corpo inteiro é o busto `b08` + as pernas da pose parada.
     O busto do terminal é recorte exato da figura inteira (mesma escala) e o "pensando" fica 32 px à direita da parada;
     por isso `FEET_X['thinking'] = 361.8` no `mandy_loops.py`.

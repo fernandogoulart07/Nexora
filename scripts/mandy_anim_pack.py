@@ -1,27 +1,25 @@
 #!/usr/bin/env python3
-"""Pacote para o GPT montar os prompts de 5 animações novas da Mandy (Fase M, 19/12/2026).
+"""Frames das 5 animações novas da Mandy, para gerar no Grok (Fase M, 19/12/2026).
 
-Uso: python3 scripts/mandy_anim_pack.py [PASTA_SAIDA]   (padrão: out/mandy-animacoes-gpt)
+Uso: python3 scripts/mandy_anim_pack.py [PASTA_SAIDA]   (padrão: out/mandy-animacoes-grok)
+As instruções e os prompts do Grok ficam à mão na mesma pasta (00_INSTRUCOES_PARA_O_GROK.md).
 
 Grava, no formato do kit (1080x1920, fundo verde de chroma, mesmo lugar e tamanho das poses do site):
   01_present.png, 02_count.png, 03_finger_up.png, 04_invite.png  -> poses do site, sem mudança
   05_thinking.png  -> busto "pensando" do terminal (assets/mt/b08) + pernas da pose parada (p8),
                       deslocadas 32 px no molde: o busto do terminal é recorte exato da figura inteira
                       (mesma escala), e o "pensando" fica 32 px à direita da pose parada.
-  ref_A_poses_da_mandy.png, ref_B_movimento_dos_loops_atuais.png -> referências para o GPT
 Cada imagem é o frame inicial E o final do vídeo (mesma imagem: o loop fecha sem pulo).
 Ao converter o vídeo do "pensando", o centro dos pés no molde é ~361.8 (FEET_X do mandy_loops.py).
 """
-import glob, os, subprocess, sys
+import glob, os, sys
 import numpy as np
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, 'scripts'))
 from mandy_loops import KIT, POSES  # noqa: E402
 
-FONT = '/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf'
-FONT_B = '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf'
 NEW = [('01', 'present'), ('02', 'count'), ('03', 'finger_up'), ('04', 'invite'), ('05', 'thinking')]
 THINK_DX = 32  # px do molde (731x1100)
 
@@ -61,57 +59,8 @@ def kit(im):
     return bg
 
 
-def label(d, xy, text, size=22, fill=(235, 238, 255), bold=False):
-    d.text(xy, text, font=ImageFont.truetype(FONT_B if bold else FONT, size), fill=fill)
-
-
-def ref_poses(figs, path):
-    order = [('wave', 'aceno', 'JÁ TEM VÍDEO'), ('point', 'apontando', 'JÁ TEM VÍDEO'),
-             ('idle', 'parada', 'JÁ TEM VÍDEO'), ('present', 'apresentando', 'NOVO · VÍDEO 1'),
-             ('count', 'contando', 'NOVO · VÍDEO 2'), ('finger_up', 'dedo para cima', 'NOVO · VÍDEO 3'),
-             ('invite', 'convidando', 'NOVO · VÍDEO 4'), ('thinking', 'pensando', 'NOVO · VÍDEO 5')]
-    W, H, pad = 300, 452, 70
-    sheet = Image.new('RGB', (W * len(order), H + pad + 60), (28, 30, 38))
-    d = ImageDraw.Draw(sheet)
-    label(d, (16, 12), 'MANDY · NEXORA — mesma personagem em todas as poses (não mudar rosto, cabelo, roupa nem luz)',
-          24, bold=True)
-    for i, (n, pt, st) in enumerate(order):
-        im = figs[n].resize((W, round(figs[n].height * W / figs[n].width)), Image.LANCZOS)
-        sheet.paste(im, (i * W, pad), im)
-        c = (120, 230, 140) if st.startswith('NOVO') else (150, 160, 190)
-        label(d, (i * W + 12, pad + H + 6), pt, 21, bold=True)
-        label(d, (i * W + 12, pad + H + 32), st, 17, fill=c)
-    sheet.save(path)
-
-
-def ref_motion(path):
-    rows = [('wave', 'Loop que já está no site: "aceno" (5,5 s). A mão balança pouco, o corpo quase não se mexe.'),
-            ('idle', 'Loop que já está no site: "parada" (5,5 s). Só respiração, piscar e um leve balanço.')]
-    fw, n = 220, 7
-    fh = round(fw * 1100 / 732)
-    sheet = Image.new('RGB', (fw * n, (fh + 50) * len(rows) + 50), (28, 30, 38))
-    d = ImageDraw.Draw(sheet)
-    label(d, (16, 12), 'É ESTE O RITMO: movimento pequeno e suave, pés parados, câmera parada, fim igual ao começo',
-          22, bold=True)
-    for r, (pose, txt) in enumerate(rows):
-        src = glob.glob(os.path.join(ROOT, 'assets', 'mandy', f'{pose}-full.*.avc.mp4'))[0]
-        raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', src, '-vf', f'scale=732:2200', '-f', 'rawvideo',
-                              '-pix_fmt', 'rgb24', '-'], check=True, capture_output=True).stdout
-        fr = np.frombuffer(raw, np.uint8).reshape(-1, 2200, 732, 3)
-        idx = np.linspace(0, len(fr) - 1, n).round().astype(int)
-        y0 = 50 + r * (fh + 50)
-        label(d, (16, y0 + 8), txt, 19)
-        for j, i in enumerate(idx):
-            # alfa empilhado: cor pré-multiplicada em cima, alfa embaixo -> compõe sobre o fundo da folha
-            col, al = fr[i, :1100].astype(float), fr[i, 1100:, :, :1].astype(float) / 255
-            rgb = col + np.array([28, 30, 38], float) * (1 - al)
-            im = Image.fromarray(np.clip(rgb, 0, 255).astype('uint8'), 'RGB').resize((fw, fh), Image.LANCZOS)
-            sheet.paste(im, (j * fw, y0 + 40))
-    sheet.save(path)
-
-
 def main():
-    out = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, 'out', 'mandy-animacoes-gpt')
+    out = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, 'out', 'mandy-animacoes-grok')
     os.makedirs(out, exist_ok=True)
     figs = stills()
     figs['thinking'] = thinking(figs['idle'])
@@ -119,8 +68,6 @@ def main():
         p = os.path.join(out, f'{num}_{n}.png')
         kit(figs[n]).save(p, optimize=True)
         print('frame:', p)
-    ref_poses(figs, os.path.join(out, 'ref_A_poses_da_mandy.png'))
-    ref_motion(os.path.join(out, 'ref_B_movimento_dos_loops_atuais.png'))
     print('ok:', out)
 
 
