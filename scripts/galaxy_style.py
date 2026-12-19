@@ -89,7 +89,8 @@ CSS = (MARK +
        '#g .node .sel .a1{stroke:rgba(200,214,255,.85);stroke-width:1.4;stroke-dasharray:25 25 17.5 32.5;stroke-linecap:round;'
        'transform-box:fill-box;transform-origin:center}#g .node.selw .sel .a1{animation:nxgs 7.8s linear infinite paused}'
        # o giro só roda com o mouse sobre o gráfico (animação contínua faz o SVG inteiro ser redesenhado a cada quadro)
-       '.gwrap .fig:hover #g .node.selw .sel .a1,.gwrap .fig:hover #nxrg ellipse{animation-play-state:running}'
+       # (só em aparelho com mouse: no celular o toque deixa o :hover preso e o giro não parava mais)
+       '@media (hover:hover){.gwrap .fig:hover #g .node.selw .sel .a1,.gwrap .fig:hover #nxrg ellipse{animation-play-state:running}}'
        '#g .node .sel .a2{stroke:rgba(143,163,255,.28);stroke-width:.8}'
        '#g .node.token.ctr .glow{opacity:.55}'
        '@keyframes nxgs{to{transform:rotate(360deg)}}'

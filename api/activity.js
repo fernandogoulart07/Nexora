@@ -55,7 +55,7 @@ module.exports = async (req, res) => {
   try {
     const data = await read();
     res.setHeader('Cache-Control', 'public, max-age=0, must-revalidate');
-    res.setHeader('Vercel-CDN-Cache-Control', Object.keys(req.query || {}).length ? 'no-store' : 'public, s-maxage=20');
+    res.setHeader('Vercel-CDN-Cache-Control', Object.keys(req.query || {}).length ? 'no-store' : 'public, s-maxage=20, stale-while-revalidate=20');
     return res.status(200).json(data);
   } catch (e) {
     res.setHeader('Cache-Control', 'no-store');
