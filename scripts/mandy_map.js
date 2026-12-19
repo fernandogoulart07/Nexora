@@ -13,8 +13,16 @@ function nxTMh(h) { return h == null || h < 0 ? "" : h < 48 ? (+h).toFixed(1) + 
 function nxTMsnd(n) { try { i(n); } catch (e) {} }
 function nxTMlite() { try { return Ie.tier === "lite"; } catch (e) { return document.documentElement.classList.contains("lite") || document.body.classList.contains("lite"); } }
 function nxTMesc(s) { return String(s).replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"})[c]); }
+// carteiras_v3 (Fase Y): scored Robinhood wallets + low-cap token radar. The map opens on the RADAR.
+function nxTMv3() { return typeof nxV3 !== "undefined" && !!nxV3; }
+function nxTMroot(k) { return k === "o" || k === "v"; }
+// moment colors (same as the radar tags on the page); the rarest moment wins the color
+const NXTM_CAT = {GRADUATED: [190, 140, 255], SUPPORT: [49, 206, 129], CURVE: [240, 200, 120], VOLUME: [255, 152, 64], NEW: [96, 170, 255]};
+function nxTMcat(t) { return t && t.cats ? Object.keys(NXTM_CAT).find(c => t.cats.includes(c)) || "" : ""; }
+function nxTMcatName(c) { try { return nxV3T(...nxV3Cats[c]); } catch (e) { return c; } }
 
 function nxTMwalletRadius(wallet, base, scale) {
+  if (wallet.v3) return Math.max(3, base * 1.25 + (wallet.s - 50) * scale * 1.1);
   // Historical wallets have no performance score yet. Size represents observed buys.
   // Same proportions as the page's galaxy spheres (they were ~5 px dots here).
   if (wallet.evidence) return base * 2.2 + Math.min(8, wallet.evidence.length * 1.6) + .04 * (wallet.s || 0);
@@ -22,6 +30,7 @@ function nxTMwalletRadius(wallet, base, scale) {
 }
 
 function nxTMwalletSubtitle(wallet) {
+  if (wallet.v3) return "#" + wallet.rank + " · " + wallet.s.toFixed(1);
   if (!wallet.evidence) return wallet.s.toFixed(1);
   const n = wallet.evidence.length;
   return (wallet.net === "base" ? "Base" : "Robinhood") + " · " + n + " " +
@@ -34,7 +43,8 @@ function nxTMdata() {
   ee.forEach((w, k) => { W[w.id] = w; rk[w.id] = k + 1; });
   te.forEach(t => { T[t.id] = t; });
   for (const l of ne) { (bW[l.w] || (bW[l.w] = [])).push(l); (bT[l.t] || (bT[l.t] = [])).push(l); }
-  return nxTMdata.d = {W, T, bW, bT, rk, historical: ee.some(w => Array.isArray(w.evidence))};
+  const v3 = nxTMv3(), radar = v3 ? te.filter(t => t.rel).sort((a, b) => a.rel - b.rel) : [];
+  return nxTMdata.d = {W, T, bW, bT, rk, v3, radar, historical: !v3 && ee.some(w => Array.isArray(w.evidence))};
 }
 
 function nxTMspr(c0, c1, c2, rim) {
@@ -59,12 +69,12 @@ function nxTMinit() {
   root.id = "nxtm"; root.hidden = !0; root.setAttribute("data-noi18n", "");
   root.innerHTML = '<canvas class="tm-cv" role="img"></canvas><div class="tm-top"><nav class="tm-cr"></nav><p class="tm-hint"></p></div>'
     + '<div class="tm-tools"><button type="button" class="tm-b" data-a="back"></button><button type="button" class="tm-b" data-a="full"></button>'
-    + '<button type="button" class="tm-b tm-x" data-a="close">✕</button></div><div class="tm-tip" hidden></div><div class="tm-leg"></div>'
+    + '<button type="button" class="tm-b tm-x" data-a="close">✕</button></div><div class="tm-go"></div><div class="tm-tip" hidden></div><div class="tm-leg"></div>'
     + '<div class="tm-cap" aria-live="polite"></div><div class="tm-sr"></div>';
   mt.appendChild(root);
   const cs = getComputedStyle(mt), S = nxTMS = {
     on: !1, mt, root, cv: root.querySelector(".tm-cv"), tip: root.querySelector(".tm-tip"), crumbs: root.querySelector(".tm-cr"),
-    hint: root.querySelector(".tm-hint"), leg: root.querySelector(".tm-leg"), cap: root.querySelector(".tm-cap"), sr: root.querySelector(".tm-sr"),
+    hint: root.querySelector(".tm-hint"), go: root.querySelector(".tm-go"), leg: root.querySelector(".tm-leg"), cap: root.querySelector(".tm-cap"), sr: root.querySelector(".tm-sr"),
     bust: document.getElementById("mtb"), mtl: document.getElementById("mtl"), mtr: document.getElementById("mtr"),
     f1: cs.getPropertyValue("--f1").trim() || "sans-serif", f2: cs.getPropertyValue("--f2").trim() || "monospace",
     nodes: new Map(), edges: [], trail: [], view: {k: "o", id: ""}, hover: null, adj: new Set(), prog: 0, raf: 0, lt: 0, rlUntil: 0, askq: "",
@@ -76,6 +86,10 @@ function nxTMinit() {
       gB: nxTMglow("79,109,255"), gR: nxTMglow("49,206,129"), gW: nxTMglow("255,206,150")
     }
   };
+  for (const [c, rgb] of Object.entries(NXTM_CAT)) {
+    S.spr["c" + c] = nxTMspr("rgba(255,244,230,.95)", "#262c5a", "#090c20", `rgba(${rgb},.95)`);
+    S.spr["g" + c] = nxTMglow(rgb.join(","));
+  }
   S.ctx = S.cv.getContext("2d");
   const pos = e => { const r = S.cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
   S.cv.addEventListener("pointermove", e => { if (e.pointerType === "touch") return; const [x, y] = pos(e); nxTMhov(nxTMhit(S, x, y)); });
@@ -86,8 +100,8 @@ function nxTMinit() {
     const a = b.dataset.a;
     if (a === "close") return nxTMclose();
     if (a === "back") return nxTMback();
-    if (a === "full") { const v = S.view; nxTMclose(1); try { Ht.hide(); } catch (e) {} return void setTimeout(() => v.k === "o" ? B("wallets") : P(v.k, v.id), 450); }
-    if (b.dataset.k) { const v = {k: b.dataset.k, id: b.dataset.id || ""}; nxTMsnd("swoosh"); nxTMfocus(v); nxTMask(v); }
+    if (a === "full") { const v = S.view, D = nxTMdata(); nxTMclose(1); try { Ht.hide(); } catch (e) {} return void setTimeout(() => nxTMroot(v.k) ? B(D.v3 && v.k === "o" ? "tokens" : "wallets") : P(v.k, v.id), 450); }
+    if (b.dataset.k) { const v = {k: b.dataset.k, id: b.dataset.id || ""}; if (S.view.k === v.k && S.view.id === v.id) return; nxTMsnd("swoosh"); nxTMfocus(v); nxTMask(v); }
   });
   addEventListener("resize", () => { if (S.on) { nxTMgeo(S); nxTMfocus(S.view, !1); S.rlUntil = performance.now() + 400; nxTMkick(); } });
   new MutationObserver(() => { if (S.on) { nxTMfocus(S.view, !1); } }).observe(document.documentElement, {attributes: !0, attributeFilter: ["lang"]});
@@ -110,6 +124,7 @@ function nxTMgeo(S) {
   if (mob) { rp = 27; px = 14 + rp; py = H - 10 - rp; gy0 = 46; gy1 = H - 2 * rp - 34; }
   else { rp = Math.round(Math.max(38, Math.min(54, H * .075))); px = rp + 12; py = rp + 10; gy0 = 2 * rp + 34; gy1 = H - 28; }
   S.root.style.setProperty("--rp", rp + "px");
+  S.pp = {x: px, y: py, r: rp};
   const cx = W / 2, cy = (gy0 + gy1) / 2, Rv = (gy1 - gy0) / 2 - (mob ? 16 : 22), Rh = W / 2 - (mob ? 34 : 64), R2 = Math.max(70, Math.min(Rv, Rh));
   S.g = {cx, cy, R2, R1: R2 * .56, ax: Math.max(1, Math.min(1.35, Rh / R2)), hub: Math.round(Math.max(20, Math.min(32, R2 * .12)))};
   // a Mandy encolhe e vira um retrato redondo (mesmo elemento do busto: continua falando e mexendo a boca)
@@ -126,6 +141,7 @@ function nxTMgeo(S) {
 function nxTMbuild(S, v) {
   const D = nxTMdata(), g = S.g, N = [], E = [], mob = S.mob, cap1 = mob ? 9 : 12, cap2 = mob ? 12 : 22, ax = g.ax;
   const at = (a, R) => [g.cx + Math.cos(a) * R * ax, g.cy + Math.sin(a) * R];
+  if (D.v3 && nxTMroot(v.k)) return nxTMbuildV3(S, v, D, at, cap1, cap2);
   if (v.k === "o") {
     const ws = [...ee].sort((a, b) => b.s - a.s), n = ws.length, Ro = g.R2 * 1.02;
     ws.forEach((w, j) => {
@@ -142,7 +158,7 @@ function nxTMbuild(S, v) {
     const w = D.W[v.id], hk = "w:" + w.id;
     N.push({key: hk, k: "w", id: w.id, ring: 0, x: g.cx, y: g.cy, r: g.hub});
     const L1 = (D.bW[w.id] || []).filter(l => D.T[l.t]).sort((a, b) => b.rv - a.rv).slice(0, cap1), n1 = L1.length;
-    const seen = new Set([hk]), held = L1.filter(l => l.rc > .5).length, per = Math.max(1, Math.min(5, Math.floor(cap2 / Math.max(1, held))));
+    const ok2 = l => l.rc > .5 || (D.v3 && D.T[l.t].rel), seen = new Set([hk]), held = L1.filter(ok2).length, per = Math.max(1, Math.min(5, Math.floor(cap2 / Math.max(1, held))));
     let n2 = 0;
     L1.forEach((l, j) => {
       const t = D.T[l.t], a = -Math.PI / 2 + (j + .5) * 2 * Math.PI / n1, [x, y] = at(a, g.R1 * (n1 > 8 && j % 2 ? 1.08 : 1)), key = "t:" + t.id, h = l.rc > .5;
@@ -150,7 +166,7 @@ function nxTMbuild(S, v) {
       N.push({key, k: "t", id: t.id, ring: 1, x, y, r: h ? 7 + 11 * Math.sqrt(Math.min(100, Math.max(0, l.al)) / 100) : 5, a0: a, j, l, lab: t.sym, sub: h ? AL + Math.round(l.al) + "%" : "", sub2: TR});
       E.push({a: hk, b: key, h, wt: l.al, hub: 1});
     });
-    N.filter(x => x.ring === 1 && x.l.rc > .5).forEach(p => {
+    N.filter(x => x.ring === 1 && ok2(x.l)).forEach(p => {
       const os = (D.bT[p.id] || []).filter(o => o.w !== w.id && D.W[o.w]).sort((a, b) => D.W[b.w].s - D.W[a.w].s), kids = [];
       for (const o of os) { const key = "w:" + o.w; if (seen.has(key)) { E.push({a: key, b: p.key, h: o.rc > .5, x: 1}); continue; } if (kids.length >= per || n2 >= cap2) continue; seen.add(key); kids.push(o); n2++; }
       kids.forEach((o, q) => {
@@ -164,23 +180,90 @@ function nxTMbuild(S, v) {
   const t = D.T[v.id], hk = "t:" + t.id;
   N.push({key: hk, k: "t", id: t.id, ring: 0, x: g.cx, y: g.cy, r: g.hub});
   const L1 = (D.bT[t.id] || []).filter(l => D.W[l.w]).sort((a, b) => (b.rc - a.rc) || (D.W[b.w].s - D.W[a.w].s)).slice(0, cap1), n1 = L1.length;
-  const seen = new Set([hk]), per = Math.max(1, Math.min(8, Math.floor(cap2 / Math.max(1, n1)))), co = {};
+  const seen = new Set([hk]), per = Math.max(1, Math.min(8, Math.floor(cap2 / Math.max(1, n1)))), co = {}, ok2 = o => o.rc > .5 || (D.v3 && D.T[o.t] && D.T[o.t].rel);
   let n2 = 0;
   L1.forEach((l, j) => {
     const w = D.W[l.w], a = -Math.PI / 2 + (j + .5) * 2 * Math.PI / n1, [x, y] = at(a, g.R1 * (n1 > 8 && j % 2 ? 1.08 : 1)), key = "w:" + w.id, h = l.rc > .5;
     seen.add(key);
     N.push({key, k: "w", id: w.id, ring: 1, x, y, r: nxTMwalletRadius(w, 5, .36), a0: a, j, l, lab: w.a, sub: nxTMwalletSubtitle(w) + (h ? " · " + AL + Math.round(l.al) + "%" : ""), sub2: TR});
     E.push({a: hk, b: key, h, wt: l.al, hub: 1});
-    (D.bW[w.id] || []).forEach(o => { if (o.t !== t.id && o.rc > .5 && D.T[o.t]) co[o.t] = (co[o.t] || 0) + 1; });
+    (D.bW[w.id] || []).forEach(o => { if (o.t !== t.id && D.T[o.t] && ok2(o)) co[o.t] = (co[o.t] || 0) + 1; });
   });
   // o que mais essas wallets seguram (token segurado por 2+ delas ganha nome e destaque)
   N.filter(x => x.ring === 1).forEach(p => {
-    const os = (D.bW[p.id] || []).filter(o => o.t !== t.id && o.rc > .5 && D.T[o.t]).sort((a, b) => (co[b.t] - co[a.t]) || (b.rv - a.rv)), kids = [];
-    for (const o of os) { const key = "t:" + o.t; if (seen.has(key)) { E.push({a: p.key, b: key, h: !0, x: 1}); continue; } if (kids.length >= per || n2 >= cap2) continue; seen.add(key); kids.push(o); n2++; }
+    const os = (D.bW[p.id] || []).filter(o => o.t !== t.id && D.T[o.t] && ok2(o)).sort((a, b) => (co[b.t] - co[a.t]) || (b.rv - a.rv)), kids = [];
+    for (const o of os) { const key = "t:" + o.t; if (seen.has(key)) { E.push({a: p.key, b: key, h: o.rc > .5, x: 1}); continue; } if (kids.length >= per || n2 >= cap2) continue; seen.add(key); kids.push(o); n2++; }
     kids.forEach((o, q) => {
       const tt = D.T[o.t], c = co[o.t] || 1, sp = Math.min(.3, 2 * Math.PI / n1 / (kids.length + .6)), a = p.a0 + (q - (kids.length - 1) / 2) * sp, [x, y] = at(a, g.R2 * (q % 2 ? .93 : 1));
       N.push({key: "t:" + tt.id, k: "t", id: tt.id, ring: 2, x, y, r: 3.5 + Math.min(6, c * 1.6), par: p.key, a0: a, j: q, co: c, l: o, lab: tt.sym, sub: c > 1 ? "×" + c : ""});
-      E.push({a: p.key, b: "t:" + tt.id, h: !0});
+      E.push({a: p.key, b: "t:" + tt.id, h: o.rc > .5});
+    });
+  });
+  return {N, E};
+}
+
+// RADAR (o): hub + the top radar tokens (size = watched wallets on the token, color = moment) + the best watched
+// wallets in them; a wallet in two of these tokens gets a line to both. TOP WALLETS (v): the best scores, each
+// linked to the other wallets that traded the same radar tokens.
+function nxTMbuildV3(S, v, D, at, cap1, cap2) {
+  const g = S.g, N = [], E = [], L = nxTML, hk = "h:" + v.k;
+  if (v.k === "o") {
+    N.push({key: hk, k: "h", id: "o", ring: 0, x: g.cx, y: g.cy, r: g.hub});
+    const T1 = D.radar.slice(0, cap1), n1 = T1.length, mx = Math.max(1, ...T1.map(t => t.e.length));
+    const seen = new Set([hk]), per = Math.max(1, Math.min(3, Math.floor(cap2 / Math.max(1, n1)))), mob = S.mob;
+    let n2 = 0;
+    T1.forEach((t, j) => {
+      const a = -Math.PI / 2 + (j + .5) * 2 * Math.PI / n1, [x, y] = at(a, g.R1 * (n1 > 8 && j % 2 ? 1.1 : 1)), key = "t:" + t.id;
+      seen.add(key);
+      N.push({key, k: "t", id: t.id, ring: 1, x, y, r: (mob ? 7 : 8) + (mob ? 8 : 11) * Math.sqrt(t.e.length / mx), a0: a, j, lab: t.sym,
+        sub: "#" + t.rel + " · " + (Number.isFinite(nxV3Value(t)) ? nxTM$(nxV3Value(t)) : "—"), pri: 1});
+      E.push({a: hk, b: key, h: !1, hub: 1, rad: 1});
+    });
+    N.filter(x => x.ring === 1).forEach(p => {
+      const os = (D.bT[p.id] || []).filter(o => D.W[o.w]).sort((a, b) => (b.rc - a.rc) || (D.W[b.w].s - D.W[a.w].s)), kids = [];
+      for (const o of os) {
+        const key = "w:" + o.w;
+        if (seen.has(key)) { E.push({a: key, b: p.key, h: o.rc > .5, x: 1}); continue; }
+        if (kids.length >= per || n2 >= cap2) continue;
+        seen.add(key); kids.push(o); n2++;
+      }
+      kids.forEach((o, q) => {
+        const w = D.W[o.w], sp = Math.min(.3, 2 * Math.PI / n1 / (kids.length + .6)), a = p.a0 + (q - (kids.length - 1) / 2) * sp, [x, y] = at(a, g.R2 * (q % 2 ? .92 : 1));
+        N.push({key: "w:" + w.id, k: "w", id: w.id, ring: 2, x, y, r: nxTMwalletRadius(w, 3, .17), par: p.key, a0: a, j: q, l: o, lab: w.a, sub: nxTMwalletSubtitle(w), pri: 2});
+        E.push({a: p.key, b: "w:" + w.id, h: o.rc > .5});
+      });
+    });
+    return {N, E};
+  }
+  // TOP WALLETS
+  N.push({key: hk, k: "h", id: "v", ring: 0, x: g.cx, y: g.cy, r: g.hub});
+  const ws = [...ee].sort((a, b) => b.s - a.s), W1 = ws.slice(0, cap1), n1 = W1.length;
+  const rset = id => new Set((D.bW[id] || []).filter(l => D.T[l.t] && D.T[l.t].rel).map(l => l.t));
+  const sets = {}, share = (a, b) => { let n = 0; for (const t of sets[a]) if (sets[b].has(t)) n++; return n; };
+  ws.slice(0, cap1 + 3 * cap2).forEach(w => { sets[w.id] = rset(w.id); });
+  W1.forEach((w, j) => {
+    const a = -Math.PI / 2 + (j + .5) * 2 * Math.PI / n1, [x, y] = at(a, g.R1 * (n1 > 8 && j % 2 ? 1.1 : 1)), key = "w:" + w.id;
+    N.push({key, k: "w", id: w.id, ring: 1, x, y, r: nxTMwalletRadius(w, 5, .34), a0: a, j, lab: w.a, sub: nxTMwalletSubtitle(w), pri: 1});
+    E.push({a: hk, b: key, h: !1, hub: 1, rad: 1});
+  });
+  // the top wallets that traded the same radar tokens are linked to each other
+  for (let i = 0; i < n1; i++) for (let k = i + 1; k < n1; k++) if (share(W1[i].id, W1[k].id)) E.push({a: "w:" + W1[i].id, b: "w:" + W1[k].id, h: !1, x: 1, pair: 1});
+  // the next wallets sit next to the top wallet they share the most radar tokens with
+  const kids = {}, per = Math.max(1, Math.min(4, Math.ceil(cap2 / Math.max(1, n1))));
+  let n2 = 0;
+  for (const w of ws.slice(cap1, cap1 + 3 * cap2)) {
+    if (n2 >= cap2) break;
+    let best = null, bs = 0;
+    for (const p of W1) { const c = share(w.id, p.id); if (c > bs && (kids[p.id] || []).length < per) { bs = c; best = p; } }
+    if (!best) continue;
+    (kids[best.id] || (kids[best.id] = [])).push([w, bs]); n2++;
+  }
+  N.filter(x => x.ring === 1).forEach(p => {
+    const ks = kids[p.id] || [];
+    ks.forEach(([w, c], q) => {
+      const sp = Math.min(.28, 2 * Math.PI / n1 / (ks.length + .6)), a = p.a0 + (q - (ks.length - 1) / 2) * sp, [x, y] = at(a, g.R2 * (q % 2 ? .92 : 1));
+      N.push({key: "w:" + w.id, k: "w", id: w.id, ring: 2, x, y, r: nxTMwalletRadius(w, 3, .17), par: p.key, a0: a, j: q, lab: w.a, sub: nxTMwalletSubtitle(w), sh: c, pri: 2});
+      E.push({a: p.key, b: "w:" + w.id, h: !1, pair: 1});
     });
   });
   return {N, E};
@@ -190,12 +273,12 @@ function nxTMbuild(S, v) {
 function nxTMfocus(v, push) {
   const S = nxTMS; if (!S) return;
   S.view = v;
-  if (push !== !1) { const k = S.trail.findIndex(x => x.k === v.k && x.id === v.id); v.k === "o" ? S.trail = [v] : k >= 0 ? S.trail.length = k + 1 : S.trail.push(v); }
+  if (push !== !1) { const k = S.trail.findIndex(x => x.k === v.k && x.id === v.id); nxTMroot(v.k) ? S.trail = [v] : k >= 0 ? S.trail.length = k + 1 : S.trail.push(v); }
   const {N, E} = nxTMbuild(S, v), now = performance.now(), old = S.nodes, nw = new Map(), hub = N.find(n => n.ring === 0);
   N.forEach(n => {
     const o = old.get(n.key);
     if (o && !(o.die && o.a < .15)) {
-      Object.assign(o, {ring: n.ring, tx: n.x, ty: n.y, tr: n.r, ta: 1, lab: n.lab, sub: n.sub, l: n.l, co: n.co, par: n.par, a0: n.a0, ov: n.ov, j: n.j, die: 0, dl: 0});
+      Object.assign(o, {ring: n.ring, tx: n.x, ty: n.y, tr: n.r, ta: 1, lab: n.lab, sub: n.sub, sub2: n.sub2, l: n.l, co: n.co, sh: n.sh, pri: n.pri, par: n.par, a0: n.a0, ov: n.ov, j: n.j, die: 0, dl: 0});
       nw.set(n.key, o);
     } else {
       const hn = hub && (nw.get(hub.key) || old.get(hub.key)), p = n.par && (nw.get(n.par) || old.get(n.par)),
@@ -206,7 +289,38 @@ function nxTMfocus(v, push) {
   });
   old.forEach((o, k) => { if (!nw.has(k)) { o.ta = 0; o.die = 1; o.tx = o.x + (o.x - S.g.cx) * .18; o.ty = o.y + (o.y - S.g.cy) * .18; nw.set(k, o); } });
   S.nodes = nw; S.edges = E; S.hover = null; S.adj = new Set(); S.tip.hidden = !0; S.cv.classList.remove("hand");
+  nxTMlabels(S);
   nxTMui();
+}
+
+// where each name goes: next to its bubble, on the first side that hits no other name, bubble, the Mandy portrait or
+// the buttons on top; a name with no free side shows only on hover (decided once per view, on the target positions)
+function nxTMlabels(S) {
+  const c = S.ctx, g = S.g, fs = S.mob ? 10.5 : 12, boxes = [[0, 0, S.W, 30]], ns = [...S.nodes.values()].filter(n => !n.die);
+  const circles = ns.map(n => [n.tx, n.ty, n.tr + 2, n]);
+  if (S.pp) circles.push([S.pp.x, S.pp.y, S.pp.r + 26, null]);
+  const hub = ns.find(n => n.ring === 0);
+  if (hub) boxes.push([hub.tx - 90, hub.ty + hub.tr + 8, hub.tx + 90, hub.ty + hub.tr + 28]);
+  if (S.view && S.view.k === "t") boxes.push([S.W - 96, 38, S.W, 84]); // launchpad / DEX Screener squares
+  const hits = (b, self) => boxes.some(o => b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1]) ||
+    circles.some(([x, y, r, n]) => n !== self && Math.max(b[0] - x, 0, x - b[2]) ** 2 + Math.max(b[1] - y, 0, y - b[3]) ** 2 < r * r);
+  const cand = ns.filter(n => n.ring !== 0 && n.lab).sort((a, b) => (a.pri || a.ring) - (b.pri || b.ring) || b.tr - a.tr);
+  for (const n of cand) {
+    c.font = `500 ${fs}px ${S.f1}`; const w1 = c.measureText(n.lab).width;
+    c.font = `400 9px ${S.f2}`; const w2 = n.sub ? c.measureText(n.sub).width : 0;
+    const w = Math.max(w1, w2), h = n.sub ? fs + 12 : fs + 2;
+    const dx = (n.tx - g.cx) / g.ax, dy = n.ty - g.cy, d = Math.hypot(dx, dy) || 1;
+    let first = null, put = null;
+    for (const [ux, uy] of [[dx / d, dy / d], [1, 0], [-1, 0], [0, 1], [0, -1], [.7, -.7], [-.7, -.7], [.7, .7], [-.7, .7]]) {
+      const al = Math.abs(ux) < .38 ? "center" : ux > 0 ? "left" : "right", gap = n.tr + 6, ox = ux * gap, oy = uy * gap;
+      const top = al === "center" ? (uy < 0 ? oy - 3 - h : oy + 3) : oy - h / 2, left = al === "center" ? ox - w / 2 : al === "left" ? ox : ox - w;
+      const lp = {al, x: ox, y: top + fs * .82, sy: top + fs + 10}, b = [n.tx + left - 2, n.ty + top - 1, n.tx + left + w + 2, n.ty + top + h + 1];
+      first = first || lp;
+      if (b[0] < 2 || b[2] > S.W - 2 || b[1] < 2 || b[3] > S.H - 2 || hits(b, n)) continue;
+      put = lp; boxes.push(b); break;
+    }
+    n.lp = put || Object.assign({hide: 1}, first);
+  }
 }
 
 function nxTMhit(S, x, y) {
@@ -222,10 +336,11 @@ function nxTMhov(n) {
   nxTMtip(n);
 }
 function nxTMtip(n) {
-  const S = nxTMS, el = S.tip; if (!n || S.mob) { el.hidden = !0; return; }
+  const S = nxTMS, el = S.tip; if (!n || S.mob || n.k === "h") { el.hidden = !0; return; }
   const D = nxTMdata(), L = nxTML, l = n.l, h = l && l.rc > .5;
   let html;
-  if (n.k === "w") {
+  if (D.v3) html = nxTMtipV3(n, D, L, l, h);
+  else if (n.k === "w") {
     const w = D.W[n.id];
     html = `<b>${nxTMesc(w.a)}</b>`;
     if (w.evidence) {
@@ -246,10 +361,31 @@ function nxTMtip(n) {
     }
   }
   if (n.ring !== 0) html += `<em>${L("CLICK · MANDY EXPLAINS IT", "CLIQUE · A MANDY EXPLICA")}</em>`;
+  else if (D.v3) html += `<em>${L("NOT APPROVED · NOT A BUY SIGNAL", "NÃO APROVADO · NÃO É SINAL DE COMPRA")}</em>`;
   el.innerHTML = html; el.hidden = !1;
   const right = n.x + n.r + 16 + 240 < S.W;
   el.style.left = (right ? n.x + n.r + 16 : Math.max(4, n.x - n.r - 16 - el.offsetWidth)) + "px";
   el.style.top = Math.max(4, Math.min(S.H - el.offsetHeight - 4, n.y - el.offsetHeight / 2)) + "px";
+}
+
+function nxTMtipV3(n, D, L, l, h) {
+  if (n.k === "w") {
+    const w = D.W[n.id];
+    let html = `<b>${nxTMesc(w.a)}</b><span>#${w.rank} · NEXORA SCORE ${w.s.toFixed(1)}</span>` +
+      `<span>${w.closed} ${L("CLOSED · ", "FECHADAS · ")}${nxV3Pct(w.wr)} ${L("IN PROFIT", "NO LUCRO")}</span>` +
+      `<span>${L("REALIZED ", "REALIZADO ")}${nxV3Pnl(w.rpnl)} · ${L("LAST TRADE ", "ÚLTIMA ")}${nxV3Ago(w.lastAt)}</span>`;
+    if (l && (nxTMS.view.k === "t" || n.ring === 2)) html += `<span>${h ? L("HOLDS · ALLOC ", "SEGURA · FATIA ") + Math.round(l.al) + "%" : L("TRADED IT", "NEGOCIOU")}</span>`;
+    if (n.sh) html += `<span>${n.sh} ${L(n.sh === 1 ? "RADAR TOKEN IN COMMON" : "RADAR TOKENS IN COMMON", n.sh === 1 ? "TOKEN DO RADAR EM COMUM" : "TOKENS DO RADAR EM COMUM")}</span>`;
+    return html;
+  }
+  const t = D.T[n.id], c = (D.bT[t.id] || []).length, cat = nxTMcat(t), v = nxV3Value(t);
+  let html = `<b>${nxTMesc(t.sym)}</b><span>${t.rel ? "RADAR #" + t.rel + " · " : ""}${nxV3Status(t)}</span>` +
+    `<span>FDV ${Number.isFinite(v) ? nxTM$(v) : "—"} · LIQ ${t.liq > 0 ? nxTM$(t.liq) : "—"} · ${nxV3Age(t.born)}</span>` +
+    `<span>${c} ${L(c === 1 ? "WATCHED WALLET" : "WATCHED WALLETS", c === 1 ? "CARTEIRA VIGIADA" : "CARTEIRAS VIGIADAS")}</span>`;
+  if (cat) html += `<span style="color:rgb(${NXTM_CAT[cat]})">● ${nxTMesc(nxTMcatName(cat))}</span>`;
+  if (l && n.ring === 1 && nxTMS.view.k === "w") html += `<span>${h ? L("HELD · ALLOC ", "SEGURA · FATIA ") + Math.round(l.al) + "%" : L("TRADED", "NEGOCIADO")}</span>`;
+  if (n.co > 1) html += `<span>${L("TRADED BY ", "NEGOCIADO POR ")}${n.co}${L(" OF THESE WALLETS", " DESTAS CARTEIRAS")}</span>`;
+  return html;
 }
 
 function nxTMact(n) {
@@ -258,7 +394,7 @@ function nxTMact(n) {
 }
 function nxTMback() {
   const S = nxTMS; if (!S) return;
-  if (S.trail.length > 1) S.trail.pop(); else if (S.view.k === "o") return nxTMclose();
+  if (S.trail.length > 1) S.trail.pop(); else if (nxTMroot(S.view.k)) return nxTMclose();
   const v = S.trail[S.trail.length - 1] || {k: "o", id: ""};
   if (!S.trail.length) S.trail.push(v);
   nxTMsnd("rev"); nxTMfocus(v, !1); nxTMask(v);
@@ -266,7 +402,7 @@ function nxTMback() {
 
 // pergunta à Mandy sobre a bolha (a resposta aparece na conversa, no painel da direita e na voz dela)
 function nxTMask(v) {
-  const S = nxTMS; if (!S || v.k === "o") return;
+  const S = nxTMS; if (!S || nxTMroot(v.k) || v.k === "h") return;
   const D = nxTMdata();
   S.askq = v.k === "w" ? nxTML("wallet ", "carteira ") + D.rk[v.id] : D.T[v.id].sym;
   nxTMsendQ(0);
@@ -286,11 +422,12 @@ function nxTMctx(turn, n) {
   if (n.k === "token" && n.t) v = {k: "t", id: n.t.id};
   else if (n.k === "wallet" && n.w) v = {k: "w", id: n.w.id};
   else if (n.k === "cmp" && n.a) v = {k: "t", id: n.a.id};
-  else if (n.k === "wallets") v = {k: "o", id: ""};
+  else if (n.k === "wallets") v = {k: nxTMv3() ? "v" : "o", id: ""};
+  else if ((n.k === "top_tokens" || n.k === "radar") && nxTMv3()) v = {k: "o", id: ""};
   if (S && S.on) {
     if (v && !(S.view.k === v.k && S.view.id === v.id)) { nxTMsnd("swoosh"); nxTMfocus(v); }
     nxTMcap(turn);
-  } else if (/\b(maps?|mapa|bolhas?|bubbles?|esferas?|spheres?|gal[aá]xia|galaxy|graph|gr[aá]fico)\b/i.test(q)) {
+  } else if (/\b(maps?|mapa|bolhas?|bubbles?|esferas?|spheres?|gal[aá]xia|galaxy|graph|gr[aá]fico|radar)\b/i.test(q)) {
     setTimeout(() => nxTMopen(v ? v.k : "o", v ? v.id : ""), 700);
   }
 }
@@ -303,36 +440,49 @@ function nxTMcap(turn) {
 
 function nxTMui() {
   const S = nxTMS, D = nxTMdata(), L = nxTML, v = S.view;
-  const tr = S.trail.filter(x => x.k !== "o"), items = [{k: "o", id: ""}, ...tr.slice(-3)];
-  S.crumbs.innerHTML = items.map((x, j) => {
-    const lab = x.k === "o" ? L("TOP WALLETS", "TOP CARTEIRAS") : x.k === "w" ? D.W[x.id].a : D.T[x.id].sym, on = x.k === v.k && x.id === v.id;
-    return (j === 1 && tr.length > 3 ? "<i>…</i>" : "") + `<button type="button" data-k="${x.k}" data-id="${nxTMesc(x.id)}"${on ? ' class="on" aria-current="true"' : ""}>${nxTMesc(lab)}</button>`;
-  }).join("<i>›</i>");
+  const tr = S.trail.filter(x => !nxTMroot(x.k)), r0 = S.trail[0] && nxTMroot(S.trail[0].k) ? S.trail[0] : {k: "o", id: ""};
+  const crumb = (x, lab, cls) => `<button type="button" data-k="${x.k}" data-id="${nxTMesc(x.id)}" class="${cls || ""}${x.k === v.k && x.id === v.id ? " on" : ""}"${x.k === v.k && x.id === v.id ? ' aria-current="true"' : ""}>${nxTMesc(lab)}</button>`;
+  // with the scored wallets there are two starting maps: RADAR (tokens) and TOP WALLETS
+  const head = D.v3 ? `<span class="tm-tabs">${crumb({k: "o", id: ""}, "RADAR", "tm-tab" + (r0.k === "o" ? " sel" : ""))}${crumb({k: "v", id: ""}, L("TOP WALLETS", "TOP CARTEIRAS"), "tm-tab" + (r0.k === "v" ? " sel" : ""))}</span>`
+    : crumb({k: "o", id: ""}, L("TOP WALLETS", "TOP CARTEIRAS"));
+  S.crumbs.innerHTML = head + tr.slice(-3).map((x, j) => (j === 0 && tr.length > 3 ? "<i>…</i>" : "") + crumb(x, x.k === "w" ? D.W[x.id].a : D.T[x.id].sym)).map(h => "<i>›</i>" + h).join("");
   S.crumbs.setAttribute("aria-label", L("Map path", "Caminho no mapa"));
   S.hint.textContent = L("TAP A BUBBLE AND I'LL EXPLAIN IT", "TOQUE NUMA BOLHA E EU EXPLICO");
+  // the open token's launchpad and DEX Screener: click to go to the launch / the chart
+  const gt = v.k === "t" && D.T[v.id];
+  S.go.innerHTML = gt && typeof nxSqH === "function" ? nxSqH(gt, "tm-b tm-sq") : "";
   const bk = S.root.querySelector('[data-a="back"]'), fu = S.root.querySelector('[data-a="full"]'), cl = S.root.querySelector('[data-a="close"]');
-  bk.textContent = "‹ " + L("BACK", "VOLTAR"); bk.disabled = v.k === "o" && S.trail.length < 2;
+  bk.textContent = "‹ " + L("BACK", "VOLTAR"); bk.disabled = nxTMroot(v.k) && S.trail.length < 2;
   fu.textContent = S.mob ? "↗" : L("FULL GRAPH ↗", "GRÁFICO COMPLETO ↗"); fu.title = L("Open in the full graph", "Abrir no gráfico completo");
   cl.setAttribute("aria-label", L("Close map", "Fechar mapa"));
   const networkLegend = L("BLUE = BASE · GREEN = ROBINHOOD", "AZUL = BASE · VERDE = ROBINHOOD");
   const historyLegend = (v.k === "o" ? L("SIZE = VERIFIED BUYS", "TAMANHO = COMPRAS VERIFICADAS")
     : L("DASHED = VERIFIED BUY", "TRACEJADO = COMPRA VERIFICADA")) + " · " + networkLegend;
-  S.leg.textContent = D.historical ? historyLegend
+  if (D.v3) S.leg.innerHTML = nxTMlegV3(v.k, L);
+  else S.leg.textContent = D.historical ? historyLegend
     : v.k === "o" ? L("● SIZE = NEXORA SCORE · BLUE = ELITE (≥90) · SILVER = TOP 50", "● TAMANHO = NEXORA SCORE · AZUL = ELITE (≥90) · PRATA = TOP 50")
     : v.k === "w" ? L("● SIZE = ALLOCATION · GOLD LINE = HOLDING ≥ $20 · DASHED = TRADED · OUTER RING = OTHER WALLETS IN THOSE TOKENS", "● TAMANHO = FATIA · DOURADA = SEGURA ≥ $20 · TRACEJADA = NEGOCIOU · ANEL EXTERNO = OUTRAS CARTEIRAS NOS TOKENS")
     : L("● SIZE = WALLET SCORE · GOLD LINE = HOLDING ≥ $20 · DASHED = TRADED · OUTER RING = WHAT ELSE THEY HOLD", "● TAMANHO = SCORE DA CARTEIRA · DOURADA = SEGURA ≥ $20 · TRACEJADA = NEGOCIOU · ANEL EXTERNO = O QUE MAIS SEGURAM");
   const ring = [...S.nodes.values()].filter(n => n.ring === 1 && !n.die).slice(0, 14);
-  const name = v.k === "o" ? (D.historical ? L(`${ee.length} wallets under observation`, `${ee.length} carteiras em observação`) :
+  const name = D.v3 && v.k === "o" ? L("low-cap token radar", "radar de tokens de baixo valor") : D.v3 && v.k === "v" ? L("top wallets by NEXORA Score", "melhores carteiras pela NEXORA Score") : v.k === "o" ? (D.historical ? L(`${ee.length} wallets under observation`, `${ee.length} carteiras em observação`) :
     L("top 50 smart wallets", "top 50 carteiras inteligentes")) : v.k === "w" ? D.W[v.id].a : D.T[v.id].sym;
-  const relations = v.k === "o" ? "" : " · " + (v.k === "w" ? (D.bW[v.id] || []).length : (D.bT[v.id] || []).length) + L(" connections", " conexões");
+  const relations = nxTMroot(v.k) ? "" : " · " + (v.k === "w" ? (D.bW[v.id] || []).length : (D.bT[v.id] || []).length) + L(" connections", " conexões");
   S.cv.setAttribute("aria-label", L("Bubble map: ", "Mapa de bolhas: ") + name + relations);
   S.sr.innerHTML = ring.map(n => `<button type="button" data-k="${n.k}" data-id="${n.id}">${nxTMesc(L("Open ", "Abrir ") + (n.k === "w" ? D.W[n.id].a : D.T[n.id].sym))}</button>`).join("");
+}
+
+function nxTMlegV3(k, L) {
+  if (k === "o") return Object.keys(NXTM_CAT).map(c => `<span class="tm-dot" style="--c:${NXTM_CAT[c].join(",")}">${nxTMesc(nxTMcatName(c))}</span>`).join("") +
+    `<span>${L("SIZE = WATCHED WALLETS · OUTER RING = BEST WALLETS IN THEM", "TAMANHO = CARTEIRAS VIGIADAS · ANEL EXTERNO = MELHORES CARTEIRAS NELES")}</span>`;
+  return nxTMesc(k === "v" ? L("● SIZE = NEXORA SCORE · BLUE = TOP 10 · LINE = SAME RADAR TOKEN", "● TAMANHO = NEXORA SCORE · AZUL = TOP 10 · LINHA = MESMO TOKEN DO RADAR")
+    : k === "w" ? L("● SIZE = ALLOCATION · GOLD LINE = HOLDING ≥ $20 · DASHED = TRADED · OUTER RING = OTHER WATCHED WALLETS IN THOSE TOKENS", "● TAMANHO = FATIA · DOURADA = SEGURA ≥ $20 · TRACEJADA = NEGOCIOU · ANEL EXTERNO = OUTRAS CARTEIRAS VIGIADAS NOS TOKENS")
+    : L("● SIZE = NEXORA SCORE · GOLD LINE = HOLDING ≥ $20 · DASHED = TRADED · OUTER RING = WHAT ELSE THEY TRADED", "● TAMANHO = NEXORA SCORE · DOURADA = SEGURA ≥ $20 · TRACEJADA = NEGOCIOU · ANEL EXTERNO = O QUE MAIS NEGOCIARAM"));
 }
 
 function nxTMopen(k, id, ask) {
   const S = nxTMinit(); if (!S || !Ht.open) return;
   const D = nxTMdata();
-  if (k === "w" && !D.W[id] || k === "t" && !D.T[id] || k !== "w" && k !== "t") { k = "o"; id = ""; }
+  if (k === "w" && !D.W[id] || k === "t" && !D.T[id] || k !== "w" && k !== "t" && !(k === "v" && D.v3)) { k = "o"; id = ""; }
   const v = {k, id: id || ""};
   if (!S.on) {
     S.on = !0; S.trail = []; S.nodes = new Map(); S.rm = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -343,18 +493,21 @@ function nxTMopen(k, id, ask) {
   if (S.view.k !== v.k || S.view.id !== v.id || !S.nodes.size) nxTMsnd("swoosh");
   nxTMfocus(v);
   ask && nxTMask(v);
-  nxTMkick();
+  nxTMkick(); nxTMpill();
 }
+// the BUBBLE MAP button on top of the terminal opens and closes the map
+function nxTMpill() { const b = document.getElementById("mtmap"), S = nxTMS; b && b.setAttribute("aria-pressed", S && S.on ? "true" : "false"); }
+function nxTMtoggle() { const S = nxTMS; if (S && S.on) return nxTMclose(); nxTMopen("o", ""); }
 function nxTMclose(quick) {
   const S = nxTMS; if (!S || !S.on) return;
   S.on = !1; S.askq = ""; S.mt.classList.remove("nxm"); S.root.classList.remove("on"); S.tip.hidden = !0;
-  S.rlUntil = performance.now() + 1300; quick || nxTMsnd("rev"); nxTMkick();
+  S.rlUntil = performance.now() + 1300; quick || nxTMsnd("rev"); nxTMkick(); nxTMpill();
 }
 function nxTMkick() { const S = nxTMS; if (S && !S.raf) { S.lt = 0; S.raf = requestAnimationFrame(nxTMloop); } }
 
 function nxTMloop(now) {
   const S = nxTMS; S.raf = 0;
-  if (S.on && !Ht.open) { S.on = !1; S.mt.classList.remove("nxm"); S.root.classList.remove("on"); S.prog = 0; S.root.hidden = !0; return; }
+  if (S.on && !Ht.open) { S.on = !1; S.mt.classList.remove("nxm"); S.root.classList.remove("on"); S.prog = 0; S.root.hidden = !0; nxTMpill(); return; }
   const dt = Math.min(.05, S.lt ? (now - S.lt) / 1e3 : .016); S.lt = now;
   S.prog += ((S.on ? 1 : 0) - S.prog) * Math.min(1, dt * 4);
   if (now < S.rlUntil) try { Ht.rl(); } catch (e) {}
@@ -379,7 +532,7 @@ function nxTMdraw(S, now) {
   c.globalAlpha = 1;
   const hub = [...S.nodes.values()].find(n => n.ring === 0 && !n.die);
   // anéis-guia
-  if (S.view.k !== "o") {
+  if (S.view.k !== "o" || D.v3) {
     c.save(); c.translate(g.cx, g.cy); c.scale(g.ax, 1); c.setLineDash([2, 7]); c.lineDashOffset = -t * 6;
     c.strokeStyle = `rgba(143,163,255,${(.11 * S.prog).toFixed(3)})`; c.lineWidth = 1;
     for (const R of [g.R1, g.R2]) { c.beginPath(); c.arc(0, 0, R, 0, 7); c.stroke(); }
@@ -390,10 +543,11 @@ function nxTMdraw(S, now) {
     const A = S.nodes.get(e.a), B = S.nodes.get(e.b); if (!A || !B) continue;
     let al = Math.min(A.a, B.a); if (al < .02) continue;
     const on = hk && (e.a === hk || e.b === hk); al *= hk ? (on ? 1.7 : .35) : 1;
-    const base = e.x ? .1 : e.hub ? (e.h ? .55 : .34) : .24;
+    const base = e.rad ? .3 : e.pair ? (e.x ? .16 : .3) : e.x ? .1 : e.hub ? (e.h ? .55 : .34) : .24;
     c.lineWidth = e.hub && e.h ? 1 + Math.min(3, (e.wt || 0) / 18) : 1;
-    c.strokeStyle = e.h ? `rgba(255,214,166,${Math.min(1, base * al).toFixed(3)})` : `rgba(143,163,255,${Math.min(1, base * al).toFixed(3)})`;
-    c.setLineDash(e.h ? [] : [3, 5]);
+    const ck = e.rad && nxTMcat(D.T[(B.k === "t" ? B : A).id]), rgb = ck ? NXTM_CAT[ck].join(",") : e.h ? "255,214,166" : "143,163,255";
+    c.strokeStyle = `rgba(${rgb},${Math.min(1, base * al).toFixed(3)})`;
+    c.setLineDash(e.h || e.rad ? [] : [3, 5]);
     c.beginPath(); c.moveTo(A.x, A.y); c.lineTo(B.x, B.y); c.stroke();
   }
   c.setLineDash([]);
@@ -411,12 +565,14 @@ function nxTMdraw(S, now) {
     if (n.a < .02 || n.r < .4) continue;
     const w = n.k === "w" ? D.W[n.id] : null, tk = n.k === "t" ? D.T[n.id] : null, hov = n.key === hk;
     const dim = hk && !hov && !S.adj.has(n.key) ? .38 : 1, r = n.r * (hov ? 1.15 : 1) * (n.ring === 0 ? 1 + .03 * Math.sin(t * 2.2) : 1);
-    const blue = w && (w.evidence ? w.net === "base" : w.s >= 90);
-    const green = w && w.evidence && w.net === "robinhood";
-    const spr = w ? (green ? S.spr.wR : blue ? S.spr.wE : S.spr.wS) : (n.l && !(n.l.rc > .5) && n.ring === 1 ? S.spr.tT : S.spr.tH);
+    const blue = w && (w.v3 ? w.rank <= 10 : w.evidence ? w.net === "base" : w.s >= 90);
+    const green = w && !blue && (w.v3 || w.evidence && w.net === "robinhood");
+    const ck = tk && D.v3 ? nxTMcat(tk) : "";
+    const spr = n.k === "h" ? S.spr.tH : w ? (green ? S.spr.wR : blue ? S.spr.wE : S.spr.wS) : ck ? S.spr["c" + ck] : (n.l && !(n.l.rc > .5) && n.ring === 1 ? S.spr.tT : S.spr.tH);
     c.globalAlpha = n.a * dim;
-    if (!lite && (n.ring === 0 || hov || n.co > 1)) { const gs = w ? (green ? S.spr.gR : S.spr.gB) : S.spr.gW, q = r * (n.ring === 0 ? 3.2 : 2.6); c.drawImage(gs, n.x - q, n.y - q, 2 * q, 2 * q); }
+    if (!lite && (n.ring === 0 || hov || n.co > 1 || (ck && n.ring === 1))) { const gs = w ? (green ? S.spr.gR : S.spr.gB) : ck ? S.spr["g" + ck] : S.spr.gW, q = r * (n.ring === 0 ? 3.2 : 2.6); c.drawImage(gs, n.x - q, n.y - q, 2 * q, 2 * q); }
     c.drawImage(spr, n.x - r, n.y - r, 2 * r, 2 * r);
+    if (tk && D.v3 && tk.status === "REJECTED" && n.ring < 2) { c.fillStyle = "#ff6b6b"; c.beginPath(); c.arc(n.x + r * .72, n.y - r * .72, Math.max(2, r * .16), 0, 7); c.fill(); }
     if (n.ring === 0) {
       c.strokeStyle = w ? "rgba(200,214,255,.75)" : "rgba(255,216,172,.85)"; c.lineWidth = 1.3;
       for (const [a0, l0] of [[t * .8, 1.6], [t * .8 + Math.PI, 1.1]]) { c.beginPath(); c.arc(n.x, n.y, r + 7, a0, a0 + l0); c.stroke(); }
@@ -430,29 +586,29 @@ function nxTMdraw(S, now) {
     if (n.a < .25) continue;
     const hov = n.key === hk, dim = hk && !hov && !S.adj.has(n.key) ? .35 : 1;
     if (n.ring === 0) {
-      const tk = n.k === "t" ? D.T[n.id] : null, w = n.k === "w" ? D.W[n.id] : null, s = tk ? tk.sym : "#" + D.rk[w.id];
+      const tk = n.k === "t" ? D.T[n.id] : null, w = n.k === "w" ? D.W[n.id] : null, hb = n.k === "h";
+      const s = hb ? (n.id === "o" ? "RADAR" : "TOP") : tk ? tk.sym : "#" + (w.v3 ? w.rank : D.rk[w.id]);
       let fs = Math.min(n.r * .62, 22); c.font = `500 ${fs}px ${S.f1}`;
       while (c.measureText(s).width > n.r * 1.72 && fs > 8) { fs -= 1; c.font = `500 ${fs}px ${S.f1}`; }
       nxTMtxt(c, s, n.x, n.y + fs * .36, "center", "#fff", n.a);
       c.font = `400 10px ${S.f2}`;
-      const sub = tk ? (tk.sig === "HISTORICAL" ? nxResearchRiskLabel(tk) + " · " + nxResearchRiskValue(tk) : "SCORE " + tk.s.toFixed(1) + " · " + nxTMw(tk.sig)) :
-        w.a + " · " + nxTMwalletSubtitle(w);
-      nxTMtxt(c, sub, n.x, n.y + n.r + 22, "center", tk ? "rgba(255,216,172,.95)" : "rgba(201,212,255,.95)", n.a);
+      const v3 = D.v3, fv = tk && v3 ? nxV3Value(tk) : 0;
+      const sub = hb ? (n.id === "o" ? nxTML("LOW-CAP TOKENS · ROBINHOOD", "TOKENS DE BAIXO VALOR · ROBINHOOD") : nxTML("BY NEXORA SCORE", "PELA NEXORA SCORE")) :
+        tk ? (v3 ? (tk.rel ? "RADAR #" + tk.rel + " · " : "") + "FDV " + (Number.isFinite(fv) ? nxTM$(fv) : "—") + " · " + nxV3Status(tk)
+          : tk.sig === "HISTORICAL" ? nxResearchRiskLabel(tk) + " · " + nxResearchRiskValue(tk) : "SCORE " + tk.s.toFixed(1) + " · " + nxTMw(tk.sig)) :
+        w.a + " · " + (w.v3 ? "NEXORA SCORE " + w.s.toFixed(1) : nxTMwalletSubtitle(w));
+      nxTMtxt(c, sub, n.x, n.y + n.r + 22, "center", tk || hb ? "rgba(255,216,172,.95)" : "rgba(201,212,255,.95)", n.a);
       continue;
     }
-    const show = n.ov ? n.lab : n.ring === 1 || n.co > 1 || hov;
-    if (!show || !n.lab) continue;
-    let ux, uy;
-    { const dx = (n.x - g.cx) / g.ax, dy = n.y - g.cy, d = Math.hypot(dx, dy) || 1; ux = dx / d; uy = dy / d; }
-    const al = Math.abs(ux) < .38 ? "center" : ux > 0 ? "left" : "right", gap = n.r + 7;
-    let ox = n.x + ux * gap, oy = n.y + uy * gap;
-    const fs = S.mob ? 10.5 : 12, up = uy < -.38;
-    if (al === "center") oy += up ? -4 : fs + 2; else oy += 4;
+    const lp = n.lp;
+    if (!n.lab || !lp || (lp.hide && !hov)) continue;
+    const ox = n.x + lp.x, fs = S.mob ? 10.5 : 12;
+    if (hov && lp.hide) { c.save(); c.shadowBlur = lite ? 0 : 9; }
     c.font = `500 ${fs}px ${S.f1}`;
-    const subY = up ? oy - fs - 1 : oy + 11;
-    nxTMtxt(c, n.lab, ox, oy, al, n.co > 1 ? "#ffe2bf" : "#e9eeff", n.a * dim);
+    nxTMtxt(c, n.lab, ox, n.y + lp.y, lp.al, n.co > 1 ? "#ffe2bf" : "#e9eeff", n.a * dim);
     const sb = n.sub || (hov ? n.sub2 : "");
-    if (sb) { c.font = `400 9px ${S.f2}`; nxTMtxt(c, sb, ox, subY, al, "rgba(170,186,230,.9)", n.a * dim); }
+    if (sb) { c.font = `400 9px ${S.f2}`; nxTMtxt(c, sb, ox, n.y + (n.sub ? lp.sy : lp.y + 11), lp.al, "rgba(170,186,230,.9)", n.a * dim); }
+    if (hov && lp.hide) c.restore();
   }
   c.restore();
   // anel do retrato da Mandy (reage quando ela fala)

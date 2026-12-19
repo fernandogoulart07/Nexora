@@ -165,7 +165,7 @@ function nxResearchOfferNavigation(question, destination, answer = "", kind = "n
   const prompt = nxResearchText(`Would you like me to open ${en}?`, `Quer que eu abra ${pt}?`);
   const reply = answer ? `${answer} ${prompt}` : prompt;
   if (Ht.open) {
-    nxTMclose(true);
+    typeof nxTMclose === "function" && nxTMclose(true);
     Ht.nextCtx = { k: kind, destination };
   } else {
     if (kind === "top_tokens") {
@@ -184,6 +184,7 @@ function nxResearchOfferNavigation(question, destination, answer = "", kind = "n
 function nxResearchSiteRequest(question) {
   const text = Fe(question);
   if (nxSecQ(text)) return false;
+  if (nxV3 && nxV3Answer(question, text)) return true;
   if (nxMarketQuestion(question,text)) return true;
   if (/^(?:sim|yes|nao|no)$/.test(text)) {
     const destination = Ht.open ? Ht.lastCtx?.destination : X("#chips .nx-navigation-choice")?.dataset.destination;
@@ -229,7 +230,7 @@ function nxResearchBestWalletResult(question, wallets, voice = true) {
 
 function nxResearchWalletResult(question, context, answer, voice = true) {
   if (Ht.open) {
-    nxTMclose(true);
+    typeof nxTMclose === "function" && nxTMclose(true);
     Ht.nextCtx = context;
     m(answer, voice);
   } else if (context.k === "wallet") {
@@ -316,6 +317,7 @@ function nxResearchWalletCommand(question) {
 }
 
 function nxResearchModelAction(question, result) {
+  if (nxV3 && nxV3ModelAction(question, result)) return true;
   if (result.action === "offer_navigation") {
     return nxResearchOfferNavigation(question, result.target, result.say);
   }
@@ -583,7 +585,7 @@ function nxMarketQuestion(question,text) {
   const reply = value==="—" || value==="…" ?
     nxResearchText("I don't have a recent DEX Screener quote for "+token.sym+".","Ainda não tenho uma cotação recente do DEX Screener para "+token.sym+".") :
     nxResearchText(token.sym+": "+value+" (DEX Screener quote, fetched "+nxMarketValue(token,"time")+").",token.sym+": "+value+" (cotação DEX Screener, consultada "+nxMarketValue(token,"time")+").");
-  if (Ht.open) { nxTMclose(true); Ht.nextCtx={k:"token",t:token}; m(reply,false); }
+  if (Ht.open) { typeof nxTMclose === "function" && nxTMclose(true); Ht.nextCtx={k:"token",t:token}; m(reply,false); }
   else P("t",token.id,true,reply);
   M(question,reply);
   return true;
@@ -726,6 +728,8 @@ function nxResearchChips(destination) {
 }
 
 function nxResearchContext(context, ct, lt, rt) {
+  if (nxV3 && context.k === "radar") return nxV3TopTokensContext(ct);
+  if (nxV3 && context.k === "live") return nxV3LiveContext(ct);
   if (context.k === "top_tokens") {
     if (nxV3) return nxV3TopTokensContext(ct);
     return ct("TOP TOKENS", nxResearchText("CURRENT SIGNALS", "SINAIS ATUAIS")) +
@@ -780,9 +784,9 @@ function nxResearchAnswer(question) {
   const walletId = text.match(/\bw\d+\b/)?.[0];
   const knownWallet = (exactAddress && ee.find(wallet => wallet.full === exactAddress)) ||
     (walletNumber ? nxResearchWalletNumber(walletNumber) : ae[walletId]);
-  const ticker = text.match(/\$([\w.-]+)/)?.[1];
+  const ticker = text.match(/\$([\w.\-·]+)/)?.[1];
   const knownToken = exactAddress && te.find(token => token.full === exactAddress) ||
-    ticker && te.find(token => token.sym.slice(1).toLowerCase() === ticker);
+    ticker && (nxV3 ? nxV3FindTicker(ticker) : te.find(token => token.sym.slice(1).toLowerCase() === ticker));
   let answer;
   if (typeof nxSecQ === "function" && nxSecQ(text) === 2) {
     // "onde vejo a nota?": a nota fica na última coluna da tabela e no topo da ficha (fala gravada, chave no SAY do pt.py)

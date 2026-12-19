@@ -79,6 +79,13 @@ BOTS = [
 for _b in BOTS:
     _b['lg'] = _logo(_b['id'])
 LG = {b['id']: b['lg'] for b in BOTS}
+# FOMO no menu de compra (18/12/2026, pedido do dono: "na hora que coloca comprar token, aparece o FOMO, o Altcoinist ou o
+# Based Bot"). O FOMO não tem página de token pública conferida: o link abre o app (sem indicação, por enquanto) e copia o CA.
+import fomo as _fomo  # noqa: E402
+FOMO_BUY = {'id': 'fomo', 'n': 'FOMO', 'u': 'https://fomo.family', 'c': None, 'lg': _fomo.logo_path(), 'app': 1}
+# Quadrados com logo (DEX Screener e launchpad do token), sem nome escrito (pedido do dono, 18/12/2026): scripts/brand_links.py
+import brand_links as _bl  # noqa: E402
+LPCFG = _bl.js_config()
 NETS = {'elysium': 'ELYSIUM', 'robinhood': 'ROBINHOOD', 'base': 'BASE', 'eth': 'ETHEREUM', 'ethereum': 'ETHEREUM'}
 
 CSS = (MARK +
@@ -117,9 +124,12 @@ CSS = (MARK +
        'border:1px solid rgba(255,214,166,.55);background:rgba(255,214,166,.08);border-radius:2px;transition:background .2s,color .2s}'
        '.nxbotp:hover,.nxbotp:focus-visible{background:rgba(255,214,166,.2);color:#fff;outline:none}'
        '.nxbotp img{width:22px;height:22px}.nxbotp .sn{margin-left:auto}'
+       '.nxsq{display:inline-flex!important;align-items:center;justify-content:center;width:30px;min-width:30px;height:28px;padding:0!important;box-sizing:border-box}'
+       '.nxsq img{width:18px;height:18px;border-radius:4px;display:block}'
+       '#nxgal a.nxsq{width:30px;height:28px}'
        '.nxtrb,.mt-act-b.tr,.nxfo-b.tr{display:inline-flex;align-items:center;gap:7px}'
-       '.nxtrb::before,.mt-act-b.tr::before,.nxfo-b.tr::before{content:"";flex:none;width:33px;height:15px;'
-       'background:url(__LGA__) 0 50%/15px 15px no-repeat,url(__LGB__) 100% 50%/15px 15px no-repeat}'
+       '.nxtrb::before,.mt-act-b.tr::before,.nxfo-b.tr::before{content:"";flex:none;width:51px;height:15px;'
+       'background:url(__LGF__) 0 50%/15px 15px no-repeat,url(__LGA__) 50% 50%/15px 15px no-repeat,url(__LGB__) 100% 50%/15px 15px no-repeat}'
        '#nxtr .ft{margin:9px 0 0;font-size:9px;line-height:1.55;color:rgba(170,186,230,.72);letter-spacing:.05em}'
        '#nxtoast{position:fixed;left:50%;bottom:28px;z-index:201;transform:translate(-50%,10px);opacity:0;pointer-events:none;'
        'font:400 10.5px/1.4 var(--f2);letter-spacing:.14em;color:#ffe8cc;background:rgba(6,9,24,.96);'
@@ -132,24 +142,25 @@ CSS = (MARK +
        'border-color:rgba(255,214,166,.6);background:rgba(40,30,20,.78)}'
        '#nxgal .nxtrb:hover,#nxgal .nxtrb:focus-visible{background:rgba(255,214,166,.24);color:#fff}'
        '@media (max-width:640px){#nxtr{left:8px!important;right:8px;top:auto!important;bottom:8px;width:auto;max-width:none}}'
-       '@media (prefers-reduced-motion:reduce){#nxtr,#nxtoast{transition:none}}').replace('__LGA__', LG['alt']).replace('__LGB__', LG['bb'])
+       '@media (prefers-reduced-motion:reduce){#nxtr,#nxtoast{transition:none}}').replace('__LGA__', LG['alt']).replace('__LGB__', LG['bb']).replace('__LGF__', FOMO_BUY['lg'])
 
-JS = (MARK + 'const NXTB=' + json.dumps(BOTS, separators=(',', ':')) + ',NXNET=' + json.dumps(NETS, separators=(',', ':')) + ';' + r'''
+JS = (MARK + 'const NXTB=' + json.dumps(BOTS, separators=(',', ':')) + ',NXTBF=' + json.dumps(FOMO_BUY, separators=(',', ':')) + ',NXLP=' + json.dumps(LPCFG, separators=(',', ':')) + ',NXNET=' + json.dumps(NETS, separators=(',', ':')) + ';' + r'''
 function nxCopy(t){const f=()=>{const a=document.createElement("textarea");a.value=t;a.setAttribute("readonly","");a.style.cssText="position:fixed;top:0;opacity:0";document.body.appendChild(a);a.select();try{document.execCommand("copy")}catch(e){}a.remove()};try{if(navigator.clipboard&&window.isSecureContext)return void navigator.clipboard.writeText(t).catch(f)}catch(e){}f()}
 function nxToast(m){let t=document.getElementById("nxtoast");if(!t){t=document.createElement("div");t.id="nxtoast";t.setAttribute("role","status");document.body.appendChild(t)}t.textContent=m;t.classList.add("on");clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove("on"),2600)}
 function nxBotH(t,c){const ch=String(t.chain||"").toLowerCase();return NXTB.map(b=>{const ok=b.u&&(!b.c||b.c.includes(ch)),i=`<img src="${_(b.lg)}" alt="" width="18" height="18">`;return ok?`<a class="${c} nxbot" data-bot="${b.id}" data-t="${t.id}" href="${_(b.u)}" target="_blank" rel="noopener noreferrer" title="TELEGRAM · COPIES THE CA">${i}<span>${b.n}</span> ↗</a>`:`<button type="button" class="${c} nxbot off" data-bot="${b.id}" data-t="${t.id}" data-tr="${t.id}" aria-haspopup="dialog">${i}<span>${b.n}</span><span class="sn">${b.u?"N/A":"SOON"}</span></button>`}).join("")}
 document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest("[data-bot]");if(!a)return;const t=se[a.dataset.t];if(!t||!t.full)return;if(a.tagName==="A"){nxCopy(t.full);nxToast("CA COPIED · PASTE IT IN THE BOT")}else{e.preventDefault();e.stopPropagation();nxTrade(a,t)}},!0);
 function nxOvl(){const a=document.getElementById("nxtr"),b=document.getElementById("nxfo");return!!(a&&a.classList.contains("on")||b&&b.classList.contains("on"))}function nxTrX(){const p=document.getElementById("nxtr");if(p&&p.classList.contains("on")){p.classList.remove("on");return!0}return!1}
-document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("button.nxtrp[data-tr]");b&&se[b.dataset.tr]&&nxTrade(b,se[b.dataset.tr])});function nxTrade(btn,t){if(!t||!t.full)return;let p=document.getElementById("nxtr");if(!p){p=document.createElement("div");p.id="nxtr";p.setAttribute("role","dialog");p.setAttribute("aria-label","Trade");document.body.appendChild(p);
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("button.nxtrp[data-tr]");b&&se[b.dataset.tr]&&nxTrade(b,se[b.dataset.tr],b.dataset.buy)});
+function nxSqH(t,c){if(!t||!t.full)return"";const ds=NXLP.dex,l=t.lp&&NXLP[t.lp],u=l&&(l.u?l.u.replace("{ca}",t.full):l.s),dx=t.dex||"https://dexscreener.com/"+(NXDS[t.chain]||t.chain||"search")+"/"+t.full,pt=/^pt/i.test(document.documentElement.lang),lt=l&&t.sym+(l.u?(pt?" na ":" on ")+l.n:" · "+l.n),dt=t.sym+(pt?" no ":" on ")+"DEX Screener";let h="";u&&(h+=`<a class="${c} nxsq" href="${_(u)}" target="_blank" rel="noopener noreferrer" title="${_(lt)}" aria-label="${_(lt)}"><img src="${l.lg}" alt="" width="18" height="18"></a>`);return h+`<a class="${c} nxsq" href="${_(dx)}" target="_blank" rel="noopener noreferrer" title="${_(dt)}" aria-label="${_(dt)}"><img src="${ds.lg}" alt="" width="18" height="18"></a>`}function nxTrade(btn,t,buy){if(!t||!t.full)return;let p=document.getElementById("nxtr");if(!p){p=document.createElement("div");p.id="nxtr";p.setAttribute("role","dialog");p.setAttribute("aria-label","Trade");document.body.appendChild(p);
 p.addEventListener("click",e=>{e.stopPropagation();if(e.target.closest(".x"))return void nxTrX();const c=e.target.closest("[data-copy]");if(c){nxCopy(p._ca);nxToast("CA COPIED");c.lastChild.textContent="COPIED ✓";return}if(e.target.closest("a.bot")){nxCopy(p._ca);nxToast("CA COPIED · PASTE IT IN THE BOT");setTimeout(nxTrX,250)}});
 document.addEventListener("pointerdown",e=>{p.classList.contains("on")&&!p.contains(e.target)&&!e.target.closest("[data-tr]")&&nxTrX()},!0);
 addEventListener("keydown",e=>{e.key==="Escape"&&nxTrX()&&(e.preventDefault(),e.stopImmediatePropagation(),p._b&&p._b.focus&&p._b.focus())},!0);
 addEventListener("resize",()=>nxTrX())}
 if(p.classList.contains("on")&&p._b===btn)return void nxTrX();
 const ch=String(t.chain||"").toLowerCase(),net=NXNET[ch]||ch.toUpperCase()||"EVM";p._ca=t.full;p._b=btn;
-let h=`<div class="hd"><b>TRADE</b><b class="sy">${_(t.sym)}</b><span class="ch">${_(net)}</span><button class="x" type="button" aria-label="Close">✕</button></div><button class="ca" type="button" data-copy title="${_(t.full)}"><code>${_(t.full.slice(0,8)+"…"+t.full.slice(-6))}</code><span>COPY CA</span></button>`;
-NXTB.forEach(b=>{const ok=b.u&&(!b.c||b.c.includes(ch));h+=ok?`<a class="bot" href="${_(b.u)}" target="_blank" rel="noopener noreferrer"><img class="lg" src="${_(b.lg)}" alt="" width="30" height="30"><span><b>${b.n}</b><em>TELEGRAM · COPIES THE CA</em></span><span class="ar">↗</span></a>`:`<div class="bot off" aria-disabled="true"><img class="lg" src="${_(b.lg)}" alt="" width="30" height="30"><span><b>${b.n}</b><em>${b.u?"NOT ON THIS NETWORK":"LINK COMING SOON"}</em></span></div>`});
-h+=`<p class="ft">Opens the bot in Telegram and copies the contract. Paste it in the chat to trade. DYOR, not financial advice.</p>`;p.innerHTML=h;
+let h=`<div class="hd"><b>${buy?"BUY TOKEN":"TRADE"}</b><b class="sy">${_(t.sym)}</b><span class="ch">${_(net)}</span><button class="x" type="button" aria-label="Close">✕</button></div><button class="ca" type="button" data-copy title="${_(t.full)}"><code>${_(t.full.slice(0,8)+"…"+t.full.slice(-6))}</code><span>COPY CA</span></button>`;
+[NXTBF].concat(NXTB).forEach(b=>{const ok=b.u&&(!b.c||b.c.includes(ch));h+=ok?`<a class="bot" href="${_(b.u)}" target="_blank" rel="noopener noreferrer"><img class="lg" src="${_(b.lg)}" alt="" width="30" height="30"><span><b>${b.n}</b><em>${b.app?"APP · COPIES THE CA":"TELEGRAM · COPIES THE CA"}</em></span><span class="ar">↗</span></a>`:`<div class="bot off" aria-disabled="true"><img class="lg" src="${_(b.lg)}" alt="" width="30" height="30"><span><b>${b.n}</b><em>${b.u?"NOT ON THIS NETWORK":"LINK COMING SOON"}</em></span></div>`});
+h+=`<p class="ft">Copies the contract and opens FOMO or the bot in Telegram. Paste it there to buy. DYOR, not financial advice.</p>`;p.innerHTML=h;
 const r=btn.getBoundingClientRect(),W=Math.min(300,innerWidth-16);p.style.left=Math.min(Math.max(8,r.left),innerWidth-W-8)+"px";p.style.top=r.bottom+8+"px";p.classList.add("on");
 const q=p.getBoundingClientRect();q.bottom>innerHeight-8&&(p.style.top=Math.max(8,r.top-q.height-8)+"px");
 const f=p.querySelector("a.bot");f&&f.focus({preventScroll:!0})}
@@ -179,16 +190,16 @@ def apply(html: str) -> str:
     # respostas da Mandy sobre um token: TRADE antes do DEXSCREENER
     # 12/12/2026: resposta sobre UM token mostra os bots à vista (logo + nome); comparação de dois tokens usa o TRADE ▾ (com as logos)
     once('t.full&&A.push({href:"https://dexscreener.com/"+(NXDS[t.chain]||t.chain||"search")+"/"+t.full,l:"DEXSCREENER ↗"})',
-         't.full&&(c?A.push({tr:t,l:"TRADE ▾"}):A.push({bot:t}),A.push({href:"https://dexscreener.com/"+(NXDS[t.chain]||t.chain||"search")+"/"+t.full,l:"DEXSCREENER ↗"}))')
+         't.full&&(A.push(c?{tr:t,l:"TRADE ▾"}:{tr:t,l:"BUY TOKEN ▾",buy:1}),A.push({sq:t}))')
     once('T=t=>{if(!t)return;A.push({k:"t",id:t.id,l:"OPEN "+t.sym+" MAP ›"});', 'T=(t,c)=>{if(!t)return;A.push({k:"t",id:t.id,l:"OPEN "+t.sym+" MAP ›"});')
     once('case"cmp":T(n.a),T(n.b);break;', 'case"cmp":T(n.a,1),T(n.b,1);break;')
-    once('A.forEach(x=>{let b;if(x.href||x.ds){', 'A.forEach(x=>{let b;if(x.bot){d.insertAdjacentHTML("beforeend",nxBotH(x.bot,"mt-act-b"));return}if(x.href||x.ds){')
+    once('A.forEach(x=>{let b;if(x.href||x.ds){', 'A.forEach(x=>{let b;if(x.bot){d.insertAdjacentHTML("beforeend",nxBotH(x.bot,"mt-act-b"));return}if(x.sq){d.insertAdjacentHTML("beforeend",nxSqH(x.sq,"mt-act-b"));return}if(x.href||x.ds){')
     # o botão das respostas abre o mapa do terminal (com o 'mapa_terminal' ligado) ou a página (desligado, nxOpen)
     for fn in ('nxTMopen', 'nxOpen'):
         o = 'else{b=document.createElement("button");b.type="button";b.addEventListener("click",()=>' + fn + '(x.k,x.id))}'
         if html.count(o) == 1:
             once(o, 'else{b=document.createElement("button");b.type="button";x.tr?(b.dataset.tr="",b.setAttribute("aria-haspopup","dialog"),'
-                 'b.addEventListener("click",ev=>{ev.stopPropagation();nxTrade(b,x.tr)})):b.addEventListener("click",()=>' + fn + '(x.k,x.id))}')
+                 'b.addEventListener("click",ev=>{ev.stopPropagation();nxTrade(b,x.tr,x.buy)})):b.addEventListener("click",()=>' + fn + '(x.k,x.id))}')
             break
     else:
         raise SystemExit('trade: botão das respostas da Mandy não encontrado')
@@ -196,8 +207,10 @@ def apply(html: str) -> str:
     # 12/12/2026 (o dono não achava o TRADE no fim do painel): botão "TRADE ▾" também na barra do gráfico, ao lado do
     # DEXSCREENER ↗, onde a Fase Q pediu. A barra ignora o clique dele (senão trataria como SHOW LESS) e o clique segue
     # para o nxTrade.
-    once('DEXSCREENER ↗</a>`}c.innerHTML=h;',
-         'DEXSCREENER ↗</a><button type="button" class="nxtrp nxtrb" data-tr="${id}" aria-haspopup="dialog">TRADE ▾</button>`}c.innerHTML=h;')
+    once('rel="noopener noreferrer">DEXSCREENER ↗</a>`}c.innerHTML=h;',
+         'rel="noopener noreferrer" class="nxsq" title="DEX Screener" aria-label="DEX Screener"><img src="${NXLP.dex.lg}" alt="" width="18" height="18"></a>'
+         '${(()=>{const l=o.lp&&NXLP[o.lp],u=l&&(l.u?l.u.replace("{ca}",o.full):l.s);return u?`<a href="${_(u)}" target="_blank" rel="noopener noreferrer" class="nxsq" title="${_(l.n)}" aria-label="${_(l.n)}"><img src="${l.lg}" alt="" width="18" height="18"></a>`:""})()}'
+         '<button type="button" class="nxtrp nxtrb" data-tr="${id}" data-buy="1" aria-haspopup="dialog">BUY TOKEN ▾</button>`}c.innerHTML=h;')
     once('c.addEventListener("click",ev=>{const b=ev.target.closest("button");if(!b)return;ev.stopPropagation();',
          'c.addEventListener("click",ev=>{const b=ev.target.closest("button");if(!b||b.dataset.tr)return;ev.stopPropagation();')
     return html

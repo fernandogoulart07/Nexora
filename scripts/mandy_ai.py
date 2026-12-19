@@ -29,8 +29,49 @@ def money(v):
     return f'${v:.0f}'
 
 
+V3_ABOUT = ('The main map shows scored Robinhood Chain wallets (NEXORA Score from their last 30 days of on-chain trades, '
+            'all on the watchlist, none approved) and a low-cap token radar (tokens under observation, never a buy signal). '
+            'NEXORA Cabals covers Robinhood Chain, Base and Elysium.')
+V3_ACTIONS = ('Site actions with this data: for the bubble map choose open_map (target "radar", "wallets", a token ID or a '
+              'wallet number); for the token radar or the best tokens choose show_radar; for what the watched wallets are '
+              'buying or doing now choose live_activity (the site writes the live numbers, so keep say short and generic); '
+              'to buy a token choose buy_token with its ID: the site shows the BUY TOKEN menu (FOMO, Altcoinist, BasedBot). '
+              'Explain how to buy, never whether to buy.')
+
+
+def _date(ts):
+    import datetime
+    return datetime.datetime.fromtimestamp(ts, datetime.timezone.utc).strftime('%Y-%m-%d') if ts else '?'
+
+
+def export_v3(ee, te, ne, top_tokens=60):
+    """carteiras_v3 (Fase Y): carteiras pontuadas e radar de tokens no prompt da Mandy (fatos on-chain, nunca o método)."""
+    cats = {'NEW': 'just launched or new ticker', 'CURVE': 'on launchpad', 'GRADUATED': 'graduated', 'VOLUME': 'strong volume',
+            'SUPPORT': 'at support'}
+    rows = [V3_ACTIONS,
+            'SCORED WALLETS (Robinhood Chain; # = position on the site; WATCHLIST, not approved):']
+    for w in sorted(ee, key=lambda x: x.get('rank') or 999):
+        wr = f"{round(100 * w['wr'])}% in profit" if isinstance(w.get('wr'), (int, float)) else 'win rate unknown'
+        rows.append(f"[{w['id']}] #{w.get('rank')} {w['a']} NEXORA Score {w['s']}, {w.get('closed', 0)} closed positions, {wr}, "
+                    f"realized {money(w.get('rpnl'))}, holding {money(w.get('openUsd'))}, last trade {_date(w.get('lastAt'))}")
+    radar = sorted((t for t in te if t.get('rel')), key=lambda t: t['rel'])[:top_tokens]
+    rows.append(f'TOKEN RADAR (top {len(radar)} of {sum(1 for t in te if t.get("rel"))}; QUARANTINE or REJECTED, never approved):')
+    for t in radar:
+        n = sum(1 for x in ne if x[1] == t['id'])
+        val = t.get('fdv') if isinstance(t.get('fdv'), (int, float)) else t.get('mcap')
+        mom = ', '.join(cats[c] for c in t.get('cats', []) if c in cats) or 'no moment tag'
+        rows.append(f"[{t['id']}] #{t['rel']} {t['sym']} FDV {money(val)}, liquidity {money(t.get('liq'))}, 24h volume "
+                    f"{money(t.get('vol24'))}, launched {_date(t.get('born'))}, {mom}, {n} watched wallets"
+                    f"{', launchpad ' + t['lp'].capitalize() if t.get('lp') else ''}, status {t.get('status', 'QUARANTINE')}")
+    with open(OUT, 'w') as f:
+        json.dump({'about': V3_ABOUT, 'text': '\n'.join(rows)}, f, ensure_ascii=False)
+        f.write('\n')
+
+
 def export(ee, te, ne, top_tokens=80, *, research=None):
     """Resumo compacto (texto) dos dados do site para o prompt da Mandy no servidor."""
+    if ee and all(w.get('v3') for w in ee):
+        return export_v3(ee, te, ne)
     if research:
         rows = [
             'HISTORICAL RESEARCH ONLY. All tracked wallets are under observation.',

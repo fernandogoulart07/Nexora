@@ -184,6 +184,35 @@ SAY = {
         "Bem-vindo à NEXORA. Posso abrir a galáxia de qualquer carteira, comparar tokens ou te mostrar onde fica cada nota.",
     "Every ring is a token. Open one to see its score up close.":
         "Cada anel é um token. Abra um para ver a nota de perto.",
+    # comandos da Mandy com as carteiras pontuadas (Fase Y, scripts/wallets_v3.js NXV3_LINES)
+    'Hi! Want the bubble map, the token radar, or a look at what the watched wallets are buying right now?':
+        'Oi! Quer o mapa de bolhas, o radar de tokens ou ver o que as carteiras vigiadas estão comprando agora?',
+    'Hey, good to see you. Tap BUBBLE MAP up top, or ask me about any wallet or token.':
+        'Oi, que bom te ver. Toque em MAPA DE BOLHAS lá em cima ou me pergunte sobre qualquer carteira ou token.',
+    "Hello! Ask me for the token radar, a wallet number or a token ticker, and I'll open it.":
+        'Olá! Peça o radar de tokens, o número de uma carteira ou o ticker de um token, e eu abro pra você.',
+    "Hi there. I keep an eye on the watched wallets all day. Ask what they're buying now.":
+        'Oi. Eu fico de olho nas carteiras vigiadas o dia todo. Pergunte o que elas estão comprando agora.',
+    'I can open the bubble map, show the low-cap token radar, tell you what the watched wallets are buying now, open any wallet or token, and open the buy menu.':
+        'Eu abro o mapa de bolhas, mostro o radar de tokens de baixo valor, conto o que as carteiras vigiadas estão comprando agora, abro qualquer carteira ou token e abro o menu de compra.',
+    "Try: bubble map, token radar, buying now, wallet one, or a token ticker. I'll take you there.":
+        'Experimente: mapa de bolhas, radar de tokens, comprando agora, carteira um ou o ticker de um token. Eu te levo até lá.',
+    "Here's the bubble map. Radar tokens in the middle, the best wallets around them. Tap any bubble.":
+        'Aqui está o mapa de bolhas. Os tokens do radar no meio e as melhores carteiras em volta. Toque em qualquer bolha.',
+    "Map's open. Colors show each token's moment, and the lines show which wallets traded it.":
+        'Mapa aberto. As cores mostram o momento de cada token e as linhas mostram quais carteiras negociaram.',
+    'There you go. Switch between RADAR and TOP WALLETS at the top of the map.':
+        'Pronto. Alterne entre RADAR e TOP CARTEIRAS no alto do mapa.',
+    'Open any token and tap BUY TOKEN. It shows FOMO, Altcoinist and BasedBot and copies the contract for you. Nothing here is a buy signal.':
+        'Abra qualquer token e toque em COMPRAR TOKEN. Aparecem o FOMO, o Altcoinist e o BasedBot, e o contrato já vai copiado. Nada aqui é sinal de compra.',
+    'Pick a token on the radar, then tap BUY TOKEN: FOMO, Altcoinist or BasedBot. Paste the contract there. Always do your own research.':
+        'Escolha um token no radar e toque em COMPRAR TOKEN: FOMO, Altcoinist ou BasedBot. Cole o contrato lá. Sempre faça sua própria pesquisa.',
+    'No trades from the watched wallets in the last two days.':
+        'Nenhuma operação das carteiras vigiadas nos últimos dois dias.',
+    'The live feed is unavailable right now. Try again in a minute.':
+        'A atividade ao vivo está indisponível agora. Tente de novo em um minuto.',
+    'Loading the live feed. Ask me again in a few seconds.':
+        'Estou carregando a atividade ao vivo. Pergunte de novo em alguns segundos.',
 }
 
 # textos que só aparecem na tela (sem voz)
@@ -195,6 +224,11 @@ for _e, _p in _PAGE + _PAGE_BACK:
     SAY.setdefault(_e, _p)
 
 UI = {
+    # terminal da Mandy: botão do mapa, sugestões e abas do mapa (Fase Y)
+    "BUBBLE MAP": "MAPA DE BOLHAS", "MAP": "MAPA", "@title:Bubble map": "Mapa de bolhas",
+    "Token radar": "Radar de tokens", "Buying now?": "Comprando agora?", "How do I buy?": "Como eu compro?",
+    "Who trades it?": "Quem negocia?", "What is it buying?": "O que ela está comprando?", "Best trade?": "Melhor operação?",
+    "TOP WALLETS": "TOP CARTEIRAS",
     # botão TRADE (scripts/trade.py) e cartão "Mandy no FOMO" (scripts/fomo.py)
     'TRADE ▾': 'NEGOCIAR ▾',
     'TRADE': 'NEGOCIAR',
@@ -204,6 +238,16 @@ UI = {
     'LINK COMING SOON': 'LINK EM BREVE',
     'NOT ON THIS NETWORK': 'NÃO OPERA NESTA REDE',
     'Opens the bot in Telegram and copies the contract. Paste it in the chat to trade. DYOR, not financial advice.': 'Abre o bot no Telegram e copia o contrato. Cole no chat para negociar. Pesquise antes; não é recomendação de investimento.',
+    'Copies the contract and opens FOMO or the bot in Telegram. Paste it there to buy. DYOR, not financial advice.': 'Copia o contrato e abre o FOMO ou o bot no Telegram. Cole lá para comprar. Pesquise antes; não é recomendação de investimento.',
+    'APP · COPIES THE CA': 'APP · COPIA O CA',
+    'BUY TOKEN': 'COMPRAR',
+    'BUY TOKEN ▾': 'COMPRAR TOKEN ▾',
+    '@title:NEXORA on Pons': 'NEXORA na Pons',
+    '@aria-label:NEXORA on Pons': 'NEXORA na Pons',
+    '@title:NEXORA on Telegram': 'NEXORA no Telegram',
+    '@aria-label:NEXORA on Telegram': 'NEXORA no Telegram',
+    '@title:NEXORA on DEX Screener': 'NEXORA no DEX Screener',
+    '@aria-label:NEXORA on DEX Screener': 'NEXORA no DEX Screener',
     'CA COPIED': 'CA COPIADO',
     'CA COPIED · PASTE IT IN THE BOT': 'CA COPIADO · COLE NO BOT',
     '04 MANDY FOMO': '04 MANDY FOMO',
@@ -505,6 +549,7 @@ RE = [
     (r"^This wallet entered (\S+) before the cluster began to form\.$", r"Esta carteira entrou em \1 antes de o grupo começar a se formar."),
     (r"^Latest signal, (.+?): (.+)\.$", r"Último sinal, \1: \2."),
     (r"^(\d+) / (\d+) TOKENS$", r"\1 / \2 TOKENS"),
+    (r"^Buy (\$\S+)$", r"Comprar \1"), (r"^Open wallet (\d+)$", r"Abrir carteira \1"),
 ]
 
 

@@ -308,6 +308,6 @@ if features.on('wallet_icon'): s=wallet_icon.apply(s)  # somente o símbolo visu
 import mandy_backend
 s = mandy_backend.apply(s)
 open(OUT,'w').write(s)
-print('ok wallets',len(ee),'tokens',len(te),[ (t['sym'],t['s'],t['sig']) for t in te])
+print('ok wallets',len(ee),'tokens',len(te),[ (t['sym'],t['s'],t['sig']) for t in te][:10])
 if ee:
     print('scores',ee[0]['s'],ee[-1]['s'])

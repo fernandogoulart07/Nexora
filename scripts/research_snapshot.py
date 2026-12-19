@@ -258,8 +258,8 @@ def apply_wallet_terminal(html):
         ('L=[],Et({k:"network"})', 'L=[],E.lastCtx=null,Et({k:"network"})'),
         ('e.k==="token"||e.k==="wallet"||e.k==="network"',
          'e.k==="token"||e.k==="wallet"||e.k==="wallets"||e.k==="compare_wallets"||e.k==="top_tokens"||e.k==="network"'),
-        ('Et(n),nxRender(e,n),nxTMctx(e,n),',
-         'Et(n),nxResearchWalletHistory(e,n),n.k==="wallets"||n.k==="compare_wallets"||nxRender(e,n),nxTMctx(e,n),'),
+        ('Et(n),nxRender(e,n),',   # nxTMctx follows only with the terminal map on
+         'Et(n),nxResearchWalletHistory(e,n),n.k==="wallets"||n.k==="compare_wallets"||nxRender(e,n),'),
         ('WALLET ${e.w.a} · score:${e.w.s.toFixed(1)}', 'WALLET ${e.w.a} · ${nxResearchPerformance(e.w)}'),
     )
     for old, new in replacements:
@@ -274,6 +274,12 @@ def apply(html, snapshot, v3=None):
     def once(old, new):
         nonlocal html
         if html.count(old) != 1:
+            raise ValueError(f'Ambiguous research snapshot anchor: {old[:70]}')
+        html = html.replace(old, new, 1)
+
+    def maybe(old, new):   # a patch for a part that only exists with another key on
+        nonlocal html
+        if html.count(old) > 1:
             raise ValueError(f'Ambiguous research snapshot anchor: {old[:70]}')
         html = html.replace(old, new, 1)
 
@@ -298,8 +304,16 @@ def apply(html, snapshot, v3=None):
     once('function L(e){Oe.lang="en";', 'function L(e){Oe.lang="en";if(nxResearchAnswer(e))return;')
     anchor = 'switch(e.k){case"token":{const t=e.t,s=t.sig.startsWith'
     once(anchor, 'if(e.k==="token"||e.k==="wallet"||e.k==="network")return nxResearchContext(e,ct,lt,rt);' + anchor)
-    once('t.full&&(c?A.push({tr:t,l:"TRADE ▾"}):A.push({bot:t}),A.push({href:',
-         't.full&&(A.push({href:')
+    if v3:   # Mandy in the terminal: suggestions, buttons and panels for the radar, live activity and the map
+        once('if(e.chips)n=e.chips;else if("token"===e.k)', 'if(e.chips)n=e.chips;else if(n=nxV3Chips(e,Ve(1)));else if("token"===e.k)')
+        once('case"token":T(n.t);break;', 'case"radar":nxV3Acts(A,"radar");break;case"live":nxV3Acts(A,"live");break;case"token":T(n.t);break;')
+        # the BUBBLE MAP button of the wallet list only exists with the terminal map (key mapa_terminal)
+        maybe('A.push({k:"w",id:w.id,l:"OPEN "+w.a+" ›"}));A.push({k:"o",id:"",l:"BUBBLE MAP ›"});break;',
+              'A.push({k:"w",id:w.id,l:"OPEN "+w.a+" ›"}));A.push({k:"v",id:"",l:"BUBBLE MAP ›"});break;')
+        once('if(e.k==="token"||e.k==="wallet"||e.k==="network")return nxResearchContext(e,ct,lt,rt);',
+             'if(e.k==="token"||e.k==="wallet"||e.k==="network"||e.k==="radar"||e.k==="live")return nxResearchContext(e,ct,lt,rt);')
+    if not v3:   # historical sample: no buy button, only the logo squares (DEX Screener, launchpad)
+        once('t.full&&(A.push(c?{tr:t,l:"TRADE ▾"}:{tr:t,l:"BUY TOKEN ▾",buy:1}),A.push({sq:t}))', 't.full&&A.push({sq:t})')
     once('e.e.forEach((t,s)=>t.tw="nxr"===e.id?ie[t.w]:a?n[s]/a*100:100/e.e.length)',
          'e.e.forEach(t=>t.tw=0)')
     if v3:   # token view: each wallet shows its NEXORA Score instead of an empty weight

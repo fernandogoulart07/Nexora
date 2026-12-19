@@ -41,10 +41,11 @@ function nxMandyAssetQuery(question) {
   const command = assetText.match(/^(?:find|look up|search for|buscar|busque|pesquisar|procure) (?:(?:o|the) )?([a-z0-9][a-z0-9._-]{0,23})$/);
   const bare = /^[A-Z][A-Z0-9._-]{1,14}$/.test(question.trim()) && !/^(?:HI|HELLO|OK|YES|NO|SOS|FAQ|PNL|FDV|TVL|ROI|HYPE|CA|DEX|API|NEXORA|MANDY|FOMO|ROADMAP|TEST|OI|SIM|NAO)$/.test(question.trim());
   const token = te.find((entry) => inChain(entry.chain)
-    && [text, tag?.[1]?.toLowerCase(), named?.[1], command?.[1]].includes(entry.sym.slice(1).toLowerCase()));
+    && [text, tag?.[1]?.toLowerCase(), named?.[1], command?.[1]].includes(entry.sym.slice(1).toLowerCase()))
+    || (typeof nxV3FindTicker === "function" && nxV3 && tag && nxV3FindTicker(tag[1].toLowerCase()));
   if (token) return { kind: "token", reference: token.full.toLowerCase(), chain: token.chain, known: token };
   const reference = tag?.[1]?.toLowerCase() || named?.[1] || command?.[1] || (bare ? text : "");
-  if (!reference || /^(?:is|e|de|do|o|a|list|lista|top|risk|risco|score|pontuacao|info|review|overview|mapa|map|roadmap|cabals|fomo|nexora|mandy)(?: |$)/.test(reference)) return null;
+  if (!reference || /^(?:is|e|de|do|o|a|list|lista|top|risk|risco|score|pontuacao|info|review|overview|mapa|map|maps|radar|bolhas|bubbles?|roadmap|cabals|fomo|nexora|mandy|wallets?|carteiras?|tokens?)(?: |$)/.test(reference)) return null;
   return { kind: "token", reference, chain };
 }
 
@@ -69,7 +70,7 @@ function nxMandyLookup(question, show) {
       "Send one address at a time so I can identify the network and open the right source."), { k: "network" });
     return true;
   }
-  const task = nxMandySubmitLookup(query);
+  const task = nxMandySubmitLookup(query).catch(() => ({ outcome: "unavailable", results: [], saved: false }));
   if (query.known) {
     const context = query.kind === "token" ? { k: "token", t: query.known } : { k: "wallet", w: query.known };
     const present = (saved) => {
@@ -78,8 +79,7 @@ function nxMandyLookup(question, show) {
         : query.known.v3 && typeof nxV3TokenSummary === "function" ? nxV3TokenSummary(query.known)
         : nxLookupText("Encontrei este perfil na amostra histórica do Nexora.",
           "I found this profile in Nexora's historical sample.");
-      const receipt = saved ? nxLookupText(" Guardei a busca para avaliação.", " I saved the search for review.")
-        : nxLookupText(" O registro da busca está indisponível.", " The search could not be saved.");
+      const receipt = saved ? nxLookupText(" Guardei a busca para avaliação.", " I saved the search for review.") : "";
       show(profile + receipt, context);
     };
     task.then(({ saved }) => present(saved)).catch(() => present(false));
@@ -96,8 +96,7 @@ function nxMandyLookup(question, show) {
   }
   task.then(withPublicFallback).then(({ outcome, results, saved }) => {
     const context = { k: "lookup", results: Array.isArray(results) ? results : [] };
-    const receipt = saved ? nxLookupText(" Guardei a busca para avaliação.", " I saved the search for review.")
-      : nxLookupText(" O registro da busca está indisponível.", " The search could not be saved.");
+    const receipt = saved ? nxLookupText(" Guardei a busca para avaliação.", " I saved the search for review.") : "";
     let message;
     if (outcome === "match") {
       message = nxLookupText("Encontrei um contrato compatível. O link para conferir o par está abaixo.",
@@ -128,8 +127,8 @@ function nxMandyLookup(question, show) {
       message = nxLookupText("A consulta à fonte está indisponível agora.", "The data source is unavailable right now.");
     }
     show(message + receipt, context);
-  }).catch(() => show(nxLookupText("A busca está indisponível agora. Você ainda pode explorar o mapa histórico e o Cabals.",
-    "Search is unavailable right now. You can still explore the historical map and Cabals."), { k: "network" }));
+  }).catch(() => show(nxLookupText("A busca está indisponível agora. Você ainda pode explorar o mapa e o Cabals.",
+    "Search is unavailable right now. You can still explore the map and Cabals."), { k: "network" }));
   return true;
 }
 

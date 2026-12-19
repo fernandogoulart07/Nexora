@@ -21,6 +21,8 @@ import re
 from datetime import datetime
 from pathlib import Path
 
+import brand_links
+
 ROOT = Path(__file__).resolve().parent.parent
 ADDRESS = re.compile(r'0x[0-9a-f]{40}')
 TX = re.compile(r'0x[0-9a-f]{64}')
@@ -106,6 +108,7 @@ def graph(v3, ring_layout, short):
         if r['token'] in radar_rows and r['token'] not in seen and r['token'] in traded and extra < EXTRA_REJECTED:
             order.append(r['token']); seen.add(r['token']); extra += 1
 
+    launchpads = brand_links.load_tokens()     # token -> launchpad id (scripts/radar/launchpads.py)
     tokens, token_ids = [], {}
     for i, tok in enumerate(order):
         r, mk = radar_rows.get(tok), market.get(tok) or {}
@@ -142,6 +145,8 @@ def graph(v3, ring_layout, short):
             reasons=reasons, dd=dd, dexId=dex_id, rel=i + 1 if r and status != 'REJECTED' else None,
             dex=url if url and url.startswith('https://dexscreener.com/') else f'https://dexscreener.com/robinhood/{pool or tok}',
         ))
+        if tok in launchpads:
+            tokens[-1]['lp'] = launchpads[tok]
 
     ee, edges, detail = [], [], {}
     for i, w in enumerate(wallets):
@@ -224,7 +229,7 @@ def graph(v3, ring_layout, short):
                 row[2] = sym[row[0]]
             elif row[0]:
                 row[0] = ''
-    meta_out = {'scoresAt': scores['observedAt'], 'radarAt': radar['observedAt'], 'days': scores['window']['days'],
+    meta_out = {'lp': brand_links.js_config(), 'scoresAt': scores['observedAt'], 'radarAt': radar['observedAt'], 'days': scores['window']['days'],
                 'universe': len(scores['wallets']), 'kept': len(ee),
                 'rejected': sum(1 for w in scores['wallets'] if w['status'] == 'REJECTED'),
                 'noData': sum(1 for w in scores['wallets'] if w['status'] == 'NO_DATA'),
