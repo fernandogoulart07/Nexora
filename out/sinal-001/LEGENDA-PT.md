@@ -1,7 +1,10 @@
 # NEXORA · Sinal 001 · VELOUR: o vídeo explicado em português
 
 Vídeo: `NEXORA-Sinal-001-VELOUR.mp4` (inglês, 1920×1080, 60 qps, cerca de 2 min 14 s).
-Legendas: `NEXORA-Sinal-001-VELOUR.pt.srt` (português) e `.en.srt` (inglês). A legenda em inglês também está gravada na imagem.
+Versão com legenda em português na imagem: `NEXORA-Sinal-001-VELOUR-legenda-PT.mp4` (mesmo vídeo e mesma narração em inglês;
+cada frase em português entra junto com a frase falada).
+Legendas soltas: `NEXORA-Sinal-001-VELOUR.pt.srt` (português, presa à fala) e `.en.srt` (inglês). No vídeo original a
+legenda em inglês está gravada na imagem.
 Narração: voz da Mandy (Brittney, ElevenLabs). Música: estação DEEP HOUSE do rádio do site. Efeitos: os do próprio site.
 Sempre na tela: "NOT FINANCIAL ADVICE · NOT A BUY RECOMMENDATION · DYOR" no rodapé.
 

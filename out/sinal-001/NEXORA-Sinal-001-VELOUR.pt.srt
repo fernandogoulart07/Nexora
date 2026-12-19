@@ -1,155 +1,191 @@
 1
-00:00:02,600 --> 00:00:04,978
+00:00:02,600 --> 00:00:04,612
 A Mandy acaba de encontrar o primeiro sinal.
 
 2
-00:00:04,998 --> 00:00:08,138
+00:00:04,632 --> 00:00:07,688
 Depois que o sistema da NEXORA foi atualizado e melhorado,
 
 3
-00:00:08,158 --> 00:00:10,373
-com a ajuda e os feedbacks da comunidade,
+00:00:07,708 --> 00:00:09,999
+com a ajuda e o feedback da comunidade,
 
 4
-00:00:10,393 --> 00:00:12,409
+00:00:10,019 --> 00:00:12,989
 um token subiu para o primeiro lugar.
 
 5
-00:00:13,009 --> 00:00:16,787
-Velour. Ticker VELOUR, lançado na Pons, na Robinhood Chain.
+00:00:13,009 --> 00:00:14,046
+Velour.
 
 6
-00:00:16,807 --> 00:00:20,843
-O primeiro token a ficar em primeiro lugar desde a atualização,
+00:00:14,066 --> 00:00:17,946
+Ticker VELOUR, lançado na Pons, na Robinhood Chain.
 
 7
-00:00:20,863 --> 00:00:23,052
-e é isso que o torna interessante.
+00:00:17,966 --> 00:00:20,640
+O primeiro token a ficar em primeiro lugar desde a atualização,
 
 8
-00:00:23,552 --> 00:00:27,223
-Vinte e oito das carteiras que a NEXORA acompanha compraram,
+00:00:20,660 --> 00:00:23,532
+e é isso que o torna interessante.
 
 9
-00:00:27,243 --> 00:00:31,468
-vinte e uma nos primeiros cinco minutos. A maioria já realizou lucro,
+00:00:23,552 --> 00:00:26,272
+28 das carteiras que a NEXORA acompanha compraram,
 
 10
-00:00:31,488 --> 00:00:33,375
-uma delas com 5,6 vezes. Agora,
+00:00:26,292 --> 00:00:28,582
+21 nos primeiros 5 minutos.
 
 11
-00:00:33,395 --> 00:00:36,287
-cento e vinte e seis carteiras seguram o token.
+00:00:28,602 --> 00:00:32,239
+A maioria já realizou lucro, uma delas com 5,6 vezes.
 
 12
-00:00:37,087 --> 00:00:38,081
-Agora, a queima.
+00:00:32,259 --> 00:00:37,067
+Agora, 126 carteiras seguram o token.
 
 13
-00:00:38,101 --> 00:00:42,963
-Cinquenta e cinco vírgula nove milhões de VELOUR estão no endereço de queima,
+00:00:37,087 --> 00:00:38,518
+Agora, a queima.
 
 14
-00:00:42,983 --> 00:00:46,958
-0x000…dEaD. São 5,6% do supply, fora de circulação para sempre.
+00:00:38,538 --> 00:00:44,230
+55,9 milhões de VELOUR estão no endereço de queima, 0x000…dEaD.
 
 15
-00:00:46,978 --> 00:00:52,410
-O dev comprou esses tokens no lançamento e queimou todos cerca de dois minutos depois.
+00:00:44,250 --> 00:00:47,261
+5,6% do supply, fora de circulação para sempre.
 
 16
-00:00:52,430 --> 00:00:53,635
-O dev nunca vendeu.
+00:00:47,281 --> 00:00:48,851
+O dev comprou esses tokens no lançamento
 
 17
-00:00:54,335 --> 00:00:55,142
-Como funciona?
+00:00:48,871 --> 00:00:51,463
+e queimou todos cerca de 2 minutos depois.
 
 18
-00:00:55,162 --> 00:00:58,861
-O Velour é um marketplace de IA sem censura na Robinhood Chain:
+00:00:51,483 --> 00:00:54,315
+O dev nunca vendeu.
 
 19
-00:00:58,881 --> 00:01:00,455
-chat no navegador, uma API,
+00:00:54,335 --> 00:00:55,325
+Como funciona?
 
 20
-00:01:00,475 --> 00:01:05,414
-um servidor MCP para agentes e uma ferramenta para rodar modelos no seu próprio Mac.
+00:00:55,345 --> 00:00:59,122
+O Velour é um marketplace de IA sem censura na Robinhood Chain:
 
 21
-00:01:05,434 --> 00:01:08,425
-Quem segura o token resgata crédito de IA todo dia,
+00:00:59,142 --> 00:01:03,150
+chat no navegador, uma API, um servidor MCP para agentes
 
 22
-00:01:08,445 --> 00:01:09,842
-sem staking e sem trava,
+00:01:03,170 --> 00:01:05,391
+e uma ferramenta para rodar modelos no seu próprio Mac.
 
 23
-00:01:09,862 --> 00:01:14,644
-pago com metade da receita da plataforma mais dez por cento das taxas do criador.
+00:01:05,411 --> 00:01:07,713
+Quem segura o token resgata crédito de IA todo dia,
 
 24
-00:01:15,144 --> 00:01:19,342
-Um bilhão de supply fixo, todo lançado na pool. Sem pré-venda,
+00:01:07,733 --> 00:01:10,163
+sem staking e sem trava,
 
 25
-00:01:19,362 --> 00:01:23,560
-sem tokens para o time. Cerca de onze mil dólares de liquidez,
+00:01:10,183 --> 00:01:11,904
+pago com metade da receita da plataforma
 
 26
-00:01:23,580 --> 00:01:26,573
-com valor de mercado perto de dezessete mil.
+00:01:11,924 --> 00:01:15,124
+mais 10% das taxas do criador.
 
 27
-00:01:27,173 --> 00:01:31,379
-A tese curta: um produto de verdade, utilidade real para quem segura,
+00:01:15,144 --> 00:01:18,804
+1 bilhão de supply fixo, todo lançado na pool.
 
 28
-00:01:31,399 --> 00:01:34,871
-um lançamento justo e um dev que queimou a própria parte.
+00:01:18,824 --> 00:01:21,301
+Sem pré-venda, sem tokens para o time.
 
 29
-00:01:34,891 --> 00:01:37,811
-Os riscos são igualmente reais: é muito pequeno,
+00:01:21,321 --> 00:01:23,657
+Cerca de 11 mil dólares de liquidez,
 
 30
-00:01:37,831 --> 00:01:41,241
-a liquidez é baixa e as primeiras carteiras já venderam.
+00:01:23,677 --> 00:01:27,153
+com valor de mercado perto de 17 mil.
 
 31
-00:01:41,261 --> 00:01:42,180
-Pode ir a zero.
+00:01:27,173 --> 00:01:28,453
+A tese curta:
 
 32
-00:01:43,080 --> 00:01:46,331
-Então, deixando claro: isto não é recomendação de compra.
+00:01:28,473 --> 00:01:31,298
+um produto de verdade, utilidade real para quem segura,
 
 33
-00:01:46,351 --> 00:01:49,373
-Não é conselho financeiro. Faça sua própria pesquisa.
+00:01:31,318 --> 00:01:34,096
+um lançamento justo e um dev que queimou a própria parte.
 
 34
-00:01:49,393 --> 00:01:51,727
-O objetivo de verdade é testar o sistema.
+00:01:34,116 --> 00:01:36,232
+Os riscos são igualmente reais:
 
 35
-00:01:51,747 --> 00:01:54,883
-Vamos operar esses sinais com o nosso próprio dinheiro,
+00:01:36,252 --> 00:01:40,481
+é muito pequeno, a liquidez é baixa e as primeiras carteiras já venderam.
 
 36
-00:01:54,903 --> 00:01:57,810
-gerado por taxas, e sentir cada ganho e cada perda.
+00:01:40,501 --> 00:01:42,298
+Pode ir a zero.
 
 37
-00:01:57,830 --> 00:02:01,426
-Os lucros vão para a recompra do nosso próprio token, o NEXORA,
+00:01:43,080 --> 00:01:44,604
+Então, deixando claro:
 
 38
-00:02:01,446 --> 00:02:05,349
-que no futuro pode servir para trancar e para prêmios da comunidade.
+00:01:44,624 --> 00:01:45,092
+isto não é recomendação de compra.
 
 39
-00:02:06,349 --> 00:02:09,339
-NEXORA. Sinal número um: Velour.
+00:01:45,112 --> 00:01:48,122
+Não é conselho financeiro.
+
+40
+00:01:48,142 --> 00:01:49,515
+Faça sua própria pesquisa.
+
+41
+00:01:49,535 --> 00:01:51,791
+O objetivo de verdade é testar o sistema.
+
+42
+00:01:51,811 --> 00:01:55,378
+Vamos operar esses sinais com o nosso próprio dinheiro, gerado por taxas,
+
+43
+00:01:55,398 --> 00:01:58,014
+e sentir cada ganho e cada perda.
+
+44
+00:01:58,034 --> 00:02:01,044
+Os lucros vão para a recompra do nosso próprio token, o NEXORA,
+
+45
+00:02:01,064 --> 00:02:05,450
+que no futuro pode servir para trancar e para prêmios da comunidade.
+
+46
+00:02:06,349 --> 00:02:07,223
+NEXORA.
+
+47
+00:02:07,243 --> 00:02:08,129
+Sinal número um:
+
+48
+00:02:08,149 --> 00:02:09,446
+Velour.

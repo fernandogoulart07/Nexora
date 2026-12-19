@@ -6,7 +6,7 @@ const {chromium} = require('playwright'); const fs = require('fs'); const path =
   const errs = []; p.on('pageerror', e => errs.push(String(e))); p.on('console', m => { if (m.type() !== 'log') errs.push(m.text()); });
   const MIME = {html: 'text/html', js: 'text/javascript', png: 'image/png', jpg: 'image/jpeg', woff2: 'font/woff2'};
   await p.route('http://nexora.local/**', r => { const f = path.join(__dirname, new URL(r.request().url()).pathname); r.fulfill({body: fs.readFileSync(f), contentType: MIME[f.split('.').pop()] || 'application/octet-stream'}); });
-  await p.goto('http://nexora.local/page.html');
+  await p.goto('http://nexora.local/' + (process.env.PAGE || 'page.html'));
   const info = await p.evaluate(() => window.ready);
   console.log('total', info.total);
   for (const t of process.argv.slice(3).map(Number)) {

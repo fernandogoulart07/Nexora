@@ -6,7 +6,7 @@ const K = +process.argv[2], N = +process.argv[3], OUT = process.argv[4], FPS = 6
   const MIME = {html: 'text/html', js: 'text/javascript', png: 'image/png', jpg: 'image/jpeg', woff2: 'font/woff2'};
   await p.route('http://nexora.local/**', r => { const f = path.join(__dirname, new URL(r.request().url()).pathname); r.fulfill({body: fs.readFileSync(f), contentType: MIME[f.split('.').pop()]}); });
   const errs = []; p.on('pageerror', e => errs.push(String(e)));
-  await p.goto('http://nexora.local/page.html'); const info = await p.evaluate(() => window.ready);
+  await p.goto('http://nexora.local/' + (process.env.PAGE || 'page.html')); const info = await p.evaluate(() => window.ready);
   const total = Math.round(info.total * FPS), per = Math.ceil(total / N), a = K * per, z = Math.min(total, a + per);
   const ff = spawn('ffmpeg', ['-y', '-v', 'error', '-f', 'image2pipe', '-c:v', 'mjpeg', '-framerate', String(FPS), '-i', '-',
     '-c:v', 'libx264', '-preset', 'medium', '-crf', '16', '-pix_fmt', 'yuv420p', '-r', String(FPS), OUT], {stdio: ['pipe', 'inherit', 'inherit']});

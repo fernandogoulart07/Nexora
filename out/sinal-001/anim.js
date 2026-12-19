@@ -193,7 +193,8 @@ function hud(t) {
 }
 const CAP = [];
 function buildCaptions() {
-  for (const s of TL.scenes) {
+  if (window.CAP_PT) { CAP.push(...window.CAP_PT); }  // versão com legenda em português (page_pt.html)
+  else for (const s of TL.scenes) {
     let cur = [];
     s.words.forEach((w, i) => {
       cur.push(w);
@@ -205,8 +206,9 @@ function buildCaptions() {
 }
 function captions(t) {
   const c = CAP.find(c => t >= c.a - .12 && t < c.until); if (!c) return;
-  const a = P(t, c.a - .12, .15) * (1 - P(t, c.until - .12, .12)), size = 40, y = H - 118;
-  const parts = c.words.map(w => w.w), widths = parts.map(p => measure(p, size, 400, false, 1)), sp = 12, total = widths.reduce((s, w) => s + w, 0) + sp * (parts.length - 1);
+  const a = P(t, c.a - .12, .15) * (1 - P(t, c.until - .12, .12)), y = H - 118, parts = c.words.map(w => w.w);
+  let size = 40, widths = parts.map(p => measure(p, size, 400, false, 1)), sp = 12, total = widths.reduce((s, w) => s + w, 0) + sp * (parts.length - 1);
+  if (total > 1560) { const k = 1560 / total; size *= k; sp *= k; widths = widths.map(w => w * k); total = 1560; }
   X.save(); X.globalAlpha = a * .7; X.translate(W / 2, y - 13); X.scale(total / 2 + 150, 54); const g = X.createRadialGradient(0, 0, 0, 0, 0, 1); g.addColorStop(0, 'rgba(2,3,9,.85)'); g.addColorStop(.6, 'rgba(2,3,9,.55)'); g.addColorStop(1, 'rgba(2,3,9,0)');
   X.fillStyle = g; X.fillRect(-1, -1, 2, 2); X.restore();
   let x = W / 2 - total / 2;
