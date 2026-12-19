@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>NEXORA · Mandy on FOMO · 15 s</title>
+<style>html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:#000}canvas{display:block}</style>
+</head><body><canvas id="c" width="1920" height="1080"></canvas>
+<script src="../common/lib.js"></script>
+<script src="../common/short.js"></script>
+<script>
+'use strict';
+// ============================================================================================
+// NEXORA · Mandy on FOMO · 15,5 s · 120 BPM. 0 · NEXORA / MANDY ON FOMO · 1 · o site: menu, trava no 04 MANDY FOMO, clique
+// e zoom · 2 · o cartão do site: a Mandy fala na bolinha ("My signals go out on FOMO. Come in and follow me.") e o botão
+// grande do FOMO · 3 · celular (maquete estilizada): seguir a Mandy, os sinais dela (fictícios), tocar num sinal ·
+// 4 · queda: comprar pelo FOMO (tamanho, confirmar, comprado) · 5 · a comunidade acompanhando o sinal · 6 · assinatura.
+// ============================================================================================
+const LIL = '#c9c6ff', LIL2 = '#eaedff', FDK = '#0b091f';
+const FX = {flash: [[1.0, .35], [3.0, .6], [6.0, .5], [8.0, .8], [10.0, .35], [13.0, .45]],
+  zoom: [[.78, 1.04, .7], [2.5, 3.0, 1], [7.75, 8.0, .8]], whip: [[5.75, 6.0], [12.75, 13.0]],
+  glitch: [[3.0, .6], [8.0, .9], [13.0, 1]],
+  leak: [[1.0, '140,130,255', 1, .28], [3.0, '180,170,255', -1, .2], [8.0, '150,140,255', 1, .26], [13.0, '200,195,255', -1, .12]],
+  gcols: ['#6d5cff', '#eaedff']};
+const SHOTS = [{pose: 'present', t0: 2.9, t1: 6.1, f0: 40}];
+let S = null, FSYM = null, FWM = null, BG = [];
+
+function bg(t) {
+  const hx = t < 3 ? 1150 : t < 6 ? 960 : t < 13 ? 1290 : 960;
+  shortBg(t, '30,24,86', hx, 520, t < .7 ? seg(t, .05, .7) : 1, ['150,140,255', '255,197,110', '120,110,255']);
+}
+const talking = t => TL.words.some(w => t >= w.s - .02 && t <= w.e + .03);
+function fomoLogo(x, y, h, a) {      // símbolo + nome "fomo" oficiais
+  if (a <= 0) return;
+  X.save(); X.globalAlpha = a;
+  X.save(); rrect(x, y, h, h, h * .24); X.clip(); X.drawImage(FSYM, x, y, h, h); X.restore();
+  const wh = h * .52, ww = wh * 75 / 24; X.drawImage(FWM, x + h * 1.22, y + (h - wh) / 2, ww, wh);
+  X.restore();
+  return h * 1.22 + ww;
+}
+
+// ---------------------------------------------------------------- 1 · o site e o menu
+const MENU = [['01', 'TOP WALLETS', 0], ['02', 'TOP TOKENS', 0], ['03', 'CABALS', 1], ['04', 'MANDY FOMO', 1], ['05', 'ROADMAP', 0]];
+const MP = {x: 120, y: 250, w: 470, rh: 100};
+function siteCam(t) {
+  const open = eoutq(seg(t, .85, 1.4)), crash = ein(seg(t, ...E.zoom2)), push = sine(seg(t, 1.4, 2.5));
+  const s = lerp(.86, 1, open) * (1 + .04 * push) * lerp(1, 6, crash), kf = eio(seg(t, 2.2, 2.9));
+  return {s, fx: lerp(960, MP.x + 200, kf), fy: lerp(560, MP.y + 3 * MP.rh + 44, kf)};
+}
+function siteScene(t) {
+  if (t < .85 || t > 3.06) return;
+  const c = siteCam(t), a = seg(t, .85, 1.0);
+  X.save(); X.globalAlpha = a; X.translate(960, 560); X.scale(c.s, c.s); X.translate(-c.fx, -c.fy);
+  // mapa de bolhas ao fundo
+  for (const b of BG) bubble(b.k, b.x, b.y + Math.sin(t * .9 + b.p) * 4, b.r * pop(t, b.t0, .3), seg(t, b.t0, b.t0 + .1) * .7, .45);
+  X.save(); X.strokeStyle = 'rgba(150,170,255,.07)'; X.lineWidth = 1; for (let i = 0; i < BG.length - 1; i += 2) { X.beginPath(); X.moveTo(BG[i].x, BG[i].y); X.lineTo(BG[i + 1].x, BG[i + 1].y); X.stroke(); } X.restore();
+  // barra do topo
+  txt('NEXORA', 120, 150, {f: 'BC', w: 300, size: 46, ls: 16, c: '#f4f6ff', a: seg(t, .95, 1.2)});
+  txt('AI WALLET INTELLIGENCE', 124, 182, {size: 12, ls: 5, c: DIM, a: seg(t, 1.0, 1.3)});
+  [['‹  RADIO · NEXORA FM  ›', 1260], ['EN', 1540], ['MANDY : ON', 1680]].forEach(([l, x], i) => pill(x, 136, l, seg(t, 1.0 + i * .06, 1.25 + i * .06), i === 2 ? LIL : '#8fa3ff', {size: 12, ls: 3, h: 34}));
+  // menu
+  panel(MP.x, MP.y, MP.w, 40 + MENU.length * MP.rh, seg(t, 1.0, 1.2), {r: 16, border: 'rgba(180,175,255,.3)'});
+  MENU.forEach(([n, l, nw], i) => {
+    const y = MP.y + 20 + i * MP.rh, k = eoutq(seg(t, E.menu[0] + i * .07, E.menu[0] + .35 + i * .07)), hot = i === 3 ? seg(t, E.lock, E.lock + .15) : 0;
+    const ra = k * (i !== 3 ? 1 - .45 * seg(t, 2.0, 2.3) : 1), dx = (1 - k) * -70;
+    X.save(); X.globalAlpha = ra; rrect(MP.x + 18 + dx, y, MP.w - 36, MP.rh - 14, 12); X.fillStyle = hot ? `rgba(201,198,255,${.07 + .12 * hot})` : 'rgba(255,255,255,.03)'; X.fill();
+    if (hot) { X.strokeStyle = `rgba(201,198,255,${.85 * hot})`; X.lineWidth = 1.6; X.shadowColor = LIL; X.shadowBlur = 20 * hot; X.stroke(); } X.restore();
+    txt(n, MP.x + 46 + dx, y + 56, {f: 'BC', w: 300, size: 34, c: hot ? LIL2 : 'rgba(200,205,240,.55)', a: ra});
+    txt(l, MP.x + 110 + dx, y + 55, {f: 'BC', w: 500, size: 32, ls: 4, c: hot ? '#fff' : '#e6e8ff', a: ra});
+    if (nw) pill(MP.x + MP.w - 78 + dx, y + 44, 'NEW', ra, i === 3 ? LIL : GOLD, {size: 12, ls: 3, h: 28});
+  });
+  X.restore();
+  // trava no 04
+  const [sx, sy] = [960 + (MP.x + MP.w / 2 - c.fx) * c.s, 560 + (MP.y + 20 + 3 * MP.rh + 43 - c.fy) * c.s];
+  const kl = seg(t, E.lock, E.lock + .22), la = kl * (1 - seg(t, 2.5, 2.65));
+  if (la > 0) {
+    const gx = (MP.w / 2 - 6) * c.s * lerp(1.2, 1, eoutq(kl)), gy = 50 * c.s * lerp(1.5, 1, eoutq(kl));
+    X.save(); X.globalAlpha = la; X.strokeStyle = LIL; X.lineWidth = 2.4; X.shadowColor = LIL; X.shadowBlur = 14;
+    for (const [mx, my] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { X.beginPath(); X.moveTo(sx + mx * gx, sy + my * (gy - 18)); X.lineTo(sx + mx * gx, sy + my * gy); X.lineTo(sx + mx * (gx - 26), sy + my * gy); X.stroke(); }
+    X.restore();
+    txt('SIGNALS FROM MANDY', sx + gx + 30, sy + 10, {f: 'BC', w: 500, size: 28, ls: 4, c: LIL2, a: la, mask: seg(t, E.lock + .05, E.lock + .3)});
+  }
+  cursorTo(t, 1400, 980, sx + 40, sy + 8, E.cur1[0], E.cur1[1], E.click1, 2.65, LIL);
+}
+
+// ---------------------------------------------------------------- 2 · o cartão MANDY NO FOMO (a Mandy fala)
+const CD = {x: 560, y: 230, w: 800, h: 580};
+function cardScene(t) {
+  if (t < 2.95 || t > 6.05) return;
+  const k = eoutq(seg(t, 3.0, 3.4)), a = seg(t, 3.0, 3.12), s = 1.22 * lerp(.9, 1, k) * (1 + .02 * sine(seg(t, 3.4, 5.75)));
+  X.save(); X.translate(960, 520); X.scale(s, s); X.translate(-960, -520);
+  // véu do site por trás
+  X.save(); X.globalAlpha = a * .5; X.fillStyle = '#05040f'; X.fillRect(0, 0, W, H); X.restore();
+  panel(CD.x, CD.y, CD.w, CD.h, a, {r: 22, border: 'rgba(201,198,255,.45)', top: 'rgba(234,237,255,.8)', g0: 'rgba(18,14,44,.92)', g1: 'rgba(9,7,26,.95)'});
+  txt('✕', CD.x + CD.w - 44, CD.y + 52, {size: 22, c: 'rgba(220,220,255,.5)', a});
+  // retrato redondo animado (loop "apresentando")
+  const px = CD.x + 140, py = CD.y + 160, pr = 100, tk = talking(t), ring = .5 + .5 * Math.sin(t * 9);
+  X.save(); X.globalAlpha = a; X.strokeStyle = LIL; X.lineWidth = 3; X.shadowColor = LIL; X.shadowBlur = tk ? 18 + 14 * ring : 10;
+  X.beginPath(); X.arc(px, py, pr + 8 + (tk ? 4 * ring : 0), 0, 7); X.stroke(); X.restore();
+  const im = IMG.get(framePath('present', shotFrame(SHOTS[0], t)));
+  X.save(); X.globalAlpha = a; X.beginPath(); X.arc(px, py, pr, 0, 7); X.fillStyle = '#0c0a22'; X.fill(); X.clip();
+  if (im) X.drawImage(im, 130, 0, 230, 230, px - pr * 1.15, py - pr * 1.08, pr * 2.3, pr * 2.3);
+  X.restore();
+  for (let i = 0; i < 5; i++) { const h = tk ? 6 + 18 * Math.abs(Math.sin(t * 17 + i * 1.7)) * (.5 + .5 * Math.sin(t * 5 + i)) : 5;
+    X.save(); X.globalAlpha = a; rrect(px - 30 + i * 13, py + pr + 34 - h / 2, 7, h, 3.5); X.fillStyle = i % 2 ? LIL : GOLD; X.fill(); X.restore(); }
+  txt('MANDY', CD.x + 290, CD.y + 96, {f: 'BC', w: 500, size: 38, ls: 8, c: '#f4f6ff', a, mask: seg(t, 3.1, 3.4)});
+  txt('SIGNALS ON FOMO', CD.x + 292, CD.y + 126, {size: 13, ls: 4, c: LIL, a: a * seg(t, 3.2, 3.45)});
+  // balão: palavras acendem com a voz
+  const bx = CD.x + 280, by = CD.y + 152, bw = 470, bh = 132, kb = eoutq(seg(t, 3.25, 3.5));
+  X.save(); X.globalAlpha = a * kb; rrect(bx, by, bw, bh, 18); X.fillStyle = 'rgba(234,237,255,.07)'; X.fill(); X.strokeStyle = 'rgba(201,198,255,.35)'; X.lineWidth = 1.2; X.stroke();
+  X.beginPath(); X.moveTo(bx, by + 52); X.lineTo(bx - 16, by + 64); X.lineTo(bx, by + 74); X.fillStyle = 'rgba(30,26,60,1)'; X.fill(); X.restore();
+  const lines = [TL.words.slice(0, 6), TL.words.slice(6)];
+  lines.forEach((ln, li) => {
+    let x = bx + 26; const o = {f: 'Inter', w: 600, size: 26};
+    ln.forEach(w => { const on = seg(t, w.s - .04, w.s + .06);
+      x += txt(w.w, x, by + 54 + li * 46, {...o, c: on > .5 ? (/FOMO/.test(w.w) ? LIL2 : '#ffffff') : 'rgba(200,198,235,.35)', a: a * kb}) + 9; });
+  });
+  // botão grande do FOMO
+  const gx = CD.x + 60, gy = CD.y + 340, gw = CD.w - 120, gh = 136, glow = seg(t, E.btn, E.btn + .2), press = fade(t, E.click2 - .04, E.click2, E.click2 + .06, E.click2 + .2);
+  X.save(); X.globalAlpha = a * seg(t, 3.3, 3.5); rrect(gx, gy, gw, gh, 24);
+  const gg = X.createLinearGradient(gx, 0, gx + gw, 0); gg.addColorStop(0, 'rgba(201,198,255,' + (.1 + .12 * glow + .2 * press) + ')'); gg.addColorStop(1, 'rgba(120,100,255,' + (.06 + .1 * glow) + ')');
+  X.fillStyle = gg; X.fill(); X.strokeStyle = `rgba(234,237,255,${.45 + .45 * glow})`; X.lineWidth = 2; X.shadowColor = LIL; X.shadowBlur = 16 + 26 * glow * (.6 + .4 * Math.sin(t * 8)); X.stroke(); X.restore();
+  fomoLogo(gx + 40, gy + 30, 76, a * seg(t, 3.35, 3.55));
+  txt('ENTER  ↗', gx + gw - 44, gy + 80, {f: 'BC', w: 500, size: 34, ls: 5, c: LIL2, align: 'right', a: a * seg(t, 3.4, 3.6)});
+  txt('Signals are not financial advice  ·  FOMO is a third-party app', CD.x + CD.w / 2, CD.y + CD.h - 44, {f: 'Inter', size: 15, c: 'rgba(200,198,235,.6)', align: 'center', a: a * seg(t, 3.5, 3.7)});
+  X.restore();
+  const tx = 960 + (gx + gw / 2 - 960) * s, ty = 520 + (gy + gh / 2 - 520) * s;
+  cursorTo(t, 1500, 1000, tx + 60, ty + 10, E.cur2[0], E.cur2[1], E.click2, 5.9, LIL);
+}
+
+// ---------------------------------------------------------------- 3–5 · o celular (maquete estilizada)
+const SIGS = [['$TOKEN A', 'NEW LAUNCH', '#5ad8ff', '2m', 9], ['$TOKEN B', 'STRONG VOLUME', '#ff9f5a', '1h', 7], ['$TOKEN C', 'AT SUPPORT', '#38ff93', '3h', 6]];
+const MSGS = [['kai', '#5a8bff', 'in with a small bag'], ['luna', '#ff7ab6', 'following every signal from Mandy'], null, ['rex', '#38c9a0', 'watching this one closely'], ['nina', '#ffb15a', 'thanks Mandy, tracking it']];
+let CHART = [];
+function card(x, y, w, h, a, o = {}) { X.save(); X.globalAlpha = a; rrect(x, y, w, h, 16); X.fillStyle = o.fill || 'rgba(255,255,255,.055)'; X.fill(); X.strokeStyle = o.stroke || 'rgba(201,198,255,.14)'; X.lineWidth = o.lw || 1; X.stroke(); X.restore(); }
+function phoneScreen(t, sx, sy, sw, sh) {
+  const L = sx + 20, Rr = sx + sw - 20;
+  const slide1 = eio(seg(t, E.detail, E.detail + .3)), slide2 = eio(seg(t, E.comm, E.comm + .3));
+  // ---- A · perfil e sinais
+  if (slide1 < 1) {
+    X.save(); X.translate(-sw * slide1, 0);
+    avatar(MFACE, L + 46, sy + 64, 42, LIL);
+    txt('Mandy', L + 106, sy + 58, {f: 'Inter', w: 700, size: 24, c: '#fff'});
+    txt('NEXORA AI  ·  token signals', L + 106, sy + 86, {f: 'Inter', size: 15, c: '#a9a6d8'});
+    const fo = seg(t, E.follow, E.follow + .15);
+    X.save(); rrect(Rr - 118, sy + 44, 118, 40, 20); X.fillStyle = fo > .5 ? 'rgba(201,198,255,.18)' : LIL2; X.fill(); if (fo > .5) { X.strokeStyle = LIL; X.lineWidth = 1.2; X.stroke(); } X.restore();
+    txt(fo > .5 ? 'Following ✓' : 'Follow', Rr - 59, sy + 70, {f: 'Inter', w: 700, size: 16, c: fo > .5 ? LIL2 : FDK, align: 'center'});
+    txt('SIGNALS', L, sy + 146, {f: 'Inter', w: 600, size: 14, ls: 2, c: '#8f8cc0'});
+    SIGS.forEach(([sym, tag, col, ago, nw], i) => {
+      const t0 = E.sigs[i], k = eoutq(seg(t, t0, t0 + .3)); if (k <= 0) return;
+      const y = sy + 166 + i * 156 + (1 - k) * 40, hot = i === 0 ? fade(t, E.tapsig - .03, E.tapsig + .05, 7.9, 8.1) : 0;
+      card(L, y, sw - 40, 140, k, {fill: hot ? 'rgba(201,198,255,.16)' : 'rgba(255,255,255,.055)', stroke: hot ? LIL : 'rgba(201,198,255,.14)', lw: hot ? 1.6 : 1});
+      pill(L + 70, y + 28, 'MANDY · SIGNAL', k, LIL, {size: 11, ls: 2, h: 24});
+      txt(ago, Rr - 16, y + 34, {f: 'Inter', size: 14, c: '#8f8cc0', align: 'right', a: k});
+      txt(sym, L + 18, y + 80, {f: 'Inter', w: 700, size: 26, c: '#fff', a: k});
+      pill(L + 18 + measure(sym, {f: 'Inter', w: 700, size: 26}) + 22 + measure(tag, {size: 11, ls: 2}) / 2 + 15, y + 72, tag, k, col, {size: 11, ls: 2, h: 24});
+      txt(nw + ' scored wallets in  ·  filter passed ✓', L + 18, y + 116, {f: 'Inter', size: 15, c: '#c9c6ee', a: k});
+    });
+    X.restore();
+  }
+  // ---- B · o sinal e a compra
+  if (slide1 > 0 && slide2 < 1) {
+    X.save(); X.translate(sw * (1 - slide1) - sw * slide2, 0);
+    txt(S.token, L, sy + 54, {f: 'Inter', w: 700, size: 32, c: '#fff'});
+    pill(L + measure(S.token, {f: 'Inter', w: 700, size: 32}) + 80, sy + 44, 'NEW LAUNCH', 1, '#5ad8ff', {size: 11, ls: 2, h: 24});
+    txt('Signal by Mandy  ·  2m ago', L, sy + 84, {f: 'Inter', size: 15, c: '#a9a6d8'});
+    // gráfico
+    const cx0 = L, cy0 = sy + 110, cw = sw - 40, ch = 190, kc = eoutq(seg(t, E.detail + .15, E.detail + .7));
+    card(cx0, cy0, cw, ch, 1);
+    X.save(); X.beginPath(); X.rect(cx0, cy0, cw * kc, ch); X.clip();
+    X.beginPath(); CHART.forEach((v, i) => { const x = cx0 + 14 + (cw - 28) * i / (CHART.length - 1), y = cy0 + ch - 18 - v * (ch - 40); i ? X.lineTo(x, y) : X.moveTo(x, y); });
+    X.strokeStyle = LIL2; X.lineWidth = 2.6; X.shadowColor = LIL; X.shadowBlur = 10; X.stroke(); X.shadowColor = 'transparent';
+    X.lineTo(cx0 + cw - 14, cy0 + ch - 12); X.lineTo(cx0 + 14, cy0 + ch - 12); X.closePath();
+    const gf = X.createLinearGradient(0, cy0, 0, cy0 + ch); gf.addColorStop(0, 'rgba(201,198,255,.28)'); gf.addColorStop(1, 'rgba(201,198,255,0)'); X.fillStyle = gf; X.fill(); X.restore();
+    [['Scored wallets in', String(S.wallets)], ['NEXORA filter', 'passed ✓'], ['Liquidity', '$21K'], ['FDV', '$84K']].forEach(([l, v], i) => {
+      const y = sy + 340 + i * 42, ki = seg(t, E.detail + .2 + i * .06, E.detail + .4 + i * .06);
+      txt(l, L, y, {f: 'Inter', size: 17, c: '#a9a6d8', a: ki}); txt(v, Rr, y, {f: 'Inter', w: 600, size: 17, c: i === 1 ? '#8dffc0' : '#fff', align: 'right', a: ki});
+    });
+    // botão de compra
+    const pb = fade(t, E.tapbuy - .04, E.tapbuy, E.tapbuy + .06, E.tapbuy + .2);
+    X.save(); rrect(L, sy + sh - 96, sw - 40, 64, 32); X.fillStyle = LIL2; X.globalAlpha = 1 - .25 * pb; X.fill(); X.restore();
+    txt('Buy ' + S.token, sx + sw / 2, sy + sh - 55, {f: 'Inter', w: 700, size: 21, c: FDK, align: 'center'});
+    // folha de compra
+    const ks = eoutq(seg(t, E.sheet, E.sheet + .25));
+    if (ks > 0) {
+      X.save(); X.globalAlpha = .55 * ks; X.fillStyle = '#000'; X.fillRect(sx, sy, sw, sh); X.restore();
+      const hy = sy + sh - 330 * ks; X.save(); rrect(sx, hy, sw, 360, 28); X.fillStyle = '#16123a'; X.fill(); X.strokeStyle = 'rgba(201,198,255,.3)'; X.lineWidth = 1; X.stroke(); X.restore();
+      rrect(sx + sw / 2 - 30, hy + 12, 60, 6, 3); X.fillStyle = 'rgba(255,255,255,.25)'; X.fill();
+      const done = seg(t, E.bought, E.bought + .2);
+      if (done < 1) {
+        X.save(); X.globalAlpha = 1 - done;
+        txt('Buy ' + S.token, L, hy + 62, {f: 'Inter', w: 700, size: 22, c: '#fff'});
+        const bw = (sw - 40 - 20) / 3, pk = seg(t, E.pick, E.pick + .12);
+        ['0.01 ETH', '0.05 ETH', '0.1 ETH'].forEach((l, i) => {
+          const x = L + i * (bw + 10), on = i === 1 ? pk : 0;
+          X.save(); X.globalAlpha = 1 - done; rrect(x, hy + 88, bw, 54, 14); X.fillStyle = on ? `rgba(201,198,255,${.2 + .2 * on})` : 'rgba(255,255,255,.07)'; X.fill();
+          if (on) { X.strokeStyle = LIL2; X.lineWidth = 1.6; X.stroke(); } X.restore();
+          txt(l, x + bw / 2, hy + 122, {f: 'Inter', w: 600, size: 16, c: '#fff', align: 'center', a: 1 - done});
+        });
+        const cf = seg(t, E.confirm, E.confirm + .1), pc = fade(t, E.confirm - .04, E.confirm, E.confirm + .06, E.confirm + .2);
+        X.save(); X.globalAlpha = 1 - done; rrect(L, hy + 168, sw - 40, 62, 31); X.fillStyle = cf > .5 ? 'rgba(201,198,255,.25)' : LIL2; X.globalAlpha *= 1 - .25 * pc; X.fill(); X.restore();
+        if (cf < .5) txt('Confirm', sx + sw / 2, hy + 207, {f: 'Inter', w: 700, size: 20, c: FDK, align: 'center', a: 1 - done});
+        else { X.save(); X.globalAlpha = 1 - done; X.strokeStyle = LIL2; X.lineWidth = 3; X.lineCap = 'round'; X.beginPath(); X.arc(sx + sw / 2 - 64, hy + 199, 10, t * 10, t * 10 + 4.2); X.stroke(); X.restore();
+          txt('Buying…', sx + sw / 2 + 10, hy + 206, {f: 'Inter', w: 600, size: 19, c: LIL2, align: 'center', a: 1 - done}); }
+        X.restore();
+      }
+      if (done > 0) {
+        const kk = pop(t, E.bought, .3);
+        X.save(); X.translate(sx + sw / 2, hy + 96); X.scale(kk, kk); dot(0, 0, 34, '#24c072', done); X.globalAlpha = done; X.strokeStyle = '#fff'; X.lineWidth = 4; X.lineCap = 'round';
+        X.beginPath(); X.moveTo(-13, 0); X.lineTo(-3, 10); X.lineTo(15, -10); X.stroke(); X.restore();
+        txt('Bought on FOMO', sx + sw / 2, hy + 172, {f: 'Inter', w: 700, size: 24, c: '#fff', align: 'center', a: done});
+        txt(S.buy + '  →  ' + S.token, sx + sw / 2, hy + 206, {f: 'Inter', size: 17, c: '#c9c6ee', align: 'center', a: seg(t, E.bought + .12, E.bought + .3)});
+      }
+    }
+    X.restore();
+  }
+  // ---- C · a comunidade
+  if (slide2 > 0) {
+    X.save(); X.translate(sw * (1 - slide2), 0);
+    txt(S.token, L, sy + 46, {f: 'Inter', w: 700, size: 22, c: '#fff'});
+    txt('Mandy’s signal', L + 130, sy + 46, {f: 'Inter', size: 15, c: '#a9a6d8'});
+    [['Signal', 0], ['Community', 1]].forEach(([l, on], i) => {
+      const x = L + i * 130; txt(l, x, sy + 90, {f: 'Inter', w: on ? 700 : 500, size: 17, c: on ? '#fff' : '#8f8cc0'});
+      if (on) { X.fillStyle = LIL2; X.fillRect(x, sy + 100, measure(l, {f: 'Inter', w: 700, size: 17}), 3); }
+    });
+    MSGS.forEach((m, i) => {
+      const t0 = E.msgs[i], k = eoutq(seg(t, t0, t0 + .28)); if (k <= 0) return;
+      const y = sy + 128 + i * 104 + (1 - k) * 30;
+      if (!m) {          // aviso fixado da Mandy
+        card(L, y, sw - 40, 92, k, {fill: 'rgba(255,197,110,.08)', stroke: 'rgba(255,197,110,.7)', lw: 1.4});
+        avatar(MFACE, L + 34, y + 46, 22, GOLD);
+        txt('Mandy  ·  update', L + 68, y + 34, {f: 'Inter', w: 700, size: 16, c: GOLD, a: k});
+        txt('Liquidity holding, dev never sold.', L + 68, y + 60, {f: 'Inter', size: 15, c: '#fff', a: k});
+        txt('Not financial advice.', L + 68, y + 80, {f: 'Inter', size: 13, c: '#c9b88f', a: k});
+        return;
+      }
+      const [nm, col, msg] = m;
+      X.save(); X.globalAlpha = k; X.beginPath(); X.arc(L + 24, y + 30, 22, 0, 7); X.fillStyle = col; X.fill(); X.restore();
+      txt(nm[0].toUpperCase(), L + 24, y + 38, {f: 'Inter', w: 700, size: 20, c: '#0b091f', align: 'center', a: k});
+      txt(nm, L + 58, y + 24, {f: 'Inter', w: 700, size: 16, c: '#fff', a: k});
+      card(L + 56, y + 34, Math.min(sw - 96, measure(msg, {f: 'Inter', size: 16}) + 32), 44, k, {fill: 'rgba(255,255,255,.07)', stroke: 'rgba(255,255,255,0)'});
+      txt(msg, L + 72, y + 62, {f: 'Inter', size: 16, c: '#e7e6ff', a: k});
+    });
+    const n = Math.round(86 * eoutq(seg(t, 10.7, 12.5)));
+    X.save(); rrect(L, sy + sh - 70, sw - 40, 50, 25); X.fillStyle = 'rgba(201,198,255,.12)'; X.fill(); X.restore();
+    txt('+' + n + ' following this signal', sx + sw / 2, sy + sh - 38, {f: 'Inter', w: 600, size: 17, c: LIL2, align: 'center', a: seg(t, 10.7, 10.9)});
+    X.restore();
+  }
+}
+function phoneHead(sx, sy, sw) {
+  txt('‹', sx + 22, sy + 92, {f: 'Inter', w: 400, size: 36, c: LIL});
+  fomoLogo(sx + 60, sy + 62, 40, 1);
+  txt('STYLIZED', sx + sw - 30, sy + 90, {size: 11, ls: 3, c: 'rgba(200,198,235,.5)', align: 'right'});
+}
+// dedo: chaves [t, x, y] (posições relativas ao centro do celular) e toques
+function fingerPath(t, keys, taps, tOut) {
+  if (t < keys[0][0] || t > tOut) return;
+  let i = 0; while (i < keys.length - 2 && t > keys[i + 1][0]) i++;
+  const [t0, x0, y0] = keys[i], [t1, x1, y1] = keys[Math.min(i + 1, keys.length - 1)], k = eio(seg(t, t0, t1));
+  const x = lerp(x0, x1, k), y = lerp(y0, y1, k), kin = eoutq(seg(t, keys[0][0], keys[0][0] + .2));
+  let press = 0; for (const tp of taps) press = Math.max(press, fade(t, tp - .05, tp, tp + .05, tp + .15));
+  X.save(); X.globalAlpha = .55 * kin * (1 - seg(t, tOut - .25, tOut)); X.fillStyle = 'rgba(255,255,255,.9)'; X.beginPath(); X.arc(x, y + (1 - kin) * 50, 22 - 4 * press, 0, 7); X.fill(); X.restore();
+  for (const tp of taps) if (t >= tp) { const kt = seg(t, tp, tp + .45); if (kt < 1) { X.save(); X.globalAlpha = (1 - kt) * .9; X.strokeStyle = LIL2; X.lineWidth = 2; X.beginPath(); X.arc(keysAt(keys, tp)[0], keysAt(keys, tp)[1], 10 + 34 * eout(kt), 0, 7); X.stroke(); X.restore(); } }
+}
+function keysAt(keys, t) { let i = 0; while (i < keys.length - 2 && t > keys[i + 1][0]) i++; const [t0, x0, y0] = keys[i], [t1, x1, y1] = keys[Math.min(i + 1, keys.length - 1)], k = eio(seg(t, t0, t1)); return [lerp(x0, x1, k), lerp(y0, y1, k)]; }
+function phoneScene(t) {
+  if (t < 5.72 || t > 13.05) return;
+  const push = 1 + .04 * sine(seg(t, 6.5, 12.75));
+  X.save(); X.translate(960, 540); X.scale(push, push); X.translate(-960, -540);
+  stepHead(t, 6.15, 7.7, '02', 'MANDY’S SIGNALS', 'FOLLOW  ·  SEE EVERY CALL', LIL);
+  stepHead(t, 8.12, 10.3, '03', 'BUY ON FOMO', 'PICK THE SIZE  ·  CONFIRM', LIL);
+  stepHead(t, 10.62, 12.5, '04', 'FOLLOW THE COMMUNITY', 'UPDATES  ·  COMMENTS  ·  TRACKING', LIL);
+  const kd = seg(t, E.bought, E.bought + .18), da = kd * (1 - seg(t, 10.3, 10.5));
+  if (da > 0) { const sc = lerp(1.5, 1, eoutq(kd)); X.save(); X.translate(130, 840); X.scale(sc, sc); X.translate(-130, -840);
+    txt('BOUGHT  ✓', 112, 860, {f: 'BC', w: 500, size: 64, ls: 6, c: '#8dffc0', a: da, glow: 'rgba(56,255,147,.6)', gb: 26}); X.restore(); }
+  const cx = 1290, cy = 545, punch = 1 + .03 * fade(t, E.bought, E.bought + .08, E.bought + .08, E.bought + .4) + .025 * fade(t, 8.0, 8.06, 8.06, 8.4);
+  X.save(); X.globalCompositeOperation = 'lighter';
+  const g = X.createRadialGradient(cx, cy, 0, cx, cy, 640); g.addColorStop(0, `rgba(170,160,255,${.16 + .18 * fade(t, E.bought, E.bought + .1, E.bought + .2, E.bought + 1.2)})`); g.addColorStop(1, 'rgba(170,160,255,0)');
+  X.fillStyle = g; X.fillRect(cx - 640, cy - 640, 1280, 1280); X.restore();
+  burst(t, E.bought, cx, cy + 120, ['rgba(141,255,192,1)', 'rgba(234,237,255,1)', 'rgba(255,197,110,1)'], 717, {ring: '#8dffc0'});
+  phonePlace(t, cx, cy, E.phone[0], E.phone[1], punch, () => {
+    phoneShell(t, {glow: 'rgba(170,160,255,.32)', bg0: '#120f2c', bg1: '#0b091f', headBg: 'rgba(16,13,40,.98)', head: phoneHead}, (sx, sy, sw, sh) => phoneScreen(t, sx, sy, sw, sh));
+    const sy = -PH.h / 2 + 12 + 118, sx = -PH.w / 2 + 12, sw = PH.w - 24, sh = PH.h - 24 - 118;
+    fingerPath(t, [[E.fing1[0], 120, sy + 110], [E.fing1[1], sx + sw - 80, sy + 64]], [E.follow], 6.8);
+    fingerPath(t, [[E.fing2[0], 60, sy + 330], [E.fing2[1], 20, sy + 250]], [E.tapsig], 7.85);
+    fingerPath(t, [[E.fing3[0], 60, sy + sh - 40], [E.fing3[1], 0, sy + sh - 64], [8.95, 0, sy + sh - 64], [9.05, 0, sy + sh - 330 + 115], [9.25, 0, sy + sh - 330 + 115], [9.4, 0, sy + sh - 330 + 199], [9.75, 0, sy + sh - 330 + 199]],
+      [E.tapbuy, E.pick, E.confirm], 9.8);
+  });
+  X.restore();
+}
+
+// ---------------------------------------------------------------- 6 · assinatura
+function endScene(t) {
+  if (t < 12.75) return;
+  const kl = eoutq(seg(t, 12.92, 13.35)), y = 520, ks = pop(t, 13.0, .4);
+  X.save(); X.translate(960, 330); X.scale(ks, ks); X.globalAlpha = seg(t, 13.0, 13.12);
+  X.shadowColor = LIL; X.shadowBlur = 40; rrect(-62, -62, 124, 124, 30); X.fillStyle = FDK; X.fill(); X.shadowColor = 'transparent';
+  X.save(); rrect(-62, -62, 124, 124, 30); X.clip(); X.drawImage(FSYM, -62, -62, 124, 124); X.restore(); X.restore();
+  const o1 = {f: 'BC', w: 300, size: 92, ls: 28}, o2 = {f: 'BC', w: 500, size: 92, ls: 20};
+  const w1 = measure('NEXORA', o1), w2 = measure('MANDY ON FOMO', o2), x0 = 960 - (w1 + 44 + w2) / 2 + 12;
+  txt('NEXORA', x0, y, {...o1, c: '#f4f6ff', a: kl, glow: 'rgba(150,140,255,.5)', gb: 30, mask: kl});
+  txt('MANDY ON FOMO', x0 + w1 + 44, y, {...o2, c: LIL2, a: kl, glow: 'rgba(201,198,255,.55)', gb: 30, mask: seg(t, 13.0, 13.4)});
+  endWords(t, ['SIGNALS.', 'BUY.', 'FOLLOW.'], E.words, ['#f4f6ff', '#f4f6ff', GOLD], 680, {size: 72});
+  txt('MENU 04 ON NEXORA  ·  X @nexora_Pons', 960, 820, {size: 16, ls: 5, c: 'rgba(225,225,250,.8)', align: 'center', a: seg(t, E.foot, E.foot + .4)});
+  txt('SIGNALS ARE NOT FINANCIAL ADVICE  ·  FOMO IS A THIRD-PARTY APP  ·  STYLIZED MOCKUP  ·  ILLUSTRATIVE SIMULATION', 960, 1030, {size: 13, ls: 3.5, c: 'rgba(175,170,215,.6)', align: 'center', a: seg(t, E.foot + .1, E.foot + .5)});
+}
+
+function scene(t) {
+  bg(t);
+  logoIntro(t, 'SIGNALS  ·  BUY  ·  COMMUNITY', {tag: 'MANDY ON FOMO', tagY: 712, tags: 42, tagls: 22, subY: 790, rgb: '160,150,255', tagc: LIL2});
+  siteScene(t);
+  const kw1 = eio(seg(t, ...E.whip1)), kw2 = eio(seg(t, ...E.whip2));
+  X.save(); X.translate(-W * kw1, 0); cardScene(t); X.restore();
+  X.save(); X.translate(W * (1 - kw1) - W * kw2, 0); phoneScene(t); X.restore();
+  X.save(); X.translate(W * (1 - kw2), 0); endScene(t); X.restore();
+  simTag(t, 1.2, 12.7, 'ILLUSTRATIVE SIMULATION  ·  STYLIZED MOCKUP');
+}
+function R(t) { shortR(t, scene); }
+async function init() {
+  await initShort(); await loadFace(); S = TL.sim;
+  FSYM = await loadBitmap('fomo_symbol.png');
+  FWM = new Image(); FWM.src = 'fomo_wordmark.svg'; await FWM.decode();
+  SPR.cob = sprite('rgba(52,84,255,.92)', 'rgba(190,206,255,1)', 'rgba(16,26,110,.55)'); SPR.g_cob = glowSprite('79,109,255');
+  SPR.sil = sprite('rgba(96,104,128,.95)', 'rgba(236,240,252,1)', 'rgba(22,26,44,.6)'); SPR.g_sil = glowSprite('150,160,200');
+  const r = rnd(1717); let tries = 0;
+  while (BG.length < 34 && tries++ < 6000) {
+    const q = r() * Math.PI * 2, d = Math.sqrt(r()), x = 1220 + Math.cos(q) * 560 * d, y = 600 + Math.sin(q) * 330 * d, rr = 10 + 28 * Math.pow(r(), 1.8);
+    if (x < 680 || BG.some(b => Math.hypot(b.x - x, b.y - y) < b.r + rr + 22)) continue;
+    BG.push({x, y, r: rr, k: rr > 26 ? 'cob' : 'sil', p: r() * 7, t0: 1.0 + .6 * d});
+  }
+  const rc = rnd(808); let v = .16; CHART = [];
+  for (let i = 0; i < 48; i++) { v += (rc() - .45) * .07 + (i > 30 ? .012 : 0); v = clamp(v, .06, .9); CHART.push(v); }
+}
+</script>
+</body></html>

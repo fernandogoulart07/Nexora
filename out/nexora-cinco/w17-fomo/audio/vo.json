@@ -1,0 +1,68 @@
+{
+ "text": "My signals go out on FOMO. Come in and follow me.",
+ "settings": {
+  "stability": 0.55,
+  "similarity_boost": 0.8,
+  "style": 0.08,
+  "use_speaker_boost": true,
+  "speed": 1.0
+ },
+ "seed": 4101,
+ "words": [
+  [
+   "My",
+   0.0,
+   0.186
+  ],
+  [
+   "signals",
+   0.279,
+   0.697
+  ],
+  [
+   "go",
+   0.743,
+   0.824
+  ],
+  [
+   "out",
+   0.882,
+   0.987
+  ],
+  [
+   "on",
+   1.033,
+   1.103
+  ],
+  [
+   "FOMO.",
+   1.161,
+   1.614
+  ],
+  [
+   "Come",
+   1.649,
+   1.846
+  ],
+  [
+   "in",
+   1.881,
+   1.939
+  ],
+  [
+   "and",
+   1.974,
+   2.043
+  ],
+  [
+   "follow",
+   2.09,
+   2.345
+  ],
+  [
+   "me.",
+   2.403,
+   3.019
+  ]
+ ]
+}
