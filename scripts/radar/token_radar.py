@@ -253,7 +253,7 @@ def main():
         'policy': policy['version'], 'note': 'Observation only. Nothing is approved without the three honeypot checks.',
         'walletScoresAt': scores['observedAt'], 'keptWallets': len(kept),
         'gate': {'minVolume24h': token_gate.MIN_VOLUME_24H, 'minVolume6h': token_gate.MIN_VOLUME_6H,
-                 'minTxns6h': token_gate.MIN_TXNS_6H, 'minFdv': token_gate.MIN_FDV, 'minAvgTrade': token_gate.MIN_AVG_TRADE,
+                 'minTxns6h': token_gate.MIN_TXNS_6H, 'minFdv': token_gate.MIN_FDV, 'maxFdv': token_gate.MAX_FDV, 'minAvgTrade': token_gate.MIN_AVG_TRADE,
                  'maxIdleMin': token_gate.MAX_IDLE_MIN, 'minSellers': token_gate.MIN_SELLERS, 'minTraders': token_gate.MIN_TRADERS,
                  'minLiquidity': th['min_liquidity_usd'], 'minLiqToFdv': th['min_liquidity_to_valuation_ratio']},
         'tokens': rows,

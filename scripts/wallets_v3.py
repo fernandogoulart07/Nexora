@@ -200,8 +200,7 @@ def graph(v3, ring_layout, short):
     tokens.sort(key=lambda t: (t['rel'] is None, t['rel'] or 0, -t['nw']))
     for t, (x, y) in zip(tokens, ring_layout(min(100, len(tokens))), strict=False):
         t.update(x=x, y=y)
-    for w, (x, y) in zip(ee, ring_layout(len(ee)), strict=True):
-        w.update(x=x, y=y)
+    wallet_layout(ee, ring_layout)
     same = {}
     for t in tokens:
         same.setdefault(t['sym'], []).append(t)
@@ -227,6 +226,49 @@ def graph(v3, ring_layout, short):
                 'noData': sum(1 for w in scores['wallets'] if w['status'] == 'NO_DATA'),
                 'watch': sum(1 for w in scores['wallets'] if w['status'] == 'WATCHLIST')}
     return ee, tokens, edges, detail, meta_out
+
+
+def wallet_layout(ee, ring_layout):
+    """Overview places (owner, 19/12/2026): "as carteiras que ficaram sem tokens, deixa mais na lateral; as que tiverem
+    mais tokens, deixa no meio".
+
+    Wallets with tokens on the map sit on the rings of the middle, the one with the most tokens at the centre (ties by
+    score). Wallets with no token that passed the filter go to arcs on the left and right edges, the best scores
+    nearest the middle. Only the place changes: size, colour, labels and the table order stay as they were.
+    """
+    linked = sorted((w for w in ee if w['early'] > 0), key=lambda w: (-w['early'], -w['s']))
+    empty = sorted((w for w in ee if w['early'] == 0), key=lambda w: -w['s'])
+    rx, ry = (270, 236) if empty else (430, 236)
+    for w, (x, y) in zip(linked, ring_layout(len(linked), rx, ry), strict=True):
+        w.update(x=x, y=y)
+    for w, (x, y) in zip(empty, side_layout(len(empty)), strict=True):
+        w.update(x=x, y=y)
+
+
+def side_layout(n, ry=250, spread=60):
+    """n places on arcs at the left and right edges of the 1000 x 560 frame, like brackets around the middle rings.
+
+    Inner arc and middle angles first (they get the best scores); the arcs follow the shape of the rings.
+    """
+    if n <= 0:
+        return []
+    per_side = math.ceil(n / 2)
+    arcs = 1 if per_side <= 9 else 2 if per_side <= 18 else 3
+    per_arc = math.ceil(per_side / arcs)
+    slots = []
+    for k in range(arcs):                       # k = 0 is the arc nearest the middle
+        rx = 345 + 60 * k
+        for j in range(per_arc):
+            t = (j + (0.5 if k % 2 else 0)) / max(1, per_arc - (0 if k % 2 else 1))
+            a = math.radians(-spread + 2 * spread * min(1.0, t)) if per_arc > 1 else 0.0
+            slots.append((k, abs(a), rx, a))
+    slots.sort(key=lambda q: (q[0], q[1]))
+    out = []
+    for k, _, rx, a in slots:
+        for side in (-1, 1):
+            if len(out) < n:
+                out.append((round(500 + side * rx * math.cos(a)), round(280 + ry * math.sin(a))))
+    return out
 
 
 def write_detail(detail):

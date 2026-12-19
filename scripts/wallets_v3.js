@@ -67,6 +67,7 @@ const nxV3Reasons = {
   DRAWDOWN_ABOVE_MAX: ["deep fall from the top", "queda forte desde o topo"],
   RAPID_DROP: ["fast drop", "queda rápida"],
   VALUATION_BELOW_MIN: ["value below the minimum", "valor abaixo do mínimo"],
+  VALUATION_ABOVE_MAX: ["value above US$ 1 million (not a cheap token)", "valor acima de US$ 1 milhão (não é token barato)"],
   VOLUME_24H_LOW: ["24h volume too low", "volume de 24h baixo demais"],
   VOLUME_6H_LOW: ["6h volume too low", "volume de 6h baixo demais"],
   LOW_ACTIVITY_6H: ["few trades in 6h", "poucas negociações em 6h"],
@@ -138,6 +139,7 @@ const nxV3LiveWhy = {
   dead: ["No buys in the last hour.", "Nenhuma compra na última hora."],
   fall: ["The price collapsed in the last hours.", "O preço desabou nas últimas horas."],
   small: ["The value is below the minimum right now.", "O valor está abaixo do mínimo agora."],
+  big: ["The value is above the maximum right now (not a cheap token).", "O valor está acima do máximo agora (não é token barato)."],
 };
 function nxV3LiveFail(token) {
   const g = nxV3.gate || {};
@@ -147,6 +149,7 @@ function nxV3LiveFail(token) {
   const value = Number.isFinite(q.fdv) ? q.fdv : q.marketCap;
   if (Number.isFinite(q.liquidityUsd) && Number.isFinite(value) && value > 0 && q.liquidityUsd / value < (g.minLiqToFdv || .05)) return "liq";
   if (Number.isFinite(value) && value < (g.minFdv || 5000)) return "small";
+  if (Number.isFinite(value) && value > (g.maxFdv || 1e6)) return "big";
   if (Number.isFinite(q.volume24h) && q.volume24h < (g.minVolume24h || 5000)) return "vol";
   if (q.buys1h === 0) return "dead";
   if ((Number.isFinite(q.change1h) && q.change1h <= -40) || (Number.isFinite(q.change6h) && q.change6h <= -50) || (Number.isFinite(q.change24h) && q.change24h <= -70)) return "fall";
@@ -378,8 +381,8 @@ function nxV3RadarTable(limit) {
         <span>${nxV3T("AGE", "IDADE")} <b>${nxV3Age(t.born)}</b></span></div>
       <div class="nx-v3-act">${nxV3Links(t, 1)}<button class="nx-v3-open" data-open="t:${t.id}" data-nav type="button">${nxV3T("OPEN GALAXY ›", "ABRIR GALÁXIA ›")}</button>${nxV3BuyButton(t)}</div>
     </div>`).join("")}</div>
-    <p class="note">${nxV3T(`Only tokens that passed the filter: value of ${nxV3Usd(nxV3.gate?.minFdv || 5000)} or more, liquidity of ${nxV3Usd(nxV3.gate?.minLiquidity || 2000)} or more, 24h volume of ${nxV3Usd(nxV3.gate?.minVolume24h || 5000)} or more, buys in the last hour, no price collapse, contract checked (honeypot, taxes, owner traps), real sellers, no volume bot and a dev who never sold. Ordered by relevance to the watched wallets. Not approved, not a recommendation.`,
-      `Só tokens que passaram no filtro: valor de ${nxV3Usd(nxV3.gate?.minFdv || 5000)} ou mais, liquidez de ${nxV3Usd(nxV3.gate?.minLiquidity || 2000)} ou mais, volume de 24h de ${nxV3Usd(nxV3.gate?.minVolume24h || 5000)} ou mais, compras na última hora, sem queda forte, contrato checado (honeypot, taxas, travas do dono), vendedores reais, sem robô de volume e dev que nunca vendeu. Pela relevância para as carteiras vigiadas. Não aprovados, não é recomendação.`)}</p>`;
+    <p class="note">${nxV3T(`Only tokens that passed the filter: value from ${nxV3Usd(nxV3.gate?.minFdv || 5000)} to ${nxV3Usd(nxV3.gate?.maxFdv || 1e6)}, liquidity of ${nxV3Usd(nxV3.gate?.minLiquidity || 2000)} or more, 24h volume of ${nxV3Usd(nxV3.gate?.minVolume24h || 5000)} or more, buys in the last hour, no price collapse, contract checked (honeypot, taxes, owner traps), real sellers, no volume bot and a dev who never sold. Ordered by relevance to the watched wallets. Not approved, not a recommendation.`,
+      `Só tokens que passaram no filtro: valor de ${nxV3Usd(nxV3.gate?.minFdv || 5000)} a ${nxV3Usd(nxV3.gate?.maxFdv || 1e6)}, liquidez de ${nxV3Usd(nxV3.gate?.minLiquidity || 2000)} ou mais, volume de 24h de ${nxV3Usd(nxV3.gate?.minVolume24h || 5000)} ou mais, compras na última hora, sem queda forte, contrato checado (honeypot, taxas, travas do dono), vendedores reais, sem robô de volume e dev que nunca vendeu. Pela relevância para as carteiras vigiadas. Não aprovados, não é recomendação.`)}</p>`;
 }
 
 function nxV3Sections() {

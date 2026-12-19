@@ -179,7 +179,14 @@ def eth_prices():
     def build():
         url = f'https://api.geckoterminal.com/api/v2/networks/{CHAIN}/pools/{ETH_POOL}/ohlcv/hour?aggregate=1&limit=1000&currency=usd&token=quote'
         req = urllib.request.Request(url, headers={'user-agent': 'nexora-research/0.1', 'accept': 'application/json'})
-        rows = json.load(urllib.request.urlopen(req, timeout=30))['data']['attributes']['ohlcv_list']
+        for i in range(4):          # GeckoTerminal answers 429 when other calls ran just before
+            try:
+                rows = json.load(urllib.request.urlopen(req, timeout=30))['data']['attributes']['ohlcv_list']
+                break
+            except Exception:  # noqa: BLE001
+                if i == 3:
+                    raise
+                time.sleep(15 + 20 * i)
         return {str(int(r[0])): float(r[4]) for r in rows}
     p = cached('eth_hourly.json', build)
     hours = sorted(int(k) for k in p)

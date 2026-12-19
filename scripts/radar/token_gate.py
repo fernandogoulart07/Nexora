@@ -5,7 +5,7 @@ map, the radar, the Mandy answers or a BUY button only if it passes ALL of these
 run counts as a failure (fail_closed, policy.json): the token stays off the site until the data exists.
 
 1. Market (DEX Screener, best pair): FDV >= MIN_FDV (below that a launchpad token is at its floor or rugged),
-   liquidity >= policy min_liquidity_usd, liquidity / FDV >= policy ratio, volume >= MIN_VOLUME_24H in 24 h and
+   FDV <= MAX_FDV (owner's asymmetry rule, 19/12/2026: cheap tokens only, never 10 / 20 / 50 million), liquidity >= policy min_liquidity_usd, liquidity / FDV >= policy ratio, volume >= MIN_VOLUME_24H in 24 h and
    >= MIN_VOLUME_6H in 6 h, at least one buy in the last hour (policy require_recent_real_buys), at least
    MIN_TXNS_6H transactions in 6 h with an average trade >= MIN_AVG_TRADE (tiny trades in bulk = volume bot),
    and no price collapse (the 5 min rapid drop of the policy, -40 % in 1 h, -50 % in 6 h or -70 % in 24 h).
@@ -48,6 +48,7 @@ CHAIN_ID = 4663
 CACHE_FILE = ROOT / 'data/nexora_token_gate.json'
 
 MIN_FDV = 5000                 # US$
+MAX_FDV = 1_000_000            # US$, owner's rule: "token barato", never a 10 / 20 / 50 million one
 MIN_VOLUME_24H = 5000          # US$
 MIN_VOLUME_6H = 1000           # US$
 MIN_TXNS_6H = 10
@@ -129,6 +130,8 @@ def market_reasons(r, policy):
     else:
         if value < MIN_FDV:
             out.append('VALUATION_BELOW_MIN')
+        if value > MAX_FDV:
+            out.append('VALUATION_ABOVE_MAX')
         if liq / value < th['min_liquidity_to_valuation_ratio']:
             out.append('LIQUIDITY_TO_VALUATION_LOW')
     if (num(vol.get('h24')) or 0) < MIN_VOLUME_24H:
