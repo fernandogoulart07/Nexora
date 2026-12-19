@@ -1171,7 +1171,8 @@ scripts de medição no rascunho, não no repositório). Nada muda no desenho ne
 - **Página parada** (`perf.py`, item 6): na visão geral, com as bolhas paradas, o balanço (menos de um pixel por quadro) é
   desenhado a ~7,5 qps (antes 30) e as TVs laterais a 15 qps (7,5 no lite), nos mesmos quadros (`nxFr(chave, ms)`, relógio do
   quadro `document.timeline`). Qualquer movimento volta ao ritmo cheio; galáxias de carteira e de token seguem a 30 qps (fluxo
-  das ligações). CPU parada: celular simulado 1.760 → 945 ms a cada 5 s; computador no modo lite 790 → ~430 ms.
+  das ligações). CPU parada: celular simulado ~2.240 → ~1.420 ms a cada 5 s (média de 3 medidas alternadas, −37%); computador
+  no modo lite 790 → ~430 ms. As bolhas paradas passam a mudar 7,5 vezes por segundo (conferido com MutationObserver).
   **Achado:** antes, o modo `lite` (para onde o site cai sozinho em aparelho lento) gastava MAIS que o HIGH (fazia 30 quadros
   por segundo; o HIGH, mais pesado por quadro, fazia menos). Agora os dois ficam parecidos (~400 ms).
 - **Mapa do terminal** (`mandy_map.js`): parado (nada deslizando, sem mouse em cima, sem arrastar ou zoom), desenha a ~30 qps
@@ -1183,6 +1184,9 @@ scripts de medição no rascunho, não no repositório). Nada muda no desenho ne
     sem link estão fora do filtro da NEXORA hoje…". Continua na tabela só como histórico da carteira.
 - **Números formatados** (`wallets_v3.js`, `research_snapshot.js`): um `Intl.NumberFormat` por idioma e formato, reaproveitado
   (criar um a cada número custava mais que formatar).
+- **No ar (19/12, computador):** 1ª pintura 980 → 516 ms, travadas antes do clique 238 → 96 ms, CPU parada 753 → 599 ms a
+  cada 5 s. Celular simulado no ar: as medidas variam ±30% de uma vez para outra neste ambiente; comparando o build antigo e o
+  novo lado a lado, travadas antes do clique ~1.800 → ~800 ms.
 - Medidas no computador (HIGH, Chromium sem GPU) depois de tudo: página parada ~390 ms, terminal ~280 ms, mapa aberto ~370 ms,
   mapa fechado ~265 ms a cada 5 s.
 - **Problema antigo encontrado (não mexido):** com a `wallets_retrospectiva` ou a `carteiras_v3` ligadas, o build com a
