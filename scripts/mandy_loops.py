@@ -39,7 +39,10 @@ POSES = ['wave', 'present', 'count', 'point', 'arms_crossed', 'finger_up', 'invi
 # Molde = imagens atuais (731x1100): topo da cabeça y=5, sola dos pés y=1083; centro dos pés por pose.
 TOP, SOLE = 5, 1083
 FEET_X = {'wave': 327.2, 'present': 313.6, 'count': 311.2, 'point': 348.5, 'arms_crossed': 333.1,
-          'finger_up': 331.3, 'invite': 310.8, 'idle': 329.8}
+          'finger_up': 331.3, 'invite': 310.8, 'idle': 329.8,
+          # thinking: o busto do terminal (b08) fica 32 px à direita da pose parada; o frame de corpo inteiro
+          # do scripts/mandy_anim_pack.py usa as pernas da idle deslocadas igual
+          'thinking': 361.8}
 # Recortes em coordenadas do molde (x, y, largura, altura) -> tamanho de saída. Medidos por comparação de
 # imagens: o busto do terminal e o rosto do celular são recortes da figura inteira.
 PLACES = {

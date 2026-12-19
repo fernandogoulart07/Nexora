@@ -1278,6 +1278,18 @@ Pedido do dono: a Mandy vai virar animações curtas em loop (~6 s). O site já 
   da silhueta. Agora a luz fica *dentro* do corpo (mais fraca) e a borda do alfa é suavizada (média com os vizinhos e leve
   encolhimento). O conversor também encolhe o alfa 1 px e esfuma (`refine_edge`) nos próximos vídeos.
 - [ ] (Se vierem com fundo comum, não verde) acrescentar remoção de fundo por IA ao conversor (ex.: RobustVideoMatting).
+- **5 animações novas (19/12/2026, pedido do dono: "quero criar mais 5 animações"):** o dono passa um pacote ao GPT, que
+  escreve os prompts do Grok (frame inicial + final), e gera os vídeos no Grok. Pacote: `out/mandy-animacoes-gpt/`
+  (`python3 scripts/mandy_anim_pack.py`): instruções para o GPT, os 5 frames no formato do kit (1080×1920, verde) e 2
+  referências. Escolhidas pelo uso: `present`, `count`, `finger_up` e `invite` (com elas, as 6 poses que a figura da página
+  sorteia ao falar passam a ter vídeo) e `thinking` (terminal, a cada pergunta enviada).
+  - Frame inicial = frame final (a mesma imagem): o loop fecha sem pulo. O GPT **não redesenha** a Mandy (as imagens são as
+    do site; um rosto diferente apareceria na troca imagem parada ↔ vídeo).
+  - `thinking` só existia como busto do terminal: o frame de corpo inteiro é o busto `b08` + as pernas da pose parada.
+    O busto do terminal é recorte exato da figura inteira (mesma escala) e o "pensando" fica 32 px à direita da parada;
+    por isso `FEET_X['thinking'] = 361.8` no `mandy_loops.py`.
+  - [ ] Receber `present.mp4`, `count.mp4`, `finger_up.mp4`, `invite.mp4` e `thinking.mp4`, converter
+    (`python3 scripts/mandy_loops.py PASTA`), conferir no navegador (`?mvforce`) e publicar.
 
 ### Fase N: idiomas (feito em 03/12/2026, pedido do dono)
 - [x] Seletor de idioma no topo (globo, entre RÁDIO e MÚSICA): English / Português. Troca **sem recarregar**: transição
