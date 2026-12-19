@@ -98,7 +98,9 @@ function nxMandyLookup(question, show) {
     const context = { k: "lookup", results: Array.isArray(results) ? results : [] };
     const receipt = saved ? nxLookupText(" Guardei a busca para avaliação.", " I saved the search for review.") : "";
     let message;
-    if (outcome === "match") {
+    if (outcome === "match" && results[0]?.kind === "token") {
+      message = nxLookupOffMap(results[0]);
+    } else if (outcome === "match") {
       message = nxLookupText("Encontrei um contrato compatível. O link para conferir o par está abaixo.",
         "I found a matching contract. The link to check its pair is below.");
     } else if (outcome === "ambiguous") {
@@ -130,6 +132,26 @@ function nxMandyLookup(question, show) {
   }).catch(() => show(nxLookupText("A busca está indisponível agora. Você ainda pode explorar o mapa e o Cabals.",
     "Search is unavailable right now. You can still explore the map and Cabals."), { k: "network" }));
   return true;
+}
+
+// A token that is not on the map did not pass the NEXORA filter (or was not checked yet): never a score, never a buy
+// button. The numbers come from the public pair, so the visitor sees why (owner, 19/12/2026: "$3 de liquidez").
+function nxLookupOffMap(result) {
+  const money = (v) => Number.isFinite(v) ? "US$ " + new Intl.NumberFormat("en-US", { notation: v >= 1e4 ? "compact" : "standard",
+    maximumFractionDigits: v >= 1e4 ? 1 : 0 }).format(v) : "—";
+  const min = (typeof nxV3 === "object" && nxV3 && nxV3.gate) || {};
+  const minLiq = min.minLiquidity || 2000, minVol = min.minVolume24h || 5000;
+  const why = [];
+  if (Number.isFinite(result.liquidity) && result.liquidity < minLiq) why.push(nxLookupText("liquidez abaixo do mínimo", "liquidity below the minimum"));
+  if (Number.isFinite(result.volume24) && result.volume24 < minVol) why.push(nxLookupText("volume de 24h baixo", "low 24h volume"));
+  if (result.buys1h === 0) why.push(nxLookupText("nenhuma compra na última hora", "no buys in the last hour"));
+  const facts = nxLookupText(`Liquidez ${money(result.liquidity)} · volume 24h ${money(result.volume24)}`,
+    `Liquidity ${money(result.liquidity)} · 24h volume ${money(result.volume24)}`) +
+    (Number.isFinite(result.buys1h) ? nxLookupText(` · compras na última hora ${result.buys1h}`, ` · buys in the last hour ${result.buys1h}`) : "");
+  return nxLookupText(`$${result.symbol || "TOKEN"} não está no mapa: está fora do filtro da NEXORA`, `$${result.symbol || "TOKEN"} is not on the map: it is outside the NEXORA filter`) +
+    (why.length ? " (" + why.join(", ") + ")" : nxLookupText(" (não passou nas checagens ou ainda não foi checado)", " (it failed the checks or was not checked yet)")) + ". " +
+    facts + ". " + nxLookupText("Não abro compra para token fora do filtro. O botão do par, abaixo, serve só para conferir.",
+      "I don't open a buy for a token outside the filter. The pair link below is only for checking.");
 }
 
 function nxMandyLookupLinks(results) {

@@ -68,7 +68,7 @@ function nxTMinit() {
   const root = document.createElement("div");
   root.id = "nxtm"; root.hidden = !0; root.setAttribute("data-noi18n", "");
   root.innerHTML = '<canvas class="tm-cv" role="img"></canvas><div class="tm-top"><nav class="tm-cr"></nav><p class="tm-hint"></p></div>'
-    + '<div class="tm-tools"><button type="button" class="tm-b" data-a="back"></button><button type="button" class="tm-b" data-a="full"></button>'
+    + '<div class="tm-tools"><button type="button" class="tm-b tm-zr" data-a="zr" hidden></button><button type="button" class="tm-b" data-a="back"></button><button type="button" class="tm-b" data-a="full"></button>'
     + '<button type="button" class="tm-b tm-x" data-a="close">✕</button></div><div class="tm-go"></div><div class="tm-tip" hidden></div><div class="tm-leg"></div>'
     + '<div class="tm-cap" aria-live="polite"></div><div class="tm-sr"></div>';
   mt.appendChild(root);
@@ -78,6 +78,7 @@ function nxTMinit() {
     bust: document.getElementById("mtb"), mtl: document.getElementById("mtl"), mtr: document.getElementById("mtr"),
     f1: cs.getPropertyValue("--f1").trim() || "sans-serif", f2: cs.getPropertyValue("--f2").trim() || "monospace",
     nodes: new Map(), edges: [], trail: [], view: {k: "o", id: ""}, hover: null, adj: new Set(), prog: 0, raf: 0, lt: 0, rlUntil: 0, askq: "",
+    z: 1, ox: 0, oy: 0, tz: 1, tox: 0, toy: 0, dpr: 1, drag: null, cand: null, pan: null, pinch: null, moved: 0, lbAt: 0,
     spr: {
       wE: nxTMspr("#eef2ff", "#4f6dff", "#0f1868"), wS: nxTMspr("#ffffff", "#9aa3bd", "#1a1f33"),
       wR: nxTMspr("#e5ffed", "#31ce81", "#073f2b"),
@@ -92,14 +93,65 @@ function nxTMinit() {
   }
   S.ctx = S.cv.getContext("2d");
   const pos = e => { const r = S.cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
-  S.cv.addEventListener("pointermove", e => { if (e.pointerType === "touch") return; const [x, y] = pos(e); nxTMhov(nxTMhit(S, x, y)); });
-  S.cv.addEventListener("pointerleave", () => nxTMhov(null));
-  S.cv.addEventListener("click", e => { const [x, y] = pos(e), n = nxTMhit(S, x, y); n && nxTMact(n); });
+  // physics and zoom (owner, 19/12/2026): drag a bubble with the mouse (the others make room and it springs back),
+  // the wheel zooms in and out under the pointer, drag the empty space (or one finger) to move when zoomed in,
+  // two fingers pinch to zoom, double click on the empty space goes back to 1×
+  const pts = new Map(), cv = S.cv;
+  cv.addEventListener("pointerdown", e => {
+    const [x, y] = pos(e); pts.set(e.pointerId, [x, y]); S.moved = 0;
+    if (pts.size === 2) {
+      const [a, b] = [...pts.values()]; S.cand = null; S.pan = null; nxTMdrop(S);
+      S.pinch = {d: Math.hypot(a[0] - b[0], a[1] - b[1]) || 1, x: (a[0] + b[0]) / 2, y: (a[1] + b[1]) / 2}; S.moved = 1; return;
+    }
+    if (e.button) return;
+    const n = nxTMhit(S, x, y);
+    if (n && n.ring !== 0 && e.pointerType !== "touch" && !S.rm) S.cand = {n, x, y, pid: e.pointerId};
+    else if (S.tz > 1.01) S.pan = {x, y, ox: S.tox, oy: S.toy, pid: e.pointerId};
+  });
+  cv.addEventListener("pointermove", e => {
+    const [x, y] = pos(e); pts.has(e.pointerId) && pts.set(e.pointerId, [x, y]);
+    if (S.pinch && pts.size >= 2) {
+      const [a, b] = [...pts.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]) || 1, mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2;
+      S.tox += mx - S.pinch.x; S.toy += my - S.pinch.y; nxTMzoomAt(S, d / S.pinch.d, mx, my, 1); S.pinch = {d, x: mx, y: my}; return;
+    }
+    const c = S.cand;
+    if (c) {
+      if (!S.drag) { if (Math.abs(x - c.x) + Math.abs(y - c.y) < 6) return; S.drag = c.n; S.moved = 1; S.tip.hidden = !0; cv.classList.add("grab"); try { cv.setPointerCapture(c.pid); } catch (_) {} }
+      const [wx, wy] = nxTMw2(S, x, y); S.drag.x = wx; S.drag.y = wy; return;
+    }
+    const p = S.pan;
+    if (p) {
+      if (!S.moved && Math.abs(x - p.x) + Math.abs(y - p.y) < 6) return;
+      if (!S.moved) { S.moved = 1; S.tip.hidden = !0; cv.classList.add("grab"); try { cv.setPointerCapture(p.pid); } catch (_) {} }
+      S.tox = p.ox + x - p.x; S.toy = p.oy + y - p.y; nxTMclampPan(S); S.ox = S.tox; S.oy = S.toy; S.lbAt = performance.now() + 160; return;
+    }
+    if (e.pointerType === "touch") return;
+    nxTMhov(nxTMhit(S, x, y));
+  });
+  const up = e => {
+    pts.delete(e.pointerId);
+    if (pts.size < 2) S.pinch = null;
+    if (S.pan && S.pan.pid === e.pointerId) S.pan = null;
+    if (S.cand && S.cand.pid === e.pointerId) { S.cand = null; nxTMdrop(S); }
+    cv.classList.remove("grab");
+  };
+  cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", up);
+  cv.addEventListener("pointerleave", e => { e.pointerType === "touch" || S.drag || nxTMhov(null); });
+  cv.addEventListener("click", e => { if (S.moved) { S.moved = 0; return; } const [x, y] = pos(e), n = nxTMhit(S, x, y); n && nxTMact(n); });
+  cv.addEventListener("dblclick", e => { const [x, y] = pos(e); nxTMhit(S, x, y) || nxTMzoomAt(S, 1 / S.tz, x, y); });
+  cv.addEventListener("wheel", e => {
+    if (!S.on) return;
+    e.preventDefault();
+    const [x, y] = pos(e), k = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? 400 : 1;
+    if (e.ctrlKey || Math.abs(e.deltaY) >= Math.abs(e.deltaX)) nxTMzoomAt(S, Math.exp(-Math.max(-90, Math.min(90, e.deltaY * k)) * (e.ctrlKey ? .01 : .0035)), x, y);
+    else if (S.tz > 1.01) { S.tox -= e.deltaX * k; nxTMclampPan(S); S.lbAt = performance.now() + 160; }
+  }, {passive: !1});
   root.addEventListener("click", e => {
     const b = e.target.closest("button"); if (!b || b.parentNode === null) return;
     const a = b.dataset.a;
     if (a === "close") return nxTMclose();
     if (a === "back") return nxTMback();
+    if (a === "zr") return void nxTMzoomAt(S, 1 / S.tz, S.W / 2, S.H / 2);
     if (a === "full") { const v = S.view, D = nxTMdata(); nxTMclose(1); try { Ht.hide(); } catch (e) {} return void setTimeout(() => nxTMroot(v.k) ? B(D.v3 && v.k === "o" ? "tokens" : "wallets") : P(v.k, v.id), 450); }
     if (b.dataset.k) { const v = {k: b.dataset.k, id: b.dataset.id || ""}; if (S.view.k === v.k && S.view.id === v.id) return; nxTMsnd("swoosh"); nxTMfocus(v); nxTMask(v); }
   });
@@ -119,7 +171,8 @@ function nxTMgeo(S) {
   Object.assign(S.root.style, {left: x0 + "px", top: y0 + "px", width: W + "px", height: H + "px"});
   S.lite = nxTMlite();
   const dpr = Math.min(2, devicePixelRatio || 1) * (S.lite ? .75 : 1);
-  S.cv.width = W * dpr | 0; S.cv.height = H * dpr | 0; S.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  S.cv.width = W * dpr | 0; S.cv.height = H * dpr | 0; S.ctx.setTransform(dpr, 0, 0, dpr, 0, 0); S.dpr = dpr;
+  S.z = S.tz = 1; S.ox = S.oy = S.tox = S.toy = 0;
   let rp, px, py, gy0, gy1;
   if (mob) { rp = 27; px = 14 + rp; py = H - 10 - rp; gy0 = 46; gy1 = H - 2 * rp - 34; }
   else { rp = Math.round(Math.max(38, Math.min(54, H * .075))); px = rp + 12; py = rp + 10; gy0 = 2 * rp + 34; gy1 = H - 28; }
@@ -269,12 +322,64 @@ function nxTMbuildV3(S, v, D, at, cap1, cap2) {
   return {N, E};
 }
 
+
+// zoom: screen = world × z + offset (targets tz/tox/toy, eased in nxTMstep)
+function nxTMw2(S, x, y) { return [(x - S.ox) / S.z, (y - S.oy) / S.z]; }
+function nxTMclampPan(S) { S.tox = Math.min(0, Math.max(S.W - S.W * S.tz, S.tox)); S.toy = Math.min(0, Math.max(S.H - S.H * S.tz, S.toy)); }
+function nxTMzoomAt(S, f, x, y, now) {
+  const z0 = S.tz, z = Math.max(1, Math.min(4, z0 * f));
+  if (Math.abs(z - z0) < 1e-4) return 0;
+  const wx = (x - S.tox) / z0, wy = (y - S.toy) / z0;
+  S.tz = z < 1.02 ? 1 : z; S.tox = x - wx * S.tz; S.toy = y - wy * S.tz; nxTMclampPan(S);
+  if (now || S.rm) { S.z = S.tz; S.ox = S.tox; S.oy = S.toy; }
+  S.lbAt = performance.now() + 180; S.tip.hidden = !0; nxTMzbtn(S); nxTMkick();
+  return 1;
+}
+function nxTMzbtn(S) {
+  const b = S.root.querySelector('[data-a="zr"]'); if (!b) return;
+  b.hidden = S.tz < 1.02; b.textContent = S.tz.toFixed(1) + "× ⟲"; b.title = nxTML("Back to 1×", "Voltar para 1×");
+}
+// a dragged bubble springs back to its place with a small bounce
+function nxTMdrop(S) { const d = S.drag; S.drag = null; if (d) { d.spr = 1; d.vx = d.vy = 0; } }
+
+// spacing (owner, 19/12/2026): no two bubbles touch (with room around them), the centre stays in the middle, the
+// bubbles stay inside the frame, under the buttons on top and off the Mandy portrait, and they are pulled lightly to
+// their place in the rings so the order stays
+function nxTMrelax(S, N) {
+  const n = N.length; if (n < 2) return;
+  const G = S.mob ? 9 : 14, W = S.W, H = S.H - (S.leg.offsetHeight || 0), pp = S.pp, x0 = N.map(e => e.x), y0 = N.map(e => e.y);
+  for (let it = 0; it < 240; it++) {
+    let hit = 0;
+    for (let i = 0; i < n; i++) {
+      const a = N[i];
+      for (let k = i + 1; k < n; k++) {
+        const b = N[k], m = a.r + b.r + G; let dx = b.x - a.x, dy = b.y - a.y;
+        if (dx > m || dx < -m || dy > m || dy < -m) continue;
+        let d = Math.hypot(dx, dy); if (d >= m) continue;
+        if (d < .01) { dx = Math.cos(i * 7 + k); dy = Math.sin(i * 7 + k); d = 1; }
+        hit = 1; const p = (m - d) / d, wa = a.ring === 0 ? 0 : b.ring === 0 ? 1 : .5, wb = 1 - wa;
+        a.x -= dx * p * wa; a.y -= dy * p * wa; b.x += dx * p * wb; b.y += dy * p * wb;
+      }
+    }
+    for (let i = 0; i < n; i++) {
+      const e = N[i]; if (e.ring === 0) continue;
+      if (it < 170) { e.x += (x0[i] - e.x) * .015; e.y += (y0[i] - e.y) * .015; }
+      if (pp) { const dx = e.x - pp.x, dy = e.y - pp.y, m = pp.r + 24 + e.r, d = Math.hypot(dx, dy) || 1; if (d < m) { e.x = pp.x + dx / d * m; e.y = pp.y + dy / d * m; } }
+      const r = e.r + 6; e.x = Math.max(r, Math.min(W - r, e.x)); e.y = Math.max(34 + e.r, Math.min(H - r, e.y));
+    }
+    if (!hit && it > 2) break;
+  }
+}
+
 // troca de vista: o que já está na tela desliza para o lugar novo, o que entra nasce do centro, o que sai some
 function nxTMfocus(v, push) {
   const S = nxTMS; if (!S) return;
   S.view = v;
   if (push !== !1) { const k = S.trail.findIndex(x => x.k === v.k && x.id === v.id); nxTMroot(v.k) ? S.trail = [v] : k >= 0 ? S.trail.length = k + 1 : S.trail.push(v); }
   const {N, E} = nxTMbuild(S, v), now = performance.now(), old = S.nodes, nw = new Map(), hub = N.find(n => n.ring === 0);
+  nxTMrelax(S, N);
+  if (push !== !1 || S.tz > 1) { S.tz = 1; S.tox = S.toy = 0; S.rm && (S.z = 1, S.ox = S.oy = 0); }
+  S.drag = S.cand = S.pan = null;
   N.forEach(n => {
     const o = old.get(n.key);
     if (o && !(o.die && o.a < .15)) {
@@ -289,34 +394,37 @@ function nxTMfocus(v, push) {
   });
   old.forEach((o, k) => { if (!nw.has(k)) { o.ta = 0; o.die = 1; o.tx = o.x + (o.x - S.g.cx) * .18; o.ty = o.y + (o.y - S.g.cy) * .18; nw.set(k, o); } });
   S.nodes = nw; S.edges = E; S.hover = null; S.adj = new Set(); S.tip.hidden = !0; S.cv.classList.remove("hand");
+  nxTMui(); nxTMzbtn(S);
   nxTMlabels(S);
-  nxTMui();
 }
 
 // where each name goes: next to its bubble, on the first side that hits no other name, bubble, the Mandy portrait or
 // the buttons on top; a name with no free side shows only on hover (decided once per view, on the target positions)
 function nxTMlabels(S) {
-  const c = S.ctx, g = S.g, fs = S.mob ? 10.5 : 12, boxes = [[0, 0, S.W, 30]], ns = [...S.nodes.values()].filter(n => !n.die);
-  const circles = ns.map(n => [n.tx, n.ty, n.tr + 2, n]);
-  if (S.pp) circles.push([S.pp.x, S.pp.y, S.pp.r + 26, null]);
+  const c = S.ctx, g = S.g, z = S.tz || 1, ox = S.tox || 0, oy = S.toy || 0, fs = (S.mob ? 10.5 : 12) / z, ns = [...S.nodes.values()].filter(n => !n.die);
+  const sb = (a, b, c2, d) => [(a - ox) / z, (b - oy) / z, (c2 - ox) / z, (d - oy) / z], vw = sb(0, 0, S.W, S.H), boxes = [sb(0, 0, S.W, 30)], lh = S.leg.offsetHeight || 0;
+  lh && boxes.push(sb(0, S.H - lh - 4, S.W, S.H)); // the legend at the bottom
+  const circles = ns.map(n => [n.tx, n.ty, n.tr + 2 / z, n]);
+  if (S.pp) circles.push([(S.pp.x - ox) / z, (S.pp.y - oy) / z, (S.pp.r + 26) / z, null]);
   const hub = ns.find(n => n.ring === 0);
   if (hub) boxes.push([hub.tx - 90, hub.ty + hub.tr + 8, hub.tx + 90, hub.ty + hub.tr + 28]);
-  if (S.view && S.view.k === "t") boxes.push([S.W - 96, 38, S.W, 84]); // launchpad / DEX Screener squares
+  if (S.view && S.view.k === "t") boxes.push(sb(S.W - 96, 38, S.W, 84)); // launchpad / DEX Screener squares
   const hits = (b, self) => boxes.some(o => b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1]) ||
     circles.some(([x, y, r, n]) => n !== self && Math.max(b[0] - x, 0, x - b[2]) ** 2 + Math.max(b[1] - y, 0, y - b[3]) ** 2 < r * r);
+  c.letterSpacing = "1.4px"; // measured at the size the names have on screen
   const cand = ns.filter(n => n.ring !== 0 && n.lab).sort((a, b) => (a.pri || a.ring) - (b.pri || b.ring) || b.tr - a.tr);
   for (const n of cand) {
-    c.font = `500 ${fs}px ${S.f1}`; const w1 = c.measureText(n.lab).width;
-    c.font = `400 9px ${S.f2}`; const w2 = n.sub ? c.measureText(n.sub).width : 0;
-    const w = Math.max(w1, w2), h = n.sub ? fs + 12 : fs + 2;
+    c.font = `500 ${fs * z}px ${S.f1}`; const w1 = c.measureText(n.lab).width / z;
+    c.font = `400 9px ${S.f2}`; const w2 = n.sub ? c.measureText(n.sub).width / z : 0;
+    const w = Math.max(w1, w2), h = n.sub ? fs + 12 / z : fs + 2 / z;
     const dx = (n.tx - g.cx) / g.ax, dy = n.ty - g.cy, d = Math.hypot(dx, dy) || 1;
     let first = null, put = null;
     for (const [ux, uy] of [[dx / d, dy / d], [1, 0], [-1, 0], [0, 1], [0, -1], [.7, -.7], [-.7, -.7], [.7, .7], [-.7, .7]]) {
-      const al = Math.abs(ux) < .38 ? "center" : ux > 0 ? "left" : "right", gap = n.tr + 6, ox = ux * gap, oy = uy * gap;
-      const top = al === "center" ? (uy < 0 ? oy - 3 - h : oy + 3) : oy - h / 2, left = al === "center" ? ox - w / 2 : al === "left" ? ox : ox - w;
-      const lp = {al, x: ox, y: top + fs * .82, sy: top + fs + 10}, b = [n.tx + left - 2, n.ty + top - 1, n.tx + left + w + 2, n.ty + top + h + 1];
+      const al = Math.abs(ux) < .38 ? "center" : ux > 0 ? "left" : "right", gap = n.tr + 6 / z, lx = ux * gap, ly = uy * gap;
+      const top = al === "center" ? (uy < 0 ? ly - 3 / z - h : ly + 3 / z) : ly - h / 2, left = al === "center" ? lx - w / 2 : al === "left" ? lx : lx - w;
+      const lp = {al, x: lx, y: top + fs * .82, sy: top + fs + 10 / z}, b = [n.tx + left - 2 / z, n.ty + top - 1 / z, n.tx + left + w + 2 / z, n.ty + top + h + 1 / z];
       first = first || lp;
-      if (b[0] < 2 || b[2] > S.W - 2 || b[1] < 2 || b[3] > S.H - 2 || hits(b, n)) continue;
+      if (b[0] < vw[0] + 2 / z || b[2] > vw[2] - 2 / z || b[1] < vw[1] + 2 / z || b[3] > vw[3] - 2 / z || hits(b, n)) continue;
       put = lp; boxes.push(b); break;
     }
     n.lp = put || Object.assign({hide: 1}, first);
@@ -324,8 +432,8 @@ function nxTMlabels(S) {
 }
 
 function nxTMhit(S, x, y) {
-  let b = null, bd = 1e9;
-  for (const n of S.nodes.values()) { if (n.die || n.a < .5) continue; const d = Math.hypot(n.x - x, n.y - y); if (d < Math.max(n.r + 7, 13) && d < bd) { bd = d; b = n; } }
+  let b = null, bd = 1e9; [x, y] = nxTMw2(S, x, y); const z = S.z;
+  for (const n of S.nodes.values()) { if (n.die || n.a < .5) continue; const d = Math.hypot(n.x - x, n.y - y); if (d < Math.max(n.r + 7 / z, 13 / z) && d < bd) { bd = d; b = n; } }
   return b;
 }
 function nxTMhov(n) {
@@ -363,9 +471,9 @@ function nxTMtip(n) {
   if (n.ring !== 0) html += `<em>${L("CLICK · MANDY EXPLAINS IT", "CLIQUE · A MANDY EXPLICA")}</em>`;
   else if (D.v3) html += `<em>${L("NOT APPROVED · NOT A BUY SIGNAL", "NÃO APROVADO · NÃO É SINAL DE COMPRA")}</em>`;
   el.innerHTML = html; el.hidden = !1;
-  const right = n.x + n.r + 16 + 240 < S.W;
-  el.style.left = (right ? n.x + n.r + 16 : Math.max(4, n.x - n.r - 16 - el.offsetWidth)) + "px";
-  el.style.top = Math.max(4, Math.min(S.H - el.offsetHeight - 4, n.y - el.offsetHeight / 2)) + "px";
+  const x = n.x * S.z + S.ox, y = n.y * S.z + S.oy, r = n.r * S.z, right = x + r + 16 + 240 < S.W;
+  el.style.left = (right ? x + r + 16 : Math.max(4, x - r - 16 - el.offsetWidth)) + "px";
+  el.style.top = Math.max(4, Math.min(S.H - el.offsetHeight - 4, y - el.offsetHeight / 2)) + "px";
 }
 
 function nxTMtipV3(n, D, L, l, h) {
@@ -447,7 +555,8 @@ function nxTMui() {
     : crumb({k: "o", id: ""}, L("TOP WALLETS", "TOP CARTEIRAS"));
   S.crumbs.innerHTML = head + tr.slice(-3).map((x, j) => (j === 0 && tr.length > 3 ? "<i>…</i>" : "") + crumb(x, x.k === "w" ? D.W[x.id].a : D.T[x.id].sym)).map(h => "<i>›</i>" + h).join("");
   S.crumbs.setAttribute("aria-label", L("Map path", "Caminho no mapa"));
-  S.hint.textContent = L("TAP A BUBBLE AND I'LL EXPLAIN IT", "TOQUE NUMA BOLHA E EU EXPLICO");
+  S.hint.textContent = S.mob ? L("TAP A BUBBLE AND I'LL EXPLAIN IT · PINCH TO ZOOM", "TOQUE NUMA BOLHA E EU EXPLICO · PINCE PARA ZOOM")
+    : L("CLICK A BUBBLE AND I'LL EXPLAIN IT · SCROLL TO ZOOM · DRAG TO MOVE", "CLIQUE NUMA BOLHA E EU EXPLICO · RODA PARA ZOOM · ARRASTE PARA MOVER");
   // the open token's launchpad and DEX Screener: click to go to the launch / the chart
   const gt = v.k === "t" && D.T[v.id];
   S.go.innerHTML = gt && typeof nxSqH === "function" ? nxSqH(gt, "tm-b tm-sq") : "";
@@ -517,24 +626,46 @@ function nxTMloop(now) {
   S.raf = requestAnimationFrame(nxTMloop);
 }
 function nxTMstep(S, dt, now) {
-  const k = S.rm ? 1 : 1 - Math.exp(-dt * 6.5), ka = Math.min(1, k * 1.5);
+  const k = S.rm ? 1 : 1 - Math.exp(-dt * 6.5), ka = Math.min(1, k * 1.5), kz = S.rm ? 1 : 1 - Math.exp(-dt * 12), f = Math.min(3, dt * 60);
+  S.z += (S.tz - S.z) * kz; S.ox += (S.tox - S.ox) * kz; S.oy += (S.toy - S.oy) * kz;
+  if (Math.abs(S.tz - S.z) < 1e-3) { S.z = S.tz; S.ox = S.tox; S.oy = S.toy; }
+  if (S.lbAt && now > S.lbAt) { S.lbAt = 0; nxTMlabels(S); }
   S.nodes.forEach((n, key) => {
     if (n.dl && now - n.t0 < n.dl) return;
-    n.x += (n.tx - n.x) * k; n.y += (n.ty - n.y) * k; n.r += (n.tr - n.r) * k; n.a += (n.ta - n.a) * ka;
+    if (n === S.drag) { n.r += (n.tr - n.r) * k; return; }
+    if (n.spr && !S.rm) {
+      n.vx = (n.vx + (n.tx - n.x) * .1 * f) * Math.pow(.8, f); n.vy = (n.vy + (n.ty - n.y) * .1 * f) * Math.pow(.8, f);
+      n.x += n.vx * f; n.y += n.vy * f;
+      if (Math.abs(n.tx - n.x) + Math.abs(n.ty - n.y) < .3 && Math.abs(n.vx) + Math.abs(n.vy) < .05) n.spr = 0;
+    } else { n.spr = 0; n.x += (n.tx - n.x) * k; n.y += (n.ty - n.y) * k; }
+    n.r += (n.tr - n.r) * k; n.a += (n.ta - n.a) * ka;
     if (n.die && n.a < .02) S.nodes.delete(key);
   });
+  // physics: the bubble under the mouse (or the one being dragged) grows and its neighbours move away to make room;
+  // they slide back to their place when it leaves
+  const P = S.drag || S.hover;
+  if (P && !S.rm && !S.lite && !P.die) {
+    const pr = P.r * (P === S.hover ? 1.15 : 1) + (S.mob ? 8 : 12);
+    S.nodes.forEach(n => {
+      if (n === P || n.ring === 0 || n.die || n.a < .1) return;
+      const dx = n.x - P.x, dy = n.y - P.y, m = pr + n.r, d = Math.hypot(dx, dy) || 1;
+      if (d < m) { const q = (m - d) / d * Math.min(1, .35 * f); n.x += dx * q; n.y += dy * q; }
+    });
+  }
 }
 
 function nxTMtxt(c, s, x, y, al, col, a) { c.globalAlpha = a; c.textAlign = al; c.fillStyle = col; c.fillText(s, x, y); c.globalAlpha = 1; }
 function nxTMdraw(S, now) {
-  const c = S.ctx, g = S.g, t = now / 1e3, hk = S.hover && S.hover.key, D = nxTMdata(), lite = S.lite;
-  c.clearRect(0, 0, S.W, S.H);
+  const c = S.ctx, g = S.g, t = now / 1e3, hk = S.hover && S.hover.key, D = nxTMdata(), lite = S.lite, z = S.z, dp = S.dpr;
+  c.setTransform(dp, 0, 0, dp, 0, 0); c.clearRect(0, 0, S.W, S.H);
   c.globalAlpha = 1;
+  c.setTransform(dp * z, 0, 0, dp * z, dp * S.ox, dp * S.oy);
+  c.letterSpacing = (1.4 / z).toFixed(3) + "px"; // the names keep the terminal's spacing at any zoom
   const hub = [...S.nodes.values()].find(n => n.ring === 0 && !n.die);
   // anéis-guia
   if (S.view.k !== "o" || D.v3) {
     c.save(); c.translate(g.cx, g.cy); c.scale(g.ax, 1); c.setLineDash([2, 7]); c.lineDashOffset = -t * 6;
-    c.strokeStyle = `rgba(143,163,255,${(.11 * S.prog).toFixed(3)})`; c.lineWidth = 1;
+    c.strokeStyle = `rgba(143,163,255,${(.11 * S.prog).toFixed(3)})`; c.lineWidth = 1 / z;
     for (const R of [g.R1, g.R2]) { c.beginPath(); c.arc(0, 0, R, 0, 7); c.stroke(); }
     c.restore(); c.setLineDash([]);
   }
@@ -544,7 +675,7 @@ function nxTMdraw(S, now) {
     let al = Math.min(A.a, B.a); if (al < .02) continue;
     const on = hk && (e.a === hk || e.b === hk); al *= hk ? (on ? 1.7 : .35) : 1;
     const base = e.rad ? .3 : e.pair ? (e.x ? .16 : .3) : e.x ? .1 : e.hub ? (e.h ? .55 : .34) : .24;
-    c.lineWidth = e.hub && e.h ? 1 + Math.min(3, (e.wt || 0) / 18) : 1;
+    c.lineWidth = (e.hub && e.h ? 1 + Math.min(3, (e.wt || 0) / 18) : 1) / z;
     const ck = e.rad && nxTMcat(D.T[(B.k === "t" ? B : A).id]), rgb = ck ? NXTM_CAT[ck].join(",") : e.h ? "255,214,166" : "143,163,255";
     c.strokeStyle = `rgba(${rgb},${Math.min(1, base * al).toFixed(3)})`;
     c.setLineDash(e.h || e.rad ? [] : [3, 5]);
@@ -602,15 +733,16 @@ function nxTMdraw(S, now) {
     }
     const lp = n.lp;
     if (!n.lab || !lp || (lp.hide && !hov)) continue;
-    const ox = n.x + lp.x, fs = S.mob ? 10.5 : 12;
+    const ox = n.x + lp.x, fs = (S.mob ? 10.5 : 12) / z;
     if (hov && lp.hide) { c.save(); c.shadowBlur = lite ? 0 : 9; }
     c.font = `500 ${fs}px ${S.f1}`;
     nxTMtxt(c, n.lab, ox, n.y + lp.y, lp.al, n.co > 1 ? "#ffe2bf" : "#e9eeff", n.a * dim);
     const sb = n.sub || (hov ? n.sub2 : "");
-    if (sb) { c.font = `400 9px ${S.f2}`; nxTMtxt(c, sb, ox, n.y + (n.sub ? lp.sy : lp.y + 11), lp.al, "rgba(170,186,230,.9)", n.a * dim); }
+    if (sb) { c.font = `400 ${9 / z}px ${S.f2}`; nxTMtxt(c, sb, ox, n.y + (n.sub ? lp.sy : lp.y + 11 / z), lp.al, "rgba(170,186,230,.9)", n.a * dim); }
     if (hov && lp.hide) c.restore();
   }
   c.restore();
+  c.setTransform(dp, 0, 0, dp, 0, 0); c.letterSpacing = "0px";
   // anel do retrato da Mandy (reage quando ela fala)
   const b = S.bust && S.bust.getBoundingClientRect();
   if (b && b.height > 0) {

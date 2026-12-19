@@ -301,6 +301,8 @@ if features.on('roadmap_mandy'): s=roadmap.apply(s)  # ROADMAP: visita guiada co
 # A página research-v3.html continua no repositório, mas não é publicada (.assetsignore / .vercelignore).
 if research:
     s = research_snapshot.apply(s, research, v3_meta)
+import galaxy_physics
+if features.on('fisica_bolhas'): s=galaxy_physics.apply(s)  # física e espaçamento das bolhas, roda do mouse dá zoom (19/12/2026)
 import intro_beta
 if features.on('intro_beta'): s=intro_beta.apply(s)  # tela inicial: logo NEXORA + BETA 1.0, clique entra no site (16/12/2026)
 import wallet_icon

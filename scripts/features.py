@@ -37,6 +37,7 @@ FEATURES = {
     'fundo_palco': True,      # Fase O: fundo PALCO (holofote na Mandy, chão com grade; sem a poeira de tela cheia)
     'idioma_portal': True,    # Fase P: animação Portal ao trocar de idioma (globo com a Mandy)
     'faixa_token': True,      # Fase S: faixa embaixo do logo (X @nexora_Pons, Pons, CA) e item ROADMAP no menu
+    'fisica_bolhas': True,    # 19/12/2026: bolhas afastadas (sem encostar), física (empurram, arrastar e soltar) e a roda do mouse dá zoom no mapa
     'roadmap_mandy': True,    # ROADMAP (13/12/2026): o item ROADMAP do menu abre o terminal de visita guiada com a Mandy (8 capítulos)
     'bolhas_vidro': False,    # Fase R: bolhas de vidro do Bubble Lab (07/12); a D7 'bolhas_novas' (10/12) é a escolha mais nova
     # 13/12/2026: identidade global das carteiras (SMART MONEY / WHALE / INFLUENCER + FOMO) em todas as telas.

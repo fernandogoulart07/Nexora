@@ -12,8 +12,12 @@ Categories (descriptive, several can apply):
   SUPPORT     15–45 % below the robust 72 h high (V3.1 timing hypothesis), liquidity kept, buys in the last hour
   VOLUME      24 h volume >= 30 % of FDV with liquidity >= US$ 2 000
 
-Status: REJECTED (policy veto), QUARANTINE (everything else). APPROVED needs the three honeypot checks of
-METHODOLOGY_V3 section 3, which this script does not run, so it never approves.
+Gate (scripts/radar/token_gate.py, owner's rule of 19/12/2026): liquidity, volume, activity in the last hour,
+GoPlus contract checks, real sellers and "the dev never sold". A token that fails any check, or whose check could
+not run, is REJECTED and never reaches the site. The ones that pass are QUARANTINE: still observation, because
+APPROVED needs the three honeypot checks of METHODOLOGY_V3 section 3 (no on-chain sale simulation here).
+
+Candidates also include the top tokens of each kept wallet, so every token the map could show is gated.
 
 Uso: python3 scripts/radar/token_radar.py
 Saída: data/nexora_token_radar.json
@@ -28,6 +32,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import token_gate  # noqa: E402
 import wallets_v3  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -143,10 +148,16 @@ def main():
                 buyers.setdefault(p['token'], []).append({'wallet': w['address'], 'score': w['score'], 'at': p['firstBuyAt'],
                                                          'usd': p['buyUsd'], 'tx': p['firstTx'], 'sold': p['sells'] > 0})
             if p['openQty'] > 0 and (p.get('openUsd') or 0) >= 20:
-                holders.setdefault(p['token'], []).append({'wallet': w['address'], 'usd': p['openUsd']})
+                holders.setdefault(p['token'], []).append({'wallet': w['address'], 'qty': p['openQty']})
     seeds = {t['token']: t['symbol'] for t in report['tokens']}
     gk = gecko_candidates()
-    cands = set(buyers) | set(holders) | set(seeds) | set(gk)
+    own = set()           # the tokens each kept wallet brings to the map (wallets_v3.PER_WALLET per wallet)
+    for w in kept:
+        ps = [p for p in w.get('positions', []) if wallets_v3.ADDRESS.fullmatch(p['token'])
+              and (p['buyUsd'] >= wallets_v3.MIN_POSITION_USD or (p.get('openUsd') or 0) >= wallets_v3.MIN_POSITION_USD)]
+        ps.sort(key=lambda p: -wallets_v3.position_weight(p, now))
+        own |= {p['token'] for p in ps[:wallets_v3.PER_WALLET]}
+    cands = set(buyers) | set(holders) | set(seeds) | set(gk) | own
     pairs = dex_pairs(cands)
     rows = []
     for tok in cands:
@@ -184,7 +195,10 @@ def main():
             'volume': {k: num(vol.get(k)) for k in ('m5', 'h1', 'h6', 'h24')}, 'change': {k: num(chg.get(k)) for k in ('m5', 'h1', 'h6', 'h24')},
             'txns': {k: (txn.get(k) or {}) for k in ('m5', 'h1', 'h6', 'h24')}, 'createdAt': int(created), 'categories': cats,
             'band': 'EARLY' if value and value <= policy['market_cap']['early_upper_usd'] else 'ALPHA' if value and value <= policy['market_cap']['alpha_upper_usd'] else 'ABOVE_ALPHA' if value else 'UNKNOWN',
-            'buyers': sorted(bw, key=lambda b: b['at']), 'holders': holders.get(tok, []), 'seed': seeds.get(tok), 'gecko': sorted(gk.get(tok, [])),
+            'buyers': sorted(bw, key=lambda b: b['at']), 'seed': seeds.get(tok), 'gecko': sorted(gk.get(tok, [])),
+            # what the wallet holds, valued at the current price (the score file values it at its own time)
+            'holders': [{'wallet': h['wallet'], 'usd': round(h['qty'] * num(p.get('priceUsd')), 2) if num(p.get('priceUsd')) else None}
+                        for h in holders.get(tok, [])],
         })
 
     # Relevance (ranking only, never published as a score): wallet convergence first.
@@ -198,15 +212,18 @@ def main():
         return 3.0 * conv + 1.2 * held + 2.0 * early + 0.6 * vol + 0.4 * cats + 0.05 * max(-20, min(20, flow))
 
     rows.sort(key=relevance, reverse=True)
+    # GeckoTerminal calls only for the tokens that pass the market part of the gate (the others are out anyway).
+    alive = [r for r in rows if not token_gate.market_reasons(r, policy)]
+    print('market gate', len(alive), 'of', len(rows), flush=True)
     # Launchpad venue from GeckoTerminal (DexScreener calls almost every Robinhood pair "uniswap").
-    for r in rows[:70]:
+    for r in alive[:90]:
         pools = gecko_pools(r['token'])
         if not pools:
             continue
         r['venues'] = sorted({q['dex'] for q in pools})
         r['categories'] = [c for c in r['categories'] if c not in ('CURVE', 'GRADUATED')] + venue_categories(pools, now, th['min_liquidity_usd'])
     # Hourly candles for the top candidates: support zone and drawdown since the robust high.
-    for r in rows[:45]:
+    for r in alive[:60]:
         c = candles(r['pool'])
         if len(c) < 6:
             r['drawdownPct'] = None
@@ -224,34 +241,26 @@ def main():
         if dd is not None and 15 <= dd <= 45 and min(lows) >= 0.85 * close and buys1h > 0 and r['liquidity'] >= th['min_liquidity_usd']:
             r['categories'].append('SUPPORT')
 
+    token_gate.gate(rows, policy, now)
     for r in rows:
-        reasons = []
-        value = r['fdv'] or r['marketCap']
-        if r['token'] in holds:
-            reasons.append('HONEYPOT_HOLD_OPEN')
-        if r['liquidity'] < th['min_liquidity_usd']:
-            reasons.append('LIQUIDITY_BELOW_MIN')
-        if value and r['liquidity'] / value < th['min_liquidity_to_valuation_ratio']:
-            reasons.append('LIQUIDITY_TO_VALUATION_LOW')
-        if r.get('drawdownPct') is not None and r['drawdownPct'] >= th['max_drawdown_pct']:
-            reasons.append('DRAWDOWN_ABOVE_MAX')
-        if (r['change']['m5'] or 0) <= -th['rapid_drop_15m_pct']:
-            reasons.append('RAPID_DROP')
-        veto = bool(reasons)
-        if not (r['txns']['h1'].get('buys') or 0):
-            reasons.append('NO_BUYS_LAST_60_MIN')
-        reasons += ['HONEYPOT_CHECKS_MISSING', 'INDEPENDENCE_NOT_VERIFIED']
-        r['status'] = 'REJECTED' if veto else 'QUARANTINE'
-        r['reasons'] = reasons
+        if r['token'] in holds and 'HONEYPOT_HOLD_OPEN' not in r['gateReasons']:
+            r['gateReasons'].append('HONEYPOT_HOLD_OPEN')
+        failed = r['gateReasons']
+        r['status'] = 'REJECTED' if failed else 'QUARANTINE'
+        r['reasons'] = failed + ['HONEYPOT_SIMULATION_MISSING', 'INDEPENDENCE_NOT_VERIFIED']
     out = {
         'version': 1, 'chain': CHAIN, 'observedAt': datetime.fromtimestamp(now, timezone.utc).isoformat(timespec='seconds'),
         'policy': policy['version'], 'note': 'Observation only. Nothing is approved without the three honeypot checks.',
         'walletScoresAt': scores['observedAt'], 'keptWallets': len(kept),
+        'gate': {'minVolume24h': token_gate.MIN_VOLUME_24H, 'minVolume6h': token_gate.MIN_VOLUME_6H,
+                 'minTxns6h': token_gate.MIN_TXNS_6H, 'minFdv': token_gate.MIN_FDV, 'minAvgTrade': token_gate.MIN_AVG_TRADE,
+                 'maxIdleMin': token_gate.MAX_IDLE_MIN, 'minSellers': token_gate.MIN_SELLERS, 'minTraders': token_gate.MIN_TRADERS,
+                 'minLiquidity': th['min_liquidity_usd'], 'minLiqToFdv': th['min_liquidity_to_valuation_ratio']},
         'tokens': rows,
     }
     (ROOT / 'data/nexora_token_radar.json').write_text(json.dumps(out, separators=(',', ':')) + '\n')
     q = [r for r in rows if r['status'] == 'QUARANTINE']
-    print('tokens', len(rows), 'quarantine', len(q), 'rejected', len(rows) - len(q))
+    print('tokens', len(rows), 'passed the gate', len(q), 'rejected', len(rows) - len(q))
     for r in q[:15]:
         print(f"  {r['symbol']:<12} fdv {r['fdv'] or 0:>10,.0f} liq {r['liquidity']:>9,.0f} vol24 {r['volume']['h24'] or 0:>10,.0f} "
               f"buyers {len(r['buyers'])} holders {len(r['holders'])} {','.join(r['categories'])}")

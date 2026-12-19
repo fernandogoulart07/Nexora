@@ -8,8 +8,11 @@ The positions of each wallet go to a separate asset (assets/wallets-v3.<hash>.js
 when a wallet is opened, so the page stays small.
 
 Rules (risk-intelligence/METHODOLOGY_V3.md): nothing here is APPROVED. Wallets on the map are a
-watchlist (independence cannot be verified from public logs); tokens are QUARANTINE or REJECTED
-(the three honeypot checks are not run). Missing data stays empty, never zero.
+watchlist (independence cannot be verified from public logs). Tokens: only the ones that passed the hard
+gate of scripts/radar/token_gate.py (liquidity, volume, a buy in the last hour, GoPlus contract checks, real
+sellers, the dev never sold) reach the site, as QUARANTINE (the on-chain sale simulation is not run). A
+rejected token never appears: not on the map, not in the radar, not in a wallet galaxy, not as a link.
+The wallet's own trade history (positions file) still lists every trade, without a map link.
 """
 
 import glob
@@ -35,7 +38,6 @@ MIN_CLOSED = 3                # closed positions in the 30 days
 EDGES_PER_WALLET = 30         # the wallet galaxy shows 12, then up to 30
 RADAR_TOKENS = 150            # radar tokens nobody on the map traded yet (the linked ones always enter)
 PER_WALLET = 16               # each wallet brings its own top tokens, even outside the radar
-EXTRA_REJECTED = 20
 MARKET_TOKENS = 120          # tokens quoted live by /api/market (DEX Screener batches of 30)
 MIN_POSITION_USD = 20        # dust and airdrops stay out (project rule)
 
@@ -81,15 +83,16 @@ def position_weight(p, now):
 
 def graph(v3, ring_layout, short):
     scores, radar = v3['scores'], v3['radar']
-    market, meta = scores.get('market', {}), scores.get('tokenMeta', {})
     now = datetime.fromisoformat(radar['observedAt']).timestamp()
     wallets = kept_wallets(scores)
-    radar_rows = {r['token']: r for r in radar['tokens'] if ADDRESS.fullmatch(r['token'])}
+    # Only the tokens that passed the gate (token_gate.py). Everything else stays off the site.
+    passed = [r for r in radar['tokens'] if r['status'] == 'QUARANTINE' and r.get('gate') and r.get('gateReasons') == [] and ADDRESS.fullmatch(r['token'])]
+    radar_rows = {r['token']: r for r in passed}
 
     # Tokens: the radar first (relevance order), then what the kept wallets traded or hold.
     order, seen = [], set()
-    for i, r in enumerate(x for x in radar['tokens'] if x['status'] != 'REJECTED'):
-        if r['token'] in radar_rows and r['token'] not in seen and (r.get('buyers') or r.get('holders') or i < RADAR_TOKENS):
+    for i, r in enumerate(passed):
+        if r['token'] not in seen and (r.get('buyers') or r.get('holders') or i < RADAR_TOKENS):
             order.append(r['token']); seen.add(r['token'])
     per_wallet = {}
     for w in wallets:
@@ -100,41 +103,24 @@ def graph(v3, ring_layout, short):
     for rank in range(PER_WALLET):
         for w in wallets:
             ps = per_wallet[w['address']]
-            if rank < len(ps) and ps[rank]['token'] not in seen:
+            if rank < len(ps) and ps[rank]['token'] in radar_rows and ps[rank]['token'] not in seen:
                 order.append(ps[rank]['token']); seen.add(ps[rank]['token'])
-    traded = {p['token'] for ps in per_wallet.values() for p in ps}
-    extra = 0
-    for r in radar['tokens']:       # rejected radar tokens only if a kept wallet traded them
-        if r['token'] in radar_rows and r['token'] not in seen and r['token'] in traded and extra < EXTRA_REJECTED:
-            order.append(r['token']); seen.add(r['token']); extra += 1
 
     launchpads = brand_links.load_tokens()     # token -> launchpad id (scripts/radar/launchpads.py)
     tokens, token_ids = [], {}
     for i, tok in enumerate(order):
-        r, mk = radar_rows.get(tok), market.get(tok) or {}
+        r = radar_rows[tok]
         tid = f't{i + 1}'
         token_ids[tok] = tid
-        if r:
-            pool, dex_id, sym = r['pool'], r.get('dex'), r['symbol']
-            fdv, mcap, liq, price = num(r.get('fdv')), num(r.get('marketCap')), num(r.get('liquidity')), num(r.get('priceUsd'))
-            vol = {k: num(v) for k, v in (r.get('volume') or {}).items()}
-            chg = {k: num(v) for k, v in (r.get('change') or {}).items()}
-            tx1 = r.get('txns', {}).get('h1') or {}
-            created, cats, band = r.get('createdAt'), list(r.get('categories') or []), r.get('band')
-            status, reasons, dd = r['status'], list(r.get('reasons') or []), num(r.get('drawdownPct'))
-            url = r.get('url')
-        else:
-            pool, dex_id, sym = mk.get('pool'), mk.get('dex'), mk.get('sym') or meta.get(tok, {}).get('sym')
-            fdv, mcap, liq, price = num(mk.get('fdv')), num(mk.get('mcap')), num(mk.get('liq')), num(mk.get('price'))
-            vol = {'h1': num(mk.get('vol1')), 'h24': num(mk.get('vol24'))}
-            chg = {k: num(v) for k, v in (mk.get('chg') or {}).items()}
-            tx1 = (mk.get('txns') or {}).get('h1') or {}
-            created = int(mk['created'] / 1000) if num(mk.get('created')) else None
-            value = fdv or mcap
-            cats = []
-            band = 'EARLY' if value and value <= 25_000 else 'ALPHA' if value and value <= 150_000 else 'ABOVE_ALPHA' if value else 'UNKNOWN'
-            status, reasons, dd = 'UNREVIEWED', [], None
-            url = mk.get('url')
+        pool, dex_id, sym = r['pool'], r.get('dex'), r['symbol']
+        fdv, mcap, liq, price = num(r.get('fdv')), num(r.get('marketCap')), num(r.get('liquidity')), num(r.get('priceUsd'))
+        vol = {k: num(v) for k, v in (r.get('volume') or {}).items()}
+        chg = {k: num(v) for k, v in (r.get('change') or {}).items()}
+        tx1 = r.get('txns', {}).get('h1') or {}
+        created, cats, band = r.get('createdAt'), list(r.get('categories') or []), r.get('band')
+        status, reasons, dd = r['status'], list(r.get('reasons') or []), num(r.get('drawdownPct'))
+        url = r.get('url')
+        g = r.get('gate') or {}
         pool = pool.lower() if isinstance(pool, str) and POOL.fullmatch(pool.lower()) else None
         tokens.append(dict(
             id=tid, sym=symbol(sym), full=tok, chain='robinhood', pool=pool, s=0, nw=0, net=0,
@@ -142,7 +128,10 @@ def graph(v3, ring_layout, short):
             x=500, y=280, comp=[0, 0, 0, 0, 0], status=status, v3=1,
             fdv=fdv, mcap=mcap, vol1=vol.get('h1'), vol24=vol.get('h24'), chg1=chg.get('h1'), chg24=chg.get('h24'),
             buys1=num(tx1.get('buys')), sells1=num(tx1.get('sells')), born=created, cats=cats, band=band,
-            reasons=reasons, dd=dd, dexId=dex_id, rel=i + 1 if r and status != 'REJECTED' else None,
+            reasons=reasons, dd=dd, dexId=dex_id, rel=i + 1,
+            # gate evidence: dev status, independent sellers 24 h, last trade, holders, burns by the dev
+            gate=dict(dev=g.get('devStatus'), sl=g.get('sellers24h'), tr=g.get('traders24h'), lt=g.get('lastTradeAt'), hc=g.get('holders'),
+                      bn=g.get('burns'), ck=g.get('checkedAt')),
             dex=url if url and url.startswith('https://dexscreener.com/') else f'https://dexscreener.com/robinhood/{pool or tok}',
         ))
         if tok in launchpads:
@@ -199,7 +188,7 @@ def graph(v3, ring_layout, short):
 
     # Token links in wallet-score order (the token view lists the first wallets first).
     used = {e[1] for e in edges}
-    tokens = [t for t in tokens if t['id'] in used or t['rel']]
+    tokens = [t for t in tokens if t['id'] in used or t['rel'] <= RADAR_TOKENS]
     buyers = {}
     for e in edges:
         buyers.setdefault(e[1], []).append(e)
@@ -229,7 +218,9 @@ def graph(v3, ring_layout, short):
                 row[2] = sym[row[0]]
             elif row[0]:
                 row[0] = ''
-    meta_out = {'lp': brand_links.js_config(), 'scoresAt': scores['observedAt'], 'radarAt': radar['observedAt'], 'days': scores['window']['days'],
+    gate_cfg = radar.get('gate') or {}
+    meta_out = {'gate': dict(gate_cfg, passed=len(passed), checked=len(radar['tokens'])),
+                'lp': brand_links.js_config(), 'scoresAt': scores['observedAt'], 'radarAt': radar['observedAt'], 'days': scores['window']['days'],
                 'universe': len(scores['wallets']), 'kept': len(ee),
                 'rejected': sum(1 for w in scores['wallets'] if w['status'] == 'REJECTED'),
                 'noData': sum(1 for w in scores['wallets'] if w['status'] == 'NO_DATA'),

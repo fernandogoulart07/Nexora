@@ -30,6 +30,7 @@ async function dexTokens(search, deadline) {
   return (pairs || []).map((pool) => ({
     chain: pool.chainId, pair: pool.pairAddress, address: pool.baseToken?.address,
     name: pool.baseToken?.name, symbol: pool.baseToken?.symbol, liquidity: pool.liquidity?.usd, source: 'dexscreener',
+    volume24: pool.volume?.h24, buys1h: pool.txns?.h1?.buys, fdv: pool.fdv ?? pool.marketCap,
   }));
 }
 
@@ -56,6 +57,8 @@ async function geckoTokens(search, deadline) {
   });
 }
 
+const num = (v) => (Number.isFinite(Number(v)) && v !== null && v !== '' ? Number(v) : null);
+
 function matchingTokens(search, candidates) {
   const matches = candidates.filter((pool) => Object.hasOwn(NETWORKS, pool.chain)
     && (search.chain === 'unknown' || pool.chain === search.chain)
@@ -69,6 +72,7 @@ function matchingTokens(search, candidates) {
     if (!unique.has(key)) unique.set(key, {
       kind: 'token', chain: pool.chain, address, pair: pool.pair.toLowerCase(), source: pool.source,
       symbol: String(pool.symbol || '').replace(/[^a-z0-9._-]/gi, '').slice(0, 24),
+      liquidity: num(pool.liquidity), volume24: num(pool.volume24), buys1h: num(pool.buys1h), fdv: num(pool.fdv),
     });
     if (unique.size === 4) break;
   }

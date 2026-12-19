@@ -542,6 +542,7 @@ function nxMarketRefreshSlots() {
     const value = nxMarketValue(token,el.dataset.nxMarketField);
     if(el.textContent!==value) el.textContent=value;
   });
+  typeof nxV3OnMarket === "function" && nxV3OnMarket();
 }
 async function nxMarketPoll() {
   clearTimeout(nxMarket.timer);
