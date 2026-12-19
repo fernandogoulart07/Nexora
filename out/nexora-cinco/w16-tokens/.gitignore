@@ -1,0 +1,5 @@
+# gerados (refazer com timeline.py, music.py, render.sh e ../common/verify.py)
+/out/
+/prev/
+/verify/
+/audio/*.wav

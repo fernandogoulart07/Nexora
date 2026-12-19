@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>NEXORA · Top Tokens · 14 s</title>
+<style>html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:#000}canvas{display:block}</style>
+</head><body><canvas id="c" width="1920" height="1080"></canvas>
+<script src="../common/lib.js"></script>
+<script src="../common/short.js"></script>
+<script>
+'use strict';
+// ============================================================================================
+// NEXORA · Top Tokens · 14,5 s · 120 BPM. 0 · NEXORA / TOP TOKENS · 1 · mapa de tokens + RADAR, trava no $TOKEN A,
+// OPEN GALAXY › e zoom brusco · 2 · galáxia do $TOKEN A: 12 carteiras ligadas (dourada = segura, tracejada = negociou),
+// anel 2 = o que elas também seguram, ficha do token na batida, clique na carteira #4 (está em 4 dos top tokens) → zoom ·
+// 3 · queda: abre o $TOKEN B, o C e o D (as carteiras que se repetem deslizam, a #4 fica no lugar) e a rede dos quatro ·
+// 4 · NEXORA TOP TOKENS · OPEN. CONNECT. FOLLOW. Dados simulados (selo no canto); tokens fictícios.
+// ============================================================================================
+const FX = {flash: [[1.0, .35], [3.5, .8], [8.0, .85], [9.0, .3], [10.0, .3], [11.0, .3], [12.0, .45]],
+  zoom: [[.78, 1.04, .7], [3.0, 3.5, 1], [7.75, 8.0, 1]], whip: [[11.75, 12.0]],
+  glitch: [[3.5, .6], [6.5, .6], [8.0, 1], [11.0, .6], [12.0, 1]],
+  leak: [[1.0, '120,150,255', 1, .3], [3.5, '90,125,255', -1, .16], [8.0, '90,125,255', 1, .26], [12.0, '255,214,150', -1, .1]],
+  gcols: ['#2445ff', '#ffc56e']};
+const SHOTS = [];
+let S = null, POOL = [], FIELD = [];
+const TAGS = {NEW: ['NEW LAUNCH', '#5ad8ff'], VOL: ['STRONG VOLUME', '#ff9f5a'], SUP: ['AT SUPPORT', '#38ff93'], GRAD: ['GRADUATED', '#a77bff'], TICK: ['NEW TICKER', '#5ad8ff']};
+// carteiras de cada token (índices do POOL); a 3 é a #4, que aparece nos quatro e fica sempre no mesmo lugar
+const CFG = [
+  {sym: '$TOKEN A', ws: [3, 0, 1, 2, 4, 5, 6, 7, 8, 9, 10, 11], hold: [1, 1, 1, 0, 1, 1, 1, 0, 1, 1, 0, 1], tag: 'NEW'},
+  {sym: '$TOKEN B', ws: [3, 1, 5, 12, 13, 14, 15, 16, 17], hold: [1, 1, 1, 1, 0, 1, 1, 0, 1], tag: 'VOL'},
+  {sym: '$TOKEN C', ws: [3, 5, 18, 19, 20, 12, 21], hold: [1, 1, 1, 0, 1, 1, 0], tag: 'SUP'},
+  {sym: '$TOKEN D', ws: [3, 1, 22, 23, 24, 25, 26, 27, 13, 18, 28], hold: [1, 0, 1, 1, 1, 0, 1, 1, 1, 1, 0], tag: 'GRAD'}];
+
+// ---------------------------------------------------------------- fundo
+function bg(t) {
+  const hx = t < 3.5 ? 760 : t < 8 ? 1000 : 960;
+  shortBg(t, '16,28,84', hx, 520, t < .7 ? seg(t, .05, .7) : 1, ['110,140,255', '255,197,110', '110,140,255']);
+}
+function holdLine(x0, y0, x1, y1, k, hold, a, t, ph) {
+  if (k <= 0 || a <= 0) return;
+  const x = lerp(x0, x1, k), y = lerp(y0, y1, k);
+  X.save(); X.globalAlpha = a;
+  if (hold) { X.strokeStyle = 'rgba(255,197,110,.75)'; X.lineWidth = 2.2; X.shadowColor = GOLD; X.shadowBlur = 10; }
+  else { X.strokeStyle = 'rgba(120,150,255,.6)'; X.lineWidth = 1.6; X.setLineDash([7, 8]); X.lineDashOffset = -t * 26; }
+  X.beginPath(); X.moveTo(x0, y0); X.lineTo(x, y); X.stroke(); X.restore();
+  if (hold && k >= 1) { const u = (t * .55 + ph) % 1; dot(lerp(x0, x1, u), lerp(y0, y1, u), 3, '#ffe2b0', a * .9 * Math.sin(Math.PI * u)); }
+}
+function wlabel(w, x, y, r, a, hot) {
+  txt(hot ? '#' + w.rank + '  ·  ' + w.score.toFixed(1) : '#' + w.rank, x, y + r + 22, {f: 'BC', w: 500, size: hot ? 22 : 16, ls: 2, c: hot ? GOLD : 'rgba(220,228,250,.8)', align: 'center', a, glow: 'rgba(0,0,0,.9)', gb: 8});
+}
+function tokBubble(x, y, r, a, tag, glow = .7) {
+  bubble('tok', x, y, r, a, glow);
+  if (tag) { X.save(); X.globalAlpha = a * .85; X.strokeStyle = TAGS[tag][1]; X.lineWidth = Math.max(1.5, r * .06); X.shadowColor = TAGS[tag][1]; X.shadowBlur = 12;
+    X.beginPath(); X.arc(x, y, r * 1.14, 0, 7); X.stroke(); X.restore(); }
+}
+
+// ---------------------------------------------------------------- 1 · TOP TOKENS + RADAR
+const MC = [740, 600];
+const RP = {x: 1320, y: 210, w: 520, rh: 104};
+function mapCam(t) {
+  const open = eoutq(seg(t, .85, 1.45)), push = sine(seg(t, 1.4, 3.0)), crash = ein(seg(t, ...E.zoom2));
+  const s = lerp(.8, 1, open) * (1 + .05 * push) * lerp(1, 6.5, crash), top = FIELD[0];
+  const kf = eio(seg(t, 2.65, 3.4));
+  return {s, fx: lerp(lerp(960, 1000, push), top.x, kf), fy: lerp(lerp(560, 575, push), top.y, kf)};
+}
+const scr = (c, x, y) => [960 + (x - c.fx) * c.s, 560 + (y - c.fy) * c.s];
+function mapScene(t) {
+  if (t < .85 || t > 3.56) return;
+  const a = seg(t, .85, 1.0), c = mapCam(t);
+  X.save(); X.globalAlpha = a; X.translate(960, 560); X.scale(c.s, c.s); X.translate(-c.fx, -c.fy);
+  X.save(); X.strokeStyle = 'rgba(140,165,255,.1)'; X.lineWidth = 1.2;
+  for (let i = 1; i <= 3; i++) { X.setLineDash([6, 10]); X.lineDashOffset = -t * 20 * (i % 2 ? 1 : -1); X.beginPath(); X.ellipse(MC[0], MC[1], 190 * i, 112 * i, 0, 0, 7); X.stroke(); }
+  X.restore();
+  for (const t0 of [1.0, 1.5]) { const k = seg(t, t0, t0 + .9); if (k > 0 && k < 1) { X.save(); X.globalAlpha = (1 - k) * .45; X.strokeStyle = GOLD; X.lineWidth = 2; X.beginPath(); X.ellipse(MC[0], MC[1], 640 * eout(k), 380 * eout(k), 0, 0, 7); X.stroke(); X.restore(); } }
+  FIELD.forEach((b, i) => {
+    const k = pop(t, b.t0, .3), ka = seg(t, b.t0, b.t0 + .1); if (ka <= 0) return;
+    const y = b.y + Math.sin(t * .9 + b.p) * 4, dimb = i ? .45 * seg(t, 2.0, 2.3) : 0;
+    tokBubble(b.x, y, b.r * k, ka * (1 - dimb), b.tag, i === 0 ? .7 + .5 * seg(t, 1.9, 2.1) : .55);
+    if (b.sym) txt(b.sym, b.x, y + b.r + 26, {f: 'BC', w: 500, size: i ? 18 : 24, ls: 2, c: i ? 'rgba(235,238,250,.85)' : GOLD, align: 'center', a: ka * (1 - dimb) * seg(t, b.t0 + .1, b.t0 + .3), glow: 'rgba(0,0,0,.9)', gb: 8});
+  });
+  // RADAR (painel)
+  const pa = seg(t, 1.2, 1.4);
+  panel(RP.x, RP.y, RP.w, 120 + 5 * RP.rh, pa, {r: 16, border: 'rgba(255,197,110,.3)', top: 'rgba(255,214,160,.6)'});
+  txt('RADAR', RP.x + 36, RP.y + 58, {f: 'BC', w: 500, size: 32, ls: 6, c: '#f4f6ff', a: pa});
+  txt('TOP TOKENS  ·  ROBINHOOD', RP.x + 172, RP.y + 56, {size: 12, ls: 3.5, c: DIM, a: pa});
+  CFG.concat([{sym: '$TOKEN E', ws: {length: 6}, tag: 'TICK'}]).forEach((cf, i) => {
+    const y = RP.y + 92 + i * RP.rh, k = eoutq(seg(t, E.radar[0] + i * .07, E.radar[0] + .35 + i * .07)), hot = i === 0 ? seg(t, E.lock, E.lock + .15) : 0;
+    const ra = pa * k * (i ? 1 - .4 * seg(t, 2.0, 2.3) : 1), dx = (1 - k) * 70;
+    X.save(); X.globalAlpha = ra; rrect(RP.x + 20 + dx, y, RP.w - 40, RP.rh - 14, 12); X.fillStyle = hot ? `rgba(255,197,110,${.06 + .1 * hot})` : 'rgba(255,255,255,.035)'; X.fill();
+    if (hot) { X.strokeStyle = `rgba(255,197,110,${.8 * hot})`; X.lineWidth = 1.5; X.shadowColor = GOLD; X.shadowBlur = 18 * hot; X.stroke(); } X.restore();
+    txt('#' + (i + 1), RP.x + 44 + dx, y + 54, {f: 'BC', w: 300, size: 34, c: i ? 'rgba(200,210,240,.6)' : GOLD, a: ra});
+    txt(cf.sym, RP.x + 104 + dx, y + 40, {f: 'BC', w: 500, size: 26, ls: 2, c: hot ? GOLD : '#f1f3ff', a: ra});
+    const [tl, tc] = TAGS[cf.tag]; pill(RP.x + 104 + dx + measure(tl, {size: 11, ls: 2.5}) / 2 + 14, y + 66, tl, ra, tc, {size: 11, ls: 2.5, h: 24});
+    txt(cf.ws.length + ' WALLETS', RP.x + RP.w - 44 + dx, y + 40, {f: 'BC', w: 500, size: 20, ls: 2, c: '#dfe6ff', align: 'right', a: ra});
+    if (i === 0) {
+      const bx = RP.x + RP.w - 214 + dx, by = y + 52, press = fade(t, E.click1 - .04, E.click1, E.click1 + .06, E.click1 + .2);
+      X.save(); X.globalAlpha = ra; rrect(bx, by, 170, 30, 15); X.fillStyle = `rgba(255,197,110,${.18 + .5 * press})`; X.fill(); X.strokeStyle = 'rgba(255,197,110,.8)'; X.lineWidth = 1; X.stroke(); X.restore();
+      txt('OPEN GALAXY ›', bx + 85, by + 21, {f: 'BC', w: 500, size: 16, ls: 2.5, c: press > .3 ? '#1a1206' : GOLD, align: 'center', a: ra});
+    }
+  });
+  X.restore();
+  // ---- busca (em tela)
+  const ba = fade(t, 1.0, 1.25, 2.9, 3.15);
+  if (ba > 0) {
+    const bx = 740, by = 108, bw = 600, k = eoutq(seg(t, 1.0, 1.3)), w = bw * (.6 + .4 * k);
+    X.save(); X.globalAlpha = ba; rrect(bx - w / 2, by - 30, w, 60, 30); X.fillStyle = 'rgba(8,12,30,.78)'; X.fill(); X.strokeStyle = 'rgba(160,180,255,.35)'; X.lineWidth = 1.2; X.stroke();
+    X.strokeStyle = '#cfd9ff'; X.lineWidth = 2; X.beginPath(); X.arc(bx - w / 2 + 34, by - 3, 9, 0, 7); X.moveTo(bx - w / 2 + 41, by + 4); X.lineTo(bx - w / 2 + 48, by + 11); X.stroke(); X.restore();
+    const q = 'top tokens · robinhood chain', n = Math.floor(q.length * seg(t, ...E.type));
+    const tw = txt(q.slice(0, n), bx - w / 2 + 64, by + 7, {f: 'Inter', w: 500, size: 20, c: '#eef2ff', a: ba});
+    if (t < 1.95 && Math.floor(t * 4) % 2 === 0) { X.save(); X.globalAlpha = ba; X.fillStyle = '#cfd9ff'; X.fillRect(bx - w / 2 + 66 + tw, by - 14, 2, 26); X.restore(); }
+    const kr = seg(t, 1.75, 2.0);
+    if (kr > 0) { X.save(); X.globalAlpha = ba * kr; rrect(bx + w / 2 - 216, by - 20, 202, 40, 20); X.fillStyle = 'rgba(56,255,147,.16)'; X.fill(); X.strokeStyle = 'rgba(56,255,147,.5)'; X.lineWidth = 1; X.stroke(); X.restore();
+      txt('PASSED THE FILTER', bx + w / 2 - 115, by + 6, {size: 13, ls: 2.5, c: '#bfffd8', align: 'center', a: ba * kr}); }
+  }
+  // ---- trava no $TOKEN A
+  const top = FIELD[0], [sx, sy] = scr(c, top.x, top.y + Math.sin(t * .9 + top.p) * 4), rs = top.r * c.s;
+  const kl = seg(t, E.lock, E.lock + .22), la = kl * (1 - seg(t, 3.0, 3.2));
+  if (la > 0) {
+    const g = lerp(3.0, 1.5, eoutq(kl)) * rs;
+    X.save(); X.globalAlpha = la; X.strokeStyle = GOLD; X.lineWidth = 2.4; X.shadowColor = GOLD; X.shadowBlur = 14;
+    for (const [mx, my] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { X.beginPath(); X.moveTo(sx + mx * g, sy + my * (g - 22)); X.lineTo(sx + mx * g, sy + my * g); X.lineTo(sx + mx * (g - 22), sy + my * g); X.stroke(); }
+    X.setLineDash([4, 9]); X.lineDashOffset = -t * 40; X.lineWidth = 1.4; X.beginPath(); X.arc(sx, sy, rs * 1.32, 0, 7); X.stroke(); X.restore();
+    txt('#1  ·  NEW LAUNCH', sx, sy - g - 18, {f: 'BC', w: 500, size: 24, ls: 3, c: GOLD, align: 'center', a: la, mask: seg(t, E.lock + .05, E.lock + .3)});
+    const labs = [['WALLETS', String(S.wallets), '#f4f6ff'], ['HOLDING', String(S.holding), GOLD], ['FDV', S.fdv, '#f4f6ff']];
+    labs.forEach(([l, v, col], i) => {
+      const t0 = E.chips[i], k = pop(t, t0, .3), ca = seg(t, t0, t0 + .15) * (1 - seg(t, 3.0, 3.15)); if (ca <= 0) return;
+      const cx = sx - g - 170, cy = sy - 110 + i * 80;
+      X.save(); X.globalAlpha = ca * .6; X.strokeStyle = 'rgba(255,197,110,.7)'; X.lineWidth = 1; X.beginPath(); X.moveTo(sx - rs * 1.35, sy); X.lineTo(cx + 130, cy + 33); X.stroke(); X.restore();
+      X.save(); X.translate(cx, cy + 33); X.scale(k, k); X.translate(-cx, -(cy + 33));
+      chip(cx, cy, l, v, ca, {c: col, w: 124, border: 'rgba(255,197,110,.4)'}); X.restore();
+    });
+  }
+  const [bx, by] = scr(c, RP.x + RP.w - 129, RP.y + 92 + 67);
+  cursorTo(t, 1560, 980, bx, by, E.cur1[0], E.cur1[1], E.click1, 3.15, GOLD);
+}
+
+// ---------------------------------------------------------------- 2 · galáxia do $TOKEN A
+const GA = [1010, 600], RX = 380, RY = 236;
+const angOf = (j, n) => -Math.PI / 3 + j * Math.PI * 2 / n;
+const RING2 = [[-75, '$TOKEN B', 5], [-38, '$TOKEN F', 3], [-4, '$TOKEN C', 4], [30, '$TOKEN G', 2], [62, '$TOKEN D', 6], [94, '$TOKEN H', 2], [124, '$TOKEN E', 3]];
+function galCam(t) {
+  const kin = seg(t, 3.47, 3.85), crash = ein(seg(t, ...E.zoom3)), push = 1 + .035 * sine(seg(t, 3.85, 7.75));
+  const w = POOL[3], j = 0, wx = GA[0] + Math.cos(angOf(j, 12)) * RX, wy = GA[1] + Math.sin(angOf(j, 12)) * RY;
+  const kf = eio(seg(t, 7.6, 7.98));
+  return {s: lerp(1.14, 1, eoutq(kin)) * push * lerp(1, 7, crash), fx: lerp(960, wx, kf), fy: lerp(560, wy, kf)};
+}
+function galScene(t) {
+  if (t < 3.45 || t > 8.06) return;
+  const c = galCam(t), a = seg(t, 3.47, 3.6), cf = CFG[0], n = cf.ws.length;
+  X.save(); X.translate(960, 560); X.scale(c.s, c.s); X.translate(-c.fx, -c.fy);
+  X.save(); X.globalAlpha = a; X.strokeStyle = 'rgba(140,165,255,.12)'; X.lineWidth = 1.2;
+  for (const [rx, ry, d] of [[RX, RY, 1], [610, 350, -1]]) { X.setLineDash([6, 10]); X.lineDashOffset = -t * 18 * d; X.beginPath(); X.ellipse(GA[0], GA[1], rx, ry, 0, 0, 7); X.stroke(); }
+  X.restore();
+  // anel 2: o que essas carteiras também seguram
+  RING2.forEach(([deg, sym, nn], i) => {
+    const k = eoutq(seg(t, E.ring2[0] + i * .06, E.ring2[0] + .35 + i * .06)); if (k <= 0) return;
+    const q = deg * Math.PI / 180, x = GA[0] + Math.cos(q) * 610 * lerp(.7, 1, k), y = GA[1] + Math.sin(q) * 350 * lerp(.7, 1, k), r = 14 + nn * 2.2;
+    tokBubble(x, y, r * k, a * k * .8, null, .4);
+    txt(sym + '  ×' + nn, x, y + r + 20, {size: 13, ls: 2, c: 'rgba(220,226,245,.7)', align: 'center', a: a * k});
+  });
+  // ligações e carteiras (anel 1)
+  const pos = cf.ws.map((wi, j) => { const q = angOf(j, n); return [GA[0] + Math.cos(q) * RX, GA[1] + Math.sin(q) * RY]; });
+  cf.ws.forEach((wi, j) => holdLine(GA[0], GA[1], pos[j][0], pos[j][1], eio(seg(t, E.lines[0] + j * .04, E.lines[0] + .3 + j * .04)), cf.hold[j], a, t, j * .13));
+  const kc = pop(t, 3.5, .35);
+  tokBubble(GA[0], GA[1], 66 * kc, a, 'NEW', .8);
+  txt(cf.sym, GA[0], GA[1] - 66 - 30, {f: 'BC', w: 500, size: 36, ls: 3, c: GOLD, align: 'center', a: a * seg(t, 3.55, 3.8), glow: 'rgba(0,0,0,.9)', gb: 10, mask: seg(t, 3.55, 3.85)});
+  txt('RADAR #1', GA[0], GA[1] + 66 + 30, {size: 13, ls: 4, c: '#dfe6ff', align: 'center', a: a * seg(t, 3.65, 3.9)});
+  cf.ws.forEach((wi, j) => {
+    const w = POOL[wi], k = eoutq(seg(t, E.ring1[0] + j * .04, E.ring1[0] + .35 + j * .04)); if (k <= 0) return;
+    const x = lerp(GA[0], pos[j][0], k), y = lerp(GA[1], pos[j][1], k) + Math.sin(t * 1.1 + w.p) * 3 * k, hot = wi === 3;
+    const hl = hot ? seg(t, 6.45, 6.6) : 0, r = w.r * k * (1 + .12 * hl);
+    bubble(w.kind, x, y, r, a, .6 + .6 * hl);
+    if (hot && hl > 0) { X.save(); X.globalAlpha = a * hl; X.strokeStyle = GOLD; X.lineWidth = 2.4; X.shadowColor = GOLD; X.shadowBlur = 14; X.beginPath(); X.arc(x, y, r * 1.35, 0, 7); X.stroke(); X.restore(); }
+    wlabel(w, x, y, r, a * seg(t, E.ring1[0] + .3 + j * .04, E.ring1[0] + .5 + j * .04), hot && hl > 0);
+  });
+  // cartão da carteira #4
+  const kk = pop(t, E.card, .32), ka = seg(t, E.card, E.card + .12);
+  if (ka > 0) {
+    const [wx, wy] = pos[0], cx = wx + 80, cy = wy - 190;
+    X.save(); X.translate(cx, cy + 90); X.scale(kk, kk); X.translate(-cx, -(cy + 90));
+    panel(cx, cy, 480, 190, ka, {r: 14, border: 'rgba(255,197,110,.55)', top: 'rgba(255,214,160,.7)'});
+    txt('WALLET #' + S.rank, cx + 30, cy + 46, {f: 'BC', w: 500, size: 28, ls: 3, c: GOLD, a: ka});
+    txt(S.wallet, cx + 30, cy + 76, {f: 'Inter', size: 16, c: '#dfe6ff', a: ka});
+    txt('NEXORA SCORE ' + S.score.toFixed(1), cx + 450, cy + 46, {f: 'BC', w: 500, size: 20, ls: 2, c: '#f4f6ff', align: 'right', a: ka});
+    txt('HOLDING $TOKEN A', cx + 30, cy + 118, {f: 'BC', w: 500, size: 20, ls: 2.5, c: '#f1f3ff', a: ka * seg(t, 6.6, 6.75)});
+    txt('ALSO IN  $TOKEN B  ·  $TOKEN C  ·  $TOKEN D', cx + 30, cy + 154, {f: 'BC', w: 500, size: 20, ls: 2, c: GOLD, a: ka * seg(t, 6.75, 6.9), mask: seg(t, 6.75, 7.0)});
+    X.restore();
+  }
+  X.restore();
+  // ---- em tela: título e ficha do token (somem no zoom)
+  const so = 1 - seg(t, 7.75, 7.9);
+  X.save(); X.globalAlpha = so;
+  stepHead(t, E.head[0], E.head[1], '02', 'WALLETS CONNECTED', 'GOLD = HOLDING  ·  DASHED = TRADED', GOLD);
+  const px = 110, py = 452, pa = seg(t, 4.6, 4.8);
+  panel(px, py, 420, 420, pa, {r: 14});
+  const rows = [['WALLETS CONNECTED', String(Math.round(12 * eoutq(seg(t, 3.6, 4.3)))), '#f4f6ff'], ['HOLDING NOW', String(S.holding), GOLD], ['FDV', S.fdv, '#f4f6ff'],
+    ['LIQUIDITY', S.liq, '#f4f6ff'], ['VOLUME 24H', S.vol, '#f4f6ff'], ['AGE', S.age, '#5ad8ff']];
+  rows.forEach(([l, v, col], i) => {
+    const t0 = E.checks[i], k = seg(t, t0, t0 + .12), y = py + 34 + i * 64, ra = pa * seg(t, 4.65 + i * .04, 4.85 + i * .04);
+    X.save(); X.globalAlpha = ra; rrect(px + 18, y, 384, 54, 10); X.fillStyle = `rgba(255,197,110,${.02 + .07 * k})`; X.fill();
+    X.strokeStyle = `rgba(255,197,110,${.1 + .35 * k})`; X.lineWidth = 1; X.stroke(); X.restore();
+    dot(px + 40, y + 27, 5, k > 0 ? GOLD : 'rgba(160,180,255,.3)', ra); if (k > 0) dot(px + 40, y + 27, 11, 'rgba(255,197,110,.25)', ra * (1 - seg(t, t0 + .1, t0 + .5)) + .001);
+    txt(l, px + 60, y + 34, {size: 13, ls: 3, c: DIM, a: ra});
+    txt(v, px + 386, y + 37, {f: 'BC', w: 500, size: 26, ls: 1, c: col, align: 'right', a: ra * (.35 + .65 * Math.max(k, i === 0 ? 1 : 0))});
+  });
+  X.restore();
+  toast(t, E.toast, 7.74, 725, 940, 'SAME WALLET  ·  4 TOP TOKENS', '', GOLD, 470);
+  const [tx, ty] = [960 + (GA[0] + Math.cos(angOf(0, 12)) * RX - c.fx) * c.s, 560 + (GA[1] + Math.sin(angOf(0, 12)) * RY - c.fy) * c.s];
+  cursorTo(t, 1620, 1000, tx + 4, ty + 4, E.cur2[0], E.cur2[1], E.click2, 7.0, GOLD);
+}
+
+// ---------------------------------------------------------------- 3 · queda: abre o B, o C e o D seguindo a #4
+const GD = [960, 610], DRX = 440, DRY = 262;
+function wpos(ci, wi) { const cf = CFG[ci], j = cf.ws.indexOf(wi); if (j < 0) return null; const q = angOf(j, cf.ws.length); return [GD[0] + Math.cos(q) * DRX, GD[1] + Math.sin(q) * DRY, cf.hold[j]]; }
+function openScene(t) {
+  if (t < 7.98 || t > 11.06) return;
+  const i = clamp(Math.floor(t - 8), 0, 2), ci = i + 1, pi = i ? i : -1, T0 = 8 + i, u = eoutq(seg(t, T0, T0 + .42)), cf = CFG[ci];
+  const s = lerp(1.08, 1, eoutq(seg(t, T0, T0 + .5)));
+  X.save(); X.translate(960, 580); X.scale(s, s); X.translate(-960, -580);
+  X.save(); X.strokeStyle = 'rgba(140,165,255,.12)'; X.lineWidth = 1.2; X.setLineDash([6, 10]); X.lineDashOffset = -t * 18; X.beginPath(); X.ellipse(GD[0], GD[1], DRX, DRY, 0, 0, 7); X.stroke(); X.restore();
+  const all = new Set([...cf.ws, ...(pi > 0 ? CFG[pi].ws : [])]), items = [];
+  for (const wi of all) {
+    const p1 = wpos(ci, wi), p0 = pi > 0 ? wpos(pi, wi) : null; let x, y, r = POOL[wi].r, al = 1, hold = 0;
+    if (p1 && p0) { x = lerp(p0[0], p1[0], u); y = lerp(p0[1], p1[1], u); hold = p1[2]; }
+    else if (p1) { x = lerp(GD[0], p1[0], u); y = lerp(GD[1], p1[1], u); r *= u; hold = p1[2]; }
+    else { x = lerp(p0[0], GD[0], u); y = lerp(p0[1], GD[1], u); r *= 1 - u; al = 1 - u; hold = p0[2]; }
+    y += Math.sin(t * 1.1 + POOL[wi].p) * 3;
+    items.push({wi, x, y, r, al, hold, shared: p1 && p0});
+  }
+  for (const it of items) holdLine(GD[0], GD[1], it.x, it.y, 1, it.hold, it.al * (it.shared || !wpos(ci, it.wi) ? 1 : u), t, it.wi * .17);
+  tokBubble(GD[0], GD[1], 70 * pop(t, T0, .35), 1, cf.tag, .85);
+  for (const it of items) {
+    const w = POOL[it.wi], hot = it.wi === 3;
+    bubble(w.kind, it.x, it.y, it.r * (hot ? 1.15 : 1), it.al, hot ? 1 : .6);
+    if (hot) { X.save(); X.strokeStyle = GOLD; X.lineWidth = 2.6; X.shadowColor = GOLD; X.shadowBlur = 16; X.beginPath(); X.arc(it.x, it.y, it.r * 1.15 * 1.35, 0, 7); X.stroke(); X.restore(); }
+    else if (it.shared) { X.save(); X.globalAlpha = .55; X.strokeStyle = '#8fa3ff'; X.lineWidth = 1.4; X.beginPath(); X.arc(it.x, it.y, it.r * 1.3, 0, 7); X.stroke(); X.restore(); }
+    if (it.r > 4) wlabel(w, it.x, it.y, it.r * (hot ? 1.15 : 1), it.al * (hot ? 1 : u), hot);
+  }
+  X.restore();
+  // título do token aberto + contador + progresso
+  const holding = cf.hold.reduce((p, q) => p + q, 0);
+  txt('OPENING TOP TOKENS', 960, 92, {size: 14, ls: 6, c: DIM, align: 'center'});
+  for (let d = 0; d < 4; d++) { const on = d <= ci; dot(960 - 54 + d * 36, 122, on ? 7 : 5, on ? GOLD : 'rgba(160,180,255,.35)', 1); }
+  txt(cf.sym, 960, 210, {f: 'BC', w: 500, size: 74, ls: 10, c: '#f4f6ff', align: 'center', mask: seg(t, T0, T0 + .3), glow: 'rgba(255,197,110,.4)', gb: 24});
+  const [tl, tc] = TAGS[cf.tag]; pill(960, 256, tl, seg(t, T0 + .05, T0 + .25), tc, {size: 13, ls: 3, h: 30});
+  txt(Math.round(cf.ws.length * eoutq(seg(t, T0, T0 + .45))) + ' WALLETS CONNECTED  ·  ' + holding + ' HOLDING', 960, 1010, {f: 'BC', w: 500, size: 28, ls: 4, c: '#e9edff', align: 'center', a: seg(t, T0 + .1, T0 + .3)});
+}
+// rede dos quatro: a #4 no meio, ligada a todos
+const NETP = [[470, 330], [1450, 330], [470, 850], [1450, 850]];
+function netScene(t) {
+  if (t < 10.98 || t > 12.06) return;
+  const s = lerp(1.06, 1, eoutq(seg(t, 11.0, 11.6)));
+  X.save(); X.translate(960, 590); X.scale(s, s); X.translate(-960, -590);
+  const C0 = [960, 590], r2 = rnd(77);
+  NETP.forEach(([x, y], i) => {
+    const cf = CFG[i], k = pop(t, 11.0 + i * .06, .3), ka = seg(t, 11.0 + i * .06, 11.1 + i * .06);
+    // carteiras em volta de cada token
+    const a0 = Math.atan2(y - C0[1], x - C0[0]);
+    for (let m = 0; m < 5; m++) {
+      const q = a0 + (m - 2) * .48, d = 150 + r2() * 26, wx = x + Math.cos(q) * d, wy = y + Math.sin(q) * d * .78;
+      const km = seg(t, 11.15 + m * .03, 11.35 + m * .03);
+      holdLine(x, y, wx, wy, km, (m + i) % 3 !== 0, ka * .7, t, m * .2);
+      bubble(m % 2 ? 'sil' : 'cob', wx, wy, 13 * km, ka, .5);
+    }
+    holdLine(C0[0], C0[1], x, y, eio(seg(t, 11.2 + i * .05, 11.5 + i * .05)), 1, 1, t, i * .25);
+    tokBubble(x, y, 54 * k, ka, cf.tag, .8);
+    txt(cf.sym, x, y + 54 + 34, {f: 'BC', w: 500, size: 26, ls: 3, c: '#f4f6ff', align: 'center', a: ka, glow: 'rgba(0,0,0,.9)', gb: 8});
+  });
+  const kw = pop(t, 11.12, .35);
+  bubble('cob', C0[0], C0[1], 36 * kw, 1, 1);
+  X.save(); X.strokeStyle = GOLD; X.lineWidth = 3; X.shadowColor = GOLD; X.shadowBlur = 18; X.beginPath(); X.arc(C0[0], C0[1], 50 * kw, 0, 7); X.stroke(); X.restore();
+  X.restore();
+  txt('WALLET #' + S.rank + '  ·  IN 4 OF THE TOP TOKENS', 960, 708, {f: 'BC', w: 500, size: 30, ls: 4, c: GOLD, align: 'center', a: seg(t, 11.3, 11.45), mask: seg(t, 11.3, 11.55), glow: 'rgba(0,0,0,.9)', gb: 12});
+  txt('A LEAD TO FOLLOW, NOT A BUY SIGNAL', 960, 748, {size: 14, ls: 4, c: '#dfe6ff', align: 'center', a: seg(t, 11.45, 11.6)});
+}
+
+// ---------------------------------------------------------------- 4 · assinatura
+function endScene(t) {
+  if (t < 11.75) return;
+  const kl = eoutq(seg(t, 11.92, 12.35)), y = 470, o1 = {f: 'BC', w: 300, size: 96, ls: 30}, o2 = {f: 'BC', w: 500, size: 96, ls: 22};
+  const w1 = measure('NEXORA', o1), w2 = measure('TOP TOKENS', o2), x0 = 960 - (w1 + 44 + w2) / 2 + 15;
+  txt('NEXORA', x0, y, {...o1, c: '#f4f6ff', a: kl, glow: 'rgba(120,150,255,.5)', gb: 30, mask: kl});
+  txt('TOP TOKENS', x0 + w1 + 44, y, {...o2, c: GOLD, a: kl, glow: 'rgba(255,197,110,.5)', gb: 30, mask: seg(t, 12.0, 12.4)});
+  endWords(t, ['OPEN.', 'CONNECT.', 'FOLLOW.'], E.words, ['#f4f6ff', '#f4f6ff', GOLD], 640, {size: 72});
+  txt('RADAR  ·  GALAXY  ·  CONNECTED WALLETS  ·  X @nexora_Pons', 960, 790, {size: 16, ls: 5, c: 'rgba(225,230,250,.8)', align: 'center', a: seg(t, E.foot, E.foot + .4)});
+  txt('NOT A BUY SIGNAL  ·  ILLUSTRATIVE SIMULATION  ·  FICTIONAL TOKENS  ·  NOT FINANCIAL ADVICE', 960, 1030, {size: 13, ls: 4, c: 'rgba(170,180,215,.6)', align: 'center', a: seg(t, E.foot + .1, E.foot + .5)});
+}
+
+function scene(t) {
+  bg(t);
+  logoIntro(t, 'RADAR  ·  GALAXY  ·  WALLETS', {tag: 'TOP TOKENS', tagY: 712, tags: 44, tagls: 26, subY: 790, tagc: GOLD});
+  mapScene(t); galScene(t); openScene(t);
+  const kw2 = eio(seg(t, ...E.whip2));
+  X.save(); X.translate(-W * kw2, 0); netScene(t); X.restore();
+  X.save(); X.translate(W * (1 - kw2), 0); endScene(t); X.restore();
+  simTag(t, 1.2, 11.7, 'ILLUSTRATIVE SIMULATION  ·  FICTIONAL TOKENS');
+}
+function R(t) { shortR(t, scene); }
+async function init() {
+  await initShort(); S = TL.sim;
+  SPR.cob = sprite('rgba(52,84,255,.92)', 'rgba(190,206,255,1)', 'rgba(16,26,110,.55)'); SPR.g_cob = glowSprite('79,109,255');
+  SPR.sil = sprite('rgba(96,104,128,.95)', 'rgba(236,240,252,1)', 'rgba(22,26,44,.6)'); SPR.g_sil = glowSprite('150,160,200');
+  SPR.tok = sprite('rgba(24,22,36,.96)', 'rgba(255,230,180,1)', 'rgba(255,186,90,.8)'); SPR.g_tok = glowSprite('255,197,110');
+  const r = rnd(1606), ranks = new Set([4]);
+  POOL = Array.from({length: 30}, (_, i) => {
+    let rank = i === 3 ? 4 : 0; while (!rank) { const v = 1 + Math.floor(r() * 139); if (!ranks.has(v)) { ranks.add(v); rank = v; } }
+    const score = i === 3 ? S.score : 86.5 - (rank / 139) * 31 + (r() - .5) * 2;
+    return {rank, score, r: 15 + 15 * clamp((score - 55) / 32), kind: score >= 78 ? 'cob' : 'sil', p: r() * 7};
+  });
+  // campo de tokens: os 5 do radar em lugares fixos, o resto sorteado sem encostar
+  FIELD = [{x: 900, y: 500, r: 58, sym: '$TOKEN A', tag: 'NEW'}, {x: 560, y: 690, r: 48, sym: '$TOKEN B', tag: 'VOL'}, {x: 1080, y: 760, r: 42, sym: '$TOKEN C', tag: 'SUP'},
+    {x: 560, y: 410, r: 44, sym: '$TOKEN D', tag: 'GRAD'}, {x: 1150, y: 450, r: 34, sym: '$TOKEN E', tag: 'TICK'}];
+  const rf = rnd(4242); let tries = 0;
+  while (FIELD.length < 30 && tries++ < 8000) {
+    const q = rf() * Math.PI * 2, d = Math.sqrt(rf()), x = MC[0] + Math.cos(q) * 560 * d, y = MC[1] + Math.sin(q) * 330 * d, rr = 10 + 22 * Math.pow(rf(), 1.7);
+    if (x > 1250 || y < 190 || FIELD.some(b => Math.hypot(b.x - x, b.y - y) < b.r + rr + (b.sym ? 46 : 24))) continue;
+    FIELD.push({x, y, r: rr, sym: null, tag: rf() < .25 ? ['NEW', 'VOL', 'SUP', 'GRAD'][Math.floor(rf() * 4)] : null});
+  }
+  FIELD.forEach(b => { b.p = rf() * 7; b.t0 = 1.0 + .85 * clamp(Math.hypot(b.x - FIELD[0].x, b.y - FIELD[0].y) / 700); });
+}
+</script>
+</body></html>
