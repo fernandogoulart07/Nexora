@@ -255,7 +255,10 @@ def main():
         'gate': {'minVolume24h': token_gate.MIN_VOLUME_24H, 'minVolume6h': token_gate.MIN_VOLUME_6H,
                  'minTxns6h': token_gate.MIN_TXNS_6H, 'minFdv': token_gate.MIN_FDV, 'minAvgTrade': token_gate.MIN_AVG_TRADE,
                  'maxIdleMin': token_gate.MAX_IDLE_MIN, 'minSellers': token_gate.MIN_SELLERS, 'minTraders': token_gate.MIN_TRADERS,
-                 'minLiquidity': th['min_liquidity_usd'], 'minLiqToFdv': th['min_liquidity_to_valuation_ratio']},
+                 'minLiquidity': th['min_liquidity_usd'], 'minLiqToFdv': th['min_liquidity_to_valuation_ratio'],
+                 'maxFdv': policy['market_cap'].get('hard_upper_usd') or token_gate.MAX_FDV,
+                 'maxHolderPct': th.get('max_holder_pct'), 'maxTop10Pct': th.get('max_top10_holders_pct'),
+                 'maxDevPct': th.get('max_dev_holding_pct')},
         'tokens': rows,
     }
     (ROOT / 'data/nexora_token_radar.json').write_text(json.dumps(out, separators=(',', ':')) + '\n')

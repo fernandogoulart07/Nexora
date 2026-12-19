@@ -1,5 +1,5 @@
 {
-  "version": "0.1.1",
+  "version": "0.1.2",
   "status": "experimental_not_calibrated",
   "enabled_in_production": false,
   "honeypot_holds": [
@@ -13,7 +13,9 @@
   "market_cap": {
     "minimum_usd": null,
     "early_upper_usd": 25000,
-    "alpha_upper_usd": 150000
+    "alpha_upper_usd": 150000,
+    "hard_upper_usd": 1000000,
+    "owner_rule": "Assimetria (dono, 19/12/2026): token barato que pode fazer 10x a 100x; nunca 10, 20 ou 50 milhões; muito raramente 1 milhão."
   },
   "thresholds": {
     "max_data_age_seconds": 120,
@@ -28,7 +30,10 @@
     "min_independent_buyers": 2,
     "max_entry_multiple": 2,
     "turnover_review_ratio": 30,
-    "max_cabal_volume_share": 0.5
+    "max_cabal_volume_share": 0.5,
+    "max_holder_pct": 10,
+    "max_top10_holders_pct": 40,
+    "max_dev_holding_pct": 10
   },
   "principles": {
     "no_minimum_token_count": true,

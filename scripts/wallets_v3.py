@@ -130,9 +130,11 @@ def graph(v3, ring_layout, short):
             fdv=fdv, mcap=mcap, vol1=vol.get('h1'), vol24=vol.get('h24'), chg1=chg.get('h1'), chg24=chg.get('h24'),
             buys1=num(tx1.get('buys')), sells1=num(tx1.get('sells')), born=created, cats=cats, band=band,
             reasons=reasons, dd=dd, dexId=dex_id, rel=i + 1,
-            # gate evidence: dev status, independent sellers 24 h, last trade, holders, burns by the dev
+            # gate evidence: dev status, independent sellers 24 h, last trade, holders, burns by the dev,
+            # supply spread (% burned and locked in the top list, largest holder, ten largest, dev cluster)
             gate=dict(dev=g.get('devStatus'), sl=g.get('sellers24h'), tr=g.get('traders24h'), lt=g.get('lastTradeAt'), hc=g.get('holders'),
-                      bn=g.get('burns'), ck=g.get('checkedAt')),
+                      bn=g.get('burns'), bp=g.get('burnPct'), lk=g.get('lockedPct'), t1=g.get('top1Pct'), t10=g.get('top10Pct'),
+                      dp=g.get('devPct'), ck=g.get('checkedAt')),
             dex=url if url and url.startswith('https://dexscreener.com/') else f'https://dexscreener.com/robinhood/{pool or tok}',
         ))
         if tok in launchpads:

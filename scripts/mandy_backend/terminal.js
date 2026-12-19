@@ -145,6 +145,7 @@ function nxLookupOffMap(result) {
   if (Number.isFinite(result.liquidity) && result.liquidity < minLiq) why.push(nxLookupText("liquidez abaixo do mínimo", "liquidity below the minimum"));
   if (Number.isFinite(result.volume24) && result.volume24 < minVol) why.push(nxLookupText("volume de 24h baixo", "low 24h volume"));
   if (result.buys1h === 0) why.push(nxLookupText("nenhuma compra na última hora", "no buys in the last hour"));
+  if (Number.isFinite(result.fdv) && result.fdv > (min.maxFdv || 1e6)) why.push(nxLookupText("valor acima do teto: a NEXORA procura token barato", "value above the ceiling: NEXORA looks for cheap tokens"));
   const facts = nxLookupText(`Liquidez ${money(result.liquidity)} · volume 24h ${money(result.volume24)}`,
     `Liquidity ${money(result.liquidity)} · 24h volume ${money(result.volume24)}`) +
     (Number.isFinite(result.buys1h) ? nxLookupText(` · compras na última hora ${result.buys1h}`, ` · buys in the last hour ${result.buys1h}`) : "");

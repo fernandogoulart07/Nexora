@@ -56,8 +56,10 @@ def export_v3(ee, te, ne, top_tokens=60):
                     f"realized {money(w.get('rpnl'))}, holding {money(w.get('openUsd'))}, last trade {_date(w.get('lastAt'))}")
     radar = sorted((t for t in te if t.get('rel')), key=lambda t: t['rel'])[:top_tokens]
     rows.append(f'TOKEN RADAR (top {len(radar)} of {sum(1 for t in te if t.get("rel"))}; only tokens that passed the NEXORA filter: '
-                'minimum value, liquidity and volume, buys in the last hour, no price collapse, contract checked, real sellers, '
-                'no volume bot and a dev who never sold. Still watch-only, never approved, not a buy signal. A token that is '
+                'cheap tokens only (value between the minimum and US$ 1 million: NEXORA looks for asymmetry, a cheap token that '
+                'can do 10x or more, never tokens of 10, 20 or 50 million), liquidity and volume, buys in the last hour, '
+                'no price collapse, contract checked, real sellers, no volume bot, supply not concentrated in a few wallets '
+                'and a dev who never sold. Still watch-only, never approved, not a buy signal. A token that is '
                 'not in this list is OUT of the filter: never call it good, never send the user to buy it):')
     for t in radar:
         n = sum(1 for x in ne if x[1] == t['id'])

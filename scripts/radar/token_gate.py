@@ -5,6 +5,8 @@ map, the radar, the Mandy answers or a BUY button only if it passes ALL of these
 run counts as a failure (fail_closed, policy.json): the token stays off the site until the data exists.
 
 1. Market (DEX Screener, best pair): FDV >= MIN_FDV (below that a launchpad token is at its floor or rugged),
+   FDV <= policy market_cap.hard_upper_usd (owner's asymmetry rule, 19/12/2026: a cheap token that can do 10x
+   to 100x; never 10, 20 or 50 million, very rarely 1 million),
    liquidity >= policy min_liquidity_usd, liquidity / FDV >= policy ratio, volume >= MIN_VOLUME_24H in 24 h and
    >= MIN_VOLUME_6H in 6 h, at least one buy in the last hour (policy require_recent_real_buys), at least
    MIN_TXNS_6H transactions in 6 h with an average trade >= MIN_AVG_TRADE (tiny trades in bulk = volume bot),
@@ -28,6 +30,12 @@ run counts as a failure (fail_closed, policy.json): the token stays off the site
    Limits: tokens moved through a contract the dev controls, or wallets the dev funded only with ETH, are not
    followed (they are neither cleared nor flagged here).
 
+5. Supply spread (GoPlus top holders): "bastante holder, mas não gente com muito supply". Leaving out the burn
+   addresses, the V4 PoolManager, the pool itself and locked positions, no holder may have more than policy
+   max_holder_pct of the supply, the ten largest together no more than max_top10_holders_pct, and the dev
+   cluster no more than max_dev_holding_pct. No holder list = failure. Burned and locked supply (in the top
+   list) are reported for the site: burning, locking or staking is a good sign, never a sale.
+
 Cache: data/nexora_token_gate.json (not public). A dev that sold is sold forever; a clean dev is rescanned from
 the last block read.
 """
@@ -48,6 +56,7 @@ CHAIN_ID = 4663
 CACHE_FILE = ROOT / 'data/nexora_token_gate.json'
 
 MIN_FDV = 5000                 # US$
+MAX_FDV = 1_000_000            # US$, fallback when the policy has no market_cap.hard_upper_usd
 MIN_VOLUME_24H = 5000          # US$
 MIN_VOLUME_6H = 1000           # US$
 MIN_TXNS_6H = 10
@@ -114,6 +123,7 @@ def num(v):
 # 1. Market -----------------------------------------------------------------------------------------------
 def market_reasons(r, policy):
     th = policy['thresholds']
+    cap = (policy.get('market_cap') or {}).get('hard_upper_usd') or MAX_FDV
     out = []
     value = r.get('fdv') or r.get('marketCap')
     liq = r.get('liquidity') or 0
@@ -129,6 +139,8 @@ def market_reasons(r, policy):
     else:
         if value < MIN_FDV:
             out.append('VALUATION_BELOW_MIN')
+        if value > cap:
+            out.append('VALUATION_ABOVE_MAX')
         if liq / value < th['min_liquidity_to_valuation_ratio']:
             out.append('LIQUIDITY_TO_VALUATION_LOW')
     if (num(vol.get('h24')) or 0) < MIN_VOLUME_24H:
@@ -170,6 +182,41 @@ def goplus_reasons(gp):
     if str(gp.get('is_mintable')) == '1' and owner and owner not in BURN:
         out.append('MINTABLE_BY_OWNER')
     return out
+
+
+def holder_spread(gp, pool, cluster, policy):
+    """(reasons, stats) from the GoPlus top holders. Percentages of the total supply, 0-100."""
+    th = policy['thresholds']
+    hs = (gp or {}).get('holders')
+    if not hs:
+        return ['HOLDERS_NO_DATA'], {}
+    burn = locked = dev = 0.0
+    counted = []
+    for h in hs:
+        a = (h.get('address') or '').lower()
+        pct = 100 * (num(h.get('percent')) or 0)
+        if a in BURN:
+            burn += pct
+            continue
+        if a == POOL_MANAGER or a == (pool or '').lower():
+            continue
+        if int(num(h.get('is_locked')) or 0):
+            locked += pct
+            continue
+        counted.append(pct)
+        if a in cluster:
+            dev += pct
+    counted.sort(reverse=True)
+    top1, top10 = (counted[0] if counted else 0.0), sum(counted[:10])
+    out = []
+    if top1 > th.get('max_holder_pct', 10):
+        out.append('SUPPLY_CONCENTRATED')
+    if top10 > th.get('max_top10_holders_pct', 40):
+        out.append('TOP_HOLDERS_CONCENTRATED')
+    if dev > th.get('max_dev_holding_pct', 10):
+        out.append('DEV_HOLDS_TOO_MUCH')
+    r1 = lambda v: round(v, 1)  # noqa: E731
+    return out, {'burnPct': r1(burn), 'lockedPct': r1(locked), 'top1Pct': r1(top1), 'top10Pct': r1(top10), 'devPct': r1(dev)}
 
 
 # 3. Real sellers (GeckoTerminal trades) --------------------------------------------------------------------
@@ -368,7 +415,7 @@ def dev_check(token, gp, head, cache, deployers):
     return reasons, entry
 
 
-def summary(entry, gp, tr, cluster):
+def summary(entry, gp, tr, cluster, spread=None):
     """Small public summary for the site (no raw amounts)."""
     scan = entry.get('scan') or {}
     sellers = {r['from'] for r in (tr or {}).get('rows', []) if r['kind'] == 'sell' and r['from'] not in cluster}
@@ -380,6 +427,7 @@ def summary(entry, gp, tr, cluster):
         'lastTradeAt': int(tr['last']) if tr and tr.get('last') else None,
         'holders': int(num(gp.get('holder_count')) or 0) if gp else None,
         'tax': [num(gp.get('buy_tax')), num(gp.get('sell_tax'))] if gp else None,
+        **(spread or {}),
         'checkedAt': int(time.time()),
     }
 
@@ -420,6 +468,8 @@ def gate(rows, policy, now, progress=True):
             log('  dev check failed', r['symbol'], str(e)[:120])
         reasons += dev_reasons
         cluster = set((entry.get('scan') or {}).get('cluster') or {})
+        spread_reasons, spread = holder_spread(gp, r.get('pool'), cluster, policy) if gp else ([], {})
+        reasons += spread_reasons
         tr = trades(r['pool'], now)
         if tr is None:
             reasons.append('TRADES_UNAVAILABLE')
@@ -435,7 +485,7 @@ def gate(rows, policy, now, progress=True):
                 reasons.append('DEV_SOLD')
                 entry['devStatus'] = 'SOLD'
         r['gateReasons'] = sorted(set(reasons))
-        r['gate'] = summary(entry, gp, tr, cluster)
+        r['gate'] = summary(entry, gp, tr, cluster, spread)
         if progress and (i + 1) % 10 == 0:
             log(f'gate: {i + 1}/{len(live)}', r['symbol'], r['gateReasons'] or 'PASS')
             save_cache(cache)
