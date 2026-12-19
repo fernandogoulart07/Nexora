@@ -29,89 +29,276 @@
    "fps": 24.0,
    "dur": 5.54
   },
-  "point": {
+  "present": {
    "full": {
     "w": 732,
     "h": 1100,
-    "av1": "assets/mandy/point-full.cc5c77d9.av1.mp4",
-    "av1_kb": 242,
-    "avc": "assets/mandy/point-full.a4d6bf69.avc.mp4",
-    "avc_kb": 406
+    "av1": "assets/mandy/present-full.f969db17.av1.mp4",
+    "av1_kb": 186,
+    "avc": "assets/mandy/present-full.1902f74a.avc.mp4",
+    "avc_kb": 316
    },
    "bust": {
     "w": 1152,
     "h": 804,
-    "av1": "assets/mandy/point-bust.e2c53b17.av1.mp4",
-    "av1_kb": 202,
-    "avc": "assets/mandy/point-bust.387b6c0c.avc.mp4",
-    "avc_kb": 363
+    "av1": "assets/mandy/present-bust.de121d3f.av1.mp4",
+    "av1_kb": 167,
+    "avc": "assets/mandy/present-bust.4a611d4d.avc.mp4",
+    "avc_kb": 307
    },
    "face": {
     "w": 240,
     "h": 308,
-    "av1": "assets/mandy/point-face.d859268f.av1.mp4",
-    "av1_kb": 59,
-    "avc": "assets/mandy/point-face.5161531a.avc.mp4",
-    "avc_kb": 98
+    "av1": "assets/mandy/present-face.d4225809.av1.mp4",
+    "av1_kb": 51,
+    "avc": "assets/mandy/present-face.446f64ad.avc.mp4",
+    "avc_kb": 84
    },
-   "fps": 24.0,
-   "dur": 5.54
+   "fps": 30,
+   "dur": 6.0
+  },
+  "count": {
+   "full": {
+    "w": 732,
+    "h": 1100,
+    "av1": "assets/mandy/count-full.2fcbbd36.av1.mp4",
+    "av1_kb": 161,
+    "avc": "assets/mandy/count-full.a3a17f41.avc.mp4",
+    "avc_kb": 244
+   },
+   "bust": {
+    "w": 1152,
+    "h": 804,
+    "av1": "assets/mandy/count-bust.8a6a6143.av1.mp4",
+    "av1_kb": 145,
+    "avc": "assets/mandy/count-bust.11ee2c8b.avc.mp4",
+    "avc_kb": 245
+   },
+   "face": {
+    "w": 240,
+    "h": 308,
+    "av1": "assets/mandy/count-face.8d75ae2a.av1.mp4",
+    "av1_kb": 57,
+    "avc": "assets/mandy/count-face.9bcc9848.avc.mp4",
+    "avc_kb": 87
+   },
+   "fps": 30,
+   "dur": 5.97
+  },
+  "point": {
+   "full": {
+    "w": 732,
+    "h": 1100,
+    "av1": "assets/mandy/point-full.f8049c42.av1.mp4",
+    "av1_kb": 228,
+    "avc": "assets/mandy/point-full.ee07224f.avc.mp4",
+    "avc_kb": 341
+   },
+   "bust": {
+    "w": 1152,
+    "h": 804,
+    "av1": "assets/mandy/point-bust.836be5a5.av1.mp4",
+    "av1_kb": 188,
+    "avc": "assets/mandy/point-bust.b364d83d.avc.mp4",
+    "avc_kb": 315
+   },
+   "face": {
+    "w": 240,
+    "h": 308,
+    "av1": "assets/mandy/point-face.11cac5ae.av1.mp4",
+    "av1_kb": 55,
+    "avc": "assets/mandy/point-face.48400a29.avc.mp4",
+    "avc_kb": 88
+   },
+   "fps": 30,
+   "dur": 5.53
+  },
+  "finger_up": {
+   "full": {
+    "w": 732,
+    "h": 1100,
+    "av1": "assets/mandy/finger_up-full.681743b6.av1.mp4",
+    "av1_kb": 123,
+    "avc": "assets/mandy/finger_up-full.4b3c4c71.avc.mp4",
+    "avc_kb": 221
+   },
+   "bust": {
+    "w": 1152,
+    "h": 804,
+    "av1": "assets/mandy/finger_up-bust.1d0dd750.av1.mp4",
+    "av1_kb": 101,
+    "avc": "assets/mandy/finger_up-bust.89c2c638.avc.mp4",
+    "avc_kb": 213
+   },
+   "face": {
+    "w": 240,
+    "h": 308,
+    "av1": "assets/mandy/finger_up-face.471528e9.av1.mp4",
+    "av1_kb": 38,
+    "avc": "assets/mandy/finger_up-face.275a5eb2.avc.mp4",
+    "avc_kb": 68
+   },
+   "fps": 30,
+   "dur": 6.0
+  },
+  "invite": {
+   "full": {
+    "w": 732,
+    "h": 1100,
+    "av1": "assets/mandy/invite-full.31359d18.av1.mp4",
+    "av1_kb": 209,
+    "avc": "assets/mandy/invite-full.49956f0e.avc.mp4",
+    "avc_kb": 361
+   },
+   "bust": {
+    "w": 1152,
+    "h": 804,
+    "av1": "assets/mandy/invite-bust.d0d52f4e.av1.mp4",
+    "av1_kb": 193,
+    "avc": "assets/mandy/invite-bust.8459cc13.avc.mp4",
+    "avc_kb": 348
+   },
+   "face": {
+    "w": 240,
+    "h": 308,
+    "av1": "assets/mandy/invite-face.083986c6.av1.mp4",
+    "av1_kb": 61,
+    "avc": "assets/mandy/invite-face.662880c5.avc.mp4",
+    "avc_kb": 99
+   },
+   "fps": 30,
+   "dur": 6.0
   },
   "idle": {
    "full": {
     "w": 732,
     "h": 1100,
-    "av1": "assets/mandy/idle-full.b25b4a0f.av1.mp4",
-    "av1_kb": 192,
-    "avc": "assets/mandy/idle-full.ee20387e.avc.mp4",
-    "avc_kb": 335
+    "av1": "assets/mandy/idle-full.fe9a839c.av1.mp4",
+    "av1_kb": 189,
+    "avc": "assets/mandy/idle-full.46c1808d.avc.mp4",
+    "avc_kb": 288
    },
    "bust": {
     "w": 1152,
     "h": 804,
-    "av1": "assets/mandy/idle-bust.a679ad84.av1.mp4",
-    "av1_kb": 160,
-    "avc": "assets/mandy/idle-bust.73490ef3.avc.mp4",
-    "avc_kb": 296
+    "av1": "assets/mandy/idle-bust.d279eca0.av1.mp4",
+    "av1_kb": 163,
+    "avc": "assets/mandy/idle-bust.1cd4af0d.avc.mp4",
+    "avc_kb": 271
    },
    "face": {
     "w": 240,
     "h": 308,
-    "av1": "assets/mandy/idle-face.8f66eca2.av1.mp4",
-    "av1_kb": 54,
-    "avc": "assets/mandy/idle-face.6e7d743e.avc.mp4",
+    "av1": "assets/mandy/idle-face.66b7eda0.av1.mp4",
+    "av1_kb": 53,
+    "avc": "assets/mandy/idle-face.99141dd9.avc.mp4",
+    "avc_kb": 83
+   },
+   "fps": 30,
+   "dur": 5.53
+  },
+  "thinking": {
+   "full": {
+    "w": 732,
+    "h": 1100,
+    "av1": "assets/mandy/thinking-full.d90cd69d.av1.mp4",
+    "av1_kb": 174,
+    "avc": "assets/mandy/thinking-full.c8c1e049.avc.mp4",
+    "avc_kb": 299
+   },
+   "bust": {
+    "w": 1152,
+    "h": 804,
+    "av1": "assets/mandy/thinking-bust.193d9c0e.av1.mp4",
+    "av1_kb": 149,
+    "avc": "assets/mandy/thinking-bust.0ba65a56.avc.mp4",
+    "avc_kb": 273
+   },
+   "face": {
+    "w": 240,
+    "h": 308,
+    "av1": "assets/mandy/thinking-face.f568552f.av1.mp4",
+    "av1_kb": 57,
+    "avc": "assets/mandy/thinking-face.5af2ad1e.avc.mp4",
     "avc_kb": 90
    },
-   "fps": 24.0,
-   "dur": 5.54
+   "fps": 30,
+   "dur": 5.97
   },
   "listening": {
    "full": {
     "w": 732,
     "h": 1100,
-    "av1": "assets/mandy/listening-full.9bc0726f.av1.mp4",
-    "av1_kb": 193,
-    "avc": "assets/mandy/listening-full.459f46b6.avc.mp4",
-    "avc_kb": 328
+    "av1": "assets/mandy/listening-full.1091a1a1.av1.mp4",
+    "av1_kb": 186,
+    "avc": "assets/mandy/listening-full.a5bc1fb2.avc.mp4",
+    "avc_kb": 283
    },
    "bust": {
     "w": 1152,
     "h": 804,
-    "av1": "assets/mandy/listening-bust.fdbcc880.av1.mp4",
+    "av1": "assets/mandy/listening-bust.d809647b.av1.mp4",
     "av1_kb": 158,
-    "avc": "assets/mandy/listening-bust.1e2ddb88.avc.mp4",
-    "avc_kb": 291
+    "avc": "assets/mandy/listening-bust.a717fb49.avc.mp4",
+    "avc_kb": 258
    },
    "face": {
     "w": 240,
     "h": 308,
-    "av1": "assets/mandy/listening-face.4a75d3c6.av1.mp4",
-    "av1_kb": 50,
-    "avc": "assets/mandy/listening-face.2afc1ba7.avc.mp4",
-    "avc_kb": 85
+    "av1": "assets/mandy/listening-face.111c32a2.av1.mp4",
+    "av1_kb": 49,
+    "avc": "assets/mandy/listening-face.8fbdf9f2.avc.mp4",
+    "avc_kb": 75
    },
-   "fps": 24.0,
-   "dur": 5.54
+   "fps": 30,
+   "dur": 5.53
   }
+ },
+ "dist": {
+  "arms_crossed>count": 0.3748,
+  "arms_crossed>finger_up": 0.2402,
+  "arms_crossed>idle": 0.2961,
+  "arms_crossed>invite": 0.3298,
+  "arms_crossed>listening": 0.2976,
+  "arms_crossed>point": 0.4346,
+  "arms_crossed>present": 0.3565,
+  "arms_crossed>thinking": 0.5409,
+  "arms_crossed>wave": 0.2899,
+  "count>finger_up": 0.2896,
+  "count>idle": 0.2703,
+  "count>invite": 0.1855,
+  "count>listening": 0.2555,
+  "count>point": 0.5514,
+  "count>present": 0.1632,
+  "count>thinking": 0.3924,
+  "count>wave": 0.2893,
+  "finger_up>idle": 0.1779,
+  "finger_up>invite": 0.2981,
+  "finger_up>listening": 0.1952,
+  "finger_up>point": 0.4696,
+  "finger_up>present": 0.306,
+  "finger_up>thinking": 0.4608,
+  "finger_up>wave": 0.232,
+  "idle>invite": 0.2749,
+  "idle>listening": 0.0919,
+  "idle>point": 0.4601,
+  "idle>present": 0.2781,
+  "idle>thinking": 0.4065,
+  "idle>wave": 0.1732,
+  "invite>listening": 0.2748,
+  "invite>point": 0.5431,
+  "invite>present": 0.149,
+  "invite>thinking": 0.4588,
+  "invite>wave": 0.2924,
+  "listening>point": 0.4655,
+  "listening>present": 0.2739,
+  "listening>thinking": 0.3651,
+  "listening>wave": 0.2103,
+  "point>present": 0.5309,
+  "point>thinking": 0.5455,
+  "point>wave": 0.418,
+  "present>thinking": 0.4377,
+  "present>wave": 0.2962,
+  "thinking>wave": 0.4723
  }
 }

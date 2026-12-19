@@ -7,6 +7,8 @@ Uso:
   python3 scripts/mandy_loops.py --kit PASTA_SAIDA              imagens das poses em fundo verde, para animar
   python3 scripts/mandy_loops.py --remove wave                  tira uma pose do site (volta a imagem parada)
   python3 scripts/mandy_loops.py --list                         mostra o que está no site
+  python3 scripts/mandy_loops.py --refazer idle,wave            refaz loops que já estão no site (sem o vídeo original):
+                                                                emenda, tranco de 4 quadros, 30 qps e um quadro-chave só
 Depois: python3 scripts/build_site.py scripts/base_index.html index.html
 
 Nome do arquivo = pose (idle.mp4, wave.mov...). Poses: ver POSES abaixo. A única obrigatória é "idle".
@@ -17,16 +19,21 @@ O que o script faz, por vídeo:
  1. tira o fundo verde (se houver) e o reflexo verde nas bordas;
  2. encaixa a Mandy no mesmo lugar das imagens atuais (cabeça, pés e altura iguais), para que todas as
     poses fiquem alinhadas e as sombras do site continuem no lugar;
- 3. emenda o fim com o começo (mistura de 0,5 s), então o loop não "pula" mesmo que o vídeo não tenha
-    sido feito para repetir;
- 4. gera 3 recortes: corpo inteiro (computador), busto (terminal) e rosto (painel do celular);
- 5. grava em "alfa empilhado" (cor em cima, transparência embaixo) em AV1 e H.264, que todos os navegadores
+ 3. tira o "tranco" de 4 quadros dos geradores de vídeo e passa para 30 qps, criando os quadros novos por fluxo
+    óptico (scripts/mandy_studio.py; cor e transparência juntas, sem imagem dupla);
+ 4. fecha o loop: o fim (quase parado) converge para o 1º quadro, ou uma ponte por fluxo óptico liga o último
+    quadro ao 1º; nada de fusão do começo com o fim (deixava uma "mão fantasma");
+ 5. gera 3 recortes: corpo inteiro (computador), busto (terminal) e rosto (painel do celular);
+ 6. grava em "alfa empilhado" (cor em cima, transparência embaixo) em AV1 e H.264, que todos os navegadores
     tocam com transparência via WebGL (ref.: Jake Archibald, "Video with alpha transparency on the web").
 Saída: assets/mandy/*.mp4 (nomes com hash, cache imutável) + data/mandy_loops.json (lido pelo build_site.py).
 """
 import argparse, glob, hashlib, json, os, subprocess, sys, time
 import numpy as np
 from PIL import Image, ImageFilter
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import mandy_studio as ST  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, 'assets', 'mandy')
@@ -53,7 +60,9 @@ PLACES = {
 # Kit para animar: 1080x1920 (9:16), fundo verde de chroma, imagem atual x1.6
 KIT = dict(W=1080, H=1920, k=1.6, x0=-114, y0=72, green=(0, 177, 64))
 MAX_FPS = 30
-BLEND_S = 0.5
+OUT_FPS = 30      # saída: os clipes de 24 qps do gerador viram 30 qps (quadros novos por fluxo óptico)
+BLEND_S = 0.5      # até quanto do fim do clipe pode convergir para o 1º quadro
+RHYTHM_MIN = 4.0   # força do tranco (mandy_studio.band_peak do movimento) a partir da qual ele é corrigido
 
 
 def run(cmd, **kw):
@@ -185,22 +194,9 @@ def premultiply(f):
     return np.concatenate([rgb.astype(np.uint8), f[..., 3:4]], axis=2)
 
 
-def loop_blend(frames, n):
-    """Mistura os últimos n quadros com os primeiros n: saída contínua no ponto de repetição."""
-    if n <= 0 or len(frames) < 3 * n:
-        return frames
-    N = len(frames)
-    out = []
-    for i in range(n):
-        t = (i + 0.5) / n
-        a = frames[N - n + i].astype(np.float32)
-        b = frames[i].astype(np.float32)
-        out.append((a * (1 - t) + b * t + 0.5).astype(np.uint8))
-    return out + frames[n:N - n]
-
-
-def encoders(path_base, ow, oh, fps):
-    g = int(round(fps * 3))
+def encoders(path_base, ow, oh, fps, nframes):
+    # um quadro-chave só (o 1º): com quadro-chave no meio, a qualidade "pisca" ali a cada volta do loop
+    g = max(1, int(nframes))
     vf = 'scale=out_color_matrix=bt709:out_range=tv,format=yuv420p'
     tags = ['-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-color_range', 'tv']
     base = ['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{ow}x{oh * 2}',
@@ -210,7 +206,7 @@ def encoders(path_base, ow, oh, fps):
         'av1': base + ['-c:v', 'libsvtav1', '-preset', '5', '-crf', '40', '-g', str(g),
                        '-svtav1-params', 'tune=0:scd=0'] + tail + [path_base + '.av1.mp4'],
         'avc': base + ['-c:v', 'libx264', '-preset', 'slow', '-crf', '24', '-profile:v', 'high', '-g', str(g),
-                       '-tag:v', 'avc1'] + tail + [path_base + '.avc.mp4'],
+                       '-keyint_min', str(g), '-sc_threshold', '0', '-tag:v', 'avc1'] + tail + [path_base + '.avc.mp4'],
     }
 
 
@@ -238,21 +234,63 @@ def load_manifest():
 def save_manifest(m):
     os.makedirs(os.path.dirname(MANIFEST), exist_ok=True)
     m['loops'] = {k: m['loops'][k] for k in POSES if k in m['loops']}
+    if 'dist' in m:
+        m['dist'] = dict(sorted(m['dist'].items()))
     with open(MANIFEST, 'w') as f:
         json.dump(m, f, indent=1, ensure_ascii=False)
         f.write('\n')
 
 
-def drop_files(entry):
+def drop_files(entry, keep=None):
+    """Apaga os arquivos de uma entrada antiga, menos os que a entrada nova usa (mesmo conteúdo = mesmo nome)."""
+    used = {pl.get(k) for pl in (keep or {}).values() if isinstance(pl, dict) for k in ('av1', 'avc')}
     for pl in (entry or {}).values():
         if isinstance(pl, dict):
             for k in ('av1', 'avc'):
                 p = os.path.join(ROOT, pl.get(k, ''))
-                if pl.get(k) and os.path.isfile(p):
+                if pl.get(k) and pl.get(k) not in used and os.path.isfile(p):
                     os.remove(p)
 
 
-def convert(src, name, blend_s):
+def encode_place(name, pl, seq, fps):
+    """Grava um recorte (AV1 + H.264, alfa empilhado) e devolve a entrada do manifesto."""
+    oh, ow = seq[0].shape[:2]
+    tmp = os.path.join(OUT, f'.tmp-{name}-{pl}')
+    cmds = encoders(tmp, ow, oh, fps, len(seq))
+    env = dict(os.environ, SVT_LOG='1')  # SVT-AV1: só avisos
+    procs = {k: subprocess.Popen(c, stdin=subprocess.PIPE, env=env) for k, c in cmds.items()}
+    for fr in seq:
+        b = stacked(fr).tobytes()
+        for p in procs.values():
+            p.stdin.write(b)
+    for p in procs.values():
+        p.stdin.close()
+        if p.wait():
+            raise SystemExit(f'{name}/{pl}: falha no ffmpeg')
+    e = {'w': ow, 'h': oh}
+    for k in cmds:
+        t = f'{tmp}.{k}.mp4'
+        final = os.path.join(OUT, f'{name}-{pl}.{short_hash(t)}.{k}.mp4')
+        os.replace(t, final)
+        e[k] = os.path.relpath(final, ROOT)
+        e[k + '_kb'] = round(os.path.getsize(final) / 1024)
+    print(f'  {pl:4s} {ow}x{oh}: AV1 {e["av1_kb"]} KB, H.264 {e["avc_kb"]} KB')
+    return e
+
+
+def smooth_time(frames, fps, name, keep_fps=False):
+    """Tira o tranco de 4 quadros (se houver) e passa para OUT_FPS por fluxo óptico."""
+    w, tr = ST.rhythm(frames)
+    fix = tr >= RHYTHM_MIN
+    if keep_fps or (fps >= OUT_FPS and not fix):
+        print(f'  ritmo: tranco {tr:.1f}× (sem correção), {fps:g} qps')
+        return frames, fps
+    out = ST.retime(frames, fps, OUT_FPS, w if fix else None)
+    print(f'  ritmo: tranco {tr:.1f}×{" corrigido" if fix else ""}; {fps:g} → {OUT_FPS} qps por fluxo óptico')
+    return out, OUT_FPS
+
+
+def convert(src, name, blend_s, keep_fps=False):
     t0 = time.time()
     info = probe(src)
     fps = min(MAX_FPS, info['fps'] or 30)
@@ -271,40 +309,82 @@ def convert(src, name, blend_s):
     s, ox, oy = fit(frames, name)
     print(f'  {len(frames)} quadros {info["w"]}x{info["h"]} @ {fps:g} qps; escala {s:.3f} (busto com '
           f'{"boa" if 1 / s >= 0.9 * 1152 / 922 else "pouca"} resolução)')
-    n = int(round(blend_s * fps))
     for i in range(len(frames)):  # borda limpa + pré-multiplica no lugar (libera o original)
         frames[i] = premultiply(refine_edge(frames[i]))
+    # o 1º quadro do gerador costuma ser a imagem de entrada (mais nítida): sem ele, o loop não dá um "estalo"
+    st = [np.abs(frames[i + 1][..., :3].astype(np.int16) - frames[i][..., :3]).mean() for i in range(min(12, len(frames) - 1))]
+    if len(st) > 3 and st[0] > 2.5 * max(1e-3, float(np.median(st[1:]))):
+        frames = frames[1:]
+        print('  1º quadro (imagem de entrada) tirado')
+    frames, fps = smooth_time(frames, fps, name, keep_fps)
+    if blend_s > 0:
+        frames, how = ST.close_loop(frames, fps, blend_s)
+        print(f'  emenda: {how}')
     entry = {}
     os.makedirs(OUT, exist_ok=True)
     for pl, (rect, out) in PLACES.items():
-        ow, oh = out
         seq = [place(f, s, ox, oy, rect, out) for f in frames]
-        seq = loop_blend(seq, n)
-        tmp = os.path.join(OUT, f'.tmp-{name}-{pl}')
-        cmds = encoders(tmp, ow, oh, fps)
-        env = dict(os.environ, SVT_LOG='1')  # SVT-AV1: só avisos
-        procs = {k: subprocess.Popen(c, stdin=subprocess.PIPE, env=env) for k, c in cmds.items()}
-        for fr in seq:
-            b = stacked(fr).tobytes()
-            for p in procs.values():
-                p.stdin.write(b)
-        for p in procs.values():
-            p.stdin.close()
-            if p.wait():
-                raise SystemExit(f'{name}/{pl}: falha no ffmpeg')
-        e = {'w': ow, 'h': oh}
-        for k in cmds:
-            t = f'{tmp}.{k}.mp4'
-            final = os.path.join(OUT, f'{name}-{pl}.{short_hash(t)}.{k}.mp4')
-            os.replace(t, final)
-            e[k] = os.path.relpath(final, ROOT)
-            e[k + '_kb'] = round(os.path.getsize(final) / 1024)
-        entry[pl] = e
-        print(f'  {pl:4s} {ow}x{oh}: AV1 {e["av1_kb"]} KB, H.264 {e["avc_kb"]} KB')
+        entry[pl] = encode_place(name, pl, seq, fps)
     entry['fps'] = fps
     entry['dur'] = round(len(seq) / fps, 2)
     print(f'  ok em {time.time() - t0:.0f} s')
     return entry
+
+
+def read_site_loop(path, w, h):
+    """Quadros pré-multiplicados de um loop que já está no site (alfa empilhado, H.264 limitado BT.709)."""
+    cmd = ['ffmpeg', '-v', 'error', '-i', os.path.join(ROOT, path), '-vf',
+           'scale=in_color_matrix=bt709:in_range=tv,format=rgb24', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-']
+    raw = subprocess.run(cmd, check=True, capture_output=True).stdout
+    st = np.frombuffer(raw, np.uint8).reshape(-1, 2 * h, w, 3)
+    a = st[:, h:, :, :1]
+    c = np.minimum(st[:, :h], a)  # cor pré-multiplicada nunca passa da transparência
+    return [np.ascontiguousarray(np.concatenate([c[i], a[i]], axis=2)) for i in range(len(st))]
+
+
+def redo(name, entry, seam_s=0.33):
+    """Refaz um loop do site sem o vídeo original: emenda, tranco de 4 quadros, 30 qps, um quadro-chave só.
+    Parte do H.264 (CRF 24), que tem mais detalhe que o AV1."""
+    t0 = time.time()
+    fps0 = entry.get('fps', 24)
+    new = {}
+    for pl in PLACES:
+        e = entry[pl]
+        fr = read_site_loop(e['avc'], e['w'], e['h'])
+        before = np.abs(fr[0][..., :3].astype(np.int16) - fr[-1][..., :3]).mean()
+        fr, how = ST.close_loop(fr, fps0, seam_s)                # amacia a emenda sem misturar tempos diferentes
+        print(f'  {pl}: emenda {how}')
+        fr, fps = smooth_time(fr + [fr[0]], fps0, name)          # + 1º quadro: o ciclo fecha por fluxo óptico
+        new[pl] = encode_place(name, pl, fr, fps)
+        print(f'  {pl}: emenda antes {before:.2f}')
+    new['fps'] = fps
+    new['dur'] = round(len(fr) / fps, 2)
+    print(f'  ok em {time.time() - t0:.0f} s')
+    return new
+
+
+def first_frame(path, w, h):
+    raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', os.path.join(ROOT, path), '-frames:v', '1', '-vf',
+                          'scale=in_color_matrix=bt709:in_range=tv,format=rgb24', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'],
+                         check=True, capture_output=True).stdout
+    st = np.frombuffer(raw, np.uint8).reshape(2 * h, w, 3)
+    return np.concatenate([st[:h], st[h:, :, :1]], axis=2)
+
+
+def update_dist(m):
+    """Distância de silhueta entre as poses (1º quadro do loop, ou a imagem parada da figura), para o site escolher
+    trocas mais suaves e o tempo da transição. Gravada no manifesto ("dist": {"a>b": 0..1})."""
+    ref = {}
+    stills = sorted(f for f in glob.glob(os.path.join(ROOT, 'assets', 'p[0-9].*.webp')) if '-s.' not in f)
+    for i, f in enumerate(stills[:8]):
+        im = np.asarray(Image.open(f).convert('RGBA'))
+        ref[POSES[i]] = np.pad(im, ((0, 0), (0, max(0, 732 - im.shape[1])), (0, 0)))
+    for n, e in m['loops'].items():
+        if 'full' in e:
+            ref[n] = first_frame(e['full']['avc'], e['full']['w'], e['full']['h'])
+    names = [n for n in POSES if n in ref]
+    m['dist'] = {f'{a}>{b}' if a < b else f'{b}>{a}': round(ST.pose_distance(ref[a], ref[b]), 4)
+                 for i, a in enumerate(names) for b in names[i + 1:]}
 
 
 def make_kit(dest):
@@ -330,6 +410,8 @@ def main():
     ap.add_argument('--kit')
     ap.add_argument('--remove', default='')
     ap.add_argument('--list', action='store_true')
+    ap.add_argument('--refazer', default='', help='refaz loops do site sem o vídeo original (ex.: idle,wave)')
+    ap.add_argument('--manter-qps', action='store_true', help='não muda a taxa de quadros nem tira o tranco')
     a = ap.parse_args()
     m = load_manifest()
     if a.kit:
@@ -338,9 +420,23 @@ def main():
         for k, v in m['loops'].items():
             print(k, {p: f"{v[p]['av1_kb']}+{v[p]['avc_kb']} KB" for p in PLACES if p in v})
         return
+    if a.refazer:
+        for n in [x.strip() for x in a.refazer.split(',') if x.strip()]:
+            if n not in m['loops']:
+                raise SystemExit(f'{n}: não está no site')
+            print(f'{n}: refazendo a partir do site')
+            old = m['loops'][n]
+            m['loops'][n] = redo(n, old)
+            drop_files(old, m['loops'][n])
+            save_manifest(m)
+        update_dist(m)
+        save_manifest(m)
+        print('pronto; agora rode: python3 scripts/build_site.py scripts/base_index.html index.html')
+        return
     if a.remove:
         for n in a.remove.split(','):
             drop_files(m['loops'].pop(n.strip(), None))
+        update_dist(m)
         save_manifest(m)
         print('ok; agora rode o build_site.py')
         return
@@ -360,10 +456,12 @@ def main():
         raise SystemExit('nenhum vídeo com nome de pose encontrado')
     for n, p in items:
         print(f'{n}: {os.path.basename(p)}')
-        entry = convert(p, n, a.blend)
-        drop_files(m['loops'].get(n))
+        entry = convert(p, n, a.blend, a.manter_qps)
+        drop_files(m['loops'].get(n), entry)
         m['loops'][n] = entry
         save_manifest(m)
+    update_dist(m)
+    save_manifest(m)
     if 'idle' not in m['loops']:
         print('! falta a pose "idle" (parada): sem ela o site continua com as imagens paradas')
     print('pronto; agora rode: python3 scripts/build_site.py scripts/base_index.html index.html')
