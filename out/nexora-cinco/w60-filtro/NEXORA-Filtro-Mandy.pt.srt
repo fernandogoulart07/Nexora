@@ -1,0 +1,60 @@
+1
+00:00:02,140 --> 00:00:05,655
+482 tokens entraram no meu radar.
+
+2
+00:00:05,715 --> 00:00:07,373
+Só 39 passaram.
+
+3
+00:00:07,433 --> 00:00:08,650
+Vem ver por quê.
+
+4
+00:00:11,038 --> 00:00:17,968
+Eu começo pelas carteiras: 1.122, 30 dias de operações na Robinhood.
+
+5
+00:00:18,679 --> 00:00:22,918
+Robôs, grupos coordenados e quem está no prejuízo saem.
+
+6
+00:00:22,978 --> 00:00:25,189
+139 ficam no mapa.
+
+7
+00:00:26,281 --> 00:00:30,111
+O que elas compram, junto com os tokens novos da rede, vira candidato.
+
+8
+00:00:30,678 --> 00:00:34,698
+Sem liquidez, sem volume, ninguém comprando na última hora? Fora.
+
+9
+00:00:36,065 --> 00:00:39,515
+Contrato com armadilha ou volume de robô? Fora também.
+
+10
+00:00:40,691 --> 00:00:45,298
+E a regra mais dura: o dev nunca pode ter vendido.
+
+11
+00:00:45,358 --> 00:00:46,691
+Nem um centavo.
+
+12
+00:00:48,225 --> 00:00:49,802
+Sobraram 39.
+
+13
+00:00:49,979 --> 00:00:53,015
+Os outros 443 ficaram de fora.
+
+14
+00:00:53,551 --> 00:00:55,219
+Isso não é sinal de compra.
+
+15
+00:00:55,279 --> 00:00:57,331
+É por onde eu começo a olhar.
+

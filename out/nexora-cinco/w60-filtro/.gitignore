@@ -1,0 +1,10 @@
+# gerados pelos scripts (render_sfx.js, render_station.js, mix.py, timeline.py, rec.js): refazer com o passo a passo do README.md
+audio/*.wav
+audio/*.f32
+audio/takes/*.wav
+audio/takes/*.src.mp3
+audio/takes/old/
+audio/sfx/
+prev/
+parts/
+audio/vo_words.json

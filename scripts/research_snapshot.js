@@ -777,8 +777,10 @@ function nxResearchContext(context, ct, lt, rt) {
       rt(nxResearchText("DEX SCREENER PRICE","PREÇO DEX SCREENER"),nxMarketSlot(token,"priceUsd")) +
       rt(nxResearchText("QUOTE FETCHED AT","COTAÇÃO CONSULTADA ÀS"),nxMarketSlot(token,"time"));
   }
-  if (nxV3) return ct("ON-CHAIN", nxResearchTime()) + lt(nxResearchText("Watched wallets", "Carteiras vigiadas")) + rt("WALLETS", ee.length) + rt("TOKENS", te.length);
-  return ct(nxResearchText("HISTORICAL", "HISTÓRICO"), nxResearchTime()) + lt(nxResearchText("Research sample", "Amostra de pesquisa")) +
+  // long titles (Portuguese) use the smaller size: the big one does not wrap and was cut at the panel edge
+  const title = nxV3 ? nxResearchText("Watched wallets", "Carteiras vigiadas") : nxResearchText("Research sample", "Amostra de pesquisa");
+  if (nxV3) return ct("ON-CHAIN", nxResearchTime()) + lt(title, title.length > 15) + rt("WALLETS", ee.length) + rt("TOKENS", te.length);
+  return ct(nxResearchText("HISTORICAL", "HISTÓRICO"), nxResearchTime()) + lt(title, title.length > 15) +
     rt("WALLETS", ee.length) + rt("TOKENS", te.length);
 }
 

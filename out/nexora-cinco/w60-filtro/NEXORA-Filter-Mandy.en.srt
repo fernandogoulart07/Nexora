@@ -1,0 +1,68 @@
+1
+00:00:02,140 --> 00:00:04,592
+482 tokens hit my radar.
+
+2
+00:00:04,652 --> 00:00:06,727
+Only 39 made it through.
+
+3
+00:00:06,812 --> 00:00:08,180
+Let me show you why.
+
+4
+00:00:10,017 --> 00:00:16,855
+I start with the wallets: 1,122, 30 days of trades on Robinhood.
+
+5
+00:00:16,915 --> 00:00:19,808
+Bots, coordinated groups and wallets in the red are out.
+
+6
+00:00:19,868 --> 00:00:22,375
+139 stay on the map.
+
+7
+00:00:22,566 --> 00:00:26,616
+What they buy, plus the new tokens on the chain, becomes a candidate.
+
+8
+00:00:26,871 --> 00:00:30,861
+No liquidity, no volume, nobody buying in the last hour?
+
+9
+00:00:30,946 --> 00:00:32,151
+Out.
+
+10
+00:00:33,233 --> 00:00:36,641
+A contract with a trap, or bot volume?
+
+11
+00:00:36,993 --> 00:00:38,503
+Out too.
+
+12
+00:00:39,252 --> 00:00:42,575
+And the hardest rule: the dev can never have sold.
+
+13
+00:00:42,635 --> 00:00:44,552
+Not a single cent.
+
+14
+00:00:45,253 --> 00:00:46,276
+39 left.
+
+15
+00:00:46,336 --> 00:00:49,282
+The other 443 stayed out.
+
+16
+00:00:49,372 --> 00:00:51,194
+This is not a buy signal.
+
+17
+00:00:51,254 --> 00:00:53,022
+It's where I start looking.
+
