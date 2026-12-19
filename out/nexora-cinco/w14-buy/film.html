@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>NEXORA · Find · Check · Buy on Altcoinist · 14 s</title>
+<style>html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:#000}canvas{display:block}</style>
+</head><body><canvas id="c" width="1920" height="1080"></canvas>
+<script src="../common/lib.js"></script>
+<script>
+'use strict';
+// ============================================================================================
+// Find · Check · Buy · 14,5 s, sem voz, no ritmo da trilha (120 BPM). R(t) determinística.
+// 0 · NEXORA com glitch → atravessa o logo · 1 · FIND THE WALLET: galáxia de carteiras, busca, radar, trava na nº 1 →
+// zoom brusco · 2 · a carteira (nota, posições) → chicote · CHECK THE TOKEN: gráfico, números, 6 checagens, carimbo,
+// BUY ON ALTCOINIST, CA copiado → zoom brusco · 3 · o celular com o bot do Altcoinist: cola o CA, escolhe, um toque,
+// compra confirmada · 4 · NEXORA × Altcoinist · FIND. CHECK. BUY.
+// Pós (como no After Effects): tremida nas batidas, zoom blur, desfoque de movimento no chicote, aberração cromática,
+// glitch em faixas, clarões, vazamento de luz, granulação e vinheta. Dados simulados; o bot é uma maquete estilizada.
+// ============================================================================================
+const ALTG = '#38ff93', GOLD = '#ffc56e', DIM = 'rgba(160,175,215,.66)', HAIR = 'rgba(210,222,255,.10)';
+const SC = mk(W, H), SCX = SC.getContext('2d');
+const P1 = mk(W, H), P1X = P1.getContext('2d');
+const P2 = mk(W, H), P2X = P2.getContext('2d');
+let ALT = null, S = null, GAL = [], CH = [], BOK = [], GRAIN = [];
+function on(g, fn) { const keep = X; X = g; try { fn(); } finally { X = keep; } }
+const k$ = v => v >= 1e6 ? '$' + (v / 1e6).toFixed(1) + 'M' : v >= 1e4 ? '$' + (v / 1e3).toFixed(1).replace(/\.0$/, '') + 'K' : '$' + Math.round(v / 1e3) + 'K';
+const ein = k => k * k * k;
+const eback = k => 1 + 2.4 * Math.pow(k - 1, 3) + 1.4 * Math.pow(k - 1, 2);
+const pop = (t, t0, d = .35) => eback(clamp((t - t0) / d));
+const FR = t => Math.round(t * 30);
+
+// ---------------------------------------------------------------- peças comuns
+function cursorArrow(x, y, a, press = 0) {
+  if (a <= 0) return; const s = 1.15 * (1 - .12 * press);
+  X.save(); X.globalAlpha = a; X.translate(x, y); X.scale(s, s);
+  X.shadowColor = 'rgba(0,0,0,.6)'; X.shadowBlur = 12; X.shadowOffsetY = 4;
+  X.beginPath(); X.moveTo(0, 0); X.lineTo(0, 30); X.lineTo(8, 23); X.lineTo(13.5, 35); X.lineTo(18.5, 32.5); X.lineTo(13, 21); X.lineTo(23, 21); X.closePath();
+  X.fillStyle = '#fff'; X.fill(); X.shadowColor = 'transparent'; X.strokeStyle = '#0a0f24'; X.lineWidth = 1.6; X.stroke();
+  X.restore();
+}
+// título de etapa: número vazado grande + nome com máscara + traço
+function stepHead(t, t0, t1, num, title, sub, accent = GOLD) {
+  if (t < t0 - .01 || t > t1 + .35) return;
+  const kin = seg(t, t0, t0 + .45), kout = eio(seg(t, t1, t1 + .3)), a = 1 - kout, x = 110, y = 236 - 40 * kout;
+  X.save(); X.globalAlpha = a;
+  X.font = '300 168px BC'; X.letterSpacing = '6px'; X.textBaseline = 'alphabetic';
+  X.save(); X.beginPath(); X.rect(x - 10, y - 160, 330, 176); X.clip();
+  X.strokeStyle = 'rgba(190,205,255,.55)'; X.lineWidth = 1.6; X.strokeText(num, x, y + (1 - eoutq(kin)) * 170);
+  X.restore();
+  X.restore();
+  txt(title, x + 4, y + 66, {f: 'BC', w: 500, size: 50, ls: 7, c: '#f4f6ff', a, mask: seg(t, t0 + .12, t0 + .5), glow: 'rgba(120,150,255,.35)', gb: 18});
+  const lw = 220 * eoutq(seg(t, t0 + .25, t0 + .7));
+  X.save(); X.globalAlpha = a; X.fillStyle = accent; X.fillRect(x + 4, y + 92, lw, 2); X.restore();
+  txt(sub, x + 4, y + 128, {size: 15, ls: 5, c: 'rgba(205,215,240,.7)', a: a * seg(t, t0 + .35, t0 + .7)});
+}
+function chip(x, y, label, val, a, o = {}) {
+  if (a <= 0) return;
+  const lo = {size: 12, ls: 3.5}, vo = {f: 'BC', w: 500, size: 26, ls: 1};
+  const w = Math.max(measure(label, lo), measure(val, vo)) + 36;
+  X.save(); X.globalAlpha = a; rrect(x, y, w, 66, 10);
+  X.fillStyle = 'rgba(8,12,30,.82)'; X.fill(); X.strokeStyle = o.border || 'rgba(160,180,255,.3)'; X.lineWidth = 1; X.stroke(); X.restore();
+  txt(label, x + 18, y + 24, {...lo, c: DIM, a});
+  txt(val, x + 18, y + 54, {...vo, c: o.c || '#f4f6ff', a});
+  return w;
+}
+function ringArc(cx, cy, r, p, a, c = GOLD, w = 6) {
+  X.save(); X.globalAlpha = a; X.lineCap = 'round';
+  X.strokeStyle = 'rgba(160,180,255,.14)'; X.lineWidth = w; X.beginPath(); X.arc(cx, cy, r, 0, 7); X.stroke();
+  X.strokeStyle = c; X.shadowColor = c; X.shadowBlur = 16; X.beginPath(); X.arc(cx, cy, r, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * p); X.stroke();
+  X.restore();
+}
+function simTag(t) {
+  const a = fade(t, 1.2, 1.7, 11.6, 11.9) * .9; if (a <= 0) return;
+  txt('ILLUSTRATIVE SIMULATION  ·  SIMULATED DATA', W - 56, H - 44, {size: 12, ls: 4, c: 'rgba(255,216,172,.62)', align: 'right', a});
+}
+
+// ---------------------------------------------------------------- fundo: base, brilho da cena, estrelas e bokeh
+function bg(t) {
+  // cor do brilho por cena: cobalto → cobalto+ouro → verde Altcoinist → cobalto
+  const kT = seg(t, 4.5, 5.0), kP = seg(t, 8.0, 8.6) * (1 - seg(t, 11.8, 12.2));
+  const rgb = [lerp(lerp(16, 34, kT), 6, kP), lerp(lerp(28, 30, kT), 60, kP), lerp(lerp(84, 70, kT), 44, kP)].map(Math.round).join(',');
+  const hx = t < 4.5 ? 1000 : t < 8 ? 1180 : t < 12 ? 1300 : 960;
+  background(t, t < .7 ? seg(t, .05, .7) : 1, hx, 500, .55, rgb);
+  // bokeh: discos macios com paralaxe
+  X.save(); X.globalCompositeOperation = 'lighter';
+  for (const b of BOK) {
+    const x = ((b.x + t * b.v * 40) % (W + 200)) - 100, y = b.y + Math.sin(t * b.f + b.p) * 12;
+    const col = kP > .5 && b.g ? '56,255,147' : b.w ? '255,197,110' : '110,140,255';
+    const g = X.createRadialGradient(x, y, 0, x, y, b.r); g.addColorStop(0, `rgba(${col},${b.a})`); g.addColorStop(1, `rgba(${col},0)`);
+    X.fillStyle = g; X.fillRect(x - b.r, y - b.r, b.r * 2, b.r * 2);
+  }
+  X.restore();
+}
+
+// ---------------------------------------------------------------- 0 · logo com glitch
+function logoScene(t) {
+  if (t > 1.05) return;
+  // risco anamórfico
+  const ks = seg(t, 0, .28), sa = (1 - seg(t, .2, .7)) * .9;
+  if (sa > 0) {
+    const w = 2400 * eoutq(ks);
+    X.save(); X.globalCompositeOperation = 'lighter';
+    let g = X.createLinearGradient(960 - w / 2, 0, 960 + w / 2, 0); g.addColorStop(0, 'rgba(120,150,255,0)'); g.addColorStop(.5, `rgba(210,225,255,${sa})`); g.addColorStop(1, 'rgba(120,150,255,0)');
+    X.fillStyle = g; X.fillRect(960 - w / 2, 578, w, 3);
+    g = X.createLinearGradient(0, 520, 0, 640); g.addColorStop(0, 'rgba(60,90,255,0)'); g.addColorStop(.5, `rgba(60,90,255,${sa * .35})`); g.addColorStop(1, 'rgba(60,90,255,0)');
+    X.fillStyle = g; X.fillRect(960 - w / 2, 520, w, 120);
+    X.restore();
+  }
+  // letras com glitch → no lugar; depois atravessa (zoom)
+  const kz = seg(t, ...E.zoom1), s = 1 + 9 * ein(kz), la = 1 - seg(t, .86, 1.0);
+  if (la <= 0) return;
+  X.save(); X.translate(960, 560); X.scale(s, s); X.translate(-960, -560);
+  const word = 'NEXORA', o = {f: 'BC', w: 300, size: 156, ls: 46};
+  X.font = `${o.w} ${o.size}px ${o.f}`; X.letterSpacing = o.ls + 'px';
+  const tot = X.measureText(word).width; let x = 960 + 23 - tot / 2;
+  const r = rnd(FR(t) * 7 + 3), k = seg(t, .04, .42);
+  for (let i = 0; i < word.length; i++) {
+    const ch = word[i], wch = X.measureText(ch).width;
+    const jit = Math.pow(1 - k, 2), dx = (r() - .5) * 160 * jit, dy = (r() - .5) * 26 * jit;
+    const vis = r() > jit * .7 && t > .03 + i * .025;
+    if (vis) txt(ch, x + dx, 615 + dy, {...o, ls: 0, c: '#f4f6ff', a: la, glow: 'rgba(120,150,255,.55)', gb: 34});
+    x += wch;
+  }
+  txt('FIND  ·  CHECK  ·  BUY', 966, 678, {size: 19, ls: 12, c: 'rgba(220,228,250,.75)', align: 'center', a: la * seg(t, .36, .6), mask: seg(t, .36, .62)});
+  X.restore();
+}
+
+// ---------------------------------------------------------------- 1 · FIND THE WALLET
+const GC = [980, 610];
+function galLayout() {
+  const r = rnd(1402), out = [{x: 1236, y: 486, r: 60, s: 88.4, kind: 'cob', p: 0, top: 1}];
+  let tries = 0;
+  while (out.length < 48 && tries++ < 6000) {
+    const q = r() * Math.PI * 2, d = Math.sqrt(r()), x = GC[0] + Math.cos(q) * 650 * d, y = GC[1] + Math.sin(q) * 330 * d;
+    const s = 40 + 46 * Math.pow(r(), 1.8), rr = 9 + 34 * Math.pow((s - 40) / 46, 1.6);
+    if (out.some(b => Math.hypot(b.x - x, b.y - y) < b.r + rr + 26)) continue;
+    out.push({x, y, r: rr, s, kind: s > 74 ? 'cob' : 'sil', p: r() * 7, q});
+  }
+  return out;
+}
+function findCam(t) {
+  // câmera: abre de longe, empurra devagar para a nº 1; zoom brusco no clique
+  const open = eoutq(seg(t, .85, 1.45)), push = sine(seg(t, 1.4, 3.0)), crash = ein(seg(t, ...E.zoom2));
+  const s = lerp(.5, 1, open) * (1 + .07 * push) * lerp(1, 6.5, crash);
+  const top = GAL[0];
+  const fx = lerp(lerp(GC[0], 1060, push), top.x, eio(seg(t, 2.7, 3.35))), fy = lerp(lerp(GC[1] - 40, 560, push), top.y, eio(seg(t, 2.7, 3.35)));
+  return {s, fx, fy};
+}
+function toScreen(c, x, y) { return [960 + (x - c.fx) * c.s, 560 + (y - c.fy) * c.s]; }
+function findScene(t) {
+  if (t < .85 || t > 3.56) return;
+  const a = seg(t, .85, 1.0), c = findCam(t);
+  X.save(); X.globalAlpha = a; X.translate(960, 560); X.scale(c.s, c.s); X.translate(-c.fx, -c.fy);
+  // anéis-guia e radar
+  X.save(); X.strokeStyle = 'rgba(140,165,255,.12)'; X.lineWidth = 1 / c.s * 1.2;
+  for (let i = 1; i <= 4; i++) { X.setLineDash([6, 10]); X.lineDashOffset = -t * 20 * (i % 2 ? 1 : -1); X.beginPath(); X.ellipse(GC[0], GC[1], 170 * i, 86 * i, 0, 0, 7); X.stroke(); }
+  X.setLineDash([]); X.restore();
+  const ksw = seg(t, ...E.sweep), ang = -Math.PI / 2 + Math.PI * 2 * eio(ksw), swa = fade(t, 1.0, 1.15, 1.85, 2.1);
+  if (swa > 0) {
+    const g = X.createConicGradient(ang - .9, GC[0], GC[1]);
+    g.addColorStop(0, 'rgba(79,109,255,0)'); g.addColorStop(.143, `rgba(79,109,255,${.22 * swa})`); g.addColorStop(.145, `rgba(190,205,255,${.5 * swa})`); g.addColorStop(.15, 'rgba(79,109,255,0)'); g.addColorStop(1, 'rgba(79,109,255,0)');
+    X.fillStyle = g; X.beginPath(); X.ellipse(GC[0], GC[1], 720, 380, 0, 0, 7); X.fill();
+  }
+  for (const t0 of [1.0, 1.5]) { const k = seg(t, t0, t0 + .9); if (k > 0 && k < 1) { X.save(); X.globalAlpha = (1 - k) * .5; X.strokeStyle = '#8fa3ff'; X.lineWidth = 2 / c.s; X.beginPath(); X.ellipse(GC[0], GC[1], 720 * eout(k), 380 * eout(k), 0, 0, 7); X.stroke(); X.restore(); } }
+  // constelação
+  X.save(); X.strokeStyle = 'rgba(150,170,255,.08)'; X.lineWidth = 1 / c.s;
+  for (const [i, j] of CH) { X.beginPath(); X.moveTo(GAL[i].x, GAL[i].y + Math.sin(t * .9 + GAL[i].p) * 4); X.lineTo(GAL[j].x, GAL[j].y + Math.sin(t * .9 + GAL[j].p) * 4); X.stroke(); }
+  X.restore();
+  // bolhas (as que o radar toca acendem)
+  for (const b of GAL) {
+    const y = b.y + Math.sin(t * .9 + b.p) * 4;
+    let lit = 0;
+    if (swa > 0 && !b.top) { const ba = Math.atan2((y - GC[1]) / 380, (b.x - GC[0]) / 720); let d = ((ang - ba) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2); lit = d < .7 ? (1 - d / .7) * swa : 0; }
+    const ap = b.top ? 1 : 1 - .5 * seg(t, 2.0, 2.3);
+    const gl = .55 + 1.2 * lit + (b.top ? .6 * seg(t, 1.9, 2.1) : 0), rr = b.r * (1 + .12 * lit + (b.top ? .08 * fade(t, 2.0, 2.1, 2.1, 2.5) : 0));
+    bubble(b.kind, b.x, y, rr, ap, Math.min(1, gl)); if (gl > 1) bubble(b.kind, b.x, y, rr * 1.25, ap * .0001 + Math.min(1, gl - 1) * ap, 1);
+  }
+  X.restore();
+  // ---- em tela: busca
+  const ba = fade(t, 1.0, 1.25, 2.9, 3.15);
+  if (ba > 0) {
+    const bx = 960, by = 108, bw = 640, k = eoutq(seg(t, 1.0, 1.3)), w = bw * (.6 + .4 * k);
+    X.save(); X.globalAlpha = ba; rrect(bx - w / 2, by - 30, w, 60, 30); X.fillStyle = 'rgba(8,12,30,.78)'; X.fill(); X.strokeStyle = 'rgba(160,180,255,.35)'; X.lineWidth = 1.2; X.stroke();
+    X.strokeStyle = '#cfd9ff'; X.lineWidth = 2; X.beginPath(); X.arc(bx - w / 2 + 34, by - 3, 9, 0, 7); X.moveTo(bx - w / 2 + 41, by + 4); X.lineTo(bx - w / 2 + 48, by + 11); X.stroke(); X.restore();
+    const q = 'top wallets · robinhood chain', n = Math.floor(q.length * seg(t, ...E.type));
+    const tw = txt(q.slice(0, n), bx - w / 2 + 64, by + 7, {f: 'Inter', w: 500, size: 20, c: '#eef2ff', a: ba});
+    if (t < 1.95 && Math.floor(t * 4) % 2 === 0) { X.save(); X.globalAlpha = ba; X.fillStyle = '#cfd9ff'; X.fillRect(bx - w / 2 + 66 + tw, by - 14, 2, 26); X.restore(); }
+    const kr = seg(t, 1.75, 2.0);
+    if (kr > 0) { X.save(); X.globalAlpha = ba * kr; rrect(bx + w / 2 - 150, by - 20, 136, 40, 20); X.fillStyle = 'rgba(79,109,255,.25)'; X.fill(); X.restore();
+      txt('139 SCORED', bx + w / 2 - 82, by + 6, {size: 13, ls: 3, c: '#dfe6ff', align: 'center', a: ba * kr}); }
+  }
+  // ---- trava na nº 1
+  const top = GAL[0], [sx, sy] = toScreen(c, top.x, top.y + Math.sin(t * .9) * 4), rs = top.r * c.s;
+  const kl = seg(t, E.lock, E.lock + .22), la = kl * (1 - seg(t, 3.0, 3.2));
+  if (la > 0) {
+    const g = lerp(3.2, 1.55, eoutq(kl)) * rs;
+    X.save(); X.globalAlpha = la; X.strokeStyle = GOLD; X.lineWidth = 2.4; X.shadowColor = GOLD; X.shadowBlur = 14;
+    for (const [mx, my] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { X.beginPath(); X.moveTo(sx + mx * g, sy + my * (g - 22)); X.lineTo(sx + mx * g, sy + my * g); X.lineTo(sx + mx * (g - 22), sy + my * g); X.stroke(); }
+    X.setLineDash([4, 9]); X.lineDashOffset = -t * 40; X.lineWidth = 1.4; X.beginPath(); X.arc(sx, sy, rs * 1.3, 0, 7); X.stroke(); X.restore();
+    txt('#1  ·  SCORE 88.4', sx, sy - g - 18, {f: 'BC', w: 500, size: 26, ls: 3, c: GOLD, align: 'center', a: la, mask: seg(t, E.lock + .05, E.lock + .3)});
+    txt(S.wallet, sx, sy + g + 34, {size: 15, ls: 3, c: '#dfe6ff', align: 'center', a: la * seg(t, E.lock + .1, E.lock + .35)});
+    const labs = [['WIN RATE', S.win + '%'], ['CLOSED', String(S.closed)], ['REALIZED', '+$' + S.realized + 'K']];
+    labs.forEach(([l, v], i) => {
+      const t0 = E.chips[i], k = pop(t, t0, .3), ca = seg(t, t0, t0 + .15) * (1 - seg(t, 3.0, 3.15));
+      if (ca <= 0) return;
+      const cx = sx + rs * 2.0 + 60, cy = sy - 104 + i * 80;
+      X.save(); X.globalAlpha = ca * .6; X.strokeStyle = 'rgba(255,197,110,.7)'; X.lineWidth = 1; X.beginPath(); X.moveTo(sx + rs * 1.35, sy); X.lineTo(cx - 14, cy + 33); X.stroke(); X.restore();
+      X.save(); X.translate(cx, cy + 33); X.scale(k, k); X.translate(-cx, -(cy + 33));
+      chip(cx, cy, l, v, ca, {c: i === 2 ? ALTG : '#f4f6ff'}); X.restore();
+    });
+  }
+  // cursor e clique
+  const kc = eio(seg(t, ...E.cur1)), ca = seg(t, 2.4, 2.5) * (1 - seg(t, 3.15, 3.3));
+  const cx = lerp(1560, sx + 6, kc), cy = lerp(920, sy + 4, kc), press = fade(t, E.click1 - .04, E.click1, E.click1 + .06, E.click1 + .16);
+  cursorArrow(cx, cy, ca, press); tap(sx, sy, t, E.click1, {c: GOLD});
+}
+
+// ---------------------------------------------------------------- 2a · a carteira
+function walletScene(t) {
+  if (t < 3.45 || t > 4.8) return;
+  const kin = seg(t, 3.47, 3.8), s = lerp(1.14, 1, eoutq(kin)) * (1 + .015 * seg(t, 3.8, 4.5)), a = seg(t, 3.47, 3.62);
+  const px = 470, py = 250, pw = 1000, ph = 600;
+  X.save(); X.translate(970, 550); X.scale(s, s); X.translate(-970, -550);
+  panel(px, py, pw, ph, a, {r: 16});
+  txt('WALLET', px + 44, py + 58, {size: 14, ls: 5, c: DIM, a});
+  txt(S.wallet, px + 44, py + 104, {f: 'BC', w: 500, size: 44, ls: 2, c: '#f4f6ff', a, mask: seg(t, 3.5, 3.8)});
+  // nota
+  const kr = eoutq(seg(t, ...E.ring)), rx = px + 190, ry = py + 330;
+  ringArc(rx, ry, 112, .884 * kr, a, GOLD, 8);
+  txt((88.4 * kr).toFixed(1), rx, ry + 18, {f: 'BC', w: 300, size: 76, c: '#f4f6ff', align: 'center', a});
+  txt('NEXORA SCORE', rx, ry + 58, {size: 12, ls: 4, c: DIM, align: 'center', a});
+  txt('#1 OF 139', rx, ry + 170, {f: 'BC', w: 500, size: 24, ls: 4, c: GOLD, align: 'center', a: a * seg(t, 3.7, 3.95)});
+  // posições
+  const lx = px + 380, ly = py + 170;
+  txt('HOLDING NOW', lx, ly, {size: 13, ls: 4, c: DIM, a});
+  const rows = [['TOKEN B', 34, '$6.1K'], ['TOKEN A', 21, '$3.8K'], ['TOKEN C', 12, '$2.2K'], ['TOKEN D', 8, '$1.4K']];
+  rows.forEach(([n, al, v], i) => {
+    const t0 = 3.55 + i * .06, k = eoutq(seg(t, t0, t0 + .3)), ra = a * k, y = ly + 34 + i * 92, hot = i === 0 ? seg(t, E.rowhot, E.rowhot + .12) : 0;
+    X.save(); X.globalAlpha = ra; X.translate((1 - k) * 60, 0);
+    rrect(lx, y, 560, 74, 10); X.fillStyle = hot ? `rgba(255,197,110,${.06 + .1 * hot})` : 'rgba(255,255,255,.035)'; X.fill();
+    if (hot) { X.strokeStyle = `rgba(255,197,110,${.8 * hot})`; X.lineWidth = 1.4; X.shadowColor = GOLD; X.shadowBlur = 18 * hot; X.stroke(); X.shadowColor = 'transparent'; }
+    X.restore();
+    txt(n, lx + 24 + (1 - k) * 60, y + 46, {f: 'BC', w: 500, size: 28, ls: 2, c: hot ? GOLD : '#eef2ff', a: ra});
+    const bw = 200 * al / 34 * eoutq(seg(t, t0 + .1, t0 + .45));
+    X.save(); X.globalAlpha = ra; X.fillStyle = 'rgba(160,180,255,.12)'; X.fillRect(lx + 200, y + 33, 200, 8); X.fillStyle = i === 0 ? GOLD : '#6f86ff'; X.fillRect(lx + 200, y + 33, bw, 8); X.restore();
+    txt(al + '%', lx + 420, y + 44, {f: 'BC', w: 500, size: 22, c: '#dfe6ff', a: ra});
+    txt(v, lx + 536, y + 44, {f: 'BC', w: 400, size: 22, c: DIM, align: 'right', a: ra});
+  });
+  X.restore();
+  // cursor até o TOKEN B
+  const kc = eio(seg(t, 3.75, 4.15)), ca = seg(t, 3.7, 3.8) * (1 - seg(t, 4.45, 4.55)), tx = 970 + (lx + 280 - 970) * s, ty = 550 + (ly + 34 + 37 - 550) * s;
+  cursorArrow(lerp(1460, tx, kc), lerp(940, ty, kc), ca, fade(t, E.click2 - .04, E.click2, E.click2 + .06, E.click2 + .16));
+  tap(tx, ty, t, E.click2, {c: GOLD});
+}
+
+// ---------------------------------------------------------------- 2b · CHECK THE TOKEN
+let PRICE = [];
+function tokenScene(t) {
+  if (t < 4.5 || t > 8.06) return;
+  const crash = ein(seg(t, ...E.zoom3)), push = 1 + .035 * sine(seg(t, 4.75, 7.75));
+  const bx = 375, by = 836;                                       // centro do botão BUY ON ALTCOINIST
+  const s = push * lerp(1, 7, crash), fx = lerp(980, bx, eio(seg(t, 7.6, 7.98))), fy = lerp(560, by, eio(seg(t, 7.6, 7.98)));
+  X.save(); X.translate(960, 560); X.scale(s, s); X.translate(-fx, -fy);
+  stepHead(t, 4.62, 7.6, '02', 'CHECK THE TOKEN', 'SAME FILTER  ·  EVERY TOKEN');
+  // painel do token
+  const a = seg(t, 4.55, 4.7), px = 760, py = 150, pw = 1060, ph = 800;
+  panel(px, py, pw, ph, a, {r: 16});
+  // ticker letra a letra
+  const tick = '$' + S.token; let x = px + 46;
+  X.font = '500 84px BC'; X.letterSpacing = '4px';
+  for (let i = 0; i < tick.length; i++) {
+    const ch = tick[i], k = eoutq(seg(t, 4.62 + i * .025, 4.85 + i * .025)), w = X.measureText(ch).width;
+    txt(ch, x, py + 112 + (1 - k) * 50, {f: 'BC', w: 500, size: 84, ls: 0, c: i === 0 ? GOLD : '#f4f6ff', a: a * k, glow: 'rgba(120,150,255,.3)', gb: 16});
+    x += w + 4;
+  }
+  const kb = seg(t, 4.85, 5.05);
+  X.save(); X.globalAlpha = a * kb; rrect(x + 26, py + 64, 210, 36, 18); X.fillStyle = 'rgba(79,109,255,.2)'; X.fill(); X.restore();
+  txt('ROBINHOOD CHAIN', x + 131, py + 88, {size: 12, ls: 3, c: '#dfe6ff', align: 'center', a: a * kb});
+  // gráfico
+  const gx = px + 46, gy = py + 160, gw = 560, gh = 270, kg = eio(seg(t, ...E.chart));
+  X.save(); X.globalAlpha = a; X.strokeStyle = HAIR; X.lineWidth = 1;
+  for (let i = 0; i <= 4; i++) { X.beginPath(); X.moveTo(gx, gy + gh * i / 4); X.lineTo(gx + gw, gy + gh * i / 4); X.stroke(); }
+  const n = PRICE.length, m = Math.max(2, Math.floor(n * kg));
+  const P = i => [gx + gw * i / (n - 1), gy + gh - PRICE[i] * gh];
+  X.beginPath(); for (let i = 0; i < m; i++) { const [px2, py2] = P(i); i ? X.lineTo(px2, py2) : X.moveTo(px2, py2); }
+  const [ex, ey] = P(m - 1);
+  const fill = X.createLinearGradient(0, gy, 0, gy + gh); fill.addColorStop(0, 'rgba(56,255,147,.28)'); fill.addColorStop(1, 'rgba(56,255,147,0)');
+  X.save(); X.lineTo(ex, gy + gh); X.lineTo(gx, gy + gh); X.closePath(); X.fillStyle = fill; X.fill(); X.restore();
+  X.beginPath(); for (let i = 0; i < m; i++) { const [px2, py2] = P(i); i ? X.lineTo(px2, py2) : X.moveTo(px2, py2); }
+  X.strokeStyle = ALTG; X.lineWidth = 3; X.shadowColor = ALTG; X.shadowBlur = 14; X.stroke(); X.restore();
+  if (kg > 0 && kg < 1.01) { dot(ex, ey, 6, '#eafff3', a); dot(ex, ey, 16, 'rgba(56,255,147,.25)', a * (.6 + .4 * Math.sin(t * 20))); }
+  txt('24H', gx, gy - 14, {size: 12, ls: 3, c: DIM, a});
+  // números
+  const stats = [['FDV', k$(S.fdv * seg(t, 4.8, 5.3))], ['LIQUIDITY', k$(S.liq * seg(t, 4.85, 5.35))], ['VOLUME 24H', k$(S.vol * seg(t, 4.9, 5.4))], ['SMART WALLETS', String(Math.round(S.smart * seg(t, 4.95, 5.4)))]];
+  stats.forEach(([l, v], i) => {
+    const cx = px + 650 + (i % 2) * 190, cy = py + 170 + Math.floor(i / 2) * 140, k = eoutq(seg(t, 4.78 + i * .05, 5.1 + i * .05));
+    X.save(); X.globalAlpha = a * k; rrect(cx, cy, 172, 118, 12); X.fillStyle = 'rgba(255,255,255,.035)'; X.fill(); X.strokeStyle = HAIR; X.stroke(); X.restore();
+    txt(l, cx + 18, cy + 32, {size: 12, ls: 3, c: DIM, a: a * k});
+    txt(v, cx + 18, cy + 88, {f: 'BC', w: 400, size: 44, c: i === 3 ? GOLD : '#f4f6ff', a: a * k});
+  });
+  // checagens
+  const checks = ['LIQUIDITY ≥ 5% OF VALUE', 'VOLUME + BUYS LAST HOUR', 'NO HONEYPOT', 'NO HIDDEN TAX', S.sellers + ' REAL SELLERS', 'DEV NEVER SOLD'];
+  const cx0 = px + 46, cy0 = py + 500;
+  txt('FILTER', cx0, cy0 - 18, {size: 12, ls: 4, c: DIM, a: a * seg(t, 4.9, 5.1)});
+  checks.forEach((s2, i) => {
+    const t0 = E.checks[i], k = seg(t, t0, t0 + .12), x0 = cx0 + (i % 2) * 492, y0 = cy0 + Math.floor(i / 2) * 76, ra = a * seg(t, 4.95, 5.15);
+    X.save(); X.globalAlpha = ra; rrect(x0, y0, 470, 60, 10); X.fillStyle = `rgba(56,255,147,${.03 + .07 * k})`; X.fill();
+    X.strokeStyle = `rgba(56,255,147,${.12 + .35 * k})`; X.lineWidth = 1; X.stroke();
+    const sw = seg(t, t0, t0 + .3); if (sw > 0 && sw < 1) { const g = X.createLinearGradient(x0 + 470 * sw - 120, 0, x0 + 470 * sw, 0); g.addColorStop(0, 'rgba(56,255,147,0)'); g.addColorStop(1, 'rgba(160,255,200,.3)'); X.fillStyle = g; rrect(x0, y0, 470, 60, 10); X.fill(); }
+    X.strokeStyle = k > 0 ? ALTG : 'rgba(160,180,255,.3)'; X.lineWidth = 2; X.beginPath(); X.arc(x0 + 32, y0 + 30, 13, 0, 7); X.stroke();
+    if (k > 0) { const p = eoutq(k); X.strokeStyle = ALTG; X.lineWidth = 3; X.lineCap = 'round'; X.shadowColor = ALTG; X.shadowBlur = 10; X.beginPath();
+      X.moveTo(x0 + 25, y0 + 30); X.lineTo(x0 + 25 + 5 * Math.min(1, p * 2), y0 + 30 + 5 * Math.min(1, p * 2)); if (p > .5) X.lineTo(x0 + 30 + 9 * (p - .5) * 2, y0 + 35 - 13 * (p - .5) * 2); X.stroke(); }
+    X.restore();
+    txt(s2, x0 + 60, y0 + 38, {f: 'BC', w: 500, size: 22, ls: 2.5, c: k > 0 ? '#eafff3' : 'rgba(200,210,235,.55)', a: ra});
+  });
+  // carimbo
+  const ks = seg(t, E.stamp, E.stamp + .14);
+  if (ks > 0) {
+    const sc = lerp(1.9, 1, eoutq(ks)), cxs = px + 760, cys = py + 432;
+    X.save(); X.translate(cxs, cys); X.rotate(-.09); X.scale(sc, sc); X.globalAlpha = a * ks;
+    rrect(-210, -46, 420, 92, 12); X.fillStyle = 'rgba(30,20,6,.62)'; X.fill();
+    X.shadowColor = GOLD; X.shadowBlur = 26; X.strokeStyle = GOLD; X.lineWidth = 3.5; X.stroke(); X.shadowColor = 'transparent';
+    X.restore();
+    X.save(); X.translate(cxs, cys); X.rotate(-.09); X.scale(sc, sc);
+    txt('PASSED THE FILTER', 0, 14, {f: 'BC', w: 500, size: 40, ls: 6, c: GOLD, align: 'center', a: a * ks, glow: 'rgba(255,197,110,.6)', gb: 16});
+    X.restore();
+  }
+  // botão do Altcoinist e CA copiado
+  const kbt = pop(t, E.btn, .38), ba = seg(t, E.btn, E.btn + .12), press = fade(t, E.click3 - .04, E.click3, E.click3 + .06, E.click3 + .2);
+  if (ba > 0) {
+    const w = 530, h = 92, x0 = bx - w / 2, y0 = by - h / 2, sc = kbt * (1 - .05 * press);
+    X.save(); X.translate(bx, by); X.scale(sc, sc); X.translate(-bx, -by); X.globalAlpha = ba;
+    const pr = (t * 1.6) % 1; X.strokeStyle = `rgba(56,255,147,${.5 * (1 - pr)})`; X.lineWidth = 2; rrect(x0 - 12 * pr, y0 - 12 * pr, w + 24 * pr, h + 24 * pr, 46 + 12 * pr); X.stroke();
+    X.shadowColor = 'rgba(56,255,147,.55)'; X.shadowBlur = 40; rrect(x0, y0, w, h, 46);
+    const g = X.createLinearGradient(x0, y0, x0, y0 + h); g.addColorStop(0, '#12301f'); g.addColorStop(1, '#0a1d13'); X.fillStyle = g; X.fill(); X.shadowColor = 'transparent';
+    X.strokeStyle = 'rgba(56,255,147,.85)'; X.lineWidth = 1.6; X.stroke();
+    X.save(); X.beginPath(); X.arc(x0 + 54, by, 30, 0, 7); X.fillStyle = '#0b0d10'; X.fill(); X.clip(); X.drawImage(ALT, x0 + 30, by - 24, 48, 48); X.restore();
+    X.restore();
+    X.save(); X.translate(bx, by); X.scale(sc, sc); X.translate(-bx, -by);
+    txt('BUY ON ALTCOINIST', x0 + 104, by + 11, {f: 'BC', w: 500, size: 34, ls: 4, c: '#eafff3', a: ba});
+    txt('↗', x0 + w - 36, by + 10, {size: 26, c: ALTG, align: 'right', a: ba});
+    X.restore();
+  }
+  const kt = seg(t, E.copied, E.copied + .18), ta = kt * (1 - seg(t, 7.74, 7.84));
+  if (ta > 0) {
+    const tx = 96, ty = 676 + (1 - eoutq(kt)) * 26, tw = 470, th = 66;
+    X.save(); X.globalAlpha = ta; X.shadowColor = 'rgba(56,255,147,.6)'; X.shadowBlur = 34; rrect(tx, ty, tw, th, 33); X.fillStyle = 'rgba(14,44,28,.92)'; X.fill(); X.shadowColor = 'transparent';
+    X.strokeStyle = 'rgba(56,255,147,.95)'; X.lineWidth = 2; X.stroke(); X.restore();
+    txt('✓', tx + 30, ty + 44, {size: 26, w: 700, c: ALTG, a: ta});
+    txt('CA COPIED', tx + 66, ty + 42, {f: 'BC', w: 600, size: 26, ls: 3, c: '#eafff3', a: ta});
+    txt(S.ca, tx + tw - 28, ty + 41, {f: 'Inter', size: 17, ls: 1, c: '#9fe8c0', a: ta, align: 'right'});
+  }
+  X.restore();
+  const kc = eio(seg(t, 6.86, 7.16)), ca = seg(t, 6.8, 6.9) * (1 - seg(t, 7.85, 7.95)), ttx = 960 + (bx + 120 - fx) * s, tty = 560 + (by + 8 - fy) * s;
+  cursorArrow(lerp(1500, ttx, kc), lerp(980, tty, kc), ca, press);
+  tap(ttx, tty, t, E.click3, {c: ALTG});
+}
+
+// ---------------------------------------------------------------- 3 · o Altcoinist no celular (maquete estilizada)
+const PH = {w: 440, h: 880};
+function bubbleMsg(x, y, w, h, out, a) { X.save(); X.globalAlpha = a; rrect(x, y, w, h, 18); X.fillStyle = out ? '#2f56d6' : '#1a2338'; X.fill(); X.restore(); }
+function phoneUI(t) {
+  const x0 = -PH.w / 2, y0 = -PH.h / 2;
+  X.shadowColor = 'rgba(56,255,147,.28)'; X.shadowBlur = 90; rrect(x0, y0, PH.w, PH.h, 60); X.fillStyle = '#05070d'; X.fill(); X.shadowColor = 'transparent';
+  const rim = X.createLinearGradient(x0, y0, x0 + PH.w, y0 + PH.h); rim.addColorStop(0, 'rgba(220,230,255,.55)'); rim.addColorStop(.5, 'rgba(120,140,190,.2)'); rim.addColorStop(1, 'rgba(220,230,255,.4)');
+  X.strokeStyle = rim; X.lineWidth = 2.2; X.stroke();
+  const sx = x0 + 12, sy = y0 + 12, sw = PH.w - 24, sh = PH.h - 24;
+  X.save(); rrect(sx, sy, sw, sh, 50); X.clip();
+  let g = X.createLinearGradient(0, sy, 0, sy + sh); g.addColorStop(0, '#0e1528'); g.addColorStop(1, '#0a0f1e'); X.fillStyle = g; X.fillRect(sx, sy, sw, sh);
+  const scroll = 70 * eio(seg(t, E.bought - .05, E.bought + .4));
+  X.save(); X.beginPath(); X.rect(sx, sy + 118, sw, sh - 118 - 66); X.clip(); X.translate(0, -scroll);
+  const L = sx + 18, Rr = sx + sw - 18;
+  const k1 = eoutq(seg(t, E.paste, E.paste + .3));
+  if (k1 > 0) { bubbleMsg(Rr - 214, sy + 150 + (1 - k1) * 16, 214, 52, 1, k1); txt(S.ca, Rr - 196, sy + 183 + (1 - k1) * 16, {f: 'Inter', w: 500, size: 18, c: '#fff', a: k1}); }
+  if (t >= E.typing[0] && t < E.card) { const kt = seg(t, E.typing[0], E.typing[0] + .12); bubbleMsg(L, sy + 222, 86, 46, 0, kt);
+    for (let i = 0; i < 3; i++) dot(L + 24 + i * 19, sy + 245, 4.5, '#9fb0d8', kt * (.35 + .65 * Math.max(0, Math.sin(t * 14 - i * .9)))); }
+  const kc = eoutq(seg(t, E.card, E.card + .3));
+  if (kc > 0) {
+    const cy = sy + 222 + (1 - kc) * 14; bubbleMsg(L, cy, sw - 70, 214, 0, kc);
+    txt(S.token + '  ·  Robinhood', L + 20, cy + 38, {f: 'Inter', w: 700, size: 21, c: '#fff', a: kc});
+    [['Price', '$0.0000480'], ['FDV', k$(S.fdv)], ['Liquidity', k$(S.liq)], ['Holders', String(S.holders)]].forEach(([l, v], i) => {
+      txt(l, L + 20, cy + 78 + i * 34, {f: 'Inter', w: 400, size: 17, c: '#9fb0d8', a: kc});
+      txt(v, L + sw - 92, cy + 78 + i * 34, {f: 'Inter', w: 600, size: 17, c: '#f2f5ff', align: 'right', a: kc});
+    });
+  }
+  const kk = eoutq(seg(t, E.kb, E.kb + .3)), chosen = seg(t, E.tap, E.tap + .1);
+  if (kk > 0) {
+    const ky = sy + 446, bw = (sw - 36 - 16) / 3;
+    const B = [['0.01 ETH', 0, 0, 1], ['0.05 ETH', 1, 0, 1], ['0.1 ETH', 2, 0, 1], ['Buy X', 0, 1, 1.5], ['Sell', 1.5, 1, 1.5], ['↻  Refresh', 0, 2, 3]];
+    B.forEach(([s2, c, r, span], i) => {
+      const bx = L + c * (bw + 8), by = ky + r * 56 + (1 - kk) * 10, w = span * bw + (span - 1) * 8 + (span === 1.5 ? 4 : 0) - (c === 1.5 ? -4 : 0);
+      const hot = i === 1, ka = kk * seg(t, E.kb + i * .03, E.kb + .2 + i * .03);
+      X.save(); X.globalAlpha = ka; rrect(bx, by, w, 46, 10); X.fillStyle = hot ? `rgba(56,255,147,${.1 + .35 * chosen})` : 'rgba(255,255,255,.08)'; X.fill();
+      if (hot && chosen > 0) { X.strokeStyle = `rgba(56,255,147,${.8 * chosen})`; X.lineWidth = 1.4; X.stroke(); }
+      X.restore();
+      txt((r === 0 ? 'Buy ' : '') + s2, bx + w / 2, by + 30, {f: 'Inter', w: 600, size: r === 0 ? 15 : 17, c: '#eef2ff', align: 'center', a: ka});
+    });
+  }
+  if (t >= E.buying) {
+    const kb = eoutq(seg(t, E.buying, E.buying + .25)), by = sy + 622, conf = seg(t, E.bought, E.bought + .2), h = lerp(60, 182, eio(conf));
+    bubbleMsg(L, by, sw - 70, h, 0, kb);
+    if (conf < 1) { X.save(); X.globalAlpha = kb * (1 - conf); X.strokeStyle = ALTG; X.lineWidth = 3; X.lineCap = 'round'; X.beginPath(); X.arc(L + 32, by + 30, 10, t * 10, t * 10 + 4.2); X.stroke(); X.restore();
+      txt('Buying ' + S.token + '…', L + 56, by + 37, {f: 'Inter', w: 500, size: 18, c: '#dfe6ff', a: kb * (1 - conf)}); }
+    if (conf > 0) {
+      dot(L + 32, by + 34, 13, '#24c072', conf);
+      X.save(); X.globalAlpha = conf; X.strokeStyle = '#fff'; X.lineWidth = 2.6; X.beginPath(); X.moveTo(L + 26, by + 34); X.lineTo(L + 31, by + 39); X.lineTo(L + 39, by + 29); X.stroke(); X.restore();
+      txt('Buy confirmed', L + 56, by + 41, {f: 'Inter', w: 700, size: 19, c: '#fff', a: conf});
+      [['Received', S.got.toLocaleString('en-US') + ' ' + S.token], ['Spent', S.buy + ' ETH']].forEach(([l, v], i) => {
+        const ki = seg(t, E.bought + .12 + i * .08, E.bought + .35 + i * .08);
+        txt(l, L + 20, by + 84 + i * 32, {f: 'Inter', w: 400, size: 17, c: '#9fb0d8', a: ki});
+        txt(v, L + sw - 92, by + 84 + i * 32, {f: 'Inter', w: 600, size: 17, c: i === 0 ? '#fff' : '#dfe6ff', align: 'right', a: ki});
+      });
+      txt('View transaction  ↗', L + 20, by + 160, {f: 'Inter', w: 500, size: 16, c: '#6ab2f2', a: seg(t, E.bought + .4, E.bought + .7)});
+    }
+  }
+  X.restore();
+  g = X.createLinearGradient(0, sy + 118, 0, sy + 150); g.addColorStop(0, 'rgba(14,21,40,1)'); g.addColorStop(1, 'rgba(14,21,40,0)'); X.fillStyle = g; X.fillRect(sx, sy + 118, sw, 32);
+  X.fillStyle = 'rgba(12,18,34,.98)'; X.fillRect(sx, sy + sh - 66, sw, 66); X.fillStyle = 'rgba(255,255,255,.07)'; X.fillRect(sx, sy + sh - 66, sw, 1);
+  rrect(sx + 18, sy + sh - 54, 92, 36, 18); X.fillStyle = '#2f56d6'; X.fill(); txt('Menu', sx + 64, sy + sh - 30, {f: 'Inter', w: 600, size: 15, c: '#fff', align: 'center'});
+  rrect(sx + 120, sy + sh - 54, sw - 186, 36, 18); X.fillStyle = 'rgba(255,255,255,.06)'; X.fill(); txt('Message', sx + 138, sy + sh - 30, {f: 'Inter', w: 400, size: 15, c: '#6f7fa6'});
+  X.fillStyle = 'rgba(14,21,40,.96)'; X.fillRect(sx, sy, sw, 118);
+  txt('9:41', sx + 44, sy + 34, {f: 'Inter', w: 600, size: 16, c: '#fff'});
+  X.fillStyle = '#fff'; for (let i = 0; i < 4; i++) X.fillRect(sx + sw - 92 + i * 7, sy + 30 - i * 3, 4.5, 6 + i * 3); rrect(sx + sw - 56, sy + 20, 30, 15, 4); X.strokeStyle = '#fff'; X.lineWidth = 1.3; X.stroke(); X.fillRect(sx + sw - 53, sy + 23, 20, 9);
+  rrect(-60, sy + 12, 120, 30, 15); X.fillStyle = '#000'; X.fill();
+  txt('‹', sx + 22, sy + 92, {f: 'Inter', w: 400, size: 36, c: '#8fb3f2'});
+  X.save(); X.beginPath(); X.arc(sx + 80, sy + 82, 24, 0, 7); X.fillStyle = '#0b0d10'; X.fill(); X.clip(); X.drawImage(ALT, sx + 62, sy + 64, 36, 36); X.restore();
+  txt('Altcoinist', sx + 116, sy + 78, {f: 'Inter', w: 700, size: 20, c: '#fff'});
+  txt('bot', sx + 116, sy + 101, {f: 'Inter', w: 400, size: 15, c: '#8fa0c8'});
+  X.fillStyle = 'rgba(255,255,255,.07)'; X.fillRect(sx, sy + 117, sw, 1);
+  // dedo e toque no "Buy 0.05 ETH"
+  if (t >= E.finger[0] && t < E.buying + .45) {
+    const kf = eoutq(seg(t, ...E.finger)), bw = (sw - 52) / 3, fx = L + bw * 1.5 + 8, fy = sy + 446 + 23 - scroll;
+    X.save(); X.globalAlpha = .55 * kf * (1 - seg(t, E.buying + .1, E.buying + .45)); X.fillStyle = 'rgba(255,255,255,.9)'; X.beginPath(); X.arc(fx, fy + (1 - kf) * 50, 22 - 4 * seg(t, E.tap - .05, E.tap), 0, 7); X.fill(); X.restore();
+    tap(fx, fy, t, E.tap, {c: ALTG});
+  }
+  // reflexo no vidro
+  g = X.createLinearGradient(sx, sy, sx + sw, sy + sh); g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(.42, 'rgba(255,255,255,0)'); g.addColorStop(.5, 'rgba(255,255,255,.05)'); g.addColorStop(.58, 'rgba(255,255,255,0)');
+  X.fillStyle = g; X.fillRect(sx, sy, sw, sh);
+  X.restore();
+}
+function phoneScene(t) {
+  if (t < 7.98 || t > 12.05) return;
+  const push = 1 + .05 * sine(seg(t, 8.5, 11.75));
+  X.save(); X.translate(960, 540); X.scale(push, push); X.translate(-960, -540);
+  // passos à esquerda
+  stepHead(t, 8.12, 11.55, '03', 'BUY ON ALTCOINIST', 'TELEGRAM BOT  ·  ONE TAP', ALTG);
+  const steps = [['PASTE THE CA', E.paste], ['PICK THE SIZE', E.kb], ['ONE TAP', E.tap]];
+  steps.forEach(([s2, t0], i) => {
+    const y = 560 + i * 74, ka = seg(t, 8.4 + i * .08, 8.7 + i * .08) * (1 - seg(t, 11.55, 11.8)), done = seg(t, t0 + .25, t0 + .4);
+    X.save(); X.globalAlpha = ka; X.strokeStyle = done > 0 ? ALTG : 'rgba(160,180,255,.35)'; X.lineWidth = 2; X.beginPath(); X.arc(130, y - 9, 15, 0, 7); X.stroke();
+    if (done > 0) { X.fillStyle = `rgba(56,255,147,${.25 * done})`; X.fill(); }
+    X.restore();
+    txt(String(i + 1), 130, y - 2, {f: 'BC', w: 500, size: 18, c: done > 0 ? ALTG : '#dfe6ff', align: 'center', a: ka});
+    txt(s2, 168, y, {f: 'BC', w: 500, size: 30, ls: 4, c: done > 0 ? '#eafff3' : 'rgba(205,215,240,.6)', a: ka, mask: seg(t, 8.4 + i * .08, 8.75 + i * .08)});
+  });
+  const kd = seg(t, E.bought, E.bought + .18), da = kd * (1 - seg(t, 11.55, 11.8));
+  if (da > 0) { const sc = lerp(1.5, 1, eoutq(kd)); X.save(); X.translate(130, 840); X.scale(sc, sc); X.translate(-130, -840);
+    txt('BOUGHT  ✓', 112, 860, {f: 'BC', w: 500, size: 64, ls: 6, c: ALTG, a: da, glow: 'rgba(56,255,147,.7)', gb: 26}); X.restore(); }
+  // celular entrando em "3D"
+  const ke = clamp((t - E.phone[0]) / (E.phone[1] - E.phone[0])), kb = eback(ke), kf = eoutq(ke);
+  const rot = (1 - kf) * .55, punch = 1 + .03 * fade(t, E.bought, E.bought + .08, E.bought + .08, E.bought + .4);
+  const cx = 1290, cy = 545 + (1 - kb) * 720;
+  // brilho e partículas atrás do celular
+  X.save(); X.globalCompositeOperation = 'lighter';
+  let g = X.createRadialGradient(cx, cy, 0, cx, cy, 620); g.addColorStop(0, `rgba(56,255,147,${.16 + .2 * fade(t, E.bought, E.bought + .1, E.bought + .2, E.bought + 1.2)})`); g.addColorStop(1, 'rgba(56,255,147,0)');
+  X.fillStyle = g; X.fillRect(cx - 620, cy - 620, 1240, 1240);
+  const kp = seg(t, E.bought, E.bought + 1.1);
+  if (kp > 0 && kp < 1) {
+    const r = rnd(777);
+    for (let i = 0; i < 70; i++) { const q = r() * Math.PI * 2, v = 260 + r() * 520, d = v * eout(kp), x = cx + Math.cos(q) * d, y = cy + 120 + Math.sin(q) * d * .8;
+      dot(x, y, 1.5 + r() * 3.5, r() < .3 ? 'rgba(255,197,110,1)' : 'rgba(120,255,180,1)', (1 - kp) * (.5 + .5 * r())); }
+    X.strokeStyle = `rgba(56,255,147,${.6 * (1 - kp)})`; X.lineWidth = 3; X.beginPath(); X.ellipse(cx, cy + 120, 700 * eout(kp), 520 * eout(kp), 0, 0, 7); X.stroke();
+  }
+  X.restore();
+  X.save(); X.translate(cx, cy); X.rotate(-rot * .35); X.transform(Math.cos(rot), Math.sin(rot) * .18, 0, 1, 0, 0); X.scale(punch * 1.02, punch * 1.02);
+  X.globalAlpha = seg(t, E.phone[0], E.phone[0] + .12);
+  phoneUI(t);
+  X.restore();
+  X.restore();
+}
+
+// ---------------------------------------------------------------- 4 · assinatura
+function endScene(t) {
+  if (t < 11.75) return;
+  const kl = eoutq(seg(t, 11.92, 12.35)), cx = 1010, y = 470;
+  txt('NEXORA', cx - 44, y, {f: 'BC', w: 300, size: 104, ls: 32, c: '#f4f6ff', align: 'right', a: kl, glow: 'rgba(120,150,255,.5)', gb: 30, mask: kl});
+  txt('×', cx, y - 14, {f: 'BC', w: 300, size: 58, c: 'rgba(220,228,250,.7)', align: 'center', a: kl});
+  X.save(); X.globalAlpha = kl; X.drawImage(ALT, cx + 44, y - 74, 80, 80); X.restore();
+  txt('Altcoinist', cx + 140, y - 10, {f: 'Inter', w: 700, size: 52, c: '#f4f6ff', a: kl, mask: kl});
+  // brilho passando pelas marcas
+  const kw = seg(t, 12.15, 12.75);
+  if (kw > 0 && kw < 1) { X.save(); X.globalCompositeOperation = 'lighter'; const x = lerp(420, 1600, eio(kw));
+    const g = X.createLinearGradient(x - 140, 0, x + 140, 0); g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(.5, 'rgba(200,215,255,.22)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+    X.fillStyle = g; X.fillRect(x - 140, y - 110, 280, 140); X.restore(); }
+  const words = ['FIND.', 'CHECK.', 'BUY.'], o = {f: 'BC', w: 500, size: 78, ls: 10}, gap = 46;
+  const ws = words.map(w => measure(w, o)), tot = ws.reduce((a, b) => a + b, 0) + gap * 2; let x = 960 - tot / 2;
+  words.forEach((w, i) => {
+    const t0 = E.words[i], k = seg(t, t0, t0 + .12), sc = lerp(1.45, 1, eoutq(seg(t, t0, t0 + .22)));
+    X.save(); X.translate(x + ws[i] / 2, 640); X.scale(sc, sc); X.translate(-(x + ws[i] / 2), -640);
+    txt(w, x, 666, {...o, c: i === 2 ? ALTG : '#f4f6ff', a: k, glow: i === 2 ? 'rgba(56,255,147,.6)' : 'rgba(120,150,255,.4)', gb: 22});
+    X.restore(); x += ws[i] + gap;
+  });
+  const lw = 120 * eout(seg(t, 13.1, 13.6)); X.save(); X.fillStyle = GOLD; X.globalAlpha = seg(t, 13.1, 13.3); X.fillRect(960 - lw / 2, 712, lw, 1.5); X.restore();
+  txt('X  @nexora_Pons', 960, 772, {size: 17, ls: 6, c: 'rgba(220,228,250,.75)', align: 'center', a: seg(t, E.foot, E.foot + .4)});
+  txt('ILLUSTRATIVE SIMULATION  ·  SIMULATED DATA  ·  NOT FINANCIAL ADVICE', 960, 1030, {size: 13, ls: 4, c: 'rgba(160,175,215,.6)', align: 'center', a: seg(t, E.foot + .1, E.foot + .5)});
+}
+
+// ---------------------------------------------------------------- pós
+const impulse = (t, t0, tau) => t < t0 ? 0 : Math.exp(-(t - t0) / tau);
+const bump = (t, a, b, p = .5) => { const k = seg(t, a, b); if (k <= 0 || k >= 1) return 0; return k < p ? k / p : (1 - k) / (1 - p); };
+function fxAt(t) {
+  let sx = 0, sy = 0, ca = 0, fl = 0;
+  for (const [t0, st] of TL.hits) { const i = impulse(t, t0, .11); sx += 16 * st * i * Math.sin((t - t0) * 2 * Math.PI * 21); sy += 12 * st * i * Math.cos((t - t0) * 2 * Math.PI * 17); ca += 9 * st * impulse(t, t0, .09); }
+  for (const [t0, st] of [[1.0, .35], [3.5, .85], [8.0, .9], [12.0, .45]]) fl += st * (t < t0 ? bump(t, t0 - .06, t0 + .001, 1) * .5 : impulse(t, t0, .09));
+  const zb = Math.max(bump(t, ...E.zoom1, .7) * .7, bump(t, ...E.zoom2, .8), bump(t, ...E.zoom3, .8));
+  const db = Math.max(bump(t, ...E.whip1), bump(t, ...E.whip2)) * 150;
+  ca += 10 * zb + db / 14;
+  const gl = Math.max(t < .38 ? 1 - t / .38 : 0, bump(t, 6.5, 6.6, .2), bump(t, 8.0, 8.12, .2), bump(t, 12.0, 12.1, .2), bump(t, 3.5, 3.58, .2) * .6);
+  return {sx, sy, ca, fl: Math.min(1, fl), zb, db, gl};
+}
+function radialBlur(src, amt) {
+  const n = 9;
+  X.drawImage(src, 0, 0);
+  for (let i = 1; i < n; i++) { const s = 1 + amt * .32 * i / n; X.globalAlpha = 1 / (i + 1); X.drawImage(src, 960 - 960 * s, 540 - 540 * s, W * s, H * s); }
+  X.globalAlpha = 1;
+}
+function dirBlur(src, px) {
+  const n = 10;
+  for (let i = 0; i < n; i++) { X.globalAlpha = 1 / (i + 1); X.drawImage(src, (i / (n - 1) - .5) * px, 0); }
+  X.globalAlpha = 1;
+}
+function chroma(amt) {
+  P1X.globalCompositeOperation = 'copy'; P1X.drawImage(XMAIN.canvas, 0, 0); P1X.globalCompositeOperation = 'source-over';
+  X.fillStyle = '#000'; X.fillRect(0, 0, W, H);
+  X.globalCompositeOperation = 'lighter';
+  for (const [c, dx] of [['#ff0000', -amt], ['#00ff00', 0], ['#0000ff', amt]]) {
+    P2X.globalCompositeOperation = 'copy'; P2X.drawImage(P1, 0, 0);
+    P2X.globalCompositeOperation = 'multiply'; P2X.fillStyle = c; P2X.fillRect(0, 0, W, H);
+    X.drawImage(P2, dx, dx * .25);
+  }
+  X.globalCompositeOperation = 'source-over'; P2X.globalCompositeOperation = 'source-over';
+}
+function glitch(t, k) {
+  P1X.globalCompositeOperation = 'copy'; P1X.drawImage(XMAIN.canvas, 0, 0); P1X.globalCompositeOperation = 'source-over';
+  const r = rnd(FR(t) * 13 + 5), n = 4 + Math.floor(10 * k);
+  for (let i = 0; i < n; i++) {
+    const y = r() * H, h = 6 + r() * 60 * k, dx = (r() - .5) * 220 * k;
+    X.drawImage(P1, 0, y, W, h, dx, y, W, h);
+    if (r() < .35) { X.save(); X.globalCompositeOperation = 'lighter'; X.globalAlpha = .18 * k; X.fillStyle = r() < .5 ? '#2445ff' : '#38ff93'; X.fillRect(0, y, W, h * .4); X.restore(); }
+  }
+}
+function leak(t) {
+  X.save(); X.globalCompositeOperation = 'lighter';
+  for (const [t0, rgb, dir, am] of [[1.0, '120,150,255', 1, .32], [3.5, '90,125,255', -1, .24], [8.0, '56,255,147', 1, .3], [12.0, '255,214,150', -1, .14]]) {
+    const k = seg(t, t0 - .15, t0 + .55); if (k <= 0 || k >= 1) continue;
+    const a = Math.sin(Math.PI * k) * am, x = dir > 0 ? lerp(-300, 2200, k) : lerp(2200, -300, k), y = 300 + 200 * Math.sin(k * 3);
+    const g = X.createRadialGradient(x, y, 0, x, y, 900); g.addColorStop(0, `rgba(${rgb},${a})`); g.addColorStop(1, `rgba(${rgb},0)`);
+    X.fillStyle = g; X.fillRect(0, 0, W, H);
+  }
+  X.restore();
+}
+
+// ---------------------------------------------------------------- quadro
+function R(t) {
+  X = XMAIN; X.setTransform(1, 0, 0, 1, 0, 0); X.globalAlpha = 1; X.filter = 'none'; X.globalCompositeOperation = 'source-over';
+  on(SCX, () => {
+    X.setTransform(1, 0, 0, 1, 0, 0); X.globalAlpha = 1; X.globalCompositeOperation = 'source-over';
+    bg(t);
+    logoScene(t);
+    findScene(t);
+    const kw1 = eio(seg(t, ...E.whip1)), kw2 = eio(seg(t, ...E.whip2));
+    X.save(); X.translate(-W * kw1, 0); walletScene(t); X.restore();
+    X.save(); X.translate(W * (1 - kw1), 0); tokenScene(t); X.restore();
+    X.save(); X.translate(-W * kw2, 0); phoneScene(t); X.restore();
+    X.save(); X.translate(W * (1 - kw2), 0); endScene(t); X.restore();
+    simTag(t);
+  });
+  const f = fxAt(t);
+  X.fillStyle = '#000'; X.fillRect(0, 0, W, H);
+  X.save(); X.translate(f.sx, f.sy);
+  if (f.zb > .01) radialBlur(SC, f.zb); else if (f.db > 1) dirBlur(SC, f.db); else X.drawImage(SC, 0, 0);
+  X.restore();
+  if (f.gl > .02) glitch(t, f.gl);
+  if (f.ca > .6) chroma(Math.min(22, f.ca));
+  leak(t);
+  if (f.fl > .01) { X.save(); X.globalCompositeOperation = 'lighter'; X.fillStyle = `rgba(235,240,255,${f.fl})`; X.fillRect(0, 0, W, H); X.restore(); }
+  vignette(.5);
+  X.save(); X.globalCompositeOperation = 'overlay'; X.globalAlpha = .07; X.drawImage(GRAIN[FR(t) % GRAIN.length], 0, 0, W, H); X.restore();
+  const dark = Math.max(1 - seg(t, 0, .06), seg(t, ...E.out)); if (dark > 0) { X.fillStyle = `rgba(0,0,0,${dark})`; X.fillRect(0, 0, W, H); }
+}
+
+async function prep(t) {}
+async function init() {
+  await loadCommon();
+  for (const f of ['600 22px Inter', '700 22px Inter', '400 22px Inter', '500 22px Inter']) await document.fonts.load(f);
+  S = TL.sim;
+  ALT = await createImageBitmap(await (await fetch('altcoinist.png')).blob());
+  SPR.cob = sprite('rgba(52,84,255,.92)', 'rgba(190,206,255,1)', 'rgba(16,26,110,.55)'); SPR.g_cob = glowSprite('79,109,255');
+  SPR.sil = sprite('rgba(96,104,128,.95)', 'rgba(236,240,252,1)', 'rgba(22,26,44,.6)'); SPR.g_sil = glowSprite('150,160,200');
+  GAL = galLayout();
+  CH = []; GAL.forEach((b, i) => { const d = GAL.map((c, j) => [Math.hypot(c.x - b.x, c.y - b.y), j]).filter(v => v[1] !== i).sort((p, q) => p[0] - q[0]); for (const [, j] of d.slice(0, 2)) if (i < j) CH.push([i, j]); });
+  const r = rnd(4821); let v = .18; PRICE = [];
+  for (let i = 0; i < 80; i++) { v += (r() - .42) * .05 + (i > 50 ? .012 : 0); v = clamp(v, .06, .92); PRICE.push(v); }
+  const rb = rnd(99); BOK = Array.from({length: 26}, () => ({x: rb() * W, y: rb() * H, r: 30 + rb() * 110, a: .025 + rb() * .05, v: .2 + rb() * .8, f: .3 + rb(), p: rb() * 7, w: rb() < .25, g: rb() < .6}));
+  const rg = rnd(5); GRAIN = Array.from({length: 6}, () => { const c = mk(480, 270), g = c.getContext('2d'), im = g.createImageData(480, 270);
+    for (let i = 0; i < im.data.length; i += 4) { const n = 128 + (rg() - .5) * 255; im.data[i] = im.data[i + 1] = im.data[i + 2] = n; im.data[i + 3] = 255; } g.putImageData(im, 0, 0); return c; });
+  return TL.duration;
+}
+</script>
+</body></html>
