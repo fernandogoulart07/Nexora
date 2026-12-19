@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>NEXORA · The Filter · 39 of 482</title>
+<style>html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:#000}canvas{display:block}</style>
+</head><body><canvas id="c" width="1920" height="1080"></canvas>
+<script src="../common/lib.js"></script>
+<script>
+'use strict';
+// ============================================================================================
+// The Filter · 39 of 482 · 58 s · R(t) determinística. Dados reais da rodada do radar de 19/12/2026 (Robinhood Chain).
+// Uma bolha por token, sem nome. Funil: 482 → 75 (mercado) → 52 (contrato) → 51 (vendedores reais) → 39 (dev nunca vendeu).
+// Janelas do Grok (A, B, C, D): com os quadros em grok/frames/<nome>/, a tomada entra; sem eles, a cena substituta daqui.
+// ============================================================================================
+const LB = 58;                                   // faixas de cinema (cima e baixo)
+const RED = '255,84,104', GOLDC = '255,197,110', COBC = '79,109,255', MINT = '#6ff0b4';
+const SHOTS = [{pose: 'present', t0: 45.3, t1: 51.3, f0: 24}];
+function shotFrame(sh, t) { const m = MM[sh.pose]; return (sh.f0 + Math.floor(Math.max(0, t - sh.t0) * m.fps)) % m.n; }
+let FX, GK, PLATE = {}, LAT, LATT, NOISE = [], TOK = [], ORB1 = [], ORB7 = [];
+const GW = {A_chuva: [0, 6.0], B_inspecao: [22.5, 28.5], C_venda: [34.5, 0], D_mandy: [45.5, 51.0]};
+
+// ---------------------------------------------------------------- carregamento
+async function img(p) { const b = await (await fetch(p)).blob(); return createImageBitmap(b); }
+function gkPath(g, t) {
+  const m = GK[g], w0 = GW[g][0];
+  const i = Math.min(m.n - 1, Math.max(0, (m.start || 0) + Math.floor((t - w0) * 30 * (m.speed || 1))));
+  return `grok/frames/${g}/${String(i + 1).padStart(4, '0')}.jpg`;
+}
+function gkOn(g, t) { return GK[g] && t >= GW[g][0] && t < GW[g][1]; }
+async function prep(t) {
+  for (const sh of SHOTS) if (t >= sh.t0 && t <= sh.t1) await loadImg(framePath(sh.pose, shotFrame(sh, t)));
+  for (const g in GK) if (gkOn(g, t)) await loadImg(gkPath(g, t));
+}
+function cover(im, a = 1) {   // tomada do Grok ocupando a tela inteira (cortando o que sobra)
+  const s = Math.max(W / im.width, H / im.height), w = im.width * s, h = im.height * s;
+  X.save(); X.globalAlpha = a; X.imageSmoothingQuality = 'high'; X.drawImage(im, (W - w) / 2, (H - h) / 2, w, h); X.restore();
+}
+// desenho de imagem com zoom em torno de um ponto (âncora fica parada)
+function zimg(im, k, ax, ay, a = 1, dx = 0, dy = 0) {
+  const s0 = Math.max(W / im.width, H / im.height), w = im.width * s0, h = im.height * s0;
+  const x0 = (W - w) / 2, y0 = (H - h) / 2;
+  X.save(); X.globalAlpha = a; X.translate(ax + dx, ay + dy); X.scale(k, k); X.translate(-ax, -ay);
+  X.drawImage(im, x0, y0, w, h); X.restore();
+}
+
+// ---------------------------------------------------------------- utilidades de tela
+function bars() { X.save(); X.fillStyle = '#000'; X.fillRect(0, 0, W, LB); X.fillRect(0, H - LB, W, LB); X.restore(); }
+function grainFx(t) {
+  const n = NOISE[Math.floor(t * 30) % NOISE.length];
+  X.save(); X.globalAlpha = .07; X.globalCompositeOperation = 'overlay'; X.drawImage(n, 0, 0, W, H); X.restore();
+}
+function flash(t, t0, d = .35, rgb = '200,214,255', amax = .55) {
+  const k = seg(t, t0 - .05, t0 + d); if (k <= 0 || k >= 1) return;
+  X.save(); X.globalAlpha = amax * (k < .14 ? k / .14 : 1 - (k - .14) / .86); X.fillStyle = `rgb(${rgb})`; X.fillRect(0, 0, W, H); X.restore();
+}
+function captionsF(t) {
+  const c = TL.cues.find(c => t >= c.s - .12 && t <= c.e + .12); if (!c) return;
+  const a = Math.min(seg(t, c.s - .12, c.s + .06), 1 - seg(t, c.e - .02, c.e + .12));
+  const lines = c.text.split('\n'), size = 36, lh = 46, yb = H - LB - 34;
+  const wmax = Math.max(...lines.map(l => measure(l, {f: 'BC', w: 400, size, ls: .6})));
+  X.save(); X.globalAlpha = a * .62; rrect(W / 2 - wmax / 2 - 24, yb - (lines.length - 1) * lh - 40, wmax + 48, (lines.length - 1) * lh + 58, 12); X.fillStyle = 'rgb(3,5,16)'; X.fill(); X.restore();
+  lines.forEach((ln, i) => txt(ln, W / 2, yb - (lines.length - 1 - i) * lh, {f: 'BC', w: 400, size, ls: .6, align: 'center', c: '#f4f6ff', a}));
+}
+function tagBox(x, y, label, a, o = {}) {   // etiqueta de HUD com colchetes
+  if (a <= .002) return;
+  const sz = o.size || 17, wd = measure(label, {size: sz, ls: 4}) + 34, h = sz + 22;
+  X.save(); X.globalAlpha = a;
+  X.fillStyle = o.bg || 'rgba(4,7,20,.72)'; X.fillRect(x, y, wd, h);
+  X.strokeStyle = o.c || 'rgba(190,205,255,.75)'; X.lineWidth = 1.5;
+  const k = 9; X.beginPath();
+  X.moveTo(x, y + k); X.lineTo(x, y); X.lineTo(x + k, y); X.moveTo(x + wd - k, y); X.lineTo(x + wd, y); X.lineTo(x + wd, y + k);
+  X.moveTo(x + wd, y + h - k); X.lineTo(x + wd, y + h); X.lineTo(x + wd - k, y + h); X.moveTo(x + k, y + h); X.lineTo(x, y + h); X.lineTo(x, y + h - k); X.stroke();
+  X.restore();
+  txt(label, x + 17, y + h / 2 + sz * .36, {size: sz, ls: 4, c: o.tc || '#e6ebf7', a});
+  return wd;
+}
+function pill(x, y, label, a, o = {}) {
+  if (a <= .002) return;
+  const sz = o.size || 15, wd = measure(label, {size: sz, ls: 3.5}) + 40, h = sz + 20;
+  X.save(); X.globalAlpha = a; rrect(x - (o.center ? wd / 2 : 0), y, wd, h, h / 2);
+  X.fillStyle = o.bg || 'rgba(8,12,30,.8)'; X.fill(); X.strokeStyle = o.c || 'rgba(255,197,110,.8)'; X.lineWidth = 1.4; X.stroke(); X.restore();
+  txt(label, x - (o.center ? wd / 2 : 0) + 20, y + h / 2 + sz * .36, {size: sz, ls: 3.5, c: o.tc || COL.warm, a});
+}
+
+// ---------------------------------------------------------------- funil no canto e contador grande
+const STG = ['SCAN', 'MARKET', 'CONTRACT', 'REAL SELLERS', 'DEV NEVER SOLD'];
+function stageAt(t) {
+  if (t >= E.count6[0]) return 4; if (t >= E.count5[0]) return 3; if (t >= E.count4[0]) return 2; if (t >= E.count3[1] - .3) return 1; return 0;
+}
+function funnel(t, a) {
+  if (a <= .002) return;
+  let x = 92; const y = LB + 52, s = stageAt(t);
+  for (let i = 0; i < 5; i++) {
+    const on = i <= s, cur = i === s;
+    const lbl = STG[i], n = FX.left[i];
+    const wl = txt(lbl, x, y, {size: 14, ls: 3.2, c: on ? (cur ? COL.warm : 'rgba(220,228,250,.8)') : 'rgba(160,172,200,.32)', a});
+    const ns = on ? String(i === s ? countVal(t) : n) : '';
+    if (ns) txt(ns, x + wl + 10, y, {f: 'BC', w: 500, size: 22, ls: 1, c: cur ? COL.gold : '#e6ebf7', a});
+    x += wl + (ns ? 10 + measure(ns, {f: 'BC', w: 500, size: 22, ls: 1}) : 0) + 18;
+    if (i < 4) { txt('›', x, y, {size: 16, c: 'rgba(160,172,200,.45)', a}); x += 26; }
+  }
+}
+function countVal(t) {
+  const roll = (a, b, w0, w1) => Math.round(lerp(a, b, eio(seg(t, w0, w1))));
+  if (t < E.count2[0]) return 0;
+  if (t < E.count3[0]) return roll(0, 482, E.count2[0], E.count2[1]);
+  if (t < E.count4[0]) return 75 + TOK.reduce((n, p) => n + (p.s === 0 && t < killT(p, t) ? 1 : 0), 0);
+  if (t < E.count5[0]) return roll(75, 52, E.count4[0], E.count4[1]);
+  if (t < E.count6[0]) return 51 + TOK.reduce((n, p) => n + (p.s === 2 && t < killT(p, t) ? 1 : 0), 0);
+  return 39 + TOK.reduce((n, p) => n + (p.s === 3 && t < killT(p, t) ? 1 : 0), 0);
+}
+function counterBig(t, a, label, x = W / 2, y = LB + 190, size = 132) {
+  if (a <= .002) return;
+  const v = countVal(t);
+  txt(String(v), x, y, {f: 'BC', w: 300, size, ls: 6, align: 'center', c: '#f4f6ff', a, glow: 'rgba(120,150,255,.5)', gb: 30});
+  txt(label, x, y + 42, {size: 16, ls: 7, align: 'center', c: 'rgba(220,228,250,.72)', a});
+}
+function counterSmall(t, a, label) {
+  if (a <= .002) return;
+  const v = countVal(t), x = W - 96, y = LB + 112;
+  txt(String(v), x, y, {f: 'BC', w: 300, size: 86, ls: 3, align: 'right', c: '#f4f6ff', a, glow: 'rgba(0,0,0,.7)', gb: 18});
+  txt(label, x, y + 32, {size: 14, ls: 5, align: 'right', c: 'rgba(230,236,250,.85)', a, glow: 'rgba(0,0,0,.9)', gb: 10});
+}
+
+// ---------------------------------------------------------------- o enxame (uma bolha por token)
+function makeTok() {
+  const r = rnd(482);
+  TOK = FX.tok.map(([s, sz], i) => {
+    const th = r() * Math.PI * 2, rho = Math.sqrt(.04 + .96 * r()), hy = (r() + r() + r() - 1.5) * .34;
+    return {s, sz, th, rho, hy, ph: r() * 7, i};
+  });
+  // ordem de queda dentro das etapas 2 e 3 (escalonada)
+  let k3 = 0; for (const p of TOK) if (p.s === 3) p.k = k3++;
+}
+const LAYS = {
+  s2: {cx: 960, cy: 600, R: 720, Ry: 245},
+  s5: {cx: 560, cy: 610, R: 420, Ry: 175},
+  s6: {cx: 960, cy: 610, R: 640, Ry: 215},
+  s6g: {cx: 960, cy: 600, R: 300, Ry: 120},
+};
+function layAt(t) {
+  if (t < E.out3[1]) return LAYS.s2;
+  if (t < E.out5[0]) return lay(LAYS.s2, LAYS.s5, eio(seg(t, E.in5[0], E.in5[1])));
+  if (t < E.gold6[0]) return lay(LAYS.s5, LAYS.s6, eio(seg(t, E.c2mg - .1, E.c2mg + .9)));
+  return lay(LAYS.s6, LAYS.s6g, eio(seg(t, E.gold6[0], E.gold6[1])));
+}
+function lay(a, b, k) { const o = {}; for (const key in a) o[key] = lerp(a[key], b[key], k); return o; }
+function projT(p, t, L) {
+  const phi = .055 * t, a = p.th + phi;
+  const x = Math.cos(a) * p.rho, z = Math.sin(a) * p.rho;             // z>0 = perto
+  const sc = 1 + .32 * z;
+  return {x: L.cx + x * L.R * sc * .92, y: L.cy + z * L.Ry * .55 + p.hy * L.Ry, z, sc};
+}
+// tempo de queda de cada token (null = ainda vivo)
+function killT(p, t) {
+  if (p.s === 0) {   // a linha do filtro desce sobre o enxame e reprova quem ela toca
+    const [a, b] = E.sweep3, y0 = LAYS.s2.cy - LAYS.s2.Ry - 60, y1 = LAYS.s2.cy + LAYS.s2.Ry + 60;
+    const q = projT(p, (a + b) / 2, LAYS.s2);
+    return a + (q.y - y0) / (y1 - y0) * (b - a) * .78;
+  }
+  if (p.s === 1) return E.count4[0];
+  if (p.s === 2) return E.bots5 + .15;
+  if (p.s === 3) return E.out6 + .03 * p.k;
+  return null;
+}
+function sweepY(t) { const [a, b] = E.sweep3, y0 = LAYS.s2.cy - LAYS.s2.Ry - 60, y1 = LAYS.s2.cy + LAYS.s2.Ry + 60; return lerp(y0, y1, seg(t, a, a + (b - a) * .78)); }
+function swarm(t, a = 1) {
+  if (a <= .002) return;
+  const L = layAt(t), list = [];
+  for (const p of TOK) {
+    const tk = killT(p, t); const dt = tk === null ? -1 : t - tk;
+    if (dt > 1.6) continue;
+    const q = projT(p, t, L); list.push([q, p, dt]);
+  }
+  list.sort((u, v) => u[0].z - v[0].z);
+  const goldK = eio(seg(t, E.gold6[0], E.gold6[1] - .4));
+  const scale = L.R / 720;
+  for (const [q, p, dt] of list) {
+    let r = (4.2 + 12.5 * p.sz) * q.sc * (.75 + .25 * scale) * (1 + .05 * Math.sin(t * 1.3 + p.ph));
+    let x = q.x, y = q.y, al = a * (.55 + .45 * (q.z + 1) / 2);
+    if (dt >= 0) {        // reprovada: apaga, fica vermelha/cinza e cai
+      const k = seg(dt, 0, 1.6);
+      y += 320 * k * k * (p.s === 0 ? 1 : .6); x += (p.ph - 3.5) * 8 * k;
+      const dk = seg(dt, 0, .3);
+      if (p.s > 0 && dt < .7) {   // anel vermelho de reprovação (etapas depois do mercado)
+        X.save(); X.globalAlpha = a * (1 - seg(dt, .15, .7)); X.strokeStyle = `rgb(${RED})`; X.lineWidth = 2.2;
+        X.beginPath(); X.arc(x, y, r * (1.6 + 1.4 * eout(seg(dt, 0, .7))), 0, 7); X.stroke(); X.restore();
+      }
+      bubble('tok', x, y, r, al * (1 - dk) * (1 - seg(dt, .2, 1.4)), .5);
+      bubble('dead', x, y, r * (1 - .25 * k), al * dk * (1 - seg(dt, .3, 1.6)), .25);
+    } else if (p.s === 4 && goldK > 0) {
+      bubble('tok', x, y, r, al * (1 - goldK), .55);
+      bubble('gold', x, y, r * (1 + .35 * goldK), al * goldK, .9);
+    } else {
+      bubble('tok', x, y, r, al, .55);
+    }
+  }
+}
+
+// ---------------------------------------------------------------- cena 1 · lançamentos (substituta: mar escuro e bolhas subindo)
+function makeOrb1() {
+  const r = rnd(160);
+  ORB1 = Array.from({length: 170}, () => ({x: -.1 + 1.2 * r(), z: Math.pow(r(), 1.5), ph: r(), sp: .5 + r() * .8, gold: r() < .2, sw: r() * 7}));
+}
+const HZ = 610;
+function scene1Sub(t) {
+  const k = 1 + .085 * eio(seg(t, 0, 6.2)), ay = HZ;
+  zimg(PLATE.A, k, 960, ay, 1);
+  const tu = seg(t, 5.0, 6.0);   // no fim, as bolhas sobem mais depressa (a câmera "olha para cima")
+  X.save(); X.translate(960, ay); X.scale(k, k); X.translate(-960, -ay);
+  const list = ORB1.map(o => {
+    const range = 120 + 620 * o.z, cyc = (o.ph + t * o.sp * (.06 + .1 * o.z) + tu * tu * .5) % 1;
+    const y = HZ - 6 - cyc * range + 30 * o.z, r = 3 + 24 * o.z;
+    const fin = seg(cyc, 0, .08), fout = 1 - seg(cyc, .82, 1);
+    return {x: o.x * W + Math.sin(t * .6 + o.sw) * 6 * o.z, y, r, a: fin * fout * (.45 + .55 * o.z), gold: o.gold, z: o.z, cyc};
+  }).sort((u, v) => u.z - v.z);
+  for (const o of list) {   // reflexo esticado no mar
+    const yr = 2 * HZ - o.y; if (yr > H) continue;
+    X.save(); X.globalAlpha = o.a * .22; X.globalCompositeOperation = 'lighter';
+    const gs = SPR[o.gold ? 'g_gold' : 'g_tok']; X.drawImage(gs, o.x - o.r * 2, yr - o.r * 5, o.r * 4, o.r * 10); X.restore();
+  }
+  for (const o of list) bubble(o.gold ? 'gold' : 'tok', o.x, o.y, o.r, o.a, .6);
+  X.restore();
+  vignette(.5);
+}
+function scene1(t) {
+  if (gkOn('A_chuva', t)) { const im = IMG.get(gkPath('A_chuva', t)); if (im) cover(im); else scene1Sub(t); }
+  else scene1Sub(t);
+  X.fillStyle = `rgba(0,0,0,${1 - seg(t, 0, .9)})`; X.fillRect(0, 0, W, H);   // abre do preto
+  // data da rodada (máquina de escrever)
+  const s = 'ROBINHOOD CHAIN · ' + FX.snap, n = Math.floor(s.length * seg(t, E.date1[0], E.date1[1]));
+  txt(s.slice(0, n), 92, LB + 52, {size: 15, ls: 5, c: 'rgba(230,236,250,.85)', a: 1 - seg(t, E.out1[0], E.out1[1]), glow: 'rgba(0,0,0,.8)', gb: 10});
+}
+
+// ---------------------------------------------------------------- cenas 2 e 3 · o enxame e o filtro de mercado
+function chips3(t) {
+  const items = FX.market, x = 92; let y = 300;
+  txt('WHY THEY FAILED', x, y - 26, {size: 14, ls: 5, c: 'rgba(220,228,250,.6)', a: seg(t, E.chip3[0] - .3, E.chip3[0]) * (1 - seg(t, E.out3[0], E.out3[1]))});
+  items.forEach(([lbl, n], i) => {
+    const t0 = E.chip3[i], a = eout(seg(t, t0, t0 + .35)) * (1 - seg(t, E.out3[0], E.out3[1]));
+    if (a <= 0) return;
+    const dx = (1 - a) * -30;
+    txt(String(n), x + dx, y + 34, {f: 'BC', w: 500, size: 40, ls: 1, c: `rgb(${RED})`, a});
+    txt(lbl, x + 92 + dx, y + 28, {size: 15, ls: 3.5, c: '#e6ebf7', a});
+    y += 62;
+  });
+  txt('A TOKEN CAN FAIL FOR MORE THAN ONE REASON', x, y + 8, {size: 11, ls: 3, c: 'rgba(200,210,235,.45)', a: seg(t, E.chip3[4], E.chip3[4] + .4) * (1 - seg(t, E.out3[0], E.out3[1]))});
+}
+function scene23(t) {
+  background(t, 1, 960, 560, .5, '16,28,84');
+  const a = eout(seg(t, E.in2[0], E.in2[1])) * (1 - seg(t, E.out3[0], E.out3[1]));
+  // a linha do filtro (dourada) desce sobre o enxame
+  const [s0, s1] = E.sweep3;
+  if (t > s0 - .3 && t < s1 + .4) {
+    const y = sweepY(t), la = seg(t, s0 - .3, s0) * (1 - seg(t, s1 - .2, s1 + .4)) * a;
+    X.save(); X.globalAlpha = la * .1; const g = X.createLinearGradient(0, y - 260, 0, y); g.addColorStop(0, 'rgba(255,197,110,0)'); g.addColorStop(1, 'rgba(255,197,110,1)');
+    X.fillStyle = g; X.fillRect(0, y - 260, W, 260); X.restore();
+    X.save(); X.globalAlpha = la; X.shadowColor = 'rgba(255,197,110,.9)'; X.shadowBlur = 24;
+    const gl = X.createLinearGradient(140, 0, W - 140, 0); gl.addColorStop(0, 'rgba(255,216,172,0)'); gl.addColorStop(.15, 'rgba(255,216,172,1)'); gl.addColorStop(.85, 'rgba(255,216,172,1)'); gl.addColorStop(1, 'rgba(255,216,172,0)');
+    X.fillStyle = gl; X.fillRect(140, y - 1.2, W - 280, 2.4); X.restore();
+    txt('MARKET FILTER', W - 160, y - 12, {size: 13, ls: 5, align: 'right', c: COL.warm, a: la});
+  }
+  swarm(t, a);
+  counterBig(t, a, t < E.count3[0] ? 'CANDIDATES · ONE SCAN' : 'TOKENS LEFT');
+  funnel(t, seg(t, E.funnel2, E.funnel2 + .5) * (1 - seg(t, E.out3[0], E.out3[1])));
+  chips3(t);
+  vignette(.55);
+}
+
+// ---------------------------------------------------------------- cena 4 · contrato (substituta: bolha no pedestal e laser)
+const B = {px: 960, cy: 368, r: 170};
+function makeLattice() {
+  const S = 420; LAT = mk(S, S); const g = LAT.getContext('2d');
+  g.save(); g.beginPath(); g.arc(S / 2, S / 2, S / 2 * .86, 0, 7); g.clip();
+  g.strokeStyle = 'rgba(255,205,130,1)'; g.lineWidth = 2.2; g.shadowColor = 'rgba(255,190,100,1)'; g.shadowBlur = 8;
+  const r = rnd(7);
+  for (let i = 0; i < 34; i++) {   // trilhas de circuito: segmentos em ângulo reto com nós
+    let x = r() * S, y = r() * S; g.beginPath(); g.moveTo(x, y);
+    for (let j = 0; j < 5; j++) { if (r() < .5) x += (r() - .5) * 140; else y += (r() - .5) * 140; g.lineTo(x, y); }
+    g.stroke(); g.fillStyle = 'rgba(255,220,160,1)'; g.beginPath(); g.arc(x, y, 3, 0, 7); g.fill();
+  }
+  g.restore(); LATT = mk(S, S);
+}
+function scene4Sub(t) {
+  const k = 1 + .06 * eio(seg(t, 22.5, 28.6)), dx = -40 * eio(seg(t, 22.5, 28.6));
+  zimg(PLATE.B, k, 960, 420, 1, dx, 0);
+  const sx = x => 960 + (x - 960) * k + dx, sy = y => 420 + (y - 420) * k;
+  const cx = sx(B.px), cy = sy(B.cy), r = B.r * k;
+  const [l0, l1] = E.laser4, lx = lerp(cx - r * 1.6, cx + r * 1.6, eio(seg(t, l0, l1))), la = seg(t, l0 - .3, l0) * (1 - seg(t, l1, l1 + .4));
+  // circuito dourado revelado onde o laser passou (some devagar atrás dele)
+  const S = LAT.width, gx = LATT.getContext('2d');
+  gx.setTransform(1, 0, 0, 1, 0, 0); gx.globalCompositeOperation = 'source-over'; gx.clearRect(0, 0, S, S); gx.drawImage(LAT, 0, 0);
+  const lxl = (lx - (cx - r)) / (2 * r) * S;
+  const gm = gx.createLinearGradient(lxl - 260, 0, lxl + 4, 0); gm.addColorStop(0, 'rgba(0,0,0,0)'); gm.addColorStop(.85, 'rgba(0,0,0,.9)'); gm.addColorStop(1, 'rgba(0,0,0,0)');
+  gx.globalCompositeOperation = 'destination-in'; gx.fillStyle = gm; gx.fillRect(0, 0, S, S);
+  X.save(); X.globalCompositeOperation = 'lighter'; X.globalAlpha = la; X.drawImage(LATT, cx - r, cy - r, 2 * r, 2 * r); X.drawImage(LATT, cx - r, cy - r, 2 * r, 2 * r); X.restore();
+  // plano do laser
+  X.save(); X.globalAlpha = la; X.globalCompositeOperation = 'lighter';
+  const g = X.createLinearGradient(lx - 14, 0, lx + 14, 0); g.addColorStop(0, 'rgba(79,109,255,0)'); g.addColorStop(.5, 'rgba(140,170,255,.55)'); g.addColorStop(1, 'rgba(79,109,255,0)');
+  const vg = X.createLinearGradient(0, cy - r * 1.6, 0, cy + r * 1.6); vg.addColorStop(0, 'rgba(230,236,255,0)'); vg.addColorStop(.5, 'rgba(230,236,255,1)'); vg.addColorStop(1, 'rgba(230,236,255,0)');
+  X.fillStyle = g; X.fillRect(lx - 14, cy - r * 1.6, 28, r * 3.2); X.fillStyle = vg; X.fillRect(lx - .8, cy - r * 1.6, 1.6, r * 3.2);
+  X.globalAlpha = la * .35; X.drawImage(SPR.g_tok, lx - 160, cy - 160, 320, 320);
+  X.restore();
+  vignette(.5);
+}
+function scene4(t) {
+  if (gkOn('B_inspecao', t)) { const im = IMG.get(gkPath('B_inspecao', t)); if (im) cover(im); else scene4Sub(t); } else scene4Sub(t);
+  const labs = ['HONEYPOT', 'HIDDEN TAX', 'OWNER TRAP'], pos = [[300, 300], [1360, 250], [380, 640]];
+  labs.forEach((s, i) => { const a = eout(seg(t, E.lab4[i], E.lab4[i] + .3)) * (1 - seg(t, 28.1, 28.5)); tagBox(pos[i][0], pos[i][1] - (1 - a) * 16, 'CHECK · ' + s, a); });
+  counterSmall(t, seg(t, 22.7, 23.2) * (1 - seg(t, 28.1, 28.5)), t < E.count4[0] ? 'PASSED THE MARKET' : 'PASSED THE CONTRACT');
+  funnel(t, seg(t, 22.7, 23.2) * (1 - seg(t, 28.1, 28.5)));
+}
+
+// ---------------------------------------------------------------- cena 5 · a lista do filtro (como no painel do site)
+const RULES = [
+  ['VALUE ≥ $5K · LIQUIDITY ≥ $2K AND ≥ 5% OF VALUE', 0], ['24H VOLUME ≥ $5K · BUYS IN THE LAST HOUR', 0], ['NO PRICE COLLAPSE · NO VOLUME BOT', 0],
+  ['CONTRACT: NO HONEYPOT, TAX OR OWNER TRAP', 0], ['8+ REAL SELLERS · 15+ TRADERS IN 24H', 1], ['DEV NEVER SOLD', 2]];
+function rules5(t, a) {
+  const px = 1010, py = 300, pw = 800, ph = 470;
+  panel(px, py, pw, ph, a, {r: 12});
+  if (a <= .01) return;
+  txt('FILTER', px + 36, py + 54, {size: 15, ls: 7, c: COL.cob3, a});
+  txt('EVERY TOKEN · SAME RULES', px + pw - 36, py + 54, {size: 12, ls: 4, align: 'right', c: 'rgba(200,210,235,.55)', a});
+  RULES.forEach(([s, kind], i) => {
+    const y = py + 110 + i * 60;
+    const tOn = kind === 0 ? E.in5[1] + .12 * i : kind === 1 ? E.row5 : Infinity;
+    const on = seg(t, tOn, tOn + .25), hl = kind === 1 ? seg(t, E.row5 - .1, E.row5 + .3) * (1 - seg(t, E.bots5 + 1.2, E.bots5 + 2)) : 0;
+    if (hl > 0) { X.save(); X.globalAlpha = a * hl * .18; X.fillStyle = `rgb(${GOLDC})`; X.fillRect(px + 18, y - 34, pw - 36, 50); X.restore(); }
+    const mark = kind === 2 ? '·' : (on > 0 ? '✓' : '·');
+    txt(mark, px + 44, y, {f: 'PM', size: 24, c: kind === 2 ? 'rgba(200,210,235,.4)' : (on > 0 ? MINT : 'rgba(200,210,235,.4)'), a: a * (kind === 2 ? 1 : Math.max(.4, on))});
+    txt(s, px + 84, y - 2, {size: 16, ls: 2.6, c: kind === 2 ? 'rgba(220,228,250,.45)' : (on > 0 ? '#e6ebf7' : 'rgba(220,228,250,.5)'), a});
+    if (kind === 2) txt('NEXT', px + pw - 40, y - 2, {size: 13, ls: 4, align: 'right', c: COL.warm, a: a * (.55 + .45 * Math.sin(t * 5))});
+    if (kind === 1) { const ka = seg(t, E.bots5 + .15, E.bots5 + .5); txt('✕ ' + FX.sellers + ' OUT', px + pw - 40, y - 2, {size: 14, ls: 3, align: 'right', c: `rgb(${RED})`, a: a * ka}); }
+  });
+}
+function scene5(t) {
+  background(t, 1, 700, 560, .45, '16,28,84');
+  const a = eout(seg(t, E.in5[0], E.in5[1])) * (1 - seg(t, E.out5[0], E.out5[1]));
+  swarm(t, a);
+  rules5(t, a);
+  counterBig(t, a, 'TOKENS LEFT', 560, LB + 190, 112);
+  funnel(t, a);
+  vignette(.55);
+}
+
+// ---------------------------------------------------------------- cena 6 · o dev (substituta da tomada C: o caminho do token do dev)
+const NODES = [{x: 420, y: 560, l: 'DEV WALLET'}, {x: 800, y: 430, l: 'HOP 1'}, {x: 1170, y: 620, l: 'HOP 2'}, {x: 1530, y: 500, l: 'SWAP · POOL'}];
+function scene6Sub(t) {
+  background(t, 1, 960, 540, .42, '16,28,84');
+  const t0 = E.rule6, ts = E.sold6, red = seg(t, ts, ts + .25), a = seg(t, 34.5, 35.0);
+  // arestas
+  for (let i = 0; i < 3; i++) {
+    const p = seg(t, t0 + .2 + i * .55, t0 + .75 + i * .55), A0 = NODES[i], A1 = NODES[i + 1];
+    arrow(A0.x, A0.y, A1.x, A1.y, p, {c: red > 0 && i === 2 ? `rgb(${RED})` : 'rgba(190,205,255,.6)', w: 2, dash: [10, 8], hs: 12, a});
+  }
+  // pacote dourado (o token do dev) que anda pelo caminho e chega à pool em "sold"
+  const segs = [[t0 + .2, t0 + .75], [t0 + .75, t0 + 1.3], [t0 + 1.3, ts]];
+  for (let i = 0; i < 3; i++) {
+    const [u0, u1] = segs[i], k = seg(t, u0, u1);
+    if (t >= u0 && t < u1) { const A0 = NODES[i], A1 = NODES[i + 1]; bubble('gold', lerp(A0.x, A1.x, eio(k)), lerp(A0.y, A1.y, eio(k)), 11, a, 1); }
+  }
+  NODES.forEach((n, i) => {
+    const na = a * eout(seg(t, t0 - .4 + i * .3, t0 + i * .3));
+    const kind = i === 0 ? 'gold' : (i === 3 && red > 0 ? 'dead' : 'tok');
+    bubble(kind, n.x, n.y, i === 0 ? 40 : (i === 3 ? 44 : 26), na, i === 0 ? .9 : .5);
+    txt(n.l, n.x, n.y + (i === 0 ? 82 : 70), {size: 15, ls: 4, align: 'center', c: 'rgba(230,236,250,.85)', a: na});
+    if (i === 0) txt('0x••••…••••', n.x, n.y + 106, {f: 'PM', size: 14, ls: 2, align: 'center', c: 'rgba(200,210,235,.5)', a: na});
+  });
+  if (red > 0) {
+    const n = NODES[3];
+    X.save(); X.globalAlpha = red * (1 - seg(t, ts + .3, ts + 1.2)) * .9; X.strokeStyle = `rgb(${RED})`; X.lineWidth = 3;
+    X.beginPath(); X.arc(n.x, n.y, 44 + 90 * eout(seg(t, ts, ts + 1.0)), 0, 7); X.stroke(); X.restore();
+    txt('SOLD', n.x, n.y - 72, {f: 'BC', w: 500, size: 54, ls: 8, align: 'center', c: `rgb(${RED})`, a: red, glow: `rgba(${RED},.6)`, gb: 24});
+    txt('ANY AMOUNT', n.x, n.y - 40, {size: 14, ls: 5, align: 'center', c: `rgba(${RED},.9)`, a: seg(t, E.cent6 - .2, E.cent6 + .2)});
+  }
+  txt('BURN · LOCK · STAKE  =  NOT A SALE', 92, H - LB - 150, {size: 13, ls: 4, c: 'rgba(200,210,235,.55)', a: a * seg(t, t0 + 1, t0 + 1.5)});
+  X.save(); X.globalAlpha = red * .12 * (1 - seg(t, ts + .4, ts + 2)); X.fillStyle = `rgb(${RED})`; X.fillRect(0, 0, W, H); X.restore();
+  vignette(.55);
+}
+function chips6(t) {
+  const x = 92; let y = 330; const a0 = seg(t, E.out6 + .2, E.out6 + .6) * (1 - seg(t, E.gold6[0], E.gold6[0] + .5));
+  txt('OF THE 75 THAT PASSED THE MARKET', x, y - 26, {size: 13, ls: 4, c: 'rgba(220,228,250,.6)', a: a0});
+  FX.dev.forEach(([lbl, n], i) => {
+    const a = eout(seg(t, E.out6 + .3 + .35 * i, E.out6 + .65 + .35 * i)) * (1 - seg(t, E.gold6[0], E.gold6[0] + .5));
+    txt(String(n), x, y + 34, {f: 'BC', w: 500, size: 40, ls: 1, c: `rgb(${RED})`, a});
+    txt(lbl, x + 70, y + 28, {size: 15, ls: 3.5, c: '#e6ebf7', a});
+    y += 62;
+  });
+}
+function scene6(t) {
+  if (t < E.c2mg) {
+    if (gkOn('C_venda', t)) { const im = IMG.get(gkPath('C_venda', t)); if (im) cover(im); else scene6Sub(t); } else scene6Sub(t);
+    counterSmall(t, seg(t, 34.6, 35.1), 'PASSED SO FAR');
+    funnel(t, seg(t, 34.6, 35.1));
+    flash(t, E.c2mg, .3, '255,120,130', .35);
+    return;
+  }
+  background(t, 1, 960, 560, .45, '16,28,84');
+  swarm(t, 1);
+  counterBig(t, 1, t < E.count6[0] ? 'PASSED SO FAR' : 'DEV NEVER SOLD');
+  funnel(t, 1 - seg(t, E.gold6[1] - .3, E.gold6[1]));
+  chips6(t);
+  // carimbo OUT · FOREVER
+  const sa = seg(t, E.forever6 - .05, E.forever6 + .12) * (1 - seg(t, E.forever6 + 1.6, E.forever6 + 2.3));
+  if (sa > 0) {
+    const sc = lerp(1.35, 1, eoutq(seg(t, E.forever6 - .05, E.forever6 + .18)));
+    X.save(); X.translate(W / 2, 640); X.rotate(-.07); X.scale(sc, sc); X.globalAlpha = sa;
+    X.strokeStyle = `rgb(${RED})`; X.lineWidth = 5; rrect(-330, -78, 660, 140, 10); X.stroke();
+    X.restore();
+    X.save(); X.translate(W / 2, 640); X.rotate(-.07); X.scale(sc, sc);
+    txt('OUT · FOREVER', 0, 22, {f: 'BC', w: 500, size: 76, ls: 12, align: 'center', c: `rgb(${RED})`, a: sa, glow: `rgba(${RED},.55)`, gb: 20});
+    X.restore();
+  }
+  vignette(.55);
+}
+
+// ---------------------------------------------------------------- cena 7 · os 39 (substituta da tomada D: a Mandy apresenta)
+function makeOrb7() {
+  const r = rnd(39);
+  ORB7 = Array.from({length: 39}, (_, i) => ({x: .53 + .44 * r(), y: .16 + .66 * r(), z: r(), ph: r() * 7, gold: r() < .85}));
+}
+function scene7Sub(t) {
+  X.fillStyle = COL.bg; X.fillRect(0, 0, W, H);
+  const k = 1.08 + .05 * eio(seg(t, 45.5, 51.2));
+  X.save(); X.filter = 'blur(6px)'; zimg(PLATE.map, k, 1200, 520, .42); X.restore();
+  const g = X.createLinearGradient(0, 0, W, 0); g.addColorStop(0, 'rgba(3,4,9,.95)'); g.addColorStop(.45, 'rgba(3,4,9,.55)'); g.addColorStop(1, 'rgba(3,4,9,.25)');
+  X.fillStyle = g; X.fillRect(0, 0, W, H);
+  // os 39 (bolhas douradas flutuando, algumas desfocadas)
+  const list = ORB7.map(o => ({...o, xx: o.x * W + Math.sin(t * .35 + o.ph) * 14, yy: o.y * H + Math.cos(t * .3 + o.ph) * 10})).sort((u, v) => u.z - v.z);
+  for (const o of list) {
+    const r = 9 + 30 * o.z, blur = o.z < .25 ? 3.5 : 0;
+    X.save(); if (blur) X.filter = `blur(${blur}px)`;
+    bubble(o.gold ? 'gold' : 'tok', o.xx, o.yy, r, (.5 + .5 * o.z) * seg(t, 45.5, 46.3), .9); X.restore();
+  }
+  // a Mandy (vídeo do site, pose "apresentando"), plano médio à esquerda
+  const ma = eout(seg(t, 45.5, 46.3));
+  mandy('present', t, SHOTS[0], {s: 1.26, ax: 0, ay: 0, sx: 170, sy: 60, a: ma, rim: .55, rimc: '#a9c2ff',
+    spot: {x: 900, y: 360, r: 520, rgb: GOLDC, a: .12}});
+  vignette(.5);
+}
+function scene7(t) {
+  if (t < E.site7[0]) {
+    if (gkOn('D_mandy', t)) { const im = IMG.get(gkPath('D_mandy', t)); if (im) cover(im); else scene7Sub(t); } else scene7Sub(t);
+    counterSmall(t, seg(t, 45.7, 46.3), 'MADE IT');
+    pill(W - 96 - 360, LB + 168, 'NOT A BUY SIGNAL · WATCHLIST', seg(t, E.nbs7, E.nbs7 + .3));
+    return;
+  }
+  // tela do site (o mapa dos tokens que passaram) flutuando, e a câmera recua para o logo
+  X.fillStyle = COL.bg; X.fillRect(0, 0, W, H);
+  background(t, 1, 960, 540, .5, '16,28,84');
+  const k = lerp(.56, .62, eio(seg(t, E.site7[0], E.site7[1]))), w = 3840 * k * .5, h = 2160 * k * .5, x = (W - w) / 2, y = (H - h) / 2 + 10;
+  const a = eout(seg(t, E.site7[0], E.site7[0] + .5)) * (1 - seg(t, E.site7[1] - .35, E.site7[1]));
+  X.save(); X.globalAlpha = a; X.shadowColor = 'rgba(60,90,255,.45)'; X.shadowBlur = 60; X.fillStyle = '#000'; X.fillRect(x, y, w, h); X.restore();
+  X.save(); X.globalAlpha = a; X.drawImage(PLATE.page, x, y, w, h); X.restore();
+  X.save(); X.globalAlpha = a * .8; X.strokeStyle = 'rgba(160,185,255,.5)'; X.lineWidth = 1.2; X.strokeRect(x, y, w, h); X.restore();
+  txt('NEXORA · TOP TOKENS · SNAPSHOT ' + FX.snap, W / 2, y + h + 40, {size: 13, ls: 5, align: 'center', c: 'rgba(220,228,250,.6)', a});
+}
+
+// ---------------------------------------------------------------- assinatura
+function sceneLock(t) {
+  background(t, 1, 960, 520, .55, '16,28,84');
+  lockup(t, E.lockup[0], E.lockup[1], 520, {sub: 'THE FILTER · 39 OF 482', sub2: 'ROBINHOOD CHAIN · SNAPSHOT ' + FX.snap + ' · X @nexora_Pons'});
+  txt('Observation only. Not financial advice. Nothing here is approved or a buy signal.', W / 2, H - LB - 40,
+    {size: 14, ls: 1.5, align: 'center', c: 'rgba(200,210,235,.55)', a: seg(t, E.lockup[0] + .6, E.lockup[1] + .6)});
+  vignette(.45);
+}
+
+// ============================================================================================
+function R(t) {
+  X.setTransform(1, 0, 0, 1, 0, 0); X.globalAlpha = 1; X.filter = 'none'; X.globalCompositeOperation = 'source-over';
+  if (t < 6.0) scene1(t);
+  else if (t < 22.5) scene23(t);
+  else if (t < 28.5) scene4(t);
+  else if (t < 34.5) scene5(t);
+  else if (t < 45.5) scene6(t);
+  else if (t < TL.lockup[0]) scene7(t);
+  else sceneLock(t);
+  flash(t, 6.0, .3); flash(t, 22.5, .25, '200,214,255', .3); flash(t, 45.5, .3, '255,214,160', .35);
+  grainFx(t);
+  bars();
+  captionsF(t);
+  const fo = seg(t, TL.duration - .6, TL.duration); if (fo > 0) { X.fillStyle = `rgba(0,0,0,${fo})`; X.fillRect(0, 0, W, H); }
+}
+
+async function init() {
+  await loadCommon();
+  FX = TL.fx; GK = TL.grok || {}; GW.C_venda[1] = E.c2mg;
+  SPR.tok = sprite('rgba(40,70,220,.75)', 'rgba(190,210,255,.95)', 'rgba(20,36,140,.6)'); SPR.g_tok = glowSprite('79,109,255');
+  SPR.gold = sprite('rgba(230,160,60,.8)', 'rgba(255,236,200,.98)', 'rgba(150,90,20,.6)'); SPR.g_gold = glowSprite('255,197,110');
+  SPR.dead = sprite('rgba(90,40,50,.65)', 'rgba(200,150,160,.7)', 'rgba(60,20,30,.5)'); SPR.g_dead = glowSprite('255,84,104');
+  PLATE.A = await img('plates/A_plate.png'); PLATE.B = await img('plates/B_plate.png');
+  PLATE.map = await img('site/tokens_map_zoom.jpg'); PLATE.page = await img('site/tokens_page.jpg');
+  for (let i = 0; i < 6; i++) {
+    const c = mk(960, 540), g = c.getContext('2d'), d = g.createImageData(960, 540), r = rnd(900 + i);
+    for (let j = 0; j < d.data.length; j += 4) { const v = 128 + (r() - .5) * 255; d.data[j] = d.data[j + 1] = d.data[j + 2] = v; d.data[j + 3] = 255; }
+    g.putImageData(d, 0, 0); NOISE.push(c);
+  }
+  makeTok(); makeOrb1(); makeOrb7(); makeLattice();
+  return TL.duration;
+}
+</script>
+</body></html>

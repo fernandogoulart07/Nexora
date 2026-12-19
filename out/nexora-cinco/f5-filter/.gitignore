@@ -1,0 +1,8 @@
+# gerados (refazer com music.py, render_all.sh e verify.py)
+/out/
+/prev/
+/verify/
+/audio/*.wav
+/sfx/audio/
+/grok/frames/
+/grok/brutos/
