@@ -1,0 +1,48 @@
+{
+ "text": "Join us on Telegram. See you there.",
+ "settings": {
+  "stability": 0.55,
+  "similarity_boost": 0.8,
+  "style": 0.08,
+  "use_speaker_boost": true,
+  "speed": 1.0
+ },
+ "seed": 5202,
+ "words": [
+  [
+   "Join",
+   0.0,
+   0.255
+  ],
+  [
+   "us",
+   0.313,
+   0.383
+  ],
+  [
+   "on",
+   0.441,
+   0.511
+  ],
+  [
+   "Telegram.",
+   0.557,
+   1.138
+  ],
+  [
+   "See",
+   1.289,
+   1.463
+  ],
+  [
+   "you",
+   1.498,
+   1.579
+  ],
+  [
+   "there.",
+   1.614,
+   2.183
+  ]
+ ]
+}
