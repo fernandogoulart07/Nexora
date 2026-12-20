@@ -1,0 +1,72 @@
+[
+ {
+  "id": "hook",
+  "text": "Um novo arquivo foi aberto na NEXORA Cabals.",
+  "gap": 0.55
+ },
+ {
+  "id": "mandy",
+  "text": "Eu sou a Mandy. Esta noite eu escaneei quase três mil carteiras da Robinhood.",
+  "gap": 0.5
+ },
+ {
+  "id": "perfect",
+  "text": "Algumas pareciam perfeitas. Nota alta, lucro, entradas cedo.",
+  "gap": 0.35
+ },
+ {
+  "id": "cross",
+  "text": "Até eu cruzar as datas.",
+  "gap": 0.5
+ },
+ {
+  "id": "block",
+  "text": "Quarenta carteiras compraram os mesmos seis tokens. Dez delas, no mesmo bloco: menos de um segundo de diferença.",
+  "gap": 0.7
+ },
+ {
+  "id": "sting",
+  "text": "Uma vez é sorte. Três vezes é padrão.",
+  "gap": 0.8
+ },
+ {
+  "id": "offmap",
+  "text": "Então eu deixei essas carteiras fora do mapa e abri um caso.",
+  "gap": 0.45
+ },
+ {
+  "id": "board",
+  "text": "Cada linha é uma carteira. Cada trilha, um token.",
+  "gap": 0.35
+ },
+ {
+  "id": "band",
+  "text": "A faixa dourada mostra a janela em que todas entraram juntas.",
+  "gap": 0.35
+ },
+ {
+  "id": "clues",
+  "text": "Nas pistas, eu marco o que bate: mesmo bloco, mesmo tamanho de compra, saída junta.",
+  "gap": 0.55
+ },
+ {
+  "id": "caution",
+  "text": "Mas atenção: coordenação não é prova de golpe.",
+  "gap": 0.4
+ },
+ {
+  "id": "verdict",
+  "text": "Quem dá o veredito é você. Suspeito, inconclusivo ou liberado.",
+  "gap": 0.55
+ },
+ {
+  "id": "more",
+  "text": "E esse é só um. Esta noite eu abri sessenta e um casos novos.",
+  "gap": 0.4
+ },
+ {
+  "id": "outro",
+  "text": "O arquivo está aberto. Entra na NEXORA, menu três, Cabals. Eu te espero lá.",
+  "gap": 0.3
+ }
+]

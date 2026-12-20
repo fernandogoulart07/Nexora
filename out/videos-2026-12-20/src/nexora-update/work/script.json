@@ -1,0 +1,32 @@
+[
+ {
+  "id": "up",
+  "text": "Atualização na NEXORA!",
+  "gap": 0.3
+ },
+ {
+  "id": "scan",
+  "text": "Esta noite eu escaneei quase três mil carteiras da Robinhood.",
+  "gap": 0.3
+ },
+ {
+  "id": "map",
+  "text": "Cento e dezenove carteiras novas entraram no mapa,",
+  "gap": 0.2
+ },
+ {
+  "id": "tok",
+  "text": "vinte e quatro tokens passaram no filtro,",
+  "gap": 0.2
+ },
+ {
+  "id": "cab",
+  "text": "e sessenta e um casos novos foram abertos na Cabals.",
+  "gap": 0.35
+ },
+ {
+  "id": "end",
+  "text": "A NEXORA não para. Vem ver!",
+  "gap": 0.2
+ }
+]

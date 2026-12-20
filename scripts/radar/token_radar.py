@@ -138,7 +138,7 @@ def main():
     report = json.loads((ROOT / 'data/research/cubs-2026-12-18.json').read_text())
     holds = {h['token_address'].lower() for h in policy.get('honeypot_holds', [])}
     now = time.time()
-    kept = wallets_v3.kept_wallets(scores)      # the same wallets the map shows (no coordinated or losing ones)
+    kept = wallets_v3.eligible_wallets(scores)  # every wallet that may be on the map (no coordinated or losing ones)
     weight = {w['address']: w['score'] for w in kept}
 
     buyers, holders = {}, {}

@@ -34,7 +34,7 @@ POOL = re.compile(r'0x(?:[0-9a-f]{40}|[0-9a-f]{64})')     # v2/v3 pair address o
 EXPLORER = 'https://robinhoodchain.blockscout.com'
 
 MIN_SCORE = float(os.environ.get('NEXORA_V3_MIN_SCORE', 55))  # map cut, set after looking at the distribution
-MAX_WALLETS = 150
+MAX_WALLETS = 200  # 20/12/2026: owner asked to expand; lowest kept score went from 55 to ~62
 MIN_CLOSED = 3                # closed positions in the 30 days
 EDGES_PER_WALLET = 30         # the wallet galaxy shows 12, then up to 30
 RADAR_TOKENS = 150            # radar tokens nobody on the map traded yet (the linked ones always enter)
@@ -77,8 +77,8 @@ def cabal_members():
     return _CABAL[0]
 
 
-def kept_wallets(scores):
-    """The wallets of the map (and of the live watchlist).
+def eligible_wallets(scores):
+    """Every wallet that may be on the map, best score first (no cap). The radar looks for tokens in all of them.
 
     Cut of 20/12/2026 (owner: "as carteiras que não forem muito boas, com a pontuação baixa, pode tirar"): besides the
     score, 3+ closed positions and a positive realized result, a wallet leaves the map when it is in a NEXORA CABALS case,
@@ -105,7 +105,39 @@ def kept_wallets(scores):
             continue      # stopped trading
         out.append(w)
     out.sort(key=lambda w: -w['score'])
-    return out[:MAX_WALLETS]
+    return out
+
+
+def passed_tokens(radar):
+    """Tokens that passed the hard gate (scripts/radar/token_gate.py)."""
+    return {r['token'] for r in (radar or {}).get('tokens', [])
+            if r['status'] == 'QUARANTINE' and r.get('gate') and r.get('gateReasons') == [] and ADDRESS.fullmatch(r['token'])}
+
+
+def gated_links(w, ok):
+    return {p['token'] for p in w.get('positions', []) if p['token'] in ok
+            and (p['buyUsd'] >= MIN_POSITION_USD or (p.get('openUsd') or 0) >= MIN_POSITION_USD)}
+
+
+def kept_wallets(scores, radar=None):
+    """The wallets of the map (and of the live watchlist), best score first.
+
+    20/12/2026 (owner: "pegue as carteiras que estão no canto, tente colocar tokens nelas e passá-las para o meio; as que
+    estiverem sem tokens continuem na lateral; fique à vontade para adicionar novas carteiras"): every eligible wallet that
+    traded or holds a token that passed the gate enters, then the best-scored wallets with no such token fill the map up
+    to MAX_WALLETS. Without the radar file, the best MAX_WALLETS by score.
+    """
+    elig = eligible_wallets(scores)
+    if radar is None:
+        path = ROOT / 'data/nexora_token_radar.json'
+        radar = json.loads(path.read_text()) if path.exists() else None
+    ok = passed_tokens(radar)
+    if not ok:
+        return elig[:MAX_WALLETS]
+    linked = [w for w in elig if gated_links(w, ok)][:MAX_WALLETS]
+    ids = {w['address'] for w in linked}
+    empty = [w for w in elig if w['address'] not in ids][:MAX_WALLETS - len(linked)]
+    return sorted(linked + empty, key=lambda w: -w['score'])
 
 
 def position_weight(p, now):
@@ -118,7 +150,7 @@ def position_weight(p, now):
 def graph(v3, ring_layout, short):
     scores, radar = v3['scores'], v3['radar']
     now = datetime.fromisoformat(radar['observedAt']).timestamp()
-    wallets = kept_wallets(scores)
+    wallets = kept_wallets(scores, radar)
     # Only the tokens that passed the gate (token_gate.py). Everything else stays off the site.
     passed = [r for r in radar['tokens'] if r['status'] == 'QUARANTINE' and r.get('gate') and r.get('gateReasons') == [] and ADDRESS.fullmatch(r['token'])]
     radar_rows = {r['token']: r for r in passed}

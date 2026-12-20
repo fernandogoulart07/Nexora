@@ -23,6 +23,7 @@ import os
 import statistics
 import sys
 import tempfile
+import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -76,6 +77,9 @@ def graph(scores):
             for b in ms:
                 if a != b:
                     edges[a][b] |= 4
+    for a in list(edges):                 # a link seen from one side only (syncWith is capped) holds both ways
+        for b, k in list(edges[a].items()):
+            edges[b][a] |= k
     return by, edges
 
 
@@ -192,8 +196,8 @@ def evidence(groups):
     members = {m['address'] for g in groups for m in g['members']}
     agg, edges = {}, {}
     for b, li, h, tok, fr, to, data in transfer_rows():
-        if fr not in members and to not in members:
-            continue
+        if (fr not in members and to not in members) or tok in QUOTE:
+            continue      # WETH / USDG are the money of the swaps, not a case token (and minted in every block)
         v = int(data, 16) if data and data != '0x' else 0
         for w, d, other in ((to, 'in', fr), (fr, 'out', to)):
             if w not in members:
@@ -212,6 +216,16 @@ def evidence(groups):
                     r['fo'] = rec
         if fr in members and to in members and fr != to:
             edges[(h, li)] = dict(f=fr, t=to, tok=tok, ts=0, b=b, tx=h, v=str(v))
+    # block times the wallet history already read (same logs); cabal_evidence asks the RPC only for the missing ones
+    times = {}
+    for f in sorted(glob.glob(str(CACHE / 'blocktimes_*.json')), key=os.path.getmtime):
+        times.update({int(k): v for k, v in json.loads(Path(f).read_text()).items()})
+    for r in agg.values():
+        for k in ('fi', 'fo'):
+            if r[k]:
+                r[k][0] = times.get(r[k][1], 0)
+    for e in edges.values():
+        e['ts'] = times.get(e['b'], 0)
     tmp = tempfile.mkdtemp(prefix='nexora-cabal-')
     (Path(tmp) / 'nexora_cabals_robinhood.json').write_text(json.dumps({'groups': groups}))
     os.environ['NEXORA_DATA'] = tmp
@@ -220,6 +234,26 @@ def evidence(groups):
     os.chdir(tmp)
     sys.path.insert(0, str(ROOT / 'scripts/pipeline'))
     import cabal_evidence  # noqa: E402  (reads --chain and NEXORA_DATA at import)
+    cabal_evidence.WORKERS = 5
+    def logs(flt, fb, tb, budget=90):
+        """cabal_evidence.logs with a time limit: a token minted in nearly every block would split the 10M-block launch
+        query for hours; after `budget` seconds the launch stays unknown"""
+        t0, res, s, step = time.time(), [], fb, tb - fb + 1
+        while s <= tb:
+            if time.time() - t0 > budget:
+                print('  launch block not found in time for', flt.get('address'), flush=True)
+                return res
+            e = min(tb, s + step - 1)
+            try:
+                res += cabal_evidence.rpc('eth_getLogs', [dict(flt, fromBlock=hex(s), toBlock=hex(e))],
+                                          **({} if step <= 500 else dict(tries=3, timeout=40)))
+                s = e + 1
+            except RuntimeError:
+                if step <= 500:
+                    raise
+                step //= 4
+        return res
+    cabal_evidence.logs = logs
     cabal_evidence.finish(groups, dict(head=rpc.head('robinhood'), agg=agg, edges=list(edges.values())))
     os.chdir(cwd)
     return json.loads((Path(tmp) / 'nexora_cabal_evidence_robinhood.json').read_text())
