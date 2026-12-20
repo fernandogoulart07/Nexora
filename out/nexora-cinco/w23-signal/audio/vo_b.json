@@ -1,0 +1,52 @@
+{
+ "text": "Found one. Sending it to the community.",
+ "settings": {
+  "stability": 0.55,
+  "similarity_boost": 0.8,
+  "style": 0.08,
+  "use_speaker_boost": true,
+  "speed": 1.0
+ },
+ "seed": 4101,
+ "words": [
+  [
+   "Found",
+   0.0,
+   0.279
+  ],
+  [
+   "one.",
+   0.348,
+   0.569
+  ],
+  [
+   "Sending",
+   3.463,
+   3.765
+  ],
+  [
+   "it",
+   3.811,
+   3.858
+  ],
+  [
+   "to",
+   3.893,
+   3.939
+  ],
+  [
+   "the",
+   3.997,
+   4.067
+  ],
+  [
+   "community.",
+   4.102,
+   4.949
+  ]
+ ],
+ "split": {
+  "cut": 0.66,
+  "gap": 2.72
+ }
+}

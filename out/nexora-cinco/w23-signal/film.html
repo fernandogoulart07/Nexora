@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>NEXORA · Mandy Signal</title>
+<style>html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:#000}canvas{display:block}</style>
+</head><body><canvas id="c" width="1920" height="1080"></canvas>
+<script src="../common/lib.js"></script>
+<script src="../common/short.js"></script>
+<script>
+'use strict';
+// ============================================================================================
+// NEXORA · Mandy Signal (skill af-120b-short). Tempos em tl.json (timeline.py).
+// 0 · logo · 1 · o radar da Mandy varre os tokens: três reprovados, trava no token que passou (2,0), "Found one.", clique e
+// zoom brusco · 3,5 · por que passou (barato, carteiras inteligentes, dev que nunca vendeu, holders espalhados; um por batida),
+// carimbo, canais X · Telegram · FOMO e SEND (7,25) · 8 · queda: o post no X, o grupo do Telegram e o sinal no FOMO, um por
+// batida · 10 · a comunidade entra (avatares voam dos celulares para o gráfico) · 11 · o token dispara · 12 · assinatura.
+// Token, números do token, posts e gráfico: fictícios (selo no canto). Reais: 482 / 443 / 39 do radar de 19/12, @nexora_Pons,
+// t.me/nexoraaipons. Celulares: maquetes estilizadas.
+// ============================================================================================
+const T = {
+  tag: 'MANDY SIGNAL', sub: 'FIND  ·  SHARE  ·  WATCH',
+  tok: '$TOKEN A',
+  head1: ['01', 'WHY MANDY PICKED IT', 'CHEAP  ·  SMART WALLETS  ·  CLEAN DEV'],
+  rows: [['FDV', '$18K', 'CHEAP', CYAN], ['SMART WALLETS IN', '31', 'SCORED BY NEXORA', VIO], ['DEV SOLD', 'NEVER', '6% BURNED', GOLD], ['HOLDERS', '142', 'TOP HOLDER 3%', ALTG]],
+  head2: ['02', 'SENT TO THE COMMUNITY', 'X  ·  TELEGRAM  ·  FOMO'],
+  net: 'THE COMMUNITY CAME IN',
+  name: 'MANDY SIGNAL', words: ['FIND.', 'SHARE.', 'WATCH.'],
+  foot: 'X @nexora_Pons  ·  t.me/nexoraaipons  ·  MANDY ON FOMO',
+  legal: 'ILLUSTRATIVE SIMULATION  ·  FICTIONAL TOKEN  ·  STYLIZED MOCKUPS  ·  NOT A BUY SIGNAL  ·  NOT FINANCIAL ADVICE',
+  sim: 'ILLUSTRATIVE SIMULATION  ·  FICTIONAL TOKEN  ·  STYLIZED MOCKUPS',
+};
+const TG = '#2aabee', TG2 = '#9fdcff', LIL = '#c9c6ff', LIL2 = '#eaedff', FDK = '#0b091f', XB = '#1d9bf0';
+const P_TG = new Path2D('M21.94 4.3 18.7 19.6c-.24 1.08-.88 1.34-1.78.84l-4.93-3.63-2.38 2.29c-.26.26-.48.48-.99.48l.35-5.02 9.14-8.26c.4-.35-.09-.55-.62-.2L6.2 13.2l-4.86-1.52c-1.06-.33-1.08-1.06.22-1.57L20.55 2.8c.88-.32 1.65.21 1.39 1.5z');
+const P_X = new Path2D('M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z');
+const P_HEART = new Path2D('M12 21s-7.5-4.6-9.6-9.1C.9 8.6 3 5 6.5 5c2.2 0 3.6 1.3 5.5 3.2C13.9 6.3 15.3 5 17.5 5 21 5 23.1 8.6 21.6 11.9 19.5 16.4 12 21 12 21z');
+const AVC = ['#5a8bff', '#ff7ab6', '#38c9a0', '#ffb15a', '#a77bff', '#5ad8ff', '#ff6f7d', '#8dffc0'];
+const AVN = 'KLRNOZMJTAPSBEDVGHCYIUFW';
+let FX = null, SHOTS = [], FSYM = null, FWM = null, RD = [], CHAT = [], POSTX = [], CURVE = [];
+const talking = t => (TL.words || []).some(w => t >= w.s - .02 && t <= w.e + .03);
+function sentences() { const ss = []; let cur = []; for (const w of TL.words) { cur.push(w); if (/[.!?]$/.test(w.w)) { ss.push(cur); cur = []; } } if (cur.length) ss.push(cur); return ss; }
+
+// ---------------------------------------------------------------- fundo e peças
+function bg(t) {
+  const hx = t < E.act[0] ? 1250 : t < E.drop[0] ? 1100 : t < E.comm ? 960 : 1300;
+  shortBg(t, '16,28,84', hx, 540, t < .7 ? seg(t, .05, .7) : 1, ['110,140,255', '255,197,110', '110,140,255']);
+}
+function icon(p, x, y, s, col, a = 1) { X.save(); X.globalAlpha = a; X.translate(x, y); X.scale(s / 24, s / 24); X.fillStyle = col; X.fill(p); X.restore(); }
+function tgCircle(x, y, r, a = 1, glow = 0) {
+  X.save(); X.globalAlpha = a; if (glow) { X.shadowColor = TG; X.shadowBlur = glow; }
+  const g = X.createLinearGradient(x, y - r, x, y + r); g.addColorStop(0, '#37bbfe'); g.addColorStop(1, '#1d93d2');
+  X.beginPath(); X.arc(x, y, r, 0, 7); X.fillStyle = g; X.fill(); X.restore();
+  icon(P_TG, x - r * .56, y - r * .5, r * 1.06, '#fff', a);
+}
+function nxAvatar(x, y, r, a = 1) {
+  X.save(); X.globalAlpha = a; const g = X.createLinearGradient(x - r, y - r, x + r, y + r); g.addColorStop(0, '#2445ff'); g.addColorStop(1, '#0a1233');
+  X.beginPath(); X.arc(x, y, r, 0, 7); X.fillStyle = g; X.fill(); X.strokeStyle = 'rgba(190,205,255,.6)'; X.lineWidth = Math.max(1, r * .05); X.stroke(); X.restore();
+  txt('N', x + r * .03, y + r * .4, {f: 'BC', w: 400, size: r * 1.15, c: '#f4f6ff', align: 'center', a});
+}
+function fomoLogo(x, y, h, a = 1) {
+  if (a <= 0) return 0;
+  X.save(); X.globalAlpha = a;
+  X.save(); rrect(x, y, h, h, h * .24); X.clip(); X.drawImage(FSYM, x, y, h, h); X.restore();
+  const wh = h * .52, ww = wh * 75 / 24; X.drawImage(FWM, x + h * 1.22, y + (h - wh) / 2, ww, wh);
+  X.restore();
+  return h * 1.22 + ww;
+}
+function card(x, y, w, h, a, o = {}) { X.save(); X.globalAlpha = a; rrect(x, y, w, h, o.r ?? 16); X.fillStyle = o.fill || 'rgba(255,255,255,.055)'; X.fill(); X.strokeStyle = o.stroke || 'rgba(201,198,255,.14)'; X.lineWidth = o.lw || 1; X.stroke(); X.restore(); }
+function face(x, y, r, i, a = 1, ring = null) {     // avatar de pessoa da comunidade (círculo + inicial)
+  X.save(); X.globalAlpha = a; X.beginPath(); X.arc(x, y, r, 0, 7); X.fillStyle = AVC[i % AVC.length]; X.fill();
+  if (ring) { X.strokeStyle = ring; X.lineWidth = Math.max(1.2, r * .1); X.stroke(); } X.restore();
+  txt(AVN[i % AVN.length], x, y + r * .38, {f: 'Inter', w: 700, size: r * 1.05, c: '#0b1020', align: 'center', a});
+}
+function wrap(s, maxw, o) {
+  const out = []; let cur = '';
+  for (const w of s.split(' ')) { const tr = cur ? cur + ' ' + w : w; if (measure(tr, o) > maxw && cur) { out.push(cur); cur = w; } else cur = tr; }
+  if (cur) out.push(cur); return out;
+}
+const nfmt = v => v >= 1e4 ? (v / 1e3).toFixed(0) + 'K' : v >= 1e3 ? (v / 1e3).toFixed(1) + 'K' : String(Math.round(v));
+function tokBubble(x, y, r, a, col, glow = .7) {
+  bubble('tok', x, y, r, a, glow);
+  if (!col || a <= 0) return;
+  X.save(); X.globalAlpha = a * .85; X.strokeStyle = col; X.lineWidth = Math.max(1.5, r * .06); X.shadowColor = col; X.shadowBlur = 12;
+  X.beginPath(); X.arc(x, y, r * 1.14, 0, 7); X.stroke(); X.restore();
+}
+// retrato redondo da Mandy (quadros do loop "present")
+function portrait(t, px, py, pr, a, tk, sh = 0, col = GOLD) {
+  if (a <= 0) return;
+  const ring = .5 + .5 * Math.sin(t * 9);
+  X.save(); X.globalAlpha = a; X.strokeStyle = col; X.lineWidth = 3; X.shadowColor = col; X.shadowBlur = tk ? 18 + 14 * ring : 10;
+  X.beginPath(); X.arc(px, py, pr + 8 + (tk ? 4 * ring : 0), 0, 7); X.stroke(); X.restore();
+  const im = IMG.get(framePath('present', shotFrame(SHOTS[sh], t)));
+  X.save(); X.globalAlpha = a; X.beginPath(); X.arc(px, py, pr, 0, 7); X.fillStyle = '#0c0a22'; X.fill(); X.clip();
+  if (im) X.drawImage(im, 130, 0, 230, 230, px - pr * 1.15, py - pr * 1.08, pr * 2.3, pr * 2.3);
+  X.restore();
+}
+function micBars(t, cx, y, a, tk) {
+  for (let i = 0; i < 5; i++) { const h = tk ? 6 + 16 * Math.abs(Math.sin(t * 17 + i * 1.7)) * (.5 + .5 * Math.sin(t * 5 + i)) : 5;
+    X.save(); X.globalAlpha = a; rrect(cx - 30 + i * 13, y - h / 2, 7, h, 3.5); X.fillStyle = i % 2 ? '#8fa3ff' : GOLD; X.fill(); X.restore(); }
+}
+// a fala da Mandy escrita ao lado do retrato: cada palavra acende quando é dita (tempos reais da voz)
+function sayLine(t, ws, x, y, maxw, lh, o, a, hi) {
+  if (!ws || a <= 0) return;
+  const sp = measure(' ', o) + 6; let lx = 0, li = 0;
+  ws.forEach(w => {
+    const ww = measure(w.w, o); if (lx > 0 && lx + ww > maxw) { lx = 0; li++; }
+    const said = seg(t, w.s - .05, w.s + .05), gold = hi && hi.test(w.w);
+    txt(w.w, x + lx, y + li * lh + (1 - eoutq(said)) * 10, {...o, c: said > .5 ? (gold ? GOLD : '#ffffff') : 'rgba(200,205,240,.22)', a: a * (.35 + .65 * said), glow: said > .5 && gold ? 'rgba(255,197,110,.55)' : null, gb: 16});
+    lx += ww + sp;
+  });
+}
+
+// ---------------------------------------------------------------- 1 · o radar da Mandy
+const RC = {x: 1250, y: 575, r: 370};
+const OM = Math.PI * 2 * .9, TH_G = -.62, TAU = Math.PI * 2;
+const md = (v, m) => ((v % m) + m) % m;
+function sweepAng(t) { const d = t - E.lock; if (d <= 0) return TH_G + OM * d; return TH_G + OM * d * Math.exp(-d / .07); }
+const sweptAt = phi => E.site[0] + md(phi - sweepAng(E.site[0]), TAU) / OM;      // quando o feixe passa pela 1ª vez
+const polar = (phi, rf) => [RC.x + Math.cos(phi) * RC.r * rf, RC.y + Math.sin(phi) * RC.r * rf];
+const GD = polar(TH_G, .64);
+let REJ = [];   // montado no init (precisa de E)
+function siteCam(t) {
+  const open = eoutq(seg(t, .85, 1.4)), crash = ein(seg(t, ...E.zoom2)), push = sine(seg(t, 1.4, E.zoom2[0]));
+  const s = lerp(.86, 1, open) * (1 + .04 * push) * lerp(1, 6, crash), kf = eio(seg(t, E.lock + .2, E.zoom2[0] - .05));
+  return {s, fx: lerp(960, GD[0], kf), fy: lerp(540, GD[1], kf)};
+}
+function radar(t, a) {
+  const th = sweepAng(t), locked = seg(t, E.lock, E.lock + .3);
+  // anéis, mira e régua
+  X.save(); X.globalAlpha = a;
+  const g0 = X.createRadialGradient(RC.x, RC.y, 0, RC.x, RC.y, RC.r); g0.addColorStop(0, 'rgba(30,60,140,.22)'); g0.addColorStop(1, 'rgba(10,18,50,.05)');
+  X.fillStyle = g0; X.beginPath(); X.arc(RC.x, RC.y, RC.r, 0, 7); X.fill();
+  X.strokeStyle = 'rgba(140,170,255,.2)'; X.lineWidth = 1;
+  for (const f of [.25, .5, .75]) { X.beginPath(); X.arc(RC.x, RC.y, RC.r * f, 0, 7); X.stroke(); }
+  X.strokeStyle = 'rgba(160,190,255,.45)'; X.lineWidth = 1.6; X.beginPath(); X.arc(RC.x, RC.y, RC.r, 0, 7); X.stroke();
+  X.strokeStyle = 'rgba(140,170,255,.12)'; X.lineWidth = 1;
+  X.beginPath(); X.moveTo(RC.x - RC.r, RC.y); X.lineTo(RC.x + RC.r, RC.y); X.moveTo(RC.x, RC.y - RC.r); X.lineTo(RC.x, RC.y + RC.r); X.stroke();
+  for (let i = 0; i < 72; i++) { const q = i / 72 * TAU, l = i % 6 ? 8 : 16; X.strokeStyle = i % 6 ? 'rgba(160,190,255,.25)' : 'rgba(190,210,255,.5)';
+    X.beginPath(); X.moveTo(RC.x + Math.cos(q) * RC.r, RC.y + Math.sin(q) * RC.r); X.lineTo(RC.x + Math.cos(q) * (RC.r + l), RC.y + Math.sin(q) * (RC.r + l)); X.stroke(); }
+  X.restore();
+  // feixe
+  const wd = 1.15, sa = a * (1 - .55 * locked);
+  X.save(); X.globalAlpha = sa;
+  const g = X.createConicGradient(th - wd, RC.x, RC.y), e = wd / TAU;
+  g.addColorStop(0, 'rgba(90,216,255,0)'); g.addColorStop(e * .999, 'rgba(90,216,255,.34)'); g.addColorStop(e, 'rgba(90,216,255,0)'); g.addColorStop(1, 'rgba(90,216,255,0)');
+  X.beginPath(); X.moveTo(RC.x, RC.y); X.arc(RC.x, RC.y, RC.r, th - wd, th); X.closePath(); X.fillStyle = g; X.fill();
+  X.strokeStyle = locked > 0 ? hexA(GOLD, .95) : 'rgba(170,236,255,.95)'; X.lineWidth = 2.4; X.shadowColor = locked > 0 ? GOLD : CYAN; X.shadowBlur = 16;
+  X.beginPath(); X.moveTo(RC.x, RC.y); X.lineTo(RC.x + Math.cos(th) * RC.r, RC.y + Math.sin(th) * RC.r); X.stroke();
+  X.restore();
+  dot(RC.x, RC.y, 6, CYAN, a);
+  // tokens: aparecem quando o feixe passa; a maioria fica reprovada (vermelho apagado)
+  const dim = 1 - .55 * locked;
+  for (const d of RD) {
+    if (t < d.tp) continue;
+    const since = md(th - d.phi, TAU) / OM, fl = Math.exp(-since / .3) * (1 - locked), k = seg(t, d.tp, d.tp + .05), rj = d.rej ? seg(t, d.tp + .12, d.tp + .4) : 0;
+    const col = rj > .5 ? RED : '#9fb3ff';
+    dot(d.x, d.y, d.r * (1 + .6 * fl), col, a * k * dim * (rj > .5 ? .45 : .6) + fl * .5 * a);
+    if (fl > .05) dot(d.x, d.y, d.r * 2.6, 'rgba(120,220,255,1)', fl * .18 * a);
+  }
+  // os três reprovados com motivo
+  REJ.forEach((r, i) => {
+    if (t < r.t0) return;
+    const k = seg(t, r.t0, r.t0 + .12), ra = a * k * (1 - .5 * locked), pk = pop(t, r.t0, .3);
+    X.save(); X.globalAlpha = ra; X.strokeStyle = RED; X.lineWidth = 2.4; X.shadowColor = RED; X.shadowBlur = 12;
+    X.beginPath(); X.arc(r.x, r.y, 15 * pk, 0, 7); X.stroke();
+    X.beginPath(); X.moveTo(r.x - 7, r.y - 7); X.lineTo(r.x + 7, r.y + 7); X.moveTo(r.x + 7, r.y - 7); X.lineTo(r.x - 7, r.y + 7); X.stroke(); X.restore();
+    const lo = {size: 13, ls: 3}, w = measure(r.lab, lo) + 30;
+    const lx = r.side === 'r' ? r.x + 30 + w / 2 : r.x, ly = r.side === 'r' ? r.y : r.y - 40;
+    pill(lx, ly, r.lab, ra * seg(t, r.t0 + .04, r.t0 + .16), RED, {size: 13, ls: 3, h: 32, fa: .2});
+  });
+  // o que passou: dourado, trava e rótulo
+  if (t >= E.lock - .01) {
+    const k = seg(t, E.lock, E.lock + .1), pk = pop(t, E.lock, .35), pu = .5 + .5 * Math.sin((t - E.lock) * 10);
+    X.save(); X.globalCompositeOperation = 'lighter'; const gg = X.createRadialGradient(GD[0], GD[1], 0, GD[0], GD[1], 120);
+    gg.addColorStop(0, `rgba(255,197,110,${.45 * k})`); gg.addColorStop(1, 'rgba(255,197,110,0)'); X.fillStyle = gg; X.fillRect(GD[0] - 120, GD[1] - 120, 240, 240); X.restore();
+    dot(GD[0], GD[1], 11 * pk, GOLD, a * k);
+    for (let i = 0; i < 2; i++) { const kr = md((t - E.lock) * 1.4 + i * .5, 1); X.save(); X.globalAlpha = a * k * (1 - kr) * .8; X.strokeStyle = GOLD; X.lineWidth = 2; X.beginPath(); X.arc(GD[0], GD[1], 14 + 46 * kr, 0, 7); X.stroke(); X.restore(); }
+    const gs = 44 * lerp(1.7, 1, eoutq(seg(t, E.lock, E.lock + .22)));
+    X.save(); X.globalAlpha = a * k; X.strokeStyle = GOLD; X.lineWidth = 2.6; X.shadowColor = GOLD; X.shadowBlur = 14 + 8 * pu;
+    for (const [mx, my] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { X.beginPath(); X.moveTo(GD[0] + mx * gs, GD[1] + my * (gs - 16)); X.lineTo(GD[0] + mx * gs, GD[1] + my * gs); X.lineTo(GD[0] + mx * (gs - 16), GD[1] + my * gs); X.stroke(); }
+    X.restore();
+    txt(T.tok, GD[0] + 72, GD[1] - 4, {f: 'BC', w: 500, size: 40, ls: 3, c: '#ffe2b0', a: a * k, mask: seg(t, E.lock + .04, E.lock + .3), glow: 'rgba(255,197,110,.5)', gb: 16});
+    const pw = measure('PASSED THE FILTER  ✓', {size: 13, ls: 3}) + 30;
+    pill(GD[0] + 72 + pw / 2, GD[1] + 30, 'PASSED THE FILTER  ✓', a * seg(t, E.lock + .12, E.lock + .3), ALTG, {size: 13, ls: 3, h: 32, fa: .2});
+  }
+}
+function siteScene(t) {
+  if (t < .85 || t > E.zoom2[1]) return;
+  const c = siteCam(t), a = seg(t, .85, 1.0);
+  X.save(); X.translate(960, 540); X.scale(c.s, c.s); X.translate(-c.fx, -c.fy);
+  radar(t, a);
+  // coluna da esquerda: contadores reais do radar de 19/12 e a Mandy
+  txt('MANDY’S RADAR', 110, 250, {f: 'BC', w: 500, size: 54, ls: 6, c: '#f4f6ff', a: a * seg(t, .95, 1.15), mask: seg(t, .95, 1.3), glow: 'rgba(120,150,255,.35)', gb: 18});
+  txt('SCANNING NEW LAUNCHES  ·  ROBINHOOD CHAIN', 112, 288, {size: 14, ls: 4, c: DIM, a: a * seg(t, 1.05, 1.3)});
+  [[482, 'TOKENS SCANNED', '#f4f6ff', 1.0, 1.9], [443, 'REJECTED BY THE FILTER', RED, 1.1, 1.95], [39, 'PASSED', ALTG, 1.2, 1.98]].forEach(([n, l, col, t0, t1], i) => {
+    const y = 404 + i * 118, k = seg(t, t0, t0 + .12), v = Math.round(n * eoutq(seg(t, t0, t1)));
+    txt(String(v), 110, y, {f: 'BC', w: 500, size: 78, ls: 2, c: col, a: a * k, glow: hexA(col === '#f4f6ff' ? '#8fa3ff' : col, .4), gb: 18});
+    txt(l, 114, y + 32, {size: 13, ls: 4, c: 'rgba(205,215,240,.72)', a: a * seg(t, t0 + .05, t0 + .25)});
+  });
+  txt('NEXORA RADAR  ·  DEC 19 SNAPSHOT', 114, 712, {size: 11, ls: 3, c: 'rgba(170,180,215,.55)', a: a * seg(t, 1.3, 1.6)});
+  const S0 = sentences()[0], fa = seg(t, E.face[0], E.face[0] + .2), ks = pop(t, E.face[0], .35);
+  if (fa > 0) {
+    X.save(); X.translate(200, 860); X.scale(ks, ks); X.translate(-200, -860);
+    portrait(t, 200, 860, 66, fa, talking(t), 0); micBars(t, 200, 960, fa, talking(t)); X.restore();
+    sayLine(t, S0, 298, 880, 520, 60, {f: 'BC', w: 500, size: 60, ls: 2}, fa, /one/i);
+  }
+  X.restore();
+  // cursor clica no token travado
+  const sx = 960 + (GD[0] - c.fx) * c.s, sy = 540 + (GD[1] - c.fy) * c.s;
+  cursorTo(t, 1720, 1010, sx + 12, sy + 10, E.lock + .45, E.lock + .9, E.zoom2[0], E.zoom2[0] + .15, GOLD);
+}
+
+// ---------------------------------------------------------------- 2 · por que passou + enviar para a comunidade
+const AP = {x: 800, y: 170, w: 1000, h: 540};
+const SP = {x: 800, y: 748, w: 1000, h: 150};
+const SB = {x: SP.x + 770, y: SP.y + 43, w: 190, h: 64};
+function chanIcon(i, x, y, s, a, on) {
+  if (a <= 0) return;
+  X.save(); X.globalAlpha = a; if (on > 0) { X.shadowColor = ALTG; X.shadowBlur = 18 * on; }
+  rrect(x, y, s, s, s * .24); X.fillStyle = i === 0 ? '#000' : i === 1 ? '#0e1a28' : FDK; X.fill(); X.shadowColor = 'transparent';
+  X.strokeStyle = on > .5 ? hexA(ALTG, .9) : 'rgba(200,210,255,.3)'; X.lineWidth = on > .5 ? 2 : 1.2; X.stroke(); X.restore();
+  if (i === 0) icon(P_X, x + s * .24, y + s * .24, s * .52, '#fff', a);
+  else if (i === 1) tgCircle(x + s / 2, y + s / 2, s * .32, a);
+  else { X.save(); X.globalAlpha = a; X.save(); rrect(x + s * .16, y + s * .16, s * .68, s * .68, s * .16); X.clip(); X.drawImage(FSYM, x + s * .16, y + s * .16, s * .68, s * .68); X.restore(); X.restore(); }
+  if (on > 0) { const p = eoutq(on); X.save(); X.globalAlpha = a * on; X.beginPath(); X.arc(x + s - 4, y + 4, 13 * p, 0, 7); X.fillStyle = ALTG; X.fill(); X.restore();
+    X.save(); X.globalAlpha = a * on; X.strokeStyle = '#04200f'; X.lineWidth = 2.6; X.lineCap = 'round'; X.beginPath(); X.moveTo(x + s - 10, y + 4); X.lineTo(x + s - 5, y + 9); X.lineTo(x + s + 3, y - 1); X.stroke(); X.restore(); }
+}
+function actScene(t) {
+  if (t < E.act[0] - .01 || t > E.act[1] + .02) return;
+  const kz = ein(seg(t, ...E.zoom3)), push = 1 + .05 * sine(seg(t, E.act[0], E.zoom3[0]));
+  let punch = 1; for (const c of E.checks) punch += .012 * impulse(t, c, .12);
+  punch += .03 * impulse(t, E.stamp, .16) + .02 * impulse(t, E.send, .14);
+  const bx = SB.x + SB.w / 2, by = SB.y + SB.h / 2;
+  const kf = eio(seg(t, E.send + .05, E.zoom3[1] - .03)), s = push * punch * lerp(1, 5, kz);
+  const fx = lerp(960, bx, kf), fy = lerp(540, by, kf);
+  X.save(); X.translate(960, 540); X.scale(s, s); X.translate(-fx, -fy);
+  stepHead(t, E.head[0], E.head[1], ...T.head1, GOLD, 110, 300);
+  // a Mandy explica e avisa que vai mandar
+  const S1 = sentences()[1], fa = seg(t, E.act[0] + .1, E.act[0] + .35), ks = pop(t, E.act[0] + .1, .35);
+  X.save(); X.translate(200, 700); X.scale(ks, ks); X.translate(-200, -700);
+  portrait(t, 200, 700, 74, fa, talking(t), 0); micBars(t, 200, 808, fa, talking(t)); X.restore();
+  const sa1 = seg(t, S1[0].s - .3, S1[0].s - .1);
+  txt('MANDY  ·  LIVE', 312, 708, {size: 14, ls: 4, c: hexA(GOLD, .85), a: fa * (1 - sa1)});
+  sayLine(t, S1, 312, 690, 440, 54, {f: 'BC', w: 500, size: 50, ls: 1.5}, fa * sa1, /community/i);
+  // cartão do token
+  const kp = eoutq(seg(t, E.act[0] + .05, E.act[0] + .45)), a = seg(t, E.act[0], E.act[0] + .12), px = AP.x + (1 - kp) * 160;
+  panel(px, AP.y, AP.w, AP.h, a, {r: 18});
+  tokBubble(px + 100, AP.y + 100, 52 * pop(t, E.act[0] + .1, .35), a, GOLD);
+  txt(T.tok, px + 182, AP.y + 98, {f: 'BC', w: 500, size: 56, ls: 4, c: '#f4f6ff', a, mask: seg(t, E.act[0] + .12, E.act[0] + .45)});
+  txt('NEW LAUNCH  ·  ROBINHOOD CHAIN', px + 184, AP.y + 134, {size: 13, ls: 4, c: DIM, a: a * seg(t, E.act[0] + .25, E.act[0] + .5)});
+  txt('LIQUIDITY $11K  ·  VOLUME 24H $27K', px + 184, AP.y + 162, {size: 13, ls: 3, c: 'rgba(205,215,240,.82)', a: a * seg(t, E.act[0] + .35, E.act[0] + .6)});
+  T.rows.forEach(([l, v, tag, col], i) => {
+    const t0 = E.checks[i], k = seg(t, t0, t0 + .25), y = AP.y + 236 + i * 78, last = i === 2;
+    X.save(); X.globalAlpha = a * (.35 + .65 * k); X.fillStyle = 'rgba(160,180,255,.1)'; X.fillRect(px + 60, y + 32, AP.w - 120, 1); X.restore();
+    checkMark(px + 84, y, k, last ? GOLD : ALTG);
+    const lo = {size: 16, ls: 4}; txt(l, px + 122, y + 7, {...lo, c: k > 0 ? 'rgba(225,232,255,.9)' : DIM, a});
+    const tw = measure(tag, {size: 11, ls: 2.5}) + 26;
+    pill(px + 122 + measure(l, lo) + 22 + tw / 2, y + 1, tag, a * seg(t, t0 + .08, t0 + .25), col, {size: 11, ls: 2.5, h: 26, pad: 26});
+    txt(v, px + AP.w - 66, y + 13, {f: 'BC', w: 500, size: 38, ls: 2, c: last ? GOLD : '#f4f6ff', align: 'right', a: a * k, mask: k, glow: last ? 'rgba(255,197,110,.45)' : null, gb: 14});
+  });
+  X.save(); rrect(px, AP.y, AP.w, AP.h, 18); X.clip(); lightSweep(t, E.checks[0] - .1, E.checks[3] + .4, AP.y + AP.h + 100, 1000); X.restore();
+  stamp(px + AP.w - 196, AP.y + 104, 'PASSED', ALTG, seg(t, E.stamp, E.stamp + .14), a, {size: 44, double: 1});
+  // enviar para a comunidade
+  const ks2 = eoutq(seg(t, E.build, E.build + .35)), sa = seg(t, E.build, E.build + .12), sy0 = (1 - ks2) * 80;
+  if (sa > 0) {
+    X.save(); X.translate(0, sy0);
+    panel(SP.x, SP.y, SP.w, SP.h, sa, {r: 18, border: 'rgba(255,197,110,.35)'});
+    txt('SEND TO COMMUNITY', SP.x + 40, SP.y + 66, {f: 'BC', w: 500, size: 32, ls: 4, c: '#f4f6ff', a: sa, mask: seg(t, E.build + .05, E.build + .35)});
+    txt('MANDY SIGNAL  ·  NOT A BUY SIGNAL', SP.x + 42, SP.y + 100, {size: 12, ls: 3, c: DIM, a: sa * seg(t, E.build + .15, E.build + .4)});
+    ['X', 'TELEGRAM', 'FOMO'].forEach((l, i) => {
+      const cx = SP.x + 470 + i * 96, on = seg(t, E.chans[i], E.chans[i] + .1), kc = pop(t, E.chans[i], .3);
+      X.save(); X.translate(cx + 37, SP.y + 66); X.scale(lerp(1, kc, on > 0 ? 1 : 0), lerp(1, kc, on > 0 ? 1 : 0)); X.translate(-(cx + 37), -(SP.y + 66));
+      chanIcon(i, cx, SP.y + 29, 74, sa, on); X.restore();
+      txt(l, cx + 37, SP.y + 132, {size: 10, ls: 2, c: on > .5 ? '#d9ffe9' : DIM, align: 'center', a: sa});
+    });
+    const sent = seg(t, E.send + .04, E.send + .12), pr = fade(t, E.send - .04, E.send, E.send + .06, E.send + .2), glow = .5 + .5 * Math.sin(t * 8);
+    X.save(); X.globalAlpha = sa; rrect(SB.x, SB.y, SB.w, SB.h, SB.h / 2);
+    if (sent < .5) { X.fillStyle = GOLD; X.shadowColor = GOLD; X.shadowBlur = 16 + 14 * glow; X.globalAlpha = sa * (1 - .25 * pr); X.fill(); }
+    else { X.fillStyle = 'rgba(56,255,147,.16)'; X.fill(); X.strokeStyle = ALTG; X.lineWidth = 2; X.stroke(); }
+    X.restore();
+    txt(sent < .5 ? 'SEND  ›' : 'SENT  ✓', SB.x + SB.w / 2, SB.y + 43, {f: 'BC', w: 500, size: 30, ls: 3, c: sent < .5 ? '#1a1206' : '#d9ffe9', align: 'center', a: sa});
+    X.restore();
+  }
+  burst(t, E.send, bx, by, [GOLD, '#ffffff', TG, LIL], 723, {rx: 420, ry: 300, n: 50, ring: GOLD, d: .7});
+  // os três canais saem voando do botão
+  for (let i = 0; i < 3; i++) {
+    const t0 = E.send + .04 + i * .05, k = eoutq(seg(t, t0, t0 + .4)); if (k <= 0 || k >= 1) continue;
+    const tx = bx - 330 + i * 330, ty = by - 360, x = lerp(bx, tx, k), y = lerp(by, ty, k) - 60 * Math.sin(Math.PI * k), sz = 56 * (1 + .3 * Math.sin(Math.PI * k));
+    chanIcon(i, x - sz / 2, y - sz / 2, sz, Math.pow(1 - k, .6), 0);
+  }
+  cursorTo(t, 1560, 1010, bx + 14, by + 8, E.send - .33, E.send - .07, E.send, E.send + .3, GOLD);
+  X.restore();
+}
+
+// ---------------------------------------------------------------- 3 · queda: X, Telegram e FOMO; a comunidade entra; o token dispara
+const CL = {pad: 14, line: 23, name: 21, size: 16};
+function buildChat(sw) {
+  const maxw = sw - 16 - 48 - 30 - 28, o = {f: 'Inter', size: CL.size}, d1 = E.drop[1];
+  const src = [
+    {t: d1 + .12, who: 'NEXORA', adm: 1, text: 'Mandy found one: $TOKEN A passed the NEXORA filter. 31 smart wallets in, dev never sold. Not financial advice.', react: [[9.1, 12], [9.6, 48], [10.2, 131], [11.0, 402]]},
+    {t: 9.1, who: 'kai', col: '#5a8bff', text: 'on it'},
+    {t: 9.35, who: 'luna', col: '#ff7ab6', text: 'chart looks clean'},
+    {t: 9.6, who: 'rex', col: '#38c9a0', text: 'dev never sold, love that'},
+    {t: 9.85, who: 'nina', col: '#ffb15a', text: 'watching closely'},
+    {t: 10.25, who: 'omar', col: '#a77bff', text: 'holders going up fast'},
+    {t: 10.6, who: 'zoe', col: '#5ad8ff', text: 'Mandy did it again'},
+    {t: 11.05, who: 'leo', col: '#ff6f7d', text: 'this community is quick'},
+  ];
+  for (const m of src) {
+    m.lines = wrap(m.text, maxw, o);
+    m.w = Math.min(maxw, Math.max(...m.lines.map(l => measure(l, o)), measure(m.who, {f: 'Inter', w: 700, size: 14}) + (m.adm ? 52 : 0))) + 2 * CL.pad;
+    m.h = CL.pad + CL.name + m.lines.length * CL.line + (m.react ? 38 : 0) + CL.pad - 4;
+  }
+  return src;
+}
+function chatMsg(t, m, x, y, k) {
+  const bx = x + 48, a = k;
+  if (m.adm) nxAvatar(x + 20, y + m.h - 20, 18, a);
+  else { X.save(); X.globalAlpha = a; X.beginPath(); X.arc(x + 20, y + m.h - 20, 18, 0, 7); X.fillStyle = m.col; X.fill(); X.restore();
+    txt(m.who[0].toUpperCase(), x + 20, y + m.h - 13, {f: 'Inter', w: 700, size: 17, c: '#0b1020', align: 'center', a}); }
+  X.save(); X.globalAlpha = a; rrect(bx, y, m.w, m.h, 16); X.fillStyle = '#182638'; X.fill(); X.restore();
+  let yy = y + CL.pad + 14;
+  txt(m.who, bx + CL.pad, yy, {f: 'Inter', w: 700, size: 14, c: m.adm ? TG2 : m.col, a});
+  if (m.adm) pill(bx + CL.pad + measure(m.who, {f: 'Inter', w: 700, size: 14}) + 30, yy - 5, 'ADMIN', a, TG, {size: 9, ls: 1.5, h: 18, pad: 14});
+  yy += CL.name - 14;
+  m.lines.forEach((l, i) => txt(l, bx + CL.pad, yy + 17 + i * CL.line, {f: 'Inter', size: CL.size, c: '#f2f6ff', a}));
+  yy += m.lines.length * CL.line;
+  if (m.react) {
+    let n = 0, bmp = 0; for (const [tr, v] of m.react) if (t >= tr) { n = v; bmp = Math.max(bmp, 1 - seg(t, tr, tr + .3)); }
+    if (n) { const kr = pop(t, m.react[0][0], .3), cw = 78;
+      X.save(); X.globalAlpha = a; X.translate(bx + CL.pad + cw / 2, yy + 22); X.scale(kr * (1 + .12 * bmp), kr * (1 + .12 * bmp)); rrect(-cw / 2, -14, cw, 28, 14); X.fillStyle = 'rgba(42,171,238,.22)'; X.fill(); X.restore();
+      icon(P_HEART, bx + CL.pad + 10, yy + 13, 18, '#ff5d7a', a * seg(t, m.react[0][0], m.react[0][0] + .1));
+      txt(String(n), bx + CL.pad + 36, yy + 28, {f: 'Inter', w: 600, size: 14, c: '#eaf6ff', a: a * seg(t, m.react[0][0], m.react[0][0] + .1)}); }
+  }
+}
+// --- X
+function cashLine(s, x, y, o, a = 1) {      // linha do post com o $TOKEN em azul
+  const ws = s.split(' '), sp = measure(' ', o); let lx = x;
+  ws.forEach((w, i) => { const tag = w.startsWith('$') || (ws[i - 1] || '').startsWith('$') && w === 'A';
+    txt(w, lx, y, {...o, c: tag ? XB : '#e7e9ea', a}); lx += measure(w, o) + sp; });
+}
+function headX(sx, sy, sw) {
+  txt('‹', sx + 22, sy + 92, {f: 'Inter', w: 400, size: 36, c: '#e7e9ea'});
+  icon(P_X, sx + 58, sy + 70, 24, '#fff');
+  txt('Post', sx + 96, sy + 90, {f: 'Inter', w: 700, size: 20, c: '#fff'});
+  txt('STYLIZED', sx + sw - 30, sy + 90, {size: 11, ls: 3, c: 'rgba(220,225,235,.45)', align: 'right'});
+}
+function screenX(t, sx, sy, sw, sh) {
+  const L = sx + 20, R2 = sx + sw - 20, o = {f: 'Inter', size: 19};
+  nxAvatar(L + 26, sy + 44, 26);
+  txt('NEXORA', L + 64, sy + 38, {f: 'Inter', w: 700, size: 19, c: '#e7e9ea'});
+  txt('@nexora_Pons  ·  now', L + 64, sy + 63, {f: 'Inter', size: 15, c: '#71767b'});
+  POSTX.forEach((ln, i) => cashLine(ln, L, sy + 112 + i * 27, o));
+  const my = sy + 112 + POSTX.length * 27 + 6;
+  card(L, my, sw - 40, 160, 1, {fill: 'rgba(255,255,255,.02)', stroke: '#2f3336'});
+  txt(T.tok, L + 18, my + 36, {f: 'Inter', w: 700, size: 20, c: '#fff'});
+  pill(L + 18 + measure(T.tok, {f: 'Inter', w: 700, size: 20}) + 64, my + 29, 'NEW LAUNCH', 1, CYAN, {size: 10, ls: 2, h: 22});
+  txt('Mandy signal  ·  filter passed ✓', L + 18, my + 60, {f: 'Inter', size: 13, c: '#8b98a5'});
+  X.save(); X.beginPath(); for (let i = 0; i <= 40; i++) { const x = L + 18 + (sw - 76) * i / 40, y = my + 128 - 8 * Math.sin(i * .9) * .4 - (i > 34 ? (i - 34) * 2.2 : 0); i ? X.lineTo(x, y) : X.moveTo(x, y); }
+  X.strokeStyle = '#8b98a5'; X.lineWidth = 2; X.stroke(); X.restore();
+  dot(R2 - 18, my + 115, 6, GOLD, 1); txt('SIGNAL', R2 - 30, my + 102, {size: 10, ls: 2, c: GOLD, align: 'right'});
+  // contadores sobem
+  const ay = my + 200, ke = eoutq(seg(t, E.drop[0] + .3, E.net + .6));
+  const cols = [[214, 'reply'], [486, 'repost'], [1240, 'like'], [48200, 'view']];
+  cols.forEach(([n, k], i) => {
+    const x = L + i * (sw - 40) / 4, v = n * ke, hot = k === 'like';
+    if (k === 'reply') { X.save(); X.strokeStyle = '#71767b'; X.lineWidth = 1.8; rrect(x + 2, ay - 16, 20, 15, 6); X.stroke(); X.restore(); }
+    if (k === 'repost') { X.save(); X.strokeStyle = '#00ba7c'; X.lineWidth = 2; X.beginPath(); X.moveTo(x + 2, ay - 10); X.lineTo(x + 6, ay - 16); X.lineTo(x + 10, ay - 10); X.moveTo(x + 6, ay - 16); X.lineTo(x + 6, ay - 2); X.lineTo(x + 18, ay - 2);
+      X.moveTo(x + 14, ay - 8); X.lineTo(x + 18, ay - 2); X.lineTo(x + 22, ay - 8); X.moveTo(x + 18, ay - 2); X.lineTo(x + 18, ay - 16); X.lineTo(x + 8, ay - 16); X.stroke(); X.restore(); }
+    if (k === 'like') icon(P_HEART, x, ay - 20, 22, '#f91880');
+    if (k === 'view') { X.save(); X.fillStyle = '#71767b'; for (let j = 0; j < 3; j++) X.fillRect(x + 3 + j * 7, ay - 4 - (j + 1) * 5, 4, (j + 1) * 5); X.restore(); }
+    txt(nfmt(v), x + 30, ay - 3, {f: 'Inter', w: 600, size: 15, c: hot ? '#f91880' : k === 'repost' ? '#00ba7c' : '#8b98a5'});
+  });
+  X.fillStyle = '#2f3336'; X.fillRect(sx, ay + 22, sw, 1);
+  [['kai', 'clean dev, nice find', 9.2, 0], ['luna', 'watching this one', 9.5, 1], ['rex', 'the map called it early', 10.3, 2]].forEach(([nm, msg, t0, i]) => {
+    const k = eoutq(seg(t, t0, t0 + .28)); if (k <= 0) return;
+    const y = ay + 44 + i * 74 + (1 - k) * 24;
+    face(L + 22, y + 22, 20, i, k);
+    txt(nm, L + 54, y + 14, {f: 'Inter', w: 700, size: 15, c: '#e7e9ea', a: k});
+    txt('replying to @nexora_Pons', L + 54 + measure(nm, {f: 'Inter', w: 700, size: 15}) + 8, y + 14, {f: 'Inter', size: 13, c: '#71767b', a: k});
+    txt(msg, L + 54, y + 40, {f: 'Inter', size: 16, c: '#e7e9ea', a: k});
+  });
+}
+// --- Telegram
+function headTG(sx, sy, sw) {
+  txt('‹', sx + 22, sy + 92, {f: 'Inter', w: 400, size: 36, c: TG2});
+  tgCircle(sx + 72, sy + 82, 17);
+  txt('Telegram', sx + 98, sy + 89, {f: 'Inter', w: 700, size: 20, c: '#fff'});
+  txt('STYLIZED', sx + sw - 30, sy + 90, {size: 11, ls: 3, c: 'rgba(200,215,240,.5)', align: 'right'});
+}
+function screenTG(t, sx, sy, sw, sh) {
+  const L = sx + 16, top = sy + 64, bot = sy + sh - 70;
+  X.save(); X.beginPath(); X.rect(sx, top, sw, bot - top); X.clip();
+  let y = bot - 10;
+  for (let i = CHAT.length - 1; i >= 0; i--) {
+    const m = CHAT[i]; if (t < m.t) continue;
+    const k = eoutq(seg(t, m.t, m.t + .3));
+    y -= (m.h + 12) * k;
+    if (y + m.h < top - 20) break;
+    X.save(); X.translate((1 - k) * -26, 0); chatMsg(t, m, L, y + (1 - k) * 18, k); X.restore();
+  }
+  X.restore();
+  X.fillStyle = '#121d2b'; X.fillRect(sx, sy, sw, 64);
+  nxAvatar(L + 22, sy + 32, 20);
+  txt('NEXORA', L + 52, sy + 28, {f: 'Inter', w: 700, size: 18, c: '#fff'});
+  txt('t.me/nexoraaipons', L + 52, sy + 50, {f: 'Inter', size: 13, c: TG2});
+  X.fillStyle = '#121d2b'; X.fillRect(sx, bot, sw, sy + sh - bot);
+  X.save(); rrect(L, bot + 12, sw - 90, 44, 22); X.fillStyle = '#0d1621'; X.fill(); X.restore();
+  txt('Message', L + 20, bot + 40, {f: 'Inter', size: 16, c: 'rgba(200,215,240,.45)'});
+  tgCircle(sx + sw - 42, bot + 34, 22);
+}
+// --- FOMO
+function headFO(sx, sy, sw) {
+  txt('‹', sx + 22, sy + 92, {f: 'Inter', w: 400, size: 36, c: LIL});
+  fomoLogo(sx + 60, sy + 62, 40, 1);
+  txt('STYLIZED', sx + sw - 30, sy + 90, {size: 11, ls: 3, c: 'rgba(200,198,235,.5)', align: 'right'});
+}
+function screenFO(t, sx, sy, sw, sh) {
+  const L = sx + 20, R2 = sx + sw - 20, d2 = E.drop[2];
+  avatar(MFACE, L + 40, sy + 52, 36, LIL);
+  txt('Mandy', L + 92, sy + 46, {f: 'Inter', w: 700, size: 22, c: '#fff'});
+  txt('NEXORA AI  ·  token signals', L + 92, sy + 72, {f: 'Inter', size: 14, c: '#a9a6d8'});
+  txt('NEW SIGNAL', L, sy + 130, {f: 'Inter', w: 600, size: 13, ls: 2, c: '#8f8cc0'});
+  const kc = eoutq(seg(t, d2 + .15, d2 + .45)), cy = sy + 146 + (1 - kc) * 30;
+  card(L, cy, sw - 40, 142, kc, {fill: 'rgba(201,198,255,.12)', stroke: LIL, lw: 1.4});
+  pill(L + 70, cy + 28, 'MANDY · SIGNAL', kc, LIL, {size: 11, ls: 2, h: 24});
+  txt('now', R2 - 16, cy + 34, {f: 'Inter', size: 14, c: '#8f8cc0', align: 'right', a: kc});
+  txt(T.tok, L + 18, cy + 80, {f: 'Inter', w: 700, size: 26, c: '#fff', a: kc});
+  pill(L + 18 + measure(T.tok, {f: 'Inter', w: 700, size: 26}) + 22 + measure('NEW LAUNCH', {size: 11, ls: 2}) / 2 + 15, cy + 72, 'NEW LAUNCH', kc, CYAN, {size: 11, ls: 2, h: 24});
+  txt('31 smart wallets in  ·  filter passed ✓', L + 18, cy + 116, {f: 'Inter', size: 15, c: '#c9c6ee', a: kc});
+  txt('COMMUNITY JOINING', L, sy + 340, {f: 'Inter', w: 600, size: 13, ls: 2, c: '#8f8cc0', a: seg(t, d2 + .25, d2 + .4)});
+  for (let i = 0; i < 20; i++) {
+    const t0 = d2 + .3 + i * .085, k = seg(t, t0, t0 + .1); if (k <= 0) continue;
+    const c = i % 5, r = Math.floor(i / 5), x = L + 36 + c * ((sw - 72) / 4.4), y = sy + 386 + r * 66;
+    X.save(); X.translate(x, y); const p = pop(t, t0, .3); X.scale(p, p); X.translate(-x, -y); face(x, y, 25, i + 3, k, 'rgba(234,237,255,.6)'); X.restore();
+  }
+  const n = Math.round(1284 * eoutq(seg(t, d2 + .3, E.net + .7)));
+  X.save(); rrect(L, sy + sh - 70, sw - 40, 50, 25); X.fillStyle = 'rgba(201,198,255,.14)'; X.fill(); X.restore();
+  txt('+' + n.toLocaleString('en-US') + ' following this signal', sx + sw / 2, sy + sh - 38, {f: 'Inter', w: 600, size: 17, c: LIL2, align: 'center', a: seg(t, d2 + .3, d2 + .45)});
+}
+const PHS = [
+  {cx: 420, cx2: 560, i: 0, lab: 'X', col: '#e7e9ea', o: {glow: 'rgba(255,255,255,.22)', bg0: '#000', bg1: '#000', headBg: 'rgba(0,0,0,.98)', head: headX}, scr: screenX},
+  {cx: 960, cx2: 960, i: 1, lab: 'TELEGRAM', col: TG, o: {glow: 'rgba(42,171,238,.34)', bg0: '#0e1621', bg1: '#0b131c', headBg: 'rgba(18,29,43,.98)', head: headTG}, scr: screenTG},
+  {cx: 1500, cx2: 1360, i: 2, lab: 'FOMO', col: LIL, o: {glow: 'rgba(170,160,255,.34)', bg0: '#120f2c', bg1: '#0b091f', headBg: 'rgba(16,13,40,.98)', head: headFO}, scr: screenFO},
+];
+const k10 = t => eio(seg(t, E.comm - .25, E.comm + .1));
+function phoneAt(t, p) { const k = k10(t); return {cx: lerp(p.cx, p.cx2, k), cy: lerp(600, 256, k), s: lerp(.78, .4, k)}; }
+// gráfico
+const CH = {x: 240, y: 460, w: 1440, h: 440};
+const PL = {x0: CH.x + 50, x1: CH.x + CH.w - 50, y0: CH.y + CH.h - 46, y1: CH.y + 150};
+function vAt(x) { const i = clamp(x) * (CURVE.length - 1), a = Math.floor(i), b = Math.min(a + 1, CURVE.length - 1); return lerp(CURVE[a], CURVE[b], i - a); }
+function reveal(t) { return t < E.net ? lerp(.25, .62, eoutq(seg(t, E.comm, E.net))) : lerp(.62, 1, eoutq(seg(t, E.net, E.whip2[0] - .05))); }
+const ptAt = x => [lerp(PL.x0, PL.x1, x), lerp(PL.y0, PL.y1, vAt(x))];
+function chart(t, a, oy) {
+  if (a <= 0) return;
+  X.save(); X.translate(0, oy);
+  panel(CH.x, CH.y, CH.w, CH.h, a, {r: 18});
+  const p = reveal(t), v = vAt(p), boom = seg(t, E.net, E.net + .2);
+  txt(T.tok, CH.x + 50, CH.y + 66, {f: 'BC', w: 500, size: 42, ls: 3, c: '#f4f6ff', a});
+  txt('ILLUSTRATIVE PRICE  ·  FICTIONAL TOKEN', CH.x + 52, CH.y + 96, {size: 12, ls: 3, c: DIM, a});
+  const fdv = 18000 + (v - .1) / (.92 - .1) * 222000, hold = 142 + 1806 * Math.pow(clamp((p - .25) / .75), 1.15);
+  const pk = 1 + .18 * impulse(t, E.net, .2);
+  [['FDV', k$(Math.max(18000, fdv)), CH.x + 790, GOLD], ['HOLDERS', Math.round(hold).toLocaleString('en-US'), CH.x + 1060, '#f4f6ff']].forEach(([l, val, x, col]) => {
+    txt(l, x, CH.y + 44, {size: 12, ls: 3, c: DIM, align: 'right', a});
+    X.save(); X.translate(x, CH.y + 86); X.scale(pk, pk); X.translate(-x, -(CH.y + 86));
+    txt(val, x, CH.y + 92, {f: 'BC', w: 500, size: 48, ls: 1, c: col, align: 'right', a, glow: col === GOLD ? 'rgba(255,197,110,.5)' : null, gb: 18}); X.restore();
+  });
+  // linha base e marca do sinal
+  X.save(); X.globalAlpha = a * .5; X.setLineDash([6, 8]); X.strokeStyle = 'rgba(180,195,255,.35)'; X.lineWidth = 1; X.beginPath(); X.moveTo(PL.x0, ptAt(.3)[1]); X.lineTo(PL.x1, ptAt(.3)[1]); X.stroke(); X.restore();
+  const [sx0, sy0] = ptAt(.3);
+  X.save(); X.globalAlpha = a; X.strokeStyle = hexA(GOLD, .6); X.lineWidth = 1.4; X.beginPath(); X.moveTo(sx0, sy0); X.lineTo(sx0, PL.y1 - 6); X.stroke(); X.restore();
+  dot(sx0, sy0, 7, GOLD, a);
+  pill(sx0, PL.y1 - 22, 'MANDY SIGNAL', a, GOLD, {size: 11, ls: 2.5, h: 26});
+  // a curva
+  X.save(); X.globalAlpha = a; X.beginPath();
+  const n = Math.max(2, Math.round(p * 300));
+  for (let i = 0; i <= n; i++) { const [x, y] = ptAt(p * i / n); i ? X.lineTo(x, y) : X.moveTo(x, y); }
+  const [hx, hy] = ptAt(p);
+  X.strokeStyle = GOLD; X.lineWidth = 3.4; X.shadowColor = GOLD; X.shadowBlur = 14 + 20 * boom; X.stroke(); X.shadowColor = 'transparent';
+  X.lineTo(hx, PL.y0 + 20); X.lineTo(PL.x0, PL.y0 + 20); X.closePath();
+  const gf = X.createLinearGradient(0, PL.y1, 0, PL.y0 + 20); gf.addColorStop(0, 'rgba(255,197,110,.3)'); gf.addColorStop(1, 'rgba(255,197,110,0)'); X.fillStyle = gf; X.fill();
+  X.restore();
+  X.save(); X.globalAlpha = a * .55; X.strokeStyle = 'rgba(255,226,176,.6)'; X.lineWidth = 1; X.beginPath(); X.moveTo(hx, hy); X.lineTo(hx, PL.y0 + 20); X.stroke(); X.restore();
+  dot(hx, hy, 9 + 4 * Math.sin(t * 12), '#fff3dc', a);
+  X.save(); X.globalCompositeOperation = 'lighter'; const g = X.createRadialGradient(hx, hy, 0, hx, hy, 90); g.addColorStop(0, `rgba(255,197,110,${.5 * a})`); g.addColorStop(1, 'rgba(255,197,110,0)'); X.fillStyle = g; X.fillRect(hx - 90, hy - 90, 180, 180); X.restore();
+  X.restore();
+  return [hx, hy + oy];
+}
+function dropCam(t) {
+  let punch = 1; for (const d of E.drop) punch += .02 * impulse(t, d, .14);
+  punch += .03 * impulse(t, E.net, .18);
+  const push = 1 + .035 * sine(seg(t, E.comm, E.whip2[0]));
+  const [hx, hy] = ptAt(reveal(t)), kf = .18 * sine(seg(t, E.comm, E.whip2[0]));
+  return {s: punch * push, fx: lerp(960, hx, kf), fy: lerp(540, hy, kf)};
+}
+function dropScene(t) {
+  if (t < E.drop[0] - .01 || t > E.whip2[1] + .02) return;
+  const c = dropCam(t);
+  X.save(); X.translate(960, 540); X.scale(c.s, c.s); X.translate(-c.fx, -c.fy);
+  // gráfico (entra na batida 10) e avatares que voam dos celulares para ele
+  const ca = seg(t, E.comm, E.comm + .15), oy = (1 - eoutq(seg(t, E.comm, E.comm + .4))) * 140;
+  const head = t >= E.comm ? chart(t, ca, oy) : null;
+  if (head) {
+    for (let j = 0; j < 30; j++) {
+      const p = PHS[j % 3], t0 = E.comm + .05 + j * .045, t1 = t0 + .55, k = seg(t, t0, t1); if (k <= 0 || k >= 1) continue;
+      const ph = phoneAt(t0, p), x0 = ph.cx + (rnd(j * 7 + 1)() - .5) * 120, y0 = ph.cy + 150;
+      const [tx, ty] = ptAt(reveal(t1)), ke = eio(k), cx = lerp(x0, tx, .5), cyy = Math.min(y0, ty) - 40;
+      const x = (1 - ke) * (1 - ke) * x0 + 2 * (1 - ke) * ke * cx + ke * ke * tx, y = (1 - ke) * (1 - ke) * y0 + 2 * (1 - ke) * ke * cyy + ke * ke * (ty + oy);
+      face(x, y, 13, j + 2, Math.min(1, k * 5) * (1 - seg(k, .85, 1)), 'rgba(255,255,255,.7)');
+    }
+    burst(t, E.net, head[0], head[1], [GOLD, '#ffffff', '#ffe2b0', ALTG], 911, {rx: 520, ry: 380, n: 60, ring: GOLD, d: .9});
+  }
+  // os três celulares, um por batida
+  PHS.forEach(p => {
+    const t0 = E.drop[p.i]; if (t < t0 - .01) return;
+    const ph = phoneAt(t, p), punch = 1 + .03 * fade(t, t0, t0 + .06, t0 + .06, t0 + .4);
+    if (k10(t) < .05) burst(t, t0, ph.cx, ph.cy, [p.col, GOLD, '#ffffff'], 300 + p.i, {rx: 360, ry: 420, n: 40, ring: p.col, d: .8});
+    phonePlace(t, ph.cx, ph.cy, t0, t0 + .35, punch, () => { X.scale(ph.s, ph.s); phoneShell(t, p.o, (sx, sy, sw, sh) => p.scr(t, sx, sy, sw, sh)); });
+    const la = seg(t, t0 + .15, t0 + .35) * (1 - seg(t, E.comm - .45, E.comm - .3));
+    pill(ph.cx, 990, p.lab, la, p.col, {size: 13, ls: 4, h: 32});
+  });
+  X.restore();
+  const ha = 1 - seg(t, E.comm - .4, E.comm - .2);
+  if (ha > 0) {
+    txt(T.head2[0] + '   ' + T.head2[1], 110, 150, {f: 'BC', w: 500, size: 34, ls: 6, c: '#f4f6ff', a: ha, mask: seg(t, E.drop[0], E.drop[0] + .35)});
+    txt(T.head2[2], 112, 184, {size: 13, ls: 5, c: DIM, a: ha * seg(t, E.drop[0] + .2, E.drop[0] + .5)});
+  }
+  const kn = eoutq(seg(t, E.net, E.net + .35));
+  if (kn > 0) {
+    const sc = lerp(1.35, 1, kn); X.save(); X.translate(960, 962); X.scale(sc, sc); X.translate(-960, -962);
+    txt(T.net, 960, 980, {f: 'BC', w: 500, size: 46, ls: 7, c: GOLD, align: 'center', a: kn, glow: 'rgba(255,197,110,.55)', gb: 22}); X.restore();
+  }
+}
+
+// ---------------------------------------------------------------- 4 · assinatura
+function endScene(t) {
+  if (t < E.whip2[0]) return;
+  const t0 = E.end[0], kl = eoutq(seg(t, t0 - .08, t0 + .35)), y = 500;
+  const o1 = {f: 'BC', w: 300, size: 92, ls: 28}, o2 = {f: 'BC', w: 500, size: 92, ls: 20};
+  const w1 = measure('NEXORA', o1), w2 = measure(T.name, o2), x0 = 960 - (w1 + 44 + w2) / 2 + 12;
+  txt('NEXORA', x0, y, {...o1, c: '#f4f6ff', a: kl, glow: 'rgba(120,150,255,.5)', gb: 30, mask: kl});
+  txt(T.name, x0 + w1 + 44, y, {...o2, c: GOLD, a: kl, glow: 'rgba(255,197,110,.5)', gb: 30, mask: seg(t, t0, t0 + .4)});
+  endWords(t, T.words, E.words, ['#f4f6ff', '#f4f6ff', GOLD], y + 130, {size: 70});
+  txt(T.foot, 960, y + 250, {size: 16, ls: 5, c: 'rgba(225,230,250,.8)', align: 'center', a: seg(t, E.foot, E.foot + .4)});
+  txt(T.legal, 960, 1052, {size: 13, ls: 4, c: 'rgba(170,180,215,.6)', align: 'center', a: seg(t, E.foot + .1, E.foot + .5)});
+  const pa = seg(t, t0 + .1, t0 + .3), ps = pop(t, t0 + .1, .4);
+  X.save(); X.translate(960, 250); X.scale(ps, ps); X.translate(-960, -250); portrait(t, 960, 250, 84, pa, false, 1); X.restore();
+  // os três canais embaixo do retrato
+  for (let i = 0; i < 3; i++) { const ti = t0 + .25 + i * .08, k = seg(t, ti, ti + .12), s = 34 * pop(t, ti, .3); chanIcon(i, 960 - 70 + i * 70 - s / 2, 372 - s / 2, s, k, 0); }
+}
+
+function scene(t) {
+  bg(t);
+  logoIntro(t, T.sub, {tag: T.tag, tagY: 712, tags: 44, tagls: 26, subY: 790, tagc: GOLD});
+  siteScene(t); actScene(t);
+  const kw = eio(seg(t, ...E.whip2));
+  X.save(); X.translate(-W * kw, 0); dropScene(t); X.restore();
+  X.save(); X.translate(W * (1 - kw), 0); endScene(t); X.restore();
+  simTag(t, 1.2, E.whip2[0] - .05, T.sim);
+}
+function R(t) { shortR(t, scene, null); }
+async function init() {
+  await initShort(); await loadFace();
+  FSYM = await loadBitmap('fomo_symbol.png'); FWM = new Image(); FWM.src = 'fomo_wordmark.svg'; await FWM.decode();
+  FX = {flash: [[E.site[0], .35], [E.lock, .2], [E.act[0], .8], [E.stamp, .45], [E.send, .3], [E.drop[0], .85], [E.drop[1], .3], [E.drop[2], .3], [E.comm, .3], [E.net, .6], [E.end[0], .45]],
+    zoom: [[...E.zoom1, .7], [...E.zoom2, 1], [...E.zoom3, 1]], whip: [E.whip2],
+    glitch: [[E.act[0], .6], [E.stamp, .6], [E.drop[0], 1], [E.net, .7], [E.end[0], 1]],
+    leak: [[E.site[0], '120,150,255', 1, .3], [E.act[0], '90,125,255', -1, .16], [E.drop[0], '90,125,255', 1, .26], [E.net, '255,214,150', 1, .22], [E.end[0], '255,214,150', -1, .1]],
+    gcols: ['#2445ff', '#ffc56e']};
+  SHOTS = [{pose: 'present', t0: E.face[0] - .05, t1: E.act[1] + .1, f0: 30}, {pose: 'present', t0: E.whip2[0] - .05, t1: TL.duration + .1, f0: 90}];
+  SPR.cob = sprite('rgba(52,84,255,.92)', 'rgba(190,206,255,1)', 'rgba(16,26,110,.55)'); SPR.g_cob = glowSprite('79,109,255');
+  SPR.sil = sprite('rgba(96,104,128,.95)', 'rgba(236,240,252,1)', 'rgba(22,26,44,.6)'); SPR.g_sil = glowSprite('150,160,200');
+  SPR.tok = sprite('rgba(24,22,36,.96)', 'rgba(255,230,180,1)', 'rgba(255,186,90,.8)'); SPR.g_tok = glowSprite('255,197,110');
+  REJ = [['DEV SOLD', .72, 'r'], ['LOW LIQUIDITY', .8, 'u'], ['HONEYPOT RISK', .55, 'u']].map(([lab, rf, side], i) => {
+    const phi = TH_G - OM * (E.lock - E.rej[i]); const [x, y] = polar(phi, rf); return {lab, x, y, side, t0: E.rej[i]};
+  });
+  // pontos do radar (determinísticos), longe dos três reprovados e do dourado
+  const r = rnd(9663); let tries = 0;
+  while (RD.length < 46 && tries++ < 8000) {
+    const phi = r() * TAU, rf = .12 + .84 * Math.sqrt(r()), [x, y] = polar(phi, rf);
+    if ([...REJ.map(q => [q.x, q.y]), GD].some(([qx, qy]) => Math.hypot(qx - x, qy - y) < 70) || RD.some(d => Math.hypot(d.x - x, d.y - y) < 34)) continue;
+    RD.push({phi, x, y, r: 3.5 + 3 * r(), tp: sweptAt(phi), rej: r() < .86});
+  }
+  // curva do gráfico: parada antes do sinal, sobe com a comunidade e dispara na batida 11
+  const rc = rnd(4242);
+  for (let i = 0; i <= 300; i++) {
+    const x = i / 300; let v;
+    if (x <= .3) v = .1 + .018 * Math.sin(x * 47) + .012 * (rc() - .5);
+    else if (x <= .62) v = .1 + .22 * Math.pow((x - .3) / .32, 1.6) + .014 * Math.sin(x * 60) + .01 * (rc() - .5);
+    else v = .32 + .6 * Math.pow((x - .62) / .38, .72) + .012 * Math.sin(x * 70) + .008 * (rc() - .5);
+    CURVE.push(v);
+  }
+  CHAT = buildChat(PH.w - 24);
+  POSTX = wrap('Mandy’s radar: $TOKEN A just passed the NEXORA filter. Cheap, 31 smart wallets in, and the dev never sold. Not financial advice.', PH.w - 24 - 40, {f: 'Inter', size: 19});
+  return TL.duration;
+}
+</script>
+</body></html>
