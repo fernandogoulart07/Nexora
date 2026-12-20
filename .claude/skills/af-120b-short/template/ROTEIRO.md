@@ -1,6 +1,6 @@
 # __TITULO__ (__DUR__ s, 16:9, inglês)
 
-Curta no estilo do `w16-tokens` (skill `nexora-short`). Pedido do dono: "…". Dados simulados, com o selo
+Curta no estilo do `w16-tokens` (skill `af-120b-short`). Pedido do dono: "…". Dados simulados, com o selo
 ILLUSTRATIVE SIMULATION no canto.
 
 | Tempo | Cena |

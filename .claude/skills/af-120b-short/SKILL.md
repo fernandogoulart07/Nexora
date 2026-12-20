@@ -1,5 +1,5 @@
 ---
-name: nexora-short
+name: af-120b-short
 description: >-
   Makes NEXORA short videos in the style the owner approved: the 14.5 s "Top Tokens" short. The format is 16:9, 14 to 16 s,
   in English. Every cut lands on a 120 BPM beat. Animation is fluid canvas work with After Effects-style post (crash zoom,
@@ -13,6 +13,9 @@ description: >-
 ---
 
 # Curta NEXORA (estilo "Top Tokens")
+
+Comando: **`/af-120b-short`** (AF = efeitos de After Effects, 120b = grade de 120 BPM). O que vier depois do comando é o
+pedido do dono (ex.: `/af-120b-short NEXORA FM`). Também entra sozinha quando ele pede um vídeo nesse estilo.
 
 O dono aprovou este formato com estas palavras: "O negócio aqui piscou na tela, correndo, mostrou o vídeo… Foi muito rápido,
 muito dinâmico. Ficou objetivo, fácil, claro". Sobre o vídeo 2 (`out/nexora-cinco/w16-tokens`): "ficou perfeito, ele ficou
@@ -57,7 +60,7 @@ Tudo acontece em `out/nexora-cinco/` (o `film.html` carrega `../common/lib.js`, 
 1. **Roteiro.** Decida a história em 4 atos e os textos (curtos, em inglês). Se o pedido estiver claro, não pergunte nada:
    o dono gosta de receber pronto. Dados fictícios ($TOKEN A, 0x91ad…07ce) com selo de simulação. O que for real (o "39 de
    482" do radar de 19/12, @nexora_Pons, t.me/nexoraaipons, menu 03 CABALS / 04 MANDY FOMO) pode aparecer.
-2. **Pasta nova:** `bash .claude/skills/nexora-short/scripts/novo_curta.sh wNN-nome "NEXORA · Título" NEXORA-Nome-14s TAG`.
+2. **Pasta nova:** `bash .claude/skills/af-120b-short/scripts/novo_curta.sh wNN-nome "NEXORA · Título" NEXORA-Nome-14s TAG`.
    Use o próximo número livre (`ls out/nexora-cinco | grep '^w'`). O script copia o modelo (`template/`), põe uma semente
    própria e roda o `timeline.py`.
 3. **Tempos:** edite `timeline.py` (E = momentos, HITS = tremidas, SFX = efeitos do site) e rode `python3 timeline.py`. A
@@ -65,7 +68,7 @@ Tudo acontece em `out/nexora-cinco/` (o `film.html` carrega `../common/lib.js`, 
 4. **Cenas:** reescreva as cenas do `film.html` para a função do vídeo. Comece pelo modelo e copie peças dos curtas aprovados.
    As peças prontas (texto, painel, bolha, carimbo, cursor, celular, logo, palavras finais…) estão em `references/pecas.md`.
    Leia a seção de armadilhas antes de escrever.
-5. **Prévias:** `bash .claude/skills/nexora-short/scripts/previa.sh wNN-nome 0.5,1.6,2.4,2.95,3.3,3.7,4.8,6.0,6.7,7.85,8.3,9.4,10.4,11.3,11.85,12.4,13.3,14.2`
+5. **Prévias:** `bash .claude/skills/af-120b-short/scripts/previa.sh wNN-nome 0.5,1.6,2.4,2.95,3.3,3.7,4.8,6.0,6.7,7.85,8.3,9.4,10.4,11.3,11.85,12.4,13.3,14.2`
    e abra as folhas (`prev/folha_*.jpg`) com o Read. Confira sempre:
    - texto sobre texto;
    - quadro vazio ou preto nas transições (olhe 0,1 s antes e 0,05 s depois de cada corte, zoom e chicote);

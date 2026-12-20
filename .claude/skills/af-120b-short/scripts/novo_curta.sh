@@ -1,6 +1,6 @@
 #!/bin/bash
 # Cria a pasta de um curta novo a partir do modelo da skill.
-# Uso: bash .claude/skills/nexora-short/scripts/novo_curta.sh wNN-nome "NEXORA · Título" [NOME-DO-ARQUIVO] [TAG]
+# Uso: bash .claude/skills/af-120b-short/scripts/novo_curta.sh wNN-nome "NEXORA · Título" [NOME-DO-ARQUIVO] [TAG]
 #   wNN-nome         pasta em out/nexora-cinco (o próximo número livre: ls out/nexora-cinco | grep '^w')
 #   "NEXORA · ..."   título (vai no <title>, no ROTEIRO e no metadado do vídeo)
 #   NOME-DO-ARQUIVO  nome do mp4 sem extensão (padrão: NEXORA-<Nome>-14s)
