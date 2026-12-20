@@ -1264,6 +1264,11 @@ sem cookies) no `<head>`.
 - **Só conta depois de ativado no painel da Vercel** (projeto `nexora` → aba Analytics → Enable). Antes disso o script dá 404
   e nada é contado (o site não quebra). Conta só daqui para frente; as visitas anteriores não existem em lugar nenhum.
 - Os números (visitantes, páginas vistas, países, aparelhos) ficam na aba Analytics do painel.
+- **Ativado pelo dono em 20/12/2026.** O endereço `/_vercel/insights/script.js` continuou 404 até o deploy seguinte à
+  ativação (a Vercel só cria essas rotas num deploy novo). Se um dia o script voltar a dar 404, conferir no painel se o Web
+  Analytics está ligado e fazer um novo deploy.
+- O Speed Insights já estava ligado no projeto antes (`/_vercel/speed-insights/script.js` responde), mas o site não carrega
+  esse script, então ele não mede nada.
 
 ### Fase J: página de músicas estilo Def Jam (FUTURO, pedido do dono)
 - [ ] Uma página/tela de **configurações de música** inspirada no menu de músicas do Def Jam (PS2): lista de faixas/estações, a faixa tocando agora em destaque, botões para pular, escolher e ligar/desligar faixas da rotação.
