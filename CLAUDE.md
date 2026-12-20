@@ -1551,6 +1551,7 @@ scripts/fm_dances.py                      → animações da NEXORA FM: loops e 
 scripts/base_index.html                   → index.html original da v0.5.2 (base de todo build: build_site.py base_index.html index.html)
 scripts/mandy_loops.py, mandy_video.py    → Mandy em vídeo: conversor dos loops e tocador do site (Fase M)
 scripts/mandy_studio.py                   → estúdio: fluxo óptico, 24→30 qps, tranco, emenda do loop, distância entre poses (Fase M)
+.claude/skills/nexora-short/            → skill dos curtas de vídeo no estilo aprovado (o "Top Tokens", out/nexora-cinco/w16-tokens): receita, modelo que já roda e scripts
 CLAUDE.md                                 → este arquivo
 ```
 

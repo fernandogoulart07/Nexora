@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>__TITULO__</title>
+<style>html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:#000}canvas{display:block}</style>
+</head><body><canvas id="c" width="1920" height="1080"></canvas>
+<script src="../common/lib.js"></script>
+<script src="../common/short.js"></script>
+<script>
+'use strict';
+// ============================================================================================
+// __TITULO__ · modelo do estilo "Top Tokens" (skill nexora-short). Os tempos vêm de tl.json (timeline.py); troque os textos
+// de T e redesenhe as cenas para a função do vídeo, mantendo a estrutura:
+// 0 · logo · 1 · ato 1: o site, trava no item do menu, clique e zoom brusco · 2 · ato 2: a função por dentro (uma linha por
+// batida, carimbo no começo do build, zoom brusco no fim) · 3 · queda: uma coisa nova por segundo + a rede · 4 · assinatura
+// (com fala: retrato da Mandy e legenda que acende palavra por palavra). Dados simulados (selo no canto).
+// ============================================================================================
+const T = {
+  tag: 'FEATURE', sub: 'FIND  ·  CHECK  ·  FOLLOW',
+  menu: [['01', 'TOP WALLETS', 0], ['02', 'TOP TOKENS', 1], ['03', 'CABALS', 1], ['04', 'MANDY FOMO', 1], ['05', 'ROADMAP', 0]], hot: 1,
+  lock: 'OPEN TOP TOKENS',
+  head1: ['01', 'WHAT YOU SEE', 'EVERYTHING ON ONE SCREEN'],
+  item: '$TOKEN A', itemSub: 'NEW LAUNCH  ·  ROBINHOOD CHAIN',
+  rows: [['LIQUIDITY', '$21K'], ['VOLUME 24H', '$63K'], ['SCORED WALLETS', '12'], ['DEV SOLD', 'NEVER']],
+  stamp: 'PASSED',
+  head2: ['02', 'ONE CLICK DEEPER', 'A NEW LEAD EVERY SECOND'],
+  drops: [['$TOKEN A', 'NEW LAUNCH', CYAN], ['$TOKEN B', 'STRONG VOLUME', '#ff9f5a'], ['$TOKEN C', 'AT SUPPORT', ALTG]],
+  net: 'THE SAME WALLETS  ·  A LEAD TO FOLLOW, NOT A BUY SIGNAL',
+  name: 'FEATURE', words: ['FIND.', 'CHECK.', 'FOLLOW.'],
+  foot: 'MENU 02 ON NEXORA  ·  X @nexora_Pons',
+  legal: 'NOT A BUY SIGNAL  ·  ILLUSTRATIVE SIMULATION  ·  FICTIONAL TOKENS  ·  NOT FINANCIAL ADVICE',
+  sim: 'ILLUSTRATIVE SIMULATION  ·  FICTIONAL TOKENS',
+};
+let FX = null;          // montado no init a partir de E (mudou um tempo no timeline.py, a pós acompanha)
+let SHOTS = [];         // quadros da Mandy pré-carregados por prep() (só com fala)
+let BG = [];
+const vo = () => TL.words && TL.words.length > 0;
+const talking = t => (TL.words || []).some(w => t >= w.s - .02 && t <= w.e + .03);
+
+// ---------------------------------------------------------------- fundo e peças
+function bg(t) {
+  const hx = t < E.act[0] ? 1150 : t < E.drop[0] ? 980 : 960;
+  shortBg(t, '16,28,84', hx, 520, t < .7 ? seg(t, .05, .7) : 1, ['110,140,255', '255,197,110', '110,140,255']);
+}
+function tokBubble(x, y, r, a, col, glow = .7) {
+  bubble('tok', x, y, r, a, glow);
+  if (!col || a <= 0) return;
+  X.save(); X.globalAlpha = a * .85; X.strokeStyle = col; X.lineWidth = Math.max(1.5, r * .06); X.shadowColor = col; X.shadowBlur = 12;
+  X.beginPath(); X.arc(x, y, r * 1.14, 0, 7); X.stroke(); X.restore();
+}
+
+// ---------------------------------------------------------------- 1 · o site: menu, trava, clique e zoom brusco
+const MP = {x: 120, y: 250, w: 470, rh: 100};
+function siteCam(t) {
+  const open = eoutq(seg(t, .85, 1.4)), crash = ein(seg(t, ...E.zoom2)), push = sine(seg(t, 1.4, E.zoom2[0]));
+  const s = lerp(.86, 1, open) * (1 + .04 * push) * lerp(1, 6, crash), kf = eio(seg(t, E.lock + .2, E.click1 - .1));
+  return {s, fx: lerp(960, MP.x + 200, kf), fy: lerp(560, MP.y + 20 + T.hot * MP.rh + 44, kf)};
+}
+function siteScene(t) {
+  if (t < .85 || t > E.zoom2[1]) return;
+  const c = siteCam(t), a = seg(t, .85, 1.0);
+  X.save(); X.globalAlpha = a; X.translate(960, 560); X.scale(c.s, c.s); X.translate(-c.fx, -c.fy);
+  // mapa de bolhas ao fundo (nascem do centro para fora)
+  for (const b of BG) bubble(b.k, b.x, b.y + Math.sin(t * .9 + b.p) * 4, b.r * pop(t, b.t0, .3), seg(t, b.t0, b.t0 + .1) * .7, .45);
+  // barra do topo
+  txt('NEXORA', 120, 150, {f: 'BC', w: 300, size: 46, ls: 16, c: '#f4f6ff', a: seg(t, .95, 1.2)});
+  txt('AI WALLET INTELLIGENCE', 124, 182, {size: 12, ls: 5, c: DIM, a: seg(t, 1.0, 1.3)});
+  [['‹  RADIO · NEXORA FM  ›', 1260], ['EN', 1540], ['MANDY : ON', 1680]].forEach(([l, x], i) => pill(x, 136, l, seg(t, 1.0 + i * .06, 1.25 + i * .06), '#8fa3ff', {size: 12, ls: 3, h: 34}));
+  // menu (os itens entram um a um; na trava, os outros apagam)
+  panel(MP.x, MP.y, MP.w, 40 + T.menu.length * MP.rh, seg(t, 1.0, 1.2), {r: 16, border: 'rgba(180,175,255,.3)'});
+  T.menu.forEach(([n, l, nw], i) => {
+    const y = MP.y + 20 + i * MP.rh, k = eoutq(seg(t, E.menu[0] + i * .07, E.menu[0] + .35 + i * .07)), hot = i === T.hot ? seg(t, E.lock, E.lock + .15) : 0;
+    const ra = k * (i !== T.hot ? 1 - .45 * seg(t, E.lock, E.lock + .3) : 1), dx = (1 - k) * -70;
+    X.save(); X.globalAlpha = ra; rrect(MP.x + 18 + dx, y, MP.w - 36, MP.rh - 14, 12); X.fillStyle = hot ? `rgba(255,197,110,${.06 + .1 * hot})` : 'rgba(255,255,255,.03)'; X.fill();
+    if (hot) { X.strokeStyle = `rgba(255,197,110,${.85 * hot})`; X.lineWidth = 1.6; X.shadowColor = GOLD; X.shadowBlur = 20 * hot; X.stroke(); } X.restore();
+    txt(n, MP.x + 46 + dx, y + 56, {f: 'BC', w: 300, size: 34, c: hot ? GOLD : 'rgba(200,205,240,.55)', a: ra});
+    txt(l, MP.x + 110 + dx, y + 55, {f: 'BC', w: 500, size: 32, ls: 4, c: hot ? '#fff' : '#e6e8ff', a: ra});
+    if (nw) pill(MP.x + MP.w - 78 + dx, y + 44, 'NEW', ra, GOLD, {size: 12, ls: 3, h: 28});
+  });
+  X.restore();
+  // cantoneiras da trava + rótulo, em coordenadas de tela
+  const sx = 960 + (MP.x + MP.w / 2 - c.fx) * c.s, sy = 560 + (MP.y + 20 + T.hot * MP.rh + 43 - c.fy) * c.s;
+  const kl = seg(t, E.lock, E.lock + .22), la = kl * (1 - seg(t, E.click1, E.click1 + .15));
+  if (la > 0) {
+    const gx = (MP.w / 2 - 6) * c.s * lerp(1.2, 1, eoutq(kl)), gy = 50 * c.s * lerp(1.5, 1, eoutq(kl));
+    X.save(); X.globalAlpha = la; X.strokeStyle = GOLD; X.lineWidth = 2.4; X.shadowColor = GOLD; X.shadowBlur = 14;
+    for (const [mx, my] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { X.beginPath(); X.moveTo(sx + mx * gx, sy + my * (gy - 18)); X.lineTo(sx + mx * gx, sy + my * gy); X.lineTo(sx + mx * (gx - 26), sy + my * gy); X.stroke(); }
+    X.restore();
+    txt(T.lock, sx + gx + 30, sy + 10, {f: 'BC', w: 500, size: 28, ls: 4, c: '#ffe2b0', a: la, mask: seg(t, E.lock + .05, E.lock + .3)});
+  }
+  cursorTo(t, 1400, 980, sx + 40, sy + 8, E.cur1[0], E.cur1[1], E.click1, E.click1 + .15, GOLD);
+}
+
+// ---------------------------------------------------------------- 2 · a função por dentro: uma linha por batida + carimbo
+const AP = {x: 800, y: 200, w: 980, h: 660};
+function actScene(t) {
+  if (t < E.act[0] - .01 || t > E.act[1] + .02) return;
+  const kz = ein(seg(t, ...E.zoom3)), push = 1 + .05 * sine(seg(t, E.act[0], E.zoom3[0]));
+  let punch = 1; for (const c of E.checks) punch += .012 * impulse(t, c, .12);
+  punch += .03 * impulse(t, E.stamp, .16);
+  const kf = eio(seg(t, E.stamp + .4, E.zoom3[1])), s = push * punch * lerp(1, 5, kz);
+  const fx = lerp(960, AP.x + AP.w - 230, kf), fy = lerp(540, AP.y + 140, kf);
+  X.save(); X.translate(960, 540); X.scale(s, s); X.translate(-fx, -fy);
+  stepHead(t, E.head[0], E.head[1], ...T.head1, GOLD, 110, 330);
+  const kp = eoutq(seg(t, E.act[0] + .05, E.act[0] + .45)), a = seg(t, E.act[0], E.act[0] + .12), px = AP.x + (1 - kp) * 160;
+  panel(px, AP.y, AP.w, AP.h, a, {r: 18});
+  tokBubble(px + 110, AP.y + 112, 54 * pop(t, E.act[0] + .1, .35), a, CYAN);
+  txt(T.item, px + 190, AP.y + 108, {f: 'BC', w: 500, size: 54, ls: 4, c: '#f4f6ff', a, mask: seg(t, E.act[0] + .12, E.act[0] + .45)});
+  txt(T.itemSub, px + 192, AP.y + 144, {size: 13, ls: 4, c: DIM, a: a * seg(t, E.act[0] + .25, E.act[0] + .5)});
+  T.rows.forEach(([l, v], i) => {
+    const t0 = E.checks[i], k = seg(t, t0, t0 + .25), y = AP.y + 250 + i * 98;
+    X.save(); X.globalAlpha = a * (.35 + .65 * k); X.fillStyle = 'rgba(160,180,255,.1)'; X.fillRect(px + 60, y + 36, AP.w - 120, 1); X.restore();
+    checkMark(px + 84, y, k, i === T.rows.length - 1 ? GOLD : ALTG);
+    txt(l, px + 122, y + 7, {size: 15, ls: 4, c: k > 0 ? 'rgba(225,232,255,.9)' : DIM, a});
+    txt(v, px + AP.w - 70, y + 12, {f: 'BC', w: 500, size: 34, ls: 2, c: i === T.rows.length - 1 ? GOLD : '#f4f6ff', align: 'right', a: a * k, mask: k});
+  });
+  X.save(); rrect(px, AP.y, AP.w, AP.h, 18); X.clip(); lightSweep(t, E.checks[0] - .1, E.checks[E.checks.length - 1] + .4, AP.y + AP.h + 100, 1000); X.restore();   // brilho só dentro do painel, da altura toda
+  stamp(px + AP.w - 230, AP.y + 140, T.stamp, ALTG, seg(t, E.stamp, E.stamp + .14), a, {size: 46, double: 1});
+  X.restore();
+}
+
+// ---------------------------------------------------------------- 3 · queda: uma coisa nova por segundo, depois a rede
+const SLOT = [[420, 560], [960, 560], [1500, 560]];
+function dropCam(t) {
+  let fx = SLOT[0][0];
+  for (let i = 1; i < SLOT.length; i++) fx = lerp(fx, SLOT[i][0], eio(seg(t, E.drop[i] - .15, E.drop[i] + .2)));
+  const back = eio(seg(t, E.net - .15, E.net + .3));
+  return {s: lerp(1.22, .96, back) * (1 + .012 * Math.sin(t * 2.2)), fx: lerp(fx, 960, back), fy: lerp(560, 590, back)};
+}
+function dropScene(t) {
+  if (t < E.drop[0] - .01 || t > E.whip2[1] + .02) return;
+  const c = dropCam(t), kn = eoutq(seg(t, E.net, E.net + .4));
+  X.save(); X.translate(960, 540); X.scale(c.s, c.s); X.translate(-c.fx, -c.fy);
+  for (let i = 0; i < SLOT.length - 1; i++) arrow(SLOT[i][0] + 120, SLOT[i][1], SLOT[i + 1][0] - 120, SLOT[i + 1][1], kn, {c: 'rgba(255,197,110,.75)', w: 2.4, glow: GOLD, head: false});
+  T.drops.forEach(([sym, tag, col], i) => {
+    const t0 = E.drop[i]; if (t < t0 - .01) return;
+    const [x, y] = SLOT[i], r = 96 * pop(t, t0, .35);
+    burst(t, t0, x, y, [col, GOLD, '#ffffff'], 300 + i, {rx: 460, ry: 340, n: 46, ring: col, d: .8});
+    tokBubble(x, y, r, 1, col);
+    txt(sym, x, y + 160, {f: 'BC', w: 500, size: 40, ls: 3, c: '#f4f6ff', align: 'center', mask: seg(t, t0 + .05, t0 + .3), glow: 'rgba(120,150,255,.4)', gb: 16});
+    pill(x, y + 204, tag, seg(t, t0 + .15, t0 + .3), col, {size: 12, ls: 3, h: 30});
+  });
+  X.restore();
+  txt(T.head2[0] + '   ' + T.head2[1], 110, 150, {f: 'BC', w: 500, size: 34, ls: 6, c: '#f4f6ff', mask: seg(t, E.drop[0], E.drop[0] + .35)});
+  txt(T.head2[2], 112, 184, {size: 13, ls: 5, c: DIM, a: seg(t, E.drop[0] + .2, E.drop[0] + .5)});
+  if (kn > 0) txt(T.net, 960, 930, {f: 'BC', w: 500, size: 28, ls: 5, c: GOLD, align: 'center', a: kn, mask: kn, glow: 'rgba(255,197,110,.45)', gb: 16});
+}
+
+// ---------------------------------------------------------------- 4 · assinatura (+ Mandy, se houver fala)
+function portrait(t, px, py, pr) {
+  const t0 = E.end[0] + .1, a = seg(t, t0, t0 + .2); if (a <= 0) return;
+  const ks = pop(t, t0, .4), tk = talking(t), ring = .5 + .5 * Math.sin(t * 9);
+  X.save(); X.translate(px, py); X.scale(ks, ks); X.translate(-px, -py);
+  X.save(); X.globalAlpha = a; X.strokeStyle = GOLD; X.lineWidth = 3; X.shadowColor = GOLD; X.shadowBlur = tk ? 18 + 14 * ring : 10;
+  X.beginPath(); X.arc(px, py, pr + 8 + (tk ? 4 * ring : 0), 0, 7); X.stroke(); X.restore();
+  const im = IMG.get(framePath('present', shotFrame(SHOTS[0], t)));
+  X.save(); X.globalAlpha = a; X.beginPath(); X.arc(px, py, pr, 0, 7); X.fillStyle = '#0c0a22'; X.fill(); X.clip();
+  if (im) X.drawImage(im, 130, 0, 230, 230, px - pr * 1.15, py - pr * 1.08, pr * 2.3, pr * 2.3);
+  X.restore();
+  for (let i = 0; i < 5; i++) { const h = tk ? 6 + 18 * Math.abs(Math.sin(t * 17 + i * 1.7)) * (.5 + .5 * Math.sin(t * 5 + i)) : 5;
+    X.save(); X.globalAlpha = a; rrect(px - 30 + i * 13, py + pr + 30 - h / 2, 7, h, 3.5); X.fillStyle = i % 2 ? '#8fa3ff' : GOLD; X.fill(); X.restore(); }
+  X.restore();
+}
+function endScene(t) {
+  if (t < E.whip2[0]) return;
+  const t0 = E.end[0], kl = eoutq(seg(t, t0 - .08, t0 + .35)), y = vo() ? 500 : 520;
+  const o1 = {f: 'BC', w: 300, size: 92, ls: 28}, o2 = {f: 'BC', w: 500, size: 92, ls: 20};
+  const w1 = measure('NEXORA', o1), w2 = measure(T.name, o2), x0 = 960 - (w1 + 44 + w2) / 2 + 12;
+  txt('NEXORA', x0, y, {...o1, c: '#f4f6ff', a: kl, glow: 'rgba(120,150,255,.5)', gb: 30, mask: kl});
+  txt(T.name, x0 + w1 + 44, y, {...o2, c: GOLD, a: kl, glow: 'rgba(255,197,110,.5)', gb: 30, mask: seg(t, t0, t0 + .4)});
+  endWords(t, T.words, E.words, ['#f4f6ff', '#f4f6ff', GOLD], y + 130, {size: 70});
+  txt(T.foot, 960, y + 250, {size: 16, ls: 5, c: 'rgba(225,230,250,.8)', align: 'center', a: seg(t, E.foot, E.foot + .4)});
+  txt(T.legal, 960, vo() ? 1052 : 1030, {size: 13, ls: 4, c: 'rgba(170,180,215,.6)', align: 'center', a: seg(t, E.foot + .1, E.foot + .5)});
+  if (vo()) portrait(t, 960, 250, 84);
+}
+// legenda da fala gravada na imagem: a frase atual, palavra acende quando é dita
+function subtitle(t) {
+  const W0 = TL.words; if (!W0.length || t < W0[0].s - .25 || t > W0[W0.length - 1].e + .45) return;
+  const ss = []; let cur = []; for (const w of W0) { cur.push(w); if (/[.!?]["”]?$/.test(w.w)) { ss.push(cur); cur = []; } } if (cur.length) ss.push(cur);
+  let part = ss[0]; for (const s of ss) if (t >= s[0].s - .08) part = s;
+  const a = Math.min(seg(t, W0[0].s - .25, W0[0].s), 1 - seg(t, W0[W0.length - 1].e + .2, W0[W0.length - 1].e + .45));
+  const o = {f: 'BC', w: 500, size: 44, ls: 1.2}, sp = measure(' ', o) + 6;
+  const ws = part.map(w => measure(w.w, o)), tot = ws.reduce((p, q) => p + q, 0) + sp * (part.length - 1); let x = 960 - tot / 2;
+  X.save(); const g = X.createLinearGradient(0, H - 240, 0, H); g.addColorStop(0, 'rgba(3,4,12,0)'); g.addColorStop(1, `rgba(3,4,12,${.7 * a})`); X.fillStyle = g; X.fillRect(0, H - 240, W, 240); X.restore();
+  part.forEach((w, i) => {
+    const said = seg(t, w.s - .04, w.s + .06);
+    txt(w.w, x, H - 92, {...o, c: said > .5 ? '#ffffff' : 'rgba(210,215,240,.5)', a, glow: 'rgba(0,0,0,.9)', gb: 12});
+    x += ws[i] + sp;
+  });
+}
+
+function scene(t) {
+  bg(t);
+  logoIntro(t, T.sub, {tag: T.tag, tagY: 712, tags: 44, tagls: 26, subY: 790, tagc: GOLD});
+  siteScene(t); actScene(t);
+  const kw = eio(seg(t, ...E.whip2));
+  X.save(); X.translate(-W * kw, 0); dropScene(t); X.restore();
+  X.save(); X.translate(W * (1 - kw), 0); endScene(t); X.restore();
+  simTag(t, 1.2, E.whip2[0] - .05, T.sim);
+}
+function R(t) { shortR(t, scene, vo() ? subtitle : null); }
+async function init() {
+  await initShort();
+  FX = {flash: [[E.site[0], .35], [E.act[0], .8], [E.stamp, .45], [E.drop[0], .85], [E.drop[1], .3], [E.drop[2], .3], [E.net, .3], [E.end[0], .45]],
+    zoom: [[...E.zoom1, .7], [...E.zoom2, 1], [...E.zoom3, 1]], whip: [E.whip2],
+    glitch: [[E.act[0], .6], [E.stamp, .6], [E.drop[0], 1], [E.net, .6], [E.end[0], 1]],
+    leak: [[E.site[0], '120,150,255', 1, .3], [E.act[0], '90,125,255', -1, .16], [E.drop[0], '90,125,255', 1, .26], [E.end[0], '255,214,150', -1, .1]],
+    gcols: ['#2445ff', '#ffc56e']};
+  if (vo()) SHOTS = [{pose: 'present', t0: E.end[0] - .1, t1: TL.duration + .1, f0: 60}];
+  SPR.cob = sprite('rgba(52,84,255,.92)', 'rgba(190,206,255,1)', 'rgba(16,26,110,.55)'); SPR.g_cob = glowSprite('79,109,255');
+  SPR.sil = sprite('rgba(96,104,128,.95)', 'rgba(236,240,252,1)', 'rgba(22,26,44,.6)'); SPR.g_sil = glowSprite('150,160,200');
+  SPR.tok = sprite('rgba(24,22,36,.96)', 'rgba(255,230,180,1)', 'rgba(255,186,90,.8)'); SPR.g_tok = glowSprite('255,197,110');
+  const r = rnd(__SEED__); let tries = 0;
+  while (BG.length < 34 && tries++ < 6000) {
+    const q = r() * Math.PI * 2, d = Math.sqrt(r()), x = 1220 + Math.cos(q) * 560 * d, y = 600 + Math.sin(q) * 330 * d, rr = 10 + 28 * Math.pow(r(), 1.8);
+    if (x < 680 || BG.some(b => Math.hypot(b.x - x, b.y - y) < b.r + rr + 22)) continue;
+    BG.push({x, y, r: rr, k: rr > 26 ? 'cob' : 'sil', p: r() * 7, t0: 1.0 + .6 * d});
+  }
+  return TL.duration;
+}
+</script>
+</body></html>

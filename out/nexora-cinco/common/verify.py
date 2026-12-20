@@ -5,6 +5,7 @@ import json, os, re, struct, subprocess, sys
 FD = os.path.abspath(sys.argv[1]); TLJ = json.load(open(os.path.join(FD, 'tl.json')))
 import glob; f = max(glob.glob(os.path.join(FD, 'NEXORA-*.mp4')), key=os.path.getmtime)
 D = FD
+HAS_SRT = os.path.exists(os.path.join(FD, 'audio', 'subs.srt'))   # curta com fala → 1 faixa de legenda; sem fala → nenhuma
 pr = json.loads(subprocess.run(['ffprobe', '-v', 'error', '-show_streams', '-show_format', '-of', 'json', f], capture_output=True, text=True).stdout)
 v = next(s for s in pr['streams'] if s['codec_type'] == 'video')
 a = next(s for s in pr['streams'] if s['codec_type'] == 'audio')
@@ -38,7 +39,8 @@ rows = [
     ('áudio', f"{a['codec_name']} {a['sample_rate']} Hz {a['channels']} ch {int(a.get('bit_rate', 0)) // 1000} kb/s",
      a['codec_name'] == 'aac' and a['sample_rate'] == '48000' and a['channels'] == 2),
     ('loudness', f'{I} LUFS integrados, {TP} dBTP', -16 <= I <= -14 and TP <= -1.0),
-    ('legendas embutidas', f"{len(subs)} faixa(s) {subs[0]['codec_name'] if subs else ''} {subs[0].get('tags', {}).get('language', '') if subs else ''}", len(subs) == 1),
+    ('legendas embutidas', f"{len(subs)} faixa(s) {subs[0]['codec_name'] if subs else ''} {subs[0].get('tags', {}).get('language', '') if subs else ''}"
+     + ('' if HAS_SRT else ' (sem fala: nenhuma esperada)'), len(subs) == (1 if HAS_SRT else 0)),
     ('faststart', ' → '.join(atoms), atoms.index('moov') < atoms.index('mdat')),
     ('decodificação completa', 'sem erros' if not dec else dec[:200], not dec),
 ]
