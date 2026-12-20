@@ -1,0 +1,1 @@
+{"map": {"src": "map.png", "w": 1080, "h": 1920, "crop": [0, 0, 1080, 1920]}, "radar": {"src": "radar.png", "w": 1576, "h": 2484}, "cabals": {"src": "cabals.png", "w": 1080, "h": 1920, "crop": [0, 0, 1080, 1920]}}

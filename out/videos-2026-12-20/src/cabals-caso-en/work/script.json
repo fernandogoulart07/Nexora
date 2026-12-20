@@ -1,0 +1,16 @@
+[
+ {"id": "hook", "text": "A new file has been opened in NEXORA Cabals.", "gap": 0.55},
+ {"id": "mandy", "text": "I'm Mandy. Tonight I scanned almost three thousand Robinhood wallets.", "gap": 0.5},
+ {"id": "perfect", "text": "Some of them looked perfect. High score, profit, early entries.", "gap": 0.35},
+ {"id": "cross", "text": "Until I cross-checked the timestamps.", "gap": 0.5},
+ {"id": "block", "text": "Forty wallets bought the same six tokens. Ten of them in the same block: less than a second apart.", "gap": 0.7},
+ {"id": "sting", "text": "Once is luck. Three times is a pattern.", "gap": 0.8},
+ {"id": "offmap", "text": "So I kept these wallets off the map, and opened a case.", "gap": 0.45},
+ {"id": "board", "text": "Each row is a wallet. Each lane, a token.", "gap": 0.35},
+ {"id": "band", "text": "The gold band shows the window where they all got in together.", "gap": 0.35},
+ {"id": "clues", "text": "In the clues, I flag what matches: same block, same buy size, selling together.", "gap": 0.55},
+ {"id": "caution", "text": "But careful: coordination is not proof of fraud.", "gap": 0.4},
+ {"id": "verdict", "text": "The verdict is yours. Suspect, inconclusive, or cleared.", "gap": 0.55},
+ {"id": "more", "text": "And this is just one. Tonight I opened sixty-one new cases.", "gap": 0.4},
+ {"id": "outro", "text": "The file is open. Go to NEXORA, menu three, Cabals. I'll be waiting for you there.", "gap": 0.3}
+]

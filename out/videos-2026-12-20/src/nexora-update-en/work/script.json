@@ -1,0 +1,8 @@
+[
+ {"id": "up", "text": "NEXORA update!", "gap": 0.3},
+ {"id": "scan", "text": "Tonight I scanned almost three thousand Robinhood wallets.", "gap": 0.3},
+ {"id": "map", "text": "One hundred nineteen new wallets joined the map,", "gap": 0.2},
+ {"id": "tok", "text": "twenty-four tokens passed the filter,", "gap": 0.2},
+ {"id": "cab", "text": "and sixty-one new cases were opened in Cabals.", "gap": 0.35},
+ {"id": "end", "text": "NEXORA never stops. Come take a look!", "gap": 0.2}
+]

@@ -1333,6 +1333,11 @@ nelas e passá-las para o meio; as que estiverem sem tokens continuem na lateral
     música original de detetive, telas de verdade do caso e efeitos do site no volume real.
   - `NEXORA-Atualizacao-20-12.mp4` (17 s): carteiras escaneadas, 119 novas no mapa, 24 tokens e 61 casos, com a NEXORA FM.
   - Voz Jessica `js3`: ~430 caracteres da ElevenLabs (~121 mil de 126.754 no mês; renova em 03/01/2027).
+  - **Versões em inglês** (pedido do dono): `NEXORA-Cabals-Case-File-HOOD-104-EN.mp4` (58 s) e `NEXORA-Update-Dec-20-EN.mp4`
+    (16 s). São as mesmas cenas, com textos da tela em inglês e telas regravadas com o site em inglês.
+    - Voz Brittney `bt1` gravada direto pelo `vo_en.py`, com o endpoint `with-timestamps`, que dá o tempo exato de cada
+      palavra para as reações da imagem.
+    - ~1.070 caracteres; ~122,2 mil de 126.754 no mês.
 - Testado (20/12): `node --test` (66); computador 1440×900 e iPhone 13, inglês e português, com o mapa (200 bolhas, nenhuma
   encostada) e a NEXORA CABALS em `#cabals/CABALA-HOOD-104` (selo FORA DO MAPA · 40). Sem erros de página.
 - Atualizar de novo, nesta ordem: `universe.py`, `wallet_history.py 30`, `token_radar.py`, `cabal_cases.py`,
