@@ -1,0 +1,7 @@
+1
+00:00:03,520 --> 00:00:05,044
+NEXORA is fun!
+
+2
+00:00:05,064 --> 00:00:07,549
+Pick a station and dance with me.

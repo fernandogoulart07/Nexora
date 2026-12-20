@@ -1,0 +1,63 @@
+{
+ "text": "NEXORA is fun! Pick a station and dance with me.",
+ "settings": {
+  "stability": 0.55,
+  "similarity_boost": 0.8,
+  "style": 0.08,
+  "use_speaker_boost": true,
+  "speed": 1.0
+ },
+ "seed": 4101,
+ "words": [
+  [
+   "NEXORA",
+   0.0,
+   0.697
+  ],
+  [
+   "is",
+   0.755,
+   0.859
+  ],
+  [
+   "fun!",
+   0.917,
+   1.3
+  ],
+  [
+   "Pick",
+   1.544,
+   1.741
+  ],
+  [
+   "a",
+   1.788,
+   1.811
+  ],
+  [
+   "station",
+   1.846,
+   2.31
+  ],
+  [
+   "and",
+   2.368,
+   2.496
+  ],
+  [
+   "dance",
+   2.554,
+   2.798
+  ],
+  [
+   "with",
+   2.821,
+   2.949
+  ],
+  [
+   "me.",
+   2.995,
+   3.529
+  ]
+ ]
+}
