@@ -41,6 +41,8 @@ RADAR_TOKENS = 150            # radar tokens nobody on the map traded yet (the l
 PER_WALLET = 16               # each wallet brings its own top tokens, even outside the radar
 MARKET_TOKENS = 120          # tokens quoted live by /api/market (DEX Screener batches of 30)
 MIN_POSITION_USD = 20        # dust and airdrops stay out (project rule)
+MAX_IDLE_DAYS = 10           # no trade in this many days = off the map
+LEAVE_LINKED = True          # token transfers with another candidate wallet = off the map (cabal clue)
 
 
 def load(data_dir):
@@ -60,16 +62,47 @@ def symbol(value):
     return '$' + (clean or 'TOKEN').upper()
 
 
+_CABAL = []
+
+
+def cabal_members():
+    """Every wallet of a NEXORA CABALS case, all chains (EVM addresses are the same on every chain)."""
+    if not _CABAL:
+        found = set()
+        for f in ('nexora_cabals_robinhood.json', 'nexora_cabals_base.json', 'nexora_cabals.json'):
+            path = ROOT / 'data' / f
+            if path.exists():
+                found |= {m['address'].lower() for g in json.loads(path.read_text())['groups'] for m in g['members']}
+        _CABAL.append(found)
+    return _CABAL[0]
+
+
 def kept_wallets(scores):
+    """The wallets of the map (and of the live watchlist).
+
+    Cut of 20/12/2026 (owner: "as carteiras que não forem muito boas, com a pontuação baixa, pode tirar"): besides the
+    score, 3+ closed positions and a positive realized result, a wallet leaves the map when it is in a NEXORA CABALS case,
+    passed tokens to / from another candidate wallet (same owner or a group), or made no trade in MAX_IDLE_DAYS (a wallet
+    that stopped trading gives no signal, METHODOLOGY_V3 section 1).
+    """
+    cabal = cabal_members()
+    try:
+        observed = datetime.fromisoformat(scores['observedAt']).timestamp()
+    except (KeyError, TypeError, ValueError):
+        observed = None
     out = []
     for w in scores['wallets']:
         if w['status'] != 'WATCHLIST' or (w.get('score') or 0) < MIN_SCORE or not ADDRESS.fullmatch(w['address']):
             continue
         if any(r.startswith('SHARED_FUNDING_GROUP') for r in w.get('reasons', [])) or w.get('syncWith'):
             continue      # cabal rule: coordinated wallets never go on the main map
+        if w['address'] in cabal or (LEAVE_LINKED and w.get('linkWith')):
+            continue      # member of a cabal case, or token transfers with another candidate wallet
         st = w.get('stats') or {}
         if (st.get('closed') or 0) < MIN_CLOSED or (st.get('realized_pnl_usd') or 0) <= 0:
             continue      # losing or untested wallets stay out
+        if observed and MAX_IDLE_DAYS and (w.get('lastTradeAt') or 0) < observed - MAX_IDLE_DAYS * 86400:
+            continue      # stopped trading
         out.append(w)
     out.sort(key=lambda w: -w['score'])
     return out[:MAX_WALLETS]

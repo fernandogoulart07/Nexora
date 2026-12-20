@@ -151,12 +151,13 @@ def main():
                 holders.setdefault(p['token'], []).append({'wallet': w['address'], 'qty': p['openQty']})
     seeds = {t['token']: t['symbol'] for t in report['tokens']}
     gk = gecko_candidates()
-    own = set()           # the tokens each kept wallet brings to the map (wallets_v3.PER_WALLET per wallet)
+    # Every token a kept wallet traded (>= US$ 20) or holds is a candidate (20/12/2026, owner: "as carteiras sem token,
+    # veja se entre elas existe algum token bom"): a wallet only gets a link to a token it really traded, so the whole
+    # 30-day list goes through the gate. Dead tokens drop out in the market part (one DEX Screener batch per 30).
+    own = set()
     for w in kept:
-        ps = [p for p in w.get('positions', []) if wallets_v3.ADDRESS.fullmatch(p['token'])
-              and (p['buyUsd'] >= wallets_v3.MIN_POSITION_USD or (p.get('openUsd') or 0) >= wallets_v3.MIN_POSITION_USD)]
-        ps.sort(key=lambda p: -wallets_v3.position_weight(p, now))
-        own |= {p['token'] for p in ps[:wallets_v3.PER_WALLET]}
+        own |= {p['token'] for p in w.get('positions', []) if wallets_v3.ADDRESS.fullmatch(p['token'])
+                and (p['buyUsd'] >= wallets_v3.MIN_POSITION_USD or (p.get('openUsd') or 0) >= wallets_v3.MIN_POSITION_USD)}
     cands = set(buyers) | set(holders) | set(seeds) | set(gk) | own
     pairs = dex_pairs(cands)
     rows = []

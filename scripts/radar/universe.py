@@ -7,14 +7,21 @@ Sources, each one recorded per wallet:
   early:SYM   first buyers of a seed token (first hours of its pool), signer of the transaction
               and receiver of the tokens (executors that deliver to a contract are left out)
   gecko:SYM   senders of recent public trades >= US$ 50 in trending / new / high-volume pools
+              and in the pools of the tokens that passed the hard gate (scripts/radar/token_gate.py)
 
-Uso: python3 scripts/radar/universe.py [HORAS_INICIAIS=3] [POR_TOKEN=60]
+Seeds of the early buyers (20/12/2026, owner: "pesquise novas carteiras; quanto mais expandir, melhor"): the report
+tokens, the tokens that passed the gate in the last radar and the WINNERS of the last scores (tokens where the most
+scored wallets realized 2x or more: start from winning trades, METHODOLOGY_V3 section 1). The candidates of the
+previous universe are kept (a source found once stays a lead); the history decides who is good.
+
+Uso: python3 scripts/radar/universe.py [HORAS_INICIAIS=3] [POR_TOKEN=60] [POR_TOKEN_NOVO=40] [VENCEDORES=40]
 Saída: data/nexora_universe.json
 """
 import json
 import sys
 import time
 import urllib.request
+from collections import Counter
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -114,7 +121,45 @@ def trending_pools():
     return pools[:24]
 
 
-def main(hours=3.0, per_token=60):
+def extra_seeds(skip, winners_n):
+    """(token, symbol, created_ms) of the gate-passed radar tokens and of the winners of the last scores."""
+    out = {}
+    radar_f, scores_f = ROOT / 'data/nexora_token_radar.json', ROOT / 'data/nexora_wallet_scores.json'
+    if radar_f.exists():
+        for r in json.loads(radar_f.read_text())['tokens']:
+            if r['status'] == 'QUARANTINE' and r.get('gateReasons') == [] and r['token'] not in skip and r.get('createdAt'):
+                out[r['token']] = (r['symbol'], r['createdAt'] * 1000, r['pool'])
+    if scores_f.exists():
+        sc = json.loads(scores_f.read_text())
+        wins, first = Counter(), {}
+        for w in sc['wallets']:
+            if w['status'] != 'WATCHLIST':
+                continue
+            wins.update(set((w.get('stats') or {}).get('tokens_2x') or []))
+            for p in w.get('positions') or []:
+                if p.get('firstBuyAt'):
+                    first[p['token']] = min(first.get(p['token'], 1e12), p['firstBuyAt'])
+        for tok, _n in wins.most_common():
+            if len([1 for k in out if k in wins]) >= winners_n:
+                break
+            if tok in skip or tok in out:
+                continue
+            mk = sc['market'].get(tok) or {}
+            sym = mk.get('sym') or (sc['tokenMeta'].get(tok) or {}).get('sym') or '?'
+            created = mk.get('created') or ((first[tok] - 600) * 1000 if tok in first else None)
+            if created:
+                out[tok] = (sym, created, mk.get('pool'))
+    return out
+
+
+def gate_passed():
+    f = ROOT / 'data/nexora_token_radar.json'
+    if not f.exists():
+        return set()
+    return {r['token'] for r in json.loads(f.read_text())['tokens'] if r['status'] == 'QUARANTINE' and r.get('gateReasons') == []}
+
+
+def main(hours=3.0, per_token=60, extra_per_token=40, winners_n=40):
     wallets = {}
 
     def add(address, source):
@@ -124,6 +169,11 @@ def main(hours=3.0, per_token=60):
             if source not in wallets[address]['sources']:
                 wallets[address]['sources'].append(source)
 
+    prev = ROOT / 'data/nexora_universe.json'
+    if prev.exists():
+        for w in json.loads(prev.read_text())['wallets']:
+            for src in w['sources']:
+                add(w['address'], src)
     report = json.loads((ROOT / 'data/research/cubs-2026-12-18.json').read_text())
     for w in report['wallets']:
         add(w['address'], 'report')
@@ -152,8 +202,22 @@ def main(hours=3.0, per_token=60):
             add(w, 'early:' + s['symbol'])
         print('early', s['symbol'], len(found), flush=True)
 
+    extra = extra_seeds({s['token'] for s in seeds}, winners_n)
+    print('extra seeds', len(extra), flush=True)
+    for tok, (sym, created_ms, _pool) in extra.items():
+        try:
+            found = early_buyers(tok, created_ms, hours, extra_per_token)
+        except Exception as exc:  # noqa: BLE001
+            print('early buyers failed', sym, exc)
+            continue
+        for w in found:
+            add(w, 'early:' + sym)
+        print('early', sym, len(found), flush=True)
+
     pools = trending_pools()
-    for p in pools:
+    radar_pools = [{'pool': pool, 'sym': sym, 'dex': 'gate'} for tok, (sym, _c, pool) in extra.items()
+                   if pool and tok in gate_passed()]
+    for p in pools + radar_pools:
         try:
             data = gecko(f"/networks/robinhood/pools/{p['pool']}/trades?trade_volume_in_usd_greater_than=50")
         except Exception as exc:  # noqa: BLE001
@@ -173,7 +237,7 @@ def main(hours=3.0, per_token=60):
     out = {
         'version': 1, 'chain': CHAIN, 'builtAt': datetime.now(timezone.utc).isoformat(timespec='seconds'),
         'note': 'Candidates only. Sources are leads, not approval.',
-        'seedPools': pools, 'wallets': sorted(wallets.values(), key=lambda w: w['address']),
+        'seedPools': pools, 'extraSeeds': {k: v[0] for k, v in extra.items()}, 'wallets': sorted(wallets.values(), key=lambda w: w['address']),
         'counts': {'wallets': len(wallets), 'contracts': len(contracts)},
     }
     (ROOT / 'data/nexora_universe.json').write_text(json.dumps(out, indent=1) + '\n')
@@ -181,4 +245,5 @@ def main(hours=3.0, per_token=60):
 
 
 if __name__ == '__main__':
-    main(float(sys.argv[1]) if len(sys.argv) > 1 else 3.0, int(sys.argv[2]) if len(sys.argv) > 2 else 60)
+    a = sys.argv[1:]
+    main(float(a[0]) if a else 3.0, int(a[1]) if len(a) > 1 else 60, int(a[2]) if len(a) > 2 else 40, int(a[3]) if len(a) > 3 else 40)

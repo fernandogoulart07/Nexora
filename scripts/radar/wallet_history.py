@@ -16,6 +16,7 @@ Approval follows wallet-policy.json; independence cannot be verified from public
 Uso: python3 scripts/radar/wallet_history.py [DIAS=30]      (cache em $NEXORA_CACHE, padrão /tmp/nexora-cache)
 Saída: data/nexora_wallet_scores.json
 """
+import hashlib
 import json
 import math
 import os
@@ -45,7 +46,7 @@ T_INIT_V4 = topic('Initialize(bytes32,address,address,uint24,int24,address,uint1
 T_SWAP_V3 = topic('Swap(address,address,int256,int256,uint160,uint128,int24)')
 T_SWAP_PCS = topic('Swap(address,address,int256,int256,uint160,uint128,int24,uint128,uint128)')
 T_SWAP_V2 = topic('Swap(address,uint256,uint256,uint256,uint256,address)')
-KEEP = {T_TRANSFER, T_SWAP_V4, T_SWAP_V3, T_SWAP_PCS, T_SWAP_V2}
+KEEP = {T_SWAP_V4, T_SWAP_V3, T_SWAP_PCS, T_SWAP_V2}   # receipts keep only swap legs (the wallet's transfers come from the logs)
 BOT_TXS = 3000            # transactions with token movements in the window
 BOT_SWAPS_ONE_TOKEN = 100  # CLAUDE.md section 4: more than 100 trades in one token = robot
 MIN_PAID_USD = 20          # wallet-policy.json min_paid_entry_usd
@@ -93,7 +94,10 @@ def transfer_logs(wallets, start, end):
                 log(f'logs {side} chunk {n + 1}/{len(chunks)}: {len(got)}')
         uniq = {(r[2], r[1]): r for r in rows}
         return sorted(uniq.values(), key=lambda r: (r[0], r[1]))
-    return cached('transfers.json', build)
+    # The name carries the wallet list and the window: a run with a new universe or a later head never reuses old logs
+    # (before 20/12/2026 the file was 'transfers.json' and a 2nd run read the logs of the 1st).
+    key = hashlib.sha1((','.join(wallets) + f'|{start}|{end}').encode()).hexdigest()[:12]
+    return cached(f'transfers_{key}.json', build)
 
 
 def receipts(hashes):
@@ -101,8 +105,8 @@ def receipts(hashes):
     have = json.loads(f.read_text()) if f.exists() else {}
     todo = [h for h in hashes if h not in have]
     log('receipts to fetch', len(todo), 'cached', len(have))
-    for i in range(0, len(todo), 5000):
-        part = todo[i:i + 5000]
+    for i in range(0, len(todo), 20000):
+        part = todo[i:i + 20000]
         res = rpc.batch(CHAIN, [('eth_getTransactionReceipt', [h]) for h in part], size=40, workers=6)
         for h, r in zip(part, res):
             if not r:
@@ -113,7 +117,7 @@ def receipts(hashes):
                 'logs': [[g['address'].lower(), g['topics'], g['data']] for g in r['logs'] if g['topics'] and g['topics'][0] in KEEP],
             }
         f.write_text(json.dumps(have))
-        log(f'  receipts {min(i + 5000, len(todo))}/{len(todo)}')
+        log(f'  receipts {min(i + 20000, len(todo))}/{len(todo)}')
     return have
 
 
@@ -347,12 +351,10 @@ def main(days=30):
     hashes = sorted({h for w, hs in tx_of.items() if w not in bots for h in hs})
     rc = receipts(hashes)
 
-    tokens, pools, ids = set(), set(), set()
+    tokens, pools, ids = {r[3] for r in rows}, set(), set()
     for r in rc.values():
         for addr, topics, data in r['logs']:
-            if topics[0] == T_TRANSFER:
-                tokens.add(addr)
-            elif topics[0] == T_SWAP_V4 and addr == POOL_MANAGER:
+            if topics[0] == T_SWAP_V4 and addr == POOL_MANAGER:
                 ids.add(topics[1])
             elif topics[0] in (T_SWAP_V3, T_SWAP_PCS, T_SWAP_V2):
                 pools.add(addr)
@@ -419,6 +421,13 @@ def main(days=30):
             gas = r['gas'] / 1e18 * eth_at(ts) if traded else 0
             events[w].append((ts, r['block'], h, tok, qty, kind, usd, gas))
     log('unpriced swaps', unpriced)
+    # Token transfers between two candidate wallets (not swaps, not ETH/stables): same owner or a group passing tokens.
+    # Recorded for the NEXORA CABALS review (link clue); the map leaves these wallets out (cabal rule).
+    links = defaultdict(Counter)
+    for b, li, h, tok, fr, to, data in rows:
+        if fr != to and fr in wset and to in wset and tok not in quote_like and fr not in bots and to not in bots:
+            links[fr][to] += 1
+            links[to][fr] += 1
     for (w, tok), n in swaps_per_token.items():
         if n > BOT_SWAPS_ONE_TOKEN:
             bots.add(w)
@@ -588,7 +597,8 @@ def main(days=30):
             'meetsNumericCriteria': all(v for k, v in criteria.items() if k != 'independence_verified'), 'criteria': criteria,
             'stats': {k: (round(v, 2) if isinstance(v, float) else v) for k, v in st.items() if k not in ('delays',)},
             'gasUsd': round(gas_usd, 2), 'lastTradeAt': last_trade, 'trades24h': trades_24h, 'trades7d': trades_7d,
-            'syncWith': sorted(sync.get(w, [])), 'positions': positions[:60], 'positionsTotal': len(positions),
+            'syncWith': sorted(sync.get(w, [])), 'linkWith': dict(links[w].most_common(20)) if w in links else {},
+            'positions': positions[:60], 'positionsTotal': len(positions),
         })
     for w in contracts:
         out_wallets.append({'address': w, 'sources': sources.get(w, []), 'status': 'REJECTED', 'reasons': ['CONTRACT'], 'score': None})
