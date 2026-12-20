@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>NEXORA · Roadmap</title>
+<style>html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:#000}canvas{display:block}</style>
+</head><body><canvas id="c" width="1920" height="1080"></canvas>
+<script src="../common/lib.js"></script>
+<script src="../common/short.js"></script>
+<script>
+'use strict';
+// ============================================================================================
+// NEXORA · Roadmap (skill af-120b-short). Tempos de tl.json (timeline.py).
+// 0 · logo · 1 · o site: trava no 05 ROADMAP, clique e zoom brusco · 2 · HUD e a tela do Roadmap: a Mandy dá as boas-vindas,
+// os 8 capítulos entram, ESCOLHER UMA PERGUNTA, clique na pergunta e zoom brusco · 3 · queda: uma pergunta por segundo,
+// respondida na tela de verdade (o resto escurece, a parte acende em dourado) · 11 · 8 capítulos, 36 perguntas · 4 · assinatura.
+// Falas e perguntas: as do roteiro do Roadmap (scripts/roadmap_lines.py), encurtadas. Carteiras fictícias (selo no canto).
+// ============================================================================================
+const T = {
+  tag: 'ROADMAP', sub: 'A GUIDED TOUR WITH MANDY',
+  menu: [['01', 'TOP WALLETS', 0], ['02', 'TOP TOKENS', 0], ['03', 'CABALS', 1], ['04', 'MANDY FOMO', 1], ['05', 'ROADMAP', 1]], hot: 4,
+  lock: 'OPEN THE ROADMAP',
+  head1: ['01', 'MEET YOUR GUIDE', '8 CHAPTERS  ·  READY QUESTIONS  ·  REAL SCREENS'],
+  chapters: ['ARRIVAL', 'MAP', 'TOKENS', 'TERMINAL', 'DATA', 'CABALS', 'FOMO & TRADE', 'FM & SOUND'],
+  hello: "Hey, I'm Mandy. Take a walk with me around NEXORA.",
+  pick: "Tap a question and I'll take you to the answer.",
+  btns: ['START THE TOUR', 'CHOOSE A QUESTION', 'SKIP THE INTRO'],
+  qs: [
+    {q: "Where do I see a wallet's score?", a: "It's in the ranking, in the Score column, and at the top of the profile.", b: 'SHOW THE SCORE  ›', ch: 1},
+    {q: 'What can I do with these bubbles?', a: 'Tap a sphere. I open the wallet and show the tokens on its profile.', b: 'SHOW ME  ›', ch: 1},
+    {q: 'What is NEXORA FM?', a: "It's the house radio. Pick a station to listen to while you explore.", b: 'OPEN NEXORA FM  ›', ch: 7},
+  ],
+  head2: ['02', 'ON THE SCREEN', 'MANDY LIGHTS UP THE ANSWER'],
+  net: 'ASK A QUESTION  ·  SEE THE ANSWER ON THE SCREEN',
+  name: 'ROADMAP', words: ['ASK.', 'SEE.', 'EXPLORE.'],
+  foot: 'MENU 05 ON NEXORA  ·  X @nexora_Pons',
+  legal: 'ILLUSTRATIVE SIMULATION  ·  FICTIONAL WALLETS  ·  NOT FINANCIAL ADVICE',
+  sim: 'ILLUSTRATIVE SIMULATION  ·  FICTIONAL WALLETS',
+};
+let FX = null;
+let SHOTS = [];
+let BG = [], PB = [];
+const vo = () => TL.words && TL.words.length > 0;
+const talking = t => (TL.words || []).some(w => t >= w.s - .02 && t <= w.e + .03);
+
+// ---------------------------------------------------------------- fundo e peças
+function bg(t) {
+  const hx = t < E.act[0] ? 1150 : t < E.drop[0] ? 1100 : 1240;
+  shortBg(t, '16,28,84', hx, 520, t < .7 ? seg(t, .05, .7) : 1, ['110,140,255', '255,197,110', '110,140,255']);
+}
+function portrait(t, px, py, pr, a, tk, col = GOLD) {
+  if (a <= 0) return;
+  const ring = .5 + .5 * Math.sin(t * 9);
+  X.save(); X.globalAlpha = a; X.strokeStyle = col; X.lineWidth = 3; X.shadowColor = col; X.shadowBlur = tk ? 18 + 14 * ring : 10;
+  X.beginPath(); X.arc(px, py, pr + 8 + (tk ? 4 * ring : 0), 0, 7); X.stroke(); X.restore();
+  const im = IMG.get(framePath('present', shotFrame(SHOTS[0], t)));
+  X.save(); X.globalAlpha = a; X.beginPath(); X.arc(px, py, pr, 0, 7); X.fillStyle = '#0c0a22'; X.fill(); X.clip();
+  if (im) X.drawImage(im, 130, 0, 230, 230, px - pr * 1.15, py - pr * 1.08, pr * 2.3, pr * 2.3);
+  X.restore();
+}
+function micBars(t, cx, y, a, tk) {
+  for (let i = 0; i < 5; i++) { const h = tk ? 6 + 16 * Math.abs(Math.sin(t * 17 + i * 1.7)) * (.5 + .5 * Math.sin(t * 5 + i)) : 5;
+    X.save(); X.globalAlpha = a; rrect(cx - 30 + i * 13, y - h / 2, 7, h, 3.5); X.fillStyle = i % 2 ? '#8fa3ff' : GOLD; X.fill(); X.restore(); }
+}
+// frase que acende palavra a palavra (o tempo de cada palavra vai de t0 a t1), com quebra de linha por largura
+function karaoke(t, text, x, y, maxw, lh, t0, t1, a, o, hi) {
+  if (a <= 0) return;
+  const ws = text.split(' '), sp = measure(' ', o) + 2; let lx = 0, li = 0;
+  ws.forEach((w, i) => {
+    const ww = measure(w, o); if (lx > 0 && lx + ww > maxw) { lx = 0; li++; }
+    const tw = lerp(t0, t1, i / ws.length), on = seg(t, tw - .02, tw + .06);
+    txt(w, x + lx, y + li * lh, {...o, c: on > .5 ? (hi && hi.test(w) ? GOLD : '#ffffff') : 'rgba(200,205,240,.3)', a});
+    lx += ww + sp;
+  });
+}
+function wrap(s, maxw, o) {
+  const out = []; let cur = '';
+  for (const w of s.split(' ')) { const tr = cur ? cur + ' ' + w : w; if (measure(tr, o) > maxw && cur) { out.push(cur); cur = w; } else cur = tr; }
+  if (cur) out.push(cur); return out;
+}
+function btn(x, y, w, h, label, a, o = {}) {
+  if (a <= 0) return;
+  const gl = o.glow || 0, pr = o.press || 0;
+  X.save(); X.globalAlpha = a; rrect(x, y, w, h, h / 2);
+  X.fillStyle = o.gold ? `rgba(255,197,110,${.13 + .16 * gl + .28 * pr})` : `rgba(255,255,255,${.04 + .08 * gl + .14 * pr})`; X.fill();
+  X.strokeStyle = o.gold || gl > 0 ? `rgba(255,197,110,${.45 + .5 * gl})` : 'rgba(190,200,255,.28)'; X.lineWidth = 1.5;
+  if (gl > 0) { X.shadowColor = GOLD; X.shadowBlur = 20 * gl * (.7 + .3 * Math.sin(o.t * 9)); } X.stroke(); X.restore();
+  const so = o.font || {f: 'BC', w: 500, size: 24, ls: 4};
+  txt(label, o.left ? x + 28 : x + w / 2, y + h / 2 + so.size * .36, {...so, c: o.gold || gl > .5 ? '#ffe2b0' : '#e6e8ff', align: o.left ? 'left' : 'center', a});
+}
+// moldura dourada do destaque (cantoneiras + contorno pulsando)
+function spotFrame(t, x, y, w, h, a) {
+  if (a <= 0) return;
+  const pu = .6 + .4 * Math.sin(t * 7);
+  X.save(); X.globalAlpha = a; rrect(x, y, w, h, 14); X.strokeStyle = `rgba(255,197,110,${.55 + .35 * pu})`; X.lineWidth = 2; X.shadowColor = GOLD; X.shadowBlur = 14 + 12 * pu; X.stroke();
+  X.lineWidth = 3.2; const L = 26;
+  for (const [mx, my] of [[0, 0], [1, 0], [1, 1], [0, 1]]) { const cx = x + mx * w, cy = y + my * h, dx = mx ? -1 : 1, dy = my ? -1 : 1;
+    X.beginPath(); X.moveTo(cx - dx * 8, cy + dy * L); X.lineTo(cx - dx * 8, cy - dy * 8); X.lineTo(cx + dx * L, cy - dy * 8); X.stroke(); }
+  X.restore();
+}
+
+// ---------------------------------------------------------------- 1 · o site: menu, trava, clique e zoom brusco
+const MP = {x: 120, y: 250, w: 470, rh: 100};
+function siteCam(t) {
+  const open = eoutq(seg(t, .85, 1.4)), crash = ein(seg(t, ...E.zoom2)), push = sine(seg(t, 1.4, E.zoom2[0]));
+  const s = lerp(.86, 1, open) * (1 + .04 * push) * lerp(1, 6, crash), kf = eio(seg(t, E.lock + .2, E.click1 - .1));
+  return {s, fx: lerp(960, MP.x + 200, kf), fy: lerp(560, MP.y + 20 + T.hot * MP.rh + 44, kf)};
+}
+function siteScene(t) {
+  if (t < .85 || t > E.zoom2[1]) return;
+  const c = siteCam(t), a = seg(t, .85, 1.0);
+  X.save(); X.globalAlpha = a; X.translate(960, 560); X.scale(c.s, c.s); X.translate(-c.fx, -c.fy);
+  for (const b of BG) bubble(b.k, b.x, b.y + Math.sin(t * .9 + b.p) * 4, b.r * pop(t, b.t0, .3), seg(t, b.t0, b.t0 + .1) * .7, .45);
+  txt('NEXORA', 120, 150, {f: 'BC', w: 300, size: 46, ls: 16, c: '#f4f6ff', a: seg(t, .95, 1.2)});
+  txt('AI WALLET INTELLIGENCE', 124, 182, {size: 12, ls: 5, c: DIM, a: seg(t, 1.0, 1.3)});
+  [['‹  RADIO · NEXORA FM  ›', 1260], ['EN', 1540], ['MANDY : ON', 1680]].forEach(([l, x], i) => pill(x, 136, l, seg(t, 1.0 + i * .06, 1.25 + i * .06), '#8fa3ff', {size: 12, ls: 3, h: 34}));
+  panel(MP.x, MP.y, MP.w, 40 + T.menu.length * MP.rh, seg(t, 1.0, 1.2), {r: 16, border: 'rgba(180,175,255,.3)'});
+  T.menu.forEach(([n, l, nw], i) => {
+    const y = MP.y + 20 + i * MP.rh, k = eoutq(seg(t, E.menu[0] + i * .07, E.menu[0] + .35 + i * .07)), hot = i === T.hot ? seg(t, E.lock, E.lock + .15) : 0;
+    const ra = k * (i !== T.hot ? 1 - .45 * seg(t, E.lock, E.lock + .3) : 1), dx = (1 - k) * -70;
+    X.save(); X.globalAlpha = ra; rrect(MP.x + 18 + dx, y, MP.w - 36, MP.rh - 14, 12); X.fillStyle = hot ? `rgba(255,197,110,${.06 + .1 * hot})` : 'rgba(255,255,255,.03)'; X.fill();
+    if (hot) { X.strokeStyle = `rgba(255,197,110,${.85 * hot})`; X.lineWidth = 1.6; X.shadowColor = GOLD; X.shadowBlur = 20 * hot; X.stroke(); } X.restore();
+    txt(n, MP.x + 46 + dx, y + 56, {f: 'BC', w: 300, size: 34, c: hot ? GOLD : 'rgba(200,205,240,.55)', a: ra});
+    txt(l, MP.x + 110 + dx, y + 55, {f: 'BC', w: 500, size: 32, ls: 4, c: hot ? '#fff' : '#e6e8ff', a: ra});
+    if (nw) pill(MP.x + MP.w - 78 + dx, y + 44, 'NEW', ra, GOLD, {size: 12, ls: 3, h: 28});
+  });
+  X.restore();
+  const sx = 960 + (MP.x + MP.w / 2 - c.fx) * c.s, sy = 560 + (MP.y + 20 + T.hot * MP.rh + 43 - c.fy) * c.s;
+  const kl = seg(t, E.lock, E.lock + .22), la = kl * (1 - seg(t, E.click1, E.click1 + .15));
+  if (la > 0) {
+    const gx = (MP.w / 2 - 6) * c.s * lerp(1.2, 1, eoutq(kl)), gy = 50 * c.s * lerp(1.5, 1, eoutq(kl));
+    X.save(); X.globalAlpha = la; X.strokeStyle = GOLD; X.lineWidth = 2.4; X.shadowColor = GOLD; X.shadowBlur = 14;
+    for (const [mx, my] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { X.beginPath(); X.moveTo(sx + mx * gx, sy + my * (gy - 18)); X.lineTo(sx + mx * gx, sy + my * gy); X.lineTo(sx + mx * (gx - 26), sy + my * gy); X.stroke(); }
+    X.restore();
+    txt(T.lock, sx + gx + 30, sy + 10, {f: 'BC', w: 500, size: 28, ls: 4, c: '#ffe2b0', a: la, mask: seg(t, E.lock + .05, E.lock + .3)});
+  }
+  cursorTo(t, 1400, 980, sx + 40, sy + 8, E.cur1[0], E.cur1[1], E.click1, E.click1 + .15, GOLD);
+}
+
+// ---------------------------------------------------------------- 2a · HUD de carregamento (como no site)
+function hudScene(t) {
+  if (t < E.hud[0] - .01 || t > E.rm + .14) return;
+  const a = seg(t, E.hud[0], E.hud[0] + .05) * (1 - seg(t, E.rm, E.rm + .12));
+  const s = lerp(1.1, 1, eoutq(seg(t, E.hud[0], E.hud[0] + .3))) * lerp(1, 1.7, ein(seg(t, E.rm - .06, E.rm + .12)));
+  X.save(); X.translate(960, 540); X.scale(s, s); X.translate(-960, -540);
+  txt('LOADING MODULE', 960, 468, {size: 16, ls: 9, c: DIM, align: 'center', a: a * seg(t, E.hud[0], E.hud[0] + .12)});
+  txt('OPENING THE ROADMAP', 960, 548, {f: 'BC', w: 500, size: 62, ls: 14, c: '#f4f6ff', align: 'center', a, mask: seg(t, E.hud[0] + .02, E.hud[0] + .22), glow: 'rgba(120,150,255,.55)', gb: 22});
+  const kb = eio(seg(t, E.hud[0] + .06, E.rm - .04));
+  X.save(); X.globalAlpha = a; X.fillStyle = 'rgba(160,180,255,.16)'; X.fillRect(740, 600, 440, 3); X.fillStyle = GOLD; X.shadowColor = GOLD; X.shadowBlur = 14; X.fillRect(740, 600, 440 * kb, 3); X.restore();
+  txt(fmt(kb * 100, 0) + '%', 1180, 634, {size: 14, ls: 3, c: GOLD, align: 'right', a});
+  txt('NEXORA  ·  MANDY', 740, 634, {size: 12, ls: 4, c: DIM, a});
+  X.save(); X.globalAlpha = a * .8; X.strokeStyle = 'rgba(160,180,255,.45)'; X.lineWidth = 1.5;
+  for (const [mx, my] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { const cx = 960 + mx * 330, cy = 545 + my * 150; X.beginPath(); X.moveTo(cx, cy - my * 30); X.lineTo(cx, cy); X.lineTo(cx - mx * 30, cy); X.stroke(); }
+  X.restore(); X.restore();
+}
+
+// ---------------------------------------------------------------- 2b · a tela do Roadmap: Mandy, capítulos, perguntas
+const CL = {x: 110, y: 230, w: 470, h: 740}, RM = {x: 640, y: 230, w: 1170, h: 740};
+const PP = {x: 860, y: 510, r: 116}, BL = {x: 1040, y: 360, w: 720, h: 200};
+const BY = [620, 696, 772], BX = 1040, BW = 440, QW = 720, BH = 58;
+const Q0 = {x: BX + QW / 2, y: BY[0] + BH / 2};
+function actCam(t) {
+  const kz = ein(seg(t, ...E.zoom3)), push = 1 + .04 * sine(seg(t, E.rm, E.zoom3[0]));
+  let punch = 1; for (const c of E.checks) punch += .005 * impulse(t, c, .1);
+  for (const c of E.qs) punch += .01 * impulse(t, c, .12);
+  punch += .02 * impulse(t, E.stamp, .14) + .015 * impulse(t, E.click3, .12) + .025 * impulse(t, E.rm, .16);
+  const kf = eio(seg(t, E.click3, E.zoom3[1]));
+  const s = lerp(.9, 1, eoutq(seg(t, E.rm - .06, E.rm + .4))) * push * punch * lerp(1, 5, kz);
+  return {s, fx: lerp(960, Q0.x, kf), fy: lerp(560, Q0.y, kf)};
+}
+const scr = (c, x, y) => [960 + (x - c.fx) * c.s, 540 + (y - c.fy) * c.s];
+function actScene(t) {
+  if (t < E.rm - .06 || t > E.act[1] + .02) return;
+  const c = actCam(t), a = seg(t, E.rm - .06, E.rm + .06);
+  X.save(); X.translate(960, 540); X.scale(c.s, c.s); X.translate(-c.fx, -c.fy);
+  txt(T.head1[0] + '   ' + T.head1[1], 110, 150, {f: 'BC', w: 500, size: 34, ls: 6, c: '#f4f6ff', a, mask: seg(t, E.rm, E.rm + .35)});
+  txt(T.head1[2], 112, 184, {size: 13, ls: 5, c: DIM, a: a * seg(t, E.rm + .2, E.rm + .5)});
+  // capítulos (um a cada meia batida)
+  const kc = eoutq(seg(t, E.rm, E.rm + .35));
+  panel(CL.x - (1 - kc) * 120, CL.y, CL.w, CL.h, a, {r: 18, border: 'rgba(180,175,255,.28)'});
+  txt('CHAPTERS', CL.x + 34, CL.y + 60, {size: 14, ls: 6, c: DIM, a: a * kc});
+  txt('8', CL.x + CL.w - 34, CL.y + 60, {size: 14, ls: 2, c: GOLD, align: 'right', a: a * kc});
+  const act = seg(t, E.click3, E.click3 + .15);
+  T.chapters.forEach((n, i) => {
+    const t0 = E.checks[i], k = eoutq(seg(t, t0, t0 + .25)), y = CL.y + 96 + i * 78, dx = (1 - k) * -50;
+    if (k <= 0) return;
+    const hot = i === 1 ? act : 0;
+    X.save(); X.globalAlpha = a * k; rrect(CL.x + 18 + dx, y, CL.w - 36, 64, 12); X.fillStyle = hot ? `rgba(255,197,110,${.05 + .1 * hot})` : 'rgba(255,255,255,.03)'; X.fill();
+    if (hot) { X.strokeStyle = `rgba(255,197,110,${.85 * hot})`; X.lineWidth = 1.5; X.shadowColor = GOLD; X.shadowBlur = 16 * hot; X.stroke(); }
+    X.restore();
+    txt(String(i + 1).padStart(2, '0'), CL.x + 42 + dx, y + 43, {f: 'BC', w: 300, size: 28, c: hot ? GOLD : 'rgba(200,205,240,.5)', a: a * k});
+    txt(n, CL.x + 96 + dx, y + 43, {f: 'BC', w: 500, size: 28, ls: 4, c: hot ? '#fff' : '#e6e8ff', a: a * k, mask: seg(t, t0 + .03, t0 + .25)});
+    if (n === 'CABALS') pill(CL.x + CL.w - 100 + dx, y + 33, 'IN TESTING', a * seg(t, t0 + .1, t0 + .25), RED, {size: 11, ls: 2, h: 26});
+  });
+  // painel principal
+  const km = eoutq(seg(t, E.rm, E.rm + .4));
+  panel(RM.x + (1 - km) * 140, RM.y, RM.w, RM.h, a, {r: 18, border: 'rgba(180,175,255,.32)'});
+  txt('NEXORA ROADMAP', RM.x + 50, RM.y + 72, {f: 'BC', w: 500, size: 40, ls: 8, c: '#f4f6ff', a: a * km, mask: seg(t, E.rm + .05, E.rm + .4)});
+  txt(T.sub, RM.x + 52, RM.y + 104, {size: 13, ls: 5, c: GOLD, a: a * seg(t, E.rm + .15, E.rm + .45)});
+  pill(RM.x + RM.w - 170, RM.y + 62, 'VOICE', a * km, '#8fa3ff', {size: 12, ls: 3, h: 32});
+  txt('✕', RM.x + RM.w - 62, RM.y + 72, {size: 22, c: 'rgba(220,220,255,.5)', a: a * km});
+  const tk = (t > E.bal[0] && t < E.bal[1] + .1) || (t > E.stamp + .1 && t < E.qs[2] + .25);
+  portrait(t, PP.x, PP.y, PP.r * pop(t, E.rm + .05, .4), a, tk);
+  micBars(t, PP.x, PP.y + PP.r + 34, a * seg(t, E.rm + .2, E.rm + .4), tk);
+  txt('MANDY', PP.x, PP.y + PP.r + 96, {f: 'BC', w: 500, size: 34, ls: 8, c: '#f4f6ff', align: 'center', a: a * seg(t, E.rm + .2, E.rm + .45)});
+  txt('YOUR GUIDE', PP.x, PP.y + PP.r + 124, {size: 13, ls: 5, c: GOLD, align: 'center', a: a * seg(t, E.rm + .3, E.rm + .55)});
+  // balão (as palavras acendem)
+  const kb = eoutq(seg(t, E.rm + .15, E.rm + .4));
+  X.save(); X.globalAlpha = a * kb; rrect(BL.x, BL.y, BL.w, BL.h, 20); X.fillStyle = 'rgba(234,237,255,.06)'; X.fill(); X.strokeStyle = 'rgba(201,198,255,.32)'; X.lineWidth = 1.2; X.stroke();
+  X.beginPath(); X.moveTo(BL.x, BL.y + 80); X.lineTo(BL.x - 18, BL.y + 94); X.lineTo(BL.x, BL.y + 106); X.fillStyle = 'rgba(30,30,70,1)'; X.fill(); X.restore();
+  const bo = {f: 'Inter', w: 600, size: 34}, sw = seg(t, E.stamp + .02, E.stamp + .12);
+  karaoke(t, T.hello, BL.x + 34, BL.y + 78, BL.w - 68, 54, E.bal[0], E.bal[1], a * kb * (1 - sw), bo, /NEXORA/);
+  karaoke(t, T.pick, BL.x + 34, BL.y + 78, BL.w - 68, 54, E.stamp + .12, E.qs[2] + .15, a * kb * seg(t, E.stamp + .06, E.stamp + .14), bo, /answer/);
+  // botões do começo (saem no clique de ESCOLHER UMA PERGUNTA)
+  const bout = 1 - seg(t, E.stamp + .04, E.stamp + .2);
+  T.btns.forEach((l, i) => {
+    const t0 = E.btns[i], k = eoutq(seg(t, t0, t0 + .2)); if (k <= 0 || bout <= 0) return;
+    const gl = i === 1 ? seg(t, E.cur2[1] - .1, E.cur2[1]) : 0, pr = i === 1 ? fade(t, E.stamp - .04, E.stamp, E.stamp + .05, E.stamp + .15) : 0;
+    btn(BX + (1 - k) * 60, BY[i], BW, BH, (i === 0 ? '▶  ' : '') + l, a * k * bout, {gold: i === 0, glow: gl, press: pr, t, left: 1});
+  });
+  if (seg(t, E.stamp, E.stamp + .9) > 0) burst(t, E.stamp, BX + 220, BY[1] + BH / 2, [GOLD, '#ffffff', '#8fa3ff'], 211, {rx: 190, ry: 70, n: 22, d: .5, v0: 70, v1: 180});
+  // banco de perguntas
+  txt('QUESTIONS', BX + 4, BY[0] - 18, {size: 13, ls: 6, c: DIM, a: a * seg(t, E.stamp + .1, E.stamp + .3)});
+  T.qs.forEach((q, i) => {
+    const t0 = E.qs[i], k = eoutq(seg(t, t0, t0 + .22)); if (k <= 0) return;
+    const gl = i === 0 ? seg(t, E.cur3[1] - .1, E.cur3[1]) : 0, pr = i === 0 ? fade(t, E.click3 - .04, E.click3, E.click3 + .05, E.click3 + .2) : 0;
+    btn(BX + (1 - k) * 80, BY[i], QW, BH, q.q, a * k, {glow: gl, press: pr, t, left: 1, font: {f: 'Inter', w: 600, size: 23}});
+    pill(BX + (1 - k) * 80 + QW - 90, BY[i] + BH / 2, T.chapters[q.ch], a * k * seg(t, t0 + .08, t0 + .22), i === 0 ? GOLD : '#8fa3ff', {size: 11, ls: 2, h: 26});
+  });
+  X.restore();
+  // cursores (coordenadas de tela, seguem a câmera)
+  const [x2, y2] = scr(c, BX + 250, BY[1] + BH / 2 + 6), [x3, y3] = scr(c, BX + 330, BY[0] + BH / 2 + 6);
+  cursorTo(t, 1560, 1010, x2, y2, E.cur2[0], E.cur2[1], E.stamp, E.cur3[0], GOLD);
+  cursorTo(t, x2, y2, x3, y3, E.cur3[0], E.cur3[1], E.click3, E.zoom3[0], GOLD);
+}
+
+// ---------------------------------------------------------------- 3 · queda: a pergunta respondida na tela de verdade
+const TP = {x: 80, y: 220, w: 510, h: 750};
+const PGS = {x: 630, y: 110, w: 1250, h: 860};             // janela da página (fixa na tela)
+const PG = {x: 640, y: 120, w: 1200, h: 840};              // conteúdo da página (move com a câmera)
+const ROWS = [['0x91ad…07ce', 18, 84.2], ['0x3f0c…a1b4', 23, 79.6], ['0x7e22…5c09', 11, 76.1], ['0xb81d…e3f7', 15, 72.8], ['0x5c3e…9d20', 9, 70.4],
+  ['0xa07f…41bb', 14, 68.9], ['0x29d4…c6e1', 12, 66.3], ['0xe615…0a7c', 8, 63.0], ['0x4bb2…f318', 10, 61.7]];
+const HERO = {x: PG.x + 300, y: PG.y + 470, r: 50};
+let TG = [];                                               // retângulos de destaque (feitos no init: dependem da largura do texto)
+const lr = (a, b, k) => ({x: lerp(a.x, b.x, k), y: lerp(a.y, b.y, k), w: lerp(a.w, b.w, k), h: lerp(a.h, b.h, k)});
+function spotAt(t) {
+  const k1 = eio(seg(t, E.drop[1] - .15, E.drop[1] + .2)), k2 = eio(seg(t, E.drop[2] - .15, E.drop[2] + .2));
+  return lr(lr(TG[0], TG[1], k1), TG[2], k2);
+}
+function pageCam(t) {
+  const r = spotAt(t), cx = r.x + r.w / 2, cy = r.y + r.h / 2;
+  const kf = eoutq(seg(t, E.drop[0], E.drop[0] + .45)) * (1 - eio(seg(t, E.net - .1, E.net + .35)));
+  return {s: lerp(1, 1.13, kf) * (1 + .008 * Math.sin(t * 2.3)), fx: lerp(PG.x + PG.w / 2, cx, .42 * kf), fy: lerp(PG.y + PG.h / 2, cy, .42 * kf)};
+}
+function pageContent(t) {
+  const a = 1;
+  txt('NEXORA', PG.x + 40, PG.y + 66, {f: 'BC', w: 300, size: 32, ls: 12, c: '#f4f6ff', a});
+  txt('AI WALLET INTELLIGENCE', PG.x + 42, PG.y + 90, {size: 10, ls: 4, c: DIM, a});
+  pill(PG.x + 700, PG.y + 56, '‹  RADIO · NEXORA FM  ›', a, '#8fa3ff', {size: 12, ls: 3, h: 34});
+  pill(PG.x + 930, PG.y + 56, 'EN', a, '#8fa3ff', {size: 12, ls: 3, h: 34});
+  pill(PG.x + 1080, PG.y + 56, 'MANDY : ON', a, '#8fa3ff', {size: 12, ls: 3, h: 34});
+  X.save(); X.fillStyle = 'rgba(160,180,255,.12)'; X.fillRect(PG.x + 30, PG.y + 112, PG.w - 60, 1); X.restore();
+  // mapa
+  txt('TOP WALLETS', PG.x + 40, PG.y + 160, {size: 14, ls: 5, c: '#e6e8ff', a});
+  txt('TOP TOKENS', PG.x + 210, PG.y + 160, {size: 14, ls: 5, c: DIM, a});
+  for (const b of PB) bubble(b.k, b.x, b.y + Math.sin(t * .9 + b.p) * 3, b.r, .75, .4);
+  bubble('cob', HERO.x, HERO.y + Math.sin(t * .9) * 3, HERO.r * (1 + .1 * impulse(t, E.drop[1] + .3, .2)), 1, .8);
+  txt('#1  ·  84.2', HERO.x, HERO.y + HERO.r + 30, {f: 'BC', w: 500, size: 20, ls: 3, c: '#e6e8ff', align: 'center', a});
+  // ficha aberta ao tocar na esfera
+  const kc = pop(t, E.drop[1] + .32, .35);
+  if (kc > 0) {
+    const cx = PG.x + 372, cy = PG.y + 396, cw = 236, ch = 150, ca = seg(t, E.drop[1] + .32, E.drop[1] + .42);
+    X.save(); X.translate(cx, cy + ch / 2); X.scale(kc, kc); X.translate(-cx, -(cy + ch / 2));
+    panel(cx, cy, cw, ch, ca, {r: 14, border: 'rgba(255,197,110,.5)'});
+    txt('0x91ad…07ce', cx + 20, cy + 36, {f: 'Inter', w: 700, size: 18, c: '#f4f6ff', a: ca});
+    txt('NEXORA SCORE', cx + 20, cy + 66, {size: 10, ls: 3, c: DIM, a: ca});
+    txt('84.2', cx + 20, cy + 106, {f: 'BC', w: 500, size: 40, c: GOLD, a: ca});
+    txt('CLOSED 18  ·  TOKENS 4', cx + 20, cy + 134, {size: 11, ls: 2, c: 'rgba(225,232,255,.75)', a: ca});
+    X.restore();
+  }
+  // tabela
+  txt('WALLETS ON THE MAP', PG.x + 660, PG.y + 160, {size: 14, ls: 5, c: '#e6e8ff', a});
+  [['#', 660, 'left'], ['WALLET', 700, 'left'], ['CLOSED', 990, 'right'], ['NEXORA SCORE', 1160, 'right']].forEach(([l, x, al]) => txt(l, PG.x + x, PG.y + 212, {size: 11, ls: 3, c: DIM, align: al, a}));
+  ROWS.forEach(([w, cl, sc], i) => {
+    const y = PG.y + 262 + i * 58;
+    X.save(); X.fillStyle = i === 0 ? 'rgba(255,197,110,.07)' : 'rgba(255,255,255,.025)'; rrect(PG.x + 650, y - 30, 520, 46, 10); X.fill(); X.restore();
+    txt('#' + (i + 1), PG.x + 662, y, {f: 'BC', w: 500, size: 20, c: i === 0 ? GOLD : 'rgba(200,205,240,.6)', a});
+    txt(w, PG.x + 704, y, {f: 'Inter', w: 500, size: 18, c: '#e6e8ff', a});
+    txt(String(cl), PG.x + 990, y, {f: 'BC', w: 500, size: 22, c: '#e6e8ff', align: 'right', a});
+    txt(fmt(sc, 1), PG.x + 1160, y, {f: 'BC', w: 500, size: 24, c: i === 0 ? GOLD : '#f4f6ff', align: 'right', a});
+  });
+  // menu de estações aberto (pergunta da rádio)
+  const km = eoutq(seg(t, E.drop[2] + .3, E.drop[2] + .5)) * (1 - seg(t, E.net, E.net + .25));
+  if (km > 0) {
+    const mx = PG.x + 560, my = PG.y + 84, mw = 290, mh = 176;
+    X.save(); X.beginPath(); X.rect(mx - 10, my, mw + 20, mh * km + 6); X.clip();
+    panel(mx, my, mw, mh, 1, {r: 14, border: 'rgba(180,175,255,.4)', g0: 'rgba(16,14,40,.97)', g1: 'rgba(9,8,26,.98)'});
+    txt('▶  NEXORA FM  ·  LIVE WITH MANDY', mx + 18, my + 38, {f: 'BC', w: 500, size: 17, ls: 2, c: GOLD, a: 1, glow: 'rgba(255,197,110,.4)', gb: 10});
+    ['NEXORA FM', 'LO-FI BEATS', 'SYNTHWAVE', 'DEEP HOUSE'].forEach((l, i) => txt(l, mx + 22, my + 78 + i * 28, {size: 14, ls: 3, c: i === 0 ? '#ffffff' : 'rgba(205,212,240,.75)', a: 1}));
+    X.restore();
+  }
+}
+function pageScene(t) {
+  const a = seg(t, E.drop[0] - .02, E.drop[0] + .06), kin = eoutq(seg(t, E.drop[0] - .02, E.drop[0] + .4));
+  X.save(); X.translate((1 - kin) * 120, 0);
+  panel(PGS.x, PGS.y, PGS.w, PGS.h, a, {r: 20, border: 'rgba(180,175,255,.3)'});
+  X.save(); rrect(PGS.x, PGS.y, PGS.w, PGS.h, 20); X.clip();
+  const c = pageCam(t); X.save(); X.globalAlpha = a; X.translate(PG.x + PG.w / 2 + 10, PG.y + PG.h / 2 - 10 + 10); X.scale(c.s, c.s); X.translate(-c.fx, -c.fy);
+  pageContent(t);
+  // o resto escurece; a parte explicada acende
+  const r = spotAt(t), kd = seg(t, E.drop[0], E.drop[0] + .15) * (1 - eio(seg(t, E.net, E.net + .35))), grow = 1 + .25 * (1 - eoutq(seg(t, E.drop[0], E.drop[0] + .35)));
+  const rr = {x: r.x - r.w * (grow - 1) / 2, y: r.y - r.h * (grow - 1) / 2, w: r.w * grow, h: r.h * grow};
+  if (kd > 0) {
+    X.save(); X.beginPath(); X.rect(PG.x - 400, PG.y - 400, PG.w + 800, PG.h + 800); rrect(rr.x, rr.y, rr.w, rr.h, 14); X.fillStyle = `rgba(3,4,14,${.66 * kd})`; X.fill('evenodd'); X.restore();
+    spotFrame(t, rr.x, rr.y, rr.w, rr.h, kd);
+  }
+  X.restore(); X.restore();
+  // tap na esfera (pergunta 2)
+  const [hx, hy] = [PG.x + PG.w / 2 + 10 + (HERO.x - c.fx) * c.s, PG.y + PG.h / 2 + (HERO.y - c.fy) * c.s];
+  tap(hx, hy, t, E.drop[1] + .3, {c: GOLD});
+  X.restore();
+}
+function tourPanel(t) {
+  const a = seg(t, E.drop[0] - .02, E.drop[0] + .05), kin = eoutq(seg(t, E.drop[0] - .02, E.drop[0] + .35));
+  X.save(); X.translate(-(1 - kin) * 120, 0);
+  panel(TP.x, TP.y, TP.w, TP.h, a, {r: 20, border: 'rgba(255,197,110,.35)', g0: 'rgba(16,14,42,.94)', g1: 'rgba(8,8,26,.96)'});
+  txt('NEXORA ROADMAP', TP.x + 30, TP.y + 52, {f: 'BC', w: 500, size: 24, ls: 6, c: '#f4f6ff', a});
+  pill(TP.x + TP.w - 96, TP.y + 44, '☰  CHAPTERS', a, '#8fa3ff', {size: 11, ls: 2, h: 28});
+  const items = T.qs.map((q, i) => [E.drop[i], i < 2 ? E.drop[i + 1] : E.net]);
+  const tk = items.some(([t0]) => t > t0 + .15 && t < t0 + .85);
+  portrait(t, TP.x + 84, TP.y + 166, 48, a, tk);
+  txt('MANDY', TP.x + 156, TP.y + 160, {f: 'BC', w: 500, size: 26, ls: 6, c: '#f4f6ff', a});
+  txt('YOUR GUIDE', TP.x + 158, TP.y + 186, {size: 12, ls: 4, c: GOLD, a});
+  T.qs.forEach((q, i) => {
+    const [t0, t1] = items[i]; if (t < t0 - .02 || t > t1 + .02) return;
+    const ain = i === 0 ? 1 : seg(t, t0, t0 + .12), aout = 1 - seg(t, t1 - .1, t1), qa = a * ain * aout;
+    const dy = (i === 0 ? 0 : (1 - eoutq(seg(t, t0, t0 + .3))) * 34) - eio(seg(t, t1 - .1, t1)) * 30;
+    X.save(); X.translate(0, dy);
+    txt('CHAPTER ' + (q.ch + 1) + '  ·  ' + T.chapters[q.ch], TP.x + 30, TP.y + 86, {size: 13, ls: 4, c: GOLD, a: qa});
+    // pergunta do visitante
+    const qo = {f: 'Inter', w: 600, size: 22}, ql = wrap(q.q, 320, qo), qh = 54 + ql.length * 30;
+    X.save(); X.globalAlpha = qa; rrect(TP.x + 120, TP.y + 248, 360, qh, 18); X.fillStyle = 'rgba(143,163,255,.14)'; X.fill(); X.strokeStyle = 'rgba(143,163,255,.4)'; X.lineWidth = 1; X.stroke(); X.restore();
+    txt('YOU', TP.x + 142, TP.y + 276, {size: 11, ls: 4, c: '#8fa3ff', a: qa});
+    ql.forEach((l, j) => txt(l, TP.x + 142, TP.y + 306 + j * 30, {...qo, c: '#f4f6ff', a: qa}));
+    // resposta da Mandy
+    const ay = TP.y + 270 + qh;
+    X.save(); X.globalAlpha = qa * seg(t, t0 + .1, t0 + .2); rrect(TP.x + 30, ay, 450, 176, 18); X.fillStyle = 'rgba(234,237,255,.06)'; X.fill(); X.strokeStyle = 'rgba(201,198,255,.28)'; X.lineWidth = 1; X.stroke(); X.restore();
+    karaoke(t, q.a, TP.x + 54, ay + 46, 404, 36, t0 + .16, t0 + .8, qa * seg(t, t0 + .1, t0 + .2), {f: 'Inter', w: 500, size: 23});
+    btn(TP.x + 30, ay + 200, measure(q.b, {f: 'BC', w: 500, size: 22, ls: 4}) + 64, 52, q.b, qa * seg(t, t0 + .45, t0 + .6), {glow: .8 * seg(t, t0 + .55, t0 + .7), t, font: {f: 'BC', w: 500, size: 22, ls: 4}});
+    X.restore();
+  });
+  // resumo: 8 capítulos, 36 perguntas
+  const kn = eoutq(seg(t, E.net, E.net + .35));
+  if (kn > 0) {
+    const n8 = Math.round(8 * eio(seg(t, E.net, E.net + .4))), n36 = Math.round(36 * eio(seg(t, E.net + .05, E.net + .5)));
+    txt(String(n8), TP.x + 40, TP.y + 420, {f: 'BC', w: 300, size: 140, c: '#f4f6ff', a: a * kn, glow: 'rgba(120,150,255,.5)', gb: 24});
+    txt('CHAPTERS', TP.x + 46, TP.y + 462, {size: 14, ls: 6, c: DIM, a: a * kn});
+    txt(String(n36), TP.x + 250, TP.y + 420, {f: 'BC', w: 300, size: 140, c: GOLD, a: a * kn, glow: 'rgba(255,197,110,.5)', gb: 24});
+    txt('READY QUESTIONS', TP.x + 256, TP.y + 462, {size: 14, ls: 6, c: DIM, a: a * kn});
+    txt('PLUS THE REAL SCREENS, LIT UP', TP.x + 46, TP.y + 560, {f: 'BC', w: 500, size: 22, ls: 4, c: '#e6e8ff', a: a * seg(t, E.net + .25, E.net + .5)});
+  }
+  // pontos dos capítulos
+  const cur = t < E.drop[2] ? 1 : 7;
+  for (let i = 0; i < 8; i++) {
+    const on = kn > 0 ? seg(t, E.net + i * .05, E.net + .1 + i * .05) : (i === cur ? 1 : 0);
+    dot(TP.x + 44 + i * 30, TP.y + 700, on > .5 ? 6 : 4, on > .5 ? GOLD : 'rgba(180,190,240,.35)', a);
+  }
+  txt('‹ BACK    NEXT ›', TP.x + TP.w - 30, TP.y + 706, {size: 12, ls: 3, c: DIM, align: 'right', a});
+  X.restore();
+}
+function dropScene(t) {
+  if (t < E.drop[0] - .02 || t > E.whip2[1] + .02) return;
+  pageScene(t); tourPanel(t);
+  txt(T.head2[0] + '   ' + T.head2[1], 110, 150, {f: 'BC', w: 500, size: 34, ls: 6, c: '#f4f6ff', mask: seg(t, E.drop[0], E.drop[0] + .35)});
+  txt(T.head2[2], 112, 184, {size: 13, ls: 5, c: DIM, a: seg(t, E.drop[0] + .2, E.drop[0] + .5)});
+  const kn = eoutq(seg(t, E.net + .2, E.net + .55));
+  if (kn > 0) txt(T.net, 960, 1012, {f: 'BC', w: 500, size: 26, ls: 5, c: GOLD, align: 'center', a: kn, mask: kn, glow: 'rgba(255,197,110,.45)', gb: 16});
+}
+
+// ---------------------------------------------------------------- 4 · assinatura (+ Mandy, se houver fala)
+function endScene(t) {
+  if (t < E.whip2[0]) return;
+  const t0 = E.end[0], kl = eoutq(seg(t, t0 - .08, t0 + .35)), y = vo() ? 500 : 520;
+  const o1 = {f: 'BC', w: 300, size: 92, ls: 28}, o2 = {f: 'BC', w: 500, size: 92, ls: 20};
+  const w1 = measure('NEXORA', o1), w2 = measure(T.name, o2), x0 = 960 - (w1 + 44 + w2) / 2 + 12;
+  txt('NEXORA', x0, y, {...o1, c: '#f4f6ff', a: kl, glow: 'rgba(120,150,255,.5)', gb: 30, mask: kl});
+  txt(T.name, x0 + w1 + 44, y, {...o2, c: GOLD, a: kl, glow: 'rgba(255,197,110,.5)', gb: 30, mask: seg(t, t0, t0 + .4)});
+  endWords(t, T.words, E.words, ['#f4f6ff', '#f4f6ff', GOLD], y + 130, {size: 70});
+  txt(T.foot, 960, y + 250, {size: 16, ls: 5, c: 'rgba(225,230,250,.8)', align: 'center', a: seg(t, E.foot, E.foot + .4)});
+  txt(T.legal, 960, vo() ? 1052 : 1030, {size: 13, ls: 4, c: 'rgba(170,180,215,.6)', align: 'center', a: seg(t, E.foot + .1, E.foot + .5)});
+}
+// legenda da fala gravada na imagem: a frase atual, palavra acende quando é dita
+function subtitle(t) {
+  const W0 = TL.words; if (!W0.length || t < W0[0].s - .25 || t > W0[W0.length - 1].e + .45) return;
+  const ss = []; let cur = []; for (const w of W0) { cur.push(w); if (/[.!?]["”]?$/.test(w.w)) { ss.push(cur); cur = []; } } if (cur.length) ss.push(cur);
+  let part = ss[0]; for (const s of ss) if (t >= s[0].s - .08) part = s;
+  const a = Math.min(seg(t, W0[0].s - .25, W0[0].s), 1 - seg(t, W0[W0.length - 1].e + .2, W0[W0.length - 1].e + .45));
+  const o = {f: 'BC', w: 500, size: 44, ls: 1.2}, sp = measure(' ', o) + 6;
+  const ws = part.map(w => measure(w.w, o)), tot = ws.reduce((p, q) => p + q, 0) + sp * (part.length - 1); let x = 960 - tot / 2;
+  X.save(); const g = X.createLinearGradient(0, H - 240, 0, H); g.addColorStop(0, 'rgba(3,4,12,0)'); g.addColorStop(1, `rgba(3,4,12,${.7 * a})`); X.fillStyle = g; X.fillRect(0, H - 240, W, 240); X.restore();
+  part.forEach((w, i) => {
+    const said = seg(t, w.s - .04, w.s + .06);
+    txt(w.w, x, H - 92, {...o, c: said > .5 ? '#ffffff' : 'rgba(210,215,240,.5)', a, glow: 'rgba(0,0,0,.9)', gb: 12});
+    x += ws[i] + sp;
+  });
+}
+
+function scene(t) {
+  bg(t);
+  logoIntro(t, T.sub, {tag: T.tag, tagY: 712, tags: 44, tagls: 26, subY: 790, tagc: GOLD});
+  siteScene(t); hudScene(t); actScene(t);
+  const kw = eio(seg(t, ...E.whip2));
+  X.save(); X.translate(-W * kw, 0); dropScene(t); X.restore();
+  X.save(); X.translate(W * (1 - kw), 0); endScene(t); X.restore();
+  if (t < E.act[0] || t > E.rm + .2) simTag(t, 1.2, E.whip2[0] - .05, T.sim);
+}
+function R(t) { shortR(t, scene, vo() ? subtitle : null); }
+async function init() {
+  await initShort();
+  FX = {flash: [[E.site[0], .35], [E.act[0], .7], [E.rm, .45], [E.stamp, .3], [E.drop[0], .85], [E.drop[1], .3], [E.drop[2], .3], [E.net, .3], [E.end[0], .45]],
+    zoom: [[...E.zoom1, .7], [...E.zoom2, 1], [...E.zoom3, 1]], whip: [E.whip2],
+    glitch: [[E.act[0], .6], [E.rm, .5], [E.drop[0], 1], [E.net, .6], [E.end[0], 1]],
+    leak: [[E.site[0], '120,150,255', 1, .3], [E.act[0], '90,125,255', -1, .16], [E.drop[0], '90,125,255', 1, .26], [E.end[0], '255,214,150', -1, .1]],
+    gcols: ['#2445ff', '#ffc56e']};
+  SHOTS = [{pose: 'present', t0: E.rm - .1, t1: E.whip2[1] + .1, f0: 30}];
+  SPR.cob = sprite('rgba(52,84,255,.92)', 'rgba(190,206,255,1)', 'rgba(16,26,110,.55)'); SPR.g_cob = glowSprite('79,109,255');
+  SPR.sil = sprite('rgba(96,104,128,.95)', 'rgba(236,240,252,1)', 'rgba(22,26,44,.6)'); SPR.g_sil = glowSprite('150,160,200');
+  SPR.tok = sprite('rgba(24,22,36,.96)', 'rgba(255,230,180,1)', 'rgba(255,186,90,.8)'); SPR.g_tok = glowSprite('255,197,110');
+  const r = rnd(3602); let tries = 0;
+  while (BG.length < 34 && tries++ < 6000) {
+    const q = r() * Math.PI * 2, d = Math.sqrt(r()), x = 1220 + Math.cos(q) * 560 * d, y = 600 + Math.sin(q) * 330 * d, rr = 10 + 28 * Math.pow(r(), 1.8);
+    if (x < 680 || BG.some(b => Math.hypot(b.x - x, b.y - y) < b.r + rr + 22)) continue;
+    BG.push({x, y, r: rr, k: rr > 26 ? 'cob' : 'sil', p: r() * 7, t0: 1.0 + .6 * d});
+  }
+  // bolhas do mapa da página (queda), longe da esfera #1 e da ficha
+  tries = 0;
+  while (PB.length < 26 && tries++ < 8000) {
+    const x = PG.x + 60 + r() * 520, y = PG.y + 210 + r() * 590, rr = 9 + 22 * Math.pow(r(), 1.7);
+    if (x > PG.x + 220 && x < PG.x + 640 && y > PG.y + 380 && y < PG.y + 590) continue;
+    if (Math.hypot(x - HERO.x, y - HERO.y) < HERO.r + rr + 26 || PB.some(b => Math.hypot(b.x - x, b.y - y) < b.r + rr + 18)) continue;
+    PB.push({x, y, r: rr, k: rr > 22 ? 'cob' : 'sil', p: r() * 7});
+  }
+  const rw = measure('‹  RADIO · NEXORA FM  ›', {size: 12, ls: 3, w: 400}) + 30;
+  TG = [{x: PG.x + 1012, y: PG.y + 186, w: 162, h: 590},
+        {x: PG.x + 232, y: PG.y + 384, w: 392, h: 184},
+        {x: PG.x + 700 - Math.max(rw / 2, 160) - 12, y: PG.y + 30, w: Math.max(rw, 320) + 24, h: 240}];
+  return TL.duration;
+}
+</script>
+</body></html>
