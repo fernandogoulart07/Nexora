@@ -82,12 +82,38 @@ def position_weight(p, now):
     return (2 * open_usd if open_usd >= MIN_POSITION_USD else 0) + p['buyUsd'] * (0.4 + recent)
 
 
+WEB = re.compile(r"https://[A-Za-z0-9.-]+\.[A-Za-z]{2,}(?:[/?#][^\s\"'<>`]*)?")
+X_URL = re.compile(r"https://(?:www\.|mobile\.)?(?:x|twitter)\.com/([A-Za-z0-9_]{1,15})(?:[/?#].*)?")
+X_RESERVED = {'home', 'i', 'intent', 'search', 'share', 'hashtag', 'explore', 'messages', 'settings', 'login', 'signup'}
+
+
+def project_web(url):
+    """The project's website from its paid DEX Screener profile: https only, nothing that could break out of an attribute."""
+    url = (url or '').strip()
+    if len(url) > 200 or not WEB.fullmatch(url):
+        return None
+    host = url[8:].split('/')[0].split('?')[0].split('#')[0].lower()
+    if host.endswith(('x.com', 'twitter.com', 't.me', 'telegram.me', 'dexscreener.com')):
+        return None                                  # social links and DEX Screener already have their own place
+    return url
+
+
+def project_x(url):
+    """https://x.com/<handle> from the profile's X link (a post or a community link keeps only the handle)."""
+    m = X_URL.fullmatch((url or '').strip())
+    if not m or m.group(1).lower() in X_RESERVED:
+        return None
+    return 'https://x.com/' + m.group(1)
+
+
 def graph(v3, ring_layout, short):
     scores, radar = v3['scores'], v3['radar']
     now = datetime.fromisoformat(radar['observedAt']).timestamp()
     wallets = kept_wallets(scores)
     # Only the tokens that passed the gate (token_gate.py). Everything else stays off the site.
     passed = [r for r in radar['tokens'] if r['status'] == 'QUARANTINE' and r.get('gate') and r.get('gateReasons') == [] and ADDRESS.fullmatch(r['token'])]
+    # Deep-clean tokens first (deep_dev.py): they take radar #1, #2… so the radar list and its top 5 count without gaps.
+    passed.sort(key=lambda r: 0 if (r.get('deep') or {}).get('status') == 'CLEAN' else 1)
     radar_rows = {r['token']: r for r in passed}
 
     # Tokens: the radar first (relevance order), then what the kept wallets traded or hold.
@@ -135,6 +161,18 @@ def graph(v3, ring_layout, short):
                       bn=g.get('burns'), ck=g.get('checkedAt')),
             dex=url if url and url.startswith('https://dexscreener.com/') else f'https://dexscreener.com/robinhood/{pool or tok}',
         ))
+        deep = r.get('deep') or {}
+        if deep.get('status') == 'CLEAN':
+            # deep dev check passed (deep_dev.py): only these may be on the radar list and its top 5
+            tokens[-1]['dp'] = 1
+            tokens[-1]['gate'].update(dl=deep.get('linked'), dh=deep.get('holdPct'))
+        if r.get('dexPaid'):
+            # paid DEX Screener profile: the project's own website and X (owner, 20/12/2026)
+            web, xu = project_web((r.get('info') or {}).get('web')), project_x((r.get('info') or {}).get('x'))
+            if web:
+                tokens[-1]['web'] = web
+            if xu:
+                tokens[-1]['xu'] = xu
         if tok in launchpads:
             tokens[-1]['lp'] = launchpads[tok]
 
@@ -219,7 +257,8 @@ def graph(v3, ring_layout, short):
             elif row[0]:
                 row[0] = ''
     gate_cfg = radar.get('gate') or {}
-    meta_out = {'gate': dict(gate_cfg, passed=len(passed), checked=len(radar['tokens'])),
+    meta_out = {'gate': dict(gate_cfg, passed=len(passed), checked=len(radar['tokens']),
+                             deep=sum(1 for t in tokens if t.get('dp'))),
                 'lp': brand_links.js_config(), 'scoresAt': scores['observedAt'], 'radarAt': radar['observedAt'], 'days': scores['window']['days'],
                 'universe': len(scores['wallets']), 'kept': len(ee),
                 'rejected': sum(1 for w in scores['wallets'] if w['status'] == 'REJECTED'),

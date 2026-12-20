@@ -43,7 +43,7 @@ function nxTMdata() {
   ee.forEach((w, k) => { W[w.id] = w; rk[w.id] = k + 1; });
   te.forEach(t => { T[t.id] = t; });
   for (const l of ne) { (bW[l.w] || (bW[l.w] = [])).push(l); (bT[l.t] || (bT[l.t] = [])).push(l); }
-  const v3 = nxTMv3(), radar = v3 ? te.filter(t => t.rel).sort((a, b) => a.rel - b.rel) : [];
+  const v3 = nxTMv3(), radar = v3 ? (typeof nxV3RadarList === "function" ? nxV3RadarList(30) : te.filter(t => t.rel).sort((a, b) => a.rel - b.rel)) : [];
   return nxTMdata.d = {W, T, bW, bT, rk, v3, radar, historical: !v3 && ee.some(w => Array.isArray(w.evidence))};
 }
 

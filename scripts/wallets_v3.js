@@ -111,10 +111,22 @@ function nxV3BuyButton(token) {
   return `<button class="nx-v3-shop" type="button" data-shop="${token.id}" data-tr="${token.id}" aria-haspopup="dialog">${nxV3T("BUY TOKEN ▾", "COMPRAR TOKEN ▾")}</button>`;
 }
 
+// Project website and X: only when the project paid its DEX Screener profile (owner, 20/12/2026: "se a dex tiver paga,
+// coloque site e o x do projeto"). Same squares as the launchpad and DEX Screener logos, no text.
+const nxV3Icon = {
+  x: '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><rect width="24" height="24" rx="4" fill="#000"/><path fill="#fff" d="M13.6 10.9 19.2 4.5h-1.3l-4.9 5.6-3.9-5.6H4.6l5.9 8.5-5.9 6.7h1.3l5.2-5.9 4.1 5.9h4.5l-6.1-8.8Zm-1.8 2.1-.6-.9-4.8-6.7h2l3.9 5.4.6.9 5 7h-2l-4.1-5.7Z"/></svg>',
+  web: '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><rect width="24" height="24" rx="4" fill="#101a33"/><g fill="none" stroke="#cfe0ff" stroke-width="1.5"><circle cx="12" cy="12" r="7"/><path d="M5 12h14M12 5c2.2 2.1 2.2 11.9 0 14M12 5c-2.2 2.1-2.2 11.9 0 14"/></g></svg>',
+};
+function nxV3Socials(token) {
+  const a = (url, icon, en, pt) => `<a class="nx-v3-lg nx-v3-so" href="${_(url)}" target="_blank" rel="noopener noreferrer nofollow" title="${_(nxV3T(en, pt))}" aria-label="${_(nxV3T(en, pt))}">${icon}</a>`;
+  return (token.web ? a(token.web, nxV3Icon.web, `${token.sym} website`, `Site do ${token.sym}`) : "") +
+    (token.xu ? a(token.xu, nxV3Icon.x, `${token.sym} on X`, `${token.sym} no X`) : "");
+}
+
 // Launchpad logo once per card: in the tags while the token is on the launchpad, else next to DEX Screener.
 function nxV3Links(token, inTags) {
   const lp = inTags && (token.cats || []).includes("CURVE") ? "" : nxV3LpLogo(token);
-  const all = lp + nxV3DexLogo(token);
+  const all = lp + nxV3DexLogo(token) + nxV3Socials(token);
   return all ? `<span class="nx-v3-lgs">${all}</span>` : "";
 }
 
@@ -140,8 +152,15 @@ const nxV3LiveWhy = {
   fall: ["The price collapsed in the last hours.", "O preço desabou nas últimas horas."],
   small: ["The value is below the minimum right now.", "O valor está abaixo do mínimo agora."],
   big: ["The value is above the maximum right now (not a cheap token).", "O valor está acima do máximo agora (não é token barato)."],
+  dev: ["A wallet linked to the dev sold: the token is out for good.", "Uma carteira ligada ao dev vendeu: o token saiu de vez."],
 };
+// Tokens vetoed by the live watch of the dev's side wallets (radar/activity.json → veto). A veto never expires.
+function nxV3Vetoed(token) {
+  const v = nxV3Act.data && nxV3Act.data.veto;
+  return !!(token && token.full && Array.isArray(v) && v.some(x => x && x.token === token.full));
+}
 function nxV3LiveFail(token) {
+  if (nxV3Vetoed(token)) return "dev";
   const g = nxV3.gate || {};
   const q = typeof nxMarket === "object" && nxMarket.quotes[nxMarketKey(token)];
   if (!q || !Number.isFinite(q.queriedAt) || Date.now() - q.queriedAt > 30000 || (token.pool && q.pairAddress !== token.pool)) return "";
@@ -180,6 +199,12 @@ function nxV3Checks(token) {
     ${row(fail !== "vol", `24h volume ${nxV3Usd(token.vol24)} (minimum ${minVol})`, `Volume 24h ${nxV3Usd(token.vol24)} (mínimo ${minVol})`)}
     ${row(fail !== "dead", `Last trade ${nxV3Ago(g.lt)} · buys in the last hour`, `Última transação ${nxV3Ago(g.lt)} · compras na última hora`)}
     ${row(dev, dev ? `Dev never sold${g.bn ? " (burned " + g.bn + "×)" : ""}` : "Dev not verified", dev ? `Dev nunca vendeu${g.bn ? " (queimou " + g.bn + "×)" : ""}` : "Dev não verificado")}
+    ${fail === "dev" ? row(false, nxV3LiveWhy.dev[0], nxV3LiveWhy.dev[1])
+      : token.dp ? (g.dl ? row(true, `Side wallets of the dev: ${g.dl} ${g.dl === 1 ? "wallet" : "wallets"} linked to him by ETH or token transfers, none sold${Number.isFinite(g.dh) ? ` · the group holds ${nxV3Num(g.dh, 1)}% of the supply` : ""}`,
+          `Carteiras laterais do dev: ${g.dl} ${g.dl === 1 ? "carteira ligada" : "carteiras ligadas"} a ele por envios de ETH ou de token, nenhuma vendeu${Number.isFinite(g.dh) ? ` · o grupo segura ${nxV3Num(g.dh, 1)}% da oferta` : ""}`)
+        : row(true, `Side wallets of the dev: he funded no wallet from 3 h before to 1 h after the launch${Number.isFinite(g.dh) ? ` · he holds ${nxV3Num(g.dh, 1)}% of the supply` : ""}`,
+          `Carteiras laterais do dev: ele não abasteceu nenhuma carteira de 3 h antes a 1 h depois do lançamento${Number.isFinite(g.dh) ? ` · ele segura ${nxV3Num(g.dh, 1)}% da oferta` : ""}`))
+      : row(false, "Side wallets of the dev not checked yet (only the radar list is checked deep)", "Carteiras laterais do dev ainda não checadas (só a lista do radar passa pela análise profunda)")}
     ${row(true, "Contract checked: no honeypot, tax or owner trap (GoPlus)", "Contrato checado: sem honeypot, taxa ou trava do dono (GoPlus)")}
     ${row((g.sl || 0) >= (cfg.minSellers || 8), `${g.sl ?? "—"} real sellers and ${g.tr ?? "—"} different traders in 24h (selling works, not a volume bot)`, `${g.sl ?? "—"} vendedores reais e ${g.tr ?? "—"} carteiras diferentes negociando em 24h (dá para vender, não é robô de volume)`)}
   </ul>`;
@@ -205,8 +230,8 @@ function nxV3TokenSummary(token) {
   const linked = nxV3T(`${n} watched ${n === 1 ? "wallet" : "wallets"} traded it`, `${n} ${n === 1 ? "carteira vigiada negociou" : "carteiras vigiadas negociaram"}`);
   const g = token.gate || {}, fail = nxV3LiveFail(token);
   const gate = fail ? nxV3T("It is out of the filter right now: ", "Está fora do filtro agora: ") + nxV3T(...nxV3LiveWhy[fail]) + " "
-    : nxV3T(`It passed the filter: dev never sold, contract checked, ${g.sl ?? "—"} real sellers in 24h, last trade ${nxV3Ago(g.lt)}. `,
-      `Passou no filtro: o dev nunca vendeu, contrato checado, ${g.sl ?? "—"} vendedores reais em 24h, última transação ${nxV3Ago(g.lt)}. `);
+    : nxV3T(`It passed the filter: dev never sold${token.dp ? ", nor any wallet he funded" : ""}, contract checked, ${g.sl ?? "—"} real sellers in 24h, last trade ${nxV3Ago(g.lt)}. `,
+      `Passou no filtro: o dev nunca vendeu${token.dp ? ", nem as carteiras que ele abasteceu" : ""}, contrato checado, ${g.sl ?? "—"} vendedores reais em 24h, última transação ${nxV3Ago(g.lt)}. `);
   return where + (facts ? ": " + facts : "") + ". " + linked + ". " + gate +
     nxV3T(`Status: ${nxV3Status(token)}. Not approved and not a buy signal.`, `Situação: ${nxV3Status(token)}. Não está aprovado e não é sinal de compra.`);
 }
@@ -367,8 +392,11 @@ function nxV3PositionsTable(wallet) {
       "Tokens sem link estão fora do filtro da NEXORA hoje (dev vendeu, liquidez baixa, sem volume ou contrato reprovado). Ficam aqui só como histórico desta carteira.")}</p>` : "");
 }
 
+// The radar list and its top 5 (owner, 20/12/2026: "o top 5 deve ser 100% limpo"): only tokens that passed the deep
+// dev check (deep_dev.py: wallets the dev funded never sold) and the live part of the gate. When one leaves, the next
+// one is already checked (the radar checks the top 5 and 5 in reserve).
 function nxV3RadarList(limit) {
-  return te.filter(t => t.rel && !nxV3LiveFail(t)).sort((a, b) => a.rel - b.rel).slice(0, limit);
+  return te.filter(t => t.rel && t.dp && !nxV3LiveFail(t)).sort((a, b) => a.rel - b.rel).slice(0, limit);
 }
 
 function nxV3RadarTable(limit) {
@@ -381,8 +409,8 @@ function nxV3RadarTable(limit) {
         <span>${nxV3T("AGE", "IDADE")} <b>${nxV3Age(t.born)}</b></span></div>
       <div class="nx-v3-act">${nxV3Links(t, 1)}<button class="nx-v3-open" data-open="t:${t.id}" data-nav type="button">${nxV3T("OPEN GALAXY ›", "ABRIR GALÁXIA ›")}</button>${nxV3BuyButton(t)}</div>
     </div>`).join("")}</div>
-    <p class="note">${nxV3T(`Only tokens that passed the filter: value from ${nxV3Usd(nxV3.gate?.minFdv || 5000)} to ${nxV3Usd(nxV3.gate?.maxFdv || 1e6)}, liquidity of ${nxV3Usd(nxV3.gate?.minLiquidity || 2000)} or more, 24h volume of ${nxV3Usd(nxV3.gate?.minVolume24h || 5000)} or more, buys in the last hour, no price collapse, contract checked (honeypot, taxes, owner traps), real sellers, no volume bot and a dev who never sold. Ordered by relevance to the watched wallets. Not approved, not a recommendation.`,
-      `Só tokens que passaram no filtro: valor de ${nxV3Usd(nxV3.gate?.minFdv || 5000)} a ${nxV3Usd(nxV3.gate?.maxFdv || 1e6)}, liquidez de ${nxV3Usd(nxV3.gate?.minLiquidity || 2000)} ou mais, volume de 24h de ${nxV3Usd(nxV3.gate?.minVolume24h || 5000)} ou mais, compras na última hora, sem queda forte, contrato checado (honeypot, taxas, travas do dono), vendedores reais, sem robô de volume e dev que nunca vendeu. Pela relevância para as carteiras vigiadas. Não aprovados, não é recomendação.`)}</p>`;
+    <p class="note">${nxV3T(`Only tokens that passed the filter: value from ${nxV3Usd(nxV3.gate?.minFdv || 5000)} to ${nxV3Usd(nxV3.gate?.maxFdv || 1e6)}, liquidity of ${nxV3Usd(nxV3.gate?.minLiquidity || 2000)} or more, 24h volume of ${nxV3Usd(nxV3.gate?.minVolume24h || 5000)} or more, buys in the last hour, no price collapse, contract checked (honeypot, taxes, owner traps), real sellers, no volume bot and a dev who never sold, not even through a wallet he funded (checked on-chain around the launch, and watched every 5 minutes). Ordered by relevance to the watched wallets. Not approved, not a recommendation.`,
+      `Só tokens que passaram no filtro: valor de ${nxV3Usd(nxV3.gate?.minFdv || 5000)} a ${nxV3Usd(nxV3.gate?.maxFdv || 1e6)}, liquidez de ${nxV3Usd(nxV3.gate?.minLiquidity || 2000)} ou mais, volume de 24h de ${nxV3Usd(nxV3.gate?.minVolume24h || 5000)} ou mais, compras na última hora, sem queda forte, contrato checado (honeypot, taxas, travas do dono), vendedores reais, sem robô de volume e dev que nunca vendeu, nem por carteira que ele abasteceu (checado na blockchain em volta do lançamento e vigiado a cada 5 minutos). Pela relevância para as carteiras vigiadas. Não aprovados, não é recomendação.`)}</p>`;
 }
 
 function nxV3Sections() {
@@ -522,6 +550,7 @@ async function nxV3Poll() {
   } catch {} finally {
     nxV3Act.attempted = true; nxV3Act.pending = false;
     nxV3RenderFeed();
+    nxV3OnMarket();
     if (!document.hidden) nxV3Act.timer = setTimeout(nxV3Poll, 30000);
   }
 }
@@ -529,7 +558,7 @@ document.addEventListener("visibilitychange", () => { if (nxV3 && !document.hidd
 
 // ---- Mandy (fixed answers; voice falls back to the short recorded line)
 function nxV3TopTokensContext(ct) {
-  const list = te.filter(t => t.rel).sort((a, b) => a.rel - b.rel).slice(0, 5);
+  const list = nxV3RadarList(5);
   return ct("RADAR", nxV3T("UNDER OBSERVATION", "EM OBSERVAÇÃO")) +
     (list.length ? `<div class="nx-wallet-list">${list.map(t => `<div class="nx-wallet-row"><span><strong>#${t.rel} · ${_(t.sym)}</strong>
       <small>FDV ${nxV3Usd(nxV3Value(t))} · ${t.e.length} ${nxV3T("wallets", "carteiras")}</small></span><span>${nxV3Status(t)}</span></div>`).join("")}</div>` : "") +
@@ -601,7 +630,7 @@ function nxV3CatWord(token) {
 }
 
 function nxV3RadarAnswer() {
-  const top = te.filter(t => t.rel).sort((a, b) => a.rel - b.rel).slice(0, 3);
+  const top = nxV3RadarList(3);
   if (!top.length) return nxResearchNoTokens();
   const part = t => `${t.sym} (${[nxV3CatWord(t), Number.isFinite(nxV3Value(t)) ? "FDV " + nxV3Usd(nxV3Value(t)) : "",
     t.e.length + " " + nxV3T(t.e.length === 1 ? "wallet" : "wallets", t.e.length === 1 ? "carteira" : "carteiras")].filter(Boolean).join(", ")})`;
@@ -749,7 +778,7 @@ function nxV3Chips(e, recent) {
 
 // buttons under the radar and live answers
 function nxV3Acts(A, kind) {
-  if (kind === "radar") te.filter(t => t.rel).sort((a, b) => a.rel - b.rel).slice(0, 3).forEach(t => A.push({k: "t", id: t.id, l: "OPEN " + t.sym + " ›"}));
+  if (kind === "radar") nxV3RadarList(3).forEach(t => A.push({k: "t", id: t.id, l: "OPEN " + t.sym + " ›"}));
   if (kind === "live") {
     const seen = new Set();
     for (const e of nxV3LiveEvents() || []) { if (e.side === "buy" && e.t && !seen.has(e.t.id) && seen.size < 2) { seen.add(e.t.id); A.push({k: "t", id: e.t.id, l: "OPEN " + e.t.sym + " ›"}); } }

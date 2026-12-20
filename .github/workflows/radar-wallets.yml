@@ -8,8 +8,8 @@ on:
     - cron: '*/5 * * * *'
   workflow_dispatch:
   push:
-    branches: [main, claude/adoring-meitner-6tqz44]
-    paths: [scripts/radar/watch.py, scripts/radar/rpc.py, scripts/radar/wallet_history.py, data/nexora_watchlist.json, .github/workflows/radar-wallets.yml]
+    branches: [main, claude/adoring-meitner-6tqz44, claude/top5-deep-dev]
+    paths: [scripts/radar/watch.py, scripts/radar/rpc.py, scripts/radar/wallet_history.py, scripts/radar/token_gate.py, data/nexora_watchlist.json, data/nexora_deep_watch.json, .github/workflows/radar-wallets.yml]
 permissions:
   contents: write
 concurrency:

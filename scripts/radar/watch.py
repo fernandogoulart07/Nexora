@@ -6,6 +6,11 @@ swaps the wallet signed (same rule as wallet_history.py) and prices them from th
 Observation feed, not signals: tokens bought by two or more watched wallets in the last 6 h are listed as
 convergence, still unapproved (no honeypot checks here).
 
+Live veto (owner, 20/12/2026: "o top 5 deve ser 100% limpo"): the tokens on the radar list were deep-checked by
+deep_dev.py, which wrote the wallets linked to each dev to data/nexora_deep_watch.json. Every run reads the transfers
+out of those wallets; a sale (same rule as token_gate._sold_in) puts the token in `veto` for good, and the site takes it
+off the radar list and the buy button at the next poll.
+
 Uso: python3 scripts/radar/watch.py STATE_DIR [--max-blocks N]
 Grava: STATE_DIR/radar/activity.json
 """
@@ -19,6 +24,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
 import rpc  # noqa: E402
+import token_gate  # noqa: E402
 from wallet_history import (CHAIN, KEEP, NATIVE, POOL_MANAGER, T_INIT_V4, T_SWAP_V4, T_SWAP_V3, T_SWAP_PCS, T_SWAP_V2,  # noqa: E402
                             T_TRANSFER, WETH, Pricer, decode_str, word, sint)
 
@@ -90,6 +96,53 @@ class WatchPricer(Pricer):
             if a0 and a1:
                 known.append((c0, self.amount(c0, a0), c1, self.amount(c1, a1)))
         return known
+
+
+DEEP_SPAN = 100_000           # getLogs with the token fixed and a list of wallets in a topic
+
+
+def deep_veto(state, head):
+    """Sales by wallets linked to the dev of a deep-checked token since the last block read. Returns (veto, track)."""
+    veto = [v for v in state.get('veto', []) if isinstance(v, dict) and v.get('token')]
+    track = dict(state.get('deepWatch') or {})
+    path = ROOT / 'data/nexora_deep_watch.json'
+    if not path.exists():
+        return veto, track
+    watch = json.loads(path.read_text())
+    if track.get('builtAt') != watch.get('builtAt'):
+        track = {'builtAt': watch.get('builtAt'), 'to': {}}
+    to = dict(track.get('to') or {})
+    vetoed = {v['token'] for v in veto}
+    for t in watch.get('tokens', []):
+        tok, members = t['token'], set(t.get('members') or [])
+        lo = (to.get(tok) or watch['fromBlock']) + 1
+        if tok in vetoed or not members or lo > head:
+            continue
+        padded = [rpc.pad(a) for a in sorted(members)]
+        try:
+            logs = []
+            for i in range(0, len(padded), 100):
+                logs += rpc.logs(CHAIN, lo, head, [T_TRANSFER, padded[i:i + 100]], address=tok, span=DEEP_SPAN, workers=4)
+            outs = [l for l in logs if len(l['topics']) == 3 and l['transactionHash'] != t.get('mintTx')
+                    and rpc.unpad(l['topics'][2]) not in members and rpc.unpad(l['topics'][2]) not in token_gate.BURN]
+            hashes = sorted({l['transactionHash'] for l in outs})
+            rc = dict(zip(hashes, rpc.batch(CHAIN, [('eth_getTransactionReceipt', [h]) for h in hashes], workers=4)))
+            if any(r is None for r in rc.values()):
+                raise RuntimeError('receipt missing')
+        except Exception as e:  # noqa: BLE001   read again next run (the block stays unread)
+            print('deep veto', t.get('symbol'), 'failed:', str(e)[:120])
+            continue
+        for l in sorted(outs, key=lambda l: int(l['blockNumber'], 16)):
+            w = rpc.unpad(l['topics'][1])
+            if token_gate._sold_in(rc[l['transactionHash']], w):
+                b = int(l['blockNumber'], 16)
+                veto.append({'token': tok, 'symbol': t.get('symbol'), 'wallet': w, 'tx': l['transactionHash'], 'block': b,
+                             'at': rpc.block_times(CHAIN, [b]).get(b), 'reason': 'DEV_SIDE_WALLET_SOLD'})
+                print('deep veto', t.get('symbol'), 'side wallet', w, 'sold in', l['transactionHash'])
+                break
+        to[tok] = head
+    track['to'] = to
+    return veto, track
 
 
 def main(state_dir, max_blocks=120_000):
@@ -215,6 +268,7 @@ def main(state_dir, max_blocks=120_000):
         'known': {k: v for k, v in known_pos.items() if v and now - v <= 30 * 86400},
         'v4': dict(list(v4.items())[-V4_CACHE:]),
     }
+    out['veto'], out['deepWatch'] = deep_veto(state, head)
     state_file.write_text(json.dumps(out, separators=(',', ':')) + '\n')
     print(f"blocks {start}-{head} logs {len(rows)} txs {len(hashes)} new events {len(new)} convergence {len(conv)}")
 

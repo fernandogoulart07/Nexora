@@ -18,7 +18,7 @@
 .nx-v3-cat[data-cat="CURVE"] { border-color: rgba(240, 200, 120, .55); }
 .nx-v3-lg { display: inline-flex; vertical-align: middle; margin: 1px 4px 1px 0; padding: 2px; border: 1px solid rgba(160, 180, 255, .28);
   border-radius: 6px; background: rgba(6, 9, 22, .6); line-height: 0; transition: border-color .15s, transform .15s; }
-.nx-v3-lg img { width: 20px; height: 20px; border-radius: 4px; display: block; }
+.nx-v3-lg img, .nx-v3-lg svg { width: 20px; height: 20px; border-radius: 4px; display: block; }
 .nx-v3-lg:is(:hover, :focus-visible) { border-color: rgba(255, 214, 166, .8); transform: translateY(-1px); outline: none; }
 .nx-v3-act { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 6px; }
 .nx-v3-lgs { display: inline-flex; align-items: center; gap: 4px; margin-right: auto; }

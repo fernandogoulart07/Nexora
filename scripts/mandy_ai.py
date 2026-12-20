@@ -54,10 +54,12 @@ def export_v3(ee, te, ne, top_tokens=60):
         wr = f"{round(100 * w['wr'])}% in profit" if isinstance(w.get('wr'), (int, float)) else 'win rate unknown'
         rows.append(f"[{w['id']}] #{w.get('rank')} {w['a']} NEXORA Score {w['s']}, {w.get('closed', 0)} closed positions, {wr}, "
                     f"realized {money(w.get('rpnl'))}, holding {money(w.get('openUsd'))}, last trade {_date(w.get('lastAt'))}")
-    radar = sorted((t for t in te if t.get('rel')), key=lambda t: t['rel'])[:top_tokens]
-    rows.append(f'TOKEN RADAR (top {len(radar)} of {sum(1 for t in te if t.get("rel"))}; only tokens that passed the NEXORA filter: '
+    # Radar = only the deep-checked tokens (deep_dev.py), as on the site's radar list (owner: "o top 5 deve ser 100% limpo").
+    radar = sorted((t for t in te if t.get('rel') and t.get('dp')), key=lambda t: t['rel'])[:top_tokens]
+    rows.append(f'TOKEN RADAR ({len(radar)} tokens; only tokens that passed the NEXORA filter: '
                 'minimum value, liquidity and volume, buys in the last hour, no price collapse, contract checked, real sellers, '
-                'no volume bot and a dev who never sold. Still watch-only, never approved, not a buy signal. A token that is '
+                'no volume bot and a dev who never sold, not even through a wallet he funded. Still watch-only, never approved, '
+                'not a buy signal. A token that is '
                 'not in this list is OUT of the filter: never call it good, never send the user to buy it):')
     for t in radar:
         n = sum(1 for x in ne if x[1] == t['id'])

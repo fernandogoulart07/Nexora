@@ -19,6 +19,12 @@ APPROVED needs the three honeypot checks of METHODOLOGY_V3 section 3 (no on-chai
 
 Candidates also include the top tokens of each kept wallet, so every token the map could show is gated.
 
+Deep dev check (scripts/radar/deep_dev.py, owner, 20/12/2026: "o top 5 deve ser 100% limpo"): after the gate, the
+tokens that passed are checked in radar order until 10 are clean (top 5 + 5 in reserve): wallets the dev funded with
+ETH, WETH or USDG around the launch, and where they passed the token, must never have sold. A sale rejects the token
+(DEV_SIDE_WALLET_SOLD / DEV_SIBLING_SOLD). Only deep-clean tokens may be on the site's radar list.
+Paid DEX Screener profile (orders endpoint): the site shows the project's website and X only then.
+
 Uso: python3 scripts/radar/token_radar.py
 Saída: data/nexora_token_radar.json
 """
@@ -32,6 +38,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import deep_dev  # noqa: E402
+import rpc  # noqa: E402
 import token_gate  # noqa: E402
 import wallets_v3  # noqa: E402
 
@@ -119,6 +127,31 @@ def candles(pool):
     return sorted(rows, key=lambda r: r[0])
 
 
+def project_links(pairs):
+    """Website and X of the project as DEX Screener lists them (the project fills its own profile)."""
+    web, x = None, None
+    for q in pairs:
+        info = q.get('info') or {}
+        for w in info.get('websites') or []:
+            u = (w.get('url') or '').strip()
+            if not web and u.startswith('https://') and len(u) <= 200:
+                web = u
+        for so in info.get('socials') or []:
+            u = (so.get('url') or '').strip()
+            if not x and (so.get('type') == 'twitter' or 'x.com/' in u or 'twitter.com/' in u):
+                x = u[:200]
+    return {'web': web, 'x': x}
+
+
+def dex_paid(token):
+    """True when the project paid DEX Screener for its token profile (orders endpoint, approved tokenProfile)."""
+    data = get(f'https://api.dexscreener.com/orders/v1/{CHAIN}/{token}', spacing=1.1)
+    if data is None:
+        return None
+    orders = data.get('orders') if isinstance(data, dict) else data
+    return any(o.get('type') == 'tokenProfile' and o.get('status') == 'approved' for o in (orders or []))
+
+
 def best_pair(pairs):
     return max(pairs, key=lambda p: ((p.get('liquidity') or {}).get('usd') or 0, (p.get('volume') or {}).get('h24') or 0))
 
@@ -199,6 +232,7 @@ def main():
             # what the wallet holds, valued at the current price (the score file values it at its own time)
             'holders': [{'wallet': h['wallet'], 'usd': round(h['qty'] * num(p.get('priceUsd')), 2) if num(p.get('priceUsd')) else None}
                         for h in holders.get(tok, [])],
+            'info': project_links(ps),
         })
 
     # Relevance (ranking only, never published as a score): wallet convergence first.
@@ -245,6 +279,14 @@ def main():
     for r in rows:
         if r['token'] in holds and 'HONEYPOT_HOLD_OPEN' not in r['gateReasons']:
             r['gateReasons'].append('HONEYPOT_HOLD_OPEN')
+    # Deep dev check (deep_dev.py): ETH-funded side wallets of the dev must never have sold. Runs in radar order until
+    # the top 5 and 5 in reserve are clean, so the token that replaces one leaving the top is already checked.
+    deep_dev.run(rows, rpc.head(CHAIN))
+    # Paid DEX Screener profile: only then the site shows the project's website and X.
+    for r in rows:
+        if not r['gateReasons']:
+            r['dexPaid'] = dex_paid(r['token'])
+    for r in rows:
         failed = r['gateReasons']
         r['status'] = 'REJECTED' if failed else 'QUARANTINE'
         r['reasons'] = failed + ['HONEYPOT_SIMULATION_MISSING', 'INDEPENDENCE_NOT_VERIFIED']
@@ -255,7 +297,8 @@ def main():
         'gate': {'minVolume24h': token_gate.MIN_VOLUME_24H, 'minVolume6h': token_gate.MIN_VOLUME_6H,
                  'minTxns6h': token_gate.MIN_TXNS_6H, 'minFdv': token_gate.MIN_FDV, 'maxFdv': token_gate.MAX_FDV, 'minAvgTrade': token_gate.MIN_AVG_TRADE,
                  'maxIdleMin': token_gate.MAX_IDLE_MIN, 'minSellers': token_gate.MIN_SELLERS, 'minTraders': token_gate.MIN_TRADERS,
-                 'minLiquidity': th['min_liquidity_usd'], 'minLiqToFdv': th['min_liquidity_to_valuation_ratio']},
+                 'minLiquidity': th['min_liquidity_usd'], 'minLiqToFdv': th['min_liquidity_to_valuation_ratio'],
+                 'deepHours': [deep_dev.PRE_HOURS, deep_dev.POST_HOURS], 'deepTarget': deep_dev.TARGET_CLEAN},
         'tokens': rows,
     }
     (ROOT / 'data/nexora_token_radar.json').write_text(json.dumps(out, separators=(',', ':')) + '\n')
@@ -263,7 +306,8 @@ def main():
     print('tokens', len(rows), 'passed the gate', len(q), 'rejected', len(rows) - len(q))
     for r in q[:15]:
         print(f"  {r['symbol']:<12} fdv {r['fdv'] or 0:>10,.0f} liq {r['liquidity']:>9,.0f} vol24 {r['volume']['h24'] or 0:>10,.0f} "
-              f"buyers {len(r['buyers'])} holders {len(r['holders'])} {','.join(r['categories'])}")
+              f"buyers {len(r['buyers'])} holders {len(r['holders'])} deep {(r.get('deep') or {}).get('status', '-')} "
+              f"paid {r.get('dexPaid')} {','.join(r['categories'])}")
 
 
 if __name__ == '__main__':
