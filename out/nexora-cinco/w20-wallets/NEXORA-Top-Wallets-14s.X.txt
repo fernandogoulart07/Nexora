@@ -1,0 +1,20 @@
+NEXORA · Top Wallets (14,5 s) · legenda do post no X
+Notas: sem emojis, 3 parágrafos separados por linha em branco, inglês e depois português. Carteiras e tokens do vídeo são
+fictícios (0x91ad…07ce, $TOKEN A…). Mostra a nota e a posição, nunca peso, fórmula ou critério (Fase V). Nunca é sinal de
+compra. Não é recomendação de investimento.
+
+---------------------------------------------------------------- EN
+
+NEXORA Top Wallets is menu 01 on the site. It puts 139 wallets from Robinhood Chain on the bubble map, each one with its own NEXORA Score and position, built from 30 days of on-chain trades. The bigger the bubble, the higher the score.
+
+Open any wallet and you get the full picture: closed positions, how many went 2x or more, the realized result and every trade from the last 30 days. You see the tokens it holds right now with a gold line, the ones it only traded with a dashed line, and a live feed of what that wallet is doing as it happens.
+
+Every wallet on the map stays on the watchlist, never approved, because a good track record is a lead to follow and not a buy signal. Watch what they do, check the token yourself and decide on your own. Open Top Wallets on NEXORA and follow @nexora_Pons. Not financial advice.
+
+---------------------------------------------------------------- PT
+
+O Top Wallets é o menu 01 do site da NEXORA. Ele coloca 139 carteiras da Robinhood Chain no mapa de bolhas, cada uma com a sua NEXORA Score e a sua posição, montadas a partir de 30 dias de operações on-chain. Quanto maior a bolha, maior a nota.
+
+Abra qualquer carteira e você vê o quadro completo: posições fechadas, quantas fizeram 2x ou mais, o resultado realizado e todas as operações dos últimos 30 dias. Os tokens que ela segura agora aparecem com linha dourada, os que ela só negociou com linha tracejada, e um feed ao vivo mostra o que essa carteira está fazendo na hora.
+
+Toda carteira do mapa fica em observação, nunca aprovada, porque um bom histórico é uma pista para seguir e não um sinal de compra. Acompanhe o que elas fazem, confira o token por conta própria e decida sozinho. Abra o Top Wallets na NEXORA e siga @nexora_Pons. Não é recomendação de investimento.
