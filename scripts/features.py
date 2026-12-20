@@ -49,6 +49,7 @@ FEATURES = {
     # 18/12/2026: carteiras da Robinhood pontuadas (30 dias on-chain, Score V3) + radar de tokens de baixo valor de mercado
     # + atividade ao vivo das carteiras vigiadas. Desligada, volta a retrospectiva.
     'carteiras_v3': True,
+    'analytics': True,        # 20/12/2026: Vercel Web Analytics (conta visitas e pessoas diferentes; precisa estar ativado no painel da Vercel)
 }
 
 NEEDS = {'sintonizador': 'radio_fm', 'perguntas_radio': 'radio_fm', 'danca_pagina': 'radio_fm', 'cabalas_mandy': 'cabalas', 'fomo_mandy': 'fomo', 'carteiras_v3': 'wallets_retrospectiva'}

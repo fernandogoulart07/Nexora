@@ -309,6 +309,8 @@ import wallet_icon
 if features.on('wallet_icon'): s=wallet_icon.apply(s)  # somente o símbolo visual, sem conexão ou acesso por saldo
 import mandy_backend
 s = mandy_backend.apply(s)
+import analytics
+if features.on('analytics'): s=analytics.apply(s)  # Vercel Web Analytics: visitas e pessoas diferentes (20/12/2026)
 open(OUT,'w').write(s)
 print('ok wallets',len(ee),'tokens',len(te),[ (t['sym'],t['s'],t['sig']) for t in te][:10])
 if ee:
