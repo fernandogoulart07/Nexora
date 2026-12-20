@@ -1,12 +1,12 @@
 #!/bin/bash
 # Cria a pasta de um curta novo a partir do modelo da skill.
-# Uso: bash .claude/skills/af-120b-short/scripts/novo_curta.sh wNN-nome "NEXORA · Título" [NOME-DO-ARQUIVO] [TAG]
+# Uso: bash <pasta-da-skill>/scripts/novo_curta.sh wNN-nome "NEXORA · Título" [NOME-DO-ARQUIVO] [TAG]
 #   wNN-nome         pasta em out/nexora-cinco (o próximo número livre: ls out/nexora-cinco | grep '^w')
 #   "NEXORA · ..."   título (vai no <title>, no ROTEIRO e no metadado do vídeo)
 #   NOME-DO-ARQUIVO  nome do mp4 sem extensão (padrão: NEXORA-<Nome>-14s)
 #   TAG              palavra em dourado na abertura e na assinatura (padrão: FEATURE)
 set -e
-SK="$(cd "$(dirname "$0")/.." && pwd)"; ROOT="$(git -C "$SK" rev-parse --show-toplevel)"; NC="$ROOT/out/nexora-cinco"
+SK="$(cd "$(dirname "$0")/.." && pwd)"; ROOT="$(bash "$SK/scripts/raiz.sh")"; NC="$ROOT/out/nexora-cinco"
 F="$1"; TITLE="${2:-NEXORA · Short}"
 [ -z "$F" ] && { echo 'uso: novo_curta.sh wNN-nome "NEXORA · Título" [NOME] [TAG]'; exit 1; }
 [ -e "$NC/$F" ] && { echo "já existe: $NC/$F"; exit 1; }

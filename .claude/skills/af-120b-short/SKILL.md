@@ -17,6 +17,12 @@ description: >-
 Comando: **`/af-120b-short`** (AF = efeitos de After Effects, 120b = grade de 120 BPM). O que vier depois do comando é o
 pedido do dono (ex.: `/af-120b-short NEXORA FM`). Também entra sozinha quando ele pede um vídeo nesse estilo.
 
+**Precisa do repositório `fernandogoulart07/nexora` aberto na sessão** (fontes, efeitos, Mandy e o motor de gravação estão
+lá). A skill pode estar no repositório (`.claude/skills/af-120b-short`) ou instalada pela conta do Claude: os scripts
+ficam na pasta desta skill (a "Base directory" mostrada quando ela abre; abaixo, `<pasta-da-skill>`) e acham o
+repositório sozinhos (`scripts/raiz.sh`). Sem o repositório (por exemplo no chat do claude.ai), diga ao dono que o curta
+só sai numa sessão do Claude Code com o repositório da NEXORA e ofereça o roteiro e a legenda.
+
 O dono aprovou este formato com estas palavras: "O negócio aqui piscou na tela, correndo, mostrou o vídeo… Foi muito rápido,
 muito dinâmico. Ficou objetivo, fácil, claro". Sobre o vídeo 2 (`out/nexora-cinco/w16-tokens`): "ficou perfeito, ele ficou
 rápido, com batidas sincronizadas e animações fluidas". Esse vídeo é a referência. Quando bater dúvida, abra o `film.html`, o
@@ -57,10 +63,13 @@ batida, ~4 atos de 2 a 4,5 s, silêncio antes da queda e assinatura de 2,5 a 3,5
 Tudo acontece em `out/nexora-cinco/` (o `film.html` carrega `../common/lib.js`, `../common/short.js`, `../fonts/` e
 `../mandy/`). Os caminhos abaixo partem da raiz do repositório.
 
+0. **Preparar (uma vez por sessão):** `bash <pasta-da-skill>/scripts/preparar.sh`. Os 13 efeitos sonoros do site e os quadros
+   da Mandy não vão para o git; o script gera o que faltar a partir do `index.html` e dos loops do site (~30 s; se já existem,
+   não refaz). Sem isso o `music.py` para sem os efeitos e a fala da Mandy sai sem o retrato.
 1. **Roteiro.** Decida a história em 4 atos e os textos (curtos, em inglês). Se o pedido estiver claro, não pergunte nada:
    o dono gosta de receber pronto. Dados fictícios ($TOKEN A, 0x91ad…07ce) com selo de simulação. O que for real (o "39 de
    482" do radar de 19/12, @nexora_Pons, t.me/nexoraaipons, menu 03 CABALS / 04 MANDY FOMO) pode aparecer.
-2. **Pasta nova:** `bash .claude/skills/af-120b-short/scripts/novo_curta.sh wNN-nome "NEXORA · Título" NEXORA-Nome-14s TAG`.
+2. **Pasta nova:** `bash <pasta-da-skill>/scripts/novo_curta.sh wNN-nome "NEXORA · Título" NEXORA-Nome-14s TAG`.
    Use o próximo número livre (`ls out/nexora-cinco | grep '^w'`). O script copia o modelo (`template/`), põe uma semente
    própria e roda o `timeline.py`.
 3. **Tempos:** edite `timeline.py` (E = momentos, HITS = tremidas, SFX = efeitos do site) e rode `python3 timeline.py`. A
@@ -68,7 +77,7 @@ Tudo acontece em `out/nexora-cinco/` (o `film.html` carrega `../common/lib.js`, 
 4. **Cenas:** reescreva as cenas do `film.html` para a função do vídeo. Comece pelo modelo e copie peças dos curtas aprovados.
    As peças prontas (texto, painel, bolha, carimbo, cursor, celular, logo, palavras finais…) estão em `references/pecas.md`.
    Leia a seção de armadilhas antes de escrever.
-5. **Prévias:** `bash .claude/skills/af-120b-short/scripts/previa.sh wNN-nome 0.5,1.6,2.4,2.95,3.3,3.7,4.8,6.0,6.7,7.85,8.3,9.4,10.4,11.3,11.85,12.4,13.3,14.2`
+5. **Prévias:** `bash <pasta-da-skill>/scripts/previa.sh wNN-nome 0.5,1.6,2.4,2.95,3.3,3.7,4.8,6.0,6.7,7.85,8.3,9.4,10.4,11.3,11.85,12.4,13.3,14.2`
    e abra as folhas (`prev/folha_*.jpg`) com o Read. Confira sempre:
    - texto sobre texto;
    - quadro vazio ou preto nas transições (olhe 0,1 s antes e 0,05 s depois de cada corte, zoom e chicote);
@@ -86,7 +95,7 @@ Tudo acontece em `out/nexora-cinco/` (o `film.html` carrega `../common/lib.js`, 
    tema; mantenha a forma. Detalhes em `references/trilha.md`.
 8. **Gravar:**
    - `cd out/nexora-cinco && bash common/render_short.sh wNN-nome NOME "NEXORA · Título"` (3 partes em paralelo, ~3–6 min;
-     rode em segundo plano). Precisa do servidor: `scripts/servidor.sh`. O `render_short.sh ... mux` só junta o som de novo.
+     rode em segundo plano). Precisa do servidor: `<pasta-da-skill>/scripts/servidor.sh`. O `render_short.sh ... mux` só junta o som de novo.
    - Depois: `python3 common/verify.py wNN-nome 0.5,3.3,6.7,8.3,11.3,13.8`. Todas as linhas têm de dar OK.
    - Abra os quadros de `verify/` com o Read.
 9. **Legenda do post:** grave `NOME.X.txt` no formato de `references/legenda.md` (3 parágrafos, inglês e depois português,
@@ -130,8 +139,8 @@ Tudo acontece em `out/nexora-cinco/` (o `film.html` carrega `../common/lib.js`, 
 - **Rótulo ao lado de outra peça:** meça com `measure()` e posicione pelo fim da outra peça. Não chute o x.
 - **Legenda centralizada palavra a palavra:** largura = soma das palavras + espaços. Centralize por essa soma.
 - **Servidor:** o `render.js` abre `http://localhost:8161/PASTA/film.html`. Se a gravação falhar com conexão recusada, rode
-  `scripts/servidor.sh` (ele também sobe depois de a sessão matar o processo antigo). Não instale o Playwright de novo.
-- **Quadros da Mandy:** só existe o loop `present` (busto) em `out/nexora-cinco/mandy/present/`. Para o rosto redondo, use o
+  `<pasta-da-skill>/scripts/servidor.sh` (ele também sobe depois de a sessão matar o processo antigo). Não instale o Playwright de novo.
+- **Quadros da Mandy:** só existe o loop `present` (busto) em `out/nexora-cinco/mandy/present/` (gerado pelo `preparar.sh`). Para o rosto redondo, use o
   recorte `drawImage(im, 130, 0, 230, 230, …)` do modelo (`portrait`). Toda tomada com a Mandy precisa estar em `SHOTS` para
   o `prep()` carregar os quadros antes.
 - **Legenda velha:** sem fala, apague `audio/subs.srt` (o `timeline.py` do modelo já faz isso). Senão o vídeo sai com uma faixa
@@ -145,3 +154,5 @@ Tudo acontece em `out/nexora-cinco/` (o `film.html` carrega `../common/lib.js`, 
 - `references/exemplos.md`: os 5 curtas aprovados, com o mapa de cortes e as peças que vale copiar de cada um.
 - `references/legenda.md`: formato da legenda do post, com um exemplo completo.
 - `template/`: o modelo que o `novo_curta.sh` copia (roda do jeito que está; foi testado com e sem fala).
+- `scripts/`: `preparar.sh` (efeitos e Mandy), `novo_curta.sh` (pasta nova), `servidor.sh` (servidor da gravação),
+  `previa.sh` + `folha.py` (prévias e folhas de contato) e `raiz.sh` (acha o repositório).
