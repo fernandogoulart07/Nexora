@@ -103,7 +103,7 @@ SPREAD = {'robinhood': [('https://robinhood-rpc.publicnode.com', 6, 0.0, 1.0),
 STATS = {}
 
 
-def batch_spread(chain, calls, size=50, tries=6):
+def batch_spread(chain, calls, size=50, tries=12):
     """Like batch(), with the batches shared by the endpoints of SPREAD[chain] (each with its own pace). What a batch
     did not bring (a failure, or an entry the node refused, e.g. publicnode's 'response too large' past ~10 MB) goes back
     to the queue as a smaller batch (any endpoint may take it); after `tries` failures those results stay None."""
@@ -151,8 +151,8 @@ def batch_spread(chain, calls, size=50, tries=6):
                     for k in range(0, len(rest), half):          # a batch that keeps failing whole is split in two
                         work.put((rest[k:k + half], n + 1))
                         pending[0] += 1
-            if rest:
-                time.sleep(pause)
+            if rest:      # the GitHub runner gets ~40% of its batches refused, in bursts: wait longer after each failure
+                time.sleep(min(20.0, pause * 1.5 ** n))
             elif gap:
                 time.sleep(max(0.0, gap - (time.time() - t0)))
 
