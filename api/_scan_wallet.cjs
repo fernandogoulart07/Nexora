@@ -441,12 +441,13 @@ function finish(job) {
       if (multiple >= 2) { st.x2++; st.tokens_2x.push(tok); }
       if (multiple < 0.3) st.heavy_losses++;
     } else if (paid && !closed && p.busd >= W.MIN_PAID_USD && openValue < 0.1 * p.cost && (mk.liq || 0) < 1000) st.heavy_losses++;
-    if (paid || p.tin) st.open_value_usd += openValue;
+    const sellable = Math.min(openValue, mk.liq || 0);   // never worth more than the pool can pay
+    if (paid || p.tin) st.open_value_usd += sellable;
     positions.push({
       token: tok, sym: L.cleanSymbol(mk.sym || (s.meta[tok] || {}).sym) || '?', buys: p.buys, sells: p.sells,
       buyUsd: Math.round(p.busd * 100) / 100, sellUsd: Math.round(p.susd * 100) / 100,
       multiple: multiple != null ? Math.round(multiple * 1000) / 1000 : null,
-      realizedUsd: complete ? Math.round(p.realized * 100) / 100 : null, openUsd: mk.price ? Math.round(openValue * 100) / 100 : null,
+      realizedUsd: complete ? Math.round(p.realized * 100) / 100 : null, openUsd: mk.price ? Math.round(sellable * 100) / 100 : null,
       closed, complete, lastAt: p.last,
     });
   }

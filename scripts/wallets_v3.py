@@ -57,7 +57,19 @@ def load(data_dir):
     bs, br = root / 'nexora_wallet_scores_base.json', root / 'nexora_token_radar_base.json'
     if bs.exists() and br.exists():
         out['base'] = {'scores': json.loads(bs.read_text()), 'radar': json.loads(br.read_text())}
+    for part in [out] + ([out['base']] if 'base' in out else []):
+        cap_open(part['scores'])
     return out
+
+
+def cap_open(scores):
+    """A holding is never worth more than the liquidity of its pool (21/12/2026). Quantity x price of tokens dropped into the
+    wallets gave 178 of them a fake balance (up to US$ 391 million of $GIPSY, a pool with US$ 77 in it). No pool = worth 0."""
+    market = scores.get('market') or {}
+    for w in scores['wallets']:
+        for p in w.get('positions') or []:
+            if p.get('openUsd'):
+                p['openUsd'] = round(min(p['openUsd'], (market.get(p['token']) or {}).get('liq') or 0), 2)
 
 
 def num(v):

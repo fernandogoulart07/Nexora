@@ -556,7 +556,7 @@ function nxV3Sidebar() {
     ${st(nxV3T("ON THE RADAR", "NO RADAR"), radar)}
     ${nxV3.rejOn ? st(nxV3T("REJECTED", "REJEITADOS"), nxV3RejList().length) : ""}
     ${st(nxV3T("LINKS", "LIGAÇÕES"), nxV3Num(ne.length))}
-    ${st(nxV3T("SCORES FROM", "NOTAS DE"), nxResearchTime(Date.parse(nxV3.scoresAt) / 1000))}
+    ${st(nxV3T("SCORES FROM", "NOTAS DE"), `<i class="nx-dt" style="font-style:normal">${nxResearchTime(Date.parse(nxV3.scoresAt) / 1000)}</i>`)}
     ${st(nxV3T("LIVE ACTIVITY", "ATIVIDADE AO VIVO"), `<span data-nx-v3-feed-status>${nxV3FeedStatus()}</span>`)}
     <p class="note">${nxV3T("No token is approved: the radar is a watchlist, not a recommendation.",
       "Nenhum token está aprovado: o radar é observação, não recomendação.")}</p>`;

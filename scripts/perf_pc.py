@@ -14,6 +14,9 @@ navegador inteiro ~6,5 s (mais de um núcleo), quase tudo recompondo a tela a ca
      baixo fica parada (o desfoque da janela era refeito a cada mudança embaixo); com o terminal aberto (97,5% opaco), o
      desfoque dele sai e a página de baixo fica escondida; o fundo animado do terminal desenha a 30 qps com a Mandy
      falando e a 15 parado (antes, a tela inteira a cada quadro); no LITE as janelas grandes ficam sem o desfoque.
+  5. BETA 1.1 (21/12/2026): os laços da página (TVs, bolhas, parallax) pediam um quadro vazio a cada atualização da tela
+     mesmo sem nada para desenhar; agora, com a página parada, pedem um a cada 66 ms (também no celular, dentro do limite
+     de 30 qps do perf.py); a página não anima embaixo da intro; a reverberação da música é calculada sem travar a entrada.
 Chave 'computador_leve' em features.py.
 """
 from pathlib import Path
@@ -29,6 +32,8 @@ CSS = ('#nxlhud:not(.on),#nxfmhud:not(.on),#nxchud:not(.on){visibility:hidden;tr
        # the terminal is 97.5% opaque: its blur of the page behind does not show, and the page behind it is hidden
        'html.mt-on #mt{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}'
        'html.mt-on #app{visibility:hidden}'
+       # the page behind the opening screen is transparent but was laid out and layered at every frame of the intro
+       'html.intro-on #app{visibility:hidden}'
        # LITE (the site goes there by itself on a slow machine): the big windows lose the blur of the page behind them
        # and get a little darker instead (without a graphics card the blur of the whole screen was redone at every frame)
        'html.lite .nxdv-bg,html.lite .nxpr-bg,html.lite #nxsc,html.lite #nxfo{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}'
@@ -58,6 +63,14 @@ def apply(html: str) -> str:
     # the side TVs and the bubbles' sway (perf.py) follow the resting rate too
     for old, new in (('nxFr("tv","lite"===Ie.tier?132:66)', 'nxFr("tv",nxAmb("lite"===Ie.tier?132:66))'),
                      ('nxFr("g",132)', 'nxFr("g",nxAmb(132))'),
+                     # nxSt: 1 = overview with nothing moving (or the map off screen): the loops may wait for the next window
+                     ('if(Ze=t,!Je||document.hidden', 'if(Ze=t,self.nxSt=1,!Je||document.hidden'),
+                     ('tt=o<.3&&!nt&&!NXPH.on,requestAnimationFrame(e)', 'tt=o<.3&&!nt&&!NXPH.on,self.nxSt=tt&&s?1:0,requestAnimationFrame(e)'),
+                     # phone cap (perf.py): one of the page's loops alone may wait longer than the 28 ms of the cap
+                     ('let q=new Map,id=0,tm=null;const flush=ts=>{', 'let q=new Map,id=0,tm=null,ta=0;const go=at=>{if(tm){if(ta<=at)return;clearTimeout(tm)}ta=at;tm=setTimeout(()=>{tm=null;raf(flush)},Math.max(0,at-performance.now()))};self.nxCapNow=()=>{q.size&&go(performance.now()+1)};const flush=ts=>{'),
+                     ('q.set(i,cb);tm||(tm=setTimeout(()=>{tm=null;raf(flush)},28));return i', 'q.set(i,cb);const n=performance.now(),w=self.nxWin?nxWin(cb):0;go(w?n+w-n%w+1:n+28);return i'),
+                     # the music's reverb (3 s of noise, two channels) was computed with a power per sample
+                     ('t[e]=(2*Math.random()-1)*(1-e/s)**3', '{const q=1-e/s;t[e]=(2*Math.random()-1)*q*q*q}'),
                      # the terminal's background canvas (stars, ring, voice wave) redrew the whole screen at every frame:
                      # 30 per second while Mandy speaks, thinks or listens (or right after a message), 15 when it is still
                      ('"lite"===Ie.tier&&++B%2||Ct(e/1e3)', 'nxFr("mtc",E.spk||x||Oe.listening||performance.now()<k||e/1e3-$<2.4||e/1e3-D<1.2?33:66)&&Ct(e/1e3)'),

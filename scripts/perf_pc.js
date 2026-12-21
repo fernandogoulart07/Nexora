@@ -8,32 +8,52 @@
   // Descanso: sem mouse, teclado, toque ou rolagem por 20 s, ou com a janela fora de foco, as TVs, o balanço das bolhas e
   // essas animações descem para ~5 quadros por segundo (nxAmb), e voltam no primeiro movimento. Nunca com a Mandy falando
   // nem com o terminal, a rádio, as cabalas, o roadmap, o mapa do dev ou outra janela aberta.
-  self.nxAmb = ms => ms; self.nxCov = () => 0; self.nxPx = () => .07;
+  // BETA 1.1: com a página em uso mas parada, os laços dela também só pedem quadro a cada 66 ms (antes, um quadro vazio a
+  // cada atualização da tela), e embaixo da intro ou de uma janela, a cada ~200 ms. Mouse, toque, rolagem ou bolha andando
+  // (self.nxSt = 0, escrito pelo laço das bolhas) devolvem o ritmo cheio na hora.
+  self.nxAmb = ms => ms; self.nxCov = () => 0; self.nxPx = () => .07; self.nxWin = () => 0;
   if (!self.document || !document.getAnimations || !document.timeline) return;
   const RM = matchMedia("(prefers-reduced-motion: reduce)");
-  const MS = 66, SCAN = 400, IDLE = 20000;
+  const MS = 66, SCAN = 400, IDLE = 15000, HOT = 900;
   const M = new Set();
   let scanAt = -1e9, ticks = 0, frames = 0, rest = 0, lastIn = performance.now();
   // resting: the site's three ambient loops (side TVs, bubbles, parallax) and this one stop asking for a frame at every
   // screen refresh; their requests are gathered and run together once per resting window (~200 ms)
   const R0 = requestAnimationFrame.bind(self), C0 = cancelAnimationFrame.bind(self), K = new WeakMap(), Q = new Map();
-  let qid = 1e9, qt = 0;
-  const amb = cb => { let v = K.get(cb); if (v === undefined) { v = !!cb.__nxb || /nxFr\("tv"|nxPhy\(|ft-gt/.test(Function.prototype.toString.call(cb)); K.set(cb, v); } return v; };
+  let qid = 1e9, qt = 0, qAt = 0;
+  // 0 = not one of the page's loops, 1 = one of them, 2 = this file's loop (it also moves the animations of an open window)
+  const amb = cb => { let v = K.get(cb); if (v === undefined) { v = cb.__nxb || (/nxFr\(["']tv["']|nxPhy\(|ft-gt/.test(Function.prototype.toString.call(cb)) ? 1 : 0); K.set(cb, v); } return v; };
+  // how long (ms window) this loop may wait for its next frame; 0 = next screen refresh. perf.py's phone cap asks it too
+  self.nxWin = cb => {
+    if (typeof cb !== "function") return 0;
+    const k = amb(cb);
+    if (!k) return 0;
+    if (rest) return MS * 3;
+    if (cov) return k > 1 ? MS : MS * 3;
+    return self.nxSt && performance.now() - lastIn > HOT ? MS : 0;
+  };
   function flush() {
     if (qt) clearTimeout(qt);
     qt = 0;
     if (!Q.size) return;
-    const L = [...Q.values()]; Q.clear();
-    R0(t => { for (const f of L) { try { f(t); } catch (e) { setTimeout(() => { throw e; }); } } });
+    const now = performance.now() + 4, L = [];
+    let next = Infinity;
+    for (const [id, x] of Q) { if (x.at <= now) { L.push(x.f); Q.delete(id); } else next = Math.min(next, x.at); }
+    if (next < Infinity) arm(next);
+    if (L.length) R0(t => { for (const f of L) { try { f(t); } catch (e) { setTimeout(() => { throw e; }); } } });
   }
+  function arm(at) { if (qt) { if (qAt <= at) return; clearTimeout(qt); } qAt = at; qt = setTimeout(flush, Math.max(0, at - performance.now())); }
   self.requestAnimationFrame = function (cb) {
-    if (!rest || typeof cb !== "function" || !amb(cb)) return R0(cb);
-    const id = ++qid; Q.set(id, cb);
-    if (!qt) { const w = MS * 3; qt = setTimeout(flush, w - performance.now() % w + 1); }
+    const w = self.nxWin(cb);
+    if (!w) return R0(cb);
+    const id = ++qid, n = performance.now(), at = n + w - n % w + 1;
+    Q.set(id, { f: cb, at }); arm(at);
     return id;
   };
   self.cancelAnimationFrame = function (id) { Q.has(id) ? Q.delete(id) : C0(id); };
-  const wake = () => { lastIn = performance.now(); if (rest) { rest = 0; flush(); } };
+  // everything that was waiting runs at the next refresh
+  const now1 = () => { for (const x of Q.values()) x.at = 0; flush(); self.nxCapNow && nxCapNow(); };
+  const wake = () => { const n = performance.now(), cold = rest || n - lastIn > HOT; lastIn = n; rest = 0; if (cold) now1(); };
   for (const ev of ["pointermove", "pointerdown", "keydown", "wheel", "scroll", "touchstart"]) addEventListener(ev, wake, { passive: true, capture: true });
   addEventListener("focus", wake);
   function resting() {
@@ -49,7 +69,7 @@
   const BASE = "#app,#scene,#hud,#mandy,#plinth,#crt,#topr,#vig,#grade,#grain,footer";
   function covered() {
     const c = document.documentElement.classList;
-    if (c.contains("mt-on") || c.contains("nxdv-lock") || c.contains("nx-wm")) return 1;
+    if (c.contains("intro-on") || c.contains("mt-on") || c.contains("nxdv-lock") || c.contains("nx-wm")) return 1;
     if ((self.NXSC && NXSC.open) || (self.NXPR && NXPR.open)) return 1;
     const f = document.getElementById("nxfo");
     return f && f.classList.contains("on") ? 1 : 0;
@@ -112,12 +132,12 @@
     frames++;
     if (document.hidden || RM.matches) return;
     cov = covered();
-    if (!fr("amb", cov ? MS : nxAmb(MS))) return;
+    if (!fr("amb", cov ? MS : nxAmb(document.documentElement.classList.contains("lite") ? MS * 2 : MS))) return;
     const t = document.timeline.currentTime || performance.now();
-    if (t - scanAt > SCAN) { scanAt = t; const r = resting(); if (rest && !r) { rest = 0; flush(); } rest = r; scan(t); }
+    if (t - scanAt > SCAN) { scanAt = t; const r = resting(); if (rest && !r) { rest = 0; now1(); } rest = r; scan(t); }
     tick(t); ticks++;
   };
-  loop.__nxb = 1;
+  loop.__nxb = 2;
   requestAnimationFrame(loop);
   self.nxPcDbg = () => ({ rest, cov, focus: document.hasFocus(), managed: M.size, running: [...M].filter(a => a.__on).map(a => a.animationName), ticks, frames });
 })();

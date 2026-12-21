@@ -408,12 +408,13 @@ def wallet_positions(evs, market, meta, now):
                 st['heavy_losses'] += 1
         elif paid and not closed and p['busd'] >= MIN_PAID_USD and open_value < 0.1 * p['cost'] and (mk.get('liq') or 0) < 1000:
             st['heavy_losses'] += 1        # bag left in a dead token
-        st['open_value_usd'] += open_value if paid or p['tin'] else 0
+        sellable = min(open_value, mk.get('liq') or 0)   # never worth more than the pool can pay
+        st['open_value_usd'] += sellable if paid or p['tin'] else 0
         positions.append({
             'token': tok, 'sym': (mk.get('sym') or m['sym'])[:20], 'buys': p['buys'], 'sells': p['sells'],
             'buyUsd': round(p['busd'], 2), 'sellUsd': round(p['susd'], 2), 'multiple': round(multiple, 3) if multiple is not None else None,
             'realizedUsd': round(p['realized'], 2) if complete else None, 'openQty': max(p['qty'], 0),
-            'openUsd': round(open_value, 2) if mk.get('price') else None, 'transfersIn': p['tin'] > 0, 'transfersOut': p['tout'] > 0,
+            'openUsd': round(sellable, 2) if mk.get('price') else None, 'transfersIn': p['tin'] > 0, 'transfersOut': p['tout'] > 0,
             'complete': complete, 'closed': closed, 'firstBuyAt': p['first'], 'lastAt': p['last'], 'firstTx': p['first_tx'], 'lastTx': p['last_tx'],
             'pool': mk.get('pool'), 'dex': mk.get('dex'),
         })

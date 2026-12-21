@@ -1,12 +1,13 @@
 import { cpSync, copyFileSync, mkdirSync, rmSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { resolve } from 'node:path';
+import { slim } from './slim.mjs';
 const root = fileURLToPath(new URL('../',import.meta.url));
 const dist = resolve(root,'dist');
 rmSync(dist,{recursive:true,force:true});
 mkdirSync(dist,{recursive:true});
 cpSync(resolve(root,'assets'),resolve(dist,'assets'),{recursive:true});
-let index=readFileSync(resolve(root,'index.html'),'utf8');
+let index=await slim(readFileSync(resolve(root,'index.html'),'utf8'),dist);
 writeFileSync(resolve(dist,'index.html'),index);
 copyFileSync(resolve(root,'og.jpg'),resolve(dist,'og.jpg'));
 process.env.NEXORA_WALLET_OUT=resolve(dist,'wallet-ui');

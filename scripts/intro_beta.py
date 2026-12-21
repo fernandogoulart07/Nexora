@@ -43,5 +43,6 @@ def apply(s):
     s = _one(s, 'X("#cti").style.display="none",X("#skip").classList.add("show")',
              'X("#cti").style.display="none",(()=>{X("#intro").classList.add("nxgo");const L=X("#ilogo");L.classList.add("nxrs");L.classList.remove("on");'
              'void L.offsetWidth;L.classList.remove("nxrs")})(),X("#skip").classList.add("show")', 'clique')
+    s = _one(s, '<span>NEXORA v0.5 · CINEMATIC BUILD</span>', '<span>NEXORA · BETA 1.1</span>', 'rodapé')
     s = _one(s, '</body>', AUTO + '</body>', 'fim da página')
     return s.replace('</head>', '<style id="nx-beta">' + CSS + '</style></head>', 1)
