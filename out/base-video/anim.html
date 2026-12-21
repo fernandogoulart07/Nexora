@@ -1,0 +1,55 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>NEXORA · Base</title>
+<style>
+@font-face{font-family:BC;font-weight:300;src:url(fonts/bc300.woff2) format('woff2')}
+@font-face{font-family:BC;font-weight:400;src:url(fonts/bc400.woff2) format('woff2')}
+@font-face{font-family:BC;font-weight:600;src:url(fonts/bc600.woff2) format('woff2')}
+@font-face{font-family:BC;font-weight:700;src:url(fonts/bc700.woff2) format('woff2')}
+@font-face{font-family:BC;font-weight:800;src:url(fonts/bc800.woff2) format('woff2')}
+@font-face{font-family:BC;font-weight:800;font-style:italic;src:url(fonts/bc800i.woff2) format('woff2')}
+@font-face{font-family:PM;font-weight:300;src:url(fonts/pm300.woff2) format('woff2')}
+@font-face{font-family:PM;font-weight:400;src:url(fonts/pm400.woff2) format('woff2')}
+html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:#02030a}
+#st{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;transform-origin:50% 50%}
+canvas{position:absolute;left:0;top:0}
+.sc{position:absolute;left:0;top:0;width:1920px;height:1080px}
+.e{position:absolute;left:0;top:0;white-space:nowrap;transform-origin:50% 50%;opacity:0}
+.kw{font:800 250px/1 BC;letter-spacing:.01em;color:#fff}
+.kw.bl,.bl{color:#3d7bff}
+.kw.fire{background:linear-gradient(180deg,#fff3c8 0%,#ffd06a 35%,#ff8a2a 75%,#ff4d3d 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.mono{font:400 28px/1 PM;letter-spacing:.34em;margin-right:-.34em;color:#ffd6a6}
+.logo{font:300 172px/1 BC;letter-spacing:.42em;margin-right:-.42em;color:#f4f6ff;text-shadow:0 0 34px rgba(120,150,255,.6),0 0 100px rgba(79,109,255,.4)}
+.baseH{font:800 470px/1 BC;letter-spacing:.01em;background:linear-gradient(180deg,#8fb4ff 0%,#3d7bff 45%,#0052ff 100%);-webkit-background-clip:text;background-clip:text;color:transparent;padding:0 .04em}
+.stat{font:800 300px/1 BC;color:#fff;letter-spacing:.01em;text-shadow:0 0 50px rgba(61,123,255,.65),0 0 130px rgba(0,82,255,.45)}
+.chip{display:flex;align-items:center;gap:16px;padding:18px 30px;border-radius:60px;font:700 44px/1 BC;letter-spacing:.06em;color:#fff;background:rgba(6,10,30,.82);border:2px solid rgba(61,123,255,.7);box-shadow:0 0 40px rgba(0,82,255,.35)}
+.chip.up{border-color:#3fd08f;box-shadow:0 0 40px rgba(63,208,143,.35)}
+.chip.up b{color:#3fd08f;font-weight:800}
+.chip i{display:block;width:18px;height:18px;border-radius:50%}
+.src{font:400 18px/1 PM;letter-spacing:.24em;margin-right:-.24em;color:rgba(170,184,225,.7)}
+.blbl{font:400 20px/1 PM;letter-spacing:.3em;margin-right:-.3em;color:rgba(200,214,255,.75)}
+.head{font:800 112px/1 BC;letter-spacing:.03em;color:#fff;text-shadow:0 0 40px rgba(61,123,255,.45)}
+.big{font:800 280px/1 BC;color:#fff;text-shadow:0 0 50px rgba(61,123,255,.6),0 0 120px rgba(0,82,255,.4)}
+.lbl{font:400 26px/1.35 PM;letter-spacing:.2em;margin-right:-.2em;color:rgba(225,232,255,.9);text-align:center}
+.ck{display:flex;align-items:center;gap:14px;padding:14px 24px 14px 16px;border-radius:40px;font:700 34px/1 BC;letter-spacing:.08em;color:rgba(225,232,255,.6);background:rgba(6,10,30,.8);border:2px solid rgba(120,140,200,.3)}
+.ck i{flex:none;width:36px;height:36px;border-radius:50%;border:2px solid rgba(214,224,255,.35);display:flex;align-items:center;justify-content:center;font:800 24px/1 BC;font-style:normal;color:#04110b}
+.ck.on{color:#fff;border-color:#3fd08f;box-shadow:0 0 30px rgba(63,208,143,.35)}
+.ck.on i{background:#3fd08f;border-color:#3fd08f}
+.card{width:370px;height:430px;border-radius:26px;background:linear-gradient(170deg,rgba(24,32,78,.96),rgba(6,9,26,.97));border:2px solid rgba(255,214,166,.55);box-shadow:0 0 60px rgba(0,82,255,.28),inset 0 1px 0 rgba(255,255,255,.12);display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:40px;box-sizing:border-box}
+.card .sp{width:132px;height:132px;border-radius:50%;background:radial-gradient(circle at 34% 28%,rgba(255,255,255,.55),rgba(255,255,255,0) 22%),radial-gradient(circle at 50% 55%,#1d2550,#060914 70%);box-shadow:0 0 0 4px #ffd6a6,0 0 0 13px rgba(255,214,166,.14),0 0 46px rgba(255,214,166,.45),inset 0 -14px 30px rgba(61,123,255,.35)}
+.card .sy{margin-top:30px;font:800 62px/1 BC;letter-spacing:.02em;color:#fff}
+.card .nt{margin-top:16px;padding:7px 16px;border-radius:30px;background:#0052ff;font:700 24px/1 BC;letter-spacing:.18em;margin-right:-.18em;color:#fff}
+.card .ok{margin-top:24px;font:700 30px/1 BC;letter-spacing:.06em;color:#3fd08f}
+.card .wn{margin-top:12px;font:400 21px/1 PM;letter-spacing:.12em;color:rgba(214,224,255,.8)}
+.tag{font:700 54px/1 BC;letter-spacing:.08em;color:#ffd6a6;text-shadow:0 0 30px rgba(255,214,166,.4)}
+.run{display:flex;align-items:baseline;gap:18px;padding:18px 30px;border-radius:20px;background:rgba(6,10,30,.85);border:2px solid rgba(61,123,255,.6);box-shadow:0 0 40px rgba(0,82,255,.25)}
+.run b{font:800 52px/1 BC;color:#fff;letter-spacing:.02em}
+.run em{font:800 60px/1 BC;font-style:normal;color:#3fd08f}
+.eline{font:800 96px/1 BC;letter-spacing:.04em;color:#fff}
+.ech{display:flex;gap:26px}
+.xh{display:flex;align-items:center;gap:14px;padding:12px 26px;border:2px solid rgba(255,214,166,.5);border-radius:50px;font:400 32px/1 PM;letter-spacing:.06em;color:#fff;background:rgba(3,5,14,.6)}
+.xh svg{width:30px;height:30px;fill:#fff}
+#fl{position:absolute;inset:0;background:#fff;opacity:0}
+#bk{position:absolute;inset:0;background:#000;opacity:0}
+</style></head>
+<body><div id="st"><canvas id="bg" width="1920" height="1080"></canvas><div id="dom" class="sc"></div><canvas id="fg" width="1920" height="1080"></canvas><div id="fl"></div></div><div id="bk"></div>
+<script src="anim.js"></script></body></html>
