@@ -202,6 +202,7 @@
     return h;
   }
   function term(d) {
+    if (!d) { if (NXQT.el) { NXQT.el.hidden = true; NXQT.el.innerHTML = ""; NXQT.h = ""; } return; }
     if (!termOn()) return;
     var el = panel();
     if (!el) return;
