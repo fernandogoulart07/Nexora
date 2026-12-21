@@ -1,0 +1,166 @@
+{
+ "pt": {
+  "open": {
+   "t": "Novidade na NEXORA: o mapa da carteira do dev.",
+   "f": "assets/vo/pt/91a2e335.js3.mp3",
+   "d": 3.312,
+   "on": 0.13,
+   "off": 2.87,
+   "gaps": [
+    [
+     0.88,
+     0.98
+    ]
+   ]
+  },
+  "clean": {
+   "t": "O dev nunca vendeu. Nem um centavo.",
+   "f": "assets/vo/pt/763cd80f.js3.mp3",
+   "d": 2.424,
+   "on": 0.09,
+   "off": 2.07,
+   "gaps": []
+  },
+  "sold": {
+   "t": "Alerta: o dev vendeu.",
+   "f": "assets/vo/pt/dfce6d01.js3.mp3",
+   "d": 1.584,
+   "on": 0.08,
+   "off": 1.34,
+   "gaps": []
+  },
+  "side": {
+   "t": "O dev vendeu por uma carteira lateral. Tá fora.",
+   "f": "assets/vo/pt/0a1a76e1.js3.mp3",
+   "d": 2.952,
+   "on": 0.12,
+   "off": 2.5,
+   "gaps": [
+    [
+     2.08,
+     2.19
+    ]
+   ]
+  },
+  "spread": {
+   "t": "Ele espalhou tokens em outras carteiras, e elas venderam.",
+   "f": "assets/vo/pt/c5e11f1a.js3.mp3",
+   "d": 3.696,
+   "on": 0.07,
+   "off": 3.27,
+   "gaps": []
+  },
+  "list": {
+   "t": "Só dev limpo entra na lista da NEXORA.",
+   "f": "assets/vo/pt/e09fb74f.js3.mp3",
+   "d": 2.664,
+   "on": 0.08,
+   "off": 2.21,
+   "gaps": []
+  },
+  "intro": {
+   "t": "Vasculhando os movimentos do dev.",
+   "f": "assets/vo/pt/e4795512.js3.mp3",
+   "d": 2.352,
+   "on": 0.14,
+   "off": 1.95,
+   "gaps": [
+    [
+     1.77,
+     1.88
+    ]
+   ]
+  }
+ },
+ "en": {
+  "open": {
+   "t": "New on NEXORA: the dev wallet map.",
+   "f": "assets/vo/en/de3c2bec.bt1.mp3",
+   "d": 2.472,
+   "on": 0.02,
+   "off": 2.21,
+   "gaps": [
+    [
+     0.96,
+     1.13
+    ]
+   ]
+  },
+  "clean": {
+   "t": "The dev never sold. Not one cent.",
+   "f": "assets/vo/en/d54c0ecc.bt1.mp3",
+   "d": 2.16,
+   "on": 0.09,
+   "off": 2.01,
+   "gaps": [
+    [
+     1.01,
+     1.26
+    ]
+   ]
+  },
+  "sold": {
+   "t": "Red flag: the dev sold.",
+   "f": "assets/vo/en/c2b78348.bt1.mp3",
+   "d": 1.824,
+   "on": 0.05,
+   "off": 1.36,
+   "gaps": [
+    [
+     0.22,
+     0.32
+    ],
+    [
+     0.55,
+     0.83
+    ]
+   ]
+  },
+  "side": {
+   "t": "The dev sold through a side wallet. Out.",
+   "f": "assets/vo/en/d7793761.bt1.mp3",
+   "d": 2.76,
+   "on": 0.09,
+   "off": 2.64,
+   "gaps": [
+    [
+     1.65,
+     2.27
+    ],
+    [
+     2.44,
+     2.57
+    ]
+   ]
+  },
+  "spread": {
+   "t": "He spread tokens to other wallets, and they sold.",
+   "f": "assets/vo/en/68fbb173.bt1.mp3",
+   "d": 2.76,
+   "on": 0.09,
+   "off": 2.38,
+   "gaps": []
+  },
+  "list": {
+   "t": "Only clean devs make the NEXORA list.",
+   "f": "assets/vo/en/23b540f6.bt1.mp3",
+   "d": 2.28,
+   "on": 0.03,
+   "off": 1.91,
+   "gaps": [
+    [
+     0.26,
+     0.37
+    ]
+   ]
+  },
+  "intro": {
+   "t": "Scanning the dev's moves.",
+   "f": "assets/vo/en/bbb4d2a8.bt1.mp3",
+   "d": 1.416,
+   "on": 0.06,
+   "off": 1.21,
+   "gaps": []
+  }
+ }
+}
