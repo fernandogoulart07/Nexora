@@ -63,6 +63,7 @@ class Queue {
       ['SET', this.k('job:' + job.id), JSON.stringify(job), 'EX', RESULT_TTL],
       ['SET', dedupe, job.id, 'EX', RESULT_TTL],
       ['RPUSH', this.k('q'), job.id],
+      ['DEL', this.k('tv')],               // the side TVs and the terminal panel show the new job on the next look
     ]);
     return { job, reused: false };
   }
@@ -203,6 +204,7 @@ class Queue {
           ['SET', this.k('job:' + id), JSON.stringify(job), 'EX', RESULT_TTL],
           ['DEL', this.k('st:' + id)], ['DEL', this.k('cur')],
           ['LPUSH', this.k('recent'), id], ['LTRIM', this.k('recent'), 0, RECENT - 1],
+          ['DEL', this.k('tv')],             // the result shows on the next look, not after the idle copy expires
         ];
         // The waiting time follows full analyses only (a token that fails the first checks ends in seconds).
         if (took >= 120000 && !r.late) cmds.push(['SET', avgKey, String(Math.round(0.7 * prev + 0.3 * took))]);

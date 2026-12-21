@@ -6,7 +6,7 @@
   "use strict";
   var API = "/api/scan";
   var ADDR = /^0x[0-9a-fA-F]{40}$/;
-  var NXSC = window.NXSC = { open: false, skip: 0, enabled: null, snap: null, full: {}, sel: null, timer: 0, watch: 0, opener: null };
+  var NXSC = window.NXSC = { open: false, skip: 0, enabled: null, snap: null, full: {}, st: {}, sel: null, timer: 0, watch: 0, opener: null };
   var pt = function () { return !!(window.NXI && NXI.lang === "pt"); };
   var T = function (p, e) { return pt() ? p : e; };
   var esc = function (s) {
@@ -155,9 +155,22 @@
   function kindTag(k) { return '<span class="nxsc-k ' + k + '">' + (k === "token" ? "TOKEN" : T("CARTEIRA", "WALLET")) + "</span>"; }
 
   // ------------------------------------------------------------- Mandy's replies
-  function message(job, asked) {
+  function message(job, asked, reused) {
     var tok = job.kind === "token";
     var pre = "";
+    if (self.nxqtSay) {
+      // (21/12/2026) a recordable line first (scripts/scan_lines.py), the numbers after it; the voice says only the line
+      var g = job.status === "done" ? "done" : reused ? "inq" : tok ? "q_t" : "q_w";
+      var q = nxqtSay(g);
+      var mis = asked === "token" && !tok ? T("Esse endereço é uma carteira, não um token. ", "That address is a wallet, not a token. ")
+        : asked === "wallet" && tok ? T("Esse endereço é um token, não uma carteira. ", "That address is a token, not a wallet. ") : "";
+      var det;
+      if (job.status === "done" && job.result) det = T("Resultado: ", "Result: ") + verdict(job.kind, job.result)[1] + ".";
+      else if (job.status === "running" || !job.position) det = T("Analisando agora · resultado em ", "Analysing now · result in ") + mins(job.etaSec) + ".";
+      else det = T("Posição " + job.position + " · começa em " + mins(job.startsInSec) + " · resultado em " + mins(job.etaSec) + ".",
+        "Position " + job.position + " · starts in " + mins(job.startsInSec) + " · result in " + mins(job.etaSec) + ".");
+      return { text: mis + q.text + " " + det, say: q.say };
+    }
     if (asked === "token" && !tok) pre = T("Esse endereço é uma carteira, não um token. ", "That address is a wallet, not a token. ");
     if (asked === "wallet" && tok) pre = T("Esse endereço é um token, não uma carteira. ", "That address is a token, not a wallet. ");
     if (job.status === "done" && job.result) {
@@ -181,6 +194,7 @@
     var job = n && n.job;
     if (!job) return [];
     var A = [{ html: '<button type="button" class="mt-act-b go" data-scanq="' + esc(job.id) + '">' + T("VER NA FILA ›", "SEE THE QUEUE ›") + "</button>" }];
+    if (self.nxqtCard) A.unshift({ html: nxqtCard(job) });      // the live card of this analysis, inside the terminal
     if (job.kind === "token") A.push({ href: "https://dexscreener.com/robinhood/" + job.address, l: "DEXSCREENER ↗" });
     else A.push({ href: "https://debank.com/profile/" + job.address, l: "DEBANK ↗" });
     A.push({ href: "https://robinhoodchain.blockscout.com/address/" + job.address, l: "BLOCKSCOUT ↗" });
@@ -219,11 +233,17 @@
       }
       if (!r.ok || !r.job) return fallback();
       remember(r.job);
+      NXSC.st[r.job.id] = { job: r.job, at: Date.now() };
       watch();
-      show(message(r.job, asked), { k: "scan", job: r.job });
+      var msg = message(r.job, asked, r.reused);
+      if (typeof msg === "string") msg = { text: msg, say: "" };
+      show(msg.text, { k: "scan", job: r.job, sayAs: msg.say });
+      if (window.NXTV && NXTV.fresh) NXTV.fresh(r.job.id);
     });
     return true;
   };
+
+  NXSC.verdict = verdict; NXSC.stage = stageText; NXSC.label = label; NXSC.mine = isMine;
 
   // ------------------------------------------------------------- watching own jobs (toast when done)
   function watch() {
@@ -235,6 +255,10 @@
       Promise.all(pending.map(function (j) { return api("?id=" + j.id); })).then(function (res) {
         res.forEach(function (r) {
           if (!r || !r.job) return;
+          var was = NXSC.st[r.job.id] && NXSC.st[r.job.id].job.status;
+          NXSC.st[r.job.id] = { job: r.job, at: Date.now() };     // the live card in the terminal follows this
+          // started or finished: the TVs and the terminal panel ask again now, not at their next look
+          if (was && was !== r.job.status && window.NXTV && NXTV.fresh) NXTV.fresh(r.job.id + "-" + r.job.status);
           if (r.job.status === "done") {
             NXSC.full[r.job.id] = r.job;
             markSeen(r.job.id);
@@ -243,10 +267,12 @@
         });
         watch();
       });
-    }, NXSC.open ? 6000 : 9000);
+    }, NXSC.open || document.documentElement.classList.contains("mt-on") ? 6000 : 9000);
   }
 
   function toast(job) {
+    // inside Mandy's terminal the live card of this analysis already shows the result (scripts/scan_term.js)
+    if (document.documentElement.classList.contains("mt-on") && document.querySelector('.nxqt-job[data-qt="' + String(job.id).replace(/["\\]/g, "") + '"]')) return;
     var el = document.getElementById("nxsc-toast");
     if (!el) {
       el = document.createElement("button");
@@ -300,7 +326,8 @@
         if (r && r.error === "premium_required") { msg.textContent = premiumMsg; self.nxPrDenied && nxPrDenied("queue", resend); }
         else if (r && r.ok && r.job) {
           remember(r.job); watch(); inp.value = "";
-          msg.textContent = message(r.job, null);
+          var m = message(r.job, null, r.reused);
+          msg.textContent = typeof m === "string" ? m : m.text;
           refresh();
         } else if (r && r.enabled === false) msg.textContent = T("A fila do scan ainda não está ligada neste site.", "The scan queue is not switched on for this site yet.");
         else if (r && r.error === "not_a_token") msg.textContent = T("É um contrato, mas não é um token nem uma carteira.", "It is a contract, but neither a token nor a wallet.");

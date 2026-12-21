@@ -49,6 +49,7 @@ async function work(queue, req, t0) {
   const left = TICK_MS - (Date.now() - t0);
   if (left < 15000) return;
   const r = await queue.tick(new L.Deadline(left), msg => console.log('[scan]', msg)).catch(e => { console.log('[scan] tick', e && e.message); return {}; });
+  TVMEM.tv = null;                             // a job may have started or finished: this instance's TV copy is old
   if (r && r.more) await kick(req);
 }
 
@@ -106,6 +107,7 @@ module.exports = async function handler(req, res) {
       }
       const r = await queue.submit({ address: a, kind: c.kind, symbol: null, ip: clientIp(req) });
       if (r.error) return send(res, 429, { error: r.error });
+      if (!r.reused) TVMEM.tv = null;          // this instance's copy of the TV data is old now
       const status = await queue.status(r.job.id);
       later(work(queue, req, t0));
       return send(res, 200, { ok: true, reused: r.reused, asked: want, job: status });
