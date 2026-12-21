@@ -1,0 +1,76 @@
+{
+ "en": {
+  "scan": [
+   {
+    "t": "Scanning the dev's moves.",
+    "f": "assets/vo/en/bbb4d2a8.bt1.mp3",
+    "d": 1.416
+   }
+  ],
+  "side": [
+   {
+    "t": "The dev sold through a side wallet. Out.",
+    "f": "assets/vo/en/d7793761.bt1.mp3",
+    "d": 2.76
+   }
+  ],
+  "clean": [
+   {
+    "t": "The dev never sold. Not one cent.",
+    "f": "assets/vo/en/d54c0ecc.bt1.mp3",
+    "d": 2.16
+   }
+  ],
+  "list": [
+   {
+    "t": "Only clean devs make the NEXORA list.",
+    "f": "assets/vo/en/23b540f6.bt1.mp3",
+    "d": 2.28
+   }
+  ],
+  "wallet": [
+   {
+    "t": "Take a look at this wallet's numbers on the screen.",
+    "f": "assets/vo/en/ab2d37f4.bt1.mp3",
+    "d": 2.664
+   }
+  ]
+ },
+ "pt": {
+  "scan": [
+   {
+    "t": "Vasculhando os movimentos do dev.",
+    "f": "assets/vo/pt/e4795512.js3.mp3",
+    "d": 2.352
+   }
+  ],
+  "side": [
+   {
+    "t": "O dev vendeu por uma carteira lateral. Tá fora.",
+    "f": "assets/vo/pt/0a1a76e1.js3.mp3",
+    "d": 2.952
+   }
+  ],
+  "clean": [
+   {
+    "t": "O dev nunca vendeu. Nem um centavo.",
+    "f": "assets/vo/pt/763cd80f.js3.mp3",
+    "d": 2.424
+   }
+  ],
+  "list": [
+   {
+    "t": "Só dev limpo entra na lista da NEXORA.",
+    "f": "assets/vo/pt/e09fb74f.js3.mp3",
+    "d": 2.664
+   }
+  ],
+  "wallet": [
+   {
+    "t": "Dá uma olhada nos números dessa carteira na tela.",
+    "f": "assets/vo/pt/aa9bf918.js3.mp3",
+    "d": 2.88
+   }
+  ]
+ }
+}

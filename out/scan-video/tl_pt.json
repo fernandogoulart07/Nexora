@@ -1,0 +1,741 @@
+{
+ "fps": 60,
+ "beat": 0.5,
+ "dur": 58,
+ "frames": 3480,
+ "E": [
+  {
+   "k": "card",
+   "t0": 0,
+   "t1": 4
+  },
+  {
+   "k": "sfx",
+   "t": 0,
+   "n": "swell"
+  },
+  {
+   "k": "flash",
+   "t": 0,
+   "a": 0.55
+  },
+  {
+   "k": "flash",
+   "t": 1,
+   "a": 0.3
+  },
+  {
+   "k": "flash",
+   "t": 1.5,
+   "a": 0.3
+  },
+  {
+   "k": "flash",
+   "t": 2,
+   "a": 0.3
+  },
+  {
+   "k": "flash",
+   "t": 2.5,
+   "a": 0.45
+  },
+  {
+   "k": "cur",
+   "t": 3,
+   "on": 1,
+   "from": [
+    1560,
+    1240
+   ]
+  },
+  {
+   "k": "move",
+   "t0": 3.25,
+   "t1": 4.75,
+   "tgt": "sel:#mtopen",
+   "arc": 0.14
+  },
+  {
+   "k": "click",
+   "t": 5,
+   "tgt": "sel:#mtopen"
+  },
+  {
+   "k": "sfx",
+   "t": 5,
+   "n": "tick"
+  },
+  {
+   "k": "flash",
+   "t": 5,
+   "a": 0.25
+  },
+  {
+   "k": "sfx",
+   "t": 5,
+   "n": "swoosh"
+  },
+  {
+   "k": "band",
+   "t0": 5.5,
+   "t1": 8.25,
+   "tag": "PASSO 01",
+   "sym": "COLE",
+   "sub": "UM TOKEN OU UMA CARTEIRA, NO TERMINAL",
+   "tone": "ok",
+   "pos": "r"
+  },
+  {
+   "k": "move",
+   "t0": 6,
+   "t1": 7,
+   "tgt": "sel:#mtin",
+   "arc": 0.1,
+   "dx": -260
+  },
+  {
+   "k": "click",
+   "t": 7.25,
+   "tgt": "sel:#mtin"
+  },
+  {
+   "k": "sfx",
+   "t": 7.25,
+   "n": "tick"
+  },
+  {
+   "k": "type",
+   "t0": 7.5,
+   "t1": 8.25,
+   "sel": "#mtin",
+   "text": "0x4e25fc4ca42f79d59c5076d5c944ef69a111f086"
+  },
+  {
+   "k": "move",
+   "t0": 8.125,
+   "t1": 8.75,
+   "tgt": "sel:#mtf button[type=submit]",
+   "arc": 0.12
+  },
+  {
+   "k": "click",
+   "t": 9,
+   "tgt": "sel:#mtf button[type=submit]"
+  },
+  {
+   "k": "sfx",
+   "t": 9,
+   "n": "tick"
+  },
+  {
+   "k": "flash",
+   "t": 9,
+   "a": 0.3
+  },
+  {
+   "k": "cam",
+   "t": 9.25,
+   "dur": 0.8,
+   "tgt": "sel:#mtl",
+   "s": 1.32,
+   "ease": "back"
+  },
+  {
+   "k": "say",
+   "t": 9.5,
+   "key": "scan",
+   "idx": 0,
+   "d": 2.352,
+   "f": "assets/vo/pt/e4795512.js3.mp3",
+   "text": "Vasculhando os movimentos do dev."
+  },
+  {
+   "k": "move",
+   "t0": 10,
+   "t1": 10.875,
+   "tgt": "sel:[data-scanq]",
+   "arc": 0.12
+  },
+  {
+   "k": "click",
+   "t": 11,
+   "tgt": "sel:[data-scanq]"
+  },
+  {
+   "k": "sfx",
+   "t": 11,
+   "n": "tick"
+  },
+  {
+   "k": "flash",
+   "t": 11,
+   "a": 0.3
+  },
+  {
+   "k": "sfx",
+   "t": 11,
+   "n": "swoosh"
+  },
+  {
+   "k": "cam",
+   "t": 11.125,
+   "dur": 0.8,
+   "tgt": "sel:#nxsc .nxsc-box",
+   "s": 1.32,
+   "ease": "back"
+  },
+  {
+   "k": "band",
+   "t0": 11.25,
+   "t1": 13.75,
+   "tag": "PASSO 02",
+   "sym": "A FILA",
+   "sub": "UM POR VEZ, POR ORDEM DE CHEGADA",
+   "tone": "ok",
+   "pos": "r"
+  },
+  {
+   "k": "flash",
+   "t": 13,
+   "a": 0.3
+  },
+  {
+   "k": "sfx",
+   "t": 13,
+   "n": "blip"
+  },
+  {
+   "k": "move",
+   "t0": 13.25,
+   "t1": 14.125,
+   "tgt": "item:f1f06223cce9",
+   "arc": 0.12,
+   "dx": -120
+  },
+  {
+   "k": "click",
+   "t": 14.25,
+   "tgt": "item:f1f06223cce9"
+  },
+  {
+   "k": "sfx",
+   "t": 14.25,
+   "n": "tick"
+  },
+  {
+   "k": "cam",
+   "t": 14.375,
+   "dur": 0.7,
+   "tgt": "sel:#nxsc .nxsc-big",
+   "s": 1.62,
+   "ease": "back"
+  },
+  {
+   "k": "say",
+   "t": 14.75,
+   "key": "side",
+   "idx": 0,
+   "d": 2.952,
+   "f": "assets/vo/pt/0a1a76e1.js3.mp3",
+   "text": "O dev vendeu por uma carteira lateral. Tá fora."
+  },
+  {
+   "k": "flash",
+   "t": 14.75,
+   "a": 0.35
+  },
+  {
+   "k": "cap",
+   "t0": 14.75,
+   "t1": 17.75,
+   "text": "REPROVADO",
+   "tone": "bad",
+   "sub": "UMA CARTEIRA ABASTECIDA PELO DEV VENDEU"
+  },
+  {
+   "k": "cam",
+   "t": 16,
+   "dur": 0.7,
+   "tgt": "sel:#nxsc .nxsc-ck li.no",
+   "s": 1.75
+  },
+  {
+   "k": "cam",
+   "t": 18.875,
+   "dur": 0.6,
+   "tgt": "whole",
+   "s": 1
+  },
+  {
+   "k": "move",
+   "t0": 18.875,
+   "t1": 19.375,
+   "tgt": "sel:#nxsc [data-a=back]",
+   "arc": 0.1
+  },
+  {
+   "k": "click",
+   "t": 19.5,
+   "tgt": "sel:#nxsc [data-a=back]"
+  },
+  {
+   "k": "sfx",
+   "t": 19.5,
+   "n": "tick"
+  },
+  {
+   "k": "lapse",
+   "t0": 20,
+   "t1": 26,
+   "x": 44,
+   "zero": 0
+  },
+  {
+   "k": "sfx",
+   "t": 20,
+   "n": "swoosh"
+  },
+  {
+   "k": "flash",
+   "t": 20,
+   "a": 0.35
+  },
+  {
+   "k": "cam",
+   "t": 20,
+   "dur": 0.7,
+   "tgt": "sel:#nxsc .nxsc-now",
+   "s": 1.55,
+   "ease": "back"
+  },
+  {
+   "k": "flash",
+   "t": 22,
+   "a": 0.18
+  },
+  {
+   "k": "flash",
+   "t": 24,
+   "a": 0.18
+  },
+  {
+   "k": "sfx",
+   "t": 26,
+   "n": "chime"
+  },
+  {
+   "k": "flash",
+   "t": 26,
+   "a": 0.45
+  },
+  {
+   "k": "cam",
+   "t": 26,
+   "dur": 0.5,
+   "tgt": "sel:#nxsc .nxsc-box",
+   "s": 1.32
+  },
+  {
+   "k": "move",
+   "t0": 26.125,
+   "t1": 26.875,
+   "tgt": "item:da540517e96f",
+   "arc": 0.12,
+   "dx": -120
+  },
+  {
+   "k": "click",
+   "t": 27,
+   "tgt": "item:da540517e96f"
+  },
+  {
+   "k": "sfx",
+   "t": 27,
+   "n": "tick"
+  },
+  {
+   "k": "cam",
+   "t": 27.125,
+   "dur": 0.7,
+   "tgt": "sel:#nxsc .nxsc-big",
+   "s": 1.62,
+   "ease": "back"
+  },
+  {
+   "k": "say",
+   "t": 27.5,
+   "key": "clean",
+   "idx": 0,
+   "d": 2.424,
+   "f": "assets/vo/pt/763cd80f.js3.mp3",
+   "text": "O dev nunca vendeu. Nem um centavo."
+  },
+  {
+   "k": "cap",
+   "t0": 27.5,
+   "t1": 30.875,
+   "text": "PASSOU NO FILTRO",
+   "tone": "ok",
+   "sub": "NENHUMA CARTEIRA ABASTECIDA PELO DEV NO LANÇAMENTO · QUARENTENA"
+  },
+  {
+   "k": "cam",
+   "t": 30.5,
+   "dur": 0.7,
+   "tgt": "sel:#nxsc .nxsc-ck",
+   "s": 1.5
+  },
+  {
+   "k": "cam",
+   "t": 31.375,
+   "dur": 0.6,
+   "tgt": "whole",
+   "s": 1
+  },
+  {
+   "k": "move",
+   "t0": 31.375,
+   "t1": 31.875,
+   "tgt": "sel:#nxsc [data-a=back]",
+   "arc": 0.1
+  },
+  {
+   "k": "click",
+   "t": 32,
+   "tgt": "sel:#nxsc [data-a=back]"
+  },
+  {
+   "k": "sfx",
+   "t": 32,
+   "n": "tick"
+  },
+  {
+   "k": "lapse",
+   "t0": 32.5,
+   "t1": 38.5,
+   "x": 76,
+   "zero": 0
+  },
+  {
+   "k": "sfx",
+   "t": 32.5,
+   "n": "swoosh"
+  },
+  {
+   "k": "flash",
+   "t": 32.5,
+   "a": 0.35
+  },
+  {
+   "k": "cam",
+   "t": 32.5,
+   "dur": 0.7,
+   "tgt": "sel:#nxsc .nxsc-now",
+   "s": 1.55,
+   "ease": "back"
+  },
+  {
+   "k": "flash",
+   "t": 34.5,
+   "a": 0.18
+  },
+  {
+   "k": "flash",
+   "t": 36.5,
+   "a": 0.18
+  },
+  {
+   "k": "sfx",
+   "t": 38.5,
+   "n": "chime"
+  },
+  {
+   "k": "flash",
+   "t": 38.5,
+   "a": 0.45
+  },
+  {
+   "k": "cam",
+   "t": 38.5,
+   "dur": 0.5,
+   "tgt": "sel:#nxsc .nxsc-box",
+   "s": 1.32
+  },
+  {
+   "k": "move",
+   "t0": 38.625,
+   "t1": 39.375,
+   "tgt": "item:0a07cca4847c",
+   "arc": 0.12,
+   "dx": -120
+  },
+  {
+   "k": "click",
+   "t": 39.5,
+   "tgt": "item:0a07cca4847c"
+  },
+  {
+   "k": "sfx",
+   "t": 39.5,
+   "n": "tick"
+  },
+  {
+   "k": "cam",
+   "t": 39.625,
+   "dur": 0.7,
+   "tgt": "sel:#nxsc .nxsc-grid",
+   "s": 1.6,
+   "ease": "back"
+  },
+  {
+   "k": "say",
+   "t": 40,
+   "key": "wallet",
+   "idx": 0,
+   "d": 2.88,
+   "f": "assets/vo/pt/aa9bf918.js3.mp3",
+   "text": "Dá uma olhada nos números dessa carteira na tela."
+  },
+  {
+   "k": "flash",
+   "t": 40,
+   "a": 0.3
+  },
+  {
+   "k": "cap",
+   "t0": 40,
+   "t1": 43,
+   "text": "NEXORA SCORE 90,5",
+   "tone": "info",
+   "sub": "EM OBSERVAÇÃO · 3 POSIÇÕES FECHADAS · 30 DIAS NA BLOCKCHAIN"
+  },
+  {
+   "k": "cam",
+   "t": 42.875,
+   "dur": 0.6,
+   "tgt": "whole",
+   "s": 1
+  },
+  {
+   "k": "move",
+   "t0": 42.875,
+   "t1": 43.375,
+   "tgt": "sel:#nxsc .nxsc-x",
+   "arc": 0.1
+  },
+  {
+   "k": "click",
+   "t": 43.5,
+   "tgt": "sel:#nxsc .nxsc-x"
+  },
+  {
+   "k": "sfx",
+   "t": 43.5,
+   "n": "tick"
+  },
+  {
+   "k": "move",
+   "t0": 43.625,
+   "t1": 44.125,
+   "tgt": "sel:#mtx",
+   "arc": 0.1
+  },
+  {
+   "k": "click",
+   "t": 44.25,
+   "tgt": "sel:#mtx"
+  },
+  {
+   "k": "sfx",
+   "t": 44.25,
+   "n": "tick"
+  },
+  {
+   "k": "section",
+   "t0": 44.5,
+   "t1": 46.5,
+   "big": "TOP 10 AO VIVO",
+   "sub": "O TOKEN QUE ENTRA PASSA PELO SCAN COMPLETO",
+   "tone": "ok"
+  },
+  {
+   "k": "flash",
+   "t": 44.5,
+   "a": 0.4
+  },
+  {
+   "k": "sfx",
+   "t": 44.5,
+   "n": "swoosh"
+  },
+  {
+   "k": "scroll",
+   "t0": 44.75,
+   "t1": 46,
+   "y": 560
+  },
+  {
+   "k": "cam",
+   "t": 46,
+   "dur": 0.8,
+   "tgt": "sel:[data-nx-v3-radar] .nx-v3-live",
+   "s": 1.5,
+   "ease": "back",
+   "el": "[data-nx-v3-radar]",
+   "hx": 1
+  },
+  {
+   "k": "move",
+   "t0": 45.75,
+   "t1": 46.5,
+   "tgt": "sel:[data-nx-v3-radar] .nx-v3-scan",
+   "arc": 0.14,
+   "dx": 60
+  },
+  {
+   "k": "cap",
+   "t0": 46.5,
+   "t1": 48.5,
+   "text": "ANALISANDO $PIPEDOG",
+   "tone": "info",
+   "sub": "FILTRO · DEV · CARTEIRAS LATERAIS"
+  },
+  {
+   "k": "flash",
+   "t": 46.5,
+   "a": 0.3
+  },
+  {
+   "k": "sfx",
+   "t": 46.5,
+   "n": "blip"
+  },
+  {
+   "k": "cap",
+   "t0": 48.5,
+   "t1": 50.5,
+   "text": "↑ $KOMP ENTROU",
+   "tone": "ok",
+   "sub": "SÓ DEPOIS DE UM SCAN LIMPO"
+  },
+  {
+   "k": "flash",
+   "t": 48.5,
+   "a": 0.3
+  },
+  {
+   "k": "move",
+   "t0": 48,
+   "t1": 48.45,
+   "tgt": "sel:[data-nx-v3-radar] .nx-v3-ev.in",
+   "arc": 0.1,
+   "dx": 20
+  },
+  {
+   "k": "cam",
+   "t": 50,
+   "dur": 0.8,
+   "tgt": "sel:[data-nx-v3-radar] .nx-v3-sc",
+   "s": 1.5,
+   "ease": null,
+   "el": "[data-nx-v3-radar]",
+   "hx": 1
+  },
+  {
+   "k": "say",
+   "t": 50.75,
+   "key": "list",
+   "idx": 0,
+   "d": 2.664,
+   "f": "assets/vo/pt/e09fb74f.js3.mp3",
+   "text": "Só dev limpo entra na lista da NEXORA."
+  },
+  {
+   "k": "move",
+   "t0": 50.25,
+   "t1": 50.875,
+   "tgt": "sel:[data-nx-v3-radar] .nx-v3-sc",
+   "arc": 0.12,
+   "dx": 30
+  },
+  {
+   "k": "cam",
+   "t": 53.25,
+   "dur": 0.7,
+   "tgt": "whole",
+   "s": 1
+  },
+  {
+   "k": "cur",
+   "t": 54,
+   "on": 0
+  },
+  {
+   "k": "final",
+   "t0": 54,
+   "t1": 58
+  },
+  {
+   "k": "flash",
+   "t": 54,
+   "a": 0.55
+  },
+  {
+   "k": "sfx",
+   "t": 54,
+   "n": "chime"
+  },
+  {
+   "k": "sfx",
+   "t": 57.5,
+   "n": "rev"
+  },
+  {
+   "k": "black",
+   "t0": 57.5,
+   "t1": 58,
+   "from": 0,
+   "to": 1
+  },
+  {
+   "k": "bug",
+   "t0": 4,
+   "t1": 54
+  },
+  {
+   "k": "tau",
+   "t0": 9,
+   "t1": 20,
+   "from": 0,
+   "to": 11000
+  },
+  {
+   "k": "tau",
+   "t0": 20,
+   "t1": 26,
+   "from": 11000,
+   "to": 277308
+  },
+  {
+   "k": "tau",
+   "t0": 26,
+   "t1": 32.5,
+   "from": 277308,
+   "to": 283808
+  },
+  {
+   "k": "tau",
+   "t0": 32.5,
+   "t1": 38.5,
+   "from": 283808,
+   "to": 737395
+  },
+  {
+   "k": "tau",
+   "t0": 38.5,
+   "t1": 45.5,
+   "from": 737395,
+   "to": 744395
+  }
+ ]
+}
