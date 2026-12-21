@@ -52,3 +52,22 @@ def apply(html: str) -> str:
     once("</head>", '<style id="nxsc-css">' + css + "</style></head>")
     once("</body>", '<script id="nxsc-js">' + js + "</script></body>")
     return html
+
+
+def apply_tvs(html: str) -> str:
+    """FILA DO SCAN nas TVs laterais (21/12/2026, chave 'fila_tvs'): as 3 primeiras TVs mostram a fila ao vivo no computador; no
+    celular e no tablet (sem TVs) uma faixa embaixo do rádio. Dados de /api/scan?tv=1 (cópia pequena e barata da fila)."""
+    if "NXTV" in html or "nxtv" in html:
+        raise SystemExit("scan_queue: o prefixo nxtv / NXTV já existe na página")
+    if 'id="nxsc-js"' not in html:
+        raise SystemExit("scan_queue: a fila nas TVs precisa da fila (chave scan_real)")
+    css = (HERE / "scan_tvs.css").read_text()
+    js = (HERE / "scan_tvs.js").read_text()
+    if "</script>" in js or "</style>" in css:
+        raise SystemExit("scan_queue: fonte das TVs com fechamento de tag")
+    for old, new in (("</head>", '<style id="nxtv-css">' + css + "</style></head>"),
+                     ("</body>", '<script id="nxtv-js">' + js + "</script></body>")):
+        if html.count(old) != 1:
+            raise SystemExit(f"scan_queue: ponto de inserção inválido: {old}")
+        html = html.replace(old, new)
+    return html

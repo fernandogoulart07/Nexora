@@ -65,6 +65,35 @@ test('queue: first come, first served, with positions and waiting time', async (
   }, { token: fakeMod(3), wallet: fakeMod(3) });
 });
 
+test('queue: the side TVs read one shared copy (one command per look)', async () => {
+  await withQueue(async (q, redis) => {
+    let before = redis.commands;
+    let r = await q.tv();
+    assert.equal(r.tv.idle, true);
+    assert.equal(r.tv.running, null);
+    assert.ok(redis.commands - before <= 8);            // GET tv (empty) + at most the 6 of the queue + SET tv
+    before = redis.commands;
+    r = await q.tv();
+    assert.equal(redis.commands - before, 1);           // fresh copy: one GET
+    assert.equal(r.busy, null);
+    const a = await q.submit({ address: A(1), kind: 'token', ip: 'x' });
+    await q.submit({ address: A(2), kind: 'wallet', ip: 'y' });
+    redis.run(['DEL', q.k('tv')]);
+    await q.tick(new L.Deadline(20000));
+    r = await q.tv();
+    assert.equal(r.tv.idle, false);
+    assert.equal(r.tv.running.id, a.job.id);
+    assert.equal(r.tv.waiting, 1);
+    assert.equal(r.tv.next[0].kind, 'wallet');
+    assert.deepEqual(r.busy, { work: true, locked: false });
+    while ((await q.tick(new L.Deadline(20000))).more) {}
+    redis.run(['DEL', q.k('tv')]);
+    r = await q.tv();
+    assert.deepEqual(r.tv.recent.map(j => j.v), ['q', 'watch']);   // newest first: wallet without data, token outside the filter
+    assert.equal('result' in r.tv.recent[1], false);                 // only the verdict travels to the TVs
+  }, { token: fakeMod(2), wallet: fakeMod(1, { verdict: 'QUARANTINE', status: 'NO_DATA', passed: false, reasons: [] }) });
+});
+
 test('queue: one job at a time, state kept between ticks, result saved', async () => {
   await withQueue(async q => {
     const a = await q.submit({ address: A(1), kind: 'token', ip: 'x' });

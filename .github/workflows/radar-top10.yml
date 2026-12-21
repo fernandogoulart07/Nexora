@@ -9,6 +9,10 @@
 # when the work is done: it goes on checking the top 10 every ~4 min (refresh every 8 min, new tokens at once) for ~45 min.
 # Each step has a deadline (NEXORA_DEADLINE): a launch window still being read stops before the job's time limit, and the
 # blocks already read are saved to the cache even when a step fails, so the next run goes on from there.
+# 21/12/2026: even so, the schedule fired so rarely that the top 10 stayed 4 h old. Now each run on main starts the next one
+# when it ends (workflow_dispatch with the job's own token: the one kind of event GITHUB_TOKEN may start), so one run is
+# always going; the schedule and the push only restart the chain if it ever stops. To stop the chain: cancel the running
+# run in the Actions tab (a cancelled run does not start another) or commit a file .github/keeper-off.
 name: radar-top10
 on:
   schedule:
@@ -19,6 +23,7 @@ on:
     paths: [scripts/radar/top10.py, scripts/radar/deep_dev.py, scripts/radar/rpc.py, scripts/radar/dev_map.py, scripts/radar/token_gate.py, .github/workflows/radar-top10.yml]
 permissions:
   contents: write
+  actions: write
 concurrency:
   group: radar-top10-${{ github.ref_name }}
   cancel-in-progress: false
@@ -67,3 +72,10 @@ jobs:
         with:
           path: .nexora-cache/deep_blocks
           key: deep-blocks-${{ github.run_id }}
+      - name: Start the next run (GitHub drops most scheduled runs)
+        if: ${{ !cancelled() && github.ref_name == 'main' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          [ -f .github/keeper-off ] && { echo "keeper-off: the chain stops here"; exit 0; }
+          gh workflow run radar-top10.yml --repo "$GITHUB_REPOSITORY" --ref main || echo "could not start the next run (the schedule will)"

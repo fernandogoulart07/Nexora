@@ -55,6 +55,9 @@ FEATURES = {
     # 21/12/2026: FILA DO SCAN (Fase AG): token ou carteira colado no terminal da Mandy vai para a fila de análise real
     # (/api/scan, um por vez). Sem o Upstash Redis na Vercel, a API responde {enabled:false} e o terminal volta à busca antiga.
     'scan_real': True,
+    # 21/12/2026: a FILA DO SCAN ao vivo nas 3 primeiras TVs laterais (computador) e numa faixa embaixo do rádio (celular e
+    # tablet, onde as TVs não aparecem). Pedido do dono: "coloque a fila nas tvs, no telefone não precisa, arrume outra solução".
+    'fila_tvs': True,
     # 21/12/2026: TOP 10 AO VIVO (Fase AH): o servidor (GitHub Actions, scripts/radar/top10.py) refaz o scan completo dos tokens do
     # top 10 a cada ~10 min e, quando um token sai, analisa o que entra antes de mostrar; o site segue essa lista (radar/top10.json).
     'top10_vivo': True,
@@ -68,7 +71,7 @@ FEATURES = {
     'analytics': True,        # 20/12/2026: Vercel Web Analytics (conta visitas e pessoas diferentes; precisa estar ativado no painel da Vercel)
 }
 
-NEEDS = {'sintonizador': 'radio_fm', 'perguntas_radio': 'radio_fm', 'danca_pagina': 'radio_fm', 'cabalas_mandy': 'cabalas', 'fomo_mandy': 'fomo', 'carteiras_v3': 'wallets_retrospectiva', 'mapa_dev': 'carteiras_v3', 'top10_vivo': 'carteiras_v3', 'tokens_rejeitados': 'carteiras_v3', 'premium': 'wallet_icon'}
+NEEDS = {'sintonizador': 'radio_fm', 'perguntas_radio': 'radio_fm', 'danca_pagina': 'radio_fm', 'cabalas_mandy': 'cabalas', 'fomo_mandy': 'fomo', 'carteiras_v3': 'wallets_retrospectiva', 'mapa_dev': 'carteiras_v3', 'top10_vivo': 'carteiras_v3', 'tokens_rejeitados': 'carteiras_v3', 'premium': 'wallet_icon', 'fila_tvs': 'scan_real'}
 # 'bolhas_vidro' troca a mesma parte que a 'bolhas_novas': só funciona com a 'bolhas_novas' desligada (o build avisa).
 
 _OFF = {x.strip() for x in os.environ.get('NEXORA_OFF', '').split(',') if x.strip()}

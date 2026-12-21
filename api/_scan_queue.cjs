@@ -16,6 +16,8 @@ const REUSE_MS = 30 * 60 * 1000;          // the same address sent again within 
 const LOCK_MS = 75000;
 const DEFAULT_MS = { token: 9 * 60 * 1000, wallet: 9 * 60 * 1000 };   // measured 21/12: a full token check ~9 min, a wallet ~9 min
 const RECENT = 30;
+const TV_BUSY_MS = 20000;                // TV copy of the queue: read again every 20 s while something runs or waits
+const TV_IDLE_MS = 90000;                // and every 90 s when the queue is empty
 
 const envName = env => (env.VERCEL_ENV === 'production' ? 'prod' : env.VERCEL_ENV === 'preview' ? 'preview' : 'dev');
 
@@ -205,6 +207,33 @@ class Queue {
       const holder = await this.cmd('GET', this.k('lock')).catch(() => null);
       if (holder === lock) await this.cmd('DEL', this.k('lock')).catch(() => null);
     }
+  }
+
+  // The side TVs of the page (21/12/2026): a small copy of the queue, kept in one key so that pages watching it cost one
+  // command per look (Upstash bills each command) and the whole queue is read again at most every TV_FRESH ms.
+  async tv() {
+    const raw = await this.cmd('GET', this.k('tv'));
+    const old = raw ? JSON.parse(raw) : null;
+    if (old && Date.now() - old.at < (old.idle ? TV_IDLE_MS : TV_BUSY_MS)) return { tv: old, busy: null };
+    const snap = await this.snapshot();
+    const v = j => {
+      const r = j.result;
+      if (!r) return 'q';
+      if (r.verdict === 'REJECTED') return 'no';
+      if (j.kind === 'wallet') return r.status === 'WATCHLIST' ? 'watch' : 'q';
+      return r.passed ? 'ok' : 'watch';
+    };
+    const brief = j => ({ id: j.id, kind: j.kind, address: j.address, symbol: j.symbol || null });
+    const r = snap.running;
+    const tv = {
+      enabled: true, at: Date.now(), idle: !r && !snap.waiting.length,
+      running: r ? Object.assign(brief(r), { stage: r.stage, progress: r.progress || 0, etaSec: r.etaSec, startedAt: r.startedAt }) : null,
+      waiting: snap.waiting.length,
+      next: snap.waiting.slice(0, 4).map(j => Object.assign(brief(j), { startsInSec: j.startsInSec })),
+      recent: snap.recent.slice(0, 8).map(j => Object.assign(brief(j), { v: v(j), doneAt: j.doneAt })),
+    };
+    await this.cmd('SET', this.k('tv'), JSON.stringify(tv), 'EX', 900);
+    return { tv, busy: snap.busy };
   }
 
   async hasWork() {

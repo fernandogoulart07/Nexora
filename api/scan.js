@@ -4,6 +4,7 @@
 //                                                              PREMIUM: holder = the connected wallet, with the $NEXORA minimum
 //   GET  /api/scan?id=<job>                                -> where the job stands, and the full result when done
 //   GET  /api/scan                                         -> the queue: analysing now, waiting, latest results
+//   GET  /api/scan?tv=1                                    -> a small copy of the queue for the side TVs (cheap: cached)
 //   GET  /api/scan?kick=1                                  -> runs one tick of the worker (the page, the worker itself and the
 //                                                              GitHub watchdog call it)
 // Robinhood Chain only. Needs Upstash Redis (KV_REST_API_URL / KV_REST_API_TOKEN from Vercel's Upstash integration); without
@@ -16,6 +17,7 @@ const TICK_MS = Number(process.env.SCAN_TICK_MS || 50000);
 const ADDRESS = /^0x[0-9a-fA-F]{40}$/;
 const ERC20_SUPPLY = '0x18160ddd';
 const started = Symbol.for('nx.scan.started');
+const TVMEM = { tv: null, at: 0 };
 
 function send(res, code, body, cache = 'no-store') {
   res.setHeader('Cache-Control', cache);
@@ -115,6 +117,18 @@ module.exports = async function handler(req, res) {
       if (w.work && !w.locked) later(work(queue, req, t0));
       return send(res, 200, { ok: true, job: status });
     }
+    if (q.tv) {
+      // Side TVs: one shared copy (memory of this instance → one Redis key → the whole queue), cached by the CDN too.
+      const now = Date.now();
+      let tv = TVMEM.tv && now - TVMEM.at < 12000 ? TVMEM.tv : null;
+      if (!tv) {
+        const r = await queue.tv();
+        tv = r.tv;
+        TVMEM.tv = tv; TVMEM.at = now;
+        if (r.busy && r.busy.work && !r.busy.locked) later(work(queue, req, t0));   // someone is watching: keep the queue moving
+      }
+      return send(res, 200, tv, tv.idle ? 'public, s-maxage=60, stale-while-revalidate=120' : 'public, s-maxage=15, stale-while-revalidate=30');
+    }
     if (q.kick) {
       // Answers at once; the tick runs after the answer (or in this invocation where waitUntil does not exist).
       later(work(queue, req, t0));
@@ -126,7 +140,7 @@ module.exports = async function handler(req, res) {
     return send(res, 200, snap, 'public, s-maxage=3, stale-while-revalidate=3');
   } catch (e) {
     console.log('[scan] error', e && e.stack || e);
-    return send(res, 503, { error: 'unavailable' });
+    return send(res, 503, { error: 'unavailable', why: L.storeWhy(e) });
   }
 };
 
