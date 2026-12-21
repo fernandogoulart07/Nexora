@@ -2137,9 +2137,21 @@ Pedido do dono: "corrigir tudo que for preciso… otimizar ao máximo o site… 
   O bloco `{…}` passa pelo esbuild como corpo de função: sem isso ele reescrevia as ~600 funções do bloco.
 - **Saldos falsos:** 178 carteiras mostravam SEGURANDO AGORA de até US$ 391 milhões (tokens recebidos × preço, com US$ 77 de liquidez).
   Regra: posição nunca vale mais que a liquidez do pool (`wallets_v3.cap_open`, `wallet_history.py`, `api/_scan_wallet.cjs`). A nota não muda.
+- **Vão embaixo do mapa** (`galaxy.py`): no computador o quadro do mapa acompanha a altura do painel ao lado (`.fig` sem proporção fixa,
+  mínimo de 56% da largura). As contas de zoom e arrasto usam `nxGalR` (a área 1000×560 dentro do quadro). `nxGR` já é outra coisa no site.
 - Medido lado a lado com o site no ar (Chromium sem placa de vídeo): HTML 306 → 75 KB (+ 219 KB de código que ficam no cache);
   computador LITE parado 1.194 → 402 ms de CPU por segundo; quadros parados 60 → 15 por segundo (celular 31 → 14).
   **Cuidado ao medir:** `setCPUThrottlingRate` ocupa o núcleo mesmo com a página vazia; CPU parada do celular só sem ele.
+
+### Vídeo "LAST 24 HOURS" (21/12/2026, pedido do dono: atualizações das últimas 24 h, em inglês, sem a Mandy, só legendas e música)
+`out/update-video/` (`NEXORA-Last-24-Hours-en.mp4`, ~65 s, 1920×1080, 60 qps, 128 BPM). Animação própria com telas de verdade do site
+(`shots.js` → `prep.py` → `img/`): `anim.html` + `anim.js` (função pura do tempo, grade de batidas), `mix.py` (TECHNO e SYNTHWAVE do rádio
+do site + efeitos do site), `rec.js` (`node rec.js preview 20,30` por batida; `node rec.js video`, ~8 min).
+- 8 novidades (mapa do dev, carteiras laterais com o caso $HRGL, fila do scan, top 10 ao vivo, rejeitados, Base, premium, BETA 1.1) → "NOT
+  HYPE. UTILITY." (250 mil $NEXORA liberam terminal, mapas e fila) → o dev → STILL BUILDING → JUST THE BEGINNING.
+- Números do dev lidos na blockchain em 21/12: carteira `0xc7cc…20c5`, 41.546.707 $NEXORA (4,15%), nenhuma saída desde o lançamento,
+  última compra em 21/12. "NOT SELLING" é a palavra do dono; o que a blockchain prova é "0 vendidos até agora".
+- "−66% CPU" = página parada, computador, modo LITE (escrito na tela).
 
 ### Pendências para 22/12/2026
 - [ ] Vercel Web Analytics: `/_vercel/insights/script.js` responde 404 no ar, então nenhuma visita está sendo contada (dono: conferir se está ligado no painel).
