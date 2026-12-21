@@ -1471,7 +1471,7 @@ também. Na hora que abre, a Mandy falando: o dev nunca vendeu, ou então o dev 
   - **$NYSE** (0x2e3a…4a52): o dev lançou com 0,3005 ETH (15,1%) e **vendeu tudo em 2 vendas** no mesmo minuto.
   - **$HRGL** (0x4e25…f086): o caso da Fase AD: **carteira lateral vendeu** (1,19%), o dev queimou o dele depois.
   - **$Mike** (0x5fe4…b863): o dev recebeu **29,39 ETH de 0xb70e…b287, que já lançou 5 tokens na Pons** (Yodao ×2, Dropee, Scroll,
-    GCSA), 2,6 min antes de lançar; passou 1,3% para ~28 carteiras que **venderam em segundos**, e vendeu 2 vezes.
+    GCSA), menos de 3 min antes de lançar; passou 1,3% para ~28 carteiras que **venderam em segundos**, e vendeu 2 vezes.
   - **$HARAMBE** (0xfecd…d935): 0,01 ETH de 0xb3fe…cea8, **que já lançou 5 tokens** (CRIME, VAGUER, GAPPY, REALMASCOT, PONSCLAUS);
     o dev vendeu 0,53% ~14 h depois.
   - `scripts/radar/dev_cases.py` (lista `CASES`) monta `data/nexora_dev_cases.json` (cache das análises em
@@ -1492,6 +1492,26 @@ também. Na hora que abre, a Mandy falando: o dev nunca vendeu, ou então o dev 
   no meio da fala, repetir, voz desligada, Esc com a fala parando, os 10 tokens do radar (veredito verde); nenhum rótulo encostando
   em outro; builds com `mapa_dev`, `carteiras_v3` e `mapa_terminal,trade,fomo,cabalas` desligadas; `node --test` (66): sem erros de
   página.
+- **Vídeo da novidade (21/12/2026, pedido do dono: "bem fluido, estilo After Effects, rápido, 120 BPM, com as batidas sincronizadas,
+  com a Mandy clicando, entrando e mostrando o fluxo, com vários tokens servindo de exemplo"):** `out/dev-wallet-video/`
+  (`NEXORA-Dev-Wallet-Map-en.mp4` ~76 s e `-pt.mp4` ~86 s, 1920×1080, 60 qps). Gravado do site real com relógio virtual
+  (`vclock.js`): vinheta, a Mandy (cursor com o retrato dela) rola até o radar e clica em DEV WALLET do #1 ($OVRD: nunca vendeu,
+  queimou, continuou comprando), CASOS REAIS ($NYSE o dev vendeu, $HRGL carteira lateral vendeu, $Mike financiador que já lançou
+  5 tokens + 29 carteiras laterais vendendo), DEVS LIMPOS ($WANK segura 20% e travou em contrato, $TEVUKA queimou tudo) e o
+  cartão final. Cortes, câmera (zoom no `#nxdv`), legendas e clarões caem nas batidas (batida = 0,5 s); as legendas grandes pegam o
+  texto das etiquetas do próprio site, e os números das outras foram conferidos em `data/nexora_dev_cases.json`.
+  - `rec.js` (roteiro na grade + gravador; `tl|preview|dbg|bench|video`), `fx.js` (camada de efeitos e ações, só na gravação),
+    `render.js LANG` (5 trechos em paralelo cortados nos cliques; `Math.random` fixo para os trechos baterem; `ONLY=2` regrava um
+    trecho), `mix.py LANG` (som). Ganchos só da gravação (troca de texto no `index.html` servido): a fala automática do mapa fica
+    desligada e o roteiro chama `nxDvCue`/`nxDvMSay` no quadro certo, com a duração real da gravação.
+  - Som: DEEP HOUSE do rádio do site renderizada a 120 BPM (`BPM=120 node render_station.js "DEEP HOUSE" 100 …`), voz = os mp3 do
+    site, efeitos = os do site no volume real (`render_sfx.js`); só filtro e ganho na música (abre na vinheta, passa-alta de 1 tempo
+    antes de cada cartão, abaixa na fala como no site, `VOZ=2` dB), −14 LUFS, pico ≤ −1 dBTP.
+  - Na gravação a página rola com `behavior: 'instant'` (o `scroll-behavior: smooth` do site atrasava o cursor) e as imagens são
+    decodificadas em modo síncrono (com `decoding="async"` o retrato da Mandy saía em branco em alguns quadros). Cerca de 0,45 s
+    por quadro no Chromium sem placa de vídeo; com os 5 trechos, ~15 min por idioma.
+  - $HARAMBE ficou fora do vídeo (mesmo motivo do $Mike, financiador serial, e menos visual). O exemplo do dono "segura todo o supply
+    e mandou para uma carteira queimada" não entrou porque não existe nos dados.
 
 ### Fase J: página de músicas estilo Def Jam (FUTURO, pedido do dono)
 - [ ] Uma página/tela de **configurações de música** inspirada no menu de músicas do Def Jam (PS2): lista de faixas/estações, a faixa tocando agora em destaque, botões para pular, escolher e ligar/desligar faixas da rotação.

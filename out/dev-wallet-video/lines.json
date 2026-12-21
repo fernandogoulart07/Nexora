@@ -1,0 +1,284 @@
+{
+ "en": {
+  "open": [
+   {
+    "t": "New on NEXORA: the dev wallet map.",
+    "f": "assets/vo/en/de3c2bec.bt1.mp3",
+    "d": 2.472
+   }
+  ],
+  "intro": [
+   {
+    "t": "Let me check this dev's wallet.",
+    "f": "assets/vo/en/0e5ae4b8.bt1.mp3",
+    "d": 1.632
+   },
+   {
+    "t": "Scanning the dev's moves.",
+    "f": "assets/vo/en/bbb4d2a8.bt1.mp3",
+    "d": 1.416
+   }
+  ],
+  "clean": [
+   {
+    "t": "The dev never sold. Not one cent.",
+    "f": "assets/vo/en/d54c0ecc.bt1.mp3",
+    "d": 2.16
+   },
+   {
+    "t": "Clean: this dev never sold a single token.",
+    "f": "assets/vo/en/a2739a13.bt1.mp3",
+    "d": 2.616
+   },
+   {
+    "t": "Good news: the dev never sold.",
+    "f": "assets/vo/en/8443ffe5.bt1.mp3",
+    "d": 2.016
+   }
+  ],
+  "sold": [
+   {
+    "t": "The dev sold. This token is out.",
+    "f": "assets/vo/en/8bc9d1f6.bt1.mp3",
+    "d": 2.208
+   },
+   {
+    "t": "Red flag: the dev sold.",
+    "f": "assets/vo/en/c2b78348.bt1.mp3",
+    "d": 1.824
+   }
+  ],
+  "side": [
+   {
+    "t": "The dev sold through a side wallet. Out.",
+    "f": "assets/vo/en/d7793761.bt1.mp3",
+    "d": 2.76
+   }
+  ],
+  "spread": [
+   {
+    "t": "He spread tokens to other wallets, and they sold.",
+    "f": "assets/vo/en/68fbb173.bt1.mp3",
+    "d": 2.76
+   }
+  ],
+  "serial": [
+   {
+    "t": "His money came from a wallet that launched other tokens.",
+    "f": "assets/vo/en/75ad4b8c.bt1.mp3",
+    "d": 3.024
+   }
+  ],
+  "funded": [
+   {
+    "t": "Before launching, he got funds from another wallet.",
+    "f": "assets/vo/en/f846e52c.bt1.mp3",
+    "d": 2.808
+   }
+  ],
+  "burn": [
+   {
+    "t": "He burned part of his tokens.",
+    "f": "assets/vo/en/d2e6521c.bt1.mp3",
+    "d": 1.584
+   }
+  ],
+  "burnall": [
+   {
+    "t": "He burned everything he kept.",
+    "f": "assets/vo/en/9e722b90.bt1.mp3",
+    "d": 1.488
+   }
+  ],
+  "lock": [
+   {
+    "t": "He locked tokens in a contract. That's not a sale.",
+    "f": "assets/vo/en/70ee0c74.bt1.mp3",
+    "d": 3.456
+   }
+  ],
+  "buy": [
+   {
+    "t": "And he kept buying after the launch.",
+    "f": "assets/vo/en/01caa17f.bt1.mp3",
+    "d": 2.016
+   }
+  ],
+  "big": [
+   {
+    "t": "Heads up: he still holds a big share.",
+    "f": "assets/vo/en/579ddd04.bt1.mp3",
+    "d": 2.232
+   }
+  ],
+  "sideok": [
+   {
+    "t": "His side wallets didn't sell either.",
+    "f": "assets/vo/en/40f0e53b.bt1.mp3",
+    "d": 2.016
+   }
+  ],
+  "nobuy": [
+   {
+    "t": "He launched without buying any.",
+    "f": "assets/vo/en/7d186384.bt1.mp3",
+    "d": 1.776
+   }
+  ],
+  "list": [
+   {
+    "t": "Only clean devs make the NEXORA list.",
+    "f": "assets/vo/en/23b540f6.bt1.mp3",
+    "d": 2.28
+   }
+  ],
+  "hint": [
+   {
+    "t": "Tap any bubble for the details.",
+    "f": "assets/vo/en/a6473e0a.bt1.mp3",
+    "d": 1.92
+   }
+  ]
+ },
+ "pt": {
+  "open": [
+   {
+    "t": "Novidade na NEXORA: o mapa da carteira do dev.",
+    "f": "assets/vo/pt/91a2e335.js3.mp3",
+    "d": 3.312
+   }
+  ],
+  "intro": [
+   {
+    "t": "Deixa eu ver a carteira desse dev.",
+    "f": "assets/vo/pt/2c02e7b6.js3.mp3",
+    "d": 2.232
+   },
+   {
+    "t": "Vasculhando os movimentos do dev.",
+    "f": "assets/vo/pt/e4795512.js3.mp3",
+    "d": 2.352
+   }
+  ],
+  "clean": [
+   {
+    "t": "O dev nunca vendeu. Nem um centavo.",
+    "f": "assets/vo/pt/763cd80f.js3.mp3",
+    "d": 2.424
+   },
+   {
+    "t": "Limpo: esse dev nunca vendeu nenhum token.",
+    "f": "assets/vo/pt/e19e16ab.js3.mp3",
+    "d": 2.712
+   },
+   {
+    "t": "Boa notícia: o dev nunca vendeu.",
+    "f": "assets/vo/pt/2a1949ce.js3.mp3",
+    "d": 2.208
+   }
+  ],
+  "sold": [
+   {
+    "t": "O dev vendeu. Esse token tá fora.",
+    "f": "assets/vo/pt/059d77c8.js3.mp3",
+    "d": 2.712
+   },
+   {
+    "t": "Alerta: o dev vendeu.",
+    "f": "assets/vo/pt/dfce6d01.js3.mp3",
+    "d": 1.584
+   }
+  ],
+  "side": [
+   {
+    "t": "O dev vendeu por uma carteira lateral. Tá fora.",
+    "f": "assets/vo/pt/0a1a76e1.js3.mp3",
+    "d": 2.952
+   }
+  ],
+  "spread": [
+   {
+    "t": "Ele espalhou tokens em outras carteiras, e elas venderam.",
+    "f": "assets/vo/pt/c5e11f1a.js3.mp3",
+    "d": 3.696
+   }
+  ],
+  "serial": [
+   {
+    "t": "O dinheiro dele veio de uma carteira que já lançou outros tokens.",
+    "f": "assets/vo/pt/7d343b7a.js3.mp3",
+    "d": 3.984
+   }
+  ],
+  "funded": [
+   {
+    "t": "Antes de lançar, ele recebeu dinheiro de outra carteira.",
+    "f": "assets/vo/pt/5c91a3d0.js3.mp3",
+    "d": 3.648
+   }
+  ],
+  "burn": [
+   {
+    "t": "Ele queimou parte dos tokens.",
+    "f": "assets/vo/pt/cf23e7d6.js3.mp3",
+    "d": 1.968
+   }
+  ],
+  "burnall": [
+   {
+    "t": "Ele queimou tudo o que tinha.",
+    "f": "assets/vo/pt/dd14fb88.js3.mp3",
+    "d": 1.92
+   }
+  ],
+  "lock": [
+   {
+    "t": "Ele travou tokens num contrato. Isso não é venda.",
+    "f": "assets/vo/pt/2d7f2c77.js3.mp3",
+    "d": 3.336
+   }
+  ],
+  "buy": [
+   {
+    "t": "E ele continuou comprando depois do lançamento.",
+    "f": "assets/vo/pt/aa756212.js3.mp3",
+    "d": 3.0
+   }
+  ],
+  "big": [
+   {
+    "t": "Atenção: ele ainda segura uma fatia grande.",
+    "f": "assets/vo/pt/0bee11a1.js3.mp3",
+    "d": 3.024
+   }
+  ],
+  "sideok": [
+   {
+    "t": "As carteiras laterais também não venderam.",
+    "f": "assets/vo/pt/9ef94452.js3.mp3",
+    "d": 2.688
+   }
+  ],
+  "nobuy": [
+   {
+    "t": "Ele lançou sem comprar nada.",
+    "f": "assets/vo/pt/e61aef06.js3.mp3",
+    "d": 1.968
+   }
+  ],
+  "list": [
+   {
+    "t": "Só dev limpo entra na lista da NEXORA.",
+    "f": "assets/vo/pt/e09fb74f.js3.mp3",
+    "d": 2.664
+   }
+  ],
+  "hint": [
+   {
+    "t": "Toque numa bolha para ver os detalhes.",
+    "f": "assets/vo/pt/df178a67.js3.mp3",
+    "d": 2.376
+   }
+  ]
+ }
+}
