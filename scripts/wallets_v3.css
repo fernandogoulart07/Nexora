@@ -99,3 +99,24 @@
 @keyframes nxCkMk { 0% { opacity: 0; transform: scale(0) rotate(-40deg); } 60% { opacity: 1; transform: scale(1.35) rotate(6deg); } 100% { transform: none; } }
 @keyframes nxCkRing { 0% { box-shadow: 0 0 0 0 rgba(63, 208, 143, .6); } 100% { box-shadow: 0 0 0 9px rgba(63, 208, 143, 0); } }
 @media (prefers-reduced-motion: reduce) { .nx-v3-checks.anim li, .nx-v3-checks.anim .mk, .nx-v3-checks.anim li.ok .mk::after { animation: none; } }
+/* TOP 10 AO VIVO (Fase AH): status of the server's live list above the radar */
+.nx-v3-live { display: grid; gap: 5px; margin-bottom: 8px; padding: 7px 10px; border: 1px solid rgba(63, 208, 143, .32); border-radius: 3px;
+  background: rgba(63, 208, 143, .06); color: #aab9e0; font-size: 11px; }
+.nx-v3-live.off { display: flex; flex-wrap: wrap; gap: 4px 10px; border-color: rgba(143, 163, 255, .22); background: rgba(79, 109, 255, .05); }
+.nx-v3-live b { color: #e5e9f6; font-weight: 400; letter-spacing: .08em; }
+.nx-v3-lh { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; }
+.nx-v3-lh > b { display: inline-flex; align-items: center; gap: 7px; color: #9df5c6; }
+.nx-v3-live .dot { position: relative; width: 7px; height: 7px; border-radius: 50%; background: #3fd08f; }
+.nx-v3-live .dot::after { content: ""; position: absolute; inset: 0; border: 1px solid #3fd08f; border-radius: 50%; animation: nxV3Dot 1.8s ease-out infinite; }
+.nx-v3-scan { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; color: #f3dca8; }
+.nx-v3-scan i { width: 10px; height: 10px; border: 2px solid rgba(243, 220, 168, .3); border-top-color: #f3dca8; border-radius: 50%; animation: nxV3Spin .9s linear infinite; }
+.nx-v3-scan b { color: #fff1cf; }
+.nx-v3-ev { display: flex; flex-wrap: wrap; gap: 3px 14px; }
+.nx-v3-ev .in { color: #7ff0b4; }
+.nx-v3-ev .out { color: #ffc790; }
+.nx-v3-ev .rej { color: #ff9b8a; }
+.nx-v3-sc { margin-inline-start: auto; margin-inline-end: 4px; padding: 2px 6px; border: 1px solid rgba(63, 208, 143, .45); border-radius: 2px;
+  color: #9df5c6; font: 400 10px/1.2 var(--f2); letter-spacing: .08em; white-space: nowrap; }
+@keyframes nxV3Dot { from { transform: scale(1); opacity: .8; } to { transform: scale(2.8); opacity: 0; } }
+@keyframes nxV3Spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .nx-v3-live .dot::after, .nx-v3-scan i { animation: none; } }

@@ -11,7 +11,7 @@ const NXDV_EXP = "https://robinhoodchain.blockscout.com";
 const NXDV_IN = new Set(["eth_in", "usdg_in", "weth_in", "swap_in", "tok_in", "tok_mint", "tok_buy", "launch_tok"]);
 const NXDV_TOK = new Set(["burn", "sell", "side_sell", "tok_contract", "tok_wallet", "tok_side", "tok_in", "tok_mint"]);
 
-function nxDvOk(t) { return !!(t && t.dv && nxV3.devmap); }
+function nxDvOk(t) { return !!(t && t.dv && (nxV3.devmap || t.dvl)); }
 function nxDvShort(a) { return a ? a.slice(0, 6) + "…" + a.slice(-4) : "—"; }
 function nxDvDebank(a) { return "https://debank.com/profile/" + a; }
 function nxDvGlyph() {
@@ -874,11 +874,15 @@ async function nxDvLoad(t, opener) {
   nxDv.opener = opener || nxDv.opener || document.activeElement;
   const el = nxDvShell(t);
   try {
-    const m = nxDv.cache[t.full] || await fetch(nxV3.devmap + t.full + ".json", {headers: {Accept: "application/json"}}).then(r => {
+    // a token of the live top 10 (t.dvl = when the server rebuilt its map): the map of the server's last scan
+    const key = t.full + (t.dvl ? ":" + t.dvl : "");
+    const url = t.dvl ? "/api/activity?dv=" + t.full : nxV3.devmap + t.full + ".json";
+    const m = nxDv.cache[key] || await fetch(url, {headers: {Accept: "application/json"}}).then(r => {
       if (!r.ok) throw new Error("HTTP " + r.status);
       return r.json();
     });
-    nxDv.cache[t.full] = m;
+    if (!m || typeof m !== "object" || !m.dev) throw new Error("no map");
+    nxDv.cache[key] = m;
     if (nxDv.t !== t || !nxDv.on) return;
     nxDv.m = m;
     nxDv.g = nxDvModel(m);

@@ -110,12 +110,22 @@ def _has_swap(receipt):
     return any((lg.get('topics') or [None])[0] in token_gate.SWAPS for lg in receipt.get('logs', []))
 
 
-def pons_launches(addresses, head):
-    """{address: [(block, token)]}: the tokens each address created on Pons (the factory event, creator in topic 2)."""
+def pons_launches(addresses, head, known=None):
+    """{address: [(block, token)]}: the tokens each address created on Pons (the factory event, creator in topic 2).
+
+    known: optional {address: [checked_to, [[block, token], ...]]} kept between runs (scripts/radar/top10.py); only the
+    blocks after checked_to are read again, and the dict is updated in place.
+    """
     out = {}
     for a in list(dict.fromkeys(addresses))[:MAX_LAUNCH_LOOKUPS]:     # in the order given (most important first)
-        logs = rpc.logs(CHAIN, PONS_START, head, [PONS_CREATED, None, rpc.pad(a)], address=PONS_FACTORY, span=TOKEN_SPAN, workers=3)
-        out[a] = sorted((int(lg['blockNumber'], 16), rpc.unpad(lg['topics'][1])) for lg in logs)
+        prev = (known or {}).get(a)
+        start, found = (prev[0] + 1, [tuple(x) for x in prev[1]]) if prev else (PONS_START, [])
+        if start <= head:
+            logs = rpc.logs(CHAIN, start, head, [PONS_CREATED, None, rpc.pad(a)], address=PONS_FACTORY, span=TOKEN_SPAN, workers=3)
+            found += [(int(lg['blockNumber'], 16), rpc.unpad(lg['topics'][1])) for lg in logs]
+        out[a] = sorted(set(found))
+        if known is not None:
+            known[a] = [head, [list(x) for x in out[a]]]
     return out
 
 
@@ -126,7 +136,10 @@ def _pct(raw, total):
     return 0.0001 if raw > 0 and v == 0 else v      # a tiny move is never shown as 0%
 
 
-def build(token, symbol, entry, head):
+def build(token, symbol, entry, head, window_rows=None, launches_known=None):
+    """The map of one token. window_rows: the dev's ETH transfers in the window ([block, from, to, value_hex, hash]),
+    when already known (scripts/radar/top10.py keeps them: the window is in the past and never changes); without them
+    the window is read from the block cache of deep_dev.py. launches_known: see pons_launches."""
     mint = entry.get('mint') or {}
     deep = entry.get('deep') or {}
     dev = mint.get('signer')
@@ -138,7 +151,9 @@ def build(token, symbol, entry, head):
     t0 = time.time()
 
     # 1. ETH around the launch (direct transfers only).
-    rows = [r for r in deep_dev.scan(lo, hi, head, progress=False) if dev in (r[1], r[2])]
+    if window_rows is None:
+        window_rows = [r for r in deep_dev.scan(lo, hi, head, progress=False) if dev in (r[1], r[2])]
+    rows = [list(r) for r in window_rows]
     # 2. The token, WETH and USDG to or from the dev.
     pdev = rpc.pad(dev)
     tok = rpc.logs(CHAIN, mint['block'], head, [rpc.TRANSFER, pdev], address=token, span=TOKEN_SPAN) + \
@@ -303,7 +318,7 @@ def build(token, symbol, entry, head):
     look = [dev] + [e['a'] for e in ins if e['b'] < mint['block']] + [s_['a'] for s_ in side if s_['via'] in ('funder', 'sibling')] + \
         [e['a'] for e in ins if e['b'] >= mint['block']]
     look = [a for a in dict.fromkeys(look) if a == dev or kinds.get(a) == 'eoa']
-    launches = pons_launches(look, head) if look else {}
+    launches = pons_launches(look, head, launches_known) if look else {}
     for a, lst in launches.items():
         others = [t for b, t in lst if t != token]
         if a != dev and others and a in nodes:
@@ -354,6 +369,7 @@ def build(token, symbol, entry, head):
         'side': side, 'nodes': nodes, 'devLaunches': {'n': len(dev_launches), 'sym': [lsym.get(t) or t[:8] for t in dev_launches[-6:]]},
         'secs': round(time.time() - t0, 1),
     }
+    out['_rows'] = rows        # the window rows, for the caller to keep (removed before the map is written)
     return out
 
 
@@ -374,6 +390,7 @@ def run(head=None, tokens=None):
         if not m:
             log(f'  devmap {sym:<10} no dev')
             continue
+        m.pop('_rows', None)
         out['tokens'][token] = m
         kinds = defaultdict(int)
         for e in m['events']:
@@ -388,7 +405,9 @@ def main(argv):
     if len(argv) > 1:
         token = argv[1].lower()
         entry = token_gate.load_cache()['tokens'].get(token) or {}
-        print(json.dumps(build(token, argv[2] if len(argv) > 2 else token[:8], entry, rpc.head(CHAIN)), indent=1))
+        m = build(token, argv[2] if len(argv) > 2 else token[:8], entry, rpc.head(CHAIN))
+        m and m.pop('_rows', None)
+        print(json.dumps(m, indent=1))
     else:
         run()
 

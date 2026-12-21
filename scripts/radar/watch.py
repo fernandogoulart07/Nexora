@@ -101,21 +101,42 @@ class WatchPricer(Pricer):
 DEEP_SPAN = 100_000           # getLogs with the token fixed and a list of wallets in a topic
 
 
-def deep_veto(state, head):
-    """Sales by wallets linked to the dev of a deep-checked token since the last block read. Returns (veto, track)."""
+def top10_watch(state_dir):
+    """The clean tokens of the live top 10 (top10.py, STATE/radar/top10_work.json) with the wallets linked to their dev,
+    read from the block its last deep check reached."""
+    path = Path(state_dir) / 'radar' / 'top10_work.json' if state_dir else None
+    if not path or not path.exists():
+        return []
+    try:
+        work = json.loads(path.read_text())
+    except ValueError:
+        return []
+    out = []
+    for tok, w in (work.get('tokens') or {}).items():
+        d = (w.get('e') or {}).get('deep') or {}
+        if w.get('st') == 'CLEAN' and d.get('status') == 'CLEAN' and d.get('members') and d.get('checkedTo'):
+            out.append({'token': tok, 'symbol': w.get('sym'), 'members': sorted(d['members']), 'from': d['checkedTo'],
+                        'mintTx': ((w.get('e') or {}).get('mint') or {}).get('tx')})
+    return out
+
+
+def deep_veto(state, head, state_dir=None):
+    """Sales by wallets linked to the dev of a deep-checked token since the last block read. Returns (veto, track).
+    Tokens: the radar list (data/nexora_deep_watch.json) and the live top 10 (radar/top10_work.json)."""
     veto = [v for v in state.get('veto', []) if isinstance(v, dict) and v.get('token')]
     track = dict(state.get('deepWatch') or {})
     path = ROOT / 'data/nexora_deep_watch.json'
-    if not path.exists():
-        return veto, track
-    watch = json.loads(path.read_text())
+    watch = json.loads(path.read_text()) if path.exists() else {'builtAt': None, 'fromBlock': head, 'tokens': []}
     if track.get('builtAt') != watch.get('builtAt'):
         track = {'builtAt': watch.get('builtAt'), 'to': {}}
     to = dict(track.get('to') or {})
     vetoed = {v['token'] for v in veto}
-    for t in watch.get('tokens', []):
+    tokens = list(watch.get('tokens', []))
+    seen = {t['token'] for t in tokens}
+    tokens += [t for t in top10_watch(state_dir) if t['token'] not in seen]
+    for t in tokens:
         tok, members = t['token'], set(t.get('members') or [])
-        lo = (to.get(tok) or watch['fromBlock']) + 1
+        lo = (to.get(tok) or t.get('from') or watch['fromBlock']) + 1
         if tok in vetoed or not members or lo > head:
             continue
         padded = [rpc.pad(a) for a in sorted(members)]
@@ -141,7 +162,7 @@ def deep_veto(state, head):
                 print('deep veto', t.get('symbol'), 'side wallet', w, 'sold in', l['transactionHash'])
                 break
         to[tok] = head
-    track['to'] = to
+    track['to'] = {k: v for k, v in to.items() if k in {t['token'] for t in tokens}}
     return veto, track
 
 
@@ -268,7 +289,7 @@ def main(state_dir, max_blocks=120_000):
         'known': {k: v for k, v in known_pos.items() if v and now - v <= 30 * 86400},
         'v4': dict(list(v4.items())[-V4_CACHE:]),
     }
-    out['veto'], out['deepWatch'] = deep_veto(state, head)
+    out['veto'], out['deepWatch'] = deep_veto(state, head, state_dir)
     state_file.write_text(json.dumps(out, separators=(',', ':')) + '\n')
     print(f"blocks {start}-{head} logs {len(rows)} txs {len(hashes)} new events {len(new)} convergence {len(conv)}")
 

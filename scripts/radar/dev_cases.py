@@ -71,6 +71,7 @@ def run():
         if not m:
             log(f'  case {sym:<8} no dev')
             continue
+        m.pop('_rows', None)
         m['case'] = kind
         m['deep']['status'] = (e.get('deep') or {}).get('status')
         out['cases'].append(m)

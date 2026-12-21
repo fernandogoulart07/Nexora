@@ -1,10 +1,55 @@
 // Live feed of the watched Robinhood wallets (written every minute by .github/workflows/radar-wallets.yml
 // on the state branch). Observation only: events are swaps the wallets signed, never approvals or signals.
-const STATE_BRANCH = process.env.VERCEL_ENV === 'preview' ? 'nexora-radar-state-preview' : 'nexora-radar-state';
+// Also the live top 10 of the radar (scripts/radar/top10.py, .github/workflows/radar-top10.yml): `top` in the same
+// answer, and ?dv=0x… gives the dev wallet map of a token of that list (radar/dv/<token>.json).
+const {createStateReader, STATE_BRANCH} = require('./_state.cjs');
 const URL = 'https://raw.githubusercontent.com/fernandogoulart07/Nexora/' + STATE_BRANCH + '/radar/activity.json';
-const ADDR = /^0x[0-9a-f]{40}$/, TX = /^0x[0-9a-f]{64}$/;
+const ADDR = /^0x[0-9a-f]{40}$/, TX = /^0x[0-9a-f]{64}$/, POOL = /^0x(?:[0-9a-f]{40}|[0-9a-f]{64})$/;
 let cached = null, expires = 0, pending = null;
 const num = v => typeof v === 'number' && Number.isFinite(v) ? v : null;
+const readState = createStateReader(30000);
+const CODE = /^[A-Z0-9_]{2,40}$/, CATS = new Set(['NEW', 'CURVE', 'GRADUATED', 'VOLUME', 'SUPPORT']);
+const LP = /^[a-z0-9_-]{2,20}$/;
+
+// The live top 10 (radar/top10.json): only well-formed fields go to the page.
+function cleanTop(d) {
+  if (!d || d.version !== 1 || !Array.isArray(d.list) || !num(d.at)) return null;
+  const sym = s => typeof s === 'string' ? s.replace(/[^\w .$#-]/g, '').slice(0, 21) : '$TOKEN';
+  const codes = a => (Array.isArray(a) ? a : []).filter(c => typeof c === 'string' && CODE.test(c)).slice(0, 4);
+  const https = (u, host) => typeof u === 'string' && u.length <= 200 && u.startsWith('https://' + (host || '')) && !/["'<>\s]/.test(u) ? u : null;
+  const list = d.list.filter(x => x && ADDR.test(x.token)).slice(0, 25).map(x => {
+    const g = x.g || {};
+    const out = {token: x.token, sym: sym(x.sym), o: num(x.o), pool: typeof x.pool === 'string' && POOL.test(x.pool) ? x.pool : null,
+      dexId: typeof x.dexId === 'string' ? x.dexId.replace(/[^\w.-]/g, '').slice(0, 30) : null, url: https(x.url, 'dexscreener.com/'),
+      px: num(x.px), fdv: num(x.fdv), mcap: num(x.mcap), liq: num(x.liq), vol1: num(x.vol1), vol24: num(x.vol24), chg1: num(x.chg1),
+      chg24: num(x.chg24), buys1: num(x.buys1), sells1: num(x.sells1), born: num(x.born),
+      cats: (Array.isArray(x.cats) ? x.cats : []).filter(c => CATS.has(c)), band: typeof x.band === 'string' && CODE.test(x.band) ? x.band : null,
+      mk: x.mk === 1 ? 1 : 0, sc: num(x.sc), rf: num(x.rf), in: num(x.in),
+      g: {dev: g.dev === 'CLEAN' ? 'CLEAN' : null, sl: num(g.sl), tr: num(g.tr), lt: num(g.lt), hc: num(g.hc), bn: num(g.bn), ck: num(g.ck),
+        dl: num(g.dl), dh: num(g.dh)}};
+    if (typeof x.lp === 'string' && LP.test(x.lp)) out.lp = x.lp;
+    const web = https(x.web);
+    if (web && !/^https:\/\/([^/]*\.)?(x\.com|twitter\.com|t\.me|telegram\.me|dexscreener\.com)(\/|$)/i.test(web)) out.web = web;
+    if (typeof x.xu === 'string' && /^https:\/\/x\.com\/[A-Za-z0-9_]{1,15}$/.test(x.xu)) out.xu = x.xu;
+    if (typeof x.dv === 'string' && ADDR.test(x.dv)) { out.dv = x.dv; out.dvAt = num(x.dvAt); }
+    return out;
+  });
+  const ev = (Array.isArray(d.events) ? d.events : []).filter(e => e && ADDR.test(e.token) && num(e.at) && ['in', 'out', 'rej'].includes(e.k))
+    .slice(0, 30).map(e => ({at: e.at, k: e.k, token: e.token, sym: sym(e.sym), why: codes(e.why), sc: num(e.sc)}));
+  const one = s => s && ADDR.test(s.token) ? {token: s.token, sym: sym(s.sym), k: s.k === 'refresh' ? 'refresh' : 'scan', at: num(s.at)} : null;
+  const queue = (Array.isArray(d.queue) ? d.queue : []).map(one).filter(Boolean).slice(0, 4);
+  const st = d.stats || {};
+  return {version: 1, at: d.at, updatedAt: typeof d.updatedAt === 'string' ? d.updatedAt.slice(0, 30) : null, top: num(d.top) || 10,
+    refreshS: num(d.refreshS), list, scanning: one(d.scanning), queue, events: ev,
+    stats: {candidates: num(st.candidates), live: num(st.live), clean: num(st.clean), rejected: num(st.rejected)},
+    stale: Date.now() - d.at * 1000 > 45 * 60e3};
+}
+
+// A dev map of the live list, as the page draws it (same file format as assets/dv-<hash>/<token>.json).
+function cleanMap(m, token) {
+  if (!m || m.token !== token || !ADDR.test(m.dev || '') || !Array.isArray(m.events) || !Array.isArray(m.side) || !m.nodes) return null;
+  return m;
+}
 
 function clean(d) {
   if (!d || d.version !== 1 || !Array.isArray(d.events)) throw Error('invalid activity');
@@ -54,14 +99,32 @@ async function read() {
 
 module.exports = async (req, res) => {
   if (req.method !== 'GET') { res.setHeader('Allow', 'GET'); return res.status(405).json({error: 'method_not_allowed'}); }
-  if (Object.keys(req.query || {}).some(k => k !== '_vercel_share')) return res.status(400).json({error: 'unexpected_query'});
+  const q = req.query || {};
+  if (Object.keys(q).some(k => k !== '_vercel_share' && k !== 'dv')) return res.status(400).json({error: 'unexpected_query'});
+  if ('dv' in q) {
+    const token = String(q.dv || '').toLowerCase();
+    if (!ADDR.test(token)) return res.status(400).json({error: 'bad_token'});
+    try {
+      const map = cleanMap(await readState('dv/' + token + '.json'), token);
+      if (!map) { res.setHeader('Cache-Control', 'no-store'); return res.status(404).json({error: 'no_map'}); }
+      res.setHeader('Cache-Control', 'public, max-age=0, must-revalidate');
+      res.setHeader('Vercel-CDN-Cache-Control', 'public, s-maxage=60, stale-while-revalidate=60');
+      return res.status(200).json(map);
+    } catch (e) {
+      res.setHeader('Cache-Control', 'no-store');
+      return res.status(503).json({error: 'map_unavailable'});
+    }
+  }
   try {
-    const data = await read();
+    const [data, top] = await Promise.all([read(), readState('top10.json').then(cleanTop).catch(() => null)]);
+    if (top) data.top = top; else delete data.top;
     res.setHeader('Cache-Control', 'public, max-age=0, must-revalidate');
-    res.setHeader('Vercel-CDN-Cache-Control', Object.keys(req.query || {}).length ? 'no-store' : 'public, s-maxage=20, stale-while-revalidate=20');
+    res.setHeader('Vercel-CDN-Cache-Control', Object.keys(q).length ? 'no-store' : 'public, s-maxage=20, stale-while-revalidate=20');
     return res.status(200).json(data);
   } catch (e) {
     res.setHeader('Cache-Control', 'no-store');
     return res.status(503).json({error: 'activity_unavailable'});
   }
 };
+
+module.exports.cleanTop = cleanTop;

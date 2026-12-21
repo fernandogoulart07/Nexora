@@ -1,0 +1,55 @@
+// TOP 10 AO VIVO (Fase AH): what /api/activity passes on from radar/top10.json, the state reader and the quote fields
+// the page uses to check the market part of the gate live.
+const {test} = require('node:test');
+const assert = require('node:assert/strict');
+const {cleanTop} = require('../api/activity.js');
+const {createStateReader} = require('../api/_state.cjs');
+const {selectQuote} = require('../api/_market_data.cjs');
+const A = '0x' + 'a'.repeat(40), B = '0x' + 'b'.repeat(40), P = '0x' + 'c'.repeat(64);
+const now = Math.floor(Date.now() / 1000);
+const doc = extra => ({version: 1, at: now - 60, top: 10, refreshS: 480, list: [
+  {token: A, sym: '$OMEGA', o: 3, pool: P, fdv: 41000, liq: 9000, vol24: 22000, mk: 1, sc: now - 3000, rf: now - 200, in: now - 2000,
+   g: {dev: 'CLEAN', sl: 14, tr: 60, dl: 3, dh: 1.2, bad: 'x'}, dv: B, dvAt: now - 200, web: 'https://omega.xyz', xu: 'https://x.com/omega_hood',
+   cats: ['NEW', 'HACK'], band: 'LOW', lp: 'pons'},
+  {token: 'nope', sym: 'X'}], events: [{at: now - 100, k: 'in', token: A, sym: '$OMEGA', sc: now - 3000},
+  {at: now - 90, k: 'out', token: B, sym: '<b>', why: ['NO_BUYS_LAST_60_MIN', 'bad code!']}, {at: now, k: 'boom', token: A}],
+  scanning: {token: B, sym: '$NEXT', k: 'scan', at: now}, queue: [{token: B, sym: '$NEXT', k: 'scan'}], stats: {candidates: 361, live: 12}, ...extra});
+
+test('cleanTop keeps only well-formed fields', () => {
+  const t = cleanTop(doc());
+  assert.equal(t.list.length, 1);
+  const x = t.list[0];
+  assert.equal(x.token, A); assert.equal(x.pool, P); assert.equal(x.mk, 1); assert.equal(x.dv, B); assert.equal(x.lp, 'pons');
+  assert.deepEqual(x.cats, ['NEW']); assert.equal(x.g.dev, 'CLEAN'); assert.equal(x.g.bad, undefined);
+  assert.equal(x.web, 'https://omega.xyz'); assert.equal(x.xu, 'https://x.com/omega_hood');
+  assert.equal(t.events.length, 2); assert.deepEqual(t.events[1].why, ['NO_BUYS_LAST_60_MIN']); assert.equal(t.events[1].sym, 'b');
+  assert.equal(t.scanning.token, B); assert.equal(t.stale, false);
+});
+test('cleanTop refuses a bad document and marks an old one stale', () => {
+  assert.equal(cleanTop(null), null); assert.equal(cleanTop({version: 2, list: [], at: now}), null); assert.equal(cleanTop({version: 1, at: now}), null);
+  assert.equal(cleanTop(doc({at: now - 3600})).stale, true);
+});
+test('cleanTop drops links that are not the project site or its X', () => {
+  const d = doc(); d.list[0].web = 'https://t.me/omega'; d.list[0].xu = 'https://x.com/a/status/1"onload';
+  const x = cleanTop(d).list[0];
+  assert.equal(x.web, undefined); assert.equal(x.xu, undefined);
+  const d2 = doc(); d2.list[0].web = 'javascript:alert(1)'; assert.equal(cleanTop(d2).list[0].web, undefined);
+});
+test('state reader: names, 404 = null, cache, stale value on failure', async () => {
+  let t = 0, calls = 0, fail = false;
+  const fetcher = async url => { calls++; if (fail) throw Error('down'); if (url.includes('missing')) return {status: 404, ok: false};
+    return {status: 200, ok: true, json: async () => ({n: calls})}; };
+  const read = createStateReader(1000, fetcher, () => t);
+  await assert.rejects(read('../secret.json')); await assert.rejects(read('dv/0x12.json'));
+  assert.equal(await read('missing.json'), null);
+  assert.deepEqual(await read('top10.json'), {n: 2});
+  assert.deepEqual(await read('top10.json'), {n: 2});
+  t = 2000; fail = true;
+  assert.deepEqual(await read('top10.json'), {n: 2});
+  assert.deepEqual(await read('dv/' + A + '.json').catch(e => e.message), 'down');
+});
+test('quote carries the 6h and 5m fields of the market gate', () => {
+  const q = selectQuote([{chainId: 'robinhood', baseToken: {address: A}, pairAddress: P, liquidity: {usd: 9000}, priceUsd: '0.001',
+    volume: {h6: 1500, h24: 9000}, txns: {h6: {buys: 9, sells: 4}}, priceChange: {m5: -12}}], 'robinhood', A, 1);
+  assert.equal(q.volume6h, 1500); assert.equal(q.buys6h, 9); assert.equal(q.sells6h, 4); assert.equal(q.change5m, -12);
+});
