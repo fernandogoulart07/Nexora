@@ -1,0 +1,1871 @@
+{
+ "fps": 60,
+ "beat": 0.5,
+ "dur": 96,
+ "frames": 5760,
+ "E": [
+  {
+   "k": "card",
+   "t0": 0,
+   "t1": 4
+  },
+  {
+   "k": "sfx",
+   "t": 0,
+   "n": "swell"
+  },
+  {
+   "k": "flash",
+   "t": 0,
+   "a": 0.55
+  },
+  {
+   "k": "flash",
+   "t": 1,
+   "a": 0.3
+  },
+  {
+   "k": "flash",
+   "t": 1.5,
+   "a": 0.3
+  },
+  {
+   "k": "flash",
+   "t": 2.5,
+   "a": 0.4
+  },
+  {
+   "k": "say",
+   "t": 1,
+   "key": "intro",
+   "d": 2.22,
+   "f": "vo/intro.mp3",
+   "text": "New on NEXORA: the scan queue."
+  },
+  {
+   "k": "cur",
+   "t": 3.6,
+   "on": 1,
+   "from": [
+    1560,
+    1240
+   ]
+  },
+  {
+   "k": "move",
+   "t0": 3.6,
+   "t1": 4.7,
+   "tgt": "#mtopen",
+   "arc": 0.14
+  },
+  {
+   "k": "click",
+   "t": 5,
+   "tgt": "#mtopen"
+  },
+  {
+   "k": "sfx",
+   "t": 5,
+   "n": "swoosh"
+  },
+  {
+   "k": "flash",
+   "t": 5,
+   "a": 0.25
+  },
+  {
+   "k": "say",
+   "t": 5.5,
+   "key": "paste",
+   "d": 3.291,
+   "f": "vo/paste.mp3",
+   "text": "Paste any token or wallet from Robinhood Chain into my terminal."
+  },
+  {
+   "k": "move",
+   "t0": 6.2,
+   "t1": 7.2,
+   "tgt": "#mtin",
+   "arc": 0.12,
+   "dx": -120
+  },
+  {
+   "k": "click",
+   "t": 7.3,
+   "tgt": "#mtin"
+  },
+  {
+   "k": "sfx",
+   "t": 7.3,
+   "n": "tick"
+  },
+  {
+   "k": "paste",
+   "t": 7.5,
+   "sel": "#mtin",
+   "text": "0x4e25fc4ca42f79d59c5076d5c944ef69a111f086"
+  },
+  {
+   "k": "move",
+   "t0": 7.7,
+   "t1": 8.3,
+   "tgt": "#mtf button[type=submit]",
+   "arc": 0.1
+  },
+  {
+   "k": "click",
+   "t": 8.5,
+   "tgt": "#mtf button[type=submit]"
+  },
+  {
+   "k": "sfx",
+   "t": 8.5,
+   "n": "tick"
+  },
+  {
+   "k": "say",
+   "t": 9,
+   "key": "reply",
+   "d": 4.127,
+   "f": "vo/reply.mp3",
+   "text": "I put it in line, and tell you your spot and when the result comes."
+  },
+  {
+   "k": "sfx",
+   "t": 9.6,
+   "n": "blip"
+  },
+  {
+   "k": "cam",
+   "t": 9.4,
+   "dur": 0.9,
+   "tgt": "last:#mt [data-scanq]",
+   "s": 1.45
+  },
+  {
+   "k": "cam",
+   "t": 13.3,
+   "dur": 0.6,
+   "tgt": "whole",
+   "s": 1
+  },
+  {
+   "k": "move",
+   "t0": 11.6,
+   "t1": 13.4,
+   "tgt": "last:#mt [data-scanq]",
+   "arc": 0.14
+  },
+  {
+   "k": "click",
+   "t": 14,
+   "tgt": "last:#mt [data-scanq]"
+  },
+  {
+   "k": "sfx",
+   "t": 14,
+   "n": "swoosh"
+  },
+  {
+   "k": "flash",
+   "t": 14,
+   "a": 0.3
+  },
+  {
+   "k": "lapse",
+   "t0": 14,
+   "t1": 26.8,
+   "run": 0,
+   "sym": "$OVRD"
+  },
+  {
+   "k": "cam",
+   "t": 14.35,
+   "dur": 0.9,
+   "tgt": "#nxsc .nxsc-box",
+   "s": 1.45
+  },
+  {
+   "k": "say",
+   "t": 15,
+   "key": "queue",
+   "d": 7.131,
+   "f": "vo/queue.mp3",
+   "text": "This is the scan queue. One analysis at a time, first come, first served. Each one takes up to about ten minutes."
+  },
+  {
+   "k": "move",
+   "t0": 15.4,
+   "t1": 17,
+   "tgt": "#nxsc .nxsc-cur",
+   "arc": 0.12,
+   "dx": 140
+  },
+  {
+   "k": "move",
+   "t0": 19,
+   "t1": 20.6,
+   "tgt": "#nxsc .nxsc-wait [data-id=\"hrgl\"]",
+   "arc": 0.12,
+   "dx": 140
+  },
+  {
+   "k": "say",
+   "t": 22.5,
+   "key": "below",
+   "d": 3.109,
+   "f": "vo/below.mp3",
+   "text": "Someone else sends a wallet? It goes below yours."
+  },
+  {
+   "k": "call",
+   "t": 23,
+   "fn": "refresh"
+  },
+  {
+   "k": "slide",
+   "t": 23.02,
+   "sel": "#nxsc .nxsc-wait [data-id=\"w022c\"]"
+  },
+  {
+   "k": "sfx",
+   "t": 23,
+   "n": "wallet"
+  },
+  {
+   "k": "move",
+   "t0": 23.3,
+   "t1": 24.6,
+   "tgt": "#nxsc .nxsc-wait [data-id=\"w022c\"]",
+   "arc": 0.12,
+   "dx": 140
+  },
+  {
+   "k": "call",
+   "t": 26,
+   "fn": "refresh"
+  },
+  {
+   "k": "sfx",
+   "t": 26,
+   "n": "chime"
+  },
+  {
+   "k": "flash",
+   "t": 26,
+   "a": 0.3
+  },
+  {
+   "k": "slide",
+   "t": 26.02,
+   "sel": "#nxsc .nxsc-done [data-id=\"ovrd\"]"
+  },
+  {
+   "k": "move",
+   "t0": 26,
+   "t1": 26.6,
+   "tgt": "#nxsc .nxsc-done [data-id=\"ovrd\"]",
+   "arc": 0.1,
+   "dx": 60
+  },
+  {
+   "k": "click",
+   "t": 26.8,
+   "tgt": "#nxsc .nxsc-done [data-id=\"ovrd\"]"
+  },
+  {
+   "k": "sfx",
+   "t": 26.8,
+   "n": "tick"
+  },
+  {
+   "k": "cam",
+   "t": 27,
+   "dur": 0.9,
+   "tgt": "#nxsc .nxsc-ck",
+   "s": 1.4
+  },
+  {
+   "k": "say",
+   "t": 27,
+   "key": "ovrd",
+   "d": 4.728,
+   "f": "vo/ovrd.mp3",
+   "text": "Overdrive passed every check. The dev never sold, and no linked wallet sold."
+  },
+  {
+   "k": "cap",
+   "t0": 27.1,
+   "t1": 31.6,
+   "text": "PASSED EVERY CHECK",
+   "sub": "THE DEV NEVER SOLD · NO LINKED WALLET SOLD",
+   "tone": "ok"
+  },
+  {
+   "k": "flash",
+   "t": 27.1,
+   "a": 0.3
+  },
+  {
+   "k": "move",
+   "t0": 27.4,
+   "t1": 28.6,
+   "tgt": "#nxsc .nxsc-ck",
+   "arc": 0.12,
+   "dx": 220
+  },
+  {
+   "k": "say",
+   "t": 32,
+   "key": "quar",
+   "d": 4.78,
+   "f": "vo/quar.mp3",
+   "text": "Even so, the best result is quarantine. Nothing is ever approved automatically."
+  },
+  {
+   "k": "cap",
+   "t0": 32.1,
+   "t1": 36.7,
+   "text": "QUARANTINE",
+   "sub": "NOTHING IS EVER APPROVED AUTOMATICALLY",
+   "tone": "warn"
+  },
+  {
+   "k": "flash",
+   "t": 32.1,
+   "a": 0.3
+  },
+  {
+   "k": "move",
+   "t0": 34.4,
+   "t1": 35.6,
+   "tgt": "#nxsc .nxsc-f",
+   "arc": 0.12
+  },
+  {
+   "k": "cam",
+   "t": 33.6,
+   "dur": 1,
+   "tgt": "#nxsc .nxsc-f",
+   "s": 1.4
+  },
+  {
+   "k": "move",
+   "t0": 36.2,
+   "t1": 36.9,
+   "tgt": "#nxsc [data-a=\"back\"]",
+   "arc": 0.12
+  },
+  {
+   "k": "click",
+   "t": 37.2,
+   "tgt": "#nxsc [data-a=\"back\"]"
+  },
+  {
+   "k": "sfx",
+   "t": 37.2,
+   "n": "tick"
+  },
+  {
+   "k": "call",
+   "t": 37.25,
+   "fn": "refresh"
+  },
+  {
+   "k": "cam",
+   "t": 37.35,
+   "dur": 0.8,
+   "tgt": "#nxsc .nxsc-box",
+   "s": 1.45
+  },
+  {
+   "k": "lapse",
+   "t0": 37.3,
+   "t1": 58.6,
+   "run": 1,
+   "sym": "$HRGL"
+  },
+  {
+   "k": "say",
+   "t": 37.5,
+   "key": "turn",
+   "d": 1.149,
+   "f": "vo/turn.mp3",
+   "text": "Now it's your turn."
+  },
+  {
+   "k": "move",
+   "t0": 37.5,
+   "t1": 38.2,
+   "tgt": "#nxsc .nxsc-cur .nxsc-live",
+   "arc": 0.12
+  },
+  {
+   "k": "click",
+   "t": 38.4,
+   "tgt": "#nxsc .nxsc-cur"
+  },
+  {
+   "k": "sfx",
+   "t": 38.4,
+   "n": "swoosh"
+  },
+  {
+   "k": "flash",
+   "t": 38.4,
+   "a": 0.3
+  },
+  {
+   "k": "cam",
+   "t": 38.8,
+   "dur": 0.9,
+   "tgt": "#nxlv",
+   "s": 1.5
+  },
+  {
+   "k": "move",
+   "t0": 38.8,
+   "t1": 39.7,
+   "tgt": "pt:1860,1060",
+   "arc": 0.1
+  },
+  {
+   "k": "say",
+   "t": 39,
+   "key": "token",
+   "d": 9.143,
+   "f": "vo/token.mp3",
+   "text": "For a token, I read the market, check the contract for honeypots and taxes, see who really sells, find the dev, and follow the dev's ETH to every wallet they funded.",
+   "side": "l"
+  },
+  {
+   "k": "call",
+   "t": 54,
+   "fn": "refresh"
+  },
+  {
+   "k": "move",
+   "t0": 57,
+   "t1": 57.7,
+   "tgt": "#nxlv [data-l=\"res\"]",
+   "arc": 0.12
+  },
+  {
+   "k": "click",
+   "t": 58,
+   "tgt": "#nxlv [data-l=\"res\"]"
+  },
+  {
+   "k": "sfx",
+   "t": 58,
+   "n": "swoosh"
+  },
+  {
+   "k": "cam",
+   "t": 58.1,
+   "dur": 0.9,
+   "tgt": "#nxsc .nxsc-ck",
+   "s": 1.4
+  },
+  {
+   "k": "say",
+   "t": 58.3,
+   "key": "hrgl",
+   "d": 3.944,
+   "f": "vo/hrgl.mp3",
+   "text": "Hourglass is done. Rejected: a wallet the dev funded sold."
+  },
+  {
+   "k": "cap",
+   "t0": 58.4,
+   "t1": 62,
+   "text": "REJECTED",
+   "sub": "A WALLET THE DEV FUNDED SOLD",
+   "tone": "bad"
+  },
+  {
+   "k": "move",
+   "t0": 58.6,
+   "t1": 59.8,
+   "tgt": "#nxsc .nxsc-ck li.no:last-child",
+   "arc": 0.12,
+   "dx": 220
+  },
+  {
+   "k": "move",
+   "t0": 61.6,
+   "t1": 62.3,
+   "tgt": "#nxsc [data-a=\"back\"]",
+   "arc": 0.12
+  },
+  {
+   "k": "click",
+   "t": 62.5,
+   "tgt": "#nxsc [data-a=\"back\"]"
+  },
+  {
+   "k": "sfx",
+   "t": 62.5,
+   "n": "tick"
+  },
+  {
+   "k": "call",
+   "t": 62.55,
+   "fn": "refresh"
+  },
+  {
+   "k": "cam",
+   "t": 62.65,
+   "dur": 0.8,
+   "tgt": "#nxsc .nxsc-box",
+   "s": 1.45
+  },
+  {
+   "k": "lapse",
+   "t0": 62.6,
+   "t1": 69,
+   "run": 2,
+   "sym": "WALLET 0x022c…e3ff"
+  },
+  {
+   "k": "say",
+   "t": 63,
+   "key": "wallet",
+   "d": 4.206,
+   "f": "vo/wallet.mp3",
+   "text": "For a wallet, I read thirty days of trades and work out the NEXORA score."
+  },
+  {
+   "k": "move",
+   "t0": 63.2,
+   "t1": 64.4,
+   "tgt": "#nxsc .nxsc-cur",
+   "arc": 0.12,
+   "dx": 160
+  },
+  {
+   "k": "call",
+   "t": 68,
+   "fn": "refresh"
+  },
+  {
+   "k": "sfx",
+   "t": 68,
+   "n": "chime"
+  },
+  {
+   "k": "slide",
+   "t": 68.02,
+   "sel": "#nxsc .nxsc-done:last-child [data-id=\"w022c\"]"
+  },
+  {
+   "k": "move",
+   "t0": 68,
+   "t1": 68.4,
+   "tgt": "#nxsc .nxsc-done:last-child [data-id=\"w022c\"]",
+   "arc": 0.1,
+   "dx": 60
+  },
+  {
+   "k": "click",
+   "t": 68.6,
+   "tgt": "#nxsc .nxsc-done:last-child [data-id=\"w022c\"]"
+  },
+  {
+   "k": "sfx",
+   "t": 68.6,
+   "n": "tick"
+  },
+  {
+   "k": "cam",
+   "t": 68.8,
+   "dur": 0.9,
+   "tgt": "#nxsc .nxsc-grid",
+   "s": 1.4
+  },
+  {
+   "k": "say",
+   "t": 69,
+   "key": "wres",
+   "d": 7.419,
+   "f": "vo/wres.mp3",
+   "text": "This one scored eighty-two point three, with eleven wins in fourteen closed trades. Wallets like this become candidates for the map."
+  },
+  {
+   "k": "cap",
+   "t0": 69.2,
+   "t1": 72.6,
+   "text": "SCORE 82.3",
+   "sub": "11 WINS IN 14 CLOSED TRADES · 30 DAYS READ",
+   "tone": "ok"
+  },
+  {
+   "k": "flash",
+   "t": 69.2,
+   "a": 0.3
+  },
+  {
+   "k": "move",
+   "t0": 69.4,
+   "t1": 70.6,
+   "tgt": "#nxsc .nxsc-grid",
+   "arc": 0.12,
+   "dx": -120
+  },
+  {
+   "k": "cap",
+   "t0": 73,
+   "t1": 76.4,
+   "text": "MAP CANDIDATE",
+   "sub": "STILL NEEDS THE INDEPENDENCE CHECK",
+   "tone": "info"
+  },
+  {
+   "k": "move",
+   "t0": 73,
+   "t1": 74.2,
+   "tgt": "#nxsc .nxsc-note",
+   "arc": 0.12
+  },
+  {
+   "k": "cam",
+   "t": 72.8,
+   "dur": 1,
+   "tgt": "#nxsc .nxsc-tb",
+   "s": 1.4
+  },
+  {
+   "k": "move",
+   "t0": 75.8,
+   "t1": 76.7,
+   "tgt": "#nxsc [data-a=\"back\"]",
+   "arc": 0.12
+  },
+  {
+   "k": "click",
+   "t": 77,
+   "tgt": "#nxsc [data-a=\"back\"]"
+  },
+  {
+   "k": "sfx",
+   "t": 77,
+   "n": "tick"
+  },
+  {
+   "k": "call",
+   "t": 77.05,
+   "fn": "refresh"
+  },
+  {
+   "k": "cam",
+   "t": 77.15,
+   "dur": 0.8,
+   "tgt": "#nxsc .nxsc-box",
+   "s": 1.45
+  },
+  {
+   "k": "lapse",
+   "t0": 77.2,
+   "t1": 82,
+   "run": 3,
+   "sym": "$OFFICENOUN"
+  },
+  {
+   "k": "say",
+   "t": 78,
+   "key": "fast",
+   "d": 6.165,
+   "f": "vo/fast.mp3",
+   "text": "And bad tokens fail fast. Office Noun took under twenty seconds: the dev controls the liquidity."
+  },
+  {
+   "k": "move",
+   "t0": 77.4,
+   "t1": 78.6,
+   "tgt": "#nxsc .nxsc-cur",
+   "arc": 0.12,
+   "dx": 160
+  },
+  {
+   "k": "call",
+   "t": 80,
+   "fn": "refresh"
+  },
+  {
+   "k": "sfx",
+   "t": 80,
+   "n": "err"
+  },
+  {
+   "k": "flash",
+   "t": 80,
+   "a": 0.3
+  },
+  {
+   "k": "slide",
+   "t": 80.02,
+   "sel": "#nxsc .nxsc-done:last-child [data-id=\"offn\"]"
+  },
+  {
+   "k": "cap",
+   "t0": 80.2,
+   "t1": 83.9,
+   "text": "REJECTED IN 19 s",
+   "sub": "THE DEV CONTROLS THE LIQUIDITY",
+   "tone": "bad"
+  },
+  {
+   "k": "move",
+   "t0": 80.2,
+   "t1": 81.2,
+   "tgt": "#nxsc .nxsc-done:last-child [data-id=\"offn\"]",
+   "arc": 0.1,
+   "dx": 60
+  },
+  {
+   "k": "click",
+   "t": 81.4,
+   "tgt": "#nxsc .nxsc-done:last-child [data-id=\"offn\"]"
+  },
+  {
+   "k": "sfx",
+   "t": 81.4,
+   "n": "tick"
+  },
+  {
+   "k": "cam",
+   "t": 81.6,
+   "dur": 0.9,
+   "tgt": "#nxsc .nxsc-ck",
+   "s": 1.4
+  },
+  {
+   "k": "cam",
+   "t": 83.5,
+   "dur": 0.8,
+   "tgt": "whole",
+   "s": 1
+  },
+  {
+   "k": "move",
+   "t0": 83.6,
+   "t1": 84.3,
+   "tgt": "#nxsc .nxsc-x",
+   "arc": 0.12
+  },
+  {
+   "k": "click",
+   "t": 84.5,
+   "tgt": "#nxsc .nxsc-x"
+  },
+  {
+   "k": "sfx",
+   "t": 84.5,
+   "n": "rev"
+  },
+  {
+   "k": "say",
+   "t": 85,
+   "key": "outro",
+   "d": 2.403,
+   "f": "vo/outro.mp3",
+   "text": "Paste any address. I'll check it on-chain."
+  },
+  {
+   "k": "move",
+   "t0": 85,
+   "t1": 86.4,
+   "tgt": "#mtin",
+   "arc": 0.12,
+   "dx": -160
+  },
+  {
+   "k": "cur",
+   "t": 88,
+   "on": 0
+  },
+  {
+   "k": "final",
+   "t0": 88,
+   "t1": 96
+  },
+  {
+   "k": "flash",
+   "t": 88,
+   "a": 0.55
+  },
+  {
+   "k": "sfx",
+   "t": 88,
+   "n": "chime"
+  },
+  {
+   "k": "sfx",
+   "t": 95,
+   "n": "rev"
+  },
+  {
+   "k": "black",
+   "t0": 95,
+   "t1": 96,
+   "from": 0,
+   "to": 1
+  },
+  {
+   "k": "bug",
+   "t0": 4,
+   "t1": 88
+  }
+ ],
+ "qcfg": {
+  "post": "hrgl",
+  "jobs": {
+   "hrgl": {
+    "id": "hrgl",
+    "kind": "token",
+    "address": "0x4e25fc4ca42f79d59c5076d5c944ef69a111f086",
+    "symbol": "HRGL",
+    "realSec": 554,
+    "result": {
+     "kind": "token",
+     "symbol": "HRGL",
+     "name": "Hourglass",
+     "verdict": "REJECTED",
+     "passed": false,
+     "reasons": [
+      "DEV_SIDE_WALLET_SOLD",
+      "NO_BUYS_LAST_60_MIN"
+     ],
+     "checks": {
+      "market": [
+       "NO_BUYS_LAST_60_MIN"
+      ],
+      "contract": [],
+      "trades": [],
+      "dev": [],
+      "deep": [
+       "DEV_SIDE_WALLET_SOLD"
+      ]
+     },
+     "market": {
+      "fdv": 13525,
+      "liquidity": 9267.78,
+      "volume24h": 14635.51,
+      "volume6h": 6893.02,
+      "buys1h": 0,
+      "sells1h": 2,
+      "drawdownPct": 59.7,
+      "createdAt": 1797614994
+     },
+     "contract": {
+      "holders": 118,
+      "tax": [
+       0,
+       0
+      ]
+     },
+     "dev": {
+      "address": "0xf35960e72d6f4e457702540b63ebab5c81191702",
+      "status": "CLEAN",
+      "burns": 1,
+      "launchBlock": 141297706
+     },
+     "deep": {
+      "status": "SOLD",
+      "linked": 7,
+      "holdPct": 3.419,
+      "soldVia": [
+       "eth",
+       "token"
+      ],
+      "hours": [
+       3,
+       1
+      ]
+     },
+     "sellers24h": 85,
+     "traders24h": 124
+    },
+    "liveData": {
+     "meta": {
+      "symbol": "HRGL",
+      "name": "Hourglass"
+     },
+     "market": {
+      "fdv": 13525,
+      "liquidity": 9267.78,
+      "volume24h": 14635.51,
+      "buys1h": 0,
+      "sells1h": 2,
+      "drawdownPct": 59.7,
+      "createdAt": 1797614994,
+      "flags": [
+       "NO_BUYS_LAST_60_MIN"
+      ]
+     },
+     "contract": {
+      "holders": 118,
+      "tax": [
+       0,
+       0
+      ]
+     },
+     "trades": {
+      "sellers24h": 85,
+      "traders24h": 124
+     },
+     "dev": {
+      "address": "0xf35960e72d6f4e457702540b63ebab5c81191702",
+      "launchBlock": 141297706,
+      "status": "CLEAN",
+      "burns": 1,
+      "group": null
+     },
+     "deep": {
+      "status": "SOLD",
+      "linked": 7,
+      "holdPct": 3.419,
+      "soldVia": [
+       "eth",
+       "token"
+      ],
+      "hours": [
+       3,
+       1
+      ]
+     }
+    }
+   },
+   "ovrd": {
+    "id": "ovrd",
+    "kind": "token",
+    "address": "0x0f49c62d6b594323f7e61a8578c48d41b5e889e2",
+    "symbol": "OVRD",
+    "realSec": 269,
+    "result": {
+     "kind": "token",
+     "symbol": "OVRD",
+     "name": "Overdrive",
+     "verdict": "QUARANTINE",
+     "passed": true,
+     "reasons": [],
+     "checks": {
+      "market": [],
+      "contract": [],
+      "trades": [],
+      "dev": [],
+      "deep": []
+     },
+     "market": {
+      "fdv": 27738,
+      "liquidity": 14748.17,
+      "volume24h": 42067.37,
+      "volume6h": 8582.14,
+      "buys1h": 21,
+      "sells1h": 12,
+      "drawdownPct": 43.6,
+      "createdAt": 1797622180,
+      "dex": "uniswap"
+     },
+     "contract": {
+      "holders": 250,
+      "tax": [
+       0,
+       0
+      ]
+     },
+     "dev": {
+      "address": "0x700bb54608d54944a6e4b23804ad423e630119c8",
+      "status": "CLEAN",
+      "burns": 2,
+      "cluster": 1,
+      "launchBlock": 141366069
+     },
+     "deep": {
+      "status": "CLEAN",
+      "linked": 0,
+      "holdPct": 0.572,
+      "soldVia": [],
+      "soldTx": [],
+      "reused": false,
+      "hours": [
+       3,
+       1
+      ]
+     },
+     "sellers24h": 78,
+     "traders24h": 142
+    },
+    "liveData": {
+     "meta": {
+      "symbol": "OVRD",
+      "name": "Overdrive"
+     },
+     "market": {
+      "fdv": 27738,
+      "liquidity": 14748.17,
+      "volume24h": 42067.37,
+      "buys1h": 21,
+      "sells1h": 12,
+      "drawdownPct": 43.6,
+      "createdAt": 1797622180,
+      "dex": "uniswap"
+     },
+     "contract": {
+      "holders": 250,
+      "tax": [
+       0,
+       0
+      ]
+     },
+     "trades": {
+      "sellers24h": 78,
+      "traders24h": 142
+     },
+     "dev": {
+      "address": "0x700bb54608d54944a6e4b23804ad423e630119c8",
+      "launchBlock": 141366069,
+      "status": "CLEAN",
+      "burns": 2,
+      "group": 1
+     },
+     "deep": {
+      "status": "CLEAN",
+      "linked": 0,
+      "holdPct": 0.572,
+      "reused": false,
+      "hours": [
+       3,
+       1
+      ]
+     }
+    }
+   },
+   "w022c": {
+    "id": "w022c",
+    "kind": "wallet",
+    "address": "0x022c2f7a218fa3f114cd15d3e62175cfbf2de3ff",
+    "realSec": 536,
+    "result": {
+     "kind": "wallet",
+     "verdict": "QUARANTINE",
+     "status": "WATCHLIST",
+     "reasons": [],
+     "score": 82.3,
+     "stats": {
+      "closed": 14,
+      "wins": 11,
+      "winRate": 0.786,
+      "x2": 3,
+      "realizedPnlUsd": 7022.22,
+      "openValueUsd": 208.17,
+      "tokens": 22,
+      "trades24h": 11,
+      "trades7d": 11
+     },
+     "coverage": {
+      "days": 30,
+      "fullDays": 30,
+      "complete": true,
+      "txs": 87
+     },
+     "candidate": true,
+     "onMap": 0,
+     "positions": [
+      {
+       "sym": "XSTR",
+       "buyUsd": 328.83,
+       "sellUsd": 5170.84,
+       "realizedUsd": 4842,
+       "multiple": 15.725,
+       "closed": true
+      },
+      {
+       "sym": "CLAWDE",
+       "buyUsd": 513.11,
+       "sellUsd": 1420.05,
+       "realizedUsd": 932.59,
+       "multiple": 2.768,
+       "closed": true
+      },
+      {
+       "sym": "SPARE",
+       "buyUsd": 356.85,
+       "sellUsd": 663.96,
+       "realizedUsd": 307.11,
+       "multiple": 1.861,
+       "closed": true
+      },
+      {
+       "sym": "QEPE",
+       "buyUsd": 819.16,
+       "sellUsd": 847.48,
+       "realizedUsd": 156.95,
+       "multiple": null,
+       "closed": false
+      },
+      {
+       "sym": "Inu",
+       "buyUsd": 332.91,
+       "sellUsd": 471.76,
+       "realizedUsd": 138.85,
+       "multiple": 1.417,
+       "closed": true
+      },
+      {
+       "sym": "ALM",
+       "buyUsd": 559.07,
+       "sellUsd": 656.31,
+       "realizedUsd": 97.24,
+       "multiple": 1.174,
+       "closed": true
+      },
+      {
+       "sym": "MOONCAT",
+       "buyUsd": 287.66,
+       "sellUsd": 216.84,
+       "realizedUsd": 16.08,
+       "multiple": null,
+       "closed": false
+      },
+      {
+       "sym": "PROBEBOT",
+       "buyUsd": 239.55,
+       "sellUsd": 56.79,
+       "realizedUsd": -3.09,
+       "multiple": null,
+       "closed": false
+      },
+      {
+       "sym": "OFFICENOUN",
+       "buyUsd": 349.78,
+       "sellUsd": 319.14,
+       "realizedUsd": -30.64,
+       "multiple": 0.912,
+       "closed": true
+      },
+      {
+       "sym": "ORLA",
+       "buyUsd": 661.23,
+       "sellUsd": 625.68,
+       "realizedUsd": -35.55,
+       "multiple": 0.946,
+       "closed": true
+      }
+     ]
+    }
+   },
+   "offn": {
+    "id": "offn",
+    "kind": "token",
+    "address": "0x76b63a1b15c25a5efe3700a14c11318bc198c372",
+    "symbol": "OFFICENOUN",
+    "realSec": 19,
+    "result": {
+     "kind": "token",
+     "symbol": "OFFICENOUN",
+     "name": "Office Noun",
+     "verdict": "REJECTED",
+     "passed": false,
+     "reasons": [
+      "DEV_CONTROLS_LIQUIDITY"
+     ],
+     "checks": {
+      "market": [],
+      "contract": [],
+      "trades": [],
+      "dev": [
+       "DEV_CONTROLS_LIQUIDITY"
+      ],
+      "deep": null
+     },
+     "market": {
+      "fdv": 25282,
+      "liquidity": 16936.14,
+      "volume24h": 60777.65,
+      "volume6h": 60777.65,
+      "buys1h": 175,
+      "sells1h": 120,
+      "drawdownPct": null,
+      "createdAt": 1797832764
+     },
+     "contract": {
+      "holders": null,
+      "tax": [
+       0,
+       0
+      ]
+     },
+     "dev": {
+      "address": "0x873d4842102dfd3964a2e06de4c8e6bec49298ed",
+      "status": "CLEAN",
+      "burns": 0,
+      "launchBlock": 143127871
+     },
+     "deep": null,
+     "sellers24h": 74,
+     "traders24h": 114
+    }
+   }
+  },
+  "runs": [
+   {
+    "job": {
+     "id": "ovrd",
+     "kind": "token",
+     "address": "0x0f49c62d6b594323f7e61a8578c48d41b5e889e2",
+     "symbol": "OVRD",
+     "realSec": 269,
+     "result": {
+      "kind": "token",
+      "symbol": "OVRD",
+      "name": "Overdrive",
+      "verdict": "QUARANTINE",
+      "passed": true,
+      "reasons": [],
+      "checks": {
+       "market": [],
+       "contract": [],
+       "trades": [],
+       "dev": [],
+       "deep": []
+      },
+      "market": {
+       "fdv": 27738,
+       "liquidity": 14748.17,
+       "volume24h": 42067.37,
+       "volume6h": 8582.14,
+       "buys1h": 21,
+       "sells1h": 12,
+       "drawdownPct": 43.6,
+       "createdAt": 1797622180,
+       "dex": "uniswap"
+      },
+      "contract": {
+       "holders": 250,
+       "tax": [
+        0,
+        0
+       ]
+      },
+      "dev": {
+       "address": "0x700bb54608d54944a6e4b23804ad423e630119c8",
+       "status": "CLEAN",
+       "burns": 2,
+       "cluster": 1,
+       "launchBlock": 141366069
+      },
+      "deep": {
+       "status": "CLEAN",
+       "linked": 0,
+       "holdPct": 0.572,
+       "soldVia": [],
+       "soldTx": [],
+       "reused": false,
+       "hours": [
+        3,
+        1
+       ]
+      },
+      "sellers24h": 78,
+      "traders24h": 142
+     },
+     "liveData": {
+      "meta": {
+       "symbol": "OVRD",
+       "name": "Overdrive"
+      },
+      "market": {
+       "fdv": 27738,
+       "liquidity": 14748.17,
+       "volume24h": 42067.37,
+       "buys1h": 21,
+       "sells1h": 12,
+       "drawdownPct": 43.6,
+       "createdAt": 1797622180,
+       "dex": "uniswap"
+      },
+      "contract": {
+       "holders": 250,
+       "tax": [
+        0,
+        0
+       ]
+      },
+      "trades": {
+       "sellers24h": 78,
+       "traders24h": 142
+      },
+      "dev": {
+       "address": "0x700bb54608d54944a6e4b23804ad423e630119c8",
+       "launchBlock": 141366069,
+       "status": "CLEAN",
+       "burns": 2,
+       "group": 1
+      },
+      "deep": {
+       "status": "CLEAN",
+       "linked": 0,
+       "holdPct": 0.572,
+       "reused": false,
+       "hours": [
+        3,
+        1
+       ]
+      }
+     }
+    },
+    "t0": 0,
+    "t1": 26,
+    "lap1": 26,
+    "knots": [
+     [
+      0,
+      120
+     ],
+     [
+      14,
+      134
+     ],
+     [
+      26,
+      269
+     ]
+    ],
+    "stages": [
+     [
+      0,
+      "deep"
+     ],
+     [
+      25.2,
+      "finish"
+     ]
+    ],
+    "deepOf": 140003,
+    "deepByEl": [
+     [
+      60,
+      50933
+     ],
+     [
+      90,
+      68933
+     ],
+     [
+      150,
+      88933
+     ],
+     [
+      210,
+      108933
+     ],
+     [
+      240,
+      126933
+     ],
+     [
+      262,
+      140003
+     ]
+    ]
+   },
+   {
+    "job": {
+     "id": "hrgl",
+     "kind": "token",
+     "address": "0x4e25fc4ca42f79d59c5076d5c944ef69a111f086",
+     "symbol": "HRGL",
+     "realSec": 554,
+     "result": {
+      "kind": "token",
+      "symbol": "HRGL",
+      "name": "Hourglass",
+      "verdict": "REJECTED",
+      "passed": false,
+      "reasons": [
+       "DEV_SIDE_WALLET_SOLD",
+       "NO_BUYS_LAST_60_MIN"
+      ],
+      "checks": {
+       "market": [
+        "NO_BUYS_LAST_60_MIN"
+       ],
+       "contract": [],
+       "trades": [],
+       "dev": [],
+       "deep": [
+        "DEV_SIDE_WALLET_SOLD"
+       ]
+      },
+      "market": {
+       "fdv": 13525,
+       "liquidity": 9267.78,
+       "volume24h": 14635.51,
+       "volume6h": 6893.02,
+       "buys1h": 0,
+       "sells1h": 2,
+       "drawdownPct": 59.7,
+       "createdAt": 1797614994
+      },
+      "contract": {
+       "holders": 118,
+       "tax": [
+        0,
+        0
+       ]
+      },
+      "dev": {
+       "address": "0xf35960e72d6f4e457702540b63ebab5c81191702",
+       "status": "CLEAN",
+       "burns": 1,
+       "launchBlock": 141297706
+      },
+      "deep": {
+       "status": "SOLD",
+       "linked": 7,
+       "holdPct": 3.419,
+       "soldVia": [
+        "eth",
+        "token"
+       ],
+       "hours": [
+        3,
+        1
+       ]
+      },
+      "sellers24h": 85,
+      "traders24h": 124
+     },
+     "liveData": {
+      "meta": {
+       "symbol": "HRGL",
+       "name": "Hourglass"
+      },
+      "market": {
+       "fdv": 13525,
+       "liquidity": 9267.78,
+       "volume24h": 14635.51,
+       "buys1h": 0,
+       "sells1h": 2,
+       "drawdownPct": 59.7,
+       "createdAt": 1797614994,
+       "flags": [
+        "NO_BUYS_LAST_60_MIN"
+       ]
+      },
+      "contract": {
+       "holders": 118,
+       "tax": [
+        0,
+        0
+       ]
+      },
+      "trades": {
+       "sellers24h": 85,
+       "traders24h": 124
+      },
+      "dev": {
+       "address": "0xf35960e72d6f4e457702540b63ebab5c81191702",
+       "launchBlock": 141297706,
+       "status": "CLEAN",
+       "burns": 1,
+       "group": null
+      },
+      "deep": {
+       "status": "SOLD",
+       "linked": 7,
+       "holdPct": 3.419,
+       "soldVia": [
+        "eth",
+        "token"
+       ],
+       "hours": [
+        3,
+        1
+       ]
+      }
+     }
+    },
+    "t0": 26,
+    "t1": 54,
+    "lap1": 54,
+    "knots": [
+     [
+      26,
+      0
+     ],
+     [
+      38.4,
+      8
+     ],
+     [
+      39,
+      10
+     ],
+     [
+      42,
+      18
+     ],
+     [
+      43.4,
+      25
+     ],
+     [
+      48.2,
+      40
+     ],
+     [
+      53,
+      548
+     ],
+     [
+      54,
+      554
+     ]
+    ],
+    "stages": [
+     [
+      26,
+      "meta"
+     ],
+     [
+      38,
+      "market"
+     ],
+     [
+      39,
+      "contract"
+     ],
+     [
+      40.4,
+      "trades"
+     ],
+     [
+      42,
+      "dev"
+     ],
+     [
+      48.2,
+      "deep"
+     ],
+     [
+      53,
+      "finish"
+     ]
+    ],
+    "deepFrom": 0,
+    "deepOf": 140003,
+    "live": {
+     "meta": 38,
+     "market": 39,
+     "contract": 40.4,
+     "trades": 42,
+     "mint": 43.4,
+     "devDone": 48.2,
+     "deepEnd": 53
+    }
+   },
+   {
+    "job": {
+     "id": "w022c",
+     "kind": "wallet",
+     "address": "0x022c2f7a218fa3f114cd15d3e62175cfbf2de3ff",
+     "realSec": 536,
+     "result": {
+      "kind": "wallet",
+      "verdict": "QUARANTINE",
+      "status": "WATCHLIST",
+      "reasons": [],
+      "score": 82.3,
+      "stats": {
+       "closed": 14,
+       "wins": 11,
+       "winRate": 0.786,
+       "x2": 3,
+       "realizedPnlUsd": 7022.22,
+       "openValueUsd": 208.17,
+       "tokens": 22,
+       "trades24h": 11,
+       "trades7d": 11
+      },
+      "coverage": {
+       "days": 30,
+       "fullDays": 30,
+       "complete": true,
+       "txs": 87
+      },
+      "candidate": true,
+      "onMap": 0,
+      "positions": [
+       {
+        "sym": "XSTR",
+        "buyUsd": 328.83,
+        "sellUsd": 5170.84,
+        "realizedUsd": 4842,
+        "multiple": 15.725,
+        "closed": true
+       },
+       {
+        "sym": "CLAWDE",
+        "buyUsd": 513.11,
+        "sellUsd": 1420.05,
+        "realizedUsd": 932.59,
+        "multiple": 2.768,
+        "closed": true
+       },
+       {
+        "sym": "SPARE",
+        "buyUsd": 356.85,
+        "sellUsd": 663.96,
+        "realizedUsd": 307.11,
+        "multiple": 1.861,
+        "closed": true
+       },
+       {
+        "sym": "QEPE",
+        "buyUsd": 819.16,
+        "sellUsd": 847.48,
+        "realizedUsd": 156.95,
+        "multiple": null,
+        "closed": false
+       },
+       {
+        "sym": "Inu",
+        "buyUsd": 332.91,
+        "sellUsd": 471.76,
+        "realizedUsd": 138.85,
+        "multiple": 1.417,
+        "closed": true
+       },
+       {
+        "sym": "ALM",
+        "buyUsd": 559.07,
+        "sellUsd": 656.31,
+        "realizedUsd": 97.24,
+        "multiple": 1.174,
+        "closed": true
+       },
+       {
+        "sym": "MOONCAT",
+        "buyUsd": 287.66,
+        "sellUsd": 216.84,
+        "realizedUsd": 16.08,
+        "multiple": null,
+        "closed": false
+       },
+       {
+        "sym": "PROBEBOT",
+        "buyUsd": 239.55,
+        "sellUsd": 56.79,
+        "realizedUsd": -3.09,
+        "multiple": null,
+        "closed": false
+       },
+       {
+        "sym": "OFFICENOUN",
+        "buyUsd": 349.78,
+        "sellUsd": 319.14,
+        "realizedUsd": -30.64,
+        "multiple": 0.912,
+        "closed": true
+       },
+       {
+        "sym": "ORLA",
+        "buyUsd": 661.23,
+        "sellUsd": 625.68,
+        "realizedUsd": -35.55,
+        "multiple": 0.946,
+        "closed": true
+       }
+      ]
+     }
+    },
+    "t0": 54,
+    "t1": 68,
+    "lap1": 68,
+    "knots": [
+     [
+      54,
+      0
+     ],
+     [
+      62.5,
+      110
+     ],
+     [
+      68,
+      536
+     ]
+    ],
+    "stages": [
+     [
+      54,
+      "kind"
+     ],
+     [
+      54.4,
+      "window"
+     ],
+     [
+      61.5,
+      "discover"
+     ],
+     [
+      64,
+      "outgoing"
+     ],
+     [
+      64.8,
+      "receipts"
+     ],
+     [
+      65.6,
+      "pools"
+     ],
+     [
+      66.2,
+      "meta"
+     ],
+     [
+      66.8,
+      "prices"
+     ],
+     [
+      67.4,
+      "market"
+     ],
+     [
+      67.8,
+      "finish"
+     ]
+    ]
+   },
+   {
+    "job": {
+     "id": "offn",
+     "kind": "token",
+     "address": "0x76b63a1b15c25a5efe3700a14c11318bc198c372",
+     "symbol": "OFFICENOUN",
+     "realSec": 19,
+     "result": {
+      "kind": "token",
+      "symbol": "OFFICENOUN",
+      "name": "Office Noun",
+      "verdict": "REJECTED",
+      "passed": false,
+      "reasons": [
+       "DEV_CONTROLS_LIQUIDITY"
+      ],
+      "checks": {
+       "market": [],
+       "contract": [],
+       "trades": [],
+       "dev": [
+        "DEV_CONTROLS_LIQUIDITY"
+       ],
+       "deep": null
+      },
+      "market": {
+       "fdv": 25282,
+       "liquidity": 16936.14,
+       "volume24h": 60777.65,
+       "volume6h": 60777.65,
+       "buys1h": 175,
+       "sells1h": 120,
+       "drawdownPct": null,
+       "createdAt": 1797832764
+      },
+      "contract": {
+       "holders": null,
+       "tax": [
+        0,
+        0
+       ]
+      },
+      "dev": {
+       "address": "0x873d4842102dfd3964a2e06de4c8e6bec49298ed",
+       "status": "CLEAN",
+       "burns": 0,
+       "launchBlock": 143127871
+      },
+      "deep": null,
+      "sellers24h": 74,
+      "traders24h": 114
+     }
+    },
+    "t0": 68,
+    "t1": 80,
+    "lap1": 80,
+    "knots": [
+     [
+      68,
+      0
+     ],
+     [
+      77.5,
+      1
+     ],
+     [
+      80,
+      19
+     ]
+    ],
+    "stages": [
+     [
+      68,
+      "meta"
+     ],
+     [
+      77.8,
+      "market"
+     ],
+     [
+      78.4,
+      "contract"
+     ],
+     [
+      79,
+      "trades"
+     ],
+     [
+      79.5,
+      "dev"
+     ]
+    ]
+   }
+  ],
+  "waits": [
+   {
+    "id": "hrgl",
+    "at": "post"
+   },
+   {
+    "id": "w022c",
+    "at": 23
+   },
+   {
+    "id": "offn",
+    "at": 57
+   }
+  ],
+  "done": [
+   {
+    "id": "ovrd",
+    "at": 26
+   },
+   {
+    "id": "hrgl",
+    "at": 54
+   },
+   {
+    "id": "w022c",
+    "at": 68
+   },
+   {
+    "id": "offn",
+    "at": 80
+   }
+  ]
+ }
+}

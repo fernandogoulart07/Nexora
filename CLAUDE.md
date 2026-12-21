@@ -1630,6 +1630,20 @@ um. Eu preciso fazer o teste também. Então, primeiro você faz, eu faço o tes
   - Testado (21/12): computador 1440×900 em inglês e iPhone 13 em português, com a fila de mentira (token rodando que passa por
     mercado → dev → cruzando os dados → REPROVADO, sua análise na fila, carteira pronta narrada, terminal → ▶ VER AO VIVO), a voz
     tocando os arquivos certos nos dois idiomas, Esc, foco; build com a chave desligada idêntico ao do `main`; `node --test` 83.
+- **Valores em $ no inglês (21/12/2026, mesmo branch):** o `usd()` do `scan_queue.js` mostra `$24.8K` em inglês (antes
+  `US$`), como o resto do site; em português continua `US$ 24,8 mil`.
+- **Vídeo em inglês (21/12/2026, pedido do dono: "o vídeo totalmente em inglês explicando esse sistema de fila"):**
+  `out/scan-queue-video/NEXORA-Scan-Queue-en.mp4` (96 s, 1080p60, −14 LUFS) + `.srt`. Gravado do site real (fila, ficha e
+  MANDY AO VIVO) com relógio virtual; `/api/scan` trocado pelo `mock.js` com os **resultados reais** (`data.js`: $OVRD passa e
+  fica em QUARENTENA, $HRGL reprovado pela carteira abastecida pelo dev que vendeu, carteira 0x022c…e3ff nota 82,3, $OFFICENOUN
+  reprovado em 19 s); a ordem da fila e o tempo acelerado são montados para o vídeo, e o painel digita mais rápido só na
+  gravação. Voz Brittney já gravada (`vo/`, `lines.json`) + as falas do próprio painel no instante em que o site as tocou
+  (`lvs_en.json`; fala do painel em cima da narração fica fora), música DEEP HOUSE do rádio a 120 BPM e só efeitos do site.
+  Passo a passo: servidor local na raiz (`python3 -m http.server 8765 --bind 127.0.0.1`) → `node rec.js events en` →
+  `BPM=120 node render_station.js "DEEP HOUSE" 100 audio/deephouse120_100.f32 99` → `node render_sfx.js swell swoosh tick blip
+  wallet chime err rev` → `python3 mix.py en` → `node render.js en` (pedaços em paralelo; `NXV_WORK` = pasta dos pedaços) →
+  `python3 srt.py en`. **Cuidado no `vclock.js`:** a animação CSS começa do 0 no 1º quadro em que aparece; pegar o
+  `currentTime` dela (tempo real) dava uma fase diferente em cada pedaço e um salto no brilho da linha "YOURS" na emenda.
 - [ ] Rotação diária (Fase E) usando as carteiras candidatas (`nx:scan:prod:cand`).
 - [ ] Gravar falas próprias do painel ao vivo (lançamento, mercado, contrato) quando a cota da ElevenLabs voltar (~03/01/2027).
 

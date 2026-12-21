@@ -1,0 +1,105 @@
+1
+00:00:01,000 --> 00:00:03,470
+New on NEXORA: the scan queue.
+
+2
+00:00:05,500 --> 00:00:08,980
+Paste any token or wallet from Robinhood
+Chain into my terminal.
+
+3
+00:00:09,000 --> 00:00:13,377
+I put it in line, and tell you your spot
+and when the result comes.
+
+4
+00:00:15,000 --> 00:00:19,628
+This is the scan queue. One analysis at a
+time, first come, first served.
+
+5
+00:00:19,648 --> 00:00:22,381
+Each one takes up to about ten minutes.
+
+6
+00:00:22,500 --> 00:00:25,859
+Someone else sends a wallet? It goes below
+yours.
+
+7
+00:00:27,000 --> 00:00:31,978
+Overdrive passed every check. The dev
+never sold, and no linked wallet sold.
+
+8
+00:00:32,000 --> 00:00:37,030
+Even so, the best result is quarantine.
+Nothing is ever approved automatically.
+
+9
+00:00:37,500 --> 00:00:38,899
+Now it's your turn.
+
+10
+00:00:39,000 --> 00:00:43,187
+For a token, I read the market, check the
+contract for honeypots and taxes,
+
+11
+00:00:43,207 --> 00:00:45,150
+see who really sells, find the dev,
+
+12
+00:00:45,170 --> 00:00:48,247
+and follow the dev's ETH to every wallet
+they funded.
+
+13
+00:00:48,267 --> 00:00:50,677
+The dev never sold. Not one cent.
+
+14
+00:00:50,777 --> 00:00:52,443
+Scanning the dev's moves.
+
+15
+00:00:53,067 --> 00:00:56,077
+The dev sold through a side wallet. Out.
+
+16
+00:00:56,177 --> 00:00:58,280
+Done. Take a look at the screen.
+
+17
+00:00:58,300 --> 00:01:02,494
+Hourglass is done. Rejected: a wallet the
+dev funded sold.
+
+18
+00:01:03,000 --> 00:01:07,456
+For a wallet, I read thirty days of trades
+and work out the NEXORA score.
+
+19
+00:01:09,000 --> 00:01:13,681
+This one scored eighty-two point three, with
+eleven wins in fourteen closed trades.
+
+20
+00:01:13,701 --> 00:01:16,669
+Wallets like this become candidates for
+the map.
+
+21
+00:01:18,000 --> 00:01:22,133
+And bad tokens fail fast. Office Noun took
+under twenty seconds:
+
+22
+00:01:22,153 --> 00:01:24,415
+the dev controls the liquidity.
+
+23
+00:01:25,000 --> 00:01:27,653
+Paste any address. I'll check it on-chain.
+

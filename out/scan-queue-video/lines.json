@@ -1,0 +1,77 @@
+{
+ "intro": {
+  "t": "New on NEXORA: the scan queue.",
+  "f": "vo/intro.mp3",
+  "d": 2.22
+ },
+ "paste": {
+  "t": "Paste any token or wallet from Robinhood Chain into my terminal.",
+  "f": "vo/paste.mp3",
+  "d": 3.291
+ },
+ "reply": {
+  "t": "I put it in line, and tell you your spot and when the result comes.",
+  "f": "vo/reply.mp3",
+  "d": 4.127
+ },
+ "queue": {
+  "t": "This is the scan queue. One analysis at a time, first come, first served. Each one takes up to about ten minutes.",
+  "f": "vo/queue.mp3",
+  "d": 7.131
+ },
+ "below": {
+  "t": "Someone else sends a wallet? It goes below yours.",
+  "f": "vo/below.mp3",
+  "d": 3.109
+ },
+ "hrgl": {
+  "t": "Hourglass is done. Rejected: a wallet the dev funded sold.",
+  "f": "vo/hrgl.mp3",
+  "d": 3.944
+ },
+ "turn": {
+  "t": "Now it's your turn.",
+  "f": "vo/turn.mp3",
+  "d": 1.149
+ },
+ "token": {
+  "t": "For a token, I read the market, check the contract for honeypots and taxes, see who really sells, find the dev, and follow the dev's ETH to every wallet they funded.",
+  "f": "vo/token.mp3",
+  "d": 9.143
+ },
+ "ready": {
+  "t": "Your analysis is ready.",
+  "f": "vo/ready.mp3",
+  "d": 1.489
+ },
+ "ovrd": {
+  "t": "Overdrive passed every check. The dev never sold, and no linked wallet sold.",
+  "f": "vo/ovrd.mp3",
+  "d": 4.728
+ },
+ "quar": {
+  "t": "Even so, the best result is quarantine. Nothing is ever approved automatically.",
+  "f": "vo/quar.mp3",
+  "d": 4.78
+ },
+ "wallet": {
+  "t": "For a wallet, I read thirty days of trades and work out the NEXORA score.",
+  "f": "vo/wallet.mp3",
+  "d": 4.206
+ },
+ "wres": {
+  "t": "This one scored eighty-two point three, with eleven wins in fourteen closed trades. Wallets like this become candidates for the map.",
+  "f": "vo/wres.mp3",
+  "d": 7.419
+ },
+ "fast": {
+  "t": "And bad tokens fail fast. Office Noun took under twenty seconds: the dev controls the liquidity.",
+  "f": "vo/fast.mp3",
+  "d": 6.165
+ },
+ "outro": {
+  "t": "Paste any address. I'll check it on-chain.",
+  "f": "vo/outro.mp3",
+  "d": 2.403
+ }
+}
