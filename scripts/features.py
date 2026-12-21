@@ -61,6 +61,8 @@ FEATURES = {
     # 21/12/2026: NEXORA PREMIUM: com pelo menos 250 mil $NEXORA na carteira conectada (RainbowKit) a pessoa digita no terminal
     # da Mandy, abre todos os mapas do dev (3 grátis) e coloca endereços na fila do scan (o servidor confere o saldo de novo).
     'premium': True,
+    # 21/12/2026: o som volta depois de sair do site (iPhone: o som ficava "interrupted" e o site não acordava; audio_wake.py)
+    'audio_volta': True,
     'analytics': True,        # 20/12/2026: Vercel Web Analytics (conta visitas e pessoas diferentes; precisa estar ativado no painel da Vercel)
 }
 

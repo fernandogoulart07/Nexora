@@ -14,7 +14,7 @@
   if (!C) return;
   var LS = "nx_prem", DAY = 864e5;
   var S = self.NXPR = { addr: null, raw: null, bal: null, ok: false, st: "none", at: 0, open: false, why: null, info: null, retry: null,
-    seq: 0, offTo: 0, opener: null, wasOk: false, sp: null, raf: 0, vg: null, pose: -1, buf: new Map(),
+    seq: 0, offTo: 0, opener: null, goSeq: 0, quiet: false, wm: false, wasOk: false, sp: null, raf: 0, vg: null, pose: -1, buf: new Map(),
     mute: (function () { try { return localStorage.getItem("nx_prv") === "1"; } catch (e) { return false; } })() };
   var HAS_BIG = typeof BigInt === "function";
   var MIN = HAS_BIG ? BigInt(C.min) * BigInt(10) ** BigInt(C.dec) : C.min * Math.pow(10, C.dec);
@@ -110,7 +110,23 @@
     document.querySelectorAll("[data-nx-rainbow]").forEach(function (b) { b.toggleAttribute("data-premium", S.ok); });
     lockInputs();
     paint();
-    if (S.open && S.ok && !was) { sfx("blip"); talk("ok"); }
+    if (S.open && S.ok && !was) {
+      sfx("blip");
+      // the person came for something (typing, a dev map, the queue): with the wallet connected and the balance there, it just
+      // happens (a moment on PREMIUM UNLOCKED, then the screen closes and the action runs)
+      if (S.retry) {
+        var r = S.retry, k = ++S.goSeq;
+        S.retry = null; stop();
+        setTimeout(function () {
+          if (k !== S.goSeq || !S.open || !S.ok) return;
+          try { typeof nxToast === "function" && nxToast(U("toast_ok", { bal: fmt(S.bal) })); } catch (e) {}
+          close();
+          setTimeout(r, 80);
+        }, 650);
+        return;
+      }
+      talk("ok");
+    }
     else if (S.open && !S.ok && S.st === "low") talk("low");
   }
 
@@ -121,6 +137,15 @@
     if (d.address && /^0x[0-9a-f]{40}$/.test(d.address)) return setAddr(d.address);
     // only "disconnected" means the person left; wagmi says it for a moment before reconnecting, so wait a little
     if (d.status === "disconnected" && S.addr) S.offTo = setTimeout(clearAddr, 1500);
+  });
+  addEventListener("nx-wallet-modal", function (e) {
+    var open = !!(e.detail && e.detail.open), was = S.wm;
+    S.wm = open;
+    if (!S.open || (!open && !was)) return;   // only a window that opened and then closed counts
+    if (open) { if (S.sp) { stop(); S.quiet = true; } return; }
+    // closed: with no wallet (or a balance too low) Mandy says why; while the balance is being read, setOk() decides
+    if (S.quiet && !S.ok && S.st !== "check") { S.quiet = false; talk(S.st === "low" ? "low" : S.why, 1); }
+    else if (S.quiet && S.st === "check") S.quiet = false;
   });
   self.nxPrConnect = function () {
     sfx("tick");
@@ -185,24 +210,30 @@
     e.preventDefault();
     e.stopImmediatePropagation();
     var el = inp || document.getElementById(mic.id === "mmic" ? "min" : "mtin");
-    show("type", null, focusLater(el));
+    gate("type", null, focusLater(el));
   }, true);
   document.addEventListener("submit", function (e) {
     if (S.ok || !e.target || (e.target.id !== "mform" && e.target.id !== "mtf")) return;
     e.preventDefault();
     e.stopImmediatePropagation();
-    show("type", null, focusLater(e.target.querySelector("input")));
+    gate("type", null, focusLater(e.target.querySelector("input")));
   }, true);
   document.addEventListener("paste", function (e) {
     var inp = lockedInput(e.target);
     if (!inp) return;
     e.preventDefault();
-    show("type", null, focusLater(inp));
+    gate("type", null, focusLater(inp));
   }, true);
   // keys: called first of all (the listener is registered in the <head>, scripts/premium.py)
   self.nxPrKey = function (e) {
-    // the RainbowKit window (opened by CONNECT WALLET) sits above this screen: its keys (Tab, Esc) are its own
-    if (document.querySelector('[data-rk] [role="dialog"]')) return;
+    // the RainbowKit window (opened by CONNECT WALLET) sits above this screen: its keys (Tab, Esc) are its own. Escape closes
+    // only the wallet window (its own handler is on the document, where the dev map and the terminal would close too)
+    var rk = document.querySelector('[data-rk] [role="dialog"]');
+    if (rk) {
+      var x = e.key === "Escape" && rk.querySelector('button[aria-label="Close"],button[aria-label="Fechar"]');
+      if (x) { e.preventDefault(); e.stopImmediatePropagation(); x.click(); }
+      return;
+    }
     if (S.open) {
       if (e.key === "Escape") { e.preventDefault(); e.stopImmediatePropagation(); return close(); }
       if (e.key === "Tab") {
@@ -224,7 +255,7 @@
     if ((onInp && (printable || e.key === "Enter" || e.key === "Backspace")) || termKey) {
       e.preventDefault();
       e.stopImmediatePropagation();
-      show("type", null, focusLater(onInp ? a : document.getElementById("mtin")));
+      gate("type", null, focusLater(onInp ? a : document.getElementById("mtin")));
     }
   };
 
@@ -313,19 +344,22 @@
     main.innerHTML = head + (S.ok ? status : need + perks + status) + '<div class="nxpr-acts">' + acts + "</div>" + ca;
     if (keep) { var k = main.querySelector('[data-pra="' + keep + '"]') || main.querySelector(".nxpr-b"); k && k.focus({ preventScroll: true }); }
   }
-  function show(why, info, retry) {
+  function show(why, info, retry, quiet) {
     var o = el();
     if (!S.open) S.opener = document.activeElement;
     S.open = true;
     S.why = why;
     S.info = info || null;
     S.retry = retry || null;
+    S.goSeq++;
     o.hidden = false;
     document.documentElement.classList.add("nxpr-lock");
     paint();
     requestAnimationFrame(function () { o.classList.add("on"); });
     sfx("tick");
-    talk(S.ok ? "ok" : S.st === "low" ? "low" : why);
+    S.quiet = !!quiet;
+    if (quiet) write(why);                    // the wallet window opens on top: the line is there, Mandy talks when it closes
+    else talk(S.ok ? "ok" : S.st === "low" ? "low" : why);
     if (S.addr && S.st !== "check" && Date.now() - S.at > 30000) check();
     setTimeout(function () { var b = o.querySelector(".nxpr-b"); b && b.focus({ preventScroll: true }); }, 60);
   }
@@ -333,6 +367,8 @@
     var o = document.getElementById("nxpr");
     if (!o || !S.open) return;
     S.open = false;
+    S.goSeq++;
+    S.quiet = false;
     stop();
     o.classList.remove("on");
     document.documentElement.classList.remove("nxpr-lock");
@@ -341,12 +377,21 @@
     S.opener = null;
     if (back && back.isConnected && back.focus) try { back.focus({ preventScroll: true }); } catch (e) {}
   }
+  // 21/12/2026 (the owner: "quando eu clicar em uma função premium e não tiver com a wallet conectada, ele me redireciona
+  // direto para a página de conectar a wallet"): with no wallet, the wallet window (RainbowKit) opens straight away, on top of
+  // Mandy's screen; connected with the balance, what the person asked for just happens (setOk). With a wallet that holds too
+  // little, Mandy's screen shows how much is missing.
+  function gate(why, info, retry) {
+    if (S.addr) return show(why, info, retry);
+    show(why, info, retry, 1);
+    self.nxPrConnect();
+  }
   self.nxPrShow = show;
   self.nxPrClose = close;
-  // Gate: true = blocked (the premium screen opened; retry() runs after unlocking and CONTINUE).
+  // Gate: true = blocked (the premium screen opened; retry() runs once unlocked).
   self.nxPrGate = function (why, info, retry) {
     if (S.ok) return false;
-    show(why, info, retry);
+    gate(why, info, retry);
     return true;
   };
   self.nxPrOk = function () { return !!S.ok; };
@@ -355,7 +400,7 @@
   self.nxPrDenied = function (why, retry) {
     S.at = 0;
     setOk(false);
-    show(why, null, retry);
+    gate(why, null, retry);
   };
 
   // ------------------------------------------------------------- Mandy talks (recorded voice when it exists; text only otherwise)
@@ -393,6 +438,14 @@
     S.sp = null;
     cancelAnimationFrame(S.raf);
     if (sp) { clearTimeout(sp.to); try { sp.src && (sp.src.onended = null, sp.src.stop()); } catch (e) {} sp.fin(1); }
+  }
+  function write(key) {
+    var L = C.L[lang()] || C.L.en, item = (L[key] || [])[0], tx = document.querySelector("#nxpr .nxpr-tx");
+    if (!item || !tx) return;
+    stop();
+    S.said = null;
+    tx.innerHTML = item[0].split(/\s+/).map(function (w) { return '<span class="v">' + esc(w) + "</span>"; }).join(" ");
+    fig(item[2][0][1]);
   }
   function talk(key, again) {
     if (!S.open || !key) return;

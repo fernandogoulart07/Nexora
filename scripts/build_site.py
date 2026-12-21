@@ -323,6 +323,8 @@ if features.on('scan_real'):  # FILA DO SCAN: análise real do token / carteira 
 import premium
 premium.write_server(features.on('premium'))  # api/_premium.json: o servidor da fila confere o saldo só com a chave ligada
 if features.on('premium'): s=premium.apply(s)  # PREMIUM: 250 mil $NEXORA para digitar no terminal, abrir os mapas do dev e usar a fila
+import audio_wake
+if features.on('audio_volta'): s=audio_wake.apply(s)  # o som volta depois de sair do site (o iPhone deixava o som "interrupted")
 import analytics
 if features.on('analytics'): s=analytics.apply(s)  # Vercel Web Analytics: visitas e pessoas diferentes (20/12/2026)
 open(OUT,'w').write(s)

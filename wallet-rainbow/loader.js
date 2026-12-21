@@ -1,7 +1,8 @@
 (() => {
   const buttons = [...document.querySelectorAll('[data-nx-rainbow]')];
   let loading = null;
-  const isPT = () => document.documentElement.lang === 'pt';
+  // the site writes lang="pt-BR" in Portuguese
+  const isPT = () => /^pt/i.test(document.documentElement.lang || '');
   const baseApp = () => 'https://go.cb-w.com/dapp?cb_url=' + encodeURIComponent(location.origin + location.pathname);
   function busy(on) {
     buttons.forEach(b => { b.toggleAttribute('data-loading', on); b.setAttribute('aria-busy', String(on)); });
@@ -42,4 +43,20 @@
   // premium.js opens the same wallet window (connect, or the account window when already connected)
   window.nxWalletConnect = open;
   for (const b of buttons) b.addEventListener('click', open);
+
+  // 21/12/2026 (the owner: "mantenha a wallet conectada, porque sempre que eu entro no site tem que conectar a wallet"):
+  // this bundle used to load only on a click, so wagmi never reconnected on a new visit. When this browser had a wallet
+  // connected (nx_wc from the bridge, wagmi's own record, or the premium check of the last visit), it loads by itself once
+  // the page is idle and wagmi reconnects without asking (no window, no signature).
+  const had = () => {
+    try {
+      const ls = localStorage;
+      return ls.getItem('nx_wc') === '1' || /"current":"[^"]+"/.test(ls.getItem('wagmi.store') || '') || !!ls.getItem('nx_prem');
+    } catch (e) { return false; }
+  };
+  window.nxWalletLoad = () => load().catch(error => console.warn('RainbowKit failed to load', error));
+  if (had()) {
+    const go = () => (window.requestIdleCallback ? requestIdleCallback(window.nxWalletLoad, { timeout: 2500 }) : setTimeout(window.nxWalletLoad, 800));
+    if (document.readyState === 'complete') go(); else addEventListener('load', go, { once: true });
+  }
 })();
