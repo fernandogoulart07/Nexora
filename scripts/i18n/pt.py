@@ -119,6 +119,9 @@ SAY = {
         "Esta prévia mostra uma foto fixa de carteiras EVM reais da Elysium. Ela ainda não lê a blockchain ao vivo.",
     "NEXORA is coming soon on Pons. This build is a preview running on demo data.":
         "A NEXORA chega em breve na Pons. Esta versão é uma prévia com dados de demonstração.",
+    # 21/12/2026: o token já está na Pons (scripts/premium.py troca a resposta antiga por esta com a chave 'premium')
+    "The NEXORA token is live on Pons. Hold 250,000 $NEXORA to unlock premium: typing in the terminal, every dev map and the scan queue.":
+        "O token NEXORA já está na Pons. Com duzentos e cinquenta mil NEXORA você libera o premium: digitar no terminal, todos os mapas do dev e a fila do scan.",
     "Those modules are not available in the current build.": "Esses módulos ainda não estão disponíveis nesta versão.",
     "This module is not available in the current build.": "Esse módulo ainda não está disponível nesta versão.",
     "Here are the smart wallets, ranked by Nexora Score.": "Aqui estão as carteiras inteligentes, ordenadas pelo Nexora Score.",

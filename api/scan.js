@@ -1,6 +1,7 @@
 'use strict';
 // NEXORA scan queue (Fase AG).
-//   POST /api/scan  {address, kind?: 'token' | 'wallet'}    -> puts the address in the queue (or returns the job already there)
+//   POST /api/scan  {address, kind?: 'token' | 'wallet', holder}  -> puts the address in the queue (or returns the job already there);
+//                                                              PREMIUM: holder = the connected wallet, with the $NEXORA minimum
 //   GET  /api/scan?id=<job>                                -> where the job stands, and the full result when done
 //   GET  /api/scan                                         -> the queue: analysing now, waiting, latest results
 //   GET  /api/scan?kick=1                                  -> runs one tick of the worker (the page, the worker itself and the
@@ -9,6 +10,7 @@
 // it the endpoint answers {enabled:false} and the page keeps the old lookup.
 const L = require('./_scan_lib.cjs');
 const { Queue } = require('./_scan_queue.cjs');
+const Premium = require('./_premium.cjs');
 
 const TICK_MS = Number(process.env.SCAN_TICK_MS || 50000);
 const ADDRESS = /^0x[0-9a-fA-F]{40}$/;
@@ -87,6 +89,12 @@ module.exports = async function handler(req, res) {
       if (!ADDRESS.test(address)) return send(res, 400, { error: 'bad_address' });
       const a = address.toLowerCase();
       const want = body.kind === 'token' || body.kind === 'wallet' ? body.kind : null;
+      // PREMIUM (21/12/2026): only a wallet with the $NEXORA minimum puts addresses in the queue (api/_premium.cjs)
+      const p = await Premium.check(body.holder);
+      if (!p.ok) {
+        if (p.reason === 'unavailable') return send(res, 503, { error: 'unavailable' });
+        return send(res, 403, { error: 'premium_required', reason: p.reason, min: Premium.CFG.min, have: p.tokens == null ? null : p.tokens });
+      }
       const c = await classify(a);
       if (c.error) return send(res, 503, { error: 'unavailable' });
       if (c.kind === 'contract') return send(res, 200, { error: 'not_a_token', kind: 'contract' });

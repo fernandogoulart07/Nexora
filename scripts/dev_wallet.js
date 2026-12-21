@@ -12,6 +12,15 @@ const NXDV_IN = new Set(["eth_in", "usdg_in", "weth_in", "swap_in", "tok_in", "t
 const NXDV_TOK = new Set(["burn", "sell", "side_sell", "tok_contract", "tok_wallet", "tok_side", "tok_in", "tok_mint"]);
 
 function nxDvOk(t) { return !!(t && t.dv && (nxV3.devmap || t.dvl)); }
+// PREMIUM (21/12/2026, owner): the first NXPRC.free tokens of the live radar list are free; the others, and the real cases,
+// need NXPRC.min $NEXORA in the connected wallet (scripts/premium.js). Without the premium module everything is open.
+function nxDvFree(t) { return !self.NXPRC || (nxV3Rank(t) || 1e9) <= NXPRC.free; }
+function nxDvBadge(t, cas) {
+  if (!self.NXPRC) return "";
+  const U = NXPRC.U[nxV3T("en", "pt")] || NXPRC.U.en;
+  return !cas && nxDvFree(t) ? `<span class="nxpr-tag free">${U.free}</span>`
+    : `<span class="nxpr-tag lock">${self.nxPrLock ? nxPrLock() : ""}${U.lock}</span>`;
+}
 function nxDvShort(a) { return a ? a.slice(0, 6) + "…" + a.slice(-4) : "—"; }
 function nxDvDebank(a) { return "https://debank.com/profile/" + a; }
 function nxDvGlyph() {
@@ -26,17 +35,17 @@ function nxDvCard(t) {
   return `<div class="nxdv-entry">
     <button class="nxdv-cta" data-dv="${t.id}" type="button" aria-haspopup="dialog">
       <span class="nxdv-cta-ico">${nxDvGlyph()}</span>
-      <span class="nxdv-cta-tx"><b>${nxV3T("DEV WALLET", "CARTEIRA DO DEV")}</b><small>${nxDvShort(t.dv)} · ${nxV3T("map of his moves", "mapa das movimentações")}</small></span>
+      <span class="nxdv-cta-tx"><b>${nxV3T("DEV WALLET", "CARTEIRA DO DEV")}${nxDvBadge(t)}</b><small>${nxDvShort(t.dv)} · ${nxV3T("map of his moves", "mapa das movimentações")}</small></span>
       <span class="nxdv-cta-go" aria-hidden="true">›</span>
     </button>
     <a class="nxdv-db" href="${nxDvDebank(t.dv)}" target="_blank" rel="noopener noreferrer" title="${nxV3T("Dev wallet on DeBank", "Carteira do dev no DeBank")}">${nxV3T("DEV WALLET ON DEBANK ↗", "CARTEIRA DO DEV NO DEBANK ↗")}</a>
   </div>`;
 }
 function nxDvMini(t) {
-  return nxDvOk(t) ? ` <button class="nxdv-mini" data-dv="${t.id}" type="button" aria-haspopup="dialog">${nxV3T("SEE THE DEV MAP ›", "VER O MAPA DO DEV ›")}</button>` : "";
+  return nxDvOk(t) ? ` <button class="nxdv-mini" data-dv="${t.id}" type="button" aria-haspopup="dialog">${nxV3T("SEE THE DEV MAP ›", "VER O MAPA DO DEV ›")}${nxDvBadge(t)}</button>` : "";
 }
 function nxDvRadarBtn(t) {
-  return nxDvOk(t) ? `<button class="nx-v3-open nxdv-rbtn" data-dv="${t.id}" type="button" aria-haspopup="dialog">${nxDvGlyph()}${nxV3T("DEV WALLET ›", "CARTEIRA DO DEV ›")}</button>` : "";
+  return nxDvOk(t) ? `<button class="nx-v3-open nxdv-rbtn" data-dv="${t.id}" type="button" aria-haspopup="dialog">${nxDvGlyph()}${nxV3T("DEV WALLET ›", "CARTEIRA DO DEV ›")}${nxDvBadge(t)}</button>` : "";
 }
 
 // ---- numbers, always from the dev's side
@@ -606,7 +615,7 @@ function nxDvCases() {
   const why = {sold: nxV3T("dev sold", "dev vendeu"), side: nxV3T("side wallet sold", "carteira lateral vendeu"), serial: nxV3T("suspect funder", "financiador suspeito")};
   const U = nxDvMOn() ? nxDvMU : k => ({cases: nxV3T("REAL CASES", "CASOS REAIS"), casesT: ""})[k];
   return `<div class="nxdv-cases" role="group" aria-label="${_(U("casesT") || U("cases"))}"><span class="lb">${_(U("cases"))}</span>${list.map((c, i) =>
-    `<button class="nxdv-cs${nxDv.t && nxDv.t.ci === i ? " on" : ""}" data-dvcase="${i}" type="button"${nxDv.t && nxDv.t.ci === i ? ' aria-current="true"' : ""}><b>✕ $${_(c.s.replace(/^\$/, ""))}</b><span>${_(why[c.k] || "")}</span></button>`).join("")}</div>`;
+    `<button class="nxdv-cs${nxDv.t && nxDv.t.ci === i ? " on" : ""}" data-dvcase="${i}" type="button"${nxDv.t && nxDv.t.ci === i ? ' aria-current="true"' : ""}><b>✕ $${_(c.s.replace(/^\$/, ""))}${nxDvBadge(null, 1)}</b><span>${_(why[c.k] || "")}</span></button>`).join("")}</div>`;
 }
 // "bag" draw among the variations of a line: all of them before a repeat, never the same twice in a row (kept between visits)
 function nxDvMPick(key) {
@@ -858,6 +867,7 @@ function nxDvShell(t) {
 async function nxDvOpen(tid, opener) {
   const t = se[tid];
   if (!nxDvOk(t)) return;
+  if (!nxDvFree(t) && self.nxPrGate && nxPrGate("dev", {sym: t.sym}, () => nxDvOpen(tid, opener))) return;
   nxDv.home = t;
   nxDvLoad(t, opener);
 }
@@ -865,6 +875,7 @@ async function nxDvOpen(tid, opener) {
 function nxDvOpenCase(i) {
   const c = (nxV3.dvc || [])[i];
   if (!c || !nxV3.devmap) return;
+  if (self.NXPRC && self.nxPrGate && nxPrGate("dev", {sym: c.s}, () => nxDvOpenCase(i))) return;
   nxDvLoad({full: c.t, sym: "$" + c.s.replace(/^\$/, ""), dv: c.dv, k: c.k, ci: i}, nxDv.opener);
 }
 async function nxDvLoad(t, opener) {

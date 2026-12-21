@@ -32,13 +32,14 @@
     close.onclick = () => d.close(); d.addEventListener('close', () => d.remove());
     d.append(title, a, close); document.body.append(d); d.showModal();
   }
-  for (const b of buttons) {
-    b.addEventListener('click', async () => {
-      if (window.nxRainbowOpen?.()) return;
-      window.nxRainbowPending = true; busy(true);
-      try { await load(); }
-      catch (error) { window.nxRainbowPending = false; console.warn('RainbowKit failed to load', error); fallback(); }
-      finally { busy(false); }
-    });
+  async function open() {
+    if (window.nxRainbowOpen?.()) return;
+    window.nxRainbowPending = true; busy(true);
+    try { await load(); }
+    catch (error) { window.nxRainbowPending = false; console.warn('RainbowKit failed to load', error); fallback(); }
+    finally { busy(false); }
   }
+  // premium.js opens the same wallet window (connect, or the account window when already connected)
+  window.nxWalletConnect = open;
+  for (const b of buttons) b.addEventListener('click', open);
 })();

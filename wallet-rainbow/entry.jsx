@@ -30,7 +30,14 @@ function WalletHelp({Text}) {
 function Bridge() {
   const { openConnectModal } = useConnectModal();
   const { openAccountModal } = useAccountModal();
-  const { address, isConnected } = useAccount();
+  const { address, isConnected, status } = useAccount();
+  // The page (premium.js) follows the connected wallet: window.nxWallet + the nx-wallet event. Only 'disconnected' means
+  // the person left; 'connecting' / 'reconnecting' keep what the page had.
+  useEffect(() => {
+    const detail = { address: isConnected && address ? address.toLowerCase() : null, status };
+    window.nxWallet = detail;
+    window.dispatchEvent(new CustomEvent('nx-wallet', { detail }));
+  }, [address, isConnected, status]);
   useEffect(() => {
     const sync = () => {
       for (const b of document.querySelectorAll('[data-nx-rainbow]')) {

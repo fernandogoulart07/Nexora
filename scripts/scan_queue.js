@@ -57,7 +57,7 @@
       .catch(function () { return { error: "network" }; });
   }
   function submit(address, kind) {
-    return api("", { method: "POST", headers: { "Content-Type": "text/plain;charset=UTF-8" }, body: JSON.stringify({ address: address, kind: kind }) });
+    return api("", { method: "POST", headers: { "Content-Type": "text/plain;charset=UTF-8" }, body: JSON.stringify({ address: address, kind: kind, holder: self.nxPrHolder ? nxPrHolder() : null }) });
   }
 
   // ------------------------------------------------------------- labels
@@ -193,7 +193,15 @@
     if (query.chain && query.chain !== "unknown" && query.chain !== "robinhood") return false;
     if (NXSC.enabled === false) return false;
     var asked = query.kind === "token" || query.kind === "wallet" ? query.kind : null;
+    var again = function () { window.nxScanLookup(query, show, fallback); };
+    var premium = function () {
+      show(T("Colocar na fila do scan é premium: precisa de 250 mil $NEXORA na carteira conectada.",
+        "Putting it in the scan queue is premium: you need 250,000 $NEXORA in the connected wallet."), { k: "scan", job: null });
+    };
+    // PREMIUM (21/12/2026): putting a token or a wallet in the queue needs the $NEXORA balance (scripts/premium.js)
+    if (self.nxPrGate && nxPrGate("queue", null, again)) { premium(); return true; }
     submit(query.reference.toLowerCase(), asked).then(function (r) {
+      if (r && r.error === "premium_required") { premium(); return self.nxPrDenied && nxPrDenied("queue", again); }
       if (!r || r.enabled === false) { NXSC.enabled = false; return fallback(); }
       if (r.error === "network" || r.error === "unavailable" || r.error === "no_activity" || r.error === "bad_address") return fallback();
       NXSC.enabled = true;
@@ -284,9 +292,13 @@
       var inp = o.querySelector(".nxsc-in input"), v = (inp.value || "").trim();
       var msg = o.querySelector(".nxsc-msg");
       if (!ADDR.test(v)) { msg.textContent = T("Cole um endereço 0x… de 42 caracteres (token ou carteira da Robinhood Chain).", "Paste a 42-character 0x… address (a Robinhood Chain token or wallet)."); return; }
+      var resend = function () { var f = o.querySelector(".nxsc-in"); if (f) { o.querySelector(".nxsc-in input").value = v; f.requestSubmit ? f.requestSubmit() : f.dispatchEvent(new Event("submit", { cancelable: true })); } };
+      var premiumMsg = T("Colocar na fila é premium: conecte uma carteira com 250 mil $NEXORA.", "Putting it in the queue is premium: connect a wallet with 250,000 $NEXORA.");
+      if (self.nxPrGate && nxPrGate("queue", null, resend)) { msg.textContent = premiumMsg; return; }
       msg.textContent = T("Mandando para a fila…", "Sending to the queue…");
       submit(v.toLowerCase(), null).then(function (r) {
-        if (r && r.ok && r.job) {
+        if (r && r.error === "premium_required") { msg.textContent = premiumMsg; self.nxPrDenied && nxPrDenied("queue", resend); }
+        else if (r && r.ok && r.job) {
           remember(r.job); watch(); inp.value = "";
           msg.textContent = message(r.job, null);
           refresh();
