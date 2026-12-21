@@ -1,0 +1,824 @@
+{
+ "fps": 60,
+ "beat": 0.5,
+ "dur": 50,
+ "frames": 3000,
+ "E": [
+  {
+   "k": "kin",
+   "t0": 0,
+   "t1": 4,
+   "words": [
+    {
+     "t": 0,
+     "text": "COPY"
+    },
+    {
+     "t": 0.5,
+     "text": "THE CA"
+    },
+    {
+     "t": 1,
+     "text": "PASTE"
+    },
+    {
+     "t": 1.5,
+     "text": "SCANNED",
+     "g": 1
+    }
+   ],
+   "lk": {
+    "t": 2,
+    "a": "NEXORA · SCAN QUEUE",
+    "b": "TOKEN <b>OR</b> WALLET",
+    "c": [
+     "ON THE SITE → IT OPENS",
+     "NOT YET → THE QUEUE"
+    ]
+   }
+  },
+  {
+   "k": "sfx",
+   "t": 0,
+   "n": "swell"
+  },
+  {
+   "k": "flash",
+   "t": 0,
+   "a": 0.32
+  },
+  {
+   "k": "flash",
+   "t": 0.5,
+   "a": 0.32
+  },
+  {
+   "k": "flash",
+   "t": 1,
+   "a": 0.32
+  },
+  {
+   "k": "flash",
+   "t": 1.5,
+   "a": 0.32
+  },
+  {
+   "k": "flash",
+   "t": 2,
+   "a": 0.5
+  },
+  {
+   "k": "cur",
+   "t": 3.5,
+   "on": 1,
+   "from": [
+    1500,
+    1240
+   ]
+  },
+  {
+   "k": "move",
+   "t0": 3.625,
+   "t1": 4.625,
+   "tgt": "sel:#mtopen",
+   "arc": 0.14
+  },
+  {
+   "k": "click",
+   "t": 4.75,
+   "tgt": "sel:#mtopen"
+  },
+  {
+   "k": "sfx",
+   "t": 4.75,
+   "n": "tick"
+  },
+  {
+   "k": "flash",
+   "t": 4.75,
+   "a": 0.25
+  },
+  {
+   "k": "sfx",
+   "t": 4.75,
+   "n": "swoosh"
+  },
+  {
+   "k": "say",
+   "t": 5,
+   "key": "paste",
+   "d": 2.5,
+   "text": "Copy a token CA or a wallet address. Paste it right here."
+  },
+  {
+   "k": "move",
+   "t0": 5.25,
+   "t1": 5.875,
+   "tgt": "sel:#mtin",
+   "arc": 0.1,
+   "dx": -260
+  },
+  {
+   "k": "click",
+   "t": 6,
+   "tgt": "sel:#mtin"
+  },
+  {
+   "k": "sfx",
+   "t": 6,
+   "n": "tick"
+  },
+  {
+   "k": "type",
+   "t0": 6.125,
+   "t1": 6.625,
+   "sel": "#mtin",
+   "text": "0x0f49c62d6b594323f7e61a8578c48d41b5e889e2"
+  },
+  {
+   "k": "move",
+   "t0": 6.625,
+   "t1": 7,
+   "tgt": "sel:#mtf button[type=submit]",
+   "arc": 0.12
+  },
+  {
+   "k": "click",
+   "t": 7.25,
+   "tgt": "sel:#mtf button[type=submit]"
+  },
+  {
+   "k": "sfx",
+   "t": 7.25,
+   "n": "tick"
+  },
+  {
+   "k": "flash",
+   "t": 7.25,
+   "a": 0.3
+  },
+  {
+   "k": "cam",
+   "t": 7.5,
+   "dur": 0.75,
+   "tgt": "sel:#mtl",
+   "s": 1.3,
+   "ease": "back"
+  },
+  {
+   "k": "cap",
+   "t0": 7.75,
+   "t1": 9.875,
+   "text": "✓ ON THE SITE",
+   "tone": "ok",
+   "sub": "$OVRD · IT OPENS RIGHT AWAY"
+  },
+  {
+   "k": "sfx",
+   "t": 7.75,
+   "n": "blip"
+  },
+  {
+   "k": "say",
+   "t": 8,
+   "key": "site",
+   "d": 2,
+   "text": "That one is already on the site. It opens right away."
+  },
+  {
+   "k": "cam",
+   "t": 10,
+   "dur": 0.6,
+   "tgt": "whole",
+   "s": 1
+  },
+  {
+   "k": "move",
+   "t0": 9.875,
+   "t1": 10.375,
+   "tgt": "sel:#mtin",
+   "arc": 0.1,
+   "dx": -260
+  },
+  {
+   "k": "click",
+   "t": 10.5,
+   "tgt": "sel:#mtin"
+  },
+  {
+   "k": "sfx",
+   "t": 10.5,
+   "n": "tick"
+  },
+  {
+   "k": "type",
+   "t0": 10.625,
+   "t1": 11.125,
+   "sel": "#mtin",
+   "text": "0x4e25fc4ca42f79d59c5076d5c944ef69a111f086"
+  },
+  {
+   "k": "move",
+   "t0": 11.125,
+   "t1": 11.375,
+   "tgt": "sel:#mtf button[type=submit]",
+   "arc": 0.12
+  },
+  {
+   "k": "click",
+   "t": 11.5,
+   "tgt": "sel:#mtf button[type=submit]"
+  },
+  {
+   "k": "sfx",
+   "t": 11.5,
+   "n": "tick"
+  },
+  {
+   "k": "flash",
+   "t": 11.5,
+   "a": 0.3
+  },
+  {
+   "k": "cam",
+   "t": 11.75,
+   "dur": 0.75,
+   "tgt": "sel:#mtl",
+   "s": 1.3,
+   "ease": "back"
+  },
+  {
+   "k": "cap",
+   "t0": 12,
+   "t1": 14,
+   "text": "⧗ NOT ON THE SITE",
+   "tone": "warn",
+   "sub": "IT JOINS THE SCAN QUEUE"
+  },
+  {
+   "k": "sfx",
+   "t": 12,
+   "n": "blip"
+  },
+  {
+   "k": "say",
+   "t": 12.25,
+   "key": "queue",
+   "d": 1.75,
+   "text": "Not on the site yet? It joins the scan queue."
+  },
+  {
+   "k": "move",
+   "t0": 13,
+   "t1": 13.75,
+   "tgt": "sel:[data-scanq]",
+   "arc": 0.12
+  },
+  {
+   "k": "click",
+   "t": 14,
+   "tgt": "sel:[data-scanq]"
+  },
+  {
+   "k": "sfx",
+   "t": 14,
+   "n": "tick"
+  },
+  {
+   "k": "flash",
+   "t": 14,
+   "a": 0.3
+  },
+  {
+   "k": "sfx",
+   "t": 14,
+   "n": "swoosh"
+  },
+  {
+   "k": "cam",
+   "t": 14.125,
+   "dur": 0.7,
+   "tgt": "sel:#nxsc .nxsc-box",
+   "s": 1.55,
+   "ease": "back"
+  },
+  {
+   "k": "tau",
+   "t0": 11.5,
+   "t1": 16.5,
+   "from": 0,
+   "to": 5000
+  },
+  {
+   "k": "cur",
+   "t": 15.75,
+   "on": 0
+  },
+  {
+   "k": "sort",
+   "t0": 16,
+   "t1": 28,
+   "mode": "token",
+   "tag": "THE SCAN QUEUE",
+   "title": "TOKENS",
+   "sub": "ONE AT A TIME · IN ORDER OF ARRIVAL",
+   "wait": "IN LINE",
+   "lbScan": "SCANNING",
+   "lbDone": "CHECKED",
+   "lbWait": "NEXT UP",
+   "checks": [
+    "MARKET",
+    "CONTRACT",
+    "REAL SELLERS",
+    "DEV",
+    "SIDE WALLETS"
+   ],
+   "bins": {
+    "up": {
+     "t": "TOP 10",
+     "s": "QUARANTINE<br>NOT A BUY SIGNAL"
+    },
+    "dn": {
+     "t": "REJECTED",
+     "s": "OUT OF<br>THE LIST"
+    }
+   },
+   "foot": "REAL TOKENS · REAL REASONS · ROBINHOOD CHAIN",
+   "items": [
+    {
+     "kind": "TOKEN",
+     "lab": "$HRGL",
+     "ad": "0x4e25…f086",
+     "ok": false,
+     "fail": 4,
+     "why": "A WALLET THE DEV FUNDED SOLD",
+     "vd": "A WALLET THE DEV FUNDED SOLD",
+     "code": "DEV_SIDE_WALLET_SOLD",
+     "ca": "0x4e25fc4ca42f79d59c5076d5c944ef69a111f086",
+     "tIn": 16.25,
+     "tGo": 16.75,
+     "tV": 17.75,
+     "tOut": 18.25
+    },
+    {
+     "kind": "TOKEN",
+     "lab": "$GRNT",
+     "ad": "0x5da0…d97f",
+     "ok": true,
+     "why": "DEV NEVER SOLD · 47 REAL SELLERS IN 24H",
+     "vd": "DEV NEVER SOLD",
+     "ca": "0x5da02dc452ec690b6f96e14acc84f754c25fd97f",
+     "tIn": 16.5,
+     "tGo": 18.75,
+     "tV": 19.75,
+     "tOut": 20.25
+    },
+    {
+     "kind": "TOKEN",
+     "lab": "$GATE",
+     "ad": "0x191a…db1a",
+     "ok": false,
+     "fail": 3,
+     "why": "THE DEV CONTROLS THE LIQUIDITY (CAN PULL IT)",
+     "vd": "THE DEV CONTROLS THE LIQUIDITY (CAN PULL IT)",
+     "code": "DEV_CONTROLS_LIQUIDITY",
+     "ca": "0x191a7b3194d9b0aa9a0877bbe43c27060f38db1a",
+     "tIn": 16.75,
+     "tGo": 20.75,
+     "tV": 21.25,
+     "tOut": 21.5
+    },
+    {
+     "kind": "TOKEN",
+     "lab": "$CUBS",
+     "ad": "0xf288…b67c",
+     "ok": true,
+     "why": "DEV NEVER SOLD · 10 BUYS IN THE LAST HOUR",
+     "vd": "DEV NEVER SOLD",
+     "ca": "0xf2883cc7f288d249eb8d707592bf262bc823b67c",
+     "tIn": 17,
+     "tGo": 21.75,
+     "tV": 22.25,
+     "tOut": 22.5
+    },
+    {
+     "kind": "TOKEN",
+     "lab": "$NYSE",
+     "ad": "0x2e3a…4a52",
+     "ok": false,
+     "fail": 3,
+     "why": "THE DEV SOLD",
+     "vd": "THE DEV SOLD",
+     "code": "DEV_SOLD",
+     "ca": "0x2e3af3c78dde94b51a703108eec05abb31064a52",
+     "tIn": 17.25,
+     "tGo": 22.75,
+     "tV": 23.25,
+     "tOut": 23.5
+    },
+    {
+     "kind": "TOKEN",
+     "lab": "$OMEGA",
+     "ad": "0xb08e…8fa4",
+     "ok": true,
+     "why": "DEV NEVER SOLD · 306 HOLDERS",
+     "vd": "DEV NEVER SOLD",
+     "ca": "0xb08efb3599b2fab3df19cef1009524fd168a8fa4",
+     "tIn": 17.5,
+     "tGo": 23.75,
+     "tV": 24.25,
+     "tOut": 24.5
+    },
+    {
+     "kind": "TOKEN",
+     "lab": "$LAPTOP",
+     "ad": "0xb459…9891",
+     "ok": false,
+     "fail": 1,
+     "why": "OWNER CAN MINT MORE TOKENS",
+     "vd": "OWNER CAN MINT MORE TOKENS",
+     "code": "MINTABLE_BY_OWNER",
+     "ca": "0xb4590c624a65f9fd1372413e93f115017e479891",
+     "tIn": 17.75,
+     "tGo": 24.75,
+     "tV": 25.25,
+     "tOut": 25.5
+    },
+    {
+     "kind": "TOKEN",
+     "lab": "$MOBYLAH",
+     "ad": "0xeb21…a6e8",
+     "ok": true,
+     "why": "DEV NEVER SOLD · DEV BURNED TOKENS (4×)",
+     "vd": "DEV NEVER SOLD",
+     "ca": "0xeb21d3e922f1b72f33b3a9a591d3df6696dca6e8",
+     "tIn": 18,
+     "tGo": 25.75,
+     "tV": 26.25,
+     "tOut": 26.5
+    }
+   ]
+  },
+  {
+   "k": "flash",
+   "t": 16,
+   "a": 0.5
+  },
+  {
+   "k": "sfx",
+   "t": 16,
+   "n": "swoosh"
+  },
+  {
+   "k": "say",
+   "t": 16.5,
+   "key": "tok",
+   "d": 3,
+   "text": "One at a time. Clean tokens go up. Red flags go out."
+  },
+  {
+   "k": "sfx",
+   "t": 17.75,
+   "n": "blip"
+  },
+  {
+   "k": "sfx",
+   "t": 19.75,
+   "n": "blip"
+  },
+  {
+   "k": "sfx",
+   "t": 21.25,
+   "n": "blip"
+  },
+  {
+   "k": "sfx",
+   "t": 22.25,
+   "n": "blip"
+  },
+  {
+   "k": "sfx",
+   "t": 23.25,
+   "n": "blip"
+  },
+  {
+   "k": "sfx",
+   "t": 24.25,
+   "n": "blip"
+  },
+  {
+   "k": "sfx",
+   "t": 25.25,
+   "n": "blip"
+  },
+  {
+   "k": "sfx",
+   "t": 26.25,
+   "n": "blip"
+  },
+  {
+   "k": "sort",
+   "t0": 28,
+   "t1": 38,
+   "mode": "wallet",
+   "tag": "THE SCAN QUEUE",
+   "title": "WALLETS",
+   "sub": "30 DAYS OF TRADES · READ ON-CHAIN",
+   "wait": "IN LINE",
+   "lbScan": "SCANNING",
+   "lbDone": "CHECKED",
+   "lbWait": "NEXT UP",
+   "checks": [
+    "TRADE HISTORY",
+    "BOT CHECK",
+    "PROFIT",
+    "INDEPENDENCE"
+   ],
+   "bins": {
+    "up": {
+     "t": "WATCHLIST",
+     "s": "WORTH WATCHING<br>NOT A COPY SIGNAL"
+    },
+    "dn": {
+     "t": "REJECTED",
+     "s": "OFF<br>THE MAP"
+    }
+   },
+   "foot": "REAL WALLETS · REAL REASONS · ROBINHOOD CHAIN",
+   "items": [
+    {
+     "kind": "WALLET",
+     "lab": "0xee19…ca76",
+     "ad": "ROBINHOOD CHAIN",
+     "ok": false,
+     "fail": 1,
+     "why": "BOT (TOO MANY TRADES) · 509 TRADES IN 7 DAYS",
+     "vd": "BOT (TOO MANY TRADES)",
+     "codes": [
+      "BOT_HIGH_FREQUENCY"
+     ],
+     "addr": "0xee190b5beb2703a8087a02fab90bc9ce17b4ca76",
+     "tIn": 28.25,
+     "tGo": 28.75,
+     "tV": 29.75,
+     "tOut": 30.25
+    },
+    {
+     "kind": "WALLET",
+     "lab": "0xe6d4…5994",
+     "ad": "ROBINHOOD CHAIN",
+     "ok": true,
+     "why": "8 OF 9 CLOSED IN PROFIT · +$6,075 REALIZED",
+     "vd": "NEXORA SCORE 93.7",
+     "addr": "0xe6d48a2da6107f3e0ed72191072a25236f575994",
+     "tIn": 28.5,
+     "tGo": 30.75,
+     "tV": 31.75,
+     "tOut": 32.25
+    },
+    {
+     "kind": "WALLET",
+     "lab": "0x0f10…08a3",
+     "ad": "ROBINHOOD CHAIN",
+     "ok": false,
+     "fail": 2,
+     "why": "NET LOSS WITH A LOW HIT RATE · 6 OF 18 WINS",
+     "vd": "NET LOSS WITH A LOW HIT RATE",
+     "codes": [
+      "NET_LOSS_LOW_WIN_RATE"
+     ],
+     "addr": "0x0f10c8d1f648fea73aea2768b4f1672f721108a3",
+     "tIn": 28.75,
+     "tGo": 32.75,
+     "tV": 33.25,
+     "tOut": 33.5
+    },
+    {
+     "kind": "WALLET",
+     "lab": "0x7b94…edd7",
+     "ad": "ROBINHOOD CHAIN",
+     "ok": true,
+     "why": "5 OF 6 CLOSED IN PROFIT · +$1,183 REALIZED",
+     "vd": "NEXORA SCORE 81.3",
+     "addr": "0x7b94cbc3a2d6eb1f32ca261156b1fbdc287aedd7",
+     "tIn": 29,
+     "tGo": 33.75,
+     "tV": 34.25,
+     "tOut": 34.5
+    },
+    {
+     "kind": "WALLET",
+     "lab": "0x987a…0956",
+     "ad": "ROBINHOOD CHAIN",
+     "ok": false,
+     "fail": 3,
+     "why": "GROUP WITH THE SAME FUNDER · ENTRIES SYNCED",
+     "vd": "GROUP WITH THE SAME FUNDER",
+     "codes": [
+      "SHARED_FUNDING_GROUP",
+      "SYNCHRONIZED_ENTRIES"
+     ],
+     "addr": "0x987a2098ca0e2fb767a252a339fae2af4b680956",
+     "tIn": 29.25,
+     "tGo": 34.75,
+     "tV": 35.25,
+     "tOut": 35.5
+    },
+    {
+     "kind": "WALLET",
+     "lab": "0xdba4…4a16",
+     "ad": "ROBINHOOD CHAIN",
+     "ok": true,
+     "why": "3 OF 3 CLOSED IN PROFIT · +$893 REALIZED",
+     "vd": "NEXORA SCORE 85.8",
+     "addr": "0xdba430f09eaad803bfd365446c1e6ba0f75d4a16",
+     "tIn": 29.5,
+     "tGo": 35.75,
+     "tV": 36.25,
+     "tOut": 36.5
+    }
+   ]
+  },
+  {
+   "k": "flash",
+   "t": 28,
+   "a": 0.5
+  },
+  {
+   "k": "sfx",
+   "t": 28,
+   "n": "swoosh"
+  },
+  {
+   "k": "say",
+   "t": 28.5,
+   "key": "wal",
+   "d": 2.5,
+   "text": "Wallets too: thirty days of trades, read on-chain."
+  },
+  {
+   "k": "sfx",
+   "t": 29.75,
+   "n": "blip"
+  },
+  {
+   "k": "sfx",
+   "t": 31.75,
+   "n": "blip"
+  },
+  {
+   "k": "sfx",
+   "t": 33.25,
+   "n": "blip"
+  },
+  {
+   "k": "sfx",
+   "t": 34.25,
+   "n": "blip"
+  },
+  {
+   "k": "sfx",
+   "t": 35.25,
+   "n": "blip"
+  },
+  {
+   "k": "sfx",
+   "t": 36.25,
+   "n": "blip"
+  },
+  {
+   "k": "sig",
+   "t0": 38,
+   "t1": 46.125,
+   "head": "WHAT MANDY CHECKS",
+   "good": "GOOD SIGNALS",
+   "bad": "BAD SIGNALS",
+   "gl": [
+    "DEV NEVER SOLD",
+    "REAL SELLERS, NOT BOTS",
+    "FRESH BUYS IN THE LAST HOUR",
+    "WALLET CLOSES IN PROFIT",
+    "30 DAYS OF REAL TRADES"
+   ],
+   "bl": [
+    "DEV SOLD, EVEN VIA A SIDE WALLET",
+    "DEV CAN PULL THE LIQUIDITY",
+    "OWNER CAN MINT OR PAUSE",
+    "BOT-SPEED TRADING",
+    "SAME FUNDER, SYNCED ENTRIES"
+   ],
+   "chipT": [
+    38.75,
+    39.25,
+    39.75,
+    40.25,
+    40.75,
+    41.25,
+    41.75,
+    42.25,
+    42.75,
+    43.25
+   ],
+   "foot": "THE SAME CHECKS THE SITE SHOWS ON EVERY TOKEN AND WALLET"
+  },
+  {
+   "k": "flash",
+   "t": 38,
+   "a": 0.5
+  },
+  {
+   "k": "sfx",
+   "t": 38,
+   "n": "swoosh"
+  },
+  {
+   "k": "flash",
+   "t": 38.75,
+   "a": 0.16
+  },
+  {
+   "k": "flash",
+   "t": 39.25,
+   "a": 0.16
+  },
+  {
+   "k": "flash",
+   "t": 39.75,
+   "a": 0.16
+  },
+  {
+   "k": "flash",
+   "t": 40.25,
+   "a": 0.16
+  },
+  {
+   "k": "flash",
+   "t": 40.75,
+   "a": 0.16
+  },
+  {
+   "k": "flash",
+   "t": 41.25,
+   "a": 0.16
+  },
+  {
+   "k": "flash",
+   "t": 41.75,
+   "a": 0.16
+  },
+  {
+   "k": "flash",
+   "t": 42.25,
+   "a": 0.16
+  },
+  {
+   "k": "flash",
+   "t": 42.75,
+   "a": 0.16
+  },
+  {
+   "k": "flash",
+   "t": 43.25,
+   "a": 0.16
+  },
+  {
+   "k": "say",
+   "t": 38.25,
+   "key": "sig",
+   "d": 2,
+   "text": "This is what I look for, every single time."
+  },
+  {
+   "k": "final",
+   "t0": 46,
+   "t1": 50
+  },
+  {
+   "k": "flash",
+   "t": 46,
+   "a": 0.55
+  },
+  {
+   "k": "sfx",
+   "t": 46,
+   "n": "chime"
+  },
+  {
+   "k": "sfx",
+   "t": 49.5,
+   "n": "rev"
+  },
+  {
+   "k": "black",
+   "t0": 49.5,
+   "t1": 50,
+   "from": 0,
+   "to": 1
+  },
+  {
+   "k": "bug",
+   "t0": 4,
+   "t1": 46
+  }
+ ]
+}

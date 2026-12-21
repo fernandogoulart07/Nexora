@@ -1,0 +1,188 @@
+{
+ "source": {
+  "top10At": "2026-12-21T14:44:29+00:00",
+  "walletsAt": "2026-12-19T20:18:02+00:00"
+ },
+ "onSite": {
+  "sym": "$OVRD",
+  "address": "0x0f49c62d6b594323f7e61a8578c48d41b5e889e2"
+ },
+ "tokChecks": [
+  "MARKET",
+  "CONTRACT",
+  "REAL SELLERS",
+  "DEV",
+  "SIDE WALLETS"
+ ],
+ "walChecks": [
+  "TRADE HISTORY",
+  "BOT CHECK",
+  "PROFIT",
+  "INDEPENDENCE"
+ ],
+ "tokens": [
+  {
+   "kind": "TOKEN",
+   "lab": "$HRGL",
+   "ad": "0x4e25…f086",
+   "ok": false,
+   "fail": 4,
+   "why": "A WALLET THE DEV FUNDED SOLD",
+   "vd": "A WALLET THE DEV FUNDED SOLD",
+   "code": "DEV_SIDE_WALLET_SOLD",
+   "ca": "0x4e25fc4ca42f79d59c5076d5c944ef69a111f086"
+  },
+  {
+   "kind": "TOKEN",
+   "lab": "$GRNT",
+   "ad": "0x5da0…d97f",
+   "ok": true,
+   "why": "DEV NEVER SOLD · 47 REAL SELLERS IN 24H",
+   "vd": "DEV NEVER SOLD",
+   "ca": "0x5da02dc452ec690b6f96e14acc84f754c25fd97f"
+  },
+  {
+   "kind": "TOKEN",
+   "lab": "$GATE",
+   "ad": "0x191a…db1a",
+   "ok": false,
+   "fail": 3,
+   "why": "THE DEV CONTROLS THE LIQUIDITY (CAN PULL IT)",
+   "vd": "THE DEV CONTROLS THE LIQUIDITY (CAN PULL IT)",
+   "code": "DEV_CONTROLS_LIQUIDITY",
+   "ca": "0x191a7b3194d9b0aa9a0877bbe43c27060f38db1a"
+  },
+  {
+   "kind": "TOKEN",
+   "lab": "$CUBS",
+   "ad": "0xf288…b67c",
+   "ok": true,
+   "why": "DEV NEVER SOLD · 10 BUYS IN THE LAST HOUR",
+   "vd": "DEV NEVER SOLD",
+   "ca": "0xf2883cc7f288d249eb8d707592bf262bc823b67c"
+  },
+  {
+   "kind": "TOKEN",
+   "lab": "$NYSE",
+   "ad": "0x2e3a…4a52",
+   "ok": false,
+   "fail": 3,
+   "why": "THE DEV SOLD",
+   "vd": "THE DEV SOLD",
+   "code": "DEV_SOLD",
+   "ca": "0x2e3af3c78dde94b51a703108eec05abb31064a52"
+  },
+  {
+   "kind": "TOKEN",
+   "lab": "$OMEGA",
+   "ad": "0xb08e…8fa4",
+   "ok": true,
+   "why": "DEV NEVER SOLD · 306 HOLDERS",
+   "vd": "DEV NEVER SOLD",
+   "ca": "0xb08efb3599b2fab3df19cef1009524fd168a8fa4"
+  },
+  {
+   "kind": "TOKEN",
+   "lab": "$LAPTOP",
+   "ad": "0xb459…9891",
+   "ok": false,
+   "fail": 1,
+   "why": "OWNER CAN MINT MORE TOKENS",
+   "vd": "OWNER CAN MINT MORE TOKENS",
+   "code": "MINTABLE_BY_OWNER",
+   "ca": "0xb4590c624a65f9fd1372413e93f115017e479891"
+  },
+  {
+   "kind": "TOKEN",
+   "lab": "$MOBYLAH",
+   "ad": "0xeb21…a6e8",
+   "ok": true,
+   "why": "DEV NEVER SOLD · DEV BURNED TOKENS (4×)",
+   "vd": "DEV NEVER SOLD",
+   "ca": "0xeb21d3e922f1b72f33b3a9a591d3df6696dca6e8"
+  }
+ ],
+ "wallets": [
+  {
+   "kind": "WALLET",
+   "lab": "0xee19…ca76",
+   "ad": "ROBINHOOD CHAIN",
+   "ok": false,
+   "fail": 1,
+   "why": "BOT (TOO MANY TRADES) · 509 TRADES IN 7 DAYS",
+   "vd": "BOT (TOO MANY TRADES)",
+   "codes": [
+    "BOT_HIGH_FREQUENCY"
+   ],
+   "addr": "0xee190b5beb2703a8087a02fab90bc9ce17b4ca76"
+  },
+  {
+   "kind": "WALLET",
+   "lab": "0xe6d4…5994",
+   "ad": "ROBINHOOD CHAIN",
+   "ok": true,
+   "why": "8 OF 9 CLOSED IN PROFIT · +$6,075 REALIZED",
+   "vd": "NEXORA SCORE 93.7",
+   "addr": "0xe6d48a2da6107f3e0ed72191072a25236f575994"
+  },
+  {
+   "kind": "WALLET",
+   "lab": "0x0f10…08a3",
+   "ad": "ROBINHOOD CHAIN",
+   "ok": false,
+   "fail": 2,
+   "why": "NET LOSS WITH A LOW HIT RATE · 6 OF 18 WINS",
+   "vd": "NET LOSS WITH A LOW HIT RATE",
+   "codes": [
+    "NET_LOSS_LOW_WIN_RATE"
+   ],
+   "addr": "0x0f10c8d1f648fea73aea2768b4f1672f721108a3"
+  },
+  {
+   "kind": "WALLET",
+   "lab": "0x7b94…edd7",
+   "ad": "ROBINHOOD CHAIN",
+   "ok": true,
+   "why": "5 OF 6 CLOSED IN PROFIT · +$1,183 REALIZED",
+   "vd": "NEXORA SCORE 81.3",
+   "addr": "0x7b94cbc3a2d6eb1f32ca261156b1fbdc287aedd7"
+  },
+  {
+   "kind": "WALLET",
+   "lab": "0x987a…0956",
+   "ad": "ROBINHOOD CHAIN",
+   "ok": false,
+   "fail": 3,
+   "why": "GROUP WITH THE SAME FUNDER · ENTRIES SYNCED",
+   "vd": "GROUP WITH THE SAME FUNDER",
+   "codes": [
+    "SHARED_FUNDING_GROUP",
+    "SYNCHRONIZED_ENTRIES"
+   ],
+   "addr": "0x987a2098ca0e2fb767a252a339fae2af4b680956"
+  },
+  {
+   "kind": "WALLET",
+   "lab": "0xdba4…4a16",
+   "ad": "ROBINHOOD CHAIN",
+   "ok": true,
+   "why": "3 OF 3 CLOSED IN PROFIT · +$893 REALIZED",
+   "vd": "NEXORA SCORE 85.8",
+   "addr": "0xdba430f09eaad803bfd365446c1e6ba0f75d4a16"
+  }
+ ],
+ "good": [
+  "DEV NEVER SOLD",
+  "REAL SELLERS, NOT BOTS",
+  "FRESH BUYS IN THE LAST HOUR",
+  "WALLET CLOSES IN PROFIT",
+  "30 DAYS OF REAL TRADES"
+ ],
+ "bad": [
+  "DEV SOLD, EVEN VIA A SIDE WALLET",
+  "DEV CAN PULL THE LIQUIDITY",
+  "OWNER CAN MINT OR PAUSE",
+  "BOT-SPEED TRADING",
+  "SAME FUNDER, SYNCED ENTRIES"
+ ]
+}
