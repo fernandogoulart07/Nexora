@@ -1597,6 +1597,9 @@ um. Eu preciso fazer o teste também. Então, primeiro você faz, eu faço o tes
     fora do `main`: o `envValue` do `_scan_lib.cjs` limpa valor colado com o nome, aspas ou espaço (`NOME="valor"`, como na aba
     .env do Upstash) e o 503 traz `why` com um código sem segredo (`store_auth` = token recusado, `store_readonly` = token só de
     leitura, `store_url` = endereço inválido, `store_net`).
+    **A fila ligou às 20:53 UTC de 21/12** (depois de o dono colar o token de novo e fazer outro redeploy): `/api/scan` com
+    `enabled:true`; teste de ponta a ponta com o $HRGL: REPROVADO em 2,4 s (DEV_SIDE_WALLET_SOLD, 7 carteiras ligadas ao dev,
+    reaproveitando a análise profunda do radar) e o resultado aparece em ÚLTIMOS RESULTADOS da tela `#fila`.
 - [ ] Rotação diária (Fase E) usando as carteiras candidatas (`nx:scan:prod:cand`).
 - [ ] A Mandy falar o resultado com voz gravada (hoje usa a frase curta gravada de respostas com dados).
 
