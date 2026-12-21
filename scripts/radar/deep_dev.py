@@ -51,6 +51,7 @@ VERSION = 1
 PRE_HOURS = 3.0               # the HRGL side wallets were funded 76 and 37 minutes before the launch
 POST_HOURS = 1.0
 CHUNK = 2000                  # blocks per cache file
+GROUP = 5                     # missing chunks read together
 SAFE_BLOCKS = 2000            # chunks this close to the head are not cached (reorg / late blocks)
 MAX_MEMBERS = 120
 ETH_HOPS = 2
@@ -92,7 +93,7 @@ def _fetch_chunk(start, end):
         todo = [n for n in numbers if n not in blocks]
         if not todo:
             break
-        res = rpc.batch(CHAIN, [('eth_getBlockByNumber', [hex(n), True]) for n in todo], size=50, workers=6, fast=True)
+        res = rpc.batch_spread(CHAIN, [('eth_getBlockByNumber', [hex(n), True]) for n in todo], size=50)
         for n, b in zip(todo, res):
             if b is not None:
                 blocks[n] = b
@@ -111,31 +112,51 @@ def _fetch_chunk(start, end):
 
 
 def scan(lo, hi, head, progress=True):
-    """Every value transfer in blocks [lo, hi], from the chunk cache or the RPC."""
+    """Every value transfer in blocks [lo, hi], from the chunk cache or the RPC. Missing chunks are read GROUP at a time
+    (the batches of a group are shared by the endpoints, so one slow batch holds back less)."""
     d = cache_dir()
-    out = []
     first = lo - lo % CHUNK
     starts = list(range(first, hi + 1, CHUNK))
-    t0, fetched = time.time(), 0
-    for i, s in enumerate(starts):
-        e = s + CHUNK
-        f = d / f'{s}.json.gz'
-        rows = None
-        if f.exists():
-            try:
-                rows = json.loads(gzip.decompress(f.read_bytes()))
-            except (OSError, ValueError):
-                rows = None
-        if rows is None:
-            if DEADLINE and time.time() > DEADLINE:
-                raise Incomplete(f'time budget: {i}/{len(starts)} chunks of {lo}-{hi} read, the next run goes on from the cache')
-            rows = _fetch_chunk(s, min(e, head + 1))
-            fetched += 1
-            if e <= head - SAFE_BLOCKS:
-                f.write_bytes(gzip.compress(json.dumps(rows, separators=(',', ':')).encode(), 6))
-        out += [r for r in rows if lo <= r[0] <= hi]
-        if progress and fetched and (i + 1) % 20 == 0:
-            log(f'    blocks {i + 1}/{len(starts)} chunks ({fetched} read from the chain, {time.time() - t0:.0f}s)')
+    t0, fetched, logged = time.time(), 0, 0
+    got = {}
+
+    def cached(s):
+        if s not in got:
+            f = d / f'{s}.json.gz'
+            rows = None
+            if f.exists():
+                try:
+                    rows = json.loads(gzip.decompress(f.read_bytes()))
+                except (OSError, ValueError):
+                    rows = None
+            got[s] = rows
+        return got[s]
+
+    i = 0
+    while i < len(starts):
+        if cached(starts[i]) is not None:
+            i += 1
+            continue
+        grp = [starts[i]]
+        while len(grp) < GROUP and i + len(grp) < len(starts) and cached(starts[i + len(grp)]) is None:
+            grp.append(starts[i + len(grp)])
+        if DEADLINE and time.time() > DEADLINE:
+            raise Incomplete(f'time budget: {fetched} of the missing chunks of {lo}-{hi} read, the next run goes on from the cache')
+        rows = _fetch_chunk(grp[0], min(grp[-1] + CHUNK, head + 1))
+        for s in grp:
+            part = [r for r in rows if s <= r[0] < s + CHUNK]
+            got[s] = part
+            if s + CHUNK <= head - SAFE_BLOCKS:
+                (d / f'{s}.json.gz').write_bytes(gzip.compress(json.dumps(part, separators=(',', ':')).encode(), 6))
+        fetched += len(grp)
+        i += len(grp)
+        if progress and fetched // 20 > logged:
+            logged = fetched // 20
+            per = ' '.join(f"{u.split('//')[1].split('.')[0]} {v['ok']}/{v['fail']}" for u, v in rpc.STATS.items())
+            log(f'    blocks {i}/{len(starts)} chunks ({fetched} read from the chain, {time.time() - t0:.0f}s; ok/failed {per})')
+    out = []
+    for s in starts:
+        out += [r for r in got[s] if lo <= r[0] <= hi]
     return out
 
 

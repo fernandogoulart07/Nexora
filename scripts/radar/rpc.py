@@ -4,6 +4,8 @@ Robinhood (official RPC): eth_getLogs without a contract address accepts at most
 but takes long topic lists (300 wallets tested). Batches of 50 calls are accepted.
 """
 import json
+import queue
+import threading
 import time
 import urllib.request
 import concurrent.futures as cf
@@ -90,6 +92,75 @@ def batch(chain, calls, size=50, workers=4, tries=5, fast=False):
     with cf.ThreadPoolExecutor(workers) as pool:
         for part in pool.map(run, chunks):
             out += part
+    return out
+
+
+# Bulk block reads from every endpoint at once (deep_dev.py): on the GitHub runner publicnode gave ~90 blocks/s
+# (21/12/2026) and the official RPC allows one batch about every 0.55 s per IP; reading from both roughly doubles it.
+# (url, workers, seconds between requests of one worker, pause after a failure)
+SPREAD = {'robinhood': [('https://robinhood-rpc.publicnode.com', 6, 0.0, 1.0),
+                        ('https://rpc.mainnet.chain.robinhood.com', 1, 0.55, 4.0)]}
+STATS = {}
+
+
+def batch_spread(chain, calls, size=50, tries=6):
+    """Like batch(), with the batches shared by the endpoints of SPREAD[chain] (each with its own pace). What a batch
+    did not bring (a failure, or an entry the node refused, e.g. publicnode's 'response too large' past ~10 MB) goes back
+    to the queue as a smaller batch (any endpoint may take it); after `tries` failures those results stay None."""
+    plan = SPREAD.get(chain)
+    if not plan:
+        return batch(chain, calls, size=size)
+    out = [None] * len(calls)
+    work = queue.Queue()
+    pending = [0]
+    lock = threading.Lock()
+    for i in range(0, len(calls), size):
+        work.put((list(range(i, min(i + size, len(calls)))), 0))
+        pending[0] += 1
+
+    def worker(url, gap, pause):
+        st = STATS.setdefault(url, {'ok': 0, 'fail': 0})
+        while True:
+            with lock:
+                if pending[0] <= 0:
+                    return
+            try:
+                idx, n = work.get(timeout=0.5)
+            except queue.Empty:
+                continue
+            t0 = time.time()
+            got = {}
+            try:
+                req = urllib.request.Request(url, headers=UA, data=json.dumps(
+                    [{'jsonrpc': '2.0', 'id': j, 'method': calls[j][0], 'params': calls[j][1]} for j in idx]).encode())
+                res = json.load(urllib.request.urlopen(req, timeout=60))
+                if not isinstance(res, list):
+                    raise RuntimeError(str(res)[:200])
+                got = {o.get('id'): o.get('result') for o in res if isinstance(o, dict) and o.get('result') is not None}
+            except Exception:  # noqa: BLE001
+                got = {}
+            rest = [j for j in idx if j not in got]
+            with lock:
+                for j, r in got.items():
+                    if j in idx:
+                        out[j] = r
+                st['ok' if not rest else 'fail'] += 1
+                pending[0] -= 1
+                if rest and n + 1 < tries:
+                    half = max(1, len(rest) // 2) if len(rest) == len(idx) and len(idx) > 1 and got == {} and n >= 2 else len(rest)
+                    for k in range(0, len(rest), half):          # a batch that keeps failing whole is split in two
+                        work.put((rest[k:k + half], n + 1))
+                        pending[0] += 1
+            if rest:
+                time.sleep(pause)
+            elif gap:
+                time.sleep(max(0.0, gap - (time.time() - t0)))
+
+    threads = [threading.Thread(target=worker, args=(u, g, ps), daemon=True) for u, w, g, ps in plan for _ in range(w)]
+    for t in threads:
+        t.start()
+    for t in threads:
+        t.join()
     return out
 
 
