@@ -1593,6 +1593,20 @@ um. Eu preciso fazer o teste também. Então, primeiro você faz, eu faço o tes
   `VERCEL_AUTOMATION_BYPASS_SECRET`); sem isso, na prévia ela anda enquanto a página está aberta.
 - [ ] Rotação diária (Fase E) usando as carteiras candidatas (`nx:scan:prod:cand`).
 - [ ] A Mandy falar o resultado com voz gravada (hoje usa a frase curta gravada de respostas com dados).
+- [ ] **As 5 TVs laterais mostrando a fila (plano do dono, 21/12/2026: "quando a pessoa envia um token, ele seja escaneado,
+  seja na fila, ele apareça sendo escaneado nessas 5 televisãozinhas, onde a pessoa clica e aparece o scan sendo feito"):**
+  - Hoje as TVs são só decoração: `#crt`, 5 canvas (`net`, `txt`, `wave`, `terr`, `globe`), `aria-hidden`,
+    `pointer-events:none`, escondidas no celular. Desenhadas a ~15 qps (~5 em descanso) pela Fase AJ, sem desfoque desde a
+    2ª rodada.
+  - Ideia: cada TV mostra uma análise da fila (`GET /api/scan`): a 1ª o ANALISANDO AGORA e as outras os próximos, com
+    símbolo ou 0x…, etapa em palavras e barra de progresso. Ao terminar, o resultado (REPROVADO / QUARENTENA / nota da
+    carteira) por alguns segundos.
+  - Tocar numa TV abre a FILA DO SCAN na ficha daquela análise. Para isso: `pointer-events` e `aria-hidden` saem, cada TV
+    vira um botão com nome para leitor de tela.
+  - Fila vazia: as TVs voltam às animações de hoje. No celular as TVs não aparecem, então precisa de outro lugar
+    (ou fica só no computador).
+  - Depende da fila estar ligada: em 21/12 a produção respondia `{"enabled":false,"reason":"storage_not_configured"}`
+    (falta conectar o Upstash Redis na Vercel).
 
 ### Fase AH: TOP 10 AO VIVO, o servidor refaz o scan do top 10 e analisa o token que entra (21/12/2026; no `main`)
 Pedido do dono: "Eu preciso que o site atualize em tempo real esses dados apenas do top 10, e caso algum token saia do top 10
