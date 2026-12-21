@@ -1,0 +1,128 @@
+{
+ "updatedAt": "2026-12-21T14:44:29+00:00",
+ "tokens": {
+  "0x0f49c62d6b594323f7e61a8578c48d41b5e889e2": {
+   "sym": "OVRD",
+   "st": "CLEAN",
+   "why": []
+  },
+  "0x3ecdef9c4f54064dcad8efe55c5f06ac6130fa4a": {
+   "sym": "NODR",
+   "st": "CLEAN",
+   "why": []
+  },
+  "0x243ead6a9efc827ad135cd3ce6ef5bd65444de17": {
+   "sym": "TEVUKA",
+   "st": "CLEAN",
+   "why": []
+  },
+  "0xb08efb3599b2fab3df19cef1009524fd168a8fa4": {
+   "sym": "OMEGA",
+   "st": "CLEAN",
+   "why": []
+  },
+  "0x11a467d7e1a7d101ad25e42ca92239dc1878d01a": {
+   "sym": "ACRD",
+   "st": "CLEAN",
+   "why": []
+  },
+  "0xeb21d3e922f1b72f33b3a9a591d3df6696dca6e8": {
+   "sym": "MOBYLAH",
+   "st": "CLEAN",
+   "why": []
+  },
+  "0xecb1182fd882fee3eb3d5aba10d5f8c639cf1337": {
+   "sym": "RUNNER",
+   "st": "CLEAN",
+   "why": []
+  },
+  "0x1a400f1c40e334b284336d968dd32d2398d2b2bc": {
+   "sym": "WANK",
+   "st": "CLEAN",
+   "why": []
+  },
+  "0x2bac815ccfa6d445abed74fd3f9fb1f461407fa0": {
+   "sym": "UTTER",
+   "st": "CLEAN",
+   "why": []
+  },
+  "0xf2883cc7f288d249eb8d707592bf262bc823b67c": {
+   "sym": "CUBS",
+   "st": "CLEAN",
+   "why": []
+  },
+  "0x24118939ac5252948032a81dc8be47f736171e18": {
+   "sym": "DECLAUDE",
+   "st": "REJECTED",
+   "why": [
+    "TRANSFER_PAUSABLE"
+   ]
+  },
+  "0xe900ed8d320356a3c116e1b723da38f0a5d2029a": {
+   "sym": "AGX",
+   "st": "REJECTED",
+   "why": [
+    "DRAWDOWN_ABOVE_MAX"
+   ]
+  },
+  "0x191a7b3194d9b0aa9a0877bbe43c27060f38db1a": {
+   "sym": "GATE",
+   "st": "REJECTED",
+   "why": [
+    "DEV_CONTROLS_LIQUIDITY"
+   ]
+  },
+  "0xb4590c624a65f9fd1372413e93f115017e479891": {
+   "sym": "LAPTOP",
+   "st": "REJECTED",
+   "why": [
+    "MINTABLE_BY_OWNER"
+   ]
+  },
+  "0x11582724a2ff273b156a88e349b453c6c4288ab4": {
+   "sym": "KOMP",
+   "st": "CLEAN",
+   "why": []
+  },
+  "0x5da02dc452ec690b6f96e14acc84f754c25fd97f": {
+   "sym": "GRNT",
+   "st": "CLEAN",
+   "why": []
+  },
+  "0xf695599fbeeb00d9baaeb0c3a71866749716488f": {
+   "sym": "QFOX",
+   "st": "REJECTED",
+   "why": [
+    "DEV_CONTROLS_LIQUIDITY"
+   ]
+  },
+  "0x5cb6f181081301b44905f3ae15419112ecabd8a6": {
+   "sym": "PIPEDOG",
+   "st": "ERROR",
+   "why": [
+    "DEEP_HTTPError: HTTP Error 429: Too Many Requests"
+   ]
+  },
+  "0x5bfc93a2dc8e5a89b5c27403e29d008b60001e18": {
+   "sym": "TRADEBOT",
+   "st": "REJECTED",
+   "why": [
+    "TRANSFER_PAUSABLE"
+   ]
+  },
+  "0x6ceda95ef5af9e5b3c8ea082c634b5d0f3f68e46": {
+   "sym": "SHAREHOLDER",
+   "st": "REJECTED",
+   "why": [
+    "DRAWDOWN_ABOVE_MAX"
+   ]
+  },
+  "0x4b2979562ed0ee032b60bedc503550c7ab154728": {
+   "sym": "VVET",
+   "st": "ERROR",
+   "why": [
+    "DEEP_time budget: 15 of the missing chunks of 137795539-137931779 read, the next run "
+   ]
+  }
+ }
+}

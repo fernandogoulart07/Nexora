@@ -1,0 +1,6 @@
+audio/
+prev/
+log_*.json
+seg_*
+segs_*.txt
+video_*.mp4
