@@ -765,7 +765,7 @@ function nxResearchContext(context, ct, lt, rt) {
   }
   if (context.k === "token" && context.t) {
     const token = context.t;
-    if (token.v3) return ct(token.rel ? "RADAR #" + token.rel : "ON-CHAIN", nxV3Status(token)) + lt(token.sym) +
+    if (token.v3) return ct(nxV3Rank(token) ? "RADAR #" + nxV3Rank(token) : "ON-CHAIN", nxV3Status(token)) + lt(token.sym) +
       rt(nxResearchText("VALUE (FDV)", "VALOR (FDV)"), nxMarketSlot(token, "fdv")) +
       rt(nxResearchText("LIQUIDITY", "LIQUIDEZ"), nxMarketSlot(token, "liquidityUsd")) +
       rt(nxResearchText("LINKED WALLETS", "CARTEIRAS LIGADAS"), token.e.length) +

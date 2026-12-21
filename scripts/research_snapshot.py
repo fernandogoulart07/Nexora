@@ -318,6 +318,12 @@ def apply(html, snapshot, v3=None):
          'e.e.forEach(t=>t.tw=0)')
     if v3:   # token view: each wallet shows its NEXORA Score instead of an empty weight
         once('lab:"WEIGHT "+e.tw.toFixed(1)+"%"', 'lab:"SCORE "+ae[e.w].s.toFixed(1)')
+        # TOP TOKENS map (owner, 21/12/2026): only the live radar list, each token on the spot of its live position, so a
+        # token that falls out of the filter leaves the map and the next one moves into its place (wallets_v3.js)
+        once('("t"!==t||te.indexOf(e.d)<100)){const n=_e[e.id];',
+             '("t"!==t||nxV3MapPos(e.d))){const n="t"===t?nxV3MapPos(e.d):_e[e.id];')
+        maybe('const n=je[d.id],p=_e[d.id];', 'const n=je[d.id],p=v==="tokens"?nxV3MapPos(d):_e[d.id];')
+        maybe('case"tokens":te.slice(0,3).forEach(', 'case"tokens":nxV3RadarList(3).forEach(')
     once('ee.length>12?12+.6*(e.d.s-60):34+1.9*(e.d.s-74)',
          '10+.5*(e.d.s-40)' if v3 else '14+Math.min(8,2*(e.d.evidence?.length||0))+.18*e.d.s')
     once('te.length>12?10+.45*(e.d.s-60):30+1.6*(e.d.s-65)', '15+Math.min(9,Math.sqrt(e.d.e.length)*1.8)+.18*e.d.s')

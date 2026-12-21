@@ -7,7 +7,9 @@ bolinha do mouse, o scroll, o mapa abre e fecha."
     whole frame, then the bubbles are pushed apart until no two touch (a gap of 16 graph units in the overviews, 9 in
     the wallet and token galaxies), kept inside the frame and pulled lightly to their place, so the order stays.
     When the bubbles of an overview would fill more than about 17 % of the frame, they all shrink in the same
-    proportion first.
+    proportion first. TOP TOKENS with the scored wallets (carteiras_v3) is not stretched: there each token sits on the
+    ring spot of its live radar position (#1 in the middle, wallets_v3.js nxV3MapPos), and stretching a ring that is
+    not full would move the #1 off the middle.
   - Names: a name that finds no free place next to its bubble hides (it shows on hover) instead of being drawn on
     top of another name; the top 3 always keep theirs.
   - Physics: the bubble under the mouse grows and its neighbours move away to make room; a bubble can be dragged
@@ -27,9 +29,9 @@ JS = MARK + r'''document.head.insertAdjacentHTML("beforeend","<style>#g .nxlb.nx
 function nxRelax(){if(typeof je==="undefined")return;const L=[],ov=dt(ut.view),c=ov?null:je[ut.id];NXPH.dg=NXPH.cand=null;
 for(const k in je){const e=je[k];e.px=e.py=e.vx=e.vy=0;if(e.to>0)L.push(e)}NXPH.L=L;NXPH.on=0;const n=L.length;if(n<2)return;const G=ov?16:9;
 if(ov){let A=0;for(const e of L){const r=e.r*e.ts+G/2;A+=Math.PI*r*r}const f=Math.min(1,Math.sqrt(.17*56e4/A));if(f<1)for(const e of L)e.ts*=f;
-let x1=1e9,x2=-1e9,y1=1e9,y2=-1e9;for(const e of L){x1=Math.min(x1,e.tx);x2=Math.max(x2,e.tx);y1=Math.min(y1,e.ty);y2=Math.max(y2,e.ty)}
+if(!(ut.view==="tokens"&&typeof nxV3MapPos==="function")){let x1=1e9,x2=-1e9,y1=1e9,y2=-1e9;for(const e of L){x1=Math.min(x1,e.tx);x2=Math.max(x2,e.tx);y1=Math.min(y1,e.ty);y2=Math.max(y2,e.ty)}
 const cx=(x1+x2)/2,cy=(y1+y2)/2,sx=Math.max(1,Math.min(2.2,420/Math.max(1,(x2-x1)/2))),sy=Math.max(1,Math.min(2.2,224/Math.max(1,(y2-y1)/2)));
-for(const e of L){e.tx=500+(e.tx-cx)*sx;e.ty=280+(e.ty-cy)*sy}}
+for(const e of L){e.tx=500+(e.tx-cx)*sx;e.ty=280+(e.ty-cy)*sy}}}
 const x0=L.map(e=>e.tx),y0=L.map(e=>e.ty),R=L.map(e=>e.r*e.ts);
 for(let it=0;it<260;it++){let hit=0;for(let i=0;i<n;i++){const a=L[i];for(let k=i+1;k<n;k++){const b=L[k],m=R[i]+R[k]+G;let dx=b.tx-a.tx,dy=b.ty-a.ty;if(dx>m||dx<-m||dy>m||dy<-m)continue;let d=Math.sqrt(dx*dx+dy*dy);if(d>=m)continue;if(d<.01){dx=Math.cos(i*7+k);dy=Math.sin(i*7+k);d=1}hit=1;const p=(m-d)/d,wa=a===c?0:b===c?1:.5,wb=1-wa;a.tx-=dx*p*wa;a.ty-=dy*p*wa;b.tx+=dx*p*wb;b.ty+=dy*p*wb}}
 for(let i=0;i<n;i++){const e=L[i];if(e===c)continue;if(it<200){e.tx+=(x0[i]-e.tx)*.012;e.ty+=(y0[i]-e.ty)*.012}const r=R[i]+4;e.tx=Math.max(r,Math.min(1e3-r,e.tx));e.ty=Math.max(r+6,Math.min(554-r,e.ty))}

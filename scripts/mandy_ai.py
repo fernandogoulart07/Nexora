@@ -60,12 +60,14 @@ def export_v3(ee, te, ne, top_tokens=60):
                 'minimum value, liquidity and volume, buys in the last hour, no price collapse, contract checked, real sellers, '
                 'no volume bot and a dev who never sold, not even through a wallet he funded. Still watch-only, never approved, '
                 'not a buy signal. A token that is '
-                'not in this list is OUT of the filter: never call it good, never send the user to buy it):')
-    for t in radar:
+                'not in this list is OUT of the filter: never call it good, never send the user to buy it. # = position at the '
+                'last radar run; on the site the position is live: a token that falls out of the live filter leaves the list and '
+                'the ones below move up, so if the user sees another number, the site is right):')
+    for rank, t in enumerate(radar, 1):
         n = sum(1 for x in ne if x[1] == t['id'])
         val = t.get('fdv') if isinstance(t.get('fdv'), (int, float)) else t.get('mcap')
         mom = ', '.join(cats[c] for c in t.get('cats', []) if c in cats) or 'no moment tag'
-        rows.append(f"[{t['id']}] #{t['rel']} {t['sym']} FDV {money(val)}, liquidity {money(t.get('liq'))}, 24h volume "
+        rows.append(f"[{t['id']}] #{rank} {t['sym']} FDV {money(val)}, liquidity {money(t.get('liq'))}, 24h volume "
                     f"{money(t.get('vol24'))}, launched {_date(t.get('born'))}, {mom}, {n} watched wallets"
                     f"{', launchpad ' + t['lp'].capitalize() if t.get('lp') else ''}, status {t.get('status', 'QUARANTINE')}")
     with open(OUT, 'w') as f:

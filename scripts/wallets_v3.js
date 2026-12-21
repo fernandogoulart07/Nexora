@@ -175,16 +175,21 @@ function nxV3LiveFail(token) {
   return "";
 }
 
-// After each live quote: the radar list, the feed and the open token panel follow the live part of the gate.
+// After each live quote: the radar list, the TOP TOKENS map and table, the feed, the side panel and the terminal map
+// follow the live part of the gate. A token that falls out leaves every list and the ones below take its place.
 let nxV3LiveSig = "";
 function nxV3OnMarket() {
   if (!nxV3) return;
   const sig = te.map(t => nxV3LiveFail(t) ? t.id : "").join(",");
   if (sig === nxV3LiveSig) return;
+  const first = !nxV3LiveSig;
   nxV3LiveSig = sig;
   document.querySelectorAll("[data-nx-v3-radar]").forEach(el => { el.innerHTML = nxV3RadarTable(+el.dataset.nxV3Radar || 10); });
+  document.querySelectorAll("[data-nx-v3-top]").forEach(el => { el.innerHTML = nxV3TopTable(); });
   nxV3RenderFeed();
-  if (ut.view === "token") X("#side").innerHTML = q();
+  if (ut.view === "tokens" && !(first && !sig.replace(/,/g, ""))) { R(); typeof nxLbGo === "function" && nxLbGo(); }
+  if (ut.view !== "wallet") X("#side").innerHTML = q();
+  typeof nxTMlive === "function" && nxTMlive();
 }
 
 // What the gate checked for this token, in plain words (token panel and Mandy).
@@ -218,7 +223,8 @@ function nxV3Status(token) {
 
 // Mandy: what is known about a token on the map (snapshot facts, never a buy signal).
 function nxV3TokenSummary(token) {
-  const where = token.rel ? nxV3T(`${token.sym} is #${token.rel} on the low-cap radar`, `${token.sym} está em #${token.rel} no radar de baixo valor`)
+  const rank = nxV3Rank(token);
+  const where = rank ? nxV3T(`${token.sym} is #${rank} on the low-cap radar right now`, `${token.sym} está em #${rank} no radar de baixo valor agora`)
     : nxV3T(`${token.sym} is on the map`, `${token.sym} está no mapa`);
   const value = token.fdv ?? token.mcap;
   const facts = [
@@ -299,7 +305,7 @@ function nxV3Tooltip(node) {
     <div>${nxV3T("AGE", "IDADE")}<span>${nxV3Age(item.born)}</span></div>
     <div>${nxV3T("LINKED WALLETS", "CARTEIRAS LIGADAS")}<span>${item.e.length}</span></div>
     <div>${nxV3T("DEX SCREENER PRICE", "PREÇO DEX SCREENER")}<span>${nxMarketSlot(item, "priceUsd")}</span></div>
-    <em>${item.rel ? "RADAR #" + item.rel + " · " : ""}${nxV3Status(item)}</em>`;
+    <em>${nxV3Rank(item) ? "RADAR #" + nxV3Rank(item) + " · " : ""}${nxV3Status(item)}</em>`;
 }
 
 function nxV3Hint() {
@@ -334,8 +340,8 @@ function nxV3Sidebar() {
         "Em observação, não aprovada: a independência não dá para confirmar com dados públicos. Resultado depois de taxas e gás.")}</p>`;
   }
   if (ut.view === "token") {
-    const t = se[ut.id];
-    return `<h3>${t.rel ? "RADAR · #" + t.rel : nxV3T("TOKEN IN WATCHED WALLETS", "TOKEN DAS CARTEIRAS VIGIADAS")}</h3>
+    const t = se[ut.id], rank = nxV3Rank(t);
+    return `<h3>${rank ? "RADAR · #" + rank : nxV3T("TOKEN IN WATCHED WALLETS", "TOKEN DAS CARTEIRAS VIGIADAS")}</h3>
       ${st("STATUS", nxV3Status(t), 1)}
       <div class="kv nx-v3-mom"><b>${nxV3T("MOMENT", "MOMENTO")}</b><span>${nxV3CatTags(t)}</span></div>
       <div class="nx-v3-act nx-v3-side">${nxV3Links(t, 1)}${nxV3BuyButton(t)}</div>
@@ -350,7 +356,7 @@ function nxV3Sidebar() {
       <p class="note">${nxV3T("Observation only: not approved and not a buy signal.", "Só observação: não aprovado e não é sinal de compra.")}</p>
       ${nxMarketPanel(t)}`;
   }
-  const radar = te.filter(t => t.rel).length;
+  const radar = nxV3RadarList(100).length;
   return `<h3>${nxV3T("NEXORA RADAR", "RADAR NEXORA")}</h3>
     ${st(nxV3T("WALLETS ON THE MAP", "CARTEIRAS NO MAPA"), ee.length, 1)}
     ${st(nxV3T("WALLETS CHECKED", "CARTEIRAS ANALISADAS"), nxV3Num(nxV3.universe))}
@@ -399,11 +405,53 @@ function nxV3RadarList(limit) {
   return te.filter(t => t.rel && t.dp && !nxV3LiveFail(t)).sort((a, b) => a.rel - b.rel).slice(0, limit);
 }
 
+// The position shown everywhere is the live one (owner, 21/12/2026: "se o token do top 2 sai, o top 3 vira top 2"):
+// the place in the radar list right now, not the number of the last radar run. null = not on the radar list now.
+function nxV3Rank(token) {
+  const i = nxV3RadarList(100).indexOf(token);
+  return i < 0 ? null : i + 1;
+}
+
+// TOP TOKENS map: only the radar list, each token on the ring spot of its live position (#1 in the middle), so the
+// one below moves up into the place left free. Same rings as ring_layout in build_site.py.
+const nxV3Rings = {};
+function nxV3Ring(n) {
+  if (nxV3Rings[n]) return nxV3Rings[n];
+  const caps = [1], out = [];
+  let sum = 1;
+  while (sum < n) { const c = 6 * caps.length + (caps.length > 2 ? caps.length * 2 : 0); caps.push(c); sum += c; }
+  const k = caps.length - 1;
+  caps.forEach((cap, ri) => {
+    const m = Math.min(cap, n - out.length), f = ri / Math.max(1, k);
+    for (let j = 0; j < m; j++) {
+      const a = -Math.PI / 2 + ri * .45 + 2 * Math.PI * j / Math.max(1, m);
+      out.push([Math.round(500 + 430 * f * Math.cos(a)), Math.round(280 + 236 * f * Math.sin(a))]);
+    }
+  });
+  return nxV3Rings[n] = out;
+}
+function nxV3MapPos(token) {
+  const list = nxV3RadarList(100), i = list.indexOf(token);
+  return i < 0 ? null : nxV3Ring(list.length)[i];
+}
+
+// TOP TOKENS table: the same list and the same live positions as the radar (struck tokens never show).
+function nxV3TopTable() {
+  const list = nxV3RadarList(100);
+  if (!list.length) return `<p class="note">${nxV3T("No token on the radar right now.", "Nenhum token no radar agora.")}</p>`;
+  const body = list.map((t, i) => `<tr data-open="t:${t.id}" data-hl="${t.id}" data-nav tabindex="0">
+      <td>#${i + 1} ${_(t.sym)}</td><td>${nxV3CatTags(t)}</td><td class="n">${t.e.length}</td>
+      <td class="n">${nxMarketSlot(t, "fdv")}</td><td class="n">${nxMarketSlot(t, "liquidityUsd")}</td><td class="n">${nxMarketSlot(t, "volume24h")}</td>
+      <td>${nxV3Age(t.born)}</td><td>${nxV3Status(t)}</td></tr>`).join("");
+  return ot([["TOKEN"], [nxV3T("MOMENT", "MOMENTO")], [nxV3T("WALLETS", "CARTEIRAS"), "n"], ["FDV", "n"], [nxV3T("LIQUIDITY", "LIQUIDEZ"), "n"],
+    [nxV3T("24H VOLUME", "VOLUME 24H"), "n"], [nxV3T("AGE", "IDADE")], ["STATUS"]], body);
+}
+
 function nxV3RadarTable(limit) {
   const list = nxV3RadarList(limit);
   if (!list.length) return `<p class="note">${nxV3T("No token on the radar right now.", "Nenhum token no radar agora.")}</p>`;
-  return `<div class="nx-v3-radar">${list.map(t => `<div class="nx-v3-rt" data-hl="${t.id}">
-      <div class="nx-v3-rh"><b>#${t.rel} ${_(t.sym)}</b><span>${nxV3CatTags(t)}</span></div>
+  return `<div class="nx-v3-radar">${list.map((t, i) => `<div class="nx-v3-rt" data-hl="${t.id}">
+      <div class="nx-v3-rh"><b>#${i + 1} ${_(t.sym)}</b><span>${nxV3CatTags(t)}</span></div>
       <div class="nx-v3-rs"><span>FDV <b>${nxV3Usd(nxV3Value(t))}</b></span><span>${nxV3T("LIQ.", "LIQ.")} <b>${nxV3Usd(t.liq || null)}</b></span>
         <span>${nxV3T("VOL 24H", "VOL 24H")} <b>${nxV3Usd(t.vol24)}</b></span><span>${nxV3T("WALLETS", "CARTEIRAS")} <b>${t.e.length}</b></span>
         <span>${nxV3T("AGE", "IDADE")} <b>${nxV3Age(t.born)}</b></span></div>
@@ -448,16 +496,10 @@ function nxV3Sections() {
   const radar = it(nxV3T("RADAR · LOW-CAP TOKENS", "RADAR · TOKENS DE BAIXO VALOR"), `<div data-nx-v3-radar="10">${nxV3RadarTable(10)}</div>`, "half r");
   const feed = it(nxV3T("LIVE · WATCHED WALLETS", "AO VIVO · CARTEIRAS VIGIADAS"), `<div data-nx-v3-feed>${nxV3Feed()}</div>`);
   if (ut.view === "tokens") {
-    const list = te.slice().sort((a, b) => (a.rel ? a.rel : 1e4 - a.e.length) - (b.rel ? b.rel : 1e4 - b.e.length));
-    const body = list.map(t => `<tr data-open="t:${t.id}" data-hl="${t.id}" data-nav tabindex="0">
-      <td>${t.rel ? "#" + t.rel + " " : ""}${_(t.sym)}</td><td>${nxV3CatTags(t)}</td><td class="n">${t.e.length}</td>
-      <td class="n">${nxMarketSlot(t, "fdv")}</td><td class="n">${nxMarketSlot(t, "liquidityUsd")}</td><td class="n">${nxMarketSlot(t, "volume24h")}</td>
-      <td>${nxV3Age(t.born)}</td><td>${nxV3Status(t)}</td></tr>`).join("");
-    sections.innerHTML = it(nxV3T("TOKENS ON THE MAP", "TOKENS NO MAPA"),
-      `<p class="note">${nxV3T("Radar first, then the tokens the watched wallets trade. Quotes: DEX Screener, refreshed every 10 s.",
-        "Primeiro o radar, depois os tokens que as carteiras vigiadas negociam. Cotações: DEX Screener, a cada 10 s.")}</p>` +
-      ot([["TOKEN"], [nxV3T("MOMENT", "MOMENTO")], [nxV3T("WALLETS", "CARTEIRAS"), "n"], ["FDV", "n"], [nxV3T("LIQUIDITY", "LIQUIDEZ"), "n"],
-        [nxV3T("24H VOLUME", "VOLUME 24H"), "n"], [nxV3T("AGE", "IDADE")], ["STATUS"]], body), "half") + radar + feed;
+    sections.innerHTML = it("TOP TOKENS",
+      `<p class="note">${nxV3T("The radar list, live: only tokens that pass the filter right now and whose dev never sold, not even through a wallet he funded. When one falls out, it leaves the list and the ones below move up. Quotes: DEX Screener, refreshed every 10 s.",
+        "A lista do radar, ao vivo: só tokens que passam no filtro agora e cujo dev nunca vendeu, nem por uma carteira que ele abasteceu. Quando um sai do filtro, ele sai da lista e os de baixo sobem. Cotações: DEX Screener, a cada 10 s.")}</p>` +
+      `<div data-nx-v3-top>${nxV3TopTable()}</div>`, "half") + radar + feed;
     nxV3Tags();
     nxV3Poll();
     return;
@@ -560,7 +602,7 @@ document.addEventListener("visibilitychange", () => { if (nxV3 && !document.hidd
 function nxV3TopTokensContext(ct) {
   const list = nxV3RadarList(5);
   return ct("RADAR", nxV3T("UNDER OBSERVATION", "EM OBSERVAÇÃO")) +
-    (list.length ? `<div class="nx-wallet-list">${list.map(t => `<div class="nx-wallet-row"><span><strong>#${t.rel} · ${_(t.sym)}</strong>
+    (list.length ? `<div class="nx-wallet-list">${list.map((t, i) => `<div class="nx-wallet-row"><span><strong>#${i + 1} · ${_(t.sym)}</strong>
       <small>FDV ${nxV3Usd(nxV3Value(t))} · ${t.e.length} ${nxV3T("wallets", "carteiras")}</small></span><span>${nxV3Status(t)}</span></div>`).join("")}</div>` : "") +
     `<p class="note">${nxV3T("Not approved, not a recommendation.", "Não aprovados, não é recomendação.")}</p>`;
 }

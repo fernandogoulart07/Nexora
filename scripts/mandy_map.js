@@ -43,8 +43,9 @@ function nxTMdata() {
   ee.forEach((w, k) => { W[w.id] = w; rk[w.id] = k + 1; });
   te.forEach(t => { T[t.id] = t; });
   for (const l of ne) { (bW[l.w] || (bW[l.w] = [])).push(l); (bT[l.t] || (bT[l.t] = [])).push(l); }
-  const v3 = nxTMv3(), radar = v3 ? (typeof nxV3RadarList === "function" ? nxV3RadarList(30) : te.filter(t => t.rel).sort((a, b) => a.rel - b.rel)) : [];
-  return nxTMdata.d = {W, T, bW, bT, rk, v3, radar, historical: !v3 && ee.some(w => Array.isArray(w.evidence))};
+  const v3 = nxTMv3();
+  // the radar is read again at each use: a token that falls out of the live filter leaves it and the next one moves up
+  return nxTMdata.d = {W, T, bW, bT, rk, v3, get radar() { return v3 ? nxV3RadarList(30) : []; }, historical: !v3 && ee.some(w => Array.isArray(w.evidence))};
 }
 
 function nxTMspr(c0, c1, c2, rim) {
@@ -269,7 +270,7 @@ function nxTMbuildV3(S, v, D, at, cap1, cap2) {
       const a = -Math.PI / 2 + (j + .5) * 2 * Math.PI / n1, [x, y] = at(a, g.R1 * (n1 > 8 && j % 2 ? 1.1 : 1)), key = "t:" + t.id;
       seen.add(key);
       N.push({key, k: "t", id: t.id, ring: 1, x, y, r: (mob ? 7 : 8) + (mob ? 8 : 11) * Math.sqrt(t.e.length / mx), a0: a, j, lab: t.sym,
-        sub: "#" + t.rel + " · " + (Number.isFinite(nxV3Value(t)) ? nxTM$(nxV3Value(t)) : "—"), pri: 1});
+        sub: "#" + (j + 1) + " · " + (Number.isFinite(nxV3Value(t)) ? nxTM$(nxV3Value(t)) : "—"), pri: 1});
       E.push({a: hk, b: key, h: !1, hub: 1, rad: 1});
     });
     N.filter(x => x.ring === 1).forEach(p => {
@@ -487,7 +488,8 @@ function nxTMtipV3(n, D, L, l, h) {
     return html;
   }
   const t = D.T[n.id], c = (D.bT[t.id] || []).length, cat = nxTMcat(t), v = nxV3Value(t);
-  let html = `<b>${nxTMesc(t.sym)}</b><span>${t.rel ? "RADAR #" + t.rel + " · " : ""}${nxV3Status(t)}</span>` +
+  const rank = nxV3Rank(t);
+  let html = `<b>${nxTMesc(t.sym)}</b><span>${rank ? "RADAR #" + rank + " · " : ""}${nxV3Status(t)}</span>` +
     `<span>FDV ${Number.isFinite(v) ? nxTM$(v) : "—"} · LIQ ${t.liq > 0 ? nxTM$(t.liq) : "—"} · ${nxV3Age(t.born)}</span>` +
     `<span>${c} ${L(c === 1 ? "WATCHED WALLET" : "WATCHED WALLETS", c === 1 ? "CARTEIRA VIGIADA" : "CARTEIRAS VIGIADAS")}</span>`;
   if (cat) html += `<span style="color:rgb(${NXTM_CAT[cat]})">● ${nxTMesc(nxTMcatName(cat))}</span>`;
@@ -604,6 +606,8 @@ function nxTMopen(k, id, ask) {
   ask && nxTMask(v);
   nxTMkick(); nxTMpill();
 }
+// a token fell out of the live filter (wallets_v3.js, nxV3OnMarket): the RADAR map is drawn again, the next one moves up
+function nxTMlive() { const S = nxTMS; if (S && S.on && S.view && S.view.k === "o") { nxTMfocus(S.view, !1); nxTMkick(); } }
 // the BUBBLE MAP button on top of the terminal opens and closes the map
 function nxTMpill() { const b = document.getElementById("mtmap"), S = nxTMS; b && b.setAttribute("aria-pressed", S && S.on ? "true" : "false"); }
 function nxTMtoggle() { const S = nxTMS; if (S && S.on) return nxTMclose(); nxTMopen("o", ""); }
@@ -731,7 +735,7 @@ function nxTMdraw(S, now) {
       c.font = `400 10px ${S.f2}`;
       const v3 = D.v3, fv = tk && v3 ? nxV3Value(tk) : 0;
       const sub = hb ? (n.id === "o" ? nxTML("LOW-CAP TOKENS · ROBINHOOD", "TOKENS DE BAIXO VALOR · ROBINHOOD") : nxTML("BY NEXORA SCORE", "PELA NEXORA SCORE")) :
-        tk ? (v3 ? (tk.rel ? "RADAR #" + tk.rel + " · " : "") + "FDV " + (Number.isFinite(fv) ? nxTM$(fv) : "—") + " · " + nxV3Status(tk)
+        tk ? (v3 ? (nxV3Rank(tk) ? "RADAR #" + nxV3Rank(tk) + " · " : "") + "FDV " + (Number.isFinite(fv) ? nxTM$(fv) : "—") + " · " + nxV3Status(tk)
           : tk.sig === "HISTORICAL" ? nxResearchRiskLabel(tk) + " · " + nxResearchRiskValue(tk) : "SCORE " + tk.s.toFixed(1) + " · " + nxTMw(tk.sig)) :
         w.a + " · " + (w.v3 ? "NEXORA SCORE " + w.s.toFixed(1) : nxTMwalletSubtitle(w));
       nxTMtxt(c, sub, n.x, n.y + n.r + 22, "center", tk || hb ? "rgba(255,216,172,.95)" : "rgba(201,212,255,.95)", n.a);
