@@ -250,6 +250,7 @@
     document.documentElement.classList.remove("nxtv-on");
     if (tvs) tvs.forEach(function (x) { x.el.innerHTML = ""; x.el._h = ""; x.tv.classList.remove("nxtv-tv"); if (x.cv) x.cv.style.display = ""; });
     if (strip) { strip.innerHTML = ""; strip._h = ""; }
+    if (NXTV.term) NXTV.term(null);                 // the queue was switched off: the panel in the terminal goes too
   }
 
   // Once a second: the running bar and minutes move, the language follows the site, the "x min" of the results age.

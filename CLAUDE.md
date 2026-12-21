@@ -1679,6 +1679,9 @@ está no site e apresentando caminhos, ou falando que o token ou wallet não tem
   1280×720 e iPhone 13, inglês e português: token novo (fila → analisando → reprovado, cartão e painel acompanhando), $OVRD
   (frase + CARTEIRA DO DEV), carteira #1 (frase + galáxia), mapa aberto escondendo o painel, voz de reserva nos dois idiomas:
   sem erros de página. `node --test` (scan-queue 17, incluindo a cópia das TVs apagada no envio e no fim).
+- Juntado com o BETA 1.1 do `main` (21/12, ~22:30 UTC): build refeito em cima dele, `node --test` (scan-queue 18) e o mesmo teste
+  de novo, também na página minificada que o `wallet-rainbow/slim.mjs` publica (o `nxqt-js` passa pelo esbuild sem mudar).
+  Com `NEXORA_OFF=fila_terminal`, o `index.html` só difere do `main` nos blocos `nxsc-js` e `nxtv-js`.
 
 ### Fase AH: TOP 10 AO VIVO, o servidor refaz o scan do top 10 e analisa o token que entra (21/12/2026; no `main`)
 Pedido do dono: "Eu preciso que o site atualize em tempo real esses dados apenas do top 10, e caso algum token saia do top 10
