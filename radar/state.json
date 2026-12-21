@@ -13988,7 +13988,7 @@
     "walletsWithOppositeTransferCandidates": 22,
     "walletsExtendedSecondPage": 5,
     "apiRadarRefreshStatus": "VERCEL_READ_OK_AND_PUBLIC_REFRESH_OK",
-    "postWriteSiteVerification": "PENDING_READ",
+    "postWriteSiteVerification": "PUBLIC_ENDPOINT_READ_OK_PREVIOUS_CHECKPOINT_STILL_SERVED",
     "securitySourceCoverageNote": "Three single-provider exact-pool negative simulations; DRB and NOCK additional token-level GoPlus flags without pool confirmation; five omitted by GoPlus, FLOWER pair not found, NOCK invalid-target zero-gas alert; no security veto or conclusive triplet.",
     "poolEventCoverageNote": "Nominal VVV liquidity rose 20.06%; AERO stable relative to previous sample. No complete pool withdrawal history or executable liquidity proof.",
     "unresolvedHoneypotAlerts": 1,
@@ -13998,7 +13998,11 @@
     "walletTradeReceiptTimeouts": 1,
     "oppositeTransferCandidates": 426,
     "firstPageTransferRows": 4429,
-    "recentIndexedTransferRows": 1033
+    "recentIndexedTransferRows": 1033,
+    "postWriteSiteCheckedAt": "2026-12-21T15:06:03.463Z",
+    "postWriteSiteObservedReviewedAt": "2026-12-21T14:52:43.132Z",
+    "postWriteSiteHourlyScoresObserved": 0,
+    "postWriteSiteNote": "Public radar returned stateAvailable=true, 31 tokens and 100 wallets with previous checkpoint; current GitHub commit verified, site propagation not confirmed."
   },
   "decisions": {
     "APROVADO": 0,
