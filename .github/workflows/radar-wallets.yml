@@ -1,7 +1,10 @@
 # NEXORA radar: live watch of the scored Robinhood wallets (data/nexora_watchlist.json).
-# GitHub fires a schedule at most every 5 minutes (and can be late), so each run reads the chain
-# 4 times, 60 s apart, and commits once. Writes only radar/activity.json on the state branch
-# (main -> nexora-radar-state, other branches -> nexora-radar-state-preview).
+# GitHub fires a schedule at most every 5 minutes and, on this repository, dropped most of them (21/12/2026: about one run
+# every 4 hours). So a run keeps going for ~48 minutes: it reads the chain 4 times, 60 s apart, commits, and starts over;
+# on main it then starts the next run itself (workflow_dispatch with the job's own token), so one run is always going and
+# the schedule and the push only restart the chain if it ever stops. To stop it: cancel the running run in the Actions tab
+# (a cancelled run does not start another) or commit a file .github/keeper-off.
+# Writes only radar/activity.json on the state branch (main -> nexora-radar-state, other branches -> nexora-radar-state-preview).
 name: radar-wallets
 on:
   schedule:
@@ -12,13 +15,14 @@ on:
     paths: [scripts/radar/watch.py, scripts/radar/rpc.py, scripts/radar/wallet_history.py, scripts/radar/token_gate.py, data/nexora_watchlist.json, data/nexora_deep_watch.json, data/nexora_deep_watch_base.json, .github/workflows/radar-wallets.yml]
 permissions:
   contents: write
+  actions: write
 concurrency:
   group: radar-wallets-${{ github.ref_name }}
   cancel-in-progress: false
 jobs:
   watch:
     runs-on: ubuntu-latest
-    timeout-minutes: 9
+    timeout-minutes: 58
     steps:
       - uses: actions/checkout@v4
         with:
@@ -28,8 +32,21 @@ jobs:
           BRANCH: ${{ github.ref_name == 'main' && 'nexora-radar-state' || 'nexora-radar-state-preview' }}
           TRIGGER: ${{ github.event_name }}
         run: |
-          scripts/radar/commit_state.sh "$BRANCH" "radar: wallet activity ($TRIGGER)" '
-            for i in 1 2 3 4; do
-              python3 scripts/radar/watch.py "$STATE" || true
-              [ "$i" = 4 ] || sleep 60
-            done'
+          # off main (preview branches) one round is enough; on main ~48 minutes of rounds
+          [ "$GITHUB_REF_NAME" = main ] && end=$((SECONDS + 48 * 60)) || end=$((SECONDS + 60))
+          while :; do
+            timeout 600 scripts/radar/commit_state.sh "$BRANCH" "radar: wallet activity ($TRIGGER)" '
+              for i in 1 2 3 4; do
+                python3 scripts/radar/watch.py "$STATE" || true
+                [ "$i" = 4 ] || sleep 60
+              done' || sleep 20
+            [ $((end - SECONDS)) -gt 300 ] || break
+            sleep 30
+          done
+      - name: Start the next run (GitHub drops most scheduled runs)
+        if: ${{ !cancelled() && github.ref_name == 'main' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          [ -f .github/keeper-off ] && { echo "keeper-off: the chain stops here"; exit 0; }
+          gh workflow run radar-wallets.yml --repo "$GITHUB_REPOSITORY" --ref main || echo "could not start the next run (the schedule will)"
