@@ -5,6 +5,10 @@
 # (the refresh of the top 10, or the full scan of one token that enters), each step committed to the state branch so
 # the site (/api/activity → top) sees it right away. Writes radar/top10.json, radar/top10_work.json and radar/dv/
 # (main -> nexora-radar-state, other branches -> nexora-radar-state-preview).
+# GitHub drops many scheduled runs (21/12/2026: the 5-minute radar jobs ran about every 4 hours), so a run does not end
+# when the work is done: it goes on checking the top 10 every ~4 min (refresh every 8 min, new tokens at once) for ~45 min.
+# Each step has a deadline (NEXORA_DEADLINE): a launch window still being read stops before the job's time limit, and the
+# blocks already read are saved to the cache even when a step fails, so the next run goes on from there.
 name: radar-top10
 on:
   schedule:
@@ -21,7 +25,7 @@ concurrency:
 jobs:
   keep:
     runs-on: ubuntu-latest
-    timeout-minutes: 55
+    timeout-minutes: 58
     env:
       NEXORA_CACHE: ${{ github.workspace }}/.nexora-cache
     steps:
@@ -30,7 +34,7 @@ jobs:
           fetch-depth: 1
       # The ETH transfers of the launch windows already read (small: ~80 KB per 2,000 blocks): a token that enters
       # again, or the dev map of a token already scanned, does not read the same blocks twice.
-      - uses: actions/cache@v4
+      - uses: actions/cache/restore@v4
         with:
           path: .nexora-cache/deep_blocks
           key: deep-blocks-${{ github.run_id }}
@@ -42,9 +46,24 @@ jobs:
           DONE="$GITHUB_WORKSPACE/.top10-done"
           rm -f "$DONE"
           scripts/radar/commit_state.sh "$BRANCH" "radar: top 10 plan" "python3 scripts/radar/top10.py plan \"\$STATE\" --done-file $DONE" || true
-          end=$((SECONDS + 32 * 60))
-          while [ ! -f "$DONE" ] && [ $SECONDS -lt $end ]; do
-            scripts/radar/commit_state.sh "$BRANCH" "radar: top 10 step" "python3 scripts/radar/top10.py step \"\$STATE\" --done-file $DONE" || sleep 30
+          end=$((SECONDS + 45 * 60))
+          while [ $((end - SECONDS)) -gt 60 ]; do
+            rm -f "$DONE"
+            left=$((end - SECONDS))
+            export NEXORA_DEADLINE=$(( $(date +%s) + left ))
+            timeout $((left + 240)) scripts/radar/commit_state.sh "$BRANCH" "radar: top 10 step" "python3 scripts/radar/top10.py step \"\$STATE\" --done-file $DONE" || sleep 30
+            if [ -f "$DONE" ]; then
+              [ $((end - SECONDS)) -gt 300 ] || break
+              sleep 240                # nothing due: the next refresh of the top 10 comes due in a few minutes
+            fi
           done
-          # the cache of the deep blocks is kept small: the oldest chunks go first
+      - name: Trim the block cache
+        if: always()
+        run: |
+          # the oldest chunks go first
           find "$NEXORA_CACHE/deep_blocks" -type f -printf '%T@ %p\n' 2>/dev/null | sort -n | head -n -3000 | cut -d' ' -f2- | xargs -r rm -f
+      - uses: actions/cache/save@v4
+        if: always()
+        with:
+          path: .nexora-cache/deep_blocks
+          key: deep-blocks-${{ github.run_id }}

@@ -9,6 +9,11 @@ import urllib.request
 import concurrent.futures as cf
 
 RPC = {'robinhood': ['https://rpc.mainnet.chain.robinhood.com'], 'base': ['https://base-rpc.publicnode.com']}
+# Blocks and receipts in bulk (batch(..., fast=True)): publicnode serves them fast (2,000 full blocks in 1.4 s, measured
+# 21/12/2026); the official RPC allows ~2 requests a second per cloud IP, and on the GitHub runner the launch window of one
+# token (144k blocks) did not finish in 46 min. eth_getLogs and the head stay on the official RPC (publicnode refuses old
+# log ranges and runs a little ahead of it). Same split as api/_scan_lib.cjs.
+FAST = {'robinhood': ['https://robinhood-rpc.publicnode.com', 'https://rpc.mainnet.chain.robinhood.com']}
 UA = {'content-type': 'application/json', 'user-agent': 'nexora-research/0.1'}
 TRANSFER = '0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef'
 LOG_SPAN = {'robinhood': 30_000, 'base': 10_000}     # blocks per getLogs without a contract address
@@ -23,8 +28,11 @@ def unpad(topic):
     return '0x' + topic[26:].lower()
 
 
-def _post(chain, payload, timeout=90, attempt=0):
-    url = RPC[chain][attempt % len(RPC[chain])]
+def _post(chain, payload, timeout=90, attempt=0, urls=None):
+    if urls:   # fast endpoint twice (it answers a burst with a short 429), then alternate with the official one
+        url = urls[0] if attempt < 2 else urls[attempt % len(urls)]
+    else:
+        url = RPC[chain][attempt % len(RPC[chain])]
     req = urllib.request.Request(url, data=json.dumps(payload).encode(), headers=UA)
     return json.load(urllib.request.urlopen(req, timeout=timeout))
 
@@ -54,14 +62,17 @@ def call(chain, method, params, tries=5):
             time.sleep(2 + 4 * i)
 
 
-def batch(chain, calls, size=50, workers=4, tries=5):
-    """calls = [(method, params)]; returns the results in order (None where the node failed)."""
+def batch(chain, calls, size=50, workers=4, tries=5, fast=False):
+    """calls = [(method, params)]; returns the results in order (None where the node failed).
+    fast=True: blocks, receipts, code and calls from FAST[chain] first (never eth_getLogs)."""
     chunks = [calls[i:i + size] for i in range(0, len(calls), size)]
+    urls = FAST.get(chain) if fast else None
 
     def run(chunk):
         for i in range(tries):
             try:
-                out = _post(chain, [{'jsonrpc': '2.0', 'id': k, 'method': m, 'params': p} for k, (m, p) in enumerate(chunk)], attempt=i)
+                out = _post(chain, [{'jsonrpc': '2.0', 'id': k, 'method': m, 'params': p} for k, (m, p) in enumerate(chunk)], attempt=i,
+                            urls=urls)
                 if not isinstance(out, list):
                     raise RuntimeError(str(out)[:200])
                 by_id = {o.get('id'): o for o in out}
@@ -73,7 +84,7 @@ def batch(chain, calls, size=50, workers=4, tries=5):
             except Exception:  # noqa: BLE001
                 if i == tries - 1:
                     return [None] * len(chunk)
-                time.sleep(2 + 4 * i)
+                time.sleep((1 + 2 * i) if urls else (2 + 4 * i))
 
     out = []
     with cf.ThreadPoolExecutor(workers) as pool:

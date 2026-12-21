@@ -1662,6 +1662,20 @@ para a entrada de outro faça o scan no token que entrou."
   daquela rodada não entra (a rodada manual descobre tokens novos). As carteiras vigiadas e as ligações do mapa só mudam no
   build. Nunca APROVADO: quarentena, sem venda simulada (Fase AA).
 - [ ] Descobrir tokens novos no keeper (pools novos do GeckoTerminal) em vez de depender da rodada manual do radar.
+- **Correção de 21/12/2026 (13 h UTC), o keeper travou na 1ª execução no GitHub:** depois dos scans de novo do top 10, o
+  scan do $PIPEDOG ficou 46 min lendo a janela de lançamento (144 mil blocos) sem terminar, o job foi cortado no limite de
+  55 min e o cache de blocos não foi salvo (a próxima execução começaria do zero e travaria de novo). Causa: o RPC oficial
+  da Robinhood aceita ~2 pedidos por segundo por IP de nuvem, e o `deep_dev.py` lia os blocos só por ele.
+  - Blocos e recibos em lote agora vêm do publicnode (`rpc.batch(..., fast=True)`, `rpc.FAST`; o oficial fica de reserva):
+    2.000 blocos em 1,4 s, a janela inteira do $PIPEDOG em 80 s, o scan completo do $GRNT em 95 s (antes ~15 min).
+    `eth_getLogs` e a cabeça continuam no RPC oficial (o publicnode recusa logs antigos), como no `api/_scan_lib.cjs`.
+  - `NEXORA_DEADLINE` (segundos epoch): a leitura da janela para antes do fim do job (`Incomplete`, o token tenta de novo)
+    e os pedaços já lidos ficam no cache; o workflow salva o cache com `actions/cache/save` e `if: always()`.
+  - **O GitHub pula a maior parte dos agendamentos:** em 21/12 os jobs "a cada 5 min" (cotações, atividade) rodaram mais ou
+    menos a cada 4 horas. Por isso cada execução do keeper agora fica ~45 min no ar, olhando o top 10 a cada ~4 min (scan de
+    novo a cada 8 min, token que entra na hora), em vez de terminar quando não há trabalho. Entre uma execução e outra a
+    lista pode ficar parada até o GitHub disparar de novo; o site então volta para a lista do último radar ("scan ao vivo
+    indisponível agora").
 
 ### Vídeo da FILA DO SCAN e do TOP 10 AO VIVO (21/12/2026, pedido do dono: "gere mais um vídeo cinemático no estilo after efects")
 `out/scan-video/` (`NEXORA-Scan-Queue-en.mp4` e `-pt.mp4`, 58 s cada, 1920×1080, 60 qps). Mesmo método do vídeo da CARTEIRA DO

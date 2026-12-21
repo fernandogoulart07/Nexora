@@ -64,6 +64,9 @@ WATCH_FILE = token_gate.ROOT / 'data/nexora_deep_watch.json'
 LIST_SPAN = 100_000           # getLogs with a list of wallets in a topic: the node accepts 100 000 blocks
 TOKEN_SPAN = 10_000_000       # with only the token address fixed: 10 million blocks
 SUPPLY = '0x18160ddd'         # totalSupply()
+# Epoch seconds: a window read that is still missing chunks past this time stops (Incomplete) instead of running into the
+# job's time limit; the chunks already read stay in the cache and the next run goes on from there (top10.py, workflow).
+DEADLINE = float(os.environ.get('NEXORA_DEADLINE') or 0)
 
 
 class Incomplete(RuntimeError):
@@ -89,7 +92,7 @@ def _fetch_chunk(start, end):
         todo = [n for n in numbers if n not in blocks]
         if not todo:
             break
-        res = rpc.batch(CHAIN, [('eth_getBlockByNumber', [hex(n), True]) for n in todo], size=50, workers=8)
+        res = rpc.batch(CHAIN, [('eth_getBlockByNumber', [hex(n), True]) for n in todo], size=50, workers=6, fast=True)
         for n, b in zip(todo, res):
             if b is not None:
                 blocks[n] = b
@@ -124,6 +127,8 @@ def scan(lo, hi, head, progress=True):
             except (OSError, ValueError):
                 rows = None
         if rows is None:
+            if DEADLINE and time.time() > DEADLINE:
+                raise Incomplete(f'time budget: {i}/{len(starts)} chunks of {lo}-{hi} read, the next run goes on from the cache')
             rows = _fetch_chunk(s, min(e, head + 1))
             fetched += 1
             if e <= head - SAFE_BLOCKS:
@@ -269,7 +274,7 @@ def sales(members, logs, skip_tx, infra):
         if f in members and t not in token_gate.BURN and t not in members:
             outs.append((lg, f, t))
     hashes = sorted({lg['transactionHash'] for lg, _, _ in outs})
-    rc = dict(zip(hashes, rpc.batch(CHAIN, [('eth_getTransactionReceipt', [h]) for h in hashes], workers=4)))
+    rc = dict(zip(hashes, rpc.batch(CHAIN, [('eth_getTransactionReceipt', [h]) for h in hashes], workers=4, fast=True)))
     if any(r is None for r in rc.values()):
         raise Incomplete('receipt missing')
     sold = []
