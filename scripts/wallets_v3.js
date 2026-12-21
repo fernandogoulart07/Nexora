@@ -196,14 +196,15 @@ function nxV3OnMarket() {
 function nxV3Checks(token) {
   const g = token.gate || {}, cfg = nxV3.gate || {};
   const fail = nxV3LiveFail(token);
-  const row = (ok, en, pt) => `<li class="${ok ? "ok" : "no"}">${ok ? "✓" : "✕"} ${_(nxV3T(en, pt))}</li>`;
+  const row = (ok, en, pt, extra = "") => `<li class="${ok ? "ok" : "no"}">${ok ? "✓" : "✕"} ${_(nxV3T(en, pt))}${extra}</li>`;
   const minLiq = nxV3Usd(cfg.minLiquidity || 2000), minVol = nxV3Usd(cfg.minVolume24h || 5000);
   const dev = g.dev === "CLEAN";
   return `<ul class="nx-v3-checks">
     ${row(fail !== "liq", `Liquidity ${nxV3Usd(token.liq || null)} (minimum ${minLiq})`, `Liquidez ${nxV3Usd(token.liq || null)} (mínimo ${minLiq})`)}
     ${row(fail !== "vol", `24h volume ${nxV3Usd(token.vol24)} (minimum ${minVol})`, `Volume 24h ${nxV3Usd(token.vol24)} (mínimo ${minVol})`)}
     ${row(fail !== "dead", `Last trade ${nxV3Ago(g.lt)} · buys in the last hour`, `Última transação ${nxV3Ago(g.lt)} · compras na última hora`)}
-    ${row(dev, dev ? `Dev never sold${g.bn ? " (burned " + g.bn + "×)" : ""}` : "Dev not verified", dev ? `Dev nunca vendeu${g.bn ? " (queimou " + g.bn + "×)" : ""}` : "Dev não verificado")}
+    ${row(dev, dev ? `Dev never sold${g.bn ? " (burned " + g.bn + "×)" : ""}` : "Dev not verified", dev ? `Dev nunca vendeu${g.bn ? " (queimou " + g.bn + "×)" : ""}` : "Dev não verificado",
+      typeof nxDvMini === "function" ? nxDvMini(token) : "")}
     ${fail === "dev" ? row(false, nxV3LiveWhy.dev[0], nxV3LiveWhy.dev[1])
       : token.dp ? (g.dl ? row(true, `Side wallets of the dev: ${g.dl} ${g.dl === 1 ? "wallet" : "wallets"} linked to him by ETH or token transfers, none sold${Number.isFinite(g.dh) ? ` · the group holds ${nxV3Num(g.dh, 1)}% of the supply` : ""}`,
           `Carteiras laterais do dev: ${g.dl} ${g.dl === 1 ? "carteira ligada" : "carteiras ligadas"} a ele por envios de ETH ou de token, nenhuma vendeu${Number.isFinite(g.dh) ? ` · o grupo segura ${nxV3Num(g.dh, 1)}% da oferta` : ""}`)
@@ -345,6 +346,7 @@ function nxV3Sidebar() {
       ${st("STATUS", nxV3Status(t), 1)}
       <div class="kv nx-v3-mom"><b>${nxV3T("MOMENT", "MOMENTO")}</b><span>${nxV3CatTags(t)}</span></div>
       <div class="nx-v3-act nx-v3-side">${nxV3Links(t, 1)}${nxV3BuyButton(t)}</div>
+      ${typeof nxDvCard === "function" ? nxDvCard(t) : ""}
       ${st(nxV3T("LINKED WALLETS", "CARTEIRAS LIGADAS"), t.e.length)}
       ${st(nxV3T("HOLDING NOW", "SEGURANDO AGORA"), t.e.filter(e => e.rc > .5).length)}
       ${st(nxV3T("AGE", "IDADE"), nxV3Age(t.born))}
@@ -439,12 +441,13 @@ function nxV3MapPos(token) {
 function nxV3TopTable() {
   const list = nxV3RadarList(100);
   if (!list.length) return `<p class="note">${nxV3T("No token on the radar right now.", "Nenhum token no radar agora.")}</p>`;
+  const dv = typeof nxDvRadarBtn === "function" && list.some(t => nxDvOk(t));
   const body = list.map((t, i) => `<tr data-open="t:${t.id}" data-hl="${t.id}" data-nav tabindex="0">
       <td>#${i + 1} ${_(t.sym)}</td><td>${nxV3CatTags(t)}</td><td class="n">${t.e.length}</td>
       <td class="n">${nxMarketSlot(t, "fdv")}</td><td class="n">${nxMarketSlot(t, "liquidityUsd")}</td><td class="n">${nxMarketSlot(t, "volume24h")}</td>
-      <td>${nxV3Age(t.born)}</td><td>${nxV3Status(t)}</td></tr>`).join("");
-  return ot([["TOKEN"], [nxV3T("MOMENT", "MOMENTO")], [nxV3T("WALLETS", "CARTEIRAS"), "n"], ["FDV", "n"], [nxV3T("LIQUIDITY", "LIQUIDEZ"), "n"],
-    [nxV3T("24H VOLUME", "VOLUME 24H"), "n"], [nxV3T("AGE", "IDADE")], ["STATUS"]], body);
+      <td>${nxV3Age(t.born)}</td><td>${nxV3Status(t)}</td>${dv ? `<td>${nxDvRadarBtn(t)}</td>` : ""}</tr>`).join("");
+  return `<div class="nx-v3-ttbl">` + ot([["TOKEN"], [nxV3T("MOMENT", "MOMENTO")], [nxV3T("WALLETS", "CARTEIRAS"), "n"], ["FDV", "n"], [nxV3T("LIQUIDITY", "LIQUIDEZ"), "n"],
+    [nxV3T("24H VOLUME", "VOLUME 24H"), "n"], [nxV3T("AGE", "IDADE")], ["STATUS"]].concat(dv ? [["DEV"]] : []), body) + `</div>`;
 }
 
 function nxV3RadarTable(limit) {
@@ -455,7 +458,7 @@ function nxV3RadarTable(limit) {
       <div class="nx-v3-rs"><span>FDV <b>${nxV3Usd(nxV3Value(t))}</b></span><span>${nxV3T("LIQ.", "LIQ.")} <b>${nxV3Usd(t.liq || null)}</b></span>
         <span>${nxV3T("VOL 24H", "VOL 24H")} <b>${nxV3Usd(t.vol24)}</b></span><span>${nxV3T("WALLETS", "CARTEIRAS")} <b>${t.e.length}</b></span>
         <span>${nxV3T("AGE", "IDADE")} <b>${nxV3Age(t.born)}</b></span></div>
-      <div class="nx-v3-act">${nxV3Links(t, 1)}<button class="nx-v3-open" data-open="t:${t.id}" data-nav type="button">${nxV3T("OPEN GALAXY ›", "ABRIR GALÁXIA ›")}</button>${nxV3BuyButton(t)}</div>
+      <div class="nx-v3-act">${nxV3Links(t, 1)}<button class="nx-v3-open" data-open="t:${t.id}" data-nav type="button">${nxV3T("OPEN GALAXY ›", "ABRIR GALÁXIA ›")}</button>${typeof nxDvRadarBtn === "function" ? nxDvRadarBtn(t) : ""}${nxV3BuyButton(t)}</div>
     </div>`).join("")}</div>
     <p class="note">${nxV3T(`Only tokens that passed the filter: value from ${nxV3Usd(nxV3.gate?.minFdv || 5000)} to ${nxV3Usd(nxV3.gate?.maxFdv || 1e6)}, liquidity of ${nxV3Usd(nxV3.gate?.minLiquidity || 2000)} or more, 24h volume of ${nxV3Usd(nxV3.gate?.minVolume24h || 5000)} or more, buys in the last hour, no price collapse, contract checked (honeypot, taxes, owner traps), real sellers, no volume bot and a dev who never sold, not even through a wallet he funded (checked on-chain around the launch, and watched every 5 minutes). Ordered by relevance to the watched wallets. Not approved, not a recommendation.`,
       `Só tokens que passaram no filtro: valor de ${nxV3Usd(nxV3.gate?.minFdv || 5000)} a ${nxV3Usd(nxV3.gate?.maxFdv || 1e6)}, liquidez de ${nxV3Usd(nxV3.gate?.minLiquidity || 2000)} ou mais, volume de 24h de ${nxV3Usd(nxV3.gate?.minVolume24h || 5000)} ou mais, compras na última hora, sem queda forte, contrato checado (honeypot, taxas, travas do dono), vendedores reais, sem robô de volume e dev que nunca vendeu, nem por carteira que ele abasteceu (checado na blockchain em volta do lançamento e vigiado a cada 5 minutos). Pela relevância para as carteiras vigiadas. Não aprovados, não é recomendação.`)}</p>`;

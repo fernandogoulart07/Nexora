@@ -175,6 +175,9 @@ if research:
     if v3:   # carteiras pontuadas da Robinhood + radar de tokens (no lugar da retrospectiva)
         ee, te, ne, v3_detail, v3_meta = wallets_v3.graph(v3, ring_layout, short)
         v3_meta['detail'], v3_size = wallets_v3.write_detail(v3_detail)
+        v3_meta['devmap'], dv_n = wallets_v3.write_devmaps(te, DATA, features.on('mapa_dev'))
+        if dv_n:
+            print(f"mapa_dev: carteira do dev de {dv_n} tokens")
         print(f"carteiras_v3: {len(ee)} carteiras, {len(te)} tokens, {len(ne)} ligações, posições {v3_size/1024:.0f} KB")
         CHAIN_LABEL = 'Robinhood Chain'
 # Quote allowlist is generated from visible historical token contracts, not approval decisions.

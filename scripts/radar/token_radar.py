@@ -39,6 +39,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import deep_dev  # noqa: E402
+import dev_map  # noqa: E402
 import rpc  # noqa: E402
 import token_gate  # noqa: E402
 import wallets_v3  # noqa: E402
@@ -282,6 +283,11 @@ def main():
     # Deep dev check (deep_dev.py): ETH-funded side wallets of the dev must never have sold. Runs in radar order until
     # the top 5 and 5 in reserve are clean, so the token that replaces one leaving the top is already checked.
     deep_dev.run(rows, rpc.head(CHAIN))
+    # Dev wallet map of the radar list (dev_map.py): ETH in and out around the launch, every move of the token since.
+    try:
+        dev_map.run()
+    except Exception as e:  # noqa: BLE001  (the map is extra: the radar is saved without it)
+        print('dev map failed:', type(e).__name__, str(e)[:200], flush=True)
     # Paid DEX Screener profile: only then the site shows the project's website and X.
     for r in rows:
         if not r['gateReasons']:

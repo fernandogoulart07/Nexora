@@ -328,6 +328,35 @@ def write_detail(detail):
     return f'assets/wv3-{digest}/', sum(len(raw) for raw in files.values())
 
 
+def write_devmaps(tokens, data_dir, enabled=True):
+    """Dev wallet maps (scripts/radar/dev_map.py), one small file per token: assets/dv-<hash>/<address>.json.
+
+    Only tokens on the radar list (deep check clean) that have a map get `dv` (the dev address) and a file; the page
+    downloads the file when the map opens. Off (key mapa_dev) or without data: no folder and no button.
+    """
+    out = ROOT / 'assets'
+    src = Path(data_dir) / 'nexora_dev_maps.json'
+    maps = json.loads(src.read_text()).get('tokens', {}) if enabled and src.exists() else {}
+    files = {}
+    for t in tokens:
+        m = maps.get(t['full'])
+        if not t.get('dp') or not m or not ADDRESS.fullmatch(m.get('dev') or ''):
+            continue
+        t['dv'] = m['dev']
+        files[t['full']] = json.dumps(m, ensure_ascii=False, separators=(',', ':')).encode()
+    digest = hashlib.sha1(b''.join(a.encode() + b'\0' + raw for a, raw in sorted(files.items()))).hexdigest()[:8]
+    folder = out / f'dv-{digest}'
+    for old in glob.glob(str(out / 'dv-*')):
+        if Path(old) != folder or not files:
+            shutil.rmtree(old)
+    if not files:
+        return None, 0
+    folder.mkdir(exist_ok=True)
+    for a, raw in files.items():
+        (folder / f'{a}.json').write_bytes(raw)
+    return f'assets/dv-{digest}/', len(files)
+
+
 def market_tokens(tokens):
     """Live quote allowlist for /api/market: radar first, then the most linked tokens."""
     ranked = sorted((t for t in tokens if t.get('pool')), key=lambda t: (t['rel'] is None, t['rel'] or 0, -t['nw']))

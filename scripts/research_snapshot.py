@@ -296,6 +296,10 @@ def apply(html, snapshot, v3=None):
         v3_file = SCRIPT.with_name('wallets_v3.js')
         js += '\n' + v3_file.read_text(encoding='utf-8')
         css += v3_file.with_suffix('.css').read_text(encoding='utf-8')
+        if v3.get('devmap'):   # CARTEIRA DO DEV (key mapa_dev): bubble map of the dev wallet, opened on top of the page
+            dv_file = SCRIPT.with_name('dev_wallet.js')
+            js += '\n' + dv_file.read_text(encoding='utf-8')
+            css += dv_file.with_suffix('.css').read_text(encoding='utf-8')
     html = html.replace('</style>', css + '</style>', 1)
     replace_between('function q(){', 'const it=', js + 'function q(){return nxResearchSidebar()}')
     replace_between('let rt;function G(){', 'function W(){', 'function G(){nxResearchSections()}')
