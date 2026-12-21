@@ -1,0 +1,711 @@
+'use strict';
+// Token scan: the same checks as scripts/radar/token_gate.py (hard gate) and scripts/radar/deep_dev.py (dev side wallets),
+// run step by step inside the queue worker (each step resumes on the next tick if time runs out).
+// Results are only QUARANTINE (passed the NEXORA filter or not proven yet) or REJECTED (veto). Never APPROVED: the three
+// honeypot reviews of METHODOLOGY_V3 (GoPlus + Honeypot.is + on-chain sale simulation) are not all available here.
+const L = require('./_scan_lib.cjs');
+const DATA = require('./_scan_data.json');
+
+const G = DATA.gate;          // token_gate.py constants (exported at build time, same numbers as the radar)
+const P = DATA.policy;        // risk-intelligence/policy.json thresholds
+const D = DATA.deep;          // deep_dev.py constants
+const OWNER_OF = '0x6352211e';
+const GOPLUS_VETO = {
+  is_honeypot: 'HONEYPOT', cannot_buy: 'CANNOT_BUY', cannot_sell_all: 'CANNOT_SELL_ALL',
+  owner_change_balance: 'OWNER_CAN_CHANGE_BALANCE', hidden_owner: 'HIDDEN_OWNER',
+  can_take_back_ownership: 'CAN_TAKE_BACK_OWNERSHIP', selfdestruct: 'SELF_DESTRUCT',
+  transfer_pausable: 'TRANSFER_PAUSABLE', is_blacklisted: 'BLACKLIST', is_whitelisted: 'WHITELIST',
+  slippage_modifiable: 'TAX_MODIFIABLE', personal_slippage_modifiable: 'PERSONAL_TAX_MODIFIABLE',
+  trading_cooldown: 'TRADING_COOLDOWN', is_proxy: 'UPGRADEABLE_PROXY', honeypot_with_same_creator: 'CREATOR_MADE_HONEYPOTS',
+};
+// A confirmed veto: the token is REJECTED. Every other reason leaves it in QUARANTINE (outside the filter, or not proven).
+const VETO = new Set([...Object.values(GOPLUS_VETO), 'BUY_TAX_HIGH', 'SELL_TAX_HIGH', 'TRANSFER_TAX_HIGH', 'MINTABLE_BY_OWNER',
+  'DEV_SOLD', 'DEV_SIDE_WALLET_SOLD', 'DEV_SIBLING_SOLD', 'DEV_CONTROLS_LIQUIDITY', 'PRICE_COLLAPSE', 'DRAWDOWN_ABOVE_MAX',
+  'LIQUIDITY_BELOW_MIN', 'LIQUIDITY_TO_VALUATION_LOW', 'VALUATION_BELOW_MIN', 'WASH_TRADING', 'HONEYPOT_HOLD_OPEN']);
+const STAGES = ['meta', 'market', 'contract', 'trades', 'dev', 'deep', 'finish'];
+
+const lc = a => String(a || '').toLowerCase();
+const KNOWN = process.env.SCAN_NO_KNOWN ? {} : (DATA.knownTokens || {});
+
+// ---------------------------------------------------------------- 0. what the contract is
+async function meta(job) {
+  const t = job.address;
+  const res = await L.batch([
+    ['eth_call', [{ to: t, data: '0x95d89b41' }, 'latest']], ['eth_call', [{ to: t, data: '0x06fdde03' }, 'latest']],
+    ['eth_call', [{ to: t, data: '0x313ce567' }, 'latest']], ['eth_call', [{ to: t, data: '0x18160ddd' }, 'latest']],
+  ], { workers: 1 });
+  const supply = res[3] && res[3].length > 2 ? L.big(res[3]) : null;
+  job.s.meta = {
+    symbol: L.cleanSymbol(L.decodeString(res[0])), name: L.cleanSymbol(L.decodeString(res[1])),
+    decimals: res[2] && res[2].length > 2 ? L.int(res[2]) : 18, supply: supply != null ? supply.toString() : null,
+  };
+}
+
+// ---------------------------------------------------------------- 1. market (DEX Screener, GeckoTerminal as fallback)
+function pairRow(p, created) {
+  const vol = p.volume || {}, chg = p.priceChange || {}, tx = p.txns || {};
+  const pick = (o, ks, f) => Object.fromEntries(ks.map(k => [k, f(o[k])]));
+  return {
+    source: 'dexscreener', pool: lc(p.pairAddress), dex: p.dexId || null, url: typeof p.url === 'string' && p.url.startsWith('https://dexscreener.com/') ? p.url : null,
+    symbol: L.cleanSymbol(p.baseToken && p.baseToken.symbol), name: L.cleanSymbol(p.baseToken && p.baseToken.name),
+    priceUsd: L.num(p.priceUsd), fdv: L.num(p.fdv), marketCap: L.num(p.marketCap), liquidity: L.num((p.liquidity || {}).usd) || 0,
+    volume: pick(vol, ['m5', 'h1', 'h6', 'h24'], L.num), change: pick(chg, ['m5', 'h1', 'h6', 'h24'], L.num),
+    txns: pick(tx, ['m5', 'h1', 'h6', 'h24'], v => ({ buys: (v && v.buys) || 0, sells: (v && v.sells) || 0 })),
+    createdAt: created ? Math.round(created / 1000) : null,
+  };
+}
+
+function geckoRow(pool) {
+  const a = pool.attributes || {}, vol = a.volume_usd || {}, chg = a.price_change_percentage || {}, tx = a.transactions || {};
+  const ks = ['m5', 'h1', 'h6', 'h24'];
+  return {
+    source: 'geckoterminal', pool: lc(a.address), dex: ((pool.relationships || {}).dex || {}).data ? pool.relationships.dex.data.id : null,
+    url: a.address ? 'https://www.geckoterminal.com/robinhood/pools/' + lc(a.address) : null,
+    symbol: L.cleanSymbol(String(a.name || '').split(' / ')[0]), name: null,
+    priceUsd: L.num(a.base_token_price_usd), fdv: L.num(a.fdv_usd), marketCap: L.num(a.market_cap_usd), liquidity: L.num(a.reserve_in_usd) || 0,
+    volume: Object.fromEntries(ks.map(k => [k, L.num(vol[k])])), change: Object.fromEntries(ks.map(k => [k, L.num(chg[k])])),
+    txns: Object.fromEntries(ks.map(k => [k, { buys: (tx[k] && tx[k].buys) || 0, sells: (tx[k] && tx[k].sells) || 0 }])),
+    createdAt: a.pool_created_at ? Math.round(Date.parse(a.pool_created_at) / 1000) : null,
+  };
+}
+
+async function marketData(token) {
+  const pairs = await L.fetchJson(`https://api.dexscreener.com/tokens/v1/${L.CHAIN}/${token}`).catch(() => null);
+  const mine = (Array.isArray(pairs) ? pairs : []).filter(p => p && p.chainId === L.CHAIN && lc(p.baseToken && p.baseToken.address) === token && p.pairAddress);
+  if (mine.length) {
+    const best = mine.sort((a, b) => ((b.liquidity || {}).usd || 0) - ((a.liquidity || {}).usd || 0) || ((b.volume || {}).h24 || 0) - ((a.volume || {}).h24 || 0))[0];
+    const created = Math.min(...mine.map(q => q.pairCreatedAt || Date.now()));
+    return pairRow(best, created);
+  }
+  const gk = await L.fetchJson(`https://api.geckoterminal.com/api/v2/networks/${L.CHAIN}/tokens/${token}/pools?page=1`).catch(() => null);
+  const pools = ((gk && gk.data) || []).filter(p => lc(((p.relationships || {}).base_token || {}).data && p.relationships.base_token.data.id).endsWith(token));
+  if (!pools.length) return null;
+  pools.sort((a, b) => (L.num(b.attributes.reserve_in_usd) || 0) - (L.num(a.attributes.reserve_in_usd) || 0));
+  return geckoRow(pools[0]);
+}
+
+// Drawdown since the robust 72 h high (second highest hourly candle), as token_radar.py.
+async function drawdown(pool) {
+  const url = `https://api.geckoterminal.com/api/v2/networks/${L.CHAIN}/pools/${pool}/ohlcv/hour?aggregate=1&limit=168&currency=usd`;
+  const d = await L.fetchJson(url).catch(() => null);
+  const c = (((d || {}).data || {}).attributes || {}).ohlcv_list || [];
+  c.sort((a, b) => a[0] - b[0]);
+  if (c.length < 6) return null;
+  const cut = Date.now() / 1000 - 72 * 3600;
+  const recent = c.filter(x => x[0] >= cut);
+  const highs = (recent.length ? recent : c).map(x => x[2]).sort((a, b) => a - b);
+  const high = highs.length >= 2 ? highs[highs.length - 2] : highs[highs.length - 1];
+  const close = c[c.length - 1][4];
+  return high ? Math.round(1000 * (1 - close / high)) / 10 : null;
+}
+
+function marketReasons(r) {
+  const out = [];
+  const value = r.fdv || r.marketCap, liq = r.liquidity || 0, vol = r.volume || {}, tx = r.txns || {}, chg = r.change || {};
+  if (!r.priceUsd) out.push('NO_PRICE');
+  if (liq < P.min_liquidity_usd) out.push('LIQUIDITY_BELOW_MIN');
+  if (!value) out.push('NO_VALUATION');
+  else {
+    if (value < G.MIN_FDV) out.push('VALUATION_BELOW_MIN');
+    if (value > G.MAX_FDV) out.push('VALUATION_ABOVE_MAX');
+    if (liq / value < P.min_liquidity_to_valuation_ratio) out.push('LIQUIDITY_TO_VALUATION_LOW');
+  }
+  if ((vol.h24 || 0) < G.MIN_VOLUME_24H) out.push('VOLUME_24H_LOW');
+  if ((vol.h6 || 0) < G.MIN_VOLUME_6H) out.push('VOLUME_6H_LOW');
+  if (((tx.h1 || {}).buys || 0) < G.MIN_BUYS_1H) out.push('NO_BUYS_LAST_60_MIN');
+  const n6 = ((tx.h6 || {}).buys || 0) + ((tx.h6 || {}).sells || 0);
+  if (n6 < G.MIN_TXNS_6H) out.push('LOW_ACTIVITY_6H');
+  else if ((vol.h6 || 0) / n6 < G.MIN_AVG_TRADE) out.push('WASH_TRADING');
+  if ((chg.m5 || 0) <= -P.rapid_drop_15m_pct || (chg.h1 || 0) <= -40 || (chg.h6 || 0) <= -50 || (chg.h24 || 0) <= -70) out.push('PRICE_COLLAPSE');
+  if (r.drawdownPct != null && r.drawdownPct >= P.max_drawdown_pct) out.push('DRAWDOWN_ABOVE_MAX');
+  if ((DATA.honeypotHolds || []).includes(r.token)) out.push('HONEYPOT_HOLD_OPEN');
+  return out;
+}
+
+async function market(job) {
+  const m = await marketData(job.address);
+  if (!m) {
+    job.s.market = null;
+    job.s.reasons.market = ['NO_PAIR'];
+    job.s.skipDeep = 'no pair';
+    return;
+  }
+  m.token = job.address;
+  m.drawdownPct = m.pool ? await drawdown(m.pool) : null;
+  job.s.market = m;
+  if (!job.s.meta.symbol && m.symbol) job.s.meta.symbol = m.symbol;
+  job.s.reasons.market = marketReasons(m);
+}
+
+// ---------------------------------------------------------------- 2. contract (GoPlus, chain 4663)
+async function contract(job) {
+  const d = await L.fetchJson(`https://api.gopluslabs.io/api/v1/token_security/${L.CHAIN_ID}?contract_addresses=${job.address}`).catch(() => null);
+  const res = d && d.code === 1 ? ((d.result || {})[job.address] || null) : null;
+  if (!res) { job.s.gp = null; job.s.reasons.contract = ['GOPLUS_NO_DATA']; return; }
+  const out = Object.entries(GOPLUS_VETO).filter(([k]) => String(res[k]) === '1').map(([, c]) => c);
+  for (const k of ['buy_tax', 'sell_tax', 'transfer_tax']) {
+    const t = L.num(res[k]);
+    if (t != null && t >= G.MAX_TAX) out.push(k.toUpperCase() + '_HIGH');
+  }
+  const owner = lc(res.owner_address);
+  if (String(res.is_mintable) === '1' && owner && !L.BURN.has(owner)) out.push('MINTABLE_BY_OWNER');
+  job.s.gp = {
+    holders: Math.round(L.num(res.holder_count) || 0) || null, tax: [L.num(res.buy_tax), L.num(res.sell_tax)],
+    creator: lc(res.creator_address) || null, owner: owner || null,
+    lp: (res.lp_holders || []).slice(0, 20).map(h => ({ a: lc(h.address), locked: Number(h.is_locked) ? 1 : 0,
+      nft: (h.NFT_list || []).slice(0, 10).map(n => ({ id: n.NFT_id, pct: L.num(n.NFT_percentage) })) })),
+  };
+  job.s.reasons.contract = out;
+}
+
+// ---------------------------------------------------------------- 3. real traders (GeckoTerminal trades of the pool)
+async function trades(job) {
+  const pool = job.s.market && job.s.market.pool;
+  if (!pool) { job.s.trades = null; return; }
+  const d = await L.fetchJson(`https://api.geckoterminal.com/api/v2/networks/${L.CHAIN}/pools/${pool}/trades`).catch(() => null);
+  if (!d) { job.s.trades = null; return; }
+  const nowS = Date.now() / 1000, rows = [];
+  for (const t of d.data || []) {
+    const a = t.attributes || {}, at = Date.parse(a.block_timestamp) / 1000;
+    if (!Number.isFinite(at)) continue;
+    rows.push({ at: Math.round(at), kind: a.kind, from: lc(a.tx_from_address), usd: L.num(a.volume_in_usd) || 0 });
+  }
+  job.s.trades = { last: rows.length ? Math.max(...rows.map(r => r.at)) : null, rows: rows.filter(r => nowS - r.at <= 86400) };
+}
+
+function tradeReasons(tr, cluster) {
+  if (!tr) return ['TRADES_UNAVAILABLE'];
+  const out = [], nowS = Date.now() / 1000;
+  if (!tr.last || nowS - tr.last > G.MAX_IDLE_MIN * 60) out.push('NO_TRADES_LAST_60_MIN');
+  const sellers = new Set(tr.rows.filter(t => t.kind === 'sell' && !cluster.has(t.from)).map(t => t.from));
+  if (sellers.size < G.MIN_SELLERS) out.push('FEW_INDEPENDENT_SELLERS');
+  if (new Set(tr.rows.filter(t => !cluster.has(t.from)).map(t => t.from)).size < G.MIN_TRADERS) out.push('FEW_TRADERS');
+  if (tr.rows.some(t => t.kind === 'sell' && cluster.has(t.from))) out.push('DEV_SOLD');
+  return out;
+}
+
+// ---------------------------------------------------------------- 4. dev never sold (Robinhood RPC)
+function soldIn(receipt, wallet) {
+  for (const lg of (receipt && receipt.logs) || []) {
+    const t = lg.topics || [];
+    if (!t.length) continue;
+    if (L.SWAPS.has(t[0])) return true;
+    if (t[0] === L.T.TRANSFER && t.length === 3 && [L.A.WETH, L.A.USDG].includes(lc(lg.address)) && L.unpad(t[2]) === wallet) return true;
+  }
+  return false;
+}
+
+async function firstMint(token, head, deadline) {
+  const known = KNOWN[token] && KNOWN[token].mint;
+  if (known) return known;
+  const zero = L.pad(L.A.NATIVE);
+  const ms = await L.logs(0, head, [L.T.TRANSFER, zero], { address: token, span: D.TOKEN_SPAN, deadline });
+  if (!ms.length) return null;
+  ms.sort((a, b) => L.int(a.blockNumber) - L.int(b.blockNumber) || L.int(a.logIndex) - L.int(b.logIndex));
+  const m = ms[0];
+  const tx = await L.call('eth_getTransactionByHash', [m.transactionHash]);
+  if (!tx) throw new L.Incomplete('mint tx missing');
+  return { block: L.int(m.blockNumber), tx: m.transactionHash, signer: lc(tx.from), to: L.unpad(m.topics[2]), factory: lc(tx.to) || null };
+}
+
+// Follows the token out of the seed wallets (token_gate.dev_scan): the cluster, the sales and where tokens went.
+async function devScan(token, startBlock, head, d, deadline) {
+  const cluster = d.cluster, scanned = d.scannedTo;
+  const seen = new Set([...d.sold.map(s => s.tx), ...d.moved.map(m => m.tx)]);
+  const queue = Object.keys(cluster).filter(w => (scanned[w] || 0) < head);
+  while (queue.length) {
+    if (deadline.over(4000)) return false;
+    const w = queue.shift();
+    const lo = Math.max(startBlock, (scanned[w] || 0) + 1);
+    if (lo > head) continue;
+    const out = await L.logs(lo, head, [L.T.TRANSFER, L.pad(w)], { address: token, span: D.TOKEN_SPAN, deadline });
+    if (out.length) {
+      const receipts = await L.batch(out.map(lg => ['eth_getTransactionReceipt', [lg.transactionHash]]), { workers: 3 });
+      if (receipts.some(r => r == null)) throw new L.Incomplete('receipt missing');
+      const recips = out.map(lg => L.unpad(lg.topics[2]));
+      const kinds = await L.codeKinds(recips.filter(r => !L.BURN.has(r) && !(r in cluster)));
+      out.forEach((lg, k) => {
+        const key = lg.transactionHash + ':' + lg.logIndex, to = recips[k];
+        if (seen.has(key)) return;
+        seen.add(key);
+        if (lg.transactionHash === d.mint.tx) return;
+        const ev = { wallet: w, to, tx: key, block: L.int(lg.blockNumber) };
+        if (L.BURN.has(to)) { d.burned++; return; }
+        if (soldIn(receipts[k], w)) { d.sold.push(ev); return; }
+        if (to in cluster) return;
+        const kind = kinds[to];
+        if (kind === 'eoa') {
+          if (cluster[w] + 1 > G.MAX_HOPS) { ev.note = 'beyond hops'; d.moved.push(ev); return; }
+          if (Object.keys(cluster).length >= G.MAX_CLUSTER) { d.spread = true; return; }
+          cluster[to] = cluster[w] + 1;
+          queue.push(to);
+          ev.note = 'wallet';
+          d.moved.push(ev);
+        } else {
+          ev.note = kind === 'contract' ? 'contract' : 'unknown';
+          d.moved.push(ev);
+        }
+      });
+    }
+    scanned[w] = head;
+  }
+  d.moved = d.moved.slice(-40);
+  return true;
+}
+
+async function lpControlled(gp, cluster) {
+  for (const h of (gp && gp.lp) || []) {
+    if (cluster.has(h.a) && !h.locked) return true;
+    for (const n of h.nft || []) {
+      let id;
+      try { id = BigInt(n.id); } catch { continue; }
+      if (n.pct != null && n.pct < 0.2) continue;
+      try {
+        const res = await L.call('eth_call', [{ to: h.a, data: OWNER_OF + id.toString(16).padStart(64, '0') }, 'latest'], { tries: 2 });
+        if (res && res.length >= 66 && cluster.has(L.unpad(res))) return true;
+      } catch { /* not a position manager, or burned position */ }
+    }
+  }
+  return false;
+}
+
+async function dev(job, ctx) {
+  const s = job.s;
+  const d = s.dev || (s.dev = { status: null });
+  if (d.status === 'DONE') return;
+  const head = s.head || (s.head = await L.head());
+  const known = KNOWN[job.address];
+  if (known && known.devStatus === 'SOLD' && !d.mint) {         // a dev that sold stays sold (radar cache)
+    d.mint = known.mint; d.dev = known.mint.signer; d.cluster = known.cluster || { [known.mint.signer]: 0 };
+    d.sold = (known.sold || []).map(tx => ({ tx })); d.moved = []; d.burned = 0; d.devStatus = 'SOLD'; d.fromRadar = true;
+    s.reasons.dev = ['DEV_SOLD']; d.status = 'DONE';
+    return;
+  }
+  if (!d.mint) {
+    d.mint = await firstMint(job.address, head, ctx.deadline);
+    if (!d.mint) { s.reasons.dev = ['DEV_UNKNOWN']; d.status = 'DONE'; s.skipDeep = 'dev unknown'; return; }
+  }
+  if (!d.cluster) {
+    const signer = d.mint.signer;
+    const shared = (DATA.sharedDeployers || []).includes(signer) ||
+      L.int(await L.call('eth_getTransactionCount', [signer, 'latest'])) >= D.SERVICE_NONCE;
+    if (shared) { s.reasons.dev = ['DEV_SHARED_DEPLOYER']; d.dev = signer; d.devStatus = 'SHARED_DEPLOYER'; d.status = 'DONE'; s.skipDeep = 'shared deployer'; return; }
+    const extra = [s.gp && s.gp.creator, s.gp && s.gp.owner, d.mint.to].filter(a => a && L.ADDRESS.test(a) && !L.BURN.has(a) && a !== signer);
+    const kinds = extra.length ? await L.codeKinds(extra) : {};
+    d.cluster = known && known.cluster ? { ...known.cluster } : { [signer]: 0 };
+    for (const a of extra) if (kinds[a] === 'eoa' && !(DATA.sharedDeployers || []).includes(a) && !(a in d.cluster)) d.cluster[a] = 0;
+    d.dev = signer;
+    d.scannedTo = {};
+    d.sold = []; d.moved = []; d.burned = 0; d.spread = false;
+  }
+  const finished = await devScan(job.address, d.mint.block, head, d, ctx.deadline);
+  if (!finished) return 'more';
+  const reasons = [];
+  if (d.sold.length) { reasons.push('DEV_SOLD'); d.devStatus = 'SOLD'; }
+  else if (d.spread) { reasons.push('DEV_CLUSTER_TOO_WIDE'); d.devStatus = 'SPREAD'; }
+  else d.devStatus = 'CLEAN';
+  if (s.gp && await lpControlled(s.gp, new Set(Object.keys(d.cluster)))) reasons.push('DEV_CONTROLS_LIQUIDITY');
+  s.reasons.dev = reasons;
+  d.status = 'DONE';
+}
+
+// ---------------------------------------------------------------- 5. deep check: the dev's ETH-funded side wallets (deep_dev.py)
+async function chunkRows(start, end, safeTo, ctx) {
+  const key = 'blk:' + start;
+  if (end - start === D.CHUNK && ctx.store) {
+    const hit = await ctx.store.cmd('GET', ctx.k(key, true)).catch(() => null);
+    if (hit) return L.unpack(hit);
+  }
+  const nums = [];
+  for (let n = start; n < end; n++) nums.push(n);
+  const res = await L.batch(nums.map(n => ['eth_getBlockByNumber', [L.hex(n), true]]), { size: 50, workers: 8 });
+  if (res.some(b => b == null)) throw new L.Incomplete(res.filter(b => b == null).length + ' blocks missing near ' + start);
+  const rows = [];
+  res.forEach((b, k) => {
+    for (const tx of b.transactions || []) {
+      const to = lc(tx.to), v = tx.value || '0x0';
+      if (to && v !== '0x0' && v !== '0x' && BigInt(v) >= BigInt(D.DUST_WEI)) rows.push([nums[k], lc(tx.from), to, v]);
+    }
+  });
+  if (end - start === D.CHUNK && end <= safeTo && ctx.store) {
+    await ctx.store.cmd('SET', ctx.k(key, true), L.pack(rows), 'EX', 6 * 3600).catch(() => null);
+  }
+  return rows;
+}
+
+async function blockRate(block) {
+  const ref = Math.max(1, block - 200000);
+  const t = await L.blockTimes([ref, block]);
+  return t[ref] && t[block] && t[block] > t[ref] ? (block - ref) / (t[block] - t[ref]) : 10;
+}
+
+// Streaming version of the window read: keeps only the rows the ETH graph of deep_dev.eth_cluster can use. Tracked wallets:
+// the seeds (every row they send), wallets that got ETH from a tracked wallet, up to 2 hops (their rows give the fan-out that
+// tells a service from a side wallet, and the next hop), and the wallets that sent ETH to the dev (funders: their rows give the
+// siblings). A wallet found mid-window gets its earlier rows in a backfill pass, so the graph equals a full read of the window.
+const WIDE = 3000;
+
+function track(dp, addr, depth, at, why) {
+  if (L.BURN.has(addr) || dp.infra.includes(addr)) return;
+  const cur = dp.tracked[addr];
+  if (cur && cur[0] <= depth) return;
+  dp.tracked[addr] = [depth, at, why];
+  if (at > dp.lo && !dp.back.includes(addr)) dp.back.push(addr);
+}
+
+function eat(dp, rows, only) {
+  for (const r of rows) {
+    const [b, f, t] = r;
+    const src = dp.tracked[f];
+    if (only && !(only.has(f) && src && b < src[1])) continue;
+    if (src) {
+      const fan = dp.fan[f] || (dp.fan[f] = []);
+      if (!fan.includes(t)) fan.push(t);
+      const open = src[0] === 0 || fan.length <= D.SERVICE_FANOUT;       // seeds always; others until they look like a service
+      if (src[0] === 0 || fan.length <= D.SERVICE_FANOUT + 1 || t === dp.dev) dp.rows.push(r);
+      if (open && src[0] < D.ETH_HOPS && src[2] !== 'funder') track(dp, t, src[0] + 1, b, 'eth');
+    } else if (t === dp.dev) {
+      dp.rows.push(r);
+      track(dp, f, D.ETH_HOPS, b, 'funder');
+    }
+  }
+  if (Object.keys(dp.tracked).length > WIDE) dp.wide = true;
+}
+
+async function deepScan(job, ctx) {
+  const s = job.s, d = s.dev, dp = s.deep;
+  const head = s.head;
+  if (!dp.phase) {
+    const rate = await blockRate(d.mint.block);
+    dp.lo = Math.max(0, d.mint.block - Math.round(D.PRE_HOURS * 3600 * rate));
+    dp.hi = Math.min(head, d.mint.block + Math.round(D.POST_HOURS * 3600 * rate));
+    dp.cursor = dp.lo - (dp.lo % D.CHUNK);
+    dp.dev = d.mint.signer;
+    dp.infra = [job.address, L.A.POOL_MANAGER, L.A.WETH, L.A.USDG, d.mint.factory || '', d.mint.to || ''].filter(Boolean);
+    dp.tracked = {}; dp.rows = []; dp.fan = {}; dp.back = []; dp.pass = null;
+    for (const a of Object.keys(d.cluster)) dp.tracked[a] = [0, 0, 'seed'];
+    dp.phase = 'scan';
+  }
+  const safeTo = head - D.SAFE_BLOCKS;
+  const read = async start => (await chunkRows(start, Math.min(start + D.CHUNK, head + 1), safeTo, ctx)).filter(r => r[0] >= dp.lo && r[0] <= dp.hi);
+  while (dp.phase === 'scan') {
+    if (dp.cursor > dp.hi) { dp.phase = 'backfill'; break; }
+    if (ctx.deadline.over(6000)) return false;
+    eat(dp, await read(dp.cursor));
+    dp.cursor += D.CHUNK;
+    dp.scanned = Math.min(dp.hi, dp.cursor) - dp.lo;
+    if (dp.wide) return true;
+  }
+  // Backfill passes: rows sent by wallets that joined mid-window, before the block they joined. Wallets found during a pass
+  // get the next pass.
+  while (dp.phase === 'backfill') {
+    if (!dp.pass) {
+      const todo = dp.back.filter(a => dp.tracked[a] && dp.tracked[a][1] > dp.lo);
+      dp.back = [];
+      if (!todo.length || dp.wide) { dp.phase = 'done'; break; }
+      dp.pass = todo;
+      dp.until = Math.max(...todo.map(a => dp.tracked[a][1]));
+      dp.bcur = dp.lo - (dp.lo % D.CHUNK);
+      dp.passes = (dp.passes || 0) + 1;
+    }
+    if (dp.bcur > dp.until) { dp.pass = null; continue; }
+    if (ctx.deadline.over(6000)) return false;
+    eat(dp, await read(dp.bcur), new Set(dp.pass));
+    dp.bcur += D.CHUNK;
+  }
+  return true;
+}
+
+async function kinds(addresses) {
+  const list = addresses.filter(a => !L.BURN.has(a));
+  if (!list.length) return {};
+  const k = await L.codeKinds(list);
+  if (Object.values(k).some(v => v == null)) throw new L.Incomplete('getCode failed');
+  return k;
+}
+
+async function nonces(addresses) {
+  const list = [...new Set(addresses)];
+  const res = await L.batch(list.map(a => ['eth_getTransactionCount', [a, 'latest']]), { workers: 3 });
+  if (res.some(r => r == null)) throw new L.Incomplete('nonce lookup failed');
+  return Object.fromEntries(list.map((a, k) => [a, L.int(res[k])]));
+}
+
+// deep_dev.eth_cluster on the collected rows.
+async function ethCluster(seeds, dev, rows, infra) {
+  const outBy = {}, inBy = {};
+  for (const [b, f, t, v] of rows) {
+    (outBy[f] || (outBy[f] = [])).push([b, t, v, null]);
+    (inBy[t] || (inBy[t] = [])).push([b, f, v, null]);
+  }
+  const eth = v => Math.round(Number(BigInt(v) / 10n ** 12n) / 1e6 * 1e6) / 1e6;
+  const members = Object.fromEntries(seeds.map(a => [a, { via: 'seed', hop: 0 }]));
+  let frontier = seeds.slice();
+  for (let hop = 1; hop <= D.ETH_HOPS; hop++) {
+    const cands = {};
+    for (const m of frontier) for (const [b, t, v, h] of outBy[m] || []) {
+      if (!(t in members) && !infra.has(t) && !L.BURN.has(t) && !(t in cands)) cands[t] = { via: 'eth', from: m, hop, tx: h, block: b, eth: eth(v) };
+    }
+    const k = await kinds(Object.keys(cands));
+    const eoas = Object.keys(cands).filter(t => k[t] === 'eoa');
+    const n = eoas.length ? await nonces(eoas) : {};
+    frontier = [];
+    for (const t of eoas) {
+      const fan = new Set((outBy[t] || []).map(x => x[1]));
+      if ((n[t] || 0) >= D.SERVICE_NONCE || fan.size > D.SERVICE_FANOUT) { infra.add(t); continue; }
+      members[t] = cands[t];
+      frontier.push(t);
+    }
+    if (Object.keys(members).length > D.MAX_MEMBERS) return { members, services: [] };
+  }
+  const funders = {};
+  for (const [b, f, v, h] of inBy[dev] || []) if (!(f in members) && !infra.has(f) && !(f in funders)) funders[f] = [b, v, h];
+  const services = [];
+  const fk = await kinds(Object.keys(funders));
+  const feoas = Object.keys(funders).filter(f => fk[f] === 'eoa');
+  const fn = feoas.length ? await nonces(feoas) : {};
+  for (const f of feoas) {
+    const fan = new Set((outBy[f] || []).map(x => x[1]));
+    if ((fn[f] || 0) >= D.SERVICE_NONCE || fan.size > D.SERVICE_FANOUT) { services.push(f); continue; }
+    const [b, v, h] = funders[f];
+    members[f] = { via: 'funder', from: dev, hop: 1, tx: h, block: b, eth: eth(v) };
+    const sib = {};
+    for (const [b2, t, v2, h2] of outBy[f] || []) {
+      if (!(t in members) && !infra.has(t) && !L.BURN.has(t) && !(t in sib)) sib[t] = { via: 'sibling', from: f, hop: 2, tx: h2, block: b2, eth: eth(v2) };
+    }
+    const sk = await kinds(Object.keys(sib));
+    for (const [t, info] of Object.entries(sib)) if (sk[t] === 'eoa') members[t] = info;
+  }
+  return { members, services };
+}
+
+// WETH / USDG the members sent to other wallets over the token's life (one hop). Two ways to ask the node, whichever needs fewer
+// requests: one wallet per query (10 million blocks per window) or a list of wallets (100 000 blocks per window). Resumable.
+async function erc20Funding(dp, start, head, infra, deadline) {
+  const assets = [L.A.WETH, L.A.USDG];
+  const members = Object.keys(dp.members);
+  if (!dp.funding) {
+    const single = Math.ceil((head - start + 1) / D.TOKEN_SPAN) * members.length;
+    const list = Math.ceil((head - start + 1) / D.LIST_SPAN) * Math.ceil(members.length / 200);
+    const tasks = [];
+    for (const asset of assets) {
+      if (single <= list) for (const m of members) tasks.push({ asset, topic: L.pad(m), span: D.TOKEN_SPAN });
+      else for (let i = 0; i < members.length; i += 200) tasks.push({ asset, topic: members.slice(i, i + 200).map(L.pad), span: D.LIST_SPAN });
+    }
+    dp.funding = { tasks, i: 0, found: {} };
+  }
+  const f = dp.funding;
+  while (f.i < f.tasks.length) {
+    if (deadline.over(5000)) return false;
+    const t = f.tasks[f.i];
+    const got = await L.logs(start, head, [L.T.TRANSFER, t.topic], { address: t.asset, span: t.span, deadline });
+    for (const lg of got) {
+      if (lg.topics.length !== 3) continue;
+      const from = L.unpad(lg.topics[1]), to = L.unpad(lg.topics[2]);
+      if (to in dp.members || infra.has(to) || L.BURN.has(to) || !(from in dp.members) || to in f.found) continue;
+      f.found[to] = { via: t.asset === L.A.WETH ? 'weth' : 'usdg', from, hop: dp.members[from].hop + 1, tx: lg.transactionHash, block: L.int(lg.blockNumber) };
+    }
+    f.i++;
+  }
+  const k = await kinds(Object.keys(f.found));
+  for (const [t, info] of Object.entries(f.found)) if (k[t] === 'eoa' && !(t in dp.members)) dp.members[t] = info;
+  return true;
+}
+
+// Token transfers of the whole life: who the members passed tokens to (one hop), sales and what the group holds now.
+async function tokenFlow(job, dp, infra, deadline) {
+  const s = job.s, d = s.dev;
+  const all = await L.logs(d.mint.block, s.head, [L.T.TRANSFER], { address: job.address, span: D.TOKEN_SPAN, deadline });
+  all.sort((a, b) => L.int(a.blockNumber) - L.int(b.blockNumber) || L.int(a.logIndex) - L.int(b.logIndex));
+  const members = dp.members;
+  const cands = {};
+  for (const lg of all) {
+    if (lg.topics.length !== 3) continue;
+    const f = L.unpad(lg.topics[1]), t = L.unpad(lg.topics[2]);
+    if (f in members && members[f].via !== 'seed' && !(t in members) && !infra.has(t) && !L.BURN.has(t) && !(t in cands)) {
+      cands[t] = { via: 'token', from: f, hop: members[f].hop + 1, tx: lg.transactionHash, block: L.int(lg.blockNumber) };
+    }
+  }
+  const k = await kinds(Object.keys(cands));
+  for (const [t, info] of Object.entries(cands)) if (k[t] === 'eoa') members[t] = info;
+  if (Object.keys(members).length > D.MAX_MEMBERS) return { wide: true };
+  const outs = [];
+  for (const lg of all) {
+    if (lg.topics.length !== 3 || lg.transactionHash === d.mint.tx) continue;
+    const f = L.unpad(lg.topics[1]), t = L.unpad(lg.topics[2]);
+    if (f in members && !L.BURN.has(t) && !(t in members)) outs.push([lg, f]);
+  }
+  const hashes = [...new Set(outs.map(([lg]) => lg.transactionHash))];
+  const rc = await L.batch(hashes.map(h => ['eth_getTransactionReceipt', [h]]), { workers: 3 });
+  if (rc.some(r => r == null)) throw new L.Incomplete('receipt missing');
+  const byHash = Object.fromEntries(hashes.map((h, i) => [h, rc[i]]));
+  const sold = [];
+  for (const [lg, f] of outs) {
+    if (soldIn(byHash[lg.transactionHash], f)) sold.push({ wallet: f, via: members[f].via, from: members[f].from || null, tx: lg.transactionHash, block: L.int(lg.blockNumber) });
+  }
+  const bal = {};
+  for (const lg of all) {
+    if (lg.topics.length !== 3) continue;
+    const a = L.big(lg.data), f = L.unpad(lg.topics[1]), t = L.unpad(lg.topics[2]);
+    if (f in members) bal[f] = (bal[f] || 0n) - a;
+    if (t in members) bal[t] = (bal[t] || 0n) + a;
+  }
+  const hold = Object.keys(members).reduce((acc, a) => acc + (bal[a] > 0n ? bal[a] : 0n), 0n);
+  const supply = s.meta.supply ? BigInt(s.meta.supply) : null;
+  return { sold, holdPct: supply ? Number((hold * 100000n) / supply) / 1000 : null };
+}
+
+async function deep(job, ctx) {
+  const s = job.s;
+  const known = KNOWN[job.address] && KNOWN[job.address].deep;
+  if (known && known.status === 'SOLD' && !(s.deep && s.deep.status)) {
+    // Side wallets that sold stay sold (radar cache): a fact already read, shown even when the token failed earlier checks.
+    s.deep = { status: 'SOLD', sold: known.sold || [], linked: known.linked ?? null, byVia: known.byVia || null,
+      holdPct: known.holdPct ?? null, reused: true };
+    return;
+  }
+  if (s.skipDeep) return;
+  s.reasons.trades = tradeReasons(s.trades, new Set(Object.keys((s.dev && s.dev.cluster) || {})));
+  const failing = Object.values(s.reasons).flat();
+  if (failing.length && !ctx.forceDeep) { s.skipDeep = 'failed earlier checks'; return; }
+  const d = s.dev;
+  if (!d || !d.mint || !d.cluster) { s.skipDeep = 'dev unknown'; return; }
+  const dp = s.deep || (s.deep = { status: null });
+  if (dp.status) return;
+  if (known && !dp.members && known.status === 'CLEAN') {      // the radar already read this window: reuse its group
+    dp.members = known.members;
+    dp.reused = true;
+    dp.lo = known.window[0]; dp.hi = known.window[1];
+    dp.phase = 'cluster-done';
+  }
+  if (!dp.members) {
+    const finished = await deepScan(job, ctx);
+    if (dp.wide) { dp.status = 'TOO_WIDE'; return; }
+    if (!finished) return 'more';
+    const infra = new Set(dp.infra);
+    const { members, services } = await ethCluster(Object.keys(d.cluster), d.mint.signer, dp.rows, infra);
+    dp.members = members; dp.services = services; dp.infraAll = [...infra];
+    dp.rows = undefined; dp.fan = undefined; dp.tracked = undefined;
+    if (Object.keys(members).length > D.MAX_MEMBERS) { dp.status = 'TOO_WIDE'; return; }
+    if (ctx.deadline.over(8000)) return 'more';
+  }
+  const infra = new Set([...(dp.infraAll || []), job.address, L.A.POOL_MANAGER, L.A.WETH, L.A.USDG, d.mint.factory || '', d.mint.to || '']);
+  if (!(await erc20Funding(dp, d.mint.block, s.head, infra, ctx.deadline))) return 'more';
+  if (ctx.deadline.over(12000)) return 'more';
+  if (Object.keys(dp.members).length > D.MAX_MEMBERS) { dp.status = 'TOO_WIDE'; return; }
+  const flow = await tokenFlow(job, dp, infra, ctx.deadline);
+  if (flow.wide) { dp.status = 'TOO_WIDE'; return; }
+  dp.sold = flow.sold.slice(0, 10);
+  dp.holdPct = flow.holdPct;
+  const linked = Object.values(dp.members).filter(m => m.via !== 'seed');
+  dp.linked = linked.length;
+  dp.byVia = Object.fromEntries(['eth', 'funder', 'sibling', 'weth', 'usdg', 'token'].map(k => [k, linked.filter(m => m.via === k).length]));
+  dp.status = flow.sold.length ? 'SOLD' : 'CLEAN';
+}
+
+// ---------------------------------------------------------------- result
+function finish(job) {
+  const s = job.s, d = s.dev || {}, dp = s.deep || {};
+  const cluster = new Set(Object.keys(d.cluster || {}));
+  s.reasons.trades = tradeReasons(s.trades, cluster);
+  const deepReasons = [];
+  if (dp.status === 'SOLD') {
+    const vias = new Set(dp.sold.map(x => x.via));
+    deepReasons.push([...vias].some(v => v !== 'funder' && v !== 'sibling') ? 'DEV_SIDE_WALLET_SOLD' : 'DEV_SIBLING_SOLD');
+  } else if (dp.status === 'TOO_WIDE') deepReasons.push('DEEP_TOO_WIDE');
+  else if (dp.status === 'ERROR') deepReasons.push('DEEP_INCOMPLETE');
+  s.reasons.deep = deepReasons;
+  const reasons = [...new Set(Object.values(s.reasons).flat())].sort();
+  const m = s.market || {};
+  const verdict = reasons.some(r => VETO.has(r)) ? 'REJECTED' : 'QUARANTINE';
+  return {
+    kind: 'token', chain: L.CHAIN, address: job.address, symbol: (s.meta || {}).symbol || m.symbol || null, name: (s.meta || {}).name || null,
+    verdict, passed: !reasons.length && dp.status === 'CLEAN', reasons,
+    checks: {
+      market: s.reasons.market, contract: s.reasons.contract, trades: s.reasons.trades, dev: s.reasons.dev || [],
+      deep: dp.status ? deepReasons : null, deepSkipped: s.skipDeep || null,
+    },
+    market: s.market ? {
+      pool: m.pool, dex: m.dex, url: m.url, source: m.source, priceUsd: m.priceUsd, fdv: m.fdv, marketCap: m.marketCap,
+      liquidity: m.liquidity, volume24h: m.volume.h24, volume6h: m.volume.h6, buys1h: m.txns.h1.buys, sells1h: m.txns.h1.sells,
+      change1h: m.change.h1, change24h: m.change.h24, drawdownPct: m.drawdownPct, createdAt: m.createdAt,
+    } : null,
+    contract: s.gp ? { holders: s.gp.holders, tax: s.gp.tax } : null,
+    dev: d.mint ? {
+      address: d.dev || d.mint.signer, status: d.devStatus || null, cluster: cluster.size, burns: d.burned || 0,
+      toContracts: (d.moved || []).filter(x => x.note === 'contract').length, soldTx: (d.sold || []).map(x => x.tx.split(':')[0]).slice(0, 3),
+      launchBlock: d.mint.block, launchTx: d.mint.tx,
+    } : null,
+    deep: dp.status ? {
+      status: dp.status, linked: dp.linked ?? null, byVia: dp.byVia || null, holdPct: dp.holdPct ?? null,
+      soldTx: (dp.sold || []).map(x => x.tx).slice(0, 3), soldVia: [...new Set((dp.sold || []).map(x => x.via))],
+      hours: [D.PRE_HOURS, D.POST_HOURS], reused: !!dp.reused, why: dp.why || null,
+    } : null,
+    sellers24h: s.trades ? new Set(s.trades.rows.filter(t => t.kind === 'sell' && !cluster.has(t.from)).map(t => t.from)).size : null,
+    traders24h: s.trades ? new Set(s.trades.rows.filter(t => !cluster.has(t.from)).map(t => t.from)).size : null,
+    lastTradeAt: s.trades ? s.trades.last : null,
+    policy: DATA.policyVersion, observedAt: new Date().toISOString(),
+    note: 'Not approved, not a buy signal: the on-chain sale simulation and the Honeypot.is review are still pending.',
+  };
+}
+
+// The job ran past the queue's time limit: close it with what was checked, fail closed (it cannot pass).
+function abort(job) {
+  const s = job.s || (job.s = { stage: 0, reasons: { market: [], contract: [], trades: [], dev: [], deep: [] } });
+  s.reasons = s.reasons || { market: [], contract: [], trades: [], dev: [], deep: [] };
+  if (s.stage <= STAGES.indexOf('deep') && !s.skipDeep) {
+    if (s.stage < STAGES.indexOf('deep')) s.skipDeep = 'analysis timed out';
+    else s.deep = { ...(s.deep || {}), status: 'ERROR', why: 'analysis timed out' };
+  }
+  if (s.stage <= STAGES.indexOf('dev') && !(s.reasons.dev || []).length) s.reasons.dev = ['DEV_CHECK_FAILED'];
+  s.reasons.timeout = ['SCAN_TIMEOUT'];
+  return finish(job);
+}
+
+// One tick of work. Returns {done, result?}. job.s holds the state between ticks.
+async function step(job, ctx) {
+  const s = job.s || (job.s = { stage: 0, reasons: { market: [], contract: [], trades: [], dev: [], deep: [] } });
+  while (s.stage < STAGES.length) {
+    if (ctx.deadline.over(3500)) return { done: false };
+    const name = STAGES[s.stage];
+    job.stage = name;
+    if (name === 'finish') return { done: true, result: finish(job) };
+    try {
+      const fn = { meta, market, contract, trades, dev, deep }[name];
+      const r = await fn(job, ctx);
+      if (r === 'more') return { done: false };
+    } catch (e) {
+      s.fails = (s.fails || 0) + 1;
+      s.lastError = String((e && e.message) || e).slice(0, 160);
+      if (ctx.log) ctx.log('stage ' + name + ' failed (' + s.fails + '): ' + s.lastError);
+      if (s.fails < 4) return { done: false };
+      // Four failures in a row: the stage ends as "not checked" (fail closed: the token cannot pass without it).
+      if (name === 'meta') { s.meta = s.meta || { symbol: null, name: null, decimals: 18, supply: null }; }
+      else if (name === 'dev') { s.reasons.dev = ['DEV_CHECK_FAILED']; s.skipDeep = 'dev check failed'; }
+      else if (name === 'deep') { s.deep = { ...(s.deep || {}), status: 'ERROR', why: s.lastError }; }
+      else if (name === 'contract') { s.reasons.contract = ['GOPLUS_NO_DATA']; }
+      else if (name === 'market') { s.reasons.market = ['NO_PAIR']; s.skipDeep = 'no market data'; }
+      else if (name === 'trades') { s.trades = null; }
+    }
+    s.stage++;
+    s.fails = 0;
+  }
+  return { done: true, result: finish(job) };
+}
+
+// Share of the work done, for the progress bar (the deep window dominates when it runs).
+function progress(job) {
+  const s = job.s;
+  if (!s) return 0;
+  const base = { meta: 0.01, market: 0.04, contract: 0.07, trades: 0.09, dev: 0.12, deep: 0.25, finish: 1 }[STAGES[s.stage]] || 0;
+  const dp = s.deep;
+  if (STAGES[s.stage] === 'deep' && dp && dp.hi > dp.lo) {
+    const scan = dp.phase === 'scan' ? (dp.scanned || 0) / (dp.hi - dp.lo) : 1;
+    const back = dp.phase === 'backfill' && dp.pass && dp.until > dp.lo ? Math.min(1, (dp.bcur - dp.lo) / (dp.until - dp.lo)) : dp.phase === 'scan' ? 0 : 1;
+    const tail = dp.status ? 1 : dp.funding ? 0.4 + 0.6 * (dp.funding.i / Math.max(1, dp.funding.tasks.length)) : 0;
+    return Math.min(0.99, 0.25 + 0.5 * scan + 0.1 * back + 0.14 * tail);
+  }
+  return base;
+}
+
+module.exports = { step, abort, progress, STAGES, VETO, marketReasons, tradeReasons, soldIn, ethCluster, eat, track };

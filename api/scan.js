@@ -1,0 +1,126 @@
+'use strict';
+// NEXORA scan queue (Fase AG).
+//   POST /api/scan  {address, kind?: 'token' | 'wallet'}    -> puts the address in the queue (or returns the job already there)
+//   GET  /api/scan?id=<job>                                -> where the job stands, and the full result when done
+//   GET  /api/scan                                         -> the queue: analysing now, waiting, latest results
+//   GET  /api/scan?kick=1                                  -> runs one tick of the worker (the page, the worker itself and the
+//                                                              GitHub watchdog call it)
+// Robinhood Chain only. Needs Upstash Redis (KV_REST_API_URL / KV_REST_API_TOKEN from Vercel's Upstash integration); without
+// it the endpoint answers {enabled:false} and the page keeps the old lookup.
+const L = require('./_scan_lib.cjs');
+const { Queue } = require('./_scan_queue.cjs');
+
+const TICK_MS = Number(process.env.SCAN_TICK_MS || 50000);
+const ADDRESS = /^0x[0-9a-fA-F]{40}$/;
+const ERC20_SUPPLY = '0x18160ddd';
+const started = Symbol.for('nx.scan.started');
+
+function send(res, code, body, cache = 'no-store') {
+  res.setHeader('Cache-Control', cache);
+  res.setHeader('Content-Type', 'application/json; charset=utf-8');
+  res.status(code).json(body);
+}
+
+function clientIp(req) {
+  const f = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim();
+  return f || String(req.headers['x-real-ip'] || '') || (req.socket && req.socket.remoteAddress) || '';
+}
+
+function origin(req) {
+  const host = req.headers['x-forwarded-host'] || req.headers.host;
+  const proto = String(req.headers['x-forwarded-proto'] || 'https').split(',')[0];
+  return host ? proto + '://' + host : null;
+}
+
+// After the answer is sent, the function keeps running for the tick (Vercel waitUntil); elsewhere (tests) it just runs.
+function later(task) {
+  const ctx = globalThis[Symbol.for('@vercel/request-context')];
+  const wait = ctx && ctx.get && ctx.get() && ctx.get().waitUntil;
+  if (typeof wait === 'function') wait(task.catch(() => {}));
+  else task.catch(() => {});
+}
+
+// One tick, then hand the next one to a fresh invocation (each one has its own time limit).
+async function work(queue, req, t0) {
+  const left = TICK_MS - (Date.now() - t0);
+  if (left < 15000) return;
+  const r = await queue.tick(new L.Deadline(left), msg => console.log('[scan]', msg)).catch(e => { console.log('[scan] tick', e && e.message); return {}; });
+  if (r && r.more) await kick(req);
+}
+
+async function kick(req) {
+  const o = origin(req);
+  if (!o) return;
+  const headers = { 'user-agent': 'nexora-scan-worker' };
+  if (process.env.VERCEL_AUTOMATION_BYPASS_SECRET) headers['x-vercel-protection-bypass'] = process.env.VERCEL_AUTOMATION_BYPASS_SECRET;
+  // The request only has to leave: the next invocation runs on its own.
+  await Promise.race([fetch(o + '/api/scan?kick=' + Date.now(), { headers, cache: 'no-store' }).catch(() => null), L.sleep(2500)]);
+}
+
+// Token (ERC-20 contract), wallet (no code or an EIP-7702 delegation) or neither, on Robinhood Chain.
+async function classify(address) {
+  const [code, supply, nonce, balance] = await L.batch([
+    ['eth_getCode', [address, 'latest']], ['eth_call', [{ to: address, data: ERC20_SUPPLY }, 'latest']],
+    ['eth_getTransactionCount', [address, 'latest']], ['eth_getBalance', [address, 'latest']],
+  ], { workers: 1, tries: 4 });
+  if (code == null) return { error: 'unavailable' };
+  const isWallet = code === '0x' || code === '0x0' || code.startsWith('0xef0100');
+  if (isWallet) {
+    const active = L.int(nonce) > 0 || L.big(balance) > 0n;
+    return active ? { kind: 'wallet' } : { kind: 'wallet', empty: true };
+  }
+  if (supply && supply.length >= 66) return { kind: 'token' };
+  return { kind: 'contract' };
+}
+
+module.exports = async function handler(req, res) {
+  const t0 = Date.now();
+  const store = L.storeFromEnv();
+  if (!store) return send(res, 200, { enabled: false, reason: 'storage_not_configured' });
+  const queue = new Queue(store);
+  const q = req.query || {};
+  try {
+    if (req.method === 'POST') {
+      let body = req.body;
+      if (typeof body === 'string') { try { body = JSON.parse(body); } catch { body = {}; } }
+      const address = String((body && body.address) || '').trim();
+      if (!ADDRESS.test(address)) return send(res, 400, { error: 'bad_address' });
+      const a = address.toLowerCase();
+      const want = body.kind === 'token' || body.kind === 'wallet' ? body.kind : null;
+      const c = await classify(a);
+      if (c.error) return send(res, 503, { error: 'unavailable' });
+      if (c.kind === 'contract') return send(res, 200, { error: 'not_a_token', kind: 'contract' });
+      if (c.empty) return send(res, 200, { error: 'no_activity', kind: 'wallet' });
+      if (want && want !== c.kind) {
+        // Asked for a token but it is a wallet (or the other way round): the chain decides, the page says so.
+      }
+      const r = await queue.submit({ address: a, kind: c.kind, symbol: null, ip: clientIp(req) });
+      if (r.error) return send(res, 429, { error: r.error });
+      const status = await queue.status(r.job.id);
+      later(work(queue, req, t0));
+      return send(res, 200, { ok: true, reused: r.reused, asked: want, job: status });
+    }
+    if (q.id) {
+      const status = await queue.status(String(q.id).replace(/[^0-9a-f]/g, '').slice(0, 24));
+      if (!status) return send(res, 404, { error: 'not_found' });
+      const w = await queue.hasWork();
+      if (w.work && !w.locked) later(work(queue, req, t0));
+      return send(res, 200, { ok: true, job: status });
+    }
+    if (q.kick) {
+      // Answers at once; the tick runs after the answer (or in this invocation where waitUntil does not exist).
+      later(work(queue, req, t0));
+      return send(res, 202, { ok: true });
+    }
+    const snap = await queue.snapshot();
+    const w = snap.busy;
+    if (w.work && !w.locked) later(work(queue, req, t0));
+    return send(res, 200, snap, 'public, s-maxage=3, stale-while-revalidate=3');
+  } catch (e) {
+    console.log('[scan] error', e && e.stack || e);
+    return send(res, 503, { error: 'unavailable' });
+  }
+};
+
+module.exports.classify = classify;
+module.exports[started] = true;

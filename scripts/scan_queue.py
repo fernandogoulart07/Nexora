@@ -1,0 +1,48 @@
+"""FILA DO SCAN (Fase AG, 21/12/2026): análise real de um token ou de uma carteira colada no terminal da Mandy ou na caixinha
+da Mandy da página. O endereço vai para /api/scan, entra numa fila (um por vez, por ordem de chegada, ~10 min cada), a Mandy diz
+que está analisando e em que posição está, e o botão "VER NA FILA ›" abre a tela da fila (também por #fila).
+
+Pedido do dono: "dentro do terminal onde vai colar o token… ela vai falar: o token está sendo analisado, a carteira está sendo
+analisada, e vai mostrar… um redirecionamento que vai mostrar o token na fila… 10 minutos para análise. Se a pessoa mandou outro
+token, ele vai para baixo da fila. A fila vai analisar token um por um."
+
+Sem o armazenamento da fila na Vercel (Upstash Redis), /api/scan responde {enabled:false} e o terminal volta à busca antiga.
+Tokens e carteiras que já estão no mapa continuam abrindo a ficha deles, como antes.
+Chave 'scan_real' em features.py. Aplicado pelo build_site.py depois do mandy_backend.
+"""
+
+from pathlib import Path
+
+HERE = Path(__file__).parent
+
+
+def apply(html: str) -> str:
+    def once(old, new):
+        nonlocal html
+        if html.count(old) != 1:
+            raise SystemExit(f"scan_queue: ponto de inserção inválido: {old[:70]}")
+        html = html.replace(old, new)
+
+    if "NXSC" in html or "nxsc" in html:
+        raise SystemExit("scan_queue: o prefixo nxsc / NXSC já existe na página")
+    # terminal.js (mandy_backend): an address that is not on the map goes to the queue; the old lookup is the fallback.
+    once('  const task = nxMandySubmitLookup(query).catch(',
+         '  if (!query.known && typeof nxScanLookup === "function" && nxScanLookup(query, show, () => { NXSC.skip = 1;'
+         ' try { nxMandyLookup(question, show) } finally { NXSC.skip = 0 } })) return true;\n'
+         '  const task = nxMandySubmitLookup(query).catch(')
+    # The buttons under Mandy's answer ("VER NA FILA ›", DEX Screener / DeBank, Blockscout).
+    once('case"lookup":return nxMandyLookupLinks(n.results);',
+         'case"scan":return nxScanActs(n);case"lookup":return nxMandyLookupLinks(n.results);')
+    once('if(x.bot){d.insertAdjacentHTML("beforeend",nxBotH(x.bot,"mt-act-b"));return}',
+         'if(x.html){d.insertAdjacentHTML("beforeend",x.html);return}'
+         'if(x.bot){d.insertAdjacentHTML("beforeend",nxBotH(x.bot,"mt-act-b"));return}')
+    # With the queue open, the terminal does not take the keys (Esc closes only the queue).
+    once('function nxOvl(){', 'function nxOvl(){if(self.NXSC&&NXSC.open)return!0;')
+
+    css = (HERE / "scan_queue.css").read_text()
+    js = (HERE / "scan_queue.js").read_text()
+    if "</script>" in js or "</style>" in css:
+        raise SystemExit("scan_queue: fonte com fechamento de tag")
+    once("</head>", '<style id="nxsc-css">' + css + "</style></head>")
+    once("</body>", '<script id="nxsc-js">' + js + "</script></body>")
+    return html

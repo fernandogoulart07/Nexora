@@ -1,0 +1,24 @@
+# NEXORA scan queue (Fase AG): watchdog. The queue runs itself on Vercel (each tick hands the next one to a fresh
+# invocation, and the page asks for ticks while someone is waiting), so this only restarts it if that chain ever stops.
+# GitHub runs schedules only on the default branch (main) and can be late; one kick every 5 minutes is enough.
+# Without the queue storage on Vercel the endpoint answers {enabled:false} and nothing happens.
+name: scan-tick
+on:
+  schedule:
+    - cron: '*/5 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: scan-tick
+  cancel-in-progress: true
+jobs:
+  kick:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Kick the scan queue
+        env:
+          SITE: https://nexorapons.app
+        run: |
+          curl -fsS --max-time 20 -A nexora-scan-watchdog "$SITE/api/scan?kick=$(date +%s)" || true

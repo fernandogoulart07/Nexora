@@ -52,6 +52,9 @@ FEATURES = {
     # 21/12/2026: CARTEIRA DO DEV: mapa de bolhas das movimentações do dev (ETH antes e depois do lançamento, token, WETH/USDG,
     # carteiras laterais) com o link do DeBank, aberto na própria tela pelos tokens da lista do radar.
     'mapa_dev': True,
+    # 21/12/2026: FILA DO SCAN (Fase AG): token ou carteira colado no terminal da Mandy vai para a fila de análise real
+    # (/api/scan, um por vez). Sem o Upstash Redis na Vercel, a API responde {enabled:false} e o terminal volta à busca antiga.
+    'scan_real': True,
     'analytics': True,        # 20/12/2026: Vercel Web Analytics (conta visitas e pessoas diferentes; precisa estar ativado no painel da Vercel)
 }
 

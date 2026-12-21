@@ -313,6 +313,10 @@ import wallet_icon
 if features.on('wallet_icon'): s=wallet_icon.apply(s)  # somente o símbolo visual, sem conexão ou acesso por saldo
 import mandy_backend
 s = mandy_backend.apply(s)
+import scan_queue
+if features.on('scan_real'):  # FILA DO SCAN: análise real do token / carteira colado no terminal, um por vez (Fase AG)
+    s=scan_queue.apply(s)
+    import scan_data; scan_data.main()  # api/_scan_data.json: os números do radar (filtro, dev, carteiras) para o servidor
 import analytics
 if features.on('analytics'): s=analytics.apply(s)  # Vercel Web Analytics: visitas e pessoas diferentes (20/12/2026)
 open(OUT,'w').write(s)
