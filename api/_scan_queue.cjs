@@ -16,6 +16,7 @@ const REUSE_MS = 30 * 60 * 1000;          // the same address sent again within 
 const LOCK_MS = 75000;
 const DEFAULT_MS = { token: 9 * 60 * 1000, wallet: 9 * 60 * 1000 };   // measured 21/12: a full token check ~9 min, a wallet ~9 min
 const RECENT = 30;
+const LIVE_SAVE_MS = 4000;                 // live panel: the public job is saved mid-tick at most this often
 
 const envName = env => (env.VERCEL_ENV === 'production' ? 'prod' : env.VERCEL_ENV === 'preview' ? 'preview' : 'dev');
 
@@ -134,6 +135,7 @@ class Queue {
     const o = { id: j.id, kind: j.kind, address: j.address, symbol: j.symbol, status: j.status, stage: j.stage, progress: j.progress,
       detail: j.detail || null, createdAt: j.createdAt, startedAt: j.startedAt, doneAt: j.doneAt };
     if (j.result) o.result = full ? j.result : summary(j.result);
+    if (full && j.live) o.live = j.live;
     return o;
   }
 
@@ -157,6 +159,20 @@ class Queue {
       job.s = packed ? L.unpack(packed) : undefined;
       const mod = MOD[job.kind];
       const ctx = { deadline, store: this.store, k: (n, shared) => this.k(n, shared), log };
+      // Mid-tick save of the public job (stage, progress, live facts) after each stage, at most every 4 s: 1 command each.
+      // The state (st:) is still saved only at the end of the tick; the end of the tick overwrites this.
+      let liveAt = 0;
+      ctx.saveLive = async () => {
+        if (!mod.live || !job.s || Date.now() - liveAt < LIVE_SAVE_MS) return;
+        liveAt = Date.now();
+        try {
+          const pub = { ...job, stage: (mod.STAGES && mod.STAGES[job.s.stage]) || job.stage, progress: Math.round(mod.progress(job) * 1000) / 1000, live: mod.live(job) };
+          delete pub.s;
+          pub.detail = detail(job);
+          if (!pub.symbol && job.s.meta && job.s.meta.symbol) pub.symbol = job.s.meta.symbol;
+          await this.cmd('SET', this.k('job:' + id), JSON.stringify(pub), 'EX', RESULT_TTL);
+        } catch (e) { log('live save failed: ' + e.message); }
+      };
       let r;
       try {
         r = await mod.step(job, ctx);
@@ -170,6 +186,8 @@ class Queue {
       }
       job.progress = r.done ? 1 : Math.round(mod.progress(job) * 1000) / 1000;
       job.detail = detail(job);
+      // the live panel (Mandy narrating the analysis): facts read so far; kept with the result, sent only with ?id=
+      try { job.live = mod.live && job.s ? mod.live(job) : job.live || null; } catch (e) { log('live failed: ' + e.message); }
       if (!job.symbol && job.s && job.s.meta && job.s.meta.symbol) job.symbol = job.s.meta.symbol;
       const state = job.s;
       delete job.s;

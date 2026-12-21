@@ -689,8 +689,49 @@ async function step(job, ctx) {
     }
     s.stage++;
     s.fails = 0;
+    if (ctx.saveLive) await ctx.saveLive();   // the live panel gets each stage as it ends, not only at the end of the tick
   }
   return { done: true, result: finish(job) };
+}
+
+// What Mandy shows while the token is analysed (the live panel of the queue): the public facts read so far and the red flags
+// already found, stage by stage. Only numbers that the final result also shows; never a weight, a cut or a threshold.
+function live(job) {
+  const s = job.s;
+  if (!s) return null;
+  const at = STAGES[s.stage] || 'finish', past = n => s.stage > STAGES.indexOf(n);
+  const R = s.reasons || {};
+  const o = { at };
+  if (s.meta) o.meta = { symbol: s.meta.symbol || null, name: s.meta.name || null };
+  const m = s.market;
+  if (m) {
+    o.market = { fdv: m.fdv ?? null, liquidity: m.liquidity ?? null, volume24h: m.volume ? m.volume.h24 : null,
+      buys1h: m.txns && m.txns.h1 ? m.txns.h1.buys : null, sells1h: m.txns && m.txns.h1 ? m.txns.h1.sells : null,
+      drawdownPct: m.drawdownPct ?? null, createdAt: m.createdAt || null, dex: m.dex || null, flags: R.market || [] };
+  } else if (past('market')) o.market = { flags: R.market || ['NO_PAIR'] };
+  if (past('contract')) o.contract = { holders: s.gp ? s.gp.holders ?? null : null, tax: s.gp ? s.gp.tax || null : null, flags: R.contract || [] };
+  const d = s.dev || {}, cluster = new Set(Object.keys(d.cluster || {}));
+  if (past('trades')) {
+    o.trades = s.trades ? {
+      sellers24h: new Set(s.trades.rows.filter(t => t.kind === 'sell' && !cluster.has(t.from)).map(t => t.from)).size,
+      traders24h: new Set(s.trades.rows.filter(t => !cluster.has(t.from)).map(t => t.from)).size,
+      flags: tradeReasons(s.trades, cluster),
+    } : { flags: ['TRADES_UNAVAILABLE'] };
+  }
+  if (d.mint) {
+    o.dev = { address: d.dev || d.mint.signer, launchBlock: d.mint.block, done: past('dev') };
+    if (past('dev')) Object.assign(o.dev, { status: d.devStatus || null, burns: d.burned || 0, group: cluster.size, flags: R.dev || [] });
+  } else if (past('dev')) o.dev = { done: true, flags: R.dev && R.dev.length ? R.dev : ['DEV_UNKNOWN'] };
+  const dp = s.deep;
+  if (s.skipDeep && past('dev')) o.deep = { skipped: true };
+  else if (dp) {
+    const found = dp.members ? Object.values(dp.members).filter(x => x.via !== 'seed').length
+      : dp.tracked ? Object.values(dp.tracked).filter(x => x[2] !== 'seed').length : null;
+    o.deep = { phase: dp.phase || null, scanned: dp.hi > dp.lo ? Math.min(dp.hi - dp.lo, dp.scanned || 0) : null, of: dp.hi > dp.lo ? dp.hi - dp.lo : null,
+      found, status: dp.status || null, linked: dp.linked ?? null, holdPct: dp.holdPct ?? null,
+      sold: (dp.sold || []).length, soldVia: [...new Set((dp.sold || []).map(x => x.via))], reused: !!dp.reused, hours: [D.PRE_HOURS, D.POST_HOURS] };
+  }
+  return o;
 }
 
 // Share of the work done, for the progress bar (the deep window dominates when it runs).
@@ -708,4 +749,4 @@ function progress(job) {
   return base;
 }
 
-module.exports = { step, abort, progress, STAGES, VETO, marketReasons, tradeReasons, soldIn, ethCluster, eat, track };
+module.exports = { step, abort, progress, live, STAGES, VETO, marketReasons, tradeReasons, soldIn, ethCluster, eat, track };

@@ -489,6 +489,36 @@ function abort(job) {
     score: null, observedAt: new Date().toISOString(), error: job.stage || null };
 }
 
+// What Mandy shows while the wallet is analysed (live panel of the queue): what was read so far. The score and the filters only
+// come with the result.
+function live(job) {
+  const s = job.s;
+  if (!s) return null;
+  const o = { at: STAGES[s.stage] || 'finish' };
+  if (s.kind) o.kind = s.kind;
+  if (s.known) o.known = { status: s.known.status || null, rank: s.known.rank || null };
+  if (s.start && s.end) {
+    o.window = { days: W.DAYS };
+    const cur = s.from != null ? s.from : s.cursor != null ? s.cursor + 1 : s.end;
+    o.window.read = Math.round(10 * (s.end - Math.max(s.start, cur)) / Math.max(1, s.end - s.start) * W.DAYS) / 10;
+  }
+  const rows = s.rows || s.inRows;
+  if (rows) o.transfers = rows.length;
+  if (s.tokens) o.tokens = s.tokens.length;
+  if (s.txs) o.txs = s.txs.length;
+  if (s.rc) o.receipts = Object.keys(s.rc).length;
+  if (s.pairs) o.pools = Object.values(s.pairs).filter(Boolean).length;
+  if (s.meta && s.rows) {
+    const n = {};
+    for (const r of s.rows) n[r[3]] = (n[r[3]] || 0) + 1;
+    o.symbols = Object.entries(n).sort((a, b) => b[1] - a[1]).map(([a]) => s.meta[a] && L.cleanSymbol(s.meta[a].sym))
+      .filter(x => x && x !== '?' && x !== 'WETH' && x !== 'ETH' && x !== 'USDG').slice(0, 6).map(x => String(x).slice(0, 16));
+  }
+  if (s.bot) o.bot = true;
+  if (s.cut) o.cut = true;
+  return o;
+}
+
 async function step(job, ctx) {
   const s = job.s || (job.s = { stage: 0 });
   while (s.stage < STAGES.length) {
@@ -510,6 +540,7 @@ async function step(job, ctx) {
     }
     s.stage++;
     s.fails = 0;
+    if (ctx.saveLive) await ctx.saveLive();   // the live panel gets each stage as it ends, not only at the end of the tick
   }
   return { done: true, result: finish(job) };
 }
@@ -526,4 +557,4 @@ function progress(job) {
   return { kind: 0, window: 0.02, outgoing: 0.76, receipts: 0.84, pools: 0.9, meta: 0.94, prices: 0.96, market: 0.98, finish: 1 }[name] || 0;
 }
 
-module.exports = { step, abort, progress, STAGES, walletScore, makePricer, blockAt };
+module.exports = { step, abort, progress, live, STAGES, walletScore, makePricer, blockAt };

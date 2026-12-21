@@ -105,7 +105,9 @@ module.exports = async function handler(req, res) {
       if (!status) return send(res, 404, { error: 'not_found' });
       const w = await queue.hasWork();
       if (w.work && !w.locked) later(work(queue, req, t0));
-      return send(res, 200, { ok: true, job: status });
+      // Same answer for everyone who looks at this analysis (Mandy's live panel asks every 5 s): a few seconds in the Vercel
+      // cache, so many viewers cost the queue storage about one read every 3 s, not one each.
+      return send(res, 200, { ok: true, job: status }, status.status === 'done' ? 'public, s-maxage=30, stale-while-revalidate=60' : 'public, s-maxage=3, stale-while-revalidate=3');
     }
     if (q.kick) {
       // Answers at once; the tick runs after the answer (or in this invocation where waitUntil does not exist).

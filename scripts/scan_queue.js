@@ -153,6 +153,12 @@
     return isMine(j.id) ? short(j.address) : short(j.address);
   }
   function kindTag(k) { return '<span class="nxsc-k ' + k + '">' + (k === "token" ? "TOKEN" : T("CARTEIRA", "WALLET")) + "</span>"; }
+  // helpers shared with the live panel (scan_live.js)
+  NXSC.h = { T: T, esc: esc, num: num, usd: usd, short: short, mins: mins, ago: ago, reason: reason, verdict: verdict, label: label, kindTag: kindTag, stageText: stageText, api: api };
+  // the live panel opens for the job being analysed, for your own one in line and (from the result) for a finished one
+  function liveOk(j) { return !!(NXSC.lvOpen && j && (j.status === "running" || j.status === "done" || (j.status === "queued" && isMine(j.id)))); }
+  function findJob(id) { return NXSC.full[id] || (NXSC.snap && [NXSC.snap.running].concat(NXSC.snap.waiting, NXSC.snap.recent).filter(Boolean).find(function (x) { return x.id === id; })) || null; }
+  var LIVE_TXT = function () { return T("▶ VER AO VIVO", "▶ WATCH LIVE"); };
 
   // ------------------------------------------------------------- Mandy's replies
   function message(job, asked) {
@@ -181,6 +187,7 @@
     var job = n && n.job;
     if (!job) return [];
     var A = [{ html: '<button type="button" class="mt-act-b go" data-scanq="' + esc(job.id) + '">' + T("VER NA FILA ›", "SEE THE QUEUE ›") + "</button>" }];
+    if (job.status !== "done" && NXSC.lvOpen) A.push({ html: '<button type="button" class="mt-act-b" data-scanlv="' + esc(job.id) + '">' + LIVE_TXT() + "</button>" });
     if (job.kind === "token") A.push({ href: "https://dexscreener.com/robinhood/" + job.address, l: "DEXSCREENER ↗" });
     else A.push({ href: "https://debank.com/profile/" + job.address, l: "DEBANK ↗" });
     A.push({ href: "https://robinhoodchain.blockscout.com/address/" + job.address, l: "BLOCKSCOUT ↗" });
@@ -276,7 +283,12 @@
       var a = b.getAttribute("data-a");
       if (a === "x") closeQ();
       else if (a === "back") { NXSC.sel = null; render(); }
-      else if (a === "open") { NXSC.focus = null; NXSC.sel = b.getAttribute("data-id"); render(); loadFull(NXSC.sel); }
+      else if (a === "live") { var lj = findJob(b.getAttribute("data-id")); if (lj) NXSC.lvOpen(lj.id, lj); }
+      else if (a === "open") {
+        var oj = findJob(b.getAttribute("data-id"));
+        if (oj && oj.status !== "done" && liveOk(oj)) return NXSC.lvOpen(oj.id, oj);
+        NXSC.focus = null; NXSC.sel = b.getAttribute("data-id"); render(); loadFull(NXSC.sel);
+      }
       else if (a === "copy") { try { navigator.clipboard.writeText(b.getAttribute("data-v")); b.textContent = T("COPIADO", "COPIED"); } catch (x) {} }
     });
     o.addEventListener("submit", function (e) {
@@ -323,6 +335,7 @@
     if (!o || !NXSC.open) return;
     NXSC.open = false;
     clearTimeout(NXSC.timer);
+    if (NXSC.lvClose) NXSC.lvClose();
     o.classList.remove("on");
     setTimeout(function () { if (!NXSC.open) o.hidden = true; }, 220);
     try { if (location.hash === "#fila" || location.hash === "#queue") history.replaceState(null, "", location.pathname + location.search); } catch (e) {}
@@ -377,13 +390,15 @@
       body += '<section class="nxsc-now"><h4>' + T("ANALISANDO AGORA", "ANALYSING NOW") + "</h4>";
       if (r) {
         body += '<button type="button" class="nxsc-cur' + (isMine(r.id) ? " me" : "") + (r.id === NXSC.focus ? " hl" : "") + '" data-a="open" data-id="' + esc(r.id) + '"><div class="nxsc-row">' + kindTag(r.kind) + "<b>" + label(r) + "</b>" +
-          (isMine(r.id) ? '<span class="nxsc-me">' + T("SUA", "YOURS") + "</span>" : "") + '<span class="nxsc-sp"></span><span class="nxsc-eta">' + T("falta ", "") + mins(r.etaSec) + T("", " left") + "</span></div>" +
+          (isMine(r.id) ? '<span class="nxsc-me">' + T("SUA", "YOURS") + "</span>" : "") + '<span class="nxsc-sp"></span><span class="nxsc-eta">' + T("falta ", "") + mins(r.etaSec) + T("", " left") + "</span>" +
+          (NXSC.lvOpen ? '<span class="nxsc-live">' + LIVE_TXT() + "</span>" : "") + "</div>" +
           bar(r.progress) + '<div class="nxsc-st"><i class="nxsc-pulse"></i>' + esc(stageText(r)) + "</div></button>";
       } else body += '<p class="nxsc-empty">' + T("Nada rodando agora. Cole um endereço acima.", "Nothing running now. Paste an address above.") + "</p>";
       body += "</section>";
       body += '<section class="nxsc-wait"><h4>' + T("NA FILA", "WAITING") + " · " + s.waiting.length + "</h4>";
       body += s.waiting.length ? "<ol>" + s.waiting.map(function (j) {
-        return item(j, '<span class="nxsc-pos">#' + j.position + '</span><span class="nxsc-eta">' + T("começa em ", "starts in ") + mins(j.startsInSec) + "</span>");
+        return item(j, '<span class="nxsc-pos">#' + j.position + '</span><span class="nxsc-eta">' + T("começa em ", "starts in ") + mins(j.startsInSec) + "</span>" +
+          (liveOk(j) ? '<span class="nxsc-live">' + T("▶ MANDY", "▶ MANDY") + "</span>" : ""));
       }).join("") + "</ol>" : '<p class="nxsc-empty">' + T("Ninguém esperando.", "Nobody waiting.") + "</p>";
       body += "</section>";
       var own = mine().map(function (m) { return NXSC.full[m.id]; }).filter(function (j) { return j && j.status === "done"; });
@@ -433,7 +448,8 @@
     }
     var r = j.result || {};
     var v = verdict(j.kind, r);
-    var out = '<div class="nxsc-body">' + back + top + '<div class="nxsc-big ' + v[0] + '">' + esc(v[1]) + "<small>" + ago(j.doneAt) + "</small></div>";
+    var out = '<div class="nxsc-body">' + back + top + '<div class="nxsc-big ' + v[0] + '">' + esc(v[1]) + "<small>" + ago(j.doneAt) + "</small></div>" +
+      (liveOk(j) ? '<button type="button" class="nxsc-back nxsc-lvb" data-a="live" data-id="' + esc(j.id) + '">' + T("▶ A MANDY EXPLICA ESSA ANÁLISE", "▶ MANDY WALKS YOU THROUGH IT") + "</button>" : "");
     if (j.kind === "token") {
       var c = r.checks || {}, m = r.market || {}, d = r.dev || {}, dp = r.deep;
       out += '<ul class="nxsc-ck">' +
@@ -477,6 +493,8 @@
 
   // ------------------------------------------------------------- wiring
   document.addEventListener("click", function (e) {
+    var lb = e.target.closest && e.target.closest("[data-scanlv]");
+    if (lb && NXSC.lvOpen) { e.preventDefault(); e.stopPropagation(); var id = lb.getAttribute("data-scanlv"); NXSC.lvOpen(id, findJob(id)); return; }
     var b = e.target.closest && e.target.closest("[data-scanq]");
     if (!b) return;
     e.preventDefault();
@@ -484,13 +502,15 @@
     openQ(b.getAttribute("data-scanq") || null);
   }, true);
   document.addEventListener("keydown", function (e) {
-    if (!NXSC.open) return;
+    var lv = !!(NXSC.lv && NXSC.lv.open);
+    if (!NXSC.open && !lv) return;
     if (e.key === "Escape") {
       e.preventDefault();
       e.stopPropagation();
-      if (NXSC.sel) { NXSC.sel = null; render(); } else closeQ();
-    } else if (e.key === "Tab") {
-      var f = Array.prototype.filter.call(document.querySelectorAll("#nxsc button, #nxsc input, #nxsc a"), function (x) { return x.offsetParent !== null; });
+      if (lv) NXSC.lvClose();
+      else if (NXSC.sel) { NXSC.sel = null; render(); } else closeQ();
+    } else if (e.key === "Tab" && NXSC.open) {
+      var f = Array.prototype.filter.call(document.querySelectorAll("#nxsc button, #nxsc input, #nxsc a, #nxlv:not([hidden]) button"), function (x) { return x.offsetParent !== null; });
       if (!f.length) return;
       if (e.shiftKey && document.activeElement === f[0]) { e.preventDefault(); f[f.length - 1].focus(); }
       else if (!e.shiftKey && document.activeElement === f[f.length - 1]) { e.preventDefault(); f[0].focus(); }

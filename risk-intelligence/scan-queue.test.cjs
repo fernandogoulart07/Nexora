@@ -266,3 +266,83 @@ test('time limit: a token closed early can never pass, a wallet closed early has
   assert.equal(w.status, 'NO_DATA');
   assert.deepEqual(w.reasons, ['SCAN_TIMEOUT']);
 });
+
+// MANDY AO VIVO: the facts read so far go with ?id= (status), saved after each stage, never with the queue snapshot.
+test('live panel: facts saved mid-tick, sent with ?id= only, kept with the result', async () => {
+  await withQueue(async q => {
+    const a = await q.submit({ address: A(5), kind: 'token', ip: 'x' });
+    let mid = null;
+    const mod = {
+      STAGES: ['one', 'two', 'finish'],
+      step: async (job, ctx) => {
+        job.s = job.s || { stage: 0 };
+        job.s.stage = 1;
+        await ctx.saveLive();                               // a stage ended: the public job is saved with the facts so far
+        mid = await q.status(job.id);
+        job.s.stage = 2;
+        await ctx.saveLive();                               // under 4 s later: skipped (one command at most every 4 s)
+        return job.s.ticks2 ? { done: true, result: { kind: 'token', address: job.address, verdict: 'QUARANTINE', passed: false, reasons: [] } }
+          : (job.s.ticks2 = 1, { done: false });
+      },
+      progress: job => (job.s ? job.s.stage / 2 : 0),
+      live: job => ({ at: ['one', 'two', 'finish'][job.s.stage], seen: job.s.stage }),
+    };
+    Q.MOD.token = mod;
+    await q.tick(new L.Deadline(20000));
+    assert.equal(mid.status, 'running');
+    assert.equal(mid.stage, 'two');
+    assert.deepEqual(mid.live, { at: 'two', seen: 1 });
+    const full = await q.status(a.job.id);
+    assert.deepEqual(full.live, { at: 'finish', seen: 2 });   // the end of the tick overwrites the mid-tick save
+    const snap = await q.snapshot();
+    assert.equal('live' in snap.running, false);
+    await q.tick(new L.Deadline(20000));
+    const done = await q.status(a.job.id);
+    assert.equal(done.status, 'done');
+    assert.ok(done.live);
+    assert.equal('live' in (await q.snapshot()).recent[0], false);
+  });
+});
+
+test('live panel: token and wallet facts are public numbers only, stage by stage', () => {
+  const now = Math.floor(Date.now() / 1000);
+  const rows = [];
+  for (let i = 0; i < 20; i++) rows.push({ at: now - 60, kind: i % 2 ? 'sell' : 'buy', from: A(2000 + i), usd: 10 });
+  const s = {
+    stage: TOKEN.STAGES.indexOf('dev'), reasons: { market: [], contract: [], trades: [], dev: [], deep: [] },
+    meta: { symbol: 'OVRD', name: 'Overdrive' },
+    market: { fdv: 27738, liquidity: 14748, volume: { h24: 42067, h6: 8582 }, txns: { h1: { buys: 21, sells: 12 } }, drawdownPct: 43.6, createdAt: now - 86400, dex: 'uniswap' },
+    gp: { holders: 250, tax: [0, 0] }, trades: { last: now - 60, rows },
+    dev: { mint: { block: 123, signer: A(77) }, dev: A(77), cluster: { [A(77)]: 1 } },
+  };
+  let o = TOKEN.live({ s });
+  assert.equal(o.at, 'dev');
+  assert.equal(o.meta.symbol, 'OVRD');
+  assert.equal(o.market.fdv, 27738);
+  assert.equal(o.market.buys1h, 21);
+  assert.equal(o.contract.holders, 250);
+  assert.equal(o.trades.sellers24h, 10);
+  assert.deepEqual(o.trades.flags, []);
+  assert.equal(o.dev.address, A(77));
+  assert.equal(o.dev.done, false);                         // the dev stage is still running: no verdict on the dev yet
+  assert.equal('deep' in o, false);
+  s.stage = TOKEN.STAGES.indexOf('deep');
+  s.dev.devStatus = 'CLEAN'; s.dev.burned = 2;
+  s.deep = { phase: 'scan', lo: 100, hi: 140100, scanned: 70000, members: { [A(77)]: { via: 'seed' }, [A(78)]: { via: 'eth' } } };
+  o = TOKEN.live({ s });
+  assert.deepEqual([o.dev.done, o.dev.status, o.dev.burns], [true, 'CLEAN', 2]);
+  assert.deepEqual([o.deep.scanned, o.deep.of, o.deep.found, o.deep.status], [70000, 140000, 1, null]);
+  const txt = JSON.stringify(o);
+  for (const bad of ['weight', 'peso', 'threshold', 'MIN_', 'MAX_', 'cut']) assert.equal(txt.includes(bad), false, bad);
+  // a token that failed before the dev: the side wallets are not checked
+  const f = TOKEN.live({ s: { stage: TOKEN.STAGES.indexOf('finish'), skipDeep: 'failed', reasons: { market: ['NO_PAIR'], contract: [], trades: [], dev: [], deep: [] } } });
+  assert.deepEqual(f.market.flags, ['NO_PAIR']);
+  assert.deepEqual(f.deep, { skipped: true });
+  // wallet: what was read so far; the score only comes with the result
+  const w = WALLET.live({ s: { stage: WALLET.STAGES.indexOf('meta'), kind: 'eoa', start: 0, end: 1000, cursor: 499, rows: [[0, 0, 0, '0xa'], [0, 0, 0, '0xa'], [0, 0, 0, '0xb']],
+    meta: { '0xa': { sym: 'XSTR' }, '0xb': { sym: 'WETH' } }, tokens: ['0xa', '0xb'], txs: [1, 2, 3] } });
+  assert.equal(w.at, 'meta');
+  assert.equal(w.transfers, 3);
+  assert.deepEqual(w.symbols, ['XSTR']);
+  assert.equal('score' in w, false);
+});
