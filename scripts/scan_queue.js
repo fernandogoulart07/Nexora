@@ -21,7 +21,7 @@
     if (v == null || !isFinite(v)) return "—";
     var a = Math.abs(v), s = v < 0 ? "−" : "";
     var c = a >= 1e6 ? num(a / 1e6, a >= 1e7 ? 1 : 2) + (pt() ? " mi" : "M") : a >= 1e4 ? num(a / 1e3, 1) + (pt() ? " mil" : "K") : num(a, a < 10 ? 2 : 0);
-    return s + "US$ " + c;
+    return s + (pt() ? "US$ " : "$") + c;   // like the rest of the site: $24.8K in English, US$ 24,8 mil in Portuguese
   };
   var mins = function (sec) {
     if (sec == null) return "—";
