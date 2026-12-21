@@ -196,10 +196,15 @@ function nxV3OnMarket() {
 function nxV3Checks(token) {
   const g = token.gate || {}, cfg = nxV3.gate || {};
   const fail = nxV3LiveFail(token);
-  const row = (ok, en, pt, extra = "") => `<li class="${ok ? "ok" : "no"}">${ok ? "✓" : "✕"} ${_(nxV3T(en, pt))}${extra}</li>`;
+  // the rows come in one by one and each mark pops when a token panel opens (only the first render of that token animates:
+  // the live quotes redraw the panel every few seconds)
+  const anim = nxV3._ck !== token.id;
+  nxV3._ck = token.id;
+  let n = 0;
+  const row = (ok, en, pt, extra = "") => `<li class="${ok ? "ok" : "no"}" style="--i:${n++}"><i class="mk" aria-hidden="true">${ok ? "✓" : "✕"}</i> ${_(nxV3T(en, pt))}${extra}</li>`;
   const minLiq = nxV3Usd(cfg.minLiquidity || 2000), minVol = nxV3Usd(cfg.minVolume24h || 5000);
   const dev = g.dev === "CLEAN";
-  return `<ul class="nx-v3-checks">
+  return `<ul class="nx-v3-checks${anim ? " anim" : ""}">
     ${row(fail !== "liq", `Liquidity ${nxV3Usd(token.liq || null)} (minimum ${minLiq})`, `Liquidez ${nxV3Usd(token.liq || null)} (mínimo ${minLiq})`)}
     ${row(fail !== "vol", `24h volume ${nxV3Usd(token.vol24)} (minimum ${minVol})`, `Volume 24h ${nxV3Usd(token.vol24)} (mínimo ${minVol})`)}
     ${row(fail !== "dead", `Last trade ${nxV3Ago(g.lt)} · buys in the last hour`, `Última transação ${nxV3Ago(g.lt)} · compras na última hora`)}

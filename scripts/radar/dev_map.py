@@ -45,6 +45,13 @@ DECIMALS = '0x313ce567'
 MAX_EVENTS = 400              # a busy dev: the newest token moves are kept, the page says how many were left out
 LAUNCHPAD_CONTRACTS = {'0x134216de473810945cd63d6c874e7a5c42e64ced': 'Pons'}
 KNOWN = {token_gate.WETH: 'WETH', token_gate.USDG: 'USDG', token_gate.POOL_MANAGER: 'Uniswap v4'}
+# Pons launches: the factory logs every new token with its creator in topic 2 (read on the chain on 21/12/2026: 6 532
+# launches by 5 551 creators, the first one after block 120 000 000). Only Pons is counted (the other launchpads do not
+# say who created the token).
+PONS_FACTORY = '0x134216de473810945cd63d6c874e7a5c42e64ced'
+PONS_CREATED = '0x842c5bda411a0e2bd89d5c6ff6127908991b5ace838b8ffea29341800846f331'
+PONS_START = 120_000_000
+MAX_LAUNCH_LOOKUPS = 40       # the dev + who sent him money + his funder's wallets (not the wallets he only passed token to)
 
 
 def log(*a):
@@ -101,6 +108,15 @@ def _transfers_to(receipt, wallet):
 
 def _has_swap(receipt):
     return any((lg.get('topics') or [None])[0] in token_gate.SWAPS for lg in receipt.get('logs', []))
+
+
+def pons_launches(addresses, head):
+    """{address: [(block, token)]}: the tokens each address created on Pons (the factory event, creator in topic 2)."""
+    out = {}
+    for a in list(dict.fromkeys(addresses))[:MAX_LAUNCH_LOOKUPS]:     # in the order given (most important first)
+        logs = rpc.logs(CHAIN, PONS_START, head, [PONS_CREATED, None, rpc.pad(a)], address=PONS_FACTORY, span=TOKEN_SPAN, workers=3)
+        out[a] = sorted((int(lg['blockNumber'], 16), rpc.unpad(lg['topics'][1])) for lg in logs)
+    return out
 
 
 def _pct(raw, total):
@@ -229,6 +245,19 @@ def build(token, symbol, entry, head):
     for g in grouped.values():
         g['amt'] = round(g['amt'], 6 if g['asset'] == 'WETH' else 2)
 
+    # Sales by wallets of the dev's group (deep check + token-flow scan of token_gate): a side wallet that sold.
+    seen = {e['tx'] for e in events if e['k'] == 'sell'}
+    for s_ in list(deep.get('sold') or []) + list((entry.get('scan') or {}).get('sold') or []):
+        w, h = s_.get('wallet'), (s_.get('tx') or '').split(':')[0]
+        if not w or w == dev or not h or h in seen:
+            continue
+        seen.add(h)
+        m_ = members.get(w) or {}
+        events.append({'k': 'side_sell', 'b': s_['block'], 'tx': h, 'a': w, 'pct': _pct(int(s_['raw']), total),
+                       'via': (m_.get('via') if m_.get('via') != 'seed' else 'token') or 'token'})
+        if w not in members:                               # sold, seen by the token-flow scan only: it is in the group
+            members[w] = {'via': 'token', 'hop': 1}
+
     # Side wallets of the deep check, with what they hold now.
     side = []
     for a, m in members.items():
@@ -267,6 +296,20 @@ def build(token, symbol, entry, head):
             label = 'launchpad'
         if label:
             nodes[a]['l'] = label
+    # Who already launched tokens on Pons: the dev, who sent him money, his funder and its other wallets.
+    # Order: the dev, who sent him money before the launch (biggest first), his funder's wallets, then the later senders.
+    ins = sorted((e for e in events if e['k'] in ('eth_in', 'usdg_in', 'weth_in') and e['a'] not in token_gate.BURN),
+                 key=lambda e: (e['b'] >= mint['block'], -(e.get('eth') or e.get('amt') or 0)))
+    look = [dev] + [e['a'] for e in ins if e['b'] < mint['block']] + [s_['a'] for s_ in side if s_['via'] in ('funder', 'sibling')] + \
+        [e['a'] for e in ins if e['b'] >= mint['block']]
+    look = [a for a in dict.fromkeys(look) if a == dev or kinds.get(a) == 'eoa']
+    launches = pons_launches(look, head) if look else {}
+    for a, lst in launches.items():
+        others = [t for b, t in lst if t != token]
+        if a != dev and others and a in nodes:
+            nodes[a]['lc'] = len(others)
+            nodes[a]['lt'] = [t for t in others[-6:]]
+    dev_launches = [t for b, t in launches.get(dev, []) if t != token]
     for e in events:
         if e['k'] == 'tok_out':
             e['k'] = 'tok_contract' if nodes.get(e['a'], {}).get('k') == 'contract' else 'tok_wallet'
@@ -274,6 +317,10 @@ def build(token, symbol, entry, head):
             nodes.setdefault(e['a'], {'k': 'burn'})
     for a in other_tokens:
         other_tokens[a] = _symbol(a)
+    lsym = {t: _symbol(t) for t in {t for n in nodes.values() for t in n.get('lt', [])} | set(dev_launches[-6:])}
+    for n in nodes.values():
+        if n.get('lt'):
+            n['lt'] = [lsym.get(t) or t[:8] for t in n['lt']]
     # ETH paid in the buys outside the window (the transaction value; a buy paid in WETH shows no ETH).
     late = sorted({e['tx'] for e in events if e['k'] == 'tok_buy'})
     if late:
@@ -303,7 +350,8 @@ def build(token, symbol, entry, head):
         'win': {'lo': lo, 'hi': hi, 'loTs': times.get(lo), 'hiTs': times.get(hi), 'pre': deep_dev.PRE_HOURS, 'post': deep_dev.POST_HOURS},
         'now': {'eth': round(int(bal, 16) / 1e18, 6) if bal else None, 'nonce': int(nonce, 16) if nonce else None, 'pct': _pct(held, total)},
         'deep': {'status': deep.get('status'), 'holdPct': deep.get('holdPct'), 'linked': deep.get('linked')},
-        'sold': len(sold), 'dropped': dropped, 'events': events, 'side': side, 'nodes': nodes,
+        'sold': len(sold), 'sideSold': sum(1 for e in events if e['k'] == 'side_sell'), 'dropped': dropped, 'events': events,
+        'side': side, 'nodes': nodes, 'devLaunches': {'n': len(dev_launches), 'sym': [lsym.get(t) or t[:8] for t in dev_launches[-6:]]},
         'secs': round(time.time() - t0, 1),
     }
     return out

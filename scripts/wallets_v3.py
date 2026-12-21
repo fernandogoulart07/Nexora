@@ -22,6 +22,7 @@ import math
 import os
 import re
 import shutil
+import sys
 from datetime import datetime
 from pathlib import Path
 
@@ -333,28 +334,71 @@ def write_devmaps(tokens, data_dir, enabled=True):
 
     Only tokens on the radar list (deep check clean) that have a map get `dv` (the dev address) and a file; the page
     downloads the file when the map opens. Off (key mapa_dev) or without data: no folder and no button.
+    The real cases (scripts/radar/dev_cases.py: tokens out of the radar, read on the chain) go in the same folder and
+    come back as a list [{t, s, dv, k}] (the page shows them as REAL CASES inside the map). Returns (folder, n, cases).
     """
     out = ROOT / 'assets'
     src = Path(data_dir) / 'nexora_dev_maps.json'
     maps = json.loads(src.read_text()).get('tokens', {}) if enabled and src.exists() else {}
-    files = {}
+    files, cases = {}, []
     for t in tokens:
         m = maps.get(t['full'])
         if not t.get('dp') or not m or not ADDRESS.fullmatch(m.get('dev') or ''):
             continue
         t['dv'] = m['dev']
         files[t['full']] = json.dumps(m, ensure_ascii=False, separators=(',', ':')).encode()
+    csrc = Path(data_dir) / 'nexora_dev_cases.json'
+    if files and csrc.exists():
+        for m in json.loads(csrc.read_text()).get('cases', []):
+            a = m.get('token') or ''
+            if not ADDRESS.fullmatch(a) or not ADDRESS.fullmatch(m.get('dev') or '') or a in files:
+                continue
+            files[a] = json.dumps(m, ensure_ascii=False, separators=(',', ':')).encode()
+            cases.append({'t': a, 's': m.get('sym') or a[:8], 'dv': m['dev'], 'k': m.get('case') or ''})
     digest = hashlib.sha1(b''.join(a.encode() + b'\0' + raw for a, raw in sorted(files.items()))).hexdigest()[:8]
     folder = out / f'dv-{digest}'
     for old in glob.glob(str(out / 'dv-*')):
         if Path(old) != folder or not files:
             shutil.rmtree(old)
     if not files:
-        return None, 0
+        return None, 0, []
     folder.mkdir(exist_ok=True)
     for a, raw in files.items():
         (folder / f'{a}.json').write_bytes(raw)
-    return f'assets/dv-{digest}/', len(files)
+    return f'assets/dv-{digest}/', len(files) - len(cases), cases
+
+
+def devmap_mandy():
+    """Mandy in the dev map (Fase AF): bust images by pose and the recorded lines of scripts/dev_lines.py (key 'dv' of
+    data/voice_lines.json). A line without a recording is kept (text only, timed by its length)."""
+    sys.path.insert(0, str(ROOT / 'scripts'))
+    import dev_lines
+    from mandy_tts import vk
+    busts = {}
+    for f in sorted(glob.glob(str(ROOT / 'assets/mt/b[0-9][0-9].*'))):
+        m = re.fullmatch(r'b(\d\d)\.[0-9a-f]+\.(webp|avif)', Path(f).name)
+        if m:
+            busts.setdefault(m.group(2), {})[int(m.group(1))] = 'assets/mt/' + Path(f).name
+    if len(busts.get('webp', {})) != 18:
+        raise SystemExit('mapa_dev: imagens do busto da Mandy (assets/mt/bNN) não encontradas')
+    B = {k: [v.get(j, '') for j in range(18)] for k, v in busts.items()}
+    B.setdefault('avif', [''] * 18)
+    man = json.loads((ROOT / 'data/voice_lines.json').read_text())
+    L, miss = {}, 0
+    for lang in dev_lines.LANGS:
+        files = man.get(lang, {}).get('dv', {})
+        L[lang] = {}
+        for key, group in dev_lines.LINES.items():
+            items = []
+            for ln in group:
+                f = files.get(vk(ln[lang]), '')
+                if not (f and (ROOT / f).exists()):
+                    f, miss = '', miss + 1
+                items.append([ln[lang], f, ln['p']])
+            L[lang][key] = items
+    if miss:
+        print(f'mapa_dev: {miss} falas da Mandy sem gravação (rode scripts/mandy_tts.py en|pt)')
+    return {'B': B, 'L': L, 'U': dev_lines.UI}
 
 
 def market_tokens(tokens):

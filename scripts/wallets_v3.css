@@ -83,3 +83,19 @@
 }
 /* token outside the NEXORA filter in a wallet's history: plain text, no link (owner, 19/12/2026) */
 .nx-v3-off { color: rgba(220, 226, 245, .5); text-decoration: line-through rgba(220, 226, 245, .25); }
+
+/* Fase AF: the filter checks of the token panel come in one by one, each mark pops (green ✓ / red ✕) */
+.nx-v3-checks { list-style: none; margin: 6px 0 4px; padding: 0; }
+.nx-v3-checks li { position: relative; margin: 0 0 7px; padding-left: 26px; }
+.nx-v3-checks .mk { position: absolute; left: 0; top: .05em; display: grid; place-items: center; width: 18px; height: 18px; border-radius: 50%;
+  font-style: normal; font-size: 11px; line-height: 1; }
+.nx-v3-checks li.ok .mk { color: #3fd08f; background: rgba(63, 208, 143, .13); box-shadow: inset 0 0 0 1px rgba(63, 208, 143, .45); }
+.nx-v3-checks li.no .mk { color: #ff6b78; background: rgba(255, 77, 94, .14); box-shadow: inset 0 0 0 1px rgba(255, 77, 94, .5); }
+.nx-v3-checks.anim li { animation: nxCkIn .42s cubic-bezier(.2, .8, .2, 1) both; animation-delay: calc(var(--i, 0) * 120ms + 120ms); }
+.nx-v3-checks.anim .mk { animation: nxCkMk .55s cubic-bezier(.2, .8, .2, 1) both; animation-delay: calc(var(--i, 0) * 120ms + 330ms); }
+.nx-v3-checks.anim li.ok .mk::after { content: ""; position: absolute; inset: -3px; border-radius: 50%; box-shadow: 0 0 0 0 rgba(63, 208, 143, .6);
+  animation: nxCkRing .8s ease-out both; animation-delay: calc(var(--i, 0) * 120ms + 420ms); }
+@keyframes nxCkIn { from { opacity: 0; transform: translateX(-10px); } }
+@keyframes nxCkMk { 0% { opacity: 0; transform: scale(0) rotate(-40deg); } 60% { opacity: 1; transform: scale(1.35) rotate(6deg); } 100% { transform: none; } }
+@keyframes nxCkRing { 0% { box-shadow: 0 0 0 0 rgba(63, 208, 143, .6); } 100% { box-shadow: 0 0 0 9px rgba(63, 208, 143, 0); } }
+@media (prefers-reduced-motion: reduce) { .nx-v3-checks.anim li, .nx-v3-checks.anim .mk, .nx-v3-checks.anim li.ok .mk::after { animation: none; } }
