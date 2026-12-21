@@ -11,6 +11,7 @@ Tokens e carteiras que já estão no mapa continuam abrindo a ficha deles, como 
 Chave 'scan_real' em features.py. Aplicado pelo build_site.py depois do mandy_backend.
 """
 
+import re
 from pathlib import Path
 
 HERE = Path(__file__).parent
@@ -54,10 +55,19 @@ def apply(html: str) -> str:
     return html
 
 
+def _outside(html: str, *ids: str) -> str:
+    """The page without the scan modules' own blocks (they call each other: the queue script asks the TVs and the terminal
+    module for help when they exist), to check that a new prefix is free in the rest of the site."""
+    for i in ids:
+        html = re.sub(r'<(script|style) id="' + i + r'">.*?</\1>', '', html, flags=re.S)
+    return html
+
+
 def apply_tvs(html: str) -> str:
     """FILA DO SCAN nas TVs laterais (21/12/2026, chave 'fila_tvs'): as 3 primeiras TVs mostram a fila ao vivo no computador; no
     celular e no tablet (sem TVs) uma faixa embaixo do rádio. Dados de /api/scan?tv=1 (cópia pequena e barata da fila)."""
-    if "NXTV" in html or "nxtv" in html:
+    rest = _outside(html, "nxsc-js")
+    if "NXTV" in rest or "nxtv" in rest:
         raise SystemExit("scan_queue: o prefixo nxtv / NXTV já existe na página")
     if 'id="nxsc-js"' not in html:
         raise SystemExit("scan_queue: a fila nas TVs precisa da fila (chave scan_real)")
@@ -67,6 +77,64 @@ def apply_tvs(html: str) -> str:
         raise SystemExit("scan_queue: fonte das TVs com fechamento de tag")
     for old, new in (("</head>", '<style id="nxtv-css">' + css + "</style></head>"),
                      ("</body>", '<script id="nxtv-js">' + js + "</script></body>")):
+        if html.count(old) != 1:
+            raise SystemExit(f"scan_queue: ponto de inserção inválido: {old}")
+        html = html.replace(old, new)
+    return html
+
+
+def apply_term(html: str) -> str:
+    """FILA DO SCAN dentro do terminal da Mandy (21/12/2026, chave 'fila_terminal'): cartão ao vivo da análise na resposta da
+    Mandy, painel da fila no terminal e as falas de scripts/scan_lines.py (token ou carteira que já está no site, com os
+    caminhos; ou que entra na fila). Sem gravação, a voz usa a frase curta já gravada (scan_lines.FALLBACK)."""
+    import json
+    import scan_lines
+
+    rest = _outside(html, "nxsc-js", "nxtv-js")
+    if "NXQT" in rest or "nxqt" in rest:
+        raise SystemExit("scan_queue: o prefixo nxqt / NXQT já existe na página")
+    if 'id="nxtv-js"' not in html:
+        raise SystemExit("scan_queue: a fila no terminal precisa da fila nas TVs (chave fila_tvs)")
+
+    def once(old, new):
+        nonlocal html
+        if html.count(old) != 1:
+            raise SystemExit(f"scan_queue (terminal): ponto de inserção inválido: {old[:70]}")
+        html = html.replace(old, new)
+
+    for t in scan_lines.FALLBACK.values():   # the short recorded lines (mandy_voice.NXF) must still be in the site
+        if json.dumps(t)[1:-1] not in html:
+            raise SystemExit(f"scan_queue: a frase gravada de reserva sumiu do site: {t[:50]}")
+    # The voice says only the recordable line (E.sayAs); the text shows the numbers after it.
+    once('E.nextCtx=ctx;m(say)}', 'E.nextCtx=ctx;ctx&&ctx.sayAs&&(E.sayAs=ctx.sayAs);m(say)}')
+    # A pasted token or wallet that is already on NEXORA: Mandy's line with the ways to go, then the summary.
+    once('      show(profile + receipt, context);',
+         '      const nxq = self.nxqtSite ? nxqtSite(query.kind, query.known) : null;\n'
+         '      if (nxq && nxq.say) context.sayAs = nxq.say;\n'
+         '      show((nxq && nxq.text ? nxq.text + " " : "") + profile + receipt, context);')
+    # Under a token: the CARTEIRA DO DEV map is one of the ways to go (not in a comparison of two tokens).
+    once('A.push({k:"t",id:t.id,l:"OPEN "+t.sym+" MAP ›"});',
+         'A.push({k:"t",id:t.id,l:"OPEN "+t.sym+" MAP ›"});!c&&self.nxqtDevAct&&(x=>x&&A.push(x))(nxqtDevAct(t));')
+
+    root = HERE.parent
+    man = root / "data" / "voice_lines.json"
+    voices = {}
+    if man.exists():
+        for lang, e in json.loads(man.read_text()).items():
+            got = {k: p for k, p in (e.get("sq") or {}).items() if (root / p).exists()}
+            if got:
+                voices[lang] = got
+    cfg = {
+        "g": {g: [[x["en"], x["pt"], x.get("need", [])] for x in L] for g, L in scan_lines.LINES.items()},
+        "v": voices, "fb": scan_lines.FALLBACK, "fo": scan_lines.FALLBACK_OF,
+    }
+    css = (HERE / "scan_term.css").read_text()
+    js = (HERE / "scan_term.js").read_text()
+    data = json.dumps(cfg, ensure_ascii=False, separators=(",", ":"))
+    if "</script>" in js or "</style>" in css or "</" in data:
+        raise SystemExit("scan_queue: fonte do terminal com fechamento de tag")
+    for old, new in (("</head>", '<style id="nxqt-css">' + css + "</style></head>"),
+                     ("</body>", '<script id="nxqt-js">window.NXQTC=' + data + ";" + js + "</script></body>")):
         if html.count(old) != 1:
             raise SystemExit(f"scan_queue: ponto de inserção inválido: {old}")
         html = html.replace(old, new)

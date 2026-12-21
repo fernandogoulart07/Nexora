@@ -3,12 +3,14 @@
    NA FILA, ÚLTIMOS RESULTADOS); as outras duas continuam decorativas. Celular e tablet (≤ 1240 px, sem TVs): uma faixa fina embaixo
    do rádio com o que está sendo analisado. Tocar em qualquer um abre a tela da fila (NXSC.openQ).
    Dados: GET /api/scan?tv=1, uma cópia pequena da fila guardada numa chave só do Redis e no cache da Vercel (a Upstash cobra por
-   comando: olhar a TV custa 1 comando). Pede a cada 20 s com a fila andando e a cada 75 s parada; nada com a aba escondida ou com o
-   terminal, a NEXORA CABALS ou a NEXORA FM abertos. Com a tela da fila aberta, usa os dados dela. Prefixo nxtv / NXTV. */
+   comando: olhar a TV custa 1 comando). Pede a cada 20 s com a fila andando e a cada 75 s parada; nada com a aba escondida ou com a
+   NEXORA CABALS ou a NEXORA FM abertas. Com o terminal da Mandy aberto, os mesmos dados vão para o painel da fila dentro dele
+   (NXTV.term, scripts/scan_term.js) e as TVs ficam paradas. Com a tela da fila aberta, usa os dados dela. NXTV.fresh(id) pede de
+   novo logo depois de um envio, com um parâmetro que passa pelo cache da Vercel. Prefixo nxtv / NXTV. */
 (function () {
   "use strict";
   if (window.NXTV) return;
-  var NXTV = window.NXTV = { data: null, at: 0, timer: 0, fails: 0, on: false, lang: null, key: "" };
+  var NXTV = window.NXTV = { data: null, at: 0, timer: 0, fails: 0, on: false, lang: null, key: "", term: null, bust: "", bustAt: 0 };
   var API = "/api/scan?tv=1";
   var BUSY_MS = 20000, IDLE_MS = 75000, WAIT_MS = 15000;
   var MQ = window.matchMedia ? matchMedia("(max-width:1240px)") : { matches: false };
@@ -75,8 +77,10 @@
 
   function busyPage() {
     var c = document.documentElement.className + " " + (document.body ? document.body.className : "");
+    if (NXTV.term && /\bmt-on\b/.test(c)) return false;     // the terminal shows the queue too (scripts/scan_term.js)
     return /\b(mt-on|cab-on|fm-on)\b/.test(c);
   }
+  function termPage() { return /\bmt-on\b/.test(document.documentElement.className); }
 
   // ---------------------------------------------------------------- data
   function poll() {
@@ -86,7 +90,8 @@
       NXTV.data = fromSnap(NXSC.snap); NXTV.at = Date.now(); NXTV.fails = 0;
       render(); NXTV.timer = setTimeout(poll, 6000); return;
     }
-    fetch(API, { cache: "default", signal: AbortSignal.timeout ? AbortSignal.timeout(12000) : undefined })
+    if (NXTV.bust && Date.now() - NXTV.bustAt > 20 * 60000) NXTV.bust = "";
+    fetch(API + (NXTV.bust ? "&j=" + encodeURIComponent(NXTV.bust) : ""), { cache: "default", signal: AbortSignal.timeout ? AbortSignal.timeout(12000) : undefined })
       .then(function (r) { return r.ok ? r.json() : null; })
       .catch(function () { return null; })
       .then(function (d) {
@@ -217,6 +222,8 @@
     NXTV.lang = pt() ? "pt" : "en";
     if (!NXTV.on) { NXTV.on = true; document.documentElement.classList.add("nxtv-on"); }
     var a = aria(d);
+    if (NXTV.term) NXTV.term(d);
+    if (termPage()) return;                         // the page behind the terminal is hidden: the TVs wait
     if (!MQ.matches) {
       var t = setupTVs();
       if (t) {
@@ -260,5 +267,7 @@
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);
   else start();
   NXTV.poll = poll;
+  // right after this visitor sends a token or a wallet: a look that skips the CDN copy (another URL), so it shows at once
+  NXTV.fresh = function (id) { NXTV.bust = String(id || Date.now()); NXTV.bustAt = Date.now(); setTimeout(poll, 800); };
   NXTV.dbg = function () { return { on: NXTV.on, at: NXTV.at, fails: NXTV.fails, data: NXTV.data, tvs: !!tvs, strip: !!(strip && strip.isConnected) }; };
 })();

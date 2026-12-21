@@ -1,0 +1,76 @@
+/* FILA DO SCAN dentro do terminal da Mandy (21/12/2026): cartão ao vivo na resposta e painel da fila. Prefixo nxqt. */
+/* --- live card of one analysis, first in the row of buttons under Mandy's answer */
+.nxqt-job{flex:1 0 100%;order:-1;display:block;width:100%;max-width:420px;text-align:left;font:400 10.5px/1.35 var(--f2);letter-spacing:.06em;color:#dfe6ff;
+  background:linear-gradient(180deg,rgba(40,60,170,.22),rgba(10,14,40,.5));border:1px solid rgba(143,163,255,.45);border-radius:3px;padding:9px 11px 8px;cursor:pointer;
+  transition:border-color .2s,background .2s}
+.nxqt-job:hover,.nxqt-job:focus-visible{border-color:#b9c6ff;background:linear-gradient(180deg,rgba(60,85,220,.3),rgba(12,18,52,.6));outline:none}
+.nxqt-r1,.nxqt-r2{display:flex;align-items:center;gap:8px;min-width:0}
+.nxqt-r1 b{font-weight:600;color:#fff;letter-spacing:.04em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.nxqt-k{flex:none;font-size:8.5px;letter-spacing:.16em;padding:2px 5px;border:1px solid rgba(143,163,255,.5);color:#aebcff;border-radius:2px}
+.nxqt-k.wallet{border-color:rgba(255,206,150,.55);color:#ffd9ad}
+.nxqt-st{margin-left:auto;flex:none;font-size:9.5px;letter-spacing:.18em;color:#aebcff;display:flex;align-items:center;gap:6px}
+.nxqt-st.run{color:#9fe3ff}.nxqt-st.done{color:#fff}
+.nxqt-dot{width:7px;height:7px;border-radius:50%;background:#59d0ff;box-shadow:0 0 8px #59d0ff;flex:none;animation:nxqtPulse 1.2s ease-in-out infinite}
+.nxqt-dot.idle{background:#7b86a8;box-shadow:none;animation:none}
+@keyframes nxqtPulse{50%{opacity:.35;transform:scale(.8)}}
+.nxqt-bar{display:block;height:4px;margin:7px 0 6px;background:rgba(143,163,255,.16);border-radius:2px;overflow:hidden;position:relative}
+.nxqt-bar i{display:block;height:100%;background:linear-gradient(90deg,#4f6dff,#59d0ff);box-shadow:0 0 10px rgba(89,208,255,.6);transition:width .9s linear}
+.nxqt-bar.wait i{width:34%;background:linear-gradient(90deg,transparent,rgba(143,163,255,.7),transparent);animation:nxqtSweep 1.8s ease-in-out infinite}
+@keyframes nxqtSweep{0%{transform:translateX(-110%)}100%{transform:translateX(310%)}}
+.nxqt-r2{color:rgba(205,215,245,.78);font-size:10px}
+.nxqt-pct{flex:none;color:#fff;font-weight:600}
+.nxqt-stg{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nxqt-eta{flex:none;margin-left:auto;color:#9fe3ff}
+.nxqt-job .nxqt-r2.no,.nxqt-job .nxqt-r2.ok,.nxqt-job .nxqt-r2.watch,.nxqt-job .nxqt-r2.q{margin-top:7px;font-size:11px;letter-spacing:.12em}
+.nxqt-ic{font-style:normal;flex:none;width:16px;height:16px;display:inline-grid;place-items:center;border-radius:50%;font-size:10px;border:1px solid currentColor}
+.nxqt-v{flex:1;min-width:0;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nxqt-go{flex:none;margin-left:auto;color:#fff;font-size:9.5px;letter-spacing:.16em}
+.no>.nxqt-ic,.nxqt-r2.no{color:#ff6b7f}.ok>.nxqt-ic,.nxqt-r2.ok{color:#5ee0a0}.watch>.nxqt-ic,.nxqt-r2.watch{color:#ffc46b}.q>.nxqt-ic,.nxqt-r2.q{color:#a8b2cf}
+.nxqt-r2 .nxqt-go{color:#fff}
+/* --- the queue panel (desktop: bottom right corner, under the right panel; phone: in the column) */
+#nxqt{position:absolute;z-index:3;right:4.5vw;top:calc(75vh + 14px);bottom:calc(3.2vh + 2px);
+  left:max(calc(50vw + min(380px,30vw) + 22px),calc(95.5vw - clamp(240px,20vw,360px)));
+  display:flex;flex-direction:column;gap:6px;overflow:hidden;font:400 10px/1.3 var(--f2);letter-spacing:.06em;color:#dfe6ff;
+  padding:9px 11px;border:1px solid rgba(143,163,255,.28);border-radius:3px;background:linear-gradient(180deg,rgba(18,26,80,.42),rgba(4,6,20,.55));
+  opacity:0;transform:translateY(8px);transition:opacity .6s .75s,transform .6s .75s}
+#mt.on #nxqt{opacity:1;transform:none}
+/* rows never squeeze into each other: what does not fit fades out at the bottom (OPEN › shows the whole queue) */
+#nxqt>*{flex:none}
+@media (min-width:861px){#nxqt{-webkit-mask-image:linear-gradient(180deg,#000 calc(100% - 16px),transparent);mask-image:linear-gradient(180deg,#000 calc(100% - 16px),transparent)}}
+#nxqt[hidden]{display:none}
+#nxqt button{font:inherit;letter-spacing:inherit;color:inherit;background:none;border:0;padding:0;text-align:left;cursor:pointer;width:100%}
+.nxqt-hd{display:flex;align-items:center;gap:7px;font-size:9.5px!important;letter-spacing:.2em!important;color:#aebcff!important}
+.nxqt-hd span:first-of-type{color:#fff;white-space:nowrap;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.nxqt-hd small{margin-left:auto;font-size:9px;letter-spacing:.14em;color:rgba(190,200,235,.7);white-space:nowrap}
+.nxqt-open{flex:none;color:#fff;border:1px solid rgba(143,163,255,.5);padding:2px 6px;border-radius:2px;font-size:8.5px}
+.nxqt-hd:hover .nxqt-open,.nxqt-hd:focus-visible .nxqt-open{background:rgba(79,109,255,.3)}
+.nxqt-now{display:block;padding:6px 7px!important;border:1px solid rgba(89,208,255,.3)!important;border-radius:2px;background:rgba(40,80,200,.12)!important}
+.nxqt-now.me,.nxqt-list button.me{box-shadow:inset 2px 0 0 #ffd28a}
+.nxqt-now .nxqt-bar{margin:5px 0 4px}
+.nxqt-you{font-style:normal;flex:none;font-size:8px;letter-spacing:.16em;color:#1a1204;background:#ffd28a;padding:1px 4px;border-radius:2px}
+.nxqt-idle{margin:0;color:rgba(205,215,245,.8);font-size:10px;line-height:1.4}
+.nxqt-idle b{color:#fff;letter-spacing:.18em;margin-right:4px}
+.nxqt-sub{font-size:8.5px;letter-spacing:.22em;color:rgba(160,175,215,.66);margin-top:2px}
+.nxqt-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:3px;min-height:0}
+.nxqt-list button{display:flex!important;align-items:center;gap:6px;padding:3px 4px!important;border-radius:2px}
+.nxqt-list button:hover,.nxqt-list button:focus-visible{background:rgba(79,109,255,.16)!important;outline:none}
+.nxqt-list b{font-weight:600;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.nxqt-pos{flex:none;color:#9fe3ff}
+.nxqt-t{flex:none;margin-left:auto;color:rgba(190,200,235,.7)}
+.nxqt-list .nxqt-v{flex:0 1 auto;font-weight:400;font-size:9px;letter-spacing:.1em}
+.nxqt-list .nxqt-ic{width:14px;height:14px;font-size:9px}
+.nxqt-done .no{color:#ff6b7f}.nxqt-done .ok{color:#5ee0a0}.nxqt-done .watch{color:#ffc46b}.nxqt-done .q{color:#a8b2cf}
+.nxqt-done li b{color:#fff}
+.nxqt-more{color:rgba(190,200,235,.7);font-size:9px}
+#mt.nxm #nxqt{display:none}
+/* small desktop windows: fewer rows; narrow ones (the corner gets too small): only the card in Mandy's answer */
+@media (max-height:780px) and (min-width:861px){.nxqt-sub,.nxqt-done,.nxqt-more{display:none}#nxqt{top:calc(75vh + 10px)}}
+@media (max-width:1060px) and (min-width:861px){#nxqt{display:none}}
+@media (max-width:1380px) and (min-width:861px){.nxqt-hd small{display:none}.nxqt-open{margin-left:auto;letter-spacing:.08em}.nxqt-hd{letter-spacing:.1em!important;gap:6px}}
+@media (min-width:1700px){#nxqt{font-size:11px}.nxqt-hd{font-size:10.5px!important}.nxqt-job{font-size:11.5px}}
+/* phone and tablet (the terminal is one scrolling column): the panel sits in the column, after the status panel */
+@media (max-width:860px){
+  #nxqt{position:relative;inset:auto;left:auto;right:auto;top:auto;bottom:auto;flex:none;margin:4px 20px 10px;opacity:1;transform:none;max-height:none}
+  .nxqt-job{max-width:none}
+}
+@media (prefers-reduced-motion:reduce){.nxqt-dot,.nxqt-bar.wait i{animation:none}.nxqt-bar i{transition:none}#nxqt{transition:none}}

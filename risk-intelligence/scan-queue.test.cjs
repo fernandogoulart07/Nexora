@@ -94,6 +94,25 @@ test('queue: the side TVs read one shared copy (one command per look)', async ()
   }, { token: fakeMod(2), wallet: fakeMod(1, { verdict: 'QUARANTINE', status: 'NO_DATA', passed: false, reasons: [] }) });
 });
 
+test('queue: a new job and a finished one drop the shared copy (the TVs and the terminal panel see them at once)', async () => {
+  await withQueue(async (q, redis) => {
+    let r = await q.tv();
+    assert.equal(r.tv.waiting, 0);
+    const a = await q.submit({ address: A(7), kind: 'token', ip: 'x' });
+    r = await q.tv();                                        // no manual DEL: submit dropped the copy
+    assert.equal(r.tv.waiting, 1);
+    assert.equal(r.tv.next[0].id, a.job.id);
+    const again = await q.submit({ address: A(7), kind: 'token', ip: 'x' });
+    assert.equal(again.reused, true);
+    while ((await q.tick(new L.Deadline(20000))).more) {}
+    r = await q.tv();                                        // the finished job is in the latest results right away
+    assert.equal(r.tv.waiting, 0);
+    assert.equal(r.tv.running, null);
+    assert.equal(r.tv.recent[0].id, a.job.id);
+    assert.equal(r.tv.recent[0].v, 'watch');                  // token outside the filter
+  }, { token: fakeMod(2), wallet: fakeMod(2) });
+});
+
 test('queue: one job at a time, state kept between ticks, result saved', async () => {
   await withQueue(async q => {
     const a = await q.submit({ address: A(1), kind: 'token', ip: 'x' });
