@@ -33,10 +33,16 @@ def apply(html: str) -> str:
     # The buttons under Mandy's answer ("VER NA FILA ›", DEX Screener / DeBank, Blockscout).
     once('case"lookup":return nxMandyLookupLinks(n.results);',
          'case"scan":return nxScanActs(n);case"lookup":return nxMandyLookupLinks(n.results);')
-    once('if(x.bot){d.insertAdjacentHTML("beforeend",nxBotH(x.bot,"mt-act-b"));return}',
-         'if(x.html){d.insertAdjacentHTML("beforeend",x.html);return}'
-         'if(x.bot){d.insertAdjacentHTML("beforeend",nxBotH(x.bot,"mt-act-b"));return}')
+    # (the start of the loop exists with and without the key trade, which adds the x.bot and x.sq branches after it)
+    once('A.forEach(x=>{let b;', 'A.forEach(x=>{let b;if(x.html){d.insertAdjacentHTML("beforeend",x.html);return}')
     # With the queue open, the terminal does not take the keys (Esc closes only the queue).
+    if 'function nxOvl(){' not in html:
+        # without the keys trade and fomo there is no nxOvl: create it and let the terminal's key handler ask it
+        import features
+        html = features.once_any(html, [('if(E.open&&!NXFM.on){', 'if(E.open&&!NXFM.on&&!nxOvl()){'),
+                                        ('if(E.open){if(t.stopImmediatePropagation(),"Escape"===t.key)',
+                                         'if(E.open&&!nxOvl()){if(t.stopImmediatePropagation(),"Escape"===t.key)')], 'scan_queue')
+        once('function P(e,t,n=!0,a){', 'function nxOvl(){return!1}function P(e,t,n=!0,a){')
     once('function nxOvl(){', 'function nxOvl(){if(self.NXSC&&NXSC.open)return!0;')
 
     css = (HERE / "scan_queue.css").read_text()

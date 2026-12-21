@@ -479,6 +479,88 @@ def eth_hourly():
     return at
 
 
+def signed_rows(cands, clock, rows, rc):
+    """Transfer rows from the receipts of every transaction the candidates signed in the window (sender + nonce).
+    The receipts kept here hold only the swaps and the transfers of the signer or of the swap venues (smaller cache)."""
+    for r in rc.values():          # (older cache: the log index inside each log entry)
+        if r['logs'] and len(r['logs'][0]) > 3:
+            r['li'] = [g[3] for g in r['logs']]
+            r['logs'] = [g[:3] for g in r['logs']]
+    state = load('signed.json', {})
+    if not state.get('head') or clock.head - state['head'] > 3 * 3600 / BLOCK_S:     # a list up to 3 h old is reused
+        old = clock.oldest
+        res = rpc.batch(CHAIN, [c for w in cands for c in (('eth_getTransactionCount', [w, hex(old)]), ('eth_getTransactionCount', [w, hex(clock.head)]))],
+                        size=50, workers=6)
+        want = []
+        for k, w in enumerate(cands):
+            a, b = res[2 * k], res[2 * k + 1]
+            if a is None or b is None:
+                continue
+            n0, n1 = int(a, 16), int(b, 16)
+            if n1 - n0 > BOT_TXS:
+                continue                    # a robot: its transfers come only from the universe logs
+            want += [(w, n) for n in range(n0, n1)]
+        log('signed: transactions', len(want), 'wallets', len(cands))
+        hashes = {}
+        for i in range(0, len(want), 5000):
+            part = want[i:i + 5000]
+            got = rpc.batch(CHAIN, [('eth_getTransactionBySenderAndNonce', [w, hex(n)]) for w, n in part], size=50, workers=6)
+            for (w, _n), t in zip(part, got):
+                if t and t.get('hash') and t.get('blockNumber'):
+                    hashes[t['hash']] = w
+            log(f'  signed {min(i + 5000, len(want))}/{len(want)}')
+        state = {'head': clock.head, 'hashes': hashes}
+        save('signed.json', state)
+    hashes = state['hashes']
+    todo = [h for h in hashes if h not in rc]
+    log('signed receipts to fetch', len(todo))
+    for i in range(0, len(todo), 4000):
+        part = todo[i:i + 4000]
+        res = rpc.batch(CHAIN, [('eth_getTransactionReceipt', [h]) for h in part], size=40, workers=6)
+        for h, r in zip(part, res):
+            if not r:
+                continue
+            signer = r['from'].lower()
+            venues = {POOL_MANAGER, signer} | {g['address'].lower() for g in r['logs'] if g['topics'] and g['topics'][0] in KEEP - {T_TRANSFER}}
+            keep, idx = [], []
+            for g in r['logs']:
+                t = g['topics']
+                if not t or t[0] not in KEEP:
+                    continue
+                if t[0] == T_TRANSFER and (len(t) != 3 or not ({rpc.unpad(t[1]), rpc.unpad(t[2])} & venues)):
+                    continue
+                keep.append([g['address'].lower(), t, g['data']])
+                idx.append(int(g['logIndex'], 16))
+            rc[h] = {'from': signer, 'to': (r.get('to') or '').lower(), 'block': int(r['blockNumber'], 16),
+                     'gas': int(r['gasUsed'], 16) * int(r.get('effectiveGasPrice') or '0x0', 16) + int(r.get('l1Fee') or '0x0', 16),
+                     'ok': r.get('status') == '0x1', 'logs': keep, 'li': idx}
+        log(f'  signed receipts {min(i + 4000, len(todo))}/{len(todo)}')
+    if todo:
+        save('receipts.json', rc)
+    wset = set(cands)
+    have = {(r[2], r[3], r[4], r[5], r[6]) for r in rows}     # the same transfer from the universe logs
+    extra = 0
+    for h in hashes:
+        r = rc.get(h)
+        if not r:
+            continue
+        for k, g in enumerate(r['logs']):
+            addr, t, data = g[0], g[1], g[2]
+            if t[0] != T_TRANSFER or len(t) != 3:
+                continue
+            fr, to = rpc.unpad(t[1]), rpc.unpad(t[2])
+            if fr not in wset and to not in wset:
+                continue
+            li = r['li'][k] if r.get('li') else 100000 + k
+            if (h, addr, fr, to, data) in have:
+                continue
+            have.add((h, addr, fr, to, data))
+            rows.append([r['block'], li, h, addr, fr, to, data])
+            extra += 1
+    log('signed: transfer rows added', extra)
+    return sorted(rows, key=lambda r: (r[0], r[1]))
+
+
 def history():
     disc = load('discover.json')
     cands = sorted(set(load('candidates.json', {})) | set(robinhood_map_wallets()))
@@ -509,6 +591,10 @@ def history():
         save('hist_logs.json', rows)
     log('transfer rows', len(rows))
     wset = set(cands)
+    rc = load('receipts.json', {})
+    # Every transaction each candidate signed in the ~28 days (by sender and nonce), so each wallet's trades come in
+    # whole, in any token, and not only in the tokens of the universe (the Base node needs a contract address for logs)
+    rows = signed_rows(cands, clock, rows, rc)
     tx_of = defaultdict(set)
     for b, li, h, tok, fr, to, data in rows:
         for w in (fr, to):
@@ -516,7 +602,6 @@ def history():
                 tx_of[w].add(h)
     bots = {w for w, hs in tx_of.items() if len(hs) > BOT_TXS}
     hashes = sorted({h for w, hs in tx_of.items() if w not in bots for h in hs})
-    rc = load('receipts.json', {})
     todo = [h for h in hashes if h not in rc]
     log('receipts to fetch', len(todo), 'cached', len(rc))
     for i in range(0, len(todo), 4000):
@@ -552,9 +637,13 @@ def history():
     for p in pairs.values():
         if p:
             tokens.update(p)
-    dx = load('hist_dex.json')
-    if dx is None:
-        dx = dex_pairs(toks)
+    dx = load('hist_dex.json', {})
+    traded = sorted({r[3] for r in rows} - set(dx) - {WETH, USDC, NATIVE})
+    if traded:
+        # the pairs of every token a candidate moved (V4 pool currencies, creation time): DexScreener, 30 per call
+        got = dex_pairs(traded)
+        for t in traded:
+            dx[t] = got.get(t, [])
         save('hist_dex.json', dx)
     v4, guess = load('v4.json', {}), {}
     for tok, ps in dx.items():
@@ -650,16 +739,24 @@ def first_funders(wallets, head):
     todo = [w for w in wallets if w not in have]
     if not todo:
         return have
-    lo = {w: 0 for w in todo}
+    # publicnode serves the state of about the same ~28 days as the logs (older: 'Archive requests require a personal
+    # token'): a wallet that already existed at the oldest block keeps an unknown funder ('old')
+    oldest = head - int((HISTORY_DAYS - 1) * 86400 / BLOCK_S)
+    lo = {w: oldest for w in todo}
     hi = {w: head for w in todo}
     bal = rpc.batch(CHAIN, [('eth_getBalance', [w, hex(head)]) for w in todo], size=50, workers=6)
     nonce_now = rpc.batch(CHAIN, [('eth_getTransactionCount', [w, hex(head)]) for w in todo], size=50, workers=6)
+    then = rpc.batch(CHAIN, [c for w in todo for c in (('eth_getBalance', [w, hex(oldest)]), ('eth_getTransactionCount', [w, hex(oldest)]))],
+                     size=50, workers=6)
     live = []
-    for w, b, n in zip(todo, bal, nonce_now):
+    for k, (w, b, n) in enumerate(zip(todo, bal, nonce_now)):
         if b is None:
             continue
+        b0, n0 = then[2 * k], then[2 * k + 1]
         if int(b, 16) == 0 and int(n or '0x0', 16) == 0:
             have[w] = None
+        elif b0 is None or n0 is None or int(b0, 16) > 0 or int(n0, 16) > 0:
+            have[w] = {'block': None, 'from': None, 'old': 1}     # funded before the state the node keeps
         else:
             live.append(w)
     # first block where the wallet had a balance or had sent a transaction
