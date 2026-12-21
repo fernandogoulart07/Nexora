@@ -1591,6 +1591,12 @@ um. Eu preciso fazer o teste também. Então, primeiro você faz, eu faço o tes
   em Production, Preview e Development (cria `KV_REST_API_URL` e `KV_REST_API_TOKEN`) → fazer um novo deploy. Opcional, para a
   fila se mover sozinha na prévia protegida: Settings → Deployment Protection → Protection Bypass for Automation (cria
   `VERCEL_AUTOMATION_BYPASS_SECRET`); sem isso, na prévia ela anda enquanto a página está aberta.
+  - **21/12/2026:** o dono criou o banco direto no console do Upstash e colou `UPSTASH_REDIS_REST_URL` e
+    `UPSTASH_REDIS_REST_TOKEN` à mão nas variáveis da Vercel (o código aceita esses nomes ou os `KV_REST_API_*` da integração).
+    Depois do redeploy a fila respondeu `unavailable` (o banco recusou o valor colado). No branch `claude/scan-store-fix`, ainda
+    fora do `main`: o `envValue` do `_scan_lib.cjs` limpa valor colado com o nome, aspas ou espaço (`NOME="valor"`, como na aba
+    .env do Upstash) e o 503 traz `why` com um código sem segredo (`store_auth` = token recusado, `store_readonly` = token só de
+    leitura, `store_url` = endereço inválido, `store_net`).
 - [ ] Rotação diária (Fase E) usando as carteiras candidatas (`nx:scan:prod:cand`).
 - [ ] A Mandy falar o resultado com voz gravada (hoje usa a frase curta gravada de respostas com dados).
 

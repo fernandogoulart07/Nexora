@@ -289,10 +289,29 @@ class RestStore {
   }
 }
 
+// Values pasted from Upstash's .env tab often keep the name, the quotes or a space (NAME="value"): keep only the value.
+function envValue(v) {
+  let s = String(v == null ? '' : v).trim();
+  s = s.replace(/^(?:export\s+)?(?:KV|UPSTASH|REDIS)_[A-Z0-9_]*\s*=\s*/, '').trim();
+  s = s.replace(/^["'`\u201c\u201d]+|["'`\u201c\u201d]+$/g, '').trim();
+  return s;
+}
+
 function storeFromEnv(env = process.env) {
-  const url = env.KV_REST_API_URL || env.UPSTASH_REDIS_REST_URL;
-  const token = env.KV_REST_API_TOKEN || env.UPSTASH_REDIS_REST_TOKEN;
+  const url = envValue(env.KV_REST_API_URL || env.UPSTASH_REDIS_REST_URL);
+  const token = envValue(env.KV_REST_API_TOKEN || env.UPSTASH_REDIS_REST_TOKEN);
   return url && token ? new RestStore(url, token) : null;
+}
+
+// Short, secret-free reason for a storage failure (shown as `why` next to {error:'unavailable'}).
+function storeWhy(e) {
+  const m = String((e && e.message) || e || '');
+  if (/WRONGPASS|unauthori|\b401\b/i.test(m)) return 'store_auth';
+  if (/NOPERM|read.?only|\b403\b/i.test(m)) return 'store_readonly';
+  if (/^store/.test(m)) return 'store_' + ((m.match(/\b(\d{3})\b/) || [])[1] || 'error');
+  if (e && e.name === 'TypeError' && /url/i.test(m)) return 'store_url';
+  if (/fetch failed|ENOTFOUND|EAI_AGAIN|ECONN|timeout|aborted/i.test(m)) return 'store_net';
+  return 'internal';
 }
 
 const pack = obj => zlib.deflateRawSync(Buffer.from(JSON.stringify(obj))).toString('base64');
@@ -302,5 +321,5 @@ module.exports = {
   CHAIN, CHAIN_ID, T, A, SWAPS, BURN, ADDRESS, UA,
   sleep, pad, unpad, hex, int, big, num, now, Deadline, Incomplete, fetchJson,
   call, batch, head, logsHead, logs, stats, Limited, codeKinds, blockTimes, decodeString, cleanSymbol,
-  RestStore, storeFromEnv, pack, unpack,
+  RestStore, storeFromEnv, envValue, storeWhy, pack, unpack,
 };

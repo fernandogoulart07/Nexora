@@ -126,7 +126,7 @@ module.exports = async function handler(req, res) {
     return send(res, 200, snap, 'public, s-maxage=3, stale-while-revalidate=3');
   } catch (e) {
     console.log('[scan] error', e && e.stack || e);
-    return send(res, 503, { error: 'unavailable' });
+    return send(res, 503, { error: 'unavailable', why: L.storeWhy(e) });
   }
 };
 
