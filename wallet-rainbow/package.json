@@ -18,5 +18,8 @@
     "viem": "2.58.13",
     "wagmi": "2.19.5"
   },
-  "private": true
+  "private": true,
+  "overrides": {
+    "cuer": "0.0.4"
+  }
 }

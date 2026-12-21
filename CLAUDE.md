@@ -1602,6 +1602,27 @@ um. Eu preciso fazer o teste também. Então, primeiro você faz, eu faço o tes
     reaproveitando a análise profunda do radar) e o resultado aparece em ÚLTIMOS RESULTADOS da tela `#fila`.
 - [ ] Rotação diária (Fase E) usando as carteiras candidatas (`nx:scan:prod:cand`).
 - [ ] A Mandy falar o resultado com voz gravada (hoje usa a frase curta gravada de respostas com dados).
+- [ ] **LISTA DE ESPERA: as 5 TVs laterais mostrando a fila (plano do dono, 21/12/2026: "quando a pessoa envia um token, ele
+  seja escaneado, seja na fila, ele apareça sendo escaneado nessas 5 televisãozinhas, onde a pessoa clica e aparece o scan sendo
+  feito"):**
+  - **O dono está desenvolvendo essa parte** (21/12/2026: "estou desenvolvendo isso. Coloque isso na lista de espera para que
+    quando eu desenvolva isso, seja implantado automaticamente"). Quando ele disser que está pronto ou mandar o que fez,
+    implantar no site direto, sem pedir de novo a autorização para isso: usar o que ele mandou, ligar nas TVs, testar
+    (computador e celular, inglês e português, fila vazia, fila cheia, fila desligada) e publicar.
+  - Nada roda sozinho quando ele termina: ele precisa avisar numa sessão (ou mandar os arquivos). Se vier do repositório
+    `bouble-map` (o NEXORA DEV LAB), trazer só a parte das TVs.
+  - Hoje as TVs são só decoração: `#crt`, 5 canvas (`net`, `txt`, `wave`, `terr`, `globe`), `aria-hidden`,
+    `pointer-events:none`, escondidas no celular. Desenhadas a ~15 qps (~5 em descanso) pela Fase AK, sem desfoque desde a
+    2ª rodada.
+  - Ideia: cada TV mostra uma análise da fila (`GET /api/scan`): a 1ª o ANALISANDO AGORA e as outras os próximos, com
+    símbolo ou 0x…, etapa em palavras e barra de progresso. Ao terminar, o resultado (REPROVADO / QUARENTENA / nota da
+    carteira) por alguns segundos.
+  - Tocar numa TV abre a FILA DO SCAN na ficha daquela análise. Para isso: `pointer-events` e `aria-hidden` saem, cada TV
+    vira um botão com nome para leitor de tela.
+  - Fila vazia: as TVs voltam às animações de hoje. No celular as TVs não aparecem, então precisa de outro lugar
+    (ou fica só no computador).
+  - Depende da fila estar ligada: em 21/12 a produção respondia `{"enabled":false,"reason":"storage_not_configured"}`
+    (falta conectar o Upstash Redis na Vercel).
 
 ### Fase AH: TOP 10 AO VIVO, o servidor refaz o scan do top 10 e analisa o token que entra (21/12/2026; no `main`)
 Pedido do dono: "Eu preciso que o site atualize em tempo real esses dados apenas do top 10, e caso algum token saia do top 10
@@ -1932,6 +1953,160 @@ gravados em paralelo), `rec.js` (`node rec.js preview en 2.1,4.9` → quadros so
   música (abre até o BASE entrar, passa-alta de 1 tempo antes de cada cena, fecha no fim); −14 LUFS.
 - Fontes: Barlow Condensed (as do site + 600/700/800 do Google Fonts, licença OFL) e IBM Plex Mono, em `out/base-video/fonts/`.
 
+### Som na volta e carteira que fica conectada (21/12/2026)
+Pedido do dono: "às vezes o site fica sem áudio quando saiu dele… na verdade sempre acontece"; "sempre que eu vou clicar em alguma
+função que exige que conecte a wallet não conecta, ela só conecta no início do site… quando eu clicar em uma função premium e não
+tiver com a wallet conectada, ele me redireciona direto para a página de conectar a wallet"; "mantenha a wallet conectada, porque
+sempre que eu entro no site tem que conectar a wallet".
+- **Som (`scripts/audio_wake.py` + `.js`, chave `audio_volta`):** ao sair do site (outro app, outra aba, a janela da carteira) o
+  iPhone deixa o som da página no estado `interrupted` (às vezes `suspended`). Na volta o site recomeçava a música (`d()` no
+  `visibilitychange`) sem acordar o som, e os efeitos, a voz e o `nxUnlock` só acordavam `suspended`: tudo mudo até recarregar.
+  Agora, na volta (`visibilitychange`, `pageshow`, `focus`), o som é acordado na hora e de novo em 0,35 s e 1,2 s; se o aparelho só
+  deixar no toque, o 1º toque/tecla depois da volta acorda (com uma amostra muda, que no iPhone devolve o som à página) e a
+  música recomeça onde o site a teria recomeçado (som ligado, música ligada, intro já passada). No iPhone o 1º toque depois da
+  volta sempre faz isso. Ligação, Siri ou outro app pegando o som com a página aberta: mesmo caminho (`statechange`). Os
+  `"suspended"===…state&&…resume()` do site viraram `/^(suspended|interrupted)$/`. Testes: `nxAwDbg()`; `nxAwTestSuspend()`
+  pausa o som como o iPhone (só para teste).
+- **Função premium sem carteira (`scripts/premium.js`, `gate()`):** digitar no terminal ou na caixinha, um mapa do dev fechado
+  e a fila do scan, sem carteira conectada, abrem **direto a janela de conectar** (RainbowKit) por cima da tela da Mandy (que
+  fica embaixo com a fala escrita, calada; ela fala só se a janela fechar sem carteira). Conectada com 250 mil ou mais, a tela
+  mostra PREMIUM LIBERADO por 0,65 s, fecha sozinha, aparece o aviso "✓ PREMIUM LIBERADO · N $NEXORA" (`nxToast`) e a ação
+  continua (o campo do terminal fica pronto para digitar, o mapa abre, o endereço vai para a fila). Carteira conectada com
+  pouco: a tela da Mandy mostra quanto falta (sem abrir a janela da carteira). O botão CONTINUAR só aparece quando não há ação
+  pendente.
+- **Esc com a janela da carteira aberta** fecha só ela (o Esc do RainbowKit fica no `document`, onde o mapa do dev e o terminal
+  também fechavam): `nxPrKey` clica no ✕ da janela (`aria-label` Close/Fechar) e para o evento.
+- **Carteira que fica conectada (`wallet-rainbow/loader.js` + `entry.jsx`):** o pacote da carteira só carregava num clique, então
+  o wagmi nunca reconectava numa visita nova. Agora a ponte grava `nx_wc` no navegador quando há carteira conectada (e apaga ao
+  desconectar ou quando a reconexão falha), e o carregador traz o pacote sozinho quando a página fica livre
+  (`requestIdleCallback`, até 2,5 s) se houver `nx_wc`, o registro do próprio wagmi (`wagmi.store` com `current`) ou o `nx_prem`
+  da última leitura do saldo. O wagmi reconecta sem janela e sem assinatura; o ícone fica verde e o premium volta. Quem nunca
+  conectou não baixa nada a mais.
+  - **O premium segue a carteira de verdade:** sem carteira no wagmi (sessão expirada, desconectada no app), a página trava de
+    novo 1,5 s depois de o pacote carregar, mesmo com o saldo guardado (`nx_prem`).
+  - **Desconectar de verdade:** depois de reconectar, o wagmi pode guardar a mesma conta em dois conectores (MetaMask e a
+    carteira genérica do navegador chegam ao mesmo provedor) e o DESCONECTAR do RainbowKit só tirava um: a conta voltava na hora.
+    A ponte agora desconecta as outras conexões da mesma conta (`useConnections` + `useDisconnect`).
+- **Janela da carteira:** o site escreve `lang="pt-BR"` e o código procurava `pt`, então a janela saía sempre em inglês; agora
+  segue o idioma do site, também quando ele muda com a janela carregada. Dentro dela a seta normal do mouse volta (o site esconde
+  a seta e desenha a própria, `#cur`, numa camada abaixo da janela: o mouse ficava invisível) e o `#cur` some enquanto ela está
+  aberta (`html.nx-wm`). A regra do site `*{min-width:0}` apertava a lista de carteiras no celular (nomes encavalados):
+  `[data-rk] *{min-width:auto}` (`scripts/wallet_icon.py`).
+- Testado (21/12, scripts no rascunho): computador 1440×900 e iPhone 13, inglês e português, com o pacote real do RainbowKit e
+  uma carteira injetada de teste que lembra a permissão: terminal sem carteira → janela direto, Mandy calada, conectar → ação
+  continua; próxima visita reconecta sem clique (ícone verde, terminal liberado, nenhuma janela); desconectar → premium travado
+  e a visita seguinte não baixa o pacote; mapa do dev #5 sem carteira → janela, Esc → Mandy explica, carteira com pouco → quanto
+  falta; Esc com o mapa do dev embaixo; fila do scan; som pausado como no iPhone e de volta na volta; nenhuma assinatura ou
+  transação pedida; sem erros de página.
+- [ ] Conferir num iPhone de verdade: o som na volta de outro app e a reconexão com carteira pelo app (WalletConnect).
+- **Botões da carteira mortos (corrigido em 21/12/2026, o dono: "os botões de conectar a wallet simplesmente não
+  funcionam"):**
+  - Causa: sem a extensão da carteira no navegador, MetaMask, WalletConnect, Rainbow, Trust e OKX mostram um QR code. A
+    biblioteca do QR do RainbowKit (`cuer` 0.0.3) pedia ao pacote `qr` uma borda 0, e o `qr` 0.6+ recusa (`invalid
+    border=0`).
+  - O erro derrubava toda a parte React da carteira: a janela sumia, a ponte apagava o `nxRainbowOpen` e todo botão de
+    conectar ficava sem fazer nada até recarregar. Reproduzido no site no ar. Com a extensão funcionava.
+  - Correção: `overrides: { cuer: 0.0.4 }` no `wallet-rainbow/package.json` (a versão corrigida pelo próprio autor: pede
+    borda 1 e corta). O QR gerado foi conferido: lido de volta com o OpenCV.
+  - Proteção: `Guard` no `entry.jsx`. Um erro dentro da carteira só fecha a janela e remonta (até 3 vezes em 15 s); o
+    clique nunca fica mudo, porque o `loader.js` mostra o aviso de reserva se a janela não abrir em 4 s.
+  - "Browser Wallet" só aparece quando há uma carteira no navegador (`window.ethereum`). Sem nenhuma, ela ficava para sempre
+    em "Confirme a conexão na extensão".
+  - **Ao atualizar o RainbowKit, testar MetaMask sem a extensão** (`qr.js` no rascunho: 4 carteiras com QR, terminal → QR).
+
+### Fase AK: computador leve (21/12/2026; pedido do dono: "o site está extremamente pesado no computador, comece a otimizar o site")
+Medido no Chromium sem placa de vídeo (1440×900; scripts no rascunho, não no repositório). A CPU foi medida somando todos os
+processos do navegador, não só o JavaScript da página. O JavaScript gastava pouco (~0,4 s a cada 5 s). O navegador inteiro
+gastava ~6,5 s a cada 5 s, mais de um núcleo, com a página parada. Quase tudo ia para recompor a tela a cada quadro
+(`SoftwareRenderer::DoDrawQuad`). **As medidas da Fase AB olhavam só o JavaScript e não viram isso.**
+- **Causa 1: telas de carregamento invisíveis com desfoque da tela inteira.**
+  - `#nxlhud` (idioma), `#nxfmhud` (NEXORA FM) e `#nxchud` (NEXORA CABALS) ficavam na página com `opacity:0` e
+    `backdrop-filter: blur(6px)` do tamanho da tela.
+  - Invisíveis, o navegador refazia o desfoque da tela inteira em todo quadro: com 10 quadros por segundo de teste, a
+    `#nxlhud` era ~88% do custo de cada quadro.
+  - As da FM e das cabalas só passam a existir depois da 1ª visita a essas telas, então o site ficava mais pesado
+    conforme a pessoa usava.
+  - Agora ficam com `visibility:hidden` fora da classe `.on`; o sumiço continua com o mesmo fade.
+- **Causa 2: animações CSS infinitas pediam um quadro a cada atualização da tela (60 a 144 por segundo).**
+  - São elas: a Mandy respirando, os anéis do palco, os pulsos e pontos piscando, o fluxo das ligações.
+  - `scripts/perf_pc.js` (no `<head>`) pausa cada animação CSS infinita (`document.getAnimations()`) e avança o
+    `currentTime` a ~15 qps (`nxFr("amb",66)`), nos mesmos quadros das TVs laterais e do balanço das bolhas.
+  - Respeita o `animation-play-state` do CSS: os arcos que só giram com o mouse em cima continuam assim. A conferência
+    é feita a cada 0,4 s.
+  - As animações com começo e fim (entradas, efeitos de um só toque) seguem a taxa cheia.
+  - A NEXORA FM fica de fora: a dança já desenha a 30 qps e os fundos dela seguem o BPM.
+  - "Reduzir movimento": nada é mexido.
+- **Descanso.**
+  - Depois de 20 s sem mouse, teclado, toque ou rolagem, ou com a janela fora de foco (`document.hasFocus()`), as TVs,
+    o balanço e essas animações descem para ~5 qps.
+  - Os três laços da página (TVs, bolhas, parallax), reconhecidos pelo código da função, deixam de pedir quadro a cada
+    atualização da tela: os pedidos são juntados e rodam juntos a cada ~200 ms (`requestAnimationFrame` embrulhado; os
+    outros pedidos, como o teste de FPS que liga o LITE, não mudam).
+  - Volta no primeiro movimento. Nunca com a Mandy falando (`.talk`) nem com uma janela aberta.
+  - Os intervalos são múltiplos de 66 ms (`nxAmb`): tudo continua caindo nos mesmos quadros.
+- **Janela por cima da página.**
+  - Quais: terminal (`mt-on`), mapa do dev (`nxdv-lock`), fila do scan, premium, cartão do FOMO e a janela da carteira
+    (`nx-wm`).
+  - Com elas abertas, a página de baixo fica parada: TVs, balanço, parallax e as animações dentro de
+    `#app,#scene,#hud,#mandy,#plinth…` (`nxCov`).
+  - Antes, cada mudança embaixo obrigava o navegador a refazer o desfoque da tela inteira da janela.
+  - O terminal (97,5% opaco) perde o desfoque dele quando está aberto (`html.mt-on #mt`) e a página de baixo fica
+    escondida (`html.mt-on #app{visibility:hidden}`).
+  - O fundo animado do terminal (canvas `#mtc` da tela inteira: estrelas, anel, onda da voz) desenhava todo quadro.
+    Agora desenha a 30 qps com a Mandy falando, pensando ou escutando (ou logo depois de uma mensagem) e a 15 qps
+    parado.
+- **LITE** (para onde o site cai sozinho em máquina fraca): as janelas grandes (mapa do dev, premium, fila, FOMO) ficam
+  sem o desfoque da página de trás e um pouco mais escuras.
+- O grão do fundo (1% de opacidade com o fundo PALCO, uma camada da tela inteira) saiu. Não se via.
+- **Achado sobre o desfoque (`backdrop-filter`):**
+  - Sem placa de vídeo, qualquer mudança na tela faz o navegador refazer o desfoque de todos os painéis de vidro (~70 ms
+    por quadro no HIGH).
+  - Nessas máquinas, o teste de FPS do site já põe o LITE sozinho.
+  - Com placa de vídeo, cada desfoque custa pouco, mas multiplicado por 60–144 quadros por segundo pesava.
+  - **Regra para o futuro:** não deixar elemento com `backdrop-filter` invisível na página (usar `visibility:hidden` ou
+    `display:none`), e não pôr animação contínua em cima ou embaixo de painel de vidro sem passar pelo `nxFr`.
+- **Medido (Chromium sem placa de vídeo, CPU de todos os processos do navegador, ms por segundo):**
+
+  | Situação | Antes | Depois |
+  |---|---|---|
+  | Página inicial parada, LITE (em uso) | ~1.380 | ~770–830 (−40%) |
+  | Página inicial parada, LITE (descanso) | ~1.380 | ~310 (−78%) |
+  | Página inicial parada, HIGH (descanso) | ~1.290 | ~530 (−59%) |
+  | Galáxia de uma carteira, LITE | ~1.250 | ~770 (−38%) |
+  | Terminal aberto, LITE | ~1.340 | ~830 (−38%) |
+  | Mapa do dev depois da fala, LITE | ~1.350 | ~830 (−38%) |
+
+  - Quadros por segundo com a página parada: antes, tantos quanto a tela permite; agora 15, e 5 em descanso.
+  - Com o mouse em movimento, o site responde mais: 160 movimentos tratados em 5 s, contra 107; 34 quadros por
+    segundo, contra 22.
+  - O mapa do dev no LITE saiu de 9,6 para 31 quadros por segundo com a Mandy falando.
+  - HIGH sem placa de vídeo, com a página em uso: continua no limite. É o desfoque dos painéis; nessas máquinas o
+    site já vai para o LITE.
+- Código: `scripts/perf_pc.py` e `scripts/perf_pc.js`, aplicados pelo `build_site.py` antes do `analytics`.
+  - Remendos: `nxFr("tv",nxAmb(…))`, `nxFr("g",nxAmb(132))`, `!nxCov()` no parallax e `nxFr("mtc",…)` no
+    terminal.
+  - Para testes: `nxPcDbg()` (rest, cov, animações controladas, quadros).
+- **Chave `computador_leve`.** Desligada, o `index.html` sai idêntico ao de antes (conferido byte a byte).
+- Testado (21/12):
+  - Telas de carregamento do idioma, da FM e das cabalas aparecem ao carregar e somem depois.
+  - Arcos só giram com o mouse em cima; a respiração da Mandy anda no tempo certo.
+  - Terminal: a página de trás fica escondida e volta ao fechar; o mapa do terminal abre.
+  - Mapa do dev: as TVs param embaixo e voltam ao fechar.
+  - "Reduzir movimento" com a troca de idioma pelo HUD.
+  - Fluxos do premium (34 verificações, computador e iPhone 13, inglês e português), carteira e som de volta.
+  - `node --test` (96).
+  - Sem erros de página.
+- **2ª rodada (21/12/2026, o dono: "o site continua pesado e os botões de conectar a wallet simplesmente não funcionam").**
+  Ele olhava o site no ar, que ainda não tinha a Fase AK. Medido no ar contra o build novo (LITE, página parada): 1.324 →
+  620 ms de CPU por segundo, 32,9 → 14,4 ms por quadro.
+  - **Parallax a ~30 qps.** O fundo segue o mouse; antes, com o mouse mexendo, ele era movido em toda atualização da tela
+    (até 144 vezes por segundo) e todos os painéis de vidro eram desfocados de novo a cada vez. Agora é um passo a cada
+    ~33 ms (`nxPx`, `nxFr("px",33)`), com a suavização corrigida pelo tempo (o fundo chega ao mouse no mesmo tempo de
+    antes). Rolar a página continua na taxa cheia. Escritas no fundo em 3 s: 72 → 32.
+  - **Peças pequenas sem desfoque:** botões do topo, TVs laterais, botões de zoom, a dica do mouse e os botões do mapa.
+    Sobre o fundo escuro o desfoque não aparecia (capturas comparadas: iguais) e cada um era uma passada a mais. Os painéis
+    grandes continuam de vidro. HIGH: 62 → 58 ms por quadro.
+
 ### Fase J: página de músicas estilo Def Jam (FUTURO, pedido do dono)
 - [ ] Uma página/tela de **configurações de música** inspirada no menu de músicas do Def Jam (PS2): lista de faixas/estações, a faixa tocando agora em destaque, botões para pular, escolher e ligar/desligar faixas da rotação.
 - [ ] Mostrar "tocando agora" com nome da faixa ao trocar de música (como no jogo).
@@ -2241,6 +2416,8 @@ scripts/premium.py, .js, .css, premium_lines.py → NEXORA PREMIUM: 250 mil $NEX
 scripts/radar/base_wallets.py, base_tokens.py → Base: tokens que mais subiram, compradores cedo cruzados, nota V3 e filtro duro com o dev pelo nonce (Fase AJ)
 api/_premium.cjs, _premium.json             → leitura do saldo de $NEXORA do `holder` antes de entrar na fila do scan (Fase AI)
 scripts/analytics.py                      → script do Vercel Web Analytics (visitas e pessoas diferentes)
+scripts/audio_wake.py, audio_wake.js       → o som do site volta depois de sair dele (iPhone: som "interrompido")
+scripts/perf_pc.py, perf_pc.js             → computador leve: telas de carregamento escondidas, animações a 15 qps, descanso (Fase AK)
 scripts/galaxy_physics.py                 → física, espaçamento e zoom com a roda nas bolhas da página (Fase AA)
 data/                                     → listas geradas pela análise (não públicas; vazia no momento)
 scripts/pipeline/                         → análise on-chain usada para achar as wallets

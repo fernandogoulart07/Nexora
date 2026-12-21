@@ -53,6 +53,7 @@ UI = {
         'ph_term': 'Premium: hold {min} ${sym} to type · tap to unlock',
         'ph_box': 'Premium: {min} ${sym} to type · tap here',
         'free': 'FREE', 'lock': 'PREMIUM', 'badge': 'PREMIUM ✓',
+        'toast_ok': '✓ PREMIUM UNLOCKED · {bal} ${sym}', 'opening': 'Opening the wallet window…',
     },
     'pt': {
         'who': 'MANDY', 'role': 'ACESSO PREMIUM', 'title': 'NEXORA PREMIUM',
@@ -69,6 +70,7 @@ UI = {
         'ph_term': 'Premium: tenha {min} ${sym} para digitar · toque para liberar',
         'ph_box': 'Premium: {min} ${sym} para digitar · toque aqui',
         'free': 'GRÁTIS', 'lock': 'PREMIUM', 'badge': 'PREMIUM ✓',
+        'toast_ok': '✓ PREMIUM LIBERADO · {bal} ${sym}', 'opening': 'Abrindo a janela da carteira…',
     },
 }
 
