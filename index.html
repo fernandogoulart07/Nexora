@@ -865,6 +865,27 @@ html.lite #nxlp .dim{backdrop-filter:none;-webkit-backdrop-filter:none;backgroun
 @keyframes nxCkMk { 0% { opacity: 0; transform: scale(0) rotate(-40deg); } 60% { opacity: 1; transform: scale(1.35) rotate(6deg); } 100% { transform: none; } }
 @keyframes nxCkRing { 0% { box-shadow: 0 0 0 0 rgba(63, 208, 143, .6); } 100% { box-shadow: 0 0 0 9px rgba(63, 208, 143, 0); } }
 @media (prefers-reduced-motion: reduce) { .nx-v3-checks.anim li, .nx-v3-checks.anim .mk, .nx-v3-checks.anim li.ok .mk::after { animation: none; } }
+/* TOP 10 AO VIVO (Fase AH): status of the server's live list above the radar */
+.nx-v3-live { display: grid; gap: 5px; margin-bottom: 8px; padding: 7px 10px; border: 1px solid rgba(63, 208, 143, .32); border-radius: 3px;
+  background: rgba(63, 208, 143, .06); color: #aab9e0; font-size: 11px; }
+.nx-v3-live.off { display: flex; flex-wrap: wrap; gap: 4px 10px; border-color: rgba(143, 163, 255, .22); background: rgba(79, 109, 255, .05); }
+.nx-v3-live b { color: #e5e9f6; font-weight: 400; letter-spacing: .08em; }
+.nx-v3-lh { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; }
+.nx-v3-lh > b { display: inline-flex; align-items: center; gap: 7px; color: #9df5c6; }
+.nx-v3-live .dot { position: relative; width: 7px; height: 7px; border-radius: 50%; background: #3fd08f; }
+.nx-v3-live .dot::after { content: ""; position: absolute; inset: 0; border: 1px solid #3fd08f; border-radius: 50%; animation: nxV3Dot 1.8s ease-out infinite; }
+.nx-v3-scan { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; color: #f3dca8; }
+.nx-v3-scan i { width: 10px; height: 10px; border: 2px solid rgba(243, 220, 168, .3); border-top-color: #f3dca8; border-radius: 50%; animation: nxV3Spin .9s linear infinite; }
+.nx-v3-scan b { color: #fff1cf; }
+.nx-v3-ev { display: flex; flex-wrap: wrap; gap: 3px 14px; }
+.nx-v3-ev .in { color: #7ff0b4; }
+.nx-v3-ev .out { color: #ffc790; }
+.nx-v3-ev .rej { color: #ff9b8a; }
+.nx-v3-sc { margin-inline-start: auto; margin-inline-end: 4px; padding: 2px 6px; border: 1px solid rgba(63, 208, 143, .45); border-radius: 2px;
+  color: #9df5c6; font: 400 10px/1.2 var(--f2); letter-spacing: .08em; white-space: nowrap; }
+@keyframes nxV3Dot { from { transform: scale(1); opacity: .8; } to { transform: scale(2.8); opacity: 0; } }
+@keyframes nxV3Spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .nx-v3-live .dot::after, .nx-v3-scan i { animation: none; } }
 /* CARTEIRA DO DEV (21/12/2026): the dev wallet bubble map, on top of the page (below the custom cursor, layer 9500) */
 .nxdv-entry { display: grid; gap: 5px; margin: 10px 0 6px; }
 .nxdv-cta { flex: 1; display: flex; align-items: center; gap: 10px; min-width: 0; padding: 9px 11px; border: 1px solid rgba(255, 214, 166, .55);
@@ -1708,7 +1729,7 @@ function nxWheel(e,g){if(e.ctrlKey||e.metaKey||e.shiftKey||!e.deltaY||Math.abs(e
 const out=e.deltaY>0;if(out&&NXvb[2]>=999)return 1;if(!out&&NXvb[2]<=200.5)return 1;e.preventDefault();typeof NXusr!=="undefined"&&(NXusr=1);
 const k=e.deltaMode===1?16:e.deltaMode===2?400:1;nxZoom(Math.exp(Math.max(-90,Math.min(90,e.deltaY*k))*.0035),e.clientX,e.clientY);return 1}
 function R(){const e=ut.view,t=ut.id,n=500,a=280;X("#g").setAttribute("data-v",e),nxGR(e);X("#elabs").innerHTML="",Qe=[];const s=new Set;if(dt(e)){const t="wallets"===e?"w":"t";Object.values(je).forEach(e=>{if(e.k===t&&("t"!==t||nxV3MapPos(e.d))){const n="t"===t?nxV3MapPos(e.d):_e[e.id];e.tx=n[0],e.ty=n[1],e.ts=("w"===t?(10+.5*(e.d.s-40)):(15+Math.min(9,Math.sqrt(e.d.e.length)*1.8)+.18*e.d.s))/e.r,e.to=1,s.add(e.id)}else e.tx=n+1.4*(e.d.x-n),e.ty=a+1.4*(e.d.y-a),e.ts=.4,e.to=0}),Xe.forEach(e=>{e.top=0}),nxRelax(),nxLbGo()}else{const i=je[t];i.tx=n,i.ty=a,i.ts=("wallet"===e?70:62)/i.r,i.to=1,s.add(t);const NXL=nxLim(e,t,i.d.e.length),o="wallet"===e?i.d.e.slice(0,NXL).map(e=>({n:je[e.t],e:e,lab:e.rc<1?"TRADED":"ALLOC "+e.al.toFixed(1)+"%",sz:e.rc<1?15:20+.42*e.al})):i.d.e.slice(0,NXL).map(e=>({n:je[e.w],e:e,lab:"SCORE "+ae[e.w].s.toFixed(1),sz:Math.max(13,14+.9*(ae[e.w].s-60))})),l=o.length,r="wallet"===e?300:335,c="wallet"===e?195:192,d="wallet"===e?-2.45:-Math.PI/2;o.forEach((e,t)=>{const K=nxRing(t,l),i=d+K[0]*Math.PI*2;e.n.tx=n+Math.cos(i)*r*K[1],e.n.ty=a+Math.sin(i)*c*K[1],e.n.ts=e.sz*K[2]/e.n.r,e.n.to=1,s.add(e.n.id);const nxl=e.n.k==="t"?e.n.d.sym:e.n.d.a,o=N("g",{class:"elab ov"+(/TRADED| 0\.0%/.test(e.lab)?"":" al")},X("#elabs")),u=Math.max(8.4*nxl.length,6.6*e.lab.length)+14;N("text",{x:7,y:-3,class:"l1"},o).textContent=nxl,N("text",{x:7,y:12,class:"l2"},o).textContent=e.lab,o.style.opacity=0,Qe.push({g:o,n:e.n,a:i,w:u,o:0})}),Object.values(je).forEach(e=>{s.has(e.id)||(e.tx=n+1.5*(e.d.x-n),e.ty=a+1.5*(e.d.y-a),e.ts=.5,e.to=0)}),nxRelax(),Xe.forEach(n=>{const a="wallet"===e?n.e.w===t:n.e.t===t;if(a)nxEdge(n);else if(!n.g)return void(n.top=0);n.top=a?1:0,n.b.style.strokeWidth=a?("wallet"===e?1.2+Math.min(3.4,.06*n.e.al):1.2+Math.min(3.4,.09*n.e.tw)).toFixed(2):1,n.f.style.strokeWidth=a?2:1})}nxCtl(e,t),Object.values(je).forEach(e=>{e.g.style.pointerEvents=e.to>0?"auto":"none",e.g.classList.toggle("ctr",e.id===t),e.g.classList.toggle("selw","w"===e.k&&e.id===ut.sel)})}let Ze=performance.now(),Je=!0,et=[],tt=!1,nt=!1,at=0;function C(e){nxHov(e);nxPhyHov(e);const t=X("#g");if(Q("#g .hl").forEach(e=>e.classList.remove("hl")),!e)return void t.classList.remove("dim");const n=je[e];n&&0!==n.to&&(t.classList.add("dim"),n.g.classList.add("hl"),Xe.forEach(t=>{t.e.w!==e&&t.e.t!==e||!t.top||(t.g.classList.add("hl"),je[t.e.w===e?t.e.t:t.e.w].g.classList.add("hl"))}))}function F(e,t){const n=X("#tip");if(!e)return void n.classList.remove("on");const s=nxResearchTooltip(je[e]);n.innerHTML=s,n.classList.add("on"),D(t)}function D(e){if(!e)return;const t=X("#tip"),n=Math.min(innerWidth-t.offsetWidth-10,e.clientX+18),a=Math.min(innerHeight-t.offsetHeight-10,e.clientY+16);t.style.left=n+"px",t.style.top=a+"px"}const st=(e,t,n,a)=>`<div class="kv${a?" st":""}"><b>${e}</b><span${n?' class="big"':""}>${t}</span></div>`;const nxResearchAt = "2026-12-19T20:18:02+00:00";
-const nxV3 = {"gate": {"minVolume24h": 5000, "minVolume6h": 1000, "minTxns6h": 10, "minFdv": 5000, "maxFdv": 1000000, "minAvgTrade": 5, "maxIdleMin": 60, "minSellers": 8, "minTraders": 15, "minLiquidity": 2000, "minLiqToFdv": 0.05, "deepHours": [3.0, 1.0], "deepTarget": 10, "passed": 19, "checked": 398, "deep": 10}, "lp": {"pons": {"n": "Pons", "u": "https://ponsfamily.com/launchpad/{ca}", "s": "https://ponsfamily.com", "lg": "assets/lp/pons.09565ffc.webp"}, "bankr": {"n": "Bankr", "u": "https://bankr.bot/launches/{ca}", "s": "https://bankr.bot", "lg": "assets/lp/bankr.02d5ebf3.webp"}, "long": {"n": "Long", "u": null, "s": "https://app.long.xyz", "lg": "assets/lp/long.117c03a3.webp"}, "dex": {"n": "DEX Screener", "u": "https://dexscreener.com/robinhood/{id}", "lg": "assets/lp/dex.e6993e21.webp"}}, "scoresAt": "2026-12-19T20:18:02+00:00", "radarAt": "2026-12-20T22:31:52+00:00", "days": 30, "universe": 1122, "kept": 135, "rejected": 289, "noData": 239, "watch": 594, "detail": "assets/wv3-6fb63369/", "devmap": "assets/dv-5eaa68a6/", "dvc": [{"t": "0x2e3af3c78dde94b51a703108eec05abb31064a52", "s": "NYSE", "dv": "0xcfb917f007c217b659baf4f3fae7e44b3607e865", "k": "sold"}, {"t": "0x4e25fc4ca42f79d59c5076d5c944ef69a111f086", "s": "HRGL", "dv": "0xf35960e72d6f4e457702540b63ebab5c81191702", "k": "side"}, {"t": "0x5fe4175522f4826cf873881c69b583a7ce32b863", "s": "Mike", "dv": "0x75fc0a79e653a827cedd31c9cc389727780a07bb", "k": "serial"}, {"t": "0xfecdd53a8078182a4af0634b969f706f4423d935", "s": "HARAMBE", "dv": "0xe491d12804094447b8287f3db620c071005f5cab", "k": "serial"}], "dvm": {"B": {"avif": ["assets/mt/b00.1c37bcd1.avif", "assets/mt/b01.859b2de0.avif", "assets/mt/b02.3588a604.avif", "assets/mt/b03.6acd55c5.avif", "assets/mt/b04.e713836c.avif", "assets/mt/b05.26faf0b8.avif", "assets/mt/b06.16751a99.avif", "assets/mt/b07.8c33b937.avif", "assets/mt/b08.f39b0e31.avif", "assets/mt/b09.35d67fa7.avif", "assets/mt/b10.75723e10.avif", "assets/mt/b11.5504e00f.avif", "assets/mt/b12.6956ff7a.avif", "assets/mt/b13.1dfc0544.avif", "assets/mt/b14.9a750b5a.avif", "assets/mt/b15.1893d58a.avif", "assets/mt/b16.73135127.avif", "assets/mt/b17.3e4c8a65.avif"], "webp": ["assets/mt/b00.3000980f.webp", "assets/mt/b01.17b8f764.webp", "assets/mt/b02.a0af5b7f.webp", "assets/mt/b03.e0a14678.webp", "assets/mt/b04.c5533206.webp", "assets/mt/b05.30c7a527.webp", "assets/mt/b06.7dc2c437.webp", "assets/mt/b07.e66a0a93.webp", "assets/mt/b08.c05fef89.webp", "assets/mt/b09.596a03a6.webp", "assets/mt/b10.bed9d7b9.webp", "assets/mt/b11.be254a48.webp", "assets/mt/b12.42ead9b6.webp", "assets/mt/b13.fa966c8d.webp", "assets/mt/b14.2ae3a2c8.webp", "assets/mt/b15.9e448b39.webp", "assets/mt/b16.5bd98563.webp", "assets/mt/b17.100e23a7.webp"]}, "L": {"en": {"open": [["New on NEXORA: the dev wallet map.", "assets/vo/en/de3c2bec.bt1.mp3", [[0, 0], [0.5, 12]]]], "intro": [["Let me check this dev's wallet.", "assets/vo/en/0e5ae4b8.bt1.mp3", [[0, 8]]], ["Scanning the dev's moves.", "assets/vo/en/bbb4d2a8.bt1.mp3", [[0, 10]]]], "clean": [["The dev never sold. Not one cent.", "assets/vo/en/d54c0ecc.bt1.mp3", [[0, 14]]], ["Clean: this dev never sold a single token.", "assets/vo/en/a2739a13.bt1.mp3", [[0, 13], [0.5, 14]]], ["Good news: the dev never sold.", "assets/vo/en/8443ffe5.bt1.mp3", [[0, 13]]]], "sold": [["The dev sold. This token is out.", "assets/vo/en/8bc9d1f6.bt1.mp3", [[0, 5]]], ["Red flag: the dev sold.", "assets/vo/en/c2b78348.bt1.mp3", [[0, 8], [0.45, 5]]]], "side": [["The dev sold through a side wallet. Out.", "assets/vo/en/d7793761.bt1.mp3", [[0, 8], [0.45, 5]]]], "spread": [["He spread tokens to other wallets, and they sold.", "assets/vo/en/68fbb173.bt1.mp3", [[0, 10], [0.6, 5]]]], "serial": [["His money came from a wallet that launched other tokens.", "assets/vo/en/75ad4b8c.bt1.mp3", [[0, 5], [0.5, 10]]]], "funded": [["Before launching, he got funds from another wallet.", "assets/vo/en/f846e52c.bt1.mp3", [[0, 10]]]], "burn": [["He burned part of his tokens.", "assets/vo/en/d2e6521c.bt1.mp3", [[0, 12]]]], "burnall": [["He burned everything he kept.", "assets/vo/en/9e722b90.bt1.mp3", [[0, 13]]]], "lock": [["He locked tokens in a contract. That's not a sale.", "assets/vo/en/70ee0c74.bt1.mp3", [[0, 10], [0.55, 14]]]], "buy": [["And he kept buying after the launch.", "assets/vo/en/01caa17f.bt1.mp3", [[0, 12]]]], "big": [["Heads up: he still holds a big share.", "assets/vo/en/579ddd04.bt1.mp3", [[0, 5]]]], "sideok": [["His side wallets didn't sell either.", "assets/vo/en/40f0e53b.bt1.mp3", [[0, 14]]]], "nobuy": [["He launched without buying any.", "assets/vo/en/7d186384.bt1.mp3", [[0, 10]]]], "list": [["Only clean devs make the NEXORA list.", "assets/vo/en/23b540f6.bt1.mp3", [[0, 17]]]], "hint": [["Tap any bubble for the details.", "assets/vo/en/a6473e0a.bt1.mp3", [[0, 12]]]]}, "pt": {"open": [["Novidade na NEXORA: o mapa da carteira do dev.", "assets/vo/pt/91a2e335.js3.mp3", [[0, 0], [0.5, 12]]]], "intro": [["Deixa eu ver a carteira desse dev.", "assets/vo/pt/2c02e7b6.js3.mp3", [[0, 8]]], ["Vasculhando os movimentos do dev.", "assets/vo/pt/e4795512.js3.mp3", [[0, 10]]]], "clean": [["O dev nunca vendeu. Nem um centavo.", "assets/vo/pt/763cd80f.js3.mp3", [[0, 14]]], ["Limpo: esse dev nunca vendeu nenhum token.", "assets/vo/pt/e19e16ab.js3.mp3", [[0, 13], [0.5, 14]]], ["Boa not\u00edcia: o dev nunca vendeu.", "assets/vo/pt/2a1949ce.js3.mp3", [[0, 13]]]], "sold": [["O dev vendeu. Esse token t\u00e1 fora.", "assets/vo/pt/059d77c8.js3.mp3", [[0, 5]]], ["Alerta: o dev vendeu.", "assets/vo/pt/dfce6d01.js3.mp3", [[0, 8], [0.45, 5]]]], "side": [["O dev vendeu por uma carteira lateral. T\u00e1 fora.", "assets/vo/pt/0a1a76e1.js3.mp3", [[0, 8], [0.45, 5]]]], "spread": [["Ele espalhou tokens em outras carteiras, e elas venderam.", "assets/vo/pt/c5e11f1a.js3.mp3", [[0, 10], [0.6, 5]]]], "serial": [["O dinheiro dele veio de uma carteira que j\u00e1 lan\u00e7ou outros tokens.", "assets/vo/pt/7d343b7a.js3.mp3", [[0, 5], [0.5, 10]]]], "funded": [["Antes de lan\u00e7ar, ele recebeu dinheiro de outra carteira.", "assets/vo/pt/5c91a3d0.js3.mp3", [[0, 10]]]], "burn": [["Ele queimou parte dos tokens.", "assets/vo/pt/cf23e7d6.js3.mp3", [[0, 12]]]], "burnall": [["Ele queimou tudo o que tinha.", "assets/vo/pt/dd14fb88.js3.mp3", [[0, 13]]]], "lock": [["Ele travou tokens num contrato. Isso n\u00e3o \u00e9 venda.", "assets/vo/pt/2d7f2c77.js3.mp3", [[0, 10], [0.55, 14]]]], "buy": [["E ele continuou comprando depois do lan\u00e7amento.", "assets/vo/pt/aa756212.js3.mp3", [[0, 12]]]], "big": [["Aten\u00e7\u00e3o: ele ainda segura uma fatia grande.", "assets/vo/pt/0bee11a1.js3.mp3", [[0, 5]]]], "sideok": [["As carteiras laterais tamb\u00e9m n\u00e3o venderam.", "assets/vo/pt/9ef94452.js3.mp3", [[0, 14]]]], "nobuy": [["Ele lan\u00e7ou sem comprar nada.", "assets/vo/pt/e61aef06.js3.mp3", [[0, 10]]]], "list": [["S\u00f3 dev limpo entra na lista da NEXORA.", "assets/vo/pt/e09fb74f.js3.mp3", [[0, 17]]]], "hint": [["Toque numa bolha para ver os detalhes.", "assets/vo/pt/df178a67.js3.mp3", [[0, 12]]]]}}, "U": {"en": {"who": "MANDY", "role": "DEV CHECK", "von": "Mute Mandy", "voff": "Turn Mandy's voice on", "again": "Hear Mandy again", "scan": "CHECKING", "cases": "REAL CASES", "casesT": "Real cases from the chain: why a token is out (or in)", "back": "BACK TO"}, "pt": {"who": "MANDY", "role": "CHECAGEM DO DEV", "von": "Silenciar a Mandy", "voff": "Ligar a voz da Mandy", "again": "Ouvir a Mandy de novo", "scan": "CHECANDO", "cases": "CASOS REAIS", "casesT": "Casos reais da blockchain: por que um token fica fora (ou entra)", "back": "VOLTAR PARA"}}}};
+const nxV3 = {"gate": {"minVolume24h": 5000, "minVolume6h": 1000, "minTxns6h": 10, "minFdv": 5000, "maxFdv": 1000000, "minAvgTrade": 5, "maxIdleMin": 60, "minSellers": 8, "minTraders": 15, "minLiquidity": 2000, "minLiqToFdv": 0.05, "deepHours": [3.0, 1.0], "deepTarget": 10, "passed": 19, "checked": 398, "deep": 10, "rapidDrop": 50}, "lp": {"pons": {"n": "Pons", "u": "https://ponsfamily.com/launchpad/{ca}", "s": "https://ponsfamily.com", "lg": "assets/lp/pons.09565ffc.webp"}, "bankr": {"n": "Bankr", "u": "https://bankr.bot/launches/{ca}", "s": "https://bankr.bot", "lg": "assets/lp/bankr.02d5ebf3.webp"}, "long": {"n": "Long", "u": null, "s": "https://app.long.xyz", "lg": "assets/lp/long.117c03a3.webp"}, "dex": {"n": "DEX Screener", "u": "https://dexscreener.com/robinhood/{id}", "lg": "assets/lp/dex.e6993e21.webp"}}, "scoresAt": "2026-12-19T20:18:02+00:00", "radarAt": "2026-12-20T22:31:52+00:00", "days": 30, "universe": 1122, "kept": 135, "rejected": 289, "noData": 239, "watch": 594, "detail": "assets/wv3-6fb63369/", "devmap": "assets/dv-5eaa68a6/", "dvc": [{"t": "0x2e3af3c78dde94b51a703108eec05abb31064a52", "s": "NYSE", "dv": "0xcfb917f007c217b659baf4f3fae7e44b3607e865", "k": "sold"}, {"t": "0x4e25fc4ca42f79d59c5076d5c944ef69a111f086", "s": "HRGL", "dv": "0xf35960e72d6f4e457702540b63ebab5c81191702", "k": "side"}, {"t": "0x5fe4175522f4826cf873881c69b583a7ce32b863", "s": "Mike", "dv": "0x75fc0a79e653a827cedd31c9cc389727780a07bb", "k": "serial"}, {"t": "0xfecdd53a8078182a4af0634b969f706f4423d935", "s": "HARAMBE", "dv": "0xe491d12804094447b8287f3db620c071005f5cab", "k": "serial"}], "dvm": {"B": {"avif": ["assets/mt/b00.1c37bcd1.avif", "assets/mt/b01.859b2de0.avif", "assets/mt/b02.3588a604.avif", "assets/mt/b03.6acd55c5.avif", "assets/mt/b04.e713836c.avif", "assets/mt/b05.26faf0b8.avif", "assets/mt/b06.16751a99.avif", "assets/mt/b07.8c33b937.avif", "assets/mt/b08.f39b0e31.avif", "assets/mt/b09.35d67fa7.avif", "assets/mt/b10.75723e10.avif", "assets/mt/b11.5504e00f.avif", "assets/mt/b12.6956ff7a.avif", "assets/mt/b13.1dfc0544.avif", "assets/mt/b14.9a750b5a.avif", "assets/mt/b15.1893d58a.avif", "assets/mt/b16.73135127.avif", "assets/mt/b17.3e4c8a65.avif"], "webp": ["assets/mt/b00.3000980f.webp", "assets/mt/b01.17b8f764.webp", "assets/mt/b02.a0af5b7f.webp", "assets/mt/b03.e0a14678.webp", "assets/mt/b04.c5533206.webp", "assets/mt/b05.30c7a527.webp", "assets/mt/b06.7dc2c437.webp", "assets/mt/b07.e66a0a93.webp", "assets/mt/b08.c05fef89.webp", "assets/mt/b09.596a03a6.webp", "assets/mt/b10.bed9d7b9.webp", "assets/mt/b11.be254a48.webp", "assets/mt/b12.42ead9b6.webp", "assets/mt/b13.fa966c8d.webp", "assets/mt/b14.2ae3a2c8.webp", "assets/mt/b15.9e448b39.webp", "assets/mt/b16.5bd98563.webp", "assets/mt/b17.100e23a7.webp"]}, "L": {"en": {"open": [["New on NEXORA: the dev wallet map.", "assets/vo/en/de3c2bec.bt1.mp3", [[0, 0], [0.5, 12]]]], "intro": [["Let me check this dev's wallet.", "assets/vo/en/0e5ae4b8.bt1.mp3", [[0, 8]]], ["Scanning the dev's moves.", "assets/vo/en/bbb4d2a8.bt1.mp3", [[0, 10]]]], "clean": [["The dev never sold. Not one cent.", "assets/vo/en/d54c0ecc.bt1.mp3", [[0, 14]]], ["Clean: this dev never sold a single token.", "assets/vo/en/a2739a13.bt1.mp3", [[0, 13], [0.5, 14]]], ["Good news: the dev never sold.", "assets/vo/en/8443ffe5.bt1.mp3", [[0, 13]]]], "sold": [["The dev sold. This token is out.", "assets/vo/en/8bc9d1f6.bt1.mp3", [[0, 5]]], ["Red flag: the dev sold.", "assets/vo/en/c2b78348.bt1.mp3", [[0, 8], [0.45, 5]]]], "side": [["The dev sold through a side wallet. Out.", "assets/vo/en/d7793761.bt1.mp3", [[0, 8], [0.45, 5]]]], "spread": [["He spread tokens to other wallets, and they sold.", "assets/vo/en/68fbb173.bt1.mp3", [[0, 10], [0.6, 5]]]], "serial": [["His money came from a wallet that launched other tokens.", "assets/vo/en/75ad4b8c.bt1.mp3", [[0, 5], [0.5, 10]]]], "funded": [["Before launching, he got funds from another wallet.", "assets/vo/en/f846e52c.bt1.mp3", [[0, 10]]]], "burn": [["He burned part of his tokens.", "assets/vo/en/d2e6521c.bt1.mp3", [[0, 12]]]], "burnall": [["He burned everything he kept.", "assets/vo/en/9e722b90.bt1.mp3", [[0, 13]]]], "lock": [["He locked tokens in a contract. That's not a sale.", "assets/vo/en/70ee0c74.bt1.mp3", [[0, 10], [0.55, 14]]]], "buy": [["And he kept buying after the launch.", "assets/vo/en/01caa17f.bt1.mp3", [[0, 12]]]], "big": [["Heads up: he still holds a big share.", "assets/vo/en/579ddd04.bt1.mp3", [[0, 5]]]], "sideok": [["His side wallets didn't sell either.", "assets/vo/en/40f0e53b.bt1.mp3", [[0, 14]]]], "nobuy": [["He launched without buying any.", "assets/vo/en/7d186384.bt1.mp3", [[0, 10]]]], "list": [["Only clean devs make the NEXORA list.", "assets/vo/en/23b540f6.bt1.mp3", [[0, 17]]]], "hint": [["Tap any bubble for the details.", "assets/vo/en/a6473e0a.bt1.mp3", [[0, 12]]]]}, "pt": {"open": [["Novidade na NEXORA: o mapa da carteira do dev.", "assets/vo/pt/91a2e335.js3.mp3", [[0, 0], [0.5, 12]]]], "intro": [["Deixa eu ver a carteira desse dev.", "assets/vo/pt/2c02e7b6.js3.mp3", [[0, 8]]], ["Vasculhando os movimentos do dev.", "assets/vo/pt/e4795512.js3.mp3", [[0, 10]]]], "clean": [["O dev nunca vendeu. Nem um centavo.", "assets/vo/pt/763cd80f.js3.mp3", [[0, 14]]], ["Limpo: esse dev nunca vendeu nenhum token.", "assets/vo/pt/e19e16ab.js3.mp3", [[0, 13], [0.5, 14]]], ["Boa not\u00edcia: o dev nunca vendeu.", "assets/vo/pt/2a1949ce.js3.mp3", [[0, 13]]]], "sold": [["O dev vendeu. Esse token t\u00e1 fora.", "assets/vo/pt/059d77c8.js3.mp3", [[0, 5]]], ["Alerta: o dev vendeu.", "assets/vo/pt/dfce6d01.js3.mp3", [[0, 8], [0.45, 5]]]], "side": [["O dev vendeu por uma carteira lateral. T\u00e1 fora.", "assets/vo/pt/0a1a76e1.js3.mp3", [[0, 8], [0.45, 5]]]], "spread": [["Ele espalhou tokens em outras carteiras, e elas venderam.", "assets/vo/pt/c5e11f1a.js3.mp3", [[0, 10], [0.6, 5]]]], "serial": [["O dinheiro dele veio de uma carteira que j\u00e1 lan\u00e7ou outros tokens.", "assets/vo/pt/7d343b7a.js3.mp3", [[0, 5], [0.5, 10]]]], "funded": [["Antes de lan\u00e7ar, ele recebeu dinheiro de outra carteira.", "assets/vo/pt/5c91a3d0.js3.mp3", [[0, 10]]]], "burn": [["Ele queimou parte dos tokens.", "assets/vo/pt/cf23e7d6.js3.mp3", [[0, 12]]]], "burnall": [["Ele queimou tudo o que tinha.", "assets/vo/pt/dd14fb88.js3.mp3", [[0, 13]]]], "lock": [["Ele travou tokens num contrato. Isso n\u00e3o \u00e9 venda.", "assets/vo/pt/2d7f2c77.js3.mp3", [[0, 10], [0.55, 14]]]], "buy": [["E ele continuou comprando depois do lan\u00e7amento.", "assets/vo/pt/aa756212.js3.mp3", [[0, 12]]]], "big": [["Aten\u00e7\u00e3o: ele ainda segura uma fatia grande.", "assets/vo/pt/0bee11a1.js3.mp3", [[0, 5]]]], "sideok": [["As carteiras laterais tamb\u00e9m n\u00e3o venderam.", "assets/vo/pt/9ef94452.js3.mp3", [[0, 14]]]], "nobuy": [["Ele lan\u00e7ou sem comprar nada.", "assets/vo/pt/e61aef06.js3.mp3", [[0, 10]]]], "list": [["S\u00f3 dev limpo entra na lista da NEXORA.", "assets/vo/pt/e09fb74f.js3.mp3", [[0, 17]]]], "hint": [["Toque numa bolha para ver os detalhes.", "assets/vo/pt/df178a67.js3.mp3", [[0, 12]]]]}}, "U": {"en": {"who": "MANDY", "role": "DEV CHECK", "von": "Mute Mandy", "voff": "Turn Mandy's voice on", "again": "Hear Mandy again", "scan": "CHECKING", "cases": "REAL CASES", "casesT": "Real cases from the chain: why a token is out (or in)", "back": "BACK TO"}, "pt": {"who": "MANDY", "role": "CHECAGEM DO DEV", "von": "Silenciar a Mandy", "voff": "Ligar a voz da Mandy", "again": "Ouvir a Mandy de novo", "scan": "CHECANDO", "cases": "CASOS REAIS", "casesT": "Casos reais da blockchain: por que um token fica fora (ou entra)", "back": "VOLTAR PARA"}}}, "top10": 1};
 
 function nxResearchText(en, pt) {
   return document.documentElement.lang.toLowerCase().startsWith("pt") ? pt : en;
@@ -2571,6 +2592,8 @@ function nxResearchAnswer(question) {
 
 const nxV3Pos = {data: {}, pending: {}, failed: {}};
 const nxV3Act = {data: null, attempted: false, pending: false, timer: 0};
+const NXV3_TOP_FRESH = 45 * 60;          // live top 10: the server's list counts while it is younger than this (s)
+let nxV3TopSig = "";
 
 function nxV3T(en, pt) { return nxResearchText(en, pt); }
 
@@ -2720,25 +2743,44 @@ const nxV3LiveWhy = {
   small: ["The value is below the minimum right now.", "O valor está abaixo do mínimo agora."],
   big: ["The value is above the maximum right now (not a cheap token).", "O valor está acima do máximo agora (não é token barato)."],
   dev: ["A wallet linked to the dev sold: the token is out for good.", "Uma carteira ligada ao dev vendeu: o token saiu de vez."],
+  vol6: ["6h volume is below the minimum right now.", "O volume de 6h está abaixo do mínimo agora."],
+  quiet: ["Too few trades in the last 6 hours.", "Poucas negociações nas últimas 6 horas."],
+  wash: ["Trades too small on average (volume bot).", "Negociações pequenas demais na média (robô de volume)."],
 };
+// Fresh DEX Screener quote of the token's own pool (< 30 s), or null.
+function nxV3Quote(token) {
+  const q = typeof nxMarket === "object" && nxMarket.quotes[nxMarketKey(token)];
+  if (!q || !Number.isFinite(q.queriedAt) || Date.now() - q.queriedAt > 30000 || (token.pool && q.pairAddress !== token.pool)) return null;
+  return q;
+}
 // Tokens vetoed by the live watch of the dev's side wallets (radar/activity.json → veto). A veto never expires.
 function nxV3Vetoed(token) {
   const v = nxV3Act.data && nxV3Act.data.veto;
   return !!(token && token.full && Array.isArray(v) && v.some(x => x && x.token === token.full));
 }
+// The market part of the hard gate, the same rule as scripts/radar/token_gate.market_reasons (fields the quote lacks
+// are skipped). The live top 10 (scripts/radar/top10.py) uses the same rule to decide who is in it.
 function nxV3LiveFail(token) {
   if (nxV3Vetoed(token)) return "dev";
+  if (token.kl === 2) return "dev";                     // the live scan found a sale by the dev or a side wallet
   const g = nxV3.gate || {};
-  const q = typeof nxMarket === "object" && nxMarket.quotes[nxMarketKey(token)];
-  if (!q || !Number.isFinite(q.queriedAt) || Date.now() - q.queriedAt > 30000 || (token.pool && q.pairAddress !== token.pool)) return "";
+  const q = nxV3Quote(token);
+  if (!q) return "";
   if (Number.isFinite(q.liquidityUsd) && q.liquidityUsd < (g.minLiquidity || 2000)) return "liq";
   const value = Number.isFinite(q.fdv) ? q.fdv : q.marketCap;
   if (Number.isFinite(q.liquidityUsd) && Number.isFinite(value) && value > 0 && q.liquidityUsd / value < (g.minLiqToFdv || .05)) return "liq";
   if (Number.isFinite(value) && value < (g.minFdv || 5000)) return "small";
   if (Number.isFinite(value) && value > (g.maxFdv || 1e6)) return "big";
   if (Number.isFinite(q.volume24h) && q.volume24h < (g.minVolume24h || 5000)) return "vol";
+  if (Number.isFinite(q.volume6h) && q.volume6h < (g.minVolume6h || 1000)) return "vol6";
   if (q.buys1h === 0) return "dead";
-  if ((Number.isFinite(q.change1h) && q.change1h <= -40) || (Number.isFinite(q.change6h) && q.change6h <= -50) || (Number.isFinite(q.change24h) && q.change24h <= -70)) return "fall";
+  if (Number.isFinite(q.buys6h) && Number.isFinite(q.sells6h)) {
+    const n6 = q.buys6h + q.sells6h;
+    if (n6 < (g.minTxns6h || 10)) return "quiet";
+    if (Number.isFinite(q.volume6h) && q.volume6h / n6 < (g.minAvgTrade || 5)) return "wash";
+  }
+  if ((Number.isFinite(q.change5m) && q.change5m <= -(g.rapidDrop || 50)) || (Number.isFinite(q.change1h) && q.change1h <= -40) ||
+      (Number.isFinite(q.change6h) && q.change6h <= -50) || (Number.isFinite(q.change24h) && q.change24h <= -70)) return "fall";
   return "";
 }
 
@@ -2747,16 +2789,155 @@ function nxV3LiveFail(token) {
 let nxV3LiveSig = "";
 function nxV3OnMarket() {
   if (!nxV3) return;
-  const sig = te.map(t => nxV3LiveFail(t) ? t.id : "").join(",");
+  nxV3LiveValues();
+  const list = nxV3RadarList(10);
+  // redraw when a token leaves or enters, the live top 10 changes or a number shown in the radar list changes
+  const fails = te.map(t => nxV3LiveFail(t) ? t.id : "").join(",");
+  const sig = fails + "|" + nxV3TopSig + "|" +
+    list.map(t => [t.id, nxV3Usd(nxV3Value(t)), nxV3Usd(t.liq || null), nxV3Usd(t.vol24), t.krf || 0].join(":")).join(",");
   if (sig === nxV3LiveSig) return;
   const first = !nxV3LiveSig;
   nxV3LiveSig = sig;
   document.querySelectorAll("[data-nx-v3-radar]").forEach(el => { el.innerHTML = nxV3RadarTable(+el.dataset.nxV3Radar || 10); });
   document.querySelectorAll("[data-nx-v3-top]").forEach(el => { el.innerHTML = nxV3TopTable(); });
   nxV3RenderFeed();
-  if (ut.view === "tokens" && !(first && !sig.replace(/,/g, ""))) { R(); typeof nxLbGo === "function" && nxLbGo(); }
+  if (ut.view === "tokens" && !(first && !fails.replace(/,/g, ""))) { R(); typeof nxLbGo === "function" && nxLbGo(); }
   if (ut.view !== "wallet") X("#side").innerHTML = q();
   typeof nxTMlive === "function" && nxTMlive();
+}
+
+// The numbers of the radar list follow the live quote of the token's own pool (owner, 21/12/2026: "atualize em tempo
+// real esses dados apenas do top 10"). A field the quote lacks keeps the value of the last scan.
+function nxV3LiveValues() {
+  for (const t of te) {
+    if (!t.kl && !t.dp) continue;
+    const q = nxV3Quote(t);
+    if (!q) continue;
+    const set = (k, v) => { if (Number.isFinite(v)) t[k] = v; };
+    set("fdv", q.fdv); set("mcap", q.marketCap); set("liq", q.liquidityUsd); set("vol24", q.volume24h); set("vol1", q.volume1h);
+    set("chg1", q.change1h); set("chg24", q.change24h); set("buys1", q.buys1h); set("sells1", q.sells1h); set("px", q.priceUsd);
+    t.lq = q.queriedAt;
+  }
+}
+
+// ---- live top 10 (scripts/radar/top10.py on GitHub Actions → radar/top10.json → /api/activity `top`)
+// Every ~10 minutes the server scans again the tokens of the top 10 (filter, dev, side wallets, dev map) and, when a
+// token leaves, scans the one that enters before it is shown. The page follows that list while it is fresh; without it
+// (job stopped for 45 min) the list of the last build comes back.
+function nxV3Top() {
+  const t = nxV3.top10 && nxV3Act.data && nxV3Act.data.top;
+  return t && Array.isArray(t.list) && Number.isFinite(t.at) && Date.now() / 1000 - t.at < NXV3_TOP_FRESH ? t : null;
+}
+function nxV3Inject(x) {
+  const base = te.find(t => t.v3) || te[0];
+  if (!base) return null;
+  const t = {};
+  for (const [k, v] of Object.entries(base)) t[k] = Array.isArray(v) ? [] : typeof v === "number" ? 0 : typeof v === "string" ? "" : v && typeof v === "object" ? {} : null;
+  let sym = x.sym || "$TOKEN";
+  if (te.some(o => o.sym === sym)) sym += "·" + x.token.slice(-4).toUpperCase();
+  Object.assign(t, {id: "tk" + x.token.slice(2, 10), sym, full: x.token, chain: "robinhood", pool: x.pool || null, v3: 1, s: base.s, c: base.c,
+    status: "QUARANTINE", sig: "WATCHLIST", risk: "UNREVIEWED", x: 500, y: 280, comp: [0, 0, 0, 0, 0], e: [], elite: 0, qual: 0, rel: null,
+    nw: 0, net: 0, reasons: ["HONEYPOT_SIMULATION_MISSING", "INDEPENDENCE_NOT_VERIFIED"], gate: {}, kx: 1,
+    dex: x.url || "https://dexscreener.com/robinhood/" + (x.pool || x.token)});
+  te.push(t);
+  se[t.id] = t;
+  nxV3Node(t, base);
+  return t;
+}
+// The bubble of a token that entered after the build: a copy of the bubble of a token of the build (same look, same
+// size), with its own symbol and the same mouse and click behavior as the others.
+function nxV3Node(t, base) {
+  const tpl = je[base.id];
+  if (!tpl || !tpl.g || !tpl.g.parentNode || je[t.id]) return;
+  const g = tpl.g.cloneNode(true);
+  g.querySelectorAll(".nxlb").forEach(x => x.remove());
+  g.setAttribute("data-id", t.id);
+  g.classList.remove("hl", "sel");
+  const sym = g.querySelector(".sym");
+  if (sym) sym.textContent = t.sym;
+  tpl.g.parentNode.appendChild(g);
+  je[t.id] = {id: t.id, k: "t", d: t, g, r: tpl.r, sp: g.querySelector(".spin"), x: 500, y: 280, s: 1, o: 0, tx: 500, ty: 280, ts: 1, to: 0, ph: 6 * Math.random()};
+  if (typeof et !== "undefined" && Array.isArray(et)) et.push(je[t.id]);   // the drawing loop's list of bubbles
+  g.addEventListener("mouseenter", ev => { C(t.id); F(t.id, ev); i("tick"); });
+  g.addEventListener("mousemove", ev => D(ev));
+  g.addEventListener("mouseleave", () => { C(null); F(null); });
+  g.addEventListener("click", () => { F(null); P("t", t.id); });
+}
+function nxV3ApplyTop() {
+  const top = nxV3Top();
+  const sig = top ? top.at + ":" + top.list.map(x => x.token + (x.mk ? "+" : "-") + (x.rf || 0)).join() : "";
+  if (sig === nxV3TopSig) return false;
+  nxV3TopSig = sig;
+  const by = Object.fromEntries(te.map(t => [t.full, t]));
+  te.forEach(t => { if (t.kl !== 2) t.kl = 0; });
+  if (!top) return true;
+  for (const x of top.list) {
+    const t = by[x.token] || nxV3Inject(x);
+    if (!t || t.kl === 2) continue;
+    Object.assign(t, {kl: 1, ko: x.o, km: x.mk, ksc: x.sc, krf: x.rf, kin: x.in, dp: 1});
+    t.gate = Object.assign({}, t.gate, Object.fromEntries(Object.entries(x.g || {}).filter(([, v]) => v != null)));
+    if (x.dv) { t.dv = x.dv; t.dvl = x.dvAt || 1; }
+    if (x.web) t.web = x.web;
+    if (x.xu) t.xu = x.xu;
+    if (x.lp) t.lp = t.lp || x.lp;
+    if (t.kx || !nxV3Quote(t)) {
+      // a token injected now, or one without a live quote: the numbers of the server's last scan
+      for (const k of ["fdv", "mcap", "liq", "vol1", "vol24", "chg1", "chg24", "buys1", "sells1", "px", "born"]) if (Number.isFinite(x[k])) t[k] = x[k];
+      if (t.kx) { t.cats = x.cats || []; t.band = x.band; t.dexId = x.dexId; t.pool = x.pool || t.pool; }
+    }
+  }
+  // the live scan found a sale (it rejected a token that was clean): out for good on this page too
+  for (const e of top.events || []) if (e.k === "out" && (e.why || []).some(w => /SOLD/.test(w)) && by[e.token]) by[e.token].kl = 2;
+  return true;
+}
+// Who is shown: clean on the server's list, its full scan done again in the last 2 hours (the job refreshes the top 10
+// first on every run), inside the filter now (live quote, or the server's own market check without a live quote yet).
+function nxV3TopOk(t, top) {
+  return t.kl === 1 && top.at - (t.krf || 0) <= 2 * 3600 && !nxV3LiveFail(t) && (nxV3Quote(t) ? true : !!t.km);
+}
+
+const nxV3Why = {
+  NO_BUYS_LAST_60_MIN: ["no buys in the last hour", "nenhuma compra na última hora"], VOLUME_24H_LOW: ["24h volume below the minimum", "volume de 24h abaixo do mínimo"],
+  VOLUME_6H_LOW: ["6h volume below the minimum", "volume de 6h abaixo do mínimo"], LOW_ACTIVITY_6H: ["too few trades in 6h", "poucas negociações em 6h"],
+  WASH_TRADING: ["volume bot", "robô de volume"], LIQUIDITY_BELOW_MIN: ["liquidity below the minimum", "liquidez abaixo do mínimo"],
+  LIQUIDITY_TO_VALUATION_LOW: ["liquidity too low for its value", "liquidez baixa para o valor"], VALUATION_BELOW_MIN: ["value below US$ 5 thousand", "valor abaixo de US$ 5 mil"],
+  VALUATION_ABOVE_MAX: ["value above US$ 1 million", "valor acima de US$ 1 milhão"], PRICE_COLLAPSE: ["price collapse", "queda forte do preço"],
+  DRAWDOWN_ABOVE_MAX: ["too far below its recent high", "muito abaixo do topo recente"], BELOW_THE_TOP: ["a better-ranked token came in", "um token mais bem colocado entrou"],
+  DEV_SOLD: ["the dev sold", "o dev vendeu"], DEV_SIDE_WALLET_SOLD: ["a side wallet of the dev sold", "uma carteira lateral do dev vendeu"],
+  DEV_SIBLING_SOLD: ["a wallet of the dev's funder sold", "uma carteira do financiador do dev vendeu"], DEV_SHARED_DEPLOYER: ["launch bot (dev unknown)", "robô de lançamento (dev desconhecido)"],
+  DEV_CONTROLS_LIQUIDITY: ["the dev controls the liquidity", "o dev controla a liquidez"], DEV_CLUSTER_TOO_WIDE: ["dev group too wide", "grupo do dev grande demais"],
+  DEEP_TOO_WIDE: ["dev group too wide", "grupo do dev grande demais"], FEW_INDEPENDENT_SELLERS: ["few real sellers", "poucos vendedores reais"],
+  FEW_TRADERS: ["few different traders", "poucas carteiras negociando"], NO_TRADES_LAST_60_MIN: ["no trade in the last hour", "nenhuma negociação na última hora"],
+  TRANSFER_PAUSABLE: ["transfers can be paused", "transferência pausável"], MINTABLE_BY_OWNER: ["the owner can mint", "o dono pode emitir"],
+  HONEYPOT: ["honeypot", "honeypot"], CANNOT_SELL_ALL: ["cannot sell everything", "não dá para vender tudo"], UPGRADEABLE_PROXY: ["upgradeable contract", "contrato atualizável"],
+  GOPLUS_NO_DATA: ["contract not checked yet", "contrato ainda não checado"], NO_QUOTE: ["no quote", "sem cotação"],
+};
+function nxV3WhyText(codes) {
+  const out = (codes || []).map(c => nxV3Why[c] ? nxV3T(...nxV3Why[c]) : null).filter(Boolean);
+  return out.length ? out.slice(0, 2).join(", ") : nxV3T("did not pass the filter", "não passou no filtro");
+}
+function nxV3Mins(sec) {
+  if (!Number.isFinite(sec)) return "—";
+  const m = Math.max(0, Math.round((Date.now() / 1000 - sec) / 60));
+  return m < 1 ? nxV3T("just now", "agora") : nxV3T(`${m} min ago`, `há ${m} min`);
+}
+// Status line above the radar list: the job, what it is scanning now and the last entries and exits.
+function nxV3TopBar() {
+  const top = nxV3Top();
+  if (!nxV3.top10) return "";
+  if (!top) return `<div class="nx-v3-live off"><b>${nxV3T("TOP 10", "TOP 10")}</b><span>${nxV3T("live scan unavailable right now: list of the last radar run", "scan ao vivo indisponível agora: lista da última rodada do radar")}</span></div>`;
+  const sym = x => _(String(x.sym || "").replace(/^\$?/, "$"));
+  const scan = top.scanning ? `<span class="nx-v3-scan"><i aria-hidden="true"></i>${nxV3T("SCANNING", "ANALISANDO")} <b>${sym(top.scanning)}</b> · ${nxV3T("entering the top 10: filter, dev, side wallets", "entrando no top 10: filtro, dev, carteiras laterais")}</span>` : "";
+  const ev = (top.events || []).filter(e => e.at > top.at - 6 * 3600).slice(0, 3).map(e => e.k === "in"
+    ? `<span class="in">↑ ${sym(e)} ${nxV3T("entered", "entrou")} · ${nxV3T("clean scan", "scan limpo")} ${nxV3Mins(e.sc || e.at)}</span>`
+    : e.k === "out" ? `<span class="out">↓ ${sym(e)} ${nxV3T("left", "saiu")} · ${_(nxV3WhyText(e.why))}</span>`
+    : `<span class="rej">✕ ${sym(e)} ${nxV3T("failed the scan", "reprovado no scan")} · ${_(nxV3WhyText(e.why))}</span>`).join("");
+  return `<div class="nx-v3-live"><div class="nx-v3-lh"><b><i class="dot" aria-hidden="true"></i>${nxV3T("TOP 10 LIVE", "TOP 10 AO VIVO")}</b>
+    <span>${nxV3T("quotes every 10 s · full scan every ~10 min · last", "cotação a cada 10 s · scan completo a cada ~10 min · último")} ${nxV3Mins(top.at)}</span></div>
+    ${scan}${ev ? `<div class="nx-v3-ev">${ev}</div>` : ""}</div>`;
+}
+function nxV3ScanChip(t) {
+  return t.kl === 1 && t.krf ? `<span class="nx-v3-sc" title="${_(nxV3T("Last full scan of this token (filter, dev, side wallets, dev map)", "Último scan completo deste token (filtro, dev, carteiras laterais, mapa do dev)"))}">SCAN ✓ ${nxV3Mins(t.krf)}</span>` : "";
 }
 
 // What the gate checked for this token, in plain words (token panel and Mandy).
@@ -2784,6 +2965,8 @@ function nxV3Checks(token) {
           `Carteiras laterais do dev: ele não abasteceu nenhuma carteira de 3 h antes a 1 h depois do lançamento${Number.isFinite(g.dh) ? ` · ele segura ${nxV3Num(g.dh, 1)}% da oferta` : ""}`))
       : row(false, "Side wallets of the dev not checked yet (only the radar list is checked deep)", "Carteiras laterais do dev ainda não checadas (só a lista do radar passa pela análise profunda)")}
     ${row(true, "Contract checked: no honeypot, tax or owner trap (GoPlus)", "Contrato checado: sem honeypot, taxa ou trava do dono (GoPlus)")}
+    ${token.kl === 1 && token.krf ? row(true, `Full scan ${nxV3Mins(token.krf)}: filter, dev, side wallets and dev map, done again every ~10 min while it is in the top 10`,
+      `Scan completo ${nxV3Mins(token.krf)}: filtro, dev, carteiras laterais e mapa do dev, refeito a cada ~10 min enquanto está no top 10`) : ""}
     ${row((g.sl || 0) >= (cfg.minSellers || 8), `${g.sl ?? "—"} real sellers and ${g.tr ?? "—"} different traders in 24h (selling works, not a volume bot)`, `${g.sl ?? "—"} vendedores reais e ${g.tr ?? "—"} carteiras diferentes negociando em 24h (dá para vender, não é robô de volume)`)}
   </ul>`;
 }
@@ -2976,6 +3159,8 @@ function nxV3PositionsTable(wallet) {
 // dev check (deep_dev.py: wallets the dev funded never sold) and the live part of the gate. When one leaves, the next
 // one is already checked (the radar checks the top 5 and 5 in reserve).
 function nxV3RadarList(limit) {
+  const top = nxV3Top();
+  if (top) return te.filter(t => nxV3TopOk(t, top)).sort((a, b) => a.ko - b.ko).slice(0, limit);
   return te.filter(t => t.rel && t.dp && !nxV3LiveFail(t)).sort((a, b) => a.rel - b.rel).slice(0, limit);
 }
 
@@ -2996,7 +3181,7 @@ function nxV3Ring(n) {
   while (sum < n) { const c = 6 * caps.length + (caps.length > 2 ? caps.length * 2 : 0); caps.push(c); sum += c; }
   const k = caps.length - 1;
   caps.forEach((cap, ri) => {
-    const m = Math.min(cap, n - out.length), f = ri / Math.max(1, k);
+    const m = Math.min(cap, n - out.length), f = ri / Math.max(2, k);   // a short list stays near the middle
     for (let j = 0; j < m; j++) {
       const a = -Math.PI / 2 + ri * .45 + 2 * Math.PI * j / Math.max(1, m);
       out.push([Math.round(500 + 430 * f * Math.cos(a)), Math.round(280 + 236 * f * Math.sin(a))]);
@@ -3024,9 +3209,9 @@ function nxV3TopTable() {
 
 function nxV3RadarTable(limit) {
   const list = nxV3RadarList(limit);
-  if (!list.length) return `<p class="note">${nxV3T("No token on the radar right now.", "Nenhum token no radar agora.")}</p>`;
-  return `<div class="nx-v3-radar">${list.map((t, i) => `<div class="nx-v3-rt" data-hl="${t.id}">
-      <div class="nx-v3-rh"><b>#${i + 1} ${_(t.sym)}</b><span>${nxV3CatTags(t)}</span></div>
+  if (!list.length) return nxV3TopBar() + `<p class="note">${nxV3T("No token on the radar right now.", "Nenhum token no radar agora.")}</p>`;
+  return nxV3TopBar() + `<div class="nx-v3-radar">${list.map((t, i) => `<div class="nx-v3-rt" data-hl="${t.id}">
+      <div class="nx-v3-rh"><b>#${i + 1} ${_(t.sym)}</b>${nxV3ScanChip(t)}<span>${nxV3CatTags(t)}</span></div>
       <div class="nx-v3-rs"><span>FDV <b>${nxV3Usd(nxV3Value(t))}</b></span><span>${nxV3T("LIQ.", "LIQ.")} <b>${nxV3Usd(t.liq || null)}</b></span>
         <span>${nxV3T("VOL 24H", "VOL 24H")} <b>${nxV3Usd(t.vol24)}</b></span><span>${nxV3T("WALLETS", "CARTEIRAS")} <b>${t.e.length}</b></span>
         <span>${nxV3T("AGE", "IDADE")} <b>${nxV3Age(t.born)}</b></span></div>
@@ -3166,6 +3351,7 @@ async function nxV3Poll() {
     nxV3Act.data = data;
   } catch {} finally {
     nxV3Act.attempted = true; nxV3Act.pending = false;
+    nxV3ApplyTop();
     nxV3RenderFeed();
     nxV3OnMarket();
     if (!document.hidden) nxV3Act.timer = setTimeout(nxV3Poll, 30000);
@@ -3444,7 +3630,7 @@ const NXDV_EXP = "https://robinhoodchain.blockscout.com";
 const NXDV_IN = new Set(["eth_in", "usdg_in", "weth_in", "swap_in", "tok_in", "tok_mint", "tok_buy", "launch_tok"]);
 const NXDV_TOK = new Set(["burn", "sell", "side_sell", "tok_contract", "tok_wallet", "tok_side", "tok_in", "tok_mint"]);
 
-function nxDvOk(t) { return !!(t && t.dv && nxV3.devmap); }
+function nxDvOk(t) { return !!(t && t.dv && (nxV3.devmap || t.dvl)); }
 function nxDvShort(a) { return a ? a.slice(0, 6) + "…" + a.slice(-4) : "—"; }
 function nxDvDebank(a) { return "https://debank.com/profile/" + a; }
 function nxDvGlyph() {
@@ -4307,11 +4493,15 @@ async function nxDvLoad(t, opener) {
   nxDv.opener = opener || nxDv.opener || document.activeElement;
   const el = nxDvShell(t);
   try {
-    const m = nxDv.cache[t.full] || await fetch(nxV3.devmap + t.full + ".json", {headers: {Accept: "application/json"}}).then(r => {
+    // a token of the live top 10 (t.dvl = when the server rebuilt its map): the map of the server's last scan
+    const key = t.full + (t.dvl ? ":" + t.dvl : "");
+    const url = t.dvl ? "/api/activity?dv=" + t.full : nxV3.devmap + t.full + ".json";
+    const m = nxDv.cache[key] || await fetch(url, {headers: {Accept: "application/json"}}).then(r => {
       if (!r.ok) throw new Error("HTTP " + r.status);
       return r.json();
     });
-    nxDv.cache[t.full] = m;
+    if (!m || typeof m !== "object" || !m.dev) throw new Error("no map");
+    nxDv.cache[key] = m;
     if (nxDv.t !== t || !nxDv.on) return;
     nxDv.m = m;
     nxDv.g = nxDvModel(m);

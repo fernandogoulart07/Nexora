@@ -179,6 +179,9 @@ if research:
         if dv_n:
             v3_meta['dvm'] = wallets_v3.devmap_mandy()     # Mandy no mapa do dev: poses e falas gravadas (Fase AF)
             print(f"mapa_dev: carteira do dev de {dv_n} tokens e {len(v3_meta['dvc'])} casos reais")
+        if features.on('top10_vivo'):   # TOP 10 AO VIVO (Fase AH): a lista do servidor (radar/top10.json via /api/activity)
+            v3_meta['top10'] = 1
+        v3_meta['gate'].setdefault('rapidDrop', json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'risk-intelligence', 'policy.json')))['thresholds']['rapid_drop_15m_pct'])
         print(f"carteiras_v3: {len(ee)} carteiras, {len(te)} tokens, {len(ne)} ligações, posições {v3_size/1024:.0f} KB")
         CHAIN_LABEL = 'Robinhood Chain'
 # Quote allowlist is generated from visible historical token contracts, not approval decisions.

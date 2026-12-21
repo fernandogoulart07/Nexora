@@ -4,6 +4,8 @@
 
 const nxV3Pos = {data: {}, pending: {}, failed: {}};
 const nxV3Act = {data: null, attempted: false, pending: false, timer: 0};
+const NXV3_TOP_FRESH = 45 * 60;          // live top 10: the server's list counts while it is younger than this (s)
+let nxV3TopSig = "";
 
 function nxV3T(en, pt) { return nxResearchText(en, pt); }
 
@@ -153,25 +155,44 @@ const nxV3LiveWhy = {
   small: ["The value is below the minimum right now.", "O valor está abaixo do mínimo agora."],
   big: ["The value is above the maximum right now (not a cheap token).", "O valor está acima do máximo agora (não é token barato)."],
   dev: ["A wallet linked to the dev sold: the token is out for good.", "Uma carteira ligada ao dev vendeu: o token saiu de vez."],
+  vol6: ["6h volume is below the minimum right now.", "O volume de 6h está abaixo do mínimo agora."],
+  quiet: ["Too few trades in the last 6 hours.", "Poucas negociações nas últimas 6 horas."],
+  wash: ["Trades too small on average (volume bot).", "Negociações pequenas demais na média (robô de volume)."],
 };
+// Fresh DEX Screener quote of the token's own pool (< 30 s), or null.
+function nxV3Quote(token) {
+  const q = typeof nxMarket === "object" && nxMarket.quotes[nxMarketKey(token)];
+  if (!q || !Number.isFinite(q.queriedAt) || Date.now() - q.queriedAt > 30000 || (token.pool && q.pairAddress !== token.pool)) return null;
+  return q;
+}
 // Tokens vetoed by the live watch of the dev's side wallets (radar/activity.json → veto). A veto never expires.
 function nxV3Vetoed(token) {
   const v = nxV3Act.data && nxV3Act.data.veto;
   return !!(token && token.full && Array.isArray(v) && v.some(x => x && x.token === token.full));
 }
+// The market part of the hard gate, the same rule as scripts/radar/token_gate.market_reasons (fields the quote lacks
+// are skipped). The live top 10 (scripts/radar/top10.py) uses the same rule to decide who is in it.
 function nxV3LiveFail(token) {
   if (nxV3Vetoed(token)) return "dev";
+  if (token.kl === 2) return "dev";                     // the live scan found a sale by the dev or a side wallet
   const g = nxV3.gate || {};
-  const q = typeof nxMarket === "object" && nxMarket.quotes[nxMarketKey(token)];
-  if (!q || !Number.isFinite(q.queriedAt) || Date.now() - q.queriedAt > 30000 || (token.pool && q.pairAddress !== token.pool)) return "";
+  const q = nxV3Quote(token);
+  if (!q) return "";
   if (Number.isFinite(q.liquidityUsd) && q.liquidityUsd < (g.minLiquidity || 2000)) return "liq";
   const value = Number.isFinite(q.fdv) ? q.fdv : q.marketCap;
   if (Number.isFinite(q.liquidityUsd) && Number.isFinite(value) && value > 0 && q.liquidityUsd / value < (g.minLiqToFdv || .05)) return "liq";
   if (Number.isFinite(value) && value < (g.minFdv || 5000)) return "small";
   if (Number.isFinite(value) && value > (g.maxFdv || 1e6)) return "big";
   if (Number.isFinite(q.volume24h) && q.volume24h < (g.minVolume24h || 5000)) return "vol";
+  if (Number.isFinite(q.volume6h) && q.volume6h < (g.minVolume6h || 1000)) return "vol6";
   if (q.buys1h === 0) return "dead";
-  if ((Number.isFinite(q.change1h) && q.change1h <= -40) || (Number.isFinite(q.change6h) && q.change6h <= -50) || (Number.isFinite(q.change24h) && q.change24h <= -70)) return "fall";
+  if (Number.isFinite(q.buys6h) && Number.isFinite(q.sells6h)) {
+    const n6 = q.buys6h + q.sells6h;
+    if (n6 < (g.minTxns6h || 10)) return "quiet";
+    if (Number.isFinite(q.volume6h) && q.volume6h / n6 < (g.minAvgTrade || 5)) return "wash";
+  }
+  if ((Number.isFinite(q.change5m) && q.change5m <= -(g.rapidDrop || 50)) || (Number.isFinite(q.change1h) && q.change1h <= -40) ||
+      (Number.isFinite(q.change6h) && q.change6h <= -50) || (Number.isFinite(q.change24h) && q.change24h <= -70)) return "fall";
   return "";
 }
 
@@ -180,16 +201,155 @@ function nxV3LiveFail(token) {
 let nxV3LiveSig = "";
 function nxV3OnMarket() {
   if (!nxV3) return;
-  const sig = te.map(t => nxV3LiveFail(t) ? t.id : "").join(",");
+  nxV3LiveValues();
+  const list = nxV3RadarList(10);
+  // redraw when a token leaves or enters, the live top 10 changes or a number shown in the radar list changes
+  const fails = te.map(t => nxV3LiveFail(t) ? t.id : "").join(",");
+  const sig = fails + "|" + nxV3TopSig + "|" +
+    list.map(t => [t.id, nxV3Usd(nxV3Value(t)), nxV3Usd(t.liq || null), nxV3Usd(t.vol24), t.krf || 0].join(":")).join(",");
   if (sig === nxV3LiveSig) return;
   const first = !nxV3LiveSig;
   nxV3LiveSig = sig;
   document.querySelectorAll("[data-nx-v3-radar]").forEach(el => { el.innerHTML = nxV3RadarTable(+el.dataset.nxV3Radar || 10); });
   document.querySelectorAll("[data-nx-v3-top]").forEach(el => { el.innerHTML = nxV3TopTable(); });
   nxV3RenderFeed();
-  if (ut.view === "tokens" && !(first && !sig.replace(/,/g, ""))) { R(); typeof nxLbGo === "function" && nxLbGo(); }
+  if (ut.view === "tokens" && !(first && !fails.replace(/,/g, ""))) { R(); typeof nxLbGo === "function" && nxLbGo(); }
   if (ut.view !== "wallet") X("#side").innerHTML = q();
   typeof nxTMlive === "function" && nxTMlive();
+}
+
+// The numbers of the radar list follow the live quote of the token's own pool (owner, 21/12/2026: "atualize em tempo
+// real esses dados apenas do top 10"). A field the quote lacks keeps the value of the last scan.
+function nxV3LiveValues() {
+  for (const t of te) {
+    if (!t.kl && !t.dp) continue;
+    const q = nxV3Quote(t);
+    if (!q) continue;
+    const set = (k, v) => { if (Number.isFinite(v)) t[k] = v; };
+    set("fdv", q.fdv); set("mcap", q.marketCap); set("liq", q.liquidityUsd); set("vol24", q.volume24h); set("vol1", q.volume1h);
+    set("chg1", q.change1h); set("chg24", q.change24h); set("buys1", q.buys1h); set("sells1", q.sells1h); set("px", q.priceUsd);
+    t.lq = q.queriedAt;
+  }
+}
+
+// ---- live top 10 (scripts/radar/top10.py on GitHub Actions → radar/top10.json → /api/activity `top`)
+// Every ~10 minutes the server scans again the tokens of the top 10 (filter, dev, side wallets, dev map) and, when a
+// token leaves, scans the one that enters before it is shown. The page follows that list while it is fresh; without it
+// (job stopped for 45 min) the list of the last build comes back.
+function nxV3Top() {
+  const t = nxV3.top10 && nxV3Act.data && nxV3Act.data.top;
+  return t && Array.isArray(t.list) && Number.isFinite(t.at) && Date.now() / 1000 - t.at < NXV3_TOP_FRESH ? t : null;
+}
+function nxV3Inject(x) {
+  const base = te.find(t => t.v3) || te[0];
+  if (!base) return null;
+  const t = {};
+  for (const [k, v] of Object.entries(base)) t[k] = Array.isArray(v) ? [] : typeof v === "number" ? 0 : typeof v === "string" ? "" : v && typeof v === "object" ? {} : null;
+  let sym = x.sym || "$TOKEN";
+  if (te.some(o => o.sym === sym)) sym += "·" + x.token.slice(-4).toUpperCase();
+  Object.assign(t, {id: "tk" + x.token.slice(2, 10), sym, full: x.token, chain: "robinhood", pool: x.pool || null, v3: 1, s: base.s, c: base.c,
+    status: "QUARANTINE", sig: "WATCHLIST", risk: "UNREVIEWED", x: 500, y: 280, comp: [0, 0, 0, 0, 0], e: [], elite: 0, qual: 0, rel: null,
+    nw: 0, net: 0, reasons: ["HONEYPOT_SIMULATION_MISSING", "INDEPENDENCE_NOT_VERIFIED"], gate: {}, kx: 1,
+    dex: x.url || "https://dexscreener.com/robinhood/" + (x.pool || x.token)});
+  te.push(t);
+  se[t.id] = t;
+  nxV3Node(t, base);
+  return t;
+}
+// The bubble of a token that entered after the build: a copy of the bubble of a token of the build (same look, same
+// size), with its own symbol and the same mouse and click behavior as the others.
+function nxV3Node(t, base) {
+  const tpl = je[base.id];
+  if (!tpl || !tpl.g || !tpl.g.parentNode || je[t.id]) return;
+  const g = tpl.g.cloneNode(true);
+  g.querySelectorAll(".nxlb").forEach(x => x.remove());
+  g.setAttribute("data-id", t.id);
+  g.classList.remove("hl", "sel");
+  const sym = g.querySelector(".sym");
+  if (sym) sym.textContent = t.sym;
+  tpl.g.parentNode.appendChild(g);
+  je[t.id] = {id: t.id, k: "t", d: t, g, r: tpl.r, sp: g.querySelector(".spin"), x: 500, y: 280, s: 1, o: 0, tx: 500, ty: 280, ts: 1, to: 0, ph: 6 * Math.random()};
+  if (typeof et !== "undefined" && Array.isArray(et)) et.push(je[t.id]);   // the drawing loop's list of bubbles
+  g.addEventListener("mouseenter", ev => { C(t.id); F(t.id, ev); i("tick"); });
+  g.addEventListener("mousemove", ev => D(ev));
+  g.addEventListener("mouseleave", () => { C(null); F(null); });
+  g.addEventListener("click", () => { F(null); P("t", t.id); });
+}
+function nxV3ApplyTop() {
+  const top = nxV3Top();
+  const sig = top ? top.at + ":" + top.list.map(x => x.token + (x.mk ? "+" : "-") + (x.rf || 0)).join() : "";
+  if (sig === nxV3TopSig) return false;
+  nxV3TopSig = sig;
+  const by = Object.fromEntries(te.map(t => [t.full, t]));
+  te.forEach(t => { if (t.kl !== 2) t.kl = 0; });
+  if (!top) return true;
+  for (const x of top.list) {
+    const t = by[x.token] || nxV3Inject(x);
+    if (!t || t.kl === 2) continue;
+    Object.assign(t, {kl: 1, ko: x.o, km: x.mk, ksc: x.sc, krf: x.rf, kin: x.in, dp: 1});
+    t.gate = Object.assign({}, t.gate, Object.fromEntries(Object.entries(x.g || {}).filter(([, v]) => v != null)));
+    if (x.dv) { t.dv = x.dv; t.dvl = x.dvAt || 1; }
+    if (x.web) t.web = x.web;
+    if (x.xu) t.xu = x.xu;
+    if (x.lp) t.lp = t.lp || x.lp;
+    if (t.kx || !nxV3Quote(t)) {
+      // a token injected now, or one without a live quote: the numbers of the server's last scan
+      for (const k of ["fdv", "mcap", "liq", "vol1", "vol24", "chg1", "chg24", "buys1", "sells1", "px", "born"]) if (Number.isFinite(x[k])) t[k] = x[k];
+      if (t.kx) { t.cats = x.cats || []; t.band = x.band; t.dexId = x.dexId; t.pool = x.pool || t.pool; }
+    }
+  }
+  // the live scan found a sale (it rejected a token that was clean): out for good on this page too
+  for (const e of top.events || []) if (e.k === "out" && (e.why || []).some(w => /SOLD/.test(w)) && by[e.token]) by[e.token].kl = 2;
+  return true;
+}
+// Who is shown: clean on the server's list, its full scan done again in the last 2 hours (the job refreshes the top 10
+// first on every run), inside the filter now (live quote, or the server's own market check without a live quote yet).
+function nxV3TopOk(t, top) {
+  return t.kl === 1 && top.at - (t.krf || 0) <= 2 * 3600 && !nxV3LiveFail(t) && (nxV3Quote(t) ? true : !!t.km);
+}
+
+const nxV3Why = {
+  NO_BUYS_LAST_60_MIN: ["no buys in the last hour", "nenhuma compra na última hora"], VOLUME_24H_LOW: ["24h volume below the minimum", "volume de 24h abaixo do mínimo"],
+  VOLUME_6H_LOW: ["6h volume below the minimum", "volume de 6h abaixo do mínimo"], LOW_ACTIVITY_6H: ["too few trades in 6h", "poucas negociações em 6h"],
+  WASH_TRADING: ["volume bot", "robô de volume"], LIQUIDITY_BELOW_MIN: ["liquidity below the minimum", "liquidez abaixo do mínimo"],
+  LIQUIDITY_TO_VALUATION_LOW: ["liquidity too low for its value", "liquidez baixa para o valor"], VALUATION_BELOW_MIN: ["value below US$ 5 thousand", "valor abaixo de US$ 5 mil"],
+  VALUATION_ABOVE_MAX: ["value above US$ 1 million", "valor acima de US$ 1 milhão"], PRICE_COLLAPSE: ["price collapse", "queda forte do preço"],
+  DRAWDOWN_ABOVE_MAX: ["too far below its recent high", "muito abaixo do topo recente"], BELOW_THE_TOP: ["a better-ranked token came in", "um token mais bem colocado entrou"],
+  DEV_SOLD: ["the dev sold", "o dev vendeu"], DEV_SIDE_WALLET_SOLD: ["a side wallet of the dev sold", "uma carteira lateral do dev vendeu"],
+  DEV_SIBLING_SOLD: ["a wallet of the dev's funder sold", "uma carteira do financiador do dev vendeu"], DEV_SHARED_DEPLOYER: ["launch bot (dev unknown)", "robô de lançamento (dev desconhecido)"],
+  DEV_CONTROLS_LIQUIDITY: ["the dev controls the liquidity", "o dev controla a liquidez"], DEV_CLUSTER_TOO_WIDE: ["dev group too wide", "grupo do dev grande demais"],
+  DEEP_TOO_WIDE: ["dev group too wide", "grupo do dev grande demais"], FEW_INDEPENDENT_SELLERS: ["few real sellers", "poucos vendedores reais"],
+  FEW_TRADERS: ["few different traders", "poucas carteiras negociando"], NO_TRADES_LAST_60_MIN: ["no trade in the last hour", "nenhuma negociação na última hora"],
+  TRANSFER_PAUSABLE: ["transfers can be paused", "transferência pausável"], MINTABLE_BY_OWNER: ["the owner can mint", "o dono pode emitir"],
+  HONEYPOT: ["honeypot", "honeypot"], CANNOT_SELL_ALL: ["cannot sell everything", "não dá para vender tudo"], UPGRADEABLE_PROXY: ["upgradeable contract", "contrato atualizável"],
+  GOPLUS_NO_DATA: ["contract not checked yet", "contrato ainda não checado"], NO_QUOTE: ["no quote", "sem cotação"],
+};
+function nxV3WhyText(codes) {
+  const out = (codes || []).map(c => nxV3Why[c] ? nxV3T(...nxV3Why[c]) : null).filter(Boolean);
+  return out.length ? out.slice(0, 2).join(", ") : nxV3T("did not pass the filter", "não passou no filtro");
+}
+function nxV3Mins(sec) {
+  if (!Number.isFinite(sec)) return "—";
+  const m = Math.max(0, Math.round((Date.now() / 1000 - sec) / 60));
+  return m < 1 ? nxV3T("just now", "agora") : nxV3T(`${m} min ago`, `há ${m} min`);
+}
+// Status line above the radar list: the job, what it is scanning now and the last entries and exits.
+function nxV3TopBar() {
+  const top = nxV3Top();
+  if (!nxV3.top10) return "";
+  if (!top) return `<div class="nx-v3-live off"><b>${nxV3T("TOP 10", "TOP 10")}</b><span>${nxV3T("live scan unavailable right now: list of the last radar run", "scan ao vivo indisponível agora: lista da última rodada do radar")}</span></div>`;
+  const sym = x => _(String(x.sym || "").replace(/^\$?/, "$"));
+  const scan = top.scanning ? `<span class="nx-v3-scan"><i aria-hidden="true"></i>${nxV3T("SCANNING", "ANALISANDO")} <b>${sym(top.scanning)}</b> · ${nxV3T("entering the top 10: filter, dev, side wallets", "entrando no top 10: filtro, dev, carteiras laterais")}</span>` : "";
+  const ev = (top.events || []).filter(e => e.at > top.at - 6 * 3600).slice(0, 3).map(e => e.k === "in"
+    ? `<span class="in">↑ ${sym(e)} ${nxV3T("entered", "entrou")} · ${nxV3T("clean scan", "scan limpo")} ${nxV3Mins(e.sc || e.at)}</span>`
+    : e.k === "out" ? `<span class="out">↓ ${sym(e)} ${nxV3T("left", "saiu")} · ${_(nxV3WhyText(e.why))}</span>`
+    : `<span class="rej">✕ ${sym(e)} ${nxV3T("failed the scan", "reprovado no scan")} · ${_(nxV3WhyText(e.why))}</span>`).join("");
+  return `<div class="nx-v3-live"><div class="nx-v3-lh"><b><i class="dot" aria-hidden="true"></i>${nxV3T("TOP 10 LIVE", "TOP 10 AO VIVO")}</b>
+    <span>${nxV3T("quotes every 10 s · full scan every ~10 min · last", "cotação a cada 10 s · scan completo a cada ~10 min · último")} ${nxV3Mins(top.at)}</span></div>
+    ${scan}${ev ? `<div class="nx-v3-ev">${ev}</div>` : ""}</div>`;
+}
+function nxV3ScanChip(t) {
+  return t.kl === 1 && t.krf ? `<span class="nx-v3-sc" title="${_(nxV3T("Last full scan of this token (filter, dev, side wallets, dev map)", "Último scan completo deste token (filtro, dev, carteiras laterais, mapa do dev)"))}">SCAN ✓ ${nxV3Mins(t.krf)}</span>` : "";
 }
 
 // What the gate checked for this token, in plain words (token panel and Mandy).
@@ -217,6 +377,8 @@ function nxV3Checks(token) {
           `Carteiras laterais do dev: ele não abasteceu nenhuma carteira de 3 h antes a 1 h depois do lançamento${Number.isFinite(g.dh) ? ` · ele segura ${nxV3Num(g.dh, 1)}% da oferta` : ""}`))
       : row(false, "Side wallets of the dev not checked yet (only the radar list is checked deep)", "Carteiras laterais do dev ainda não checadas (só a lista do radar passa pela análise profunda)")}
     ${row(true, "Contract checked: no honeypot, tax or owner trap (GoPlus)", "Contrato checado: sem honeypot, taxa ou trava do dono (GoPlus)")}
+    ${token.kl === 1 && token.krf ? row(true, `Full scan ${nxV3Mins(token.krf)}: filter, dev, side wallets and dev map, done again every ~10 min while it is in the top 10`,
+      `Scan completo ${nxV3Mins(token.krf)}: filtro, dev, carteiras laterais e mapa do dev, refeito a cada ~10 min enquanto está no top 10`) : ""}
     ${row((g.sl || 0) >= (cfg.minSellers || 8), `${g.sl ?? "—"} real sellers and ${g.tr ?? "—"} different traders in 24h (selling works, not a volume bot)`, `${g.sl ?? "—"} vendedores reais e ${g.tr ?? "—"} carteiras diferentes negociando em 24h (dá para vender, não é robô de volume)`)}
   </ul>`;
 }
@@ -409,6 +571,8 @@ function nxV3PositionsTable(wallet) {
 // dev check (deep_dev.py: wallets the dev funded never sold) and the live part of the gate. When one leaves, the next
 // one is already checked (the radar checks the top 5 and 5 in reserve).
 function nxV3RadarList(limit) {
+  const top = nxV3Top();
+  if (top) return te.filter(t => nxV3TopOk(t, top)).sort((a, b) => a.ko - b.ko).slice(0, limit);
   return te.filter(t => t.rel && t.dp && !nxV3LiveFail(t)).sort((a, b) => a.rel - b.rel).slice(0, limit);
 }
 
@@ -429,7 +593,7 @@ function nxV3Ring(n) {
   while (sum < n) { const c = 6 * caps.length + (caps.length > 2 ? caps.length * 2 : 0); caps.push(c); sum += c; }
   const k = caps.length - 1;
   caps.forEach((cap, ri) => {
-    const m = Math.min(cap, n - out.length), f = ri / Math.max(1, k);
+    const m = Math.min(cap, n - out.length), f = ri / Math.max(2, k);   // a short list stays near the middle
     for (let j = 0; j < m; j++) {
       const a = -Math.PI / 2 + ri * .45 + 2 * Math.PI * j / Math.max(1, m);
       out.push([Math.round(500 + 430 * f * Math.cos(a)), Math.round(280 + 236 * f * Math.sin(a))]);
@@ -457,9 +621,9 @@ function nxV3TopTable() {
 
 function nxV3RadarTable(limit) {
   const list = nxV3RadarList(limit);
-  if (!list.length) return `<p class="note">${nxV3T("No token on the radar right now.", "Nenhum token no radar agora.")}</p>`;
-  return `<div class="nx-v3-radar">${list.map((t, i) => `<div class="nx-v3-rt" data-hl="${t.id}">
-      <div class="nx-v3-rh"><b>#${i + 1} ${_(t.sym)}</b><span>${nxV3CatTags(t)}</span></div>
+  if (!list.length) return nxV3TopBar() + `<p class="note">${nxV3T("No token on the radar right now.", "Nenhum token no radar agora.")}</p>`;
+  return nxV3TopBar() + `<div class="nx-v3-radar">${list.map((t, i) => `<div class="nx-v3-rt" data-hl="${t.id}">
+      <div class="nx-v3-rh"><b>#${i + 1} ${_(t.sym)}</b>${nxV3ScanChip(t)}<span>${nxV3CatTags(t)}</span></div>
       <div class="nx-v3-rs"><span>FDV <b>${nxV3Usd(nxV3Value(t))}</b></span><span>${nxV3T("LIQ.", "LIQ.")} <b>${nxV3Usd(t.liq || null)}</b></span>
         <span>${nxV3T("VOL 24H", "VOL 24H")} <b>${nxV3Usd(t.vol24)}</b></span><span>${nxV3T("WALLETS", "CARTEIRAS")} <b>${t.e.length}</b></span>
         <span>${nxV3T("AGE", "IDADE")} <b>${nxV3Age(t.born)}</b></span></div>
@@ -599,6 +763,7 @@ async function nxV3Poll() {
     nxV3Act.data = data;
   } catch {} finally {
     nxV3Act.attempted = true; nxV3Act.pending = false;
+    nxV3ApplyTop();
     nxV3RenderFeed();
     nxV3OnMarket();
     if (!document.hidden) nxV3Act.timer = setTimeout(nxV3Poll, 30000);
