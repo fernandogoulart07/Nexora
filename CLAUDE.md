@@ -1593,8 +1593,15 @@ um. Eu preciso fazer o teste também. Então, primeiro você faz, eu faço o tes
   `VERCEL_AUTOMATION_BYPASS_SECRET`); sem isso, na prévia ela anda enquanto a página está aberta.
 - [ ] Rotação diária (Fase E) usando as carteiras candidatas (`nx:scan:prod:cand`).
 - [ ] A Mandy falar o resultado com voz gravada (hoje usa a frase curta gravada de respostas com dados).
-- [ ] **As 5 TVs laterais mostrando a fila (plano do dono, 21/12/2026: "quando a pessoa envia um token, ele seja escaneado,
-  seja na fila, ele apareça sendo escaneado nessas 5 televisãozinhas, onde a pessoa clica e aparece o scan sendo feito"):**
+- [ ] **LISTA DE ESPERA: as 5 TVs laterais mostrando a fila (plano do dono, 21/12/2026: "quando a pessoa envia um token, ele
+  seja escaneado, seja na fila, ele apareça sendo escaneado nessas 5 televisãozinhas, onde a pessoa clica e aparece o scan sendo
+  feito"):**
+  - **O dono está desenvolvendo essa parte** (21/12/2026: "estou desenvolvendo isso. Coloque isso na lista de espera para que
+    quando eu desenvolva isso, seja implantado automaticamente"). Quando ele disser que está pronto ou mandar o que fez,
+    implantar no site direto, sem pedir de novo a autorização para isso: usar o que ele mandou, ligar nas TVs, testar
+    (computador e celular, inglês e português, fila vazia, fila cheia, fila desligada) e publicar.
+  - Nada roda sozinho quando ele termina: ele precisa avisar numa sessão (ou mandar os arquivos). Se vier do repositório
+    `bouble-map` (o NEXORA DEV LAB), trazer só a parte das TVs.
   - Hoje as TVs são só decoração: `#crt`, 5 canvas (`net`, `txt`, `wave`, `terr`, `globe`), `aria-hidden`,
     `pointer-events:none`, escondidas no celular. Desenhadas a ~15 qps (~5 em descanso) pela Fase AJ, sem desfoque desde a
     2ª rodada.
