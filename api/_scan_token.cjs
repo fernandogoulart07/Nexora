@@ -318,7 +318,7 @@ async function chunkRows(start, end, safeTo, ctx) {
   }
   const nums = [];
   for (let n = start; n < end; n++) nums.push(n);
-  const res = await L.batch(nums.map(n => ['eth_getBlockByNumber', [L.hex(n), true]]), { size: 50, workers: 8 });
+  const res = await L.batch(nums.map(n => ['eth_getBlockByNumber', [L.hex(n), true]]), { size: 50, workers: 8, timeout: 12000 });
   if (res.some(b => b == null)) throw new L.Incomplete(res.filter(b => b == null).length + ' blocks missing near ' + start);
   const rows = [];
   res.forEach((b, k) => {

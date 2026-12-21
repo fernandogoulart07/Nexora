@@ -166,7 +166,8 @@ async function batch(calls, { size = 50, workers = 4, tries = 6, timeout = 30000
       let todo = calls.map((c, k) => k).slice(start, start + size);
       let fails = 0;
       for (let i = 0, limitedTries = 0; todo.length && fails < tries && limitedTries < 40; i++) {
-        const url = MAIN_URLS[Math.min(fails >> 1, MAIN_URLS.length - 1)];
+        // After a few refusals in a row every other try goes to the second endpoint.
+        const url = MAIN_URLS[Math.min(Math.max(fails >> 1, limitedTries > 3 ? limitedTries % 2 : 0), MAIN_URLS.length - 1)];
         try {
           const res = await post(url, todo.map(k => ({ jsonrpc: '2.0', id: k, method: calls[k][0], params: calls[k][1] })), timeout, todo.length);
           if (!Array.isArray(res)) throw new Error('batch: ' + JSON.stringify(res).slice(0, 120));

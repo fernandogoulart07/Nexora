@@ -2143,6 +2143,11 @@ Pedido do dono: "corrigir tudo que for preciso… otimizar ao máximo o site… 
   computador LITE parado 1.194 → 402 ms de CPU por segundo; quadros parados 60 → 15 por segundo (celular 31 → 14).
   **Cuidado ao medir:** `setCPUThrottlingRate` ocupa o núcleo mesmo com a página vazia; CPU parada do celular só sem ele.
 
+- **Fila do scan travada no ar (corrigido em 21/12, 22 h UTC):** o $KERB ficou 25+ min parado em 35%. O limite de 16 min só era conferido depois de
+  cada pedaço; um pedaço que passava dos 60 s da Vercel era cortado sem salvar e recomeçava do mesmo ponto para sempre, segurando a fila.
+  Agora (`_scan_queue.cjs`) o limite é conferido antes, um pedaço que passa 3 s do prazo é largado com o último estado salvo, a previsão nunca
+  passa do limite e análise estourada não entra na média de tempo; a leitura de blocos espera no máximo 12 s por pedido e alterna o RPC.
+
 ### Vídeo "LAST 24 HOURS" (21/12/2026, pedido do dono: atualizações das últimas 24 h, em inglês, sem a Mandy, só legendas e música)
 `out/update-video/` (`NEXORA-Last-24-Hours-en.mp4`, ~65 s, 1920×1080, 60 qps, 128 BPM). Animação própria com telas de verdade do site
 (`shots.js` → `prep.py` → `img/`): `anim.html` + `anim.js` (função pura do tempo, grade de batidas), `mix.py` (TECHNO e SYNTHWAVE do rádio

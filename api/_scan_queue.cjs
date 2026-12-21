@@ -14,6 +14,7 @@ const JOB_MAX_MS = Number(process.env.SCAN_JOB_MAX_MS || 16 * 60 * 1000);
 const RESULT_TTL = 3 * 86400;
 const REUSE_MS = 30 * 60 * 1000;          // the same address sent again within 30 min gets the same result
 const LOCK_MS = 75000;
+const OVERRUN_MS = 3000;                 // a step still running this long after its deadline is dropped (see tick)
 const DEFAULT_MS = { token: 9 * 60 * 1000, wallet: 9 * 60 * 1000 };   // measured 21/12: a full token check ~9 min, a wallet ~9 min
 const RECENT = 30;
 const TV_BUSY_MS = 20000;                // TV copy of the queue: read again every 20 s while something runs or waits
@@ -81,7 +82,8 @@ class Queue {
     const elapsed = Date.now() - (job.startedAt || Date.now());
     // The progress of the long steps is not linear in time: never promise less than the usual length of a full analysis.
     const byProgress = job.progress > 0.15 ? elapsed * (1 - job.progress) / job.progress : 0;
-    return Math.max(job.progress > 0.15 ? 15000 : 30000, byProgress, total - elapsed);
+    // Never promise more than the time limit allows: past it the job is closed.
+    return Math.max(job.progress > 0.15 ? 15000 : 30000, Math.min(Math.max(byProgress, total - elapsed), JOB_MAX_MS - elapsed));
   }
 
   // The whole queue as the page shows it: the running analysis, the waiting list (with how long until each starts)
@@ -159,17 +161,31 @@ class Queue {
       job.s = packed ? L.unpack(packed) : undefined;
       const mod = MOD[job.kind];
       const ctx = { deadline, store: this.store, k: (n, shared) => this.k(n, shared), log };
-      let r;
+      // The time limit is checked before the work too, and a step that outlives its deadline is dropped with the last saved
+      // state: a function killed by the platform saves nothing, and the same job would hold the queue forever (21/12/2026).
+      const expired = () => Date.now() - job.startedAt > JOB_MAX_MS;
+      const close = () => ({ done: true, late: true, result: mod.abort ? mod.abort(job) : failed(job, 'SCAN_TIMEOUT') });
+      let r, timer;
       try {
-        r = await mod.step(job, ctx);
+        if (expired()) r = close();
+        else {
+          const work = { ...job };           // a dropped step keeps running for a moment: it must not touch what is saved
+          const late = new Promise(ok => { timer = setTimeout(ok, Math.max(0, deadline.left()) + OVERRUN_MS, 'late'); });
+          const step = mod.step(work, ctx);
+          step.catch(() => {});
+          const got = await Promise.race([step, late]);
+          if (got === 'late') {
+            log('step dropped: still running after its deadline (' + (work.stage || '?') + ')');
+            job.s = packed ? L.unpack(packed) : undefined;
+            r = { done: false };
+          } else { Object.assign(job, work); r = got; }
+        }
       } catch (e) {
         log('step crashed: ' + (e && e.stack || e));
         job.crashes = (job.crashes || 0) + 1;
         r = job.crashes >= 3 ? { done: true, result: failed(job, 'SCAN_FAILED') } : { done: false };
-      }
-      if (!r.done && Date.now() - job.startedAt > JOB_MAX_MS) {
-        r = { done: true, result: mod.abort ? mod.abort(job) : failed(job, 'SCAN_TIMEOUT') };
-      }
+      } finally { clearTimeout(timer); }
+      if (!r.done && expired()) r = close();
       job.progress = r.done ? 1 : Math.round(mod.progress(job) * 1000) / 1000;
       job.detail = detail(job);
       if (!job.symbol && job.s && job.s.meta && job.s.meta.symbol) job.symbol = job.s.meta.symbol;
@@ -189,7 +205,7 @@ class Queue {
           ['LPUSH', this.k('recent'), id], ['LTRIM', this.k('recent'), 0, RECENT - 1],
         ];
         // The waiting time follows full analyses only (a token that fails the first checks ends in seconds).
-        if (took >= 120000) cmds.push(['SET', avgKey, String(Math.round(0.7 * prev + 0.3 * took))]);
+        if (took >= 120000 && !r.late) cmds.push(['SET', avgKey, String(Math.round(0.7 * prev + 0.3 * took))]);
         if (job.kind === 'wallet' && r.result && r.result.candidate) {
           cmds.push(['HSET', this.k('cand'), job.address, JSON.stringify({ score: r.result.score, at: job.doneAt, id })]);
         }

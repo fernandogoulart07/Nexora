@@ -168,6 +168,36 @@ test('queue: a job that runs too long ends as quarantine, and a crashing one as 
   }, { token: crash });
 });
 
+test('queue: a step that hangs past its deadline is dropped with the last saved state, and never holds the queue', async () => {
+  let calls = 0;
+  const hang = { progress: job => (job.s ? 0.3 : 0), abort: () => ({ verdict: 'QUARANTINE', passed: false, reasons: ['SCAN_TIMEOUT'] }),
+    step: job => {
+      calls++;
+      if (!job.s) { job.s = { t: 1 }; return Promise.resolve({ done: false }); }
+      job.s.t = 99;                                          // half-done work of a step that never answers
+      return new Promise(() => {});
+    } };
+  await withQueue(async (q, redis) => {
+    const a = await q.submit({ address: A(1), kind: 'token', ip: 'x' });
+    const b = await q.submit({ address: A(2), kind: 'token', ip: 'x' });
+    await q.tick(new L.Deadline(20000));
+    const t0 = Date.now();
+    const r = await q.tick(new L.Deadline(50));
+    assert.ok(Date.now() - t0 < 5000);
+    assert.equal(r.more, true);
+    assert.equal(L.unpack(redis.run(['GET', q.k('st:' + a.job.id)])).t, 1);
+    const job = JSON.parse(redis.run(['GET', q.k('job:' + a.job.id)]));
+    job.startedAt = Date.now() - 25 * 60 * 1000;
+    redis.run(['SET', q.k('job:' + a.job.id), JSON.stringify(job)]);
+    await q.tick(new L.Deadline(20000));
+    assert.equal(calls, 2);                                   // past the limit: closed without working on it again
+    assert.deepEqual((await q.status(a.job.id)).result.reasons, ['SCAN_TIMEOUT']);
+    assert.equal(redis.run(['GET', q.k('avg:token')]) || null, null);
+    await q.tick(new L.Deadline(20000));
+    assert.equal((await q.status(b.job.id)).status, 'running');
+  }, { token: hang });
+});
+
 test('queue: preview and production never share a queue', async () => {
   await withQueue(async q => {
     const prod = new Q.Queue(q.store, { VERCEL_ENV: 'production' });
