@@ -14,7 +14,11 @@ const NXDV_TOK = new Set(["burn", "sell", "side_sell", "tok_contract", "tok_wall
 function nxDvOk(t) { return !!(t && t.dv && (nxV3.devmap || t.dvl)); }
 // PREMIUM (21/12/2026, owner): the first NXPRC.free tokens of the live radar list are free; the others, and the real cases,
 // need NXPRC.min $NEXORA in the connected wallet (scripts/premium.js). Without the premium module everything is open.
-function nxDvFree(t) { return !self.NXPRC || (nxV3Rank(t) || 1e9) <= NXPRC.free; }
+function nxDvFree(t) {          // counted among the listed tokens that have a map (Base tokens have none yet)
+  if (!self.NXPRC) return true;
+  const i = nxV3RadarList(100).filter(nxDvOk).indexOf(t);
+  return i >= 0 && i < NXPRC.free;
+}
 function nxDvBadge(t, cas) {
   if (!self.NXPRC) return "";
   const U = NXPRC.U[nxV3T("en", "pt")] || NXPRC.U.en;

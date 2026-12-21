@@ -218,7 +218,7 @@ def first_mint(token, head):
             'to': rpc.unpad(m['topics'][2]), 'factory': (tx.get('to') or '').lower() or None}
 
 
-def _sold_in(receipt, wallet):
+def _sold_in(receipt, wallet, quotes=None):
     """A transfer in this transaction is a sale if the receipt has a DEX swap or pays the wallet in WETH / USDG."""
     for lg in (receipt or {}).get('logs', []):
         t = lg.get('topics') or []
@@ -226,7 +226,7 @@ def _sold_in(receipt, wallet):
             continue
         if t[0] in SWAPS:
             return True
-        if t[0] == rpc.TRANSFER and len(t) == 3 and lg['address'].lower() in (WETH, USDG) and rpc.unpad(t[2]) == wallet:
+        if t[0] == rpc.TRANSFER and len(t) == 3 and lg['address'].lower() in (quotes or (WETH, USDG)) and rpc.unpad(t[2]) == wallet:
             return True
     return False
 

@@ -9,7 +9,8 @@ convergence, still unapproved (no honeypot checks here).
 Live veto (owner, 20/12/2026: "o top 5 deve ser 100% limpo"): the tokens on the radar list were deep-checked by
 deep_dev.py, which wrote the wallets linked to each dev to data/nexora_deep_watch.json. Every run reads the transfers
 out of those wallets; a sale (same rule as token_gate._sold_in) puts the token in `veto` for good, and the site takes it
-off the radar list and the buy button at the next poll.
+off the radar list and the buy button at the next poll. The Base tokens of the TOP TOKENS list are watched the same way
+(data/nexora_deep_watch_base.json, written by base_tokens.py).
 
 Uso: python3 scripts/radar/watch.py STATE_DIR [--max-blocks N]
 Grava: STATE_DIR/radar/activity.json
@@ -99,6 +100,9 @@ class WatchPricer(Pricer):
 
 
 DEEP_SPAN = 100_000           # getLogs with the token fixed and a list of wallets in a topic
+BASE_SPAN = 50_000            # the most the public Base node accepts
+BASE_QUOTES = ('0x4200000000000000000000000000000000000006', '0x833589fcd6edb6e08f4c7c32d4f71b54bda02913')   # WETH, USDC
+T_SWAP_AERO = '0xb3e2773606abfd36b5bd91394b3a54d1398336c65005baf7bf7a05efeffaf75b'      # Aerodrome v2 (base_wallets.py)
 
 
 def top10_watch(state_dir):
@@ -134,20 +138,44 @@ def deep_veto(state, head, state_dir=None):
     tokens = list(watch.get('tokens', []))
     seen = {t['token'] for t in tokens}
     tokens += [t for t in top10_watch(state_dir) if t['token'] not in seen]
+    veto += side_sales(CHAIN, tokens, to, vetoed, watch['fromBlock'], head, DEEP_SPAN)
+    track['to'] = {k: v for k, v in to.items() if k in {t['token'] for t in tokens}}
+    return veto, track
+
+
+def base_veto(veto, track):
+    """The same veto for the Base tokens of the TOP TOKENS list. Returns (new vetoes, track)."""
+    path = ROOT / 'data/nexora_deep_watch_base.json'
+    if not path.exists():
+        return [], track
+    watch = json.loads(path.read_text())
+    to = dict(track.get('to') or {}) if track.get('builtAt') == watch['builtAt'] else {}
+    try:
+        head = rpc.head('base') - 5                  # nodes behind the public URL are a few blocks apart
+    except Exception as e:  # noqa: BLE001
+        print('base veto failed:', str(e)[:120])
+        return [], track
+    new = side_sales('base', watch['tokens'], to, {v['token'] for v in veto}, watch['fromBlock'], head, BASE_SPAN, BASE_QUOTES)
+    return new, {'builtAt': watch['builtAt'], 'to': to}
+
+
+def side_sales(chain, tokens, to, vetoed, from_block, head, span, quotes=None):
+    """First sale by a wallet linked to the dev of each token since the last block read (`to`, updated in place)."""
+    veto = []
     for t in tokens:
         tok, members = t['token'], set(t.get('members') or [])
-        lo = (to.get(tok) or t.get('from') or watch['fromBlock']) + 1
+        lo = (to.get(tok) or t.get('from') or from_block) + 1
         if tok in vetoed or not members or lo > head:
             continue
         padded = [rpc.pad(a) for a in sorted(members)]
         try:
             logs = []
             for i in range(0, len(padded), 100):
-                logs += rpc.logs(CHAIN, lo, head, [T_TRANSFER, padded[i:i + 100]], address=tok, span=DEEP_SPAN, workers=4)
+                logs += rpc.logs(chain, lo, head, [T_TRANSFER, padded[i:i + 100]], address=tok, span=span, workers=4)
             outs = [l for l in logs if len(l['topics']) == 3 and l['transactionHash'] != t.get('mintTx')
                     and rpc.unpad(l['topics'][2]) not in members and rpc.unpad(l['topics'][2]) not in token_gate.BURN]
             hashes = sorted({l['transactionHash'] for l in outs})
-            rc = dict(zip(hashes, rpc.batch(CHAIN, [('eth_getTransactionReceipt', [h]) for h in hashes], workers=4)))
+            rc = dict(zip(hashes, rpc.batch(chain, [('eth_getTransactionReceipt', [h]) for h in hashes], workers=4)))
             if any(r is None for r in rc.values()):
                 raise RuntimeError('receipt missing')
         except Exception as e:  # noqa: BLE001   read again next run (the block stays unread)
@@ -155,16 +183,17 @@ def deep_veto(state, head, state_dir=None):
             continue
         for l in sorted(outs, key=lambda l: int(l['blockNumber'], 16)):
             w = rpc.unpad(l['topics'][1])
-            if token_gate._sold_in(rc[l['transactionHash']], w):
+            r = rc[l['transactionHash']]
+            aero = chain == 'base' and any(g['topics'] and g['topics'][0] == T_SWAP_AERO for g in r.get('logs', []))
+            if aero or token_gate._sold_in(r, w, quotes):
                 b = int(l['blockNumber'], 16)
                 veto.append({'token': tok, 'symbol': t.get('symbol'), 'wallet': w, 'tx': l['transactionHash'], 'block': b,
-                             'at': rpc.block_times(CHAIN, [b]).get(b), 'reason': 'DEV_SIDE_WALLET_SOLD',
+                             'at': rpc.block_times(chain, [b]).get(b), 'reason': 'DEV_SIDE_WALLET_SOLD',
                              'raw': str(int(l['data'], 16) if l['data'] not in ('0x', '') else 0)})
                 print('deep veto', t.get('symbol'), 'side wallet', w, 'sold in', l['transactionHash'])
                 break
         to[tok] = head
-    track['to'] = {k: v for k, v in to.items() if k in {t['token'] for t in tokens}}
-    return veto, track
+    return veto
 
 
 def main(state_dir, max_blocks=120_000):
@@ -291,6 +320,8 @@ def main(state_dir, max_blocks=120_000):
         'v4': dict(list(v4.items())[-V4_CACHE:]),
     }
     out['veto'], out['deepWatch'] = deep_veto(state, head, state_dir)
+    more, out['deepWatchBase'] = base_veto(out['veto'], dict(state.get('deepWatchBase') or {}))
+    out['veto'] += more
     state_file.write_text(json.dumps(out, separators=(',', ':')) + '\n')
     print(f"blocks {start}-{head} logs {len(rows)} txs {len(hashes)} new events {len(new)} convergence {len(conv)}")
 

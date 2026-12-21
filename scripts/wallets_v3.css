@@ -146,8 +146,14 @@
 .nx-v3-rejr td:first-child { color: #ff9aa4; }
 .nx-v3-tiprej { color: #ff6b79; font-weight: 600; letter-spacing: .06em; }
 .sec.rej .sh h3 { color: #ff7d89; }
-.mi.nxrej { padding-left: 26px; font-size: .92em; opacity: .88; }
-.mi.nxrej .nxrej-n { margin-left: 6px; padding: 0 5px; border-radius: 8px; background: rgba(255, 77, 94, .85); color: #fff; font-size: 9px; line-height: 14px; }
-.mi.nxrej.act, .mi.nxrej:hover { opacity: 1; color: #ffb3bb; }
+.nx-v3-ttbl .nx-history-tag, .nx-v3-rh .nx-history-tag { padding: 2px 6px; font: 400 9.5px/1.3 var(--f2); letter-spacing: .06em; text-transform: uppercase; }
+.nx-v3-rejmap { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-end; gap: 14px 22px; margin: 14px 0 18px; }
+.nx-v3-rejmap button { display: flex; flex-direction: column; align-items: center; width: 128px; padding: 4px; background: none; border: 0; color: #ffd2d6; cursor: pointer; }
+.nx-v3-rejmap i { display: block; border-radius: 50%; margin-bottom: 7px; border: 1.5px solid #ff4d5e; transition: transform .18s;
+  background: radial-gradient(circle at 32% 30%, #ffe0e3, #d8243a 45%, #3a0710); box-shadow: 0 0 20px rgba(255, 59, 82, .4); }
+.nx-v3-rejmap .mkt i { border-style: dashed; }
+.nx-v3-rejmap button:hover i, .nx-v3-rejmap button:focus-visible i { transform: scale(1.08); }
+.nx-v3-rejmap b { font: 400 12px/1.3 var(--f2); letter-spacing: .06em; }
+.nx-v3-rejmap small { margin-top: 2px; color: #ff8a95; font-size: 10px; line-height: 1.3; text-align: center; }
 .nx-v3-shop.nx-v3-rejbuy { color: #ff8a95; border-color: rgba(255, 77, 94, .55); text-decoration: none; }
 .nx-v3-ein { display: inline-block; margin: 2px 4px 2px 0; padding: 1px 6px; border: 1px solid rgba(79, 109, 255, .55); border-radius: 3px; color: #cfd9ff; font-size: 10px; letter-spacing: .06em; }

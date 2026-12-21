@@ -29,7 +29,7 @@ def money(v):
     return f'${v:.0f}'
 
 
-V3_ABOUT = ('The main map shows scored Robinhood Chain wallets (NEXORA Score from their last 30 days of on-chain trades, '
+V3_ABOUT = ('The main map shows scored Robinhood Chain and Base wallets (NEXORA Score from their last 30 days of on-chain trades, '
             'all on the watchlist, none approved) and a low-cap token radar (tokens under observation, never a buy signal). '
             'NEXORA Cabals covers Robinhood Chain, Base and Elysium.')
 V3_ACTIONS = ('Site actions with this data: for the bubble map choose open_map (target "radar", "wallets", a token ID or a '
@@ -49,13 +49,13 @@ def export_v3(ee, te, ne, top_tokens=60):
     cats = {'NEW': 'just launched or new ticker', 'CURVE': 'on launchpad', 'GRADUATED': 'graduated', 'VOLUME': 'strong volume',
             'SUPPORT': 'at support'}
     rows = [V3_ACTIONS,
-            'SCORED WALLETS (Robinhood Chain; # = position on the site; WATCHLIST, not approved):']
+            'SCORED WALLETS (Robinhood Chain and Base; # = position on the site; WATCHLIST, not approved):']
     for w in sorted(ee, key=lambda x: x.get('rank') or 999):
         wr = f"{round(100 * w['wr'])}% in profit" if isinstance(w.get('wr'), (int, float)) else 'win rate unknown'
-        rows.append(f"[{w['id']}] #{w.get('rank')} {w['a']} NEXORA Score {w['s']}, {w.get('closed', 0)} closed positions, {wr}, "
+        rows.append(f"[{w['id']}] #{w.get('rank')} {w['a']} on {'Base' if w.get('net') == 'base' else 'Robinhood Chain'}, NEXORA Score {w['s']}, {w.get('closed', 0)} closed positions, {wr}, "
                     f"realized {money(w.get('rpnl'))}, holding {money(w.get('openUsd'))}, last trade {_date(w.get('lastAt'))}")
     # Radar = only the deep-checked tokens (deep_dev.py), as on the site's radar list (owner: "o top 5 deve ser 100% limpo").
-    radar = sorted((t for t in te if t.get('rel') and t.get('dp')), key=lambda t: t['rel'])[:top_tokens]
+    radar = sorted((t for t in te if (t.get('rel') and t.get('dp')) or t.get('dpb')), key=lambda t: t['br'] if t.get('dpb') else t['rel'])[:top_tokens]
     rows.append(f'TOKEN RADAR ({len(radar)} tokens; only tokens that passed the NEXORA filter: '
                 'minimum value, liquidity and volume, buys in the last hour, no price collapse, contract checked, real sellers, '
                 'no volume bot and a dev who never sold, not even through a wallet he funded. Still watch-only, never approved, '
@@ -67,7 +67,7 @@ def export_v3(ee, te, ne, top_tokens=60):
         n = sum(1 for x in ne if x[1] == t['id'])
         val = t.get('fdv') if isinstance(t.get('fdv'), (int, float)) else t.get('mcap')
         mom = ', '.join(cats[c] for c in t.get('cats', []) if c in cats) or 'no moment tag'
-        rows.append(f"[{t['id']}] #{rank} {t['sym']} FDV {money(val)}, liquidity {money(t.get('liq'))}, 24h volume "
+        rows.append(f"[{t['id']}] #{rank} {t['sym']} on {'Base' if t['chain'] == 'base' else 'Robinhood Chain'}, FDV {money(val)}, liquidity {money(t.get('liq'))}, 24h volume "
                     f"{money(t.get('vol24'))}, launched {_date(t.get('born'))}, {mom}, {n} watched wallets"
                     f"{', launchpad ' + t['lp'].capitalize() if t.get('lp') else ''}, status {t.get('status', 'QUARANTINE')}")
     with open(OUT, 'w') as f:

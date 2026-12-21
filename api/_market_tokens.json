@@ -113,5 +113,10 @@
     "chain": "base",
     "address": "0xbc1dc156865167912cf9ea322e7e093928456ae5",
     "pool": "0x787d6253a4ca35d56198593e1e6ad556e9041335"
+  },
+  {
+    "chain": "base",
+    "address": "0x64049ed0b53d05a80f9ea85a0b558df2476aba5e",
+    "pool": "0x9239bb2fe41c468e0994ad0148ab9c9175eaf8a90a38648a481f7156b3dd72f2"
   }
 ]

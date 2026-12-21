@@ -115,6 +115,17 @@ def project_x(url):
     return 'https://x.com/' + m.group(1)
 
 
+def relevance(r, now):
+    """token_radar.py's order of the radar list, on a saved row: it puts Base and Robinhood tokens on one scale."""
+    conv = sum((b.get('score') or 50) / 100 for b in r.get('buyers') or [] if now - b['at'] <= 72 * 3600)
+    early = 1.0 if r.get('band') == 'EARLY' else 0.7 if r.get('band') == 'ALPHA' else 0.2
+    h1 = (r.get('txns') or {}).get('h1') or {}
+    flow = (h1.get('buys') or 0) - (h1.get('sells') or 0)
+    cats = len(set(r.get('categories') or []) & {'NEW', 'GRADUATED', 'SUPPORT', 'VOLUME'})
+    return 3.0 * conv + 1.2 * len(r.get('holders') or []) + 2.0 * early + 0.6 * math.log10(1 + ((r.get('volume') or {}).get('h24') or 0)) \
+        + 0.4 * cats + 0.05 * max(-20, min(20, flow))
+
+
 def graph(v3, ring_layout, short):
     scores, radar = v3['scores'], v3['radar']
     now = datetime.fromisoformat(radar['observedAt']).timestamp()
@@ -129,7 +140,7 @@ def graph(v3, ring_layout, short):
     for w in wallets:
         w['_chain'] = 'robinhood'
     base = v3.get('base')
-    base_passed, cross = [], {}
+    base_passed, cross, base_place = [], {}, {}
     if base:
         # Base: only tokens that passed the hard gate AND the deep dev check (by the dev's nonce: no wallet he funded sold)
         base_passed = [r for r in base['radar']['tokens'] if r['status'] == 'QUARANTINE' and r.get('gate') and r.get('gateReasons') == []
@@ -137,6 +148,15 @@ def graph(v3, ring_layout, short):
         for r in base_passed:
             r['_chain'] = 'base'
             radar_rows['base:' + r['token']] = r
+        # Place on the TOP TOKENS list (owner, 21/12/2026: Base tokens go there too): how many Robinhood tokens rank above
+        # it, in the whole radar (bo, the scale of the live list's `o`) and in the build's own list (br, the scale of `rel`).
+        base_now = datetime.fromisoformat(base['radar']['observedAt']).timestamp()
+        all_rel = [relevance(r, now) for r in radar['tokens']]
+        clean_rel = [relevance(r, now) for r in passed if (r.get('deep') or {}).get('status') == 'CLEAN']
+        for r in base_passed:
+            v = relevance(r, base_now)
+            tie = round(0.9 - min(v, 100) / 200, 4)            # between two Robinhood places, the more relevant first
+            base_place[r['token']] = (sum(1 for x in all_rel if x > v) - 1 + tie, sum(1 for x in clean_rel if x > v) + tie)
         bw = kept_wallets(base['scores'])[:MAX_BASE_WALLETS]
         for w in bw:
             w['_chain'] = 'base'
@@ -163,6 +183,10 @@ def graph(v3, ring_layout, short):
             ps = per_wallet[w['address']]
             if rank < len(ps) and ps[rank]['_k'] in radar_rows and ps[rank]['_k'] not in seen:
                 order.append(ps[rank]['_k']); seen.add(ps[rank]['_k'])
+
+    for r in base_passed:                      # on TOP TOKENS even when no wallet of the map traded it
+        if 'base:' + r['token'] not in seen:
+            order.append('base:' + r['token']); seen.add('base:' + r['token'])
 
     launchpads = brand_links.load_tokens()     # token -> launchpad id (scripts/radar/launchpads.py)
     tokens, token_ids = [], {}
@@ -195,9 +219,11 @@ def graph(v3, ring_layout, short):
         ))
         deep = r.get('deep') or {}
         if deep.get('status') == 'CLEAN':
-            # deep dev check passed (deep_dev.py): only these may be on the radar list and its top 5. Base tokens are all
-            # deep-checked (by the dev's nonce) but stay off the radar list, which the live keeper runs on Robinhood only
+            # deep dev check passed (deep_dev.py): only these may be on the radar list and its top 5. Base tokens
+            # (dpb, checked by the dev's nonce) join the list with their place (bo / br); the live keeper is Robinhood only
             tokens[-1]['dp' if chain == 'robinhood' else 'dpb'] = 1
+            if chain == 'base':
+                tokens[-1]['bo'], tokens[-1]['br'] = (round(x, 4) for x in base_place[tok])
             tokens[-1]['gate'].update(dl=deep.get('linked'), dh=deep.get('holdPct'))
         if r.get('dexPaid'):
             # paid DEX Screener profile: the project's own website and X (owner, 20/12/2026)
@@ -266,7 +292,7 @@ def graph(v3, ring_layout, short):
 
     # Token links in wallet-score order (the token view lists the first wallets first).
     used = {e[1] for e in edges}
-    tokens = [t for t in tokens if t['id'] in used or (t['rel'] or 10 ** 9) <= RADAR_TOKENS]
+    tokens = [t for t in tokens if t['id'] in used or t.get('dpb') or (t['rel'] or 10 ** 9) <= RADAR_TOKENS]
     buyers = {}
     for e in edges:
         buyers.setdefault(e[1], []).append(e)

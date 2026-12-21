@@ -22,7 +22,8 @@ one; a token launched by a shared deployer (Clanker, Zora, Bankr, Flaunch… the
 identifiable dev and fails.
 
 Uso: NEXORA_CACHE=PASTA python3 scripts/radar/base_tokens.py [0xTOKEN para diagnóstico]
-Saída: data/nexora_token_radar_base.json, data/nexora_token_gate_base.json (cache, não público)
+Saída: data/nexora_token_radar_base.json, data/nexora_token_gate_base.json (cache, não público) e
+data/nexora_deep_watch_base.json (carteiras ligadas ao dev que o watch.py vigia)
 """
 import json
 import math
@@ -43,6 +44,7 @@ import wallets_v3  # noqa: E402
 ROOT = token_gate.ROOT
 CHAIN = 'base'
 OUT = ROOT / 'data/nexora_token_radar_base.json'
+WATCH_FILE = ROOT / 'data/nexora_deep_watch_base.json'
 SCORES = ROOT / 'data/nexora_wallet_scores_base.json'
 MAX_CANDIDATES = 260
 FUNDER_DAYS = 4
@@ -269,6 +271,20 @@ def deep_run(rows, head):
                      f"hold {d.get('holdPct')}% {d.get('why') or ''} {d.get('secs', '')}s")
 
 
+def write_watch(rows):
+    """Clean tokens and the wallets linked to their dev, for the live veto (watch.py base_veto)."""
+    cache, out = token_gate.load_cache()['tokens'], []
+    for r in rows:
+        e = cache.get(r['token']) or {}
+        d = e.get('deep') or {}
+        if r['status'] == 'QUARANTINE' and d.get('status') == 'CLEAN':
+            out.append({'token': r['token'], 'symbol': r['symbol'], 'members': sorted(d['members']), 'from': d['checkedTo'],
+                        'mintTx': (e.get('mint') or {}).get('tx')})
+    WATCH_FILE.write_text(json.dumps({'version': 1, 'chain': CHAIN, 'builtAt': int(time.time()),
+                                      'fromBlock': min((t['from'] for t in out), default=0), 'tokens': out}, separators=(',', ':')) + '\n')
+    return len(out)
+
+
 # ---------------------------------------------------------------- radar rows
 def main():
     policy = json.loads((ROOT / 'risk-intelligence/policy.json').read_text())
@@ -379,6 +395,7 @@ def main():
         'tokens': rows,
     }
     OUT.write_text(json.dumps(out, separators=(',', ':')) + '\n')
+    write_watch(rows)
     q = [r for r in rows if r['status'] == 'QUARANTINE']
     from collections import Counter
     deep_dev.log('base tokens', len(rows), 'passed', len(q), 'reasons', Counter(x for r in rows for x in r['gateReasons']).most_common(14))
