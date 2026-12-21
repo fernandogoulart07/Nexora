@@ -63,6 +63,9 @@ FEATURES = {
     'premium': True,
     # 21/12/2026: o som volta depois de sair do site (iPhone: o som ficava "interrupted" e o site não acordava; audio_wake.py)
     'audio_volta': True,
+    # 21/12/2026: computador leve: telas de carregamento invisíveis escondidas de verdade (o desfoque delas era refeito em
+    # todo quadro) e animações infinitas a ~15 quadros por segundo (perf_pc.py)
+    'computador_leve': True,
     'analytics': True,        # 20/12/2026: Vercel Web Analytics (conta visitas e pessoas diferentes; precisa estar ativado no painel da Vercel)
 }
 

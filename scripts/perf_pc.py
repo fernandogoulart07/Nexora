@@ -1,0 +1,66 @@
+"""Computador leve (21/12/2026).
+
+Pedido do dono: "o site está extremamente pesado no computador, comece a otimizar o site".
+Medido (Chromium sem placa de vídeo, 1440×900, página parada): o código do site gastava ~0,4 s de CPU a cada 5 s, mas o
+navegador inteiro ~6,5 s (mais de um núcleo), quase tudo recompondo a tela a cada quadro. Duas causas:
+  1. as telas de carregamento do idioma (#nxlhud), da NEXORA FM (#nxfmhud) e da NEXORA CABALS (#nxchud) ficam na página
+     com opacidade 0 e um desfoque de fundo (backdrop-filter) do tamanho da tela; invisíveis, o navegador refazia o
+     desfoque da tela inteira em todo quadro (~88% do custo de cada quadro). Agora ficam escondidas (visibility) quando
+     não estão abertas, e o grão do fundo (1% de opacidade com o fundo PALCO, uma camada da tela inteira) sai;
+  2. as animações CSS infinitas pediam um quadro novo a cada atualização da tela (60 a 144 por segundo):
+     scripts/perf_pc.js as avança a ~15 quadros por segundo, nos mesmos quadros das TVs e do balanço das bolhas;
+  3. com a página parada por 20 s (ou a janela fora de foco), TVs, balanço e animações descem para ~5 quadros por segundo;
+  4. com uma janela por cima da página inteira (terminal, mapa do dev, fila do scan, premium, FOMO, carteira), a página de
+     baixo fica parada (o desfoque da janela era refeito a cada mudança embaixo); com o terminal aberto (97,5% opaco), o
+     desfoque dele sai e a página de baixo fica escondida; o fundo animado do terminal desenha a 30 qps com a Mandy
+     falando e a 15 parado (antes, a tela inteira a cada quadro); no LITE as janelas grandes ficam sem o desfoque.
+Chave 'computador_leve' em features.py.
+"""
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+MARK = '/*nx-pc*/'
+
+# the loading screens: hidden (not only transparent) while closed; the fade-out still plays (visibility waits for it)
+CSS = ('#nxlhud:not(.on),#nxfmhud:not(.on),#nxchud:not(.on){visibility:hidden;transition:opacity .2s,visibility 0s .2s}'
+       '#nxlhud.on,#nxfmhud.on,#nxchud.on{visibility:visible}'
+       # the grain is 1% opaque with the PALCO background: a full-screen layer nobody sees
+       'html.nxbg #grain{display:none!important}'
+       # the terminal is 97.5% opaque: its blur of the page behind does not show, and the page behind it is hidden
+       'html.mt-on #mt{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}'
+       'html.mt-on #app{visibility:hidden}'
+       # LITE (the site goes there by itself on a slow machine): the big windows lose the blur of the page behind them
+       # and get a little darker instead (without a graphics card the blur of the whole screen was redone at every frame)
+       'html.lite .nxdv-bg,html.lite .nxpr-bg,html.lite #nxsc,html.lite #nxfo{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}'
+       'html.lite .nxdv-bg{background:radial-gradient(ellipse at 50% 40%,rgba(20,30,90,.72),rgba(2,3,10,.93))}'
+       'html.lite .nxpr-bg{background:radial-gradient(ellipse at 50% 38%,rgba(60,44,10,.62),rgba(2,3,10,.94))}'
+       'html.lite #nxsc{background:radial-gradient(ellipse at 50% 35%,rgba(20,30,90,.72),rgba(2,3,10,.94))}'
+       'html.lite #nxfo{background:rgba(2,3,10,.86)}')
+
+HUDS = ('#nxlhud{', '#nxfmhud{', '#nxchud{')
+
+
+def apply(html: str) -> str:
+    if MARK in html:
+        raise SystemExit('perf_pc: o módulo já foi aplicado nesta página')
+    # the FM and CABALS screens only exist with their switches on; the language one always does
+    if HUDS[0] not in html:
+        raise SystemExit('perf_pc: tela de carregamento do idioma (#nxlhud) não encontrada (conferir o nome e a classe .on)')
+    if html.count('</head>') != 1:
+        raise SystemExit('perf_pc: </head> não encontrado ou repetido')
+    js = (HERE / 'perf_pc.js').read_text(encoding='utf-8')
+    if '</script>' in js:
+        raise SystemExit('perf_pc: fonte com fechamento de tag')
+    # the side TVs and the bubbles' sway (perf.py) follow the resting rate too
+    for old, new in (('nxFr("tv","lite"===Ie.tier?132:66)', 'nxFr("tv",nxAmb("lite"===Ie.tier?132:66))'),
+                     ('nxFr("g",132)', 'nxFr("g",nxAmb(132))'),
+                     # the terminal's background canvas (stars, ring, voice wave) redrew the whole screen at every frame:
+                     # 30 per second while Mandy speaks, thinks or listens (or right after a message), 15 when it is still
+                     ('"lite"===Ie.tier&&++B%2||Ct(e/1e3)', 'nxFr("mtc",E.spk||x||Oe.listening||performance.now()<k||e/1e3-$<2.4||e/1e3-D<1.2?33:66)&&Ct(e/1e3)'),
+                     # parallax: the page behind a window stays still (it lerps to the mouse when the window closes)
+                     ('if(!j&&!Tt&&!document.hidden&&(Math.abs(t)>5e-4', 'if(!j&&!Tt&&!document.hidden&&!nxCov()&&(Math.abs(t)>5e-4')):
+        if html.count(old) != 1:
+            raise SystemExit(f'perf_pc: trecho do perf.py não encontrado ou repetido: {old}')
+        html = html.replace(old, new)
+    # in the <head>: nxAmb must exist before the site's loops start
+    return html.replace('</head>', f'<style>{MARK}{CSS}</style><script>{js}</script></head>', 1)

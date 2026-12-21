@@ -325,6 +325,8 @@ premium.write_server(features.on('premium'))  # api/_premium.json: o servidor da
 if features.on('premium'): s=premium.apply(s)  # PREMIUM: 250 mil $NEXORA para digitar no terminal, abrir os mapas do dev e usar a fila
 import audio_wake
 if features.on('audio_volta'): s=audio_wake.apply(s)  # o som volta depois de sair do site (o iPhone deixava o som "interrupted")
+import perf_pc
+if features.on('computador_leve'): s=perf_pc.apply(s)  # telas de carregamento escondidas e animações infinitas a ~15 qps (21/12/2026)
 import analytics
 if features.on('analytics'): s=analytics.apply(s)  # Vercel Web Analytics: visitas e pessoas diferentes (20/12/2026)
 open(OUT,'w').write(s)
