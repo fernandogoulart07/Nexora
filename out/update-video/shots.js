@@ -1,0 +1,14 @@
+// Telas de verdade do site (2x, em inglês, sem a Mandy) para o vídeo. Uso: node shots.js URL  → shots/*.png
+const {chromium}=require('playwright');const url=process.argv[2]||'http://127.0.0.1:8102/',S=__dirname+'/shots/';
+const HIDE='#cur,#mandy,#plinth,.nxdv-mandy,.nxdvm,#nxtoast{visibility:hidden!important}';
+async function page(b,vp){const cx=await b.newContext({viewport:vp||{width:1600,height:1000},deviceScaleFactor:2});await cx.addInitScript(()=>localStorage.setItem('nx_lang','en'));const p=await cx.newPage();await p.goto(url);await p.waitForTimeout(1500);return p}
+const enter=async p=>{await p.mouse.click(200,300);await p.waitForTimeout(8500);await p.addStyleTag({content:HIDE});await p.evaluate(()=>{const h=document.documentElement;if(h.classList.contains('lite'))document.querySelector('#fxb').click()})};
+const el=async(p,s,n)=>{const e=await p.$(s);if(!e)return console.log('sem',s);await e.scrollIntoViewIfNeeded();await p.waitForTimeout(500);await e.screenshot({path:S+n+'.png'});console.log(n)};
+(async()=>{const b=await chromium.launch();
+const jobs=[
+ async()=>{const p=await page(b);await p.screenshot({path:S+'intro.png'});await enter(p);await p.screenshot({path:S+'home.png'});await p.evaluate(()=>{const h=[...document.querySelectorAll('#secs .sec')].find(e=>/RADAR/.test(e.innerText));h.id='SHR'});await el(p,'#SHR','radar');
+  await p.evaluate(()=>{document.querySelector('.mi[data-menu="tokens"]').click()});await p.waitForTimeout(2500);await p.evaluate(()=>scrollTo(0,0));await p.screenshot({path:S+'tokens.png'});await p.evaluate(()=>{const h=[...document.querySelectorAll('#secs .sec')].find(e=>/REJECTED TOKENS/.test(e.innerText));h&&(h.id='SHJ')});await el(p,'#SHJ','rejected')},
+ async()=>{const p=await page(b);await enter(p);await p.evaluate(()=>document.querySelector('[data-dv]').click());await p.waitForTimeout(9000);await p.mouse.move(5,5);await p.waitForTimeout(500);await p.screenshot({path:S+'devmap.png'})},
+ async()=>{const p=await page(b);await enter(p);await p.evaluate(()=>{location.hash='#fila'});await p.waitForTimeout(2500);await p.screenshot({path:S+'queue.png'});await p.evaluate(()=>{const r=[...document.querySelectorAll('#nxsc *')].filter(e=>/HRGL/.test(e.textContent)&&(e.tagName=='BUTTON'||e.onclick||e.dataset.id||e.getAttribute('role')=='button')).pop();r&&r.click()});await p.waitForTimeout(3500);await p.screenshot({path:S+'result.png'})},
+ async()=>{const p=await page(b);await enter(p);await p.evaluate(()=>{const e=[...document.querySelectorAll('[data-dv]')];e[Math.min(5,e.length-1)].click()});await p.waitForTimeout(3000);await p.screenshot({path:S+'premium0.png'});await p.keyboard.press('Escape');await p.waitForTimeout(1500);await p.screenshot({path:S+'premium.png'})}];
+await Promise.all(jobs.map(j=>j().catch(e=>console.log(String(e).slice(0,200)))));await b.close()})();
