@@ -1813,6 +1813,20 @@ sempre que eu entro no site tem que conectar a wallet".
   falta; Esc com o mapa do dev embaixo; fila do scan; som pausado como no iPhone e de volta na volta; nenhuma assinatura ou
   transação pedida; sem erros de página.
 - [ ] Conferir num iPhone de verdade: o som na volta de outro app e a reconexão com carteira pelo app (WalletConnect).
+- **Botões da carteira mortos (corrigido em 21/12/2026, o dono: "os botões de conectar a wallet simplesmente não
+  funcionam"):**
+  - Causa: sem a extensão da carteira no navegador, MetaMask, WalletConnect, Rainbow, Trust e OKX mostram um QR code. A
+    biblioteca do QR do RainbowKit (`cuer` 0.0.3) pedia ao pacote `qr` uma borda 0, e o `qr` 0.6+ recusa (`invalid
+    border=0`).
+  - O erro derrubava toda a parte React da carteira: a janela sumia, a ponte apagava o `nxRainbowOpen` e todo botão de
+    conectar ficava sem fazer nada até recarregar. Reproduzido no site no ar. Com a extensão funcionava.
+  - Correção: `overrides: { cuer: 0.0.4 }` no `wallet-rainbow/package.json` (a versão corrigida pelo próprio autor: pede
+    borda 1 e corta). O QR gerado foi conferido: lido de volta com o OpenCV.
+  - Proteção: `Guard` no `entry.jsx`. Um erro dentro da carteira só fecha a janela e remonta (até 3 vezes em 15 s); o
+    clique nunca fica mudo, porque o `loader.js` mostra o aviso de reserva se a janela não abrir em 4 s.
+  - "Browser Wallet" só aparece quando há uma carteira no navegador (`window.ethereum`). Sem nenhuma, ela ficava para sempre
+    em "Confirme a conexão na extensão".
+  - **Ao atualizar o RainbowKit, testar MetaMask sem a extensão** (`qr.js` no rascunho: 4 carteiras com QR, terminal → QR).
 
 ### Fase AJ: computador leve (21/12/2026; pedido do dono: "o site está extremamente pesado no computador, comece a otimizar o site")
 Medido no Chromium sem placa de vídeo (1440×900; scripts no rascunho, não no repositório). A CPU foi medida somando todos os
@@ -1896,8 +1910,16 @@ gastava ~6,5 s a cada 5 s, mais de um núcleo, com a página parada. Quase tudo 
   - Fluxos do premium (34 verificações, computador e iPhone 13, inglês e português), carteira e som de volta.
   - `node --test` (96).
   - Sem erros de página.
-- [ ] Ideia para depois: limitar o parallax a 30 qps enquanto o mouse mexe (ele move o fundo da tela inteira e obriga a
-  refazer o desfoque de todos os painéis a cada quadro).
+- **2ª rodada (21/12/2026, o dono: "o site continua pesado e os botões de conectar a wallet simplesmente não funcionam").**
+  Ele olhava o site no ar, que ainda não tinha a Fase AJ. Medido no ar contra o build novo (LITE, página parada): 1.324 →
+  620 ms de CPU por segundo, 32,9 → 14,4 ms por quadro.
+  - **Parallax a ~30 qps.** O fundo segue o mouse; antes, com o mouse mexendo, ele era movido em toda atualização da tela
+    (até 144 vezes por segundo) e todos os painéis de vidro eram desfocados de novo a cada vez. Agora é um passo a cada
+    ~33 ms (`nxPx`, `nxFr("px",33)`), com a suavização corrigida pelo tempo (o fundo chega ao mouse no mesmo tempo de
+    antes). Rolar a página continua na taxa cheia. Escritas no fundo em 3 s: 72 → 32.
+  - **Peças pequenas sem desfoque:** botões do topo, TVs laterais, botões de zoom, a dica do mouse e os botões do mapa.
+    Sobre o fundo escuro o desfoque não aparecia (capturas comparadas: iguais) e cada um era uma passada a mais. Os painéis
+    grandes continuam de vidro. HIGH: 62 → 58 ms por quadro.
 
 ### Fase J: página de músicas estilo Def Jam (FUTURO, pedido do dono)
 - [ ] Uma página/tela de **configurações de música** inspirada no menu de músicas do Def Jam (PS2): lista de faixas/estações, a faixa tocando agora em destaque, botões para pular, escolher e ligar/desligar faixas da rotação.

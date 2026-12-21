@@ -35,7 +35,11 @@ CSS = ('#nxlhud:not(.on),#nxfmhud:not(.on),#nxchud:not(.on){visibility:hidden;tr
        'html.lite .nxdv-bg{background:radial-gradient(ellipse at 50% 40%,rgba(20,30,90,.72),rgba(2,3,10,.93))}'
        'html.lite .nxpr-bg{background:radial-gradient(ellipse at 50% 38%,rgba(60,44,10,.62),rgba(2,3,10,.94))}'
        'html.lite #nxsc{background:radial-gradient(ellipse at 50% 35%,rgba(20,30,90,.72),rgba(2,3,10,.94))}'
-       'html.lite #nxfo{background:rgba(2,3,10,.86)}')
+       'html.lite #nxfo{background:rgba(2,3,10,.86)}'
+       # small glass pieces (top buttons, side TVs, zoom buttons, the tooltip, the map buttons): each blur is a separate
+       # pass that is redone whenever anything moves behind it (parallax, scrolling), and over the dark background the blur
+       # does not show; the big panels keep their glass
+       '.tbtn,.tv,button.z,#tip,#nxgal button,#nxgal a,#nxtm .tm-b{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}')
 
 HUDS = ('#nxlhud{', '#nxfmhud{', '#nxchud{')
 
@@ -58,7 +62,11 @@ def apply(html: str) -> str:
                      # 30 per second while Mandy speaks, thinks or listens (or right after a message), 15 when it is still
                      ('"lite"===Ie.tier&&++B%2||Ct(e/1e3)', 'nxFr("mtc",E.spk||x||Oe.listening||performance.now()<k||e/1e3-$<2.4||e/1e3-D<1.2?33:66)&&Ct(e/1e3)'),
                      # parallax: the page behind a window stays still (it lerps to the mouse when the window closes)
-                     ('if(!j&&!Tt&&!document.hidden&&(Math.abs(t)>5e-4', 'if(!j&&!Tt&&!document.hidden&&!nxCov()&&(Math.abs(t)>5e-4')):
+                     ('if(!j&&!Tt&&!document.hidden&&(Math.abs(t)>5e-4', 'if(!j&&!Tt&&!document.hidden&&!nxCov()&&(Math.abs(t)>5e-4'),
+                     # parallax following the mouse moved the whole background at every screen refresh (up to 144 times
+                     # per second on fast screens), and every glass panel was blurred again each time: ~30 per second now,
+                     # with the same easing per second (nxPx); scrolling keeps the full rate
+                     ('(Math.abs(t)>5e-4||Math.abs(n)>5e-4||a!==vt)){gt+=.07*t,wt+=.07*n,', '(Math.abs(t)>5e-4||Math.abs(n)>5e-4||a!==vt)&&(nxPx.k=nxPx(a!==vt))){gt+=nxPx.k*t,wt+=nxPx.k*n,')):
         if html.count(old) != 1:
             raise SystemExit(f'perf_pc: trecho do perf.py não encontrado ou repetido: {old}')
         html = html.replace(old, new)

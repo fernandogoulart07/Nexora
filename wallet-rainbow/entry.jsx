@@ -11,13 +11,15 @@ const PROJECT_ID = '1eceed1ce72005e2bcda00ddceb06048';
 // the site writes lang="pt-BR" in Portuguese (scripts/i18n_site.py)
 const lang = () => /^pt/i.test(document.documentElement.lang || '') ? 'pt' : 'en';
 const baseAppUrl = () => 'https://go.cb-w.com/dapp?cb_url=' + encodeURIComponent(location.origin + location.pathname);
+// 'Browser Wallet' without any wallet extension waited forever on "Confirm connection in the extension": shown only when one exists
+const hasInjected = typeof window !== 'undefined' && !!window.ethereum;
 const config = getDefaultConfig({
   appName: 'NEXORA', appDescription: 'AI Wallet Intelligence',
   appUrl: location.origin, appIcon: location.origin + '/og.jpg',
   projectId: PROJECT_ID,
   wallets: [
     { groupName: 'Recommended', wallets: [baseWallet, coinbaseWallet, metaMaskWallet, rainbowWallet] },
-    { groupName: 'Other wallets', wallets: [trustWallet, okxWallet, rabbyWallet, phantomWallet, injectedWallet, walletConnectWallet] }
+    { groupName: 'Other wallets', wallets: [trustWallet, okxWallet, rabbyWallet, phantomWallet, ...(hasInjected ? [injectedWallet] : []), walletConnectWallet] }
   ],
   chains: [baseChain],
   transports: { [baseChain.id]: http('https://mainnet.base.org') },
@@ -95,6 +97,25 @@ function Bridge() {
   }, [isConnected, address, openConnectModal, openAccountModal]);
   return null;
 }
+// 21/12/2026 (the owner: "os botões de conectar a wallet simplesmente não funcionam"): a wallet without the browser
+// extension shows a QR code, and the QR library threw (cuer 0.0.3 asked qr >= 0.6 for border 0). With no boundary React
+// unmounted the whole wallet tree: the window vanished and every connect button stayed dead until a reload. cuer is now
+// pinned to 0.0.4 (package.json overrides); this boundary makes sure any other error only closes the window and remounts.
+class Guard extends React.Component {
+  constructor(p) { super(p); this.state = { n: 0, dead: false }; this.errs = []; }
+  static getDerivedStateFromError() { return { dead: true }; }
+  componentDidCatch(error) {
+    console.warn('NEXORA wallet: recovered from an error', error);
+    window.nxWalletModal = false;
+    document.documentElement.classList.remove('nx-wm');
+    window.dispatchEvent(new CustomEvent('nx-wallet-modal', { detail: { open: false } }));
+    const now = Date.now();
+    this.errs = this.errs.filter(t => now - t < 15000).concat(now);
+    if (this.errs.length > 3) { window.nxWalletBroken = true; return; }    // keeps failing: the loader shows its fallback
+    setTimeout(() => this.setState(s => ({ n: s.n + 1, dead: false })), 60);
+  }
+  render() { return this.state.dead ? null : <React.Fragment key={this.state.n}>{this.props.children}</React.Fragment>; }
+}
 // the wallet window follows the site's language, also when it changes with the window loaded
 function App() {
   const [lg, setLg] = useState(lang());
@@ -113,4 +134,4 @@ function App() {
 }
 const mount = document.getElementById('nx-rainbow-root');
 if (!mount) throw Error('Missing NEXORA RainbowKit host');
-createRoot(mount).render(<App />);
+createRoot(mount).render(<Guard><App /></Guard>);

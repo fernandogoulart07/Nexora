@@ -8,7 +8,7 @@
   // Descanso: sem mouse, teclado, toque ou rolagem por 20 s, ou com a janela fora de foco, as TVs, o balanço das bolhas e
   // essas animações descem para ~5 quadros por segundo (nxAmb), e voltam no primeiro movimento. Nunca com a Mandy falando
   // nem com o terminal, a rádio, as cabalas, o roadmap, o mapa do dev ou outra janela aberta.
-  self.nxAmb = ms => ms; self.nxCov = () => 0;
+  self.nxAmb = ms => ms; self.nxCov = () => 0; self.nxPx = () => .07;
   if (!self.document || !document.getAnimations || !document.timeline) return;
   const RM = matchMedia("(prefers-reduced-motion: reduce)");
   const MS = 66, SCAN = 400, IDLE = 20000;
@@ -55,6 +55,16 @@
     return f && f.classList.contains("on") ? 1 : 0;
   }
   self.nxCov = () => cov;
+  // parallax: one easing step per ~33 ms window (the site eased 7% per screen refresh); the step grows with the time since
+  // the last one, so the background reaches the mouse in the same time as before. force = the page scrolled (full rate).
+  let pxLast = 0;
+  self.nxPx = force => {
+    const now = performance.now();
+    if (!force && !fr("px", 33)) return 0;
+    let dt = now - pxLast; pxLast = now;
+    if (!(dt > 0) || dt > 120) dt = 16.667;
+    return 1 - Math.pow(.93, dt / 16.667);
+  };
   self.nxAmb = ms => cov ? 1e12 : rest ? ms * 3 : ms;  // multiples of the same 66 ms window: everything still lands on the same frames
   const fr = (k, ms) => self.nxFr ? nxFr(k, ms) : (() => { const t = document.timeline.currentTime || performance.now(), b = Math.floor(t / ms); if (fr[k] === b) return 0; fr[k] = b; return 1; })();
   function cssOn(a) { // what the page's CSS wants for this animation: running or paused

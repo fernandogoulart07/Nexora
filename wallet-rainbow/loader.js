@@ -37,8 +37,14 @@
     if (window.nxRainbowOpen?.()) return;
     window.nxRainbowPending = true; busy(true);
     try { await load(); }
-    catch (error) { window.nxRainbowPending = false; console.warn('RainbowKit failed to load', error); fallback(); }
+    catch (error) { window.nxRainbowPending = false; console.warn('RainbowKit failed to load', error); fallback(); return; }
     finally { busy(false); }
+    // never a silent click: loaded but the window did not open (the wallet code broke) → the fallback says so
+    setTimeout(() => {
+      if (!window.nxRainbowPending) return;
+      if (window.nxRainbowOpen?.()) { window.nxRainbowPending = false; return; }
+      window.nxRainbowPending = false; fallback();
+    }, window.nxWalletBroken ? 0 : 4000);
   }
   // premium.js opens the same wallet window (connect, or the account window when already connected)
   window.nxWalletConnect = open;
