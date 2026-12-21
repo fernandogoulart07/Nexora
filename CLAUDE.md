@@ -1666,9 +1666,16 @@ para a entrada de outro faça o scan no token que entrou."
   scan do $PIPEDOG ficou 46 min lendo a janela de lançamento (144 mil blocos) sem terminar, o job foi cortado no limite de
   55 min e o cache de blocos não foi salvo (a próxima execução começaria do zero e travaria de novo). Causa: o RPC oficial
   da Robinhood aceita ~2 pedidos por segundo por IP de nuvem, e o `deep_dev.py` lia os blocos só por ele.
-  - Blocos e recibos em lote agora vêm do publicnode (`rpc.batch(..., fast=True)`, `rpc.FAST`; o oficial fica de reserva):
-    2.000 blocos em 1,4 s, a janela inteira do $PIPEDOG em 80 s, o scan completo do $GRNT em 95 s (antes ~15 min).
-    `eth_getLogs` e a cabeça continuam no RPC oficial (o publicnode recusa logs antigos), como no `api/_scan_lib.cjs`.
+  - Os blocos da janela agora são lidos pelo publicnode e pelo RPC oficial ao mesmo tempo (`rpc.batch_spread`, `rpc.SPREAD`:
+    6 conexões no publicnode, 1 no oficial com ~0,55 s entre lotes), 5 pedaços de 2.000 blocos por vez; o que um lote não
+    traz volta para a fila como lote menor (o publicnode corta respostas de mais de ~10 MB com "response too large"). Recibos
+    em lote: `rpc.batch(..., fast=True)`. `eth_getLogs` e a cabeça continuam só no RPC oficial (o publicnode recusa logs
+    antigos), como no `api/_scan_lib.cjs`. Daqui: janela inteira em ~80 s, scan completo de um token novo em ~100 s.
+  - **No GitHub os dois RPCs limitam o IP:** ~40% dos lotes recusados (publicnode 1.641 ok / 1.028 recusados, oficial 240 /
+    164 em 14 min) e ~100 blocos/s somados, ~20 s por pedaço. Um token totalmente novo leva **~20 a 25 min** lá; o scan de
+    novo do top 10 continua levando 10 a 30 s por token. Mais conexões não aceleram (só aumentam as recusas). O log mostra
+    "ok/failed" por RPC a cada 20 pedaços. Para acelerar de verdade seria preciso ler menos dados (por exemplo, achar as
+    transações do dev pelo nonce em vez de ler todos os blocos da janela) ou um RPC com chave.
   - `NEXORA_DEADLINE` (segundos epoch): a leitura da janela para antes do fim do job (`Incomplete`, o token tenta de novo)
     e os pedaços já lidos ficam no cache; o workflow salva o cache com `actions/cache/save` e `if: always()`.
   - **O GitHub pula a maior parte dos agendamentos:** em 21/12 os jobs "a cada 5 min" (cotações, atividade) rodaram mais ou
