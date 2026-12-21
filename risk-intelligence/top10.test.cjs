@@ -53,3 +53,14 @@ test('quote carries the 6h and 5m fields of the market gate', () => {
     volume: {h6: 1500, h24: 9000}, txns: {h6: {buys: 9, sells: 4}}, priceChange: {m5: -12}}], 'robinhood', A, 1);
   assert.equal(q.volume6h, 1500); assert.equal(q.buys6h, 9); assert.equal(q.sells6h, 4); assert.equal(q.change5m, -12);
 });
+test('cleanTop passes TOKENS REJEITADOS: kind, reason codes and the dev map', () => {
+  const t = cleanTop(doc({rejected: [
+    {token: B, sym: '$HRGL', rk: 'perm', why: ['DEV_SIDE_WALLET_SOLD', '<script>'], rj: now - 50, dv: A, fdv: 30000, g: {dev: 'SOLD'}},
+    {token: A, sym: '$OMEGA', rk: 'weird', why: ['NO_BUYS_LAST_60_MIN'], rj: now - 10},
+    {token: A, sym: '$BAD'}, {token: 'nope', rj: now}]}));
+  assert.equal(t.rejected.length, 2);
+  assert.equal(t.rejected[0].rk, 'perm'); assert.deepEqual(t.rejected[0].why, ['DEV_SIDE_WALLET_SOLD']);
+  assert.equal(t.rejected[0].dv, A); assert.equal(t.rejected[0].g.dev, null); assert.equal(t.rejected[0].rj, now - 50);
+  assert.equal(t.rejected[1].rk, 'mkt');
+  assert.deepEqual(cleanTop(doc()).rejected, []);
+});

@@ -120,3 +120,34 @@
 @keyframes nxV3Dot { from { transform: scale(1); opacity: .8; } to { transform: scale(2.8); opacity: 0; } }
 @keyframes nxV3Spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .nx-v3-live .dot::after, .nx-v3-scan i { animation: none; } }
+/* TOKENS REJEITADOS (owner, 21/12/2026): a token that left the top shows red in the wallet galaxies and on its own map */
+#g .node.token.nx-rej .body { fill: url(#gRj); }
+#g .node.token.nx-rej .glow { fill: url(#gRjG); opacity: .55; }
+#g .node.token.nx-rej .ring1 { stroke: #ff4d5e; stroke-width: 2; }
+#g .node.token.nx-rej .spin circle { stroke: rgba(255, 77, 94, .7); }
+#g .node.token.nx-rej .spin + circle { stroke: rgba(255, 77, 94, .25); }
+#g .node.token.nx-rej .sym, #g .node.token.nx-rej .nxlb .n1 { fill: #ffd2d6; }
+#g .node.token.nx-rej .nxlb .n2 { fill: #ff8a95; }
+.nx-v3-rejb { margin: 10px 0 12px; padding: 12px 14px 11px; border: 1px solid rgba(255, 77, 94, .75); border-radius: 6px;
+  background: linear-gradient(180deg, rgba(120, 10, 24, .55), rgba(50, 4, 12, .5)); box-shadow: 0 0 22px rgba(255, 50, 70, .22) inset, 0 6px 18px rgba(0, 0, 0, .35);
+  display: grid; gap: 4px; text-align: left; }
+.nx-v3-rejb b { font: 700 30px/1 var(--f1, inherit); letter-spacing: .12em; color: #ff5466; text-shadow: 0 0 14px rgba(255, 60, 80, .55); }
+.nx-v3-rejb span { font: 400 13px/1.35 var(--f2); color: #ffe1e4; letter-spacing: .02em; }
+.nx-v3-rejb em { font: 400 10px/1.3 var(--f2); font-style: normal; letter-spacing: .14em; color: #ff9aa4; }
+.nx-v3-rejb small { font-size: 11px; line-height: 1.4; color: #e9c1c6; }
+.nx-v3-rejb.mkt { border-color: rgba(255, 140, 70, .75); background: linear-gradient(180deg, rgba(110, 40, 10, .5), rgba(45, 14, 4, .5)); }
+.nx-v3-rejb.mkt b { color: #ff7a59; text-shadow: 0 0 14px rgba(255, 110, 60, .5); }
+@media (prefers-reduced-motion: no-preference) { .nx-v3-rejb b { animation: nxRejIn .5s ease-out both; } }
+@keyframes nxRejIn { from { transform: scale(1.25); opacity: 0; letter-spacing: .3em; } to { transform: none; opacity: 1; } }
+.nx-v3-rejw { color: #ffb3bb; font-weight: 400; }
+.nx-v3-rejk { display: inline-block; padding: 2px 6px; border-radius: 3px; font: 400 9.5px/1.3 var(--f2); letter-spacing: .08em; white-space: nowrap;
+  border: 1px solid rgba(255, 77, 94, .7); color: #ffd2d6; background: rgba(255, 50, 70, .14); }
+.nx-v3-rejk.mkt { border-color: rgba(255, 140, 70, .7); color: #ffe0cc; background: rgba(255, 120, 50, .12); }
+.nx-v3-rejr td:first-child { color: #ff9aa4; }
+.nx-v3-tiprej { color: #ff6b79; font-weight: 600; letter-spacing: .06em; }
+.sec.rej .sh h3 { color: #ff7d89; }
+.mi.nxrej { padding-left: 26px; font-size: .92em; opacity: .88; }
+.mi.nxrej .nxrej-n { margin-left: 6px; padding: 0 5px; border-radius: 8px; background: rgba(255, 77, 94, .85); color: #fff; font-size: 9px; line-height: 14px; }
+.mi.nxrej.act, .mi.nxrej:hover { opacity: 1; color: #ffb3bb; }
+.nx-v3-shop.nx-v3-rejbuy { color: #ff8a95; border-color: rgba(255, 77, 94, .55); text-decoration: none; }
+.nx-v3-ein { display: inline-block; margin: 2px 4px 2px 0; padding: 1px 6px; border: 1px solid rgba(79, 109, 255, .55); border-radius: 3px; color: #cfd9ff; font-size: 10px; letter-spacing: .06em; }

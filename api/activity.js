@@ -17,7 +17,7 @@ function cleanTop(d) {
   const sym = s => typeof s === 'string' ? s.replace(/[^\w .$#-]/g, '').slice(0, 21) : '$TOKEN';
   const codes = a => (Array.isArray(a) ? a : []).filter(c => typeof c === 'string' && CODE.test(c)).slice(0, 4);
   const https = (u, host) => typeof u === 'string' && u.length <= 200 && u.startsWith('https://' + (host || '')) && !/["'<>\s]/.test(u) ? u : null;
-  const list = d.list.filter(x => x && ADDR.test(x.token)).slice(0, 25).map(x => {
+  const one_ = x => {
     const g = x.g || {};
     const out = {token: x.token, sym: sym(x.sym), o: num(x.o), pool: typeof x.pool === 'string' && POOL.test(x.pool) ? x.pool : null,
       dexId: typeof x.dexId === 'string' ? x.dexId.replace(/[^\w.-]/g, '').slice(0, 30) : null, url: https(x.url, 'dexscreener.com/'),
@@ -33,14 +33,18 @@ function cleanTop(d) {
     if (typeof x.xu === 'string' && /^https:\/\/x\.com\/[A-Za-z0-9_]{1,15}$/.test(x.xu)) out.xu = x.xu;
     if (typeof x.dv === 'string' && ADDR.test(x.dv)) { out.dv = x.dv; out.dvAt = num(x.dvAt); }
     return out;
-  });
+  };
+  const list = d.list.filter(x => x && ADDR.test(x.token)).slice(0, 25).map(one_);
+  // TOKENS REJEITADOS: tokens that were on the list and fail now (rk: perm = out for good, mkt = weak market, may return)
+  const rejected = (Array.isArray(d.rejected) ? d.rejected : []).filter(x => x && ADDR.test(x.token) && num(x.rj)).slice(0, 30)
+    .map(x => Object.assign(one_(x), {rk: x.rk === 'perm' ? 'perm' : 'mkt', why: codes(x.why), rj: x.rj}));
   const ev = (Array.isArray(d.events) ? d.events : []).filter(e => e && ADDR.test(e.token) && num(e.at) && ['in', 'out', 'rej'].includes(e.k))
     .slice(0, 30).map(e => ({at: e.at, k: e.k, token: e.token, sym: sym(e.sym), why: codes(e.why), sc: num(e.sc)}));
   const one = s => s && ADDR.test(s.token) ? {token: s.token, sym: sym(s.sym), k: s.k === 'refresh' ? 'refresh' : 'scan', at: num(s.at)} : null;
   const queue = (Array.isArray(d.queue) ? d.queue : []).map(one).filter(Boolean).slice(0, 4);
   const st = d.stats || {};
   return {version: 1, at: d.at, updatedAt: typeof d.updatedAt === 'string' ? d.updatedAt.slice(0, 30) : null, top: num(d.top) || 10,
-    refreshS: num(d.refreshS), list, scanning: one(d.scanning), queue, events: ev,
+    refreshS: num(d.refreshS), list, rejected, scanning: one(d.scanning), queue, events: ev,
     stats: {candidates: num(st.candidates), live: num(st.live), clean: num(st.clean), rejected: num(st.rejected)},
     stale: Date.now() - d.at * 1000 > 45 * 60e3};
 }

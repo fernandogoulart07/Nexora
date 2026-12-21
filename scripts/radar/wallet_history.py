@@ -321,6 +321,109 @@ def wallet_score(st):
     return round(score, 1), parts
 
 
+def wallet_positions(evs, market, meta, now):
+    """Positions and stats of one wallet from its events (ts, block, tx, token, qty, kind, usd, gas), oldest first
+    (shared with scripts/radar/base_wallets.py)."""
+    evs = sorted(evs, key=lambda e: (e[1], e[2]))
+    pos = {}
+    gas_usd = 0.0
+    last_trade = None
+    trades_24h = trades_7d = 0
+    for ts, b, h, tok, qty, kind, usd, gas in evs:
+        p = pos.setdefault(tok, {'qty': 0.0, 'cost': 0.0, 'bq': 0.0, 'busd': 0.0, 'sq': 0.0, 'susd': 0.0, 'tin': 0.0, 'tout': 0.0,
+                                 'realized': 0.0, 'unknown_sold': 0.0, 'first': None, 'last': None, 'buys': 0, 'sells': 0,
+                                 'peak': 0.0, 'first_tx': None, 'last_tx': None, 'sold_before_buy': False})
+        if kind in ('buy', 'sell'):
+            gas_usd += gas
+            last_trade = max(last_trade or 0, ts)
+            trades_24h += now - ts <= 86400
+            trades_7d += now - ts <= 7 * 86400
+        if kind == 'buy':
+            p['qty'] += qty
+            p['cost'] += usd
+            p['bq'] += qty
+            p['busd'] += usd
+            p['buys'] += 1
+            p['first'] = p['first'] or ts
+            p['first_tx'] = p['first_tx'] or h
+        elif kind == 'tin':
+            p['qty'] += qty
+            p['tin'] += qty
+        elif kind == 'sell':
+            q = -qty
+            p['sq'] += q
+            p['susd'] += usd
+            p['sells'] += 1
+            if p['bq'] == 0:
+                p['sold_before_buy'] = True
+            held = min(q, p['qty']) if p['qty'] > 0 else 0
+            if held > 0:
+                basis = p['cost'] * held / p['qty']
+                p['realized'] += usd * held / q - basis
+                p['cost'] -= basis
+                p['qty'] -= held
+            p['unknown_sold'] += q - held
+        else:
+            q = -qty
+            if p['qty'] > 0:
+                held = min(q, p['qty'])
+                p['cost'] -= p['cost'] * held / p['qty']
+                p['qty'] -= held
+            p['tout'] += q
+        p['peak'] = max(p['peak'], p['qty'])
+        p['last'] = ts
+        p['last_tx'] = h
+    positions = []
+    st = {'closed': 0, 'wins': 0, 'x2': 0, 'closed_cost': 0.0, 'closed_proceeds': 0.0, 'realized_pnl_usd': 0.0,
+          'positions_paid': 0, 'positions_sold': 0, 'profit_exits': 0, 'heavy_losses': 0, 'delays': [], 'tokens_2x': [],
+          'open_value_usd': 0.0}
+    for tok, p in pos.items():
+        mk = market.get(tok) or {}
+        m = meta.get(tok, {'sym': '?'})
+        paid = p['bq'] > 0 and p['busd'] >= MIN_PAID_USD
+        acquired = p['bq'] + p['tin']
+        complete = paid and p['tin'] <= 0.05 * p['bq'] and not p['sold_before_buy'] and p['unknown_sold'] <= 0.02 * max(p['sq'], 1e-18)
+        closed = paid and p['sq'] > 0 and p['qty'] <= 0.1 * max(acquired, 1e-18)
+        open_value = max(p['qty'], 0) * (mk.get('price') or 0)
+        multiple = p['susd'] / p['busd'] if complete and closed and p['busd'] > 0 else None
+        if paid:
+            st['positions_paid'] += 1
+            if mk.get('created') and p['first']:
+                st['delays'].append(max(0, (p['first'] - mk['created'] / 1000) / 60))
+        if complete:
+            st['realized_pnl_usd'] += p['realized']
+        if paid and p['sq'] > 0:
+            st['positions_sold'] += 1
+            if complete and p['realized'] > 0 and p['susd'] >= 1.5 * p['busd'] * min(1, p['sq'] / max(p['bq'], 1e-18)):
+                st['profit_exits'] += 1
+        if multiple is not None:
+            st['closed'] += 1
+            st['closed_cost'] += p['busd']
+            st['closed_proceeds'] += p['susd']
+            st['wins'] += multiple > 1
+            if multiple >= 2:
+                st['x2'] += 1
+                st['tokens_2x'].append(tok)
+            if multiple < 0.3:
+                st['heavy_losses'] += 1
+        elif paid and not closed and p['busd'] >= MIN_PAID_USD and open_value < 0.1 * p['cost'] and (mk.get('liq') or 0) < 1000:
+            st['heavy_losses'] += 1        # bag left in a dead token
+        st['open_value_usd'] += open_value if paid or p['tin'] else 0
+        positions.append({
+            'token': tok, 'sym': (mk.get('sym') or m['sym'])[:20], 'buys': p['buys'], 'sells': p['sells'],
+            'buyUsd': round(p['busd'], 2), 'sellUsd': round(p['susd'], 2), 'multiple': round(multiple, 3) if multiple is not None else None,
+            'realizedUsd': round(p['realized'], 2) if complete else None, 'openQty': max(p['qty'], 0),
+            'openUsd': round(open_value, 2) if mk.get('price') else None, 'transfersIn': p['tin'] > 0, 'transfersOut': p['tout'] > 0,
+            'complete': complete, 'closed': closed, 'firstBuyAt': p['first'], 'lastAt': p['last'], 'firstTx': p['first_tx'], 'lastTx': p['last_tx'],
+            'pool': mk.get('pool'), 'dex': mk.get('dex'),
+        })
+    st['realized_pnl_usd'] -= gas_usd
+    st['closed_multiple'] = st['closed_proceeds'] / st['closed_cost'] if st['closed_cost'] else None
+    st['entry_delay_min'] = round(median(st['delays']), 1) if st['delays'] else None
+    st['win_rate'] = round(st['wins'] / st['closed'], 3) if st['closed'] else None
+    return positions, st, gas_usd, last_trade, trades_24h, trades_7d
+
+
 def main(days=30):
     t_start = time.time()
     universe = json.loads((ROOT / 'data/nexora_universe.json').read_text())
@@ -456,103 +559,7 @@ def main(days=30):
 
     out_wallets = []
     for w in wallets:
-        evs = sorted(events.get(w, []), key=lambda e: (e[1], e[2]))
-        pos = {}
-        gas_usd = 0.0
-        last_trade = None
-        trades_24h = trades_7d = 0
-        for ts, b, h, tok, qty, kind, usd, gas in evs:
-            p = pos.setdefault(tok, {'qty': 0.0, 'cost': 0.0, 'bq': 0.0, 'busd': 0.0, 'sq': 0.0, 'susd': 0.0, 'tin': 0.0, 'tout': 0.0,
-                                     'realized': 0.0, 'unknown_sold': 0.0, 'first': None, 'last': None, 'buys': 0, 'sells': 0,
-                                     'peak': 0.0, 'first_tx': None, 'last_tx': None, 'sold_before_buy': False})
-            if kind in ('buy', 'sell'):
-                gas_usd += gas
-                last_trade = max(last_trade or 0, ts)
-                trades_24h += now - ts <= 86400
-                trades_7d += now - ts <= 7 * 86400
-            if kind == 'buy':
-                p['qty'] += qty
-                p['cost'] += usd
-                p['bq'] += qty
-                p['busd'] += usd
-                p['buys'] += 1
-                p['first'] = p['first'] or ts
-                p['first_tx'] = p['first_tx'] or h
-            elif kind == 'tin':
-                p['qty'] += qty
-                p['tin'] += qty
-            elif kind == 'sell':
-                q = -qty
-                p['sq'] += q
-                p['susd'] += usd
-                p['sells'] += 1
-                if p['bq'] == 0:
-                    p['sold_before_buy'] = True
-                held = min(q, p['qty']) if p['qty'] > 0 else 0
-                if held > 0:
-                    basis = p['cost'] * held / p['qty']
-                    p['realized'] += usd * held / q - basis
-                    p['cost'] -= basis
-                    p['qty'] -= held
-                p['unknown_sold'] += q - held
-            else:
-                q = -qty
-                if p['qty'] > 0:
-                    held = min(q, p['qty'])
-                    p['cost'] -= p['cost'] * held / p['qty']
-                    p['qty'] -= held
-                p['tout'] += q
-            p['peak'] = max(p['peak'], p['qty'])
-            p['last'] = ts
-            p['last_tx'] = h
-        positions = []
-        st = {'closed': 0, 'wins': 0, 'x2': 0, 'closed_cost': 0.0, 'closed_proceeds': 0.0, 'realized_pnl_usd': 0.0,
-              'positions_paid': 0, 'positions_sold': 0, 'profit_exits': 0, 'heavy_losses': 0, 'delays': [], 'tokens_2x': [],
-              'open_value_usd': 0.0}
-        for tok, p in pos.items():
-            mk = market.get(tok) or {}
-            m = meta.get(tok, {'sym': '?'})
-            paid = p['bq'] > 0 and p['busd'] >= MIN_PAID_USD
-            acquired = p['bq'] + p['tin']
-            complete = paid and p['tin'] <= 0.05 * p['bq'] and not p['sold_before_buy'] and p['unknown_sold'] <= 0.02 * max(p['sq'], 1e-18)
-            closed = paid and p['sq'] > 0 and p['qty'] <= 0.1 * max(acquired, 1e-18)
-            open_value = max(p['qty'], 0) * (mk.get('price') or 0)
-            multiple = p['susd'] / p['busd'] if complete and closed and p['busd'] > 0 else None
-            if paid:
-                st['positions_paid'] += 1
-                if mk.get('created') and p['first']:
-                    st['delays'].append(max(0, (p['first'] - mk['created'] / 1000) / 60))
-            if complete:
-                st['realized_pnl_usd'] += p['realized']
-            if paid and p['sq'] > 0:
-                st['positions_sold'] += 1
-                if complete and p['realized'] > 0 and p['susd'] >= 1.5 * p['busd'] * min(1, p['sq'] / max(p['bq'], 1e-18)):
-                    st['profit_exits'] += 1
-            if multiple is not None:
-                st['closed'] += 1
-                st['closed_cost'] += p['busd']
-                st['closed_proceeds'] += p['susd']
-                st['wins'] += multiple > 1
-                if multiple >= 2:
-                    st['x2'] += 1
-                    st['tokens_2x'].append(tok)
-                if multiple < 0.3:
-                    st['heavy_losses'] += 1
-            elif paid and not closed and p['busd'] >= MIN_PAID_USD and open_value < 0.1 * p['cost'] and (mk.get('liq') or 0) < 1000:
-                st['heavy_losses'] += 1        # bag left in a dead token
-            st['open_value_usd'] += open_value if paid or p['tin'] else 0
-            positions.append({
-                'token': tok, 'sym': (mk.get('sym') or m['sym'])[:20], 'buys': p['buys'], 'sells': p['sells'],
-                'buyUsd': round(p['busd'], 2), 'sellUsd': round(p['susd'], 2), 'multiple': round(multiple, 3) if multiple is not None else None,
-                'realizedUsd': round(p['realized'], 2) if complete else None, 'openQty': max(p['qty'], 0),
-                'openUsd': round(open_value, 2) if mk.get('price') else None, 'transfersIn': p['tin'] > 0, 'transfersOut': p['tout'] > 0,
-                'complete': complete, 'closed': closed, 'firstBuyAt': p['first'], 'lastAt': p['last'], 'firstTx': p['first_tx'], 'lastTx': p['last_tx'],
-                'pool': mk.get('pool'), 'dex': mk.get('dex'),
-            })
-        st['realized_pnl_usd'] -= gas_usd
-        st['closed_multiple'] = st['closed_proceeds'] / st['closed_cost'] if st['closed_cost'] else None
-        st['entry_delay_min'] = round(median(st['delays']), 1) if st['delays'] else None
-        st['win_rate'] = round(st['wins'] / st['closed'], 3) if st['closed'] else None
+        positions, st, gas_usd, last_trade, trades_24h, trades_7d = wallet_positions(events.get(w, []), market, meta, now)
         score, parts = wallet_score(st)
         reasons = []
         if w in contracts:

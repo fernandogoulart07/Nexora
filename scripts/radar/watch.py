@@ -158,7 +158,8 @@ def deep_veto(state, head, state_dir=None):
             if token_gate._sold_in(rc[l['transactionHash']], w):
                 b = int(l['blockNumber'], 16)
                 veto.append({'token': tok, 'symbol': t.get('symbol'), 'wallet': w, 'tx': l['transactionHash'], 'block': b,
-                             'at': rpc.block_times(CHAIN, [b]).get(b), 'reason': 'DEV_SIDE_WALLET_SOLD'})
+                             'at': rpc.block_times(CHAIN, [b]).get(b), 'reason': 'DEV_SIDE_WALLET_SOLD',
+                             'raw': str(int(l['data'], 16) if l['data'] not in ('0x', '') else 0)})
                 print('deep veto', t.get('symbol'), 'side wallet', w, 'sold in', l['transactionHash'])
                 break
         to[tok] = head

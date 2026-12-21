@@ -353,6 +353,23 @@ def apply(html, snapshot, v3=None):
          '<stop offset="1" stop-color="#073f2b"/></radialGradient><radialGradient id="gWs"')
     once('cx="16" cy="7" r="3.4" fill="#9aa3bd"', 'cx="16" cy="7" r="3.4" fill="#31ce81"')
     once('fill:t.s>=90?"url(#gW)":"url(#gWs)"', 'fill:t.net==="base"?"url(#gW)":"url(#gWr)"')
+    if v3 and v3.get('rejOn'):   # TOKENS REJEITADOS (owner, 21/12/2026): a page under TOP TOKENS with the tokens that left the top
+        i = html.index('data-menu="tokens">')
+        j = html.index('</li>', i) + len('</li>')
+        html = (html[:j] + '<li><button class="mi nxrej" data-nav data-nxrej type="button"><span class="bul"></span>↳ REJECTED TOKENS'
+                '<span class="nxrej-n" hidden></span></button></li>' + html[j:])
+        once('n="wallets"===ut.list?"TOP WALLETS":"TOP TOKENS"', 'n="wallets"===ut.list?"TOP WALLETS":nxV3ListName()')
+        once('"tokens"===e?"TOP TOKENS":"wallet"===e?"WALLET DETAIL"', '"tokens"===e?nxV3ListName():"wallet"===e?"WALLET DETAIL"')
+        once('"tokens"===e?"LOW-CAP TOKEN RADAR"', '"tokens"===e?nxV3ListSub()')
+        once('"tokens"===ut.view?"#top-tokens"', '"tokens"===ut.view?(nxV3.rej?"#rejected-tokens":"#top-tokens")')
+        once('"#top-tokens"===e?B("tokens"):', '"#top-tokens"===e||"#rejected-tokens"===e?(nxV3.rej="#rejected-tokens"===e?1:0,ut.view==="tokens"?V(!0):B("tokens")):')
+        once('"#top-tokens"===location.hash&&(ut.view=ut.list="tokens")',
+             '("#top-tokens"===location.hash||"#rejected-tokens"===location.hash)&&(ut.view=ut.list="tokens",nxV3.rej="#rejected-tokens"===location.hash?1:0)')
+        once('<radialGradient id="gWs"',
+             '<radialGradient id="gRj" cx="50%" cy="50%" r="50%" fx="32%" fy="30%"><stop offset="0" stop-color="#ffe0e3"/>'
+             '<stop offset=".45" stop-color="#d8243a"/><stop offset="1" stop-color="#3a0710"/></radialGradient>'
+             '<radialGradient id="gRjG"><stop offset="0" stop-color="#ff3b52" stop-opacity=".5"/><stop offset=".4" stop-color="#ff3b52" stop-opacity=".16"/>'
+             '<stop offset="1" stop-color="#ff3b52" stop-opacity="0"/></radialGradient><radialGradient id="gWs"')
     html = html.replace("fe=e=>30+1.4*(e.s-74),me=e=>21+1.02*(e.s-65)", "fe=e=>Math.max(12,30+1.4*(e.s-74)),me=e=>Math.max(12,21+1.02*(e.s-65))")
     html = html.replace("2*Math.PI*n/t.qual-6+\" 6\"", "Math.max(1,2*Math.PI*n/Math.max(1,t.qual)-6)+\" 6\"")
     if not v3:

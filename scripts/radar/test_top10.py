@@ -90,5 +90,48 @@ class Plan(unittest.TestCase):
         self.assertEqual(rows, [[120, tok(7), dev, hex(5 * 10 ** 17), '0x1'], [150, dev, tok(8), hex(2 * 10 ** 17), '0x2']])
 
 
+
+class Rejected(unittest.TestCase):
+    """TOKENS REJEITADOS: only tokens that were on the list; perm (out for good) and mkt (weak market, comes back)."""
+
+    def test_rejected_list(self):
+        import tempfile
+        bad = good(1, txns={'h1': {'buys': 0, 'sells': 3}, 'h6': {'buys': 20, 'sells': 10}})
+        market = {tok(1): bad, tok(4): good(4), tok(5): good(5), tok(7): good(7)}
+        work = {'tokens': {
+            tok(1): {'st': 'CLEAN', 'was': 1, 'sym': 'A', 'o': 1, 'sc': NOW - 60},            # weak market now
+            tok(2): {'st': 'REJECTED', 'was': 1, 'sym': 'B', 'why': ['DEV_SIDE_WALLET_SOLD'], 'sc': NOW - 30, 'rj': NOW - 30, 'rk': 'perm'},
+            tok(3): {'st': 'REJECTED', 'sym': 'C', 'why': ['DEV_SOLD'], 'sc': NOW - 30},       # never on the site
+            tok(4): {'st': 'CLEAN', 'sym': 'D', 'o': 4, 'sc': NOW - 60},                       # in the top now
+            tok(5): {'st': 'CLEAN', 'was': 1, 'sym': 'E', 'o': 5, 'sc': NOW - 9 * 3600},     # passes, below the top
+            tok(6): {'st': 'REJECTED', 'was': 1, 'sym': 'F', 'why': ['HONEYPOT'], 'sc': 0, 'rj': NOW - 15 * 86400, 'rk': 'perm'},
+            tok(7): {'st': 'REJECTED', 'was': 1, 'sym': 'G', 'why': ['FEW_INDEPENDENT_SELLERS'], 'sc': NOW - 100},
+        }, 'events': []}
+        with tempfile.TemporaryDirectory() as d:
+            out = top10.write_outputs(d, {}, [], work, market, [tok(4)], [], NOW, 1, None, POLICY, {})
+        rej = {x['token']: x for x in out['rejected']}
+        self.assertEqual(set(rej), {tok(1), tok(2), tok(7)})
+        self.assertEqual(rej[tok(1)]['rk'], 'mkt')
+        self.assertIn('NO_BUYS_LAST_60_MIN', rej[tok(1)]['why'])
+        self.assertEqual(rej[tok(2)]['rk'], 'perm')
+        self.assertEqual(rej[tok(7)]['rk'], 'mkt')
+        self.assertEqual([x['token'] for x in out['list']][:1], [tok(4)])
+        self.assertEqual(work['tokens'][tok(4)].get('was'), 1)          # shown now: may be rejected later
+        self.assertNotIn(tok(4), rej)
+
+    def test_kind(self):
+        self.assertEqual(top10.rej_kind(['DEV_SOLD']), 'perm')
+        self.assertEqual(top10.rej_kind(['TRANSFER_PAUSABLE']), 'perm')        # a contract problem
+        self.assertEqual(top10.rej_kind(['VOLUME_24H_LOW', 'NO_BUYS_LAST_60_MIN']), 'mkt')
+
+    def test_remap_after_a_sale(self):
+        work = {tok(2): {'st': 'REJECTED', 'was': 1, 'why': ['DEV_SOLD'], 'sc': NOW, 'rj': NOW, 'e': {'mint': {'block': 1}},
+                         'map': {'builtAt': NOW - 100}}}
+        todo, _ = top10.plan([], {'tokens': work}, {}, {}, POLICY, NOW)
+        self.assertEqual(todo, [('remap', tok(2), top10.TOP - 1)])
+        work[tok(2)]['map']['builtAt'] = NOW + 1
+        self.assertEqual(top10.plan([], {'tokens': work}, {}, {}, POLICY, NOW)[0], [])
+
+
 if __name__ == '__main__':
     unittest.main()

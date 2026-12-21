@@ -109,6 +109,7 @@ function nxV3DexLogo(token) {
 
 function nxV3BuyButton(token) {
   if (typeof nxTrade !== "function" || !token.full) return "";
+  if (nxV3Rej(token)) return `<span class="nx-v3-shop nx-v3-off nx-v3-rejbuy">${nxV3T("REJECTED · NO BUY", "REJEITADO · SEM COMPRA")}</span>`;
   if (nxV3LiveFail(token)) return `<span class="nx-v3-shop nx-v3-off" title="${_(nxV3T(...nxV3LiveWhy[nxV3LiveFail(token)]))}">${nxV3T("OUT OF THE FILTER NOW", "FORA DO FILTRO AGORA")}</span>`;
   return `<button class="nx-v3-shop" type="button" data-shop="${token.id}" data-tr="${token.id}" aria-haspopup="dialog">${nxV3T("BUY TOKEN ▾", "COMPRAR TOKEN ▾")}</button>`;
 }
@@ -204,7 +205,7 @@ function nxV3OnMarket() {
   nxV3LiveValues();
   const list = nxV3RadarList(10);
   // redraw when a token leaves or enters, the live top 10 changes or a number shown in the radar list changes
-  const fails = te.map(t => nxV3LiveFail(t) ? t.id : "").join(",");
+  const fails = te.map(t => nxV3LiveFail(t) ? t.id : "").join(",") + (nxV3.rejOn ? "|" + nxV3RejList().map(t => t.id).join(",") : "");
   const sig = fails + "|" + nxV3TopSig + "|" +
     list.map(t => [t.id, nxV3Usd(nxV3Value(t)), nxV3Usd(t.liq || null), nxV3Usd(t.vol24), t.krf || 0].join(":")).join(",");
   if (sig === nxV3LiveSig) return;
@@ -212,6 +213,9 @@ function nxV3OnMarket() {
   nxV3LiveSig = sig;
   document.querySelectorAll("[data-nx-v3-radar]").forEach(el => { el.innerHTML = nxV3RadarTable(+el.dataset.nxV3Radar || 10); });
   document.querySelectorAll("[data-nx-v3-top]").forEach(el => { el.innerHTML = nxV3TopTable(); });
+  document.querySelectorAll("[data-nx-v3-rej]").forEach(el => { el.innerHTML = nxV3RejTable(); });
+  nxV3Paint();
+  nxV3MenuState();
   nxV3RenderFeed();
   if (ut.view === "tokens" && !(first && !fails.replace(/,/g, ""))) { R(); typeof nxLbGo === "function" && nxLbGo(); }
   if (ut.view !== "wallet") X("#side").innerHTML = q();
@@ -277,12 +281,26 @@ function nxV3Node(t, base) {
 }
 function nxV3ApplyTop() {
   const top = nxV3Top();
-  const sig = top ? top.at + ":" + top.list.map(x => x.token + (x.mk ? "+" : "-") + (x.rf || 0)).join() : "";
+  const sig = top ? top.at + ":" + top.list.map(x => x.token + (x.mk ? "+" : "-") + (x.rf || 0)).join() + "|" +
+    (top.rejected || []).map(x => x.token + x.rk + x.rj).join() : "";
   if (sig === nxV3TopSig) return false;
   nxV3TopSig = sig;
   const by = Object.fromEntries(te.map(t => [t.full, t]));
-  te.forEach(t => { if (t.kl !== 2) t.kl = 0; });
+  te.forEach(t => { if (t.kl !== 2) t.kl = 0; t.kr = null; });
   if (!top) return true;
+  // TOKENS REJEITADOS: tokens that were on the server's list and fail now (rk perm = out for good, mkt = weak market)
+  for (const x of (nxV3.rejOn && top.rejected) || []) {
+    const t = by[x.token] || nxV3Inject(x);
+    if (!t) continue;
+    by[x.token] = t;
+    t.kr = x;
+    if (x.dv) { t.dv = x.dv; t.dvl = x.dvAt || 1; }
+    if (x.lp) t.lp = t.lp || x.lp;
+    if (t.kx || !nxV3Quote(t)) {
+      for (const k of ["fdv", "mcap", "liq", "vol1", "vol24", "chg1", "chg24", "buys1", "sells1", "px", "born"]) if (Number.isFinite(x[k])) t[k] = x[k];
+      if (t.kx) { t.cats = x.cats || []; t.band = x.band; t.dexId = x.dexId; t.pool = x.pool || t.pool; }
+    }
+  }
   for (const x of top.list) {
     const t = by[x.token] || nxV3Inject(x);
     if (!t || t.kl === 2) continue;
@@ -371,7 +389,7 @@ function nxV3Checks(token) {
     ${row(dev, dev ? `Dev never sold${g.bn ? " (burned " + g.bn + "×)" : ""}` : "Dev not verified", dev ? `Dev nunca vendeu${g.bn ? " (queimou " + g.bn + "×)" : ""}` : "Dev não verificado",
       typeof nxDvMini === "function" ? nxDvMini(token) : "")}
     ${fail === "dev" ? row(false, nxV3LiveWhy.dev[0], nxV3LiveWhy.dev[1])
-      : token.dp ? (g.dl ? row(true, `Side wallets of the dev: ${g.dl} ${g.dl === 1 ? "wallet" : "wallets"} linked to him by ETH or token transfers, none sold${Number.isFinite(g.dh) ? ` · the group holds ${nxV3Num(g.dh, 1)}% of the supply` : ""}`,
+      : token.dp || token.dpb ? (g.dl ? row(true, `Side wallets of the dev: ${g.dl} ${g.dl === 1 ? "wallet" : "wallets"} linked to him by ETH or token transfers, none sold${Number.isFinite(g.dh) ? ` · the group holds ${nxV3Num(g.dh, 1)}% of the supply` : ""}`,
           `Carteiras laterais do dev: ${g.dl} ${g.dl === 1 ? "carteira ligada" : "carteiras ligadas"} a ele por envios de ETH ou de token, nenhuma vendeu${Number.isFinite(g.dh) ? ` · o grupo segura ${nxV3Num(g.dh, 1)}% da oferta` : ""}`)
         : row(true, `Side wallets of the dev: he funded no wallet from 3 h before to 1 h after the launch${Number.isFinite(g.dh) ? ` · he holds ${nxV3Num(g.dh, 1)}% of the supply` : ""}`,
           `Carteiras laterais do dev: ele não abasteceu nenhuma carteira de 3 h antes a 1 h depois do lançamento${Number.isFinite(g.dh) ? ` · ele segura ${nxV3Num(g.dh, 1)}% da oferta` : ""}`))
@@ -447,9 +465,9 @@ function nxV3WalletLabel(wallet) {
 function nxV3WalletSummary(wallet) {
   const wr = Number.isFinite(wallet.wr) ? nxV3Pct(wallet.wr) : "—";
   return nxV3T(
-    `Wallet ${wallet.a}, number ${wallet.rank} on Robinhood Chain. NEXORA Score ${wallet.s.toFixed(1)}. ` +
+    `Wallet ${wallet.a}, number ${wallet.rank} on ${wallet.net === "base" ? "Base" : "Robinhood Chain"}. NEXORA Score ${wallet.s.toFixed(1)}. ` +
       `${wallet.closed} closed positions in 30 days, ${wr} in profit, realized result ${nxV3Pnl(wallet.rpnl)}.`,
-    `Carteira ${wallet.a}, número ${wallet.rank} na Robinhood Chain. NEXORA Score ${wallet.s.toFixed(1)}. ` +
+    `Carteira ${wallet.a}, número ${wallet.rank} na ${wallet.net === "base" ? "Base" : "Robinhood Chain"}. NEXORA Score ${wallet.s.toFixed(1)}. ` +
       `${wallet.closed} posições fechadas em 30 dias, ${wr} no lucro, resultado realizado ${nxV3Pnl(wallet.rpnl)}.`
   );
 }
@@ -466,7 +484,8 @@ function nxV3Tooltip(node) {
       <div>${nxV3T("LAST TRADE", "ÚLTIMA OPERAÇÃO")}<span>${nxV3Ago(item.lastAt)}</span></div>
       <em>${nxV3T("WATCHLIST · NOT APPROVED", "EM OBSERVAÇÃO · NÃO APROVADA")}</em>`;
   }
-  return `<h5>${_(item.sym)}</h5><div>Robinhood Chain</div>
+  const rj = nxV3Rej(item);
+  return `<h5>${_(item.sym)}</h5>${rj ? `<div class="nx-v3-tiprej">${nxV3T("REJECTED", "REJEITADO")} · ${_(nxV3WhyText(rj.why))}</div>` : ""}<div>${item.chain === "base" ? "Base" : "Robinhood Chain"}</div>
     <div>${nxV3T("VALUE (FDV)", "VALOR (FDV)")}<span>${nxV3Usd(nxV3Value(item))}</span></div>
     <div>${nxV3T("LIQUIDITY", "LIQUIDEZ")}<span>${nxV3Usd(item.liq || null)}</span></div>
     <div>${nxV3T("24H VOLUME", "VOLUME 24H")}<span>${nxV3Usd(item.vol24)}</span></div>
@@ -491,7 +510,8 @@ function nxV3Sidebar() {
     const w = ae[ut.id];
     return `<h3>${nxV3T("WALLET UNDER WATCH", "CARTEIRA VIGIADA")}</h3>
       ${st("NEXORA SCORE", w.s.toFixed(1) + " · #" + w.rank, 1)}
-      ${st(nxV3T("NETWORK", "REDE"), nxResearchWalletTag(w))}
+      ${st(nxV3T("NETWORK", "REDE"), nxResearchWalletTag(w) + (w.xb ? ` <span class="nx-history-tag" data-network="base">+ Base</span>` : ""))}
+      ${w.ein && w.ein.length ? `<div class="kv nx-v3-mom"><b>${nxV3T("EARLY IN (BASE TOKENS THAT ROSE THE MOST)", "ENTROU CEDO (TOKENS DA BASE QUE MAIS SUBIRAM)")}</b><span>${w.ein.map(x => `<span class="nx-v3-ein">${_(x)}</span>`).join(" ")}</span></div>` : ""}
       ${st(nxV3T("TOKENS TRADED · 30D", "TOKENS NEGOCIADOS · 30D"), w.npos)}
       ${st(nxV3T("CLOSED POSITIONS", "POSIÇÕES FECHADAS"), w.closed)}
       ${st(nxV3T("IN PROFIT", "NO LUCRO"), nxV3Pct(w.wr))}
@@ -510,7 +530,9 @@ function nxV3Sidebar() {
   if (ut.view === "token") {
     const t = se[ut.id], rank = nxV3Rank(t);
     return `<h3>${rank ? "RADAR · #" + rank : nxV3T("TOKEN IN WATCHED WALLETS", "TOKEN DAS CARTEIRAS VIGIADAS")}</h3>
-      ${st("STATUS", nxV3Status(t), 1)}
+      ${nxV3RejBanner(t)}
+      ${st("STATUS", nxV3Rej(t) ? nxV3T("REJECTED", "REJEITADO") : nxV3Status(t), 1)}
+      ${st(nxV3T("NETWORK", "REDE"), `<span class="nx-history-tag" data-network="${t.chain === "base" ? "base" : "robinhood"}">${t.chain === "base" ? "Base" : "Robinhood Chain"}</span>`)}
       <div class="kv nx-v3-mom"><b>${nxV3T("MOMENT", "MOMENTO")}</b><span>${nxV3CatTags(t)}</span></div>
       <div class="nx-v3-act nx-v3-side">${nxV3Links(t, 1)}${nxV3BuyButton(t)}</div>
       ${typeof nxDvCard === "function" ? nxDvCard(t) : ""}
@@ -528,10 +550,12 @@ function nxV3Sidebar() {
   const radar = nxV3RadarList(100).length;
   return `<h3>${nxV3T("NEXORA RADAR", "RADAR NEXORA")}</h3>
     ${st(nxV3T("WALLETS ON THE MAP", "CARTEIRAS NO MAPA"), ee.length, 1)}
-    ${st(nxV3T("WALLETS CHECKED", "CARTEIRAS ANALISADAS"), nxV3Num(nxV3.universe))}
+    ${nxV3.base ? st(nxV3T("ROBINHOOD · BASE", "ROBINHOOD · BASE"), `${ee.length - nxV3.base.kept} · ${nxV3.base.kept}`) : ""}
+    ${st(nxV3T("WALLETS CHECKED", "CARTEIRAS ANALISADAS"), nxV3Num(nxV3.universe + (nxV3.base ? nxV3.base.checked : 0)))}
     ${st(nxV3T("TAKEN OUT", "RETIRADAS"), nxV3Num(nxV3.rejected))}
-    ${st(nxV3T("TOKENS ON THE MAP", "TOKENS NO MAPA"), te.length)}
+    ${st(nxV3T("TOKENS ON THE MAP", "TOKENS NO MAPA"), te.length + (nxV3.base && nxV3.base.tokens ? ` <small>(${nxV3.base.tokens} Base)</small>` : ""))}
     ${st(nxV3T("ON THE RADAR", "NO RADAR"), radar)}
+    ${nxV3.rejOn ? st(nxV3T("REJECTED", "REJEITADOS"), nxV3RejList().length) : ""}
     ${st(nxV3T("LINKS", "LIGAÇÕES"), nxV3Num(ne.length))}
     ${st(nxV3T("SCORES FROM", "NOTAS DE"), nxResearchTime(Date.parse(nxV3.scoresAt) / 1000))}
     ${st(nxV3T("LIVE ACTIVITY", "ATIVIDADE AO VIVO"), `<span data-nx-v3-feed-status>${nxV3FeedStatus()}</span>`)}
@@ -547,8 +571,8 @@ function nxV3PositionsTable(wallet) {
     nxV3LoadPositions(wallet.id);
     return `<p class="note">${nxV3T("Loading trades…", "Carregando operações…")}</p>`;
   }
-  const explorer = "https://robinhoodchain.blockscout.com/tx/";
-  const body = rows.map(([tid, address, sym, buys, sells, buyUsd, sellUsd, multiple, realized, openUsd, firstAt, lastAt, firstTx, lastTx, closed]) => {
+  const body = rows.map(([tid, address, sym, buys, sells, buyUsd, sellUsd, multiple, realized, openUsd, firstAt, lastAt, firstTx, lastTx, closed, , ch]) => {
+    const explorer = ch === "b" ? "https://basescan.org/tx/" : "https://robinhoodchain.blockscout.com/tx/";
     const token = tid && se[tid];
     const name = token ? `<button data-open="t:${tid}" data-nav type="button">${_(sym)} ↗</button>`
       : `<span class="nx-v3-off" title="${nxV3T("Outside the NEXORA filter: no link", "Fora do filtro da NEXORA: sem link")}">${_(sym)}</span>`;
@@ -602,8 +626,113 @@ function nxV3Ring(n) {
   return nxV3Rings[n] = out;
 }
 function nxV3MapPos(token) {
-  const list = nxV3RadarList(100), i = list.indexOf(token);
+  const list = nxV3.rej ? nxV3RejList() : nxV3RadarList(100), i = list.indexOf(token);
   return i < 0 ? null : nxV3Ring(list.length)[i];
+}
+
+// ---- TOKENS REJEITADOS (owner, 21/12/2026): "tokens bons sobem para o top tokens, tokens ruins caem para os rejeitados".
+// Only a token that was approved on the site can be rejected (never one that was always rejected). Two kinds (owner:
+// "mercado fraco volta pro top"): perm = out for good (the dev or a wallet linked to him sold, honeypot, contract
+// problem); mkt = a weak market now (it goes back to the top when the market passes again). Sources: the server's list
+// (scripts/radar/top10.py → top.rejected), and on this page a token of the top list that fails now (live quote, live
+// veto of the dev's side wallets, or a sale found by the live scan). A rejected token never shows on the TOP TOKENS
+// map; it shows red in the wallet galaxies and on the TOKENS REJEITADOS map, and its panel says REJEITADO in big.
+const nxV3RejCodes = {liq: ["LIQUIDITY_BELOW_MIN"], vol: ["VOLUME_24H_LOW"], dead: ["NO_BUYS_LAST_60_MIN"], fall: ["PRICE_COLLAPSE"],
+  small: ["VALUATION_BELOW_MIN"], big: ["VALUATION_ABOVE_MAX"], dev: ["DEV_SIDE_WALLET_SOLD"], vol6: ["VOLUME_6H_LOW"],
+  quiet: ["LOW_ACTIVITY_6H"], wash: ["WASH_TRADING"]};
+const nxV3RejSeen = {};          // first time this page saw a token fall (no time from the server)
+function nxV3Rej(t) {
+  if (!nxV3.rejOn || !t) return null;
+  if (t.kr && nxV3Top()) return {k: t.kr.rk === "perm" ? "perm" : "mkt", why: t.kr.why || [], at: t.kr.rj, list: 1};
+  const live = nxV3LiveFail(t);
+  if (!live) { delete nxV3RejSeen[t.id]; return null; }
+  const at = nxV3RejSeen[t.id] || (nxV3RejSeen[t.id] = Math.floor(Date.now() / 1000));
+  // on the TOKENS REJEITADOS list only the tokens that were on the top list (the radar list); the others were approved in
+  // the wallet galaxies only: they turn red there
+  return {k: live === "dev" ? "perm" : "mkt", why: t.kr && t.kr.why || nxV3RejCodes[live], at, list: !!(t.dp || t.kl || t.kr)};
+}
+function nxV3RejList() {
+  return te.filter(t => { const r = nxV3Rej(t); return r && r.list && !(nxV3Top() && nxV3TopOk(t, nxV3Top())); })
+    .sort((a, b) => (nxV3Rej(b).at || 0) - (nxV3Rej(a).at || 0) || (a.ko ?? a.rel ?? 1e9) - (b.ko ?? b.rel ?? 1e9));
+}
+function nxV3RejKind(r) {
+  return r.k === "perm" ? nxV3T("OUT FOR GOOD", "SAIU DE VEZ") : nxV3T("WEAK MARKET · MAY COME BACK", "MERCADO FRACO · PODE VOLTAR");
+}
+// red bubbles: the wallet galaxies, the token view and the TOKENS REJEITADOS map
+function nxV3Paint() {
+  if (!nxV3.rejOn) return;
+  for (const t of te) { const n = je[t.id]; if (n && n.g) n.g.classList.toggle("nx-rej", !!nxV3Rej(t)); }
+}
+function nxV3RejBanner(t) {
+  const r = nxV3Rej(t);
+  if (!r) return "";
+  return `<div class="nx-v3-rejb ${r.k}" role="status"><b>${nxV3T("REJECTED", "REJEITADO")}</b>
+    <span>${_(nxV3WhyText(r.why))}</span><em>${nxV3RejKind(r)}${r.at ? " · " + nxV3Mins(r.at) : ""}</em>
+    <small>${r.k === "perm" ? nxV3T("It left the TOP TOKENS for good: it never comes back.", "Saiu do TOP TOKENS de vez: não volta mais.")
+      : nxV3T("It left the TOP TOKENS while the market is weak. When it passes the filter again, it goes back to the top.",
+        "Saiu do TOP TOKENS enquanto o mercado está fraco. Quando passar no filtro de novo, volta para o top.")}</small></div>`;
+}
+function nxV3ListName() {
+  return nxV3.rejOn && nxV3.rej ? nxV3T("REJECTED TOKENS", "TOKENS REJEITADOS") : "TOP TOKENS";
+}
+function nxV3ListSub() {
+  return nxV3.rejOn && nxV3.rej ? nxV3T("TOKENS THAT LEFT THE TOP · WITH THE REASON", "TOKENS QUE SAÍRAM DO TOP · COM O MOTIVO") : "LOW-CAP TOKEN RADAR";
+}
+function nxV3RejTable() {
+  const list = nxV3RejList();
+  if (!list.length) return `<p class="note">${nxV3T("No token fell from the top. When one fails (the dev sold, a contract problem or a weak market), it shows up here with the reason.",
+    "Nenhum token caiu do top. Quando um reprovar (o dev vendeu, problema no contrato ou mercado fraco), ele aparece aqui com o motivo.")}</p>`;
+  const dv = typeof nxDvRadarBtn === "function" && list.some(t => nxDvOk(t));
+  const body = list.map(t => {
+    const r = nxV3Rej(t);
+    return `<tr class="nx-v3-rejr ${r.k}" data-open="t:${t.id}" data-hl="${t.id}" data-nav tabindex="0">
+      <td>${_(t.sym)}</td><td><b class="nx-v3-rejw">${_(nxV3WhyText(r.why))}</b></td><td><span class="nx-v3-rejk ${r.k}">${nxV3RejKind(r)}</span></td>
+      <td>${r.at ? nxV3Mins(r.at) : "—"}</td><td class="n">${nxV3Usd(nxV3Value(t))}</td><td class="n">${nxV3Usd(t.liq || null)}</td>
+      <td class="n">${nxV3Usd(t.vol24)}</td>${dv ? `<td>${nxDvRadarBtn(t)}</td>` : ""}</tr>`;
+  }).join("");
+  return `<div class="nx-v3-ttbl nx-v3-rejt">` + ot([["TOKEN"], [nxV3T("REASON", "MOTIVO")], [nxV3T("KIND", "TIPO")], [nxV3T("SINCE", "DESDE")],
+    ["FDV", "n"], [nxV3T("LIQUIDITY", "LIQUIDEZ"), "n"], [nxV3T("24H VOLUME", "VOLUME 24H"), "n"]].concat(dv ? [["DEV"]] : []), body) + `</div>`;
+}
+function nxV3RejNote() {
+  return `<p class="note">${nxV3T("Tokens that were on the TOP TOKENS and failed later. Out for good: the dev or a wallet linked to him sold, honeypot or a contract problem. Weak market: no buy in the last hour, volume or liquidity below the minimum… it goes back to the top by itself when the market passes the filter again. A token that was never approved never shows here. Red in the wallet galaxies.",
+    "Tokens que estavam no TOP TOKENS e reprovaram depois. Saiu de vez: o dev ou uma carteira ligada a ele vendeu, honeypot ou problema no contrato. Mercado fraco: sem compra na última hora, volume ou liquidez abaixo do mínimo… volta sozinho para o top quando o mercado passar no filtro de novo. Token que nunca foi aprovado nunca aparece aqui. Ficam vermelhos nas galáxias das carteiras.")}</p>`;
+}
+// The menu item ↳ TOKENS REJEITADOS (under 02 TOP TOKENS) opens the TOP TOKENS page in its rejected mode.
+function nxV3SetRej(on) {
+  const was = !!nxV3.rej;
+  nxV3.rej = on ? 1 : 0;
+  if (ut.view === "tokens") { if (was !== !!on) { i("metal"); V(!0); ht(); } else { i("metal"); ht(); } }
+  else B("tokens");
+}
+function nxV3MenuState() {
+  const item = document.querySelector(".mi.nxrej");
+  if (!item) return;
+  const on = !!nxV3.rej && ut.list === "tokens";
+  item.classList.toggle("act", on);
+  const top = document.querySelector('.mi[data-menu="tokens"]');
+  if (top && on) top.classList.remove("act");
+  const n = nxV3RejList().length;
+  const badge = item.querySelector(".nxrej-n");
+  if (badge) { badge.textContent = n ? String(n) : ""; badge.hidden = !n; }
+}
+if (nxV3 && nxV3.rejOn) {
+  // no buy for a rejected token: the BUY / TRADE buttons of the map bar, the terminal and the panels stop here
+  document.addEventListener("click", ev => {
+    const b = ev.target.closest && ev.target.closest("[data-tr],[data-bot]");
+    const t = b && se[b.dataset.tr || b.dataset.t];
+    if (!t || !nxV3Rej(t)) return;
+    ev.preventDefault(); ev.stopPropagation(); ev.stopImmediatePropagation();
+    typeof nxToast === "function" && nxToast(nxV3T("REJECTED TOKEN · NO BUY", "TOKEN REJEITADO · SEM COMPRA"));
+  }, true);
+  document.addEventListener("click", ev => {
+    const rej = ev.target.closest && ev.target.closest("[data-nxrej]");
+    const top = !rej && ev.target.closest && ev.target.closest('[data-menu="tokens"]');
+    if (rej) { ev.preventDefault(); ev.stopPropagation(); nxV3SetRej(1); return; }
+    if (top && nxV3.rej) {
+      if (ut.view === "tokens") { ev.preventDefault(); ev.stopPropagation(); nxV3SetRej(0); }
+      else nxV3.rej = 0;
+    }
+  }, true);
 }
 
 // TOP TOKENS table: the same list and the same live positions as the radar (struck tokens never show).
@@ -643,6 +772,8 @@ function nxV3Sections() {
       `<div data-nx-v3-feed="${_(w.full)}">${nxV3Feed(w.full)}</div>`);
     nxV3Tags();
     nxV3Poll();
+    nxV3Paint();
+    nxV3MenuState();
     return;
   }
   if (ut.view === "token") {
@@ -663,17 +794,31 @@ function nxV3Sections() {
       it(nxV3T("LIVE · WATCHED WALLETS TRADING IT", "AO VIVO · CARTEIRAS VIGIADAS NEGOCIANDO"), `<div data-nx-v3-feed-token="${_(t.full)}">${nxV3Feed(null, t.full)}</div>`);
     nxV3Tags();
     nxV3Poll();
+    nxV3Paint();
+    nxV3MenuState();
     return;
   }
   const radar = it(nxV3T("RADAR · LOW-CAP TOKENS", "RADAR · TOKENS DE BAIXO VALOR"), `<div data-nx-v3-radar="10">${nxV3RadarTable(10)}</div>`, "half r");
   const feed = it(nxV3T("LIVE · WATCHED WALLETS", "AO VIVO · CARTEIRAS VIGIADAS"), `<div data-nx-v3-feed>${nxV3Feed()}</div>`);
+  if (ut.view === "tokens" && nxV3.rejOn && nxV3.rej) {
+    sections.innerHTML = it(nxV3T("REJECTED TOKENS", "TOKENS REJEITADOS"), nxV3RejNote() + `<div data-nx-v3-rej>${nxV3RejTable()}</div>`, "half rej") +
+      it("TOP TOKENS", `<div data-nx-v3-top>${nxV3TopTable()}</div>`, "half") + feed;
+    nxV3Tags();
+    nxV3Poll();
+    nxV3Paint();
+    nxV3MenuState();
+    return;
+  }
   if (ut.view === "tokens") {
     sections.innerHTML = it("TOP TOKENS",
       `<p class="note">${nxV3T("The radar list, live: only tokens that pass the filter right now and whose dev never sold, not even through a wallet he funded. When one falls out, it leaves the list and the ones below move up. Quotes: DEX Screener, refreshed every 10 s.",
         "A lista do radar, ao vivo: só tokens que passam no filtro agora e cujo dev nunca vendeu, nem por uma carteira que ele abasteceu. Quando um sai do filtro, ele sai da lista e os de baixo sobem. Cotações: DEX Screener, a cada 10 s.")}</p>` +
-      `<div data-nx-v3-top>${nxV3TopTable()}</div>`, "half") + radar + feed;
+      `<div data-nx-v3-top>${nxV3TopTable()}</div>`, "half") +
+      (nxV3.rejOn ? it(nxV3T("REJECTED TOKENS", "TOKENS REJEITADOS"), nxV3RejNote() + `<div data-nx-v3-rej>${nxV3RejTable()}</div>`, "half rej") : "") + radar + feed;
     nxV3Tags();
     nxV3Poll();
+    nxV3Paint();
+    nxV3MenuState();
     return;
   }
   const body = ee.map(w => `<tr data-open="w:${w.id}" data-hl="${w.id}" data-nav tabindex="0">
@@ -687,6 +832,8 @@ function nxV3Sections() {
   sections.innerHTML = radar.replace('class="sec in half r"', 'class="sec in"') + feed + sections.innerHTML;
   nxV3Tags();
   nxV3Poll();
+  nxV3Paint();
+  nxV3MenuState();
 }
 
 // The live sections say so in their tag (the helper prints the snapshot tag on every section).

@@ -58,13 +58,17 @@ FEATURES = {
     # 21/12/2026: TOP 10 AO VIVO (Fase AH): o servidor (GitHub Actions, scripts/radar/top10.py) refaz o scan completo dos tokens do
     # top 10 a cada ~10 min e, quando um token sai, analisa o que entra antes de mostrar; o site segue essa lista (radar/top10.json).
     'top10_vivo': True,
+    # 21/12/2026: TOKENS REJEITADOS (Fase AJ): o token que estava no TOP TOKENS e reprovou depois não some: cai para a página
+    # TOKENS REJEITADOS (embaixo do TOP TOKENS, mapa e lista com o motivo) e fica vermelho nas galáxias das carteiras.
+    # "Saiu de vez" (o dev ou uma carteira dele vendeu, contrato) ou "mercado fraco" (volta para o top quando o mercado passar).
+    'tokens_rejeitados': True,
     # 21/12/2026: NEXORA PREMIUM: com pelo menos 250 mil $NEXORA na carteira conectada (RainbowKit) a pessoa digita no terminal
     # da Mandy, abre todos os mapas do dev (3 grátis) e coloca endereços na fila do scan (o servidor confere o saldo de novo).
     'premium': True,
     'analytics': True,        # 20/12/2026: Vercel Web Analytics (conta visitas e pessoas diferentes; precisa estar ativado no painel da Vercel)
 }
 
-NEEDS = {'sintonizador': 'radio_fm', 'perguntas_radio': 'radio_fm', 'danca_pagina': 'radio_fm', 'cabalas_mandy': 'cabalas', 'fomo_mandy': 'fomo', 'carteiras_v3': 'wallets_retrospectiva', 'mapa_dev': 'carteiras_v3', 'top10_vivo': 'carteiras_v3', 'premium': 'wallet_icon'}
+NEEDS = {'sintonizador': 'radio_fm', 'perguntas_radio': 'radio_fm', 'danca_pagina': 'radio_fm', 'cabalas_mandy': 'cabalas', 'fomo_mandy': 'fomo', 'carteiras_v3': 'wallets_retrospectiva', 'mapa_dev': 'carteiras_v3', 'top10_vivo': 'carteiras_v3', 'tokens_rejeitados': 'carteiras_v3', 'premium': 'wallet_icon'}
 # 'bolhas_vidro' troca a mesma parte que a 'bolhas_novas': só funciona com a 'bolhas_novas' desligada (o build avisa).
 
 _OFF = {x.strip() for x in os.environ.get('NEXORA_OFF', '').split(',') if x.strip()}

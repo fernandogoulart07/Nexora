@@ -18,8 +18,17 @@ watch.py. The radar itself (token_radar.py) is still run by hand; this keeps its
      filter (sellers, traders, last trade, holders, burns), the dev group and what it holds, a sale by the dev or by a
      side wallet (out for good) and the dev map (new buys, burns, moves of the dev).
 
+  5. TOKENS REJEITADOS (owner, 21/12/2026): a token that was on the list (clean, shown on the site) and fails later does
+     not vanish: it goes to `rejected` in top10.json with the reason. Two kinds (owner: "mercado fraco volta pro top"):
+     `perm` = out for good (the dev or a wallet linked to the dev sold, honeypot, a contract problem), kept REJ_PERM_S;
+     `mkt` = a weak market now (no buy in the last hour, volume, liquidity…) or a check that can change: it goes back to
+     the top by itself when the market passes again, and leaves the rejected list after REJ_MKT_S. A token that was
+     never clean is never shown, rejected or not. Every rejected token keeps its dev map (rebuilt after a sale, so the
+     sale shows in red).
+
 State branch files (commit_state.sh adds the folder radar/):
-  radar/top10.json        public: the clean list in relevance order, what is being scanned, entries and exits
+  radar/top10.json        public: the clean list in relevance order, the rejected list, what is being scanned, entries
+                          and exits
   radar/dv/<token>.json   public: the dev map of each token of the list (the site loads it through /api/activity?dv=)
   radar/top10_work.json   not shown: what the next run needs (gate cache entries, deep members, the dev's ETH in the
                           launch window, Pons launches already looked up, rejections)
@@ -62,9 +71,15 @@ DROP_S = 6 * 3600              # a clean token out of the top for this long leav
 PAID_S = 12 * 3600             # the paid DEX Screener profile is read again after this
 MAX_LIST = 25
 EVENTS = 30
-# Reasons that never go away: the token is out for good (the same as the radar and the live veto).
-PERMANENT = {'DEV_SOLD', 'DEV_SIDE_WALLET_SOLD', 'DEV_SIBLING_SOLD', 'DEV_SHARED_DEPLOYER', 'DEV_CLUSTER_TOO_WIDE',
-             'DEEP_TOO_WIDE', 'HONEYPOT', 'CANNOT_SELL_ALL', 'CREATOR_MADE_HONEYPOTS', 'HONEYPOT_HOLD_OPEN'}
+REJ_MKT_S = 72 * 3600          # a token rejected for a weak market stays in TOKENS REJEITADOS this long
+REJ_PERM_S = 14 * 86400        # a token out for good stays there this long
+MAX_REJ = 30
+# Reasons that never go away: the token is out for good (the same as the radar and the live veto). Owner (21/12/2026):
+# the dev or a side wallet sold, honeypot, a problem in the contract.
+SALE = {'DEV_SOLD', 'DEV_SIDE_WALLET_SOLD', 'DEV_SIBLING_SOLD'}
+CONTRACT = {c for c in token_gate.GOPLUS_VETO.values() if c} | {'MINTABLE_BY_OWNER', 'DEV_CONTROLS_LIQUIDITY',
+                                                                'BUY_TAX_HIGH', 'SELL_TAX_HIGH', 'TRANSFER_TAX_HIGH'}
+PERMANENT = SALE | CONTRACT | {'DEV_SHARED_DEPLOYER', 'DEV_CLUSTER_TOO_WIDE', 'DEEP_TOO_WIDE', 'HONEYPOT_HOLD_OPEN'}
 STAGES = {'gate': 'filter', 'deep': 'deep', 'map': 'map'}
 
 
@@ -215,10 +230,38 @@ def plan(rows, work, market, veto, policy, now):
             top.append(tok)                                 # counts as taken while it is scanned (it may fail)
         if len(top) >= TOP + RESERVE:
             break
+    # A token that was on the list and was rejected for a sale: its dev map is built again once, so the sale shows.
+    for tok, w in work['tokens'].items():
+        if w.get('was') and w.get('st') == 'REJECTED' and set(w.get('why') or []) & SALE and w.get('e', {}).get('mint') \
+                and (w.get('map') or {}).get('builtAt', 0) < (w.get('rj') or 0) and (w.get('rmF') or 0) < 3:
+            todo.append(('remap', tok, TOP - 1))
     # Order of the work: the refresh of the top 10 first (a few seconds each, so the tokens on show never wait for the
-    # ~13 minutes of the deep check of a token that enters), then the tokens entering the top 10, then the reserve.
-    todo.sort(key=lambda x: (x[2] >= TOP, 0 if x[0] == 'refresh' else 1, x[2]))
+    # ~13 minutes of the deep check of a token that enters), the dev maps of the rejected, then the tokens entering the
+    # top 10, then the reserve.
+    todo.sort(key=lambda x: (x[2] >= TOP, {'refresh': 0, 'remap': 1}.get(x[0], 2), x[2]))
     return todo, live
+
+
+def rej_kind(why):
+    return 'perm' if set(why or []) & PERMANENT else 'mkt'
+
+
+def remap_token(tok, w, head, veto):
+    """The dev map of a token rejected for a sale, built again (the sale by a side wallet comes from the deep check, the
+    token-flow scan or the live veto)."""
+    entry = w.get('e') or {}
+    v = (veto or {}).get(tok)
+    if v and v.get('tx'):
+        deep = entry.setdefault('deep', {})
+        sold = deep.setdefault('sold', [])
+        if not any((s_.get('tx') or '').split(':')[0] == v['tx'] for s_ in sold):
+            sold.append({'wallet': v.get('wallet'), 'via': 'eth', 'tx': v['tx'], 'block': v.get('block') or 0, 'raw': str(v.get('raw') or 0)})
+        deep['status'] = 'SOLD'
+    m = dev_map.build(tok, w.get('sym'), entry, head, window_rows=w.get('rows'), launches_known=w.setdefault('ln', {}))
+    if not m:
+        raise RuntimeError('no map')
+    w['rows'] = m.pop('_rows')
+    w['map'] = m
 
 
 # ------------------------------------------------------------------ one scan
@@ -325,6 +368,31 @@ def write_outputs(state_dir, radar, rows, work, market, live, todo, now, head, s
             keep.append(t)
     keep = keep[:MAX_LIST]
     top_now = [t for t in keep if t in live][:TOP]
+    for t in keep:
+        work['tokens'][t]['was'] = 1                       # shown on the site: may go to TOKENS REJEITADOS later
+    # TOKENS REJEITADOS: tokens that were on the list and fail now (never one that was always rejected).
+    rejected = []
+    for t, w in work['tokens'].items():
+        if not w.get('was') or t in top_now:
+            continue
+        if w.get('st') == 'REJECTED':
+            why = list(w.get('why') or ['REJECTED'])
+        elif w.get('st') == 'CLEAN':
+            m = market.get(t)
+            why = token_gate.market_reasons(m, policy) if m and policy else (['NO_QUOTE'] if not m else [])
+        else:
+            why = []
+        if not why:
+            w.pop('rj', None)
+            continue
+        kind = rej_kind(why)
+        if not w.get('rj') or w.get('rk') != kind:
+            w['rj'], w['rk'] = int(now), kind
+        if now - w['rj'] > (REJ_PERM_S if kind == 'perm' else REJ_MKT_S):
+            continue
+        rejected.append((t, why, kind))
+    rejected.sort(key=lambda x: -work['tokens'][x[0]]['rj'])
+    rejected = rejected[:MAX_REJ]
     prev = load_json(state / 'top10.json', {})
     prev_top = [x['token'] for x in prev.get('list', []) if x.get('mk')][:TOP] if prev.get('list') else None
     events = list(work.get('events') or [])
@@ -356,7 +424,9 @@ def write_outputs(state_dir, radar, rows, work, market, live, todo, now, head, s
     out = {
         'version': VERSION, 'chain': CHAIN, 'updatedAt': iso(now), 'at': int(now), 'head': head, 'radarAt': radar.get('observedAt'),
         'top': TOP, 'reserve': RESERVE, 'refreshS': REFRESH_S,
-        'list': [public_token(t, work['tokens'][t], market[t], launchpads) for t in keep],
+        'list': [public_token(t, work['tokens'][t], market[t], launchpads) for t in keep if t not in {r[0] for r in rejected}],
+        'rejected': [dict(public_token(t, work['tokens'][t], market.get(t) or {}, launchpads), rk=kind, why=why[:4],
+                          rj=work['tokens'][t]['rj']) for t, why, kind in rejected],
         'scanning': scanning, 'queue': queue, 'events': work['events'],
         'stats': {'candidates': min(CANDIDATES, len(rows)), 'live': len(live), 'clean': len(clean),
                   'rejected': sum(1 for w in work['tokens'].values() if w.get('st') == 'REJECTED')},
@@ -366,7 +436,7 @@ def write_outputs(state_dir, radar, rows, work, market, live, todo, now, head, s
     # Dev maps of the list (one small file per token), the others are removed.
     dv = state / 'dv'
     dv.mkdir(parents=True, exist_ok=True)
-    want = {t for t in keep if work['tokens'][t].get('map')}
+    want = {t for t in keep + [r[0] for r in rejected] if work['tokens'][t].get('map')}
     for f in dv.glob('*.json'):
         if f.stem not in want:
             f.unlink()
@@ -378,8 +448,8 @@ def write_outputs(state_dir, radar, rows, work, market, live, todo, now, head, s
     # What the next run needs. Rejected tokens keep only the verdict (no member lists).
     slim = {'version': VERSION, 'updatedAt': iso(now), 'head': head, 'events': work['events'], 'tokens': {}}
     for t, w in work['tokens'].items():
-        if w.get('st') == 'CLEAN' or (w.get('e') or {}).get('deep', {}).get('status') == 'CLEAN':
-            slim['tokens'][t] = w
+        if w.get('st') == 'CLEAN' or (w.get('e') or {}).get('deep', {}).get('status') == 'CLEAN' or w.get('was'):
+            slim['tokens'][t] = w                          # the rejected that were on the list keep their dev map
         else:
             slim['tokens'][t] = {k: w[k] for k in ('sym', 'o', 'st', 'why', 'sc') if k in w}
     write_json(state / 'top10_work.json', slim)
@@ -400,7 +470,9 @@ def main(mode, state_dir, done_file=None):
         w = work['tokens'].get(t)
         if w and w.get('st') != 'REJECTED':
             w.update(st='REJECTED', why=[v.get('reason') or 'DEV_SIDE_WALLET_SOLD'], sc=int(now))
-    want = [r['token'] for r in rows[:CANDIDATES]] + [t for t, w in work['tokens'].items() if w.get('st') == 'CLEAN']
+            if w.get('was'):
+                w['rj'], w['rk'] = int(now), 'perm'
+    want = [r['token'] for r in rows[:CANDIDATES]] + [t for t, w in work['tokens'].items() if w.get('st') == 'CLEAN' or w.get('was')]
     market = market_rows(list(dict.fromkeys(want)), base)
     head = rpc.head(CHAIN)
     todo, live = plan(rows, work, market, veto, policy, now)
@@ -421,6 +493,16 @@ def main(mode, state_dir, done_file=None):
     refresh = [x for x in todo if x[0] == 'refresh' and x[2] < TOP]
     batch = refresh if refresh else [todo[0]]
     order = {r['token']: i for i, r in enumerate(rows)}
+    for kind, tok, slot in [x for x in batch if x[0] == 'remap']:
+        w = work['tokens'][tok]
+        t0 = time.time()
+        try:
+            remap_token(tok, w, head, veto)
+            log(f'  remap   {w.get("sym")} dev map rebuilt after the sale ({time.time() - t0:.0f}s)')
+        except Exception as e:  # noqa: BLE001   the map is extra: tried again (3 times at most)
+            w['rmF'] = (w.get('rmF') or 0) + 1
+            log('  remap failed', w.get('sym'), type(e).__name__, str(e)[:120])
+    batch = [x for x in batch if x[0] != 'remap']
     for kind, tok, slot in batch:
         row = dict(market[tok])
         row['_o'] = order.get(tok, (work['tokens'].get(tok) or {}).get('o', 1e9))
@@ -443,6 +525,14 @@ def main(mode, state_dir, done_file=None):
         if st == 'REJECTED' and kind == 'scan':               # an ERROR is tried again later, not shown as a rejection
             work.setdefault('events', []).insert(0, {'at': int(time.time()), 'k': 'rej', 'token': tok,
                                                      'sym': wallets_v3.symbol(row['symbol']), 'why': why[:3]})
+        if st == 'REJECTED' and w.get('was'):                  # was on the site: falls to TOKENS REJEITADOS
+            w['rj'], w['rk'] = int(time.time()), rej_kind(why)
+            if set(why) & SALE and w.get('map'):
+                try:                                           # the map shows the sale right away
+                    remap_token(tok, w, head, veto)
+                except Exception as e:  # noqa: BLE001
+                    w['rmF'] = (w.get('rmF') or 0) + 1
+                    log('  remap failed', row['symbol'], type(e).__name__, str(e)[:120])
         log(f'  {kind:<7} {row["symbol"]:<12} {st:<8} {",".join(why)[:90]} ({time.time() - t0:.0f}s)')
     shutil.rmtree(tmp, ignore_errors=True)
     now = time.time()
