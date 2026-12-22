@@ -3,6 +3,7 @@ Uso: python3 -m unittest scripts/radar/test_top10.py"""
 import json
 import sys
 import unittest
+from unittest import mock
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
@@ -153,6 +154,30 @@ class SlowMarket(unittest.TestCase):
         with mock.patch.object(tg.urllib.request, 'urlopen', lambda *a, **k: io.StringIO(json.dumps({'data': pool(60)}))):
             self.assertTrue(tg.market_slow())
         tg._slow.update(at=0, v=False)
+
+
+class Unread(unittest.TestCase):
+    def run_scan(self, why):
+        def gate(rows, *a, **k):
+            rows[0]['gateReasons'] = why
+        w = {'st': 'CLEAN', 'g': {'old': 1}}
+        with mock.patch.object(top10.token_radar, 'candles', return_value=[]), \
+                mock.patch.object(top10.token_gate, 'gate', gate), \
+                mock.patch.object(top10.token_gate, 'save_cache'), \
+                mock.patch.object(top10.token_gate, 'load_cache', return_value={'tokens': {}}):
+            out = top10.scan_token(tok(0), {'symbol': 'A', 'pool': 'p'}, {'tokens': {tok(0): w}}, {}, NOW, 1, {'tokens': {}})
+        return out, w
+
+    def test_source_without_answer_is_not_a_rejection(self):
+        (st, _), w = self.run_scan(['TRADES_UNAVAILABLE'])
+        self.assertEqual(st, 'ERROR')
+        self.assertEqual(w['g'], {'old': 1})
+
+    def test_price_history_that_did_not_load(self):
+        self.assertEqual(self.run_scan([])[0], ('ERROR', ['DRAWDOWN_UNREAD']))
+
+    def test_other_reason_still_rejects(self):
+        self.assertEqual(self.run_scan(['DEV_SOLD', 'TRADES_UNAVAILABLE'])[0][0], 'REJECTED')
 
 
 class CaseFiles(unittest.TestCase):

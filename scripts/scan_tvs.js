@@ -53,6 +53,7 @@
   var VERD = {
     no: ["no", "✕", ["REPROVADO", "REJECTED"]], ok: ["ok", "✓", ["PASSOU", "PASSED"]],
     watch: ["watch", "◐", ["OBSERVAÇÃO", "WATCH"]], q: ["q", "·", ["SEM DADOS", "NO DATA"]],
+    nc: ["q", "–", ["NÃO CHECADO", "NOT CHECKED"]],
   };
   var verdict = function (v, k) {
     var x = VERD[v] || VERD.q;
@@ -67,7 +68,7 @@
       if (!r) return "q";
       if (r.verdict === "REJECTED") return "no";
       if (j.kind === "wallet") return r.status === "WATCHLIST" ? "watch" : "q";
-      return r.passed ? "ok" : "watch";
+      return r.passed ? "ok" : r.unchecked ? "nc" : "watch";
     };
     var b = function (j) { return { id: j.id, kind: j.kind, address: j.address, symbol: j.symbol || null }; };
     var run = function (r) { return Object.assign(b(r), { slot: r.slot, stage: r.stage, progress: r.progress || 0, etaSec: r.etaSec, startedAt: r.startedAt, detail: r.detail || null, live: r.live || null }); };

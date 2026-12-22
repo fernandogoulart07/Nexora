@@ -2312,6 +2312,14 @@ Pedido do dono: "tokens escaneados pela comunidade, após ser rejeitado, deve fo
 - **Página:** botão MAPA DA CARTEIRA DO DEV logo abaixo do resultado (`mapBtn`, `nxDvOpenScan`), com o motivo no topo do mapa. PREMIUM, como os outros mapas.
 - Medido: $HRGL 5 min 31 s (igual ao mapa do radar, e achou mais 2 vendas laterais), $Mike 6 min 26 s (375 movimentos, 31 carteiras laterais).
 
+### Checagem que não carregou (22/12/2026)
+$VERIQ, $VVET, $CLAWD e $SANTADOGE ficaram FORA DO FILTRO só porque o GeckoTerminal recusou o pedido (429, limite por IP).
+- **Scan (`_scan_token.cjs`):** as negociações e o histórico de preço são pedidos de novo enquanto o dev é lido e, se nada mais pesa contra o token,
+  a cada ~15 s, até 9 vezes (`tradesAgain`). Se mesmo assim faltar, o resultado é **NÃO DEU PARA CHECAR** (`unchecked`, códigos em `UNREAD`): não passa,
+  mas não aparece como defeito; pode ir de novo para a fila depois de 1 min. TVs: `nc`, "NÃO CHECADO".
+- **Falha que passava calada:** histórico de preço que não carregava era ignorado (o $CLAWD estava abaixo do limite de queda). Agora é `DRAWDOWN_UNREAD`.
+- **TOP 10 (`top10.py`, `UNREAD`):** fonte sem resposta vira ERROR (vale o último scan completo e tenta de novo), nunca joga o token nos rejeitados.
+
 ### Vídeo "LAST 24 HOURS" (21/12/2026, pedido do dono: atualizações das últimas 24 h, em inglês, sem a Mandy, só legendas e música)
 `out/update-video/` (`NEXORA-Last-24-Hours-en.mp4`, ~65 s, 1920×1080, 60 qps, 128 BPM). Animação própria com telas de verdade do site
 (`shots.js` → `prep.py` → `img/`): `anim.html` + `anim.js` (função pura do tempo, grade de batidas), `mix.py` (TECHNO e SYNTHWAVE do rádio

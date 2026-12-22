@@ -108,8 +108,9 @@
     NO_BUYS_LAST_60_MIN: ["nenhuma compra na última hora", "no buys in the last hour"],
     LOW_ACTIVITY_6H: ["pouca atividade em 6h", "little activity in 6h"], WASH_TRADING: ["robô de volume", "volume bot"],
     PRICE_COLLAPSE: ["queda forte de preço", "sharp price drop"], DRAWDOWN_ABOVE_MAX: ["longe demais do topo", "too far below its high"],
+    DRAWDOWN_UNREAD: ["o histórico de preço não carregou", "the price history did not load"],
     HONEYPOT_HOLD_OPEN: ["suspeita de honeypot em revisão", "honeypot suspicion under review"],
-    GOPLUS_NO_DATA: ["contrato sem verificação de segurança", "contract without a security check"],
+    GOPLUS_NO_DATA: ["a verificação do contrato não respondeu", "the contract check did not answer"],
     HONEYPOT: ["honeypot", "honeypot"], CANNOT_BUY: ["não dá para comprar", "cannot buy"], CANNOT_SELL_ALL: ["não dá para vender tudo", "cannot sell everything"],
     OWNER_CAN_CHANGE_BALANCE: ["dono pode mudar saldos", "owner can change balances"], HIDDEN_OWNER: ["dono escondido", "hidden owner"],
     CAN_TAKE_BACK_OWNERSHIP: ["dono pode retomar o contrato", "owner can take the contract back"], SELF_DESTRUCT: ["contrato pode se destruir", "contract can self-destruct"],
@@ -119,7 +120,7 @@
     CREATOR_MADE_HONEYPOTS: ["criador já fez honeypots", "creator made honeypots before"],
     BUY_TAX_HIGH: ["taxa de compra alta", "high buy tax"], SELL_TAX_HIGH: ["taxa de venda alta", "high sell tax"], TRANSFER_TAX_HIGH: ["taxa de transferência alta", "high transfer tax"],
     MINTABLE_BY_OWNER: ["dono pode criar mais tokens", "owner can mint more tokens"],
-    TRADES_UNAVAILABLE: ["negociações indisponíveis", "trades unavailable"], NO_TRADES_LAST_60_MIN: ["nenhuma negociação na última hora", "no trades in the last hour"],
+    TRADES_UNAVAILABLE: ["a lista de negociações não carregou", "the trade list did not load"], NO_TRADES_LAST_60_MIN: ["nenhuma negociação na última hora", "no trades in the last hour"],
     FEW_INDEPENDENT_SELLERS: ["poucos vendedores de verdade", "few real sellers"], FEW_TRADERS: ["poucas carteiras negociando", "few wallets trading"],
     DEV_SOLD: ["o dev vendeu", "the dev sold"], DEV_UNKNOWN: ["não deu para achar o dev", "the dev could not be found"],
     DEV_SHARED_DEPLOYER: ["lançado por robô de lançamento (dev desconhecido)", "launched by a launch bot (dev unknown)"],
@@ -136,6 +137,8 @@
     SHARED_FUNDING_GROUP: ["grupo com o mesmo financiador", "group with the same funder"], SYNCHRONIZED_ENTRIES: ["entradas sincronizadas com outras carteiras", "entries synced with other wallets"],
     NET_LOSS_LOW_WIN_RATE: ["prejuízo com acerto baixo", "net loss with a low hit rate"], HEAVY_LOSSES: ["perdas pesadas", "heavy losses"],
   };
+  // the source did not answer: not a fault of the token (same list as UNREAD in api/_scan_token.cjs)
+  var UNREAD = { TRADES_UNAVAILABLE: 1, DRAWDOWN_UNREAD: 1, GOPLUS_NO_DATA: 1, DEV_CHECK_FAILED: 1, DEEP_INCOMPLETE: 1, SCAN_TIMEOUT: 1 };
   function reason(code) { var r = REASON[code]; return r ? T(r[0], r[1]) : T("outra checagem", "another check"); }
 
   // ------------------------------------------------------------- the phases of an analysis (5 TVs and the live screen)
@@ -154,6 +157,7 @@
   var W_OF = { kind: "addr", window: "days", discover: "days", outgoing: "sales", receipts: "txs", pools: "txs", meta: "prices", prices: "prices", market: "prices" };
   var CODE = { o: "ok", x: "no", s: "skip", c: "cut", r: "run", ".": "wait" };
   var SKIP = {
+    "earlier check unread": ["não checadas: faltou uma checagem antes", "not checked: an earlier check is missing"],
     "failed earlier checks": ["não checadas: o token já falhou antes", "not checked: the token failed earlier"],
     "no pair": ["não checadas: sem par de negociação", "not checked: no trading pair"], "no market data": ["não checadas: sem dados de mercado", "not checked: no market data"],
     "dev unknown": ["não checadas: o dev não foi achado", "not checked: the dev was not found"],
@@ -214,7 +218,7 @@
       return (f.c.h ? num(f.c.h) + " holders · " : "") + T("taxa ", "tax ") + tax(f.c.tax && f.c.tax[0]) + " / " + tax(f.c.tax && f.c.tax[1]);
     }
     if (k === "trades") {
-      if (f.tr === null) return T("negociações indisponíveis", "trades unavailable");
+      if (f.tr === null) return T("a lista de negociações não carregou", "the trade list did not load");
       if (!f.tr) return run ? T("lendo as últimas negociações do pool", "reading the pool's latest trades") : "";
       return num(f.tr.n) + T(" negociações em 24h · ", " trades in 24h · ") + num(f.tr.sel) + T(" vendedores reais · ", " real sellers · ") + num(f.tr.trd) + T(" carteiras", " wallets");
     }
@@ -247,6 +251,7 @@
   }
   function phaseWhy(ph) {
     if (ph.st === "no" && ph.r) return ph.r.map(reason).join(" · ");
+    if (ph.st === "cut" && ph.r) return ph.r.map(reason).join(" · ");
     if (ph.st === "cut") return T("interrompida: a análise passou do tempo", "cut short: the analysis ran out of time");
     return "";
   }
@@ -254,7 +259,7 @@
   function phaseNow(j) {
     var L = phaseList(j), run = L.filter(function (p) { return p.st === "run"; })[0];
     if (run) return { ph: run, text: phaseFact(j, run) };
-    var bad = L.filter(function (p) { return p.st === "no"; }).pop();
+    var bad = L.filter(function (p) { return p.st === "no"; }).pop() || L.filter(function (p) { return p.st === "cut" && p.r; }).pop();
     return bad ? { ph: bad, text: phaseWhy(bad) } : null;
   }
   function clock(ms) {
@@ -273,6 +278,7 @@
     }
     if (r.verdict === "REJECTED") return ["no", T("REPROVADO", "REJECTED")];
     if (r.passed) return ["ok", T("PASSOU NO FILTRO · QUARENTENA", "PASSED THE FILTER · QUARANTINE")];
+    if (r.unchecked) return ["q", T("NÃO DEU PARA CHECAR", "COULD NOT CHECK")];
     return ["watch", T("FORA DO FILTRO", "OUTSIDE THE FILTER")];
   }
   function label(j) {
@@ -689,7 +695,8 @@
 
   function checks(title, list, okText) {
     var bad = (list || []).filter(Boolean);
-    return '<li class="' + (bad.length ? "no" : "ok") + '"><b>' + (bad.length ? "✕" : "✓") + " " + esc(title) + "</b><span>" +
+    var nc = bad.length && bad.every(function (c) { return UNREAD[c]; });
+    return '<li class="' + (nc ? "skip" : bad.length ? "no" : "ok") + '"><b>' + (nc ? "–" : bad.length ? "✕" : "✓") + " " + esc(title) + "</b><span>" +
       (bad.length ? bad.map(reason).map(esc).join(" · ") : esc(okText)) + "</span></li>";
   }
   function stat(k, v) { return "<div><small>" + esc(k) + "</small><b>" + v + "</b></div>"; }
@@ -734,6 +741,7 @@
     var r = j.result || {};
     var v = verdict(j.kind, r);
     var out = '<div class="nxsc-body">' + back + top + '<div class="nxsc-big ' + v[0] + '">' + esc(v[1]) + "<small>" + ago(j.doneAt) + "</small></div>";
+    if (r.unchecked) out += '<p class="nxsc-note">' + T("Nada contra o token foi achado: uma das fontes não respondeu. Sem essa checagem ele não passa no filtro. Você pode mandar de novo para a fila.", "Nothing was found against the token: one of the sources did not answer. Without that check it does not pass the filter. You can send it to the queue again.") + "</p>";
     if (j.kind === "token") out += mapBtn(j, r);
     if (j.live && j.live.ph) {
       out += '<details class="nxsc-how"><summary>' + T("COMO FOI A ANÁLISE", "HOW THE ANALYSIS WENT") + (j.startedAt && j.doneAt ? " · " + clock(j.doneAt - j.startedAt) : "") + "</summary>" + timeline(j) + "</details>";
@@ -746,7 +754,7 @@
         checks(T("Negociação", "Trading"), c.trades, T("vendedores de verdade e negociação na última hora", "real sellers and trades in the last hour")) +
         checks("Dev", c.dev, T("o dev nunca vendeu", "the dev never sold")) +
         (dp ? checks(T("Carteiras laterais do dev", "Dev side wallets"), c.deep, T((dp.linked || 0) + " carteiras ligadas ao dev, nenhuma vendeu", (dp.linked || 0) + " wallets linked to the dev, none sold"))
-          : '<li class="skip"><b>– ' + T("Carteiras laterais do dev", "Dev side wallets") + "</b><span>" + T("não checadas: o token já falhou antes", "not checked: the token failed earlier") + "</span></li>") +
+          : '<li class="skip"><b>– ' + T("Carteiras laterais do dev", "Dev side wallets") + "</b><span>" + (r.unchecked ? T("não checadas: faltou uma checagem antes", "not checked: an earlier check is missing") : T("não checadas: o token já falhou antes", "not checked: the token failed earlier")) + "</span></li>") +
         "</ul>";
       out += '<div class="nxsc-grid">' + stat("FDV", usd(m.fdv)) + stat(T("Liquidez", "Liquidity"), usd(m.liquidity)) + stat(T("Volume 24h", "24h volume"), usd(m.volume24h)) +
         stat(T("Compras / vendas 1h", "Buys / sells 1h"), num(m.buys1h) + " / " + num(m.sells1h)) + stat(T("Queda desde o topo", "Below the high"), m.drawdownPct != null ? num(m.drawdownPct, 1) + "%" : "—") +

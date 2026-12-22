@@ -86,6 +86,8 @@ SALE = {'DEV_SOLD', 'DEV_SIDE_WALLET_SOLD', 'DEV_SIBLING_SOLD'}
 CONTRACT = {c for c in token_gate.GOPLUS_VETO.values() if c} | {'MINTABLE_BY_OWNER', 'DEV_CONTROLS_LIQUIDITY',
                                                                 'BUY_TAX_HIGH', 'SELL_TAX_HIGH', 'TRANSFER_TAX_HIGH'}
 PERMANENT = SALE | CONTRACT | {'DEV_SHARED_DEPLOYER', 'DEV_CLUSTER_TOO_WIDE', 'DEEP_TOO_WIDE', 'HONEYPOT_HOLD_OPEN'}
+# The source did not answer: says nothing about the token. Alone, the last complete scan stands and the token is tried again.
+UNREAD = {'TRADES_UNAVAILABLE', 'DRAWDOWN_UNREAD', 'DEV_CHECK_FAILED'}
 STAGES = {'gate': 'filter', 'deep': 'deep', 'map': 'map'}
 
 
@@ -380,8 +382,12 @@ def scan_token(tok, row, work, policy, now, head, cache):
     cache.update(token_gate.load_cache())
     entry = cache['tokens'].get(tok) or {}
     reasons = list(row.get('gateReasons') or [])
-    w['g'] = row.get('gate') or w.get('g') or {}
     w['e'] = entry
+    if not c:                                              # the price history did not load: the drop from the high is unknown
+        reasons.append('DRAWDOWN_UNREAD')
+    if reasons and set(reasons) <= UNREAD:
+        return 'ERROR', reasons
+    w['g'] = row.get('gate') or w.get('g') or {}
     if reasons:
         return 'REJECTED', reasons
     # 2. the deep dev check (side wallets funded around the launch)

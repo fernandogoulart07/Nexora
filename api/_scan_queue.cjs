@@ -16,6 +16,7 @@ const MAX_WAITING = Number(process.env.SCAN_MAX_WAITING || 40);
 const PER_IP_HOUR = Number(process.env.SCAN_PER_IP_HOUR || 6);
 const JOB_MAX_MS = Number(process.env.SCAN_JOB_MAX_MS || 16 * 60 * 1000);
 const RESULT_TTL = 3 * 86400;
+const REUSE_UNREAD_MS = 60 * 1000;         // ...but one that could not be checked can be asked again after a minute
 const REUSE_MS = 30 * 60 * 1000;          // the same address sent again within 30 min gets the same result
 const LOCK_MS = 75000;
 const OVERRUN_MS = 3000;                 // a step still running this long after its deadline is dropped (see tick)
@@ -70,7 +71,7 @@ class Queue {
     const prev = await this.cmd('GET', dedupe);
     if (prev) {
       const job = await this.getJob(prev);
-      if (job && (job.status !== 'done' || Date.now() - job.doneAt < REUSE_MS)) return { job, reused: true };
+      if (job && (job.status !== 'done' || Date.now() - job.doneAt < (job.result && job.result.unchecked ? REUSE_UNREAD_MS : REUSE_MS))) return { job, reused: true };
     }
     const who = this.ipKey(ip);
     const [count, waiting] = await this.pipe([['INCR', this.k('rl:' + who)], ['LLEN', this.k('q')]]);
@@ -381,7 +382,7 @@ class Queue {
       if (!r) return 'q';
       if (r.verdict === 'REJECTED') return 'no';
       if (j.kind === 'wallet') return r.status === 'WATCHLIST' ? 'watch' : 'q';
-      return r.passed ? 'ok' : 'watch';
+      return r.passed ? 'ok' : r.unchecked ? 'nc' : 'watch';
     };
     const brief = j => ({ id: j.id, kind: j.kind, address: j.address, symbol: j.symbol || null });
     const run = r => Object.assign(brief(r), { slot: r.slot, stage: r.stage, progress: r.progress || 0, etaSec: r.etaSec, startedAt: r.startedAt,
@@ -440,6 +441,7 @@ function summary(r) {
   if (!r) return null;
   const o = { verdict: r.verdict, passed: !!r.passed, reasons: (r.reasons || []).slice(0, 6), status: r.status };
   if (r.kind === 'wallet') { o.score = r.score; o.closed = r.stats ? r.stats.closed : null; o.onMap = r.onMap || null; }
+  if (r.unchecked) o.unchecked = true;
   if (r.kind === 'token' && r.market) { o.fdv = r.market.fdv; o.liquidity = r.market.liquidity; }
   return o;
 }

@@ -615,3 +615,76 @@ test('dev map: launch, burn, sale and a side wallet sale, read from the chain re
       ['eth_in', A(3), 0.1, null], ['fund', side, 0.05, null], ['launch', pool, 0.01, 5], ['burn', burnTo, null, 1], ['sell', pool, null, 2], ['side_sell', side, null, 0.5]]);
   } finally { Object.assign(L, old); }
 });
+
+// ---------------------------------------------------------------- the trade list did not load (GeckoTerminal 429)
+const POOL = A(77);
+const quietJob = auto => { const j = failedJob(auto); Object.assign(j.s, { skipDeep: null, market: { pool: POOL, volume: {}, txns: { h1: {} }, change: {} } }); j.s.reasons.market = []; return j; };
+const withFetch = async (answer, fn) => {
+  const real = globalThis.fetch; let n = 0;
+  globalThis.fetch = async url => { assert.ok(String(url).includes('/trades')); return answer(++n); };
+  try { await fn(() => n); } finally { globalThis.fetch = real; }
+};
+const no429 = () => new Response('{}', { status: 429 });
+const list = () => new Response(JSON.stringify({ data: Array.from({ length: 30 }, (_, i) => ({ attributes: {
+  block_timestamp: new Date(Date.now() - 60000).toISOString(), kind: i % 2 ? 'sell' : 'buy', tx_from_address: A(2000 + i), volume_in_usd: '20' } })) }), { status: 200 });
+const ctx0 = ms => ({ deadline: new L.Deadline(ms || 60000), store: null, k: x => x, tradeGap: 1 });
+
+test('trades: a list refused by the source is asked again until it comes', async () => {
+  await withFetch(n => (n < 4 ? no429() : list()), async count => {
+    const job = quietJob(true);
+    assert.equal(await TOKEN.tradesAgain(job, ctx0(), true), undefined);
+    assert.equal(count(), 4);
+    assert.deepEqual(TOKEN.tradeReasons(job.s.trades, new Set()), []);
+  });
+});
+
+test('trades: never loaded = could not check: does not pass, and is not shown as a fault', async () => {
+  await withFetch(no429, async count => {
+    const job = quietJob(true);
+    const r = await TOKEN.step(job, ctx0());
+    assert.equal(r.done, true);
+    assert.equal(count(), 9);
+    assert.deepEqual(r.result.reasons, ['TRADES_UNAVAILABLE']);
+    assert.equal(r.result.passed, false);
+    assert.equal(r.result.unchecked, true);
+    assert.equal(r.result.checks.deepSkipped, 'earlier check unread');
+    assert.equal(TOKEN.live(job).ph.find(p => p.k === 'trades').st, 'cut');
+  });
+});
+
+test('trades: no waiting when something else is already against the token', async () => {
+  await withFetch(no429, async count => {
+    const job = quietJob(true);
+    job.s.reasons.market = ['VOLUME_24H_LOW'];
+    const r = await TOKEN.step(job, ctx0());
+    assert.equal(count(), 1);
+    assert.equal(r.result.unchecked, false);
+  });
+});
+
+test('trades: the wait goes on in the next tick when this one is ending', async () => {
+  await withFetch(no429, async () => {
+    const job = quietJob(true);
+    assert.deepEqual(await TOKEN.step(job, ctx0(10000)), { done: false });
+  });
+});
+
+test('drawdown: a price history that did not load is asked again and never passes in silence', async () => {
+  const real = globalThis.fetch;
+  try {
+    for (const loads of [true, false]) {
+      let n = 0;
+      const t0 = Math.floor(Date.now() / 1000), candles = Array.from({ length: 10 }, (_, i) => [t0 - (10 - i) * 3600, 1, i < 5 ? 10 : 1, 1, 1, 5]);
+      globalThis.fetch = async url => (String(url).includes('/ohlcv/')
+        ? (loads && ++n > 2 ? new Response(JSON.stringify({ data: { attributes: { ohlcv_list: candles } } }), { status: 200 }) : no429()) : list());
+      const job = quietJob(true);
+      Object.assign(job.s.market, { ddUnread: true, priceUsd: 1, fdv: 60000, liquidity: 9000, volume: { h24: 40000, h6: 9000 },
+        txns: { h1: { buys: 3 }, h6: { buys: 40, sells: 30 }, h24: { buys: 90, sells: 60 } } });
+      job.s.reasons.market = ['DRAWDOWN_UNREAD'];
+      const r = await TOKEN.step(job, ctx0());
+      assert.equal(r.result.passed, false);
+      assert.equal(r.result.unchecked, !loads);
+      assert.deepEqual(r.result.reasons, [loads ? 'DRAWDOWN_ABOVE_MAX' : 'DRAWDOWN_UNREAD']);
+    }
+  } finally { globalThis.fetch = real; }
+});

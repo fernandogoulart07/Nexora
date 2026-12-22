@@ -23,6 +23,9 @@ const GOPLUS_VETO = {
 const VETO = new Set([...Object.values(GOPLUS_VETO), 'BUY_TAX_HIGH', 'SELL_TAX_HIGH', 'TRANSFER_TAX_HIGH', 'MINTABLE_BY_OWNER',
   'DEV_SOLD', 'DEV_SIDE_WALLET_SOLD', 'DEV_SIBLING_SOLD', 'DEV_CONTROLS_LIQUIDITY', 'PRICE_COLLAPSE', 'DRAWDOWN_ABOVE_MAX',
   'LIQUIDITY_BELOW_MIN', 'LIQUIDITY_TO_VALUATION_LOW', 'VALUATION_BELOW_MIN', 'WASH_TRADING', 'HONEYPOT_HOLD_OPEN']);
+// Checks that could not be read (the source did not answer). They still keep the token from passing, but they are not a fault
+// of the token: a result with nothing else against it is shown as "could not check", not as outside the filter.
+const UNREAD = new Set(['TRADES_UNAVAILABLE', 'DRAWDOWN_UNREAD', 'GOPLUS_NO_DATA', 'DEV_CHECK_FAILED', 'DEEP_INCOMPLETE', 'SCAN_TIMEOUT']);
 const STAGES = ['meta', 'market', 'contract', 'trades', 'dev', 'deep', 'map', 'finish'];
 
 const lc = a => String(a || '').toLowerCase();
@@ -88,7 +91,8 @@ async function marketData(token) {
 // Drawdown since the robust 72 h high (second highest hourly candle), as token_radar.py.
 async function drawdown(pool) {
   const url = `https://api.geckoterminal.com/api/v2/networks/${L.CHAIN}/pools/${pool}/ohlcv/hour?aggregate=1&limit=168&currency=usd`;
-  const d = await L.fetchJson(url).catch(() => null);
+  const d = await L.fetchJson(url, { timeout: 10000, tries: 1 }).catch(() => undefined);
+  if (d === undefined) return undefined;                 // refused or no answer: asked again later (tradesAgain)
   const c = (((d || {}).data || {}).attributes || {}).ohlcv_list || [];
   c.sort((a, b) => a[0] - b[0]);
   if (c.length < 6) return null;
@@ -137,9 +141,15 @@ function marketReasons(r) {
   if (n6 < G.MIN_TXNS_6H) out.push('LOW_ACTIVITY_6H');
   else if ((vol[span] || 0) / n6 < G.MIN_AVG_TRADE) out.push('WASH_TRADING');
   if ((chg.m5 || 0) <= -P.rapid_drop_15m_pct || (chg.h1 || 0) <= -40 || (chg.h6 || 0) <= -50 || (chg.h24 || 0) <= -70) out.push('PRICE_COLLAPSE');
+  if (r.ddUnread) out.push('DRAWDOWN_UNREAD');
   if (r.drawdownPct != null && r.drawdownPct >= P.max_drawdown_pct) out.push('DRAWDOWN_ABOVE_MAX');
   if ((DATA.honeypotHolds || []).includes(r.token)) out.push('HONEYPOT_HOLD_OPEN');
   return out;
+}
+
+function setDrawdown(m, v) {
+  m.drawdownPct = v ?? null;
+  if (v === undefined) m.ddUnread = true; else delete m.ddUnread;
 }
 
 async function market(job) {
@@ -152,7 +162,7 @@ async function market(job) {
   }
   m.token = job.address;
   m.slow = await marketSlow();
-  m.drawdownPct = m.pool ? await drawdown(m.pool) : null;
+  setDrawdown(m, m.pool ? await drawdown(m.pool) : null);
   job.s.market = m;
   if (!job.s.meta.symbol && m.symbol) job.s.meta.symbol = m.symbol;
   job.s.reasons.market = marketReasons(m);
@@ -180,10 +190,15 @@ async function contract(job) {
 }
 
 // ---------------------------------------------------------------- 3. real traders (GeckoTerminal trades of the pool)
+// GeckoTerminal allows a few requests per minute per IP and answers 429 above that; the servers share their IPs. A list that
+// does not come is asked again while the dev is read and, if it is the only thing missing, about every 15 s for two minutes.
+const TRADE_TRIES = 9, TRADE_GAP_MS = 15000;
 async function trades(job) {
   const pool = job.s.market && job.s.market.pool;
   if (!pool) { job.s.trades = null; return; }
-  const d = await L.fetchJson(`https://api.geckoterminal.com/api/v2/networks/${L.CHAIN}/pools/${pool}/trades`).catch(() => null);
+  job.s.trTry = (job.s.trTry || 0) + 1;
+  const d = await L.fetchJson(`https://api.geckoterminal.com/api/v2/networks/${L.CHAIN}/pools/${pool}/trades`, { timeout: 10000, tries: 1 }).catch(() => null);
+  job.s.trAt = Date.now();
   if (!d) { job.s.trades = null; return; }
   const nowS = Date.now() / 1000, rows = [];
   for (const t of d.data || []) {
@@ -192,6 +207,23 @@ async function trades(job) {
     rows.push({ at: Math.round(at), kind: a.kind, from: lc(a.tx_from_address), usd: L.num(a.volume_in_usd) || 0 });
   }
   job.s.trades = { last: rows.length ? Math.max(...rows.map(r => r.at)) : null, rows: rows.filter(r => nowS - r.at <= 86400) };
+}
+
+async function tradesAgain(job, ctx, wait) {
+  const s = job.s;
+  while (s.market && s.market.pool && (!s.trades || s.market.ddUnread) && (s.trTry || 0) < TRADE_TRIES) {
+    const left = (s.trAt || 0) + (ctx.tradeGap ?? TRADE_GAP_MS) - Date.now();
+    if (left > 0 && !wait) return;
+    if (ctx.deadline.over(Math.max(0, left) + 14000)) return wait ? 'more' : undefined;
+    if (left > 0) await L.sleep(left);
+    if (s.market.ddUnread) {
+      setDrawdown(s.market, await drawdown(s.market.pool));
+      s.reasons.market = marketReasons(s.market);
+    }
+    if (!s.trades) await trades(job);
+    else { s.trTry++; s.trAt = Date.now(); }
+    if (!wait || s.reasons.market.some(r => !UNREAD.has(r))) return;
+  }
 }
 
 function tradeReasons(tr, cluster, slow) {
@@ -596,10 +628,15 @@ async function deep(job, ctx) {
     s.skipDeep = null;
   }
   if (s.skipDeep) return;
+  if ((!s.trades || (s.market && s.market.ddUnread)) && !s.mapOnly && !(s.deep && s.deep.phase)) {
+    // Worth waiting for only when nothing else is against the token.
+    const alone = !Object.entries(s.reasons).some(([k, v]) => k !== 'trades' && v.some(r => r !== 'DRAWDOWN_UNREAD'));
+    if (await tradesAgain(job, ctx, alone) === 'more') return 'more';
+  }
   s.reasons.trades = tradeReasons(s.trades, new Set(Object.keys((s.dev && s.dev.cluster) || {})), s.market && s.market.slow);
   const failing = Object.values(s.reasons).flat();
   if (failing.length && !ctx.forceDeep) {
-    if (!mapWanted(job)) { s.skipDeep = 'failed earlier checks'; return; }
+    if (!mapWanted(job)) { s.skipDeep = failing.every(r => UNREAD.has(r)) ? 'earlier check unread' : 'failed earlier checks'; return; }
     s.mapOnly = true;
   }
   const d = s.dev;
@@ -644,6 +681,7 @@ const MAP_TTL = 3 * 86400;                               // as long as the resul
 async function map(job, ctx) {
   const s = job.s, d = s.dev || {}, dp = s.deep || {};
   if (s.map) return;
+  if (dp.status && (!s.trades || (s.market && s.market.ddUnread))) await tradesAgain(job, ctx, false);
   if (finish(job).passed) { s.map = { w: 'passed' }; return; }
   if (!d.mint || !d.cluster) { s.map = { w: s.skipDeep === 'dev check failed' ? s.skipDeep : d.mint ? 'shared deployer' : 'dev unknown' }; return; }
   if (!mapWanted(job) && !dp.devRows) { s.map = { w: 'automatic' }; return; }
@@ -678,6 +716,7 @@ function finish(job) {
   return {
     kind: 'token', chain: L.CHAIN, address: job.address, symbol: (s.meta || {}).symbol || m.symbol || null, name: (s.meta || {}).name || null,
     verdict, passed: !reasons.length && dp.status === 'CLEAN', reasons,
+    unchecked: verdict !== 'REJECTED' && reasons.length > 0 && reasons.every(r => UNREAD.has(r)),
     checks: {
       market: s.reasons.market, contract: s.reasons.contract, trades: s.reasons.trades, dev: s.reasons.dev || [],
       deep: dp.status ? deepReasons : null, deepSkipped: s.skipDeep || null,
@@ -783,7 +822,7 @@ function live(job) {
   const s = job.s;
   if (!s) return null;
   const at = s.stage || 0, R = s.reasons || {}, d = s.dev || {}, dp = s.deep || {}, ts = job.ts || {};
-  const cluster = new Set(Object.keys(d.cluster || {}));
+  const cluster = new Set(Object.keys(d.cluster || {})), m0 = s.market || {};
   const ph = PHASES.map((k, i) => {
     const o = { k, st: 'wait' };
     if (ts[k]) o.t = ts[k];
@@ -794,14 +833,14 @@ function live(job) {
     let r = [];
     if (k === 'market') r = R.market || [];
     else if (k === 'contract') r = R.contract || [];
-    else if (k === 'trades') r = tradeReasons(s.trades, cluster).filter(c => c !== 'DEV_SOLD');
+    else if (k === 'trades') r = tradeReasons(s.trades, cluster, m0.slow).filter(c => c !== 'DEV_SOLD');
     else if (k === 'dev') r = R.dev || [];
     else if (k === 'deep') {
       if (dp.status === 'SOLD') r = [[...new Set((dp.sold || []).map(x => x.via))].some(v => v !== 'funder' && v !== 'sibling') ? 'DEV_SIDE_WALLET_SOLD' : 'DEV_SIBLING_SOLD'];
       else if (dp.status === 'TOO_WIDE') r = ['DEEP_TOO_WIDE'];
       else if (dp.status === 'ERROR') r = ['DEEP_INCOMPLETE'];
     }
-    o.st = r.length ? 'no' : 'ok';
+    o.st = !r.length ? 'ok' : r.every(c => UNREAD.has(c)) ? 'cut' : 'no';        // cut = could not be read, not a fault
     if (r.length) o.r = r.slice(0, 4);
     return o;
   });
@@ -837,4 +876,4 @@ function live(job) {
   return { ph, f };
 }
 
-module.exports = { step, abort, progress, STAGES, PHASES, live, VETO, pairRow, marketSlow, slowVolume, marketReasons, tradeReasons, soldIn, ethCluster, eat, track };
+module.exports = { step, abort, progress, STAGES, PHASES, live, VETO, UNREAD, tradesAgain, pairRow, marketSlow, slowVolume, marketReasons, tradeReasons, soldIn, ethCluster, eat, track };
