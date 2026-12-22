@@ -7,36 +7,31 @@ Ao usar um caso num vídeo, passe-o para "Já usados". Sempre mostrar o começo 
 
 ## Já usados (não repetir)
 $NYSE, $HRGL, $GIPSY, $Mike, $HARAMBE, $GATE, $LAPTOP, $NEMOCHONK, $AGX, $DECLAUDE, $2 (0x2c82…bc30, sem nome no vídeo 1 de 22/12),
-$NODAL (0xe49d…7ec4, na animação EIGHTEEN SECONDS de 22/12, `out/eighteen-seconds/`).
+$NODAL (0xe49d…7ec4, na animação EIGHTEEN SECONDS de 22/12, `out/eighteen-seconds/`), e o Chefão 0xe0e2…b81b com os 42 tokens dele, exemplo $RAVO
+(animação THE BOSS de 22/12, `out/the-boss/`).
 
-Fatos do $NODAL, para uma continuação: o dev pagou 1,5 ETH, saiu do lançamento com 47,03% e vendeu tudo numa transação aos 18 s por
-1,5 ETH (não lucrou). O nome foi lançado 40 vezes em 75 min por 37 carteiras: em 32 o dev vendeu, em 27 a primeira venda veio em até 3 min.
+Fatos do $NODAL, para uma continuação: o dev pagou 1,5 ETH, saiu do lançamento com 47,03% e vendeu tudo numa transação aos 19 s por
+1,5 ETH (não lucrou). (O filme diz 17,9 s: a conta era pelo número de blocos, 0,1 s cada; pelo relógio da blockchain são 19 s.) O nome foi lançado 40 vezes em 75 min por 37 carteiras: em 32 o dev vendeu, em 27 a primeira venda veio em até 3 min.
 
 ## Prontos para usar (lidos na blockchain em 22/12/2026; transações em `cases.json` e em `data/nexora_mandy_files.json`)
 
-**1. O Chefão: a carteira por trás de 36 devs** (carteira lateral; no lugar do $HRGL; caso 001 do MANDY FILES)
-0xe0e2…b81b, de 15 a 22/12: 36 devs, 36 tokens. 35 entregaram a ela tudo o que tinham; ela vendeu 3,8 a 58 s depois de receber.
-Em 24 lançamentos o ETH saiu dela minutos antes, por uma carteira-ponte; 13 devs devolveram o troco. Ela quase empata (gastou
-~2,57 ETH em lançamentos e compras, voltaram 2,55): **não dizer que ela lucrou**. Na carteira de cada dev aparece zero venda.
-| Token | CA | Fatia passada | Vendida depois de |
-|---|---|---|---|
-| $WEDSET | 0x2f01…5f60 | 2,31% | 26 s |
-| $MOAT | 0x2f97…3c47 | 2,31% | 4 s |
-| $REDINI | 0x2d0b…de5a | 1,74% | 4 s |
-| $DORMX | 0xfa45…dd9c | 2,43% | 22 s |
-| $TROIS | 0x561c…aaa1 | 2,87% | 14 s |
+**1. O Chefão** (caso 001 do MANDY FILES): já saiu na animação THE BOSS. Fatos relidos em 22/12 às 22:11 UTC, para uma continuação: 0xe0e2…b81b, de 15 a 22/12,
+42 devs e 42 tokens (39 nomes). Nas 42 vezes a primeira venda levou o pacote inteiro: 4 a 67 s depois de receber, metade em até 15 s, 41 em menos de 1 min. Em 29
+lançamentos o ETH saiu dela por uma carteira do meio; 14 devs devolveram o troco. Ela quase empata (~3,0 ETH em lançamentos e compras, ~2,98 ETH de volta, 2 vendas em
+outra moeda fora da conta): **não dizer que ela lucrou**. Continua ativa. Na carteira de cada dev aparece zero venda.
 
 **1b. O Sócio** (caso 005): 0xfa02…12dd pagou devs do Chefão ($QR e $WEDSET). No $WEDSET os dois pagaram juntos: 0,02126 + 0,03243 =
 0,05369 ETH, exatamente o que o dev recebeu. Também tem 3 devs próprios ($HALM, $H e outro $MOAT). Nenhuma transferência direta de
 token entre as duas carteiras foi vista: não dizer que é a mesma pessoa.
 
 **3. O Reincidente: o dev em série** (no lugar do $Mike e do $HARAMBE; caso 003)
-0xdf22…4669 lançou 22 tokens e vendeu 100% em todos os 22; a última venda de cada um saiu entre 6 s e 4 min. Exemplos: $LONG 6 s,
-$hair 7 s (0xf659…86a9), $VLADNALD 14 s, $KID 16 s, $GOBLIN 23 s.
+0xdf22…4669 lançou 22 tokens e vendeu 100% em todos os 22; a última venda de cada um saiu entre 6 s e 4 min. Exemplos: $LONG 8 s,
+$hair 7 s (0xf659…86a9), $VLADNALD 16 s, $KID 16 s, $GOBLIN 25 s.
 
 **4. O dev parece limpo, mas espalhou 13%** (atenção: token em alta)
 $SHAREHOLDER (0x42e4…9da1): o dev não vendeu nada. Passou 13% da oferta para 11 endereços, 10 deles nos 4 primeiros
-minutos, e um já vendeu o 1% que recebeu, aos 25 min. Os outros não tinham mexido até a leitura. FDV de ~US$ 394 mil às
+minutos. Em 22/12 às 22:55 UTC cinco já tinham vendido: três até zerar (a primeira aos 28 min, a última 12,6 h depois do lançamento), uma vendeu metade e
+uma vendeu 0,0035%. As outras não tinham mexido até a leitura. FDV de ~US$ 394 mil às
 10:20 UTC de 22/12. Conferir de novo no dia e dizer só o que está na blockchain.
 
 **Placar das 36 h até 22/12 10:23 UTC (Pons):** 752 lançamentos; em 534 (71%) o dev vendeu; em 333 (44%) ele vendeu tudo em
