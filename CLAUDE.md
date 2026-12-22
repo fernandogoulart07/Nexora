@@ -2294,6 +2294,12 @@ voz e sem a Mandy). `lib.js` = base comum (letras na batida, clarões, bolhas, c
 - Gravar: `render_station.js` e `render_sfx.js` (sons em `audio/`, fora do git), `python3 mix.py N` (precisa do scipy), `node rec.js preview
   N 1.5,9` (batidas) e `node rec.js video N` (~90 s cada). Vídeo novo do dia = um `vN.js` novo.
 
+### Red flags novos em cada vídeo (22/12/2026)
+Regra do dono: "A partir dos próximos vídeos os tokens red flag devem ser outros… Tokens bons ainda permanecem nos vídeos. Nem que você
+escaneie e busque algo". A lista do que já saiu e os casos prontos estão em `out/video-red-flags/BANCO.md` (transações em `cases.json`);
+atualizar ao usar um. Para achar mais: `scripts/radar/red_flags.py HORAS PASTA` lê todos os lançamentos da Pons e o que cada dev fez, e
+`check 0xTOKEN` confirma com o filtro do site.
+
 ### Pendências para 22/12/2026
 - [ ] Vercel Web Analytics: `/_vercel/insights/script.js` responde 404 no ar, então nenhuma visita está sendo contada (dono: conferir se está ligado no painel).
 - [ ] Vigias do GitHub: desde 21/12 cada execução começa a próxima sozinha; conferir amanhã na aba Actions se a corrente não parou (top 10 e atividade).
