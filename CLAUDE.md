@@ -2284,6 +2284,16 @@ do site + efeitos do site), `rec.js` (`node rec.js preview 20,30` por batida; `n
   última compra em 21/12. "NOT SELLING" é a palavra do dono; o que a blockchain prova é "0 vendidos até agora".
 - "−66% CPU" = página parada, computador, modo LITE (escrito na tela).
 
+### Vídeos curtos do dia (22/12/2026, pedido do dono: 3 vídeos de 15 s no estilo After Effects, em inglês, para abrir o dia)
+`out/daily-video/` (`NEXORA-Daily-1-GM-While-You-Slept`, `-2-40-Seconds` e `-3-5-Screens`, 1920×1080, 60 qps, 32 batidas a 128 BPM; sem
+voz e sem a Mandy). `lib.js` = base comum (letras na batida, clarões, bolhas, cartão final); `v1.js`, `v2.js`, `v3.js` = as cenas.
+- **1:** o TOP 10 AO VIVO de 21/12 22:00 a 22/12 09:27 UTC, somado do histórico do `radar/top10.json` no branch de estado: 219 scans (pares
+  token + hora diferentes de `sc`/`rf`), 29 entradas, 32 saídas, 1 token barrado às 00:30 (`DEV_SOLD`) e 7 na lista às 09:27.
+- **2:** $NYSE (`data/nexora_dev_cases.json`): lançou com 15,08%, vendeu metade 14 s depois e o resto aos 40 s.
+- **3:** as 5 TVs (Fase AM) com resultados reais de 21/12 repetidos lado a lado (escrito no cartão final).
+- Gravar: `render_station.js` e `render_sfx.js` (sons em `audio/`, fora do git), `python3 mix.py N` (precisa do scipy), `node rec.js preview
+  N 1.5,9` (batidas) e `node rec.js video N` (~90 s cada). Vídeo novo do dia = um `vN.js` novo.
+
 ### Pendências para 22/12/2026
 - [ ] Vercel Web Analytics: `/_vercel/insights/script.js` responde 404 no ar, então nenhuma visita está sendo contada (dono: conferir se está ligado no painel).
 - [ ] Vigias do GitHub: desde 21/12 cada execução começa a próxima sozinha; conferir amanhã na aba Actions se a corrente não parou (top 10 e atividade).
