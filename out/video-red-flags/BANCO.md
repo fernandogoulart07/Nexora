@@ -6,7 +6,11 @@ permanecem. Se for preciso, escanear e buscar tokens novos.
 Ao usar um caso num vídeo, passe-o para "Já usados". Sempre mostrar o começo do CA: há vários tokens com o mesmo nome.
 
 ## Já usados (não repetir)
-$NYSE, $HRGL, $GIPSY, $Mike, $HARAMBE, $GATE, $LAPTOP, $NEMOCHONK, $AGX, $DECLAUDE, $2 (0x2c82…bc30, sem nome no vídeo 1 de 22/12).
+$NYSE, $HRGL, $GIPSY, $Mike, $HARAMBE, $GATE, $LAPTOP, $NEMOCHONK, $AGX, $DECLAUDE, $2 (0x2c82…bc30, sem nome no vídeo 1 de 22/12),
+$NODAL (0xe49d…7ec4, na animação EIGHTEEN SECONDS de 22/12, `out/eighteen-seconds/`).
+
+Fatos do $NODAL, para uma continuação: o dev pagou 1,5 ETH, saiu do lançamento com 47,03% e vendeu tudo numa transação aos 18 s por
+1,5 ETH (não lucrou). O nome foi lançado 40 vezes em 75 min por 37 carteiras: em 32 o dev vendeu, em 27 a primeira venda veio em até 3 min.
 
 ## Prontos para usar (lidos na blockchain em 22/12/2026; transações em `cases.json` e em `data/nexora_mandy_files.json`)
 
@@ -25,10 +29,6 @@ Em 24 lançamentos o ETH saiu dela minutos antes, por uma carteira-ponte; 13 dev
 **1b. O Sócio** (caso 005): 0xfa02…12dd pagou devs do Chefão ($QR e $WEDSET). No $WEDSET os dois pagaram juntos: 0,02126 + 0,03243 =
 0,05369 ETH, exatamente o que o dev recebeu. Também tem 3 devs próprios ($HALM, $H e outro $MOAT). Nenhuma transferência direta de
 token entre as duas carteiras foi vista: não dizer que é a mesma pessoa.
-
-**2. 47% em 18 segundos** (o dev vendeu; no lugar do $NYSE)
-$NODAL (0xe49d…7ec4): o dev pagou 1,5 ETH, saiu do lançamento com 47,03% e vendeu tudo numa transação aos 18 s.
-O nome foi lançado 40 vezes em 75 min por 37 carteiras: em 32 o dev vendeu, em 27 a primeira venda veio em até 3 min.
 
 **3. O Reincidente: o dev em série** (no lugar do $Mike e do $HARAMBE; caso 003)
 0xdf22…4669 lançou 22 tokens e vendeu 100% em todos os 22; a última venda de cada um saiu entre 6 s e 4 min. Exemplos: $LONG 6 s,
