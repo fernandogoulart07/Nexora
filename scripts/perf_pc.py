@@ -72,6 +72,33 @@ CSS = ('#nxlhud:not(.on),#nxfmhud:not(.on),#nxchud:not(.on){visibility:hidden;tr
        '#nxfxn.on{opacity:1;transform:none}'
        '@media (max-width:860px){#nxfxn{left:12px;right:12px;bottom:12px;max-width:none}}')
 
+
+
+def _cur(size, stroke, dot):
+    c = size / 2
+    svg = (f"<svg xmlns='http://www.w3.org/2000/svg' width='{size}' height='{size}'>"
+           f"<circle cx='{c:g}' cy='{c:g}' r='{c - 1.5:g}' fill='none' stroke='%23060a18' stroke-opacity='.45' stroke-width='2.5'/>"
+           f"<circle cx='{c:g}' cy='{c:g}' r='{c - 1.5:g}' fill='none' stroke='{stroke}' stroke-width='1.2'/>"
+           f"<circle cx='{c:g}' cy='{c:g}' r='{dot + 2:g}' fill='%234f6dff' fill-opacity='.45'/>"
+           f"<circle cx='{c:g}' cy='{c:g}' r='{dot:g}' fill='white'/></svg>")
+    svg = svg.replace('<', '%3C').replace('>', '%3E')
+    return f'url("data:image/svg+xml,{svg}") {c:g} {c:g}'
+
+
+# The site drew its own cursor as an element that followed the mouse: every movement recomposed the page (~25% of the cost
+# with the mouse moving) and, when the page was late, the cursor was late too. The same ring and dot are now a real cursor,
+# drawn by the system. Browsers that refuse an SVG cursor show the normal arrow / hand.
+CURSOR = ('#cur{display:none!important}'
+          'body.cc,body.cc *{cursor:' + _cur(20, 'rgb(230,236,255)', 1.6) + ',auto!important}'
+          'body.cc :where(button,input,[data-open],.node,[data-nav],[data-mt],a[href]),'
+          'body.cc :where(button,input,[data-open],.node,[data-nav],[data-mt],a[href]) *{cursor:' + _cur(32, 'white', 7) + ',pointer!important}')
+# LITE: the side TVs are flat (each tilted one is a 3D layer with its own drawing pass)
+FLAT = ('html.lite .tv,html.lite .tv:nth-child(2n){transform:none}'
+        # LITE: the background stays still (it was a layer larger than the screen under everything)
+        'html.lite #P1,html.lite #P2,html.lite #P3{transform:none!important;will-change:auto!important}'
+        # the names on the map have a visibility of their own and were still drawn, faintly, behind the terminal
+        'html.mt-on #app .fig *{visibility:hidden!important}')
+
 HUDS = ('#nxlhud{', '#nxfmhud{', '#nxchud{')
 
 
@@ -101,6 +128,8 @@ def apply(html: str) -> str:
                      # the FX button: AUTO -> HIGH -> LITE, and the label says when the level was picked by itself
                      ('n.textContent="FX · "+("lite"===e?"LITE":"HIGH")', 'n.textContent="FX · "+(Ie.auto?"AUTO · ":"")+("lite"===e?"LITE":"HIGH")'),
                      ('()=>g("lite"===Ie.tier?"high":"lite",!0)', '()=>self.nxFxNext?nxFxNext():g("lite"===Ie.tier?"high":"lite",!0)'),
+                     # the site's cursor is now a real mouse cursor (CURSOR below): nothing to move on the page
+                     ('yt.style.transform=`translate(${e.clientX}px,${e.clientY}px)`,yt.classList.toggle("hov",!!e.target.closest("button,input,[data-open],.node,[data-nav],[data-mt]"))', '0'),
                      # the site's own check, 3 s right after the intro, goes through the same place (perf_pc.js)
                      ('e>20&&t/e>.4&&g("lite")', 'e>20&&t/e>.4&&(self.nxFxStart?nxFxStart():g("lite"))'),
                      # bubbles moving: ~30 per second (dragging one ~60, LITE 20); links flowing in the wallet and token
@@ -111,7 +140,7 @@ def apply(html: str) -> str:
                      ('t[e]=(2*Math.random()-1)*(1-e/s)**3', '{const q=1-e/s;t[e]=(2*Math.random()-1)*q*q*q}'),
                      # the terminal's background canvas (stars, ring, voice wave) redrew the whole screen at every frame:
                      # 30 per second while Mandy speaks, thinks or listens (or right after a message), 15 when it is still
-                     ('"lite"===Ie.tier&&++B%2||Ct(e/1e3)', 'nxFr("mtc",E.spk||x||Oe.listening||performance.now()<k||e/1e3-$<2.4||e/1e3-D<1.2?33:66)&&Ct(e/1e3)'),
+                     ('"lite"===Ie.tier&&++B%2||Ct(e/1e3)', 'nxFr("mtc",E.spk||x||Oe.listening||performance.now()<k||e/1e3-$<2.4||e/1e3-D<1.2?33:"lite"===Ie.tier?132:66)&&Ct(e/1e3)'),
                      # parallax: the page behind a window stays still (it lerps to the mouse when the window closes)
                      ('if(!j&&!Tt&&!document.hidden&&(Math.abs(t)>5e-4', 'if(!j&&!Tt&&!document.hidden&&!nxCov()&&(Math.abs(t)>5e-4'),
                      # parallax following the mouse moved the whole background at every screen refresh (up to 144 times
@@ -122,4 +151,4 @@ def apply(html: str) -> str:
             raise SystemExit(f'perf_pc: trecho do perf.py não encontrado ou repetido: {old}')
         html = html.replace(old, new)
     # in the <head>: nxAmb must exist before the site's loops start
-    return html.replace('</head>', f'<style>{MARK}{CSS}</style><script>{js}</script></head>', 1)
+    return html.replace('</head>', f'<style>{MARK}{CSS}{CURSOR}{FLAT}</style><script>{js}</script></head>', 1)

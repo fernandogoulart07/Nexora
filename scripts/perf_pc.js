@@ -16,21 +16,26 @@
   const RM = matchMedia("(prefers-reduced-motion: reduce)");
   const MS = 66, SCAN = 400, IDLE = 15000, IDLE_LITE = 8000, HOT = 900;
   const M = new Set();
-  let scanAt = -1e9, ticks = 0, frames = 0, rest = 0, lastIn = performance.now();
+  let scanAt = -1e9, ticks = 0, frames = 0, rest = 0, lastIn = performance.now(), lastSc = -1e9;
   // resting: the site's three ambient loops (side TVs, bubbles, parallax) and this one stop asking for a frame at every
   // screen refresh; their requests are gathered and run together once per resting window (~200 ms)
   const R0 = requestAnimationFrame.bind(self), C0 = cancelAnimationFrame.bind(self), K = new WeakMap(), Q = new Map();
   let qid = 1e9, qt = 0, qAt = 0;
   // 0 = not one of the page's loops, 1 = one of them, 2 = this file's loop (it also moves the animations of an open window)
-  const amb = cb => { let v = K.get(cb); if (v === undefined) { v = cb.__nxb || (/nxFr\(["']tv["']|nxPhy\(|ft-gt/.test(Function.prototype.toString.call(cb)) ? 1 : 0); K.set(cb, v); } return v; };
+  const amb = cb => { let v = K.get(cb); if (v === undefined) { v = cb.__nxb || ((/nxFr\(["']mtc["']/.test(Function.prototype.toString.call(cb)) ? 3 : 0) || /nxFr\(["']tv["']|nxPhy\(|ft-gt/.test(Function.prototype.toString.call(cb)) ? 1 : 0); K.set(cb, v); } return v; };
   // how long (ms window) this loop may wait for its next frame; 0 = next screen refresh. perf.py's phone cap asks it too
   self.nxWin = cb => {
     if (typeof cb !== "function") return 0;
     const k = amb(cb);
     if (!k) return 0;
+    if (k === 3) return MS / 2;  // the terminal's background never draws more than 30 times per second
     if (rest) return MS * 3;
     if (cov) return k > 1 ? MS : MS * 3;
-    return self.nxSt && performance.now() - lastIn > HOT ? MS : 0;
+    if (!self.nxSt) return 0;
+    const n = performance.now();
+    if (n - lastIn > HOT) return MS;
+    // LITE: mouse moving over a page where nothing else moves: 30 per second is enough (scrolling keeps the full rate)
+    return n - lastSc > 250 && document.documentElement.classList.contains("lite") ? MS / 2 : 0;
   };
   function flush() {
     if (qt) clearTimeout(qt);
@@ -55,6 +60,7 @@
   const now1 = () => { for (const x of Q.values()) x.at = 0; flush(); self.nxCapNow && nxCapNow(); };
   const wake = () => { const n = performance.now(), cold = rest || n - lastIn > HOT; lastIn = n; rest = 0; if (cold) now1(); };
   for (const ev of ["pointermove", "pointerdown", "keydown", "wheel", "scroll", "touchstart"]) addEventListener(ev, wake, { passive: true, capture: true });
+  for (const ev of ["wheel", "scroll"]) addEventListener(ev, () => { lastSc = performance.now(); }, { passive: true, capture: true });
   addEventListener("focus", wake);
   function resting() {
     const c = document.documentElement.classList;
@@ -81,8 +87,8 @@
   self.nxPx = force => {
     const now = performance.now();
     // 22/12: scrolling also stops at ~60 per second (it followed every refresh of a 120/144 Hz screen); in LITE the
-    // background no longer follows the mouse (only the scroll)
-    if (force ? !fr("pxs", 16) : (document.documentElement.classList.contains("lite") || !fr("px", 33))) return 0;
+    // background stays still
+    if (document.documentElement.classList.contains("lite") || !(force ? fr("pxs", 16) : fr("px", 33))) return 0;
     let dt = now - pxLast; pxLast = now;
     if (!(dt > 0) || dt > 120) dt = 16.667;
     return 1 - Math.pow(.93, dt / 16.667);
@@ -97,8 +103,19 @@
     const n = cs.animationName.split(/,\s*/), s = cs.animationPlayState.split(/,\s*/), i = n.indexOf(a.animationName);
     return i >= 0 && s[i % s.length] !== "paused";
   }
+  // A finished entrance that holds its last frame (fill forwards) keeps its own layer for ever, and with a filter in the
+  // keyframes one more drawing pass per word: Mandy's last answer in the terminal cost ~40% of the whole screen. Once
+  // finished, the same final look is written on the element and the animation goes away. Only elements that the site
+  // rebuilds with innerHTML (never reused), and the light sweep of the sections, which ends out of sight.
+  const DONE = { mtw: "opacity:1;filter:none;transform:none", mtin: "opacity:1;clip-path:none", mtcl: "clip-path:none", sweep: "" };
+  function settle(a) {
+    const s = DONE[a.animationName], el = a.effect && a.effect.target;
+    if (s === undefined || !el) return;
+    if (s) el.style.cssText += ";animation:none;" + s; else a.cancel();
+  }
   function scan(t) {
     for (const a of document.getAnimations()) {
+      if (a.playState === "finished") { settle(a); continue; }
       if (M.has(a) || a.playState !== "running" || !a.effect) continue;
       if (self.CSSAnimation && !(a instanceof CSSAnimation)) continue;  // only the page's CSS animations
       const el = a.effect.target;

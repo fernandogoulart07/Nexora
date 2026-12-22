@@ -2263,6 +2263,17 @@ Pedido do dono: "identificar se o pc é ruim para deixar o site no lite e se o p
   visita) ou durante o uso (duas janelas de 2 s com mais de 35% de quadros atrasados; lembrado 7 dias para a mesma placa).
 - Código em `scripts/perf_pc.js`; `nxPcDbg()` mostra placa, pontos e motivo.
 
+### Site mais leve, 3ª rodada (22/12/2026; pedido do dono: "site mais leve, pesquise mais e veja oq pode ser otimizado")
+Tudo em `scripts/perf_pc.py`/`.js`. O JavaScript gasta ~1–4% de um núcleo; o peso é compor camadas na tela.
+- **Cursor de verdade:** o anel com o ponto era um elemento que seguia o mouse (~25% do custo com o mouse mexendo, e atrasava com a
+  página). Agora é um cursor do sistema com o mesmo desenho (`CURSOR`, SVG); navegador que não aceita mostra a seta. `#cur` fica escondido.
+- **Entradas terminadas soltam a camada** (`settle`): cada palavra da Mandy no terminal segurava para sempre uma camada com filtro.
+  **Regra:** animação de entrada com `forwards` e `filter` precisa entrar na lista `DONE` (só elementos refeitos com innerHTML).
+- **Terminal:** fundo pede no máximo 30 quadros por segundo (pedia 60 e desenhava 15); LITE parado ~7,5. Os nomes do mapa não são mais
+  desenhados atrás dele.
+- **LITE:** TVs retas (cada uma inclinada era uma camada 3D), fundo parado, laços a 30 por segundo com o mouse mexendo.
+- Ainda pesa no ALTO: o fundo que segue o mouse (~25% com a página parada). Continua, por ser visual do dono.
+
 ### Vídeo "LAST 24 HOURS" (21/12/2026, pedido do dono: atualizações das últimas 24 h, em inglês, sem a Mandy, só legendas e música)
 `out/update-video/` (`NEXORA-Last-24-Hours-en.mp4`, ~65 s, 1920×1080, 60 qps, 128 BPM). Animação própria com telas de verdade do site
 (`shots.js` → `prep.py` → `img/`): `anim.html` + `anim.js` (função pura do tempo, grade de batidas), `mix.py` (TECHNO e SYNTHWAVE do rádio
