@@ -1,0 +1,6 @@
+frames/
+audio/
+prev/
+seg_*
+video_*
+__pycache__/

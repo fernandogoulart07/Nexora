@@ -2341,6 +2341,12 @@ esquerda e os dados à direita: volume → filtro → tokens → carteiras no ma
 - **Gravar de novo:** os quadros da Mandy (`frames/<pose>/NNN.webp`, 30 qps, com transparência, a partir de `assets/mandy/*-full.*.avc.mp4`)
   e o `audio/` ficam fora do git; depois `python3 voice.py pt`, `python3 mix.py pt`, `node rec.js preview pt 8,21` e `node rec.js video pt`.
 
+### Vídeo "Base na batida" (22/12/2026, pedido do dono: refazer em inglês, "batida sincronizada, tudo After Effects, sem usar o site real, sem vozes, apenas escritas e movimentos")
+`out/base-beat-video/` (`NEXORA-Base-On-The-Beat-en.mp4`, 36 s, 1920×1080, 60 qps). Sem a Mandy, sem site e sem voz: tipografia e formas em canvas
+(`anim.js`, função pura do tempo), desfoque de movimento de verdade (média de 6 instantes por quadro) e tudo na grade de 120 BPM (o bumbo da estação
+TECHNO cai em 0,5·k s = 30 quadros). Mesmos dados do vídeo da Mandy, com a cotação das 18:25 UTC. `node rec.js preview en 9,17.2`, `python3 mix.py`,
+`node rec.js video en`; o `audio/` fica fora do git (comandos no topo do `mix.py`).
+
 ### Pendências para 22/12/2026
 - [ ] Vercel Web Analytics: `/_vercel/insights/script.js` responde 404 no ar, então nenhuma visita está sendo contada (dono: conferir se está ligado no painel).
 - [ ] Vigias do GitHub: desde 21/12 cada execução começa a próxima sozinha; conferir amanhã na aba Actions se a corrente não parou (top 10 e atividade).
