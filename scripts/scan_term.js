@@ -97,9 +97,10 @@
     if (full && full.status === "done") return { job: full, at: Date.now() };
     var s = window.NXSC && NXSC.st && NXSC.st[id];
     var d = window.NXTV && NXTV.data;
-    // the shared TV copy may be newer for the running job
-    if (d && d.running && d.running.id === id && (!s || s.job.status !== "done") && NXTV.at > (s ? s.at : 0)) {
-      return { job: Object.assign({}, s ? s.job : {}, d.running, { status: "running", position: 0 }), at: d.at || NXTV.at };
+    // the shared TV copy may be newer for a running job (up to 5 run at a time, one per side TV)
+    var run = d && NXTV.runs ? NXTV.runs(d).filter(function (r) { return r.id === id; })[0] : null;
+    if (run && (!s || s.job.status !== "done") && NXTV.at > (s ? s.at : 0)) {
+      return { job: Object.assign({}, s ? s.job : {}, run, { status: "running", position: 0 }), at: d.at || NXTV.at };
     }
     if (d && d.recent && (!s || s.job.status !== "done")) {
       var r = d.recent.filter(function (j) { return j.id === id; })[0];
@@ -123,7 +124,8 @@
       var p = j.progress || 0, eta = j.etaSec != null ? Math.max(0, j.etaSec - dt) : null;
       if (j.etaSec > 0) p = Math.min(0.97, p + (1 - p) * Math.min(1, dt / j.etaSec));
       p = Math.max(0.03, p);
-      var st = window.NXSC && NXSC.stage ? NXSC.stage(j) : "";
+      var now = window.NXSC && NXSC.phaseNow ? NXSC.phaseNow(j) : null;
+      var st = now && now.ph.st === "run" ? now.ph.name + (now.text ? " · " + now.text : "") : window.NXSC && NXSC.stage ? NXSC.stage(j) : "";
       return '<span class="nxqt-r1">' + tag + name + '<span class="nxqt-st run"><i class="nxqt-dot"></i>' + T("ANALISANDO", "ANALYSING") + "</span></span>" +
         '<span class="nxqt-bar"><i style="width:' + Math.round(100 * p) + '%"></i></span>' +
         '<span class="nxqt-r2"><span class="nxqt-pct">' + Math.round(100 * p) + '%</span><span class="nxqt-stg">' + esc(st) + '</span><span class="nxqt-eta">' + esc(mins(eta)) + "</span></span>";
@@ -169,17 +171,25 @@
   function panelHTML(d) {
     var mine = function (id) { return !!(window.NXSC && NXSC.mine && NXSC.mine(id)); };
     var you = function (id) { return mine(id) ? '<em class="nxqt-you">' + T("SUA", "YOURS") + "</em>" : ""; };
-    var r = d.running, h = '<button type="button" class="nxqt-hd" data-scanq=""><i class="nxqt-dot ' + (r ? "run" : "idle") + '"></i><span>' + T("FILA DO SCAN", "SCAN QUEUE") +
-      '</span><small>' + (d.waiting || 0) + T(" na fila", " waiting") + '</small><span class="nxqt-open">' + T("ABRIR ›", "OPEN ›") + "</span></button>";
-    if (r) {
+    var R = NXTV.runs ? NXTV.runs(d) : d.running ? [d.running] : [];
+    R = R.slice().sort(function (a, b) { return (a.slot || 0) - (b.slot || 0); });
+    var h = '<button type="button" class="nxqt-hd" data-scanq=""><i class="nxqt-dot ' + (R.length ? "run" : "idle") + '"></i><span>' + T("FILA DO SCAN", "SCAN QUEUE") +
+      '</span><small>' + (R.length > 1 ? R.length + T(" analisando · ", " scanning · ") : "") + (d.waiting || 0) + T(" na fila", " waiting") + '</small><span class="nxqt-open">' + T("ABRIR ›", "OPEN ›") + "</span></button>";
+    // up to 3 of the running analyses (the side TVs show all 5); each one opens its live screen
+    R.slice(0, 3).forEach(function (r) {
       var dt = (Date.now() - (d.at || NXTV.at)) / 1000, p = r.progress || 0, eta = r.etaSec != null ? Math.max(0, r.etaSec - dt) : null;
       if (r.etaSec > 0) p = Math.min(0.97, p + (1 - p) * Math.min(1, dt / r.etaSec));
       p = Math.max(0.03, p);
+      var now = window.NXSC && NXSC.phaseNow ? NXSC.phaseNow(Object.assign({ status: "running" }, r)) : null;
+      var stg = now && now.ph.st === "run" ? now.ph.short + (now.text ? " · " + now.text : "") : window.NXSC && NXSC.stage ? NXSC.stage(Object.assign({ status: "running" }, r)) : "";
       h += '<button type="button" class="nxqt-now' + (mine(r.id) ? " me" : "") + '" data-scanq="' + esc(r.id) + '"><span class="nxqt-r1"><span class="nxqt-k ' + r.kind + '">' +
-        (r.kind === "token" ? "T" : "W") + "</span><b>" + esc(label(r)) + "</b>" + you(r.id) + '<span class="nxqt-eta">' + esc(mins(eta)) + "</span></span>" +
+        (r.kind === "token" ? "T" : "W") + "</span><b>" + esc(label(r)) + "</b>" + you(r.id) + (R.length > 1 && r.slot != null ? '<span class="nxqt-tv">TV ' + (r.slot + 1) + "</span>" : "") +
+        '<span class="nxqt-eta">' + esc(mins(eta)) + "</span></span>" +
         '<span class="nxqt-bar"><i style="width:' + Math.round(100 * p) + '%"></i></span><span class="nxqt-r2"><span class="nxqt-pct">' + Math.round(100 * p) + "%</span>" +
-        '<span class="nxqt-stg">' + esc(window.NXSC && NXSC.stage ? NXSC.stage(Object.assign({ status: "running" }, r)) : "") + "</span></span></button>";
-    } else {
+        '<span class="nxqt-stg">' + esc(stg) + "</span></span></button>";
+    });
+    if (R.length > 3) h += '<small class="nxqt-more">+' + (R.length - 3) + T(" analisando agora", " more scanning now") + "</small>";
+    if (!R.length) {
       h += '<p class="nxqt-idle"><b>' + T("PRONTA", "READY") + "</b> " + T("Cole um token ou uma carteira aqui embaixo: se não estiver na NEXORA, entra na fila.",
         "Paste a token or a wallet below: if it isn't on NEXORA, it joins the queue.") + "</p>";
     }
@@ -191,7 +201,7 @@
       }).join("") + "</ol>";
       if (d.waiting > next.length) h += '<small class="nxqt-more">+' + (d.waiting - next.length) + T(" esperando", " more waiting") + "</small>";
     }
-    var rec = (d.recent || []).slice(0, next.length ? 2 : 4);
+    var rec = (d.recent || []).slice(0, next.length || R.length > 1 ? 2 : 4);
     if (rec.length) {
       h += '<div class="nxqt-sub">' + T("RESULTADOS", "RESULTS") + '</div><ul class="nxqt-list nxqt-done">' + rec.map(function (j) {
         var v = verdictTV(j.v, j.kind);

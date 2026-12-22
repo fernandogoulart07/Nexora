@@ -5,6 +5,8 @@
 //   GET  /api/scan?id=<job>                                -> where the job stands, and the full result when done
 //   GET  /api/scan                                         -> the queue: analysing now, waiting, latest results
 //   GET  /api/scan?tv=1                                    -> a small copy of the queue for the side TVs (cheap: cached)
+//   GET  /api/scan?live=<job>                              -> a running job as the live screen follows it: phases and what was
+//                                                              read so far (one command; CDN copy of a few seconds)
 //   GET  /api/scan?kick=1                                  -> runs one tick of the worker (the page, the worker itself and the
 //                                                              GitHub watchdog call it)
 // Robinhood Chain only. Needs Upstash Redis (KV_REST_API_URL / KV_REST_API_TOKEN from Vercel's Upstash integration); without
@@ -18,6 +20,7 @@ const ADDRESS = /^0x[0-9a-fA-F]{40}$/;
 const ERC20_SUPPLY = '0x18160ddd';
 const started = Symbol.for('nx.scan.started');
 const TVMEM = { tv: null, at: 0 };
+const LIVEMEM = new Map();                     // job id -> {job, at}: the live screen of several visitors, one read per 3 s
 
 function send(res, code, body, cache = 'no-store') {
   res.setHeader('Cache-Control', cache);
@@ -50,6 +53,9 @@ async function work(queue, req, t0) {
   if (left < 15000) return;
   const r = await queue.tick(new L.Deadline(left), msg => console.log('[scan]', msg)).catch(e => { console.log('[scan] tick', e && e.message); return {}; });
   TVMEM.tv = null;                             // a job may have started or finished: this instance's TV copy is old
+  // Up to 5 analyses at a time (one per side TV, 22/12/2026): a tick that started a job while others wait and another slot
+  // is free starts one more chain of ticks; each chain hands its next tick to a fresh invocation.
+  if (r && r.fanout) await kick(req);
   if (r && r.more) await kick(req);
 }
 
@@ -119,17 +125,30 @@ module.exports = async function handler(req, res) {
       if (w.work && !w.locked) later(work(queue, req, t0));
       return send(res, 200, { ok: true, job: status });
     }
+    if (q.live) {
+      const id = String(q.live).replace(/[^0-9a-f]/g, '').slice(0, 24);
+      const now = Date.now();
+      const m = LIVEMEM.get(id);
+      let job = m && now - m.at < 3000 ? m.job : null;
+      if (!job) {
+        job = await queue.peek(id);
+        if (!job) return send(res, 404, { error: 'not_found' });
+        LIVEMEM.set(id, { job, at: now });
+        if (LIVEMEM.size > 50) LIVEMEM.delete(LIVEMEM.keys().next().value);
+      }
+      return send(res, 200, { ok: true, job }, job.status === 'done' ? 'public, s-maxage=60' : 'public, s-maxage=3, stale-while-revalidate=3');
+    }
     if (q.tv) {
       // Side TVs: one shared copy (memory of this instance → one Redis key → the whole queue), cached by the CDN too.
       const now = Date.now();
-      let tv = TVMEM.tv && now - TVMEM.at < 12000 ? TVMEM.tv : null;
+      let tv = TVMEM.tv && now - TVMEM.at < 10000 ? TVMEM.tv : null;
       if (!tv) {
         const r = await queue.tv();
         tv = r.tv;
         TVMEM.tv = tv; TVMEM.at = now;
         if (r.busy && r.busy.work && !r.busy.locked) later(work(queue, req, t0));   // someone is watching: keep the queue moving
       }
-      return send(res, 200, tv, tv.idle ? 'public, s-maxage=60, stale-while-revalidate=120' : 'public, s-maxage=15, stale-while-revalidate=30');
+      return send(res, 200, tv, tv.idle ? 'public, s-maxage=60, stale-while-revalidate=120' : 'public, s-maxage=10, stale-while-revalidate=20');
     }
     if (q.kick) {
       // Answers at once; the tick runs after the answer (or in this invocation where waitUntil does not exist).

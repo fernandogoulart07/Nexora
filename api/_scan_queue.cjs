@@ -1,7 +1,10 @@
 'use strict';
-// The scan queue: one analysis at a time, in the order they arrive (owner, 21/12/2026: "a fila vai analisar token um por
-// um"). Lives in Upstash Redis (Vercel's Upstash integration); the work runs in short ticks of api/scan.js (each under
-// a minute), chained one after the other, so a 10-minute analysis survives the function time limit.
+// The scan queue, in the order they arrive. Since 22/12/2026 up to 5 analyses run at the same time, one per side TV of the
+// page (owner: "existem 5 tvs, 1 sendo pesquisado em cada tv, mostrando várias fases do processo, e ao clicar na tv mostra o
+// token sendo investigado em tempo real"); before that, one at a time ("a fila vai analisar token um por um"). SCAN_SLOTS=1
+// goes back to one at a time. Lives in Upstash Redis; the work runs in short ticks of api/scan.js (each under a minute),
+// chained one after the other, so a 10-minute analysis survives the function time limit. Each slot (TV) has its own current
+// job and lock: slot 0 keeps the old key names (`cur`, `lock`), so a job running when this version goes live goes on.
 const crypto = require('node:crypto');
 const L = require('./_scan_lib.cjs');
 const TOKEN = require('./_scan_token.cjs');
@@ -17,8 +20,11 @@ const LOCK_MS = 75000;
 const OVERRUN_MS = 3000;                 // a step still running this long after its deadline is dropped (see tick)
 const DEFAULT_MS = { token: 9 * 60 * 1000, wallet: 9 * 60 * 1000 };   // measured 21/12: a full token check ~9 min, a wallet ~9 min
 const RECENT = 30;
-const TV_BUSY_MS = 20000;                // TV copy of the queue: read again every 20 s while something runs or waits
+const TV_BUSY_MS = 12000;                // TV copy of the queue: read again every 12 s while something runs or waits
 const TV_IDLE_MS = 90000;                // and every 90 s when the queue is empty
+const SLOTS_MAX = 5;                     // the page has 5 side TVs
+const LIVE_MS = Number(process.env.SCAN_LIVE_MS || 8000);   // a running job is saved this often in the middle of a tick (live screen)
+const AVG = { v: null, at: 0 };          // averages, kept a minute in memory for the live screen (?live=)
 
 const envName = env => (env.VERCEL_ENV === 'production' ? 'prod' : env.VERCEL_ENV === 'preview' ? 'preview' : 'dev');
 
@@ -27,8 +33,19 @@ class Queue {
     this.store = store;
     this.env = envName(env);
     this.salt = env.SCAN_SALT || 'nexora-scan';
+    this.slots = Math.max(1, Math.min(SLOTS_MAX, Math.round(Number(env.SCAN_SLOTS || SLOTS_MAX)) || SLOTS_MAX));
   }
   k(name, shared) { return 'nx:scan:' + (shared ? '' : this.env + ':') + name; }
+  curK(i) { return this.k(i ? 'cur:' + i : 'cur'); }
+  lockK(i) { return this.k(i ? 'lock:' + i : 'lock'); }
+  curKeys() { return Array.from({ length: this.slots }, (_, i) => this.curK(i)); }
+  lockKeys() { return Array.from({ length: this.slots }, (_, i) => this.lockK(i)); }
+  // Can a fresh tick do something? (a slot with a job and nobody on it, or a free slot and someone waiting)
+  busyOf(curs, len, locks) {
+    let can = false;
+    for (let i = 0; i < this.slots; i++) if (!(locks || [])[i] && ((curs || [])[i] || len > 0)) can = true;
+    return { work: (curs || []).some(Boolean) || len > 0, locked: !can };
+  }
   cmd(...a) { return this.store.cmd(...a); }
   pipe(c) { return this.store.pipe(c); }
 
@@ -87,33 +104,43 @@ class Queue {
     return Math.max(job.progress > 0.15 ? 15000 : 30000, Math.min(Math.max(byProgress, total - elapsed), JOB_MAX_MS - elapsed));
   }
 
-  // The whole queue as the page shows it: the running analysis, the waiting list (with how long until each starts)
-  // and the latest results.
+  // The whole queue as the page shows it: the running analyses (one per slot / TV), the waiting list (with how long until
+  // each starts: the next slot to free up takes it) and the latest results.
   async snapshot() {
     // Upstash bills each command: one pipeline of 5 and one MGET for all the jobs keep a look at the queue at 6 commands.
-    const [cur, ids, recent, pair, lock] = await this.pipe([['GET', this.k('cur')], ['LRANGE', this.k('q'), 0, MAX_WAITING],
-      ['LRANGE', this.k('recent'), 0, RECENT - 1], ['MGET', this.k('avg:token'), this.k('avg:wallet')], ['GET', this.k('lock')]]);
-    const all = [...new Set([cur, ...(ids || []), ...(recent || [])].filter(Boolean))];
+    const [curs, ids, recent, pair, locks] = await this.pipe([['MGET', ...this.curKeys()], ['LRANGE', this.k('q'), 0, MAX_WAITING],
+      ['LRANGE', this.k('recent'), 0, RECENT - 1], ['MGET', this.k('avg:token'), this.k('avg:wallet')], ['MGET', ...this.lockKeys()]]);
+    const cur = curs || [];
+    const all = [...new Set([...cur, ...(ids || []), ...(recent || [])].filter(Boolean))];
     const raws = all.length ? (await this.cmd('MGET', ...all.map(id => this.k('job:' + id)))) || [] : [];
     const byId = {};
     all.forEach((id, i) => { if (raws[i]) byId[id] = JSON.parse(raws[i]); });
     const avg = this.avgOf(pair);
-    const running = cur && byId[cur] ? byId[cur] : null;
-    let wait = running ? this.remaining(running, avg) : 0;
+    const runs = [];
+    const times = [];
+    for (let i = 0; i < this.slots; i++) {
+      const j = cur[i] && byId[cur[i]];
+      times.push(j ? this.remaining(j, avg) : 0);
+      if (j) runs.push({ ...this.pub(j), slot: i, etaSec: Math.round(this.remaining(j, avg) / 1000) });
+    }
     const waiting = [];
     (ids || []).forEach((id, i) => {
       const j = byId[id];
       if (!j) return;
+      let k = 0;
+      for (let x = 1; x < times.length; x++) if (times[x] < times[k]) k = x;
+      const wait = times[k];
       waiting.push({ ...this.pub(j), position: i + 1, startsInSec: Math.round(wait / 1000), etaSec: Math.round((wait + avg[j.kind]) / 1000) });
-      wait += avg[j.kind];
+      times[k] = wait + avg[j.kind];
     });
+    const first = runs.slice().sort((a, b) => (a.startedAt || 0) - (b.startedAt || 0))[0] || null;
     const out = {
-      enabled: true, now: Date.now(), avgSec: { token: Math.round(avg.token / 1000), wallet: Math.round(avg.wallet / 1000) },
-      running: running ? { ...this.pub(running), etaSec: Math.round(this.remaining(running, avg) / 1000) } : null,
+      enabled: true, now: Date.now(), slots: this.slots, avgSec: { token: Math.round(avg.token / 1000), wallet: Math.round(avg.wallet / 1000) },
+      running: first, runs,
       waiting, recent: (recent || []).map(id => byId[id]).filter(Boolean).map(j => this.pub(j)),
     };
     // Same answer as hasWork(), without three more commands; left out of the JSON the page gets.
-    Object.defineProperty(out, 'busy', { value: { work: !!cur || (ids || []).length > 0, locked: !!lock } });
+    Object.defineProperty(out, 'busy', { value: this.busyOf(cur, (ids || []).length, locks) });
     return out;
   }
 
@@ -138,26 +165,62 @@ class Queue {
   pub(j, full) {
     const o = { id: j.id, kind: j.kind, address: j.address, symbol: j.symbol, status: j.status, stage: j.stage, progress: j.progress,
       detail: j.detail || null, createdAt: j.createdAt, startedAt: j.startedAt, doneAt: j.doneAt };
+    if (j.slot != null) o.slot = j.slot;
+    // the phases and what was read so far: whole while it runs (and in the full result), as a short code in the lists
+    if (j.live) { if (full || j.status === 'running') o.live = j.live; else o.p = phaseCode(j.live); }
     if (j.result) o.result = full ? j.result : summary(j.result);
     return o;
   }
 
-  // One tick of the worker: takes the lock, works on the current job until the deadline, saves, releases.
+  // A running job as the live screen follows it (GET /api/scan?live=<id>): one command, no snapshot of the queue.
+  async peek(id) {
+    const job = await this.getJob(id);
+    if (!job) return null;
+    const out = this.pub(job, false);
+    if (job.live) out.live = job.live;
+    if (job.status === 'running') {
+      if (!AVG.v || Date.now() - AVG.at > 60000) { AVG.v = await this.averages(); AVG.at = Date.now(); }
+      out.position = 0;
+      out.etaSec = Math.round(this.remaining(job, AVG.v) / 1000);
+    }
+    return out;
+  }
+
+  // One tick of the worker: picks a slot (a started job nobody is working on first, then a free slot when someone waits),
+  // takes its lock, works on its job until the deadline, saves, releases. `fanout`: this tick started a job, others wait and
+  // another slot is free, so api/scan.js starts one more chain of ticks (that is how up to 5 run at the same time).
   async tick(deadline, log = () => {}) {
+    const [curs, len, locks] = await this.pipe([['MGET', ...this.curKeys()], ['LLEN', this.k('q')], ['MGET', ...this.lockKeys()]]);
+    const cur = curs || [], lk = locks || [], waiting = Number(len) || 0;
+    const order = [];
+    for (let i = 0; i < this.slots; i++) if (cur[i] && !lk[i]) order.push(i);
+    if (waiting > 0) for (let i = 0; i < this.slots; i++) if (!cur[i] && !lk[i]) order.push(i);
+    if (!order.length) return cur.some(Boolean) || waiting > 0 ? { busy: true } : { idle: true };
     const lock = crypto.randomBytes(8).toString('hex');
-    const got = await this.cmd('SET', this.k('lock'), lock, 'NX', 'PX', LOCK_MS);
-    if (got !== 'OK') return { busy: true };
-    let more = false;
+    const free = order.filter(i => !cur[i]).length;
+    for (const slot of order) {
+      const got = await this.cmd('SET', this.lockK(slot), lock, 'NX', 'PX', LOCK_MS);
+      if (got === 'OK') return this.runSlot(slot, lock, deadline, log, free);
+    }
+    return { busy: true };
+  }
+
+  async runSlot(slot, lock, deadline, log, free) {
+    const curKey = this.curK(slot);
+    let more = false, fanout = false;
     try {
-      let id = await this.cmd('GET', this.k('cur'));
+      let id = await this.cmd('GET', curKey);
       if (!id) {
-        id = await this.cmd('LPOP', this.k('q'));
+        const [popped, left] = await this.pipe([['LPOP', this.k('q')], ['LLEN', this.k('q')]]);
+        id = popped;
         if (!id) return { idle: true };
-        await this.cmd('SET', this.k('cur'), id);
+        await this.cmd('SET', curKey, id);
+        fanout = Number(left) > 0 && free > 1;
       }
       const job = await this.getJob(id);
-      if (!job) { await this.cmd('DEL', this.k('cur')); return { more: true }; }
+      if (!job) { await this.cmd('DEL', curKey); return { more: true }; }
       if (job.status === 'queued') { job.status = 'running'; job.startedAt = Date.now(); }
+      job.slot = slot;
       const packed = await this.cmd('GET', this.k('st:' + id));
       job.s = packed ? L.unpack(packed) : undefined;
       const mod = MOD[job.kind];
@@ -166,15 +229,24 @@ class Queue {
       // state: a function killed by the platform saves nothing, and the same job would hold the queue forever (21/12/2026).
       const expired = () => Date.now() - job.startedAt > JOB_MAX_MS;
       const close = () => ({ done: true, late: true, result: mod.abort ? mod.abort(job) : failed(job, 'SCAN_TIMEOUT') });
-      let r, timer;
+      let r, timer, beat, saving = null;
       try {
         if (expired()) r = close();
         else {
           const work = { ...job };           // a dropped step keeps running for a moment: it must not touch what is saved
+          // Live: while the step runs, the job is saved every LIVE_MS with its phase and what it read so far (the TVs and the
+          // live screen follow it). The last save is awaited before the end of the tick, so it never lands after it.
+          beat = setInterval(() => {
+            if (saving) return;
+            let view;
+            try { view = this.view(work, mod); } catch (e) { return; }
+            saving = this.cmd('SET', this.k('job:' + id), JSON.stringify(view), 'EX', RESULT_TTL).catch(() => null).then(() => { saving = null; });
+          }, LIVE_MS);
           const late = new Promise(ok => { timer = setTimeout(ok, Math.max(0, deadline.left()) + OVERRUN_MS, 'late'); });
           const step = mod.step(work, ctx);
           step.catch(() => {});
           const got = await Promise.race([step, late]);
+          clearInterval(beat);
           if (got === 'late') {
             log('step dropped: still running after its deadline (' + (work.stage || '?') + ')');
             job.s = packed ? L.unpack(packed) : undefined;
@@ -185,10 +257,11 @@ class Queue {
         log('step crashed: ' + (e && e.stack || e));
         job.crashes = (job.crashes || 0) + 1;
         r = job.crashes >= 3 ? { done: true, result: failed(job, 'SCAN_FAILED') } : { done: false };
-      } finally { clearTimeout(timer); }
+      } finally { clearTimeout(timer); clearInterval(beat); if (saving) await saving; }
       if (!r.done && expired()) r = close();
       job.progress = r.done ? 1 : Math.round(mod.progress(job) * 1000) / 1000;
       job.detail = detail(job);
+      try { job.live = mod.live ? closeLive(mod.live(job), r.done) : null; } catch (e) { job.live = null; }
       if (!job.symbol && job.s && job.s.meta && job.s.meta.symbol) job.symbol = job.s.meta.symbol;
       const state = job.s;
       delete job.s;
@@ -202,7 +275,7 @@ class Queue {
         const prev = Number(await this.cmd('GET', avgKey)) || DEFAULT_MS[job.kind];
         const cmds = [
           ['SET', this.k('job:' + id), JSON.stringify(job), 'EX', RESULT_TTL],
-          ['DEL', this.k('st:' + id)], ['DEL', this.k('cur')],
+          ['DEL', this.k('st:' + id)], ['DEL', curKey],
           ['LPUSH', this.k('recent'), id], ['LTRIM', this.k('recent'), 0, RECENT - 1],
           ['DEL', this.k('tv')],             // the result shows on the next look, not after the idle copy expires
         ];
@@ -220,11 +293,22 @@ class Queue {
         ]);
         more = true;
       }
-      return { id, done: r.done, more };
+      return { id, slot, done: r.done, more, fanout };
     } finally {
-      const holder = await this.cmd('GET', this.k('lock')).catch(() => null);
-      if (holder === lock) await this.cmd('DEL', this.k('lock')).catch(() => null);
+      const holder = await this.cmd('GET', this.lockK(slot)).catch(() => null);
+      if (holder === lock) await this.cmd('DEL', this.lockK(slot)).catch(() => null);
     }
+  }
+
+  // The job as saved in the middle of a tick: the work copy's stage, progress and live view, without the analysis state.
+  view(work, mod) {
+    const v = { ...work };
+    v.progress = Math.round(mod.progress(work) * 1000) / 1000;
+    v.detail = detail(work);
+    v.live = mod.live ? mod.live(work) : null;
+    if (!v.symbol && work.s && work.s.meta && work.s.meta.symbol) v.symbol = work.s.meta.symbol;
+    delete v.s;
+    return v;
   }
 
   // The side TVs of the page (21/12/2026): a small copy of the queue, kept in one key so that pages watching it cost one
@@ -242,22 +326,37 @@ class Queue {
       return r.passed ? 'ok' : 'watch';
     };
     const brief = j => ({ id: j.id, kind: j.kind, address: j.address, symbol: j.symbol || null });
+    const run = r => Object.assign(brief(r), { slot: r.slot, stage: r.stage, progress: r.progress || 0, etaSec: r.etaSec, startedAt: r.startedAt,
+      detail: r.detail || null, live: r.live || null });
+    const runs = snap.runs.map(run);
     const r = snap.running;
     const tv = {
-      enabled: true, at: Date.now(), idle: !r && !snap.waiting.length,
-      running: r ? Object.assign(brief(r), { stage: r.stage, progress: r.progress || 0, etaSec: r.etaSec, startedAt: r.startedAt }) : null,
+      enabled: true, at: Date.now(), idle: !runs.length && !snap.waiting.length, slots: snap.slots,
+      running: r ? run(r) : null, runs,                        // `running` = the oldest run (pages from before the 5 TVs)
       waiting: snap.waiting.length,
       next: snap.waiting.slice(0, 4).map(j => Object.assign(brief(j), { startsInSec: j.startsInSec })),
-      recent: snap.recent.slice(0, 8).map(j => Object.assign(brief(j), { v: v(j), doneAt: j.doneAt })),
+      recent: snap.recent.slice(0, 8).map(j => Object.assign(brief(j), { v: v(j), doneAt: j.doneAt }, j.p ? { p: j.p } : {})),
     };
     await this.cmd('SET', this.k('tv'), JSON.stringify(tv), 'EX', 900);
     return { tv, busy: snap.busy };
   }
 
   async hasWork() {
-    const [cur, n, lock] = await this.pipe([['GET', this.k('cur')], ['LLEN', this.k('q')], ['GET', this.k('lock')]]);
-    return { work: !!cur || Number(n) > 0, locked: !!lock };
+    const [curs, n, locks] = await this.pipe([['MGET', ...this.curKeys()], ['LLEN', this.k('q')], ['MGET', ...this.lockKeys()]]);
+    return this.busyOf(curs, Number(n) || 0, locks);
   }
+}
+
+// A finished analysis: a phase that was still running was cut (time limit or failure), the ones after it never ran.
+function closeLive(lv, done) {
+  if (!lv || !done) return lv;
+  lv.ph = lv.ph.map(p => (p.st === 'run' ? { ...p, st: 'cut' } : p.st === 'wait' ? { ...p, st: 'skip' } : p));
+  return lv;
+}
+
+// The phases in a few letters, for the lists and the TVs: o passed, x failed, s skipped, c cut, r running, . waiting.
+function phaseCode(lv) {
+  return lv && lv.ph ? lv.ph.map(p => ({ ok: 'o', no: 'x', skip: 's', cut: 'c', run: 'r' }[p.st] || '.')).join('') : null;
 }
 
 function failed(job, reason) {
@@ -287,4 +386,4 @@ function summary(r) {
   return o;
 }
 
-module.exports = { Queue, MOD, summary, envName, DEFAULT_MS };
+module.exports = { Queue, MOD, summary, envName, DEFAULT_MS, phaseCode, SLOTS_MAX };

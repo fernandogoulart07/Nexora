@@ -669,6 +669,8 @@ async function step(job, ctx) {
     if (ctx.deadline.over(3500)) return { done: false };
     const name = STAGES[s.stage];
     job.stage = name;
+    const ts = job.ts || (job.ts = {});            // when each phase started (the live screen shows the times)
+    if (!ts[name]) ts[name] = Date.now();
     if (name === 'finish') return { done: true, result: finish(job) };
     try {
       const fn = { meta, market, contract, trades, dev, deep }[name];
@@ -708,4 +710,63 @@ function progress(job) {
   return base;
 }
 
-module.exports = { step, abort, progress, STAGES, VETO, marketReasons, tradeReasons, soldIn, ethCluster, eat, track };
+// What the page shows of an analysis while it runs (the 5 side TVs and the live screen, 22/12/2026): each phase with its
+// state and the facts read so far. Only what was read on the chain or the market; nothing about how a result is weighed.
+const PHASES = ['meta', 'market', 'contract', 'trades', 'dev', 'deep'];
+const r0 = (v, d = 0) => (v == null || !Number.isFinite(Number(v)) ? null : Math.round(Number(v) * 10 ** d) / 10 ** d);
+function live(job) {
+  const s = job.s;
+  if (!s) return null;
+  const at = s.stage || 0, R = s.reasons || {}, d = s.dev || {}, dp = s.deep || {}, ts = job.ts || {};
+  const cluster = new Set(Object.keys(d.cluster || {}));
+  const ph = PHASES.map((k, i) => {
+    const o = { k, st: 'wait' };
+    if (ts[k]) o.t = ts[k];
+    if (k === 'deep' && s.skipDeep && !dp.status) { o.st = 'skip'; o.w = s.skipDeep; return o; }
+    if (i > at) return o;
+    if (i === at) { o.st = 'run'; return o; }
+    let r = [];
+    if (k === 'market') r = R.market || [];
+    else if (k === 'contract') r = R.contract || [];
+    else if (k === 'trades') r = tradeReasons(s.trades, cluster).filter(c => c !== 'DEV_SOLD');
+    else if (k === 'dev') r = R.dev || [];
+    else if (k === 'deep') {
+      if (dp.status === 'SOLD') r = [[...new Set((dp.sold || []).map(x => x.via))].some(v => v !== 'funder' && v !== 'sibling') ? 'DEV_SIDE_WALLET_SOLD' : 'DEV_SIBLING_SOLD'];
+      else if (dp.status === 'TOO_WIDE') r = ['DEEP_TOO_WIDE'];
+      else if (dp.status === 'ERROR') r = ['DEEP_INCOMPLETE'];
+    }
+    o.st = r.length ? 'no' : 'ok';
+    if (r.length) o.r = r.slice(0, 4);
+    return o;
+  });
+  const f = {};
+  if (s.meta) { f.sym = s.meta.symbol || null; f.name = s.meta.name || null; }
+  const m = s.market;
+  if (m) {
+    f.m = { fdv: r0(m.fdv), liq: r0(m.liquidity), v24: r0(m.volume && m.volume.h24), v6: r0(m.volume && m.volume.h6),
+      b1: m.txns && m.txns.h1 ? m.txns.h1.buys : null, s1: m.txns && m.txns.h1 ? m.txns.h1.sells : null,
+      dd: r0(m.drawdownPct, 1), age: m.createdAt || null };
+  } else if (at > 1) f.m = null;
+  if (s.gp) f.c = { h: s.gp.holders || null, tax: (s.gp.tax || []).map(t => r0(t, 4)) };
+  else if (at > 2) f.c = null;
+  if (s.trades) {
+    const rows = s.trades.rows || [];
+    f.tr = { n: rows.length, sel: new Set(rows.filter(t => t.kind === 'sell' && !cluster.has(t.from)).map(t => t.from)).size,
+      trd: new Set(rows.filter(t => !cluster.has(t.from)).map(t => t.from)).size, last: s.trades.last || null };
+  } else if (at > 3) f.tr = null;
+  if (d.mint || d.dev) {
+    const head = s.head || 0, read = Object.keys(d.scannedTo || {}).filter(w => head && d.scannedTo[w] >= head).length;
+    f.dv = { a: d.dev || (d.mint && d.mint.signer) || null, st: d.devStatus || null, cl: cluster.size || null, read,
+      burn: d.burned || 0, sold: (d.sold || []).length, radar: !!d.fromRadar };
+  }
+  if (dp.phase || dp.status) {
+    const members = dp.members ? Object.keys(dp.members).length : dp.tracked ? Object.keys(dp.tracked).length : null;
+    f.dp = { ph: dp.phase || null, st: dp.status || null, b: dp.scanned || (dp.phase && dp.phase !== 'scan' ? dp.hi - dp.lo : 0),
+      of: dp.hi > dp.lo ? dp.hi - dp.lo : null, w: members, lk: dp.linked ?? null, sold: (dp.sold || []).length,
+      hold: r0(dp.holdPct, 2), reused: !!dp.reused };
+    if (dp.funding && dp.funding.tasks) f.dp.fund = [dp.funding.i || 0, dp.funding.tasks.length];
+  }
+  return { ph, f };
+}
+
+module.exports = { step, abort, progress, STAGES, PHASES, live, VETO, marketReasons, tradeReasons, soldIn, ethCluster, eat, track };

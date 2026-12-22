@@ -55,8 +55,9 @@ FEATURES = {
     # 21/12/2026: FILA DO SCAN (Fase AG): token ou carteira colado no terminal da Mandy vai para a fila de análise real
     # (/api/scan, um por vez). Sem o Upstash Redis na Vercel, a API responde {enabled:false} e o terminal volta à busca antiga.
     'scan_real': True,
-    # 21/12/2026: a FILA DO SCAN ao vivo nas 3 primeiras TVs laterais (computador) e numa faixa embaixo do rádio (celular e
-    # tablet, onde as TVs não aparecem). Pedido do dono: "coloque a fila nas tvs, no telefone não precisa, arrume outra solução".
+    # 21/12/2026: a FILA DO SCAN ao vivo nas TVs laterais (computador) e numa faixa embaixo do rádio (celular e tablet, onde as
+    # TVs não aparecem). Pedido do dono: "coloque a fila nas tvs, no telefone não precisa, arrume outra solução". Desde
+    # 22/12/2026, as 5 TVs: uma análise em cada, com as fases, e o clique abre a investigação ao vivo.
     'fila_tvs': True,
     # 21/12/2026, o dono: "A fila de tokens deve estar presente no terminal" e "deixe várias falas prontas pra quando eu tiver
     # crédito no ElevenLabs": painel da fila e cartão ao vivo no terminal da Mandy + falas (scripts/scan_lines.py)

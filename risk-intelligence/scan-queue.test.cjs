@@ -6,6 +6,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const { createMockRedis } = require('./scan-mock-redis.cjs');
+process.env.SCAN_LIVE_MS = '40';                 // the live save of a running job, fast enough to see inside a test tick
 
 const API = path.join(__dirname, '..', 'api');
 const L = require(path.join(API, '_scan_lib.cjs'));
@@ -16,13 +17,13 @@ const DATA = require(path.join(API, '_scan_data.json'));
 
 const A = n => '0x' + String(n).padStart(40, '0');
 
-async function withQueue(fn, fake) {
+async function withQueue(fn, fake, env) {
   const redis = createMockRedis();
   const url = await redis.listen();
   const saved = { ...Q.MOD };
   if (fake) Object.assign(Q.MOD, fake);
   try {
-    const q = new Q.Queue(new L.RestStore(url, 'test-token'), { VERCEL_ENV: 'preview' });
+    const q = new Q.Queue(new L.RestStore(url, 'test-token'), { VERCEL_ENV: 'preview', ...(env || {}) });
     await fn(q, redis);
   } finally {
     Object.assign(Q.MOD, saved);
@@ -62,7 +63,97 @@ test('queue: first come, first served, with positions and waiting time', async (
     assert.equal((await q.status(a.job.id)).position, 0);
     assert.equal((await q.status(b.job.id)).position, 1);
     assert.equal((await q.status(c.job.id)).position, 2);
-  }, { token: fakeMod(3), wallet: fakeMod(3) });
+  }, { token: fakeMod(3), wallet: fakeMod(3) }, { SCAN_SLOTS: '1' });
+});
+
+test('queue: up to 5 at the same time, one per slot (side TV); the 6th waits for the first slot to free up', async () => {
+  await withQueue(async (q, redis) => {
+    assert.equal(q.slots, 5);
+    const jobs = [];
+    for (let i = 0; i < 7; i++) jobs.push((await q.submit({ address: A(10 + i), kind: i % 2 ? 'wallet' : 'token', ip: 'ip' + i })).job);
+    let snap = await q.snapshot();
+    assert.deepEqual(snap.waiting.slice(0, 5).map(w => w.startsInSec), [0, 0, 0, 0, 0]);   // five free slots
+    assert.ok(snap.waiting[5].startsInSec > 0);
+    const r1 = await q.tick(new L.Deadline(20000));
+    assert.equal(r1.slot, 0);
+    assert.equal(r1.fanout, true);                       // others wait and other slots are free: start one more chain
+    const ticks = [r1];
+    for (let i = 0; i < 4; i++) ticks.push(await q.tick(new L.Deadline(20000)));
+    // each tick prefers a started job nobody holds: lock the started slots as if their chains were working on them
+    snap = await q.snapshot();
+    assert.ok(snap.runs.length >= 1);
+    for (let i = 0; i < 5; i++) redis.run(['SET', q.lockK(i), 'busy', 'PX', 60000]);
+    assert.equal((await q.tick(new L.Deadline(20000))).busy, true);
+    for (let i = 0; i < 5; i++) redis.run(['DEL', q.lockK(i)]);
+  }, { token: fakeMod(4), wallet: fakeMod(4) });
+  // five chains at once (as five invocations would run): five jobs running, each on its own slot
+  await withQueue(async (q, redis) => {
+    const jobs = [];
+    for (let i = 0; i < 6; i++) jobs.push((await q.submit({ address: A(20 + i), kind: 'token', ip: 'ip' + i })).job);
+    const hold = [];
+    const slow = { step: async job => { job.s = job.s || { ticks: 0 }; job.s.ticks++; await new Promise(ok => setTimeout(ok, 120)); return { done: false }; },
+      progress: () => 0.2 };
+    Object.assign(Q.MOD, { token: slow });
+    const rs = await Promise.all([0, 1, 2, 3, 4, 5].map(() => q.tick(new L.Deadline(20000))));
+    const slots = rs.filter(r => r.slot != null).map(r => r.slot).sort();
+    assert.deepEqual(slots, [0, 1, 2, 3, 4]);
+    assert.equal(rs.filter(r => r.busy).length, 1);     // the sixth found every slot taken
+    const snap = await q.snapshot();
+    assert.equal(snap.runs.length, 5);
+    assert.deepEqual(snap.runs.map(r => r.slot), [0, 1, 2, 3, 4]);
+    assert.deepEqual(new Set(snap.runs.map(r => r.id)).size, 5);
+    assert.equal(snap.running.id, snap.runs.slice().sort((a, b) => a.startedAt - b.startedAt)[0].id);
+    assert.equal(snap.waiting.length, 1);
+    assert.ok(snap.waiting[0].startsInSec > 0);
+    assert.deepEqual(snap.busy, { work: true, locked: false });
+    const tv = (await q.tv()).tv;
+    assert.equal(tv.runs.length, 5);
+    assert.equal(tv.slots, 5);
+    assert.equal(tv.waiting, 1);
+    hold.length = 0;
+  }, { token: fakeMod(4) });
+});
+
+test('queue: a running job is saved with its phase while the step works (live screen), never after the tick ends', async () => {
+  const phased = {
+    step: async job => {
+      job.s = job.s || { n: 0 };
+      job.stage = 'market';
+      job.s.n = 1;
+      await new Promise(ok => setTimeout(ok, 160));
+      job.stage = 'dev';
+      job.s.n = 2;
+      await new Promise(ok => setTimeout(ok, 160));
+      return { done: true, result: { kind: 'token', address: job.address, verdict: 'REJECTED', passed: false, reasons: ['DEV_SOLD'] } };
+    },
+    progress: job => (job.s ? job.s.n / 3 : 0),
+    live: job => ({ ph: [{ k: 'market', st: job.s.n > 1 ? 'ok' : 'run' }, { k: 'dev', st: job.s.n > 1 ? 'run' : 'wait' }], f: { n: job.s.n } }),
+  };
+  await withQueue(async (q, redis) => {
+    const a = await q.submit({ address: A(1), kind: 'token', ip: 'x' });
+    const seen = [];
+    const spy = setInterval(() => {
+      const raw = redis.run(['GET', q.k('job:' + a.job.id)]);
+      if (raw) { const j = JSON.parse(raw); if (j.status === 'running') seen.push(j.stage + ':' + (j.live ? j.live.f.n : '-')); }
+    }, 15);
+    const r = await q.tick(new L.Deadline(20000));
+    clearInterval(spy);
+    assert.equal(r.done, true);
+    assert.ok(seen.includes('market:1'), seen.join(','));
+    assert.ok(seen.includes('dev:2'), seen.join(','));
+    await new Promise(ok => setTimeout(ok, 120));       // no late live save overwrites the finished job
+    const done = JSON.parse(redis.run(['GET', q.k('job:' + a.job.id)]));
+    assert.equal(done.status, 'done');
+    assert.equal('s' in done, false);
+    assert.deepEqual(done.live.ph.map(p => p.st), ['ok', 'cut']);       // the phase still running when it ended was cut
+    const peek = await q.peek(a.job.id);
+    assert.equal(peek.status, 'done');
+    assert.deepEqual(peek.live.ph.map(p => p.k), ['market', 'dev']);
+    const snap = await q.snapshot();
+    assert.equal(snap.recent[0].p, 'oc');                // short code in the lists
+    assert.equal('live' in snap.recent[0], false);
+    assert.equal((await q.tv()).tv.recent[0].p, 'oc');
+  }, { token: phased });
 });
 
 test('queue: the side TVs read one shared copy (one command per look)', async () => {
@@ -144,14 +235,29 @@ test('queue: the same address returns the job already there', async () => {
   }, { token: fakeMod(2) });
 });
 
-test('queue: a tick does not run while another holds the lock', async () => {
+test('queue: a tick does not run on a slot another tick holds, and with every slot held it does nothing', async () => {
+  await withQueue(async (q, redis) => {
+    await q.submit({ address: A(1), kind: 'token', ip: 'x' });
+    redis.run(['SET', q.k('lock'), 'other', 'PX', 60000]);
+    let r = await q.tick(new L.Deadline(20000));
+    assert.equal(r.slot, 1);                             // slot 0 held: the job starts on the next free slot
+    assert.equal((await q.snapshot()).runs[0].slot, 1);
+  }, { token: fakeMod(2) });
+  await withQueue(async (q, redis) => {
+    await q.submit({ address: A(1), kind: 'token', ip: 'x' });
+    for (let i = 0; i < 5; i++) redis.run(['SET', q.lockK(i), 'other', 'PX', 60000]);
+    const r = await q.tick(new L.Deadline(20000));
+    assert.equal(r.busy, true);
+    assert.equal((await q.snapshot()).running, null);
+    assert.deepEqual(await q.hasWork(), { work: true, locked: true });
+  }, { token: fakeMod(2) });
   await withQueue(async (q, redis) => {
     await q.submit({ address: A(1), kind: 'token', ip: 'x' });
     redis.run(['SET', q.k('lock'), 'other', 'PX', 60000]);
     const r = await q.tick(new L.Deadline(20000));
-    assert.equal(r.busy, true);
+    assert.equal(r.busy, true);                          // one slot only (SCAN_SLOTS=1): held = nothing to do
     assert.equal((await q.snapshot()).running, null);
-  }, { token: fakeMod(2) });
+  }, { token: fakeMod(2) }, { SCAN_SLOTS: '1' });
 });
 
 test('queue: limits per visitor and queue size', async () => {
@@ -343,4 +449,51 @@ test('time limit: a token closed early can never pass, a wallet closed early has
   assert.equal(w.score, null);
   assert.equal(w.status, 'NO_DATA');
   assert.deepEqual(w.reasons, ['SCAN_TIMEOUT']);
+});
+
+test('live phases: a token shows each phase with what failed, and the deep check as skipped once it cannot run', () => {
+  const now = Math.round(Date.now() / 1000);
+  const rows = [];
+  for (let i = 0; i < 20; i++) rows.push({ at: now - 60 * i, kind: i % 2 ? 'sell' : 'buy', from: A(500 + i), usd: 50 });
+  const job = { address: A(1), stage: 'dev', ts: { meta: 1, market: 2, contract: 3, trades: 4, dev: 5 }, s: {
+    stage: TOKEN.STAGES.indexOf('dev'), meta: { symbol: 'ABC', name: 'Abc', decimals: 18, supply: '1' },
+    reasons: { market: ['LIQUIDITY_BELOW_MIN'], contract: [], trades: [], dev: [], deep: [] },
+    market: { fdv: 12345.6, liquidity: 900, volume: { h24: 7000, h6: 1500 }, txns: { h1: { buys: 3, sells: 1 } }, drawdownPct: 12.34, createdAt: 99 },
+    gp: { holders: 210, tax: [0, 0.05] }, trades: { last: now - 30, rows }, head: 100,
+    dev: { status: null, dev: A(9), mint: { signer: A(9), block: 5 }, cluster: { [A(9)]: 0, [A(8)]: 1 }, scannedTo: { [A(9)]: 100 }, sold: [], moved: [], burned: 1 },
+  } };
+  let lv = TOKEN.live(job);
+  assert.deepEqual(lv.ph.map(p => p.k), ['meta', 'market', 'contract', 'trades', 'dev', 'deep']);
+  assert.deepEqual(lv.ph.map(p => p.st), ['ok', 'no', 'ok', 'ok', 'run', 'wait']);
+  assert.deepEqual(lv.ph[1].r, ['LIQUIDITY_BELOW_MIN']);
+  assert.equal(lv.ph[4].t, 5);
+  assert.equal(lv.f.sym, 'ABC');
+  assert.equal(lv.f.m.fdv, 12346);
+  assert.equal(lv.f.m.dd, 12.3);
+  assert.equal(lv.f.c.h, 210);
+  assert.equal(lv.f.tr.sel, 10);
+  assert.equal(lv.f.dv.a, A(9));
+  assert.equal(lv.f.dv.cl, 2);
+  assert.equal(lv.f.dv.read, 1);
+  assert.equal(Q.phaseCode(lv), 'oxoor.');
+  job.s.skipDeep = 'failed earlier checks';
+  lv = TOKEN.live(job);
+  assert.equal(lv.ph[5].st, 'skip');
+  assert.equal(lv.ph[5].w, 'failed earlier checks');
+  // a JSON round trip (what Redis keeps) changes nothing
+  assert.deepEqual(JSON.parse(JSON.stringify(lv)), lv);
+});
+
+test('live phases: a wallet in five phases, with the days read so far', () => {
+  const job = { address: A(2), ts: { kind: 10, window: 20, discover: 30 }, s: { stage: WALLET.STAGES.indexOf('discover'), kind: 'eoa',
+    end: 1000, start: 0, cursor: 500, inRows: [[1, 0, '0xa'], [2, 0, '0xb'], [3, 1, '0xb']] } };
+  const lv = WALLET.live(job);
+  assert.deepEqual(lv.ph.map(p => p.k), ['addr', 'days', 'sales', 'txs', 'prices']);
+  assert.deepEqual(lv.ph.map(p => p.st), ['ok', 'run', 'wait', 'wait', 'wait']);
+  assert.equal(lv.ph[1].t, 20);
+  assert.equal(lv.f.days, 15);
+  assert.equal(lv.f.txs, 2);
+  const c = WALLET.live({ address: A(3), s: { stage: 1, kind: 'contract', stop: 'contract' } });
+  assert.deepEqual(c.ph.map(p => p.st), ['no', 'skip', 'skip', 'skip', 'skip']);
+  assert.deepEqual(c.ph[0].r, ['CONTRACT']);
 });

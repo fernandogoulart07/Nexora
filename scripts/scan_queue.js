@@ -1,4 +1,5 @@
-/* NEXORA · FILA DO SCAN (Fase AG). Real analysis of a pasted token or wallet (Robinhood Chain), one at a time, in order.
+/* NEXORA · FILA DO SCAN (Fase AG). Real analysis of a pasted token or wallet (Robinhood Chain), in order; since 22/12/2026
+   up to 5 at a time, one on each side TV, and each job has a live screen with its phases (openQ(id)).
    The terminal of Mandy and the box on the home page call nxScanLookup(query, show, fallback): the address goes to
    /api/scan, Mandy says it is being analysed and where it is in the queue, and "VER NA FILA ›" opens this overlay.
    Without the server queue (no storage) it hands back to the old lookup. Prefix nxsc / NXSC. */
@@ -136,6 +137,112 @@
   };
   function reason(code) { var r = REASON[code]; return r ? T(r[0], r[1]) : T("outra checagem", "another check"); }
 
+  // ------------------------------------------------------------- the phases of an analysis (5 TVs and the live screen)
+  // (22/12/2026) Each job carries `live` from the server: the phases with their state (ok, no, skip, cut, run, wait), the
+  // time each one started and the facts read so far (api/_scan_token.cjs and _scan_wallet.cjs, live()). The lists carry
+  // only a short code (`p`). Names: [long PT, long EN, short PT, short EN].
+  var PH = {
+    token: [["meta", "LEITURA DO TOKEN", "TOKEN READ", "TOKEN", "TOKEN"], ["market", "MERCADO", "MARKET", "MERCADO", "MARKET"],
+      ["contract", "SEGURANÇA DO CONTRATO", "CONTRACT SAFETY", "CONTRATO", "CONTRACT"], ["trades", "QUEM COMPRA E VENDE", "WHO BUYS AND SELLS", "NEGOCIAÇÃO", "TRADING"],
+      ["dev", "O DEV", "THE DEV", "DEV", "DEV"], ["deep", "CARTEIRAS DO DEV", "DEV WALLETS", "CARTEIRAS DO DEV", "DEV WALLETS"]],
+    wallet: [["addr", "ENDEREÇO", "ADDRESS", "ENDEREÇO", "ADDRESS"], ["days", "30 DIAS DE OPERAÇÕES", "30 DAYS OF TRADES", "30 DIAS", "30 DAYS"],
+      ["sales", "VENDAS", "SALES", "VENDAS", "SALES"], ["txs", "TRANSAÇÕES", "TRANSACTIONS", "TRANSAÇÕES", "TRANSACTIONS"],
+      ["prices", "PREÇOS DOS TOKENS", "TOKEN PRICES", "PREÇOS", "PRICES"]],
+  };
+  var W_OF = { kind: "addr", window: "days", discover: "days", outgoing: "sales", receipts: "txs", pools: "txs", meta: "prices", prices: "prices", market: "prices" };
+  var CODE = { o: "ok", x: "no", s: "skip", c: "cut", r: "run", ".": "wait" };
+  var SKIP = {
+    "failed earlier checks": ["não checadas: o token já falhou antes", "not checked: the token failed earlier"],
+    "no pair": ["não checadas: sem par de negociação", "not checked: no trading pair"], "no market data": ["não checadas: sem dados de mercado", "not checked: no market data"],
+    "dev unknown": ["não checadas: o dev não foi achado", "not checked: the dev was not found"],
+    "shared deployer": ["não checadas: lançado por robô de lançamento", "not checked: launched by a launch bot"],
+    "dev check failed": ["não checadas: a checagem do dev falhou", "not checked: the dev check failed"],
+    "analysis timed out": ["não checadas: a análise passou do tempo", "not checked: the analysis ran out of time"],
+  };
+  function phaseList(j) {
+    var defs = PH[j.kind] || PH.token, lv = j.live && j.live.ph, by = {};
+    if (lv) lv.forEach(function (p) { by[p.k] = p; });
+    var code = !lv && j.p ? String(j.p) : null;
+    var cur = j.kind === "wallet" ? W_OF[j.stage] : j.stage, past = true;
+    return defs.map(function (d, i) {
+      var p = by[d[0]] || {}, st = p.st;
+      if (!st && code) st = CODE[code.charAt(i)] || "wait";
+      if (!st) {                                     // a server from before the live phases: only where it is
+        if (j.status === "done") st = "done";
+        else if (j.status !== "running") st = "wait";
+        else if (d[0] === cur) { st = "run"; past = false; }
+        else st = past && cur ? "done" : "wait";
+      }
+      return { k: d[0], st: st, t: p.t || null, r: p.r || null, w: p.w || null, name: T(d[1], d[2]), short: T(d[3], d[4]) };
+    });
+  }
+  function tax(t) { return t == null ? "—" : num(100 * t, t && t < 0.01 ? 1 : 0) + "%"; }
+  function phaseFact(j, ph) {
+    var f = (j.live && j.live.f) || {}, k = ph.k, run = ph.st === "run";
+    if (j.kind === "wallet") {
+      if (k === "addr") return f.kind ? (f.kind === "contract" ? T("é um contrato", "it is a contract") : T("carteira", "wallet")) + (f.rank ? T(" · já está no mapa (#", " · already on the map (#") + f.rank + ")" : "") : "";
+      if (k === "days") return f.days != null ? num(f.days, 1) + T(" de ", " of ") + (f.of || 30) + T(" dias", " days") + (f.txs != null ? " · " + num(f.txs) + T(" transações", " transactions") : "") + (f.cut ? T(" · carteira muito ativa", " · very active wallet") : "") : "";
+      if (k === "sales") return f.tok != null ? num(f.tok) + T(" tokens negociados", " tokens traded") : "";
+      if (k === "txs") return f.bot ? T("robô: operações demais", "bot: too many trades") : f.rc ? T("recibos ", "receipts ") + num(f.rc[0]) + " / " + num(f.rc[1]) : "";
+      if (k === "prices") return run ? T("cotando os tokens e o ETH hora a hora", "pricing the tokens and ETH hour by hour") : "";
+      return "";
+    }
+    if (k === "meta") return f.sym ? "$" + String(f.sym).replace(/^\$/, "") + (f.name && f.name !== f.sym ? " · " + f.name : "") : "";
+    if (k === "market") {
+      if (f.m === null) return T("sem par de negociação", "no trading pair");
+      if (!f.m) return run ? T("lendo liquidez, volume e preço", "reading liquidity, volume and price") : "";
+      return "FDV " + usd(f.m.fdv) + " · " + T("liquidez ", "liquidity ") + usd(f.m.liq) + " · " + T("vol. 24h ", "24h vol. ") + usd(f.m.v24) +
+        (f.m.b1 != null ? " · " + T("compras 1h ", "buys 1h ") + num(f.m.b1) : "");
+    }
+    if (k === "contract") {
+      if (f.c === null) return T("sem registro de segurança", "no security record");
+      if (!f.c) return run ? T("honeypot, taxas e poderes do dono", "honeypot, taxes and owner powers") : "";
+      return (f.c.h ? num(f.c.h) + " holders · " : "") + T("taxa ", "tax ") + tax(f.c.tax && f.c.tax[0]) + " / " + tax(f.c.tax && f.c.tax[1]);
+    }
+    if (k === "trades") {
+      if (f.tr === null) return T("negociações indisponíveis", "trades unavailable");
+      if (!f.tr) return run ? T("lendo as últimas negociações do pool", "reading the pool's latest trades") : "";
+      return num(f.tr.n) + T(" negociações em 24h · ", " trades in 24h · ") + num(f.tr.sel) + T(" vendedores reais · ", " real sellers · ") + num(f.tr.trd) + T(" carteiras", " wallets");
+    }
+    if (k === "dev") {
+      if (!f.dv) return run ? T("achando quem lançou o token", "finding who launched the token") : "";
+      var st = { SOLD: T("VENDEU", "SOLD"), CLEAN: T("nunca vendeu", "never sold"), SPREAD: T("grupo grande demais", "group too large"), SHARED_DEPLOYER: T("robô de lançamento", "launch bot") }[f.dv.st];
+      return "dev " + short(f.dv.a) + (st ? " · " + st : "") + (f.dv.cl > 1 ? " · " + T("grupo de ", "group of ") + num(f.dv.cl) + T(" carteiras", " wallets") : "") +
+        (run && f.dv.cl ? " · " + num(f.dv.read) + "/" + num(f.dv.cl) + T(" lidas", " read") : "") + (f.dv.burn ? " · " + T("queimou ", "burned ") + f.dv.burn + "×" : "");
+    }
+    if (k === "deep") {
+      if (ph.st === "skip") return ph.w && SKIP[ph.w] ? T(SKIP[ph.w][0], SKIP[ph.w][1]) : T("não checadas", "not checked");
+      var dp = f.dp;
+      if (!dp) return run ? T("marcando a janela do lançamento", "marking the launch window") : "";
+      if (dp.st === "CLEAN") return num(dp.lk || 0) + T(" carteiras ligadas ao dev, nenhuma vendeu", " wallets linked to the dev, none sold");
+      if (dp.st === "SOLD") return T("uma carteira ligada ao dev vendeu", "a wallet linked to the dev sold");
+      if (dp.st === "TOO_WIDE") return T("carteiras ligadas demais para liberar", "too many linked wallets to clear");
+      if (dp.st === "ERROR") return T("checagem incompleta", "check incomplete");
+      if (dp.ph === "scan") return T("blocos ", "blocks ") + num(dp.b) + " / " + num(dp.of) + (dp.w ? " · " + num(dp.w) + T(" carteiras seguidas", " wallets followed") : "");
+      if (dp.ph === "backfill") return T("completando ", "filling in ") + num(dp.w || 0) + T(" carteiras achadas no caminho", " wallets found on the way");
+      if (dp.fund) return T("fundos ERC-20 das carteiras ", "ERC-20 funding of the wallets ") + num(dp.fund[0]) + " / " + num(dp.fund[1]);
+      return T("montando o grupo do dev", "building the dev group") + (dp.w ? " · " + num(dp.w) + T(" carteiras", " wallets") : "");
+    }
+    return "";
+  }
+  function phaseWhy(ph) {
+    if (ph.st === "no" && ph.r) return ph.r.map(reason).join(" · ");
+    if (ph.st === "cut") return T("interrompida: a análise passou do tempo", "cut short: the analysis ran out of time");
+    return "";
+  }
+  // The phase on screen now, in one line (the TVs and the cards): the running one, else the last failure.
+  function phaseNow(j) {
+    var L = phaseList(j), run = L.filter(function (p) { return p.st === "run"; })[0];
+    if (run) return { ph: run, text: phaseFact(j, run) };
+    var bad = L.filter(function (p) { return p.st === "no"; }).pop();
+    return bad ? { ph: bad, text: phaseWhy(bad) } : null;
+  }
+  function clock(ms) {
+    if (ms == null || !isFinite(ms) || ms < 0) return "";
+    var s = Math.floor(ms / 1000), m = Math.floor(s / 60);
+    return m + ":" + String(s % 60).padStart(2, "0");
+  }
+
   // verdict chip: [css, text]
   function verdict(kind, r) {
     if (!r) return ["q", T("NA FILA", "QUEUED")];
@@ -244,6 +351,9 @@
   };
 
   NXSC.verdict = verdict; NXSC.stage = stageText; NXSC.label = label; NXSC.mine = isMine;
+  NXSC.phases = phaseList; NXSC.phaseFact = phaseFact; NXSC.phaseWhy = phaseWhy; NXSC.phaseNow = phaseNow; NXSC.reason = reason; NXSC.clock = clock;
+  // the job's whole list of running analyses (one per side TV), also from a server from before the 5 TVs
+  NXSC.runs = function (s) { return s ? s.runs || (s.running ? [Object.assign({ slot: 0 }, s.running)] : []) : []; };
 
   // ------------------------------------------------------------- watching own jobs (toast when done)
   function watch() {
@@ -310,7 +420,7 @@
       var a = b.getAttribute("data-a");
       if (a === "x") closeQ();
       else if (a === "back") { NXSC.sel = null; render(); }
-      else if (a === "open") { NXSC.focus = null; NXSC.sel = b.getAttribute("data-id"); render(); loadFull(NXSC.sel); }
+      else if (a === "open") { NXSC.focus = null; NXSC.sel = b.getAttribute("data-id"); render(); loadFull(NXSC.sel); livePoll(); }
       else if (a === "copy") { try { navigator.clipboard.writeText(b.getAttribute("data-v")); b.textContent = T("COPIADO", "COPIED"); } catch (x) {} }
     });
     o.addEventListener("submit", function (e) {
@@ -340,20 +450,20 @@
     return o;
   }
 
-  // id: a job to show. A finished job opens its result; one still waiting or running is highlighted in the queue.
+  // id: a job to show, on its own screen: the live investigation while it waits or runs (22/12/2026: "ao clicar na tv mostra
+  // o token sendo investigado em tempo real"), the result when it is done.
   function openQ(id) {
     var o = el();
-    var f = id && NXSC.full[id];
     if (!NXSC.open) NXSC.opener = document.activeElement;
     NXSC.open = true;
-    NXSC.sel = f && f.status === "done" ? id : null;
-    NXSC.focus = NXSC.sel ? null : id || null;
+    NXSC.sel = id || null;
+    NXSC.focus = null;
     NXSC.scrolled = false;
     o.hidden = false;
     requestAnimationFrame(function () { o.classList.add("on"); });
     render();
     refresh();
-    if (NXSC.sel) loadFull(NXSC.sel);
+    if (NXSC.sel) { loadFull(NXSC.sel); livePoll(); }
     var first = o.querySelector(NXSC.sel ? "[data-a=back]" : ".nxsc-x");
     first && setTimeout(function () { first.focus({ preventScroll: true }); }, 60);
   }
@@ -362,6 +472,7 @@
     if (!o || !NXSC.open) return;
     NXSC.open = false;
     clearTimeout(NXSC.timer);
+    clearTimeout(NXSC.ltimer);
     o.classList.remove("on");
     setTimeout(function () { if (!NXSC.open) o.hidden = true; }, 220);
     try { if (location.hash === "#fila" || location.hash === "#queue") history.replaceState(null, "", location.pathname + location.search); } catch (e) {}
@@ -375,7 +486,7 @@
     if (!NXSC.open) return;
     api("").then(function (s) {
       if (s && s.enabled === false) NXSC.enabled = false;
-      else if (s && !s.error) { NXSC.enabled = true; NXSC.snap = s; }
+      else if (s && !s.error) { NXSC.enabled = true; NXSC.snap = s; NXSC.snapAt = Date.now(); }
       render();
       if (NXSC.sel && !NXSC.full[NXSC.sel]) loadFull(NXSC.sel);
       NXSC.timer = setTimeout(refresh, document.hidden ? 15000 : 5000);
@@ -385,11 +496,95 @@
     var f = NXSC.full[id];
     if (f && f.status === "done") return;
     api("?id=" + encodeURIComponent(id)).then(function (r) {
-      if (r && r.job) { NXSC.full[id] = r.job; if (NXSC.open && NXSC.sel === id) render(); }
+      if (r && r.job) { r.job._at = Date.now(); NXSC.full[id] = r.job; if (NXSC.open && NXSC.sel === id) render(); }
     });
   }
+  // The live screen follows its job with GET /api/scan?live=<id> (one Redis command, a CDN copy of 3 s): every 4 s while it
+  // runs, every 8 s while it waits; when it ends, the full result is read once.
+  NXSC.live = {};
+  function livePoll() {
+    clearTimeout(NXSC.ltimer);
+    var id = NXSC.sel;
+    if (!NXSC.open || !id) return;
+    var j = pick(id);
+    if (j && j.status === "done" && NXSC.full[id] && NXSC.full[id].status === "done") return;
+    if (document.hidden) { NXSC.ltimer = setTimeout(livePoll, 8000); return; }
+    api("?live=" + encodeURIComponent(id), { cache: "default" }).then(function (r) {
+      if (NXSC.sel !== id || !NXSC.open) return;
+      if (r && r.job) {
+        r.job._at = Date.now();
+        NXSC.live[id] = r.job;
+        if (r.job.status === "done") loadFull(id);
+        render();
+      }
+      NXSC.ltimer = setTimeout(livePoll, r && r.job && r.job.status === "queued" ? 8000 : 4000);
+    });
+  }
+  // The freshest copy of a job among the full read, the live read, the queue and the TV copy (the full result wins when done).
+  function pick(id) {
+    var full = NXSC.full[id];
+    if (full && full.status === "done") return full;
+    var c = [];
+    if (full) c.push([full, full._at || 0]);
+    if (NXSC.live[id]) c.push([NXSC.live[id], NXSC.live[id]._at || 0]);
+    var s = NXSC.snap;
+    if (s) {
+      var x = NXSC.runs(s).filter(function (y) { return y && y.id === id; })[0];
+      if (x) x = Object.assign({ status: "running" }, x);
+      else x = [].concat(s.waiting || [], s.recent || []).filter(function (y) { return y && y.id === id; })[0];
+      if (x) c.push([x, NXSC.snapAt || 0]);
+    }
+    var d = window.NXTV && NXTV.data;
+    if (d) {
+      var t = NXSC.runs(d).filter(function (y) { return y.id === id; })[0];
+      if (t) c.push([Object.assign({ status: "running" }, t), NXTV.at || 0]);
+    }
+    if (!c.length) return null;
+    var done = c.filter(function (y) { return y[0].status === "done"; })[0];
+    if (done) return done[0];
+    c.sort(function (a, b) { return b[1] - a[1]; });
+    var best = Object.assign({}, c[0][0]);
+    if (!best._at) best._at = c[0][1];
+    if (!best.live) { var lv = c.filter(function (y) { return y[0].live; })[0]; if (lv) best.live = lv[0].live; }
+    return best;
+  }
+  // Between two reads the bar keeps moving toward the expected end (never past 97%) and the minutes count down.
+  function liveP(j) {
+    var dt = Math.max(0, (Date.now() - (j._at || Date.now())) / 1000);
+    var p = j.progress || 0, eta = j.etaSec != null ? Math.max(0, j.etaSec - dt) : null;
+    if (j.etaSec > 0) p = Math.min(0.97, p + (1 - p) * Math.min(1, dt / j.etaSec));
+    return { p: Math.max(0.03, Math.min(1, p)), eta: eta };
+  }
+  // Once a second, only the moving numbers of the live screen change (the rest is redrawn when new data arrives).
+  setInterval(function () {
+    if (!NXSC.open || !NXSC.sel || document.hidden) return;
+    var o = document.getElementById("nxsc"), j = pick(NXSC.sel);
+    if (!o || !j || j.status !== "running") return;
+    var l = liveP(j), q = function (k) { return o.querySelector('[data-nx="' + k + '"]'); };
+    var e = q("el"), b = q("bar"), pc = q("pct"), et = q("eta");
+    if (e && j.startedAt) e.textContent = clock(Date.now() - j.startedAt);
+    if (b) b.style.width = Math.round(100 * l.p) + "%";
+    if (pc) pc.textContent = Math.round(100 * l.p) + "%";
+    if (et) et.textContent = mins(l.eta);
+  }, 1000);
 
-  function bar(p) { return '<div class="nxsc-bar"><i style="width:' + Math.round(Math.max(3, Math.min(100, 100 * (p || 0)))) + '%"></i></div>'; }
+  function bar(p, live) { return '<div class="nxsc-bar"><i' + (live ? ' data-nx="bar"' : "") + ' style="width:' + Math.round(Math.max(3, Math.min(100, 100 * (p || 0)))) + '%"></i></div>'; }
+  function pips(j) {
+    return '<span class="nxsc-pips" aria-hidden="true">' + phaseList(j).map(function (p) { return '<i class="' + p.st + '" title="' + esc(p.name) + '"></i>'; }).join("") + "</span>";
+  }
+  var PICON = { ok: "✓", no: "✕", skip: "–", cut: "!", run: "", wait: "", done: "✓" };
+  // The phases one under the other, with the time each one started, what was read and what failed.
+  function timeline(j, live) {
+    var L = phaseList(j), t0 = j.startedAt;
+    var rows = L.map(function (p) {
+      var fact = phaseFact(j, p), why = phaseWhy(p);
+      return '<li class="' + p.st + '"><i class="nxsc-tl-ic">' + (PICON[p.st] || "") + '</i><span class="nxsc-tl-t">' + (p.t && t0 ? clock(p.t - t0) : "") +
+        "</span><div><b>" + esc(p.name) + "</b>" + (fact ? '<span class="nxsc-tl-f">' + esc(fact) + "</span>" : "") + (why ? '<span class="nxsc-tl-w">' + esc(why) + "</span>" : "") + "</div></li>";
+    }).join("");
+    var end = j.status === "done";
+    return '<ol class="nxsc-tl' + (live ? " nxsc-tlv" : "") + '">' + rows + '<li class="end ' + (end ? "ok" : "wait") + '"><i class="nxsc-tl-ic">' + (end ? "◉" : "") + '</i><span class="nxsc-tl-t">' +
+      (end && t0 && j.doneAt ? clock(j.doneAt - t0) : "") + "</span><div><b>" + T("RESULTADO", "RESULT") + "</b></div></li></ol>";
+  }
   function item(j, extra) {
     var me = isMine(j.id) ? '<span class="nxsc-me">' + T("SUA", "YOURS") + "</span>" : "";
     return '<li class="nxsc-it' + (isMine(j.id) ? " me" : "") + (j.id === NXSC.focus ? " hl" : "") + '"><button type="button" data-a="open" data-id="' + esc(j.id) + '">' +
@@ -399,10 +594,27 @@
   function render() {
     var o = el();
     var s = NXSC.snap;
+    var n = (s && s.slots) || 5;
     var head = '<header class="nxsc-h"><div><b id="nxsc-t">' + T("FILA DO SCAN", "SCAN QUEUE") + "</b><small>" +
-      T("Um por vez, por ordem de chegada · cada análise leva até ~10 min", "One at a time, first come first served · each analysis takes up to ~10 min") +
+      (n > 1 ? (matchMedia("(max-width: 1240px)").matches   // phones and tablets have no side TVs
+        ? T("Até " + n + " ao mesmo tempo, por ordem de chegada · cada análise leva até ~10 min", "Up to " + n + " at a time, first come first served · each analysis takes up to ~10 min")
+        : T("Até " + n + " ao mesmo tempo, uma em cada TV, por ordem de chegada · cada análise leva até ~10 min",
+          "Up to " + n + " at a time, one on each TV, first come first served · each analysis takes up to ~10 min"))
+        : T("Um por vez, por ordem de chegada · cada análise leva até ~10 min", "One at a time, first come first served · each analysis takes up to ~10 min")) +
       '</small></div><button type="button" class="nxsc-x" data-a="x" aria-label="' + T("Fechar", "Close") + '">✕</button></header>';
-    if (NXSC.sel) { o.innerHTML = '<div class="nxsc-box">' + head + detail(NXSC.sel) + foot() + "</div>"; return; }
+    if (NXSC.sel) {
+      // the live screen is redrawn when new data arrives: same job = keep the scroll and the focused button
+      var html = head + detail(NXSC.sel) + foot(), box = o.firstChild;
+      if (box && box._h === html) return;
+      var same = box && box._sel === NXSC.sel, body = box && box.querySelector(".nxsc-body"), top = body ? body.scrollTop : 0;
+      var act = document.activeElement, key = act && o.contains(act) ? act.getAttribute("data-a") : null;
+      o.innerHTML = '<div class="nxsc-box nxsc-sel">' + html + "</div>";
+      box = o.firstChild; box._h = html; box._sel = NXSC.sel;
+      body = box.querySelector(".nxsc-body");
+      if (same && body) body.scrollTop = top;
+      if (key) { var f2 = o.querySelector('[data-a="' + key + '"]'); if (f2) f2.focus({ preventScroll: true }); }
+      return;
+    }
     var form = '<form class="nxsc-in"><input type="text" inputmode="text" autocomplete="off" spellcheck="false" maxlength="42" aria-label="' +
       T("Endereço do token ou da carteira", "Token or wallet address") + '" placeholder="' + T("Cole o contrato do token ou a carteira (Robinhood)", "Paste a token contract or a wallet (Robinhood)") +
       '"><button type="submit">' + T("ANALISAR", "ANALYSE") + '</button></form><p class="nxsc-msg" aria-live="polite"></p>';
@@ -412,13 +624,17 @@
     } else if (!s) {
       body = '<p class="nxsc-empty">' + T("Carregando a fila…", "Loading the queue…") + "</p>";
     } else {
-      var r = s.running;
-      body += '<section class="nxsc-now"><h4>' + T("ANALISANDO AGORA", "ANALYSING NOW") + "</h4>";
-      if (r) {
+      var runs = NXSC.runs(s).slice().sort(function (a, b) { return (a.slot || 0) - (b.slot || 0); });
+      body += '<section class="nxsc-now"><h4>' + T("ANALISANDO AGORA", "ANALYSING NOW") + (runs.length ? " · " + runs.length + " / " + n : "") + "</h4>";
+      runs.forEach(function (r) {
+        var now = phaseNow(r);
         body += '<button type="button" class="nxsc-cur' + (isMine(r.id) ? " me" : "") + (r.id === NXSC.focus ? " hl" : "") + '" data-a="open" data-id="' + esc(r.id) + '"><div class="nxsc-row">' + kindTag(r.kind) + "<b>" + label(r) + "</b>" +
-          (isMine(r.id) ? '<span class="nxsc-me">' + T("SUA", "YOURS") + "</span>" : "") + '<span class="nxsc-sp"></span><span class="nxsc-eta">' + T("falta ", "") + mins(r.etaSec) + T("", " left") + "</span></div>" +
-          bar(r.progress) + '<div class="nxsc-st"><i class="nxsc-pulse"></i>' + esc(stageText(r)) + "</div></button>";
-      } else body += '<p class="nxsc-empty">' + T("Nada rodando agora. Cole um endereço acima.", "Nothing running now. Paste an address above.") + "</p>";
+          (isMine(r.id) ? '<span class="nxsc-me">' + T("SUA", "YOURS") + "</span>" : "") + (n > 1 ? '<span class="nxsc-tvn">TV ' + ((r.slot || 0) + 1) + "</span>" : "") +
+          '<span class="nxsc-sp"></span><span class="nxsc-eta">' + T("falta ", "") + mins(r.etaSec) + T("", " left") + "</span></div>" +
+          bar(r.progress) + pips(r) + '<div class="nxsc-st"><i class="nxsc-pulse"></i>' + esc(now && now.ph.st === "run" ? now.ph.name + (now.text ? " · " + now.text : "") : stageText(r)) +
+          '</div><span class="nxsc-go">' + T("VER AO VIVO ›", "WATCH LIVE ›") + "</span></button>";
+      });
+      if (!runs.length) body += '<p class="nxsc-empty">' + T("Nada rodando agora. Cole um endereço acima.", "Nothing running now. Paste an address above.") + "</p>";
       body += "</section>";
       body += '<section class="nxsc-wait"><h4>' + T("NA FILA", "WAITING") + " · " + s.waiting.length + "</h4>";
       body += s.waiting.length ? "<ol>" + s.waiting.map(function (j) {
@@ -458,7 +674,7 @@
   function stat(k, v) { return "<div><small>" + esc(k) + "</small><b>" + v + "</b></div>"; }
 
   function detail(id) {
-    var j = NXSC.full[id] || (NXSC.snap && [NXSC.snap.running].concat(NXSC.snap.waiting, NXSC.snap.recent).filter(Boolean).find(function (x) { return x.id === id; }));
+    var j = pick(id);
     var back = '<button type="button" class="nxsc-back" data-a="back">‹ ' + T("VOLTAR À FILA", "BACK TO THE QUEUE") + "</button>";
     if (!j) return '<div class="nxsc-body">' + back + '<p class="nxsc-empty">' + T("Carregando…", "Loading…") + "</p></div>";
     var top = '<div class="nxsc-dh">' + kindTag(j.kind) + "<b>" + label(j) + '</b><button type="button" class="nxsc-cp" data-a="copy" data-v="' + esc(j.address) + '">' + esc(short(j.address)) + " ⧉</button>" +
@@ -466,13 +682,26 @@
         : '<a href="https://debank.com/profile/' + esc(j.address) + '" target="_blank" rel="noopener noreferrer">DEBANK ↗</a>') +
       '<a href="https://robinhoodchain.blockscout.com/address/' + esc(j.address) + '" target="_blank" rel="noopener noreferrer">BLOCKSCOUT ↗</a></div>';
     if (j.status !== "done") {
-      var wait = j.status === "running" ? bar(j.progress) + '<div class="nxsc-st"><i class="nxsc-pulse"></i>' + esc(stageText(j)) + "</div>"
-        : '<p class="nxsc-empty">' + T("Na fila", "Queued") + (j.position ? " · #" + j.position : "") + (j.startsInSec != null ? " · " + T("começa em ", "starts in ") + mins(j.startsInSec) : "") + "</p>";
-      return '<div class="nxsc-body">' + back + top + wait + "</div>";
+      var note = '<p class="nxsc-note">' + T("Cada fase aparece na hora em que é lida da blockchain e do mercado. Esta tela se atualiza sozinha.",
+        "Each phase shows up as it is read from the chain and the market. This screen updates by itself.") + "</p>";
+      if (j.status !== "running") {
+        var w = NXSC.snap && (NXSC.snap.waiting || []).filter(function (x) { return x.id === id; })[0];
+        var pos = (w && w.position) || j.position, starts = w ? w.startsInSec : j.startsInSec;
+        return '<div class="nxsc-body">' + back + top + '<div class="nxsc-lvh"><span class="nxsc-live wait"><i></i>' + T("NA FILA", "QUEUED") + "</span>" + (pos ? "<span>#" + pos + "</span>" : "") +
+          '<span class="nxsc-sp"></span><span>' + (starts != null && starts < 5 ? T("começando…", "starting…") : T("começa em ", "starts in ") + mins(starts)) + "</span></div>" + timeline(j, true) + note + "</div>";
+      }
+      var l = liveP(j), slots = (NXSC.snap && NXSC.snap.slots) || 5;
+      return '<div class="nxsc-body">' + back + top + '<div class="nxsc-lvh"><span class="nxsc-live"><i></i>' + T("AO VIVO", "LIVE") + "</span>" +
+        (slots > 1 && j.slot != null ? '<span class="nxsc-tvn">TV ' + (j.slot + 1) + "</span>" : "") + '<span class="nxsc-sp"></span><span>' + T("tempo ", "time ") +
+        '<b data-nx="el">' + clock(j.startedAt ? Date.now() - j.startedAt : null) + "</b></span><span>" + T("falta ", "left ") + '<b data-nx="eta">' + mins(l.eta) + "</b></span>" +
+        '<span class="nxsc-pct" data-nx="pct">' + Math.round(100 * l.p) + "%</span></div>" + bar(l.p, 1) + timeline(j, true) + note + "</div>";
     }
     var r = j.result || {};
     var v = verdict(j.kind, r);
     var out = '<div class="nxsc-body">' + back + top + '<div class="nxsc-big ' + v[0] + '">' + esc(v[1]) + "<small>" + ago(j.doneAt) + "</small></div>";
+    if (j.live && j.live.ph) {
+      out += '<details class="nxsc-how"><summary>' + T("COMO FOI A ANÁLISE", "HOW THE ANALYSIS WENT") + (j.startedAt && j.doneAt ? " · " + clock(j.doneAt - j.startedAt) : "") + "</summary>" + timeline(j) + "</details>";
+    }
     if (j.kind === "token") {
       var c = r.checks || {}, m = r.market || {}, d = r.dev || {}, dp = r.deep;
       out += '<ul class="nxsc-ck">' +

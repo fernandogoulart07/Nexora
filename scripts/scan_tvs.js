@@ -1,18 +1,23 @@
-/* NEXORA · FILA DO SCAN nas TVs (21/12/2026). Pedido do dono: "coloque a fila nas tvs, no telefone não precisa, arrume outra
-   solução". Computador (> 1240 px, onde as TVs laterais aparecem): as 3 primeiras TVs mostram a fila ao vivo (ANALISANDO AGORA,
-   NA FILA, ÚLTIMOS RESULTADOS); as outras duas continuam decorativas. Celular e tablet (≤ 1240 px, sem TVs): uma faixa fina embaixo
-   do rádio com o que está sendo analisado. Tocar em qualquer um abre a tela da fila (NXSC.openQ).
+/* NEXORA · FILA DO SCAN nas TVs (21/12/2026; 5 TVs em 22/12/2026). Pedidos do dono: "coloque a fila nas tvs, no telefone não
+   precisa, arrume outra solução" e depois "existem 5 tvs, 1 sendo pesquisado em cada tv, mostrando várias fases do processo, e
+   ao clicar na tv mostra o token sendo investigado em tempo real". Computador (> 1240 px, onde as TVs laterais aparecem): a
+   fila roda até 5 análises ao mesmo tempo (api/_scan_queue.cjs, uma vaga por TV) e cada TV mostra a da sua vaga: as fases
+   (✓ passou, ✕ falhou, – pulada, ● agora), a fase atual com o que já foi lido, a barra, o tempo correndo e quanto falta.
+   TV sem análise: a próxima da fila começando, um resultado recente ou LIVRE (com o desenho de antes por trás). Tocar numa
+   TV abre a investigação ao vivo daquela análise (NXSC.openQ(id), scripts/scan_queue.js); numa TV livre, a fila.
+   Celular e tablet (≤ 1240 px, sem TVs): uma faixa fina embaixo do rádio com o que está sendo analisado.
    Dados: GET /api/scan?tv=1, uma cópia pequena da fila guardada numa chave só do Redis e no cache da Vercel (a Upstash cobra por
-   comando: olhar a TV custa 1 comando). Pede a cada 20 s com a fila andando e a cada 75 s parada; nada com a aba escondida ou com a
-   NEXORA CABALS ou a NEXORA FM abertas. Com o terminal da Mandy aberto, os mesmos dados vão para o painel da fila dentro dele
-   (NXTV.term, scripts/scan_term.js) e as TVs ficam paradas. Com a tela da fila aberta, usa os dados dela. NXTV.fresh(id) pede de
-   novo logo depois de um envio, com um parâmetro que passa pelo cache da Vercel. Prefixo nxtv / NXTV. */
+   comando: olhar a TV custa 1 comando). Pede a cada 12 s com a fila andando e a cada 75 s parada; nada com a aba escondida ou
+   com a NEXORA CABALS ou a NEXORA FM abertas. Com o terminal da Mandy aberto, os mesmos dados vão para o painel da fila dentro
+   dele (NXTV.term, scripts/scan_term.js) e as TVs ficam paradas. Com a tela da fila aberta, usa os dados dela. NXTV.fresh(id)
+   pede de novo logo depois de um envio, com um parâmetro que passa pelo cache da Vercel. Entre duas leituras só os números que
+   andam (tempo, barra, minutos) mudam, uma vez por segundo, sem redesenhar a TV. Prefixo nxtv / NXTV. */
 (function () {
   "use strict";
   if (window.NXTV) return;
   var NXTV = window.NXTV = { data: null, at: 0, timer: 0, fails: 0, on: false, lang: null, key: "", term: null, bust: "", bustAt: 0 };
   var API = "/api/scan?tv=1";
-  var BUSY_MS = 20000, IDLE_MS = 75000, WAIT_MS = 15000;
+  var BUSY_MS = 12000, IDLE_MS = 75000, WAIT_MS = 15000;
   var MQ = window.matchMedia ? matchMedia("(max-width:1240px)") : { matches: false };
   var pt = function () { return !!(window.NXI && NXI.lang === "pt"); };
   var T = function (p, e) { return pt() ? p : e; };
@@ -65,15 +70,19 @@
       return r.passed ? "ok" : "watch";
     };
     var b = function (j) { return { id: j.id, kind: j.kind, address: j.address, symbol: j.symbol || null }; };
-    var r = s.running;
+    var run = function (r) { return Object.assign(b(r), { slot: r.slot, stage: r.stage, progress: r.progress || 0, etaSec: r.etaSec, startedAt: r.startedAt, detail: r.detail || null, live: r.live || null }); };
+    var runs = runsOf(s).map(run);
     return {
-      enabled: true, at: Date.now(), idle: !r && !s.waiting.length,
-      running: r ? Object.assign(b(r), { stage: r.stage, progress: r.progress || 0, etaSec: r.etaSec, startedAt: r.startedAt }) : null,
+      enabled: true, at: Date.now(), idle: !runs.length && !s.waiting.length, slots: s.slots || 1,
+      running: s.running ? run(s.running) : null, runs: runs,
       waiting: s.waiting.length,
       next: s.waiting.slice(0, 4).map(function (j) { return Object.assign(b(j), { startsInSec: j.startsInSec }); }),
-      recent: s.recent.slice(0, 8).map(function (j) { return Object.assign(b(j), { v: v(j), doneAt: j.doneAt }); }),
+      recent: s.recent.slice(0, 8).map(function (j) { return Object.assign(b(j), { v: v(j), doneAt: j.doneAt }, j.p ? { p: j.p } : {}); }),
     };
   }
+  // every analysis running now (one per slot / TV); a copy from before the 5 TVs has only `running`
+  function runsOf(d) { return d ? d.runs || (d.running ? [Object.assign({ slot: 0 }, d.running)] : []) : []; }
+  NXTV.runs = runsOf;
 
   function busyPage() {
     var c = document.documentElement.className + " " + (document.body ? document.body.className : "");
@@ -104,8 +113,8 @@
   }
 
   // Between two looks the bar keeps moving toward the expected end (never past 97%) and the minutes count down.
-  function live(d) {
-    var r = d && d.running;
+  function live(d, r) {
+    r = r || runsOf(d)[0];
     if (!r) return null;
     var dt = (Date.now() - (d.at || NXTV.at)) / 1000;
     var eta = r.etaSec != null ? Math.max(0, r.etaSec - dt) : null;
@@ -113,8 +122,13 @@
     if (r.etaSec > 0) p = Math.min(0.97, p + (1 - p) * Math.min(1, dt / r.etaSec));
     return { p: Math.max(0.03, Math.min(1, p)), eta: eta };
   }
+  var clock = function (ms) {
+    if (ms == null || !isFinite(ms) || ms < 0) return "";
+    var t = Math.floor(ms / 1000);
+    return Math.floor(t / 60) + ":" + String(t % 60).padStart(2, "0");
+  };
 
-  // ---------------------------------------------------------------- desktop: the TVs
+  // ---------------------------------------------------------------- desktop: the 5 TVs
   var tvs = null;
   function setupTVs() {
     if (tvs) return tvs;
@@ -123,66 +137,125 @@
     var list = crt.querySelectorAll(".tv");
     if (list.length < 3) return null;
     crt.removeAttribute("aria-hidden");
-    Array.prototype.forEach.call(list, function (t, i) { if (i > 2) t.setAttribute("aria-hidden", "true"); });
-    tvs = ["now", "wait", "done"].map(function (k, i) {
-      var t = list[i];
+    tvs = Array.prototype.map.call(list, function (t, i) {
       var cv = t.querySelector("canvas");
       if (cv) cv.setAttribute("aria-hidden", "true");
       var b = document.createElement("button");
       b.type = "button";
-      b.className = "nxtv nxtv-" + k;
+      b.className = "nxtv";
       b.setAttribute("data-scanq", "");
       t.appendChild(b);
-      return { tv: t, el: b, cv: cv, k: k };
+      return { tv: t, el: b, cv: cv, i: i, fake: !!(cv && cv.getAttribute("data-k") === "txt") };
     });
     return tvs;
   }
 
-  function head(txt, cls) { return '<div class="nxtv-h"><i class="nxtv-dot' + (cls ? " " + cls : "") + '"></i><span>' + esc(txt) + "</span></div>"; }
-
-  function tvNow(d) {
-    var r = d.running;
-    if (!r) {
-      var last = d.recent && d.recent[0];
-      return head(T("FILA DO SCAN", "SCAN QUEUE"), "idle") + '<div class="nxtv-idle"><b>' + T("PRONTA", "READY") + "</b><small>" +
-        T("Cole um token ou carteira no terminal da Mandy", "Paste a token or wallet in Mandy's terminal") + "</small>" +
-        (last ? '<small class="nxtv-last">' + T("último: ", "last: ") + esc(label(last)) + " " + verdict(last.v, last.kind)[1] + "</small>" : "") +
-        '<span class="nxtv-go">' + T("ABRIR A FILA ›", "OPEN THE QUEUE ›") + "</span></div>";
+  // What each TV shows: TV n = slot n of the queue. A TV without an analysis: the next job of the queue starting there (a
+  // free slot takes the next job within seconds), else a recent result, else LIVRE.
+  function assign(d) {
+    var n = tvs.length, out = new Array(n), slots = d.slots || 1;
+    runsOf(d).forEach(function (r) {
+      var i = r.slot != null && r.slot < n && !out[r.slot] ? r.slot : -1;
+      if (i < 0) for (var x = 0; x < n; x++) if (!out[x]) { i = x; break; }
+      if (i >= 0) out[i] = { k: "run", j: r };
+    });
+    var next = d.waiting ? (d.next || []).slice() : [], rec = (d.recent || []).slice();
+    for (var i = 0; i < n; i++) {
+      if (out[i]) continue;
+      if (next.length && i < slots) out[i] = { k: "next", j: next.shift() };
+      else if (rec.length) out[i] = { k: "res", j: rec.shift() };
+      else out[i] = { k: "idle" };
     }
-    var l = live(d);
-    return head(T("ANALISANDO AGORA", "ANALYSING NOW"), "run") +
-      '<div class="nxtv-cur"><span class="nxtv-k ' + r.kind + '">' + kind(r.kind) + "</span><b>" + esc(label(r)) + "</b>" +
-      '<div class="nxtv-bar"><i style="width:' + Math.round(100 * l.p) + '%"></i></div>' +
-      '<div class="nxtv-row"><span class="nxtv-pct">' + Math.round(100 * l.p) + '%</span><span class="nxtv-eta">' + esc(mins(l.eta)) + "</span></div>" +
-      '<small class="nxtv-st">' + esc(stage(r)) + "</small></div>";
-  }
-  function tvWait(d) {
-    var h = head(T("NA FILA", "WAITING") + " · " + (d.waiting || 0), d.waiting ? "run" : "idle");
-    if (!d.waiting) {
-      return h + '<div class="nxtv-idle"><b>0</b><small>' + (d.running ? T("A próxima análise começa assim que esta terminar.", "The next analysis starts as soon as this one ends.")
-        : T("Ninguém esperando: a sua começa na hora.", "Nobody waiting: yours starts right away.")) + "</small></div>";
-    }
-    var rows = (d.next || []).map(function (j, i) {
-      return '<li><span class="nxtv-pos">#' + (i + 1) + "</span><b>" + esc(label(j)) + '</b><span class="nxtv-k ' + j.kind + '">' + (j.kind === "token" ? "T" : "W") +
-        '</span><span class="nxtv-t">' + esc(mins(j.startsInSec)) + "</span></li>";
-    }).join("");
-    var more = d.waiting > (d.next || []).length ? '<small class="nxtv-more">+' + (d.waiting - d.next.length) + T(" esperando", " more") + "</small>" : "";
-    return h + '<ol class="nxtv-list">' + rows + "</ol>" + more;
-  }
-  function tvDone(d) {
-    var h = head(T("RESULTADOS", "LATEST RESULTS"), "");
-    var rec = d.recent || [];
-    if (!rec.length) return h + '<div class="nxtv-idle"><small>' + T("Ainda nenhum resultado.", "No results yet.") + "</small></div>";
-    return h + '<ul class="nxtv-list">' + rec.slice(0, 6).map(function (j) {
-      var v = verdict(j.v, j.kind);
-      return '<li class="' + v[0] + '" title="' + esc(v[2]) + '"><span class="nxtv-ic">' + v[1] + "</span><b>" + esc(label(j)) + '</b><span class="nxtv-t">' + esc(ago(j.doneAt)) + "</span></li>";
-    }).join("") + "</ul>";
+    return out;
   }
 
+  function head(txt, cls, right) {
+    return '<div class="nxtv-h"><i class="nxtv-dot' + (cls ? " " + cls : "") + '"></i><span>' + esc(txt) + "</span>" + (right || "") + "</div>";
+  }
+  function nm(j) { return '<div class="nxtv-nm"><span class="nxtv-k ' + j.kind + '">' + kind(j.kind) + "</span><b>" + esc(label(j)) + "</b></div>"; }
+  // the phases as small squares; with the queue screen's names when it is there (scripts/scan_queue.js)
+  function phases(j, status) {
+    if (!window.NXSC || !NXSC.phases) return [];
+    return NXSC.phases(Object.assign({ status: status }, j));
+  }
+  function pips(L) {
+    return L.length ? '<div class="nxtv-ph" aria-hidden="true">' + L.map(function (p) { return '<i class="' + p.st + '"></i>'; }).join("") + "</div>" : "";
+  }
+  function tvRun(x, j, d) {
+    var L = phases(j, "running"), now = window.NXSC && NXSC.phaseNow ? NXSC.phaseNow(Object.assign({ status: "running" }, j)) : null;
+    var run = L.filter(function (p) { return p.st === "run"; })[0];
+    var bad = L.filter(function (p) { return p.st === "no"; }).pop();
+    var l = live(d, j);
+    var st = run ? '<small class="nxtv-st"><span>' + esc(run.short) + "</span>" + (now && now.ph.k === run.k && now.text ? " · " + esc(now.text) : "") + "</small>"
+      : '<small class="nxtv-st">' + esc(stage(j)) + "</small>";
+    var fail = bad && window.NXSC && NXSC.phaseWhy ? '<small class="nxtv-fail">✕ ' + esc(NXSC.phaseWhy(bad)) + "</small>" : "";
+    return head("TV " + (x.i + 1) + " · " + T("AO VIVO", "LIVE"), "run", '<em class="nxtv-el" data-nx="el">' + clock(j.startedAt ? Date.now() - j.startedAt : null) + "</em>") +
+      nm(j) + pips(L) + st + fail +
+      '<div class="nxtv-bar"><i data-nx="bar" style="width:' + Math.round(100 * l.p) + '%"></i></div>' +
+      '<div class="nxtv-row"><span class="nxtv-pct" data-nx="pct">' + Math.round(100 * l.p) + '%</span><span class="nxtv-eta" data-nx="eta">' + esc(mins(l.eta)) + "</span></div>" +
+      (x.last && d.waiting ? '<small class="nxtv-more">+' + d.waiting + T(" na fila", " waiting") + " ›</small>" : "");
+  }
+  function tvNext(x, j) {
+    return head("TV " + (x.i + 1) + " · " + T("COMEÇANDO", "STARTING"), "next") + nm(j) + pips(phases(j, "queued")) +
+      '<small class="nxtv-st">' + T("próximo da fila · começa agora", "next in the queue · starting now") + "</small>";
+  }
+  function tvRes(x, j) {
+    var v = verdict(j.v, j.kind);
+    return head("TV " + (x.i + 1) + " · " + T("FEITO", "DONE"), "", '<em class="nxtv-el">' + esc(ago(j.doneAt)) + "</em>") + nm(j) +
+      (j.p ? pips(phases(j, "done")) : "") + '<div class="nxtv-v ' + v[0] + '"><span class="nxtv-ic">' + v[1] + "</span>" + esc(v[2]) + "</div>" +
+      '<small class="nxtv-go">' + T("VER O RESULTADO ›", "SEE THE RESULT ›") + "</small>";
+  }
+  function tvIdle(x, d, first) {
+    var last = d.recent && d.recent[0];
+    return head("TV " + (x.i + 1) + " · " + T("LIVRE", "FREE"), "idle") +
+      (first ? '<div class="nxtv-idle"><small>' + T("Cole um token ou uma carteira no terminal da Mandy: a análise aparece aqui, ao vivo.",
+        "Paste a token or a wallet in Mandy's terminal: the analysis shows up here, live.") + "</small>" +
+        (last ? "" : '<span class="nxtv-go">' + T("ABRIR A FILA ›", "OPEN THE QUEUE ›") + "</span>") + "</div>" : "");
+  }
+  function ariaTV(x, a) {
+    var j = a.j;
+    if (a.k === "run") return "TV " + (x.i + 1) + ": " + T("analisando ", "scanning ") + label(j) + ". " + T("Abrir a investigação ao vivo.", "Open the live investigation.");
+    if (a.k === "next") return "TV " + (x.i + 1) + ": " + T("começando ", "starting ") + label(j) + ". " + T("Abrir.", "Open.");
+    if (a.k === "res") return "TV " + (x.i + 1) + ": " + label(j) + ", " + verdict(j.v, j.kind)[2] + ". " + T("Ver o resultado.", "See the result.");
+    return "TV " + (x.i + 1) + ": " + T("livre. Abrir a fila do scan.", "free. Open the scan queue.");
+  }
   function aria(d) {
-    var r = d.running;
-    return T("Fila do scan: ", "Scan queue: ") + (r ? T("analisando ", "analysing ") + label(r) : T("pronta", "ready")) + ", " +
+    var r = runsOf(d);
+    return T("Fila do scan: ", "Scan queue: ") + (r.length ? r.length + T(" analisando agora", " scanning now") : T("pronta", "ready")) + ", " +
       (d.waiting || 0) + T(" na fila. Abrir a fila.", " waiting. Open the queue.");
+  }
+  function drawTVs(d) {
+    var t = setupTVs();
+    if (!t) return;
+    var A = assign(d), firstIdle = true;
+    t.forEach(function (x, i) {
+      var a = A[i];
+      x.last = i === t.length - 1;
+      var html = a.k === "run" ? tvRun(x, a.j, d) : a.k === "next" ? tvNext(x, a.j) : a.k === "res" ? tvRes(x, a.j) : tvIdle(x, d, firstIdle && !runsOf(d).length);
+      if (a.k === "idle") firstIdle = false;
+      if (x.el._h !== html) {
+        x.el.innerHTML = html; x.el._h = html;
+        x.dyn = a.k === "run" ? { el: x.el.querySelector('[data-nx="el"]'), bar: x.el.querySelector('[data-nx="bar"]'), pct: x.el.querySelector('[data-nx="pct"]'), eta: x.el.querySelector('[data-nx="eta"]') } : null;
+      }
+      x.job = a.k === "run" ? a.j : null;
+      x.el.setAttribute("data-scanq", a.j ? a.j.id : "");
+      x.el.setAttribute("aria-label", ariaTV(x, a));
+      x.tv.className = x.tv.className.replace(/\s*nxtv-(tv|s-\w+)\b/g, "") + " nxtv-tv nxtv-s-" + a.k;
+      // the old drawing goes on only behind a free TV (and never the fake stats one); hidden = not drawn (scripts: #crt canvas)
+      if (x.cv) x.cv.style.display = a.k === "idle" && !x.fake ? "" : "none";
+    });
+  }
+  // once a second: only the numbers that move (time, bar, %, minutes left)
+  function tickTVs(d) {
+    if (!tvs) return;
+    tvs.forEach(function (x) {
+      if (!x.job || !x.dyn) return;
+      var l = live(d, x.job), D = x.dyn, p = Math.round(100 * l.p) + "%";
+      if (D.el && x.job.startedAt) { var c = clock(Date.now() - x.job.startedAt); if (D.el.textContent !== c) D.el.textContent = c; }
+      if (D.bar && D.bar.style.width !== p) D.bar.style.width = p;
+      if (D.pct && D.pct.textContent !== p) D.pct.textContent = p;
+      if (D.eta) { var m = mins(l.eta); if (D.eta.textContent !== m) D.eta.textContent = m; }
+    });
   }
 
   // ---------------------------------------------------------------- phone / tablet: the strip under the radio
@@ -199,16 +272,15 @@
     return strip;
   }
   function stripHTML(d) {
-    var r = d.running, txt, cls = "idle";
+    var R = runsOf(d).slice().sort(function (a, b) { return (a.startedAt || 0) - (b.startedAt || 0); }), r = R[0], txt, cls = "idle";
     if (r) {
-      var l = live(d);
       cls = "run";
-      txt = '<span class="v">' + T("ANALISANDO ", "ANALYSING ") + "</span><b>" + esc(label(r)) + "</b>";
+      txt = '<span class="v">' + T("ANALISANDO ", "SCANNING ") + "</span><b>" + esc(label(r)) + "</b>" + (R.length > 1 ? ' <span class="v">+' + (R.length - 1) + "</span>" : "");
     } else if (d.recent && d.recent[0]) {
       var j = d.recent[0], v = verdict(j.v, j.kind);
       txt = T("ÚLTIMO ", "LAST ") + "<b>" + esc(label(j)) + '</b> <span class="' + v[0] + '">' + v[1] + " " + esc(v[2]) + "</span>";
     } else txt = T("PRONTA · COLE UM CA NO TERMINAL", "READY · PASTE A CA IN THE TERMINAL");
-    var p = r ? live(d).p : 0;
+    var p = r ? live(d, r).p : 0;
     return '<i class="nxtv-dot ' + cls + '"></i><span class="nxtvm-t">' + T("FILA", "QUEUE") + '</span><span class="nxtvm-x">' + txt + "</span>" +
       (r ? '<span class="nxtvm-p">' + Math.round(100 * p) + "%</span>" : "") +
       '<span class="nxtvm-n">' + (d.waiting || 0) + T(" NA FILA", " WAITING") + '</span><span class="nxtvm-go">›</span>' +
@@ -224,19 +296,7 @@
     var a = aria(d);
     if (NXTV.term) NXTV.term(d);
     if (termPage()) return;                         // the page behind the terminal is hidden: the TVs wait
-    if (!MQ.matches) {
-      var t = setupTVs();
-      if (t) {
-        var f = { now: tvNow, wait: tvWait, done: tvDone };
-        t.forEach(function (x) {
-          var html = f[x.k](d);
-          if (x.el._h !== html) { x.el.innerHTML = html; x.el._h = html; }
-          x.el.setAttribute("aria-label", a);
-          x.tv.classList.add("nxtv-tv", "nxtv-" + x.k + "-tv");
-          if (x.k === "wait" && x.cv) x.cv.style.display = "none";   // the old fake stats ("NET_SYNC… DEMO") stop being drawn
-        });
-      }
-    }
+    if (!MQ.matches) drawTVs(d);
     var s = setupStrip();
     if (s) {
       var h2 = stripHTML(d);
@@ -248,18 +308,27 @@
     if (!NXTV.on) return;
     NXTV.on = false;
     document.documentElement.classList.remove("nxtv-on");
-    if (tvs) tvs.forEach(function (x) { x.el.innerHTML = ""; x.el._h = ""; x.tv.classList.remove("nxtv-tv"); if (x.cv) x.cv.style.display = ""; });
+    if (tvs) tvs.forEach(function (x) {
+      x.el.innerHTML = ""; x.el._h = ""; x.job = null; x.dyn = null; x.el.setAttribute("data-scanq", "");
+      x.tv.className = x.tv.className.replace(/\s*nxtv-(tv|s-\w+)\b/g, ""); if (x.cv) x.cv.style.display = "";
+    });
     if (strip) { strip.innerHTML = ""; strip._h = ""; }
     if (NXTV.term) NXTV.term(null);                 // the queue was switched off: the panel in the terminal goes too
   }
 
-  // Once a second: the running bar and minutes move, the language follows the site, the "x min" of the results age.
+  // Once a second: the moving numbers of the TVs (and the strip and the terminal panel, which are small) follow the clock; the
+  // language follows the site; every 30 s the "x min" of the results age.
   var n = 0;
   setInterval(function () {
     if (!NXTV.data || document.hidden || busyPage()) return;
     n++;
     var lang = pt() ? "pt" : "en";
-    if (NXTV.data.running || lang !== NXTV.lang || n % 30 === 0) render();
+    if (lang !== NXTV.lang || n % 30 === 0) { render(); return; }
+    if (!runsOf(NXTV.data).length) return;
+    if (termPage()) { if (NXTV.term) NXTV.term(NXTV.data); return; }
+    if (!MQ.matches) tickTVs(NXTV.data);
+    var s2 = strip && strip.isConnected ? strip : null;
+    if (s2 && MQ.matches) { var h2 = stripHTML(NXTV.data); if (s2._h !== h2) { s2.innerHTML = h2; s2._h = h2; } }
   }, 1000);
   if (MQ.addEventListener) MQ.addEventListener("change", function () { if (NXTV.data) render(); });
   document.addEventListener("visibilitychange", function () { if (!document.hidden && Date.now() - NXTV.at > BUSY_MS) poll(); });
@@ -270,5 +339,8 @@
   NXTV.poll = poll;
   // right after this visitor sends a token or a wallet: a look that skips the CDN copy (another URL), so it shows at once
   NXTV.fresh = function (id) { NXTV.bust = String(id || Date.now()); NXTV.bustAt = Date.now(); setTimeout(poll, 800); };
-  NXTV.dbg = function () { return { on: NXTV.on, at: NXTV.at, fails: NXTV.fails, data: NXTV.data, tvs: !!tvs, strip: !!(strip && strip.isConnected) }; };
+  NXTV.dbg = function () {
+    return { on: NXTV.on, at: NXTV.at, fails: NXTV.fails, data: NXTV.data, tvs: !!tvs, strip: !!(strip && strip.isConnected),
+      shows: tvs ? tvs.map(function (x) { return (x.tv.className.match(/nxtv-s-(\w+)/) || [])[1] || ""; }) : [] };
+  };
 })();

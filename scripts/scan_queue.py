@@ -6,6 +6,10 @@ Pedido do dono: "dentro do terminal onde vai colar o token… ela vai falar: o t
 analisada, e vai mostrar… um redirecionamento que vai mostrar o token na fila… 10 minutos para análise. Se a pessoa mandou outro
 token, ele vai para baixo da fila. A fila vai analisar token um por um."
 
+22/12/2026, o dono: "existem 5 tvs, 1 sendo pesquisado em cada tv, mostrando várias fases do processo, e ao clicar na tv mostra
+o token sendo investigado em tempo real": a fila roda até 5 análises ao mesmo tempo (uma por TV; SCAN_SLOTS=1 na Vercel volta
+a um por vez) e cada análise tem a sua tela ao vivo, com as fases (openQ(id) em scan_queue.js).
+
 Sem o armazenamento da fila na Vercel (Upstash Redis), /api/scan responde {enabled:false} e o terminal volta à busca antiga.
 Tokens e carteiras que já estão no mapa continuam abrindo a ficha deles, como antes.
 Chave 'scan_real' em features.py. Aplicado pelo build_site.py depois do mandy_backend.

@@ -496,6 +496,8 @@ async function step(job, ctx) {
     if (ctx.deadline.over(3500)) return { done: false };
     const name = STAGES[s.stage];
     job.stage = name;
+    const ts = job.ts || (job.ts = {});            // when each phase started (the live screen shows the times)
+    if (!ts[name]) ts[name] = Date.now();
     if (name === 'finish' || s.stop) return { done: true, result: finish(job) };
     try {
       const fn = { kind, window: windowStage, discover, outgoing, receipts, pools, meta, prices, market }[name];
@@ -527,4 +529,41 @@ function progress(job) {
   return { kind: 0, window: 0.02, outgoing: 0.76, receipts: 0.84, pools: 0.9, meta: 0.94, prices: 0.96, market: 0.98, finish: 1 }[name] || 0;
 }
 
-module.exports = { step, abort, progress, STAGES, walletScore, makePricer, blockAt };
+// What the page shows of an analysis while it runs (the 5 side TVs and the live screen, 22/12/2026): the stages in five
+// phases, with the facts read so far. The score and how it is made never leave the server before the end (Fase V).
+const PHASES = [['addr', ['kind']], ['days', ['window', 'discover']], ['sales', ['outgoing']], ['txs', ['receipts', 'pools']],
+  ['prices', ['meta', 'prices', 'market']]];
+function live(job) {
+  const s = job.s;
+  if (!s) return null;
+  const at = s.stage || 0, ts = job.ts || {};
+  const ph = PHASES.map(([k, names]) => {
+    const idx = names.map(n => STAGES.indexOf(n));
+    const o = { k, st: 'wait' };
+    const t = names.map(n => ts[n]).filter(Boolean);
+    if (t.length) o.t = Math.min(...t);
+    if (s.stop === 'contract') { o.st = k === 'addr' ? 'no' : 'skip'; if (k === 'addr') o.r = ['CONTRACT']; return o; }
+    if (Math.max(...idx) < at) o.st = 'ok';
+    else if (Math.min(...idx) <= at) o.st = 'run';
+    if (k === 'txs' && s.bot && o.st !== 'wait') { o.st = o.st === 'ok' ? 'no' : o.st; o.r = ['BOT_HIGH_FREQUENCY']; }
+    return o;
+  });
+  const f = {};
+  if (s.kind) f.kind = s.kind;
+  if (s.known && s.known.rank) f.rank = s.known.rank;
+  if (s.end && s.start != null) {
+    const cur = s.cursor != null ? s.cursor : s.end;
+    const from = s.from != null ? s.from : cur;
+    f.days = Math.round(10 * Math.min(1, (s.end - Math.max(s.start, Math.min(cur, from))) / Math.max(1, s.end - s.start)) * W.DAYS) / 10;
+    f.of = W.DAYS;
+  }
+  if (s.txs) f.txs = s.txs.length;
+  else if (s.inRows) f.txs = new Set(s.inRows.map(r => r[2])).size;
+  if (s.tokens) f.tok = s.tokens.length;
+  if (s.rc && s.txs && s.txs.length) f.rc = [Object.keys(s.rc).length, s.txs.length];
+  if (s.bot) f.bot = true;
+  if (s.cut) f.cut = true;
+  return { ph, f };
+}
+
+module.exports = { step, abort, progress, STAGES, PHASES, live, walletScore, makePricer, blockAt };

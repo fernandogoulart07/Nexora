@@ -1345,6 +1345,54 @@ html.nx-wm #cur{visibility:hidden}
 #nxsc-toast.ok .d { background: #3fd08f; } #nxsc-toast.no .d { background: #ff6e82; } #nxsc-toast.watch .d { background: #ffbe6e; }
 #nxsc-toast b { color: #fff; font-weight: 500; }
 #nxsc-toast em { margin-left: auto; font-style: normal; color: #ffd6a6; white-space: nowrap; }
+/* 5 TVs (22/12/2026): the running analyses, each with its phases, and the live screen of one analysis */
+#nxsc .nxsc-cur + .nxsc-cur { margin-top: 7px; }
+#nxsc .nxsc-tvn { flex: none; padding: 1px 6px; border: 1px solid rgba(127, 240, 180, .4); border-radius: 2px; color: #b8f5d6; font-size: 9px; letter-spacing: .14em; }
+#nxsc .nxsc-go { display: block; margin-top: 7px; color: #8fa3ff; font-size: 9.5px; letter-spacing: .16em; }
+#nxsc .nxsc-pips { display: flex; gap: 3px; margin: -2px 0 7px; }
+#nxsc .nxsc-pips i { flex: 1; height: 4px; border-radius: 1px; background: rgba(143, 163, 255, .16); }
+#nxsc .nxsc-pips i:is(.ok, .done) { background: #3fd08f; }
+#nxsc .nxsc-pips i.no { background: #ff6e82; }
+#nxsc .nxsc-pips i:is(.skip, .cut) { background: rgba(143, 163, 255, .35); }
+#nxsc .nxsc-pips i.run { background: #8fa3ff; animation: nxscRun 1.1s ease-in-out infinite alternate; }
+@keyframes nxscRun { from { opacity: .45; } to { opacity: 1; } }
+#nxsc .nxsc-lvh { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin-top: 12px; color: #9aa8cf; font-size: 11px; letter-spacing: .04em; }
+#nxsc .nxsc-lvh b { color: #f2f5ff; font-weight: 500; font-variant-numeric: tabular-nums; }
+#nxsc .nxsc-live { display: inline-flex; align-items: center; gap: 7px; padding: 3px 8px 3px 7px; border: 1px solid rgba(127, 240, 180, .5); border-radius: 2px;
+  color: #b8f5d6; font-size: 10px; letter-spacing: .2em; background: rgba(63, 208, 143, .08); }
+#nxsc .nxsc-live i { width: 7px; height: 7px; border-radius: 50%; background: #7ff0b4; animation: nxscPulse 1.4s ease-out infinite; }
+#nxsc .nxsc-live.wait { border-color: rgba(255, 214, 166, .5); color: #ffe1b0; background: rgba(255, 214, 166, .07); }
+#nxsc .nxsc-live.wait i { background: #ffd6a6; animation: none; }
+#nxsc .nxsc-pct { color: #fff; font-size: 13px; font-variant-numeric: tabular-nums; }
+#nxsc .nxsc-tl { position: relative; margin: 14px 0 4px !important; }
+#nxsc .nxsc-tl li { position: relative; display: grid; grid-template-columns: 22px 38px 1fr; gap: 0 8px; padding: 0 0 13px; }
+#nxsc .nxsc-tl li::before { content: ""; position: absolute; left: 10px; top: 20px; bottom: 0; width: 1px; background: rgba(143, 163, 255, .2); }
+#nxsc .nxsc-tl li:last-child::before { display: none; }
+#nxsc .nxsc-tl li:is(.ok, .done, .no, .skip, .cut)::before { background: rgba(143, 163, 255, .42); }
+#nxsc .nxsc-tl-ic { position: relative; z-index: 1; display: grid; place-items: center; width: 21px; height: 21px; border: 1px solid rgba(143, 163, 255, .35); border-radius: 50%;
+  background: #070a1a; font-style: normal; font-size: 11px; color: #8fa3ff; }
+#nxsc .nxsc-tl li:is(.ok, .done) .nxsc-tl-ic { border-color: #3fd08f; color: #7ff0b4; background: rgba(63, 208, 143, .14); }
+#nxsc .nxsc-tl li.no .nxsc-tl-ic { border-color: #ff6e82; color: #ffb1bc; background: rgba(255, 90, 110, .16); }
+#nxsc .nxsc-tl li:is(.skip, .cut) .nxsc-tl-ic { border-style: dashed; color: #9aa8cf; }
+#nxsc .nxsc-tl li.run .nxsc-tl-ic { border-color: #8fa3ff; box-shadow: 0 0 0 0 rgba(143, 163, 255, .55); animation: nxscRing 1.5s ease-out infinite; }
+#nxsc .nxsc-tl li.run .nxsc-tl-ic::after { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #c9d4ff; }
+@keyframes nxscRing { to { box-shadow: 0 0 0 9px rgba(143, 163, 255, 0); } }
+#nxsc .nxsc-tl li.end .nxsc-tl-ic { border-color: rgba(255, 214, 166, .55); color: #ffd6a6; }
+#nxsc .nxsc-tl-t { padding-top: 4px; color: #66729a; font-size: 10px; font-variant-numeric: tabular-nums; text-align: right; }
+#nxsc .nxsc-tl b { display: block; padding-top: 3px; color: #c9d4ff; font-weight: 500; font-size: 11px; letter-spacing: .14em; }
+#nxsc .nxsc-tl li.wait b { color: #5d6890; }
+#nxsc .nxsc-tl li.run b { color: #fff; }
+#nxsc .nxsc-tl-f { display: block; margin-top: 3px; color: #aab9e0; font-size: 11px; line-height: 1.45; overflow-wrap: anywhere; }
+#nxsc .nxsc-tl li.run .nxsc-tl-f { position: relative; overflow: hidden; color: #dce5ff; }
+#nxsc .nxsc-tl.nxsc-tlv li.run .nxsc-tl-f::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, rgba(143, 163, 255, .22), transparent);
+  animation: nxscSheen 1.8s linear infinite; }
+#nxsc .nxsc-tl-w { display: block; margin-top: 3px; color: #ffb1bc; font-size: 11px; line-height: 1.45; }
+#nxsc .nxsc-tl li.cut .nxsc-tl-w { color: #ffe1b0; }
+#nxsc .nxsc-how { margin: 12px 0; border: 1px solid rgba(143, 163, 255, .18); border-radius: 4px; padding: 0 12px; }
+#nxsc .nxsc-how summary { padding: 10px 0; color: #9aa8cf; font-size: 10.5px; letter-spacing: .16em; cursor: pointer; }
+#nxsc .nxsc-how summary:focus-visible { outline: 1px solid #8fa3ff; outline-offset: 2px; }
+#nxsc .nxsc-how .nxsc-tl { margin-top: 2px !important; }
+@media (max-width: 1240px) { #nxsc .nxsc-tvn { display: none; } }   /* no side TVs there */
 @media (max-width: 640px) {
   #nxsc { padding: 0; place-items: stretch; }
   #nxsc .nxsc-box { width: 100%; max-height: none; height: 100%; border-radius: 0; border: 0; }
@@ -1361,52 +1409,61 @@ html.nx-wm #cur{visibility:hidden}
 @media (prefers-reduced-motion: reduce) {
   #nxsc, #nxsc .nxsc-box, #nxsc-toast { transition: none; }
   #nxsc .nxsc-bar i::after, #nxsc .nxsc-pulse, #nxsc .hl, #nxsc .hl > button { animation: none; }
+  #nxsc .nxsc-pips i.run, #nxsc .nxsc-live i, #nxsc .nxsc-tl li.run .nxsc-tl-ic, #nxsc .nxsc-tl.nxsc-tlv li.run .nxsc-tl-f::after { animation: none; }
 }
-</style><style id="nxtv-css">/* NEXORA · FILA DO SCAN nas TVs laterais (computador) e faixa embaixo do rádio (celular / tablet). Prefixo nxtv. */
-#crt .tv.nxtv-tv { pointer-events: auto; cursor: pointer; overflow: hidden; }
-#crt .tv.nxtv-tv canvas { opacity: .22; transition: opacity .4s; }
+</style><style id="nxtv-css">/* NEXORA · FILA DO SCAN nas 5 TVs laterais (computador) e faixa embaixo do rádio (celular / tablet). Prefixo nxtv.
+   22/12/2026: uma análise por TV, com as fases (quadradinhos), a fase atual com o que foi lido, a barra e o tempo. */
+html.nxtv-on #crt { bottom: 46px; }   /* the FX · HIGH button sits under the last TV */
+#crt .tv.nxtv-tv { pointer-events: auto; cursor: pointer; overflow: hidden; transition: border-color .3s; }
+#crt .tv.nxtv-tv canvas { opacity: .3; transition: opacity .4s; }
 #crt .tv.nxtv-tv:hover { border-color: rgba(143, 163, 255, .55); }
-.nxtv { position: absolute; inset: 0; z-index: 1; display: flex; flex-direction: column; gap: 5px; padding: 9px 10px 8px; margin: 0; border: 0;
+#crt .tv.nxtv-s-run { border-color: rgba(127, 240, 180, .28); }
+#crt .tv.nxtv-s-run:hover { border-color: rgba(127, 240, 180, .6); }
+.nxtv { position: absolute; inset: 0; z-index: 1; display: flex; flex-direction: column; gap: 4px; padding: 8px 10px 7px; margin: 0; border: 0;
   background: linear-gradient(180deg, rgba(8, 12, 28, .2), rgba(8, 12, 28, .55)); color: rgba(228, 234, 255, .9); text-align: left;
   font: 400 9.5px/1.25 "IBM Plex Mono", ui-monospace, monospace; letter-spacing: .04em; cursor: pointer; overflow: hidden; }
+.nxtv-s-idle .nxtv { background: linear-gradient(180deg, rgba(8, 12, 28, .5), rgba(8, 12, 28, .15) 45%, transparent); }
 .nxtv:empty { display: none; }
 .nxtv:focus-visible { outline: 1px solid #8fa3ff; outline-offset: -3px; }
-.nxtv-h { display: flex; align-items: center; gap: 6px; font-size: 8.5px; letter-spacing: .2em; color: rgba(201, 212, 255, .8); white-space: nowrap; }
+.nxtv-h { display: flex; align-items: center; gap: 5px; min-width: 0; font-size: 8px; letter-spacing: .1em; color: rgba(201, 212, 255, .8); white-space: nowrap; }
 .nxtv-h span { overflow: hidden; text-overflow: ellipsis; }
+.nxtv-el { flex: none; margin-left: auto; font-style: normal; letter-spacing: .04em; color: rgba(201, 212, 255, .7); font-variant-numeric: tabular-nums; }
 .nxtv-dot { flex: none; width: 6px; height: 6px; border-radius: 50%; background: rgba(143, 163, 255, .55); }
 .nxtv-dot.run { background: #7ff0b4; box-shadow: 0 0 0 0 rgba(127, 240, 180, .6); animation: nxtvPulse 1.4s ease-out infinite; }
+.nxtv-dot.next { background: #ffd6a6; }
 .nxtv-dot.idle { background: rgba(143, 163, 255, .45); }
 @keyframes nxtvPulse { 0% { box-shadow: 0 0 0 0 rgba(127, 240, 180, .55); } 100% { box-shadow: 0 0 0 7px rgba(127, 240, 180, 0); } }
-.nxtv-k { flex: none; align-self: flex-start; padding: 1px 5px; border-radius: 2px; font-size: 8px; letter-spacing: .14em; border: 1px solid rgba(143, 163, 255, .45);
+.nxtv-nm { display: flex; align-items: center; gap: 5px; min-width: 0; margin-top: 1px; }
+.nxtv-nm b { min-width: 0; font-size: 14px; font-weight: 500; letter-spacing: .05em; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.nxtv-k { flex: none; padding: 1px 4px; border-radius: 2px; font-size: 7.5px; letter-spacing: .12em; border: 1px solid rgba(143, 163, 255, .45);
   color: #c9d4ff; background: rgba(79, 109, 255, .12); }
 .nxtv-k.wallet { border-color: rgba(127, 214, 255, .45); color: #bfe9ff; background: rgba(60, 170, 230, .1); }
-.nxtv-cur { display: flex; flex-direction: column; gap: 4px; min-width: 0; margin-top: 2px; }
-.nxtv-cur b { font-size: 15px; font-weight: 500; letter-spacing: .06em; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.nxtv-bar { height: 4px; border-radius: 2px; background: rgba(143, 163, 255, .16); overflow: hidden; }
+.nxtv-ph { display: flex; gap: 2px; }
+.nxtv-ph i { flex: 1; height: 4px; border-radius: 1px; background: rgba(143, 163, 255, .16); }
+.nxtv-ph i:is(.ok, .done) { background: #3fd08f; }
+.nxtv-ph i.no { background: #ff6e82; }
+.nxtv-ph i:is(.skip, .cut) { background: rgba(143, 163, 255, .38); }
+.nxtv-ph i.run { background: #8fa3ff; animation: nxtvRun 1s ease-in-out infinite alternate; }
+@keyframes nxtvRun { from { opacity: .4; } to { opacity: 1; } }
+.nxtv-st { color: rgba(201, 212, 255, .72); font-size: 8.5px; line-height: 1.3; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow-wrap: anywhere; }
+.nxtv-st span { color: #fff; letter-spacing: .1em; }
+.nxtv-fail { color: #ff8796; font-size: 8.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.nxtv-bar { height: 4px; margin-top: auto; border-radius: 2px; background: rgba(143, 163, 255, .16); overflow: hidden; flex: none; }
 .nxtv-bar i { display: block; height: 100%; border-radius: 2px; background: linear-gradient(90deg, #4f6dff, #8fa3ff 70%, #ffd6a6); transition: width .9s linear; }
-.nxtv-row { display: flex; justify-content: space-between; color: rgba(201, 212, 255, .85); }
+.nxtv-row { display: flex; justify-content: space-between; color: rgba(201, 212, 255, .85); font-variant-numeric: tabular-nums; }
 .nxtv-pct { color: #fff; }
-.nxtv-st { color: rgba(201, 212, 255, .65); font-size: 8.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.nxtv-idle { display: flex; flex-direction: column; gap: 4px; margin-top: 2px; min-width: 0; }
-.nxtv-idle b { font-size: 15px; font-weight: 500; letter-spacing: .14em; color: #fff; }
-.nxtv-idle small { font-size: 8.5px; color: rgba(201, 212, 255, .7); line-height: 1.3; }
-.nxtv-idle .nxtv-last { color: rgba(228, 234, 255, .85); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.nxtv-go { margin-top: auto; font-size: 8.5px; letter-spacing: .16em; color: #8fa3ff; }
-.nxtv-list { list-style: none; margin: 1px 0 0; padding: 0; display: flex; flex-direction: column; gap: 3px; min-height: 0; overflow: hidden; }
-.nxtv-list li { display: flex; align-items: center; gap: 5px; min-width: 0; white-space: nowrap; }
-.nxtv-list b { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; font-weight: 500; color: #fff; }
-.nxtv-list .nxtv-k { padding: 0 3px; font-size: 7.5px; letter-spacing: .06em; align-self: center; }
-.nxtv-pos { flex: none; color: rgba(201, 212, 255, .6); width: 1.9em; }
-.nxtv-t { flex: none; color: rgba(201, 212, 255, .6); font-size: 8.5px; }
+.nxtv-v { display: flex; align-items: center; gap: 5px; margin-top: 1px; font-size: 10px; letter-spacing: .12em; color: #c9d4ff; }
+.nxtv-v.no { color: #ff8796; } .nxtv-v.ok { color: #63e3a8; } .nxtv-v.watch { color: #ffcf8a; } .nxtv-v.q { color: #8fa3ff; }
 .nxtv-ic { flex: none; width: 1.1em; text-align: center; font-weight: 700; }
-.nxtv-list li.no .nxtv-ic { color: #ff8796; }
-.nxtv-list li.ok .nxtv-ic { color: #63e3a8; }
-.nxtv-list li.watch .nxtv-ic { color: #ffcf8a; }
-.nxtv-list li.q .nxtv-ic { color: #8fa3ff; }
-.nxtv-more { font-size: 8.5px; color: rgba(201, 212, 255, .6); }
-@media (min-width:1700px) { .nxtv { font-size: 11px; padding: 11px 12px 10px; } .nxtv-h, .nxtv-st, .nxtv-idle small, .nxtv-t, .nxtv-go, .nxtv-more { font-size: 9.5px; }
-  .nxtv-cur b, .nxtv-idle b { font-size: 18px; } .nxtv-list { gap: 4px; } }
-@media (max-height:820px) and (min-width:1241px) { .nxtv { gap: 3px; padding-top: 7px; } .nxtv-st { display: none; } }
+.nxtv-idle { display: flex; flex-direction: column; gap: 4px; margin-top: 2px; min-width: 0; }
+.nxtv-idle small { font-size: 8.5px; color: rgba(201, 212, 255, .75); line-height: 1.3; }
+.nxtv-go { margin-top: auto; font-size: 8.5px; letter-spacing: .16em; color: #8fa3ff; }
+.nxtv-more { font-size: 8px; letter-spacing: .1em; color: #ffd6a6; }
+@media (min-width:1700px) { .nxtv { font-size: 11px; padding: 10px 12px 9px; gap: 5px; } .nxtv-h, .nxtv-st, .nxtv-fail, .nxtv-idle small, .nxtv-go, .nxtv-more { font-size: 9.5px; }
+  .nxtv-nm b { font-size: 17px; } .nxtv-k { font-size: 8px; } .nxtv-ph i { height: 5px; } .nxtv-v { font-size: 11px; } }
+@media (max-height:820px) and (min-width:1241px) { .nxtv { gap: 3px; padding-top: 6px; } .nxtv-fail { display: none; } .nxtv-st { -webkit-line-clamp: 1; } }
+@media (max-height:700px) and (min-width:1241px) { .nxtv-st { display: none; } }
+html.lite .nxtv-ph i.run { animation: none; opacity: 1; }
 
 /* Phone / tablet: the strip under the radio (the TVs are hidden at 1240 px and below) */
 #nxtvm { display: none; }
@@ -1425,7 +1482,7 @@ html.nx-wm #cur{visibility:hidden}
   .nxtvm-bar { position: absolute; left: 0; bottom: 0; height: 2px; background: linear-gradient(90deg, #4f6dff, #8fa3ff 70%, #ffd6a6); transition: width .9s linear; }
 }
 @media (max-width:380px) { .nxtv-on #nxtvm .nxtvm-n, .nxtv-on #nxtvm .nxtvm-x .v { display: none; } }
-@media (prefers-reduced-motion:reduce) { .nxtv-dot.run { animation: none; } .nxtv-bar i, .nxtvm-bar { transition: none; } }
+@media (prefers-reduced-motion:reduce) { .nxtv-dot.run, .nxtv-ph i.run { animation: none; } .nxtv-bar i, .nxtvm-bar { transition: none; } }
 </style><style id="nxqt-css">/* FILA DO SCAN dentro do terminal da Mandy (21/12/2026): cartão ao vivo na resposta e painel da fila. Prefixo nxqt. */
 /* --- live card of one analysis, first in the row of buttons under Mandy's answer */
 .nxqt-job{flex:1 0 100%;order:-1;display:block;width:100%;max-width:420px;text-align:left;font:400 10.5px/1.35 var(--f2);letter-spacing:.06em;color:#dfe6ff;
@@ -1490,6 +1547,8 @@ html.nx-wm #cur{visibility:hidden}
 .nxqt-done .no{color:#ff6b7f}.nxqt-done .ok{color:#5ee0a0}.nxqt-done .watch{color:#ffc46b}.nxqt-done .q{color:#a8b2cf}
 .nxqt-done li b{color:#fff}
 .nxqt-more{color:rgba(190,200,235,.7);font-size:9px}
+.nxqt-now+.nxqt-now{margin-top:4px}
+.nxqt-tv{flex:none;padding:0 4px;border:1px solid rgba(127,240,180,.4);border-radius:2px;color:#b8f5d6;font-size:8px;letter-spacing:.1em}
 #mt.nxm #nxqt{display:none}
 /* small desktop windows: fewer rows; narrow ones (the corner gets too small): only the card in Mandy's answer */
 @media (max-height:780px) and (min-width:861px){.nxqt-sub,.nxqt-done,.nxqt-more{display:none}#nxqt{top:calc(75vh + 10px)}}
@@ -9226,7 +9285,8 @@ const mm=document.getElementById("mandy"),pl=document.getElementById("plinth");i
     if (document.readyState === 'complete') go(); else addEventListener('load', go, { once: true });
   }
 })();
-</script><script id="nxsc-js">/* NEXORA · FILA DO SCAN (Fase AG). Real analysis of a pasted token or wallet (Robinhood Chain), one at a time, in order.
+</script><script id="nxsc-js">/* NEXORA · FILA DO SCAN (Fase AG). Real analysis of a pasted token or wallet (Robinhood Chain), in order; since 22/12/2026
+   up to 5 at a time, one on each side TV, and each job has a live screen with its phases (openQ(id)).
    The terminal of Mandy and the box on the home page call nxScanLookup(query, show, fallback): the address goes to
    /api/scan, Mandy says it is being analysed and where it is in the queue, and "VER NA FILA ›" opens this overlay.
    Without the server queue (no storage) it hands back to the old lookup. Prefix nxsc / NXSC. */
@@ -9364,6 +9424,112 @@ const mm=document.getElementById("mandy"),pl=document.getElementById("plinth");i
   };
   function reason(code) { var r = REASON[code]; return r ? T(r[0], r[1]) : T("outra checagem", "another check"); }
 
+  // ------------------------------------------------------------- the phases of an analysis (5 TVs and the live screen)
+  // (22/12/2026) Each job carries `live` from the server: the phases with their state (ok, no, skip, cut, run, wait), the
+  // time each one started and the facts read so far (api/_scan_token.cjs and _scan_wallet.cjs, live()). The lists carry
+  // only a short code (`p`). Names: [long PT, long EN, short PT, short EN].
+  var PH = {
+    token: [["meta", "LEITURA DO TOKEN", "TOKEN READ", "TOKEN", "TOKEN"], ["market", "MERCADO", "MARKET", "MERCADO", "MARKET"],
+      ["contract", "SEGURANÇA DO CONTRATO", "CONTRACT SAFETY", "CONTRATO", "CONTRACT"], ["trades", "QUEM COMPRA E VENDE", "WHO BUYS AND SELLS", "NEGOCIAÇÃO", "TRADING"],
+      ["dev", "O DEV", "THE DEV", "DEV", "DEV"], ["deep", "CARTEIRAS DO DEV", "DEV WALLETS", "CARTEIRAS DO DEV", "DEV WALLETS"]],
+    wallet: [["addr", "ENDEREÇO", "ADDRESS", "ENDEREÇO", "ADDRESS"], ["days", "30 DIAS DE OPERAÇÕES", "30 DAYS OF TRADES", "30 DIAS", "30 DAYS"],
+      ["sales", "VENDAS", "SALES", "VENDAS", "SALES"], ["txs", "TRANSAÇÕES", "TRANSACTIONS", "TRANSAÇÕES", "TRANSACTIONS"],
+      ["prices", "PREÇOS DOS TOKENS", "TOKEN PRICES", "PREÇOS", "PRICES"]],
+  };
+  var W_OF = { kind: "addr", window: "days", discover: "days", outgoing: "sales", receipts: "txs", pools: "txs", meta: "prices", prices: "prices", market: "prices" };
+  var CODE = { o: "ok", x: "no", s: "skip", c: "cut", r: "run", ".": "wait" };
+  var SKIP = {
+    "failed earlier checks": ["não checadas: o token já falhou antes", "not checked: the token failed earlier"],
+    "no pair": ["não checadas: sem par de negociação", "not checked: no trading pair"], "no market data": ["não checadas: sem dados de mercado", "not checked: no market data"],
+    "dev unknown": ["não checadas: o dev não foi achado", "not checked: the dev was not found"],
+    "shared deployer": ["não checadas: lançado por robô de lançamento", "not checked: launched by a launch bot"],
+    "dev check failed": ["não checadas: a checagem do dev falhou", "not checked: the dev check failed"],
+    "analysis timed out": ["não checadas: a análise passou do tempo", "not checked: the analysis ran out of time"],
+  };
+  function phaseList(j) {
+    var defs = PH[j.kind] || PH.token, lv = j.live && j.live.ph, by = {};
+    if (lv) lv.forEach(function (p) { by[p.k] = p; });
+    var code = !lv && j.p ? String(j.p) : null;
+    var cur = j.kind === "wallet" ? W_OF[j.stage] : j.stage, past = true;
+    return defs.map(function (d, i) {
+      var p = by[d[0]] || {}, st = p.st;
+      if (!st && code) st = CODE[code.charAt(i)] || "wait";
+      if (!st) {                                     // a server from before the live phases: only where it is
+        if (j.status === "done") st = "done";
+        else if (j.status !== "running") st = "wait";
+        else if (d[0] === cur) { st = "run"; past = false; }
+        else st = past && cur ? "done" : "wait";
+      }
+      return { k: d[0], st: st, t: p.t || null, r: p.r || null, w: p.w || null, name: T(d[1], d[2]), short: T(d[3], d[4]) };
+    });
+  }
+  function tax(t) { return t == null ? "—" : num(100 * t, t && t < 0.01 ? 1 : 0) + "%"; }
+  function phaseFact(j, ph) {
+    var f = (j.live && j.live.f) || {}, k = ph.k, run = ph.st === "run";
+    if (j.kind === "wallet") {
+      if (k === "addr") return f.kind ? (f.kind === "contract" ? T("é um contrato", "it is a contract") : T("carteira", "wallet")) + (f.rank ? T(" · já está no mapa (#", " · already on the map (#") + f.rank + ")" : "") : "";
+      if (k === "days") return f.days != null ? num(f.days, 1) + T(" de ", " of ") + (f.of || 30) + T(" dias", " days") + (f.txs != null ? " · " + num(f.txs) + T(" transações", " transactions") : "") + (f.cut ? T(" · carteira muito ativa", " · very active wallet") : "") : "";
+      if (k === "sales") return f.tok != null ? num(f.tok) + T(" tokens negociados", " tokens traded") : "";
+      if (k === "txs") return f.bot ? T("robô: operações demais", "bot: too many trades") : f.rc ? T("recibos ", "receipts ") + num(f.rc[0]) + " / " + num(f.rc[1]) : "";
+      if (k === "prices") return run ? T("cotando os tokens e o ETH hora a hora", "pricing the tokens and ETH hour by hour") : "";
+      return "";
+    }
+    if (k === "meta") return f.sym ? "$" + String(f.sym).replace(/^\$/, "") + (f.name && f.name !== f.sym ? " · " + f.name : "") : "";
+    if (k === "market") {
+      if (f.m === null) return T("sem par de negociação", "no trading pair");
+      if (!f.m) return run ? T("lendo liquidez, volume e preço", "reading liquidity, volume and price") : "";
+      return "FDV " + usd(f.m.fdv) + " · " + T("liquidez ", "liquidity ") + usd(f.m.liq) + " · " + T("vol. 24h ", "24h vol. ") + usd(f.m.v24) +
+        (f.m.b1 != null ? " · " + T("compras 1h ", "buys 1h ") + num(f.m.b1) : "");
+    }
+    if (k === "contract") {
+      if (f.c === null) return T("sem registro de segurança", "no security record");
+      if (!f.c) return run ? T("honeypot, taxas e poderes do dono", "honeypot, taxes and owner powers") : "";
+      return (f.c.h ? num(f.c.h) + " holders · " : "") + T("taxa ", "tax ") + tax(f.c.tax && f.c.tax[0]) + " / " + tax(f.c.tax && f.c.tax[1]);
+    }
+    if (k === "trades") {
+      if (f.tr === null) return T("negociações indisponíveis", "trades unavailable");
+      if (!f.tr) return run ? T("lendo as últimas negociações do pool", "reading the pool's latest trades") : "";
+      return num(f.tr.n) + T(" negociações em 24h · ", " trades in 24h · ") + num(f.tr.sel) + T(" vendedores reais · ", " real sellers · ") + num(f.tr.trd) + T(" carteiras", " wallets");
+    }
+    if (k === "dev") {
+      if (!f.dv) return run ? T("achando quem lançou o token", "finding who launched the token") : "";
+      var st = { SOLD: T("VENDEU", "SOLD"), CLEAN: T("nunca vendeu", "never sold"), SPREAD: T("grupo grande demais", "group too large"), SHARED_DEPLOYER: T("robô de lançamento", "launch bot") }[f.dv.st];
+      return "dev " + short(f.dv.a) + (st ? " · " + st : "") + (f.dv.cl > 1 ? " · " + T("grupo de ", "group of ") + num(f.dv.cl) + T(" carteiras", " wallets") : "") +
+        (run && f.dv.cl ? " · " + num(f.dv.read) + "/" + num(f.dv.cl) + T(" lidas", " read") : "") + (f.dv.burn ? " · " + T("queimou ", "burned ") + f.dv.burn + "×" : "");
+    }
+    if (k === "deep") {
+      if (ph.st === "skip") return ph.w && SKIP[ph.w] ? T(SKIP[ph.w][0], SKIP[ph.w][1]) : T("não checadas", "not checked");
+      var dp = f.dp;
+      if (!dp) return run ? T("marcando a janela do lançamento", "marking the launch window") : "";
+      if (dp.st === "CLEAN") return num(dp.lk || 0) + T(" carteiras ligadas ao dev, nenhuma vendeu", " wallets linked to the dev, none sold");
+      if (dp.st === "SOLD") return T("uma carteira ligada ao dev vendeu", "a wallet linked to the dev sold");
+      if (dp.st === "TOO_WIDE") return T("carteiras ligadas demais para liberar", "too many linked wallets to clear");
+      if (dp.st === "ERROR") return T("checagem incompleta", "check incomplete");
+      if (dp.ph === "scan") return T("blocos ", "blocks ") + num(dp.b) + " / " + num(dp.of) + (dp.w ? " · " + num(dp.w) + T(" carteiras seguidas", " wallets followed") : "");
+      if (dp.ph === "backfill") return T("completando ", "filling in ") + num(dp.w || 0) + T(" carteiras achadas no caminho", " wallets found on the way");
+      if (dp.fund) return T("fundos ERC-20 das carteiras ", "ERC-20 funding of the wallets ") + num(dp.fund[0]) + " / " + num(dp.fund[1]);
+      return T("montando o grupo do dev", "building the dev group") + (dp.w ? " · " + num(dp.w) + T(" carteiras", " wallets") : "");
+    }
+    return "";
+  }
+  function phaseWhy(ph) {
+    if (ph.st === "no" && ph.r) return ph.r.map(reason).join(" · ");
+    if (ph.st === "cut") return T("interrompida: a análise passou do tempo", "cut short: the analysis ran out of time");
+    return "";
+  }
+  // The phase on screen now, in one line (the TVs and the cards): the running one, else the last failure.
+  function phaseNow(j) {
+    var L = phaseList(j), run = L.filter(function (p) { return p.st === "run"; })[0];
+    if (run) return { ph: run, text: phaseFact(j, run) };
+    var bad = L.filter(function (p) { return p.st === "no"; }).pop();
+    return bad ? { ph: bad, text: phaseWhy(bad) } : null;
+  }
+  function clock(ms) {
+    if (ms == null || !isFinite(ms) || ms < 0) return "";
+    var s = Math.floor(ms / 1000), m = Math.floor(s / 60);
+    return m + ":" + String(s % 60).padStart(2, "0");
+  }
+
   // verdict chip: [css, text]
   function verdict(kind, r) {
     if (!r) return ["q", T("NA FILA", "QUEUED")];
@@ -9472,6 +9638,9 @@ const mm=document.getElementById("mandy"),pl=document.getElementById("plinth");i
   };
 
   NXSC.verdict = verdict; NXSC.stage = stageText; NXSC.label = label; NXSC.mine = isMine;
+  NXSC.phases = phaseList; NXSC.phaseFact = phaseFact; NXSC.phaseWhy = phaseWhy; NXSC.phaseNow = phaseNow; NXSC.reason = reason; NXSC.clock = clock;
+  // the job's whole list of running analyses (one per side TV), also from a server from before the 5 TVs
+  NXSC.runs = function (s) { return s ? s.runs || (s.running ? [Object.assign({ slot: 0 }, s.running)] : []) : []; };
 
   // ------------------------------------------------------------- watching own jobs (toast when done)
   function watch() {
@@ -9538,7 +9707,7 @@ const mm=document.getElementById("mandy"),pl=document.getElementById("plinth");i
       var a = b.getAttribute("data-a");
       if (a === "x") closeQ();
       else if (a === "back") { NXSC.sel = null; render(); }
-      else if (a === "open") { NXSC.focus = null; NXSC.sel = b.getAttribute("data-id"); render(); loadFull(NXSC.sel); }
+      else if (a === "open") { NXSC.focus = null; NXSC.sel = b.getAttribute("data-id"); render(); loadFull(NXSC.sel); livePoll(); }
       else if (a === "copy") { try { navigator.clipboard.writeText(b.getAttribute("data-v")); b.textContent = T("COPIADO", "COPIED"); } catch (x) {} }
     });
     o.addEventListener("submit", function (e) {
@@ -9568,20 +9737,20 @@ const mm=document.getElementById("mandy"),pl=document.getElementById("plinth");i
     return o;
   }
 
-  // id: a job to show. A finished job opens its result; one still waiting or running is highlighted in the queue.
+  // id: a job to show, on its own screen: the live investigation while it waits or runs (22/12/2026: "ao clicar na tv mostra
+  // o token sendo investigado em tempo real"), the result when it is done.
   function openQ(id) {
     var o = el();
-    var f = id && NXSC.full[id];
     if (!NXSC.open) NXSC.opener = document.activeElement;
     NXSC.open = true;
-    NXSC.sel = f && f.status === "done" ? id : null;
-    NXSC.focus = NXSC.sel ? null : id || null;
+    NXSC.sel = id || null;
+    NXSC.focus = null;
     NXSC.scrolled = false;
     o.hidden = false;
     requestAnimationFrame(function () { o.classList.add("on"); });
     render();
     refresh();
-    if (NXSC.sel) loadFull(NXSC.sel);
+    if (NXSC.sel) { loadFull(NXSC.sel); livePoll(); }
     var first = o.querySelector(NXSC.sel ? "[data-a=back]" : ".nxsc-x");
     first && setTimeout(function () { first.focus({ preventScroll: true }); }, 60);
   }
@@ -9590,6 +9759,7 @@ const mm=document.getElementById("mandy"),pl=document.getElementById("plinth");i
     if (!o || !NXSC.open) return;
     NXSC.open = false;
     clearTimeout(NXSC.timer);
+    clearTimeout(NXSC.ltimer);
     o.classList.remove("on");
     setTimeout(function () { if (!NXSC.open) o.hidden = true; }, 220);
     try { if (location.hash === "#fila" || location.hash === "#queue") history.replaceState(null, "", location.pathname + location.search); } catch (e) {}
@@ -9603,7 +9773,7 @@ const mm=document.getElementById("mandy"),pl=document.getElementById("plinth");i
     if (!NXSC.open) return;
     api("").then(function (s) {
       if (s && s.enabled === false) NXSC.enabled = false;
-      else if (s && !s.error) { NXSC.enabled = true; NXSC.snap = s; }
+      else if (s && !s.error) { NXSC.enabled = true; NXSC.snap = s; NXSC.snapAt = Date.now(); }
       render();
       if (NXSC.sel && !NXSC.full[NXSC.sel]) loadFull(NXSC.sel);
       NXSC.timer = setTimeout(refresh, document.hidden ? 15000 : 5000);
@@ -9613,11 +9783,95 @@ const mm=document.getElementById("mandy"),pl=document.getElementById("plinth");i
     var f = NXSC.full[id];
     if (f && f.status === "done") return;
     api("?id=" + encodeURIComponent(id)).then(function (r) {
-      if (r && r.job) { NXSC.full[id] = r.job; if (NXSC.open && NXSC.sel === id) render(); }
+      if (r && r.job) { r.job._at = Date.now(); NXSC.full[id] = r.job; if (NXSC.open && NXSC.sel === id) render(); }
     });
   }
+  // The live screen follows its job with GET /api/scan?live=<id> (one Redis command, a CDN copy of 3 s): every 4 s while it
+  // runs, every 8 s while it waits; when it ends, the full result is read once.
+  NXSC.live = {};
+  function livePoll() {
+    clearTimeout(NXSC.ltimer);
+    var id = NXSC.sel;
+    if (!NXSC.open || !id) return;
+    var j = pick(id);
+    if (j && j.status === "done" && NXSC.full[id] && NXSC.full[id].status === "done") return;
+    if (document.hidden) { NXSC.ltimer = setTimeout(livePoll, 8000); return; }
+    api("?live=" + encodeURIComponent(id), { cache: "default" }).then(function (r) {
+      if (NXSC.sel !== id || !NXSC.open) return;
+      if (r && r.job) {
+        r.job._at = Date.now();
+        NXSC.live[id] = r.job;
+        if (r.job.status === "done") loadFull(id);
+        render();
+      }
+      NXSC.ltimer = setTimeout(livePoll, r && r.job && r.job.status === "queued" ? 8000 : 4000);
+    });
+  }
+  // The freshest copy of a job among the full read, the live read, the queue and the TV copy (the full result wins when done).
+  function pick(id) {
+    var full = NXSC.full[id];
+    if (full && full.status === "done") return full;
+    var c = [];
+    if (full) c.push([full, full._at || 0]);
+    if (NXSC.live[id]) c.push([NXSC.live[id], NXSC.live[id]._at || 0]);
+    var s = NXSC.snap;
+    if (s) {
+      var x = NXSC.runs(s).filter(function (y) { return y && y.id === id; })[0];
+      if (x) x = Object.assign({ status: "running" }, x);
+      else x = [].concat(s.waiting || [], s.recent || []).filter(function (y) { return y && y.id === id; })[0];
+      if (x) c.push([x, NXSC.snapAt || 0]);
+    }
+    var d = window.NXTV && NXTV.data;
+    if (d) {
+      var t = NXSC.runs(d).filter(function (y) { return y.id === id; })[0];
+      if (t) c.push([Object.assign({ status: "running" }, t), NXTV.at || 0]);
+    }
+    if (!c.length) return null;
+    var done = c.filter(function (y) { return y[0].status === "done"; })[0];
+    if (done) return done[0];
+    c.sort(function (a, b) { return b[1] - a[1]; });
+    var best = Object.assign({}, c[0][0]);
+    if (!best._at) best._at = c[0][1];
+    if (!best.live) { var lv = c.filter(function (y) { return y[0].live; })[0]; if (lv) best.live = lv[0].live; }
+    return best;
+  }
+  // Between two reads the bar keeps moving toward the expected end (never past 97%) and the minutes count down.
+  function liveP(j) {
+    var dt = Math.max(0, (Date.now() - (j._at || Date.now())) / 1000);
+    var p = j.progress || 0, eta = j.etaSec != null ? Math.max(0, j.etaSec - dt) : null;
+    if (j.etaSec > 0) p = Math.min(0.97, p + (1 - p) * Math.min(1, dt / j.etaSec));
+    return { p: Math.max(0.03, Math.min(1, p)), eta: eta };
+  }
+  // Once a second, only the moving numbers of the live screen change (the rest is redrawn when new data arrives).
+  setInterval(function () {
+    if (!NXSC.open || !NXSC.sel || document.hidden) return;
+    var o = document.getElementById("nxsc"), j = pick(NXSC.sel);
+    if (!o || !j || j.status !== "running") return;
+    var l = liveP(j), q = function (k) { return o.querySelector('[data-nx="' + k + '"]'); };
+    var e = q("el"), b = q("bar"), pc = q("pct"), et = q("eta");
+    if (e && j.startedAt) e.textContent = clock(Date.now() - j.startedAt);
+    if (b) b.style.width = Math.round(100 * l.p) + "%";
+    if (pc) pc.textContent = Math.round(100 * l.p) + "%";
+    if (et) et.textContent = mins(l.eta);
+  }, 1000);
 
-  function bar(p) { return '<div class="nxsc-bar"><i style="width:' + Math.round(Math.max(3, Math.min(100, 100 * (p || 0)))) + '%"></i></div>'; }
+  function bar(p, live) { return '<div class="nxsc-bar"><i' + (live ? ' data-nx="bar"' : "") + ' style="width:' + Math.round(Math.max(3, Math.min(100, 100 * (p || 0)))) + '%"></i></div>'; }
+  function pips(j) {
+    return '<span class="nxsc-pips" aria-hidden="true">' + phaseList(j).map(function (p) { return '<i class="' + p.st + '" title="' + esc(p.name) + '"></i>'; }).join("") + "</span>";
+  }
+  var PICON = { ok: "✓", no: "✕", skip: "–", cut: "!", run: "", wait: "", done: "✓" };
+  // The phases one under the other, with the time each one started, what was read and what failed.
+  function timeline(j, live) {
+    var L = phaseList(j), t0 = j.startedAt;
+    var rows = L.map(function (p) {
+      var fact = phaseFact(j, p), why = phaseWhy(p);
+      return '<li class="' + p.st + '"><i class="nxsc-tl-ic">' + (PICON[p.st] || "") + '</i><span class="nxsc-tl-t">' + (p.t && t0 ? clock(p.t - t0) : "") +
+        "</span><div><b>" + esc(p.name) + "</b>" + (fact ? '<span class="nxsc-tl-f">' + esc(fact) + "</span>" : "") + (why ? '<span class="nxsc-tl-w">' + esc(why) + "</span>" : "") + "</div></li>";
+    }).join("");
+    var end = j.status === "done";
+    return '<ol class="nxsc-tl' + (live ? " nxsc-tlv" : "") + '">' + rows + '<li class="end ' + (end ? "ok" : "wait") + '"><i class="nxsc-tl-ic">' + (end ? "◉" : "") + '</i><span class="nxsc-tl-t">' +
+      (end && t0 && j.doneAt ? clock(j.doneAt - t0) : "") + "</span><div><b>" + T("RESULTADO", "RESULT") + "</b></div></li></ol>";
+  }
   function item(j, extra) {
     var me = isMine(j.id) ? '<span class="nxsc-me">' + T("SUA", "YOURS") + "</span>" : "";
     return '<li class="nxsc-it' + (isMine(j.id) ? " me" : "") + (j.id === NXSC.focus ? " hl" : "") + '"><button type="button" data-a="open" data-id="' + esc(j.id) + '">' +
@@ -9627,10 +9881,27 @@ const mm=document.getElementById("mandy"),pl=document.getElementById("plinth");i
   function render() {
     var o = el();
     var s = NXSC.snap;
+    var n = (s && s.slots) || 5;
     var head = '<header class="nxsc-h"><div><b id="nxsc-t">' + T("FILA DO SCAN", "SCAN QUEUE") + "</b><small>" +
-      T("Um por vez, por ordem de chegada · cada análise leva até ~10 min", "One at a time, first come first served · each analysis takes up to ~10 min") +
+      (n > 1 ? (matchMedia("(max-width: 1240px)").matches   // phones and tablets have no side TVs
+        ? T("Até " + n + " ao mesmo tempo, por ordem de chegada · cada análise leva até ~10 min", "Up to " + n + " at a time, first come first served · each analysis takes up to ~10 min")
+        : T("Até " + n + " ao mesmo tempo, uma em cada TV, por ordem de chegada · cada análise leva até ~10 min",
+          "Up to " + n + " at a time, one on each TV, first come first served · each analysis takes up to ~10 min"))
+        : T("Um por vez, por ordem de chegada · cada análise leva até ~10 min", "One at a time, first come first served · each analysis takes up to ~10 min")) +
       '</small></div><button type="button" class="nxsc-x" data-a="x" aria-label="' + T("Fechar", "Close") + '">✕</button></header>';
-    if (NXSC.sel) { o.innerHTML = '<div class="nxsc-box">' + head + detail(NXSC.sel) + foot() + "</div>"; return; }
+    if (NXSC.sel) {
+      // the live screen is redrawn when new data arrives: same job = keep the scroll and the focused button
+      var html = head + detail(NXSC.sel) + foot(), box = o.firstChild;
+      if (box && box._h === html) return;
+      var same = box && box._sel === NXSC.sel, body = box && box.querySelector(".nxsc-body"), top = body ? body.scrollTop : 0;
+      var act = document.activeElement, key = act && o.contains(act) ? act.getAttribute("data-a") : null;
+      o.innerHTML = '<div class="nxsc-box nxsc-sel">' + html + "</div>";
+      box = o.firstChild; box._h = html; box._sel = NXSC.sel;
+      body = box.querySelector(".nxsc-body");
+      if (same && body) body.scrollTop = top;
+      if (key) { var f2 = o.querySelector('[data-a="' + key + '"]'); if (f2) f2.focus({ preventScroll: true }); }
+      return;
+    }
     var form = '<form class="nxsc-in"><input type="text" inputmode="text" autocomplete="off" spellcheck="false" maxlength="42" aria-label="' +
       T("Endereço do token ou da carteira", "Token or wallet address") + '" placeholder="' + T("Cole o contrato do token ou a carteira (Robinhood)", "Paste a token contract or a wallet (Robinhood)") +
       '"><button type="submit">' + T("ANALISAR", "ANALYSE") + '</button></form><p class="nxsc-msg" aria-live="polite"></p>';
@@ -9640,13 +9911,17 @@ const mm=document.getElementById("mandy"),pl=document.getElementById("plinth");i
     } else if (!s) {
       body = '<p class="nxsc-empty">' + T("Carregando a fila…", "Loading the queue…") + "</p>";
     } else {
-      var r = s.running;
-      body += '<section class="nxsc-now"><h4>' + T("ANALISANDO AGORA", "ANALYSING NOW") + "</h4>";
-      if (r) {
+      var runs = NXSC.runs(s).slice().sort(function (a, b) { return (a.slot || 0) - (b.slot || 0); });
+      body += '<section class="nxsc-now"><h4>' + T("ANALISANDO AGORA", "ANALYSING NOW") + (runs.length ? " · " + runs.length + " / " + n : "") + "</h4>";
+      runs.forEach(function (r) {
+        var now = phaseNow(r);
         body += '<button type="button" class="nxsc-cur' + (isMine(r.id) ? " me" : "") + (r.id === NXSC.focus ? " hl" : "") + '" data-a="open" data-id="' + esc(r.id) + '"><div class="nxsc-row">' + kindTag(r.kind) + "<b>" + label(r) + "</b>" +
-          (isMine(r.id) ? '<span class="nxsc-me">' + T("SUA", "YOURS") + "</span>" : "") + '<span class="nxsc-sp"></span><span class="nxsc-eta">' + T("falta ", "") + mins(r.etaSec) + T("", " left") + "</span></div>" +
-          bar(r.progress) + '<div class="nxsc-st"><i class="nxsc-pulse"></i>' + esc(stageText(r)) + "</div></button>";
-      } else body += '<p class="nxsc-empty">' + T("Nada rodando agora. Cole um endereço acima.", "Nothing running now. Paste an address above.") + "</p>";
+          (isMine(r.id) ? '<span class="nxsc-me">' + T("SUA", "YOURS") + "</span>" : "") + (n > 1 ? '<span class="nxsc-tvn">TV ' + ((r.slot || 0) + 1) + "</span>" : "") +
+          '<span class="nxsc-sp"></span><span class="nxsc-eta">' + T("falta ", "") + mins(r.etaSec) + T("", " left") + "</span></div>" +
+          bar(r.progress) + pips(r) + '<div class="nxsc-st"><i class="nxsc-pulse"></i>' + esc(now && now.ph.st === "run" ? now.ph.name + (now.text ? " · " + now.text : "") : stageText(r)) +
+          '</div><span class="nxsc-go">' + T("VER AO VIVO ›", "WATCH LIVE ›") + "</span></button>";
+      });
+      if (!runs.length) body += '<p class="nxsc-empty">' + T("Nada rodando agora. Cole um endereço acima.", "Nothing running now. Paste an address above.") + "</p>";
       body += "</section>";
       body += '<section class="nxsc-wait"><h4>' + T("NA FILA", "WAITING") + " · " + s.waiting.length + "</h4>";
       body += s.waiting.length ? "<ol>" + s.waiting.map(function (j) {
@@ -9686,7 +9961,7 @@ const mm=document.getElementById("mandy"),pl=document.getElementById("plinth");i
   function stat(k, v) { return "<div><small>" + esc(k) + "</small><b>" + v + "</b></div>"; }
 
   function detail(id) {
-    var j = NXSC.full[id] || (NXSC.snap && [NXSC.snap.running].concat(NXSC.snap.waiting, NXSC.snap.recent).filter(Boolean).find(function (x) { return x.id === id; }));
+    var j = pick(id);
     var back = '<button type="button" class="nxsc-back" data-a="back">‹ ' + T("VOLTAR À FILA", "BACK TO THE QUEUE") + "</button>";
     if (!j) return '<div class="nxsc-body">' + back + '<p class="nxsc-empty">' + T("Carregando…", "Loading…") + "</p></div>";
     var top = '<div class="nxsc-dh">' + kindTag(j.kind) + "<b>" + label(j) + '</b><button type="button" class="nxsc-cp" data-a="copy" data-v="' + esc(j.address) + '">' + esc(short(j.address)) + " ⧉</button>" +
@@ -9694,13 +9969,26 @@ const mm=document.getElementById("mandy"),pl=document.getElementById("plinth");i
         : '<a href="https://debank.com/profile/' + esc(j.address) + '" target="_blank" rel="noopener noreferrer">DEBANK ↗</a>') +
       '<a href="https://robinhoodchain.blockscout.com/address/' + esc(j.address) + '" target="_blank" rel="noopener noreferrer">BLOCKSCOUT ↗</a></div>';
     if (j.status !== "done") {
-      var wait = j.status === "running" ? bar(j.progress) + '<div class="nxsc-st"><i class="nxsc-pulse"></i>' + esc(stageText(j)) + "</div>"
-        : '<p class="nxsc-empty">' + T("Na fila", "Queued") + (j.position ? " · #" + j.position : "") + (j.startsInSec != null ? " · " + T("começa em ", "starts in ") + mins(j.startsInSec) : "") + "</p>";
-      return '<div class="nxsc-body">' + back + top + wait + "</div>";
+      var note = '<p class="nxsc-note">' + T("Cada fase aparece na hora em que é lida da blockchain e do mercado. Esta tela se atualiza sozinha.",
+        "Each phase shows up as it is read from the chain and the market. This screen updates by itself.") + "</p>";
+      if (j.status !== "running") {
+        var w = NXSC.snap && (NXSC.snap.waiting || []).filter(function (x) { return x.id === id; })[0];
+        var pos = (w && w.position) || j.position, starts = w ? w.startsInSec : j.startsInSec;
+        return '<div class="nxsc-body">' + back + top + '<div class="nxsc-lvh"><span class="nxsc-live wait"><i></i>' + T("NA FILA", "QUEUED") + "</span>" + (pos ? "<span>#" + pos + "</span>" : "") +
+          '<span class="nxsc-sp"></span><span>' + (starts != null && starts < 5 ? T("começando…", "starting…") : T("começa em ", "starts in ") + mins(starts)) + "</span></div>" + timeline(j, true) + note + "</div>";
+      }
+      var l = liveP(j), slots = (NXSC.snap && NXSC.snap.slots) || 5;
+      return '<div class="nxsc-body">' + back + top + '<div class="nxsc-lvh"><span class="nxsc-live"><i></i>' + T("AO VIVO", "LIVE") + "</span>" +
+        (slots > 1 && j.slot != null ? '<span class="nxsc-tvn">TV ' + (j.slot + 1) + "</span>" : "") + '<span class="nxsc-sp"></span><span>' + T("tempo ", "time ") +
+        '<b data-nx="el">' + clock(j.startedAt ? Date.now() - j.startedAt : null) + "</b></span><span>" + T("falta ", "left ") + '<b data-nx="eta">' + mins(l.eta) + "</b></span>" +
+        '<span class="nxsc-pct" data-nx="pct">' + Math.round(100 * l.p) + "%</span></div>" + bar(l.p, 1) + timeline(j, true) + note + "</div>";
     }
     var r = j.result || {};
     var v = verdict(j.kind, r);
     var out = '<div class="nxsc-body">' + back + top + '<div class="nxsc-big ' + v[0] + '">' + esc(v[1]) + "<small>" + ago(j.doneAt) + "</small></div>";
+    if (j.live && j.live.ph) {
+      out += '<details class="nxsc-how"><summary>' + T("COMO FOI A ANÁLISE", "HOW THE ANALYSIS WENT") + (j.startedAt && j.doneAt ? " · " + clock(j.doneAt - j.startedAt) : "") + "</summary>" + timeline(j) + "</details>";
+    }
     if (j.kind === "token") {
       var c = r.checks || {}, m = r.market || {}, d = r.dev || {}, dp = r.deep;
       out += '<ul class="nxsc-ck">' +
@@ -9768,21 +10056,26 @@ const mm=document.getElementById("mandy"),pl=document.getElementById("plinth");i
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function () { fromHash(); watch(); });
   else { fromHash(); watch(); }
 })();
-</script><script id="nxtv-js">/* NEXORA · FILA DO SCAN nas TVs (21/12/2026). Pedido do dono: "coloque a fila nas tvs, no telefone não precisa, arrume outra
-   solução". Computador (> 1240 px, onde as TVs laterais aparecem): as 3 primeiras TVs mostram a fila ao vivo (ANALISANDO AGORA,
-   NA FILA, ÚLTIMOS RESULTADOS); as outras duas continuam decorativas. Celular e tablet (≤ 1240 px, sem TVs): uma faixa fina embaixo
-   do rádio com o que está sendo analisado. Tocar em qualquer um abre a tela da fila (NXSC.openQ).
+</script><script id="nxtv-js">/* NEXORA · FILA DO SCAN nas TVs (21/12/2026; 5 TVs em 22/12/2026). Pedidos do dono: "coloque a fila nas tvs, no telefone não
+   precisa, arrume outra solução" e depois "existem 5 tvs, 1 sendo pesquisado em cada tv, mostrando várias fases do processo, e
+   ao clicar na tv mostra o token sendo investigado em tempo real". Computador (> 1240 px, onde as TVs laterais aparecem): a
+   fila roda até 5 análises ao mesmo tempo (api/_scan_queue.cjs, uma vaga por TV) e cada TV mostra a da sua vaga: as fases
+   (✓ passou, ✕ falhou, – pulada, ● agora), a fase atual com o que já foi lido, a barra, o tempo correndo e quanto falta.
+   TV sem análise: a próxima da fila começando, um resultado recente ou LIVRE (com o desenho de antes por trás). Tocar numa
+   TV abre a investigação ao vivo daquela análise (NXSC.openQ(id), scripts/scan_queue.js); numa TV livre, a fila.
+   Celular e tablet (≤ 1240 px, sem TVs): uma faixa fina embaixo do rádio com o que está sendo analisado.
    Dados: GET /api/scan?tv=1, uma cópia pequena da fila guardada numa chave só do Redis e no cache da Vercel (a Upstash cobra por
-   comando: olhar a TV custa 1 comando). Pede a cada 20 s com a fila andando e a cada 75 s parada; nada com a aba escondida ou com a
-   NEXORA CABALS ou a NEXORA FM abertas. Com o terminal da Mandy aberto, os mesmos dados vão para o painel da fila dentro dele
-   (NXTV.term, scripts/scan_term.js) e as TVs ficam paradas. Com a tela da fila aberta, usa os dados dela. NXTV.fresh(id) pede de
-   novo logo depois de um envio, com um parâmetro que passa pelo cache da Vercel. Prefixo nxtv / NXTV. */
+   comando: olhar a TV custa 1 comando). Pede a cada 12 s com a fila andando e a cada 75 s parada; nada com a aba escondida ou
+   com a NEXORA CABALS ou a NEXORA FM abertas. Com o terminal da Mandy aberto, os mesmos dados vão para o painel da fila dentro
+   dele (NXTV.term, scripts/scan_term.js) e as TVs ficam paradas. Com a tela da fila aberta, usa os dados dela. NXTV.fresh(id)
+   pede de novo logo depois de um envio, com um parâmetro que passa pelo cache da Vercel. Entre duas leituras só os números que
+   andam (tempo, barra, minutos) mudam, uma vez por segundo, sem redesenhar a TV. Prefixo nxtv / NXTV. */
 (function () {
   "use strict";
   if (window.NXTV) return;
   var NXTV = window.NXTV = { data: null, at: 0, timer: 0, fails: 0, on: false, lang: null, key: "", term: null, bust: "", bustAt: 0 };
   var API = "/api/scan?tv=1";
-  var BUSY_MS = 20000, IDLE_MS = 75000, WAIT_MS = 15000;
+  var BUSY_MS = 12000, IDLE_MS = 75000, WAIT_MS = 15000;
   var MQ = window.matchMedia ? matchMedia("(max-width:1240px)") : { matches: false };
   var pt = function () { return !!(window.NXI && NXI.lang === "pt"); };
   var T = function (p, e) { return pt() ? p : e; };
@@ -9835,15 +10128,19 @@ const mm=document.getElementById("mandy"),pl=document.getElementById("plinth");i
       return r.passed ? "ok" : "watch";
     };
     var b = function (j) { return { id: j.id, kind: j.kind, address: j.address, symbol: j.symbol || null }; };
-    var r = s.running;
+    var run = function (r) { return Object.assign(b(r), { slot: r.slot, stage: r.stage, progress: r.progress || 0, etaSec: r.etaSec, startedAt: r.startedAt, detail: r.detail || null, live: r.live || null }); };
+    var runs = runsOf(s).map(run);
     return {
-      enabled: true, at: Date.now(), idle: !r && !s.waiting.length,
-      running: r ? Object.assign(b(r), { stage: r.stage, progress: r.progress || 0, etaSec: r.etaSec, startedAt: r.startedAt }) : null,
+      enabled: true, at: Date.now(), idle: !runs.length && !s.waiting.length, slots: s.slots || 1,
+      running: s.running ? run(s.running) : null, runs: runs,
       waiting: s.waiting.length,
       next: s.waiting.slice(0, 4).map(function (j) { return Object.assign(b(j), { startsInSec: j.startsInSec }); }),
-      recent: s.recent.slice(0, 8).map(function (j) { return Object.assign(b(j), { v: v(j), doneAt: j.doneAt }); }),
+      recent: s.recent.slice(0, 8).map(function (j) { return Object.assign(b(j), { v: v(j), doneAt: j.doneAt }, j.p ? { p: j.p } : {}); }),
     };
   }
+  // every analysis running now (one per slot / TV); a copy from before the 5 TVs has only `running`
+  function runsOf(d) { return d ? d.runs || (d.running ? [Object.assign({ slot: 0 }, d.running)] : []) : []; }
+  NXTV.runs = runsOf;
 
   function busyPage() {
     var c = document.documentElement.className + " " + (document.body ? document.body.className : "");
@@ -9874,8 +10171,8 @@ const mm=document.getElementById("mandy"),pl=document.getElementById("plinth");i
   }
 
   // Between two looks the bar keeps moving toward the expected end (never past 97%) and the minutes count down.
-  function live(d) {
-    var r = d && d.running;
+  function live(d, r) {
+    r = r || runsOf(d)[0];
     if (!r) return null;
     var dt = (Date.now() - (d.at || NXTV.at)) / 1000;
     var eta = r.etaSec != null ? Math.max(0, r.etaSec - dt) : null;
@@ -9883,8 +10180,13 @@ const mm=document.getElementById("mandy"),pl=document.getElementById("plinth");i
     if (r.etaSec > 0) p = Math.min(0.97, p + (1 - p) * Math.min(1, dt / r.etaSec));
     return { p: Math.max(0.03, Math.min(1, p)), eta: eta };
   }
+  var clock = function (ms) {
+    if (ms == null || !isFinite(ms) || ms < 0) return "";
+    var t = Math.floor(ms / 1000);
+    return Math.floor(t / 60) + ":" + String(t % 60).padStart(2, "0");
+  };
 
-  // ---------------------------------------------------------------- desktop: the TVs
+  // ---------------------------------------------------------------- desktop: the 5 TVs
   var tvs = null;
   function setupTVs() {
     if (tvs) return tvs;
@@ -9893,66 +10195,125 @@ const mm=document.getElementById("mandy"),pl=document.getElementById("plinth");i
     var list = crt.querySelectorAll(".tv");
     if (list.length < 3) return null;
     crt.removeAttribute("aria-hidden");
-    Array.prototype.forEach.call(list, function (t, i) { if (i > 2) t.setAttribute("aria-hidden", "true"); });
-    tvs = ["now", "wait", "done"].map(function (k, i) {
-      var t = list[i];
+    tvs = Array.prototype.map.call(list, function (t, i) {
       var cv = t.querySelector("canvas");
       if (cv) cv.setAttribute("aria-hidden", "true");
       var b = document.createElement("button");
       b.type = "button";
-      b.className = "nxtv nxtv-" + k;
+      b.className = "nxtv";
       b.setAttribute("data-scanq", "");
       t.appendChild(b);
-      return { tv: t, el: b, cv: cv, k: k };
+      return { tv: t, el: b, cv: cv, i: i, fake: !!(cv && cv.getAttribute("data-k") === "txt") };
     });
     return tvs;
   }
 
-  function head(txt, cls) { return '<div class="nxtv-h"><i class="nxtv-dot' + (cls ? " " + cls : "") + '"></i><span>' + esc(txt) + "</span></div>"; }
-
-  function tvNow(d) {
-    var r = d.running;
-    if (!r) {
-      var last = d.recent && d.recent[0];
-      return head(T("FILA DO SCAN", "SCAN QUEUE"), "idle") + '<div class="nxtv-idle"><b>' + T("PRONTA", "READY") + "</b><small>" +
-        T("Cole um token ou carteira no terminal da Mandy", "Paste a token or wallet in Mandy's terminal") + "</small>" +
-        (last ? '<small class="nxtv-last">' + T("último: ", "last: ") + esc(label(last)) + " " + verdict(last.v, last.kind)[1] + "</small>" : "") +
-        '<span class="nxtv-go">' + T("ABRIR A FILA ›", "OPEN THE QUEUE ›") + "</span></div>";
+  // What each TV shows: TV n = slot n of the queue. A TV without an analysis: the next job of the queue starting there (a
+  // free slot takes the next job within seconds), else a recent result, else LIVRE.
+  function assign(d) {
+    var n = tvs.length, out = new Array(n), slots = d.slots || 1;
+    runsOf(d).forEach(function (r) {
+      var i = r.slot != null && r.slot < n && !out[r.slot] ? r.slot : -1;
+      if (i < 0) for (var x = 0; x < n; x++) if (!out[x]) { i = x; break; }
+      if (i >= 0) out[i] = { k: "run", j: r };
+    });
+    var next = d.waiting ? (d.next || []).slice() : [], rec = (d.recent || []).slice();
+    for (var i = 0; i < n; i++) {
+      if (out[i]) continue;
+      if (next.length && i < slots) out[i] = { k: "next", j: next.shift() };
+      else if (rec.length) out[i] = { k: "res", j: rec.shift() };
+      else out[i] = { k: "idle" };
     }
-    var l = live(d);
-    return head(T("ANALISANDO AGORA", "ANALYSING NOW"), "run") +
-      '<div class="nxtv-cur"><span class="nxtv-k ' + r.kind + '">' + kind(r.kind) + "</span><b>" + esc(label(r)) + "</b>" +
-      '<div class="nxtv-bar"><i style="width:' + Math.round(100 * l.p) + '%"></i></div>' +
-      '<div class="nxtv-row"><span class="nxtv-pct">' + Math.round(100 * l.p) + '%</span><span class="nxtv-eta">' + esc(mins(l.eta)) + "</span></div>" +
-      '<small class="nxtv-st">' + esc(stage(r)) + "</small></div>";
-  }
-  function tvWait(d) {
-    var h = head(T("NA FILA", "WAITING") + " · " + (d.waiting || 0), d.waiting ? "run" : "idle");
-    if (!d.waiting) {
-      return h + '<div class="nxtv-idle"><b>0</b><small>' + (d.running ? T("A próxima análise começa assim que esta terminar.", "The next analysis starts as soon as this one ends.")
-        : T("Ninguém esperando: a sua começa na hora.", "Nobody waiting: yours starts right away.")) + "</small></div>";
-    }
-    var rows = (d.next || []).map(function (j, i) {
-      return '<li><span class="nxtv-pos">#' + (i + 1) + "</span><b>" + esc(label(j)) + '</b><span class="nxtv-k ' + j.kind + '">' + (j.kind === "token" ? "T" : "W") +
-        '</span><span class="nxtv-t">' + esc(mins(j.startsInSec)) + "</span></li>";
-    }).join("");
-    var more = d.waiting > (d.next || []).length ? '<small class="nxtv-more">+' + (d.waiting - d.next.length) + T(" esperando", " more") + "</small>" : "";
-    return h + '<ol class="nxtv-list">' + rows + "</ol>" + more;
-  }
-  function tvDone(d) {
-    var h = head(T("RESULTADOS", "LATEST RESULTS"), "");
-    var rec = d.recent || [];
-    if (!rec.length) return h + '<div class="nxtv-idle"><small>' + T("Ainda nenhum resultado.", "No results yet.") + "</small></div>";
-    return h + '<ul class="nxtv-list">' + rec.slice(0, 6).map(function (j) {
-      var v = verdict(j.v, j.kind);
-      return '<li class="' + v[0] + '" title="' + esc(v[2]) + '"><span class="nxtv-ic">' + v[1] + "</span><b>" + esc(label(j)) + '</b><span class="nxtv-t">' + esc(ago(j.doneAt)) + "</span></li>";
-    }).join("") + "</ul>";
+    return out;
   }
 
+  function head(txt, cls, right) {
+    return '<div class="nxtv-h"><i class="nxtv-dot' + (cls ? " " + cls : "") + '"></i><span>' + esc(txt) + "</span>" + (right || "") + "</div>";
+  }
+  function nm(j) { return '<div class="nxtv-nm"><span class="nxtv-k ' + j.kind + '">' + kind(j.kind) + "</span><b>" + esc(label(j)) + "</b></div>"; }
+  // the phases as small squares; with the queue screen's names when it is there (scripts/scan_queue.js)
+  function phases(j, status) {
+    if (!window.NXSC || !NXSC.phases) return [];
+    return NXSC.phases(Object.assign({ status: status }, j));
+  }
+  function pips(L) {
+    return L.length ? '<div class="nxtv-ph" aria-hidden="true">' + L.map(function (p) { return '<i class="' + p.st + '"></i>'; }).join("") + "</div>" : "";
+  }
+  function tvRun(x, j, d) {
+    var L = phases(j, "running"), now = window.NXSC && NXSC.phaseNow ? NXSC.phaseNow(Object.assign({ status: "running" }, j)) : null;
+    var run = L.filter(function (p) { return p.st === "run"; })[0];
+    var bad = L.filter(function (p) { return p.st === "no"; }).pop();
+    var l = live(d, j);
+    var st = run ? '<small class="nxtv-st"><span>' + esc(run.short) + "</span>" + (now && now.ph.k === run.k && now.text ? " · " + esc(now.text) : "") + "</small>"
+      : '<small class="nxtv-st">' + esc(stage(j)) + "</small>";
+    var fail = bad && window.NXSC && NXSC.phaseWhy ? '<small class="nxtv-fail">✕ ' + esc(NXSC.phaseWhy(bad)) + "</small>" : "";
+    return head("TV " + (x.i + 1) + " · " + T("AO VIVO", "LIVE"), "run", '<em class="nxtv-el" data-nx="el">' + clock(j.startedAt ? Date.now() - j.startedAt : null) + "</em>") +
+      nm(j) + pips(L) + st + fail +
+      '<div class="nxtv-bar"><i data-nx="bar" style="width:' + Math.round(100 * l.p) + '%"></i></div>' +
+      '<div class="nxtv-row"><span class="nxtv-pct" data-nx="pct">' + Math.round(100 * l.p) + '%</span><span class="nxtv-eta" data-nx="eta">' + esc(mins(l.eta)) + "</span></div>" +
+      (x.last && d.waiting ? '<small class="nxtv-more">+' + d.waiting + T(" na fila", " waiting") + " ›</small>" : "");
+  }
+  function tvNext(x, j) {
+    return head("TV " + (x.i + 1) + " · " + T("COMEÇANDO", "STARTING"), "next") + nm(j) + pips(phases(j, "queued")) +
+      '<small class="nxtv-st">' + T("próximo da fila · começa agora", "next in the queue · starting now") + "</small>";
+  }
+  function tvRes(x, j) {
+    var v = verdict(j.v, j.kind);
+    return head("TV " + (x.i + 1) + " · " + T("FEITO", "DONE"), "", '<em class="nxtv-el">' + esc(ago(j.doneAt)) + "</em>") + nm(j) +
+      (j.p ? pips(phases(j, "done")) : "") + '<div class="nxtv-v ' + v[0] + '"><span class="nxtv-ic">' + v[1] + "</span>" + esc(v[2]) + "</div>" +
+      '<small class="nxtv-go">' + T("VER O RESULTADO ›", "SEE THE RESULT ›") + "</small>";
+  }
+  function tvIdle(x, d, first) {
+    var last = d.recent && d.recent[0];
+    return head("TV " + (x.i + 1) + " · " + T("LIVRE", "FREE"), "idle") +
+      (first ? '<div class="nxtv-idle"><small>' + T("Cole um token ou uma carteira no terminal da Mandy: a análise aparece aqui, ao vivo.",
+        "Paste a token or a wallet in Mandy's terminal: the analysis shows up here, live.") + "</small>" +
+        (last ? "" : '<span class="nxtv-go">' + T("ABRIR A FILA ›", "OPEN THE QUEUE ›") + "</span>") + "</div>" : "");
+  }
+  function ariaTV(x, a) {
+    var j = a.j;
+    if (a.k === "run") return "TV " + (x.i + 1) + ": " + T("analisando ", "scanning ") + label(j) + ". " + T("Abrir a investigação ao vivo.", "Open the live investigation.");
+    if (a.k === "next") return "TV " + (x.i + 1) + ": " + T("começando ", "starting ") + label(j) + ". " + T("Abrir.", "Open.");
+    if (a.k === "res") return "TV " + (x.i + 1) + ": " + label(j) + ", " + verdict(j.v, j.kind)[2] + ". " + T("Ver o resultado.", "See the result.");
+    return "TV " + (x.i + 1) + ": " + T("livre. Abrir a fila do scan.", "free. Open the scan queue.");
+  }
   function aria(d) {
-    var r = d.running;
-    return T("Fila do scan: ", "Scan queue: ") + (r ? T("analisando ", "analysing ") + label(r) : T("pronta", "ready")) + ", " +
+    var r = runsOf(d);
+    return T("Fila do scan: ", "Scan queue: ") + (r.length ? r.length + T(" analisando agora", " scanning now") : T("pronta", "ready")) + ", " +
       (d.waiting || 0) + T(" na fila. Abrir a fila.", " waiting. Open the queue.");
+  }
+  function drawTVs(d) {
+    var t = setupTVs();
+    if (!t) return;
+    var A = assign(d), firstIdle = true;
+    t.forEach(function (x, i) {
+      var a = A[i];
+      x.last = i === t.length - 1;
+      var html = a.k === "run" ? tvRun(x, a.j, d) : a.k === "next" ? tvNext(x, a.j) : a.k === "res" ? tvRes(x, a.j) : tvIdle(x, d, firstIdle && !runsOf(d).length);
+      if (a.k === "idle") firstIdle = false;
+      if (x.el._h !== html) {
+        x.el.innerHTML = html; x.el._h = html;
+        x.dyn = a.k === "run" ? { el: x.el.querySelector('[data-nx="el"]'), bar: x.el.querySelector('[data-nx="bar"]'), pct: x.el.querySelector('[data-nx="pct"]'), eta: x.el.querySelector('[data-nx="eta"]') } : null;
+      }
+      x.job = a.k === "run" ? a.j : null;
+      x.el.setAttribute("data-scanq", a.j ? a.j.id : "");
+      x.el.setAttribute("aria-label", ariaTV(x, a));
+      x.tv.className = x.tv.className.replace(/\s*nxtv-(tv|s-\w+)\b/g, "") + " nxtv-tv nxtv-s-" + a.k;
+      // the old drawing goes on only behind a free TV (and never the fake stats one); hidden = not drawn (scripts: #crt canvas)
+      if (x.cv) x.cv.style.display = a.k === "idle" && !x.fake ? "" : "none";
+    });
+  }
+  // once a second: only the numbers that move (time, bar, %, minutes left)
+  function tickTVs(d) {
+    if (!tvs) return;
+    tvs.forEach(function (x) {
+      if (!x.job || !x.dyn) return;
+      var l = live(d, x.job), D = x.dyn, p = Math.round(100 * l.p) + "%";
+      if (D.el && x.job.startedAt) { var c = clock(Date.now() - x.job.startedAt); if (D.el.textContent !== c) D.el.textContent = c; }
+      if (D.bar && D.bar.style.width !== p) D.bar.style.width = p;
+      if (D.pct && D.pct.textContent !== p) D.pct.textContent = p;
+      if (D.eta) { var m = mins(l.eta); if (D.eta.textContent !== m) D.eta.textContent = m; }
+    });
   }
 
   // ---------------------------------------------------------------- phone / tablet: the strip under the radio
@@ -9969,16 +10330,15 @@ const mm=document.getElementById("mandy"),pl=document.getElementById("plinth");i
     return strip;
   }
   function stripHTML(d) {
-    var r = d.running, txt, cls = "idle";
+    var R = runsOf(d).slice().sort(function (a, b) { return (a.startedAt || 0) - (b.startedAt || 0); }), r = R[0], txt, cls = "idle";
     if (r) {
-      var l = live(d);
       cls = "run";
-      txt = '<span class="v">' + T("ANALISANDO ", "ANALYSING ") + "</span><b>" + esc(label(r)) + "</b>";
+      txt = '<span class="v">' + T("ANALISANDO ", "SCANNING ") + "</span><b>" + esc(label(r)) + "</b>" + (R.length > 1 ? ' <span class="v">+' + (R.length - 1) + "</span>" : "");
     } else if (d.recent && d.recent[0]) {
       var j = d.recent[0], v = verdict(j.v, j.kind);
       txt = T("ÚLTIMO ", "LAST ") + "<b>" + esc(label(j)) + '</b> <span class="' + v[0] + '">' + v[1] + " " + esc(v[2]) + "</span>";
     } else txt = T("PRONTA · COLE UM CA NO TERMINAL", "READY · PASTE A CA IN THE TERMINAL");
-    var p = r ? live(d).p : 0;
+    var p = r ? live(d, r).p : 0;
     return '<i class="nxtv-dot ' + cls + '"></i><span class="nxtvm-t">' + T("FILA", "QUEUE") + '</span><span class="nxtvm-x">' + txt + "</span>" +
       (r ? '<span class="nxtvm-p">' + Math.round(100 * p) + "%</span>" : "") +
       '<span class="nxtvm-n">' + (d.waiting || 0) + T(" NA FILA", " WAITING") + '</span><span class="nxtvm-go">›</span>' +
@@ -9994,19 +10354,7 @@ const mm=document.getElementById("mandy"),pl=document.getElementById("plinth");i
     var a = aria(d);
     if (NXTV.term) NXTV.term(d);
     if (termPage()) return;                         // the page behind the terminal is hidden: the TVs wait
-    if (!MQ.matches) {
-      var t = setupTVs();
-      if (t) {
-        var f = { now: tvNow, wait: tvWait, done: tvDone };
-        t.forEach(function (x) {
-          var html = f[x.k](d);
-          if (x.el._h !== html) { x.el.innerHTML = html; x.el._h = html; }
-          x.el.setAttribute("aria-label", a);
-          x.tv.classList.add("nxtv-tv", "nxtv-" + x.k + "-tv");
-          if (x.k === "wait" && x.cv) x.cv.style.display = "none";   // the old fake stats ("NET_SYNC… DEMO") stop being drawn
-        });
-      }
-    }
+    if (!MQ.matches) drawTVs(d);
     var s = setupStrip();
     if (s) {
       var h2 = stripHTML(d);
@@ -10018,18 +10366,27 @@ const mm=document.getElementById("mandy"),pl=document.getElementById("plinth");i
     if (!NXTV.on) return;
     NXTV.on = false;
     document.documentElement.classList.remove("nxtv-on");
-    if (tvs) tvs.forEach(function (x) { x.el.innerHTML = ""; x.el._h = ""; x.tv.classList.remove("nxtv-tv"); if (x.cv) x.cv.style.display = ""; });
+    if (tvs) tvs.forEach(function (x) {
+      x.el.innerHTML = ""; x.el._h = ""; x.job = null; x.dyn = null; x.el.setAttribute("data-scanq", "");
+      x.tv.className = x.tv.className.replace(/\s*nxtv-(tv|s-\w+)\b/g, ""); if (x.cv) x.cv.style.display = "";
+    });
     if (strip) { strip.innerHTML = ""; strip._h = ""; }
     if (NXTV.term) NXTV.term(null);                 // the queue was switched off: the panel in the terminal goes too
   }
 
-  // Once a second: the running bar and minutes move, the language follows the site, the "x min" of the results age.
+  // Once a second: the moving numbers of the TVs (and the strip and the terminal panel, which are small) follow the clock; the
+  // language follows the site; every 30 s the "x min" of the results age.
   var n = 0;
   setInterval(function () {
     if (!NXTV.data || document.hidden || busyPage()) return;
     n++;
     var lang = pt() ? "pt" : "en";
-    if (NXTV.data.running || lang !== NXTV.lang || n % 30 === 0) render();
+    if (lang !== NXTV.lang || n % 30 === 0) { render(); return; }
+    if (!runsOf(NXTV.data).length) return;
+    if (termPage()) { if (NXTV.term) NXTV.term(NXTV.data); return; }
+    if (!MQ.matches) tickTVs(NXTV.data);
+    var s2 = strip && strip.isConnected ? strip : null;
+    if (s2 && MQ.matches) { var h2 = stripHTML(NXTV.data); if (s2._h !== h2) { s2.innerHTML = h2; s2._h = h2; } }
   }, 1000);
   if (MQ.addEventListener) MQ.addEventListener("change", function () { if (NXTV.data) render(); });
   document.addEventListener("visibilitychange", function () { if (!document.hidden && Date.now() - NXTV.at > BUSY_MS) poll(); });
@@ -10040,9 +10397,12 @@ const mm=document.getElementById("mandy"),pl=document.getElementById("plinth");i
   NXTV.poll = poll;
   // right after this visitor sends a token or a wallet: a look that skips the CDN copy (another URL), so it shows at once
   NXTV.fresh = function (id) { NXTV.bust = String(id || Date.now()); NXTV.bustAt = Date.now(); setTimeout(poll, 800); };
-  NXTV.dbg = function () { return { on: NXTV.on, at: NXTV.at, fails: NXTV.fails, data: NXTV.data, tvs: !!tvs, strip: !!(strip && strip.isConnected) }; };
+  NXTV.dbg = function () {
+    return { on: NXTV.on, at: NXTV.at, fails: NXTV.fails, data: NXTV.data, tvs: !!tvs, strip: !!(strip && strip.isConnected),
+      shows: tvs ? tvs.map(function (x) { return (x.tv.className.match(/nxtv-s-(\w+)/) || [])[1] || ""; }) : [] };
+  };
 })();
-</script><script id="nxqt-js">window.NXQTC={"g":{"site_t":[["This token is already on NEXORA. Open its map to see the wallets behind it, or check the dev's wallet map right below.","Esse token já está na NEXORA. Abra o mapa para ver as carteiras por trás dele, ou confira o mapa da carteira do dev logo abaixo.",["dev"]],["I already follow this one. The numbers are right here, and the buttons below take you to its map.","Esse eu já acompanho. Os números estão aqui, e os botões logo abaixo levam você para o mapa dele.",[]],["Found it on NEXORA. Open the bubble map to see who holds it, or the dev wallet map to see what the dev did.","Achei na NEXORA. Abra o mapa de bolhas para ver quem segura, ou o mapa da carteira do dev para ver o que o dev fez.",["dev"]],["This one is on the radar. Check the numbers first; if you want to trade it, the buy menu is right below. It's not a buy signal.","Esse está no radar. Confira os números primeiro; se quiser negociar, o menu de compra está logo abaixo. Não é sinal de compra.",["buy"]],["No need for the queue: this token is already on NEXORA. Tap the map button to see its galaxy.","Nem precisa de fila: esse token já está na NEXORA. Toque no botão do mapa para ver a galáxia dele.",[]],["This token is on NEXORA already. Start with its galaxy, then open the dev wallet map and see where the money went.","Esse token já está na NEXORA. Comece pela galáxia dele, depois abra o mapa da carteira do dev e veja para onde foi o dinheiro.",["dev"]],["I've got this one on the map. Here's the summary; the next step is its galaxy, just below.","Esse está no meu mapa. Aqui vai o resumo; o próximo passo é a galáxia dele, logo abaixo.",[]]],"site_rj":[["This token is on NEXORA, but it's out of my filter right now. Read why here before anything else.","Esse token está na NEXORA, mas está fora do meu filtro agora. Leia o motivo aqui antes de qualquer coisa.",[]],["I know this one, and it's flagged right now. Open the dev wallet map to see what happened.","Esse eu conheço, e está marcado agora. Abra o mapa da carteira do dev para ver o que aconteceu.",["dev"]],["Careful with this one: it's on NEXORA, but it didn't hold up in the filter. The reasons are right here.","Cuidado com esse: ele está na NEXORA, mas não se segurou no filtro. Os motivos estão aqui.",[]],["This token is on my rejected side for now. Check the map and the reasons before anything.","Esse token está do lado dos rejeitados por enquanto. Confira o mapa e os motivos antes de qualquer coisa.",[]],["Found it, but it fell out of my filter. A weak market can bring it back; a dev sale can't.","Achei, mas ele caiu do meu filtro. Mercado fraco pode trazer de volta; venda do dev, não.",[]]],"site_w":[["This wallet is already on NEXORA. Open its galaxy to see every token it touched.","Essa carteira já está na NEXORA. Abra a galáxia dela para ver cada token que ela tocou.",[]],["I already watch this wallet. Its score is here, and the button below opens its galaxy.","Essa carteira eu já vigio. A nota está aqui, e o botão logo abaixo abre a galáxia dela.",[]],["No need for the queue: this wallet is on the map. Want to see what it's buying? Open its galaxy.","Nem precisa de fila: essa carteira está no mapa. Quer ver o que ela está comprando? Abra a galáxia dela.",[]],["Found it on NEXORA. Open the galaxy here, or the full portfolio on DeBank.","Achei na NEXORA. Abra a galáxia aqui, ou a carteira completa no DeBank.",["debank"]],["This wallet is one of the ones I watch. Here's the summary; its galaxy is one tap away.","Essa é uma das carteiras que eu vigio. Aqui vai o resumo; a galáxia dela está a um toque.",[]],["Good pick, this wallet is already on the map. Follow the lines in its galaxy to see where its money goes.","Boa escolha, essa carteira já está no mapa. Siga as linhas da galáxia dela para ver para onde vai o dinheiro.",[]]],"q_t":[["This token isn't on NEXORA yet, so it just went into the analysis queue. You can follow it right here.","Esse token ainda não está na NEXORA, então entrou na fila de análise. Dá para acompanhar aqui mesmo.",[]],["I don't have this token yet. I've put it in the queue; I'll check the market, the contract and the dev.","Ainda não tenho esse token. Coloquei na fila; vou conferir o mercado, o contrato e o dev.",[]],["New token for me. It's in the scan queue now; your place and the time are right below.","Token novo para mim. Ele já está na fila do scan; a sua posição e o tempo estão logo abaixo.",[]],["Not on the map yet, so I'll analyse it. One at a time, in order: watch the bar move.","Ainda não está no mapa, então eu vou analisar. Um por vez, por ordem de chegada: acompanhe a barra.",[]],["This one is new to NEXORA. It's in line for a full scan, including the wallets the dev funded.","Esse é novo na NEXORA. Ele entrou na fila para um scan completo, inclusive das carteiras que o dev abasteceu.",[]],["I haven't scanned this token yet. It's in the queue now; if the dev ever sold, I'll find it.","Ainda não escaneei esse token. Ele já está na fila; se o dev já vendeu alguma vez, eu vou achar.",[]]],"q_w":[["This wallet isn't on NEXORA yet, so it just went into the analysis queue. Follow it right here.","Essa carteira ainda não está na NEXORA, então entrou na fila de análise. Acompanhe aqui mesmo.",[]],["I don't know this wallet yet. It's in the queue; I'll read its last thirty days of trades.","Ainda não conheço essa carteira. Ela está na fila; vou ler os últimos trinta dias de operações.",[]],["New wallet for me. It's in the scan queue now; your place and the time are right below.","Carteira nova para mim. Ela já está na fila do scan; a sua posição e o tempo estão logo abaixo.",[]],["Not on the map yet, so I'll study it: closed trades, wins and what it holds now.","Ainda não está no mapa, então eu vou estudar: operações fechadas, acertos e o que ela segura agora.",[]],["This wallet is new to NEXORA. It's in line; when it's done, you'll see its score here.","Essa carteira é nova na NEXORA. Ela está na fila; quando terminar, você vê a nota dela aqui.",[]],["I haven't read this wallet yet. It's in the queue now; good wallets can join the map later.","Ainda não li essa carteira. Ela já está na fila; carteira boa pode entrar no mapa depois.",[]]],"inq":[["Someone already sent this one: it's in the queue. You can follow it right here.","Alguém já mandou esse: ele está na fila. Dá para acompanhar aqui mesmo.",[]],["This address is already in line. Same scan, same result for everyone; watch it here.","Esse endereço já está na fila. Mesmo scan, mesmo resultado para todo mundo; acompanhe aqui.",[]],["It's already being taken care of: it's in the queue now. Its progress is right below.","Já está sendo cuidado: ele está na fila agora. O andamento está logo abaixo.",[]]],"done":[["I analysed this one a little while ago. The result is right below.","Eu analisei esse há pouco. O resultado está logo abaixo.",[]],["This one just went through the queue. Here's what I found.","Esse acabou de passar pela fila. Olha o que eu achei.",[]],["Fresh result: I checked this address minutes ago. Tap it to see every check.","Resultado fresquinho: eu conferi esse endereço há poucos minutos. Toque para ver cada checagem.",[]],["No need to wait: the analysis is ready. Open it to see the details.","Nem precisa esperar: a análise já está pronta. Abra para ver os detalhes.",[]]]},"v":{},"fb":{"t":"Here's this token. The scores and the wallets behind it are on the screen.","w":"Here's this wallet. Its score and positions are on the screen.","g":"Got it. Everything is right here on the screen."},"fo":{"site_t":"t","site_rj":"t","site_w":"w","q_t":"g","q_w":"g","inq":"g","done":"g"}};/* NEXORA · FILA DO SCAN dentro do terminal da Mandy (21/12/2026). Pedidos do dono: "A fila de tokens deve estar presente no
+</script><script id="nxqt-js">window.NXQTC={"g":{"site_t":[["This token is already on NEXORA. Open its map to see the wallets behind it, or check the dev's wallet map right below.","Esse token já está na NEXORA. Abra o mapa para ver as carteiras por trás dele, ou confira o mapa da carteira do dev logo abaixo.",["dev"]],["I already follow this one. The numbers are right here, and the buttons below take you to its map.","Esse eu já acompanho. Os números estão aqui, e os botões logo abaixo levam você para o mapa dele.",[]],["Found it on NEXORA. Open the bubble map to see who holds it, or the dev wallet map to see what the dev did.","Achei na NEXORA. Abra o mapa de bolhas para ver quem segura, ou o mapa da carteira do dev para ver o que o dev fez.",["dev"]],["This one is on the radar. Check the numbers first; if you want to trade it, the buy menu is right below. It's not a buy signal.","Esse está no radar. Confira os números primeiro; se quiser negociar, o menu de compra está logo abaixo. Não é sinal de compra.",["buy"]],["No need for the queue: this token is already on NEXORA. Tap the map button to see its galaxy.","Nem precisa de fila: esse token já está na NEXORA. Toque no botão do mapa para ver a galáxia dele.",[]],["This token is on NEXORA already. Start with its galaxy, then open the dev wallet map and see where the money went.","Esse token já está na NEXORA. Comece pela galáxia dele, depois abra o mapa da carteira do dev e veja para onde foi o dinheiro.",["dev"]],["I've got this one on the map. Here's the summary; the next step is its galaxy, just below.","Esse está no meu mapa. Aqui vai o resumo; o próximo passo é a galáxia dele, logo abaixo.",[]]],"site_rj":[["This token is on NEXORA, but it's out of my filter right now. Read why here before anything else.","Esse token está na NEXORA, mas está fora do meu filtro agora. Leia o motivo aqui antes de qualquer coisa.",[]],["I know this one, and it's flagged right now. Open the dev wallet map to see what happened.","Esse eu conheço, e está marcado agora. Abra o mapa da carteira do dev para ver o que aconteceu.",["dev"]],["Careful with this one: it's on NEXORA, but it didn't hold up in the filter. The reasons are right here.","Cuidado com esse: ele está na NEXORA, mas não se segurou no filtro. Os motivos estão aqui.",[]],["This token is on my rejected side for now. Check the map and the reasons before anything.","Esse token está do lado dos rejeitados por enquanto. Confira o mapa e os motivos antes de qualquer coisa.",[]],["Found it, but it fell out of my filter. A weak market can bring it back; a dev sale can't.","Achei, mas ele caiu do meu filtro. Mercado fraco pode trazer de volta; venda do dev, não.",[]]],"site_w":[["This wallet is already on NEXORA. Open its galaxy to see every token it touched.","Essa carteira já está na NEXORA. Abra a galáxia dela para ver cada token que ela tocou.",[]],["I already watch this wallet. Its score is here, and the button below opens its galaxy.","Essa carteira eu já vigio. A nota está aqui, e o botão logo abaixo abre a galáxia dela.",[]],["No need for the queue: this wallet is on the map. Want to see what it's buying? Open its galaxy.","Nem precisa de fila: essa carteira está no mapa. Quer ver o que ela está comprando? Abra a galáxia dela.",[]],["Found it on NEXORA. Open the galaxy here, or the full portfolio on DeBank.","Achei na NEXORA. Abra a galáxia aqui, ou a carteira completa no DeBank.",["debank"]],["This wallet is one of the ones I watch. Here's the summary; its galaxy is one tap away.","Essa é uma das carteiras que eu vigio. Aqui vai o resumo; a galáxia dela está a um toque.",[]],["Good pick, this wallet is already on the map. Follow the lines in its galaxy to see where its money goes.","Boa escolha, essa carteira já está no mapa. Siga as linhas da galáxia dela para ver para onde vai o dinheiro.",[]]],"q_t":[["This token isn't on NEXORA yet, so it just went into the analysis queue. You can follow it right here.","Esse token ainda não está na NEXORA, então entrou na fila de análise. Dá para acompanhar aqui mesmo.",[]],["I don't have this token yet. I've put it in the queue; I'll check the market, the contract and the dev.","Ainda não tenho esse token. Coloquei na fila; vou conferir o mercado, o contrato e o dev.",[]],["New token for me. It's in the scan queue now; your place and the time are right below.","Token novo para mim. Ele já está na fila do scan; a sua posição e o tempo estão logo abaixo.",[]],["Not on the map yet, so I'll analyse it. Up to five at a time, in order of arrival: watch the bar move.","Ainda não está no mapa, então eu vou analisar. Até cinco ao mesmo tempo, por ordem de chegada: acompanhe a barra.",[]],["This one is new to NEXORA. It's in line for a full scan, including the wallets the dev funded.","Esse é novo na NEXORA. Ele entrou na fila para um scan completo, inclusive das carteiras que o dev abasteceu.",[]],["I haven't scanned this token yet. It's in the queue now; if the dev ever sold, I'll find it.","Ainda não escaneei esse token. Ele já está na fila; se o dev já vendeu alguma vez, eu vou achar.",[]]],"q_w":[["This wallet isn't on NEXORA yet, so it just went into the analysis queue. Follow it right here.","Essa carteira ainda não está na NEXORA, então entrou na fila de análise. Acompanhe aqui mesmo.",[]],["I don't know this wallet yet. It's in the queue; I'll read its last thirty days of trades.","Ainda não conheço essa carteira. Ela está na fila; vou ler os últimos trinta dias de operações.",[]],["New wallet for me. It's in the scan queue now; your place and the time are right below.","Carteira nova para mim. Ela já está na fila do scan; a sua posição e o tempo estão logo abaixo.",[]],["Not on the map yet, so I'll study it: closed trades, wins and what it holds now.","Ainda não está no mapa, então eu vou estudar: operações fechadas, acertos e o que ela segura agora.",[]],["This wallet is new to NEXORA. It's in line; when it's done, you'll see its score here.","Essa carteira é nova na NEXORA. Ela está na fila; quando terminar, você vê a nota dela aqui.",[]],["I haven't read this wallet yet. It's in the queue now; good wallets can join the map later.","Ainda não li essa carteira. Ela já está na fila; carteira boa pode entrar no mapa depois.",[]]],"inq":[["Someone already sent this one: it's in the queue. You can follow it right here.","Alguém já mandou esse: ele está na fila. Dá para acompanhar aqui mesmo.",[]],["This address is already in line. Same scan, same result for everyone; watch it here.","Esse endereço já está na fila. Mesmo scan, mesmo resultado para todo mundo; acompanhe aqui.",[]],["It's already being taken care of: it's in the queue now. Its progress is right below.","Já está sendo cuidado: ele está na fila agora. O andamento está logo abaixo.",[]]],"done":[["I analysed this one a little while ago. The result is right below.","Eu analisei esse há pouco. O resultado está logo abaixo.",[]],["This one just went through the queue. Here's what I found.","Esse acabou de passar pela fila. Olha o que eu achei.",[]],["Fresh result: I checked this address minutes ago. Tap it to see every check.","Resultado fresquinho: eu conferi esse endereço há poucos minutos. Toque para ver cada checagem.",[]],["No need to wait: the analysis is ready. Open it to see the details.","Nem precisa esperar: a análise já está pronta. Abra para ver os detalhes.",[]]]},"v":{},"fb":{"t":"Here's this token. The scores and the wallets behind it are on the screen.","w":"Here's this wallet. Its score and positions are on the screen.","g":"Got it. Everything is right here on the screen."},"fo":{"site_t":"t","site_rj":"t","site_w":"w","q_t":"g","q_w":"g","inq":"g","done":"g"}};/* NEXORA · FILA DO SCAN dentro do terminal da Mandy (21/12/2026). Pedidos do dono: "A fila de tokens deve estar presente no
    terminal: quando a pessoa manda o token ou wallet e não tiver, ele passa a ser analisado" e "deixe várias falas prontas pra
    quando eu tiver crédito no ElevenLabs: ela falando do token que já está no site e apresentando caminhos, ou falando que o
    token ou wallet não tem no site e entrará na fila de análise".
@@ -10141,9 +10501,10 @@ const mm=document.getElementById("mandy"),pl=document.getElementById("plinth");i
     if (full && full.status === "done") return { job: full, at: Date.now() };
     var s = window.NXSC && NXSC.st && NXSC.st[id];
     var d = window.NXTV && NXTV.data;
-    // the shared TV copy may be newer for the running job
-    if (d && d.running && d.running.id === id && (!s || s.job.status !== "done") && NXTV.at > (s ? s.at : 0)) {
-      return { job: Object.assign({}, s ? s.job : {}, d.running, { status: "running", position: 0 }), at: d.at || NXTV.at };
+    // the shared TV copy may be newer for a running job (up to 5 run at a time, one per side TV)
+    var run = d && NXTV.runs ? NXTV.runs(d).filter(function (r) { return r.id === id; })[0] : null;
+    if (run && (!s || s.job.status !== "done") && NXTV.at > (s ? s.at : 0)) {
+      return { job: Object.assign({}, s ? s.job : {}, run, { status: "running", position: 0 }), at: d.at || NXTV.at };
     }
     if (d && d.recent && (!s || s.job.status !== "done")) {
       var r = d.recent.filter(function (j) { return j.id === id; })[0];
@@ -10167,7 +10528,8 @@ const mm=document.getElementById("mandy"),pl=document.getElementById("plinth");i
       var p = j.progress || 0, eta = j.etaSec != null ? Math.max(0, j.etaSec - dt) : null;
       if (j.etaSec > 0) p = Math.min(0.97, p + (1 - p) * Math.min(1, dt / j.etaSec));
       p = Math.max(0.03, p);
-      var st = window.NXSC && NXSC.stage ? NXSC.stage(j) : "";
+      var now = window.NXSC && NXSC.phaseNow ? NXSC.phaseNow(j) : null;
+      var st = now && now.ph.st === "run" ? now.ph.name + (now.text ? " · " + now.text : "") : window.NXSC && NXSC.stage ? NXSC.stage(j) : "";
       return '<span class="nxqt-r1">' + tag + name + '<span class="nxqt-st run"><i class="nxqt-dot"></i>' + T("ANALISANDO", "ANALYSING") + "</span></span>" +
         '<span class="nxqt-bar"><i style="width:' + Math.round(100 * p) + '%"></i></span>' +
         '<span class="nxqt-r2"><span class="nxqt-pct">' + Math.round(100 * p) + '%</span><span class="nxqt-stg">' + esc(st) + '</span><span class="nxqt-eta">' + esc(mins(eta)) + "</span></span>";
@@ -10213,17 +10575,25 @@ const mm=document.getElementById("mandy"),pl=document.getElementById("plinth");i
   function panelHTML(d) {
     var mine = function (id) { return !!(window.NXSC && NXSC.mine && NXSC.mine(id)); };
     var you = function (id) { return mine(id) ? '<em class="nxqt-you">' + T("SUA", "YOURS") + "</em>" : ""; };
-    var r = d.running, h = '<button type="button" class="nxqt-hd" data-scanq=""><i class="nxqt-dot ' + (r ? "run" : "idle") + '"></i><span>' + T("FILA DO SCAN", "SCAN QUEUE") +
-      '</span><small>' + (d.waiting || 0) + T(" na fila", " waiting") + '</small><span class="nxqt-open">' + T("ABRIR ›", "OPEN ›") + "</span></button>";
-    if (r) {
+    var R = NXTV.runs ? NXTV.runs(d) : d.running ? [d.running] : [];
+    R = R.slice().sort(function (a, b) { return (a.slot || 0) - (b.slot || 0); });
+    var h = '<button type="button" class="nxqt-hd" data-scanq=""><i class="nxqt-dot ' + (R.length ? "run" : "idle") + '"></i><span>' + T("FILA DO SCAN", "SCAN QUEUE") +
+      '</span><small>' + (R.length > 1 ? R.length + T(" analisando · ", " scanning · ") : "") + (d.waiting || 0) + T(" na fila", " waiting") + '</small><span class="nxqt-open">' + T("ABRIR ›", "OPEN ›") + "</span></button>";
+    // up to 3 of the running analyses (the side TVs show all 5); each one opens its live screen
+    R.slice(0, 3).forEach(function (r) {
       var dt = (Date.now() - (d.at || NXTV.at)) / 1000, p = r.progress || 0, eta = r.etaSec != null ? Math.max(0, r.etaSec - dt) : null;
       if (r.etaSec > 0) p = Math.min(0.97, p + (1 - p) * Math.min(1, dt / r.etaSec));
       p = Math.max(0.03, p);
+      var now = window.NXSC && NXSC.phaseNow ? NXSC.phaseNow(Object.assign({ status: "running" }, r)) : null;
+      var stg = now && now.ph.st === "run" ? now.ph.short + (now.text ? " · " + now.text : "") : window.NXSC && NXSC.stage ? NXSC.stage(Object.assign({ status: "running" }, r)) : "";
       h += '<button type="button" class="nxqt-now' + (mine(r.id) ? " me" : "") + '" data-scanq="' + esc(r.id) + '"><span class="nxqt-r1"><span class="nxqt-k ' + r.kind + '">' +
-        (r.kind === "token" ? "T" : "W") + "</span><b>" + esc(label(r)) + "</b>" + you(r.id) + '<span class="nxqt-eta">' + esc(mins(eta)) + "</span></span>" +
+        (r.kind === "token" ? "T" : "W") + "</span><b>" + esc(label(r)) + "</b>" + you(r.id) + (R.length > 1 && r.slot != null ? '<span class="nxqt-tv">TV ' + (r.slot + 1) + "</span>" : "") +
+        '<span class="nxqt-eta">' + esc(mins(eta)) + "</span></span>" +
         '<span class="nxqt-bar"><i style="width:' + Math.round(100 * p) + '%"></i></span><span class="nxqt-r2"><span class="nxqt-pct">' + Math.round(100 * p) + "%</span>" +
-        '<span class="nxqt-stg">' + esc(window.NXSC && NXSC.stage ? NXSC.stage(Object.assign({ status: "running" }, r)) : "") + "</span></span></button>";
-    } else {
+        '<span class="nxqt-stg">' + esc(stg) + "</span></span></button>";
+    });
+    if (R.length > 3) h += '<small class="nxqt-more">+' + (R.length - 3) + T(" analisando agora", " more scanning now") + "</small>";
+    if (!R.length) {
       h += '<p class="nxqt-idle"><b>' + T("PRONTA", "READY") + "</b> " + T("Cole um token ou uma carteira aqui embaixo: se não estiver na NEXORA, entra na fila.",
         "Paste a token or a wallet below: if it isn't on NEXORA, it joins the queue.") + "</p>";
     }
@@ -10235,7 +10605,7 @@ const mm=document.getElementById("mandy"),pl=document.getElementById("plinth");i
       }).join("") + "</ol>";
       if (d.waiting > next.length) h += '<small class="nxqt-more">+' + (d.waiting - next.length) + T(" esperando", " more waiting") + "</small>";
     }
-    var rec = (d.recent || []).slice(0, next.length ? 2 : 4);
+    var rec = (d.recent || []).slice(0, next.length || R.length > 1 ? 2 : 4);
     if (rec.length) {
       h += '<div class="nxqt-sub">' + T("RESULTADOS", "RESULTS") + '</div><ul class="nxqt-list nxqt-done">' + rec.map(function (j) {
         var v = verdictTV(j.v, j.kind);
