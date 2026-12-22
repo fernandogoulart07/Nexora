@@ -35,8 +35,8 @@ LINES = {
     'spr_miss': [
         {'p': [[0, 4]], 'en': "Still holding. Not this one.", 'pt': "Ainda segura. Não é essa."},
         {'p': [[0, 8]], 'en': "This one hasn't moved.", 'pt': "Essa nem se mexeu."}],
-    'spr_found': [{'p': [[0, 5]], 'en': "There. This one sold everything it got from the dev.", 'pt': "Achou. Essa vendeu tudo o que recebeu do dev."}],
-    'spr_all': [{'p': [[0, 7]], 'en': "The others are still holding. I keep watching.", 'pt': "As outras ainda seguram. Eu continuo de olho."}],
+    'spr_found': [{'p': [[0, 5]], 'en': "There. This one sold what it got from the dev.", 'pt': "Achou. Essa vendeu o que recebeu do dev."}],
+    'spr_all': [{'p': [[0, 7]], 'en': "Some of them are still holding. I keep watching.", 'pt': "Algumas ainda seguram. Eu continuo de olho."}],
     # The Partner
     'sec_open': [{'p': [[0, 8], [.5, 5]], 'en': "Two wallets paid this launch. Which two receipts add up?", 'pt': "Duas carteiras pagaram esse lançamento. Quais dois recibos fecham a conta?"}],
     'sec_wrong': [

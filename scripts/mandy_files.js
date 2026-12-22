@@ -68,7 +68,7 @@ function nxMfCase(c) {
   if (c.kind === "clones") {
     const main = R.find(r => r.t === c.token), sold = R.filter(r => r.sold > 0), fast = sold.filter(r => r.ss <= 180), devs = new Set(R.map(r => r.dev)).size, min = Math.round((R[R.length - 1].ts - R[0].ts) / 60);
     return {
-      name: T("Eighteen Seconds", "Dezoito Segundos"), title: T(`The dev sold ${nxMfN(main.sold)}% before anyone noticed`, `O dev vendeu ${nxMfN(main.sold)}% antes de alguém notar`), act: T("RACE THE CLOCK", "CORRA CONTRA O RELÓGIO"),
+      name: T("Nineteen Seconds", "Dezenove Segundos"), title: T(`The dev sold ${nxMfN(main.sold)}% before anyone noticed`, `O dev vendeu ${nxMfN(main.sold)}% antes de alguém notar`), act: T("RACE THE CLOCK", "CORRA CONTRA O RELÓGIO"),
       line: T(`${nxMfSym(main.s)} was launched ${R.length} times in ${min} minutes. In ${sold.length} of them the dev sold.`, `${nxMfSym(main.s)} foi lançado ${R.length} vezes em ${min} minutos. Em ${sold.length} deles o dev vendeu.`),
       subj: c.dev, 
       stats: [[nxMfN(main.sold, 1) + "%", T("of the supply, sold at once", "da oferta, vendidos de uma vez")], [nxMfN(main.ss) + " s", T("after the launch", "depois do lançamento")],
@@ -122,18 +122,19 @@ function nxMfCase(c) {
       lesson: T("When a wallet pays a launch and another one gets the bag, read both.", "Quando uma carteira paga o lançamento e outra recebe o pacote, leia as duas."),
     };
   }
-  const s = R.filter(r => r.sold > 0), one = s[0] || {}, eoa = R.filter(r => r.k === "eoa"), early = R.filter(r => r.hs <= 300), left = R.filter(r => !(r.sold > 0)), tot = R.reduce((a, r) => a + r.pct, 0);
+  const s = R.filter(r => r.sold > 0).sort((a, b) => a.ss - b.ss), one = s[0] || {}, all = s.filter(r => r.now < .01), got = s.reduce((a, r) => a + (r.eth || 0), 0), ns = s.length, many = ns > 1, eoa = R.filter(r => r.k === "eoa"), early = R.filter(r => r.hs <= 300), left = R.filter(r => !(r.sold > 0)), tot = R.reduce((a, r) => a + r.pct, 0);
   const cost = c.eth * (one.sold || 0) / c.got;
   return {
-    name: T("Clean Hands", "Mãos Limpas"), title: T("The dev never sold. Another wallet did", "O dev nunca vendeu. Outra carteira vendeu"), act: T("SEARCH IN THE DARK", "PROCURE NO ESCURO"),
-    line: T(`He sold nothing. He passed ${nxMfN(tot)}% of the supply to ${R.length} addresses, and one of them already sold.`, `Ele não vendeu nada. Passou ${nxMfN(tot)}% da oferta para ${R.length} endereços, e um deles já vendeu.`),
+    name: T("Clean Hands", "Mãos Limpas"), title: many ? T(`The dev never sold. ${ns} other wallets did`, `O dev nunca vendeu. Outras ${ns} carteiras venderam`) : T("The dev never sold. Another wallet did", "O dev nunca vendeu. Outra carteira vendeu"), act: T("SEARCH IN THE DARK", "PROCURE NO ESCURO"),
+    line: T(`He sold nothing. He passed ${nxMfN(tot)}% of the supply to ${R.length} addresses, and ${many ? ns + " of them" : "one of them"} already sold.`, `Ele não vendeu nada. Passou ${nxMfN(tot)}% da oferta para ${R.length} endereços, e ${many ? ns + " deles já venderam" : "um deles já vendeu"}.`),
     subj: c.dev, next: T(`I keep an eye on the other ${left.length}. If one sells, it goes in here.`, `Continuo de olho nas outras ${left.length}. Se uma vender, entra aqui.`),
     stats: [[c.devSold, T("sales by the dev", "vendas do dev")], [nxMfN(tot) + "%", T(`passed to ${R.length} addresses`, `passados para ${R.length} endereços`)], [early.length, T("of them in the first 5 minutes", "deles nos 5 primeiros minutos")],
-      [one.eth ? nxMfEth(one.eth) : "—", T("got by the one that sold", "recebidos pela que vendeu")]],
+      [got ? nxMfEth(got) : "—", many ? T("got by the ones that sold", "recebidos pelas que venderam") : T("got by the one that sold", "recebidos pela que vendeu")]],
     ex: [
       [T("Everything left his wallet", "Tudo saiu da carteira dele"), T(`He bought ${nxMfN(c.got)}% at the launch for ${nxMfEth(c.eth)} and holds ${nxMfN(c.devNow, 2)}% now. Not one sale: only transfers.`, `Comprou ${nxMfN(c.got)}% no lançamento por ${nxMfEth(c.eth)} e hoje segura ${nxMfN(c.devNow, 2)}%. Nenhuma venda: só transferências.`), c.tx],
-      [T("One of the wallets sold", "Uma das carteiras vendeu"), T(`${nxDvShort(one.a)} got ${nxMfN(one.pct)}% ${nxMfSec(one.hs)} after the launch and sold it all at ${nxMfSec(one.ss)} for ${nxMfEth(one.eth || 0)}. That share had cost the dev about ${nxMfEth(cost)}.`,
+      [many ? T("The first one to sell", "A primeira a vender") : T("One of the wallets sold", "Uma das carteiras vendeu"), T(`${nxDvShort(one.a)} got ${nxMfN(one.pct)}% ${nxMfSec(one.hs)} after the launch and sold it all at ${nxMfSec(one.ss)} for ${nxMfEth(one.eth || 0)}. That share had cost the dev about ${nxMfEth(cost)}.`,
         `${nxDvShort(one.a)} recebeu ${nxMfN(one.pct)}% ${nxMfSec(one.hs)} depois do lançamento e vendeu tudo aos ${nxMfSec(one.ss)} por ${nxMfEth(one.eth || 0)}. Essa fatia tinha custado ao dev cerca de ${nxMfEth(cost)}.`), one.stx],
+      ...(many ? [[T("Others came after", "Outras vieram depois"), T(`${ns} wallets sold so far, ${all.length} of them down to zero. The last sale came ${nxMfSec(s[ns - 1].ss)} after the launch.`, `Até agora ${ns} carteiras venderam, ${all.length} delas até zerar. A última venda veio ${nxMfSec(s[ns - 1].ss)} depois do lançamento.`), s[ns - 1].stx]] : []),
       ...(one.bridge ? [[T("The money left through a bridge", "O dinheiro saiu por uma ponte"), T("The same transaction sent what it got to a bridge marked “solana”. From there the trail leaves this chain.", "A mesma transação mandou o que recebeu para uma ponte marcada “solana”. Dali o rastro sai desta rede."), one.stx]] : []),
     ],
     verdict: T(`The dev's hands are clean, the token's are not. ${left.length} addresses still hold ${nxMfN(left.reduce((a, r) => a + r.now, 0))}% that came from him.`, `As mãos do dev estão limpas, as do token não. ${left.length} endereços ainda seguram ${nxMfN(left.reduce((a, r) => a + r.now, 0))}% que vieram dele.`),
@@ -493,7 +494,7 @@ const nxMfScenes = {
       box.onpointerdown = box.onpointermove;
       box.onfocusin = e => { const g = e.target.closest(".nd"), q = g && g.querySelector(".sp").getBoundingClientRect(), r = box.getBoundingClientRect(); q && at(q.x + q.width / 2 - r.left, q.y + q.height / 2 - r.top); };
       box.onclick = e => { const g = e.target.closest(".nd"); if (g && !this.ok) { e.stopPropagation(); this.pick(g); } };
-      nxMfCtl(`<span class="nxmf-stn w">${nxV3T("Move the light. Tap the wallet that sold.", "Mova a luz. Toque na carteira que vendeu.")}</span>`);
+      nxMfCtl(`<span class="nxmf-stn w">${(this.c.rows.filter(r => r.sold > 0).length > 1 ? nxV3T("Move the light. Tap a wallet that sold.", "Mova a luz. Toque numa carteira que vendeu.") : nxV3T("Move the light. Tap the wallet that sold.", "Mova a luz. Toque na carteira que vendeu."))}</span>`);
       nxMfSay("clean", () => nxMfLater(() => this.ok || nxMfSay("spr_open"), 250));
     },
     pick(g) {
@@ -504,13 +505,13 @@ const nxMfScenes = {
       nxMfFx("card");
       nxMfSay("spr_miss");
     },
-    found() {
+    found(g) {
       const box = nxMfBox();
       this.ok = 1;
       nxMfRec(this.bad);
       nxMfFx("found");
       box.classList.add("lit");
-      const o = this.c.rows.find(r => r.sold > 0);
+      const o = this.c.rows[g ? +g.dataset.i : -1] || this.c.rows.find(r => r.sold > 0);
       nxMfCtl(`<span class="nxmf-stn w"><b class="r">${nxDvShort(o.a)}</b> ${nxV3T("sold", "vendeu")} ${nxMfN(o.sold)}%${o.eth ? " · " + nxMfEth(o.eth) : ""}</span>${nxMfTx(o.stx)}`);
       nxMfSay("spr_found", () => nxMfLater(() => nxMfSolved("spr_all"), 900));
     },

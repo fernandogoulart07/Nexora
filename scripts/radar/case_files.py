@@ -33,6 +33,7 @@ OUT = tg.ROOT / 'data/nexora_mandy_files.json'
 DAY = 864_000                       # blocks (0.1 s)
 PRE_S, POST_S = 900, 180
 MIN_LEG = .25                       # an ETH leg counts as funding from 25% of the launch cost
+V4_INIT = tg.topic('Initialize(bytes32,address,address,uint24,int24,address,uint160,int24)')
 V4_SWAP = tg.topic('Swap(bytes32,address,int128,int128,uint160,uint128,int24,uint24)')
 # day = the daily file the case came out in; next = the work goes on (each run adds to the log when something changed)
 CASES = [
@@ -85,11 +86,27 @@ def launches(start, head, creators=None):
                   key=lambda r: r['b'])
 
 
+_ETH = {}
+
+
+def eth_pools(receipts_):
+    """Which Uniswap v4 pools of these receipts have ETH as the first currency. Some tokens trade against another token: their
+    amounts are not ETH. The Initialize event of each pool is looked for from the newest blocks back (one pool per question: the
+    node only takes 10 million blocks at a time that way)."""
+    for pid in {lg['topics'][1] for r in receipts_ for lg in r['logs'] if lg['topics'] and lg['topics'][0] == V4_SWAP} - set(_ETH):
+        hi, made = rpc.head(C) - 5, []
+        while hi > 0 and not made:
+            lo = max(1, hi - 9_999_999)
+            made, hi = rpc.call(C, 'eth_getLogs', [{'address': tg.POOL_MANAGER, 'topics': [V4_INIT, pid], 'fromBlock': hex(lo), 'toBlock': hex(hi)}]), lo - 1
+        _ETH[pid] = bool(made) and int(made[0]['topics'][2], 16) == 0
+
+
 def swap_eth(receipt):
     """ETH the seller got in Uniswap v4 pools paired with ETH (currency0): amount0 of the Swap events, + = received."""
+    eth_pools([receipt])
     total = 0
     for lg in receipt['logs']:
-        if lg['topics'] and lg['topics'][0] == V4_SWAP:
+        if lg['topics'] and lg['topics'][0] == V4_SWAP and _ETH[lg['topics'][1]]:
             v = int(lg['data'][2:66], 16)
             total += v - (1 << 256) if v >> 255 else v
     return total / 1e18
@@ -105,6 +122,17 @@ def times(blocks):
     raise SystemExit('block times missing: run again')
 
 
+_TM = {}
+
+
+def sec(a, b):
+    """Seconds between two blocks on the chain's own clock. Never blocks / 10: a block takes 0.1 s only when the network is quiet."""
+    need = [x for x in (a, b) if x not in _TM]
+    if need:
+        _TM.update(times(need))
+    return _TM[b] - _TM[a]
+
+
 def eth_path(moves, w, dev, cost, b0):
     """The ETH from the wallet to the dev before the launch, at most 3 legs, in time order. Every leg has to carry a real part
     of the launch cost (MIN_LEG): a few cents between two wallets is not funding."""
@@ -116,7 +144,7 @@ def eth_path(moves, w, dev, cost, b0):
             if up:
                 return up + [x]
         return None
-    return [[x[1], x[2], round(int(x[3], 16) / 1e18, 5), x[4], round((x[0] - b0) / 10)] for x in walk(dev, b0, 3) or []]
+    return [[x[1], x[2], round(int(x[3], 16) / 1e18, 5), x[4], sec(b0, x[0])] for x in walk(dev, b0, 3) or []]
 
 
 def hub(c, head):
@@ -135,6 +163,7 @@ def hub(c, head):
     sales = [lg for lg in out if lg['address'].lower() in farm]
     buys = [lg for lg in inn if lg['address'].lower() in farm and rpc.unpad(lg['topics'][1]) == tg.POOL_MANAGER]
     rc = receipts([lg['transactionHash'] for lg in sales + buys])
+    eth_pools(rc.values())
     ltx = txs([r['tx'] for r in farm.values()])
     sym = symbols(farm)
     devs = [r['dev'] for r in farm.values()]
@@ -151,8 +180,8 @@ def hub(c, head):
         path = eth_path(pre, w, r['dev'], int(ltx[r['tx']]['value'], 16), r['b'])
         back = [x for x in post if x[1] == r['dev'] and x[2] == w]
         rows.append({'t': t, 's': sym[t], 'dev': r['dev'], 'ts': tm[r['b']], 'tx': r['tx'], 'eth': round(int(ltx[r['tx']]['value'], 16) / 1e18, 4),
-                     'got': pct(got[t]), 'pct': pct(sum(map(raw, r['hand']))), 'hs': round((hb - r['b']) / 10), 'htx': first['transactionHash'],
-                     'ss': round((block(after[0]) - hb) / 10, 1) if after else None, 'stx': after[0]['transactionHash'] if after else None,
+                     'got': pct(got[t]), 'pct': pct(sum(map(raw, r['hand']))), 'hs': sec(r['b'], hb), 'htx': first['transactionHash'],
+                     'ss': sec(hb, block(after[0])) if after else None, 'stx': after[0]['transactionHash'] if after else None,
                      'path': path, 'back': [round(sum(int(x[3], 16) for x in back) / 1e18, 5), back[0][4]] if back else None, 'n': int(nonce[r['dev']], 16)})
         log(f"  {sym[t]:<11} {rows[-1]['pct']}% of {rows[-1]['got']}% sold +{rows[-1]['ss']}s path {len(path)} back {bool(back)}")
     rows.reverse()
@@ -179,7 +208,7 @@ def second(c, head):
             own = eth_path(pre, c['hub'], r['dev'], int(r['eth'] * 1e18), b0) if path else []
             rows.append({k: r[k] for k in ('t', 's', 'dev', 'ts', 'tx', 'eth', 'got', 'pct', 'hs', 'htx', 'ss', 'stx')} |
                         {'role': 'paid' if path else 'buy', 'path': path, 'own': own, 'n': r['n'],
-                         'buy': [pct(raw(buy)), round((block(buy) - b0) / 10), buy['transactionHash']] if buy else None})
+                         'buy': [pct(raw(buy)), sec(b0, block(buy)), buy['transactionHash']] if buy else None})
     own = [(t, r, first(t, r['dev'])) for t, r in made.items() if t not in {x['t'] for x in farm}]
     own = [x for x in own if x[2] and pct(raw(x[2])) >= .5]       # a launch bag, not a few tokens sent to everybody
     sym, ltx, tm = symbols([t for t, *_ in own]), txs([r['tx'] for _, r, _ in own]), times([r['b'] for _, r, _ in own] + [head])
@@ -189,7 +218,7 @@ def second(c, head):
         assert s and tg._sold_in(receipts([s['transactionHash']])[s['transactionHash']], w), t
         got = sum(raw(x) for x in transfers(r['dev'], r['b'], head, token=t, side='in'))
         rows.append({'t': t, 's': sym[t], 'dev': r['dev'], 'ts': tm[r['b']], 'tx': r['tx'], 'eth': round(int(ltx[r['tx']]['value'], 16) / 1e18, 4), 'got': pct(got),
-                     'pct': pct(raw(lg)), 'hs': round((block(lg) - r['b']) / 10), 'htx': lg['transactionHash'], 'ss': round((block(s) - block(lg)) / 10, 1),
+                     'pct': pct(raw(lg)), 'hs': sec(r['b'], block(lg)), 'htx': lg['transactionHash'], 'ss': sec(block(lg), block(s)),
                      'stx': s['transactionHash'], 'role': 'bag', 'path': [], 'own': [], 'n': int(nonce[r['dev']], 16), 'buy': None})
     return {'wallet': w, 'hub': c['hub'], 'rows': sorted(rows, key=lambda r: r['ts']), 'at': tm[head]}
 
@@ -205,7 +234,7 @@ def dumps(rows, head):
         s = [lg for lg in moves[r['token']] if lg['transactionHash'] != r['tx'] and tg._sold_in(rc[lg['transactionHash']], r['dev'])]
         out.append({'t': r['token'], 's': sym[r['token']], 'dev': r['dev'], 'ts': tm[r['b']], 'tx': r['tx'],
                     'eth': round(int(ltx[r['tx']]['value'], 16) / 1e18, 4), 'got': pct(got[r['token']]), 'sold': pct(sum(map(raw, s))),
-                    'ss': round((block(s[0]) - r['b']) / 10, 1) if s else None, 'se': round((block(s[-1]) - r['b']) / 10, 1) if s else None,
+                    'ss': sec(r['b'], block(s[0])) if s else None, 'se': sec(r['b'], block(s[-1])) if s else None,
                     'stx': s[0]['transactionHash'] if s else None, 'n': len(s)})
     return out, tm[head], rc
 
@@ -237,10 +266,10 @@ def spread(c, head):
         o = transfers(a, m['block'], head, token=t)
         rc = receipts([x['transactionHash'] for x in o])
         s = [x for x in o if tg._sold_in(rc[x['transactionHash']], a)]
-        r = {'a': a, 'k': kinds[a], 'n': int(nonce[a], 16), 'pct': pct(raw(lg)), 'hs': round((block(lg) - m['block']) / 10), 'htx': lg['transactionHash'],
+        r = {'a': a, 'k': kinds[a], 'n': int(nonce[a], 16), 'pct': pct(raw(lg)), 'hs': sec(m['block'], block(lg)), 'htx': lg['transactionHash'],
              'now': pct(dev_map._balance(t, a)), 'sold': pct(sum(map(raw, s)))}
         if s:
-            r.update({'ss': round((block(s[0]) - m['block']) / 10), 'stx': s[0]['transactionHash'], 'eth': round(swap_eth(rc[s[0]['transactionHash']]), 3),
+            r.update({'ss': sec(m['block'], block(s[0])), 'stx': s[0]['transactionHash'], 'eth': round(swap_eth(rc[s[0]['transactionHash']]), 3),
                       'bridge': 'solana' if any('solana:solana'.encode().hex() in x['data'] for x in rc[s[0]['transactionHash']]['logs']) else None})
         rows.append(r)
     dev_sold = [lg for lg in moves if tg._sold_in(receipts([lg['transactionHash']])[lg['transactionHash']], m['signer'])]
