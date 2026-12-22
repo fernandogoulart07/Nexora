@@ -128,7 +128,7 @@ def slow_volume(pools):
 def market_slow():
     """Is the whole market of the chain slow now? Read at most every 10 minutes; no answer = no (the strict rule)."""
     if time.time() - _slow['at'] > 600:
-        d = _get(f'https://api.geckoterminal.com/api/v2/networks/{CHAIN}/pools?page=1&sort=h24_volume_usd_desc', 'gecko', 2.3)
+        d = _get(f'https://api.geckoterminal.com/api/v2/networks/{CHAIN}/pools?page=1&sort=h24_volume_usd_desc', 'gk', 2.3)
         _slow.update(at=time.time(), v=slow_volume(((d or {}).get('data') or [])[:SLOW_POOLS]))
     return _slow['v']
 
