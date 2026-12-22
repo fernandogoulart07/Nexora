@@ -11,8 +11,8 @@ const D = DATA.deep;
 const lc = a => String(a || '').toLowerCase();
 const URLS = (process.env.SCAN_RPC_STATE || 'https://rpc.nodeflare.app/robinhood/public,https://robinhood.api.pocket.network')
   .split(',').map(s => s.trim()).filter(Boolean);
-const MAX_MOVES = 300;                                   // one wallet that moved more than this in 4 hours: read the blocks instead
-const MAX_WALLETS = 200;
+const MAX_MOVES = 2500;                                  // one wallet that moved more than this in 4 hours: read the blocks instead
+const MAX_WALLETS = 800;
 const GROUP = 12;                                        // wallets read together (what was read is saved after each group)
 
 class TooMany extends Error {}                           // not worth it, or the nodes do not agree: the caller reads every block
@@ -41,7 +41,7 @@ async function moves(wants, lo, hi) {
   wants.forEach(([a, bal], k) => {
     const s0 = both[0][2 * k], s1 = both[0][2 * k + 1];
     out[a] = { blocks: [], sent: s1[0] - s0[0] };
-    if (out[a].sent > MAX_MOVES) throw new TooMany('too many transactions');
+    if (out[a].sent > MAX_MOVES) throw new TooMany('too many transactions: ' + a + ' ' + out[a].sent);
     if (!same(s0, s1)) open.push([a, bal, Math.max(0, lo - 1), s0, hi, s1]);
   });
   while (open.length) {
