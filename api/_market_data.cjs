@@ -28,6 +28,7 @@ function selectQuote(pairs, chain, address, queriedAt, preferredPool = null) {
     change6h: finite(p.priceChange?.h6), volume1h: nonnegative(p.volume?.h1), pairCreatedAt: finite(p.pairCreatedAt, true),
     // the rest of the market part of the hard gate (scripts/radar/token_gate.market_reasons), checked again live by the page
     volume6h: nonnegative(p.volume?.h6), buys6h: nonnegative(p.txns?.h6?.buys), sells6h: nonnegative(p.txns?.h6?.sells),
+    buys24h: nonnegative(p.txns?.h24?.buys), sells24h: nonnegative(p.txns?.h24?.sells),
     change5m: finite(p.priceChange?.m5) };
 }
 

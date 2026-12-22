@@ -360,6 +360,7 @@ def main():
 
     rows.sort(key=relevance, reverse=True)
     rows = rows[:MAX_CANDIDATES]
+    token_gate.mark_slow(rows)
     alive = [r for r in rows if not token_gate.market_reasons(r, policy)]
     deep_dev.log('base: candidates', len(rows), 'market ok', len(alive))
     for r in alive[:80]:

@@ -55,6 +55,9 @@ MIN_TXNS_6H = 10
 MIN_AVG_TRADE = 5              # US$ per transaction in 6 h
 MIN_BUYS_1H = 1
 MAX_IDLE_MIN = 60              # last trade seen by GeckoTerminal
+SLOW_IDLE_MIN = 1440           # in a slow market (owner, 22/12/2026) up to a day without a buy does not reject a token:
+                               # the 6 h rules (volume, activity) look at 24 h too, see market_reasons
+SLOW_POOLS = 20                # slow = the last hour of the biggest pools of the chain is below their 24 h hourly average
 MIN_SELLERS = 8                # distinct sellers outside the dev cluster in 24 h
 MIN_TRADERS = 15               # distinct wallets in the trades of the last 24 h
 MAX_TAX = 0.10
@@ -112,6 +115,32 @@ def num(v):
         return None
 
 
+_slow = {'at': 0, 'v': False}
+
+
+def slow_volume(pools):
+    """True when the last hour traded less than the average hour of the last 24 (GeckoTerminal pools)."""
+    vols = [(p.get('attributes') or {}).get('volume_usd') or {} for p in pools or []]
+    h1, h24 = (sum(num(v.get(k)) or 0 for v in vols) for k in ('h1', 'h24'))
+    return len(vols) >= 10 and h24 > 0 and h1 < h24 / 24
+
+
+def market_slow():
+    """Is the whole market of the chain slow now? Read at most every 10 minutes; no answer = no (the strict rule)."""
+    if time.time() - _slow['at'] > 600:
+        d = _get(f'https://api.geckoterminal.com/api/v2/networks/{CHAIN}/pools?page=1&sort=h24_volume_usd_desc', 'gk', 2.3)
+        _slow.update(at=time.time(), v=slow_volume(((d or {}).get('data') or [])[:SLOW_POOLS]))
+    return _slow['v']
+
+
+def mark_slow(rows):
+    """Market rows carry the state of the market (`slow`), read by market_reasons."""
+    slow = market_slow()
+    for r in rows:
+        r['slow'] = slow
+    return slow
+
+
 # 1. Market -----------------------------------------------------------------------------------------------
 def market_reasons(r, policy):
     th = policy['thresholds']
@@ -136,15 +165,17 @@ def market_reasons(r, policy):
             out.append('LIQUIDITY_TO_VALUATION_LOW')
     if (num(vol.get('h24')) or 0) < MIN_VOLUME_24H:
         out.append('VOLUME_24H_LOW')
-    if (num(vol.get('h6')) or 0) < MIN_VOLUME_6H:
+    slow = bool(r.get('slow'))
+    if not slow and (num(vol.get('h6')) or 0) < MIN_VOLUME_6H:
         out.append('VOLUME_6H_LOW')
-    if ((tx.get('h1') or {}).get('buys') or 0) < MIN_BUYS_1H:
+    if ((tx.get('h24' if slow else 'h1') or {}).get('buys') or 0) < MIN_BUYS_1H:
         out.append('NO_BUYS_LAST_60_MIN')
-    h6 = tx.get('h6') or {}
+    span = 'h24' if slow else 'h6'
+    h6 = tx.get(span) or {}
     n6 = (h6.get('buys') or 0) + (h6.get('sells') or 0)
     if n6 < MIN_TXNS_6H:
         out.append('LOW_ACTIVITY_6H')
-    elif (num(vol.get('h6')) or 0) / n6 < MIN_AVG_TRADE:
+    elif (num(vol.get(span)) or 0) / n6 < MIN_AVG_TRADE:
         out.append('WASH_TRADING')
     if (num(chg.get('m5')) or 0) <= -th['rapid_drop_15m_pct'] or (num(chg.get('h1')) or 0) <= -40 \
             or (num(chg.get('h6')) or 0) <= -50 or (num(chg.get('h24')) or 0) <= -70:
@@ -391,6 +422,7 @@ def gate(rows, policy, now, progress=True):
     """Applies the four checks to radar rows (in place): r['gate'] = summary, r['gateReasons'] = failures."""
     cache = load_cache()
     head = rpc.head(CHAIN)
+    mark_slow(rows)
     th_drawdown = policy['thresholds']['max_drawdown_pct']
     for r in rows:
         r['gateReasons'] = market_reasons(r, policy)
@@ -427,7 +459,7 @@ def gate(rows, policy, now, progress=True):
         if tr is None:
             reasons.append('TRADES_UNAVAILABLE')
         else:
-            if not tr['last'] or now - tr['last'] > MAX_IDLE_MIN * 60:
+            if not tr['last'] or now - tr['last'] > (SLOW_IDLE_MIN if r.get('slow') else MAX_IDLE_MIN) * 60:
                 reasons.append('NO_TRADES_LAST_60_MIN')
             sellers = {t['from'] for t in tr['rows'] if t['kind'] == 'sell' and t['from'] not in cluster}
             if len(sellers) < MIN_SELLERS:

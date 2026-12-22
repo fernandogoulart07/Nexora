@@ -44,7 +44,7 @@ function cleanTop(d) {
   const queue = (Array.isArray(d.queue) ? d.queue : []).map(one).filter(Boolean).slice(0, 4);
   const st = d.stats || {};
   return {version: 1, at: d.at, updatedAt: typeof d.updatedAt === 'string' ? d.updatedAt.slice(0, 30) : null, top: num(d.top) || 10,
-    refreshS: num(d.refreshS), list, rejected, scanning: one(d.scanning), queue, events: ev,
+    refreshS: num(d.refreshS), slow: d.slow === true, list, rejected, scanning: one(d.scanning), queue, events: ev,
     stats: {candidates: num(st.candidates), live: num(st.live), clean: num(st.clean), rejected: num(st.rejected)},
     stale: Date.now() - d.at * 1000 > 45 * 60e3};
 }

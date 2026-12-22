@@ -133,5 +133,20 @@ class Rejected(unittest.TestCase):
         self.assertEqual(top10.plan([], {'tokens': work}, {}, {}, POLICY, NOW)[0], [])
 
 
+class SlowMarket(unittest.TestCase):
+    def test_no_buys_for_hours(self):
+        tg = top10.token_gate
+        policy = {'thresholds': {'min_liquidity_usd': 2000, 'min_liquidity_to_valuation_ratio': .05, 'rapid_drop_15m_pct': 50}}
+        r = {'priceUsd': 1, 'fdv': 5e4, 'liquidity': 1.5e4, 'volume': {'h6': 3000, 'h24': 9000}, 'txns': {'h1': {'buys': 0}, 'h6': {'buys': 12, 'sells': 9}, 'h24': {'buys': 30, 'sells': 20}}}
+        still = dict(r, slow=True, volume={'h6': 0, 'h24': 9000}, txns={'h24': {'buys': 30, 'sells': 20}})
+        self.assertEqual(tg.market_reasons(still, policy), [])
+        self.assertEqual(tg.market_reasons(r, policy), ['NO_BUYS_LAST_60_MIN'])
+        self.assertEqual(tg.market_reasons(dict(r, slow=True), policy), [])
+        pool = lambda h1: [{'attributes': {'volume_usd': {'h1': str(h1), 'h24': '2400'}}}] * 20
+        self.assertTrue(tg.slow_volume(pool(60)))
+        self.assertFalse(tg.slow_volume(pool(150)))
+        self.assertFalse(tg.slow_volume([]))
+
+
 if __name__ == '__main__':
     unittest.main()

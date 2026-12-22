@@ -69,6 +69,30 @@ def known_wallets(scores, universe):
     return out
 
 
+def auto_pool(cache, scores):
+    """What the server may put in the queue by itself (api/_scan_auto.cjs): tokens with how many scored wallets traded them,
+    wallets in turns (best first), and the addresses it never picks (on the site already, dev sold, shared deployer)."""
+    radar = load('data/nexora_token_radar.json', {'tokens': []})
+    wallets = scores.get('wallets', [])
+    kept = {w['address'] for w in wallets_v3.kept_wallets(scores)}
+    smart = Counter(t for w in wallets if w.get('status') == 'WATCHLIST' and (w.get('score') or 0) >= wallets_v3.MIN_SCORE
+                    for t in {(p.get('token') or '').lower() for p in w.get('positions') or []} if t)
+    tokens = {t['token'].lower() for t in radar['tokens']} | {t for t, n in smart.items() if n >= 3}
+    skip = {t['token'].lower() for t in radar['tokens'] if t.get('gate') and not t.get('gateReasons')}
+    side = set()
+    for tok, e in (cache.get('tokens') or {}).items():
+        deep = e.get('deep') or {}
+        if e.get('devStatus') in ('SOLD', 'SHARED_DEPLOYER') or deep.get('status') == 'SOLD':
+            skip.add(tok)
+        side |= {s['wallet'] for s in deep.get('sold', [])}
+    # launchers whose tokens never pass: transfers can be paused (Long / Bankr contracts, see launchpads.py)
+    tokens = sorted((t for t in tokens - skip if not t.endswith(('1e18', 'ba3'))), key=lambda t: (-smart[t], t))
+    line = [w for w in wallets if w.get('status') == 'WATCHLIST' and not w.get('reasons') and not w.get('syncWith')
+            and w['address'] not in kept | side and (w.get('stats') or {}).get('x2')]
+    line.sort(key=lambda w: (-(w.get('score') or 0), w['address']))
+    return {'tokens': [[t, smart[t]] for t in tokens[:1400]], 'wallets': [w['address'] for w in line], 'skip': sorted(skip)}
+
+
 def main():
     policy = load('risk-intelligence/policy.json', {})
     wpolicy = load('risk-intelligence/wallet-policy.json', {})
@@ -82,7 +106,7 @@ def main():
         'version': 1,
         'policyVersion': policy.get('version'),
         'gate': {k: getattr(token_gate, k) for k in ('MIN_FDV', 'MAX_FDV', 'MIN_VOLUME_24H', 'MIN_VOLUME_6H', 'MIN_TXNS_6H',
-                                                      'MIN_AVG_TRADE', 'MIN_BUYS_1H', 'MAX_IDLE_MIN', 'MIN_SELLERS', 'MIN_TRADERS',
+                                                      'MIN_AVG_TRADE', 'MIN_BUYS_1H', 'MAX_IDLE_MIN', 'SLOW_IDLE_MIN', 'MIN_SELLERS', 'MIN_TRADERS',
                                                       'MAX_TAX', 'MAX_CLUSTER', 'MAX_HOPS', 'SHARED_DEPLOYER')},
         'policy': {k: th[k] for k in ('min_liquidity_usd', 'min_liquidity_to_valuation_ratio', 'rapid_drop_15m_pct', 'max_drawdown_pct')},
         'deep': {k: getattr(deep_dev, k) for k in ('PRE_HOURS', 'POST_HOURS', 'CHUNK', 'SAFE_BLOCKS', 'MAX_MEMBERS', 'ETH_HOPS',
@@ -100,6 +124,7 @@ def main():
         'groups': {m.lower(): g['id'] for g in report.get('groups', []) for m in g.get('members', [])},
         'knownTokens': known_tokens(cache),
         'knownWallets': known_wallets(scores, universe),
+        'auto': auto_pool(cache, scores),
         'scoresAt': scores.get('observedAt'),
     }
     OUT.write_text(json.dumps(data, separators=(',', ':')) + '\n')
