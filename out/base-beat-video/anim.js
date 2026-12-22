@@ -11,6 +11,8 @@
   const usd = v => '$' + (v >= 1e5 ? Math.round(v / 1e3) : (v / 1e3).toFixed(1)) + 'K';
   let D, c, out, off, NET;
 
+  // X que cada projeto pôs no perfil da DEX Screener (lido em 22/12/2026); o link do $BASEMONKE é um post do launchpad Basemint
+  const XH = {$RATTLE: '@openrattlebase', $YB: '@yungbrianCB', $BASEMONKE: 'via @basemintlaunch', $BLACKROCK: '@blackrockbase_'};
   const font = (sz, w = 800, f = 'BC') => { c.font = `${w} ${sz}px ${f}`; };
   // texto centrado; mw = largura máxima
   function T(s, x, y, sz, col, o = {}) {
@@ -21,7 +23,7 @@
   // letra por letra, subindo de trás de uma linha de corte (entra em t0, sai em t1)
   function L(s, x, y, sz, col, t, t0, t1 = 99, o = {}) {
     if (t < t0 || t > t1 + .4) return; font(sz); let w = c.measureText(s).width; if (o.mw && w > o.mw) { sz *= o.mw / w; font(sz); w = c.measureText(s).width; }
-    c.save(); c.beginPath(); c.rect(x - w / 2 - 40, y - sz * .46, w + 80, sz * .92); c.clip(); c.textAlign = 'left'; c.fillStyle = col;
+    c.save(); c.beginPath(); c.rect(x - w / 2 - 40, y - sz * .46, w + 80, sz * (o.lo || .92)); c.clip(); c.textAlign = 'left'; c.fillStyle = col;
     for (let i = 0; i < s.length; i++) { const px = x - w / 2 + c.measureText(s.slice(0, i)).width, d = i * (o.g || .018), k = eo(sg(t, t0 + d, t0 + d + .26)), q = ei(sg(t, t1 + d * .5, t1 + d * .5 + .18)); c.fillText(s[i], px, y + sz * .35 + sz * 1.05 * ((1 - k) * (o.dn ? -1 : 1) - q)); }
     c.restore();
   }
@@ -95,6 +97,7 @@
     return ST.map(([b, f, a], i) => [16 + i * 1.5, 17.5 + i * 1.5, t => { const t0 = 16 + i * 1.5, k = D.tokens[i], u = t - t0; bg(b); bands(k.sym, t + i * 3, f, .13, i % 2 ? .1 : -.1);
       const m = io(sg(u, .38, .55)), e = eo(sg(u, 0, .22)), d = [[-1, 0], [0, -1], [1, 0], [0, 1]][i]; T(k.sym, 960 + d[0] * 1500 * (1 - e), 540 + d[1] * 900 * (1 - e) - 250 * m, 520, f, {mw: 1660, s: (1 - .14 * m) * (1 + .03 * kick(t)), sk: d[0] * -.4 * (1 - e)});
       [['VALUE (FDV)', k.fdv], ['LIQUIDITY', k.liq], ['24H VOLUME', k.vol]].forEach(([n, v], j) => { const q = .5 + j * .083; if (u < q) return; const x = 960 + (j - 1) * 560; L(usd(v), x, 650, 176, f, t, t0 + q); L(n, x, 785, 50, a, t, t0 + q + .04, 99, {g: .008}); });
+      L(XH[k.sym], 960, 530, 80, a, t, t0 + .5, 99, {g: .008, lo: 1.1});
       if (u >= 1) { const q = bk(sg(u, 1, 1.22)); pill(960, 935, 900 * q, 124, GR); T('✓ DEV NEVER SOLD', 960, 935, 88, DK, {s: q, a: cl(q), r: (1 - q) * .1}); [1, 1.08].forEach(z => { const p = sg(u, z, z + .4); if (p > 0 && p < 1) pill(960, 935, 900 + 220 * eo(p), 124 + 60 * eo(p), GR, 10 * (1 - p)); }); }
       if (!i) T('DEX SCREENER · DEC 22, 2026, 18:25 UTC', 960, 1042, 20, f, {w: 400, f: 'PM', a: .85 * sg(u, .6, .8)}); }]);
   }
