@@ -7,6 +7,7 @@
 //   GET  /api/scan?tv=1                                    -> a small copy of the queue for the side TVs (cheap: cached)
 //   GET  /api/scan?live=<job>                              -> a running job as the live screen follows it: phases and what was
 //                                                              read so far (one command; CDN copy of a few seconds)
+//   GET  /api/scan?map=<token>                             -> the dev's bubble map of a token that did not pass
 //   GET  /api/scan?kick=1                                  -> runs one tick of the worker (the page, the worker itself and the
 //                                                              GitHub watchdog call it)
 // Robinhood Chain only. Needs Upstash Redis (KV_REST_API_URL / KV_REST_API_TOKEN from Vercel's Upstash integration); without
@@ -124,6 +125,13 @@ module.exports = async function handler(req, res) {
       const w = await queue.hasWork();
       if (w.work && !w.locked) later(work(queue, req, t0));
       return send(res, 200, { ok: true, job: status });
+    }
+    if (q.map) {
+      // The bubble map of the dev's wallet of a token the queue analysed and did not pass (api/_scan_map.cjs).
+      const token = String(q.map).toLowerCase();
+      if (!ADDRESS.test(token)) return send(res, 400, { error: 'bad_address' });
+      const raw = await store.cmd('GET', queue.k('map:' + token));
+      return raw ? send(res, 200, JSON.parse(raw), 'public, s-maxage=600') : send(res, 404, { error: 'no_map' });
     }
     if (q.live) {
       const id = String(q.live).replace(/[^0-9a-f]/g, '').slice(0, 24);

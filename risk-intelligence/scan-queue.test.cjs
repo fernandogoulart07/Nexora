@@ -463,8 +463,8 @@ test('live phases: a token shows each phase with what failed, and the deep check
     dev: { status: null, dev: A(9), mint: { signer: A(9), block: 5 }, cluster: { [A(9)]: 0, [A(8)]: 1 }, scannedTo: { [A(9)]: 100 }, sold: [], moved: [], burned: 1 },
   } };
   let lv = TOKEN.live(job);
-  assert.deepEqual(lv.ph.map(p => p.k), ['meta', 'market', 'contract', 'trades', 'dev', 'deep']);
-  assert.deepEqual(lv.ph.map(p => p.st), ['ok', 'no', 'ok', 'ok', 'run', 'wait']);
+  assert.deepEqual(lv.ph.map(p => p.k), ['meta', 'market', 'contract', 'trades', 'dev', 'deep', 'map']);
+  assert.deepEqual(lv.ph.map(p => p.st), ['ok', 'no', 'ok', 'ok', 'run', 'wait', 'wait']);
   assert.deepEqual(lv.ph[1].r, ['LIQUIDITY_BELOW_MIN']);
   assert.equal(lv.ph[4].t, 5);
   assert.equal(lv.f.sym, 'ABC');
@@ -475,7 +475,7 @@ test('live phases: a token shows each phase with what failed, and the deep check
   assert.equal(lv.f.dv.a, A(9));
   assert.equal(lv.f.dv.cl, 2);
   assert.equal(lv.f.dv.read, 1);
-  assert.equal(Q.phaseCode(lv), 'oxoor.');
+  assert.equal(Q.phaseCode(lv), 'oxoor..');
   job.s.skipDeep = 'failed earlier checks';
   lv = TOKEN.live(job);
   assert.equal(lv.ph[5].st, 'skip');
@@ -561,4 +561,57 @@ test('slow market: a few hours without a buy do not reject, liquidity and volume
   assert.ok(!TOKEN.tradeReasons(at(20), new Set(), true).includes('NO_TRADES_LAST_60_MIN'));
   assert.ok(TOKEN.tradeReasons(at(3), new Set(), false).includes('NO_TRADES_LAST_60_MIN'));
   assert.ok(TOKEN.tradeReasons(at(25), new Set(), true).includes('NO_TRADES_LAST_60_MIN'));
+});
+
+// ---------------------------------------------------------------- the dev's bubble map of a token that did not pass
+const failedJob = auto => ({ address: A(1), auto, ts: {}, s: {
+  stage: TOKEN.STAGES.indexOf('deep'), meta: { symbol: 'ABC', supply: '1000000' }, head: 1000, market: null, trades: null, skipDeep: 'no pair',
+  reasons: { market: ['NO_PAIR'], contract: [], trades: [], dev: [], deep: [] },
+  dev: { status: 'DONE', devStatus: 'CLEAN', dev: A(9), mint: { signer: A(9), block: 500, tx: '0xm' }, cluster: { [A(9)]: 0 }, sold: [], moved: [], burned: 0 },
+} });
+
+test('dev map: an analysis the server started by itself keeps the short way (no window read, no map)', async () => {
+  const job = failedJob(true);
+  const r = await TOKEN.step(job, { deadline: new L.Deadline(20000), store: null, k: x => x });
+  assert.equal(r.done, true);
+  assert.equal(r.result.checks.deepSkipped, 'no pair');
+  assert.equal(r.result.map, null);
+  assert.equal(r.result.mapWhy, 'automatic');
+});
+
+test('dev map: running out of time while only the map is missing keeps the verdict as it was', () => {
+  for (const name of ['deep', 'map']) {
+    const job = failedJob(false);
+    Object.assign(job.s, { stage: TOKEN.STAGES.indexOf(name), mapOnly: true, skipDeep: null, deep: { status: null, phase: 'scan' } });
+    const r = TOKEN.abort(job);
+    assert.deepEqual(r.reasons.filter(x => x !== 'TRADES_UNAVAILABLE'), ['NO_PAIR']);
+    assert.equal(r.map, null);
+    assert.equal(r.mapWhy, 'analysis timed out');
+    assert.equal(r.checks.deepSkipped, 'failed earlier checks');
+  }
+});
+
+test('dev map: launch, burn, sale and a side wallet sale, read from the chain records', async () => {
+  const MAP = require(path.join(API, '_scan_map.cjs'));
+  const dev = A(9), tok = A(1), side = A(7), pool = A(5), pad = a => '0x' + a.slice(2).padStart(64, '0'), hx = n => '0x' + n.toString(16);
+  const tr = (h, b, i, from, to, v, address = tok) => ({ address, transactionHash: h, blockNumber: hx(b), logIndex: hx(i), data: hx(v), topics: [L.T.TRANSFER, pad(from), pad(to)] });
+  const swap = { address: pool, topics: [[...L.SWAPS][0]], data: '0x' };
+  const burnTo = [...L.BURN][1];
+  const all = [tr('0xm', 500, 1, L.A.NATIVE, dev, 50000), tr('0xb', 600, 1, dev, burnTo, 10000), tr('0xs', 700, 1, dev, pool, 20000)];
+  const rc = { '0xm': { blockNumber: hx(500), logs: [all[0]] }, '0xb': { blockNumber: hx(600), logs: [all[1]] }, '0xs': { blockNumber: hx(700), logs: [all[2], swap] },
+    '0xv': { blockNumber: hx(800), logs: [tr('0xv', 800, 1, side, pool, 5000), swap] } };
+  const txs = [{ from: A(3), to: dev, value: hx(10 ** 17), hash: '0xi' }, { from: dev, to: side, value: hx(5 * 10 ** 16), hash: '0xf' }, { from: dev, to: pool, value: hx(10 ** 16), hash: '0xm' }];
+  rc['0xf'] = { blockNumber: hx(450), logs: [] };
+  const old = { logs: L.logs, batch: L.batch };
+  L.logs = async (lo, hi, t, o) => all.filter(l => o.address === tok && (!t[1] || l.topics[1] === t[1]) && (!t[2] || l.topics[2] === t[2]));
+  L.batch = async calls => calls.map(([m, p]) => (m === 'eth_getTransactionReceipt' ? rc[p[0]] : m === 'eth_getBlockByNumber' ? { transactions: L.int(p[0]) === 450 ? txs.slice(0, 2) : txs.slice(2) } : '0x6'));
+  try {
+    const job = failedJob(false);
+    job.s.mp = { lo: 400 };
+    job.s.deep = { sold: [{ wallet: side, tx: '0xv' }] };
+    const c = await MAP.core(job, { deadline: new L.Deadline(20000) }, [[450, A(3), dev, '0x1'], [450, dev, side, '0x1'], [500, dev, pool, '0x1']],
+      { [dev]: { via: 'seed', hop: 0 }, [side]: { via: 'eth', from: dev, hop: 1 } }, TOKEN.soldIn);
+    assert.deepEqual(c.events.map(e => [e.k, e.a, e.eth ?? null, e.pct ?? null]), [
+      ['eth_in', A(3), 0.1, null], ['fund', side, 0.05, null], ['launch', pool, 0.01, 5], ['burn', burnTo, null, 1], ['sell', pool, null, 2], ['side_sell', side, null, 0.5]]);
+  } finally { Object.assign(L, old); }
 });
