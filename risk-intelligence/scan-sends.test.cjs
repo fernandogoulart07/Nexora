@@ -60,3 +60,13 @@ test('the two nodes disagree, or a transaction the nonce counts is missing: ever
   }
   assert.match((await scan(false, { hide: SHOP })).dp.slow, /transactions missing/);
 });
+
+test('a wallet found only in the second pass of the full read keeps the fan-out of its later sends (the $Mike case)', async () => {
+  // MID paid HUB before the dev paid MID, and HUB then paid 14 wallets: HUB is a service, not a wallet of the dev.
+  const MID = A(20), HUB = A(21);
+  const txs = [[10500, MID, HUB, 30], ...Array.from({ length: 14 }, (_, i) => [10600 + i, HUB, A(200 + i), 1]), [13000, DEV, MID, 30]];
+  for (const full of [false, true]) {
+    const r = await scan(full, { txs });
+    assert.deepEqual(Object.keys(r.g.members).sort(), [DEV, MID].sort(), full ? 'full' : 'fast');
+  }
+});

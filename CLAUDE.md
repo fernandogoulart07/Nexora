@@ -2357,7 +2357,9 @@ O dono viu o $QI fechado em 16:32 com "a análise passou do tempo" e sem um moti
   Pocket, da lista da Chainlist; `SCAN_RPC_STATE` troca). O nonce e o saldo de cada carteira nas pontas de um intervalo dizem se ela se mexeu; dividindo os
   intervalos chega-se aos blocos exatos, e só eles são lidos. 1 a 6 s por token.
 - **Conferências:** os dois servidores precisam concordar nas pontas, e os blocos achados precisam ter todas as transações que o nonce conta. Se algo não bate
-  (ou carteira com mais de 300 transações na janela), volta para a leitura de todos os blocos (`dp.slow` diz por quê). `SCAN_FULL_WINDOW=1` força a antiga.
+  (ou carteira com mais de 2.500 transações na janela), volta para a leitura de todos os blocos (`dp.slow` diz por quê). `SCAN_FULL_WINDOW=1` força a antiga.
+- **Defeito achado na comparação ($Mike) e corrigido na leitura antiga (plano B):** carteira descoberta só na 2ª passada ficava sem os envios feitos depois, e um
+  serviço (223 destinos) entrava como carteira ligada ao dev.
 - O radar e o top 10 (Python, `deep_dev.py`) ainda leem todos os blocos.
 - Testes: `risk-intelligence/scan-sends.test.cjs`.
 

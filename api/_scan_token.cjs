@@ -425,6 +425,8 @@ function track(dp, addr, depth, at, why) {
   if (L.BURN.has(addr) || dp.infra.includes(addr)) return;
   const cur = dp.tracked[addr];
   if (cur && cur[0] <= depth) return;
+  // Found during a backfill pass: the main read is already over, so none of its rows were kept, before or after this block.
+  if (dp.pass && !cur) at = dp.hi + 1;
   dp.tracked[addr] = [depth, at, why];
   if (at > dp.lo && !dp.back.includes(addr)) dp.back.push(addr);
 }
