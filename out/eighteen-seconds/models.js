@@ -4,12 +4,12 @@ const LIME = '"Lime"', ELITE = '"Elite"', G = () => new T.Group();
 export const POSES = await (await fetch('poses.json')).json(), CASE = await (await fetch('/case.json')).json();
 // ================= Mandy
 export function mandy() {
-  const g = G(), head = G(), hat = G(), U = {...L, A: {value: white}, kp: {value: .35}};
+  const g = G(), head = G(), hat = G(), U = {...L, A: {value: white}, kp: {value: .35}, nk: {value: .02}};
   const face = new T.Mesh(new T.PlaneGeometry(1, 1, 150, 150), new T.ShaderMaterial({uniforms: U, transparent: true, side: T.DoubleSide,
     vertexShader: `uniform sampler2D A;varying vec3 wP;varying vec2 vU;varying mat3 R3;vec2 at(vec2 u,vec4 r){return vec2(mix(r.x,r.z,u.x)/2304.,1.-mix(r.y,r.w,1.-u.y)/1920.);}
      void main(){vU=uv;float z=(texture2D(A,at(uv,vec4(770.,1538.,1150.,1918.))).r*2.-1.)*2.6;float a=texture2D(A,at(uv,vec4(1538.,2.,2302.,766.))).r;vec4 w=modelMatrix*vec4(position,1.);w.z+=clamp(z,-.22,1.2);wP=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`,
-    fragmentShader: NOISE + LIGHT + `uniform sampler2D A;uniform float kp;varying vec3 wP;varying vec2 vU;vec2 at(vec2 u,vec4 r){return vec2(mix(r.x,r.z,u.x)/2304.,1.-mix(r.y,r.w,1.-u.y)/1920.);}
-     void main(){float a=texture2D(A,at(vU,vec4(1537.,1.,2303.,767.))).r;vec2 e=smoothstep(vec2(0),vec2(.02),vU)*smoothstep(vec2(1),vec2(.98),vU);a*=e.x*e.y;if(a<.01)discard;
+    fragmentShader: NOISE + LIGHT + `uniform sampler2D A;uniform float kp,nk;varying vec3 wP;varying vec2 vU;vec2 at(vec2 u,vec4 r){return vec2(mix(r.x,r.z,u.x)/2304.,1.-mix(r.y,r.w,1.-u.y)/1920.);}
+     void main(){float a=texture2D(A,at(vU,vec4(1537.,1.,2303.,767.))).r;vec2 e=smoothstep(vec2(0),vec2(.02,nk),vU)*smoothstep(vec2(1),vec2(.98),vU);a*=e.x*e.y;if(a<.01)discard;
      float l=texture2D(A,at(vU,vec4(1.,1.,1535.,1535.))).r,m=texture2D(A,at(vU,vec4(1537.,769.,2303.,1535.))).r;vec2 n=vec2(texture2D(A,at(vU,vec4(2.,1538.,382.,1918.))).r,texture2D(A,at(vU,vec4(386.,1538.,766.,1918.))).r)*2.-1.;
      vec2 px=vec2(1.3/1536.,0);float lx=texture2D(A,at(vU+px,vec4(1.,1.,1535.,1535.))).r-texture2D(A,at(vU-px,vec4(1.,1.,1535.,1535.))).r,ly=texture2D(A,at(vU+px.yx,vec4(1.,1.,1535.,1535.))).r-texture2D(A,at(vU-px.yx,vec4(1.,1.,1535.,1535.))).r;
      float skin=smoothstep(.26,.40,l);n=clamp(n,-.93,.93);n/=1.+1.5*dot(n,n)*skin*(1.-smoothstep(-2.,-1.2,wP.y));a*=mix(smoothstep(.16,.26,l+m),1.,smoothstep(-2.95,-2.75,wP.y));{vec3 h=(hM*vec4(wP,1.)).xyz;float f=max(0.,h.z)/6.6;if(h.y>-.10-1.15*f*f)discard;}vec3 N=normalize(vec3(n*1.05-vec2(lx,ly)*mix(1.2,2.4,skin),sqrt(max(.10,1.-dot(n,n)))));vec3 V=normalize(cP-wP);
@@ -43,7 +43,7 @@ export function mandy() {
     face.scale.set(side, side, 1); face.position.set(0, cy, 0); const M = C.clone().multiply(E(r.p + f[0], r.y + f[1], r.r + f[2])).multiply(E(r.p, r.y, r.r).transpose()).multiply(C); Q.setFromRotationMatrix(M);
     head.quaternion.copy(Q); head.position.set(PV.x + f[3] * side / 2, PV.y - (f[4] + .009) * side / 2, PV.z); hat.position.copy(HP).sub(PV); hat.rotation.set(.045, 0, -.07); coat.position.y = -.05 + .03 * Math.sin(t * 1.7); g.updateMatrixWorld(true); L.hM.value.copy(hat.matrixWorld).invert(); };
   const load = async (shot, t) => { const P = POSES.q[shot], n = Math.round(cl((t - P.t0) * 60, 0, (P.f.length - 1) * 60 / P.fps)), url = `/w/tex/${shot}/${String(n).padStart(4, '0')}.jpg`; if (!im.has(url)) { const b = await createImageBitmap(await (await fetch(url)).blob(), {imageOrientation: 'flipY'}), x = new T.Texture(b); x.flipY = false; x.generateMipmaps = true; x.minFilter = T.LinearMipmapLinearFilter; x.needsUpdate = true; im.set(url, x); if (im.size > 3) { const [k, o] = im.entries().next().value; o.dispose(); o.image.close(); im.delete(k); } } U.A.value = im.get(url); };
-  return {g, set, load, hat, head, coat, face, felt};
+  return {g, set, load, hat, head, coat, face, felt, U};
 }
 // ================= the pocket watch
 export function watch() {
@@ -72,7 +72,7 @@ export function watch() {
     for (const t of [[0, 1, 2], [0, 2, 3]]) { const P = t.map(k => q[k]), c = [0, 1].map(k => (P[0][k] + P[1][k] + P[2][k]) / 3), ge = new T.BufferGeometry(); ge.setAttribute('position', new T.Float32BufferAttribute(P.flatMap(p => [p[0] - c[0], p[1] - c[1], 0]), 3)); ge.setAttribute('uv', new T.Float32BufferAttribute([0, 0, 1, 0, 0, 1], 2)); ge.computeVertexNormals(); const o = M3(ge, gm, g), n = shards.length; o.userData = {c, d: Math.hypot(c[0] - cx, c[1] - cy), a: v3(hash(n) - .5, hash(n + 50) - .5, hash(n + 90) - .5).normalize(), s: 2 + 7 * hash(n + 7), z: .5 + hash(n + 33)}; o.visible = false; shards.push(o); } }
   const cg = new T.BufferGeometry(); cg.setAttribute('position', new T.Float32BufferAttribute(cr, 3)); const crack = M3(cg, cm, g); crack.position.z = .72;
   const set = (s, t) => { const k = Math.floor(s + 1e-6), f = s - k, a = -(k + (f < .10 ? out(f, 0, .055, 2) + .14 * Math.sin(sg(f, .03, .10) * PI) - 1 : 0) ) / 60 * 2 * PI; sec.rotation.z = a; sh.rotation.z = a; };
-  const boom = u => { crack.material.opacity = u < 0 ? 0 : Math.min(1, u * 40) * (1 - sg(u, .10, .35)); glass.visible = u < .06; for (const o of shards) { const d = o.userData, w = Math.max(0, u - .05 - d.d * .012); o.visible = u > .03; if (!o.visible) continue; const e = w * 1.0, q = 1 / (1 + d.d); o.position.set(d.c[0] + (d.c[0] - cx) * e * 3.2 * q * d.z, d.c[1] + (d.c[1] - cy) * e * 3.2 * q * d.z - 1.8 * w * w, .55 + e * (7 + 9 * q) * d.z); o.quaternion.setFromAxisAngle(d.a, w * d.s); } };
+  const boom = u => { sec.material = u >= 0 ? black : redm; tail.material = sec.material; crack.material.opacity = u < 0 ? 0 : Math.min(1, u * 40) * (1 - sg(u, .10, .35)); glass.visible = u < .06; for (const o of shards) { const d = o.userData, w = Math.max(0, u - .05 - d.d * .012); o.visible = u > .03; if (!o.visible) continue; const e = w * 1.0, q = 1 / (1 + d.d); o.position.set(d.c[0] + (d.c[0] - cx) * e * 3.2 * q * d.z, d.c[1] + (d.c[1] - cy) * e * 3.2 * q * d.z - 1.8 * w * w, .55 + e * (7 + 9 * q) * d.z); o.quaternion.setFromAxisAngle(d.a, w * d.s); } };
   return {g, set, boom, glass, dial};
 }
 // ================= a hundred coins, ten by ten
@@ -81,7 +81,7 @@ export function coins() {
   const A = mat({map: f('1%'), c: col(.95, .90, .80), ro: .28, me: .75, sp: .8}), Bm = mat({map: f('1%', 1), c: col(1), ro: .24, me: .15, sp: .9}), S = mat({c: col(.70, .60, .46), ro: .3, me: 1, sp: .8, fs: 'float r=sin(vU.x*620.);N=normalize(N+vec3(r*.5,0,0));A*=.8+.2*r;'}), cy = new T.CylinderGeometry(.46, .46, .11, 48), ci = new T.CircleGeometry(.46, 48), L_ = [];
   for (let i = 0; i < 100; i++) { const o = G(); M3(cy, S, o).geometry = new T.CylinderGeometry(.46, .46, .11, 48, 1, true); const a = M3(ci, A, o), b = M3(ci, Bm, o); a.rotation.x = -PI / 2; a.position.y = .056; b.rotation.x = PI / 2; b.position.y = -.056; g.add(o); L_.push(o); }
   // k: 0…1 how far the wave went; the 47 of the dev go over to red and then slide to his side
-  const set = (t, t0, slide) => { L_.forEach((o, i) => { const c = i % 10, r = Math.floor(i / 10), mine = i < 47, w = t0 + (mine ? i * .021 : 0), k = mine ? sm(t, w, w + .42) : 0, s = mine ? out(t, slide + (i % 10) * .012 + r * .02, slide + .75, 3) : 0; o.position.set((c - 4.5) * 1.02 + .03 * hash(i), .06 + Math.sin(k * PI) * 1.15, (r - 4.5) * 1.02 + .03 * hash(i + 9) - s * 2.2); o.rotation.set(k * PI, 0, .0); o.children[1].rotation.z = o.children[2].rotation.z = (hash(i + 3) - .5) * .5; }); };
+  const set = (t, t0, slide) => { L_.forEach((o, i) => { const c = i % 10, r = Math.floor(i / 10), mine = i < 47, w = t0 + (mine ? i * .021 : 0), k = mine ? sm(t, w, w + .42) : 0, s = mine ? out(t, slide + (i % 10) * .012 + r * .02, slide + .75, 3) : 0; o.position.set((c - 4.5) * 1.02 + .03 * hash(i), .06 + Math.sin(k * PI) * 1.15, (r - 4.5) * 1.02 + .03 * hash(i + 9) - s * 1.05); o.rotation.set(k * PI, 0, .0); o.children[1].rotation.z = o.children[2].rotation.z = (hash(i + 3) - .5) * .5; }); };
   return {g, set};
 }
 // ================= the typed sheet

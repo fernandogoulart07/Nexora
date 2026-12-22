@@ -2383,6 +2383,14 @@ diferentes, interações únicas… simples de entender… a Mandy como detetive
 - **Chave `mandy_files`** (precisa da `mapa_dev`). As chaves `cabalas` e `cabalas_mandy` ficaram desligadas: a NEXORA CABALS continua no
   repositório e o capítulo dela sai do ROADMAP sozinho. Com as duas ligadas, o MANDY FILES vai para o fim do menu.
 
+### Animação "EIGHTEEN SECONDS" (22/12/2026, pedido do dono: "uma animacao feita do 0 com a estetica e musica do site, colocando a mandy em primeiro plano em plano fechado")
+`out/eighteen-seconds/` (`Eighteen-Seconds-en.mp4`, 51,5 s, 1920×1080, 60 qps, inglês; como gravar de novo no `README.md` da pasta). Nenhuma tela do
+site e nenhuma marca, link ou nome do projeto ("nao iremos anunciar o projeto"). Caso 002 ($NODAL): do segundo 12 ao 29,9 corre em tempo real.
+- Rosto da Mandy animado a partir da pose séria do terminal; chapéu, casaco, relógio, fichas e luz de persiana em 3D; tema do MANDY FILES
+  reescrito para banda (contrabaixo, piano, vibrafone, trompete, sax, cordas).
+- As falas próprias do caso **ainda não estão gravadas** (cota da ElevenLabs): o filme usa falas em inglês que já existiam.
+- O dev não lucrou nesse caso (pagou 1,5 ETH, recebeu 1,5 ETH): nunca dizer que ganhou. $NODAL já saiu em vídeo (`BANCO.md`).
+
 ### Red flags novos em cada vídeo (22/12/2026)
 Regra do dono: "A partir dos próximos vídeos os tokens red flag devem ser outros… Tokens bons ainda permanecem nos vídeos. Nem que você
 escaneie e busque algo". A lista do que já saiu e os casos prontos estão em `out/video-red-flags/BANCO.md` (transações em `cases.json`);

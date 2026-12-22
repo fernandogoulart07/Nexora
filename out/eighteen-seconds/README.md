@@ -1,7 +1,7 @@
 # EIGHTEEN SECONDS (22/12/2026)
 
 Animação feita do zero (nenhuma tela do site), pedida pelo dono: "uma animacao feita do 0 com a estetica e musica do site, colocando a
-mandy em primeiro plano em plano fechado / use o caso dos 18 segundos". 50 s, 1920×1080, 60 quadros por segundo, em inglês.
+mandy em primeiro plano em plano fechado / use o caso dos 18 segundos". 51,5 s, 1920×1080, 60 quadros por segundo, em inglês.
 **Sem marca, sem link e sem o nome do projeto** ("nao iremos anunciar o projeto"). `Eighteen-Seconds-en.mp4`.
 
 **História:** o caso 002 do MANDY FILES ($NODAL). Do segundo 12,0 ao 29,9 o filme corre em tempo real: são os 17,9 s entre o lançamento e
@@ -31,6 +31,6 @@ python3 face.py source; python3 face.py gen s1 0 1 (e s3 s4c s4e s5 s7 s8); pyth
 python3 score.py; node fx.js; python3 mix.py
 node rec.js preview 3.0,31.9        # quadros soltos em $NXV_WORK/prev
 node rec.js part 0,1,2 …            # pedaços (CUT em rec.js), em paralelo
-node rec.js join                    # junta com o som
+node rec.js join                    # junta com o som (x264 CRF 21, tons escuros um pouco mais claros para o celular)
 ```
 Sem placa de vídeo: ~5 s por quadro do rosto e ~2 s por quadro do filme.

@@ -8,7 +8,7 @@ from scipy.signal import butter, sosfilt, sosfiltfilt, fftconvolve
 D = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [D, D + '/../nexora-trio/common']
 import synth as sy
 from acting import VO
-W = os.environ['NXV_WORK']; SR = 48000; N = 50 * SR; T = np.arange(N) / SR; rng = np.random.default_rng(18); db = lambda x: 10 ** (x / 20)
+W = os.environ['NXV_WORK']; SR = 48000; N = int(51.5 * SR); T = np.arange(N) / SR; rng = np.random.default_rng(18); db = lambda x: 10 ** (x / 20)
 bq = lambda x, k, f, o=2: sosfilt(butter(o, f, k, fs=SR, output='sos'), x, axis=0)
 ramp = lambda *P: np.interp(T, [p[0] for p in P], [p[1] for p in P])
 # part: loudness while it plays (dB), place (−1 left … 1 right), share of the room
@@ -55,7 +55,7 @@ vs = np.stack([vo, vo], 1); vs += .10 * wet(vs, room(.7, 4200, 5))
 rd = lambda n: np.fromfile(f'{W}/{n}.f32', np.float32).astype(np.float64).reshape(-1, 2)[:N]
 fx = rd('fx'); fx = fx * 1.0 + .22 * wet(fx, R); air = rd('air') * 1.0
 music = np.tanh(music * 1.25) / 1.18                                         # a little warmth of the tape
-x = 1.12 * music + vs + fx + air; x *= ramp((0, 0), (.02, 1), (49.3, 1), (49.97, 0), (50, 0))[:, None]; x = bq(x, 'highpass', 28); x *= .7 / np.abs(x).max()
+x = 1.12 * music + vs + fx + air; x *= ramp((0, 0), (.02, 1), (50.4, 1), (51.45, 0), (51.5, 0))[:, None]; x = bq(x, 'highpass', 28); x *= .7 / np.abs(x).max()
 pre, out = W + '/pre.wav', W + '/mix.wav'; sy.SR = SR; sy._wr(pre, x[:, 0], x[:, 1]); G = -14 - sy._meas(pre)[0]
 for _ in range(5):
     subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', pre, '-af', f'volume={G:.2f}dB,acompressor=threshold=0.35:ratio=2:attack=12:release=160:makeup=1,aresample=192000,alimiter=limit=0.82:attack=4:release=90:level=disabled,aresample=48000', '-c:a', 'pcm_s24le', out], check=True)

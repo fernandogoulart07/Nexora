@@ -86,10 +86,10 @@ void main(){vec2 q=v-.5,u=(v+sh-.5)*.985+.5;float r2=dot(q*vec2(1.78,1.),q*vec2(
  c+=texture2D(vl,u).rgb;vec3 g=texture2D(b1,u).rgb*.5+texture2D(b2,u).rgb*.6+texture2D(b3,u).rgb*.7+texture2D(b4,u).rgb*.8+texture2D(b5,u).rgb*.8;c+=g*bl*.34;c*=ex;
  float m=max(c.g,c.b),red=clamp((c.r-m)/max(c.r,.002)*1.7-.42,0.,1.);c=tone(c*.9);c=pow(c,vec3(1./2.05));float x=dot(c,vec3(.36,.5,.14));x=mix(x,x*x*(3.-2.*x),.55);vec3 o=mix(ramp(x),rramp(clamp(max(x*1.15,c.r*.92),0.,1.)),red);o=mix(c*c*(3.-2.*c),o,sp);
  o*=mix(1.,smoothstep(1.25,.12,r2*.92),vg*.85);
- vec4 k=texture2D(ov,v+sh*1.4);o=mix(o,k.rgb/max(k.a,.001),k.a);
- float n=h2(gl_FragCoord.xy*.71+fract(t*7.13)*913.)-.5,n2=vn(vec3(gl_FragCoord.xy*.42,floor(t*24.)*3.7))-.5;o+=(n*.040+n2*.05)*gr*(1.-.55*x);
+ float ii=length((v-ir.xy)*vec2(1.7778,1.)),im=smoothstep(ir.z,ir.z-.012,ii);o*=im;vec4 k=texture2D(ov,v+sh*1.4);o=mix(o,k.rgb/max(k.a,.001),k.a);
+ float n=h2(gl_FragCoord.xy*.71+fract(t*7.13)*913.)-.5,n2=vn(vec3(gl_FragCoord.xy*.42,floor(t*24.)*3.7))-.5;o+=(n*.040+n2*.05)*gr*(1.-.55*x)*max(im,k.a);
  o=mix(o,vec3(.99,.93,.80),fl);o=mix(o,vec3(.72,.03,.04),rd);
- float ii=length((v-ir.xy)*vec2(1.7778,1.));o*=smoothstep(ir.z,ir.z-.012,ii);o*=1.-bk;gl_FragColor=vec4(o,1.);}`,
+ o*=1.-bk;gl_FragColor=vec4(o,1.);}`,
   {a: {value: rA.texture}, vl: {value: rV.texture}, ov: {value: null}, b1: {value: rG[0][0].texture}, b2: {value: rG[1][0].texture}, b3: {value: rG[2][0].texture}, b4: {value: rG[3][0].texture}, b5: {value: rG[4][0].texture}, t: {value: 0}, ...F});
 export const cam = new T.PerspectiveCamera(24, W / H, .1, 400), scene = new T.Scene();
 export const OV = cvs(W, H), ov = OV.getContext('2d'); const ovT = new T.CanvasTexture(OV); ovT.premultiplyAlpha = true; ovT.minFilter = T.LinearFilter; ovT.generateMipmaps = false; pEnd.uniforms.ov.value = ovT;
