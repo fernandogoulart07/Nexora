@@ -146,6 +146,56 @@ class SlowMarket(unittest.TestCase):
         self.assertTrue(tg.slow_volume(pool(60)))
         self.assertFalse(tg.slow_volume(pool(150)))
         self.assertFalse(tg.slow_volume([]))
+        # the real reader, with only the network replaced (22/12/2026: a wrong source name stopped the whole job)
+        import io
+        from unittest import mock
+        tg._slow['at'] = 0
+        with mock.patch.object(tg.urllib.request, 'urlopen', lambda *a, **k: io.StringIO(json.dumps({'data': pool(60)}))):
+            self.assertTrue(tg.market_slow())
+        tg._slow.update(at=0, v=False)
+
+
+class CaseFiles(unittest.TestCase):
+    def setUp(self):
+        self.rows = [{'token': tok(i), 'symbol': f'T{i}', 'gateReasons': []} for i in range(3)]
+
+    def left(self, **kw):
+        w = {'was': 1, 'st': 'REJECTED', 'why': ['VOLUME_24H_LOW'], 'rj': NOW - 9 * 3600, 'sc': NOW - 7 * 3600, 'e': {'mint': {'signer': tok(500)}}}
+        w.update(kw)
+        return w
+
+    def follows(self, w):
+        todo, _ = top10.plan(self.rows, {'tokens': {tok(99): w}}, {}, {}, POLICY, NOW)
+        return [k for k, t, s in todo if t == tok(99)]
+
+    def test_follow_up_every_6h_a_few_times(self):
+        self.assertEqual(self.follows(self.left()), ['follow'])
+        self.assertEqual(self.follows(self.left(why=['DEV_SHARED_DEPLOYER'])), ['follow'])       # out for good: still followed
+        self.assertEqual(self.follows(self.left(sc=NOW - 3600)), [])
+        self.assertEqual(self.follows(self.left(fa=NOW - 5 * 3600, fn=1)), [])
+        self.assertEqual(self.follows(self.left(fa=NOW - 6 * 3600, fn=3)), ['follow'])
+        self.assertEqual(self.follows(self.left(fn=top10.FOLLOW_N)), [])
+        self.assertEqual(self.follows(self.left(was=0)), [])                                     # never on the site
+        self.assertEqual(self.follows(self.left(fe=1, ft=NOW - 60)), [])                         # failed a moment ago
+
+    def test_follow_up_comes_last(self):
+        rows = [{'token': tok(i), 'symbol': f'T{i}', 'gateReasons': []} for i in range(30)]
+        todo, _ = top10.plan(rows, {'tokens': {tok(99): self.left()}}, {tok(i): good(i) for i in range(30)}, {}, POLICY, NOW)
+        self.assertEqual(todo[-1][0], 'follow')
+
+    def test_files_and_links(self):
+        side, svc = tok(700), tok(701)
+        m = lambda t, dev, side_=(), fund=(), **kw: {'token': t, 'sym': 'M', 'dev': dev, 'builtAt': 5, 'side': [{'a': a, 'via': 'eth'} for a in side_],
+                                                'events': [{'k': 'eth_in', 'a': a} for a in fund], 'nodes': {svc: {'k': 'service'}, **kw}}
+        work = {'tokens': {
+            tok(1): self.left(why=['DEV_SIDE_WALLET_SOLD'], sym='AAA', map=m(tok(1), tok(600), [side], [svc])),
+            tok(2): {'st': 'CLEAN', 'was': 1, 'sym': 'BBB', 'map': m(tok(2), side, [], [svc])},
+            tok(3): self.left(sym='CCC', map=m(tok(3), tok(601))),                               # weak market: no file
+            tok(4): self.left(was=0, why=['DEV_SOLD'], map=m(tok(4), tok(600)))}}                # never on the site: no file
+        files = top10.case_files(work, NOW)
+        self.assertEqual([(c['token'], c['k']) for c in files], [(tok(1), 'side')])
+        links = {l['a']: [(o['token'], o['r']) for o in l['with']] for l in files[0]['links']}
+        self.assertEqual(links, {side: [(tok(2), 'dev')], tok(600): [(tok(4), 'dev')]})          # a service is never a link
 
 
 if __name__ == '__main__':

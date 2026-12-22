@@ -603,7 +603,8 @@ function nxMfAsideSet() {
 
 // ---- the office: the file of the day and the open cases
 function nxMfIndex() {
-  const T = nxV3T, open = nxV3RadarList(10), perm = nxV3.rejOn ? nxV3RejList().filter(t => nxV3Rej(t).k === "perm") : [], C = nxMf.d.cases, last = nxMf.d.day;
+  const T = nxV3T, open = nxV3RadarList(10), files = nxDvCaseList().filter(c => c.live),      // files: opened by the server (top10.py, case_files)
+    perm = nxV3.rejOn ? nxV3RejList().filter(t => nxV3Rej(t).k === "perm" && !files.some(f => f.t === t.full)) : [], C = nxMf.d.cases, last = nxMf.d.day;
   const of = d => C.filter(c => c.day === d || d === last && c.log.some(l => l.d === d)), today = of(last), days = [...new Set(C.map(c => c.day))].sort().reverse();
   const folder = c => {
     const x = nxMfCase(c), ok = nxMf.done[c.id];
@@ -615,12 +616,17 @@ function nxMfIndex() {
     return `<${ok ? "button" : "div"} class="nxmf-op${closed ? " cl" : ""}"${ok ? ` data-mfdv="${t.id}" type="button"` : ""}><b>${_(t.sym)}</b><i>${closed ? T("CLOSED", "FECHADO") : T("OPEN", "ABERTO")}</i>
       <span>${closed ? _(nxV3WhyText(r.why)) : T("no red flag so far", "sem red flag até agora")}</span>${ok ? `<em>${T("DEV MAP ›", "MAPA DO DEV ›")}${nxDvBadge(t)}</em>` : ""}</${ok ? "button" : "div"}>`;
   };
+  const auto = c => {
+    const w = [...new Set(c.live.links.flatMap(l => l.with.map(o => nxMfSym(o.sym))))];
+    return `<button class="nxmf-op cl" data-mfcs="${_(c.t)}" type="button"><b>${nxMfSym(c.s)}</b><i>${T("CLOSED", "FECHADO")}</i><span>${_(nxV3WhyText(c.live.why))}</span>
+      ${w.length ? `<span>${T("same wallet in ", "mesma carteira em ")}${w.slice(0, 3).join(", ")}${w.length > 3 ? " +" + (w.length - 3) : ""}</span>` : ""}<em>${T("CASE FILE ›", "ARQUIVO DO CASO ›")}${nxDvBadge(null, 1)}</em></button>`;
+  };
   const n = C.filter(c => nxMf.done[c.id]).length;
   return `<div class="nxmf-ix">${nxMfMandy()}<div class="nxmf-desk"><p class="nxmf-day">${T("FILE OF THE DAY", "ARQUIVO DO DIA")} · ${nxMfDay(last)}${last === nxMfToday() ? ` · <b>${T("TODAY", "HOJE")}</b>` : ""}</p><h2 id="nxmf-h">Mandy Files</h2>
     <p class="nt">${T("Pick a case and play the scene. Everything in it happened on the chain.", "Escolha um caso e jogue a cena. Tudo o que está nela aconteceu na blockchain.")} <b>${n} / ${C.length}</b> ${T("solved", "resolvidos")}</p>
     <div class="nxmf-fds">${today.map(folder).join("")}<div class="nxmf-fd nxt"><span class="tab">${T("NEXT", "PRÓXIMO")}</span><strong>?</strong><span class="ln">${T("Mandy is on the street.", "A Mandy está na rua.")}</span></div></div>
     ${days.filter(d => of(d).some(c => !today.includes(c))).map(d => `<h4>${T("FILE OF", "ARQUIVO DE")} ${nxMfDay(d)}</h4><div class="nxmf-fds old">${of(d).filter(c => !today.includes(c)).map(folder).join("")}</div>`).join("")}
-    ${perm.length ? `<h4>${T("CLOSED BY THE LIVE SCAN", "FECHADOS PELO SCAN AO VIVO")} · ${perm.length}</h4><div class="nxmf-ops">${perm.map(t => small(t, 1)).join("")}</div>` : ""}
+    ${perm.length + files.length ? `<h4>${T("CLOSED BY THE LIVE SCAN", "FECHADOS PELO SCAN AO VIVO")} · ${perm.length + files.length}</h4><div class="nxmf-ops">${files.map(auto).join("")}${perm.map(t => small(t, 1)).join("")}</div>` : ""}
     <h4>${T("OPEN CASES", "CASOS ABERTOS")} · ${open.length}</h4><p class="nt">${T("No red flag, the case stays open. If the dev or a wallet of his sells, it closes.", "Sem red flag, o caso fica aberto. Se o dev ou uma carteira dele vender, ele fecha.")}</p>
     ${open.length ? `<div class="nxmf-ops">${open.map(t => small(t)).join("")}</div>` : `<p class="nt">${T("No token passes the filter right now.", "Nenhum token passa no filtro agora.")}</p>`}</div></div>`;
 }
@@ -748,6 +754,8 @@ function nxMfClick(e) {
   if (cp) { navigator.clipboard && navigator.clipboard.writeText(cp.dataset.mfcopy).then(() => { cp.textContent = "✓"; setTimeout(() => { cp.textContent = "⧉"; }, 1400); }, () => {}); return; }
   const f = q("[data-mfc]");
   if (f) { nxMfFx("blip"); nxMf.id = f.dataset.mfc; return nxMfRender(); }
+  const cs = q("[data-mfcs]");
+  if (cs) { const o = nxMf.opener, t = cs.dataset.mfcs; nxMfClose(); if (!nxDv.on) nxDv.opener = o; return nxDvOpenCase(t); }
   const dv = q("[data-mfdv]");
   if (dv) { const o = nxMf.opener, id = dv.dataset.mfdv; nxMfClose(); return nxDvOpen(id, o); }
   if (q("[data-mfplay]")) return nxMfPlay(!nxMf.tm);
