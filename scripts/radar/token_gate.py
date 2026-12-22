@@ -55,7 +55,8 @@ MIN_TXNS_6H = 10
 MIN_AVG_TRADE = 5              # US$ per transaction in 6 h
 MIN_BUYS_1H = 1
 MAX_IDLE_MIN = 60              # last trade seen by GeckoTerminal
-SLOW_IDLE_MIN = 360            # in a slow market (owner, 22/12/2026): a few hours without a buy do not reject a token
+SLOW_IDLE_MIN = 1440           # in a slow market (owner, 22/12/2026) up to a day without a buy does not reject a token:
+                               # the 6 h rules (volume, activity) look at 24 h too, see market_reasons
 SLOW_POOLS = 20                # slow = the last hour of the biggest pools of the chain is below their 24 h hourly average
 MIN_SELLERS = 8                # distinct sellers outside the dev cluster in 24 h
 MIN_TRADERS = 15               # distinct wallets in the trades of the last 24 h
@@ -164,15 +165,17 @@ def market_reasons(r, policy):
             out.append('LIQUIDITY_TO_VALUATION_LOW')
     if (num(vol.get('h24')) or 0) < MIN_VOLUME_24H:
         out.append('VOLUME_24H_LOW')
-    if (num(vol.get('h6')) or 0) < MIN_VOLUME_6H:
+    slow = bool(r.get('slow'))
+    if not slow and (num(vol.get('h6')) or 0) < MIN_VOLUME_6H:
         out.append('VOLUME_6H_LOW')
-    if ((tx.get('h6' if r.get('slow') else 'h1') or {}).get('buys') or 0) < MIN_BUYS_1H:
+    if ((tx.get('h24' if slow else 'h1') or {}).get('buys') or 0) < MIN_BUYS_1H:
         out.append('NO_BUYS_LAST_60_MIN')
-    h6 = tx.get('h6') or {}
+    span = 'h24' if slow else 'h6'
+    h6 = tx.get(span) or {}
     n6 = (h6.get('buys') or 0) + (h6.get('sells') or 0)
     if n6 < MIN_TXNS_6H:
         out.append('LOW_ACTIVITY_6H')
-    elif (num(vol.get('h6')) or 0) / n6 < MIN_AVG_TRADE:
+    elif (num(vol.get(span)) or 0) / n6 < MIN_AVG_TRADE:
         out.append('WASH_TRADING')
     if (num(chg.get('m5')) or 0) <= -th['rapid_drop_15m_pct'] or (num(chg.get('h1')) or 0) <= -40 \
             or (num(chg.get('h6')) or 0) <= -50 or (num(chg.get('h24')) or 0) <= -70:

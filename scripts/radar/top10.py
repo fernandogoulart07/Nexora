@@ -427,7 +427,7 @@ def write_outputs(state_dir, radar, rows, work, market, live, todo, now, head, s
         'list': [public_token(t, work['tokens'][t], market[t], launchpads) for t in keep if t not in {r[0] for r in rejected}],
         'rejected': [dict(public_token(t, work['tokens'][t], market.get(t) or {}, launchpads), rk=kind, why=why[:4],
                           rj=work['tokens'][t]['rj']) for t, why, kind in rejected],
-        'slow': any(m.get('slow') for m in market.values()),   # the whole market is slow: 6 h without a buy, not 1 h
+        'slow': any(m.get('slow') for m in market.values()),   # the whole market is slow: 24 h without a buy, not 1 h
         'scanning': scanning, 'queue': queue, 'events': work['events'],
         'stats': {'candidates': min(CANDIDATES, len(rows)), 'live': len(live), 'clean': len(clean),
                   'rejected': sum(1 for w in work['tokens'].values() if w.get('st') == 'REJECTED')},

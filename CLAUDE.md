@@ -2285,7 +2285,8 @@ wallets mistos" e "não precisa reprovar tokens que estão há algumas horas sem
   fila com o que já leu e o pedido da pessoa entra (até ~50 s).
 - **Candidatos:** chave `auto` do `api/_scan_data.json` (`scan_data.auto_pool`) + tokens em alta e novos da GeckoTerminal na hora.
 - **Mercado parado:** o volume da última hora dos 20 maiores pools da Robinhood abaixo da média por hora das últimas 24 h. Nesse caso, "sem
-  compra/negociação na última hora" vira "nas últimas 6 h"; o resto do filtro não muda. No scan (`_scan_token.cjs`), radar e top 10
+  compra/negociação na última hora" vira "nas últimas 24 h" (o dono: "às vezes tokens bons ficam sem compras em 1 dia");
+  volume de 6 h deixa de ser exigido e as 10 negociações contam em 24 h. O resto do filtro não muda (volume de 24 h, liquidez, contrato, dev). No scan (`_scan_token.cjs`), radar e top 10
   (`token_gate.market_slow`, `slow` no `top10.json`) e página (`nxV3Slow`). Sem resposta da GeckoTerminal vale a regra de 1 h.
 
 ### Vídeo "LAST 24 HOURS" (21/12/2026, pedido do dono: atualizações das últimas 24 h, em inglês, sem a Mandy, só legendas e música)

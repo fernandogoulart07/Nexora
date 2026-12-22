@@ -99,7 +99,7 @@ async function drawdown(pool) {
   return high ? Math.round(1000 * (1 - close / high)) / 10 : null;
 }
 
-// Owner, 22/12/2026: a few hours without a buy do not reject a token while the whole market is slow. Slow = the last hour
+// Owner, 22/12/2026: up to a day without a buy does not reject a token while the whole market is slow. Slow = the last hour
 // of the 20 biggest pools of the chain is below their 24 h hourly average (same rule as token_gate.market_slow); read at most
 // every 10 minutes, no answer = the strict rule.
 const SLOW = { at: 0, v: false };
@@ -129,11 +129,12 @@ function marketReasons(r) {
     if (liq / value < P.min_liquidity_to_valuation_ratio) out.push('LIQUIDITY_TO_VALUATION_LOW');
   }
   if ((vol.h24 || 0) < G.MIN_VOLUME_24H) out.push('VOLUME_24H_LOW');
-  if ((vol.h6 || 0) < G.MIN_VOLUME_6H) out.push('VOLUME_6H_LOW');
-  if (((tx[r.slow ? 'h6' : 'h1'] || {}).buys || 0) < G.MIN_BUYS_1H) out.push('NO_BUYS_LAST_60_MIN');
-  const n6 = ((tx.h6 || {}).buys || 0) + ((tx.h6 || {}).sells || 0);
+  const span = r.slow ? 'h24' : 'h6';                       // slow market: the 6 h rules look at the whole day
+  if (!r.slow && (vol.h6 || 0) < G.MIN_VOLUME_6H) out.push('VOLUME_6H_LOW');
+  if (((tx[r.slow ? 'h24' : 'h1'] || {}).buys || 0) < G.MIN_BUYS_1H) out.push('NO_BUYS_LAST_60_MIN');
+  const n6 = ((tx[span] || {}).buys || 0) + ((tx[span] || {}).sells || 0);
   if (n6 < G.MIN_TXNS_6H) out.push('LOW_ACTIVITY_6H');
-  else if ((vol.h6 || 0) / n6 < G.MIN_AVG_TRADE) out.push('WASH_TRADING');
+  else if ((vol[span] || 0) / n6 < G.MIN_AVG_TRADE) out.push('WASH_TRADING');
   if ((chg.m5 || 0) <= -P.rapid_drop_15m_pct || (chg.h1 || 0) <= -40 || (chg.h6 || 0) <= -50 || (chg.h24 || 0) <= -70) out.push('PRICE_COLLAPSE');
   if (r.drawdownPct != null && r.drawdownPct >= P.max_drawdown_pct) out.push('DRAWDOWN_ABOVE_MAX');
   if ((DATA.honeypotHolds || []).includes(r.token)) out.push('HONEYPOT_HOLD_OPEN');
@@ -195,7 +196,7 @@ async function trades(job) {
 function tradeReasons(tr, cluster, slow) {
   if (!tr) return ['TRADES_UNAVAILABLE'];
   const out = [], nowS = Date.now() / 1000;
-  if (!tr.last || nowS - tr.last > (slow ? G.SLOW_IDLE_MIN || 360 : G.MAX_IDLE_MIN) * 60) out.push('NO_TRADES_LAST_60_MIN');
+  if (!tr.last || nowS - tr.last > (slow ? G.SLOW_IDLE_MIN || 1440 : G.MAX_IDLE_MIN) * 60) out.push('NO_TRADES_LAST_60_MIN');
   const sellers = new Set(tr.rows.filter(t => t.kind === 'sell' && !cluster.has(t.from)).map(t => t.from));
   if (sellers.size < G.MIN_SELLERS) out.push('FEW_INDEPENDENT_SELLERS');
   if (new Set(tr.rows.filter(t => !cluster.has(t.from)).map(t => t.from)).size < G.MIN_TRADERS) out.push('FEW_TRADERS');
