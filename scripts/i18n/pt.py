@@ -315,7 +315,7 @@ UI = {
     "TOP CATEGORY": "CATEGORIA PRINCIPAL", "TRADED": "NEGOCIADO", "TRANSACTIONS": "TRANSAÇÕES", "TYPE": "TIPO",
     "WALLET DETAIL": "DETALHE DA CARTEIRA", "TOKEN DETAIL": "DETALHE DO TOKEN", "WALLET WEIGHT": "PESO DA CARTEIRA", "WEIGHTED": "PONDERADO",
     "Who leads it?": "Quem lidera?", "Elite wallets": "Carteiras de elite", "Token CA": "CA de token", "Wallet": "Carteira", "Token": "Token",
-    "ALLOCATION": "ALOCAÇÃO", "FX · HIGH": "EFEITOS · ALTO", "FX · LITE": "EFEITOS · LEVE", "EXPLORER ↗": "EXPLORADOR ↗",
+    "ALLOCATION": "ALOCAÇÃO", "FX · HIGH": "EFEITOS · ALTO", "FX · LITE": "EFEITOS · LEVE", "FX · AUTO · HIGH": "EFEITOS · AUTO · ALTO", "FX · AUTO · LITE": "EFEITOS · AUTO · LEVE", "EXPLORER ↗": "EXPLORADOR ↗",
     "FULL PORTFOLIO · DEBANK ↗": "CARTEIRA COMPLETA · DEBANK ↗", "guest@nexora": "visitante@nexora",
     "Click a token ring to open the wallets behind it. Rankings below are clickable. Real EVM (Elysium) wallets · metrics are estimates from a static snapshot.":
         "Clique no anel de um token pra abrir as carteiras por trás dele. Os rankings abaixo são clicáveis. Carteiras EVM reais (Elysium) · métricas estimadas a partir de uma foto fixa dos dados.",

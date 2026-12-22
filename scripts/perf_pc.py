@@ -98,6 +98,11 @@ def apply(html: str) -> str:
                      # 22/12: the effects level is reachable from perf_pc.js (saved choice, no graphics card, late frames)
                      ('const Ie={tier:"high",auto:!0};function g(e,t){Ie.tier=e,t&&(Ie.auto=!1),',
                       'const Ie={tier:"high",auto:!0};self.nxIe=Ie;self.nxTier=(e,t)=>g(e,t);function g(e,t){Ie.tier=e,t&&(Ie.auto=!1,self.nxFxSave&&nxFxSave(e)),'),
+                     # the FX button: AUTO -> HIGH -> LITE, and the label says when the level was picked by itself
+                     ('n.textContent="FX · "+("lite"===e?"LITE":"HIGH")', 'n.textContent="FX · "+(Ie.auto?"AUTO · ":"")+("lite"===e?"LITE":"HIGH")'),
+                     ('()=>g("lite"===Ie.tier?"high":"lite",!0)', '()=>self.nxFxNext?nxFxNext():g("lite"===Ie.tier?"high":"lite",!0)'),
+                     # the site's own check, 3 s right after the intro, goes through the same place (perf_pc.js)
+                     ('e>20&&t/e>.4&&g("lite")', 'e>20&&t/e>.4&&(self.nxFxStart?nxFxStart():g("lite"))'),
                      # bubbles moving: ~30 per second (dragging one ~60, LITE 20); links flowing in the wallet and token
                      # galaxies: ~30 (LITE 15) instead of every other refresh of the screen
                      ('i=!(tt&&(s?!nxFr("g",nxAmb(132)):1&++at))',

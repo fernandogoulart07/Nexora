@@ -142,17 +142,23 @@
   loop.__nxb = 2;
   requestAnimationFrame(loop);
   // ---- 22/12/2026 (the owner: "o site está extremamente pesado no meu notebook"): the effects level (HIGH / LITE).
-  // The site's own check of the frame rate (w() in the page) was never called, so every computer stayed in HIGH, and the
-  // FX button's choice was forgotten at the next visit. Now:
-  //  - a choice made on the button is kept in this browser (nx_fx) and wins over everything below;
-  //  - without a graphics card the browser draws on the processor (WebGL refuses failIfMajorPerformanceCaveat): LITE
-  //    from the start;
-  //  - in HIGH, while the page is in use (mouse, wheel, scrolling), 2 s windows of frames are measured; two windows with
-  //    most frames late (more than 26 ms apart, below ~40 per second) switch to LITE by themselves, once, with a short
-  //    note next to the button. The automatic LITE is remembered for 7 days (nx_fxa).
-  const FXK = "nx_fx", FXA = "nx_fxa", lsg = k => { try { return localStorage.getItem(k); } catch (e) { return null; } },
+  // AUTO (the default) looks at the computer and picks the level; the FX button goes AUTO -> HIGH -> LITE -> AUTO.
+  //  - no graphics card (the browser draws on the processor): LITE. failIfMajorPerformanceCaveat is not enough, some
+  //    browsers accept it on SwiftShader, so the name of the graphics card is read too;
+  //  - weak computer (integrated graphics, few cores, little memory, too many pixels; pcScore): LITE;
+  //  - otherwise HIGH, and while the page is in use 2 s windows of frames are measured: two in a row with many late
+  //    frames switch to LITE, with a short note. Remembered for 7 days (nx_fxa) for that same graphics card only.
+  //  - a HIGH or LITE chosen on the button is kept (nx_fx2) and wins. The old nx_fx only counts when it was LITE: the old
+  //    button had no way back to automatic, so an old HIGH would keep a weak computer heavy for ever.
+  const FXK = "nx_fx2", FXA = "nx_fxa", lsg = k => { try { return localStorage.getItem(k); } catch (e) { return null; } },
     lss = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) { } };
   self.nxFxSave = t => { lss(FXK, t === "lite" ? "lite" : "high"); lss(FXA, null); };
+  self.nxFxNext = () => {
+    const ie = self.nxIe;
+    if (ie.auto) nxTier("high", true);
+    else if (ie.tier === "high") nxTier("lite", true);
+    else { lss(FXK, "auto"); lss(FXA, null); MON.bad = MON.wins = 0; ie.auto = true; fxAuto(); }
+  };
   const isPT = () => /^pt/i.test(document.documentElement.lang || "");
   function note() {
     const b = document.getElementById("fxb");
@@ -168,16 +174,33 @@
   function autoLite(why, quiet) {
     const ie = self.nxIe;
     if (!self.nxTier || !ie || !ie.auto || ie.tier === "lite") return;
-    nxTier("lite"); lss(FXA, String(Date.now())); self.nxFxWhy = why;
+    self.nxFxWhy = why; nxTier("lite"); why === "frames" && lss(FXA, Date.now() + "|" + gpu().name);
     quiet || note();
   }
-  function weakGPU() {
+  // late frames in the 3 s right after the intro (the site's w()): LITE for this visit only, the page is still loading
+  self.nxFxStart = () => autoLite("start", 1);
+  let GPU = null;
+  function gpu() { // { name, soft }: soft = drawn by the processor
+    if (GPU) return GPU;
+    let name = "", soft = true;
     try {
-      const c = document.createElement("canvas");
-      const ok = c.getContext("webgl", { failIfMajorPerformanceCaveat: true }) || c.getContext("experimental-webgl", { failIfMajorPerformanceCaveat: true });
-      if (ok) { const x = ok.getExtension("WEBGL_lose_context"); x && x.loseContext(); return false; }
-      return true;
-    } catch (e) { return false; }
+      const g = document.createElement("canvas").getContext("webgl", { failIfMajorPerformanceCaveat: true });
+      if (g) {
+        const d = g.getExtension("WEBGL_debug_renderer_info");
+        name = String(g.getParameter(d ? d.UNMASKED_RENDERER_WEBGL : g.RENDERER) || "");
+        soft = /swiftshader|llvmpipe|softpipe|basic render|software/i.test(name);
+        const x = g.getExtension("WEBGL_lose_context"); x && x.loseContext();
+      }
+    } catch (e) { }
+    return GPU = { name, soft };
+  }
+  function pcScore() { // 2 or more = weak. Computers only: phones and tablets keep the check by frames
+    if (!matchMedia("(hover:hover) and (pointer:fine)").matches) return 0;
+    const n = gpu().name, c = navigator.hardwareConcurrency || 8, m = navigator.deviceMemory || 8,
+      px = innerWidth * innerHeight * Math.pow(devicePixelRatio || 1, 2);
+    const strong = /\bRTX\b|\bGTX\b|Quadro|Radeon (RX|Pro)|Apple M\d|\bArc\b/i.test(n),
+      weak = /Intel.*\b(U?HD|GMA)\b|Radeon.*(\bVega\b|\bR[2-7]\b)|Radeon\(TM\) Graphics|GeForce (GT|MX|[789]\d\dM)\b|Mali|Adreno/i.test(n);
+    return (c <= 2 ? 2 : c <= 4 ? 1 : 0) + (m <= 2 ? 2 : m <= 4 ? 1 : 0) + (weak ? 1 : 0) + (px > 3.2e6 && !strong ? 1 : 0) - (strong ? 1 : 0);
   }
   // frames while the page is in use (raw rAF, not the throttled one)
   const MON = { on: 0, n: 0, slow: 0, t0: 0, last: 0, bad: 0, wins: 0, next: 0 };
@@ -187,7 +210,7 @@
     MON.last = t;
     if (t - MON.t0 < 2000) { R0(monFrame); return; }
     MON.on = 0; MON.wins++;
-    if (MON.n >= 25 && MON.slow / MON.n > .5) { if (++MON.bad >= 2) autoLite("frames"); } else if (MON.n >= 25) MON.bad = 0;
+    if (MON.n >= 25 && MON.slow / MON.n > .35) { if (++MON.bad >= 2) autoLite("frames"); } else if (MON.n >= 25) MON.bad = 0;
   }
   function monStart() {
     const ie = self.nxIe, n = performance.now();
@@ -200,13 +223,20 @@
   for (const ev of ["pointermove", "wheel", "scroll"]) addEventListener(ev, monStart, { passive: true, capture: true });
   function fxStart() {
     if (!self.nxTier || !self.nxIe) return;
-    const man = lsg(FXK);
+    let man = lsg(FXK);
+    if (!man && lsg("nx_fx") === "lite") man = "lite";
     if (man === "lite" || man === "high") { nxTier(man, true); return; }
-    const a = +lsg(FXA);
-    if (a && Date.now() - a < 7 * 864e5) { autoLite("saved", 1); return; }
+    fxAuto();
+  }
+  function fxAuto() {
+    self.nxFxWhy = "";
+    nxTier("high");
+    if (gpu().soft) { autoLite("gpu", 1); return; }
+    if (pcScore() >= 2) { autoLite("pc", 1); return; }
+    const a = (lsg(FXA) || "").split("|");
+    if (a.length > 1 && Date.now() - a[0] < 7 * 864e5 && a.slice(1).join("|") === gpu().name) { autoLite("saved", 1); return; }
     lss(FXA, null);
-    if (weakGPU()) autoLite("gpu", 1);
   }
   document.readyState === "loading" ? addEventListener("DOMContentLoaded", fxStart, { once: true }) : setTimeout(fxStart);
-  self.nxPcDbg = () => ({ fx: self.nxIe && nxIe.tier, fxAuto: self.nxIe && nxIe.auto, fxWhy: self.nxFxWhy || "", mon: { wins: MON.wins, bad: MON.bad }, rest, cov, focus: document.hasFocus(), managed: M.size, running: [...M].filter(a => a.__on).map(a => a.animationName), ticks, frames });
+  self.nxPcDbg = () => ({ fx: self.nxIe && nxIe.tier, fxAuto: self.nxIe && nxIe.auto, fxWhy: self.nxFxWhy || "", gpu: gpu(), score: pcScore(), mon: { wins: MON.wins, bad: MON.bad }, rest, cov, focus: document.hasFocus(), managed: M.size, running: [...M].filter(a => a.__on).map(a => a.animationName), ticks, frames });
 })();

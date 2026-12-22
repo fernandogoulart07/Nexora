@@ -2253,6 +2253,16 @@ token sendo investigado em tempo real" (a ideia estava na lista de espera desde 
   tela: o mapa para na altura da tela e acompanha a rolagem (`position: sticky`). O STATUS ("PASSOU NO FILTRO · OBSERVAÇÃO") quebra
   linha, menor.
 
+### EFEITOS no automático: o site reconhece o computador (22/12/2026)
+Pedido do dono: "identificar se o pc é ruim para deixar o site no lite e se o pc for bom deixar no grafico alto".
+- **Botão EFEITOS:** AUTO → ALTO → LEVE → AUTO. O padrão é AUTO e o texto diz o nível escolhido ("EFEITOS · AUTO · LEVE"). ALTO ou LEVE
+  escolhido no botão fica guardado (`nx_fx2`) e vence. O ALTO guardado pelo botão antigo (`nx_fx`) não vale mais; o LEVE vale.
+- **Vai para o LITE sozinho:** (1) sem placa de vídeo, pelo nome (SwiftShader, llvmpipe, Basic Render…): a checagem de antes
+  (`failIfMajorPerformanceCaveat`) aceitava o SwiftShader; (2) computador fraco (`pcScore` ≥ 2: vídeo integrado antigo, até 4 núcleos,
+  até 4 GB, pixels demais; placa boa desconta 1; só computador, não celular); (3) quadros atrasados logo depois da intro (só naquela
+  visita) ou durante o uso (duas janelas de 2 s com mais de 35% de quadros atrasados; lembrado 7 dias para a mesma placa).
+- Código em `scripts/perf_pc.js`; `nxPcDbg()` mostra placa, pontos e motivo.
+
 ### Vídeo "LAST 24 HOURS" (21/12/2026, pedido do dono: atualizações das últimas 24 h, em inglês, sem a Mandy, só legendas e música)
 `out/update-video/` (`NEXORA-Last-24-Hours-en.mp4`, ~65 s, 1920×1080, 60 qps, 128 BPM). Animação própria com telas de verdade do site
 (`shots.js` → `prep.py` → `img/`): `anim.html` + `anim.js` (função pura do tempo, grade de batidas), `mix.py` (TECHNO e SYNTHWAVE do rádio
