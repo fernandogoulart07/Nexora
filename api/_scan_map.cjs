@@ -103,6 +103,10 @@ async function core(job, ctx, rows, members, soldIn) {
     if (tokTx.has(h) || paid.has(h) || wraps.has(h)) continue;
     const f = L.unpad(lg.topics[1]), t = L.unpad(lg.topics[2]), weth = lc(lg.address) === L.A.WETH, side = t === dev ? 'in' : 'out', swap = hasSwap(rc[h]);
     const g = [h, side, weth, ...(swap ? [] : [f, t])].join();
+    if (weth && side === 'in' && !swap && /^0x0{40}$/.test(f)) {      // ETH wrapped from a smart wallet (as in dev_map.py)
+      events.push({ k: 'wrap', b: L.int(lg.blockNumber), tx: h, a: L.A.WETH, eth: rnd(units(data(lg), 18), 6) });
+      continue;
+    }
     if (!grouped[g]) {
       events.push(grouped[g] = { k: (swap ? 'swap_' : weth ? 'weth_' : 'usdg_') + side, b: L.int(lg.blockNumber), tx: h, a: side === 'in' ? f : t, asset: weth ? 'WETH' : 'USDG', amt: 0 });
     }

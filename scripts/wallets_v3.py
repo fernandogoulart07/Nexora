@@ -412,13 +412,15 @@ def write_detail(detail):
     return f'assets/wv3-{digest}/', sum(len(raw) for raw in files.values())
 
 
-def write_devmaps(tokens, data_dir, enabled=True):
+def write_devmaps(tokens, data_dir, enabled=True, own=False):
     """Dev wallet maps (scripts/radar/dev_map.py), one small file per token: assets/dv-<hash>/<address>.json.
 
     Only tokens on the radar list (deep check clean) that have a map get `dv` (the dev address) and a file; the page
     downloads the file when the map opens. Off (key mapa_dev) or without data: no folder and no button.
     The real cases (scripts/radar/dev_cases.py: tokens out of the radar, read on the chain) go in the same folder and
-    come back as a list [{t, s, dv, k}] (the page shows them as REAL CASES inside the map). Returns (folder, n, cases).
+    come back as a list [{t, s, dv, k}] (the page shows them as REAL CASES inside the map).
+    own: the map of the site's own token, $NEXORA (scripts/radar/own_map.py, key mapa_dev_nexora), as {t, s, dv}.
+    Returns (folder, n, cases, own).
     """
     out = ROOT / 'assets'
     src = Path(data_dir) / 'nexora_dev_maps.json'
@@ -438,17 +440,25 @@ def write_devmaps(tokens, data_dir, enabled=True):
                 continue
             files[a] = json.dumps(m, ensure_ascii=False, separators=(',', ':')).encode()
             cases.append({'t': a, 's': m.get('sym') or a[:8], 'dv': m['dev'], 'k': m.get('case') or ''})
+    listed, mine = len(files) - len(cases), None
+    osrc = Path(data_dir) / 'nexora_own_dev_map.json'
+    if enabled and own and osrc.exists():
+        m = json.loads(osrc.read_text())['map']
+        if not ADDRESS.fullmatch(m.get('token') or '') or not ADDRESS.fullmatch(m.get('dev') or ''):
+            raise SystemExit('mapa_dev_nexora: data/nexora_own_dev_map.json inválido')
+        files[m['token']] = json.dumps(m, ensure_ascii=False, separators=(',', ':')).encode()
+        mine = {'t': m['token'], 's': m['sym'], 'dv': m['dev']}
     digest = hashlib.sha1(b''.join(a.encode() + b'\0' + raw for a, raw in sorted(files.items()))).hexdigest()[:8]
     folder = out / f'dv-{digest}'
     for old in glob.glob(str(out / 'dv-*')):
         if Path(old) != folder or not files:
             shutil.rmtree(old)
     if not files:
-        return None, 0, []
+        return None, 0, [], None
     folder.mkdir(exist_ok=True)
     for a, raw in files.items():
         (folder / f'{a}.json').write_bytes(raw)
-    return f'assets/dv-{digest}/', len(files) - len(cases), cases
+    return f'assets/dv-{digest}/', listed, cases, mine
 
 
 def devmap_mandy():

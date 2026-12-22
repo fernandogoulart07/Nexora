@@ -199,6 +199,7 @@ html.nxdv-lock, html.nxdv-lock body { overflow: hidden !important; }
 .n-serial .sph { fill: url(#nxdvS-serial); stroke: #ff8a3d; stroke-width: 2; } .n-serial .halo { fill: url(#nxdvH-serial); } .n-serial .l-r { fill: #ffb48a; }
 .nxdv-case { margin-left: 4px; padding: 2px 7px; border: 1px solid rgba(255, 77, 94, .7); border-radius: 3px; background: rgba(255, 77, 94, .16); color: #ffc2c8;
   font-style: normal; font-size: 9.5px; letter-spacing: .12em; animation: nxdvCase 1.6s ease-in-out infinite; }
+.nxdv-case.own { border-color: rgba(255, 200, 90, .6); background: rgba(255, 200, 90, .12); color: #ffd36a; animation: none; }
 @keyframes nxdvCase { 50% { box-shadow: 0 0 12px rgba(255, 77, 94, .45); } }
 .nxdv-link.back { cursor: pointer; border-color: rgba(255, 214, 166, .45); }
 .nxdv-lead { display: flex; align-items: center; gap: 14px; padding: 10px 16px; border-bottom: 1px solid rgba(143, 163, 255, .1); }
@@ -288,7 +289,7 @@ html.nxdv-lock, html.nxdv-lock body { overflow: hidden !important; }
   .nxdv-mtx { font-size: 12px; }
   .nxdv-cases { padding: 6px 12px; }
   .nxdv-case { white-space: nowrap; }
-  .nxdv-case .w { display: none; }
+  .nxdv-case .w, .nxdv-case.own { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   .nxdv-chip, .nxdv-chip.v.res, .nxdv-chip.cue, .nxdv-story li, .nxdv-mbub, .nxdv-case, .nxdv-node.cue .halo, .nxdv-node.n-dev .halo { animation: none !important; }

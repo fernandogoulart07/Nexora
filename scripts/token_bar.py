@@ -32,6 +32,9 @@ CSS = MARK + r'''#nxtok{display:flex;align-items:center;gap:8px;margin-top:12px;
 #nxtok .ca,#nxtok .soc{display:inline-flex;align-items:center;justify-content:center;gap:7px;height:26px;padding:0 9px;border:1px solid rgba(160,180,255,.22);background:rgba(6,9,22,.55);color:#c9d3ee;font:inherit;letter-spacing:inherit;text-decoration:none;white-space:nowrap;cursor:pointer;transition:border-color .2s,color .2s}
 #nxtok .ca b{font-weight:400;color:#8e9ab8}#nxtok svg{width:12px;height:12px;flex:none}#nxtok .soc.x{min-width:28px;padding:0 8px}
 #nxtok .soc.ic{width:28px;padding:0}#nxtok .soc.ic img{width:16px;height:16px;border-radius:4px;display:block}#nxtok .soc.tg svg{width:14px;height:14px}
+#nxtokdv{display:flex;align-items:center;gap:8px;box-sizing:border-box;width:min(100%,294px);height:26px;margin-top:8px;padding:0 9px;pointer-events:auto;cursor:pointer;border:1px solid rgba(255,200,90,.4);background:rgba(6,9,22,.55);color:#ffd36a;font:400 10.5px/1 var(--f2);letter-spacing:.1em;white-space:nowrap;transition:border-color .2s,color .2s}
+#nxtokdv svg{width:13px;height:13px;flex:none}#nxtokdv i{margin-left:auto;font-style:normal}#nxtokdv:hover,#nxtokdv:focus-visible{border-color:rgba(255,200,90,.85);color:#fff;outline:0}
+@media (min-width:861px){#hud:has(#nxtokdv) #menu{top:clamp(190px,23vh,240px)}}@media (min-width:861px) and (max-width:1100px){#nxtokdv{font-size:9.5px;letter-spacing:.04em}}@media (max-width:860px){#nxtokdv{width:100%;height:30px;margin:8px 0 4px}}
 #nxtok .ca:hover,#nxtok .soc:hover,#nxtok .ca:focus-visible,#nxtok .soc:focus-visible{border-color:rgba(160,180,255,.6);color:#fff;outline:0}
 #nxtok .ca.ok{border-color:rgba(255,200,90,.6);color:#ffd36a}
 .nxsr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
@@ -52,6 +55,10 @@ ICON_X = ('<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path
 ICON_TG = ('<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.94 4.3 18.7 19.6c-.24 1.08-.88 '
            '1.34-1.78.84l-4.93-3.63-2.38 2.29c-.26.26-.48.48-.99.48l.35-5.02 9.14-8.26c.4-.35-.09-.55-.62-.2L6.2 13.2l-4.86-'
            '1.52c-1.06-.33-1.08-1.06.22-1.57L20.55 2.8c.88-.32 1.65.21 1.39 1.5z"/></svg>')
+
+ICON_DEV = ('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 12 5 6M12 12l7-5'
+            'M12 12l1 8"/><circle cx="12" cy="12" r="3.4" fill="currentColor"/><circle cx="4.5" cy="5.5" r="2"/><circle cx="19.5" cy="6.5" r="2"/>'
+            '<circle cx="13" cy="20.5" r="2"/></svg>')
 
 LOCK = '<li><button class="mi lock" data-nav data-menu="lock"><span class="bul"></span>...<span class="lk">LOCKED</span></button></li>'
 ROADMAP = '<li><button class="mi rm" type="button" data-nav><span class="bul"></span>{n:02d}  ROADMAP<span class="soon">SOON</span></button></li>'
@@ -88,7 +95,7 @@ def _clean():
     return t
 
 
-def strip_html(t):
+def strip_html(t, own_dev=False):
     e = lambda s: _html.escape(s, quote=True)
     parts = []
     if t['ca']:
@@ -108,10 +115,14 @@ def strip_html(t):
     if t['dex']:
         parts.append(f'<a class="soc ic" href="{e(t["dex"])}" target="_blank" rel="noopener noreferrer" title="NEXORA on DEX Screener" '
                      f'aria-label="NEXORA on DEX Screener"><img src="{logo("dex")}" alt="" width="16" height="16"></a>')
-    return f'<div id="nxtok">{"".join(parts)}</div>' if parts else ''
+    bar = f'<div id="nxtok">{"".join(parts)}</div>' if parts else ''
+    if own_dev:   # the dev map of $NEXORA itself (scripts/dev_wallet.js, data-dvown), under the bar
+        bar += ('<button id="nxtokdv" type="button" data-dvown aria-haspopup="dialog" title="Map of the NEXORA dev wallet">'
+                f'{ICON_DEV}<span>DEV WALLET · $NEXORA</span><i aria-hidden="true">›</i></button>')
+    return bar
 
 
-def apply(html: str) -> str:
+def apply(html: str, own_dev=False) -> str:
     if MARK in html:
         return html
     t = _clean()
@@ -123,7 +134,7 @@ def apply(html: str) -> str:
         html = html.replace(old, new)
 
     once('</style>', CSS + '</style>')
-    bar = strip_html(t)
+    bar = strip_html(t, own_dev)
     if bar:
         once('<p>AI WALLET INTELLIGENCE</p></div>', '<p>AI WALLET INTELLIGENCE</p>' + bar + '</div>')
     i = html.find(LOCK)

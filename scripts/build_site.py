@@ -175,8 +175,10 @@ if research:
     if v3:   # carteiras pontuadas da Robinhood + radar de tokens (no lugar da retrospectiva)
         ee, te, ne, v3_detail, v3_meta = wallets_v3.graph(v3, ring_layout, short)
         v3_meta['detail'], v3_size = wallets_v3.write_detail(v3_detail)
-        v3_meta['devmap'], dv_n, v3_meta['dvc'] = wallets_v3.write_devmaps(te, DATA, features.on('mapa_dev'))
-        if dv_n:
+        v3_meta['devmap'], dv_n, v3_meta['dvc'], dv_own = wallets_v3.write_devmaps(te, DATA, features.on('mapa_dev'), features.on('mapa_dev_nexora'))
+        if dv_own:
+            v3_meta['dvo'] = dv_own     # o mapa do dev do próprio $NEXORA (botão na faixa do token)
+        if v3_meta['devmap']:
             v3_meta['dvm'] = wallets_v3.devmap_mandy()     # Mandy no mapa do dev: poses e falas gravadas (Fase AF)
             print(f"mapa_dev: carteira do dev de {dv_n} tokens e {len(v3_meta['dvc'])} casos reais")
         if features.on('top10_vivo'):   # TOP 10 AO VIVO (Fase AH): a lista do servidor (radar/top10.json via /api/activity)
@@ -303,7 +305,7 @@ if features.on('bolhas_vidro'):  # bolhas de vidro do Bubble Lab (Fase R); confl
     if features.on('bolhas_novas'): raise SystemExit("features: 'bolhas_vidro' precisa da 'bolhas_novas' desligada")
     s=bubble_skin.apply(s)
 import token_bar
-if features.on('faixa_token'): s=token_bar.apply(s)  # faixa do token (X, Pons, CA) embaixo do logo e item ROADMAP no menu (Fase S)
+if features.on('faixa_token'): s=token_bar.apply(s, own_dev=bool(research and v3_meta and v3_meta.get('dvo')))  # faixa do token (X, Pons, CA) embaixo do logo e item ROADMAP no menu (Fase S)
 import roadmap
 if features.on('roadmap_mandy'): s=roadmap.apply(s)  # ROADMAP: visita guiada com a Mandy pelas telas reais (terminal de tela cheia + painel)
 # V3 RESEARCH / WATCHLIST: fora do menu e fora do site por pedido do dono (13/12/2026: "tira esse v3 watchlist").

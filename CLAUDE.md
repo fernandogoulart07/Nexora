@@ -2312,6 +2312,16 @@ Pedido do dono: "tokens escaneados pela comunidade, após ser rejeitado, deve fo
 - **Página:** botão MAPA DA CARTEIRA DO DEV logo abaixo do resultado (`mapBtn`, `nxDvOpenScan`), com o motivo no topo do mapa. PREMIUM, como os outros mapas.
 - Medido: $HRGL 5 min 31 s (igual ao mapa do radar, e achou mais 2 vendas laterais), $Mike 6 min 26 s (375 movimentos, 31 carteiras laterais).
 
+### CARTEIRA DO DEV do próprio $NEXORA (22/12/2026; no branch `claude/gracious-curie-bpdfv4`, só na prévia da Vercel, ainda não no `main`)
+Pedido do dono: "coloque um dev bouble wallets da $NEXORA dentro do site de testes da nexora".
+- Botão **CARTEIRA DO DEV · $NEXORA ›** embaixo da faixa do token (`token_bar.py`, `#nxtokdv`, `data-dvown`): abre o mapa do dev de sempre, com o selo
+  TOKEN DA NEXORA. Grátis para todos (sem a trava do PREMIUM). Chave `mapa_dev_nexora` (precisa da `mapa_dev`).
+- Dados: `NEXORA_CACHE=PASTA python3 scripts/radar/own_map.py` (~3 min) → `data/nexora_own_dev_map.json` → build. As mesmas regras dos outros tokens: se o dev vender,
+  o mapa diz. **É uma foto da hora da leitura** (a data aparece no mapa); não se atualiza sozinho e a vigia não olha este token.
+- 22/12: dev `0xc7cc…20c5`, 26 movimentos, 0 vendas, 0 carteiras laterais, 4,15% da oferta, 7 compras depois do lançamento.
+- Corrigido junto (`dev_map.py` e `_scan_map.cjs`): ETH trocado por WETH por carteira inteligente aparecia como dinheiro vindo do endereço de queima. E a soma de
+  ETH das compras só aparece quando todas mostram o ETH pago.
+
 ### Checagem que não carregou (22/12/2026)
 $VERIQ, $VVET, $CLAWD e $SANTADOGE ficaram FORA DO FILTRO só porque o GeckoTerminal recusou o pedido (429, limite por IP).
 - **Scan (`_scan_token.cjs`):** as negociações e o histórico de preço são pedidos de novo enquanto o dev é lido e, se nada mais pesa contra o token,

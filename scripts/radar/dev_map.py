@@ -248,6 +248,10 @@ def build(token, symbol, entry, head, window_rows=None, launches_known=None):
         amount = raw / 1e18 if weth else raw / 10 ** usdg_dec
         side = 'in' if t == dev else 'out'
         swap = _has_swap(rc[h])
+        if weth and side == 'in' and not swap and f == '0x' + '0' * 40:
+            # WETH minted to the dev: ETH wrapped from a smart wallet (no direct ETH transfer to see). Not a burn address.
+            events.append({'k': 'wrap', 'b': int(lg['blockNumber'], 16), 'tx': h, 'a': token_gate.WETH, 'eth': round(amount, 6)})
+            continue
         # A swap moves WETH / USDG through several contracts in one transaction: one event per transaction and side.
         g = (h, side, weth) if swap else (h, side, weth, f, t)
         if g not in grouped:

@@ -90,7 +90,7 @@ function nxDvModel(m) {
         case "eth_in": s.ethIn += e.eth || 0; break;
         case "eth_out": case "fund": case "wrap": case "buy_other": s.ethOut += e.eth || 0; break;
         case "launch": s.launch = e; break;
-        case "buy": case "tok_buy": s.buyN++; s.buyEth += e.eth || 0; s.buyPct += e.pct || 0; break;
+        case "buy": case "tok_buy": s.buyN++; e.eth ? s.buyEth += e.eth : s.buyHid = 1; s.buyPct += e.pct || 0; break;
         case "burn": s.burn += e.pct || 0; break;
         case "sell": case "side_sell": s.sellN++; s.sellPct += e.pct || 0; break;
         case "tok_contract": case "tok_wallet": case "tok_side": s.tokOut += e.pct || 0; break;
@@ -152,7 +152,7 @@ function nxDvLine(n, full) {
   const s = n.s, out = [];
   if (s.sellN) out.push(nxV3T("SOLD ", "VENDEU ") + nxDvPct(s.sellPct));
   if (s.launch) out.push("−" + nxDvEth(s.launch.eth) + (s.launch.pct ? " → " + nxDvPct(s.launch.pct) : ""));
-  if (s.buyN) out.push(`${s.buyN}× ${nxV3T(s.buyN === 1 ? "buy" : "buys", s.buyN === 1 ? "compra" : "compras")}` + (s.buyEth ? " · " + nxDvEth(s.buyEth) : ""));
+  if (s.buyN) out.push(`${s.buyN}× ${nxV3T(s.buyN === 1 ? "buy" : "buys", s.buyN === 1 ? "compra" : "compras")}` + (s.buyEth && !s.buyHid ? " · " + nxDvEth(s.buyEth) : ""));
   if (s.burn) out.push(nxDvPct(s.burn) + nxV3T(" burned", " queimado"));
   if (s.tokOut) out.push("−" + nxDvPct(s.tokOut) + nxV3T(" token", " do token"));
   if (s.tokIn) out.push("+" + nxDvPct(s.tokIn) + nxV3T(" token", " do token"));
@@ -262,8 +262,10 @@ function nxDvStory(m, g) {
     `<b>Lançou</b> ${where} em ${nxDvDate(L)}: pagou ${nxDvEth(launch.eth)} e ficou com <b>${nxDvPct(launch.pct)}</b> da oferta.`)
     : nxV3T(`<b>Launched</b> ${where} on ${nxDvDate(L)} without buying: he kept no token.`, `<b>Lançou</b> ${where} em ${nxDvDate(L)} sem comprar: não ficou com token.`)]);
   const buys = ev.filter(e => e.k === "buy" || e.k === "tok_buy"), burned = ev.filter(e => e.k === "burn"), sum = (l, f) => l.reduce((a, e) => a + (e[f] || 0), 0);
-  if (buys.length) li.push(["buy", nxV3T(`Bought <b>${buys.length} more ${buys.length === 1 ? "time" : "times"}</b> (${nxDvPct(sum(buys, "pct"))} of the supply${sum(buys, "eth") ? ", " + nxDvEth(sum(buys, "eth")) : ""}).`,
-    `Comprou mais <b>${buys.length} ${buys.length === 1 ? "vez" : "vezes"}</b> (${nxDvPct(sum(buys, "pct"))} da oferta${sum(buys, "eth") ? ", " + nxDvEth(sum(buys, "eth")) : ""}).`)]);
+  // a buy paid in WETH or by a smart wallet shows no ETH: the sum is said only when it covers every buy
+  const paid = buys.every(e => e.eth) ? ", " + nxDvEth(sum(buys, "eth")) : "";
+  if (buys.length) li.push(["buy", nxV3T(`Bought <b>${buys.length} more ${buys.length === 1 ? "time" : "times"}</b> (${nxDvPct(sum(buys, "pct"))} of the supply${paid}).`,
+    `Comprou mais <b>${buys.length} ${buys.length === 1 ? "vez" : "vezes"}</b> (${nxDvPct(sum(buys, "pct"))} da oferta${paid}).`)]);
   if (burned.length) li.push(["burn", nxV3T(`<b>Burned</b> ${nxDvPct(sum(burned, "pct"))} of the supply (${burned.length}×).`, `<b>Queimou</b> ${nxDvPct(sum(burned, "pct"))} da oferta (${burned.length}×).`)]);
   const toC = ev.filter(e => e.k === "tok_contract"), toW = ev.filter(e => e.k === "tok_wallet" || e.k === "tok_side");
   if (toC.length) li.push(["tok", nxV3T(`Sent ${nxDvPct(sum(toC, "pct"))} of the supply to contracts without a swap (${toC.length}×): staking, lock or liquidity, not a sale.`,
@@ -684,7 +686,7 @@ function nxDvScript(m, again) {
     : [f.big && "big", f.serial && "serial", f.burnall ? "burnall" : f.burn && "burn", f.lock && "lock", f.buy && "buy", f.sideok && "sideok",
       f.nobuy && "nobuy", !f.serial && f.funded && "funded"]).filter(Boolean).slice(0, 2);
   q.push(...det);
-  if (det.length < 2) { const c = first ? "hint" : f.bad ? "" : "list"; c && q.push(c); }
+  if (det.length < 2) { const c = first ? "hint" : f.bad || (nxDv.t && nxDv.t.own) ? "" : "list"; c && q.push(c); }
   return q;
 }
 // what lights up with each line: the verdict chip, the chip of the line and its bubbles on the map
@@ -870,7 +872,7 @@ function nxDvShell(t) {
   el.setAttribute("aria-labelledby", "nxdv-h");
   el.innerHTML = `<div class="nxdv-bg" data-dvx></div><div class="nxdv-box">
     <header class="nxdv-top">
-      <div class="nxdv-tt"><small>${nxDvGlyph()}${nxV3T("DEV WALLET", "CARTEIRA DO DEV")} · ${_(t.sym)}${t.k ? `<em class="nxdv-case"><span class="w">${nxV3T("OUT OF THE RADAR · ", "FORA DO RADAR · ")}</span>${nxV3T("REAL CASE", "CASO REAL")}</em>` : t.scan ? `<em class="nxdv-case">${nxV3T("COMMUNITY SCAN", "SCAN DA COMUNIDADE")}</em>` : ""}</small>
+      <div class="nxdv-tt"><small>${nxDvGlyph()}${nxV3T("DEV WALLET", "CARTEIRA DO DEV")} · ${_(t.sym)}${t.k ? `<em class="nxdv-case"><span class="w">${nxV3T("OUT OF THE RADAR · ", "FORA DO RADAR · ")}</span>${nxV3T("REAL CASE", "CASO REAL")}</em>` : t.scan ? `<em class="nxdv-case">${nxV3T("COMMUNITY SCAN", "SCAN DA COMUNIDADE")}</em>` : t.own ? `<em class="nxdv-case own">${nxV3T("NEXORA'S OWN TOKEN", "TOKEN DA NEXORA")}</em>` : ""}</small>
         <h2 id="nxdv-h"><span class="nxdv-full">${_(t.dv)}</span><span class="nxdv-sh">${nxDvShort(t.dv)}</span>
         <button class="nxdv-copy" data-dvcopy="${_(t.dv)}" type="button" aria-label="${nxV3T("Copy address", "Copiar endereço")}">⧉</button></h2></div>
       <div class="nxdv-acts">
@@ -911,6 +913,13 @@ function nxDvOpenScan(q, opener) {
 }
 self.nxDvOpenScan = nxDvOpenScan;
 self.nxDvBadge = nxDvBadge;
+// the dev map of the site's own token, $NEXORA (scripts/radar/own_map.py): button of the token bar, free for everyone
+function nxDvOpenOwn(opener) {
+  const o = nxV3.dvo;
+  if (!o || !nxV3.devmap) return;
+  nxDv.home = {full: o.t, sym: "$" + o.s, dv: o.dv, own: 1};
+  nxDvLoad(nxDv.home, opener);
+}
 function nxDvScanFile() {
   const q = nxDv.t && nxDv.t.scan;
   return q ? `<div class="nxdv-file"><p><b>${q.no ? nxV3T("REJECTED IN THE SCAN", "REPROVADO NO SCAN") : nxV3T("OUTSIDE THE FILTER", "FORA DO FILTRO")}</b> ${_(q.why.join(" · "))}</p></div>` : "";
@@ -1059,6 +1068,8 @@ function nxDvClose() {
 }
 
 document.addEventListener("click", e => {
+  const own = e.target.closest && e.target.closest("[data-dvown]");
+  if (own) return nxDvOpenOwn(own);
   const b = e.target.closest && e.target.closest("[data-dv]");
   if (!b) return;
   e.preventDefault();
