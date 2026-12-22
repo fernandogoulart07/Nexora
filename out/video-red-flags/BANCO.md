@@ -8,11 +8,12 @@ Ao usar um caso num vídeo, passe-o para "Já usados". Sempre mostrar o começo 
 ## Já usados (não repetir)
 $NYSE, $HRGL, $GIPSY, $Mike, $HARAMBE, $GATE, $LAPTOP, $NEMOCHONK, $AGX, $DECLAUDE, $2 (0x2c82…bc30, sem nome no vídeo 1 de 22/12).
 
-## Prontos para usar (lidos na blockchain em 22/12/2026, 10:23 UTC; transações em `cases.json`)
+## Prontos para usar (lidos na blockchain em 22/12/2026; transações em `cases.json` e em `data/nexora_mandy_files.json`)
 
-**1. A carteira por trás de 5 devs** (carteira lateral; no lugar do $HRGL)
-0xe0e2…b81b recebeu de 5 devs diferentes tudo o que eles compraram no lançamento e vendeu 4 a 26 s depois de receber.
-Na carteira de cada dev aparece zero venda.
+**1. O Chefão: a carteira por trás de 36 devs** (carteira lateral; no lugar do $HRGL; caso 001 do MANDY FILES)
+0xe0e2…b81b, de 15 a 22/12: 36 devs, 36 tokens. 35 entregaram a ela tudo o que tinham; ela vendeu 3,8 a 58 s depois de receber.
+Em 24 lançamentos o ETH saiu dela minutos antes, por uma carteira-ponte; 13 devs devolveram o troco. Ela quase empata (gastou
+~2,57 ETH em lançamentos e compras, voltaram 2,55): **não dizer que ela lucrou**. Na carteira de cada dev aparece zero venda.
 | Token | CA | Fatia passada | Vendida depois de |
 |---|---|---|---|
 | $WEDSET | 0x2f01…5f60 | 2,31% | 26 s |
@@ -21,13 +22,17 @@ Na carteira de cada dev aparece zero venda.
 | $DORMX | 0xfa45…dd9c | 2,43% | 22 s |
 | $TROIS | 0x561c…aaa1 | 2,87% | 14 s |
 
+**1b. O Sócio** (caso 005): 0xfa02…12dd pagou devs do Chefão ($QR e $WEDSET). No $WEDSET os dois pagaram juntos: 0,02126 + 0,03243 =
+0,05369 ETH, exatamente o que o dev recebeu. Também tem 3 devs próprios ($HALM, $H e outro $MOAT). Nenhuma transferência direta de
+token entre as duas carteiras foi vista: não dizer que é a mesma pessoa.
+
 **2. 47% em 18 segundos** (o dev vendeu; no lugar do $NYSE)
 $NODAL (0xe49d…7ec4): o dev pagou 1,5 ETH, saiu do lançamento com 47,03% e vendeu tudo numa transação aos 18 s.
 O nome foi lançado 40 vezes em 75 min por 37 carteiras: em 32 o dev vendeu, em 27 a primeira venda veio em até 3 min.
 
-**3. O dev em série** (no lugar do $Mike e do $HARAMBE)
-0xdf22…4669 lançou 6 tokens entre 20 e 21/12 e vendeu tudo nos 6: $GOBLIN 23 s, $LONG 6 s, $hair 7 s (0xf659…86a9),
-$hair 27 s (0x4265…1504), $VLADNALD 14 s, $KID 16 s. Três deles saíram em 42 segundos.
+**3. O Reincidente: o dev em série** (no lugar do $Mike e do $HARAMBE; caso 003)
+0xdf22…4669 lançou 22 tokens e vendeu 100% em todos os 22; a última venda de cada um saiu entre 6 s e 4 min. Exemplos: $LONG 6 s,
+$hair 7 s (0xf659…86a9), $VLADNALD 14 s, $KID 16 s, $GOBLIN 23 s.
 
 **4. O dev parece limpo, mas espalhou 13%** (atenção: token em alta)
 $SHAREHOLDER (0x42e4…9da1): o dev não vendeu nada. Passou 13% da oferta para 11 endereços, 10 deles nos 4 primeiros

@@ -21,7 +21,7 @@ HEAD = {4: (641, 74, -5, 1.0, 641, 214), 5: (640, 74, 5, .97, 641, 212), 7: (641
         10: (641, 60, -5, .98, 641, 208), 16: (640, 60, 5, .98, 641, 209)}
 LIPS = {4: (648, 192), 5: (642, 189), 7: (646, 166), 8: (690, 158), 10: (648, 171), 16: (643, 175)}
 W, H = 1280, 893 + PAD
-rng = np.random.default_rng(7)
+FILL = 1.0
 
 
 def bez(pts, n=40):
@@ -73,16 +73,27 @@ def hat(cx, cy, deg, k):
     out = val * (1 - mb) + bv * mb
     out *= 1 - .45 * np.exp(-((v - (-3 + 8 * (1 - (u / 98) ** 2))) / 5) ** 2) * (np.abs(u) < 104) * mb      # contact line crown / brim
     al = np.maximum(mc, mb)
-    grain = cv2.GaussianBlur(rng.normal(0, 1, (H, W)).astype(np.float32), (0, 0), 1.1)
+    grain = cv2.GaussianBlur(np.random.default_rng(7).normal(0, 1, (H, W)).astype(np.float32), (0, 0), 1.1)
     out = np.clip(out + grain * .045 * (1 - .7 * band), 0, 1)
     sh = mask(at(np.array(brim) * [.92, 1] + [6, 26]), 11) * (1 - smooth(20, 90, v))
     return out, band * (1 - mb), al, sh
 
 
-def noir(pose):
-    cx, cy, deg, k, nx, ny = HEAD[pose]
+def still(pose):
+    """The bust of the terminal in this pose, with room above the head."""
     src = np.zeros((H, W, 4), np.float32)
     src[PAD:] = np.array(Image.open(glob.glob(str(ROOT / f'assets/mt/b{pose:02d}.*.webp'))[0]).convert('RGBA'), np.float32) / 255
+    return src
+
+
+def noir(pose, src=None, head=None, lip=None, hand=None):
+    """src: another picture of the same size (a video frame); head and lip: where the head, neck and mouth are in it;
+    hand: a hand may be in front of the tie (keep the skin there)."""
+    cx, cy, deg, k, nx, ny = head or HEAD[pose]
+    lip = lip or LIPS[pose]
+    iny = int(round(ny))
+    hand = pose == 8 if hand is None else hand
+    src = still(pose) if src is None else src
     rgb, al = src[..., :3], src[..., 3]
     yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
     hsv = cv2.cvtColor(rgb, cv2.COLOR_RGB2HSV)
@@ -95,12 +106,12 @@ def noir(pose):
     # clothes: folds of the blue channel become a dark cloth; the silver band and the strings take the tone around them
     cloth = np.clip(rgb.max(-1), 0, 1)
     grey = cv2.dilate(((hsv[..., 1] < .42) & (lum > .2)).astype(np.uint8) * (body > 0).astype(np.uint8) * (skin < .3).astype(np.uint8), np.ones((9, 9)))
-    grey[: ny + PAD - 6] = 0
+    grey[: iny + PAD - 6] = 0
     fold = cv2.GaussianBlur(cloth, (0, 0), 9)
     fill = cv2.inpaint((np.clip(cloth, 0, 1) * 255).astype(np.uint8), (grey * 255).astype(np.uint8), 7, cv2.INPAINT_TELEA).astype(np.float32) / 255
     band_l = cv2.GaussianBlur(lum, (0, 0), 6)
-    fill = fill * (.86 + .28 * (band_l - cv2.GaussianBlur(lum, (0, 0), 26)))
-    g = cv2.GaussianBlur(grey.astype(np.float32), (0, 0), 2)
+    fill = fill * (FILL + .28 * (band_l - cv2.GaussianBlur(lum, (0, 0), 26)))
+    g = np.clip(cv2.GaussianBlur(grey.astype(np.float32), (0, 0), 7) * 1.5, 0, 1)      # soft edge: no trace of the band
     cloth = cloth * (1 - g) + fill * g
     cloth = .045 + .34 * np.clip((cloth - .18) / .82, 0, 1) ** 1.5 + .22 * (cloth - fold)
     legs = (yy > PAD + 690).astype(np.float32)
@@ -111,18 +122,18 @@ def noir(pose):
     v = (face * skin + (hair * (1 - isblue) + hair * isblue) * (1 - skin)) * head + (face * skin + np.where(blue + g > .2, cloth, np.minimum(cloth, .10 + lum * .5)) * (1 - skin)) * body
     v = v * (1 - .55 * legs * (1 - skin)) * (1 - .35 * smooth(PAD + 640, PAD + 880, yy))
     red = np.zeros_like(v)
-    lips = (np.hypot((xx - LIPS[pose][0]) / 34, (yy - (LIPS[pose][1] + PAD)) / 17) < 1) & (hsv[..., 1] > .43) & ((hsv[..., 0] < 14) | (hsv[..., 0] > 340)) & (lum < .62)
+    lips = (np.hypot((xx - lip[0]) / 34, (yy - (lip[1] + PAD)) / 17) < 1) & (hsv[..., 1] > .43) & ((hsv[..., 0] < 14) | (hsv[..., 0] > 340)) & (lum < .62)
     red += cv2.GaussianBlur(lips.astype(np.float32), (0, 0), 1.6) * .75
     # shirt, tie and lapels in the V of the coat
     n = np.array([nx, ny + PAD], float)
     chin = mask(n + np.array([[-60, -70], [60, -70], [60, 12], [-60, 12]]), 1)
-    vee = mask(n + bez([((-46, -6), (-30, 14), (-10, 22), (0, 24)), ((0, 24), (10, 22), (30, 14), (46, -6)), ((46, -6), (40, 40), (20, 92), (2, 132)), ((2, 132), (-20, 92), (-40, 40), (-46, -6))]), .7) * (1 - np.clip(skin, 0, 1) * (yy > ny + PAD + 40))
+    vee = mask(n + bez([((-46, -6), (-30, 14), (-10, 22), (0, 24)), ((0, 24), (10, 22), (30, 14), (46, -6)), ((46, -6), (40, 40), (20, 92), (2, 132)), ((2, 132), (-20, 92), (-40, 40), (-46, -6))]), .7) * (1 - hand * (xx < nx + 5) * np.clip(skin, 0, 1) * (yy > ny + PAD + 40))
     shirt = .70 + .12 * np.exp(-((xx - nx + 18) / 14) ** 2) - .22 * smooth(nx + 4, nx + 42, xx) - .16 * smooth(0, 120, yy - n[1])
     v = v * (1 - vee) + shirt * vee
-    tie = mask(n + np.array([[-13, 17], [13, 17], [7, 42], [15, 104], [2, 126], [-12, 104], [-7, 42]], float), .6) * (1 - np.clip(skin, 0, 1) * (yy > ny + PAD + 44))
+    tie = mask(n + np.array([[-13, 17], [13, 17], [7, 42], [15, 104], [2, 126], [-12, 104], [-7, 42]], float), .6) * (1 - hand * (xx < nx + 5) * np.clip(skin, 0, 1) * (yy > ny + PAD + 44))
     v = v * (1 - tie) + (.10 + .16 * np.exp(-((xx - nx + 4) / 4) ** 2)) * tie
     for s in (-1, 1):
-        lap = mask(n + np.array([[s * 40, -16], [s * 74, 2], [s * 96, 52], [s * 70, 60], [s * 78, 74], [s * 3, 142], [s * 26, 70], [s * 44, 20]], float), .7) * (1 - np.clip(skin, 0, 1) * (yy > ny + PAD + 40)) * al
+        lap = mask(n + np.array([[s * 40, -16], [s * 74, 2], [s * 96, 52], [s * 70, 60], [s * 78, 74], [s * 3, 142], [s * 26, 70], [s * 44, 20]], float), .7) * (1 - hand * (xx < nx + 5) * np.clip(skin, 0, 1) * (yy > ny + PAD + 40)) * al
         edge = np.clip(cv2.GaussianBlur(lap, (0, 0), 1.2) * 4 * (1 - cv2.GaussianBlur(lap, (0, 0), 1.2)), 0, 1)
         lv = .13 + (.10 if s < 0 else .02) + .05 * smooth(120, 0, yy - n[1])
         v = v * (1 - lap) + lv * lap

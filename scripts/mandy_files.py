@@ -78,6 +78,9 @@ def write(data_dir, enabled=True):
     for c in d['cases']:
         _check(c)
     d['L'], d['M'] = lines(), json.loads((ROOT / 'data/mandy_noir.json').read_text())      # M: Mandy the detective, by pose
+    loops = ROOT / 'data/mandy_noir_loops.json'
+    if loops.exists():
+        d['V'] = json.loads(loops.read_text())                   # V: the same detective in video (mandy_noir_loops.py)
     raw = json.dumps(d, ensure_ascii=False, separators=(',', ':')).encode()
     out = ROOT / f'assets/mf.{hashlib.sha1(raw).hexdigest()[:8]}.json'
     for f in old:

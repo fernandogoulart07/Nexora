@@ -318,6 +318,24 @@ function nxMfStage(i, still) {
 // ---- Mandy the detective: the noir poses (scripts/mandy_noir.py) in place of the terminal busts
 const nxMfPose = {4: 4, 5: 5, 7: 7, 8: 8, 10: 10, 16: 16, 0: 16, 2: 5, 9: 7, 12: 10, 13: 7, 14: 7, 15: 10, 17: 8};
 const nxMfPic = p => `<picture><img alt="" src="${nxMf.d && nxMf.d.M[nxMfPose[p] ?? 4] || ""}" decoding="async" draggable="false"></picture>`;
+// Mandy in video (data/mandy_noir_loops.json, player of mandy_video.py); without it, the picture of the pose stays
+const nxMfLoop = {4: "listening", 5: "finger_up", 7: "idle", 8: "thinking", 10: "idle", 16: "finger_up"};
+function nxMfVid(p) {
+  const V = nxMf.d && nxMf.d.V, mv = self.nxMV, av = document.querySelector("#nxmf .nxdv-mav");
+  if (!V || !mv || !mv.place || mv.dead || !av) return;
+  if (!nxMf.vp) {
+    const h = nxMf.vh = document.createElement("span");
+    h.className = "nxmf-vid";
+    h.setAttribute("aria-hidden", "true");
+    mv.add(Object.fromEntries(Object.entries(V).map(([k, e]) => ["noir:" + k, {noir: e}])));
+    nxMf.vp = mv.place(h, "noir", "face");
+    document.addEventListener("visibilitychange", () => nxMf.on && nxMf.vp.set(!document.hidden));
+  }
+  if (nxMf.vh.parentNode !== av) av.appendChild(nxMf.vh);      // one player for the whole visit, moved from screen to screen
+  nxMf.vp.fit();
+  nxMf.vp.set(!document.hidden);
+  nxMf.vp.show("noir:" + nxMfLoop[nxMfPose[p] ?? 4]);
+}
 function nxMfMandy() {
   if (!nxDvMOn()) return "";
   return `<div class="nxdv-mandy nxmf-m"><button class="nxdv-mav" data-dvmagain type="button" aria-label="${_(nxDvMU("again"))}"><span class="nxdv-mfig">${nxMfPic(4)}</span></button>
@@ -643,6 +661,7 @@ function nxMfRender() {
   el.querySelector("header [data-mfhome]").hidden = !c;
   body.innerHTML = c ? nxMfDossier(c) : nxMfIndex();
   body.scrollTop = 0;
+  nxMfVid(4);
   if (!c) return void nxMfSay("hello");
   nxMf.sc = nxMfScenes[c.kind];
   nxMf.sc.start(c, nxMfBox());
@@ -665,7 +684,7 @@ async function nxMfOpen(id, opener) {
   if (first) nxMf.opener = opener || document.activeElement;
   nxDvMOn() && nxDvMStop();
   NXDVM.root = "#nxmf";
-  NXDVM.pic = nxMfPic;
+  NXDVM.pic = p => (nxMfVid(p), nxMfPic(p));
   el.innerHTML = `<div class="nxmf-room" aria-hidden="true"><i class="lamp"></i><i class="blinds"></i><i class="smoke"></i></div>
     <header><button data-mfhome type="button" hidden>‹ ${nxV3T("ALL CASES", "TODOS OS CASOS")}</button><button class="x" data-mfx type="button">${nxV3T("LEAVE", "SAIR")} ✕</button></header>
     <div class="nxmf-body"></div><div class="nxmf-grain" aria-hidden="true"><i></i></div>${first && !nxMfStill() ? `<div class="nxmf-intro" aria-hidden="true"><span>Mandy Files</span></div>` : ""}`;
@@ -695,6 +714,7 @@ function nxMfClose() {
   nxMf.run++;
   nxDvMOn() && nxDvMStop();
   nxMf.on = false; nxMf.sc = null;
+  nxMf.vp && nxMf.vp.set(false);
   NXDVM.root = "#nxdv"; NXDVM.pic = null; NXDVM.pose = -1;
   el.classList.remove("on");
   el.innerHTML = "";
