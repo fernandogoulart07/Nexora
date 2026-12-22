@@ -14,7 +14,7 @@
   self.nxAmb = ms => ms; self.nxCov = () => 0; self.nxPx = () => .07; self.nxWin = () => 0;
   if (!self.document || !document.getAnimations || !document.timeline) return;
   const RM = matchMedia("(prefers-reduced-motion: reduce)");
-  const MS = 66, SCAN = 400, IDLE = 15000, HOT = 900;
+  const MS = 66, SCAN = 400, IDLE = 15000, IDLE_LITE = 8000, HOT = 900;
   const M = new Set();
   let scanAt = -1e9, ticks = 0, frames = 0, rest = 0, lastIn = performance.now();
   // resting: the site's three ambient loops (side TVs, bubbles, parallax) and this one stop asking for a frame at every
@@ -60,7 +60,7 @@
     const c = document.documentElement.classList;
     if (c.contains("mt-on") || c.contains("fm-on") || c.contains("cab-on") || c.contains("nxdv-lock") || c.contains("nx-wm")) return 0;
     if ((self.nxOvl && nxOvl()) || (self.NXRT && NXRT.mode) || document.querySelector(".talk")) return 0;
-    return performance.now() - lastIn > IDLE || !document.hasFocus() ? 1 : 0;
+    return performance.now() - lastIn > (c.contains("lite") ? IDLE_LITE : IDLE) || !document.hasFocus() ? 1 : 0;
   }
   // covered: a window over the whole page (terminal, dev map, scan queue, premium, FOMO card, wallet) blurs the page behind
   // it; anything that moves behind makes the browser blur the whole screen again. The page's ambient work stops while it is
@@ -80,7 +80,9 @@
   let pxLast = 0;
   self.nxPx = force => {
     const now = performance.now();
-    if (!force && !fr("px", 33)) return 0;
+    // 22/12: scrolling also stops at ~60 per second (it followed every refresh of a 120/144 Hz screen); in LITE the
+    // background no longer follows the mouse (only the scroll)
+    if (force ? !fr("pxs", 16) : (document.documentElement.classList.contains("lite") || !fr("px", 33))) return 0;
     let dt = now - pxLast; pxLast = now;
     if (!(dt > 0) || dt > 120) dt = 16.667;
     return 1 - Math.pow(.93, dt / 16.667);
@@ -139,5 +141,72 @@
   };
   loop.__nxb = 2;
   requestAnimationFrame(loop);
-  self.nxPcDbg = () => ({ rest, cov, focus: document.hasFocus(), managed: M.size, running: [...M].filter(a => a.__on).map(a => a.animationName), ticks, frames });
+  // ---- 22/12/2026 (the owner: "o site está extremamente pesado no meu notebook"): the effects level (HIGH / LITE).
+  // The site's own check of the frame rate (w() in the page) was never called, so every computer stayed in HIGH, and the
+  // FX button's choice was forgotten at the next visit. Now:
+  //  - a choice made on the button is kept in this browser (nx_fx) and wins over everything below;
+  //  - without a graphics card the browser draws on the processor (WebGL refuses failIfMajorPerformanceCaveat): LITE
+  //    from the start;
+  //  - in HIGH, while the page is in use (mouse, wheel, scrolling), 2 s windows of frames are measured; two windows with
+  //    most frames late (more than 26 ms apart, below ~40 per second) switch to LITE by themselves, once, with a short
+  //    note next to the button. The automatic LITE is remembered for 7 days (nx_fxa).
+  const FXK = "nx_fx", FXA = "nx_fxa", lsg = k => { try { return localStorage.getItem(k); } catch (e) { return null; } },
+    lss = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) { } };
+  self.nxFxSave = t => { lss(FXK, t === "lite" ? "lite" : "high"); lss(FXA, null); };
+  const isPT = () => /^pt/i.test(document.documentElement.lang || "");
+  function note() {
+    const b = document.getElementById("fxb");
+    if (!b || document.getElementById("nxfxn")) return;
+    const d = document.createElement("div");
+    d.id = "nxfxn"; d.setAttribute("role", "status");
+    d.textContent = isPT() ? "Efeitos leves ligados: este computador estava pesado. Para voltar, toque em EFEITOS." :
+      "Light effects on: this computer was struggling. Tap EFFECTS to switch back.";
+    document.body.appendChild(d);
+    setTimeout(() => d.classList.add("on"), 30);
+    setTimeout(() => { d.classList.remove("on"); setTimeout(() => d.remove(), 600); }, 6500);
+  }
+  function autoLite(why, quiet) {
+    const ie = self.nxIe;
+    if (!self.nxTier || !ie || !ie.auto || ie.tier === "lite") return;
+    nxTier("lite"); lss(FXA, String(Date.now())); self.nxFxWhy = why;
+    quiet || note();
+  }
+  function weakGPU() {
+    try {
+      const c = document.createElement("canvas");
+      const ok = c.getContext("webgl", { failIfMajorPerformanceCaveat: true }) || c.getContext("experimental-webgl", { failIfMajorPerformanceCaveat: true });
+      if (ok) { const x = ok.getExtension("WEBGL_lose_context"); x && x.loseContext(); return false; }
+      return true;
+    } catch (e) { return false; }
+  }
+  // frames while the page is in use (raw rAF, not the throttled one)
+  const MON = { on: 0, n: 0, slow: 0, t0: 0, last: 0, bad: 0, wins: 0, next: 0 };
+  function monFrame(t) {
+    if (!MON.on) return;
+    if (MON.last) { const d = t - MON.last; if (d < 400) { MON.n++; d > 26 && MON.slow++; } }
+    MON.last = t;
+    if (t - MON.t0 < 2000) { R0(monFrame); return; }
+    MON.on = 0; MON.wins++;
+    if (MON.n >= 25 && MON.slow / MON.n > .5) { if (++MON.bad >= 2) autoLite("frames"); } else if (MON.n >= 25) MON.bad = 0;
+  }
+  function monStart() {
+    const ie = self.nxIe, n = performance.now();
+    if (MON.on || !ie || !ie.auto || ie.tier === "lite" || n < MON.next || MON.wins >= 40 || document.hidden || RM.matches) return;
+    const c = document.documentElement.classList;
+    if (c.contains("intro-on") || cov) return;
+    MON.on = 1; MON.n = MON.slow = 0; MON.last = 0; MON.t0 = n; MON.next = n + 2600;
+    R0(monFrame);
+  }
+  for (const ev of ["pointermove", "wheel", "scroll"]) addEventListener(ev, monStart, { passive: true, capture: true });
+  function fxStart() {
+    if (!self.nxTier || !self.nxIe) return;
+    const man = lsg(FXK);
+    if (man === "lite" || man === "high") { nxTier(man, true); return; }
+    const a = +lsg(FXA);
+    if (a && Date.now() - a < 7 * 864e5) { autoLite("saved", 1); return; }
+    lss(FXA, null);
+    if (weakGPU()) autoLite("gpu", 1);
+  }
+  document.readyState === "loading" ? addEventListener("DOMContentLoaded", fxStart, { once: true }) : setTimeout(fxStart);
+  self.nxPcDbg = () => ({ fx: self.nxIe && nxIe.tier, fxAuto: self.nxIe && nxIe.auto, fxWhy: self.nxFxWhy || "", mon: { wins: MON.wins, bad: MON.bad }, rest, cov, focus: document.hasFocus(), managed: M.size, running: [...M].filter(a => a.__on).map(a => a.animationName), ticks, frames });
 })();

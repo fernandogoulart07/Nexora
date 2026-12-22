@@ -17,6 +17,19 @@ navegador inteiro ~6,5 s (mais de um núcleo), quase tudo recompondo a tela a ca
   5. BETA 1.1 (21/12/2026): os laços da página (TVs, bolhas, parallax) pediam um quadro vazio a cada atualização da tela
      mesmo sem nada para desenhar; agora, com a página parada, pedem um a cada 66 ms (também no celular, dentro do limite
      de 30 qps do perf.py); a página não anima embaixo da intro; a reverberação da música é calculada sem travar a entrada.
+  6. Notebook (22/12/2026, o dono: "o site está extremamente pesado no meu notebook"): a checagem de quadros do próprio
+     site (w()) nunca era chamada, então todo computador ficava no HIGH, e a escolha do botão EFEITOS se perdia na visita
+     seguinte. Agora a escolha do botão fica guardada (nx_fx); sem placa de vídeo (WebGL recusa failIfMajorPerformanceCaveat)
+     o site já abre no LITE; no HIGH, janelas de 2 s de quadros durante o uso (mouse, roda, rolagem): duas janelas com a
+     maioria dos quadros atrasados (abaixo de ~40 por segundo) passam para o LITE sozinhas, com um aviso curto ao lado do
+     botão, lembrado por 7 dias (nx_fxa). As bolhas que se mexem (mouse em cima, física, troca de vista) eram desenhadas a
+     cada atualização da tela (até 144 por segundo): agora ~30 (arrastar uma bolha, ~60; LITE, 20), e o fluxo das ligações
+     nas galáxias de carteira e de token ~30 (antes metade da taxa da tela: 72 num monitor de 144 Hz; LITE, 15). A rolagem
+     move o fundo no máximo ~60 vezes por segundo. No LITE o fundo não segue o mouse, a Mandy não respira e o descanso
+     começa em 8 s. Os dois painéis grandes de vidro (o do mapa e o das seções embaixo) refaziam o desfoque do fundo a cada
+     quadro em que algo mudava embaixo ou dentro deles (balanço das bolhas, parallax, rolagem): ~40% do processador sem placa
+     de vídeo com a página parada; o desfoque quase não aparece sobre o fundo escuro (comparado lado a lado), e no lugar
+     fica uma cor um pouco mais opaca com a mesma linha de luz no topo, também no HIGH.
 Chave 'computador_leve' em features.py.
 """
 from pathlib import Path
@@ -44,7 +57,20 @@ CSS = ('#nxlhud:not(.on),#nxfmhud:not(.on),#nxchud:not(.on){visibility:hidden;tr
        # small glass pieces (top buttons, side TVs, zoom buttons, the tooltip, the map buttons): each blur is a separate
        # pass that is redone whenever anything moves behind it (parallax, scrolling), and over the dark background the blur
        # does not show; the big panels keep their glass
-       '.tbtn,.tv,button.z,#tip,#nxgal button,#nxgal a,#nxtm .tm-b{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}')
+       '.tbtn,.tv,button.z,#tip,#nxgal button,#nxgal a,#nxtm .tm-b{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}'
+       # 22/12: the two big glass panels (the map and the sections below it, ~850 × 2.000 px) blurred the page behind them
+       # again at every frame in which anything under or inside them changed (the bubbles' sway, the parallax, scrolling):
+       # without a graphics card ~40% of the processor with the page still. The blur barely shows over the dark background
+       # (compared side by side): a slightly more opaque tint with the same top light line replaces it, in HIGH too
+       'html .frame{-webkit-backdrop-filter:none;backdrop-filter:none;background:linear-gradient(90deg,transparent,rgba(150,170,255,.34) 50%,transparent) top/100% 1px no-repeat,'
+       'linear-gradient(180deg,rgba(15,20,45,.82),rgba(9,12,28,.8) 36%,rgba(6,9,22,.84))}'
+       # 22/12: LITE also stops Mandy's breathing; the note when the site switched to LITE by itself
+       'html.lite #mandy .m-in{animation-play-state:paused}'
+       '#nxfxn{position:fixed;right:18px;bottom:46px;z-index:9400;max-width:300px;padding:9px 12px;font:500 11px/1.45 var(--f2,monospace);'
+       'letter-spacing:.04em;color:#dfe6ff;background:rgba(8,11,24,.95);border:1px solid rgba(143,163,255,.38);border-radius:2px;'
+       'box-shadow:0 10px 30px rgba(0,0,0,.5);opacity:0;transform:translateY(6px);transition:opacity .4s,transform .4s;pointer-events:none}'
+       '#nxfxn.on{opacity:1;transform:none}'
+       '@media (max-width:860px){#nxfxn{left:12px;right:12px;bottom:12px;max-width:none}}')
 
 HUDS = ('#nxlhud{', '#nxfmhud{', '#nxchud{')
 
@@ -69,6 +95,13 @@ def apply(html: str) -> str:
                      # phone cap (perf.py): one of the page's loops alone may wait longer than the 28 ms of the cap
                      ('let q=new Map,id=0,tm=null;const flush=ts=>{', 'let q=new Map,id=0,tm=null,ta=0;const go=at=>{if(tm){if(ta<=at)return;clearTimeout(tm)}ta=at;tm=setTimeout(()=>{tm=null;raf(flush)},Math.max(0,at-performance.now()))};self.nxCapNow=()=>{q.size&&go(performance.now()+1)};const flush=ts=>{'),
                      ('q.set(i,cb);tm||(tm=setTimeout(()=>{tm=null;raf(flush)},28));return i', 'q.set(i,cb);const n=performance.now(),w=self.nxWin?nxWin(cb):0;go(w?n+w-n%w+1:n+28);return i'),
+                     # 22/12: the effects level is reachable from perf_pc.js (saved choice, no graphics card, late frames)
+                     ('const Ie={tier:"high",auto:!0};function g(e,t){Ie.tier=e,t&&(Ie.auto=!1),',
+                      'const Ie={tier:"high",auto:!0};self.nxIe=Ie;self.nxTier=(e,t)=>g(e,t);function g(e,t){Ie.tier=e,t&&(Ie.auto=!1,self.nxFxSave&&nxFxSave(e)),'),
+                     # bubbles moving: ~30 per second (dragging one ~60, LITE 20); links flowing in the wallet and token
+                     # galaxies: ~30 (LITE 15) instead of every other refresh of the screen
+                     ('i=!(tt&&(s?!nxFr("g",nxAmb(132)):1&++at))',
+                      'i=tt?!(s?!nxFr("g",nxAmb(132)):!nxFr("gf",nxAmb("lite"===Ie.tier?66:33))):nxFr("gm",typeof NXPH!=="undefined"&&NXPH.dg?16:"lite"===Ie.tier?50:33)'),
                      # the music's reverb (3 s of noise, two channels) was computed with a power per sample
                      ('t[e]=(2*Math.random()-1)*(1-e/s)**3', '{const q=1-e/s;t[e]=(2*Math.random()-1)*q*q*q}'),
                      # the terminal's background canvas (stars, ring, voice wave) redrew the whole screen at every frame:
