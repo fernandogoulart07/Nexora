@@ -18,7 +18,6 @@ SAY = {
     "Try opening the token ranking, or ask me which wallet entered earliest. You can also paste any address and I'll score it.": "Experimente abrir o ranking de tokens, ou me pergunte qual carteira entrou mais cedo. Você também pode colar qualquer endereço que eu dou a nota.",
     # banco de respostas comuns (scripts/mandy_chat.py, BANK/EXACT)
     "I speak English and Portuguese. Tap the globe at the top of the page to switch.": "Eu falo inglês e português. Toque no globo no topo da página para trocar.",
-    "The main map currently shows historical wallets from Robinhood Chain and Base. "
     "The map and the token list cover Robinhood Chain first, and Base too.":
         "O mapa e a lista de tokens cobrem primeiro a Robinhood Chain, e também a Base.",
     "Yes, NEXORA is free to explore. Just ask me anything, or tap a sphere.": "Sim, a NEXORA é grátis para explorar. É só me perguntar qualquer coisa, ou tocar numa esfera.",
