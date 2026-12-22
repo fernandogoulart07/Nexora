@@ -2330,6 +2330,17 @@ do site + efeitos do site), `rec.js` (`node rec.js preview 20,30` por batida; `n
   última compra em 21/12. "NOT SELLING" é a palavra do dono; o que a blockchain prova é "0 vendidos até agora".
 - "−66% CPU" = página parada, computador, modo LITE (escrito na tela).
 
+### Vídeo "a Mandy na Base" (22/12/2026, pedido do dono: "a Mandy falando do volume da Base e dos tokens e wallets da Base do site")
+`out/base-mandy-video/` (`NEXORA-Mandy-Base-pt.mp4` e `-en.mp4`, 52 s, 1920×1080, 60 qps, 120 BPM). A Mandy (loops de vídeo do site) à
+esquerda e os dados à direita: volume → filtro → tokens → carteiras no mapa → fichas → "use como um mapa, não como uma promessa".
+- **Voz sem crédito da ElevenLabs:** `voice.py` monta as falas cortando e emendando gravações que já existem ("Aqui estão os tokens" +
+  "da Base."). Ela não fala os números (ficam na tela). Tempos das palavras com o faster-whisper; os lábios não mexem (loops do site).
+- **Dados** (`data.py`, recortes em `data/`): DefiLlama até 21/12 (US$ 6,89 bi em 7 dias, +17%), DEX Screener às 18:03 UTC, os 4 tokens da
+  Base que o site mostrava ($RATTLE, $YB, $BASEMONKE, $BLACKROCK; o $ERA estava fora do filtro) e as 15 carteiras do mapa. Análise do dev
+  refeita no dia. **$YB: o dev queimou os 7.906.294 tokens que recebeu no lançamento** (0,79% da oferta, tx `0x40aeadc2…bd744a`).
+- **Gravar de novo:** os quadros da Mandy (`frames/<pose>/NNN.webp`, 30 qps, com transparência, a partir de `assets/mandy/*-full.*.avc.mp4`)
+  e o `audio/` ficam fora do git; depois `python3 voice.py pt`, `python3 mix.py pt`, `node rec.js preview pt 8,21` e `node rec.js video pt`.
+
 ### Pendências para 22/12/2026
 - [ ] Vercel Web Analytics: `/_vercel/insights/script.js` responde 404 no ar, então nenhuma visita está sendo contada (dono: conferir se está ligado no painel).
 - [ ] Vigias do GitHub: desde 21/12 cada execução começa a próxima sozinha; conferir amanhã na aba Actions se a corrente não parou (top 10 e atividade).
