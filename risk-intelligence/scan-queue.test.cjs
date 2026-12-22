@@ -379,6 +379,12 @@ test('rpc: a busy node stops at the end of the tick as "goes on later", and wind
   } finally { global.fetch = real; }
 });
 
+test('deep check: a sale by the dev is the dev selling, not a side wallet', () => {
+  const x = TOKEN.splitSales([{ wallet: A(1), via: 'seed' }, { wallet: A(2), via: 'eth' }, { wallet: A(3), via: 'token' }]);
+  assert.deepEqual(x.own.map(y => y.wallet), [A(1)]);
+  assert.deepEqual(x.side.map(y => y.wallet), [A(2), A(3)]);
+});
+
 test('time limit: a sale by the dev already read stays as the reason', () => {
   const r = TOKEN.abort({ address: A(9), s: { stage: 4, reasons: { market: [], contract: [], trades: [], dev: [], deep: [] }, meta: {},
     dev: { mint: { signer: A(1), block: 1, tx: '0x1' }, cluster: { [A(1)]: 0 }, sold: [{ tx: '0x2:1', wallet: A(1) }] } } });

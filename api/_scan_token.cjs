@@ -618,6 +618,8 @@ async function tokenFlow(job, dp, infra, deadline) {
 const mapWanted = job => !job.auto;
 const NO_MARKET = ['no pair', 'no market data', 'failed earlier checks'];
 
+const splitSales = list => ({ side: list.filter(x => x.via !== 'seed'), own: list.filter(x => x.via === 'seed') });
+
 async function deep(job, ctx) {
   const s = job.s;
   const known = KNOWN[job.address] && KNOWN[job.address].deep;
@@ -671,12 +673,19 @@ async function deep(job, ctx) {
   if (Object.keys(dp.members).length > D.MAX_MEMBERS) { dp.status = 'TOO_WIDE'; return; }
   const flow = await tokenFlow(job, dp, infra, ctx.deadline);
   if (flow.wide) { dp.status = 'TOO_WIDE'; return; }
-  dp.sold = flow.sold.slice(0, 40);
+  // The seeds are the dev's own group: their sales are DEV_SOLD, never "a side wallet sold".
+  const { side, own } = splitSales(flow.sold);
+  dp.sold = side.slice(0, 40);
+  if (own.length && !(s.reasons.dev || []).includes('DEV_SOLD')) {
+    s.reasons.dev = [...(s.reasons.dev || []), 'DEV_SOLD'];
+    d.devStatus = 'SOLD';
+    d.sold = [...(d.sold || []), ...own.slice(0, 40)];
+  }
   dp.holdPct = flow.holdPct;
   const linked = Object.values(dp.members).filter(m => m.via !== 'seed');
   dp.linked = linked.length;
   dp.byVia = Object.fromEntries(['eth', 'funder', 'sibling', 'weth', 'usdg', 'token'].map(k => [k, linked.filter(m => m.via === k).length]));
-  if (known && known.status === 'SOLD' && !dp.sold.length) dp.sold = known.sold || [];   // a sale already read never goes away
+  if (known && known.status === 'SOLD' && !dp.sold.length) dp.sold = splitSales(known.sold || []).side;   // a sale already read never goes away
   dp.status = dp.sold.length ? 'SOLD' : 'CLEAN';
 }
 
@@ -893,4 +902,4 @@ function live(job) {
   return { ph, f };
 }
 
-module.exports = { step, abort, progress, STAGES, PHASES, live, VETO, UNREAD, tradesAgain, pairRow, marketSlow, slowVolume, marketReasons, tradeReasons, soldIn, ethCluster, eat, track };
+module.exports = { step, abort, progress, STAGES, PHASES, live, VETO, UNREAD, tradesAgain, splitSales, pairRow, marketSlow, slowVolume, marketReasons, tradeReasons, soldIn, ethCluster, eat, track };

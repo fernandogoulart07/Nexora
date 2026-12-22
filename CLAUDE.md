@@ -2329,6 +2329,7 @@ O dono viu o $QI fechado em 16:32 com "a análise passou do tempo" e sem um moti
 - **`ctx.save()`**: guarda o que já terminou; um pedaço descartado volta dali, não do começo. Chamar só onde o estado está inteiro.
 - **Limite: 40 minutos** (`JOB_MAX_MS`, pedido do dono; era 16), contando só o tempo de trabalho: fila parada por mais de 90 s não conta (até 6 vezes). Leitura
   dos 30 dias da carteira: até 30 min (era 9).
+- **Venda do próprio dev** não aparece mais também como "carteira lateral vendeu" (`splitSales`; o $QI não tem nenhuma carteira lateral).
 - **Venda do dev já lida vale** mesmo se a análise estourar o tempo (`abort`).
 - **Tela:** quadro POR QUE FOI REPROVADO / FICOU FORA DO FILTRO / NÃO DEU PARA CHECAR logo abaixo do resultado do token, uma frase por motivo (`WHY` em
   `scan_queue.js`, sem cortes nem pesos, Fase V), e o que ficou sem checar à parte.
