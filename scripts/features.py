@@ -22,8 +22,8 @@ import os
 
 FEATURES = {
     'bolhas_novas': True,     # Fase D7: visual novo das bolhas da página inicial (esferas, nomes em todas, zoom inicial)
-    'cabalas': True,          # Fase F: NEXORA CABALS (menu 03), página de detetive com Robinhood, Base e Elysium
-    'cabalas_mandy': True,    # na NEXORA CABALS, a Mandy avisa que é um teste, uma vez por abertura do site (PULAR / TUTORIAL COMPLETO) (13/12/2026)
+    'cabalas': False,         # Fase F: NEXORA CABALS. DESLIGADA em 22/12/2026: o MANDY FILES (mandy_files) ficou no lugar dela, a pedido do dono
+    'cabalas_mandy': False,   # Fase F2: na NEXORA CABALS, a Mandy avisa que é um teste (precisa da cabalas; desligada junto com ela)
     'mapa_terminal': True,    # Fase D6: mapa de bolhas dentro do terminal da Mandy
     'trade': True,            # Fase D8: botão TRADE ▾ (copia o contrato e abre o Altcoinist no Telegram)
     'fomo': True,             # Fase D8: página "Mandy no FOMO" (menu 04, #fomo)
@@ -52,6 +52,9 @@ FEATURES = {
     # 21/12/2026: CARTEIRA DO DEV: mapa de bolhas das movimentações do dev (ETH antes e depois do lançamento, token, WETH/USDG,
     # carteiras laterais) com o link do DeBank, aberto na própria tela pelos tokens da lista do radar.
     'mapa_dev': True,
+    # 22/12/2026: MANDY FILES: casos abertos (tokens da lista, sem red flag) e casos fechados (dossiês com as provas on-chain),
+    # abertos pelo mapa do dev, pela lista do radar e por #files.
+    'mandy_files': True,
     # 21/12/2026: FILA DO SCAN (Fase AG): token ou carteira colado no terminal da Mandy vai para a fila de análise real
     # (/api/scan, um por vez). Sem o Upstash Redis na Vercel, a API responde {enabled:false} e o terminal volta à busca antiga.
     'scan_real': True,
@@ -80,7 +83,7 @@ FEATURES = {
     'analytics': True,        # 20/12/2026: Vercel Web Analytics (conta visitas e pessoas diferentes; precisa estar ativado no painel da Vercel)
 }
 
-NEEDS = {'sintonizador': 'radio_fm', 'perguntas_radio': 'radio_fm', 'danca_pagina': 'radio_fm', 'cabalas_mandy': 'cabalas', 'fomo_mandy': 'fomo', 'carteiras_v3': 'wallets_retrospectiva', 'mapa_dev': 'carteiras_v3', 'top10_vivo': 'carteiras_v3', 'tokens_rejeitados': 'carteiras_v3', 'premium': 'wallet_icon', 'fila_tvs': 'scan_real', 'fila_terminal': 'fila_tvs'}
+NEEDS = {'sintonizador': 'radio_fm', 'perguntas_radio': 'radio_fm', 'danca_pagina': 'radio_fm', 'cabalas_mandy': 'cabalas', 'fomo_mandy': 'fomo', 'carteiras_v3': 'wallets_retrospectiva', 'mapa_dev': 'carteiras_v3', 'mandy_files': 'mapa_dev', 'top10_vivo': 'carteiras_v3', 'tokens_rejeitados': 'carteiras_v3', 'premium': 'wallet_icon', 'fila_tvs': 'scan_real', 'fila_terminal': 'fila_tvs'}
 # 'bolhas_vidro' troca a mesma parte que a 'bolhas_novas': só funciona com a 'bolhas_novas' desligada (o build avisa).
 
 _OFF = {x.strip() for x in os.environ.get('NEXORA_OFF', '').split(',') if x.strip()}

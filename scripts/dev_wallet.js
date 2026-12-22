@@ -571,6 +571,7 @@ function nxDvChips(m) {
     : ["ok", nxV3T("✓ DEV NEVER SOLD", "✓ DEV NUNCA VENDEU")];
   return [
     `<span class="nxdv-chip v pend" data-c="v" data-res="${res[0]}" style="--i:${i++}" aria-live="polite"><i class="sp" aria-hidden="true"></i><span class="a">${nxV3T("CHECKING SALES…", "CHECANDO VENDAS…")}</span><span class="b">${res[1]}</span></span>`,
+    typeof nxMfChip === "function" ? nxMfChip(sold || ss) : "",
     serial ? chip("bad", nxV3T(`⚠ FUNDER LAUNCHED ${serial} TOKENS`, `⚠ FINANCIADOR LANÇOU ${serial} TOKENS`), "serial") : "",
     dl ? chip("warn", nxV3T(`DEV LAUNCHED ${dl} OTHER ${dl === 1 ? "TOKEN" : "TOKENS"}`, `DEV LANÇOU MAIS ${dl} ${dl === 1 ? "TOKEN" : "TOKENS"}`), "serial") : "",
     chip("", nxV3T("LAUNCHED ", "LANÇOU ") + `<b>${nxDvDate(m.launch.ts)}</b>`, "launch"),
@@ -591,12 +592,13 @@ function nxDvLegend() {
 // ---- Mandy in the dev map (Fase AF): she reads the facts of the map out loud; the checks and the bubbles light up as she
 // speaks. Lines: scripts/dev_lines.py (recorded, generic: the numbers stay on the screen). Config nxV3.dvm = {B, L, U}.
 // Uses from the site, when they exist: we/xe (audio and music), n() (AudioContext), i() (sound effects), Oe.voice, Ht.spk.
-const NXDVM = {sp: null, raf: 0, vg: null, pose: -1, run: 0, opened: 0, buf: new Map(), to: 0,
+const NXDVM = {root: "#nxdv", pic: null, sp: null, raf: 0, vg: null, pose: -1, run: 0, opened: 0, buf: new Map(), to: 0,
   mute: (() => { try { return localStorage.getItem("nx_dvv") === "1"; } catch (e) { return false; } })(),
   bags: (() => { try { return JSON.parse(localStorage.getItem("nx_dvb") || "{}") || {}; } catch (e) { return {}; } })()};
 function nxDvMOn() { return !!(nxV3.dvm && nxV3.dvm.L && nxV3.dvm.B); }
 function nxDvMU(k) { const U = nxV3.dvm.U; return (U[nxV3T("en", "pt")] || U.en)[k]; }
 function nxDvMPic(p) {
+  if (NXDVM.pic) return NXDVM.pic(p);                    // MANDY FILES: the detective
   const B = nxV3.dvm.B;
   return `<picture><source type="image/avif" srcset="${B.avif[p] || ""}"><img alt="" src="${B.webp[p] || ""}" decoding="async" draggable="false"></picture>`;
 }
@@ -619,7 +621,7 @@ function nxDvCases() {
   const why = {sold: nxV3T("dev sold", "dev vendeu"), side: nxV3T("side wallet sold", "carteira lateral vendeu"), serial: nxV3T("suspect funder", "financiador suspeito")};
   const U = nxDvMOn() ? nxDvMU : k => ({cases: nxV3T("REAL CASES", "CASOS REAIS"), casesT: ""})[k];
   return `<div class="nxdv-cases" role="group" aria-label="${_(U("casesT") || U("cases"))}"><span class="lb">${_(U("cases"))}</span>${list.map((c, i) =>
-    `<button class="nxdv-cs${nxDv.t && nxDv.t.ci === i ? " on" : ""}" data-dvcase="${i}" type="button"${nxDv.t && nxDv.t.ci === i ? ' aria-current="true"' : ""}><b>✕ $${_(c.s.replace(/^\$/, ""))}${nxDvBadge(null, 1)}</b><span>${_(why[c.k] || "")}</span></button>`).join("")}</div>`;
+    `<button class="nxdv-cs${nxDv.t && nxDv.t.ci === i ? " on" : ""}" data-dvcase="${i}" type="button"${nxDv.t && nxDv.t.ci === i ? ' aria-current="true"' : ""}><b>✕ $${_(c.s.replace(/^\$/, ""))}${nxDvBadge(null, 1)}</b><span>${_(why[c.k] || "")}</span></button>`).join("")}${typeof nxMfCaseBtn === "function" ? nxMfCaseBtn() : ""}</div>`;
 }
 // "bag" draw among the variations of a line: all of them before a repeat, never the same twice in a row (kept between visits)
 function nxDvMPick(key) {
@@ -694,13 +696,13 @@ function nxDvVerdict() {
 function nxDvMVoice() {
   NXDVM.mute = !NXDVM.mute;
   try { localStorage.setItem("nx_dvv", NXDVM.mute ? "1" : "0"); } catch (e) {}
-  const b = document.querySelector("#nxdv .nxdv-mvo");
+  const b = document.querySelector(NXDVM.root + " .nxdv-mvo");
   if (b) { b.classList.toggle("off", NXDVM.mute); b.setAttribute("aria-pressed", String(NXDVM.mute)); b.setAttribute("aria-label", nxDvMU(NXDVM.mute ? "voff" : "von")); b.innerHTML = nxDvMIcon(NXDVM.mute); }
   try { i("tick"); } catch (e) {}
   if (NXDVM.mute && NXDVM.sp && NXDVM.sp.src) { try { NXDVM.sp.src.stop(); } catch (e) {} }
 }
 function nxDvMFig(p) {
-  const f = document.querySelector("#nxdv .nxdv-mfig");
+  const f = document.querySelector(NXDVM.root + " .nxdv-mfig");
   if (!f || NXDVM.pose === p) return;
   NXDVM.pose = p;
   const w = document.createElement("div");
@@ -726,12 +728,12 @@ function nxDvMStop() {
   NXDVM.sp = null;
   cancelAnimationFrame(NXDVM.raf);
   if (sp) { clearTimeout(sp.to); try { sp.src && (sp.src.onended = null, sp.src.stop()); } catch (e) {} sp.fin(1); }
-  const el = document.querySelector("#nxdv .nxdv-mandy");
+  const el = document.querySelector(NXDVM.root + " .nxdv-mandy");
   el && el.classList.remove("talk");
 }
 // one line [text, voice, poses]: the words light up in time with the voice, the pose follows the line; done() at the end
 function nxDvMSay(item, done) {
-  const tx = document.querySelector("#nxdv .nxdv-mtx"), row = document.querySelector("#nxdv .nxdv-mandy");
+  const tx = document.querySelector(NXDVM.root + " .nxdv-mtx"), row = document.querySelector(NXDVM.root + " .nxdv-mandy");
   if (!tx || !row) return done();
   const [text, url, P] = item, W = text.split(/\s+/);
   tx.innerHTML = W.map(w => "<span>" + _(w) + "</span>").join(" ");

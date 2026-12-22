@@ -19,9 +19,8 @@ SAY = {
     # banco de respostas comuns (scripts/mandy_chat.py, BANK/EXACT)
     "I speak English and Portuguese. Tap the globe at the top of the page to switch.": "Eu falo inglês e português. Toque no globo no topo da página para trocar.",
     "The main map currently shows historical wallets from Robinhood Chain and Base. "
-    "The network selector in Cabals lets you explore other networks. Pick a network here. Robinhood, Base or Elysium.":
-        "O mapa principal mostra carteiras históricas da Robinhood Chain e da Base. "
-        "O seletor de redes no Cabals permite explorar outras redes. Aqui você escolhe a rede. Robinhood, Base ou Elysium.",
+    "The map and the token list cover Robinhood Chain first, and Base too.":
+        "O mapa e a lista de tokens cobrem primeiro a Robinhood Chain, e também a Base.",
     "Yes, NEXORA is free to explore. Just ask me anything, or tap a sphere.": "Sim, a NEXORA é grátis para explorar. É só me perguntar qualquer coisa, ou tocar numa esfera.",
     "I was created by the NEXORA team to guide you through the network. My job is to make on-chain data easy to read.": "Eu fui criada pela equipe da NEXORA para te guiar pela rede. Meu trabalho é deixar os dados on-chain fáceis de entender.",
     "Hyperliquid is a fast trading chain, and HYPE is its token.":
@@ -175,8 +174,10 @@ SAY = {
         "Airdrops chegam na blockchain como qualquer outra transferência. Abra uma carteira e use o link do explorador no perfil dela para ver de onde veio cada token.",
     "I love the moment someone opens a wallet and finds a good story in it. That's my favorite part of the job.":
         "Eu adoro quando alguém abre uma carteira e encontra uma boa história nela. É a minha parte favorita do trabalho.",
-    "A cabal is a group of wallets that seem to move together. You can follow the cases in NEXORA Cabals, right in the menu.":
-        "Uma cabala é um grupo de carteiras que parece se mover junto. Você pode acompanhar os casos na NEXORA Cabalas, direto no menu.",
+    "A cabal is a group of wallets that move together. I keep cases like that in Mandy Files, right in the menu.":
+        "Uma cabala é um grupo de carteiras que se move junto. Eu guardo casos assim no Mandy Files, direto no menu.",
+    "Mandy Files is my detective office. Every case is a real one from the chain, and you play the scene. It's in the menu.":
+        "O Mandy Files é o meu escritório de detetive. Todo caso é real, da blockchain, e você joga a cena. Fica no menu.",
     "Smart wallets are the ones NEXORA highlights on the map, one sphere each. Open any sphere to see its profile, positions and trades.":
         "Carteiras inteligentes são as que a NEXORA destaca no mapa, uma esfera para cada. Abra qualquer esfera para ver o perfil, as posições e as operações.",
     "A signal is a move the smart wallets make on-chain, like a new entry in a token. The latest ones are under Recent Network Signals, on the home screen.":

@@ -1,0 +1,88 @@
+"""MANDY FILES (22/12/2026, key 'mandy_files'): the case archive opened from the dev map, the radar list and #files.
+Data: scripts/radar/case_files.py -> data/nexora_mandy_files.json; here it becomes assets/mf.<hash>.json, downloaded only
+when the page opens. Page: mandy_files.js / .css, put in the wallets_v3 block by research_snapshot.apply (before dev_wallet.js)."""
+import glob
+import hashlib
+import json
+import re
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+HEX40, HEX64 = re.compile(r'0x[0-9a-f]{40}'), re.compile(r'0x[0-9a-f]{64}')
+KINDS = {'hub', 'clones', 'serial', 'spread', 'second'}
+
+
+def _check(c):
+    """The dossier accuses a wallet in public: every row needs its address and its transactions."""
+    assert c['kind'] in KINDS and c['rows'], c['id']
+    assert HEX40.fullmatch(c.get('wallet') or c.get('dev') or ''), c['id']
+    for r in c['rows']:
+        assert HEX40.fullmatch(r.get('t') or r.get('a') or '') and HEX64.fullmatch(r.get('tx') or r.get('htx') or ''), (c['id'], r)
+        sold = r['ss'] is not None if c['kind'] in ('hub', 'second') else r['sold'] > 0
+        assert not sold or HEX64.fullmatch(r.get('stx') or ''), (c['id'], r)
+        assert c['kind'] != 'hub' or sold, ('hub row without a sale', r)
+
+
+def lines():
+    """Mandy's lines (mandy_files_lines.py) with the recording of each one when it exists (key 'mf' of the voice manifest)."""
+    import mandy_files_lines as ml
+    from mandy_tts import vk
+    man, out, miss = json.loads((ROOT / 'data/voice_lines.json').read_text()), {}, 0
+    for lang in ml.LANGS:
+        files, out[lang] = man.get(lang, {}).get('mf', {}), {}
+        for key, group in ml.LINES.items():
+            out[lang][key] = []
+            for ln in group:
+                f = files.get(vk(ln[lang]), '')
+                f = f if f and (ROOT / f).exists() else ''
+                miss += not f
+                out[lang][key].append([ln[lang], f, ln['p']])
+    if miss:
+        print(f'mandy_files: {miss} falas da Mandy sem gravação (rode scripts/mandy_tts.py en|pt quando houver cota da ElevenLabs)')
+    return out
+
+
+LOCK = '<li><button class="mi lock" data-nav data-menu="lock"><span class="bul"></span>...<span class="lk">LOCKED</span></button></li>'
+ITEM = ('<li><button class="mi nxmfm" type="button" data-nav data-mf aria-haspopup="dialog" title="MANDY FILES"><span class="bul"></span>{n:02d}  MANDY FILES'
+        '<span class="nw">NEW</span></button></li>')
+MENU_END = '</ul></nav></header>'
+
+
+def menu(html):
+    """Menu item 03 MANDY FILES in the place of NEXORA CABALS (owner, 22/12/2026: "vamos substituir o nexora cabals pelo mandy
+    files"). With CABALS on again (key cabalas) it goes to the end of the menu."""
+    k = html.find(LOCK)
+    i = k if k >= 0 else html.index(MENU_END)
+    n = html[html.rfind('<nav', 0, i):i].count('<li>') + 1
+    return html[:i] + ITEM.format(n=n) + html[i + (len(LOCK) if k >= 0 else 0):]
+
+
+def fonts():
+    """The two film fonts (Limelight, OFL; Special Elite, Apache 2.0), only downloaded when a text uses them."""
+    css = ''
+    for name, f in (('nxLime', 'lime'), ('nxElite', 'elite')):
+        src = glob.glob(str(ROOT / f'assets/noir/{f}.*.woff2'))
+        assert len(src) == 1, f'mandy_files: assets/noir/{f}.*.woff2'
+        css += f"@font-face{{font-family:{name};font-display:swap;src:url(assets/noir/{Path(src[0]).name}) format('woff2')}}"
+    return css
+
+
+def write(data_dir, enabled=True):
+    src = Path(data_dir) / 'nexora_mandy_files.json'
+    old = glob.glob(str(ROOT / 'assets/mf.*.json'))
+    if not enabled or not src.exists():
+        for f in old:
+            Path(f).unlink()
+        return None
+    d = json.loads(src.read_text())
+    for c in d['cases']:
+        _check(c)
+    d['L'], d['M'] = lines(), json.loads((ROOT / 'data/mandy_noir.json').read_text())      # M: Mandy the detective, by pose
+    raw = json.dumps(d, ensure_ascii=False, separators=(',', ':')).encode()
+    out = ROOT / f'assets/mf.{hashlib.sha1(raw).hexdigest()[:8]}.json'
+    for f in old:
+        if Path(f) != out:
+            Path(f).unlink()
+    out.write_bytes(raw)
+    print(f"mandy_files: {len(d['cases'])} casos fechados, {len(raw) / 1024:.0f} KB")
+    return {'u': 'assets/' + out.name, 'n': len(d['cases'])}

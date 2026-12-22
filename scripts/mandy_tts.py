@@ -30,6 +30,7 @@ import fomo_lines  # noqa: E402
 import roadmap_lines  # noqa: E402
 import dev_lines  # noqa: E402
 import premium_lines  # noqa: E402
+import mandy_files_lines  # noqa: E402
 import scan_lines  # noqa: E402
 import voice_post  # noqa: E402
 
@@ -117,6 +118,10 @@ def pr_lines(lang):
     return sorted(set(premium_lines.texts(lang)))
 
 
+def mf_lines(lang):
+    return sorted(set(mandy_files_lines.texts(lang)))
+
+
 def sq_lines(lang):
     return sorted(set(scan_lines.texts(lang)))
 
@@ -129,9 +134,9 @@ def main():
     out_dir = os.path.join(ROOT, 'assets', 'vo', lang)
     os.makedirs(out_dir, exist_ok=True)
     man = json.load(open(MANIFEST)) if os.path.exists(MANIFEST) else {}
-    files, fm, cab, fo, rm, dv, pr, sq = {}, {}, {}, {}, {}, {}, {}, {}
+    files, fm, cab, fo, rm, dv, pr, sq, mf = {}, {}, {}, {}, {}, {}, {}, {}, {}
     todo = []
-    for group, src in ((files, lines(lang)), (fm, fm_lines(lang)), (cab, cab_lines(lang)), (fo, fo_lines(lang)), (rm, rm_lines(lang)), (dv, dv_lines(lang)), (pr, pr_lines(lang)), (sq, sq_lines(lang))):
+    for group, src in ((files, lines(lang)), (fm, fm_lines(lang)), (cab, cab_lines(lang)), (fo, fo_lines(lang)), (rm, rm_lines(lang)), (dv, dv_lines(lang)), (pr, pr_lines(lang)), (sq, sq_lines(lang)), (mf, mf_lines(lang))):
         for text in src:
             k = vk(text)
             rel = f'assets/vo/{lang}/{k}.{v["tag"]}.mp3'
@@ -140,7 +145,7 @@ def main():
                 todo.append((text, rel))
     reuse = lambda rel: v.get('reuse') and os.path.join(ROOT, rel.replace('.' + v['tag'] + '.', '.' + v['reuse'] + '.'))
     old = [t for t, rel in todo if reuse(rel) and os.path.exists(reuse(rel))]
-    print(f'{lang}: {len(files)} falas + {len(fm)} da NEXORA FM + {len(cab)} da NEXORA CABALS + {len(fo)} do FOMO + {len(rm)} do ROADMAP + {len(dv)} da CARTEIRA DO DEV + {len(pr)} do PREMIUM + {len(sq)} do terminal (token/carteira colados), faltam {len(todo)}: {len(old)} reaproveitadas da {v.get("reuse")} (sem custo), '
+    print(f'{lang}: {len(files)} falas + {len(fm)} da NEXORA FM + {len(cab)} da NEXORA CABALS + {len(fo)} do FOMO + {len(rm)} do ROADMAP + {len(dv)} da CARTEIRA DO DEV + {len(pr)} do PREMIUM + {len(sq)} do terminal (token/carteira colados) + {len(mf)} do MANDY FILES, faltam {len(todo)}: {len(old)} reaproveitadas da {v.get("reuse")} (sem custo), '
           f'{len(todo) - len(old)} novas ({sum(len(t) for t, rel in todo if t not in old)} caracteres), voz {v["name"]}')
     if '--dry' in sys.argv:
         return
@@ -167,11 +172,11 @@ def main():
                            input=raw, check=True)
         print(f'  [{i}/{len(todo)}] {rel}')
     # remove gravações velhas desta língua (voz antiga ou frase que saiu)
-    keep = set(files.values()) | set(fm.values()) | set(cab.values()) | set(fo.values()) | set(rm.values()) | set(dv.values()) | set(pr.values()) | set(sq.values())
+    keep = set(files.values()) | set(fm.values()) | set(cab.values()) | set(fo.values()) | set(rm.values()) | set(dv.values()) | set(pr.values()) | set(sq.values()) | set(mf.values())
     for fn in os.listdir(out_dir):
         if f'assets/vo/{lang}/{fn}' not in keep:
             os.remove(os.path.join(out_dir, fn))
-    man[lang] = {'voice': v['name'], 'voice_id': v['id'], 'model': v['model'], 'files': files, 'fm': fm, 'cab': cab, 'fo': fo, 'rm': rm, 'dv': dv, 'pr': pr, 'sq': sq}
+    man[lang] = {'voice': v['name'], 'voice_id': v['id'], 'model': v['model'], 'files': files, 'fm': fm, 'cab': cab, 'fo': fo, 'rm': rm, 'dv': dv, 'pr': pr, 'sq': sq, 'mf': mf}
     json.dump(man, open(MANIFEST, 'w'), indent=1, sort_keys=True)
     print('manifesto:', os.path.relpath(MANIFEST, ROOT))
 

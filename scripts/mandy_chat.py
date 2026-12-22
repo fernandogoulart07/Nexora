@@ -13,8 +13,7 @@ FIN_OLD = "I can't give financial advice or price calls. I show how smart wallet
 FIN_NEW = "I can't give financial advice or price calls. I show how smart wallets are positioned, using a public on-chain snapshot."
 INTRO = "Hi, I'm Mandy, your NEXORA guide. Ask me about any wallet, token or score, or tap a question below."
 COVERAGE = (
-    "The main map currently shows historical wallets from Robinhood Chain and Base. "
-    "The network selector in Cabals lets you explore other networks. Pick a network here. Robinhood, Base or Elysium."
+    "The map and the token list cover Robinhood Chain first, and Base too."
 )
 COVERAGE_WORDS = [
     'which network', 'which networks', 'what network', 'what networks', 'which chain', 'which chains',
@@ -58,7 +57,9 @@ GROUPS = [
               'onde vc mora'], False,
      [INTRO]),
     ('cabal', ['cabal', 'cabals', 'cabala', 'cabalas', 'sybil', 'bundle', 'bundles'], False,
-     ["A cabal is a group of wallets that seem to move together. You can follow the cases in NEXORA Cabals, right in the menu."]),
+     ["A cabal is a group of wallets that move together. I keep cases like that in Mandy Files, right in the menu."]),
+    ('files', ['mandy files', 'mandy file', 'arquivo do dia', 'dossie', 'dossies', 'dossier', 'detective', 'detetive', 'farmer', 'farmers'], False,
+     ["Mandy Files is my detective office. Every case is a real one from the chain, and you play the scene. It's in the menu."]),
     ('love', ['i love you', 'love you', 'te amo', 'linda', 'bonita', 'gata', 'cute', 'pretty', 'beautiful',
               'casa comigo', 'marry me'], False,
      ["That's sweet, thank you. My heart belongs to the blockchain, but I'm really glad you're here."]),

@@ -129,8 +129,8 @@ function nxMandyLookup(question, show) {
       message = nxLookupText("A consulta à fonte está indisponível agora.", "The data source is unavailable right now.");
     }
     show(message + receipt, context);
-  }).catch(() => show(nxLookupText("A busca está indisponível agora. Você ainda pode explorar o mapa e o Cabals.",
-    "Search is unavailable right now. You can still explore the map and Cabals."), { k: "network" }));
+  }).catch(() => show(nxLookupText("A busca está indisponível agora. Você ainda pode explorar o mapa e o Mandy Files.",
+    "Search is unavailable right now. You can still explore the map and Mandy Files."), { k: "network" }));
   return true;
 }
 
