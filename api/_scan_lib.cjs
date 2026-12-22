@@ -92,7 +92,7 @@ const stats = { requests: 0, limited: 0, byUrl: {} };
 // measured 21/12/2026): short fixed pause, no widening. The official RPC needs real spacing.
 function pace(url) {
   if (PACE[url]) return PACE[url];
-  const soft = url.includes('publicnode');
+  const soft = !url.includes('chain.robinhood.com');
   return (PACE[url] = soft
     ? { gap: 0, min: 0, max: 150, grow: 1, pause: () => 1000, next: 0, pausedUntil: 0, strikes: 0 }
     // The official RPC allows about 2 requests a second: stay just under it, and after a 429 wait a few seconds (not more).
@@ -169,7 +169,7 @@ async function call(method, params, { tries = 6, timeout = 30000 } = {}) {
 }
 
 // calls = [[method, params]] (never eth_getLogs); results in order, null where every endpoint failed.
-async function batch(calls, { size = 50, workers = 4, tries = 6, timeout = 30000 } = {}) {
+async function batch(calls, { size = 50, workers = 4, tries = 6, timeout = 30000, urls = MAIN_URLS } = {}) {
   const out = new Array(calls.length).fill(null);
   const starts = [];
   for (let i = 0; i < calls.length; i += size) starts.push(i);
@@ -181,7 +181,7 @@ async function batch(calls, { size = 50, workers = 4, tries = 6, timeout = 30000
       let fails = 0;
       for (let i = 0, limitedTries = 0; todo.length && fails < tries && (limitedTries < 40 || CLOCK.getStore()); i++) {
         // After a few refusals in a row every other try goes to the second endpoint.
-        const url = MAIN_URLS[Math.min(Math.max(fails >> 1, limitedTries > 3 ? limitedTries % 2 : 0), MAIN_URLS.length - 1)];
+        const url = urls[Math.min(Math.max(fails >> 1, limitedTries > 3 ? limitedTries % 2 : 0), urls.length - 1)];
         try {
           const res = await post(url, todo.map(k => ({ jsonrpc: '2.0', id: k, method: calls[k][0], params: calls[k][1] })), timeout, todo.length);
           if (!Array.isArray(res)) throw new Error('batch: ' + JSON.stringify(res).slice(0, 120));

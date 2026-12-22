@@ -7,6 +7,7 @@ const L = require('./_scan_lib.cjs');
 const DATA = require('./_scan_data.json');
 const MAP = require('./_scan_map.cjs');
 const POOL = require('./_scan_pool.cjs');
+const SENDS = require('./_scan_sends.cjs');
 
 const G = DATA.gate;          // token_gate.py constants (exported at build time, same numbers as the radar)
 const P = DATA.policy;        // risk-intelligence/policy.json thresholds
@@ -460,7 +461,17 @@ async function deepScan(job, ctx, dp = job.s.deep) {
     dp.infra = [job.address, L.A.POOL_MANAGER, L.A.WETH, L.A.USDG, d.mint.factory || '', d.mint.to || ''].filter(Boolean);
     dp.tracked = {}; dp.rows = []; dp.fan = {}; dp.back = []; dp.pass = null;
     for (const a of Object.keys(d.cluster)) dp.tracked[a] = [0, 0, 'seed'];
-    dp.phase = 'scan';
+    dp.phase = process.env.SCAN_FULL_WINDOW === '1' ? 'scan' : 'fast';
+  }
+  if (dp.phase === 'fast') {                              // only the blocks where these wallets moved (api/_scan_sends.cjs)
+    try {
+      if (!(await SENDS.scan(dp, ctx, { seeds: Object.keys(d.cluster), kinds, nonces }))) return false;
+      dp.phase = 'done';
+    } catch (e) {
+      if (e.soft) throw e;
+      dp.fast = undefined; dp.slow = String(e.message).slice(0, 80); dp.scanned = 0;      // plan B: every block of the window
+      dp.phase = 'scan';
+    }
   }
   const safeTo = head - D.SAFE_BLOCKS;
   const read = async start => (await chunkRows(start, Math.min(start + D.CHUNK, head + 1), safeTo, ctx)).filter(r => r[0] >= dp.lo && r[0] <= dp.hi);
@@ -868,8 +879,8 @@ function progress(job) {
   const base = { meta: 0.01, market: 0.04, contract: 0.07, trades: 0.09, dev: 0.12, deep: 0.25, map: 0.95, finish: 1 }[STAGES[s.stage]] || 0;
   const dp = s.deep;
   if (STAGES[s.stage] === 'deep' && dp && dp.hi > dp.lo) {
-    const scan = dp.phase === 'scan' ? (dp.scanned || 0) / (dp.hi - dp.lo) : 1;
-    const back = dp.phase === 'backfill' && dp.pass && dp.until > dp.lo ? Math.min(1, (dp.bcur - dp.lo) / (dp.until - dp.lo)) : dp.phase === 'scan' ? 0 : 1;
+    const scan = dp.phase === 'scan' || dp.phase === 'fast' ? (dp.scanned || 0) / (dp.hi - dp.lo) : 1;
+    const back = dp.phase === 'backfill' && dp.pass && dp.until > dp.lo ? Math.min(1, (dp.bcur - dp.lo) / (dp.until - dp.lo)) : dp.phase === 'scan' || dp.phase === 'fast' ? 0 : 1;
     const tail = dp.status ? 1 : dp.funding ? 0.4 + 0.6 * (dp.funding.i / Math.max(1, dp.funding.tasks.length)) : 0;
     return Math.min(0.95, 0.24 + 0.5 * scan + 0.1 * back + 0.11 * tail);
   }
@@ -928,7 +939,7 @@ function live(job) {
   }
   if (dp.phase || dp.status) {
     const members = dp.members ? Object.keys(dp.members).length : dp.tracked ? Object.keys(dp.tracked).length : null;
-    f.dp = { ph: dp.phase || null, st: dp.status || null, b: dp.scanned || (dp.phase && dp.phase !== 'scan' ? dp.hi - dp.lo : 0),
+    f.dp = { ph: dp.phase === 'fast' ? 'scan' : dp.phase || null, st: dp.status || null, b: dp.scanned || (dp.phase && dp.phase !== 'scan' && dp.phase !== 'fast' ? dp.hi - dp.lo : 0),
       of: dp.hi > dp.lo ? dp.hi - dp.lo : null, w: members, lk: dp.linked ?? null, sold: (dp.sold || []).length,
       hold: r0(dp.holdPct, 2), reused: !!dp.reused };
     if (dp.funding && dp.funding.tasks) f.dp.fund = [dp.funding.i || 0, dp.funding.tasks.length];
@@ -938,4 +949,4 @@ function live(job) {
   return { ph, f };
 }
 
-module.exports = { step, abort, progress, STAGES, PHASES, live, VETO, UNREAD, tradesAgain, splitSales, pairRow, marketSlow, slowVolume, marketReasons, tradeReasons, soldIn, ethCluster, eat, track };
+module.exports = { deepScan, step, abort, progress, STAGES, PHASES, live, VETO, UNREAD, tradesAgain, splitSales, pairRow, marketSlow, slowVolume, marketReasons, tradeReasons, soldIn, ethCluster, eat, track };

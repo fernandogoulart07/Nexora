@@ -2350,6 +2350,17 @@ O dono viu o $QI fechado em 16:32 com "a análise passou do tempo" e sem um moti
   real de um pool contra um token pouco líquido ($QUBT, $ANT…) é contado pelo preço desse token, que também pode não ter saída.
 - Testes: `risk-intelligence/scan-pool.test.cjs`. No mapa do dev da fila, o selo vira "✕ TIROU A LIQUIDEZ" (nunca o verde).
 
+### Leitura rápida das carteiras do dev na fila (22/12/2026; pedido do dono: "Sim")
+- **O problema:** a fila lia todos os ~140 mil blocos da janela do lançamento. No ar, com 5 análises ao mesmo tempo, o publicnode segurava os pedidos e o
+  token levava 30 min ou estourava os 40 min.
+- **Agora (`api/_scan_sends.cjs`):** a Robinhood não tem "transação por nonce" como a Base, mas dois servidores públicos guardam o estado antigo (Nodeflare e
+  Pocket, da lista da Chainlist; `SCAN_RPC_STATE` troca). O nonce e o saldo de cada carteira nas pontas de um intervalo dizem se ela se mexeu; dividindo os
+  intervalos chega-se aos blocos exatos, e só eles são lidos. 1 a 6 s por token.
+- **Conferências:** os dois servidores precisam concordar nas pontas, e os blocos achados precisam ter todas as transações que o nonce conta. Se algo não bate
+  (ou carteira com mais de 300 transações na janela), volta para a leitura de todos os blocos (`dp.slow` diz por quê). `SCAN_FULL_WINDOW=1` força a antiga.
+- O radar e o top 10 (Python, `deep_dev.py`) ainda leem todos os blocos.
+- Testes: `risk-intelligence/scan-sends.test.cjs`.
+
 ### Vídeo "LAST 24 HOURS" (21/12/2026, pedido do dono: atualizações das últimas 24 h, em inglês, sem a Mandy, só legendas e música)
 `out/update-video/` (`NEXORA-Last-24-Hours-en.mp4`, ~65 s, 1920×1080, 60 qps, 128 BPM). Animação própria com telas de verdade do site
 (`shots.js` → `prep.py` → `img/`): `anim.html` + `anim.js` (função pura do tempo, grade de batidas), `mix.py` (TECHNO e SYNTHWAVE do rádio
