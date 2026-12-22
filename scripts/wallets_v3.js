@@ -530,7 +530,7 @@ function nxV3Sidebar() {
     const t = se[ut.id], rank = nxV3Rank(t);
     return `<h3>${rank ? "RADAR · #" + rank : nxV3T("TOKEN IN WATCHED WALLETS", "TOKEN DAS CARTEIRAS VIGIADAS")}</h3>
       ${nxV3RejBanner(t)}
-      ${st("STATUS", nxV3Rej(t) ? nxV3T("REJECTED", "REJEITADO") : nxV3Status(t), 1)}
+      ${st("STATUS", `<span class="nx-v3-st">${nxV3Rej(t) ? nxV3T("REJECTED", "REJEITADO") : nxV3Status(t)}</span>`, 1)}
       ${st(nxV3T("NETWORK", "REDE"), `<span class="nx-history-tag" data-network="${t.chain === "base" ? "base" : "robinhood"}">${t.chain === "base" ? "Base" : "Robinhood Chain"}</span>`)}
       <div class="kv nx-v3-mom"><b>${nxV3T("MOMENT", "MOMENTO")}</b><span>${nxV3CatTags(t)}</span></div>
       <div class="nx-v3-act nx-v3-side">${nxV3Links(t, 1)}${nxV3BuyButton(t)}</div>

@@ -12,7 +12,7 @@ Aplicado pelo scripts/build_site.py depois dos dados. Idempotente.
 MARK = '/*nx-galaxy*/'
 
 # computador: o quadro do mapa acompanha a altura do painel ao lado (antes sobrava um vão embaixo do mapa)
-CSS = (MARK + '@media(min-width:1001px){.gwrap .fig{aspect-ratio:auto}.gwrap .fig::after{content:"";display:block;padding-top:56%;pointer-events:none}}' + '.fig{position:relative}#nxgal{position:absolute;left:12px;bottom:10px;display:none;gap:8px;flex-wrap:wrap;'
+CSS = (MARK + '@media(min-width:1001px){.gwrap .fig{aspect-ratio:auto}.gwrap .fig::after{content:"";display:block;padding-top:56%;pointer-events:none}.gwrap .fig{max-height:max(calc(100vh - 210px),360px);position:sticky;top:64px}}' + '.fig{position:relative}#nxgal{position:absolute;left:12px;bottom:10px;display:none;gap:8px;flex-wrap:wrap;'
        'z-index:5;align-items:center;max-width:calc(100% - 24px)}#nxgal.on{display:flex}'
        '#nxgal button,#nxgal a{font:inherit;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:#c9d4ff;'
        'background:rgba(10,14,40,.74);border:1px solid rgba(143,163,255,.45);padding:7px 11px;border-radius:2px;cursor:pointer;'

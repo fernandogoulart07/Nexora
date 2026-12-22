@@ -1,9 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { getDefaultConfig, RainbowKitProvider, darkTheme, useConnectModal, useAccountModal } from '@rainbow-me/rainbowkit';
+import { getDefaultConfig, RainbowKitProvider, darkTheme, useConnectModal, useAccountModal, useChainModal } from '@rainbow-me/rainbowkit';
 import { base as baseWallet, coinbaseWallet, metaMaskWallet, rainbowWallet, trustWallet, okxWallet, rabbyWallet, phantomWallet, injectedWallet, walletConnectWallet } from '@rainbow-me/rainbowkit/wallets';
 import { WagmiProvider, useAccount, useConnections, useDisconnect, http } from 'wagmi';
-import { base as baseChain } from 'wagmi/chains';
+import { base as baseChain, robinhood as robinhoodChain } from 'wagmi/chains';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import '@rainbow-me/rainbowkit/styles.css';
 
@@ -21,8 +21,11 @@ const config = getDefaultConfig({
     { groupName: 'Recommended', wallets: [baseWallet, coinbaseWallet, metaMaskWallet, rainbowWallet] },
     { groupName: 'Other wallets', wallets: [trustWallet, okxWallet, rabbyWallet, phantomWallet, ...(hasInjected ? [injectedWallet] : []), walletConnectWallet] }
   ],
-  chains: [baseChain],
-  transports: { [baseChain.id]: http('https://mainnet.base.org') },
+  // 22/12/2026 (the owner: "não consigo abrir a wallets no pc"): only Base was listed. A wallet extension sitting on Robinhood
+  // Chain (where $NEXORA lives) or any other network came back connected on a network RainbowKit did not know, and then it
+  // offers no account window and no connect window: every click ended in "Não foi possível abrir a carteira".
+  chains: [baseChain, robinhoodChain],
+  transports: { [baseChain.id]: http('https://mainnet.base.org'), [robinhoodChain.id]: http('https://rpc.mainnet.chain.robinhood.com') },
   ssr: false,
 });
 const queryClient = new QueryClient({ defaultOptions: { queries: { retry: 1 } } });
@@ -37,6 +40,7 @@ const remember = on => { try { on ? localStorage.setItem(WC, '1') : localStorage
 function Bridge() {
   const { openConnectModal, connectModalOpen } = useConnectModal();
   const { openAccountModal, accountModalOpen } = useAccountModal();
+  const { openChainModal, chainModalOpen } = useChainModal();
   const { address, isConnected, status } = useAccount();
   const seen = useRef(false);
   // The page (premium.js) follows the connected wallet: window.nxWallet + the nx-wallet event. Only 'disconnected' means
@@ -65,11 +69,11 @@ function Bridge() {
   }, [connections, disconnect]);
   // the page knows when the wallet window opens and closes (premium.js: Mandy talks only after it closes)
   useEffect(() => {
-    const open = !!(connectModalOpen || accountModalOpen);
+    const open = !!(connectModalOpen || accountModalOpen || chainModalOpen);
     window.nxWalletModal = open;
     document.documentElement.classList.toggle('nx-wm', open);   // the site's drawn cursor hides; the normal arrow shows in the window
     window.dispatchEvent(new CustomEvent('nx-wallet-modal', { detail: { open } }));
-  }, [connectModalOpen, accountModalOpen]);
+  }, [connectModalOpen, accountModalOpen, chainModalOpen]);
   useEffect(() => {
     const sync = () => {
       for (const b of document.querySelectorAll('[data-nx-rainbow]')) {
@@ -82,10 +86,13 @@ function Bridge() {
     const observer = new MutationObserver(sync);
     observer.observe(document.documentElement, {attributes:true,attributeFilter:['lang']});
     const open = () => {
-      const fn = isConnected ? openAccountModal : openConnectModal;
-      if (!fn) return false;
-      fn();
-      return true;
+      // connected on a network the site does not list: the network window (switch to Base or Robinhood Chain, or disconnect)
+      const fn = isConnected ? (openAccountModal || openChainModal) : openConnectModal;
+      if (fn) { fn(); return true; }
+      // a connection that never settles (a locked extension that does not answer the reconnect): drop it; the connect window
+      // opens as soon as RainbowKit offers it (the pending click below)
+      if (isConnected) { try { disconnect(); } catch (e) {} window.nxRainbowPending = true; return true; }
+      return false;
     };
     window.nxRainbowOpen = open;
     // A click that requested loading the lazy bundle is honored after mount.
@@ -94,7 +101,7 @@ function Bridge() {
       observer.disconnect();
       if (window.nxRainbowOpen === open) delete window.nxRainbowOpen;
     };
-  }, [isConnected, address, openConnectModal, openAccountModal]);
+  }, [isConnected, address, openConnectModal, openAccountModal, openChainModal, disconnect]);
   return null;
 }
 // 21/12/2026 (the owner: "os botões de conectar a wallet simplesmente não funcionam"): a wallet without the browser

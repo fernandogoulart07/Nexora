@@ -163,3 +163,8 @@
 .mt-h{overflow-wrap:anywhere;white-space:normal!important}
 #side span:has(>.nx-dt),#side .nx-dt{white-space:normal;text-align:right;overflow-wrap:break-word}
 .sec .live{flex:none;white-space:nowrap}
+/* 22/12/2026 (the owner: "à direita tem letras saindo"): the token's status ("PASSOU NO FILTRO · OBSERVAÇÃO") used the big
+   30px figure of the wallet score and never wrapped, so it ran out of the panel. It wraps at the right, a bit smaller. */
+#side .kv:has(.nx-v3-st){align-items:flex-start}#side .kv:has(.nx-v3-st) > b{padding-top:4px}
+#side .kv:has(.nx-v3-st) > .big{min-width:0;white-space:normal;text-align:right}
+#side .kv .nx-v3-st{display:inline-block;white-space:normal;overflow-wrap:break-word;font-size:clamp(16px,1.45vw,21px);line-height:1.15;letter-spacing:.03em;text-align:right}
