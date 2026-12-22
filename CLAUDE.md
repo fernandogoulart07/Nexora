@@ -2320,6 +2320,19 @@ $VERIQ, $VVET, $CLAWD e $SANTADOGE ficaram FORA DO FILTRO só porque o GeckoTerm
 - **Falha que passava calada:** histórico de preço que não carregava era ignorado (o $CLAWD estava abaixo do limite de queda). Agora é `DRAWDOWN_UNREAD`.
 - **TOP 10 (`top10.py`, `UNREAD`):** fonte sem resposta vira ERROR (vale o último scan completo e tenta de novo), nunca joga o token nos rejeitados.
 
+### Análises que não terminavam, limite de 40 minutos e POR QUE FOI REPROVADO (22/12/2026)
+O dono viu o $QI fechado em 16:32 com "a análise passou do tempo" e sem um motivo claro ("foi concluido e nao tem nenhuma tese do pq foi reprovado").
+- **Achado no ar:** todas as carteiras e quase todos os tokens que chegavam nas carteiras do dev acabavam em SCAN_TIMEOUT. Com o RPC segurando os pedidos, a
+  chamada passava do fim do pedaço (~50 s), o pedaço inteiro era descartado e o seguinte lia tudo de novo do mesmo ponto.
+- **RPC com hora para parar** (`L.within`, `_scan_lib.cjs`): toda chamada dentro da análise para no fim do pedaço. Acabou o tempo ou RPC ocupado (`e.soft`) não
+  conta como falha. RPC ocupado não divide mais a janela (dobrava os pedidos). `memo` guarda as janelas de logs já lidas.
+- **`ctx.save()`**: guarda o que já terminou; um pedaço descartado volta dali, não do começo. Chamar só onde o estado está inteiro.
+- **Limite: 40 minutos** (`JOB_MAX_MS`, pedido do dono; era 16), contando só o tempo de trabalho: fila parada por mais de 90 s não conta (até 6 vezes). Leitura
+  dos 30 dias da carteira: até 30 min (era 9).
+- **Venda do dev já lida vale** mesmo se a análise estourar o tempo (`abort`).
+- **Tela:** quadro POR QUE FOI REPROVADO / FICOU FORA DO FILTRO / NÃO DEU PARA CHECAR logo abaixo do resultado do token, uma frase por motivo (`WHY` em
+  `scan_queue.js`, sem cortes nem pesos, Fase V), e o que ficou sem checar à parte.
+
 ### Vídeo "LAST 24 HOURS" (21/12/2026, pedido do dono: atualizações das últimas 24 h, em inglês, sem a Mandy, só legendas e música)
 `out/update-video/` (`NEXORA-Last-24-Hours-en.mp4`, ~65 s, 1920×1080, 60 qps, 128 BPM). Animação própria com telas de verdade do site
 (`shots.js` → `prep.py` → `img/`): `anim.html` + `anim.js` (função pura do tempo, grade de batidas), `mix.py` (TECHNO e SYNTHWAVE do rádio

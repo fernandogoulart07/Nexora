@@ -56,7 +56,7 @@ async function ethRows(rows, dev) {
 async function core(job, ctx, rows, members, soldIn) {
   const s = job.s, d = s.dev, mint = d.mint, dev = mint.signer, token = job.address, head = s.head;
   const lo = s.mp.lo, total = s.meta && s.meta.supply ? BigInt(s.meta.supply) : null, me = L.pad(dev);
-  const opt = a => ({ address: a, span: D.TOKEN_SPAN, deadline: ctx.deadline });
+  const opt = a => ({ address: a, span: D.TOKEN_SPAN, deadline: ctx.deadline, memo: s.memo || (s.memo = {}) });
   let tok = [...await L.logs(mint.block, head, [L.T.TRANSFER, me], opt(token)), ...await L.logs(mint.block, head, [L.T.TRANSFER, null, me], opt(token))];
   let erc = [];
   for (const a of [L.A.WETH, L.A.USDG]) {
@@ -202,10 +202,13 @@ async function step(job, ctx, rows, win, soldIn) {
     const members = JSON.parse(JSON.stringify((s.deep && s.deep.members && Object.fromEntries(Object.entries(s.deep.members).slice(0, D.MAX_MEMBERS + 1))) ||
       Object.fromEntries(Object.entries(s.dev.cluster).map(([a, hop]) => [a, { via: 'seed', hop }]))));
     mp.core = await core(job, ctx, rows, members, soldIn);
+    delete s.memo;
+    if (ctx.save) ctx.save();
   }
   if (!mp.places) {
     if (ctx.deadline.over(15000)) return 'more';
     mp.places = await places(job, mp.core);
+    if (ctx.save) ctx.save();
   }
   const p = mp.places;
   for (const a of p.look) {

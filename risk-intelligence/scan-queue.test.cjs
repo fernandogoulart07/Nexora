@@ -312,7 +312,7 @@ test('queue: a step that hangs past its deadline is dropped with the last saved 
     assert.equal(r.more, true);
     assert.equal(L.unpack(redis.run(['GET', q.k('st:' + a.job.id)])).t, 1);
     const job = JSON.parse(redis.run(['GET', q.k('job:' + a.job.id)]));
-    job.startedAt = Date.now() - 25 * 60 * 1000;
+    job.startedAt = Date.now() - 41 * 60 * 1000;
     redis.run(['SET', q.k('job:' + a.job.id), JSON.stringify(job)]);
     await q.tick(new L.Deadline(20000));
     assert.equal(calls, 2);                                   // past the limit: closed without working on it again
@@ -321,6 +321,69 @@ test('queue: a step that hangs past its deadline is dropped with the last saved 
     await q.tick(new L.Deadline(20000));
     assert.equal((await q.status(b.job.id)).status, 'running');
   }, { token: hang });
+});
+
+test('queue: a dropped step keeps what it had finished, so the next tick goes on from there', async () => {
+  const slow = { progress: () => 0.3, step: (job, ctx) => {
+    job.s = job.s || { n: 0 };
+    job.s.n++;
+    ctx.save();                                             // whole up to here
+    job.s.half = true;                                      // half-done work: never saved
+    return job.s.n >= 3 ? Promise.resolve({ done: true, result: { verdict: 'QUARANTINE', passed: false, reasons: [] } }) : new Promise(() => {});
+  } };
+  await withQueue(async (q, redis) => {
+    const a = await q.submit({ address: A(1), kind: 'token', ip: 'x' });
+    await q.tick(new L.Deadline(20));
+    const st = L.unpack(redis.run(['GET', q.k('st:' + a.job.id)]));
+    assert.equal(st.n, 1);
+    assert.equal(st.half, undefined);
+    await q.tick(new L.Deadline(20));
+    await q.tick(new L.Deadline(20));
+    assert.equal((await q.status(a.job.id)).status, 'done');
+  }, { token: slow });
+});
+
+test('queue: the limit is 40 minutes of work; time with nobody moving the queue does not count', async () => {
+  const slow = { step: async job => { job.s = { t: 1 }; return { done: false }; }, progress: () => 0.5,
+    abort: () => ({ verdict: 'QUARANTINE', passed: false, reasons: ['SCAN_TIMEOUT'] }) };
+  await withQueue(async (q, redis) => {
+    const a = await q.submit({ address: A(1), kind: 'token', ip: 'x' });
+    await q.tick(new L.Deadline(20000));
+    const set = f => { const j = JSON.parse(redis.run(['GET', q.k('job:' + a.job.id)])); f(j); redis.run(['SET', q.k('job:' + a.job.id), JSON.stringify(j)]); };
+    set(j => { j.startedAt = Date.now() - 30 * 60000; });
+    await q.tick(new L.Deadline(20000));
+    assert.equal((await q.status(a.job.id)).status, 'running');
+    set(j => { j.startedAt = Date.now() - 100 * 60000; j.workedAt = Date.now() - 80 * 60000; });
+    await q.tick(new L.Deadline(20000));
+    assert.equal((await q.status(a.job.id)).status, 'running');
+    set(j => { j.startedAt = Date.now() - 41 * 60000; });
+    await q.tick(new L.Deadline(20000));
+    assert.equal((await q.status(a.job.id)).status, 'done');
+  }, { token: slow });
+});
+
+test('rpc: a busy node stops at the end of the tick as "goes on later", and windows already read are kept', async () => {
+  const real = global.fetch;
+  let busy = false, asked = 0;
+  global.fetch = async () => { asked++; return busy ? { status: 429, ok: false } : { status: 200, ok: true, json: async () => ({ result: [{ address: A(1), topics: ['0x1'], data: '0x', blockNumber: '0x1', logIndex: '0x0', transactionHash: '0x9' }] }) }; };
+  try {
+    const memo = {};
+    await L.logs(1, 100, ['0x1'], { span: 100, memo });
+    assert.equal(asked, 1);
+    assert.equal((await L.logs(1, 100, ['0x1'], { span: 100, memo })).length, 1);
+    assert.equal(asked, 1);
+    busy = true;
+    const t0 = Date.now();
+    await assert.rejects(L.within(new L.Deadline(1500), () => L.logs(1, 200, ['0x1'], { span: 200 })), e => e.soft === true);
+    assert.ok(Date.now() - t0 < 3000);
+  } finally { global.fetch = real; }
+});
+
+test('time limit: a sale by the dev already read stays as the reason', () => {
+  const r = TOKEN.abort({ address: A(9), s: { stage: 4, reasons: { market: [], contract: [], trades: [], dev: [], deep: [] }, meta: {},
+    dev: { mint: { signer: A(1), block: 1, tx: '0x1' }, cluster: { [A(1)]: 0 }, sold: [{ tx: '0x2:1', wallet: A(1) }] } } });
+  assert.equal(r.verdict, 'REJECTED');
+  assert.ok(r.reasons.includes('DEV_SOLD') && !r.reasons.includes('DEV_CHECK_FAILED'));
 });
 
 test('queue: preview and production never share a queue', async () => {

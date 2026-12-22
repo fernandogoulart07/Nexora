@@ -170,7 +170,7 @@ async function market(job) {
 
 // ---------------------------------------------------------------- 2. contract (GoPlus, chain 4663)
 async function contract(job) {
-  const d = await L.fetchJson(`https://api.gopluslabs.io/api/v1/token_security/${L.CHAIN_ID}?contract_addresses=${job.address}`).catch(() => null);
+  const d = await L.fetchJson(`https://api.gopluslabs.io/api/v1/token_security/${L.CHAIN_ID}?contract_addresses=${job.address}`, { timeout: 8000, tries: 2 }).catch(() => null);
   const res = d && d.code === 1 ? ((d.result || {})[job.address] || null) : null;
   if (!res) { job.s.gp = null; job.s.reasons.contract = ['GOPLUS_NO_DATA']; return; }
   const out = Object.entries(GOPLUS_VETO).filter(([k]) => String(res[k]) === '1').map(([, c]) => c);
@@ -248,11 +248,11 @@ function soldIn(receipt, wallet) {
   return false;
 }
 
-async function firstMint(token, head, deadline) {
+async function firstMint(token, head, deadline, memo) {
   const known = KNOWN[token] && KNOWN[token].mint;
   if (known) return known;
   const zero = L.pad(L.A.NATIVE);
-  const ms = await L.logs(0, head, [L.T.TRANSFER, zero], { address: token, span: D.TOKEN_SPAN, deadline });
+  const ms = await L.logs(0, head, [L.T.TRANSFER, zero], { address: token, span: D.TOKEN_SPAN, deadline, memo });
   if (!ms.length) return null;
   ms.sort((a, b) => L.int(a.blockNumber) - L.int(b.blockNumber) || L.int(a.logIndex) - L.int(b.logIndex));
   const m = ms[0];
@@ -262,7 +262,7 @@ async function firstMint(token, head, deadline) {
 }
 
 // Follows the token out of the seed wallets (token_gate.dev_scan): the cluster, the sales and where tokens went.
-async function devScan(token, startBlock, head, d, deadline) {
+async function devScan(token, startBlock, head, d, deadline, save = () => {}) {
   const cluster = d.cluster, scanned = d.scannedTo;
   const seen = new Set([...d.sold.map(s => s.tx), ...d.moved.map(m => m.tx)]);
   const queue = Object.keys(cluster).filter(w => (scanned[w] || 0) < head);
@@ -301,6 +301,7 @@ async function devScan(token, startBlock, head, d, deadline) {
       });
     }
     scanned[w] = head;
+    save();
   }
   d.moved = d.moved.slice(-40);
   return true;
@@ -335,7 +336,7 @@ async function dev(job, ctx) {
     return;
   }
   if (!d.mint) {
-    d.mint = await firstMint(job.address, head, ctx.deadline);
+    d.mint = await firstMint(job.address, head, ctx.deadline, s.memo || (s.memo = {}));
     if (!d.mint) { s.reasons.dev = ['DEV_UNKNOWN']; d.status = 'DONE'; s.skipDeep = 'dev unknown'; return; }
   }
   if (!d.cluster) {
@@ -351,7 +352,7 @@ async function dev(job, ctx) {
     d.scannedTo = {};
     d.sold = []; d.moved = []; d.burned = 0; d.spread = false;
   }
-  const finished = await devScan(job.address, d.mint.block, head, d, ctx.deadline);
+  const finished = await devScan(job.address, d.mint.block, head, d, ctx.deadline, ctx.save);
   if (!finished) return 'more';
   const reasons = [];
   if (d.sold.length) { reasons.push('DEV_SOLD'); d.devStatus = 'SOLD'; }
@@ -448,6 +449,7 @@ async function deepScan(job, ctx, dp = job.s.deep) {
     eat(dp, await read(dp.cursor));
     dp.cursor += D.CHUNK;
     dp.scanned = Math.min(dp.hi, dp.cursor) - dp.lo;
+    if (ctx.save) ctx.save();
     if (dp.wide) return true;
   }
   // Backfill passes: rows sent by wallets that joined mid-window, before the block they joined. Wallets found during a pass
@@ -466,6 +468,7 @@ async function deepScan(job, ctx, dp = job.s.deep) {
     if (ctx.deadline.over(6000)) return false;
     eat(dp, await read(dp.bcur), new Set(dp.pass));
     dp.bcur += D.CHUNK;
+    if (ctx.save) ctx.save();
   }
   return true;
 }
@@ -535,7 +538,7 @@ async function ethCluster(seeds, dev, rows, infra) {
 
 // WETH / USDG the members sent to other wallets over the token's life (one hop). Two ways to ask the node, whichever needs fewer
 // requests: one wallet per query (10 million blocks per window) or a list of wallets (100 000 blocks per window). Resumable.
-async function erc20Funding(dp, start, head, infra, deadline) {
+async function erc20Funding(dp, start, head, infra, deadline, save = () => {}) {
   const assets = [L.A.WETH, L.A.USDG];
   const members = Object.keys(dp.members);
   if (!dp.funding) {
@@ -560,6 +563,7 @@ async function erc20Funding(dp, start, head, infra, deadline) {
       f.found[to] = { via: t.asset === L.A.WETH ? 'weth' : 'usdg', from, hop: dp.members[from].hop + 1, tx: lg.transactionHash, block: L.int(lg.blockNumber) };
     }
     f.i++;
+    save();
   }
   const k = await kinds(Object.keys(f.found));
   for (const [t, info] of Object.entries(f.found)) if (k[t] === 'eoa' && !(t in dp.members)) dp.members[t] = info;
@@ -569,7 +573,7 @@ async function erc20Funding(dp, start, head, infra, deadline) {
 // Token transfers of the whole life: who the members passed tokens to (one hop), sales and what the group holds now.
 async function tokenFlow(job, dp, infra, deadline) {
   const s = job.s, d = s.dev;
-  const all = await L.logs(d.mint.block, s.head, [L.T.TRANSFER], { address: job.address, span: D.TOKEN_SPAN, deadline });
+  const all = await L.logs(d.mint.block, s.head, [L.T.TRANSFER], { address: job.address, span: D.TOKEN_SPAN, deadline, memo: s.memo || (s.memo = {}) });
   all.sort((a, b) => L.int(a.blockNumber) - L.int(b.blockNumber) || L.int(a.logIndex) - L.int(b.logIndex));
   const members = dp.members;
   const cands = {};
@@ -662,7 +666,7 @@ async function deep(job, ctx) {
     if (ctx.deadline.over(8000)) return 'more';
   }
   const infra = new Set([...(dp.infraAll || []), job.address, L.A.POOL_MANAGER, L.A.WETH, L.A.USDG, d.mint.factory || '', d.mint.to || '']);
-  if (!(await erc20Funding(dp, d.mint.block, s.head, infra, ctx.deadline))) return 'more';
+  if (!(await erc20Funding(dp, d.mint.block, s.head, infra, ctx.deadline, ctx.save))) return 'more';
   if (ctx.deadline.over(12000)) return 'more';
   if (Object.keys(dp.members).length > D.MAX_MEMBERS) { dp.status = 'TOO_WIDE'; return; }
   const flow = await tokenFlow(job, dp, infra, ctx.deadline);
@@ -760,17 +764,23 @@ function abort(job) {
     if (s.stage < STAGES.indexOf('deep')) s.skipDeep = 'analysis timed out';
     else s.deep = { ...(s.deep || {}), status: 'ERROR', why: 'analysis timed out' };
   }
-  if (s.stage <= STAGES.indexOf('dev') && !(s.reasons.dev || []).length) s.reasons.dev = ['DEV_CHECK_FAILED'];
+  if (s.stage <= STAGES.indexOf('dev') && !(s.reasons.dev || []).length) {
+    // A sale already read is a fact, even when the rest of the check did not finish.
+    const sold = s.dev && (s.dev.sold || []).length;
+    if (sold) s.dev.devStatus = 'SOLD';
+    s.reasons.dev = [sold ? 'DEV_SOLD' : 'DEV_CHECK_FAILED'];
+  }
   s.reasons.timeout = ['SCAN_TIMEOUT'];
   return finish(job);
 }
 
 // One tick of work. Returns {done, result?}. job.s holds the state between ticks.
-async function step(job, ctx) {
+const step = (job, ctx) => L.within(ctx.deadline, () => run(job, ctx));
+async function run(job, ctx) {
   const s = job.s || (job.s = { stage: 0, reasons: { market: [], contract: [], trades: [], dev: [], deep: [] } });
   while (s.stage < STAGES.length) {
-    if (ctx.deadline.over(3500)) return { done: false };
     const name = STAGES[s.stage];
+    if (ctx.deadline.over(name === 'contract' ? 18500 : 3500)) return { done: false };
     job.stage = name;
     const ts = job.ts || (job.ts = {});            // when each phase started (the live screen shows the times)
     if (!ts[name]) ts[name] = Date.now();
@@ -780,6 +790,11 @@ async function step(job, ctx) {
       const r = await fn(job, ctx);
       if (r === 'more') return { done: false };
     } catch (e) {
+      if (e && e.soft) {                             // out of time or the node is busy: not a failure, it goes on from here
+        if (ctx.deadline.over(8000)) return { done: false };
+        await L.sleep(1500);
+        continue;
+      }
       s.fails = (s.fails || 0) + 1;
       s.lastError = String((e && e.message) || e).slice(0, 160);
       if (ctx.log) ctx.log('stage ' + name + ' failed (' + s.fails + '): ' + s.lastError);
@@ -795,6 +810,8 @@ async function step(job, ctx) {
     }
     s.stage++;
     s.fails = 0;
+    delete s.memo;
+    if (ctx.save) ctx.save();
   }
   return { done: true, result: finish(job) };
 }

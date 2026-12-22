@@ -14,7 +14,9 @@ const AUTO = require('./_scan_auto.cjs');
 const MOD = { token: TOKEN, wallet: WALLET };
 const MAX_WAITING = Number(process.env.SCAN_MAX_WAITING || 40);
 const PER_IP_HOUR = Number(process.env.SCAN_PER_IP_HOUR || 6);
-const JOB_MAX_MS = Number(process.env.SCAN_JOB_MAX_MS || 16 * 60 * 1000);
+const JOB_MAX_MS = Number(process.env.SCAN_JOB_MAX_MS || 40 * 60 * 1000);   // owner, 22/12/2026 (it was 16)
+const IDLE_MS = 90 * 1000;                // no tick for this long = nobody was working on the job: not counted in its time
+const KEEP_MS = 2000;                    // a step's work is kept at most this often, in case the step is dropped
 const RESULT_TTL = 3 * 86400;
 const REUSE_UNREAD_MS = 60 * 1000;         // ...but one that could not be checked can be asked again after a minute
 const REUSE_MS = 30 * 60 * 1000;          // the same address sent again within 30 min gets the same result
@@ -124,7 +126,7 @@ class Queue {
         if (!ids.some(x => !isAuto(x))) return id;
         const job = await this.getJob(id);
         if (job && job.status === 'running') {
-          job.status = 'queued'; job.pausedAt = Date.now(); delete job.slot;
+          job.status = 'queued'; job.pausedAt = Date.now(); delete job.slot; delete job.workedAt;
           await this.cmd('SET', this.k('job:' + id), JSON.stringify(job), 'EX', RESULT_TTL);
         }
         await this.pipe([['RPUSH', this.k('q'), id], ['DEL', curKey]]);
@@ -280,10 +282,26 @@ class Queue {
         delete job.pausedAt;
       }
       job.slot = slot;
+      // The time limit counts work, not the time a job stood still with nobody moving the queue (at most 6 such gaps).
+      const still = job.workedAt ? Date.now() - job.workedAt : 0;
+      if (still > IDLE_MS && (job.gaps || 0) < 6) {
+        job.gaps = (job.gaps || 0) + 1;
+        job.startedAt += still;
+        for (const k of Object.keys(job.ts || {})) if (typeof job.ts[k] === 'number') job.ts[k] += still;
+      }
+      job.workedAt = Date.now();
       const packed = await this.cmd('GET', this.k('st:' + id));
       job.s = packed ? L.unpack(packed) : undefined;
       const mod = MOD[job.kind];
-      const ctx = { deadline, store: this.store, k: (n, shared) => this.k(n, shared), log };
+      // What the step finished so far, in case it has to be dropped: called by the analyses only where their state is whole.
+      let kept = null, keptAt = 0, working = null;
+      const save = () => {
+        if (!working || !working.s) return;
+        working.s.fails = 0;                 // it moved on: only failures in a row count
+        if (Date.now() - keptAt < KEEP_MS) return;
+        kept = L.pack(working.s); keptAt = Date.now();
+      };
+      const ctx = { deadline, store: this.store, k: (n, shared) => this.k(n, shared), log, save };
       // The time limit is checked before the work too, and a step that outlives its deadline is dropped with the last saved
       // state: a function killed by the platform saves nothing, and the same job would hold the queue forever (21/12/2026).
       const expired = () => Date.now() - job.startedAt > JOB_MAX_MS;
@@ -293,6 +311,7 @@ class Queue {
         if (expired()) r = close();
         else {
           const work = { ...job };           // a dropped step keeps running for a moment: it must not touch what is saved
+          working = work;
           // Live: while the step runs, the job is saved every LIVE_MS with its phase and what it read so far (the TVs and the
           // live screen follow it). The last save is awaited before the end of the tick, so it never lands after it.
           beat = setInterval(() => {
@@ -308,7 +327,10 @@ class Queue {
           clearInterval(beat);
           if (got === 'late') {
             log('step dropped: still running after its deadline (' + (work.stage || '?') + ')');
-            job.s = packed ? L.unpack(packed) : undefined;
+            working = null;
+            const back = kept || packed;
+            job.s = back ? L.unpack(back) : undefined;
+            if (kept) { job.ts = { ...work.ts }; job.stage = work.stage; }
             r = { done: false };
           } else { Object.assign(job, work); r = got; }
         }
@@ -320,6 +342,7 @@ class Queue {
       if (!r.done && expired()) r = close();
       job.progress = r.done ? 1 : Math.round(mod.progress(job) * 1000) / 1000;
       job.detail = detail(job);
+      job.workedAt = Date.now();
       try { job.live = mod.live ? closeLive(mod.live(job), r.done) : null; } catch (e) { job.live = null; }
       if (!job.symbol && job.s && job.s.meta && job.s.meta.symbol) job.symbol = job.s.meta.symbol;
       const state = job.s;
