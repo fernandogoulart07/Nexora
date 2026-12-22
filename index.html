@@ -1201,6 +1201,15 @@ html.nxdv-lock, html.nxdv-lock body { overflow: hidden !important; }
 .nxdv-cases { display: flex; align-items: center; gap: 6px; padding: 7px 16px; border-bottom: 1px solid rgba(143, 163, 255, .1); overflow-x: auto; scrollbar-width: none; }
 .nxdv-cases::-webkit-scrollbar { display: none; }
 .nxdv-cases .lb { flex: none; color: #ff9aa4; font-size: 9.5px; letter-spacing: .16em; margin-right: 4px; }
+.nxdv-file { padding: 8px 16px; border-bottom: 1px solid rgba(255, 77, 94, .22); background: rgba(255, 77, 94, .06); font-size: 11.5px; line-height: 1.5; color: #e3c3c7; max-height: 132px; overflow-y: auto; flex: none; }
+.nxdv-file p { margin: 0; }
+.nxdv-file p > b { color: #ff9aa4; letter-spacing: .12em; font-weight: 500; margin-right: 6px; }
+.nxdv-file .lk { margin-top: 5px; color: #ff9aa4; font-size: 9.5px; letter-spacing: .14em; }
+.nxdv-file .no { color: #a9a3bd; }
+.nxdv-file ul { list-style: none; margin: 2px 0 0; padding: 0; }
+.nxdv-file li b { color: #ffe1e4; font-weight: 500; }
+.nxdv-file em { font-style: normal; color: #b99aa4; }
+.nxdv-file a { color: #cfe0ff; }
 .nxdv-cs { flex: none; display: inline-flex; align-items: baseline; gap: 6px; padding: 4px 9px; border: 1px solid rgba(255, 77, 94, .4); border-radius: 3px;
   background: rgba(255, 77, 94, .07); color: #ffd3d7; font: 400 10px/1.2 var(--f2); letter-spacing: .06em; cursor: pointer; transition: background .15s, transform .15s; }
 .nxdv-cs b { font-weight: 500; color: #ffe1e4; }
@@ -4929,14 +4938,32 @@ function nxDvMRow() {
     <button class="nxdv-mvo${NXDVM.mute ? " off" : ""}" data-dvmvo type="button" aria-pressed="${NXDVM.mute}" aria-label="${_(nxDvMU(NXDVM.mute ? "voff" : "von"))}">${nxDvMIcon(NXDVM.mute)}</button>
   </div>`;
 }
+// Case files the server opened by itself (top10.py): tokens that were on the TOP TOKENS and went out for good, newest first;
+// then the first real cases of the build. {t, s, dv, k, live}
+function nxDvCaseList() {
+  const top = nxV3Top(), live = ((top && top.cases) || []).map(c => ({t: c.token, s: c.sym, dv: c.dev, k: c.k, live: c}));
+  return live.concat((nxV3.dvc || []).filter(c => !live.some(x => x.t === c.t)));
+}
+// The case file of the open token: why it is out, since when, how often it was looked at again, and the wallets it shares
+// with other tokens.
+function nxDvFile() {
+  const c = nxDv.t && nxDvCaseList().find(x => x.t === nxDv.t.full), f = c && c.live;
+  if (!f) return "";
+  const role = {dev: nxV3T("the dev", "o dev"), side: nxV3T("side wallet", "carteira lateral"), funder: nxV3T("who funded the dev", "quem mandou dinheiro ao dev")};
+  const links = f.links.map(l => `<li><a href="${nxDvDebank(l.a)}" target="_blank" rel="noopener noreferrer">${nxDvShort(l.a)}</a> <em>${role[l.r]}</em> → ${l.with.map(o =>
+    `<b>${_(o.sym)}</b> <em>${role[o.r]}</em>`).join(" · ")}</li>`).join("");
+  return `<div class="nxdv-file"><p><b>${nxV3T("CASE FILE", "ARQUIVO DE CASO")}</b> ${_(nxV3WhyText(f.why))} · ${nxV3T("opened", "aberto")} ${nxDvDate(f.at)}${f.fn ? " · " +
+    nxV3T(`checked again ${f.fn}×`, `analisado de novo ${f.fn}×`) : ""}</p>${links ? `<p class="lk">${nxV3T("SAME WALLET IN OTHER TOKENS", "MESMA CARTEIRA EM OUTROS TOKENS")}</p><ul>${links}</ul>`
+    : `<p class="no">${nxV3T("No wallet in common with the other tokens the radar read.", "Nenhuma carteira em comum com os outros tokens que o radar leu.")}</p>`}</div>`;
+}
 // real cases: tokens out of the radar, read on the chain (the same map, with Mandy telling why)
 function nxDvCases() {
-  const list = nxV3.dvc || [];
+  const list = nxDvCaseList();
   if (!list.length) return "";
-  const why = {sold: nxV3T("dev sold", "dev vendeu"), side: nxV3T("side wallet sold", "carteira lateral vendeu"), serial: nxV3T("suspect funder", "financiador suspeito")};
+  const why = {sold: nxV3T("dev sold", "dev vendeu"), side: nxV3T("side wallet sold", "carteira lateral vendeu"), serial: nxV3T("suspect funder", "financiador suspeito"), contract: nxV3T("contract problem", "problema no contrato")};
   const U = nxDvMOn() ? nxDvMU : k => ({cases: nxV3T("REAL CASES", "CASOS REAIS"), casesT: ""})[k];
-  return `<div class="nxdv-cases" role="group" aria-label="${_(U("casesT") || U("cases"))}"><span class="lb">${_(U("cases"))}</span>${list.map((c, i) =>
-    `<button class="nxdv-cs${nxDv.t && nxDv.t.ci === i ? " on" : ""}" data-dvcase="${i}" type="button"${nxDv.t && nxDv.t.ci === i ? ' aria-current="true"' : ""}><b>✕ $${_(c.s.replace(/^\$/, ""))}${nxDvBadge(null, 1)}</b><span>${_(why[c.k] || "")}</span></button>`).join("")}</div>`;
+  return `<div class="nxdv-cases" role="group" aria-label="${_(U("casesT") || U("cases"))}"><span class="lb">${_(U("cases"))}</span>${list.map(c =>
+    `<button class="nxdv-cs${nxDv.t && nxDv.t.k && nxDv.t.full === c.t ? " on" : ""}" data-dvcase="${_(c.t)}" type="button"${nxDv.t && nxDv.t.k && nxDv.t.full === c.t ? ' aria-current="true"' : ""}><b>✕ $${_(c.s.replace(/^\$/, ""))}${nxDvBadge(null, 1)}</b><span>${_(why[c.k] || "")}</span></button>`).join("")}</div>`;
 }
 // "bag" draw among the variations of a line: all of them before a repeat, never the same twice in a row (kept between visits)
 function nxDvMPick(key) {
@@ -5193,11 +5220,11 @@ async function nxDvOpen(tid, opener) {
   nxDvLoad(t, opener);
 }
 // a real case (scripts/radar/dev_cases.py): a token out of the radar, opened in the same map
-function nxDvOpenCase(i) {
-  const c = (nxV3.dvc || [])[i];
+function nxDvOpenCase(token) {
+  const c = nxDvCaseList().find(x => x.t === token);
   if (!c || !nxV3.devmap) return;
-  if (self.NXPRC && self.nxPrGate && nxPrGate("dev", {sym: c.s}, () => nxDvOpenCase(i))) return;
-  nxDvLoad({full: c.t, sym: "$" + c.s.replace(/^\$/, ""), dv: c.dv, k: c.k, ci: i}, nxDv.opener);
+  if (self.NXPRC && self.nxPrGate && nxPrGate("dev", {sym: c.s}, () => nxDvOpenCase(token))) return;
+  nxDvLoad({full: c.t, sym: "$" + c.s.replace(/^\$/, ""), dv: c.dv, k: c.k, dvl: c.live ? c.live.mapAt || c.live.at : 0}, nxDv.opener);
 }
 async function nxDvLoad(t, opener) {
   nxDvMStop();
@@ -5228,7 +5255,7 @@ async function nxDvLoad(t, opener) {
 
 function nxDvRender(el) {
   const m = nxDv.m, g = nxDv.g;
-  el.querySelector(".nxdv-body").innerHTML = `<div class="nxdv-lead">${nxDvMRow()}<div class="nxdv-chips">${nxDvChips(m)}</div></div>${nxDvCases()}
+  el.querySelector(".nxdv-body").innerHTML = `<div class="nxdv-lead">${nxDvMRow()}<div class="nxdv-chips">${nxDvChips(m)}</div></div>${nxDvCases()}${nxDvFile()}
     <div class="nxdv-main">
       <div class="nxdv-mapw"><div class="nxdv-map"></div>${nxDvLegend()}</div>
       <aside class="nxdv-side"><div class="nxdv-card" aria-live="polite"></div>${nxDvTimeline(m, g)}
@@ -5292,7 +5319,7 @@ function nxDvClick(e) {
   if (tg.closest("[data-dvretry]")) return nxDv.t && nxDvLoad(nxDv.t, nxDv.opener);
   if (tg.closest("[data-dvhome]")) return nxDv.home && nxDvLoad(nxDv.home, nxDv.opener);
   const cs = tg.closest("[data-dvcase]");
-  if (cs) return nxDvOpenCase(+cs.dataset.dvcase);
+  if (cs) return nxDvOpenCase(cs.dataset.dvcase);
   if (tg.closest("[data-dvmvo]")) return nxDvMVoice();
   if (tg.closest("[data-dvmagain]")) return nxDv.m && nxDvMTalk(nxDv.m, 1);
   if (tg.closest("[data-dvback]")) { nxDv.sel = null; return nxDvCardSet(); }

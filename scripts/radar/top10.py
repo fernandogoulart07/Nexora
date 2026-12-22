@@ -74,6 +74,12 @@ EVENTS = 30
 REJ_MKT_S = 72 * 3600          # a token rejected for a weak market stays in TOKENS REJEITADOS this long
 REJ_PERM_S = 14 * 86400        # a token out for good stays there this long
 MAX_REJ = 30
+# Follow-up of a token that left (owner, 22/12/2026: "faz um scan a cada 6 horas por poucas vezes, para que assim consiga
+# fazer ligacoes e abrir arquivos"): contract, dev and side wallets again every FOLLOW_S, FOLLOW_N times after it fell.
+FOLLOW_S = 6 * 3600
+FOLLOW_N = 4
+FOLLOW_RETRY_S = 30 * 60       # a follow-up that could not finish (RPC) is tried again after this, at most 3 times
+MAX_CASES = 40
 # Reasons that never go away: the token is out for good (the same as the radar and the live veto). Owner (21/12/2026):
 # the dev or a side wallet sold, honeypot, a problem in the contract.
 SALE = {'DEV_SOLD', 'DEV_SIDE_WALLET_SOLD', 'DEV_SIBLING_SOLD'}
@@ -235,11 +241,101 @@ def plan(rows, work, market, veto, policy, now):
         if w.get('was') and w.get('st') == 'REJECTED' and set(w.get('why') or []) & SALE and w.get('e', {}).get('mint') \
                 and (w.get('map') or {}).get('builtAt', 0) < (w.get('rj') or 0) and (w.get('rmF') or 0) < 3:
             todo.append(('remap', tok, TOP - 1))
+    # Tokens that left the top: a few slow scans more, after everything else.
+    for tok, w in work['tokens'].items():
+        if w.get('was') and tok not in top and w.get('st') in ('CLEAN', 'REJECTED') and w.get('rj') and (w.get('e') or {}).get('mint') \
+                and (w.get('fn') or 0) < FOLLOW_N and now >= follow_due(w):
+            todo.append(('follow', tok, TOP + RESERVE))
     # Order of the work: the refresh of the top 10 first (a few seconds each, so the tokens on show never wait for the
     # ~13 minutes of the deep check of a token that enters), the dev maps of the rejected, then the tokens entering the
     # top 10, then the reserve.
     todo.sort(key=lambda x: (x[2] >= TOP, {'refresh': 0, 'remap': 1}.get(x[0], 2), x[2]))
     return todo, live
+
+
+def follow_due(w):
+    """When the next follow-up of a token that left is due: FOLLOW_S after its last look (scan or follow-up)."""
+    if w.get('fe'):
+        return (w.get('ft') or 0) + FOLLOW_RETRY_S
+    return max(w.get('rf') or 0, w.get('sc') or 0, w.get('fa') or 0) + FOLLOW_S
+
+
+def follow_token(tok, w, head, cache):
+    """Contract, dev and side wallets of a token that left, without the market part (it failed that already). Returns the
+    reasons that put it out for good; the token's dev map is built again with what was found."""
+    entry = dict(w['e'])
+    deployers = {}
+    for e in cache['tokens'].values():
+        if e.get('mint'):
+            deployers[e['mint']['signer']] = deployers.get(e['mint']['signer'], 0) + 1
+    if entry.get('devStatus') == 'SOLD' and (entry.get('scan') or {}).get('cluster'):
+        entry['devStatus'] = None                          # go on reading: new sales belong in the case file (old ones stay)
+    cache['tokens'][tok] = entry
+    gp = token_gate.goplus(tok)
+    reasons = [c for c in token_gate.goplus_reasons(gp) if c in PERMANENT]
+    dev, entry = token_gate.dev_check(tok, gp, head, cache, deployers)
+    reasons += [c for c in dev if c in PERMANENT]
+    d = deep_dev.check(tok, entry, head, entry.get('deep'))
+    if d['status'] == 'ERROR':
+        raise RuntimeError('deep ' + str(d.get('why'))[:80])
+    entry['deep'] = d
+    if d['status'] == 'SOLD':
+        reasons.append(deep_dev.reason(d))
+    elif d['status'] == 'TOO_WIDE':
+        reasons.append('DEEP_TOO_WIDE')
+    w['e'] = entry
+    m = dev_map.build(tok, w.get('sym'), entry, head, window_rows=w.get('rows'), launches_known=w.setdefault('ln', {}))
+    if m:
+        w['rows'] = m.pop('_rows')
+        w['map'] = m
+    return list(dict.fromkeys(reasons))
+
+
+# ------------------------------------------------------------------ case files
+def people(m):
+    """The wallets of people in a dev map: the dev, his side wallets and who sent him ETH before the launch. Services
+    (exchanges, bridges), contracts and burn addresses are never a link between two tokens."""
+    nodes = m.get('nodes') or {}
+    bad = {a for a, n in nodes.items() if n.get('k') in ('service', 'contract', 'burn')}
+    out = {e['a']: 'funder' for e in m.get('events') or [] if e.get('k') == 'eth_in' and e.get('a') and e['a'] not in bad}
+    for s in m.get('side') or []:
+        if s.get('a') and s['a'] not in bad:
+            out[s['a']] = 'funder' if s.get('via') in ('funder', 'sibling') else 'side'
+    if m.get('dev'):
+        out[m['dev']] = 'dev'
+    return out
+
+
+def case_kind(why):
+    s = set(why or [])
+    return 'sold' if 'DEV_SOLD' in s else 'side' if s & SALE else 'contract'
+
+
+def case_files(work, now, old_cases=()):
+    """One file per token that was on the list and went out for good, with the wallets it shares with other tokens the
+    radar read (work: the live tokens; old_cases: the dev maps of the first real cases)."""
+    maps = {t: (w.get('sym'), w['map']) for t, w in work['tokens'].items() if (w.get('map') or {}).get('dev')}
+    for m in old_cases:
+        maps.setdefault(m['token'], (m.get('sym'), m))
+    who = {}                                               # wallet -> {token: role}
+    for t, (_, m) in maps.items():
+        for a, role in people(m).items():
+            who.setdefault(a, {})[t] = role
+    out = []
+    for t, w in work['tokens'].items():
+        if not w.get('was') or w.get('st') != 'REJECTED' or rej_kind(w.get('why')) != 'perm' or t not in maps:
+            continue
+        w.setdefault('case', w.get('rj') or int(now))       # when the file was opened
+        links = []
+        for a, role in people(w['map']).items():
+            others = [{'token': o, 'sym': wallets_v3.symbol(maps[o][0] or o[:8]), 'r': r} for o, r in who[a].items() if o != t]
+            if others:
+                links.append({'a': a, 'r': role, 'with': others[:6]})
+        links.sort(key=lambda x: ({'dev': 0, 'side': 1}.get(x['r'], 2), x['a']))
+        out.append({'token': t, 'sym': wallets_v3.symbol(w.get('sym') or t[:8]), 'dev': w['map']['dev'], 'k': case_kind(w.get('why')),
+                    'why': list(w.get('why') or [])[:4], 'at': w['case'], 'fn': w.get('fn') or 0, 'mapAt': w['map'].get('builtAt'), 'links': links[:8]})
+    out.sort(key=lambda c: -c['at'])
+    return out[:MAX_CASES]
 
 
 def rej_kind(why):
@@ -368,6 +464,9 @@ def write_outputs(state_dir, radar, rows, work, market, live, todo, now, head, s
             keep.append(t)
     keep = keep[:MAX_LIST]
     top_now = [t for t in keep if t in live][:TOP]
+    for t in top_now:                                      # back in the top: the follow-up starts over if it falls again
+        for k in ('fn', 'fa', 'fe', 'ft'):
+            work['tokens'][t].pop(k, None)
     for t in keep:
         work['tokens'][t]['was'] = 1                       # shown on the site: may go to TOKENS REJEITADOS later
     # TOKENS REJEITADOS: tokens that were on the list and fail now (never one that was always rejected).
@@ -421,12 +520,14 @@ def write_outputs(state_dir, radar, rows, work, market, live, todo, now, head, s
             work['tokens'][t]['in'] = int(now)
     queue = [{'token': t, 'sym': wallets_v3.symbol((market.get(t) or {}).get('symbol') or (work['tokens'].get(t) or {}).get('sym')),
               'o': order.get(t), 'k': k} for k, t, slot in todo if k == 'scan'][:4]
+    cases = case_files(work, now, load_json(ROOT / 'data/nexora_dev_cases.json', {}).get('cases', []))
     out = {
         'version': VERSION, 'chain': CHAIN, 'updatedAt': iso(now), 'at': int(now), 'head': head, 'radarAt': radar.get('observedAt'),
         'top': TOP, 'reserve': RESERVE, 'refreshS': REFRESH_S,
         'list': [public_token(t, work['tokens'][t], market[t], launchpads) for t in keep if t not in {r[0] for r in rejected}],
         'rejected': [dict(public_token(t, work['tokens'][t], market.get(t) or {}, launchpads), rk=kind, why=why[:4],
                           rj=work['tokens'][t]['rj']) for t, why, kind in rejected],
+        'cases': cases,
         'slow': any(m.get('slow') for m in market.values()),   # the whole market is slow: 24 h without a buy, not 1 h
         'scanning': scanning, 'queue': queue, 'events': work['events'],
         'stats': {'candidates': min(CANDIDATES, len(rows)), 'live': len(live), 'clean': len(clean),
@@ -437,7 +538,7 @@ def write_outputs(state_dir, radar, rows, work, market, live, todo, now, head, s
     # Dev maps of the list (one small file per token), the others are removed.
     dv = state / 'dv'
     dv.mkdir(parents=True, exist_ok=True)
-    want = {t for t in keep + [r[0] for r in rejected] if work['tokens'][t].get('map')}
+    want = {t for t in keep + [r[0] for r in rejected] + [c['token'] for c in cases] if work['tokens'][t].get('map')}
     for f in dv.glob('*.json'):
         if f.stem not in want:
             f.unlink()
@@ -469,7 +570,7 @@ def main(mode, state_dir, done_file=None):
     veto = vetoed(state_dir)
     for t, v in veto.items():                             # the live watch saw a side wallet sell: out for good
         w = work['tokens'].get(t)
-        if w and w.get('st') != 'REJECTED':
+        if w and not (w.get('st') == 'REJECTED' and rej_kind(w.get('why')) == 'perm'):
             w.update(st='REJECTED', why=[v.get('reason') or 'DEV_SIDE_WALLET_SOLD'], sc=int(now))
             if w.get('was'):
                 w['rj'], w['rk'] = int(now), 'perm'
@@ -504,7 +605,28 @@ def main(mode, state_dir, done_file=None):
         except Exception as e:  # noqa: BLE001   the map is extra: tried again (3 times at most)
             w['rmF'] = (w.get('rmF') or 0) + 1
             log('  remap failed', w.get('sym'), type(e).__name__, str(e)[:120])
-    batch = [x for x in batch if x[0] != 'remap']
+    for kind, tok, slot in [x for x in batch if x[0] == 'follow']:
+        w = work['tokens'][tok]
+        t0 = time.time()
+        try:
+            why = follow_token(tok, w, head, cache)
+            if why:
+                if rej_kind(w.get('why')) != 'perm' or w.get('st') != 'REJECTED':
+                    w['rj'], w['rk'] = int(time.time()), 'perm'
+                    work.setdefault('events', []).insert(0, {'at': int(time.time()), 'k': 'rej', 'token': tok,
+                                                             'sym': wallets_v3.symbol(w.get('sym')), 'why': why[:3]})
+                    w['why'] = []
+                w['st'], w['why'] = 'REJECTED', list(dict.fromkeys((w.get('why') or []) + why))
+            w['fn'], w['fa'] = (w.get('fn') or 0) + 1, int(time.time())
+            w.pop('fe', None)
+            log(f'  follow  {w.get("sym")} {w["fn"]}/{FOLLOW_N} {",".join(why) or "nothing new"} ({time.time() - t0:.0f}s)')
+        except Exception as e:  # noqa: BLE001   not finished: again soon; after 3 failures it waits for the next turn
+            w['fe'], w['ft'] = (w.get('fe') or 0) + 1, int(time.time())
+            if w['fe'] >= 3:
+                w['fn'], w['fa'] = (w.get('fn') or 0) + 1, int(time.time())
+                w.pop('fe')
+            log('  follow failed', w.get('sym'), type(e).__name__, str(e)[:120])
+    batch = [x for x in batch if x[0] not in ('remap', 'follow')]
     for kind, tok, slot in batch:
         row = dict(market[tok])
         row['_o'] = order.get(tok, (work['tokens'].get(tok) or {}).get('o', 1e9))

@@ -2289,6 +2289,19 @@ wallets mistos" e "não precisa reprovar tokens que estão há algumas horas sem
   volume de 6 h deixa de ser exigido e as 10 negociações contam em 24 h. O resto do filtro não muda (volume de 24 h, liquidez, contrato, dev). No scan (`_scan_token.cjs`), radar e top 10
   (`token_gate.market_slow`, `slow` no `top10.json`) e página (`nxV3Slow`). Sem resposta da GeckoTerminal vale a regra de 1 h.
 
+### Rejeitados acompanhados e ARQUIVOS DE CASO automáticos (22/12/2026)
+Pedido do dono: "quando um token for rejeitado você aumenta o tempo, exemplo, faz um scan a cada 6 horas por poucas vezes, para que assim consiga
+fazer ligações e abrir arquivos".
+- **Acompanhamento (`top10.py`, `follow_token`):** token que esteve no TOP 10 e saiu é lido de novo a cada 6 h, 4 vezes (`FOLLOW_S`, `FOLLOW_N`):
+  contrato, dev, carteiras laterais e mapa do dev, sem a parte de mercado. Roda por último, depois do top 10. Achou venda ou problema no contrato =
+  sai de vez. Se voltar ao top e cair de novo, a conta recomeça. Falha de leitura: tenta de novo em 30 min, até 3 vezes.
+- **Vigia (`watch.py`):** também os rejeitados por mercado que estiveram na lista.
+- **Arquivo de caso (`case_files` → `cases` no `top10.json`):** aberto sozinho quando um token que esteve na lista sai de vez; aparece em CASOS REAIS no
+  mapa do dev, antes dos 4 primeiros, com motivo, data, quantas vezes foi relido e as **ligações**: a mesma carteira (dev, lateral ou financiador) em
+  outro token lido pelo radar. Serviços (corretoras, pontes), contratos e queima nunca contam como ligação. Até 40 arquivos. PREMIUM como os outros casos.
+- Uma ligação só informa: não reprova o outro token.
+- **Cuidado:** `token_gate._get` só aceita as fontes `gp` e `gk`; um nome errado na leitura do mercado parado derrubou o TOP 10 por ~15 min em 22/12.
+
 ### Vídeo "LAST 24 HOURS" (21/12/2026, pedido do dono: atualizações das últimas 24 h, em inglês, sem a Mandy, só legendas e música)
 `out/update-video/` (`NEXORA-Last-24-Hours-en.mp4`, ~65 s, 1920×1080, 60 qps, 128 BPM). Animação própria com telas de verdade do site
 (`shots.js` → `prep.py` → `img/`): `anim.html` + `anim.js` (função pura do tempo, grade de batidas), `mix.py` (TECHNO e SYNTHWAVE do rádio

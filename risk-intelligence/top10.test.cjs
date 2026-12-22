@@ -64,3 +64,13 @@ test('cleanTop passes TOKENS REJEITADOS: kind, reason codes and the dev map', ()
   assert.equal(t.rejected[1].rk, 'mkt');
   assert.deepEqual(cleanTop(doc()).rejected, []);
 });
+
+test('case files: only well-formed fields go to the page', () => {
+  const T = '0x' + '1'.repeat(40), D = '0x' + '2'.repeat(40);
+  const c = {token: T, sym: '$X<b>', dev: D, k: 'boom', why: ['DEV_SOLD', 'bad!'], at: 5, fn: 2, mapAt: 9,
+    links: [{a: D, r: 'dev', with: [{token: T, sym: '$Y', r: 'side'}, {token: 'x', r: 'dev'}]}, {a: 'no', r: 'dev'}, {a: D, r: 'owner'}]};
+  const out = require('../api/activity.js').cleanTop({version: 1, at: 10, list: [], cases: [c, {token: T}, null]});
+  assert.equal(out.cases.length, 1);
+  assert.deepEqual(out.cases[0], {token: T, sym: '$Xb', dev: D, k: 'contract', why: ['DEV_SOLD'], at: 5, fn: 2, mapAt: 9,
+    links: [{a: D, r: 'dev', with: [{token: T, sym: '$Y', r: 'side'}]}]});
+});
