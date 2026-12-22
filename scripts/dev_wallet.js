@@ -869,7 +869,7 @@ function nxDvShell(t) {
   el.setAttribute("aria-labelledby", "nxdv-h");
   el.innerHTML = `<div class="nxdv-bg" data-dvx></div><div class="nxdv-box">
     <header class="nxdv-top">
-      <div class="nxdv-tt"><small>${nxDvGlyph()}${nxV3T("DEV WALLET", "CARTEIRA DO DEV")} · ${_(t.sym)}${t.k ? `<em class="nxdv-case"><span class="w">${nxV3T("OUT OF THE RADAR · ", "FORA DO RADAR · ")}</span>${nxV3T("REAL CASE", "CASO REAL")}</em>` : ""}</small>
+      <div class="nxdv-tt"><small>${nxDvGlyph()}${nxV3T("DEV WALLET", "CARTEIRA DO DEV")} · ${_(t.sym)}${t.k ? `<em class="nxdv-case"><span class="w">${nxV3T("OUT OF THE RADAR · ", "FORA DO RADAR · ")}</span>${nxV3T("REAL CASE", "CASO REAL")}</em>` : t.scan ? `<em class="nxdv-case">${nxV3T("COMMUNITY SCAN", "SCAN DA COMUNIDADE")}</em>` : ""}</small>
         <h2 id="nxdv-h"><span class="nxdv-full">${_(t.dv)}</span><span class="nxdv-sh">${nxDvShort(t.dv)}</span>
         <button class="nxdv-copy" data-dvcopy="${_(t.dv)}" type="button" aria-label="${nxV3T("Copy address", "Copiar endereço")}">⧉</button></h2></div>
       <div class="nxdv-acts">
@@ -902,6 +902,18 @@ function nxDvOpenCase(token) {
   if (self.NXPRC && self.nxPrGate && nxPrGate("dev", {sym: c.s}, () => nxDvOpenCase(token))) return;
   nxDvLoad({full: c.t, sym: "$" + c.s.replace(/^\$/, ""), dv: c.dv, k: c.k, dvl: c.live ? c.live.mapAt || c.live.at : 0}, nxDv.opener);
 }
+// a token the community scanned and that did not pass (scripts/scan_queue.js): the map the queue built (api/_scan_map.cjs)
+function nxDvOpenScan(q, opener) {
+  if (self.NXPRC && self.nxPrGate && nxPrGate("dev", {sym: q.s}, () => nxDvOpenScan(q, opener))) return;
+  nxDv.home = null;
+  nxDvLoad({full: q.t, sym: "$" + q.s.replace(/^\$/, ""), dv: q.dv, scan: q}, opener);
+}
+self.nxDvOpenScan = nxDvOpenScan;
+self.nxDvBadge = nxDvBadge;
+function nxDvScanFile() {
+  const q = nxDv.t && nxDv.t.scan;
+  return q ? `<div class="nxdv-file"><p><b>${q.no ? nxV3T("REJECTED IN THE SCAN", "REPROVADO NO SCAN") : nxV3T("OUTSIDE THE FILTER", "FORA DO FILTRO")}</b> ${_(q.why.join(" · "))}</p></div>` : "";
+}
 async function nxDvLoad(t, opener) {
   nxDvMStop();
   nxDv.t = t;
@@ -910,8 +922,8 @@ async function nxDvLoad(t, opener) {
   const el = nxDvShell(t);
   try {
     // a token of the live top 10 (t.dvl = when the server rebuilt its map): the map of the server's last scan
-    const key = t.full + (t.dvl ? ":" + t.dvl : "");
-    const url = t.dvl ? "/api/activity?dv=" + t.full : nxV3.devmap + t.full + ".json";
+    const key = t.full + (t.scan ? ":s" + t.scan.at : t.dvl ? ":" + t.dvl : "");
+    const url = t.scan ? "/api/scan?map=" + t.full + "&v=" + t.scan.at : t.dvl ? "/api/activity?dv=" + t.full : nxV3.devmap + t.full + ".json";
     const m = nxDv.cache[key] || await fetch(url, {headers: {Accept: "application/json"}}).then(r => {
       if (!r.ok) throw new Error("HTTP " + r.status);
       return r.json();
@@ -931,7 +943,7 @@ async function nxDvLoad(t, opener) {
 
 function nxDvRender(el) {
   const m = nxDv.m, g = nxDv.g;
-  el.querySelector(".nxdv-body").innerHTML = `<div class="nxdv-lead">${nxDvMRow()}<div class="nxdv-chips">${nxDvChips(m)}</div></div>${nxDvCases()}${nxDvFile()}
+  el.querySelector(".nxdv-body").innerHTML = `<div class="nxdv-lead">${nxDvMRow()}<div class="nxdv-chips">${nxDvChips(m)}</div></div>${nxDvCases()}${nxDvScanFile() || nxDvFile()}
     <div class="nxdv-main">
       <div class="nxdv-mapw"><div class="nxdv-map"></div>${nxDvLegend()}</div>
       <aside class="nxdv-side"><div class="nxdv-card" aria-live="polite"></div>${nxDvTimeline(m, g)}

@@ -2302,6 +2302,16 @@ fazer ligações e abrir arquivos".
 - Uma ligação só informa: não reprova o outro token.
 - **Cuidado:** `token_gate._get` só aceita as fontes `gp` e `gk`; um nome errado na leitura do mercado parado derrubou o TOP 10 por ~15 min em 22/12.
 
+### Mapa da carteira do dev nos tokens escaneados pela comunidade (22/12/2026)
+Pedido do dono: "tokens escaneados pela comunidade, após ser rejeitado, deve formar um mapa de bolha da wallet do dev".
+- **Fase nova na fila, MAPA DO DEV** (`api/_scan_map.cjs`, versão em JavaScript do `dev_map.py`, mesmo formato): todo token mandado por uma pessoa que
+  **não passa** (REPROVADO ou FORA DO FILTRO) ganha o mapa. Para isso as carteiras laterais do dev agora são lidas mesmo quando o token já falhou antes
+  (`mapOnly`), e por isso um reprovado leva ~5 a 7 min (antes, segundos). O veredito não muda se só o mapa falhar ou passar do tempo.
+- **Sem mapa:** dev que não dá para saber (robô de lançamento), token que passou e análise automática da hora (economia do Upstash), menos quando ela já leu as carteiras.
+- **Dados:** chave `map:<token>` no Redis por 3 dias, `GET /api/scan?map=0x…`. Até 200 movimentos de cada tipo. Não entra no TOP TOKENS nem nos REJEITADOS.
+- **Página:** botão MAPA DA CARTEIRA DO DEV logo abaixo do resultado (`mapBtn`, `nxDvOpenScan`), com o motivo no topo do mapa. PREMIUM, como os outros mapas.
+- Medido: $HRGL 5 min 31 s (igual ao mapa do radar, e achou mais 2 vendas laterais), $Mike 6 min 26 s (375 movimentos, 31 carteiras laterais).
+
 ### Vídeo "LAST 24 HOURS" (21/12/2026, pedido do dono: atualizações das últimas 24 h, em inglês, sem a Mandy, só legendas e música)
 `out/update-video/` (`NEXORA-Last-24-Hours-en.mp4`, ~65 s, 1920×1080, 60 qps, 128 BPM). Animação própria com telas de verdade do site
 (`shots.js` → `prep.py` → `img/`): `anim.html` + `anim.js` (função pura do tempo, grade de batidas), `mix.py` (TECHNO e SYNTHWAVE do rádio

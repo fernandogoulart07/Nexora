@@ -166,3 +166,11 @@
   #nxsc .nxsc-bar i::after, #nxsc .nxsc-pulse, #nxsc .hl, #nxsc .hl > button { animation: none; }
   #nxsc .nxsc-pips i.run, #nxsc .nxsc-live i, #nxsc .nxsc-tl li.run .nxsc-tl-ic, #nxsc .nxsc-tl.nxsc-tlv li.run .nxsc-tl-f::after { animation: none; }
 }
+
+/* the bubble map of the dev's wallet, in the result of a token that did not pass (22/12/2026) */
+#nxsc .nxsc-map { position: relative; display: block; width: 100%; margin: 10px 0; padding: 12px 40px 12px 14px; text-align: left; cursor: pointer; border: 1px solid rgba(255, 214, 166, .55); border-radius: 6px;
+  background: linear-gradient(90deg, rgba(255, 190, 110, .16), rgba(80, 60, 160, .12)); color: #ffe8cc; font: inherit; }
+#nxsc .nxsc-map b { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 13px; letter-spacing: .08em; }
+#nxsc .nxsc-map small { display: block; margin-top: 4px; color: #b9c5e8; font-size: 11px; }
+#nxsc .nxsc-map i { position: absolute; right: 16px; top: 50%; transform: translateY(-50%); font-style: normal; font-size: 22px; }
+#nxsc .nxsc-map:hover, #nxsc .nxsc-map:focus-visible { border-color: #ffd6a6; background: linear-gradient(90deg, rgba(255, 190, 110, .26), rgba(80, 60, 160, .2)); }

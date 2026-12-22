@@ -22,7 +22,7 @@
 .nx-v3-ttbl .nxdv-rbtn { padding: 3px 7px; font-size: 10px; }
 
 html.nxdv-lock, html.nxdv-lock body { overflow: hidden !important; }
-.nxdv { position: fixed; inset: 0; z-index: 9350; display: none; place-items: center; font-family: var(--f2); color: #dce5ff; }
+.nxdv { position: fixed; inset: 0; z-index: 9355; display: none; place-items: center; font-family: var(--f2); color: #dce5ff; }
 .nxdv.on { display: grid; }
 .nxdv-bg { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 40%, rgba(20, 30, 90, .55), rgba(2, 3, 10, .86)); backdrop-filter: blur(5px);
   -webkit-backdrop-filter: blur(5px); animation: nxdvFade .25s ease both; }

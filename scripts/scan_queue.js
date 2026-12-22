@@ -70,6 +70,7 @@
       trades: ["conferindo quem compra e vende de verdade", "checking who really buys and sells"],
       dev: ["achando o dev e o que ele fez com o token", "finding the dev and what they did with the token"],
       deep: ["seguindo o ETH do dev antes e depois do lançamento", "following the dev's ETH before and after the launch"],
+      map: ["montando o mapa da carteira do dev", "building the map of the dev's wallet"],
       finish: ["fechando o resultado", "wrapping up the result"],
     },
     wallet: {
@@ -144,7 +145,8 @@
   var PH = {
     token: [["meta", "LEITURA DO TOKEN", "TOKEN READ", "TOKEN", "TOKEN"], ["market", "MERCADO", "MARKET", "MERCADO", "MARKET"],
       ["contract", "SEGURANÇA DO CONTRATO", "CONTRACT SAFETY", "CONTRATO", "CONTRACT"], ["trades", "QUEM COMPRA E VENDE", "WHO BUYS AND SELLS", "NEGOCIAÇÃO", "TRADING"],
-      ["dev", "O DEV", "THE DEV", "DEV", "DEV"], ["deep", "CARTEIRAS DO DEV", "DEV WALLETS", "CARTEIRAS DO DEV", "DEV WALLETS"]],
+      ["dev", "O DEV", "THE DEV", "DEV", "DEV"], ["deep", "CARTEIRAS DO DEV", "DEV WALLETS", "CARTEIRAS DO DEV", "DEV WALLETS"],
+      ["map", "MAPA DO DEV", "DEV MAP", "MAPA DO DEV", "DEV MAP"]],
     wallet: [["addr", "ENDEREÇO", "ADDRESS", "ENDEREÇO", "ADDRESS"], ["days", "30 DIAS DE OPERAÇÕES", "30 DAYS OF TRADES", "30 DIAS", "30 DAYS"],
       ["sales", "VENDAS", "SALES", "VENDAS", "SALES"], ["txs", "TRANSAÇÕES", "TRANSACTIONS", "TRANSAÇÕES", "TRANSACTIONS"],
       ["prices", "PREÇOS DOS TOKENS", "TOKEN PRICES", "PREÇOS", "PRICES"]],
@@ -159,6 +161,17 @@
     "dev check failed": ["não checadas: a checagem do dev falhou", "not checked: the dev check failed"],
     "analysis timed out": ["não checadas: a análise passou do tempo", "not checked: the analysis ran out of time"],
   };
+  // why a token has no dev map (api/_scan_token.cjs, map())
+  var NOMAP = {
+    passed: ["o token passou no filtro: o mapa é montado para os que não passam", "the token passed the filter: the map is built for the ones that do not"],
+    automatic: ["análise automática: cole o CA para montar o mapa", "automatic analysis: paste the CA to build the map"],
+    "dev unknown": ["sem mapa: o dev não foi achado", "no map: the dev was not found"],
+    "shared deployer": ["sem mapa: lançado por robô de lançamento, não dá para saber quem é o dev", "no map: launched by a launch bot, the dev cannot be known"],
+    "dev check failed": ["sem mapa: a checagem do dev falhou", "no map: the dev check failed"],
+    "analysis timed out": ["sem mapa: a análise passou do tempo", "no map: the analysis ran out of time"],
+    "map failed": ["sem mapa: a rede não respondeu", "no map: the network did not answer"],
+  };
+  function noMap(w) { return NOMAP[w] ? T(NOMAP[w][0], NOMAP[w][1]) : ""; }
   function phaseList(j) {
     var defs = PH[j.kind] || PH.token, lv = j.live && j.live.ph, by = {};
     if (lv) lv.forEach(function (p) { by[p.k] = p; });
@@ -166,6 +179,7 @@
     var cur = j.kind === "wallet" ? W_OF[j.stage] : j.stage, past = true;
     return defs.map(function (d, i) {
       var p = by[d[0]] || {}, st = p.st;
+      if (!st && (code || lv) && j.status === "done") st = code && CODE[code.charAt(i)] || "skip";   // a phase newer than this result
       if (!st && code) st = CODE[code.charAt(i)] || "wait";
       if (!st) {                                     // a server from before the live phases: only where it is
         if (j.status === "done") st = "done";
@@ -209,6 +223,12 @@
       var st = { SOLD: T("VENDEU", "SOLD"), CLEAN: T("nunca vendeu", "never sold"), SPREAD: T("grupo grande demais", "group too large"), SHARED_DEPLOYER: T("robô de lançamento", "launch bot") }[f.dv.st];
       return "dev " + short(f.dv.a) + (st ? " · " + st : "") + (f.dv.cl > 1 ? " · " + T("grupo de ", "group of ") + num(f.dv.cl) + T(" carteiras", " wallets") : "") +
         (run && f.dv.cl ? " · " + num(f.dv.read) + "/" + num(f.dv.cl) + T(" lidas", " read") : "") + (f.dv.burn ? " · " + T("queimou ", "burned ") + f.dv.burn + "×" : "");
+    }
+    if (k === "map") {
+      if (ph.st === "skip") return noMap(ph.w);
+      if (f.mp && f.mp.n != null) return num(f.mp.n) + T(" movimentos do dev", " moves by the dev") + (f.mp.side ? " · " + num(f.mp.side) + T(" carteiras laterais", " side wallets") : "");
+      if (f.mp && f.mp.of) return T("blocos ", "blocks ") + num(f.mp.b) + " / " + num(f.mp.of);
+      return run ? T("juntando de onde veio e para onde foi o dinheiro", "putting together where the money came from and went") : "";
     }
     if (k === "deep") {
       if (ph.st === "skip") return ph.w && SKIP[ph.w] ? T(SKIP[ph.w][0], SKIP[ph.w][1]) : T("não checadas", "not checked");
@@ -421,6 +441,7 @@
       if (a === "x") closeQ();
       else if (a === "back") { NXSC.sel = null; render(); }
       else if (a === "open") { NXSC.focus = null; NXSC.sel = b.getAttribute("data-id"); render(); loadFull(NXSC.sel); livePoll(); }
+      else if (a === "map") openMap(NXSC.full[NXSC.sel], b);
       else if (a === "copy") { try { navigator.clipboard.writeText(b.getAttribute("data-v")); b.textContent = T("COPIADO", "COPIED"); } catch (x) {} }
     });
     o.addEventListener("submit", function (e) {
@@ -673,6 +694,20 @@
   }
   function stat(k, v) { return "<div><small>" + esc(k) + "</small><b>" + v + "</b></div>"; }
 
+  // CARTEIRA DO DEV of a token that did not pass (22/12/2026): the bubble map the server built in this analysis.
+  function mapBtn(j, r) {
+    if (r.map && r.dev && self.nxDvOpenScan) {
+      return '<button type="button" class="nxsc-map" data-a="map"><b>' + T("MAPA DA CARTEIRA DO DEV", "MAP OF THE DEV'S WALLET") + (self.nxDvBadge ? nxDvBadge(null, 1) : "") + "</b><small>" + esc(short(r.dev.address)) + " · " +
+        num(r.map.moves) + T(" movimentos", " moves") + (r.map.side ? " · " + num(r.map.side) + T(" carteiras laterais", " side wallets") : "") + "</small><i>›</i></button>";
+    }
+    var w = r.mapWhy && r.mapWhy !== "passed" ? noMap(r.mapWhy) : "";
+    return w ? '<p class="nxsc-note">' + w.charAt(0).toUpperCase() + w.slice(1) + ".</p>" : "";
+  }
+  function openMap(j, btn) {
+    var r = j && j.result;
+    if (!r || !r.map || !r.dev) return;
+    nxDvOpenScan({ t: j.address, s: j.symbol || short(j.address), dv: r.dev.address, at: r.map.at, no: r.verdict === "REJECTED", why: (r.reasons || []).map(reason), seen: j.doneAt }, btn);
+  }
   function detail(id) {
     var j = pick(id);
     var back = '<button type="button" class="nxsc-back" data-a="back">‹ ' + T("VOLTAR À FILA", "BACK TO THE QUEUE") + "</button>";
@@ -699,6 +734,7 @@
     var r = j.result || {};
     var v = verdict(j.kind, r);
     var out = '<div class="nxsc-body">' + back + top + '<div class="nxsc-big ' + v[0] + '">' + esc(v[1]) + "<small>" + ago(j.doneAt) + "</small></div>";
+    if (j.kind === "token") out += mapBtn(j, r);
     if (j.live && j.live.ph) {
       out += '<details class="nxsc-how"><summary>' + T("COMO FOI A ANÁLISE", "HOW THE ANALYSIS WENT") + (j.startedAt && j.doneAt ? " · " + clock(j.doneAt - j.startedAt) : "") + "</summary>" + timeline(j) + "</details>";
     }
@@ -752,7 +788,7 @@
     openQ(b.getAttribute("data-scanq") || null);
   }, true);
   document.addEventListener("keydown", function (e) {
-    if (!NXSC.open) return;
+    if (!NXSC.open || e.defaultPrevented || document.documentElement.classList.contains("nxdv-lock")) return;   // the dev map is open on top
     if (e.key === "Escape") {
       e.preventDefault();
       e.stopPropagation();
