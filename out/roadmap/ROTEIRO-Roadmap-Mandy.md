@@ -171,7 +171,7 @@ Rótulo: DADOS / DATA
   - EN: It's the research area. Open it with me and check the status shown on each entry.
   - Botão: MOSTRAR A WATCHLIST › (`watchlist`)
 
-## Capítulo 6 · NEXORA Cabals / NEXORA Cabals (só aparece com a chave `cabalas`; selo EM TESTE)
+## Capítulo 6 · NEXORA Cabals / NEXORA Cabals (DESLIGADO em 22/12/2026: só aparece com a chave `cabalas`; selo EM TESTE)
 
 Rótulo: CABALS / CABALS
 
@@ -198,6 +198,34 @@ Rótulo: CABALS / CABALS
   - PT: Tem. Você pode abrir o tutorial do Cabals e passar por cada parte com calma.
   - EN: There is. You can open the Cabals tutorial and go through each part at your own pace.
   - Botão: ABRIR O TUTORIAL DO CABALS › (`cab_tour`)
+
+## Capítulo 6 · Mandy Files / Mandy Files (só aparece com a chave `mandy_files`; entrou no lugar do Cabals em 22/12/2026)
+
+Rótulo: MANDY FILES / MANDY FILES
+
+**Demonstração** (acende na tela real: mi_files)
+
+- **PT:** Aqui é o meu escritório. Cada arquivo é um caso real, e você joga a cena para descobrir o que o dev fez.
+- **EN:** This is my office. Each file is a real case, and you play the scene to find out what the dev did.
+
+**Perguntas**
+
+- **O que são os casos?** / *What are the cases?*
+  - PT: Lançamentos reais em que tinha algo errado. Escolhe uma pasta, joga a cena, e eu te mostro as provas.
+  - EN: Real launches where something was off. Pick a folder, play the scene, and I show you the proof.
+  - Botão: ABRIR O MANDY FILES › (`mf_open`)
+- **Tem alguma coisa inventada?** / *Is any of it made up?*
+  - PT: Não. Cada passo tem a transação para conferir, e o que eu não sei está escrito no caso.
+  - EN: No. Every step has its transaction to check, and what I don't know is written in the case.
+  - Botão: ABRIR O MANDY FILES › (`mf_open`)
+- **Por que tem casos abertos?** / *Why are some cases open?*
+  - PT: Sem red flag, o caso continua aberto. Se o dev ou uma carteira dele vender, ele fecha.
+  - EN: No red flag, the case stays open. If the dev or a wallet of his sells, it closes.
+  - Botão: ABRIR O MANDY FILES › (`mf_open`)
+- **O que eu ganho quando resolvo um?** / *What do I get for solving one?*
+  - PT: O caso entra na sua ficha, a sua patente sobe, e você leva um cartaz de cinema para compartilhar.
+  - EN: The case goes on your record, your rank goes up, and you get a movie poster to share.
+  - Botão: ABRIR O MANDY FILES › (`mf_open`)
 
 ## Capítulo 7 · Mandy no FOMO e Trade / Mandy on FOMO and Trade (só aparece com a chave `fomo|trade`)
 

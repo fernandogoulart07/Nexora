@@ -20,7 +20,11 @@ import mandy_noir as N
 ROOT = Path(__file__).resolve().parents[1]
 # loop: (terminal pose whose measures fit its first frame, other head measures, other mouth)
 LOOPS = {'idle': (7, None, None), 'thinking': (8, None, None), 'finger_up': (5, None, None),
-         'listening': (7, (641, 60, -1, 1.02, 641, 214), (646, 178))}
+         'listening': (7, (641, 60, -1, 1.02, 641, 214), (646, 178)),
+         # greeting, counting on the fingers, pointing at the desk (22/12/2026)
+         'wave': (7, (633, 60, -4, 1.0, 633, 208), (640, 169)), 'count': (7, (643, 55, -1, .99, 668, 208), (694, 151)),
+         'point': (7, (533, 58, 4, .99, 539, 208), (603, 151))}
+STILL = {'wave': 0, 'count': 2, 'point': 3}            # poses that only exist as a loop: number of the pose in the page
 CROP, OUT = (250, 40, 1030, N.PAD + 640), (624, 600)
 
 
@@ -114,7 +118,9 @@ def loop(name, test=None):
         c, l, n = at(a, head[0], head[1]), at(a, *lip), at(b, head[4], head[5])
         if name == 'thinking':       # she turns the head a lot: the outline says where the hat sits
             c = (.15 * c[0] + .85 * (head[0] + sk[i][0] - sk[0][0]), c[1])
-        jobs.append((f, w, h, pose, (c[0], c[1], head[2] + np.degrees(np.arctan2(a[1, 0], a[0, 0])), head[3] * np.hypot(a[0, 0], a[1, 0]), n[0], n[1]), tuple(l), name == 'thinking'))
+        elif name in ('count', 'point'):                                             # turned to the side: the top of the outline too
+            c = tuple(.15 * np.array(c) + .85 * (np.array(head[:2]) + sk[i] - sk[0]))
+        jobs.append((f, w, h, pose, (c[0], c[1], head[2] + (.35 if name == 'count' else 1) * np.degrees(np.arctan2(a[1, 0], a[0, 0])), head[3] * np.hypot(a[0, 0], a[1, 0]), n[0], n[1]), tuple(l), name == 'thinking'))
     mv = np.array([j[4][:3] for j in jobs])
     print(name, len(fr), 'frames; head moves', np.round(np.ptp(mv, 0), 1).tolist(), '(x, y, degrees)', flush=True)
     if test:
@@ -128,6 +134,17 @@ def loop(name, test=None):
         Image.fromarray((im * 255).astype(np.uint8)).save(Path(test) / f'n-{name}.png')
         return None
     raw, res = b''.join(o.tobytes() for o in out), {'w': OUT[0], 'h': OUT[1]}
+    if name in STILL:            # first frame as the picture of this pose (the others have theirs in mandy_noir.py)
+        a = out[0].astype(np.float32) / 255
+        al = a[OUT[1]:, :, :1]
+        im = Image.fromarray((np.clip(np.dstack([a[:OUT[1]] / np.maximum(al, .02), al]), 0, 1) * 255 + .5).astype(np.uint8), 'RGBA')
+        tmp = ROOT / f'assets/noir/tmp-{name}.webp'
+        im.save(tmp, quality=84, method=6)
+        n = f's-{name}.{hashlib.sha1(tmp.read_bytes()).hexdigest()[:8]}.webp'
+        for old in (ROOT / 'assets/noir').glob(f's-{name}.*.webp'):
+            old.unlink()
+        tmp.rename(ROOT / 'assets/noir' / n)
+        res['still'], res['pose'] = 'assets/noir/' + n, STILL[name]
     base = ['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{OUT[0]}x{OUT[1] * 2}', '-r', '30', '-i', '-', '-an', '-vf', 'scale=out_color_matrix=bt709:out_range=tv',
             '-pix_fmt', 'yuv420p', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-color_range', 'tv', '-g', str(len(out))]
     for codec, args in (('av1', ['-c:v', 'libsvtav1', '-preset', '4', '-crf', '34']), ('avc', ['-c:v', 'libx264', '-preset', 'slow', '-crf', '24', '-profile:v', 'high'])):
