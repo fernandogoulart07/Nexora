@@ -9,6 +9,7 @@ const crypto = require('node:crypto');
 const L = require('./_scan_lib.cjs');
 const TOKEN = require('./_scan_token.cjs');
 const WALLET = require('./_scan_wallet.cjs');
+const AUTO = require('./_scan_auto.cjs');
 
 const MOD = { token: TOKEN, wallet: WALLET };
 const MAX_WAITING = Number(process.env.SCAN_MAX_WAITING || 40);
@@ -25,6 +26,10 @@ const TV_IDLE_MS = 90000;                // and every 90 s when the queue is emp
 const SLOTS_MAX = 5;                     // the page has 5 side TVs
 const LIVE_MS = Number(process.env.SCAN_LIVE_MS || 8000);   // a running job is saved this often in the middle of a tick (live screen)
 const AVG = { v: null, at: 0 };          // averages, kept a minute in memory for the live screen (?live=)
+
+// Jobs the server put in the queue by itself have a longer id, so the queue tells them apart without reading them.
+const AUTO_ID = /^a[0-9a-f]{12}$/;
+const isAuto = id => AUTO_ID.test(id || '');
 
 const envName = env => (env.VERCEL_ENV === 'production' ? 'prod' : env.VERCEL_ENV === 'preview' ? 'preview' : 'dev');
 
@@ -85,6 +90,51 @@ class Queue {
     return { job, reused: false };
   }
 
+  // Empty queue: at most once an hour the server fills it by itself (api/_scan_auto.cjs). Returns how many it added.
+  async auto(pick = AUTO.pick) {
+    if (!AUTO.on()) return 0;
+    if (await this.cmd('SET', this.k('auto:due'), '1', 'NX', 'EX', AUTO.EVERY_S) !== 'OK') return 0;
+    const raw = await this.cmd('GET', this.k('auto:st'));
+    const { items, state } = await pick(raw ? JSON.parse(raw) : {});
+    if (!items.length) {                      // the sources did not answer: try again in 5 minutes, not in an hour
+      await this.cmd('SET', this.k('auto:due'), '1', 'EX', 300);
+      return 0;
+    }
+    const cmds = [['SET', this.k('auto:st'), JSON.stringify(state), 'EX', 30 * 86400]];
+    for (const x of items) {
+      const job = { id: 'a' + crypto.randomBytes(6).toString('hex'), kind: x.kind, address: x.address, symbol: x.symbol || null,
+        status: 'queued', createdAt: Date.now(), startedAt: null, doneAt: null, stage: null, progress: 0, by: 'auto', auto: true };
+      cmds.push(['SET', this.k('job:' + job.id), JSON.stringify(job), 'EX', RESULT_TTL],
+        ['SET', this.k('addr:' + x.kind + ':' + x.address), job.id, 'EX', RESULT_TTL], ['RPUSH', this.k('q'), job.id]);
+    }
+    cmds.push(['DEL', this.k('tv')]);
+    await this.pipe(cmds);
+    return items.length;
+  }
+
+  // The job this slot works on now. A visitor never waits for an analysis the server started by itself: that one goes back
+  // to the end of the queue, with what it already read, and the visitor's takes the slot.
+  async next(slot, id) {
+    const curKey = this.curK(slot);
+    for (let i = 0; i <= MAX_WAITING; i++) {
+      if (id && !isAuto(id)) return id;
+      if (id) {
+        const ids = (await this.cmd('LRANGE', this.k('q'), 0, MAX_WAITING)) || [];
+        if (!ids.some(x => !isAuto(x))) return id;
+        const job = await this.getJob(id);
+        if (job && job.status === 'running') {
+          job.status = 'queued'; job.pausedAt = Date.now(); delete job.slot;
+          await this.cmd('SET', this.k('job:' + id), JSON.stringify(job), 'EX', RESULT_TTL);
+        }
+        await this.pipe([['RPUSH', this.k('q'), id], ['DEL', curKey]]);
+      }
+      id = await this.cmd('LPOP', this.k('q'));
+      if (!id) return null;
+      await this.cmd('SET', curKey, id);
+    }
+    return id;
+  }
+
   async averages() {
     return this.avgOf(await this.cmd('MGET', this.k('avg:token'), this.k('avg:wallet')));
   }
@@ -124,7 +174,10 @@ class Queue {
       if (j) runs.push({ ...this.pub(j), slot: i, etaSec: Math.round(this.remaining(j, avg) / 1000) });
     }
     const waiting = [];
-    (ids || []).forEach((id, i) => {
+    // Visitors first; an analysis the server started by itself gives its slot to them within one tick (see next()).
+    const line = [...(ids || []).filter(id => !isAuto(id)), ...(ids || []).filter(isAuto)];
+    if (line.length && !isAuto(line[0])) for (let i = 0; i < this.slots; i++) if (isAuto(cur[i])) times[i] = Math.min(times[i], 50000);
+    line.forEach((id, i) => {
       const j = byId[id];
       if (!j) return;
       let k = 0;
@@ -210,16 +263,21 @@ class Queue {
     let more = false, fanout = false;
     try {
       let id = await this.cmd('GET', curKey);
-      if (!id) {
-        const [popped, left] = await this.pipe([['LPOP', this.k('q')], ['LLEN', this.k('q')]]);
-        id = popped;
-        if (!id) return { idle: true };
-        await this.cmd('SET', curKey, id);
-        fanout = Number(left) > 0 && free > 1;
-      }
+      const had = !!id;
+      id = await this.next(slot, id);
+      if (!id) return { idle: true };
+      if (!had) fanout = free > 1 && Number(await this.cmd('LLEN', this.k('q'))) > 0;
       const job = await this.getJob(id);
       if (!job) { await this.cmd('DEL', curKey); return { more: true }; }
-      if (job.status === 'queued') { job.status = 'running'; job.startedAt = Date.now(); }
+      if (job.status === 'queued') {
+        job.status = 'running';
+        if (job.pausedAt && job.startedAt) {   // it had given its slot to a visitor: the pause does not count
+          const gap = Date.now() - job.pausedAt;
+          job.startedAt += gap;
+          for (const k of Object.keys(job.ts || {})) if (typeof job.ts[k] === 'number') job.ts[k] += gap;
+        } else job.startedAt = Date.now();
+        delete job.pausedAt;
+      }
       job.slot = slot;
       const packed = await this.cmd('GET', this.k('st:' + id));
       job.s = packed ? L.unpack(packed) : undefined;
@@ -338,7 +396,7 @@ class Queue {
       recent: snap.recent.slice(0, 8).map(j => Object.assign(brief(j), { v: v(j), doneAt: j.doneAt }, j.p ? { p: j.p } : {})),
     };
     await this.cmd('SET', this.k('tv'), JSON.stringify(tv), 'EX', 900);
-    return { tv, busy: snap.busy };
+    return { tv, busy: snap.busy, empty: tv.idle };
   }
 
   async hasWork() {
@@ -386,4 +444,4 @@ function summary(r) {
   return o;
 }
 
-module.exports = { Queue, MOD, summary, envName, DEFAULT_MS, phaseCode, SLOTS_MAX };
+module.exports = { Queue, MOD, summary, envName, DEFAULT_MS, phaseCode, SLOTS_MAX, isAuto };

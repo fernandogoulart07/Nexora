@@ -497,3 +497,64 @@ test('live phases: a wallet in five phases, with the days read so far', () => {
   assert.deepEqual(c.ph.map(p => p.st), ['no', 'skip', 'skip', 'skip', 'skip']);
   assert.deepEqual(c.ph[0].r, ['CONTRACT']);
 });
+
+test('auto: an empty queue is filled once an hour, and a visitor takes the slot of an automatic analysis', async () => {
+  await withQueue(async (q, redis) => {
+    const pick = async s => ({ items: [1, 2, 3, 4, 5, 6].map(i => ({ kind: i % 2 ? 'token' : 'wallet', address: A(900 + i) })), state: { n: (s.n || 0) + 1 } });
+    assert.equal(await q.auto(pick), 6);
+    assert.equal(await q.auto(pick), 0);                    // not again within the hour
+    await Promise.all([0, 1, 2, 3, 4].map(() => q.tick(new L.Deadline(20000))));
+    let snap = await q.snapshot();
+    assert.ok(snap.runs.length === 5 && snap.runs.every(r => Q.isAuto(r.id)));
+    const v = (await q.submit({ address: A(990), kind: 'token', ip: 'visitor' })).job;
+    snap = await q.snapshot();
+    assert.equal(snap.waiting[0].id, v.id);                 // ahead of the automatic one that was already waiting
+    assert.ok(snap.waiting[0].startsInSec <= 50);
+    const r = await q.tick(new L.Deadline(20000));
+    assert.equal(r.id, v.id);
+    snap = await q.snapshot();
+    assert.equal(new Set([...snap.runs, ...snap.waiting].map(x => x.id)).size, 7);   // nobody lost
+    for (let i = 0; i < 60; i++) await q.tick(new L.Deadline(20000));
+    snap = await q.snapshot();
+    assert.equal(snap.recent.length, 7);
+    assert.equal(snap.runs.length + snap.waiting.length, 0);
+  }, { token: fakeMod(4), wallet: fakeMod(4) });
+});
+
+test('auto: sources that do not answer are tried again in 5 minutes', async () => {
+  await withQueue(async (q, redis) => {
+    assert.equal(await q.auto(async () => ({ items: [], state: {} })), 0);
+    assert.ok(redis.data.get(q.k('auto:due')).exp - Date.now() <= 300000);
+  });
+});
+
+test('auto: mixed batch of 5, tokens by asymmetry with a live market, nothing twice in a row', async () => {
+  const AUTO = require(path.join(API, '_scan_auto.cjs'));
+  const row = (n, fdv, extra) => ({ token: A(n), symbol: 'T' + n, priceUsd: 1, fdv, liquidity: fdv * 0.3, volume: { h6: 5000, h24: 20000 },
+    change: {}, txns: { h1: { buys: 5, sells: 1 }, h6: { buys: 40, sells: 20 } }, ...extra });
+  const rows = [row(1, 900000), row(2, 30000), row(3, 30000), row(4, 50000), row(5, 5e6), row(6, 20000, { txns: {} })];
+  const src = { freshTokens: async () => [A(1), A(9)], tokenRows: async l => rows.filter(r => l.includes(r.token)) };
+  const data = { auto: { tokens: [[A(2), 1], [A(3), 20], [A(4), 0], [A(5), 50], [A(6), 50]], wallets: [51, 52, 53, 54, 55, 56].map(A), skip: [A(9)] } };
+  const a = await AUTO.pick({}, 1e12, src, data);
+  assert.deepEqual(a.items.map(x => x.kind), ['token', 'wallet', 'token', 'wallet', 'token']);
+  assert.deepEqual(a.items.filter(x => x.kind === 'token').map(x => x.address), [A(3), A(2), A(4)]);
+  const b = await AUTO.pick(a.state, 1e12 + 3600e3, src, data);
+  assert.equal(b.items.length, 5);                          // only one token left: wallets fill the batch
+  assert.ok(b.items.every(x => !a.items.some(y => y.address === x.address)));
+});
+
+test('slow market: a few hours without a buy do not reject, liquidity and volume still do', () => {
+  const pools = (h1, n = 20) => Array.from({ length: n }, () => ({ attributes: { volume_usd: { h1: String(h1), h24: '2400' } } }));
+  assert.equal(TOKEN.slowVolume(pools(60)), true);
+  assert.equal(TOKEN.slowVolume(pools(150)), false);
+  assert.equal(TOKEN.slowVolume(pools(0, 3)), false);       // too little to tell: strict rule
+  const r = { priceUsd: 1, fdv: 50000, liquidity: 15000, volume: { h6: 3000, h24: 9000 }, change: {}, txns: { h1: { buys: 0, sells: 0 }, h6: { buys: 12, sells: 9 } } };
+  assert.deepEqual(TOKEN.marketReasons(r), ['NO_BUYS_LAST_60_MIN']);
+  assert.deepEqual(TOKEN.marketReasons({ ...r, slow: true }), []);
+  assert.deepEqual(TOKEN.marketReasons({ ...r, slow: true, liquidity: 500 }), ['LIQUIDITY_BELOW_MIN', 'LIQUIDITY_TO_VALUATION_LOW']);
+  assert.ok(TOKEN.marketReasons({ ...r, slow: true, txns: { h1: {}, h6: { buys: 0, sells: 12 } } }).includes('NO_BUYS_LAST_60_MIN'));
+  const rows = [], at = h => ({ last: Date.now() / 1000 - h * 3600, rows });
+  assert.ok(!TOKEN.tradeReasons(at(3), new Set(), true).includes('NO_TRADES_LAST_60_MIN'));
+  assert.ok(TOKEN.tradeReasons(at(3), new Set(), false).includes('NO_TRADES_LAST_60_MIN'));
+  assert.ok(TOKEN.tradeReasons(at(7), new Set(), true).includes('NO_TRADES_LAST_60_MIN'));
+});

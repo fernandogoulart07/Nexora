@@ -173,6 +173,11 @@ function nxV3Vetoed(token) {
 }
 // The market part of the hard gate, the same rule as scripts/radar/token_gate.market_reasons (fields the quote lacks
 // are skipped). The live top 10 (scripts/radar/top10.py) uses the same rule to decide who is in it.
+// The whole market is slow now (server, radar/top10.json): a few hours without a buy do not reject a token (owner, 22/12/2026).
+function nxV3Slow() {
+  const t = nxV3Act.data && nxV3Act.data.top;
+  return !!(t && t.slow && !t.stale);
+}
 function nxV3LiveFail(token) {
   if (nxV3Vetoed(token)) return "dev";
   if (token.kl === 2) return "dev";                     // the live scan found a sale by the dev or a side wallet
@@ -186,7 +191,7 @@ function nxV3LiveFail(token) {
   if (Number.isFinite(value) && value > (g.maxFdv || 1e6)) return "big";
   if (Number.isFinite(q.volume24h) && q.volume24h < (g.minVolume24h || 5000)) return "vol";
   if (Number.isFinite(q.volume6h) && q.volume6h < (g.minVolume6h || 1000)) return "vol6";
-  if (q.buys1h === 0) return "dead";
+  if (q.buys1h === 0 && !(nxV3Slow() && q.buys6h > 0)) return "dead";
   if (Number.isFinite(q.buys6h) && Number.isFinite(q.sells6h)) {
     const n6 = q.buys6h + q.sells6h;
     if (n6 < (g.minTxns6h || 10)) return "quiet";
@@ -384,7 +389,7 @@ function nxV3Checks(token) {
   return `<ul class="nx-v3-checks${anim ? " anim" : ""}">
     ${row(fail !== "liq", `Liquidity ${nxV3Usd(token.liq || null)} (minimum ${minLiq})`, `Liquidez ${nxV3Usd(token.liq || null)} (mínimo ${minLiq})`)}
     ${row(fail !== "vol", `24h volume ${nxV3Usd(token.vol24)} (minimum ${minVol})`, `Volume 24h ${nxV3Usd(token.vol24)} (mínimo ${minVol})`)}
-    ${row(fail !== "dead", `Last trade ${nxV3Ago(g.lt)} · buys in the last hour`, `Última transação ${nxV3Ago(g.lt)} · compras na última hora`)}
+    ${row(fail !== "dead", `Last trade ${nxV3Ago(g.lt)} · ${nxV3Slow() ? "slow market: buys in the last 6 hours" : "buys in the last hour"}`, `Última transação ${nxV3Ago(g.lt)} · ${nxV3Slow() ? "mercado parado: compras nas últimas 6 horas" : "compras na última hora"}`)}
     ${row(dev, dev ? `Dev never sold${g.bn ? " (burned " + g.bn + "×)" : ""}` : "Dev not verified", dev ? `Dev nunca vendeu${g.bn ? " (queimou " + g.bn + "×)" : ""}` : "Dev não verificado",
       typeof nxDvMini === "function" ? nxDvMini(token) : "")}
     ${fail === "dev" ? row(false, nxV3LiveWhy.dev[0], nxV3LiveWhy.dev[1])

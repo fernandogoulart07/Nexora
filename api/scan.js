@@ -143,7 +143,9 @@ module.exports = async function handler(req, res) {
       const now = Date.now();
       let tv = TVMEM.tv && now - TVMEM.at < 10000 ? TVMEM.tv : null;
       if (!tv) {
-        const r = await queue.tv();
+        let r = await queue.tv();
+        // Nobody sent anything: once an hour the server fills the queue by itself, so the TVs always have something on.
+        if (r.empty && await queue.auto().catch(e => { console.log('[scan] auto', e && e.message); return 0; })) r = await queue.tv();
         tv = r.tv;
         TVMEM.tv = tv; TVMEM.at = now;
         if (r.busy && r.busy.work && !r.busy.locked) later(work(queue, req, t0));   // someone is watching: keep the queue moving

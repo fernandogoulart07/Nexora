@@ -99,6 +99,24 @@ async function drawdown(pool) {
   return high ? Math.round(1000 * (1 - close / high)) / 10 : null;
 }
 
+// Owner, 22/12/2026: a few hours without a buy do not reject a token while the whole market is slow. Slow = the last hour
+// of the 20 biggest pools of the chain is below their 24 h hourly average (same rule as token_gate.market_slow); read at most
+// every 10 minutes, no answer = the strict rule.
+const SLOW = { at: 0, v: false };
+function slowVolume(pools) {
+  const v = (pools || []).map(p => ((p && p.attributes) || {}).volume_usd || {});
+  const sum = k => v.reduce((a, x) => a + (L.num(x[k]) || 0), 0);
+  return v.length >= 10 && sum('h24') > 0 && sum('h1') < sum('h24') / 24;
+}
+async function marketSlow() {
+  if (Date.now() - SLOW.at > 600000) {
+    const d = await L.fetchJson(`https://api.geckoterminal.com/api/v2/networks/${L.CHAIN}/pools?page=1&sort=h24_volume_usd_desc`,
+      { timeout: 5000, tries: 2 }).catch(() => null);
+    SLOW.at = Date.now(); SLOW.v = slowVolume(((d && d.data) || []).slice(0, 20));
+  }
+  return SLOW.v;
+}
+
 function marketReasons(r) {
   const out = [];
   const value = r.fdv || r.marketCap, liq = r.liquidity || 0, vol = r.volume || {}, tx = r.txns || {}, chg = r.change || {};
@@ -112,7 +130,7 @@ function marketReasons(r) {
   }
   if ((vol.h24 || 0) < G.MIN_VOLUME_24H) out.push('VOLUME_24H_LOW');
   if ((vol.h6 || 0) < G.MIN_VOLUME_6H) out.push('VOLUME_6H_LOW');
-  if (((tx.h1 || {}).buys || 0) < G.MIN_BUYS_1H) out.push('NO_BUYS_LAST_60_MIN');
+  if (((tx[r.slow ? 'h6' : 'h1'] || {}).buys || 0) < G.MIN_BUYS_1H) out.push('NO_BUYS_LAST_60_MIN');
   const n6 = ((tx.h6 || {}).buys || 0) + ((tx.h6 || {}).sells || 0);
   if (n6 < G.MIN_TXNS_6H) out.push('LOW_ACTIVITY_6H');
   else if ((vol.h6 || 0) / n6 < G.MIN_AVG_TRADE) out.push('WASH_TRADING');
@@ -131,6 +149,7 @@ async function market(job) {
     return;
   }
   m.token = job.address;
+  m.slow = await marketSlow();
   m.drawdownPct = m.pool ? await drawdown(m.pool) : null;
   job.s.market = m;
   if (!job.s.meta.symbol && m.symbol) job.s.meta.symbol = m.symbol;
@@ -173,10 +192,10 @@ async function trades(job) {
   job.s.trades = { last: rows.length ? Math.max(...rows.map(r => r.at)) : null, rows: rows.filter(r => nowS - r.at <= 86400) };
 }
 
-function tradeReasons(tr, cluster) {
+function tradeReasons(tr, cluster, slow) {
   if (!tr) return ['TRADES_UNAVAILABLE'];
   const out = [], nowS = Date.now() / 1000;
-  if (!tr.last || nowS - tr.last > G.MAX_IDLE_MIN * 60) out.push('NO_TRADES_LAST_60_MIN');
+  if (!tr.last || nowS - tr.last > (slow ? G.SLOW_IDLE_MIN || 360 : G.MAX_IDLE_MIN) * 60) out.push('NO_TRADES_LAST_60_MIN');
   const sellers = new Set(tr.rows.filter(t => t.kind === 'sell' && !cluster.has(t.from)).map(t => t.from));
   if (sellers.size < G.MIN_SELLERS) out.push('FEW_INDEPENDENT_SELLERS');
   if (new Set(tr.rows.filter(t => !cluster.has(t.from)).map(t => t.from)).size < G.MIN_TRADERS) out.push('FEW_TRADERS');
@@ -565,7 +584,7 @@ async function deep(job, ctx) {
     return;
   }
   if (s.skipDeep) return;
-  s.reasons.trades = tradeReasons(s.trades, new Set(Object.keys((s.dev && s.dev.cluster) || {})));
+  s.reasons.trades = tradeReasons(s.trades, new Set(Object.keys((s.dev && s.dev.cluster) || {})), s.market && s.market.slow);
   const failing = Object.values(s.reasons).flat();
   if (failing.length && !ctx.forceDeep) { s.skipDeep = 'failed earlier checks'; return; }
   const d = s.dev;
@@ -607,7 +626,7 @@ async function deep(job, ctx) {
 function finish(job) {
   const s = job.s, d = s.dev || {}, dp = s.deep || {};
   const cluster = new Set(Object.keys(d.cluster || {}));
-  s.reasons.trades = tradeReasons(s.trades, cluster);
+  s.reasons.trades = tradeReasons(s.trades, cluster, s.market && s.market.slow);
   const deepReasons = [];
   if (dp.status === 'SOLD') {
     const vias = new Set(dp.sold.map(x => x.via));
@@ -769,4 +788,4 @@ function live(job) {
   return { ph, f };
 }
 
-module.exports = { step, abort, progress, STAGES, PHASES, live, VETO, marketReasons, tradeReasons, soldIn, ethCluster, eat, track };
+module.exports = { step, abort, progress, STAGES, PHASES, live, VETO, pairRow, marketSlow, slowVolume, marketReasons, tradeReasons, soldIn, ethCluster, eat, track };

@@ -248,6 +248,7 @@ def main():
 
     rows.sort(key=relevance, reverse=True)
     # GeckoTerminal calls only for the tokens that pass the market part of the gate (the others are out anyway).
+    token_gate.mark_slow(rows)
     alive = [r for r in rows if not token_gate.market_reasons(r, policy)]
     print('market gate', len(alive), 'of', len(rows), flush=True)
     # Launchpad venue from GeckoTerminal (DexScreener calls almost every Robinhood pair "uniswap").
