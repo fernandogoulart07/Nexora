@@ -37,6 +37,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import rpc  # noqa: E402
 import token_gate  # noqa: E402
 import deep_dev  # noqa: E402
+import pool_lp  # noqa: E402
 import token_radar  # noqa: E402
 import base_wallets as bw  # noqa: E402
 import wallets_v3  # noqa: E402
@@ -233,6 +234,8 @@ def deep_check(token, entry, head, prev=None):
             return {'v': deep_dev.VERSION, 'status': 'TOO_WIDE', 'window': lo_hi, 'members': members, 'services': services,
                     'checkedTo': head, 'checkedAt': int(time.time())}
         sold = deep_dev.sales(members, logs, mint['tx'], infra)
+        if not sold:
+            sold = pool_lp.deep_check(CHAIN, token, entry, members, head, bw.POOL_MANAGER)
         total = deep_dev.supply(token)
         bal = deep_dev.balances(members, logs)
         linked = {a: m for a, m in members.items() if m['via'] != 'seed'}
@@ -279,7 +282,7 @@ def write_watch(rows):
         d = e.get('deep') or {}
         if r['status'] == 'QUARANTINE' and d.get('status') == 'CLEAN':
             out.append({'token': r['token'], 'symbol': r['symbol'], 'members': sorted(d['members']), 'from': d['checkedTo'],
-                        'mintTx': (e.get('mint') or {}).get('tx')})
+                        'mintTx': (e.get('mint') or {}).get('tx'), 'pool': r['pool']})
     WATCH_FILE.write_text(json.dumps({'version': 1, 'chain': CHAIN, 'builtAt': int(time.time()),
                                       'fromBlock': min((t['from'] for t in out), default=0), 'tokens': out}, separators=(',', ':')) + '\n')
     return len(out)
@@ -340,7 +343,7 @@ def main():
             'token': tok, 'symbol': sym[:20], 'name': (p['baseToken'].get('name') or '')[:40], 'pool': p['pairAddress'].lower(),
             'dex': p.get('dexId'), 'labels': p.get('labels') or [], 'dexes': sorted({q.get('dexId') for q in ps if q.get('dexId')}),
             'url': p.get('url'), 'priceUsd': token_radar.num(p.get('priceUsd')), 'fdv': fdv, 'marketCap': mcap, 'liquidity': liq,
-            'volume': {k: token_radar.num(vol.get(k)) for k in ('m5', 'h1', 'h6', 'h24')},
+            'quoteUsd': pool_lp.quote_usd(p), 'volume': {k: token_radar.num(vol.get(k)) for k in ('m5', 'h1', 'h6', 'h24')},
             'change': {k: token_radar.num(chg.get(k)) for k in ('m5', 'h1', 'h6', 'h24')},
             'txns': {k: (txn.get(k) or {}) for k in ('m5', 'h1', 'h6', 'h24')}, 'createdAt': int(created), 'categories': cats,
             'band': 'EARLY' if value and value <= policy['market_cap']['early_upper_usd'] else 'ALPHA' if value and value <= policy['market_cap']['alpha_upper_usd'] else 'ABOVE_ALPHA' if value else 'UNKNOWN',

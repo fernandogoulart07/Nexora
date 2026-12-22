@@ -112,7 +112,7 @@ async function core(job, ctx, rows, members, soldIn) {
   for (const g of Object.values(grouped)) g.amt = rnd(g.amt, g.asset === 'WETH' ? 6 : 2);
   // Sales by the wallets of the dev's group.
   const seen = new Set(events.filter(e => e.k === 'sell').map(e => e.tx));
-  const sales = [...((s.deep || {}).sold || []), ...(d.sold || [])].filter(x => x.wallet && x.wallet !== dev && x.tx);
+  const sales = [...((s.deep || {}).sold || []), ...(d.sold || [])].filter(x => x.wallet && x.wallet !== dev && x.tx && x.via !== 'lp' && x.via !== 'rug');      // liquidity taken out is not a sale
   const side = {};
   for (const x of sales) {
     const h = x.tx.split(':')[0];

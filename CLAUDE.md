@@ -2334,6 +2334,22 @@ O dono viu o $QI fechado em 16:32 com "a análise passou do tempo" e sem um moti
 - **Tela:** quadro POR QUE FOI REPROVADO / FICOU FORA DO FILTRO / NÃO DEU PARA CHECAR logo abaixo do resultado do token, uma frase por motivo (`WHY` em
   `scan_queue.js`, sem cortes nem pesos, Fase V), e o que ficou sem checar à parte.
 
+### Dinheiro real no pool e dev que tira a liquidez (22/12/2026; pedido do dono: "Corrigir o filtro")
+- **O furo:** num teste com 46 tokens, 5 passaram em tudo com o pool vazio. Na Base ($SYRUP, $PQC, $BCAT, $TCAT) o dev pôs 7,5 ETH, tirou tudo 1 a 3 minutos
+  depois e mandou o dinheiro para a carteira que lançou o token seguinte. A DEX Screener seguiu mostrando US$ 30 a 45 mil de liquidez. Na Robinhood, o
+  $BotBook passou com US$ 1 do outro lado do pool. O filtro só procurava **venda** do dev.
+- **Regras novas** (`scripts/radar/pool_lp.py`; na fila, `api/_scan_pool.cjs`), lidas na blockchain:
+  1. `POOL_MONEY_LOW`: menos de US$ 1 mil do outro lado do pool (ETH, USDG…), sem contar o próprio token. V4 = soma de todas as posições (eventos
+     `ModifyLiquidity`) no preço de agora; V2/V3 = saldo do pool. Pode voltar.
+  2. `DEV_REMOVED_LIQUIDITY`: o dev ou carteira ligada a ele tirou qualquer liquidez do pool = fora para sempre. Migração na mesma transação não conta.
+  3. `LINKED_TO_RUG`: carteira do grupo que abriu outro pool e tirou metade ou mais da liquidez dela (7 dias antes do lançamento até agora) = fora para sempre.
+  4. `DEV_CONTROLS_LIQUIDITY` agora também lê o dono atual da posição na blockchain (antes, só o que o GoPlus listava).
+  - `POOL_UNREAD` = a leitura não terminou: não passa, mas não é defeito do token.
+- Onde vale: radar, top 10, Base, fila do scan e a vigia (`watch.py`, chave `pool` nas listas; retirada vira veto). A cotação ao vivo ganhou `poolMoneyUsd`.
+- Limites: posições V4 de outras carteiras do dev que não aparecem ligadas a ele; na regra 3, só pools V4 abertos pelo PositionManager da Uniswap. O dinheiro
+  real de um pool contra um token pouco líquido ($QUBT, $ANT…) é contado pelo preço desse token, que também pode não ter saída.
+- Testes: `risk-intelligence/scan-pool.test.cjs`. No mapa do dev da fila, o selo vira "✕ TIROU A LIQUIDEZ" (nunca o verde).
+
 ### Vídeo "LAST 24 HOURS" (21/12/2026, pedido do dono: atualizações das últimas 24 h, em inglês, sem a Mandy, só legendas e música)
 `out/update-video/` (`NEXORA-Last-24-Hours-en.mp4`, ~65 s, 1920×1080, 60 qps, 128 BPM). Animação própria com telas de verdade do site
 (`shots.js` → `prep.py` → `img/`): `anim.html` + `anim.js` (função pura do tempo, grade de batidas), `mix.py` (TECHNO e SYNTHWAVE do rádio

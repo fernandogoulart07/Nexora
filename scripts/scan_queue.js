@@ -129,6 +129,10 @@
     DEV_CHECK_FAILED: ["checagem do dev não terminou", "dev check did not finish"],
     DEV_SIDE_WALLET_SOLD: ["uma carteira abastecida pelo dev vendeu", "a wallet the dev funded sold"],
     DEV_SIBLING_SOLD: ["uma carteira ligada ao financiador do dev vendeu", "a wallet linked to the dev's funder sold"],
+    DEV_REMOVED_LIQUIDITY: ["o dev tirou a liquidez do pool", "the dev took the liquidity out of the pool"],
+    LINKED_TO_RUG: ["ligado a quem já esvaziou outro pool", "linked to a wallet that emptied another pool"],
+    POOL_MONEY_LOW: ["quase não há dinheiro de verdade no pool", "almost no real money in the pool"],
+    POOL_UNREAD: ["a leitura do pool não terminou", "the pool could not be read"],
     DEEP_TOO_WIDE: ["carteiras ligadas ao dev demais para liberar", "too many wallets linked to the dev to clear"],
     DEEP_INCOMPLETE: ["análise das carteiras do dev incompleta", "dev wallet check incomplete"],
     SCAN_TIMEOUT: ["a análise passou do tempo", "the analysis ran out of time"], SCAN_FAILED: ["a análise falhou", "the analysis failed"],
@@ -138,7 +142,7 @@
     NET_LOSS_LOW_WIN_RATE: ["prejuízo com acerto baixo", "net loss with a low hit rate"], HEAVY_LOSSES: ["perdas pesadas", "heavy losses"],
   };
   // the source did not answer: not a fault of the token (same list as UNREAD in api/_scan_token.cjs)
-  var UNREAD = { TRADES_UNAVAILABLE: 1, DRAWDOWN_UNREAD: 1, GOPLUS_NO_DATA: 1, DEV_CHECK_FAILED: 1, DEEP_INCOMPLETE: 1, SCAN_TIMEOUT: 1 };
+  var UNREAD = { TRADES_UNAVAILABLE: 1, DRAWDOWN_UNREAD: 1, GOPLUS_NO_DATA: 1, DEV_CHECK_FAILED: 1, DEEP_INCOMPLETE: 1, SCAN_TIMEOUT: 1, POOL_UNREAD: 1 };
   function reason(code) { var r = REASON[code]; return r ? T(r[0], r[1]) : T("outra checagem", "another check"); }
 
   // ------------------------------------------------------------- the phases of an analysis (5 TVs and the live screen)
@@ -239,6 +243,7 @@
       var dp = f.dp;
       if (!dp) return run ? T("marcando a janela do lançamento", "marking the launch window") : "";
       if (dp.st === "CLEAN") return num(dp.lk || 0) + T(" carteiras ligadas ao dev, nenhuma vendeu", " wallets linked to the dev, none sold");
+      if (dp.st === "SOLD" && ph.r && REASON[ph.r[0]]) return reason(ph.r[0]);
       if (dp.st === "SOLD") return T("uma carteira ligada ao dev vendeu", "a wallet linked to the dev sold");
       if (dp.st === "TOO_WIDE") return T("carteiras ligadas demais para liberar", "too many linked wallets to clear");
       if (dp.st === "ERROR") return T("checagem incompleta", "check incomplete");
@@ -725,6 +730,9 @@
     DEV_SIDE_WALLET_SOLD: ["Uma carteira que o dev abasteceu vendeu o token.", "A wallet the dev funded sold the token."],
     DEV_SIBLING_SOLD: ["Uma carteira ligada a quem financiou o dev vendeu o token.", "A wallet linked to the dev's funder sold the token."],
     DEV_CONTROLS_LIQUIDITY: ["O dev controla a liquidez e pode retirar tudo de uma vez.", "The dev controls the liquidity and can pull it all at once."],
+    DEV_REMOVED_LIQUIDITY: ["O dev, ou uma carteira ligada a ele, tirou liquidez do pool. Sem ela, não há dinheiro para pagar quem vende.", "The dev, or a wallet linked to them, took liquidity out of the pool. Without it there is no money to pay sellers."],
+    LINKED_TO_RUG: ["Uma carteira ligada ao dev abriu o pool de outro token e tirou o dinheiro dele.", "A wallet linked to the dev opened another token's pool and took its money out."],
+    POOL_MONEY_LOW: ["Quase não há dinheiro de verdade no pool: a liquidez que aparece é o próprio token, e quem vender não recebe.", "There is almost no real money in the pool: the liquidity shown is the token itself, and sellers would not get paid."],
     PRICE_COLLAPSE: ["O preço despencou nas últimas horas.", "The price collapsed in the last hours."],
     DRAWDOWN_ABOVE_MAX: ["O preço está longe demais do topo recente.", "The price is too far below its recent high."],
     LIQUIDITY_BELOW_MIN: ["Tem pouca liquidez: vender pode derrubar o preço ou nem ser possível.", "There is little liquidity: selling can sink the price or not work at all."],
@@ -756,7 +764,7 @@
   function openMap(j, btn) {
     var r = j && j.result;
     if (!r || !r.map || !r.dev) return;
-    nxDvOpenScan({ t: j.address, s: j.symbol || short(j.address), dv: r.dev.address, at: r.map.at, no: r.verdict === "REJECTED", why: (r.reasons || []).map(reason), seen: j.doneAt }, btn);
+    nxDvOpenScan({ t: j.address, s: j.symbol || short(j.address), dv: r.dev.address, at: r.map.at, no: r.verdict === "REJECTED", lp: (r.reasons || []).indexOf("DEV_REMOVED_LIQUIDITY") >= 0, why: (r.reasons || []).map(reason), seen: j.doneAt }, btn);
   }
   function detail(id) {
     var j = pick(id);
@@ -799,7 +807,7 @@
         (dp ? checks(T("Carteiras laterais do dev", "Dev side wallets"), c.deep, T((dp.linked || 0) + " carteiras ligadas ao dev, nenhuma vendeu", (dp.linked || 0) + " wallets linked to the dev, none sold"))
           : '<li class="skip"><b>– ' + T("Carteiras laterais do dev", "Dev side wallets") + "</b><span>" + (SKIP[c.deepSkipped] ? T(SKIP[c.deepSkipped][0], SKIP[c.deepSkipped][1]) : r.unchecked ? T("não checadas: faltou uma checagem antes", "not checked: an earlier check is missing") : T("não checadas: o token já falhou antes", "not checked: the token failed earlier")) + "</span></li>") +
         "</ul>";
-      out += '<div class="nxsc-grid">' + stat("FDV", usd(m.fdv)) + stat(T("Liquidez", "Liquidity"), usd(m.liquidity)) + stat(T("Volume 24h", "24h volume"), usd(m.volume24h)) +
+      out += '<div class="nxsc-grid">' + stat("FDV", usd(m.fdv)) + stat(T("Liquidez", "Liquidity"), usd(m.liquidity)) + (m.realUsd != null ? stat(T("Dinheiro real no pool", "Real money in the pool"), usd(m.realUsd)) : "") + stat(T("Volume 24h", "24h volume"), usd(m.volume24h)) +
         stat(T("Compras / vendas 1h", "Buys / sells 1h"), num(m.buys1h) + " / " + num(m.sells1h)) + stat(T("Queda desde o topo", "Below the high"), m.drawdownPct != null ? num(m.drawdownPct, 1) + "%" : "—") +
         stat(T("Vendedores reais 24h", "Real sellers 24h"), num(r.sellers24h)) + stat("Holders", num(r.contract && r.contract.holders)) +
         stat(T("Taxa compra / venda", "Buy / sell tax"), r.contract && r.contract.tax ? r.contract.tax.map(function (t) { return t == null ? "—" : num(100 * t, 1) + "%"; }).join(" / ") : "—") + "</div>";

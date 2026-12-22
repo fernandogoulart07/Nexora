@@ -264,7 +264,7 @@ def build(token, symbol, entry, head, window_rows=None, launches_known=None):
     seen = {e['tx'] for e in events if e['k'] == 'sell'}
     for s_ in list(deep.get('sold') or []) + list((entry.get('scan') or {}).get('sold') or []):
         w, h = s_.get('wallet'), (s_.get('tx') or '').split(':')[0]
-        if not w or w == dev or not h or h in seen:
+        if not w or w == dev or not h or h in seen or s_.get('via') in ('lp', 'rug'):      # liquidity taken out is not a sale
             continue
         seen.add(h)
         m_ = members.get(w) or {}

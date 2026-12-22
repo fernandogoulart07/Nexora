@@ -10,6 +10,12 @@ const finite = (v, positive = false) => {
 const nonnegative = v => { const n = finite(v); return n !== null && n >= 0 ? n : null; };
 const keyOf = (chain, address) => chain + ':' + address.toLowerCase();
 
+// The other side of the pool (ETH, USDG…): the liquidity without the token itself, what sellers can really be paid with.
+function poolMoney(p) {
+  const q = nonnegative(p.liquidity?.quote), usd = finite(p.priceUsd, true), native = finite(p.priceNative, true);
+  return q === null || usd === null || native === null ? null : Math.round(q * usd / native * 100) / 100;
+}
+
 function selectQuote(pairs, chain, address, queriedAt, preferredPool = null) {
   // priceUsd applies to baseToken, never mistakenly price a quoteToken or clone.
   const candidates = pairs.filter(p => p && p.chainId === chain &&
@@ -21,7 +27,7 @@ function selectQuote(pairs, chain, address, queriedAt, preferredPool = null) {
   if (!p) return null;
   return { chain, address, source: 'dexscreener', queriedAt, pairAddress: typeof p.pairAddress === 'string' ? p.pairAddress.toLowerCase() : null,
     priceUsd: finite(p.priceUsd,true), marketCap: nonnegative(p.marketCap),
-    fdv: nonnegative(p.fdv), liquidityUsd: nonnegative(p.liquidity?.usd),
+    fdv: nonnegative(p.fdv), liquidityUsd: nonnegative(p.liquidity?.usd), poolMoneyUsd: poolMoney(p),
     volume24h: nonnegative(p.volume?.h24), change24h: finite(p.priceChange?.h24),
     buys5m: nonnegative(p.txns?.m5?.buys), sells5m: nonnegative(p.txns?.m5?.sells),
     change1h: finite(p.priceChange?.h1), buys1h: nonnegative(p.txns?.h1?.buys), sells1h: nonnegative(p.txns?.h1?.sells),

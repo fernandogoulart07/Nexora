@@ -6,6 +6,7 @@
 const L = require('./_scan_lib.cjs');
 const DATA = require('./_scan_data.json');
 const MAP = require('./_scan_map.cjs');
+const POOL = require('./_scan_pool.cjs');
 
 const G = DATA.gate;          // token_gate.py constants (exported at build time, same numbers as the radar)
 const P = DATA.policy;        // risk-intelligence/policy.json thresholds
@@ -21,11 +22,11 @@ const GOPLUS_VETO = {
 };
 // A confirmed veto: the token is REJECTED. Every other reason leaves it in QUARANTINE (outside the filter, or not proven).
 const VETO = new Set([...Object.values(GOPLUS_VETO), 'BUY_TAX_HIGH', 'SELL_TAX_HIGH', 'TRANSFER_TAX_HIGH', 'MINTABLE_BY_OWNER',
-  'DEV_SOLD', 'DEV_SIDE_WALLET_SOLD', 'DEV_SIBLING_SOLD', 'DEV_CONTROLS_LIQUIDITY', 'PRICE_COLLAPSE', 'DRAWDOWN_ABOVE_MAX',
+  'DEV_SOLD', 'DEV_SIDE_WALLET_SOLD', 'DEV_SIBLING_SOLD', 'DEV_CONTROLS_LIQUIDITY', 'DEV_REMOVED_LIQUIDITY', 'LINKED_TO_RUG', 'POOL_MONEY_LOW', 'PRICE_COLLAPSE', 'DRAWDOWN_ABOVE_MAX',
   'LIQUIDITY_BELOW_MIN', 'LIQUIDITY_TO_VALUATION_LOW', 'VALUATION_BELOW_MIN', 'WASH_TRADING', 'HONEYPOT_HOLD_OPEN']);
 // Checks that could not be read (the source did not answer). They still keep the token from passing, but they are not a fault
 // of the token: a result with nothing else against it is shown as "could not check", not as outside the filter.
-const UNREAD = new Set(['TRADES_UNAVAILABLE', 'DRAWDOWN_UNREAD', 'GOPLUS_NO_DATA', 'DEV_CHECK_FAILED', 'DEEP_INCOMPLETE', 'SCAN_TIMEOUT']);
+const UNREAD = new Set(['TRADES_UNAVAILABLE', 'DRAWDOWN_UNREAD', 'GOPLUS_NO_DATA', 'DEV_CHECK_FAILED', 'DEEP_INCOMPLETE', 'SCAN_TIMEOUT', 'POOL_UNREAD']);
 const STAGES = ['meta', 'market', 'contract', 'trades', 'dev', 'deep', 'map', 'finish'];
 
 const lc = a => String(a || '').toLowerCase();
@@ -52,7 +53,7 @@ function pairRow(p, created) {
   return {
     source: 'dexscreener', pool: lc(p.pairAddress), dex: p.dexId || null, url: typeof p.url === 'string' && p.url.startsWith('https://dexscreener.com/') ? p.url : null,
     symbol: L.cleanSymbol(p.baseToken && p.baseToken.symbol), name: L.cleanSymbol(p.baseToken && p.baseToken.name),
-    priceUsd: L.num(p.priceUsd), fdv: L.num(p.fdv), marketCap: L.num(p.marketCap), liquidity: L.num((p.liquidity || {}).usd) || 0,
+    priceUsd: L.num(p.priceUsd), fdv: L.num(p.fdv), marketCap: L.num(p.marketCap), liquidity: L.num((p.liquidity || {}).usd) || 0, realUsd: POOL.quoteUsd(p),
     volume: pick(vol, ['m5', 'h1', 'h6', 'h24'], L.num), change: pick(chg, ['m5', 'h1', 'h6', 'h24'], L.num),
     txns: pick(tx, ['m5', 'h1', 'h6', 'h24'], v => ({ buys: (v && v.buys) || 0, sells: (v && v.sells) || 0 })),
     createdAt: created ? Math.round(created / 1000) : null,
@@ -127,6 +128,7 @@ function marketReasons(r) {
   const value = r.fdv || r.marketCap, liq = r.liquidity || 0, vol = r.volume || {}, tx = r.txns || {}, chg = r.change || {};
   if (!r.priceUsd) out.push('NO_PRICE');
   if (liq < P.min_liquidity_usd) out.push('LIQUIDITY_BELOW_MIN');
+  if (r.realUsd != null && r.realUsd < (G.MIN_REAL_USD || 1000)) out.push('POOL_MONEY_LOW');   // almost all of it is the token itself
   if (!value) out.push('NO_VALUATION');
   else {
     if (value < G.MIN_FDV) out.push('VALUATION_BELOW_MIN');
@@ -359,8 +361,27 @@ async function dev(job, ctx) {
   else if (d.spread) { reasons.push('DEV_CLUSTER_TOO_WIDE'); d.devStatus = 'SPREAD'; }
   else d.devStatus = 'CLEAN';
   if (s.gp && await lpControlled(s.gp, new Set(Object.keys(d.cluster)))) reasons.push('DEV_CONTROLS_LIQUIDITY');
-  s.reasons.dev = reasons;
+  const lp = await poolCheck(job, ctx);
+  if (lp === 'more') return 'more';
+  s.reasons.dev = [...new Set([...reasons, ...lp])];
   d.status = 'DONE';
+}
+
+// The pool itself, read on chain (api/_scan_pool.cjs): real money in it, liquidity taken out or still held by the dev group.
+async function poolCheck(job, ctx) {
+  const s = job.s, d = s.dev, m = s.market;
+  if (!m || !m.pool) return [];
+  if (ctx.deadline.over(9000)) return 'more';
+  try {
+    const r = await POOL.check(job.address, m.pool, m.priceUsd, d.mint.block, s.head, new Set(Object.keys(d.cluster)), ctx.deadline);
+    s.lp = { usd: r.usd, out: r.out.slice(0, 5), holds: r.holds };
+    if (r.usd != null) { m.realUsd = Math.round(r.usd * 100) / 100; s.reasons.market = marketReasons(m); }
+    return [...(r.out.length ? ['DEV_REMOVED_LIQUIDITY'] : []), ...(r.holds >= POOL.MIN_SHARE ? ['DEV_CONTROLS_LIQUIDITY'] : [])];
+  } catch (e) {
+    if (!(e instanceof POOL.Unread)) throw e;
+    s.lp = { why: String(e.message).slice(0, 100) };
+    return ['POOL_UNREAD'];
+  }
 }
 
 // ---------------------------------------------------------------- 5. deep check: the dev's ETH-funded side wallets (deep_dev.py)
@@ -618,6 +639,13 @@ async function tokenFlow(job, dp, infra, deadline) {
 const mapWanted = job => !job.auto;
 const NO_MARKET = ['no pair', 'no market data', 'failed earlier checks'];
 
+// Why the wallets linked to the dev put the token out (same as deep_dev.reason).
+function deepWhy(dp) {
+  const vias = [...new Set((dp.sold || []).map(x => x.via))];
+  return vias.includes('lp') ? 'DEV_REMOVED_LIQUIDITY' : vias.includes('rug') ? 'LINKED_TO_RUG'
+    : vias.some(v => v !== 'funder' && v !== 'sibling') ? 'DEV_SIDE_WALLET_SOLD' : 'DEV_SIBLING_SOLD';
+}
+
 const splitSales = list => ({ side: list.filter(x => x.via !== 'seed'), own: list.filter(x => x.via === 'seed') });
 
 async function deep(job, ctx) {
@@ -686,6 +714,15 @@ async function deep(job, ctx) {
   dp.linked = linked.length;
   dp.byVia = Object.fromEntries(['eth', 'funder', 'sibling', 'weth', 'usdg', 'token'].map(k => [k, linked.filter(m => m.via === k).length]));
   if (known && known.status === 'SOLD' && !dp.sold.length) dp.sold = splitSales(known.sold || []).side;   // a sale already read never goes away
+  if (!dp.sold.length && !own.length && s.market && s.market.pool) {
+    // Nobody sold: did a linked wallet take liquidity out, or empty another pool it had opened?
+    if (ctx.deadline.over(9000)) return 'more';
+    try { dp.sold = (await POOL.linked(job.address, s.market.pool, dp.members, d.mint.block, s.head, ctx.deadline)).slice(0, 10); } catch (e) {
+      if (!(e instanceof POOL.Unread)) throw e;
+      dp.status = 'ERROR'; dp.why = String(e.message).slice(0, 100);
+      return;
+    }
+  }
   dp.status = dp.sold.length ? 'SOLD' : 'CLEAN';
 }
 
@@ -718,8 +755,7 @@ function finish(job) {
   s.reasons.trades = tradeReasons(s.trades, cluster, s.market && s.market.slow);
   const deepReasons = [];
   if (dp.status === 'SOLD') {
-    const vias = new Set(dp.sold.map(x => x.via));
-    deepReasons.push([...vias].some(v => v !== 'funder' && v !== 'sibling') ? 'DEV_SIDE_WALLET_SOLD' : 'DEV_SIBLING_SOLD');
+    deepReasons.push(deepWhy(dp));
   } else if (dp.status === 'TOO_WIDE') deepReasons.push('DEEP_TOO_WIDE');
   else if (dp.status === 'ERROR') deepReasons.push('DEEP_INCOMPLETE');
   s.reasons.deep = deepReasons;
@@ -736,7 +772,7 @@ function finish(job) {
     },
     market: s.market ? {
       pool: m.pool, dex: m.dex, url: m.url, source: m.source, priceUsd: m.priceUsd, fdv: m.fdv, marketCap: m.marketCap,
-      liquidity: m.liquidity, volume24h: m.volume.h24, volume6h: m.volume.h6, buys1h: m.txns.h1.buys, sells1h: m.txns.h1.sells,
+      liquidity: m.liquidity, realUsd: m.realUsd ?? null, volume24h: m.volume.h24, volume6h: m.volume.h6, buys1h: m.txns.h1.buys, sells1h: m.txns.h1.sells,
       change1h: m.change.h1, change24h: m.change.h24, drawdownPct: m.drawdownPct, createdAt: m.createdAt,
     } : null,
     contract: s.gp ? { holders: s.gp.holders, tax: s.gp.tax } : null,
@@ -862,7 +898,7 @@ function live(job) {
     else if (k === 'trades') r = tradeReasons(s.trades, cluster, m0.slow).filter(c => c !== 'DEV_SOLD');
     else if (k === 'dev') r = R.dev || [];
     else if (k === 'deep') {
-      if (dp.status === 'SOLD') r = [[...new Set((dp.sold || []).map(x => x.via))].some(v => v !== 'funder' && v !== 'sibling') ? 'DEV_SIDE_WALLET_SOLD' : 'DEV_SIBLING_SOLD'];
+      if (dp.status === 'SOLD') r = [deepWhy(dp)];
       else if (dp.status === 'TOO_WIDE') r = ['DEEP_TOO_WIDE'];
       else if (dp.status === 'ERROR') r = ['DEEP_INCOMPLETE'];
     }

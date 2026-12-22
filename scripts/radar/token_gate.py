@@ -40,6 +40,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
 import rpc  # noqa: E402
+import pool_lp  # noqa: E402
 from keccak import topic  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -154,6 +155,8 @@ def market_reasons(r, policy):
         out.append('NO_PRICE')
     if liq < th['min_liquidity_usd']:
         out.append('LIQUIDITY_BELOW_MIN')
+    if r.get('quoteUsd') is not None and r['quoteUsd'] < pool_lp.MIN_REAL_USD:
+        out.append('POOL_MONEY_LOW')         # almost all of the liquidity is the token itself: nothing to pay sellers with
     if not value:
         out.append('NO_VALUATION')
     else:
@@ -454,6 +457,12 @@ def gate(rows, policy, now, progress=True):
             dev_reasons, entry = ['DEV_CHECK_FAILED'], {}
             log('  dev check failed', r['symbol'], str(e)[:120])
         reasons += dev_reasons
+        if entry.get('mint') and not dev_reasons:          # the pool itself, read on chain (pool_lp.py)
+            try:
+                reasons += pool_lp.gate_check(CHAIN, tok, r['pool'], r.get('priceUsd'), entry, head, POOL_MANAGER, USDG)
+            except Exception as e:  # noqa: BLE001
+                reasons.append('POOL_UNREAD')
+                log('  pool check failed', r['symbol'], str(e)[:120])
         cluster = set((entry.get('scan') or {}).get('cluster') or {})
         tr = trades(r['pool'], now)
         if tr is None:
