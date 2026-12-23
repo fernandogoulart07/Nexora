@@ -16,7 +16,7 @@ export function mandy() {
      float l=lt(vU),m=texture2D(A,at(vU,vec4(1537.,769.,2303.,1535.))).r;vec2 n=vec2(texture2D(A,at(vU,vec4(2.,1538.,382.,1918.))).r,texture2D(A,at(vU,vec4(386.,1538.,766.,1918.))).r)*2.-1.;
      vec2 px=vec2(1.3/1536.,0);float lx=lt(vU+px)-lt(vU-px),ly=lt(vU+px.yx)-lt(vU-px.yx),lb=.25*(lt(vU+px*7.)+lt(vU-px*7.)+lt(vU+px.yx*7.)+lt(vU-px.yx*7.));
      vec3 hp=(hI*vec4(wP.xy,-.1,1.)).xyz;float skin=smoothstep(.26,.40,l);
-     a*=1.-(1.-smoothstep(.20,.34,lb))*smoothstep(2.02,2.20,abs(hp.x+.0))*step(hp.y,1.6);if(a<.01)discard;                   // her own hair at the sides makes room for the strands
+     a*=1.-(1.-smoothstep(.20,.34,lb))*smoothstep(2.02,2.20,abs(hp.x))*step(hp.y,3.);if(a<.01)discard;                   // her own hair at the sides makes room for the strands
      n=clamp(n,-.93,.93);n/=1.+1.5*dot(n,n)*skin*(1.-smoothstep(-2.,-1.2,wP.y));a*=mix(smoothstep(.16,.26,l+m),1.,smoothstep(-2.95,-2.75,wP.y));{vec3 h=(hM*vec4(wP,1.)).xyz;float f=max(0.,h.z)/6.6;if(h.y>-.10-1.15*f*f)discard;}
      float por=(vn(vec3(vU*420.,1.))-.5)*.10*skin*(1.-m);vec3 N=normalize(vec3(n*1.05-(vec2(lx,ly)*mix(1.2,2.6,skin)-por)*ts,sqrt(max(.10,1.-dot(n,n)))));vec3 V=normalize(cP-wP);
      float al=pow(l,2.1)*1.55;vec3 A3=mix(vec3(al),vec3(.235,.011,.013)*(.04+pow(l,1.6)*4.2)*(1.-.42*tk),m);float hair=(1.-skin)*(1.-m);float ova=1.-smoothstep(.88,1.12,length((wP.xy-vec2(-.1,-.5))/vec2(2.05,1.5))),eye=ova*hair;hair*=1.-ova;
