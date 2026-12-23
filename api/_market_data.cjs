@@ -38,6 +38,18 @@ function selectQuote(pairs, chain, address, queriedAt, preferredPool = null) {
     change5m: finite(p.priceChange?.m5) };
 }
 
+// 24 h volume against the standard of the market now (scripts/radar/token_gate.volume_standard → volMin of the state files):
+// 0 = no volume, 1 = fine, 2 = high. Only the level goes to the page, never the number (owner, 23/12/2026).
+const VOLUME_FLOOR = 10000, VOLUME_CEIL = 50000, HIGH_VOLUME_X = 2;
+function volumeMin(state) {
+  const v = state && Number(state.volMin);
+  return Number.isFinite(v) && v > 0 ? Math.min(VOLUME_CEIL, Math.max(VOLUME_FLOOR, v)) : VOLUME_FLOOR;
+}
+function volumeLevel(v24, min = VOLUME_FLOOR) {
+  if (!Number.isFinite(v24)) return null;
+  return v24 < min ? 0 : v24 >= HIGH_VOLUME_X * min ? 2 : 1;
+}
+
 function createMarketFeed(tokens, fetcher = (...args) => fetch(...args), now = Date.now) {
   const byChain = {}, preferred = new Map();
   for (const {chain,address,pool} of tokens) {
@@ -90,4 +102,4 @@ function createMarketFeed(tokens, fetcher = (...args) => fetch(...args), now = D
     return pending;
   };
 }
-module.exports = {createMarketFeed, selectQuote};
+module.exports = {createMarketFeed, selectQuote, volumeMin, volumeLevel};

@@ -10,7 +10,7 @@ Categories (descriptive, several can apply):
   CURVE       trades only on a launchpad venue (Pons, Clanker, Bankr, Virtuals, Hoodit...)
   GRADUATED   has a launchpad pool and a younger AMM pool (migrated in the last 72 h)
   SUPPORT     15–45 % below the robust 72 h high (V3.1 timing hypothesis), liquidity kept, buys in the last hour
-  VOLUME      24 h volume >= 30 % of FDV with liquidity >= US$ 2 000
+  VOLUME      high volume: 24 h volume >= twice the standard of the market now (token_gate.volume_standard)
 
 Gate (scripts/radar/token_gate.py, owner's rule of 19/12/2026): liquidity, volume, activity in the last hour,
 GoPlus contract checks, real sellers and "the dev never sold". A token that fails any check, or whose check could
@@ -220,8 +220,6 @@ def main():
             cats.append('CURVE')
         if launch and amm and now - min(q.get('pairCreatedAt') or 0 for q in amm) / 1000 <= 72 * 3600:
             cats.append('GRADUATED')
-        if value and (num(vol.get('h24')) or 0) >= 0.3 * value and liq >= th['min_liquidity_usd']:
-            cats.append('VOLUME')
         bw = buyers.get(tok, [])
         rows.append({
             'token': tok, 'symbol': sym[:20], 'name': (p['baseToken'].get('name') or '')[:40], 'pool': p['pairAddress'].lower(),
@@ -247,6 +245,7 @@ def main():
         cats = len(set(r['categories']) & {'NEW', 'GRADUATED', 'SUPPORT', 'VOLUME'})
         return 3.0 * conv + 1.2 * held + 2.0 * early + 0.6 * vol + 0.4 * cats + 0.05 * max(-20, min(20, flow))
 
+    token_gate.mark_volume(rows, policy)
     rows.sort(key=relevance, reverse=True)
     # GeckoTerminal calls only for the tokens that pass the market part of the gate (the others are out anyway).
     token_gate.mark_slow(rows)
@@ -302,7 +301,7 @@ def main():
         'version': 1, 'chain': CHAIN, 'observedAt': datetime.fromtimestamp(now, timezone.utc).isoformat(timespec='seconds'),
         'policy': policy['version'], 'note': 'Observation only. Nothing is approved without the three honeypot checks.',
         'walletScoresAt': scores['observedAt'], 'keptWallets': len(kept),
-        'gate': {'minVolume24h': token_gate.MIN_VOLUME_24H, 'minVolume6h': token_gate.MIN_VOLUME_6H,
+        'gate': {'minVolume24h': token_gate.min_volume(), 'minVolume6h': token_gate.MIN_VOLUME_6H,
                  'minTxns6h': token_gate.MIN_TXNS_6H, 'minFdv': token_gate.MIN_FDV, 'maxFdv': token_gate.MAX_FDV, 'minAvgTrade': token_gate.MIN_AVG_TRADE,
                  'maxIdleMin': token_gate.MAX_IDLE_MIN, 'minSellers': token_gate.MIN_SELLERS, 'minTraders': token_gate.MIN_TRADERS,
                  'minLiquidity': th['min_liquidity_usd'], 'minLiqToFdv': th['min_liquidity_to_valuation_ratio'],

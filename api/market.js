@@ -1,5 +1,5 @@
 const tokens = require('./_market_tokens.json');
-const {createMarketFeed} = require('./_market_data.cjs');
+const {createMarketFeed, volumeMin, volumeLevel} = require('./_market_data.cjs');
 const {createStateReader} = require('./_state.cjs');
 const getMarket = createMarketFeed(tokens);
 
@@ -22,6 +22,14 @@ async function extraMarket() {
   return extraFeed();
 }
 
+// Each quote says if the token has volume by the standard of its chain today (0 no volume, 1 fine, 2 high).
+async function withVolume(data) {
+  const min = async file => volumeMin(await readState(file).catch(() => null));
+  const [robinhood, base] = await Promise.all([min('top10.json'), min('base.json')]);
+  const by = {robinhood, base};
+  return {...data, quotes: Object.fromEntries(Object.entries(data.quotes).map(([k, q]) => [k, {...q, volumeLevel: volumeLevel(q.volume24h, by[q.chain])}]))};
+}
+
 // Same-origin, fixed allowlist; no arbitrary queries or exposed upstream proxy.
 module.exports = async function handler(req,res) {
   if (req.method !== 'GET') {
@@ -33,7 +41,7 @@ module.exports = async function handler(req,res) {
   }
   try {
     const [base, extra] = await Promise.all([getMarket(), extraMarket().catch(() => null)]);
-    const data = extra ? {...base, quotes: {...extra.quotes, ...base.quotes}, status: {...extra.status, ...base.status}} : base;
+    const data = await withVolume(extra ? {...base, quotes: {...extra.quotes, ...base.quotes}, status: {...extra.status, ...base.status}} : base);
     const errors = Object.values(data.status).includes('provider_error');
     res.setHeader('Cache-Control',queryKeys.length ? 'no-store' : 'public, max-age=0, must-revalidate');
     res.setHeader('Vercel-CDN-Cache-Control',queryKeys.length ? 'no-store' : 'public, s-maxage=' + (errors ? 30 : 10) + ', stale-while-revalidate=10');

@@ -2372,6 +2372,19 @@ rejeitado sair".
 - Abre com **todos os tokens à vista e com nome** (antes abria com zoom de 2–3× e no celular quase nada aparecia). Minimapa e setas só depois do zoom; o minimapa mostrava as
   carteiras na vista dos tokens (corrigido). No celular os botões de zoom têm uma faixa própria embaixo.
 
+### Volume mínimo segue a força do mercado (23/12/2026)
+Pedido do dono: "o volume minimo diario esta muito baixo para os padroes atuais, padronize de acordo com a forca do mercado e tire do site o valor minimo, deixe apenas que
+esta sem volume ou quando tiver volume alto voce mostra".
+- **Régua do dia (`token_gate.volume_standard`), uma por rede:** o volume de 24 h que só o terço mais negociado dos tokens vivos do mesmo tamanho (valor e liquidez dentro do
+  filtro) alcança. Nunca abaixo de US$ 10 mil nem acima de US$ 50 mil (era US$ 5 mil fixo). Com menos de 30 tokens para comparar, vale a última medida.
+  23/12: Robinhood US$ 10 mil (o piso), Base US$ 14,2 mil.
+- **Onde é medida:** Robinhood em cada passo do `top10.py`; Base em cada busca do `base_live.py` (os turnos da lista usam a última). Fica em `volMin` no `top10.json` e no
+  `base.json`; a fila do scan e as análises automáticas leem dali. O mínimo de 6 h continua em US$ 1 mil: subir junto tirava tokens bons.
+- **Volume alto** = o dobro da régua (antes: 30% do FDV).
+- **Site:** o número da régua nunca sai do servidor. A API manda só o nível (`volumeLevel` na cotação, `vl` nas listas): 0 = **SEM VOLUME** (no lugar do valor), 1 = o volume
+  normal, 2 = etiqueta **VOLUME ALTO**. Vale na lista, ficha, rejeitados, fila, terminal e IA. Os mínimos de liquidez e de FDV continuam escritos.
+- O $OVRD fixo continua na lista, com SEM VOLUME AGORA. Sem volume na Robinhood = EM OBSERVAÇÃO; na Base = mercado fraco.
+
 ### Selo AO VIVO no TOP TOKENS (23/12/2026)
 Pedido do dono: "Corrigir o selo". O TOP TOKENS dizia DADOS FIXOS, mas a lista já é ao vivo.
 - **AO VIVO** (verde, `data-nx-live`; `nxV3LiveTag` em `wallets_v3.js`): topo do TOP TOKENS e as seções TOP TOKENS, TOKENS REJEITADOS e RADAR (também a da página inicial). Só

@@ -203,12 +203,9 @@ def market_rows(tokens, base):
         created = min((q.get('pairCreatedAt') or now * 1000) for q in ps) / 1000
         cats = [c for c in (b.get('categories') or []) if c in ('CURVE', 'GRADUATED', 'SUPPORT')]
         fdv, mcap = num(p.get('fdv')), num(p.get('marketCap'))
-        value = fdv or mcap
         liq = num((p.get('liquidity') or {}).get('usd')) or 0
         if now - created <= 48 * 3600:
             cats.insert(0, 'NEW')
-        if value and (num(vol.get('h24')) or 0) >= 0.3 * value and liq >= 2000:
-            cats.append('VOLUME')
         out[tok] = {
             'token': tok, 'symbol': (p['baseToken'].get('symbol') or b.get('symbol') or tok[:8])[:20], 'pool': p['pairAddress'].lower(),
             'dex': p.get('dexId'), 'url': p.get('url'), 'priceUsd': num(p.get('priceUsd')), 'fdv': fdv, 'marketCap': mcap,
@@ -476,7 +473,7 @@ def public_token(tok, w, m, launchpads):
         'px': m.get('priceUsd'), 'fdv': m.get('fdv'), 'mcap': m.get('marketCap'), 'liq': m.get('liquidity'),
         'vol1': vol.get('h1'), 'vol24': vol.get('h24'), 'chg1': chg.get('h1'), 'chg24': chg.get('h24'),
         'buys1': tx1.get('buys'), 'sells1': tx1.get('sells'), 'born': m.get('createdAt'), 'cats': m.get('categories') or [],
-        'band': m.get('band'), 'mk': 1 if m.get('_ok') else 0,
+        'band': m.get('band'), 'mk': 1 if m.get('_ok') else 0, 'vl': m.get('vl'),
         'g': {'dev': g.get('devStatus') or e.get('devStatus'), 'sl': g.get('sellers24h'), 'tr': g.get('traders24h'),
               'lt': g.get('lastTradeAt'), 'hc': g.get('holders'), 'bn': g.get('burns'), 'ck': g.get('checkedAt'),
               'dl': deep.get('linked'), 'dh': deep.get('holdPct')},
@@ -600,6 +597,7 @@ def write_outputs(state_dir, radar, rows, work, market, live, todo, now, head, s
                               'nx': int(follow_due(work['tokens'][t]))} if kind == 'obs' else {})) for t, why, kind in rejected],
         'cases': cases,
         'slow': any(m.get('slow') for m in market.values()),   # the whole market is slow: 24 h without a buy, not 1 h
+        'volMin': token_gate.min_volume(),                     # the standard of today (read by the servers, never sent to the page)
         'scanning': scanning, 'queue': queue, 'events': work['events'],
         'stats': {'candidates': min(CANDIDATES, len(rows)), 'live': len(live), 'clean': len(clean),
                   'rejected': sum(1 for w in work['tokens'].values() if w.get('st') == 'REJECTED')},
@@ -727,9 +725,11 @@ def main(mode, state_dir, done_file=None):
     want = [r['token'] for r in rows[:CANDIDATES]] + [t for t, w in work['tokens'].items() if w.get('st') == 'CLEAN' or w.get('was')]
     market = market_rows(list(dict.fromkeys(want)), base)
     token_gate.mark_slow(market.values())
+    token_gate.min_volume((load_json(Path(state_dir) / 'radar/top10.json', None) or {}).get('volMin'))
+    token_gate.mark_volume(market.values(), policy)
     head = rpc.head(CHAIN)
     todo, live = plan(rows, work, market, veto, policy, now)
-    log(f'plan: {len(market)} quoted, {len(live)} pass the market now, work {[(k, (market.get(t) or {}).get("symbol"), s) for k, t, s in todo]}')
+    log(f'plan: {len(market)} quoted, {len(live)} pass the market now, volume standard {token_gate.min_volume()}, work {[(k, (market.get(t) or {}).get("symbol"), s) for k, t, s in todo]}')
     if mode == 'plan' or not todo:
         first = todo[0] if todo else None
         scanning = {'token': first[1], 'sym': wallets_v3.symbol(market[first[1]]['symbol']), 'k': first[0], 'at': int(now)} \
@@ -756,6 +756,7 @@ def main(mode, state_dir, done_file=None):
     now = time.time()
     market = market_rows(list(dict.fromkeys(want + [t for t, w in work['tokens'].items() if w.get('st') == 'CLEAN'])), base)
     token_gate.mark_slow(market.values())
+    token_gate.mark_volume(market.values(), policy)
     todo, live = plan(rows, work, market, veto, policy, now)
     nxt = next((x for x in todo if x[0] == 'scan'), None)
     scanning = {'token': nxt[1], 'sym': wallets_v3.symbol(market[nxt[1]]['symbol']), 'k': 'scan', 'at': int(now)} if nxt else None

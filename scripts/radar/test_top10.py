@@ -268,12 +268,52 @@ class Observation(unittest.TestCase):
         self.assertEqual(top10.token_gate.excused({'token': k}, ['FEW_TRADERS', 'DEV_SOLD']), ['DEV_SOLD'])
 
 
+class VolumeStandard(unittest.TestCase):
+    """Owner, 23/12/2026: the daily volume a token needs follows the strength of the market."""
+    P = {'thresholds': {'min_liquidity_usd': 2000, 'min_liquidity_to_valuation_ratio': .05, 'rapid_drop_15m_pct': 50}}
+
+    def setUp(self):
+        self.addCleanup(top10.token_gate.min_volume, top10.token_gate.MIN_VOLUME_24H)
+
+    def rows(self, scale, n=60, **kw):
+        return [dict({'token': tok(i), 'fdv': 5e4, 'liquidity': 1.5e4, 'volume': {'h24': scale * (i + 1)}, 'txns': {'h24': {'buys': 30, 'sells': 20}},
+                      'categories': ['NEW', 'VOLUME']}, **kw) for i in range(n)]
+
+    def test_follows_the_market(self):
+        tg = top10.token_gate
+        self.assertEqual(tg.volume_standard(self.rows(500), self.P), 20500)            # two thirds of the live tokens trade less
+        self.assertEqual(tg.volume_standard(self.rows(1000), self.P), 41000)           # twice the market, twice the standard
+        self.assertEqual(tg.volume_standard(self.rows(10), self.P), tg.MIN_VOLUME_24H)  # weak market: never below the floor
+        self.assertEqual(tg.volume_standard(self.rows(9000), self.P), tg.MAX_VOLUME_24H)
+
+    def test_only_live_tokens_of_the_size_count(self):
+        tg = top10.token_gate
+        for kw in ({'fdv': 5e7}, {'liquidity': 100}, {'txns': {'h24': {'buys': 2}}}):
+            self.assertIsNone(tg.volume_standard(self.rows(500, **kw), self.P))
+        self.assertIsNone(tg.volume_standard(self.rows(500, n=20), self.P))            # too few to tell
+
+    def test_levels_and_tag(self):
+        tg = top10.token_gate
+        rows = self.rows(500)
+        self.assertEqual(tg.mark_volume(rows, self.P), 20500)
+        self.assertEqual([rows[i]['vl'] for i in (0, 39, 40, 59)], [0, 0, 1, 1])
+        self.assertEqual(rows[59]['categories'], ['NEW'])
+        self.assertEqual(tg.volume_level(41000), 2)
+        self.assertEqual(tg.mark_volume(self.rows(9000, n=5), self.P), 20500)          # a small sample keeps the last standard
+        self.assertEqual(tg.mark_volume(self.rows(9000), self.P, measure=False), 20500)
+        r = dict(rows[39], priceUsd=1, slow=True)
+        self.assertEqual(tg.market_reasons(r, self.P), ['VOLUME_24H_LOW'])
+        self.assertEqual(tg.market_reasons(dict(r, volume={'h24': 21000}), self.P), [])
+        self.assertEqual(tg.min_volume(None), 20500)
+        self.assertEqual(tg.min_volume(1), tg.MIN_VOLUME_24H)
+
+
 class SlowMarket(unittest.TestCase):
     def test_no_buys_for_hours(self):
         tg = top10.token_gate
         policy = {'thresholds': {'min_liquidity_usd': 2000, 'min_liquidity_to_valuation_ratio': .05, 'rapid_drop_15m_pct': 50}}
-        r = {'priceUsd': 1, 'fdv': 5e4, 'liquidity': 1.5e4, 'volume': {'h6': 3000, 'h24': 9000}, 'txns': {'h1': {'buys': 0}, 'h6': {'buys': 12, 'sells': 9}, 'h24': {'buys': 30, 'sells': 20}}}
-        still = dict(r, slow=True, volume={'h6': 0, 'h24': 9000}, txns={'h24': {'buys': 30, 'sells': 20}})
+        r = {'priceUsd': 1, 'fdv': 5e4, 'liquidity': 1.5e4, 'volume': {'h6': 3000, 'h24': 12000}, 'txns': {'h1': {'buys': 0}, 'h6': {'buys': 12, 'sells': 9}, 'h24': {'buys': 30, 'sells': 20}}}
+        still = dict(r, slow=True, volume={'h6': 0, 'h24': 12000}, txns={'h24': {'buys': 30, 'sells': 20}})
         self.assertEqual(tg.market_reasons(still, policy), [])
         self.assertEqual(tg.market_reasons(r, policy), ['NO_BUYS_LAST_60_MIN'])
         self.assertEqual(tg.market_reasons(dict(r, slow=True), policy), [])

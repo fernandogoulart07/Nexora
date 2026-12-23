@@ -1,6 +1,6 @@
 const {test}=require('node:test');
 const assert=require('node:assert/strict');
-const {selectQuote,createMarketFeed}=require('../api/_market_data.cjs');
+const {selectQuote,createMarketFeed,volumeMin,volumeLevel}=require('../api/_market_data.cjs');
 const a='0x'+'a'.repeat(40), b='0x'+'b'.repeat(40);
 const pool=(address,liquidity,price,chain='base')=>({chainId:chain,baseToken:{address},liquidity:{usd:liquidity},priceUsd:price,txns:{m5:{buys:7,sells:0}},marketCap:null,fdv:4500});
 test('selects exact base token and deepest nonempty pool without mixing chains or FDV',()=>{
@@ -35,3 +35,19 @@ test('provider error is not a zero price; backs off before retry',async()=>{
  time+=15000;await feed();assert.equal(count,1);time+=16000;await feed();assert.equal(count,2);
 });
 test('empty manifest is valid',async()=>{const r=await createMarketFeed([],async()=>{throw Error('called')})();assert.deepEqual(r.quotes,{});});
+test('volume level by the standard of the market today; the number stays on the server',async()=>{
+ assert.equal(volumeMin(null),10000);assert.equal(volumeMin({volMin:14200}),14200);assert.equal(volumeMin({volMin:'x'}),10000);
+ assert.equal(volumeMin({volMin:1}),10000);assert.equal(volumeMin({volMin:9e9}),50000);
+ assert.deepEqual([0,14199,14200,28399,28400,null].map(v=>volumeLevel(v,14200)),[0,0,1,1,2,null]);
+ const real=global.fetch, pools=new Map(require('../api/_market_tokens.json').map(t=>[t.address.toLowerCase(),t.pool]));
+ global.fetch=async u=>({ok:true,status:200,json:async()=>String(u).includes('raw.github')?{version:1,volMin:String(u).includes('base.json')?14200:10000,list:[]}:
+  /tokens\/v1\/([a-z]+)\/(.*)$/.exec(u)[2].split(',').map(x=>({...pool(x,100,'2',/v1\/([a-z]+)/.exec(u)[1]),pairAddress:pools.get(x)||undefined,volume:{h24:12000}}))});
+ try{
+  const res={h:{},setHeader(k,v){this.h[k]=v},status(c){this.c=c;return this},json(b){this.b=b;return this}};
+  await require('../api/market.js')({method:'GET',query:{}},res);
+  assert.equal(res.c,200);const q=Object.values(res.b.quotes);
+  assert.ok(q.some(x=>x.chain==='base')&&q.some(x=>x.chain==='robinhood'));
+  assert.ok(q.every(x=>x.volumeLevel===(x.chain==='base'?0:1)));
+  assert.ok(!JSON.stringify(res.b).includes('volMin')&&!JSON.stringify(res.b).includes('14200'));
+ }finally{global.fetch=real}
+});

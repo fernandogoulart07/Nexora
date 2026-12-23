@@ -5,8 +5,8 @@ map, the radar, the Mandy answers or a BUY button only if it passes ALL of these
 run counts as a failure (fail_closed, policy.json): the token stays off the site until the data exists.
 
 1. Market (DEX Screener, best pair): FDV >= MIN_FDV (below that a launchpad token is at its floor or rugged),
-   FDV <= MAX_FDV (owner's asymmetry rule, 19/12/2026: cheap tokens only, never 10 / 20 / 50 million), liquidity >= policy min_liquidity_usd, liquidity / FDV >= policy ratio, volume >= MIN_VOLUME_24H in 24 h and
-   >= MIN_VOLUME_6H in 6 h, at least one buy in the last hour (policy require_recent_real_buys), at least
+   FDV <= MAX_FDV (owner's asymmetry rule, 19/12/2026: cheap tokens only, never 10 / 20 / 50 million), liquidity >= policy min_liquidity_usd, liquidity / FDV >= policy ratio, 24 h volume >= the standard of the
+   market now (volume_standard, never below MIN_VOLUME_24H) and >= MIN_VOLUME_6H in 6 h, at least one buy in the last hour (policy require_recent_real_buys), at least
    MIN_TXNS_6H transactions in 6 h with an average trade >= MIN_AVG_TRADE (tiny trades in bulk = volume bot),
    and no price collapse (the 5 min rapid drop of the policy, -40 % in 1 h, -50 % in 6 h or -70 % in 24 h).
    The hourly-candle drawdown of the policy is applied by token_radar.py where candles exist.
@@ -50,7 +50,14 @@ CACHE_FILE = ROOT / 'data/nexora_token_gate.json'
 
 MIN_FDV = 5000                 # US$
 MAX_FDV = 1_000_000            # US$, owner's rule: "token barato", never a 10 / 20 / 50 million one
-MIN_VOLUME_24H = 5000          # US$
+# The daily volume a token needs follows the strength of the market (owner, 23/12/2026: "o volume minimo diario esta muito baixo
+# para os padroes atuais, padronize de acordo com a forca do mercado"): what only the busiest third of the live tokens of
+# the same size trades now on that chain. A strong market raises it, a weak one lowers it, inside these limits.
+MIN_VOLUME_24H = 10_000        # US$, the lowest it goes (and the rule while the market was not measured)
+MAX_VOLUME_24H = 50_000        # US$, the highest
+VOLUME_SHARE = 2 / 3           # part of the live tokens that trade less than the standard
+VOLUME_SAMPLE = 30             # fewer live tokens than this say nothing about the market: the last standard stays
+HIGH_VOLUME_X = 2              # this many times the standard = high volume (the VOLUME tag)
 MIN_VOLUME_6H = 1000           # US$
 MIN_TXNS_6H = 10
 MIN_AVG_TRADE = 5              # US$ per transaction in 6 h
@@ -151,6 +158,51 @@ def mark_slow(rows):
     return slow
 
 
+_standard = {'v': MIN_VOLUME_24H}
+
+
+def volume_standard(rows, policy):
+    """The 24 h volume that separates the busiest third of the live tokens of the size the site looks for. None = too few."""
+    th, vols = policy['thresholds'], []
+    for r in rows:
+        value, liq, day = r.get('fdv') or r.get('marketCap') or 0, r.get('liquidity') or 0, (r.get('txns') or {}).get('h24') or {}
+        v = num((r.get('volume') or {}).get('h24')) or 0
+        if MIN_FDV <= value <= MAX_FDV and liq >= th['min_liquidity_usd'] and liq / value >= th['min_liquidity_to_valuation_ratio'] \
+                and v > 0 and (day.get('buys') or 0) + (day.get('sells') or 0) >= MIN_TXNS_6H:
+            vols.append(v)
+    if len(vols) < VOLUME_SAMPLE:
+        return None
+    return set_limits(sorted(vols)[int(len(vols) * VOLUME_SHARE)])
+
+
+def set_limits(v):
+    return int(round(min(MAX_VOLUME_24H, max(MIN_VOLUME_24H, v)), -2))
+
+
+def min_volume(v=None):
+    """The standard in use; with a number, sets it (the last one measured, from the state file)."""
+    if num(v):
+        _standard['v'] = set_limits(num(v))
+    return _standard['v']
+
+
+def volume_level(v24):
+    """0 = no volume for the market of now, 1 = fine, 2 = high volume. The site shows only this, never the number."""
+    v = num(v24) or 0
+    return 0 if v < _standard['v'] else 2 if v >= HIGH_VOLUME_X * _standard['v'] else 1
+
+
+def mark_volume(rows, policy, measure=True):
+    """Measures the standard with these rows (all the candidates of the chain) and gives each one its level and tag."""
+    rows = list(rows)
+    if measure:
+        min_volume(volume_standard(rows, policy))
+    for r in rows:
+        r['vl'] = volume_level((r.get('volume') or {}).get('h24'))
+        r['categories'] = [c for c in r.get('categories') or [] if c != 'VOLUME'] + (['VOLUME'] if r['vl'] == 2 else [])
+    return _standard['v']
+
+
 # 1. Market -----------------------------------------------------------------------------------------------
 def excused(r, reasons):
     return [c for c in reasons if c not in KEEP_OK] if r.get('token') in KEEP else list(reasons)
@@ -179,7 +231,7 @@ def market_reasons(r, policy):
             out.append('VALUATION_ABOVE_MAX')
         if liq / value < th['min_liquidity_to_valuation_ratio']:
             out.append('LIQUIDITY_TO_VALUATION_LOW')
-    if (num(vol.get('h24')) or 0) < MIN_VOLUME_24H:
+    if not volume_level(vol.get('h24')):
         out.append('VOLUME_24H_LOW')
     slow = bool(r.get('slow'))
     if not slow and (num(vol.get('h6')) or 0) < MIN_VOLUME_6H:

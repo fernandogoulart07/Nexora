@@ -467,6 +467,7 @@ function nxMarketFormat(value, field) {
   return nxResearchMoney(value);
 }
 function nxMarketValue(token, field) {
+  if (field === "volume24h" && token.v3 && nxV3VolLevel(token) === 0) return nxV3Vol(token);
   const q = nxMarket.quotes[nxMarketKey(token)];
   if (!q || !Number.isFinite(q.queriedAt) || Date.now()-q.queriedAt > 30000 || (token.pool && q.pairAddress !== token.pool)) {
     // No fresh exact-pool quote: the radar's last valid quote, visibly dated. Never a zero.

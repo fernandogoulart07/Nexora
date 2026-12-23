@@ -104,7 +104,7 @@
     LIQUIDITY_TO_VALUATION_LOW: ["liquidez pequena para o valor do token", "liquidity too small for the token's value"],
     VALUATION_BELOW_MIN: ["valor de mercado baixo demais", "market value too low"],
     VALUATION_ABOVE_MAX: ["valor de mercado acima do teto da NEXORA", "market value above the NEXORA ceiling"],
-    VOLUME_24H_LOW: ["volume de 24h baixo", "low 24h volume"], VOLUME_6H_LOW: ["volume de 6h baixo", "low 6h volume"],
+    VOLUME_24H_LOW: ["sem volume", "no volume"], VOLUME_6H_LOW: ["sem volume nas últimas 6 horas", "no volume in the last 6 hours"],
     NO_BUYS_LAST_60_MIN: ["nenhuma compra na última hora", "no buys in the last hour"],
     LOW_ACTIVITY_6H: ["pouca atividade em 6h", "little activity in 6h"], WASH_TRADING: ["robô de volume", "volume bot"],
     PRICE_COLLAPSE: ["queda forte de preço", "sharp price drop"], DRAWDOWN_ABOVE_MAX: ["longe demais do topo", "too far below its high"],
@@ -213,7 +213,7 @@
     if (k === "market") {
       if (f.m === null) return T("sem par de negociação", "no trading pair");
       if (!f.m) return run ? T("lendo liquidez, volume e preço", "reading liquidity, volume and price") : "";
-      return "FDV " + usd(f.m.fdv) + " · " + T("liquidez ", "liquidity ") + usd(f.m.liq) + " · " + T("vol. 24h ", "24h vol. ") + usd(f.m.v24) +
+      return "FDV " + usd(f.m.fdv) + " · " + T("liquidez ", "liquidity ") + usd(f.m.liq) + " · " + (f.m.vl === 0 ? T("sem volume", "no volume") : (f.m.vl === 2 ? T("volume alto ", "high volume ") : T("vol. 24h ", "24h vol. ")) + usd(f.m.v24)) +
         (f.m.b1 != null ? " · " + T("compras 1h ", "buys 1h ") + num(f.m.b1) : "");
     }
     if (k === "contract") {
@@ -256,8 +256,8 @@
     return "";
   }
   function phaseWhy(ph) {
-    if (ph.st === "no" && ph.r) return ph.r.map(reason).join(" · ");
-    if (ph.st === "cut" && ph.r) return ph.r.map(reason).join(" · ");
+    if (ph.st === "no" && ph.r) return oneVol(ph.r).map(reason).join(" · ");
+    if (ph.st === "cut" && ph.r) return oneVol(ph.r).map(reason).join(" · ");
     if (ph.st === "cut") return T("interrompida: a análise passou do tempo", "cut short: the analysis ran out of time");
     return "";
   }
@@ -711,7 +711,7 @@
   }
 
   function checks(title, list, okText) {
-    var bad = (list || []).filter(Boolean);
+    var bad = oneVol((list || []).filter(Boolean));
     var nc = bad.length && bad.every(function (c) { return UNREAD[c]; });
     return '<li class="' + (nc ? "skip" : bad.length ? "no" : "ok") + '"><b>' + (nc ? "–" : bad.length ? "✕" : "✓") + " " + esc(title) + "</b><span>" +
       (bad.length ? bad.map(reason).map(esc).join(" · ") : esc(okText)) + "</span></li>";
@@ -754,8 +754,10 @@
     HONEYPOT_HOLD_OPEN: ["Há uma suspeita de honeypot em revisão.", "A honeypot suspicion is under review."],
     DEV_SHARED_DEPLOYER: ["Foi lançado por um robô de lançamento: não dá para saber quem é o dev nem se ele vendeu.", "It was launched by a launch bot: there is no way to know who the dev is or whether they sold."],
   };
+  // "no volume" says it all: the 6 hours do not need a line of their own
+  function oneVol(a) { return a.indexOf("VOLUME_24H_LOW") < 0 ? a : a.filter(function (c) { return c !== "VOLUME_6H_LOW"; }); }
   function whyBox(r) {
-    var all = r.reasons || [], bad = all.filter(function (c) { return !UNREAD[c]; });
+    var all = oneVol(r.reasons || []), bad = all.filter(function (c) { return !UNREAD[c]; });
     var open = all.filter(function (c) { return UNREAD[c] && (c !== "SCAN_TIMEOUT" || all.every(function (x) { return UNREAD[x] && x === c; })); });
     if (!all.length) return "";
     var li = function (c) { var w = WHY[c], t = w ? T(w[0], w[1]) : reason(c); return "<li>" + esc(t.charAt(0).toUpperCase() + t.slice(1)) + "</li>"; };
@@ -821,7 +823,7 @@
         (dp ? checks(T("Carteiras laterais do dev", "Dev side wallets"), c.deep, T((dp.linked || 0) + " carteiras ligadas ao dev, nenhuma vendeu", (dp.linked || 0) + " wallets linked to the dev, none sold"))
           : '<li class="skip"><b>– ' + T("Carteiras laterais do dev", "Dev side wallets") + "</b><span>" + (SKIP[c.deepSkipped] ? T(SKIP[c.deepSkipped][0], SKIP[c.deepSkipped][1]) : r.unchecked ? T("não checadas: faltou uma checagem antes", "not checked: an earlier check is missing") : T("não checadas: o token já falhou antes", "not checked: the token failed earlier")) + "</span></li>") +
         "</ul>";
-      out += '<div class="nxsc-grid">' + stat("FDV", usd(m.fdv)) + stat(T("Liquidez", "Liquidity"), usd(m.liquidity)) + (m.realUsd != null ? stat(T("Dinheiro real no pool", "Real money in the pool"), usd(m.realUsd)) : "") + stat(T("Volume 24h", "24h volume"), usd(m.volume24h)) +
+      out += '<div class="nxsc-grid">' + stat("FDV", usd(m.fdv)) + stat(T("Liquidez", "Liquidity"), usd(m.liquidity)) + (m.realUsd != null ? stat(T("Dinheiro real no pool", "Real money in the pool"), usd(m.realUsd)) : "") + stat(T("Volume 24h", "24h volume"), m.volumeLevel === 0 ? T("SEM VOLUME", "NO VOLUME") : usd(m.volume24h)) +
         stat(T("Compras / vendas 1h", "Buys / sells 1h"), num(m.buys1h) + " / " + num(m.sells1h)) + stat(T("Queda desde o topo", "Below the high"), m.drawdownPct != null ? num(m.drawdownPct, 1) + "%" : "—") +
         stat(T("Vendedores reais 24h", "Real sellers 24h"), num(r.sellers24h)) + stat("Holders", num(r.contract && r.contract.holders)) +
         stat(T("Taxa compra / venda", "Buy / sell tax"), r.contract && r.contract.tax ? r.contract.tax.map(function (t) { return t == null ? "—" : num(100 * t, 1) + "%"; }).join(" / ") : "—") + "</div>";

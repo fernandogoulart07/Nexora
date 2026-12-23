@@ -157,6 +157,19 @@ def base_places(radar, rows, base_now):
     return out
 
 
+def volume_tags(rows_by_chain):
+    """(chain, token) of the tokens with high volume when the radar ran, by the standard of the market then; the live quote
+    decides again on the page."""
+    sys.path.insert(0, str(Path(__file__).parent / 'radar'))
+    import token_gate
+    policy = json.loads((Path(__file__).resolve().parents[1] / 'risk-intelligence/policy.json').read_text())
+    out = set()
+    for chain, rows in rows_by_chain.items():
+        need = token_gate.HIGH_VOLUME_X * (token_gate.volume_standard(rows, policy) or token_gate.MIN_VOLUME_24H)
+        out |= {(chain, r['token']) for r in rows if (num((r.get('volume') or {}).get('h24')) or 0) >= need}
+    return out
+
+
 def graph(v3, ring_layout, short):
     scores, radar = v3['scores'], v3['radar']
     now = datetime.fromisoformat(radar['observedAt']).timestamp()
@@ -212,6 +225,7 @@ def graph(v3, ring_layout, short):
 
     launchpads = brand_links.load_tokens()     # token -> launchpad id (scripts/radar/launchpads.py)
     tokens, token_ids = [], {}
+    high_volume = volume_tags({'robinhood': radar['tokens'], 'base': base['radar']['tokens'] if base else []})
     for i, key in enumerate(order):
         r = radar_rows[key]
         chain, tok = r['_chain'], r['token']
@@ -222,7 +236,8 @@ def graph(v3, ring_layout, short):
         vol = {k: num(v) for k, v in (r.get('volume') or {}).items()}
         chg = {k: num(v) for k, v in (r.get('change') or {}).items()}
         tx1 = r.get('txns', {}).get('h1') or {}
-        created, cats, band = r.get('createdAt'), list(r.get('categories') or []), r.get('band')
+        created, band = r.get('createdAt'), r.get('band')
+        cats = [c for c in r.get('categories') or [] if c != 'VOLUME'] + (['VOLUME'] if (chain, tok) in high_volume else [])
         status, reasons, dd = r['status'], list(r.get('reasons') or []), num(r.get('drawdownPct'))
         url = r.get('url')
         g = r.get('gate') or {}
@@ -346,6 +361,7 @@ def graph(v3, ring_layout, short):
     sys.path.insert(0, str(Path(__file__).parent / 'radar'))
     from token_gate import KEEP                            # tokens the owner keeps in the ranking through quiet spells
     gate_cfg = dict(radar.get('gate') or {}, keep=sorted(KEEP))
+    gate_cfg.pop('minVolume24h', None)                     # the standard follows the market and never goes to the page
     meta_out = {'gate': dict(gate_cfg, passed=len(passed), checked=len(radar['tokens']),
                              deep=sum(1 for t in tokens if t.get('dp'))),
                 'lp': brand_links.js_config(), 'scoresAt': scores['observedAt'], 'radarAt': radar['observedAt'], 'days': scores['window']['days'],
