@@ -2363,6 +2363,18 @@ O dono viu o $QI fechado em 16:32 com "a análise passou do tempo" e sem um moti
 - O radar e o top 10 (Python, `deep_dev.py`) ainda leem todos os blocos.
 - Testes: `risk-intelligence/scan-sends.test.cjs`.
 
+### EM OBSERVAÇÃO: token sem volume não é rejeitado de uma vez (23/12/2026)
+Pedido do dono: "tokens sem volume não podem ser rejeitados de uma vez, na aba dos rejeitados dê a ele um selo de em observação… checagem por 48 horas,
+a cada 12 horas mais ou menos, se ele estiver bom pode voltar para o top, caso não dê volume pode ser descartado" e "não deixe o overdrive no rejeitado".
+- **3º tipo de rejeitado, `obs`** (`top10.py`, `rej_kind`): só motivos de falta de negociação (`token_gate.QUIET`). Bolha, faixa e selo âmbar, com as
+  checagens feitas e o tempo que falta. Sem compra enquanto observa. As 48 h contam de `ob`; contrato, dev e carteiras laterais são lidos a cada 12 h.
+  O mercado é lido em todo passo: volta ao top assim que o volume volta. 48 h sem volume = descartado (`NO_VOLUME_48H`): sai do site e só volta
+  com um scan completo novo. Outro problema junto (liquidez, dinheiro no pool, queda) = mercado fraco, como antes.
+- **$OVRD fixo no ranking** (`token_gate.KEEP`): volume baixo, negociações pequenas e distância do topo não o tiram (aparece VOLUME BAIXO AGORA). Venda do
+  dev, contrato, liquidez, valor abaixo do mínimo e queda forte ainda tiram.
+- **Base:** o selo aparece pela cotação ao vivo, sem as 48 h nem as checagens (o `top10.py` é só da Robinhood).
+- Corrigido junto: depois de cada scan, a segunda leitura do mercado no `top10.py` perdia a marca de mercado parado (`slow`).
+
 ### Vídeo "LAST 24 HOURS" (21/12/2026, pedido do dono: atualizações das últimas 24 h, em inglês, sem a Mandy, só legendas e música)
 `out/update-video/` (`NEXORA-Last-24-Hours-en.mp4`, ~65 s, 1920×1080, 60 qps, 128 BPM). Animação própria com telas de verdade do site
 (`shots.js` → `prep.py` → `img/`): `anim.html` + `anim.js` (função pura do tempo, grade de batidas), `mix.py` (TECHNO e SYNTHWAVE do rádio

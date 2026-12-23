@@ -26,6 +26,13 @@ watch.py. The radar itself (token_radar.py) is still run by hand; this keeps its
      never clean is never shown, rejected or not. Every rejected token keeps its dev map (rebuilt after a sale, so the
      sale shows in red).
 
+  6. EM OBSERVACAO (owner, 23/12/2026: "tokens sem volume nao podem ser rejeitados de uma vez... checagem por 48 horas, a
+     cada 12 horas mais ou menos, se ele estiver bom pode voltar para o top, caso nao de volume pode ser descartado"): a
+     token that left only for lack of trades (token_gate.QUIET) is kind `obs` for OBS_S since it went quiet (`ob`), with a
+     check of the contract, the dev and the side wallets every OBS_EVERY_S. The market is read on every step, so it goes back
+     to the top as soon as the volume is back. After OBS_S without it: discarded (off the site; only a new full scan, as for
+     a token never seen, brings it back). token_gate.KEEP never leaves the top for being quiet.
+
 State branch files (commit_state.sh adds the folder radar/):
   radar/top10.json        public: the clean list in relevance order, the rejected list, what is being scanned, entries
                           and exits
@@ -80,6 +87,8 @@ MAX_REJ = 30
 FOLLOW_S = 6 * 3600
 FOLLOW_N = 4
 FOLLOW_RETRY_S = 30 * 60       # a follow-up that could not finish (RPC) is tried again after this, at most 3 times
+OBS_S = 48 * 3600              # a quiet token is observed this long, then discarded
+OBS_EVERY_S = 12 * 3600
 MAX_CASES = 40
 # Reasons that never go away: the token is out for good (the same as the radar and the live veto). Owner (21/12/2026):
 # the dev or a side wallet sold, honeypot, a problem in the contract.
@@ -260,7 +269,7 @@ def follow_due(w):
     """When the next follow-up of a token that left is due: FOLLOW_S after its last look (scan or follow-up)."""
     if w.get('fe'):
         return (w.get('ft') or 0) + FOLLOW_RETRY_S
-    return max(w.get('rf') or 0, w.get('sc') or 0, w.get('fa') or 0) + FOLLOW_S
+    return max(w.get('rf') or 0, w.get('sc') or 0, w.get('fa') or 0) + (OBS_EVERY_S if w.get('ob') else FOLLOW_S)
 
 
 def follow_token(tok, w, head, cache):
@@ -342,7 +351,8 @@ def case_files(work, now, old_cases=()):
 
 
 def rej_kind(why):
-    return 'perm' if set(why or []) & PERMANENT else 'mkt'
+    s = set(why or [])
+    return 'perm' if s & PERMANENT else 'obs' if s and s <= token_gate.QUIET else 'mkt'
 
 
 def remap_token(tok, w, head, veto):
@@ -472,12 +482,12 @@ def write_outputs(state_dir, radar, rows, work, market, live, todo, now, head, s
     keep = keep[:MAX_LIST]
     top_now = [t for t in keep if t in live][:TOP]
     for t in top_now:                                      # back in the top: the follow-up starts over if it falls again
-        for k in ('fn', 'fa', 'fe', 'ft'):
+        for k in ('fn', 'fa', 'fe', 'ft', 'ob', 'rj', 'rk'):
             work['tokens'][t].pop(k, None)
     for t in keep:
         work['tokens'][t]['was'] = 1                       # shown on the site: may go to TOKENS REJEITADOS later
     # TOKENS REJEITADOS: tokens that were on the list and fail now (never one that was always rejected).
-    rejected = []
+    rejected, dropped = [], []
     for t, w in work['tokens'].items():
         if not w.get('was') or t in top_now:
             continue
@@ -490,15 +500,31 @@ def write_outputs(state_dir, radar, rows, work, market, live, todo, now, head, s
             why = []
         if not why:
             w.pop('rj', None)
+            w.pop('ob', None)
             continue
         kind = rej_kind(why)
-        if not w.get('rj') or w.get('rk') != kind:
-            w['rj'], w['rk'] = int(now), kind
-        if now - w['rj'] > (REJ_PERM_S if kind == 'perm' else REJ_MKT_S):
+        if not w.get('rj') or (w.get('rk') == 'perm') != (kind == 'perm'):
+            w['rj'] = int(now)
+        w['rk'] = kind
+        if kind == 'obs':
+            if not w.get('ob'):                            # the 48 h start now, with their own checks
+                w['ob'] = int(now)
+                for k in ('fn', 'fa', 'fe', 'ft'):
+                    w.pop(k, None)
+            if now - w['ob'] > OBS_S:                      # the volume did not come back: discarded
+                dropped.append(t)
+                w.update(st='REJECTED', why=['NO_VOLUME_48H'], sc=int(now))
+                for k in ('was', 'rj', 'rk', 'ob', 'in', 'fn', 'fa', 'fe', 'ft'):
+                    w.pop(k, None)
+                continue
+        elif kind == 'perm':
+            w.pop('ob', None)
+        if kind != 'obs' and now - w['rj'] > (REJ_PERM_S if kind == 'perm' else REJ_MKT_S):
             continue
         rejected.append((t, why, kind))
     rejected.sort(key=lambda x: -work['tokens'][x[0]]['rj'])
     rejected = rejected[:MAX_REJ]
+    keep = [t for t in keep if t not in dropped]
     prev = load_json(state / 'top10.json', {})
     prev_top = [x['token'] for x in prev.get('list', []) if x.get('mk')][:TOP] if prev.get('list') else None
     events = list(work.get('events') or [])
@@ -521,6 +547,8 @@ def write_outputs(state_dir, radar, rows, work, market, live, todo, now, head, s
                     why = ['NO_QUOTE']
                 events.insert(0, {'at': int(now), 'k': 'out', 'token': t, 'sym': wallets_v3.symbol(w.get('sym') or t[:8]),
                                   'why': why or ['OUT']})
+    for t in dropped:
+        events.insert(0, {'at': int(now), 'k': 'out', 'token': t, 'sym': wallets_v3.symbol(work['tokens'][t].get('sym') or t[:8]), 'why': ['NO_VOLUME_48H']})
     work['events'] = events[:EVENTS]
     for t in top_now:
         if not work['tokens'][t].get('in'):
@@ -533,7 +561,9 @@ def write_outputs(state_dir, radar, rows, work, market, live, todo, now, head, s
         'top': TOP, 'reserve': RESERVE, 'refreshS': REFRESH_S,
         'list': [public_token(t, work['tokens'][t], market[t], launchpads) for t in keep if t not in {r[0] for r in rejected}],
         'rejected': [dict(public_token(t, work['tokens'][t], market.get(t) or {}, launchpads), rk=kind, why=why[:4],
-                          rj=work['tokens'][t]['rj']) for t, why, kind in rejected],
+                          rj=work['tokens'][t]['rj'],
+                          **({'ob': work['tokens'][t]['ob'], 'fn': work['tokens'][t].get('fn') or 0,
+                              'nx': int(follow_due(work['tokens'][t]))} if kind == 'obs' else {})) for t, why, kind in rejected],
         'cases': cases,
         'slow': any(m.get('slow') for m in market.values()),   # the whole market is slow: 24 h without a buy, not 1 h
         'scanning': scanning, 'queue': queue, 'events': work['events'],
@@ -644,6 +674,7 @@ def main(mode, state_dir, done_file=None):
             st, why = 'ERROR', [f'{type(e).__name__}: {str(e)[:100]}']
         w = work['tokens'][tok]
         prev_st = w.get('st')
+        again = st == prev_st == 'REJECTED' and (rej_kind(why) == 'perm') == (rej_kind(w.get('why')) == 'perm')   # nothing new
         w['st'], w['why'] = st, why
         if st == 'CLEAN':
             w['rf'] = int(time.time())
@@ -653,11 +684,12 @@ def main(mode, state_dir, done_file=None):
             w['sc'] = int(time.time())
         else:
             w['st'] = 'CLEAN'                                   # a refresh that failed keeps the last complete scan
-        if st == 'REJECTED' and kind == 'scan':               # an ERROR is tried again later, not shown as a rejection
+        if st == 'REJECTED' and kind == 'scan' and not again:               # an ERROR is tried again later, not shown as a rejection
             work.setdefault('events', []).insert(0, {'at': int(time.time()), 'k': 'rej', 'token': tok,
                                                      'sym': wallets_v3.symbol(row['symbol']), 'why': why[:3]})
         if st == 'REJECTED' and w.get('was'):                  # was on the site: falls to TOKENS REJEITADOS
-            w['rj'], w['rk'] = int(time.time()), rej_kind(why)
+            if not again or not w.get('rj'):
+                w['rj'], w['rk'] = int(time.time()), rej_kind(why)
             if set(why) & SALE and w.get('map'):
                 try:                                           # the map shows the sale right away
                     remap_token(tok, w, head, veto)
@@ -668,6 +700,7 @@ def main(mode, state_dir, done_file=None):
     shutil.rmtree(tmp, ignore_errors=True)
     now = time.time()
     market = market_rows(list(dict.fromkeys(want + [t for t, w in work['tokens'].items() if w.get('st') == 'CLEAN'])), base)
+    token_gate.mark_slow(market.values())
     todo, live = plan(rows, work, market, veto, policy, now)
     nxt = next((x for x in todo if x[0] == 'scan'), None)
     scanning = {'token': nxt[1], 'sym': wallets_v3.symbol(market[nxt[1]]['symbol']), 'k': 'scan', 'at': int(now)} if nxt else None

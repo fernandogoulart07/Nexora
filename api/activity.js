@@ -35,9 +35,11 @@ function cleanTop(d) {
     return out;
   };
   const list = d.list.filter(x => x && ADDR.test(x.token)).slice(0, 25).map(one_);
-  // TOKENS REJEITADOS: tokens that were on the list and fail now (rk: perm = out for good, mkt = weak market, may return)
+  // TOKENS REJEITADOS: tokens that were on the list and fail now (rk: perm = out for good, mkt = weak market, may return, obs = under
+  // observation for low volume: since ob, fn checks done, next one at nx)
   const rejected = (Array.isArray(d.rejected) ? d.rejected : []).filter(x => x && ADDR.test(x.token) && num(x.rj)).slice(0, 30)
-    .map(x => Object.assign(one_(x), {rk: x.rk === 'perm' ? 'perm' : 'mkt', why: codes(x.why), rj: x.rj}));
+    .map(x => Object.assign(one_(x), {rk: x.rk === 'perm' || x.rk === 'obs' ? x.rk : 'mkt', why: codes(x.why), rj: x.rj},
+      x.rk === 'obs' ? {ob: num(x.ob), fn: num(x.fn), nx: num(x.nx)} : {}));
   const ev = (Array.isArray(d.events) ? d.events : []).filter(e => e && ADDR.test(e.token) && num(e.at) && ['in', 'out', 'rej'].includes(e.k))
     .slice(0, 30).map(e => ({at: e.at, k: e.k, token: e.token, sym: sym(e.sym), why: codes(e.why), sc: num(e.sc)}));
   const one = s => s && ADDR.test(s.token) ? {token: s.token, sym: sym(s.sym), k: s.k === 'refresh' ? 'refresh' : 'scan', at: num(s.at)} : null;

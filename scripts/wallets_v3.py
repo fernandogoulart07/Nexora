@@ -333,7 +333,9 @@ def graph(v3, ring_layout, short):
                 row[2] = sym[row[0]]
             elif row[0]:
                 row[0] = ''
-    gate_cfg = radar.get('gate') or {}
+    sys.path.insert(0, str(Path(__file__).parent / 'radar'))
+    from token_gate import KEEP                            # tokens the owner keeps in the ranking through quiet spells
+    gate_cfg = dict(radar.get('gate') or {}, keep=sorted(KEEP))
     meta_out = {'gate': dict(gate_cfg, passed=len(passed), checked=len(radar['tokens']),
                              deep=sum(1 for t in tokens if t.get('dp'))),
                 'lp': brand_links.js_config(), 'scoresAt': scores['observedAt'], 'radarAt': radar['observedAt'], 'days': scores['window']['days'],

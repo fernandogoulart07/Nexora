@@ -58,6 +58,14 @@ MIN_BUYS_1H = 1
 MAX_IDLE_MIN = 60              # last trade seen by GeckoTerminal
 SLOW_IDLE_MIN = 1440           # in a slow market (owner, 22/12/2026) up to a day without a buy does not reject a token:
                                # the 6 h rules (volume, activity) look at 24 h too, see market_reasons
+# Lack of trades alone (nothing wrong with the token): it goes under observation, not out (top10.py, owner, 23/12/2026).
+QUIET = {'VOLUME_24H_LOW', 'VOLUME_6H_LOW', 'NO_BUYS_LAST_60_MIN', 'LOW_ACTIVITY_6H', 'NO_TRADES_LAST_60_MIN',
+         'FEW_INDEPENDENT_SELLERS', 'FEW_TRADERS'}
+# Tokens the owner asked to keep in the ranking (23/12/2026: "nao deixe o overdrive no rejeitado"): being quiet, and the
+# marks a quiet spell leaves (small trades, far below the recent high), do not take them out. Everything else does
+# (liquidity, pool money, price collapse, contract, dev).
+KEEP = {'0x0f49c62d6b594323f7e61a8578c48d41b5e889e2'}          # $OVRD
+KEEP_OK = QUIET | {'WASH_TRADING', 'DRAWDOWN_ABOVE_MAX'}
 SLOW_POOLS = 20                # slow = the last hour of the biggest pools of the chain is below their 24 h hourly average
 MIN_SELLERS = 8                # distinct sellers outside the dev cluster in 24 h
 MIN_TRADERS = 15               # distinct wallets in the trades of the last 24 h
@@ -143,6 +151,10 @@ def mark_slow(rows):
 
 
 # 1. Market -----------------------------------------------------------------------------------------------
+def excused(r, reasons):
+    return [c for c in reasons if c not in KEEP_OK] if r.get('token') in KEEP else list(reasons)
+
+
 def market_reasons(r, policy):
     th = policy['thresholds']
     out = []
@@ -183,7 +195,7 @@ def market_reasons(r, policy):
     if (num(chg.get('m5')) or 0) <= -th['rapid_drop_15m_pct'] or (num(chg.get('h1')) or 0) <= -40 \
             or (num(chg.get('h6')) or 0) <= -50 or (num(chg.get('h24')) or 0) <= -70:
         out.append('PRICE_COLLAPSE')
-    return out
+    return excused(r, out)
 
 
 # 2. Contract (GoPlus) --------------------------------------------------------------------------------------
@@ -430,7 +442,7 @@ def gate(rows, policy, now, progress=True):
     for r in rows:
         r['gateReasons'] = market_reasons(r, policy)
         if r.get('drawdownPct') is not None and r['drawdownPct'] >= th_drawdown:
-            r['gateReasons'].append('DRAWDOWN_ABOVE_MAX')
+            r['gateReasons'] += excused(r, ['DRAWDOWN_ABOVE_MAX'])
     live = [r for r in rows if not r['gateReasons']]
     if progress:
         log('gate: market ok', len(live), 'of', len(rows))
@@ -478,7 +490,7 @@ def gate(rows, policy, now, progress=True):
             if any(t['kind'] == 'sell' and t['from'] in cluster for t in tr['rows']):
                 reasons.append('DEV_SOLD')
                 entry['devStatus'] = 'SOLD'
-        r['gateReasons'] = sorted(set(reasons))
+        r['gateReasons'] = sorted(set(excused(r, reasons)))
         r['gate'] = summary(entry, gp, tr, cluster)
         if progress and (i + 1) % 10 == 0:
             log(f'gate: {i + 1}/{len(live)}', r['symbol'], r['gateReasons'] or 'PASS')

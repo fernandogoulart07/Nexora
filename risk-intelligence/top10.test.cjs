@@ -74,3 +74,9 @@ test('case files: only well-formed fields go to the page', () => {
   assert.deepEqual(out.cases[0], {token: T, sym: '$Xb', dev: D, k: 'contract', why: ['DEV_SOLD'], at: 5, fn: 2, mapAt: 9,
     links: [{a: D, r: 'dev', with: [{token: T, sym: '$Y', r: 'side'}]}]});
 });
+test('cleanTop passes the observation of a token with low volume', () => {
+  const r = cleanTop(doc({rejected: [{token: A, rk: 'obs', why: ['VOLUME_6H_LOW'], rj: now - 9, ob: now - 9, fn: 2, nx: now + 99},
+    {token: B, rk: 'mkt', why: [], rj: now, ob: 5}]})).rejected;
+  assert.equal(r[0].rk, 'obs'); assert.equal(r[0].ob, now - 9); assert.equal(r[0].fn, 2); assert.equal(r[0].nx, now + 99);
+  assert.equal(r[1].ob, undefined);
+});
