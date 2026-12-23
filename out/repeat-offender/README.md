@@ -1,5 +1,7 @@
 # THE REPEAT OFFENDER (23/12/2026)
 
+> **Montado e não gravado.** Em 23/12/2026 o dono pediu para parar no caso 004 e passar a um caso novo. Gravar só se ele pedir; antes, reler o `case.json` na blockchain.
+
 Animação do caso 003 da Mandy detetive, **O Reincidente**. 71,7 s, 1920×1080, 60 quadros por segundo, em inglês. `Repeat-Offender-en.mp4`. Sem link e sem o nome do projeto.
 
 **História:** um caça-níqueis antigo. A moeda entra, as lâmpadas acendem, a alavanca desce: LAUNCH · SELL · SOLD OUT. De novo, e de novo, 25 vezes em sete dias, sempre o mesmo resultado, cada vez mais

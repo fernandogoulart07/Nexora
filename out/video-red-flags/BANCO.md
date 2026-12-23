@@ -11,8 +11,8 @@ $NODAL (0xe49d…7ec4, na animação EIGHTEEN SECONDS de 22/12, `out/eighteen-se
 (animação THE BOSS de 22/12, `out/the-boss/`), e o $TA 0x6565…bf6b com a roda das 24 carteiras (volume falso; animação THE MUSIC BOX de 23/12,
 `out/the-music-box/`, fatos em `case.json`). O $Rings 0x4a3c…3c2c é da mesma roda e não apareceu.
 No filme MANDY FILES de 23/12 (`out/mandy-files-film/`): o Reincidente 0xdf22…4669 com os 25 tokens dele (caso 003), $SHAREHOLDER 0x42e4…9da1 (caso 004) e o Sócio 0xfa02…12dd (caso 005).
-Os três ganharam filme próprio no mesmo dia, a pedido do dono: `out/clean-hands/` (004), `out/repeat-offender/` (003; aparecem os 25 nomes, com $TENEV, $Tenv, $Tenev e $Donut em destaque) e
-`out/the-partner/` (005; aparecem $BANZUKE, $SWORN, $HOODBASKET, $PONTE, $WEDSET, $MOAT 0xaded…71a4, $H e $HALM). Fatos de 23/12 no `case.json` de cada pasta.
+O 004 ganhou filme próprio no mesmo dia: `out/clean-hands/`. O 003 (`out/repeat-offender/`) e o 005 (`out/the-partner/`) foram montados, mas o dono mandou parar antes da gravação:
+não saíram em vídeo. Fatos de 23/12 no `case.json` de cada pasta.
 
 Fatos do $NODAL, para uma continuação: o dev pagou 1,5 ETH, saiu do lançamento com 47,03% e vendeu tudo numa transação aos 19 s por
 1,5 ETH (não lucrou). (O filme diz 17,9 s: a conta era pelo número de blocos, 0,1 s cada; pelo relógio da blockchain são 19 s.) O nome foi lançado 40 vezes em 75 min por 37 carteiras: em 32 o dev vendeu, em 27 a primeira venda veio em até 3 min.

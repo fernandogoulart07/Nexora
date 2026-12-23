@@ -1,5 +1,7 @@
 # THE PARTNER (23/12/2026)
 
+> **Montado e não gravado.** Em 23/12/2026 o dono pediu para parar no caso 004 e passar a um caso novo. Gravar só se ele pedir; antes, reler o `case.json` na blockchain.
+
 Animação do caso 005 da Mandy detetive, **O Sócio**. Pedido do dono: "nesse voce vai criar a silhueta do lobo com os olhos vermelhos para fazer referencia ao filme poderoso chefao". 76 s, 1920×1080, 60 quadros
 por segundo, em inglês. `The-Partner-en.mp4`. Sem link e sem o nome do projeto. A referência é o clima (gabinete escuro, persiana, poltrona, valsa); nada foi copiado do filme: nem imagem, nem letreiro, nem música.
 
