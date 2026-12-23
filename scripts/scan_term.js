@@ -126,6 +126,12 @@
       p = Math.max(0.03, p);
       var now = window.NXSC && NXSC.phaseNow ? NXSC.phaseNow(j) : null;
       var st = now && now.ph.st === "run" ? now.ph.name + (now.text ? " · " + now.text : "") : window.NXSC && NXSC.stage ? NXSC.stage(j) : "";
+      var er = window.NXSC && NXSC.early ? NXSC.early(j) : null;
+      if (er) {
+        return '<span class="nxqt-r1">' + tag + name + '<span class="nxqt-st run"><i class="nxqt-dot"></i>' + esc(er[2].toUpperCase()) + "</span></span>" +
+          '<span class="nxqt-bar"><i style="width:' + Math.round(100 * p) + '%"></i></span>' +
+          '<span class="nxqt-r2 ' + er[0] + '"><i class="nxqt-ic">' + (VICON[er[0]] || "·") + '</i><span class="nxqt-v">' + esc(er[1]) + '</span><span class="nxqt-go">' + T("VER O MOTIVO ›", "SEE WHY ›") + "</span></span>";
+      }
       return '<span class="nxqt-r1">' + tag + name + '<span class="nxqt-st run"><i class="nxqt-dot"></i>' + T("ANALISANDO", "ANALYSING") + "</span></span>" +
         '<span class="nxqt-bar"><i style="width:' + Math.round(100 * p) + '%"></i></span>' +
         '<span class="nxqt-r2"><span class="nxqt-pct">' + Math.round(100 * p) + '%</span><span class="nxqt-stg">' + esc(st) + '</span><span class="nxqt-eta">' + esc(mins(eta)) + "</span></span>";

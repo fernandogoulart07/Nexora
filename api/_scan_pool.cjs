@@ -71,7 +71,15 @@ const view = async (to, data) => {
   if (!r || r === '0x') throw new Unread('call ' + data.slice(0, 10) + ' empty');
   return r;
 };
-const logs = (lo, head, topics, address, deadline) => L.logs(Math.max(0, lo), head, topics, { address, span: SPAN, deadline }).catch(e => rethrow(e, 'logs'));
+// `keep` (saved with the analysis): the pool's events are asked by check() and again by linked(); short lists are read once.
+const KEEP_ROWS = 300;
+async function logs(lo, head, topics, address, deadline, keep) {
+  const key = keep && [address, topics.join(), lo, head].join('|');
+  if (key && keep[key]) return keep[key];
+  const rows = await L.logs(Math.max(0, lo), head, topics, { address, span: SPAN, deadline }).catch(e => rethrow(e, 'logs'));
+  if (key && rows.length <= KEEP_ROWS) keep[key] = rows.map(r => ({ topics: r.topics, data: r.data, blockNumber: r.blockNumber, transactionHash: r.transactionHash }));
+  return rows;
+}
 async function many(calls, what) {
   const r = calls.length ? await L.batch(calls, { workers: 3 }).catch(e => rethrow(e, what)) : [];
   if (r.some(x => x == null)) throw new Unread(what);
@@ -107,19 +115,19 @@ async function removed(token, removals, pools, group) {
   return hs.filter((h, i) => !movedPool(rc[i], token, pools)).map(h => ({ tx: h, wallet: who[h], block: mine.get(h) }));
 }
 
-async function removalsOf(pool, from, head, deadline) {
+async function removalsOf(pool, from, head, deadline, keep) {
   if (pool.length === 66) {
-    const ev = (await logs(from, head, [MODIFY, pool], L.A.POOL_MANAGER, deadline)).map(modify);
+    const ev = (await logs(from, head, [MODIFY, pool], L.A.POOL_MANAGER, deadline, keep)).map(modify);
     return { ev, list: ev.filter(e => e.delta < 0n), pools: [L.A.POOL_MANAGER] };
   }
-  const v2 = await logs(from, head, [BURN_V2], pool, deadline);
-  const v3 = (await logs(from, head, [BURN_V3], pool, deadline)).filter(x => BigInt('0x' + word(x.data, 0)) > 0n);
+  const v2 = await logs(from, head, [BURN_V2], pool, deadline, keep);
+  const v3 = (await logs(from, head, [BURN_V3], pool, deadline, keep)).filter(x => BigInt('0x' + word(x.data, 0)) > 0n);
   return { ev: [], list: [...v2, ...v3].map(x => ({ tx: x.transactionHash, block: L.int(x.blockNumber) })), pools: [pool] };
 }
 
 // {usd, out: [{tx, wallet, block}], holds: share of the pool the group can still take out}
-async function check(token, pool, priceUsd, mintBlock, head, group, deadline) {
-  const from = mintBlock - BEFORE, st = await removalsOf(pool, from, head, deadline);
+async function check(token, pool, priceUsd, mintBlock, head, group, deadline, keep) {
+  const from = mintBlock - BEFORE, st = await removalsOf(pool, from, head, deadline, keep);
   let quote, raw, per, pos = [], c0, c1;
   if (pool.length === 66) {
     const init = await logs(from, head, [L.T.INIT_V4, pool], L.A.POOL_MANAGER, deadline);
@@ -156,8 +164,8 @@ async function check(token, pool, priceUsd, mintBlock, head, group, deadline) {
 }
 
 // Liquidity taken out by a wallet linked to the dev (via 'lp'), or another pool one of them opened and emptied (via 'rug').
-async function linked(token, pool, members, mintBlock, head, deadline) {
-  const st = await removalsOf(pool, mintBlock - BEFORE, head, deadline);
+async function linked(token, pool, members, mintBlock, head, deadline, keep) {
+  const st = await removalsOf(pool, mintBlock - BEFORE, head, deadline, keep);
   const out = await removed(token, st.list, st.pools, new Set(Object.keys(members)));
   if (out.length) return out.map(x => ({ wallet: x.wallet, via: 'lp', tx: x.tx, block: x.block }));
   const order = Object.keys(members).sort((a, b) => (VIA[members[a].via] ?? 9) - (VIA[members[b].via] ?? 9)).slice(0, MAX_WALLETS), found = new Map();

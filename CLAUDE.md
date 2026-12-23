@@ -2375,6 +2375,20 @@ a cada 12 horas mais ou menos, se ele estiver bom pode voltar para o top, caso n
 - **Base:** o selo aparece pela cotação ao vivo, sem as 48 h nem as checagens (o `top10.py` é só da Robinhood).
 - Corrigido junto: depois de cada scan, a segunda leitura do mercado no `top10.py` perdia a marca de mercado parado (`slow`).
 
+### Fila do scan mais curta: a resposta sai assim que é certa (23/12/2026)
+Pedido do dono: "para diminuir o tempo de pesquisa dos tokens no site… comece aonde os problemas são mais comuns para eliminar logo", só para os
+**tokens que a comunidade pesquisa no site** (os robôs do Claude, em Python, continuam iguais).
+- **De onde vêm as reprovações** (398 tokens da Robinhood): ~9 em 10 falham no mercado, depois no contrato, depois no dev. As duas primeiras custam ~1 s.
+- **Resposta antecipada** (`sayEarly` em `_scan_token.cjs` → `job.early`, `earlyAt`): falhou em algo que foi lido de verdade (nunca por fonte que não
+  respondeu), a página já mostra REPROVADO / FORA DO FILTRO com os motivos (tela da fila, TVs, terminal, aviso JÁ TEM RESPOSTA). O dev, as carteiras
+  laterais e o MAPA DO DEV seguem depois, na mesma análise; venda do dev achada depois muda para REPROVADO. Análise automática não usa.
+- **Não gasta o que não muda a resposta:** token de visitante que já falhou não pede ao GeckoTerminal o histórico de preço nem as negociações ("não
+  precisou: o token já falhou antes"). Esses pedidos são poucos por minuto e sobram para os tokens bons.
+- **Menos `eth_getLogs`** (o RPC oficial conta por consulta: juntar várias num pedido não ajuda, medido): o 1º mint é achado pelo código do contrato em
+  blocos antigos nos dois servidores de estado (`_scan_sends.before`; se não concordam, lê tudo); de um grupo pequeno do dev só se lê o que cada carteira
+  enviou, sem repetir o que o `devScan` leu (`groupTransfers`); os eventos do pool não são lidos duas vezes (`keep` no `_scan_pool.cjs`).
+- Testes: `risk-intelligence/scan-short.test.cjs`.
+
 ### TOP 10: rápidos sem limite, no máximo 5 lentos por rodada (23/12/2026)
 Pedido do dono: "tokens muito rapido podem entrar na lista sem o limite de 5, limite de 5 para tokens mais lentos".
 - **O problema:** a releitura (meta de 8 min) levava 18 a 39 min. O $OFFROUTER tomava 11 min por vez, o $TA 18 min por tentativa sem nunca terminar, e a
