@@ -71,6 +71,7 @@ MIN_SELLERS = 8                # distinct sellers outside the dev cluster in 24 
 MIN_TRADERS = 15               # distinct wallets in the trades of the last 24 h
 MAX_TAX = 0.10
 MAX_CLUSTER = 30
+MANY_RECIPS = 200              # more wallets than this got the token from one wallet of the group: see dev_scan
 MAX_HOPS = 2
 SHARED_DEPLOYER = 4            # same signer created this many candidate tokens = relayer / serial deployer
 
@@ -299,10 +300,19 @@ def dev_scan(token, start_block, head, seeds, prev=None, skip_tx=None):
         scanned_to[w] = head
         if not out:
             continue
+        recips = [rpc.unpad(lg['topics'][2]) for lg in out]
+        many = [r for r in dict.fromkeys(recips) if r not in BURN and r not in cluster]
+        if len(many) > MANY_RECIPS:
+            # Thousands of transfers (TA, 23/12/2026: over 10 000, 18 minutes per try and never finished). Every wallet that
+            # got the token is either a sale or one more wallet of the group, so more than MAX_CLUSTER of them is already out.
+            kinds = _code_kind(many[:MANY_RECIPS])
+            if sum(1 for k in kinds.values() if k == 'eoa') > MAX_CLUSTER:
+                spread = True
+                scanned_to.pop(w)                          # not read: a later check must find the same
+                break
         receipts = rpc.batch(CHAIN, [('eth_getTransactionReceipt', [lg['transactionHash']]) for lg in out], workers=4)
         if any(r is None for r in receipts):
             raise RuntimeError('receipt missing')
-        recips = [rpc.unpad(lg['topics'][2]) for lg in out]
         kinds = _code_kind([r for r in recips if r not in BURN and r not in cluster])
         for lg, rc, to in zip(out, receipts, recips):
             key = lg['transactionHash'] + ':' + lg['logIndex']

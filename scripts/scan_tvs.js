@@ -71,7 +71,7 @@
       return r.passed ? "ok" : r.unchecked ? "nc" : "watch";
     };
     var b = function (j) { return { id: j.id, kind: j.kind, address: j.address, symbol: j.symbol || null }; };
-    var run = function (r) { return Object.assign(b(r), { slot: r.slot, stage: r.stage, progress: r.progress || 0, etaSec: r.etaSec, startedAt: r.startedAt, detail: r.detail || null, live: r.live || null }); };
+    var run = function (r) { return Object.assign(b(r), { slot: r.slot, stage: r.stage, progress: r.progress || 0, etaSec: r.etaSec, startedAt: r.startedAt, detail: r.detail || null, live: r.live || null, early: r.early || null }); };
     var runs = runsOf(s).map(run);
     return {
       enabled: true, at: Date.now(), idle: !runs.length && !s.waiting.length, slots: s.slots || 1,
@@ -189,7 +189,8 @@
     var l = live(d, j);
     var st = run ? '<small class="nxtv-st"><span>' + esc(run.short) + "</span>" + (now && now.ph.k === run.k && now.text ? " · " + esc(now.text) : "") + "</small>"
       : '<small class="nxtv-st">' + esc(stage(j)) + "</small>";
-    var fail = bad && window.NXSC && NXSC.phaseWhy ? '<small class="nxtv-fail">✕ ' + esc(NXSC.phaseWhy(bad)) + "</small>" : "";
+    var er = window.NXSC && NXSC.early ? NXSC.early(Object.assign({ status: "running" }, j)) : null;
+    var fail = er ? '<small class="nxtv-fail ' + er[0] + '">' + (er[0] === "no" ? "✕ " : "◐ ") + "<b>" + esc(er[1]) + "</b>" + (bad ? " · " + esc(NXSC.phaseWhy(bad)) : "") + "</small>" : bad && window.NXSC && NXSC.phaseWhy ? '<small class="nxtv-fail">✕ ' + esc(NXSC.phaseWhy(bad)) + "</small>" : "";
     return head("TV " + (x.i + 1) + " · " + T("AO VIVO", "LIVE"), "run", '<em class="nxtv-el" data-nx="el">' + clock(j.startedAt ? Date.now() - j.startedAt : null) + "</em>") +
       nm(j) + pips(L) + st + fail +
       '<div class="nxtv-bar"><i data-nx="bar" style="width:' + Math.round(100 * l.p) + '%"></i></div>' +

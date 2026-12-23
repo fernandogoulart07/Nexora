@@ -156,6 +156,7 @@ function setDrawdown(m, v) {
 }
 
 async function market(job) {
+  const slow = marketSlow();
   const m = await marketData(job.address);
   if (!m) {
     job.s.market = null;
@@ -164,8 +165,10 @@ async function market(job) {
     return;
   }
   m.token = job.address;
-  m.slow = await marketSlow();
-  setDrawdown(m, m.pool ? await drawdown(m.pool) : null);
+  m.slow = await slow;
+  // Nine in ten of the tokens that fail, fail here: one that already did does not spend the few requests a minute of
+  // GeckoTerminal (price history, trades) that the others wait for.
+  setDrawdown(m, m.pool && !(mapWanted(job) && marketReasons(m).length) ? await drawdown(m.pool) : null);
   job.s.market = m;
   if (!job.s.meta.symbol && m.symbol) job.s.meta.symbol = m.symbol;
   job.s.reasons.market = marketReasons(m);
@@ -199,6 +202,7 @@ const TRADE_TRIES = 9, TRADE_GAP_MS = 15000;
 async function trades(job) {
   const pool = job.s.market && job.s.market.pool;
   if (!pool) { job.s.trades = null; return; }
+  if (mapWanted(job) && failed(job.s).length) { job.s.trades = null; job.s.skipTrades = true; return; }
   job.s.trTry = (job.s.trTry || 0) + 1;
   const d = await L.fetchJson(`https://api.geckoterminal.com/api/v2/networks/${L.CHAIN}/pools/${pool}/trades`, { timeout: 10000, tries: 1 }).catch(() => null);
   job.s.trAt = Date.now();
@@ -214,7 +218,7 @@ async function trades(job) {
 
 async function tradesAgain(job, ctx, wait) {
   const s = job.s;
-  while (s.market && s.market.pool && (!s.trades || s.market.ddUnread) && (s.trTry || 0) < TRADE_TRIES) {
+  while (!s.skipTrades && s.market && s.market.pool && (!s.trades || s.market.ddUnread) && (s.trTry || 0) < TRADE_TRIES) {
     const left = (s.trAt || 0) + (ctx.tradeGap ?? TRADE_GAP_MS) - Date.now();
     if (left > 0 && !wait) return;
     if (ctx.deadline.over(Math.max(0, left) + 14000)) return wait ? 'more' : undefined;
@@ -254,8 +258,11 @@ function soldIn(receipt, wallet) {
 async function firstMint(token, head, deadline, memo) {
   const known = KNOWN[token] && KNOWN[token].mint;
   if (known) return known;
-  const zero = L.pad(L.A.NATIVE);
-  const ms = await L.logs(0, head, [L.T.TRANSFER, zero], { address: token, span: D.TOKEN_SPAN, deadline, memo });
+  const zero = L.pad(L.A.NATIVE), ask = (lo, hi) => L.logs(lo, hi, [L.T.TRANSFER, zero], { address: token, span: D.TOKEN_SPAN, deadline, memo });
+  let ms = [];
+  if (memo.born === undefined) memo.born = await SENDS.before(token, head, D.TOKEN_SPAN).catch(e => { if (e.soft) throw e; return null; });
+  if (memo.born == null) ms = await ask(0, head);
+  else for (let lo = memo.born; lo <= head && !ms.length; lo += D.TOKEN_SPAN) ms = await ask(lo, Math.min(head, lo + D.TOKEN_SPAN - 1));
   if (!ms.length) return null;
   ms.sort((a, b) => L.int(a.blockNumber) - L.int(b.blockNumber) || L.int(a.logIndex) - L.int(b.logIndex));
   const m = ms[0];
@@ -263,6 +270,9 @@ async function firstMint(token, head, deadline, memo) {
   if (!tx) throw new L.Incomplete('mint tx missing');
   return { block: L.int(m.blockNumber), tx: m.transactionHash, signer: lc(tx.from), to: L.unpad(m.topics[2]), factory: lc(tx.to) || null };
 }
+
+const KEEP_OUTS = 200;
+const slim = r => ({ topics: r.topics, data: r.data, blockNumber: r.blockNumber, logIndex: r.logIndex, transactionHash: r.transactionHash });
 
 // Follows the token out of the seed wallets (token_gate.dev_scan): the cluster, the sales and where tokens went.
 async function devScan(token, startBlock, head, d, deadline, save = () => {}) {
@@ -275,6 +285,7 @@ async function devScan(token, startBlock, head, d, deadline, save = () => {}) {
     const lo = Math.max(startBlock, (scanned[w] || 0) + 1);
     if (lo > head) continue;
     const out = await L.logs(lo, head, [L.T.TRANSFER, L.pad(w)], { address: token, span: D.TOKEN_SPAN, deadline });
+    if (out.length <= KEEP_OUTS) (d.outs || (d.outs = {}))[w] = out.map(slim);      // tokenFlow needs the same list
     if (out.length) {
       const receipts = await L.batch(out.map(lg => ['eth_getTransactionReceipt', [lg.transactionHash]]), { workers: 3 });
       if (receipts.some(r => r == null)) throw new L.Incomplete('receipt missing');
@@ -374,7 +385,7 @@ async function poolCheck(job, ctx) {
   if (!m || !m.pool) return [];
   if (ctx.deadline.over(9000)) return 'more';
   try {
-    const r = await POOL.check(job.address, m.pool, m.priceUsd, d.mint.block, s.head, new Set(Object.keys(d.cluster)), ctx.deadline);
+    const r = await POOL.check(job.address, m.pool, m.priceUsd, d.mint.block, s.head, new Set(Object.keys(d.cluster)), ctx.deadline, s.pm || (s.pm = {}));
     s.lp = { usd: r.usd, out: r.out.slice(0, 5), holds: r.holds };
     if (r.usd != null) { m.realUsd = Math.round(r.usd * 100) / 100; s.reasons.market = marketReasons(m); }
     return [...(r.out.length ? ['DEV_REMOVED_LIQUIDITY'] : []), ...(r.holds >= POOL.MIN_SHARE ? ['DEV_CONTROLS_LIQUIDITY'] : [])];
@@ -604,12 +615,28 @@ async function erc20Funding(dp, start, head, infra, deadline, save = () => {}) {
   return true;
 }
 
+// The transfers tokenFlow looks at. A busy token has tens of thousands of transfers (many requests); of a small group only what
+// each wallet sent matters, one request per wallet and 10 million blocks, and the dev's own were already read by devScan.
+const FEW_READS = 12;
+async function groupTransfers(job, dp, deadline) {
+  const s = job.s, d = s.dev, outs = d.outs || {}, memo = s.memo || (s.memo = {});
+  const wins = Math.ceil((s.head - d.mint.block + 1) / D.TOKEN_SPAN), who = Object.keys(dp.members);
+  if (wins * who.filter(a => !outs[a]).length > FEW_READS) {
+    return { all: await L.logs(d.mint.block, s.head, [L.T.TRANSFER], { address: job.address, span: D.TOKEN_SPAN, deadline, memo }) };
+  }
+  const sent = async a => outs[a] || L.logs(d.mint.block, s.head, [L.T.TRANSFER, L.pad(a)], { address: job.address, span: D.TOKEN_SPAN, deadline, memo });
+  const all = [];
+  for (const a of who) all.push(...await sent(a));
+  return { all, sent };
+}
+
 // Token transfers of the whole life: who the members passed tokens to (one hop), sales and what the group holds now.
 async function tokenFlow(job, dp, infra, deadline) {
   const s = job.s, d = s.dev;
-  const all = await L.logs(d.mint.block, s.head, [L.T.TRANSFER], { address: job.address, span: D.TOKEN_SPAN, deadline, memo: s.memo || (s.memo = {}) });
-  all.sort((a, b) => L.int(a.blockNumber) - L.int(b.blockNumber) || L.int(a.logIndex) - L.int(b.logIndex));
   const members = dp.members;
+  const { all, sent } = await groupTransfers(job, dp, deadline);
+  const inOrder = () => all.sort((a, b) => L.int(a.blockNumber) - L.int(b.blockNumber) || L.int(a.logIndex) - L.int(b.logIndex));
+  inOrder();
   const cands = {};
   for (const lg of all) {
     if (lg.topics.length !== 3) continue;
@@ -619,8 +646,10 @@ async function tokenFlow(job, dp, infra, deadline) {
     }
   }
   const k = await kinds(Object.keys(cands));
-  for (const [t, info] of Object.entries(cands)) if (k[t] === 'eoa') members[t] = info;
+  const joined = Object.keys(cands).filter(t => k[t] === 'eoa');
+  for (const t of joined) members[t] = cands[t];
   if (Object.keys(members).length > D.MAX_MEMBERS) return { wide: true };
+  if (sent && joined.length) { for (const t of joined) all.push(...await sent(t)); inOrder(); }
   const outs = [];
   for (const lg of all) {
     if (lg.topics.length !== 3 || lg.transactionHash === d.mint.tx) continue;
@@ -636,7 +665,12 @@ async function tokenFlow(job, dp, infra, deadline) {
     if (soldIn(byHash[lg.transactionHash], f)) sold.push({ wallet: f, via: members[f].via, from: members[f].from || null, tx: lg.transactionHash, block: L.int(lg.blockNumber) });
   }
   const bal = {};
-  for (const lg of all) {
+  if (sent) {                                            // only what the group sent was read: the contract says what it holds
+    const who = Object.keys(members);
+    const res = await L.batch(who.map(a => ['eth_call', [{ to: job.address, data: '0x70a08231' + L.pad(a).slice(2) }, 'latest']]), { workers: 2 });
+    if (res.some(r => r == null)) throw new L.Incomplete('balance missing');
+    who.forEach((a, i) => { bal[a] = L.big(res[i]); });
+  } else for (const lg of all) {
     if (lg.topics.length !== 3) continue;
     const a = L.big(lg.data), f = L.unpad(lg.topics[1]), t = L.unpad(lg.topics[2]);
     if (f in members) bal[f] = (bal[f] || 0n) - a;
@@ -650,6 +684,19 @@ async function tokenFlow(job, dp, infra, deadline) {
 // A token somebody sent (not the ones the server picks by itself, api/_scan_auto.cjs) and that did not pass gets the bubble
 // map of its dev's wallet (22/12/2026, owner). For that the dev's side wallets are read even when the token already failed.
 const mapWanted = job => !job.auto;
+// What is already against the token, leaving out what could not be read.
+const failed = s => [...new Set(Object.values(s.reasons).flat())].filter(r => !UNREAD.has(r));
+const tradesOf = (s, cluster) => (s.skipTrades ? [] : tradeReasons(s.trades, cluster, s.market && s.market.slow));
+
+// The answer as soon as it is known (23/12/2026, owner: "comece aonde os problemas sao mais comuns para eliminar logo"): a token
+// that failed one check cannot pass any more, so the page says so and why at once; the dev and the map go on after it.
+function sayEarly(job, ctx) {
+  const s = job.s, bad = failed(s);
+  if (!mapWanted(job) || !bad.length || (job.early && job.early.reasons.length === bad.length)) return;
+  job.earlyAt = job.earlyAt || Date.now();
+  job.early = { at: job.earlyAt, verdict: bad.some(r => VETO.has(r)) ? 'REJECTED' : 'QUARANTINE', passed: false, reasons: bad.sort() };
+  if (ctx.show) ctx.show();
+}
 const NO_MARKET = ['no pair', 'no market data', 'failed earlier checks'];
 
 // Why the wallets linked to the dev put the token out (same as deep_dev.reason).
@@ -675,12 +722,12 @@ async function deep(job, ctx) {
     s.skipDeep = null;
   }
   if (s.skipDeep) return;
-  if ((!s.trades || (s.market && s.market.ddUnread)) && !s.mapOnly && !(s.deep && s.deep.phase)) {
+  if (((!s.trades && !s.skipTrades) || (s.market && s.market.ddUnread)) && !s.mapOnly && !(s.deep && s.deep.phase)) {
     // Worth waiting for only when nothing else is against the token.
     const alone = !Object.entries(s.reasons).some(([k, v]) => k !== 'trades' && v.some(r => r !== 'DRAWDOWN_UNREAD'));
     if (await tradesAgain(job, ctx, alone) === 'more') return 'more';
   }
-  s.reasons.trades = tradeReasons(s.trades, new Set(Object.keys((s.dev && s.dev.cluster) || {})), s.market && s.market.slow);
+  s.reasons.trades = tradesOf(s, new Set(Object.keys((s.dev && s.dev.cluster) || {})));
   const failing = Object.values(s.reasons).flat();
   if (failing.length && !ctx.forceDeep) {
     if (!mapWanted(job)) { s.skipDeep = failing.every(r => UNREAD.has(r)) ? 'earlier check unread' : 'failed earlier checks'; return; }
@@ -730,7 +777,7 @@ async function deep(job, ctx) {
   if (!dp.sold.length && !own.length && s.market && s.market.pool) {
     // Nobody sold: did a linked wallet take liquidity out, or empty another pool it had opened?
     if (ctx.deadline.over(9000)) return 'more';
-    try { dp.sold = (await POOL.linked(job.address, s.market.pool, dp.members, d.mint.block, s.head, ctx.deadline)).slice(0, 10); } catch (e) {
+    try { dp.sold = (await POOL.linked(job.address, s.market.pool, dp.members, d.mint.block, s.head, ctx.deadline, s.pm)).slice(0, 10); } catch (e) {
       if (!(e instanceof POOL.Unread)) throw e;
       dp.status = 'ERROR'; dp.why = String(e.message).slice(0, 100);
       return;
@@ -744,7 +791,7 @@ const MAP_TTL = 3 * 86400;                               // as long as the resul
 async function map(job, ctx) {
   const s = job.s, d = s.dev || {}, dp = s.deep || {};
   if (s.map) return;
-  if (dp.status && (!s.trades || (s.market && s.market.ddUnread))) await tradesAgain(job, ctx, false);
+  if (dp.status && ((!s.trades && !s.skipTrades) || (s.market && s.market.ddUnread))) await tradesAgain(job, ctx, false);
   if (finish(job).passed) { s.map = { w: 'passed' }; return; }
   if (!d.mint || !d.cluster) { s.map = { w: s.skipDeep === 'dev check failed' ? s.skipDeep : d.mint ? 'shared deployer' : 'dev unknown' }; return; }
   if (!mapWanted(job) && !dp.devRows) { s.map = { w: 'automatic' }; return; }
@@ -765,7 +812,7 @@ async function map(job, ctx) {
 function finish(job) {
   const s = job.s, d = s.dev || {}, dp = s.deep || {};
   const cluster = new Set(Object.keys(d.cluster || {}));
-  s.reasons.trades = tradeReasons(s.trades, cluster, s.market && s.market.slow);
+  s.reasons.trades = tradesOf(s, cluster);
   const deepReasons = [];
   if (dp.status === 'SOLD') {
     deepReasons.push(deepWhy(dp));
@@ -780,7 +827,7 @@ function finish(job) {
     verdict, passed: !reasons.length && dp.status === 'CLEAN', reasons,
     unchecked: verdict !== 'REJECTED' && reasons.length > 0 && reasons.every(r => UNREAD.has(r)),
     checks: {
-      market: s.reasons.market, contract: s.reasons.contract, trades: s.reasons.trades, dev: s.reasons.dev || [],
+      market: s.reasons.market, contract: s.reasons.contract, trades: s.skipTrades ? null : s.reasons.trades, dev: s.reasons.dev || [],
       deep: dp.status ? deepReasons : null, deepSkipped: s.skipDeep || null,
     },
     market: s.market ? {
@@ -869,6 +916,8 @@ async function run(job, ctx) {
     s.stage++;
     s.fails = 0;
     delete s.memo;
+    if (name === 'deep') { delete s.pm; if (s.dev) delete s.dev.outs; }
+    if (name !== 'meta' && name !== 'map') sayEarly(job, ctx);
     if (ctx.save) ctx.save();
   }
   return { done: true, result: finish(job) };
@@ -903,6 +952,7 @@ function live(job) {
     if (ts[k]) o.t = ts[k];
     if (k === 'deep' && s.skipDeep && !dp.status) { o.st = 'skip'; o.w = s.skipDeep; return o; }
     if (i > at) return o;
+    if (k === 'trades' && s.skipTrades) { o.st = 'skip'; o.w = 'failed earlier checks'; return o; }
     if (k === 'map' && s.map) { o.st = s.map.at ? 'ok' : 'skip'; if (s.map.w) o.w = s.map.w; return o; }
     if (i === at) { o.st = 'run'; return o; }
     let r = [];
@@ -951,4 +1001,4 @@ function live(job) {
   return { ph, f };
 }
 
-module.exports = { deepScan, step, abort, progress, STAGES, PHASES, live, VETO, UNREAD, tradesAgain, splitSales, pairRow, marketSlow, slowVolume, marketReasons, tradeReasons, soldIn, ethCluster, eat, track };
+module.exports = { deepScan, groupTransfers, firstMint, step, abort, progress, STAGES, PHASES, live, VETO, UNREAD, tradesAgain, splitSales, pairRow, marketSlow, slowVolume, marketReasons, tradeReasons, soldIn, ethCluster, eat, track };

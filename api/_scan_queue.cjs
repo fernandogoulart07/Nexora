@@ -222,6 +222,8 @@ class Queue {
     const o = { id: j.id, kind: j.kind, address: j.address, symbol: j.symbol, status: j.status, stage: j.stage, progress: j.progress,
       detail: j.detail || null, createdAt: j.createdAt, startedAt: j.startedAt, doneAt: j.doneAt };
     if (j.slot != null) o.slot = j.slot;
+    if (j.earlyAt) o.earlyAt = j.earlyAt;
+    if (j.early && j.status === 'running') o.early = j.early;   // it cannot pass any more: the reason is known, the rest goes on
     // the phases and what was read so far: whole while it runs (and in the full result), as a short code in the lists
     if (j.live) { if (full || j.status === 'running') o.live = j.live; else o.p = phaseCode(j.live); }
     if (j.result) o.result = full ? j.result : summary(j.result);
@@ -314,12 +316,14 @@ class Queue {
           working = work;
           // Live: while the step runs, the job is saved every LIVE_MS with its phase and what it read so far (the TVs and the
           // live screen follow it). The last save is awaited before the end of the tick, so it never lands after it.
-          beat = setInterval(() => {
-            if (saving) return;
+          const show = () => {
+            if (saving || working !== work) return;
             let view;
             try { view = this.view(work, mod); } catch (e) { return; }
             saving = this.cmd('SET', this.k('job:' + id), JSON.stringify(view), 'EX', RESULT_TTL).catch(() => null).then(() => { saving = null; });
-          }, LIVE_MS);
+          };
+          beat = setInterval(show, LIVE_MS);
+          ctx.show = show;                   // something worth seeing now (the early answer): not in 8 s
           const late = new Promise(ok => { timer = setTimeout(ok, Math.max(0, deadline.left()) + OVERRUN_MS, 'late'); });
           const step = mod.step(work, ctx);
           step.catch(() => {});
@@ -349,6 +353,7 @@ class Queue {
       delete job.s;
       if (r.done) {
         job.status = 'done';
+        delete job.early;
         job.doneAt = Date.now();
         job.result = r.result;
         if (r.result && r.result.symbol) job.symbol = r.result.symbol;
@@ -409,7 +414,7 @@ class Queue {
     };
     const brief = j => ({ id: j.id, kind: j.kind, address: j.address, symbol: j.symbol || null });
     const run = r => Object.assign(brief(r), { slot: r.slot, stage: r.stage, progress: r.progress || 0, etaSec: r.etaSec, startedAt: r.startedAt,
-      detail: r.detail || null, live: r.live || null });
+      detail: r.detail || null, live: r.live || null, ...(r.early ? { early: r.early } : {}) });
     const runs = snap.runs.map(run);
     const r = snap.running;
     const tv = {

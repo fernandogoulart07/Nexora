@@ -42,7 +42,7 @@ State branch files (commit_state.sh adds the folder radar/):
 
 Steps (the workflow calls them in a loop until the time budget or `--done-file` says nothing is left):
   python3 scripts/radar/top10.py plan STATE   # market + what will be scanned (fast: the site shows it right away)
-  python3 scripts/radar/top10.py step STATE   # one unit of work: the refresh of the top 10, or one new token
+  python3 scripts/radar/top10.py step STATE   # one unit of work: as many tokens of the round (round_of) as fit in STEP_S
 
 Fail closed: a check that could not finish never makes a token clean; a token whose scan failed stays out until a later
 step finishes it. Observation only: nothing here is approved or a buy signal.
@@ -74,6 +74,14 @@ TOP = 10
 RESERVE = 2                    # scanned right below the top 10, so a token that leaves is replaced at once
 CANDIDATES = 400               # tokens of the last radar (relevance order) quoted on every step: all of them today
 REFRESH_S = 8 * 60             # the top 10 is scanned again when its last scan is older than this
+# Order of the work (owner, 23/12/2026: "tokens muito rapido podem entrar na lista sem o limite de 5, limite de 5 para tokens
+# mais lentos"): the quick tokens all go, with no limit; the slow ones at most SLOW_MAX per round, after them.
+SLOW_S = 120                   # a token whose last scan took longer than this is slow
+SLOW_MAX = 5
+TURN_S = 5 * 60                # a launch window still being read stops after this and goes on in the next turn (blocks are kept)
+STEP_S = 90                    # a step takes no new token after this: what was read is saved and shown
+LATE_S = 20 * 60               # a token of the list not read for this long goes first, slow or not
+FAIL_S = 2 * 60                # a refresh that failed waits this long, so it never holds back the others
 RETRY_S = 60 * 60              # a token that failed for a reason that can change is scanned again after this
 DROP_S = 6 * 3600              # a clean token out of the top for this long leaves the list (a new scan brings it back)
 PAID_S = 12 * 3600             # the paid DEX Screener profile is read again after this
@@ -239,9 +247,9 @@ def plan(rows, work, market, veto, policy, now):
         slot = len(top)
         if w.get('st') == 'CLEAN':
             top.append(tok)
-            if now - (w.get('rf') or w.get('sc') or 0) >= REFRESH_S:
+            if now - (w.get('rf') or w.get('sc') or 0) >= REFRESH_S and now - (w.get('ff') or 0) >= FAIL_S:
                 todo.append(('refresh', tok, slot))
-        elif w.get('st') == 'ERROR' and now - (w.get('sc') or 0) < 5 * 60:
+        elif w.get('st') == 'ERROR' and not w.get('go') and now - (w.get('sc') or 0) < error_wait(w):
             continue                                        # failed a moment ago: next step, not in a loop
         else:
             todo.append(('scan', tok, slot))
@@ -263,6 +271,32 @@ def plan(rows, work, market, veto, policy, now):
     # top 10, then the reserve.
     todo.sort(key=lambda x: (x[2] >= TOP, {'refresh': 0, 'remap': 1}.get(x[0], 2), x[2]))
     return todo, live
+
+
+def error_wait(w):
+    """5 minutes after the first scan that could not finish, then twice as long each time, up to an hour."""
+    return min(5 * 60 * 2 ** (max(1, w.get('er') or 1) - 1), 3600)
+
+
+def is_slow(w):
+    return bool(w.get('go')) or (w.get('tm') or 0) > SLOW_S
+
+
+def round_of(todo, work, now):
+    """The work of one round, in order: tokens of the list that are late, every quick token (no limit), then at most
+    SLOW_MAX slow ones, then the follow-ups. The step saves after STEP_S and the next one plans again."""
+    def w(x):
+        return work['tokens'].get(x[1]) or {}
+
+    def last(x):
+        return w(x).get('rf') or w(x).get('sc') or 0
+    top = [x for x in todo if x[0] == 'refresh' and x[2] < TOP]
+    late = sorted((x for x in top if now - last(x) >= LATE_S), key=last)
+    rest = [x for x in todo if x not in late and x[0] != 'follow']
+    quick = sorted((x for x in rest if x in top and not is_slow(w(x))), key=last)
+    quick += [x for x in rest if x not in top and not is_slow(w(x))]
+    slow = sorted((x for x in rest if is_slow(w(x))), key=lambda x: (x not in top, last(x)))
+    return late + quick + slow[:max(0, SLOW_MAX - sum(1 for x in late if is_slow(w(x))))] + [x for x in todo if x[0] == 'follow']
 
 
 def follow_due(w):
@@ -590,9 +624,88 @@ def write_outputs(state_dir, radar, rows, work, market, live, todo, now, head, s
         if w.get('st') == 'CLEAN' or (w.get('e') or {}).get('deep', {}).get('status') == 'CLEAN' or w.get('was'):
             slim['tokens'][t] = w                          # the rejected that were on the list keep their dev map
         else:
-            slim['tokens'][t] = {k: w[k] for k in ('sym', 'o', 'st', 'why', 'sc') if k in w}
+            slim['tokens'][t] = {k: w[k] for k in ('sym', 'o', 'st', 'why', 'sc', 'tm', 'go', 'er') if k in w}
     write_json(state / 'top10_work.json', slim)
     return out
+
+
+# ------------------------------------------------------------------ one token of the round
+def run_item(item, work, market, order, policy, head, cache, veto):
+    """Scans one token of the round and writes down what came of it in work."""
+    kind, tok, _ = item
+    if kind == 'remap':
+        w = work['tokens'][tok]
+        t0 = time.time()
+        try:
+            remap_token(tok, w, head, veto)
+            log(f'  remap   {w.get("sym")} dev map rebuilt after the sale ({time.time() - t0:.0f}s)')
+        except Exception as e:  # noqa: BLE001   the map is extra: tried again (3 times at most)
+            w['rmF'] = (w.get('rmF') or 0) + 1
+            log('  remap failed', w.get('sym'), type(e).__name__, str(e)[:120])
+    elif kind == 'follow':
+        w = work['tokens'][tok]
+        t0 = time.time()
+        try:
+            why = follow_token(tok, w, head, cache)
+            if why:
+                if rej_kind(w.get('why')) != 'perm' or w.get('st') != 'REJECTED':
+                    w['rj'], w['rk'] = int(time.time()), 'perm'
+                    work.setdefault('events', []).insert(0, {'at': int(time.time()), 'k': 'rej', 'token': tok,
+                                                             'sym': wallets_v3.symbol(w.get('sym')), 'why': why[:3]})
+                    w['why'] = []
+                w['st'], w['why'] = 'REJECTED', list(dict.fromkeys((w.get('why') or []) + why))
+            w['fn'], w['fa'] = (w.get('fn') or 0) + 1, int(time.time())
+            w.pop('fe', None)
+            log(f'  follow  {w.get("sym")} {w["fn"]}/{FOLLOW_N} {",".join(why) or "nothing new"} ({time.time() - t0:.0f}s)')
+        except Exception as e:  # noqa: BLE001   not finished: again soon; after 3 failures it waits for the next turn
+            w['fe'], w['ft'] = (w.get('fe') or 0) + 1, int(time.time())
+            if w['fe'] >= 3:
+                w['fn'], w['fa'] = (w.get('fn') or 0) + 1, int(time.time())
+                w.pop('fe')
+            log('  follow failed', w.get('sym'), type(e).__name__, str(e)[:120])
+    else:
+        row = dict(market[tok])
+        row['_o'] = order.get(tok, (work['tokens'].get(tok) or {}).get('o', 1e9))
+        t0 = time.time()
+        try:
+            st, why = scan_token(tok, row, work, policy, time.time(), head, cache)
+        except Exception as e:  # noqa: BLE001   fail closed: an unfinished scan never makes a token clean
+            st, why = 'ERROR', [f'{type(e).__name__}: {str(e)[:100]}']
+        w = work['tokens'][tok]
+        prev_st = w.get('st')
+        w['tm'] = round(time.time() - t0)
+        w.pop('go', None)
+        if st == 'ERROR':
+            if any('time budget' in x for x in why):            # not a failure: its turn ended, the next one goes on
+                w['go'] = 1
+            else:
+                w['er'], w['ff'] = (w.get('er') or 0) + 1, int(time.time())
+        else:
+            for k in ('er', 'ff'):
+                w.pop(k, None)
+        again = st == prev_st == 'REJECTED' and (rej_kind(why) == 'perm') == (rej_kind(w.get('why')) == 'perm')   # nothing new
+        w['st'], w['why'] = st, why
+        if st == 'CLEAN':
+            w['rf'] = int(time.time())
+            if kind == 'scan' or not w.get('sc'):
+                w['sc'] = int(time.time())
+        elif not (st == 'ERROR' and prev_st == 'CLEAN' and kind == 'refresh'):
+            w['sc'] = int(time.time())
+        else:
+            w['st'] = 'CLEAN'                                   # a refresh that failed keeps the last complete scan
+        if st == 'REJECTED' and kind == 'scan' and not again:               # an ERROR is tried again later, not shown as a rejection
+            work.setdefault('events', []).insert(0, {'at': int(time.time()), 'k': 'rej', 'token': tok,
+                                                     'sym': wallets_v3.symbol(row['symbol']), 'why': why[:3]})
+        if st == 'REJECTED' and w.get('was'):                  # was on the site: falls to TOKENS REJEITADOS
+            if not again or not w.get('rj'):
+                w['rj'], w['rk'] = int(time.time()), rej_kind(why)
+            if set(why) & SALE and w.get('map'):
+                try:                                           # the map shows the sale right away
+                    remap_token(tok, w, head, veto)
+                except Exception as e:  # noqa: BLE001
+                    w['rmF'] = (w.get('rmF') or 0) + 1
+                    log('  remap failed', row['symbol'], type(e).__name__, str(e)[:120])
+        log(f'  {kind:<7} {row["symbol"]:<12} {st:<8} {",".join(why)[:90]} ({time.time() - t0:.0f}s)')
 
 
 # ------------------------------------------------------------------ main
@@ -625,78 +738,20 @@ def main(mode, state_dir, done_file=None):
         if not todo and done_file:
             Path(done_file).write_text('done\n')
         return
-    # One unit of work: every refresh of the top 10 due now (quick), or else one token that enters.
+    # One unit of work: as many tokens of the round as fit in STEP_S.
     tmp = Path(tempfile.mkdtemp(prefix='nx-top10-'))
     shutil.copy(token_gate.CACHE_FILE, tmp / 'gate.json')
     token_gate.CACHE_FILE = tmp / 'gate.json'                  # never write the repository's cache from here
     cache = token_gate.load_cache()
-    refresh = [x for x in todo if x[0] == 'refresh' and x[2] < TOP]
-    batch = refresh if refresh else [todo[0]]
     order = {r['token']: i for i, r in enumerate(rows)}
-    for kind, tok, slot in [x for x in batch if x[0] == 'remap']:
-        w = work['tokens'][tok]
-        t0 = time.time()
-        try:
-            remap_token(tok, w, head, veto)
-            log(f'  remap   {w.get("sym")} dev map rebuilt after the sale ({time.time() - t0:.0f}s)')
-        except Exception as e:  # noqa: BLE001   the map is extra: tried again (3 times at most)
-            w['rmF'] = (w.get('rmF') or 0) + 1
-            log('  remap failed', w.get('sym'), type(e).__name__, str(e)[:120])
-    for kind, tok, slot in [x for x in batch if x[0] == 'follow']:
-        w = work['tokens'][tok]
-        t0 = time.time()
-        try:
-            why = follow_token(tok, w, head, cache)
-            if why:
-                if rej_kind(w.get('why')) != 'perm' or w.get('st') != 'REJECTED':
-                    w['rj'], w['rk'] = int(time.time()), 'perm'
-                    work.setdefault('events', []).insert(0, {'at': int(time.time()), 'k': 'rej', 'token': tok,
-                                                             'sym': wallets_v3.symbol(w.get('sym')), 'why': why[:3]})
-                    w['why'] = []
-                w['st'], w['why'] = 'REJECTED', list(dict.fromkeys((w.get('why') or []) + why))
-            w['fn'], w['fa'] = (w.get('fn') or 0) + 1, int(time.time())
-            w.pop('fe', None)
-            log(f'  follow  {w.get("sym")} {w["fn"]}/{FOLLOW_N} {",".join(why) or "nothing new"} ({time.time() - t0:.0f}s)')
-        except Exception as e:  # noqa: BLE001   not finished: again soon; after 3 failures it waits for the next turn
-            w['fe'], w['ft'] = (w.get('fe') or 0) + 1, int(time.time())
-            if w['fe'] >= 3:
-                w['fn'], w['fa'] = (w.get('fn') or 0) + 1, int(time.time())
-                w.pop('fe')
-            log('  follow failed', w.get('sym'), type(e).__name__, str(e)[:120])
-    batch = [x for x in batch if x[0] not in ('remap', 'follow')]
-    for kind, tok, slot in batch:
-        row = dict(market[tok])
-        row['_o'] = order.get(tok, (work['tokens'].get(tok) or {}).get('o', 1e9))
-        t0 = time.time()
-        try:
-            st, why = scan_token(tok, row, work, policy, time.time(), head, cache)
-        except Exception as e:  # noqa: BLE001   fail closed: an unfinished scan never makes a token clean
-            st, why = 'ERROR', [f'{type(e).__name__}: {str(e)[:100]}']
-        w = work['tokens'][tok]
-        prev_st = w.get('st')
-        again = st == prev_st == 'REJECTED' and (rej_kind(why) == 'perm') == (rej_kind(w.get('why')) == 'perm')   # nothing new
-        w['st'], w['why'] = st, why
-        if st == 'CLEAN':
-            w['rf'] = int(time.time())
-            if kind == 'scan' or not w.get('sc'):
-                w['sc'] = int(time.time())
-        elif not (st == 'ERROR' and prev_st == 'CLEAN' and kind == 'refresh'):
-            w['sc'] = int(time.time())
-        else:
-            w['st'] = 'CLEAN'                                   # a refresh that failed keeps the last complete scan
-        if st == 'REJECTED' and kind == 'scan' and not again:               # an ERROR is tried again later, not shown as a rejection
-            work.setdefault('events', []).insert(0, {'at': int(time.time()), 'k': 'rej', 'token': tok,
-                                                     'sym': wallets_v3.symbol(row['symbol']), 'why': why[:3]})
-        if st == 'REJECTED' and w.get('was'):                  # was on the site: falls to TOKENS REJEITADOS
-            if not again or not w.get('rj'):
-                w['rj'], w['rk'] = int(time.time()), rej_kind(why)
-            if set(why) & SALE and w.get('map'):
-                try:                                           # the map shows the sale right away
-                    remap_token(tok, w, head, veto)
-                except Exception as e:  # noqa: BLE001
-                    w['rmF'] = (w.get('rmF') or 0) + 1
-                    log('  remap failed', row['symbol'], type(e).__name__, str(e)[:120])
-        log(f'  {kind:<7} {row["symbol"]:<12} {st:<8} {",".join(why)[:90]} ({time.time() - t0:.0f}s)')
+    hard_stop, t_step = deep_dev.DEADLINE, time.time()
+    for item in round_of(todo, work, now):
+        if time.time() - t_step > STEP_S:
+            break
+        stop = time.time() + TURN_S
+        deep_dev.DEADLINE = min(hard_stop, stop) if hard_stop else stop
+        run_item(item, work, market, order, policy, head, cache, veto)
+    deep_dev.DEADLINE = hard_stop
     shutil.rmtree(tmp, ignore_errors=True)
     now = time.time()
     market = market_rows(list(dict.fromkeys(want + [t for t, w in work['tokens'].items() if w.get('st') == 'CLEAN'])), base)

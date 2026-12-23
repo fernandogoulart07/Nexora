@@ -29,6 +29,21 @@ async function states(list, urls = URLS) {
   let k = 0;
   return list.map(([, , bal]) => [L.int(res[k++]), bal ? L.big(res[k++]) : null]);
 }
+
+// Last block, on a grid of `span` blocks, where the token did not exist yet (no code): its first mint is after it. Null when
+// the nodes do not answer or do not agree. One small batch instead of reading every log window since block 0.
+async function before(token, head, span) {
+  const at = [];
+  for (let b = span; b < head; b += span) at.push(b);
+  if (!at.length) return 0;
+  const calls = at.map(b => ['eth_getCode', [token, L.hex(b)]]);
+  const got = await Promise.all((URLS.length > 1 ? URLS.slice(0, 2) : URLS).map(u => L.batch(calls, { workers: 1, tries: 2, timeout: 8000, urls: [u] })));
+  const has = got.map(r => r.map(c => (c == null ? null : c.length > 2)));
+  if (has.some(r => r.some(v => v == null)) || (has[1] && has[0].some((v, i) => v !== has[1][i]))) return null;
+  const n = has[0].indexOf(true), none = n < 0 ? at.length : n;
+  if (has[0].slice(none).some(v => !v)) return null;     // code that came and went: read everything
+  return none ? at[none - 1] : 0;
+}
 const same = (x, y) => x[0] === y[0] && x[1] === y[1];
 
 // Blocks in [lo, hi] where each wallet moved: {address: {blocks, sent}}. wants = [[address, withBalance]].
@@ -135,4 +150,4 @@ async function scan(dp, ctx, { seeds, kinds, nonces }) {
   return true;
 }
 
-module.exports = { scan, moves, rowsOf, states, TooMany, URLS };
+module.exports = { before, scan, moves, rowsOf, states, TooMany, URLS };

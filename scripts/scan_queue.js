@@ -222,6 +222,7 @@
       return (f.c.h ? num(f.c.h) + " holders · " : "") + T("taxa ", "tax ") + tax(f.c.tax && f.c.tax[0]) + " / " + tax(f.c.tax && f.c.tax[1]);
     }
     if (k === "trades") {
+      if (ph.st === "skip") return T("não precisou: o token já falhou antes", "not needed: the token already failed");
       if (f.tr === null) return T("a lista de negociações não carregou", "the trade list did not load");
       if (!f.tr) return run ? T("lendo as últimas negociações do pool", "reading the pool's latest trades") : "";
       return num(f.tr.n) + T(" negociações em 24h · ", " trades in 24h · ") + num(f.tr.sel) + T(" vendedores reais · ", " real sellers · ") + num(f.tr.trd) + T(" carteiras", " wallets");
@@ -285,6 +286,13 @@
     if (r.passed) return ["ok", T("PASSOU NO FILTRO · QUARENTENA", "PASSED THE FILTER · QUARANTINE")];
     if (r.unchecked) return ["q", T("NÃO DEU PARA CHECAR", "COULD NOT CHECK")];
     return ["watch", T("FORA DO FILTRO", "OUTSIDE THE FILTER")];
+  }
+  // (23/12/2026) A token that failed one check cannot pass any more: the server says so at once (`early`) and goes on with
+  // the dev and the map. [css, verdict, what goes on]
+  function early(j) {
+    if (!j || !j.early || j.status === "done") return null;
+    var v = verdict(j.kind, j.early);
+    return [v[0], v[1], j.stage === "map" || j.stage === "deep" ? T("montando o mapa do dev", "building the dev map") : T("conferindo o dev", "checking the dev")];
   }
   function label(j) {
     if (j.kind === "token") return j.symbol ? "$" + esc(String(j.symbol).replace(/^\$/, "")) : short(j.address);
@@ -382,7 +390,7 @@
   };
 
   NXSC.verdict = verdict; NXSC.stage = stageText; NXSC.label = label; NXSC.mine = isMine;
-  NXSC.phases = phaseList; NXSC.phaseFact = phaseFact; NXSC.phaseWhy = phaseWhy; NXSC.phaseNow = phaseNow; NXSC.reason = reason; NXSC.clock = clock;
+  NXSC.phases = phaseList; NXSC.phaseFact = phaseFact; NXSC.phaseWhy = phaseWhy; NXSC.phaseNow = phaseNow; NXSC.reason = reason; NXSC.clock = clock; NXSC.early = early;
   // the job's whole list of running analyses (one per side TV), also from a server from before the 5 TVs
   NXSC.runs = function (s) { return s ? s.runs || (s.running ? [Object.assign({ slot: 0 }, s.running)] : []) : []; };
 
@@ -400,10 +408,14 @@
           NXSC.st[r.job.id] = { job: r.job, at: Date.now() };     // the live card in the terminal follows this
           // started or finished: the TVs and the terminal panel ask again now, not at their next look
           if (was && was !== r.job.status && window.NXTV && NXTV.fresh) NXTV.fresh(r.job.id + "-" + r.job.status);
+          var told = NXSC.told || (NXSC.told = {});
           if (r.job.status === "done") {
             NXSC.full[r.job.id] = r.job;
             markSeen(r.job.id);
-            toast(r.job);
+            if (told[r.job.id] !== verdict(r.job.kind, r.job.result)[1] || (r.job.result && r.job.result.map)) toast(r.job, told[r.job.id]);
+          } else if (early(r.job) && !told[r.job.id]) {
+            told[r.job.id] = early(r.job)[1];
+            toast(Object.assign({}, r.job, { result: r.job.early }), "", 1);
           }
         });
         watch();
@@ -411,7 +423,7 @@
     }, NXSC.open || document.documentElement.classList.contains("mt-on") ? 6000 : 9000);
   }
 
-  function toast(job) {
+  function toast(job, before, soon) {
     // inside Mandy's terminal the live card of this analysis already shows the result (scripts/scan_term.js)
     if (document.documentElement.classList.contains("mt-on") && document.querySelector('.nxqt-job[data-qt="' + String(job.id).replace(/["\\]/g, "") + '"]')) return;
     var el = document.getElementById("nxsc-toast");
@@ -426,7 +438,7 @@
     var v = verdict(job.kind, job.result);
     el.dataset.id = job.id;
     el.className = "on " + v[0];
-    el.innerHTML = '<i class="d"></i><span>' + T("ANÁLISE PRONTA", "ANALYSIS READY") + " · <b>" + label(job) + "</b> · " + esc(v[1]) + '</span><em>' + T("VER ›", "SEE ›") + "</em>";
+    el.innerHTML = '<i class="d"></i><span>' + (soon ? T("JÁ TEM RESPOSTA", "ALREADY ANSWERED") : before === v[1] ? T("MAPA DO DEV PRONTO", "DEV MAP READY") : T("ANÁLISE PRONTA", "ANALYSIS READY")) + " · <b>" + label(job) + "</b> · " + esc(v[1]) + '</span><em>' + T("VER ›", "SEE ›") + "</em>";
     clearTimeout(el._t);
     el._t = setTimeout(function () { el.classList.remove("on"); }, 14000);
     if (NXSC.open) render();
@@ -659,12 +671,12 @@
       var runs = NXSC.runs(s).slice().sort(function (a, b) { return (a.slot || 0) - (b.slot || 0); });
       body += '<section class="nxsc-now"><h4>' + T("ANALISANDO AGORA", "ANALYSING NOW") + (runs.length ? " · " + runs.length + " / " + n : "") + "</h4>";
       runs.forEach(function (r) {
-        var now = phaseNow(r);
+        var now = phaseNow(r), er = early(r);
         body += '<button type="button" class="nxsc-cur' + (isMine(r.id) ? " me" : "") + (r.id === NXSC.focus ? " hl" : "") + '" data-a="open" data-id="' + esc(r.id) + '"><div class="nxsc-row">' + kindTag(r.kind) + "<b>" + label(r) + "</b>" +
           (isMine(r.id) ? '<span class="nxsc-me">' + T("SUA", "YOURS") + "</span>" : "") + (n > 1 ? '<span class="nxsc-tvn">TV ' + ((r.slot || 0) + 1) + "</span>" : "") +
           '<span class="nxsc-sp"></span><span class="nxsc-eta">' + T("falta ", "") + mins(r.etaSec) + T("", " left") + "</span></div>" +
           bar(r.progress) + pips(r) + '<div class="nxsc-st"><i class="nxsc-pulse"></i>' + esc(now && now.ph.st === "run" ? now.ph.name + (now.text ? " · " + now.text : "") : stageText(r)) +
-          '</div><span class="nxsc-go">' + T("VER AO VIVO ›", "WATCH LIVE ›") + "</span></button>";
+          '</div>' + (er ? '<span class="nxsc-v ' + er[0] + '">' + esc(er[1]) + '</span> ' : "") + '<span class="nxsc-go">' + T("VER AO VIVO ›", "WATCH LIVE ›") + "</span></button>";
       });
       if (!runs.length) body += '<p class="nxsc-empty">' + T("Nada rodando agora. Cole um endereço acima.", "Nothing running now. Paste an address above.") + "</p>";
       body += "</section>";
@@ -783,11 +795,12 @@
         return '<div class="nxsc-body">' + back + top + '<div class="nxsc-lvh"><span class="nxsc-live wait"><i></i>' + T("NA FILA", "QUEUED") + "</span>" + (pos ? "<span>#" + pos + "</span>" : "") +
           '<span class="nxsc-sp"></span><span>' + (starts != null && starts < 5 ? T("começando…", "starting…") : T("começa em ", "starts in ") + mins(starts)) + "</span></div>" + timeline(j, true) + note + "</div>";
       }
-      var l = liveP(j), slots = (NXSC.snap && NXSC.snap.slots) || 5;
+      var er = early(j), l = liveP(j), slots = (NXSC.snap && NXSC.snap.slots) || 5;
       return '<div class="nxsc-body">' + back + top + '<div class="nxsc-lvh"><span class="nxsc-live"><i></i>' + T("AO VIVO", "LIVE") + "</span>" +
         (slots > 1 && j.slot != null ? '<span class="nxsc-tvn">TV ' + (j.slot + 1) + "</span>" : "") + '<span class="nxsc-sp"></span><span>' + T("tempo ", "time ") +
         '<b data-nx="el">' + clock(j.startedAt ? Date.now() - j.startedAt : null) + "</b></span><span>" + T("falta ", "left ") + '<b data-nx="eta">' + mins(l.eta) + "</b></span>" +
-        '<span class="nxsc-pct" data-nx="pct">' + Math.round(100 * l.p) + "%</span></div>" + bar(l.p, 1) + timeline(j, true) + note + "</div>";
+        '<span class="nxsc-pct" data-nx="pct">' + Math.round(100 * l.p) + "%</span></div>" + bar(l.p, 1) +
+        (er ? '<div class="nxsc-big ' + er[0] + '">' + esc(er[1]) + "<small>" + esc(er[2]) + "…</small></div>" + whyBox(j.early) : "") + timeline(j, true) + note + "</div>";
     }
     var r = j.result || {};
     var v = verdict(j.kind, r);
@@ -802,7 +815,8 @@
       out += '<ul class="nxsc-ck">' +
         checks(T("Mercado", "Market"), c.market, T("liquidez, volume, compras e preço dentro do filtro", "liquidity, volume, buys and price inside the filter")) +
         checks(T("Contrato", "Contract"), c.contract, T("sem honeypot, taxa alta ou poder do dono", "no honeypot, high tax or owner powers")) +
-        checks(T("Negociação", "Trading"), c.trades, T("vendedores de verdade e negociação na última hora", "real sellers and trades in the last hour")) +
+        (r.checks && c.trades === null ? '<li class="skip"><b>– ' + T("Negociação", "Trading") + "</b><span>" + T("não precisou: o token já falhou antes", "not needed: the token already failed") + "</span></li>"
+          : checks(T("Negociação", "Trading"), c.trades, T("vendedores de verdade e negociação na última hora", "real sellers and trades in the last hour"))) +
         checks("Dev", c.dev, T("o dev nunca vendeu", "the dev never sold")) +
         (dp ? checks(T("Carteiras laterais do dev", "Dev side wallets"), c.deep, T((dp.linked || 0) + " carteiras ligadas ao dev, nenhuma vendeu", (dp.linked || 0) + " wallets linked to the dev, none sold"))
           : '<li class="skip"><b>– ' + T("Carteiras laterais do dev", "Dev side wallets") + "</b><span>" + (SKIP[c.deepSkipped] ? T(SKIP[c.deepSkipped][0], SKIP[c.deepSkipped][1]) : r.unchecked ? T("não checadas: faltou uma checagem antes", "not checked: an earlier check is missing") : T("não checadas: o token já falhou antes", "not checked: the token failed earlier")) + "</span></li>") +
