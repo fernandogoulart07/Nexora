@@ -35,3 +35,9 @@ vidro no palco. O 1º teste mistura 1 e 2.
   `pip install scipy mido`.
 
 - [ ] O dono escolher a trilha padrão (clássica, 8-bit ou lo-fi) e aprovar a identidade.
+
+## 2º vídeo: KING OF THE HILL (23/12/2026)
+- O top 10 ao vivo como rei do morro: 24 s, 120 BPM, só em inglês (pedido do dono: "videos somente em ingles"). `top10.js` + `top10.json` (histórico real do `radar/top10.json`: 14 mudanças em 63 minutos).
+- Trilha nova `score_top10.py barroco`: cravo e violinos em círculo de quintas + batida de videogame; na rebobinada a própria música toca ao contrário.
+- Gravar: `FILM=top10 NXV_WORK=PASTA node rec.js video en` e juntar com `mix-barroco.wav` (ou `trilhas/barroco.m4a`).
+- Token que sai por falta de volume fica azul-gelo com "under watch", nunca vermelho (regra do dono de 23/12).
