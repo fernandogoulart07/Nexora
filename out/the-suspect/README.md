@@ -15,7 +15,7 @@ O filme diz "vendeu 0" e "queimou 4,15%"; não promete nada sobre o futuro.
 
 ## O que melhorou em relação a THE MUSIC BOX
 - **A foto que se revela:** a imagem é a própria Mandy em 3D, filmada antes (`photo.py`), e aparece por partes no papel molhado: silhueta, fita, batom, olhos. Ondas, gotas e reflexo na água.
-- **O que ela vê está no olho dela:** a fotografia na bandeja aparece refletida, pequena e curva, na íris.
+- **O que ela vê está no olho dela:** a fotografia na bandeja aparece refletida, pequena e curva, na íris; diante da fornalha, o fogo.
 - **Luz:** três climas no mesmo filme: luz vermelha de laboratório com o brilho da água mexendo no rosto, interrogatório com lâmpada na cara, e a fornalha tremendo.
 - **Cenários novos:** câmara escura, parede de cofres, corredor de 40 portas (os 40 algarismos do endereço de queima), fornalha, parede de altura, livro-caixa.
 - **Música:** um tango em ré menor, 120 por minuto (1 compasso = 2 s de filme), com bandoneon, cordas, piano e metais gravados de verdade. O tema é o das cinco notas que fecham todos os filmes; quando ela é
@@ -32,6 +32,7 @@ do MANDY FILES.
 Mesmas pastas do THE BOSS (`NXV_MODELS`, `NXV_BAND`, `NXV_WORK`) e `pip install scikit-image`.
 ```
 python3 face.py gen r1 0 2 (e 1 2; r2 a r6); python3 face.py tex r1 0 4 (idem); python3 iris.py r3 .280 .463 .029 60:.281,.457 100:.291,.418 112:.32,.375 130:.365,.320 170:.337,.352 178:.329,.358 184:.320,.394 192:.320,.390 200:.318,.371 210:.352,.352 240:.392,.349
+python3 iris.py r5 .332 .502 .0195 30:.367,.475 40:.368,.467 48:.348,.467 54:.362,.466 60:.400,.463 90:.385,.4785 120:.412,.445 160:.408,.447 200:.391,.459 235:.359,.475 240:.357,.476
 python3 photo.py; python3 shapes.py; bash build.sh; node info.js
 python3 score.py; node fx.js; python3 mix.py
 node rec.js preview 15,24.9 4       # quadros soltos em $NXV_WORK/prev
