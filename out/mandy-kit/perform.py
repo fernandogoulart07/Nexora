@@ -71,6 +71,7 @@ def play(S, VO):
     for name, mood, n, gain in S.get('say', []):
         h, _, sh, (x, y) = VO[name]; e, a = take(h, mood, n); e = e - rest(h, e); u = (t - sh + .03) * 25; k = sm(t, x + sh - .20, x + sh - .02) * (1 - sm(t, y + sh + .03, y + sh + .26)); g = np.full((21, 1), .6 * gain); g[LIP] = 1.22 * gain; g[[1, 2]] = .9 * gain; v = cubic(e, u); w = (t > x + sh - .5) & (t < y + sh + .5); a = cubic(a, u); a = a - a[w].mean(0)
         E += v * g * k[:, None, None]; R += a * k[:, None] * gain; talk = np.maximum(talk, k)
+    q_ = np.maximum(E[:, 19, 1] - E[:, 20, 1], 1e-6); E[:, LIP, 1] *= (np.where(q_ < .038, q_, .038 + .026 * np.tanh((q_ - .038) / .026)) / q_)[:, None]                    # a detective does not shout: the jaw stops softly
     E += I * (.75 * (1 - talk))[:, None, None]; R += IR * (.8 * (1 - talk))[:, None]; E[:, EYE] = 0
     # ---- what she feels
     V = {}

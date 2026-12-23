@@ -16,20 +16,20 @@ OFF = {'coin': ('0506e3e5', "Retro eight-bit. Insert coin!", -.42, (.86, 1.66)),
 WINK = b_(37, 3) - .155; PLUG = b_(38, 2); R0, R1, R2 = b_(17), b_(17, 1), b_(17, 2)
 SHOTS = {
     # from the lever to us: she likes what she sees; and back to the lever, which is about to come down
-    'r1': dict(rig='W', a=b_(4), b=b_(7), seed=2, say=[('stakes', 'happy:.5,contempt:.5', 0, .92)], idle=('neutral', 0), breath=[6.38, 8.74],
+    'r1': dict(rig='W', a=b_(4), b=b_(7), seed=2, say=[('stakes', 'happy:.5,contempt:.5', 0, .86)], idle=('neutral', 0), breath=[6.38, 8.74],
                head=[(6.667, 3, -11, 3), (6.92, 2, -10, 3), (7.42, -1, 2, -4), (8.30, 1, 5, 5), (9.06, -2, -3, 1), (9.92, 1, -6, -4), (10.70, -1, 3, 6), (11.14, 1, 2, 4), (11.667, 3, -11, 1)], nod=[(7.76, 2.0), (8.22, 3.0), (10.02, 2.2), (10.62, 3.2)],
                look=[(6.667, 25, -6), (6.98, 0, 0), (11.18, 27, -6)], feel=[(6.0, dict(smile=.08, smirk=.25), .2), (7.55, dict(browR=.75), .22), (8.10, dict(browR=.15, smirk=.65, squint=.40), .45), (9.10, dict(smirk=.30, squint=.1), .4), (9.86, dict(browL=.45, browR=.55), .2), (10.36, dict(browL=0, browR=.1, smirk=1.0, smile=.26, squint=.65, lid=.12), .45), (11.18, dict(browR=.9, lid=0), .22)], blink=[7.0, 8.80]),
     # three wheels stop, one after the other, and her eyes go with them; and then us
-    'r2': dict(rig='T', a=b_(16), b=b_(19), seed=6, still=.35, say=[('back', 'happy:.5,contempt:.5', 1, 1.0)], idle=('neutral', 2), breath=[26.9, 29.02],
+    'r2': dict(rig='T', a=b_(16), b=b_(19), seed=6, still=.35, say=[('back', 'happy:.5,contempt:.5', 1, 1.15)], idle=('neutral', 2), breath=[26.9, 29.02],
                head=[(26.667, 3, 3, -2), (27.7, 1, 1, 1), (R0 + .02, 0, 4, -1), (R1 + .02, 0, 0, 0), (R2 + .02, 1, -4, 1), (29.72, -3, 1, 5), (30.5, 1, -2, 3), (31.667, 2, 2, 5)], nod=[(29.98, 2.6)],
                look=[(26.667, 0, -3), (27.15, 4, -3), (27.5, -4, -2), (27.9, 4, -3), (R0 - .10, -9, -3), (R1 - .06, 0, -3), (R2 - .06, 9, -3), (29.40, 0, 0)], feel=[(26, dict(open=.3, lid=.06), .2), (27.4, dict(squint=.5, frown=.30, open=.15), .6), (R2 + .02, dict(squint=.1, frown=0, open=0), .2), (29.55, dict(browR=1.0, browL=.35), .2), (30.10, dict(browR=.35, browL=0, smirk=.95, smile=.24, squint=.55, lid=.10), .45)], blink=[27.45, 29.38, 31.1]),
     # the paper is in her hands: she reads, and then she tells
-    'r3': dict(rig='W', a=b_(29), b=b_(32), seed=4, say=[('found', 'neutral:.6,contempt:.4', 2, 1.0)], idle=('neutral', 1), breath=[48.90, 51.2],
+    'r3': dict(rig='W', a=b_(29), b=b_(32), seed=4, say=[('found', 'neutral:.6,contempt:.4', 2, .88)], idle=('neutral', 1), breath=[48.90, 51.2],
                head=[(48.333, 8, 5, -2), (49.0, 7, 5, -1), (49.44, -1, -1, 3), (50.15, 1, -4, -3), (50.95, -2, 3, 4), (51.8, 1, 1, 1), (52.34, 7, 5, 0), (53.333, 9, 6, -2)], nod=[(49.80, 2.2), (50.22, 3.2)],
                look=[(48.333, -13, -25), (48.52, -7, -25), (48.68, -1, -25), (48.84, -13, -28), (49.06, 0, 0), (52.10, -13, -25), (52.42, -7, -25), (52.66, -1, -25), (52.92, -13, -29), (53.14, -7, -29)],
                feel=[(48, dict(frown=.45, squint=.35), .2), (49.12, dict(frown=0, squint=0), .3), (49.86, dict(browR=.95, browL=.4), .22), (50.50, dict(browR=.3, browL=0, smirk=.75, squint=.4), .45), (51.3, dict(smirk=.95, smile=.14), .4), (52.10, dict(smirk=.45, smile=.04, squint=.3, browR=.55), .4)], blink=[49.04, 50.86, 52.12]),
     # the wink; and she pulls the plug
-    'r4': dict(rig='T', a=b_(36), b=b_(39), seed=9, say=[('worth', 'contempt:.6,happy:.4', 1, .92)], idle=('neutral', 3), breath=[60.10, 63.5],
+    'r4': dict(rig='T', a=b_(36), b=b_(39), seed=9, say=[('worth', 'contempt:.6,happy:.4', 1, .90)], idle=('neutral', 3), breath=[60.10, 63.5],
                head=[(60.0, 4, 8, -3), (60.44, 0, 2, 3), (61.05, -2, -3, 2), (61.72, 1, -5, -3), (62.36, -1, 2, 1), (WINK + .13, 5, -2, 8), (63.40, 2, 0, 6), (63.95, 0, 1, 4), (64.45, 2, -7, 2), (65.0, 3, -8, 1)], nod=[(60.98, 2.8), (61.92, 2.8)],
                look=[(60.0, -14, -12), (60.24, 0, 0), (64.02, 24, -9)], feel=[(59, dict(smirk=.2), .2), (60.84, dict(smirk=.55, squint=.3), .4), (61.55, dict(browR=1.0, lid=.10), .22), (62.10, dict(browR=.3, lid=.04, smirk=.7), .35), (WINK - .12, dict(smirk=1.15, squint=.35, browR=.7, smile=.36, lid=.02), .28), (63.5, dict(smile=.10, smirk=.7, browR=.2), .5)], blink=[60.26], wink=(WINK, .24))}
 

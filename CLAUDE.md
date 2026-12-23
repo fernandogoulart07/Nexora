@@ -2484,6 +2484,9 @@ Em inglês, 1920×1080 a 60 qps, sem link e sem o nome do projeto; história, fa
 ### MANDY KIT: a Mandy em 3D pronta para o próximo filme (23/12/2026)
 Pedido do dono: "aprimorar os modelos da mandy e deixar salvo". Tudo em `out/mandy-kit/` (`README.md`, `setup.sh`, fotos em `ref/`): começar cada filme do MANDY FILES copiando essa pasta, e devolver a ela o que melhorar.
 - Nona versão: cabelo fio a fio, sombra do cabelo na pele, pescoço nos planos fechados, chapéu, casaco e luvas com o tecido no tamanho certo.
+- **Décima versão, a atuação (23/12/2026; o dono: "aprimore as animacoes da mandy ao maximo"):** a fala mexe o rosto inteiro (Ditto, `move.py`), os olhos giram de verdade (`eyes.py`), cabelo e chapéu têm peso, ela respira, batom
+  com volume, dois dedos na aba do chapéu (`gestures.js`). Em `acting.py` se escreve só o que ela olha, sente e diz; `perform.py` faz o corpo. Um rosto por quadro, ~1 por segundo com 4 processos.
+- **Memória:** cada processo de rosto usa 3 GB. Nunca gravar e gerar rosto ao mesmo tempo: o sistema mata os processos.
 - **Bancada `model.html`:** ela sob onze luzes fixas; comparar com as fotos de antes depois de qualquer mudança no modelo.
 - **O repositório é público:** história, provas ou acusação de um caso só entram aqui depois de o dono publicar o vídeo.
 
