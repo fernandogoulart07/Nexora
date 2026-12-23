@@ -2474,7 +2474,8 @@ acontece na sala: pastas, 25 cartas (003), lanterna (004), recibos (005), cartaz
 Pedido do dono: "quero o maos limpas primeiro, depois o reincidente e por ultimo o socio, nesse voce vai criar a silhueta do lobo com os olhos vermelhos para fazer referencia ao filme poderoso chefao". Depois, no mesmo dia: **"apos finalizar o maos limpas, nao faca os outros caso, pois tenho um caso novo para voce fazer".**
 Os filmes 003 e 005 têm código, música e história prontos, mas **não foram gravados: só gravar se o dono pedir** (`node rec.js part …`, depois `join`; relê-se o `case.json` antes, porque os números mudam).
 Em inglês, 1920×1080 a 60 qps, sem link e sem o nome do projeto; história, fatos e como gravar de novo no `README.md` de cada pasta. Casos do MANDY FILES sem filme: 003 e 005.
-- `out/clean-hands/` (`Clean-Hands-en.mp4`, 72 s, caso 004): a lanterna dá a volta na mesa e onze mãos se viram.
+- `out/clean-hands/` (`Clean-Hands-en.mp4`, 72 s, caso 004): a lanterna dá a volta na mesa e onze mãos se viram. Entregue em 23/12.
+- O 003 e o 005 já têm rostos, olhos e som acertados; falta só gravar.
 - `out/repeat-offender/` (não gravado, 71,7 s, caso 003): um caça-níqueis que dá sempre o mesmo resultado, 25 vezes.
 - `out/the-partner/` (não gravado, 76 s, caso 005): o lobo de terno na poltrona do Chefão. Só o clima lembra o filme: nada de imagem, letreiro ou música dele. **Nunca dizer que é a mesma pessoa que o Chefão.**
 - **Fatos relidos em 23/12** (`case.json` de cada pasta); a página MANDY FILES não foi mexida: lá o Chefão ainda aparece com menos tokens que os 52 do filme.
