@@ -2375,6 +2375,20 @@ a cada 12 horas mais ou menos, se ele estiver bom pode voltar para o top, caso n
 - **Base:** o selo aparece pela cotação ao vivo, sem as 48 h nem as checagens (o `top10.py` é só da Robinhood).
 - Corrigido junto: depois de cada scan, a segunda leitura do mercado no `top10.py` perdia a marca de mercado parado (`slow`).
 
+### TOP 10: rápidos sem limite, no máximo 5 lentos por rodada (23/12/2026)
+Pedido do dono: "tokens muito rapido podem entrar na lista sem o limite de 5, limite de 5 para tokens mais lentos".
+- **O problema:** a releitura (meta de 8 min) levava 18 a 39 min. O $OFFROUTER tomava 11 min por vez, o $TA 18 min por tentativa sem nunca terminar, e a
+  última rodada de cada execução era perdida porque só gravava no fim.
+- **Ordem (`round_of` no `top10.py`):** token da lista sem leitura há 20 min primeiro; depois todos os rápidos, sem limite; depois no máximo 5 lentos
+  (última leitura acima de 2 min); por fim os acompanhamentos. Cada passo para de pegar tokens depois de ~90 s e grava o que leu.
+- **Token novo com a janela do lançamento para ler:** até 5 min por vez (`TURN_S`), os outros passam, e ele continua de onde parou (`go`).
+- **Falha:** releitura que falhou espera 2 min; token novo espera 5, 10, 20… até 60 min (`er`).
+- **WETH/USDG do grupo do dev (`deep_dev.fund_queries`):** carteira por carteira (10 milhões de blocos por consulta) quando dá menos consultas que a lista
+  (100 mil), e só o que ainda não foi lido (`fundTo`). Mesmo resultado em 7 tokens comparados.
+- **Dev que mandou o token para centenas de carteiras (`MANY_RECIPS`):** reprova como DEV_CLUSTER_TOO_WIDE sem ler cada recibo (a regra das 30 é a mesma).
+- **Pool com muitas retiradas de liquidez:** lê até 5.000 (era 600, e o token ficava em POOL_UNREAD para sempre). No $PIPEDOG apareceu que quem lançou tirou
+  liquidez duas vezes. A fila (`_scan_pool.cjs`) continua com 600.
+
 ### Vídeo "LAST 24 HOURS" (21/12/2026, pedido do dono: atualizações das últimas 24 h, em inglês, sem a Mandy, só legendas e música)
 `out/update-video/` (`NEXORA-Last-24-Hours-en.mp4`, ~65 s, 1920×1080, 60 qps, 128 BPM). Animação própria com telas de verdade do site
 (`shots.js` → `prep.py` → `img/`): `anim.html` + `anim.js` (função pura do tempo, grade de batidas), `mix.py` (TECHNO e SYNTHWAVE do rádio

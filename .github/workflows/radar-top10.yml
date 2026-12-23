@@ -2,7 +2,7 @@
 # Owner, 21/12/2026: "atualize em tempo real esses dados apenas do top 10, e caso algum token saia do top 10 para a
 # entrada de outro faça o scan no token que entrou".
 # Every run: one plan (quotes of the last radar's tokens, who should be in the top 10) and then one step at a time
-# (the refresh of the top 10, or the full scan of one token that enters), each step committed to the state branch so
+# (as many tokens as fit in ~90 s: the quick ones with no limit, then at most 5 slow ones), each step committed to the state branch so
 # the site (/api/activity → top) sees it right away. Writes radar/top10.json, radar/top10_work.json and radar/dv/
 # (main -> nexora-radar-state, other branches -> nexora-radar-state-preview).
 # GitHub drops many scheduled runs (21/12/2026: the 5-minute radar jobs ran about every 4 hours), so a run does not end
@@ -20,7 +20,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: [scripts/radar/top10.py, scripts/radar/deep_dev.py, scripts/radar/rpc.py, scripts/radar/dev_map.py, scripts/radar/token_gate.py, .github/workflows/radar-top10.yml]
+    paths: [scripts/radar/top10.py, scripts/radar/deep_dev.py, scripts/radar/rpc.py, scripts/radar/dev_map.py, scripts/radar/token_gate.py, scripts/radar/pool_lp.py, .github/workflows/radar-top10.yml]
 permissions:
   contents: write
   actions: write

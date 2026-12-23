@@ -247,13 +247,35 @@ def eth_cluster(seeds, dev, rows, infra):
     return members, services
 
 
-def erc20_funding(members, start, head, infra):
-    """WETH / USDG the members sent to other wallets over the token's life (one hop)."""
-    padded = [rpc.pad(a) for a in members]
+def fund_queries(members, start, head, read_to):
+    """[(wallets, first block, span)]: what is still to be read of each wallet. A wallet alone takes 10 million blocks per
+    query and a list only 100 000, so an old token is read wallet by wallet (OFFROUTER, 23/12/2026: 64 million blocks, 579 s
+    with the list, 11 s without it)."""
+    by_lo = defaultdict(list)
+    for a in members:
+        lo = max(start, read_to.get(a, start - 1) + 1)
+        if lo <= head:
+            by_lo[lo].append(a)
+    out = []
+    for lo, group in sorted(by_lo.items()):
+        n = head - lo + 1
+        lists = [group[i:i + 200] for i in range(0, len(group), 200)]
+        if len(group) * -(-n // TOKEN_SPAN) <= len(lists) * -(-n // LIST_SPAN):
+            out += [([a], lo, TOKEN_SPAN) for a in group]
+        else:
+            out += [(g, lo, LIST_SPAN) for g in lists]
+    return out
+
+
+def erc20_funding(members, start, head, infra, read_to=None):
+    """WETH / USDG the members sent to other wallets over the token's life (one hop). read_to: wallet -> last block already
+    read by an earlier check (what was found then is already in members)."""
     found = {}
+    todo = fund_queries(members, start, head, read_to or {})
     for asset in (token_gate.WETH, token_gate.USDG):
-        for i in range(0, len(padded), 200):
-            got = rpc.logs(CHAIN, start, head, [rpc.TRANSFER, padded[i:i + 200]], address=asset, span=LIST_SPAN, workers=4)
+        for group, lo, span in todo:
+            padded = [rpc.pad(a) for a in group]
+            got = rpc.logs(CHAIN, lo, head, [rpc.TRANSFER, padded if len(padded) > 1 else padded[0]], address=asset, span=span, workers=4)
             for lg in got:
                 if len(lg['topics']) != 3:
                     continue
@@ -354,7 +376,10 @@ def check(token, entry, head, prev=None):
         if len(members) > MAX_MEMBERS:
             return {'v': VERSION, 'status': 'TOO_WIDE', 'window': lo_hi, 'members': members, 'services': services,
                     'checkedTo': head, 'checkedAt': int(time.time())}
-        members.update(erc20_funding(members, mint['block'], head, infra))
+        read_to = dict((prev or {}).get('fundTo') or {})
+        read_now = list(members)
+        members.update(erc20_funding(members, mint['block'], head, infra, read_to))
+        read_to.update({a: max(head, read_to.get(a, 0)) for a in read_now})     # the ones found now are read by the next check
         logs = token_logs(token, mint['block'], head)
         members.update(follow_tokens(members, logs, infra))
         if len(members) > MAX_MEMBERS:
@@ -372,7 +397,7 @@ def check(token, entry, head, prev=None):
             'sold': sold[:10], 'linked': len(linked),
             'byVia': {k: sum(1 for m in linked.values() if m['via'] == k) for k in ('eth', 'funder', 'sibling', 'weth', 'usdg', 'token')},
             'holdPct': round(100 * hold / total, 3) if total else None,
-            'checkedTo': head, 'checkedAt': int(time.time()), 'secs': round(time.time() - t0),
+            'fundTo': read_to, 'checkedTo': head, 'checkedAt': int(time.time()), 'secs': round(time.time() - t0),
         }
         return out
     except Incomplete as e:

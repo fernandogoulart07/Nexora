@@ -92,6 +92,86 @@ class Plan(unittest.TestCase):
 
 
 
+class Round(unittest.TestCase):
+    """Owner, 23/12/2026: quick tokens with no limit, at most 5 slow ones per round."""
+
+    def test_quick_first_with_no_limit_then_five_slow(self):
+        work = {'tokens': {tok(i): {'st': 'CLEAN', 'rf': NOW - 600 - i, 'tm': 500 if i < 3 else 20} for i in range(10)}}
+        work['tokens'].update({tok(20 + i): {'st': 'ERROR', 'go': 1, 'sc': NOW - i} for i in range(4)})
+        todo = [('refresh', tok(i), i) for i in range(10)] + [('scan', tok(20 + i), 5) for i in range(4)] + \
+               [('scan', tok(30 + i), 6) for i in range(6)] + [('follow', tok(40), 12)]
+        got = [t for k, t, s in top10.round_of(todo, work, NOW)]
+        self.assertEqual(got[:7], [tok(i) for i in range(9, 2, -1)])               # quick refreshes, the oldest first
+        self.assertEqual(got[7:13], [tok(30 + i) for i in range(6)])               # every new token, more than 5
+        self.assertEqual(got[13:18], [tok(2), tok(1), tok(0), tok(23), tok(22)])   # 5 slow: the list first, then the oldest
+        self.assertEqual(got[18:], [tok(40)])
+
+    def test_a_late_token_of_the_list_goes_first_even_if_slow(self):
+        work = {'tokens': {tok(0): {'st': 'CLEAN', 'rf': NOW - 1300, 'tm': 600}, tok(1): {'st': 'CLEAN', 'rf': NOW - 500, 'tm': 5}}}
+        todo = [('refresh', tok(1), 0), ('refresh', tok(0), 1)]
+        self.assertEqual([x[1] for x in top10.round_of(todo, work, NOW)], [tok(0), tok(1)])
+
+    def item(self, work, kind, st, why):
+        market = {tok(1): good(1)}
+        with mock.patch.object(top10, 'scan_token', return_value=(st, why)), mock.patch.object(top10, 'log'):
+            top10.run_item((kind, tok(1), 0), work, market, {}, POLICY, 1, {}, {})
+        return work['tokens'][tok(1)]
+
+    def test_turn_that_ended_goes_on_and_failures_wait_longer(self):
+        w = self.item({'tokens': {tok(1): {}}}, 'scan', 'ERROR', ['DEEP_time budget: 40 chunks'])
+        self.assertEqual((w['st'], w['go'], w.get('er')), ('ERROR', 1, None))
+        rows = [{'token': tok(1), 'gateReasons': []}]
+        plan = lambda work, now: top10.plan(rows, work, {tok(1): good(1)}, {}, POLICY, now)[0]   # noqa: E731
+        self.assertEqual(plan({'tokens': {tok(1): w}}, w['sc'] + 1), [('scan', tok(1), 0)])     # no wait
+        work = {'tokens': {tok(1): w}}
+        for n in (1, 2, 3):
+            w = self.item(work, 'scan', 'ERROR', ['POOL_UNREAD'])
+            self.assertEqual((w['er'], w.get('go')), (n, None))
+        self.assertEqual(plan(work, w['sc'] + 1100), [])
+        self.assertEqual(len(plan(work, w['sc'] + 1201)), 1)
+
+    def test_failed_refresh_keeps_the_scan_and_lets_the_others_pass(self):
+        import time
+        work = {'tokens': {tok(1): {'st': 'CLEAN', 'sc': 100, 'rf': 200}}}
+        w = self.item(work, 'refresh', 'ERROR', ['POOL_UNREAD'])
+        self.assertEqual((w['st'], w['rf']), ('CLEAN', 200))
+        rows = [{'token': tok(1), 'gateReasons': []}]
+        now = time.time()
+        self.assertEqual(top10.plan(rows, work, {tok(1): good(1)}, {}, POLICY, now)[0], [])
+        self.assertEqual(len(top10.plan(rows, work, {tok(1): good(1)}, {}, POLICY, now + top10.FAIL_S + 5)[0]), 1)
+        self.assertNotIn('er', self.item(work, 'refresh', 'CLEAN', []))
+
+
+class Funding(unittest.TestCase):
+    """deep_dev.erc20_funding: only what was not read yet, wallet by wallet when that is fewer queries."""
+
+    def test_queries(self):
+        q = top10.deep_dev.fund_queries
+        self.assertEqual(q({'a': 1, 'b': 1}, 1, 64_000_000, {}), [(['a'], 1, 10_000_000), (['b'], 1, 10_000_000)])
+        self.assertEqual(q({'a': 1, 'b': 1}, 1, 1000, {'a': 900}), [(['b'], 1, 10_000_000), (['a'], 901, 10_000_000)])
+        self.assertEqual(q({'a': 1}, 1, 1000, {'a': 1000}), [])
+        many = {str(i): 1 for i in range(100)}
+        self.assertEqual(q(many, 1, 50_000, {}), [(list(many), 1, 100_000)])           # a young token: one list
+
+
+class Spread(unittest.TestCase):
+    """A dev that sent the token to hundreds of wallets is out without reading every receipt; contracts are still read."""
+
+    def scan(self, kind):
+        G = top10.token_gate
+        lgs = [{'transactionHash': hex(i), 'logIndex': '0x0', 'blockNumber': '0x5', 'data': '0x1',
+                'topics': [top10.rpc.TRANSFER, top10.rpc.pad(tok(1)), top10.rpc.pad(tok(100 + i))]} for i in range(300)]
+        with mock.patch.object(G.rpc, 'logs', return_value=lgs), mock.patch.object(G, '_code_kind', side_effect=lambda a: {x: kind for x in a}), \
+                mock.patch.object(G.rpc, 'batch', return_value=[{'logs': []}] * 300) as b:
+            return G.dev_scan(tok(9), 1, 10, {tok(1)}), b.call_count
+
+    def test_many_wallets_or_many_contracts(self):
+        r, reads = self.scan('eoa')
+        self.assertEqual((r['spread'], reads, r['scannedTo']), (True, 0, {}))
+        r, reads = self.scan('contract')
+        self.assertEqual((r['spread'], reads, len(r['moved'])), (False, 1, 40))
+
+
 class Rejected(unittest.TestCase):
     """TOKENS REJEITADOS: only tokens that were on the list; perm (out for good) and mkt (weak market, comes back)."""
 
