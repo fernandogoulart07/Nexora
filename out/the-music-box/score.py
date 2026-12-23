@@ -25,7 +25,7 @@ def tooth(t, n, v=1.0, ring=1.0, rate=None):
     for k, (q, g, d) in enumerate(((1, 1, t60), (1.0021, .32, t60 * .8), (2.0, .055, t60 * .4), (6.267, .16 * (1200 / f) ** .5, .16), (17.55, .05, .035))):
         if f * q < 19000: y += g * np.sin(2 * np.pi * f * q * T + (0 if k < 2 else 1)) * 10 ** (-3 * T / d)
     c = r.normal(size=int(.004 * SR)) * np.exp(-np.arange(int(.004 * SR)) / (.0007 * SR)); y[:len(c)] += .30 * c; y *= np.minimum(1, T / .0006)
-    for q, g, d in ((310, .040, .05), (520, .030, .04), (890, .022, .03)): y += g * np.sin(2 * np.pi * q * T) * np.exp(-T / d)
+    for q, g, d in ((294, .036, .05), (587, .030, .04), (880, .022, .03)): y += g * np.sin(2 * np.pi * q * T) * np.exp(-T / d)
     p = np.clip((n - 84) / 26, -.7, .7); a = int(t * SR); x = np.stack([y * np.sqrt(.5 - .5 * p), y * np.sqrt(.5 + .5 * p)], 1) * .11 * v; k = min(len(x), len(bx.y) - a)
     if k > 0: bx.y[a:a + k] += x[:k].astype(np.float32)
     b = int(.007 * SR); z = r.normal(size=b) * np.hanning(b) * .006 * v                                                             # the pin touches the tooth just before

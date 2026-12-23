@@ -36,5 +36,7 @@ const BO = CASE.burn.TA, FIRE = Array(N).fill(45.5); { const c = {}; for (const 
 const FALL = FIRE.map((f, i) => f + .20), LAND = FALL.map(f => f + .55);
 const mW = t => t < 42 ? t : 42 + (1 - (1 - sg(t, 42, 45)) ** 2) * 1.5;           // the spring runs down from 42 to 45
 window.__info = {EV: EV.map(e => [e.t, e.i, e.d]), FIRE, LAND, BR: [...Array(NA)].map((_, i) => brk(i)), TA: []};
+// the light of a mirror ball: soft round spots that drift (x of the lamp moves them)
+const sparks_ = ctex(cvs(1024, 1024, (c, w, h) => { c.fillStyle = '#000'; c.fillRect(0, 0, w, h); c.filter = 'blur(9px)'; let s = 7; const r = () => (s = (s * 16807) % 2147483647) / 2147483647; for (let j = 0; j < 8; j++) for (let i = 0; i < 7; i++) { const R = 23 + 15 * r(), x = (i + .5 * (j % 2) + .3 * r()) * w / 7, y = (j + .5 + .3 * r()) * h / 8, g = 150 + 105 * r() | 0; c.fillStyle = `rgb(${g},${g},${g})`; for (const q of [-w, 0, w]) { c.beginPath(); c.ellipse(x + q, y, R * 1.12, R * .92, .2, 0, 7); c.fill(); } } })); sparks_.wrapS = sparks_.wrapT = T.RepeatWrapping;
 const slit2 = ctex(cvs(512, 512, (c, w, h) => { c.fillStyle = '#000'; c.fillRect(0, 0, w, h); c.filter = 'blur(9px)'; c.fillStyle = '#fff'; c.fillRect(-40, 205, w + 80, 96); })), slitG = ctex(cvs(512, 512, (c, w, h) => { c.fillStyle = '#000'; c.fillRect(0, 0, w, h); c.filter = 'blur(10px)'; c.fillStyle = '#fff'; c.beginPath(); c.moveTo(150, -20); c.lineTo(330, -20); c.lineTo(362, 540); c.lineTo(120, 540); c.fill(); }));
 const mq = new T.Quaternion(), me_ = new T.Euler();

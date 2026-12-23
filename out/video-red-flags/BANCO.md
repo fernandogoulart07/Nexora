@@ -8,7 +8,8 @@ Ao usar um caso num vídeo, passe-o para "Já usados". Sempre mostrar o começo 
 ## Já usados (não repetir)
 $NYSE, $HRGL, $GIPSY, $Mike, $HARAMBE, $GATE, $LAPTOP, $NEMOCHONK, $AGX, $DECLAUDE, $2 (0x2c82…bc30, sem nome no vídeo 1 de 22/12),
 $NODAL (0xe49d…7ec4, na animação EIGHTEEN SECONDS de 22/12, `out/eighteen-seconds/`), e o Chefão 0xe0e2…b81b com os 42 tokens dele, exemplo $RAVO
-(animação THE BOSS de 22/12, `out/the-boss/`).
+(animação THE BOSS de 22/12, `out/the-boss/`), e o $TA 0x6565…bf6b com a roda das 24 carteiras (volume falso; animação THE MUSIC BOX de 23/12,
+`out/the-music-box/`, fatos em `case.json`). O $Rings 0x4a3c…3c2c é da mesma roda e não apareceu.
 
 Fatos do $NODAL, para uma continuação: o dev pagou 1,5 ETH, saiu do lançamento com 47,03% e vendeu tudo numa transação aos 19 s por
 1,5 ETH (não lucrou). (O filme diz 17,9 s: a conta era pelo número de blocos, 0,1 s cada; pelo relógio da blockchain são 19 s.) O nome foi lançado 40 vezes em 75 min por 37 carteiras: em 32 o dev vendeu, em 27 a primeira venda veio em até 3 min.
