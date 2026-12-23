@@ -27,7 +27,7 @@ const TIP = Object.fromEntries(N.map(n => [n, BND[n].P[3]])), JT = N.flatMap(n =
 const LEATHER = {
   brass: {c: col(.86, .60, .30), ro: .26, sp: .9, me: 1, fz: 0, wr: 0, steel: 1},
   white: {c: col(.160, .147, .121), ro: .92, sp: .045, fz: .42, wr: .20, line: 'vec3(.085,.066,.045)', dk: .36, b: 1.55, knit: 1},
-  black: {c: col(.030, .024, .021), ro: .46, sp: .135, grain: 1, fz: .32, wr: .08, line: 'vec3(.10,.075,.05)', dk: .5},
+  black: {c: col(.030, .024, .021), ro: .54, sp: .105, grain: 1, fz: .32, wr: .08, line: 'vec3(.10,.075,.05)', dk: .5},
   red: {c: col(.050, .0110, .0105), ro: .46, sp: .13, grain: 1, fz: .30, wr: .08, line: 'vec3(.16,.05,.04)', dk: .5}};
 export function hand(kind = 'white', size = 'fine', o = {}) {
   const h = J[size], n = h.n, f = (a, k) => new Float32Array(BIN, a, k), P = f(h.at, n * 3).slice(), Q = f(h.at + n * 12, n * 3), W = f(h.at + n * 24, n * 4), I = new Uint8Array(BIN, h.at + n * 40, n * 4), fat = o.fat ?? (kind === 'white' ? .15 : 0), pos = new Float32Array(P.map((x, i) => P[i] = x + Q[i] * fat * (P[i - i % 3 + 1] > -4 ? 1 : .3))), nor = new Float32Array(Q), g = new T.BufferGeometry();

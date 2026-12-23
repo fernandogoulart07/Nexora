@@ -5,7 +5,7 @@ import {mandy} from './mandy.js';
 import * as P from './props.js';
 import * as HA from './hands.js';
 const {lacquer} = P, TAU = 2 * PI, f = (n, u) => new FontFace(n, `url(${u})`).load().then(x => document.fonts.add(x)); await Promise.all([f('Lime', 'fonts/lime.woff2'), f('Elite', 'fonts/elite.woff2')]);
-const Z = await import('./slot.js');
+const Z = await import('./slot.js'), GE = await import('./gestures.js');
 const J = async u => (await fetch(u)).json(), CREAM = '#fdf0d2', RED = '#d3141c', GOLD = '#e8bd6c', SAY = await J('lines.json'), BR = 5 / 3, B = BR / 4, b = (n, q = 0) => n * BR + q * B;
 // ---- type
 function letters(s, size, x, y, t, t0, t1, o = {}) {                          // every letter lands on its own, and the line leaves in one breath

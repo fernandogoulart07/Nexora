@@ -110,10 +110,10 @@ for q, n in ((0, 72), (1, 75), (2, 78)): t = b_(17, q); pz.note(t, n, .2, .8); v
 walk(b_(17, 3), [41], .5); walk(b_(18), [36, 39, 43], .72); bass.note(b_(18, 3), 31, .3, .7); brushes(b_(18), 4, .36); comp(b_(18) + E8, Cm9, .1, .34); comp(b_(18, 2), G7, .12, .34); clar.note(b_(18, 1), 63, .5, .44, bend=1, bt=.12); clar.note(b_(18, 2) + E8, 59, .4, .44)
 # ===== bar 19-20 · a saloon piano: what goes in, and a little less that comes out
 stride(b_(19), [(43, [58, 63, 67]), (41, [57, 60, 65])], .62); [bass.note(b_(19, q), n, .26, .66) for q, n in ((0, 36), (2, 31), (4, 41), (6, 36))]; [br.hit(b_(19, q), D + 'snare_main/snare_hit_vl*_top.wav', .26, .5, cut=6000) for q in (1, 3, 5, 7)]; [foot(b_(19, q), .6) for q in (1, 3, 5, 7)]
-DOWN = [84, 82, 79, 78, 77, 75, 79, 77, 75, 74, 73, 72, 75, 73, 72, 70, 69, 67]
-for i, n in enumerate(DOWN): t = b_(19) + .10 + i * B * .4 + .225; xy.note(t, n, .12, .48, hum=.001); pz.note(t, n - 12, .08, .5, hum=.001); i % 3 == 0 and vib.note(t, n, .3, .36)
+DOWN = [84, 82, 79, 78, 77, 75, 79, 77, 75, 74, 73, 72, 75, 73, 72, 70, 69, 68, 67]
+for i, n in enumerate(DOWN): t = b_(19) + .10 + i * B * .375 + .225; xy.note(t, n, .12, .48, hum=.001); pz.note(t, n - 12, .08, .5, hum=.001); i % 3 == 0 and vib.note(t, n, .3, .36)
 tune(bsn, b_(19), [(.5, 48, .4), (1, 51, .4), (1.5, 55, .8), (3, 54, .4), (3.5, 51, .4), (4, 53, .4), (4.5, 51, .4), (5, 48, 1.1)], .62, .4, 10); tpt.note(b_(20, 2) + E8, 70, .5, .6, bend=.8, bt=.08, fall=2); roll(b_(20, 3), b_(21) - .03, .12, .6); swell(b_(20, 1), 'Short', .5, 1.2, .1)
-# ===== bar 21-23 · seven times the machine pays
+# ===== bar 21-23 · six times the machine pays
 crash(b_(21), 1, 1.6); hot(b_(21), 7, .84); stride(b_(21), [(39, [58, 63, 67]), (41, [57, 63, 69])], .74); walk(b_(21), [39, 43, 46, 48], .88); walk(b_(22), [41, 45, 48], .88); cow(b_(21), .7); [cow(b_(21, q), .6) for q in range(1, 7)]
 for (k, n, l) in ((0, 75, .5), (1, 79, .3), (1.5, 82, .8), (3, 84, .3), (3.5, 82, .4), (4, 81, .5), (5, 79, .3), (5.5, 77, .3), (6, 75, .9)): t = b_(21) + sw(k) * B; horns(t, [n - 12, n - 8 if n % 12 in (3, 10, 5) else n - 9, n - 5, n], l * B, .92)
 [(gl.note(t, n, .25, .52, hum=.001), xy.note(t, n - 12, .12, .5, hum=.001)) for i in range(26) for t, n in [(b_(21) + .06 + i * B / 4, 84 + [0, 3, 7, 10, 12, 10, 7, 3][i % 8] + (i // 8) * 2)]]

@@ -9,8 +9,10 @@ o exemplo do último filme montado (THE PARTNER). Fotos de como ela deve ficar: 
 ## O que tem
 | Peça | Arquivo | Como se usa |
 |---|---|---|
-| Rosto vivo | `face.py`, `lids.py`, `acting.py`, `align.py` | A pose séria do terminal (`assets/mt/b05`) ampliada, com batom, movida quadro a quadro (LivePortrait) e nítida (GFPGAN). `acting.py` é a atuação: cabeça, olhos, pálpebras, piscadela, boca pela letra da fala |
-| Olhos que refletem | `iris.py`, `mandy.js` | A íris leva a janela, a lanterna, o fogo: o que ela vê aparece pequeno e curvo no olho |
+| Atuação | `acting.py` (a partitura de cada tomada), `perform.py` (quem toca), `move.py`, `align.py` | Em `acting.py` se escreve só o que ela olha, sente e diz, com o segundo de cada coisa. `perform.py` faz o corpo: o olho salta primeiro e a cabeça vem atrás, a fala mexe o rosto todo, ela respira |
+| Rosto vivo | `face.py`, `eyes.py`, `lids.py` | A pose séria do terminal (`assets/mt/b05`) ampliada, movida quadro a quadro (LivePortrait) e nítida (GFPGAN), com olhos que giram de verdade, batom e cílios pintados pelos 203 pontos do rosto |
+| Gestos | `gestures.js` | `const S = salute(M, {side, kind})` e, por quadro, `S.set(t, instante)`: dois dedos na aba do chapéu e um estalo do pulso. A luz tem de vir do lado oposto à mão, senão a sombra cobre o rosto |
+| Olhos que refletem | `mandy.js` | A íris leva a janela, a lanterna, o fogo: o que ela vê aparece pequeno e curvo no olho |
 | Cabelo, chapéu, casaco | `mandy.js` | `const M = mandy()`; por quadro: `await M.load(tomada, t)` e `M.set(tomada, t)`; `M.U` são os ajustes (`pu` pupila, `lg` brilho do batom, `tk` lanterna no olho, `rl`/`rs` janela no olho, `eg` brilho da piscadela) |
 | Mãos | `hand.py` → `hand.bin`, `hands.js` | `hand('white' \| 'black' \| 'red' \| 'brass', 'fine' \| 'far')`; `POSE`, `blend`, `alive`; manga, punho, fichas, lanterna |
 | Gente de terno | `bust.py` → `bust.bin`, `hands.js` | `sitter(i)`, `arm(…)` |
@@ -18,6 +20,20 @@ o exemplo do último filme montado (THE PARTNER). Fotos de como ela deve ficar: 
 | Lugares e objetos | `sets.js`, `den.js`, `props.js`, `boss_props.js` | mesa redonda, janela com persiana e raio, poltrona, neon MANDY FILES, rua molhada, chuva, moedas, carimbo, taça, velas |
 | Motor | `gfx.js` | luz com sombra, persiana, espelho no preto laqueado, foco, desfoque de movimento, sépia que só guarda o vermelho |
 | Música e ruídos | `band.py`, `score.py`, `fx.js`, `mix.py` | instrumentos de verdade (CC0), ruídos do site e do MANDY FILES, −14 LUFS |
+
+## O que melhorou na atuação (décima versão, 23/12/2026)
+Pedido do dono: "aprimore as animacoes da mandy ao maximo". Antes e depois: `ref/antes-depois-atuacao.mp4`.
+- **A fala mexe o rosto inteiro.** Antes a boca abria e fechava por letra. Agora o Ditto ouve a gravação e devolve o que o rosto de uma pessoa faz ao dizer aquilo: lábios, queixo, bochechas, sobrancelhas e a
+  cabeça. Cada fala sai em 4 tomadas e se escolhe uma, como com um ator.
+- **Olhos de verdade.** O modelo só virava os olhos uns 6 graus. `eyes.py` desenha o globo, a íris e a sombra da pálpebra: olham até 24 graus para o lado e ficam presos em quem olham enquanto a cabeça vira.
+- **Ordem de gente:** olho, depois cabeça, depois ombro. Piscadas que nascem dos saltos do olhar, nunca em intervalo certo. Nada anda em seno; o que nunca para é um ruído lento.
+- **Um rosto por quadro:** 60 por segundo, sem quadro inventado no meio.
+- **Batom:** o mesmo vermelho em todos os quadros, com o volume dos lábios: o de cima escuro, o de baixo com brilho.
+- **Piscadela:** fecha com a bochecha, puxa o canto da boca, cílios em leque.
+- **Cabelo com peso:** cada lado são duas correntes de cinco pesos penduradas na cabeça, uma leve e uma pesada; cada fio fica entre as duas. Balança depois dela, assenta devagar e não entra no rosto.
+- **Chapéu e casaco:** o chapéu tem inércia; o peito sobe quando ela respira e os ombros seguem a cabeça, tarde e pouco.
+- **Bancada de atuação `test.html`:** as tomadas em sequência, sempre sob a mesma luz. `PAGE='test.html?ord=r3' node rec.js preview 1,2 4` ou `node test-rec.js 'ord=r3&tip=66.55&side=1' 0 6 SAIDA.mp4`.
+- Fazer uma tomada: `python3 acting.py takes`; `gen r3 0 4` … `gen r3 3 4` (4 processos com `TH=1`, 3 GB cada um: 1 quadro por segundo); `tex r3 0 4` …; `poses`.
 
 ## O que melhorou no modelo (nona versão, 23/12/2026)
 Comparação em `ref/antes-depois.jpg`; as fotos novas são `ref/modelo-9-*.jpg` (as outras de `ref/` são dos filmes já feitos).

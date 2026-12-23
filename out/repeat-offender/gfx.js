@@ -1,4 +1,4 @@
-// The picture engine of THE SUSPECT, fourth generation (before: ../eighteen-seconds, ../the-boss, ../the-music-box). One lamp with something in front of
+// The picture engine, fifth generation (before: ../eighteen-seconds, ../the-boss, ../the-music-box, ../the-suspect). One lamp with something in front of
 // it and real shadows, a rim light, smoke, black lacquer that mirrors, small flames, drops of rain. New: crowds (one figure drawn hundreds of
 // times, each with its own light and its own fire), porcelain, wet asphalt, and figures that pass in front of the lamp and cross her face.
 import * as T from '/three/three.module.js';
@@ -14,6 +14,9 @@ export const NOISE = `
 float h1(float p){p=fract(p*.1031);p*=p+33.33;p*=p+p;return fract(p);} float h2(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
 float h3(vec3 p){p=fract(p*.1031);p+=dot(p,p.zyx+31.32);return fract((p.x+p.y)*p.z);}
 float vn(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+1.),f.x),f.y),f.z);}
+vec3 h33(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+33.33);return fract((p.xxy+p.yxx)*p.zyx);}
+vec3 vn3(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(h33(i),h33(i+vec3(1,0,0)),f.x),mix(h33(i+vec3(0,1,0)),h33(i+vec3(1,1,0)),f.x),f.y),mix(mix(h33(i+vec3(0,0,1)),h33(i+vec3(1,0,1)),f.x),mix(h33(i+vec3(0,1,1)),h33(i+1.),f.x),f.y),f.z)-.5;}
+float n1(float x){float i=floor(x),f=fract(x);return mix(h1(i),h1(i+1.),f*f*(3.-2.*f));}
 float fbm(vec3 p){return .5*vn(p)+.25*vn(p*2.03+7.)+.125*vn(p*4.1+3.)+.0625*vn(p*8.3);}`;
 // ---- the light, shared by every material
 const tex1 = v => { const t = new T.DataTexture(new Uint8Array([v, v, v, 255]), 1, 1); t.needsUpdate = true; return t; };
@@ -23,6 +26,7 @@ export const L = {cP: {value: v3(0, 0, 20)}, kP: {value: v3(-12, 14, 16)}, kD: {
   sT: {value: null}, sM: {value: new T.Matrix4()}, sK: {value: 0}, sR: {value: .002}, si: {value: 0}, mT: {value: null}, mM: {value: new T.Matrix4()}, lP: {value: [...Array(6)].map(() => v3(0, 0, 0))}, lC: {value: [...Array(6)].map(() => col(0))}};
 export const LIGHT = `
 uniform vec3 cP,kP,kD,kC,rD,rC,sD,sC,aT,aB,pP,pC,eC; uniform float c0,c1,gK,hK,eK,eR,tm; uniform sampler2D gob,sT,mT; uniform mat4 gM,hM,sM,mM; uniform vec4 gS; uniform float sK,sR,si; uniform vec3 lP[6],lC[6];
+float hS=1.;                                                                          // what the hair takes from the lamp (mandy.js)
 float shadow(vec3 P){if(sK<=0.)return 1.;vec4 q=sM*vec4(P,1.);vec2 u=q.xy/q.w*.5+.5;if(q.w<0.||u.x<0.||u.y<0.||u.x>1.||u.y>1.)return 1.;float d=distance(P,kP),s=0.,a=6.283*h2(gl_FragCoord.xy+si*19.7);for(int i=0;i<6;i++){float r=sqrt((float(i)+.5)/6.);a+=2.39996;s+=step(d-.07,texture2D(sT,u+vec2(cos(a),sin(a))*r*sR).r);}return mix(1.,s/6.,sK);}
 float gobo(vec3 P){vec4 q=gM*vec4(P,1.);vec2 u=(q.xy/q.w)*gS.xy+gS.zw+.5;return q.w<0.?0.:mix(1.,texture2D(gob,u).r,gK);}
 float brim(vec3 P,vec3 l){vec3 p=(hM*vec4(P,1.)).xyz,d=mat3(hM)*l;if(d.y<.02)return 0.;float y=-.5;vec3 q=p;for(int i=0;i<3;i++){q=p+d*max(0.,(y-p.y)/d.y);float f=clamp(q.z/6.6,0.,1.);y=-1.15*f*f;}
@@ -32,7 +36,7 @@ vec3 env(vec3 r,float ro){float a=eR,b=.02+ro*.7;r.xz=mat2(cos(a),-sin(a),sin(a)
  float s2=sb(r,normalize(vec3(.95,.1,.2)),vec2(.10,1.1),b),s3=sb(r,normalize(vec3(.1,.95,-.2)),vec2(.7,.25),b);return eC*(w*ln*1.7+s2*1.1+s3*.7+.012+.045*smoothstep(-.3,1.,r.y))*eK;}
 vec3 spot(vec3 l,vec3 N,vec3 V,vec3 A,float Ro,float M,float S,float wr){float nl=max((dot(N,l)+wr)/(1.+wr),0.);vec3 h=normalize(l+V);float e=exp2(10.*(1.-Ro)+1.);return A*(1.-M)*nl+S*pow(max(dot(N,h),0.),e)*(e+8.)/26.*mix(vec3(1),A,M)*step(0.,dot(N,l));}
 vec3 shade(vec3 P,vec3 N,vec3 V,vec3 A,float Ro,float M,float S,float F,float wr){
- vec3 c=A*(1.-M)*mix(aB,aT,N.y*.5+.5),l=kP-P;l=normalize(l);float w=smoothstep(c0,c1,dot(-l,kD))*gobo(P)*(1.-hK*brim(P,l))*shadow(P+N*.05);
+ vec3 c=A*(1.-M)*mix(aB,aT,N.y*.5+.5),l=kP-P;l=normalize(l);float w=smoothstep(c0,c1,dot(-l,kD))*gobo(P)*(1.-hK*brim(P,l))*shadow(P+N*.05)*hS;
  c+=kC*w*spot(l,N,V,A,Ro,M,S,wr)+rC*spot(rD,N,V,A,Ro,M,S,wr*.3)+sC*spot(sD,N,V,A,Ro,M,S,wr*.3);
  vec3 q=pP-P;float d2=dot(q,q);c+=pC/(1.+d2*.05)*spot(q/sqrt(d2),N,V,A,Ro,M,S,wr);
  
@@ -57,9 +61,10 @@ void main(){vU=uv;oP=position;${INST}vI=vec4(0,0,0,1);
  vI=ip;
 #endif
  vec3 pos=position,nor=normal;/*MOVE*/vec4 w=mm*vec4(pos,1.);wP=w.xyz;wN=mat3(mm)*nor;gl_Position=projectionMatrix*viewMatrix*w;}`;
-const KIND = {plain: '', felt: `float n=fbm(oP*2.2),g=vn(oP*30.)*.6+vn(oP*61.)*.4;A*=.74+.42*n+.40*(g-.5);N=normalize(N+(vec3(vn(oP*34.),vn(oP*34.+9.),vn(oP*34.+17.))-.5)*.42+(vec3(fbm(oP*1.1),fbm(oP*1.1+5.),fbm(oP*1.1+8.))-.47)*.18);`,
-  rib: `float q=vU.x*1500.,e=fwidth(q),r=sin(q)*smoothstep(2.6,.7,e);N=normalize(N+vec3(r*.09,0,0));A*=.92+.08*r;Ro=mix(Ro,Ro+.12,smoothstep(.7,2.6,e));{float s=sin(vU.y*3.14159);A*=.72+.34*pow(max(s,0.),.35);}`,
-  twill: `vec2 q=vec2(oP.x+oP.z*.7,oP.y)*26.;float d=q.x*.8+q.y,e=fwidth(d)*2.+fwidth(q.x)*4.,k=smoothstep(3.2,1.2,e),r=sin(d*2.),t=sin(q.x*4.+floor(d/3.14159)*2.1);A*=.92+k*(.10*r+.05*t)+.34*(fbm(oP*1.3)-.45)+.10*(vn(oP*42.)-.5);N=normalize(N+k*vec3(r*.16+t*.06,-r*.12,0.)+(vec3(fbm(oP*.8),fbm(oP*.8+5.),fbm(oP*.8+11.))-.47)*.50);`,
+const KIND = {plain: '', felt: `mat3 RT=mat3(.80,.36,.48,-.60,.48,.64,.0,-.80,.60);vec3 q=RT*oP;float e=fwidth(q.x)+fwidth(q.y)+fwidth(q.z);vec3 a=vn3(q*17.)*smoothstep(.10,.03,e),b=vn3(q*43.+9.)*smoothstep(.045,.014,e),c=vn3(vec3(q.x*30.,q.y*130.,q.z*70.))*smoothstep(.022,.006,e);
+   A*=.80+.34*fbm(oP*1.4)+.22*a.x+.20*b.x+.22*c.x;N=normalize(N+a*.13+b*.17+c*.16+(vec3(vn(oP*1.1),vn(oP*1.1+5.),vn(oP*1.1+8.))-.5)*.14);`,          // wool pressed: a nap, not grains
+  rib: `float q=vU.x*RIB,e=fwidth(q),k=smoothstep(2.4,.8,e),r=sin(q)*k;N=normalize(N+vec3(r*.07,0,0));A*=.94+.05*r;{float y=abs(vU.y-.5)*2.;A*=mix(1.,.62,smoothstep(.93,.97,y)*smoothstep(1.,.985,y));A*=.90+.16*vn(vec3(vU.x*60.,vU.y*2.5,3.));N=normalize(N+vec3(0,(vn(vec3(vU.x*46.,vU.y*3.,1.))-.5)*.16,0));}`,
+  twill: `vec2 q=vec2(oP.x-oP.z*.7*(oP.x<0.?-1.:1.),oP.y);float d=(q.x*.8+q.y)*150.,e=fwidth(d),k=smoothstep(2.6,.9,e),r=sin(d);vec3 w=vn3(vec3(oP.x,oP.y,oP.z)*.85),y=vn3(oP*58.)*smoothstep(.05,.014,fwidth(oP.x)+fwidth(oP.y)+fwidth(oP.z));A*=.98+.07*k*r+.30*w.x+.13*y.x;N=normalize(N+k*r*vec3(.045,-.035,0.)+w*.34+y*.10);`,
   leather: `float c=0.,m=9.;vec3 p=oP*LS,ip=floor(p),v=vec3(0);for(int i=0;i<8;i++){vec3 o=vec3(i&1,(i>>1)&1,(i>>2)&1)+floor(fract(p)-.5),g=o+vec3(h3(ip+o),h3(ip+o+31.),h3(ip+o+57.))*.8+.1-fract(p);float d=dot(g,g);if(d<m){c=m;m=d;v=g;}else c=min(c,d);}float cr=smoothstep(.0,.16,sqrt(c)-sqrt(m));A*=mix(.72,1.,cr)*(.8+.5*fbm(oP*.9));N=normalize(N+v*(1.-cr)*.08*step(m,9.)+(vec3(fbm(oP*1.6),fbm(oP*1.6+5.),fbm(oP*1.6+11.))-.47)*.26);Ro=clamp(Ro+.10*(1.-cr)+.25*(fbm(oP*1.2)-.45),.08,1.);`,
   wood: `float g=fbm(vec3(oP.x*.22,oP.y*2.6,1.)),k=vn(vec3(oP.x*.5,oP.y*16.,3.));A*=.35+1.1*g*g*2.2+.22*k;N=normalize(N+vec3(0,(k-.5)*.10,0));Ro=clamp(Ro+.35*(g-.4),.12,1.);`,
   brush: `float r=vn(vec3(atan(oP.y,oP.x)*160.,length(oP.xy)*3.,1.));Ro=clamp(Ro+.16*(r-.5),.05,1.);A*=.92+.16*r;`,
@@ -73,7 +78,7 @@ export function mat(o = {}) {
   const u = {...L, alb: {value: o.c || col(.5)}, ro: {value: o.ro ?? .6}, me: {value: o.me || 0}, sp: {value: o.sp ?? .3}, fz: {value: o.fz || 0}, wr: {value: o.wr || 0}, map: {value: o.map || tex1(255)}, em: {value: o.em || col(0)}, al: {value: o.al ?? 1}, uM: {value: o.map ? 1 : 0}, ...(o.u || {})};
   return new T.ShaderMaterial({uniforms: u, defines: o.many || MANY_.n ? {MANY: o.many === 1 ? 6 : o.many || MANY_.n} : {}, side: o.side ?? T.DoubleSide, transparent: !!o.tr, depthWrite: o.dw ?? !o.tr, blending: o.add ? T.AdditiveBlending : T.NormalBlending, vertexShader: (o.vs ? NOISE : '') + (o.at || '') + VS.replace('/*MOVE*/', o.vs || ''), fragmentShader: NOISE + LIGHT + `
 varying vec3 wP,wN,oP;varying vec2 vU;varying vec4 vI;uniform vec3 alb,em;uniform float ro,me,sp,fz,wr,al,uM;uniform sampler2D map;${o.fu || ''}
-void main(){vec3 N=normalize(wN)*(gl_FrontFacing?1.:-1.),V=normalize(cP-wP),A=alb;float Ro=ro,a=al,S_=sp,Me=me;vec3 Em=vec3(0);if(uM>.5){vec4 m=texture2D(map,vU);A*=pow(m.rgb,vec3(2.2));a*=m.a;}${KIND[o.k || 'plain'].replace(/LS/g, (o.ls || 7).toFixed(2))}${o.wet ? WET.replace('WD', o.wet.toFixed(2)) : ''}${o.fs || ''}
+void main(){vec3 N=normalize(wN)*(gl_FrontFacing?1.:-1.),V=normalize(cP-wP),A=alb;float Ro=ro,a=al,S_=sp,Me=me;vec3 Em=vec3(0);if(uM>.5){vec4 m=texture2D(map,vU);A*=pow(m.rgb,vec3(2.2));a*=m.a;}{${KIND[o.k || 'plain'].replace(/LS/g, (o.ls || 7).toFixed(2)).replace(/RIB/g, (o.rib || 1500).toFixed(1))}}${o.wet ? WET.replace('WD', o.wet.toFixed(2)) : ''}${o.fs || ''}
  ${o.inst ? BURN : ''}vec3 C=(shade(wP,N,V,A,Ro,Me,S_,fz,wr)+Em)${o.inst ? '*vI.w+(A+.035+.25*pow(1.-max(dot(N,V),0.),2.))*(vI.x>0.?vI.x*vec3(1.35,.98,.52):-vI.x*vec3(1.7,.05,.045))+burn' : ''}+em*${o.map ? 'pow(texture2D(map,vU).rgb,vec3(2.2))' : 'vec3(1)'};${o.mir ? MIR.replace('MK', o.mir.toFixed(3)).replace('MW', (o.mw ?? .02).toFixed(3)) : ''}${o.post || ''}
  gl_FragColor=vec4(C,a);}`});
 }
@@ -121,7 +126,7 @@ vec3 runs(vec2 p,float s,float sd){p.x*=s;float c=floor(p.x),k=h2(vec2(c,sd)),T=
 void main(){vec2 q=v-.5,u=(v+sh-.5)*.985+.5;float wet_=0.;if(rn>0.){vec2 p=v*vec2(1.7778,1.);vec3 a1=still(p,15.,1.),a2=still(p+.37,34.,9.),a3=runs(p,7.,3.),a4=runs(p+.21,12.,17.);wet_=clamp(max(max(a1.z,a2.z*.8),max(a3.z,a4.z)),0.,1.);u+=(a1.xy*.050+a2.xy*.022+a3.xy*.058+a4.xy*.034)*rn*vec2(.5625,1.);}float r2=dot(q*vec2(1.78,1.),q*vec2(1.78,1.));vec2 d=q*ab*(.3+r2);vec3 c=vec3(get(u-d).r,get(u).g,get(u+d).b);if(fg>0.){vec3 s=vec3(0);float a=6.283*h2(gl_FragCoord.xy+t);for(int i=0;i<12;i++){a+=2.39996;s+=get(u+vec2(cos(a)*.5625,sin(a))*sqrt((float(i)+.5)/12.)*fg);}c=mix(s/12.*1.02+.004,c*1.10,clamp(wet_*1.2,0.,1.));}
  if(ry.z>0.){vec2 dd=(ry.xy-u)/34.;vec2 p=u+dd*h2(gl_FragCoord.xy+t);vec3 s=vec3(0);float w=1.;for(int i=0;i<34;i++){s+=max(texture2D(b2,p).rgb-ry.w,0.)*w;w*=.955;p+=dd;}c+=s/16.*ry.z;}
  c+=texture2D(vl,u).rgb;vec3 g=texture2D(b1,u).rgb*.5+texture2D(b2,u).rgb*.6+texture2D(b3,u).rgb*.7+texture2D(b4,u).rgb*.8+texture2D(b5,u).rgb*.8;c+=g*bl*.34;c*=ex;
- float m=max(c.g,c.b),red=clamp((c.r-m)/max(c.r,.002)*1.7-.42,0.,1.);c=tone(c*.9);c=pow(c,vec3(1./2.05));float x=dot(c,vec3(.36,.5,.14));x=mix(x,x*x*(3.-2.*x),.55);red*=1.-.60*smoothstep(.52,1.02,x);vec3 o=mix(ramp(x),rramp(clamp(max(x*1.15,c.r*.92),0.,1.)),red);o=mix(c*c*(3.-2.*c),o,sp);
+ float m=max(c.g,c.b),red=smoothstep(.20,.90,(c.r-m)/max(c.r,.002));c=tone(c*.9);c=pow(c,vec3(1./2.05));float x=dot(c,vec3(.36,.5,.14));x=mix(x,x*x*(3.-2.*x),.55);red*=1.-.42*smoothstep(.70,1.05,x);vec3 o=mix(ramp(x),rramp(clamp(max(x*1.15,c.r*.92),0.,1.)),red);o=mix(c*c*(3.-2.*c),o,sp);
  o*=mix(1.,smoothstep(1.25,.12,r2*.92),vg*.85);
  float ii=length((v-ir.xy)*vec2(1.7778,1.)),im=smoothstep(ir.z,ir.z-.012,ii);o*=im;vec4 k=texture2D(ov,v+sh*1.4);o=mix(o,k.rgb/max(k.a,.001),k.a);
  float n=h2(gl_FragCoord.xy*.71+fract(t*7.13)*913.)-.5,n2=vn(vec3(gl_FragCoord.xy*.42,floor(t*24.)*3.7))-.5;o+=(n*.040+n2*.05)*gr*(1.-.55*x)*max(im,k.a);

@@ -1,7 +1,7 @@
 {
 "case": "003",
 "wallet": "0xdf2237114d595e0bf4d35cbcdebcdf43c55c4669",
-"read": "2026-12-23 14:25:55 UTC",
+"read": "2026-12-23 22:19:36 UTC",
 "chain": "Robinhood Chain",
 "note": "paid = ETH sent with the launch transaction; back = ETH the sales paid to the wallet (event of the router); s = seconds from the launch to each sale; now = tokens left",
 "rows": [
