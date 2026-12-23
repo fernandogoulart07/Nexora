@@ -129,3 +129,21 @@ html.nxpr-on .nxpr-tag { display: none; }
   .nxpr-box, .nxpr-bg, .nxpr-b, .nxpr-bar i { transition: none; }
   .nxpr-mandy.talk .nxpr-av::before, .nxpr-mandy.talk .nxpr-av::after, .nxpr-sp { animation: none; }
 }
+
+/* opened from MANDY FILES: the same screen in ink, sepia and brass, with Mandy the detective */
+.nxpr.noir { font-family: nxElite, var(--f2); color: #cdbb96; }
+.noir .nxpr-bg { background: radial-gradient(ellipse at 50% 30%, rgba(120, 78, 34, .42), rgba(5, 3, 2, .93)); }
+.noir .nxpr-box { border: 1px solid #6d5432; border-radius: 3px; background: radial-gradient(ellipse 80% 46% at 50% 0%, rgba(196, 140, 72, .3), transparent 70%), linear-gradient(180deg, #1b120b, #0b0806); box-shadow: 0 30px 90px #000, inset 0 0 70px rgba(0, 0, 0, .8); }
+.noir .nxpr-av { width: 128px; height: 122px; margin: -4px 0 -14px; border-radius: 0; } .noir .nxpr-av::before, .noir .nxpr-av::after { display: none; }
+.noir .nxpr-fig, .noir .nxpr-av:is(:hover, :focus-visible) .nxpr-fig { border-radius: 0; background: none; box-shadow: none; -webkit-mask: linear-gradient(#000 80%, transparent 99%); mask: linear-gradient(#000 80%, transparent 99%); }
+.noir .nxpr-fig img { left: -8%; top: 0; width: 118%; }
+.noir .nxpr-bub { border: 0; border-radius: 2px; background: #dcc79c; box-shadow: 0 8px 20px rgba(0, 0, 0, .6); transform: rotate(-.6deg); } .noir .nxpr-bub::before { border: 0; background: #dcc79c; }
+.noir .nxpr-who { color: #8d1320; font-size: 11px; letter-spacing: .1em; } .noir .nxpr-tx { color: #20140a; font-size: 15.5px; }
+.noir .nxpr-h { color: #f6e8c6; font: 400 30px/1 nxLime, Georgia, serif; letter-spacing: 0; } .noir .nxpr-gem { background: radial-gradient(circle at 35% 30%, #ffe9b0, #c98f35 55%, #7a4d12); box-shadow: none; }
+.noir .nxpr-need { border-color: #6d5432; border-radius: 2px; background: rgba(217, 196, 154, .07); } .noir .nxpr-need b { color: #f0c46c; font: 400 34px/1.05 nxLime, Georgia, serif; } .noir .nxpr-need span { color: #f6e8c6; font-size: 14.5px; } .noir .nxpr-need small { color: #b9a680; font-size: 12.5px; }
+.noir .nxpr-pk small { color: #c79a4a; font-size: 12px; letter-spacing: .08em; } .noir .nxpr-pk li { color: #cdbb96; font-size: 14px; } .noir .nxpr-pk li b { color: #c79a4a; } .noir .nxpr-pk li.hl { background: rgba(163, 18, 31, .22); color: #fff1d6; box-shadow: inset 3px 0 0 #d6303f; }
+.noir .nxpr-st { border-color: #4d3b23; border-radius: 2px; background: rgba(0, 0, 0, .35); } .noir .nxpr-st p { color: #cdbb96; font-size: 13.5px; } .noir .nxpr-st.ok { border-color: #7fa074; } .noir .nxpr-st.ok p, .noir.ok .nxpr-h { color: #cfe8c1; }
+.noir .nxpr-b { border-color: #6d5432; border-radius: 2px; background: rgba(217, 196, 154, .07); color: #e6d3aa; font: 400 13.5px/1.2 nxElite, var(--f2); letter-spacing: .05em; } .noir .nxpr-b:is(:hover, :focus-visible) { border-color: #f6e8c6; background: rgba(217, 196, 154, .18); }
+.noir :is(.nxpr-b.main, .nxpr-b.main:hover, .nxpr-b.main:focus-visible) { border-color: #ff6a78; background: #8d1320; color: #fff; font-size: 16px; box-shadow: none; } .noir .nxpr-b.main:is(:hover, :focus-visible) { background: #b01828; } .noir .nxpr-b.ghost { color: #a8966f; border-color: #4d3b23; }
+.noir .nxpr-ca { border-color: #3a2b18; color: #a8966f; font-size: 12px; letter-spacing: .03em; } .noir .nxpr-ca code { color: #e6d3aa; } .noir .nxpr-ca :is(button, a) { border-color: #6d5432; border-radius: 2px; color: #e6d3aa; } .noir :is(.nxpr-x, .nxpr-vo) { border-color: #6d5432; border-radius: 2px; background: #0b0806; color: #e6d3aa; }
+@media (max-width: 640px) { .noir .nxpr-av { width: 104px; height: 99px; } .noir .nxpr-tx { font-size: 14.5px; } }

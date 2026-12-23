@@ -812,7 +812,7 @@ button.nxmf-chip.open { border-color: rgba(217, 196, 154, .65); background: rgba
 .nxmf-after { display: none; } .nxmf-case.shut .nxmf-after { display: block; } .nxmf-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: 22px; border-block: 1px solid #5a4326; } .nxmf-stats div { padding: 13px 15px 9px; } .nxmf-stats div + div { border-left: 1px solid #3a2b18; } .nxmf-stats b { display: block; font: 400 28px/1.1 nxLime, Georgia, serif; color: var(--mfc); } .nxmf-stats span { font-size: 13px; line-height: 1.3; }
 .nxmf-ex { display: grid; grid-template-columns: repeat(auto-fit, minmax(235px, 1fr)); gap: 14px; } .nxmf-ex .ex { position: relative; padding: 15px 16px 11px 54px; border: 1px solid #5a4326; background: rgba(217, 196, 154, .05); } .nxmf-ex .n { position: absolute; left: 13px; top: 13px; display: grid; place-items: center; width: 30px; height: 30px; background: var(--mfp); color: #20140a; font: 400 19px/1 nxLime, Georgia, serif; } .nxmf-ex h5 { margin: 0 0 4px; color: var(--mfc); font: 400 16px/1.25 nxElite, var(--f2); } .nxmf-ex p { margin: 0 0 6px; font-size: 14px; line-height: 1.42; } .nxmf-ex a { font-size: 12.5px; }
 .nxmf-unk { margin: 0; padding-left: 20px; } .nxmf-log { list-style: none; margin: 0; padding: 0; } .nxmf-log li { padding: 7px 0 4px; border-top: 1px solid #3a2b18; } .nxmf-log b { display: inline-block; min-width: 104px; color: var(--mfk); } .nxmf-log .nx b { color: #ff8a94; }
-.nxmf-sj { margin: 0 0 8px; overflow-wrap: anywhere; font-size: 13px; } .nxmf-tb { overflow-x: auto; } .nxmf-tb table { width: 100%; border-collapse: collapse; font: 400 12px/1.4 var(--f2); } .nxmf-tb th { padding: 6px 10px; color: var(--mfk); font-weight: 400; text-align: start; white-space: nowrap; } .nxmf-tb td { padding: 7px 10px; border-top: 1px solid #33261a; white-space: nowrap; } .nxmf-tb td b { color: var(--mfc); } .nxmf-tb tbody tr { cursor: pointer; } .nxmf-tb tbody tr:hover { background: rgba(217, 196, 154, .09); }
+.nxmf-sj { margin: 0 0 8px; overflow-wrap: anywhere; font-size: 13px; } .nxmf-tb { overflow-x: auto; } .nxmf-tb table { width: 100%; border-collapse: collapse; font: 400 12px/1.4 var(--f2); } .nxmf-tb th { padding: 6px 10px; color: var(--mfk); font-weight: 400; text-align: start; white-space: nowrap; } .nxmf-tb td { padding: 7px 10px; color: #cdbb96; border-top: 1px solid #33261a; white-space: nowrap; } .nxmf-tb td b { color: var(--mfc); } .nxmf-tb tbody tr { cursor: pointer; opacity: 1; transform: none; transition: background .15s; } .nxmf-tb tbody tr:hover { background: rgba(217, 196, 154, .09); }
 .nxmf-foot { margin: 20px 0 0; color: #9d8a66; font-size: 12.5px; } .nxmf-nav { display: flex; justify-content: space-between; gap: 10px; margin-top: 24px; } .nxmf-nav button { padding: 12px 16px 9px; border: 1px solid #6d5432; border-radius: 2px; background: rgba(217, 196, 154, .07); text-align: start; font-size: 14px; } .nxmf-nav button:hover { border-color: var(--mfc); color: #fff; }
 
 /* boards and the money trail */
@@ -858,6 +858,30 @@ button.nxmf-chip.open { border-color: rgba(217, 196, 154, .65); background: rgba
 .nxmf-paper .tz { visibility: hidden; } .nxmf-paper .tw::after { content: ""; display: inline-block; width: 8px; height: 1em; margin: 0 -8px -2px 0; background: #8d1320; } #nxmf .nxmf-paper p[role] { cursor: default; }
 @media (max-width: 860px) { .nxmf-won { grid-template-columns: 84px minmax(0, 1fr); gap: 12px 16px; padding: 14px; } .nxmf-won .th { width: 84px; margin: 0; } .nxmf-won strong { font-size: 16px; } .nxmf-won .bt { grid-column: 1 / -1; grid-template-columns: 1fr 1fr; } .nxmf-won .bt button { padding: 11px 8px 8px; font-size: 13px; } #nxmf > header button { padding: 9px 10px 7px; font-size: 12px; } .nxmf-pos .im { height: auto; width: min(calc(100vw - 36px), 460px); } .nxmf-won .bt button:nth-child(3) { grid-column: 1 / -1; } }
 @media (prefers-reduced-motion: reduce) { #nxmf *, #nxmf *::before { animation: none !important; transition: none !important; } }
+/* free / 250K seals, and who gets in */
+.nxmf-seal { display: inline-flex; align-items: center; gap: 4px; margin-left: 10px; padding: 3px 7px 1px; border: 1px solid; border-radius: 2px; font: 400 12px/1.35 nxElite, var(--f2); letter-spacing: .05em; vertical-align: middle; white-space: nowrap; }
+#nxmf .nxmf-seal.free { color: #12240c; border-color: #12240c; background: #a9cf93; } #nxmf .nxmf-seal.lock { color: #1b1206; border-color: #6d4a12; background: linear-gradient(180deg, #f3d48d, #cf9a3c); } .nxmf-seal svg { width: 10px; height: 10px; }
+.nxmf-fd .nxmf-seal { position: absolute; right: 12px; top: -12px; margin: 0; box-shadow: 0 4px 9px rgba(0, 0, 0, .5); } .nxmf-fd .ok { right: auto; left: 100%; margin-left: -96px; } .nxmf-fd.lk { background: linear-gradient(168deg, #b49e78, #83693f); } .nxmf-fd.lk .tab { background: #b49e78; }
+.nxmf-acc { margin: 12px 0 10px; padding: 10px 14px 7px; border-left: 4px solid #cf9a3c; background: rgba(217, 196, 154, .09); font-size: 14px; } .nxmf-acc .nxmf-seal { margin: -3px 6px 0 0; } .nxmf-acc b { color: var(--mfc); }
+.nxmf-stamp.clr { color: #7fb56a; } .nxmf-fd .nxmf-stamp.clr { color: #2f5a22; } .nxmf-nte { margin: 0 0 10px; font-size: 13px; color: #b9a680; }
+/* the music box */
+.nxmf-whl .tr path { fill: none; stroke: #e9b65a; stroke-width: 1.1; opacity: .34; stroke-dasharray: 1; animation: nxmfDraw .35s ease-out; } @keyframes nxmfDraw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+.nxmf-whl .wn .sp { fill: url(#nxmfG-hold); stroke: rgba(255, 240, 208, .35); transition: transform .16s; transform-box: fill-box; transform-origin: center; } .nxmf-whl .wn.was .sp { fill: url(#nxmfG-hand); } .nxmf-whl .wn.on .sp { fill: #fff3cf; stroke: #fff; stroke-width: 3; transform: scale(1.4); }
+.nxmf-whl .hit { fill: transparent; } .nxmf-whl .wn { outline: none; } .nxmf-whl .wn .l2 { fill: #a8966f; font: 400 11px nxElite, var(--f2); } .nxmf-whl .wn.on .l2 { fill: #fff; } .nxmf-whl.ask .wn { cursor: pointer; } .nxmf-whl.ask .wn:is(:hover, :focus-visible) .sp { stroke: #fff; stroke-width: 3; transform: scale(1.22); }
+.nxmf-whl .wn.no .sp { fill: url(#nxmfG-sold); animation: nxmfNo .3s steps(3) 2; } @keyframes nxmfNo { 50% { transform: translateX(5px); } }
+.nxmf-whl .ct .q { fill: var(--mfc); font: 400 44px/1 nxLime, serif; } .nxmf-whl .ct .s { fill: #cdbb96; font: 400 14px nxElite, var(--f2); } .nxmf-whl.ask .ct .q { fill: #ff8a94; }
+/* the three doors */
+.nxmf-drs { display: grid; justify-items: center; gap: 20px; padding: 16px 18px 20px; } .nxmf-drs .nxmf-tgt { max-width: 560px; padding: 13px 26px 9px; background: #e4d2aa; color: #20140a; text-align: center; box-shadow: 0 10px 22px rgba(0, 0, 0, .6); transform: rotate(-.6deg); }
+.nxmf-drs .nxmf-tgt strong { display: block; margin: 5px 0 3px; font: 400 clamp(34px, 5vw, 54px)/1 nxLime, serif; font-variant-numeric: tabular-nums; } .nxmf-drs .nxmf-tgt span { display: block; font-size: 14.5px; line-height: 1.35; } .nxmf-drs code { display: block; margin-top: 7px; color: #5b431d; font: 400 12px/1.4 var(--f2); } .nxmf-drs code b { color: #a3121f; font-weight: 700; }
+.nxmf-drs .ds { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(10px, 3vw, 30px); width: 100%; max-width: 720px; perspective: 1100px; }
+.nxmf-dr { position: relative; display: block; padding: 0 0 44px; border: 0; background: none; } .nxmf-dr .in, .nxmf-dr .lf { display: block; border: 6px solid #2a1a0c; border-bottom-width: 3px; } .nxmf-dr .in { position: relative; aspect-ratio: 3 / 4.3; overflow: hidden; background: radial-gradient(ellipse at 50% 80%, #1c130b, #050302 75%); }
+.nxmf-dr em { position: absolute; inset: auto 6px 22%; color: #b9a680; font: normal 400 clamp(11px, 1.4vw, 14px)/1.4 nxElite, var(--f2); } .nxmf-dr .lf { position: absolute; left: 0; right: 0; top: 0; bottom: 44px; background: linear-gradient(90deg, #6b431d, #8a5a2a 45%, #54330f); box-shadow: inset 0 0 0 10px rgba(30, 16, 4, .22), inset 0 0 40px rgba(20, 10, 2, .7); transform-origin: 0 50%; transition: transform .85s cubic-bezier(.5, .05, .3, 1); }
+.nxmf-dr .lf u { position: absolute; right: 9%; top: 52%; width: 12px; height: 12px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #ffe9b0, #a8701c); } .nxmf-dr:not(.op):is(:hover, :focus-visible) .lf { transform: rotateY(-13deg); } .nxmf-dr.op .lf { transform: rotateY(-104deg); } .nxmf-dr .nm { position: absolute; left: -6px; right: -6px; bottom: 6px; color: var(--mfc); font-size: clamp(11px, 1.5vw, 15px); line-height: 1.25; }
+.nxmf-dr.op.k-burn .in { background: radial-gradient(ellipse at 50% 96%, #ffb347, #b5400f 38%, #2a0903 80%); } .nxmf-dr .in i { position: absolute; bottom: -8%; width: 34%; height: 64%; border-radius: 50% 50% 46% 46% / 72% 72% 28% 28%; background: linear-gradient(0deg, #fff1b8, #ffac36 38%, rgba(224, 72, 16, .75) 72%, transparent); opacity: 0; transform-origin: 50% 100%; }
+.nxmf-dr.op.k-burn .in i { opacity: .95; animation: nxmfFire .5s ease-in-out infinite alternate; } .nxmf-dr .in i:nth-child(1) { left: -4%; } .nxmf-dr .in i:nth-child(2) { left: 16%; height: 78%; animation-duration: .41s !important; } .nxmf-dr .in i:nth-child(3) { left: 34%; height: 92%; animation-duration: .57s !important; } .nxmf-dr .in i:nth-child(4) { left: 52%; height: 74%; animation-duration: .45s !important; } .nxmf-dr .in i:nth-child(5) { left: 72%; animation-duration: .38s !important; }
+@keyframes nxmfFire { from { transform: scale(.94, .86) skewX(-4deg); } to { transform: scale(1.06, 1.1) skewX(5deg); } } .nxmf-dr .in b { position: absolute; left: 0; right: 0; bottom: 8%; height: 9px; background: repeating-linear-gradient(90deg, #1b0d05 0 9px, transparent 9px 19px); }
+.nxmf-drs.hot { background: radial-gradient(ellipse 60% 50% at 84% 78%, rgba(255, 140, 40, .28), transparent); transition: background .6s; }
+@media (max-width: 860px) { .nxmf-fd .nxmf-seal { right: 8px; } .nxmf-drs { padding: 12px 10px 14px; gap: 14px; } .nxmf-drs .nxmf-tgt { padding: 11px 14px 7px; } .nxmf-whl .ct .q { font-size: 34px; } .nxmf-whl .ct .s { font-size: 12.5px; } .nxmf-hd small .nxmf-seal { margin-left: 6px; } }
 /* CARTEIRA DO DEV (21/12/2026): the dev wallet bubble map, on top of the page (below the custom cursor, layer 9500) */
 .nxdv-entry { display: grid; gap: 5px; margin: 10px 0 6px; }
 .nxdv-cta { flex: 1; display: flex; align-items: center; gap: 10px; min-width: 0; padding: 9px 11px; border: 1px solid rgba(255, 214, 166, .55);
@@ -1640,7 +1664,25 @@ html.nxpr-on .nxpr-tag { display: none; }
   .nxpr-box, .nxpr-bg, .nxpr-b, .nxpr-bar i { transition: none; }
   .nxpr-mandy.talk .nxpr-av::before, .nxpr-mandy.talk .nxpr-av::after, .nxpr-sp { animation: none; }
 }
-</style><script id="nxpr-cfg">self.NXPRC={"token":"0xe3dc40f3951b4a4079ec689e6e59e57be2707fd6","sym":"NEXORA","dec":18,"chain":4663,"min":250000,"free":3,"rpc":["https://rpc.mainnet.chain.robinhood.com","https://robinhood-rpc.publicnode.com"],"buy":"https://ponsfamily.com/launchpad/0xe3dc40f3951b4a4079ec689e6e59e57be2707fd6","dex":"https://dexscreener.com/robinhood/0x8623e14a9d86672d15deaf246cde7b35c43bb5db395f926c6d363935213d6e43","B":{"avif":["assets/mt/b00.1c37bcd1.avif","assets/mt/b01.859b2de0.avif","assets/mt/b02.3588a604.avif","assets/mt/b03.6acd55c5.avif","assets/mt/b04.e713836c.avif","assets/mt/b05.26faf0b8.avif","assets/mt/b06.16751a99.avif","assets/mt/b07.8c33b937.avif","assets/mt/b08.f39b0e31.avif","assets/mt/b09.35d67fa7.avif","assets/mt/b10.75723e10.avif","assets/mt/b11.5504e00f.avif","assets/mt/b12.6956ff7a.avif","assets/mt/b13.1dfc0544.avif","assets/mt/b14.9a750b5a.avif","assets/mt/b15.1893d58a.avif","assets/mt/b16.73135127.avif","assets/mt/b17.3e4c8a65.avif"],"webp":["assets/mt/b00.3000980f.webp","assets/mt/b01.17b8f764.webp","assets/mt/b02.a0af5b7f.webp","assets/mt/b03.e0a14678.webp","assets/mt/b04.c5533206.webp","assets/mt/b05.30c7a527.webp","assets/mt/b06.7dc2c437.webp","assets/mt/b07.e66a0a93.webp","assets/mt/b08.c05fef89.webp","assets/mt/b09.596a03a6.webp","assets/mt/b10.bed9d7b9.webp","assets/mt/b11.be254a48.webp","assets/mt/b12.42ead9b6.webp","assets/mt/b13.fa966c8d.webp","assets/mt/b14.2ae3a2c8.webp","assets/mt/b15.9e448b39.webp","assets/mt/b16.5bd98563.webp","assets/mt/b17.100e23a7.webp"]},"L":{"en":{"type":[["To type in the terminal, you need to hold 250,000 NEXORA. Then I'll give you full token support.","",[[0,5],[0.5,12]]]],"dev":[["Three dev maps are free. To open all the others, hold 250,000 NEXORA in your wallet.","",[[0,12],[0.45,5]]]],"queue":[["Putting a token in the scan queue is premium. Hold 250,000 NEXORA and I'll analyse it for you.","",[[0,10],[0.5,5]]]],"low":[["Your wallet doesn't have enough NEXORA yet. You can buy it on Pons.","",[[0,8],[0.5,12]]]],"ok":[["Premium unlocked. Let's go!","",[[0,13],[0.4,14]]]]},"pt":{"type":[["Para digitar no terminal, você precisa ter duzentos e cinquenta mil NEXORA. Aí eu já te dou o suporte dos tokens.","",[[0,5],[0.5,12]]]],"dev":[["Três mapas do dev são grátis. Para abrir todos os outros, tenha duzentos e cinquenta mil NEXORA na carteira.","",[[0,12],[0.45,5]]]],"queue":[["Colocar token na fila do scan é premium. Tenha duzentos e cinquenta mil NEXORA e eu analiso para você.","",[[0,10],[0.5,5]]]],"low":[["Sua carteira ainda não tem NEXORA suficiente. Dá para comprar na Pons.","",[[0,8],[0.5,12]]]],"ok":[["Premium liberado. Bora!","",[[0,13],[0.4,14]]]]}},"U":{"en":{"who":"MANDY","role":"PREMIUM ACCESS","title":"NEXORA PREMIUM","need":"Hold at least {min} ${sym} in your wallet","needS":"No payment and no signature: I only read the balance.","perks":"WHAT PREMIUM UNLOCKS","p_type":"Type in the terminal: questions, token and wallet addresses","p_dev":"Every DEV WALLET map ({free} are free)","p_queue":"Put tokens and wallets in the SCAN QUEUE","st_none":"No wallet connected.","st_check":"Reading the ${sym} balance of {a}…","st_low":"{a} holds {bal} ${sym}. {miss} more to unlock.","st_ok":"{a} holds {bal} ${sym}.","st_err":"Could not read the balance now. Try again in a moment.","connect":"CONNECT WALLET","change":"CHANGE WALLET","retry":"CHECK AGAIN","buy":"BUY ${sym} ON PONS ↗","later":"NOT NOW","go":"CONTINUE ›","unlocked":"PREMIUM UNLOCKED","copy":"COPY CA","copied":"COPIED","von":"Mute Mandy","voff":"Turn Mandy's voice on","again":"Hear Mandy again","close":"Close","ph_term":"Premium: hold {min} ${sym} to type · tap to unlock","ph_box":"Premium: {min} ${sym} to type · tap here","free":"FREE","lock":"PREMIUM","badge":"PREMIUM ✓","toast_ok":"✓ PREMIUM UNLOCKED · {bal} ${sym}","opening":"Opening the wallet window…"},"pt":{"who":"MANDY","role":"ACESSO PREMIUM","title":"NEXORA PREMIUM","need":"Tenha pelo menos {min} ${sym} na carteira","needS":"Sem pagamento e sem assinatura: eu só leio o saldo.","perks":"O QUE O PREMIUM LIBERA","p_type":"Digitar no terminal: perguntas, endereços de token e de carteira","p_dev":"Todos os mapas da CARTEIRA DO DEV ({free} são grátis)","p_queue":"Colocar tokens e carteiras na FILA DO SCAN","st_none":"Nenhuma carteira conectada.","st_check":"Lendo o saldo de ${sym} de {a}…","st_low":"{a} tem {bal} ${sym}. Faltam {miss} para liberar.","st_ok":"{a} tem {bal} ${sym}.","st_err":"Não deu para ler o saldo agora. Tente de novo em instantes.","connect":"CONECTAR CARTEIRA","change":"TROCAR CARTEIRA","retry":"CONFERIR DE NOVO","buy":"COMPRAR ${sym} NA PONS ↗","later":"AGORA NÃO","go":"CONTINUAR ›","unlocked":"PREMIUM LIBERADO","copy":"COPIAR CA","copied":"COPIADO","von":"Silenciar a Mandy","voff":"Ligar a voz da Mandy","again":"Ouvir a Mandy de novo","close":"Fechar","ph_term":"Premium: tenha {min} ${sym} para digitar · toque para liberar","ph_box":"Premium: {min} ${sym} para digitar · toque aqui","free":"GRÁTIS","lock":"PREMIUM","badge":"PREMIUM ✓","toast_ok":"✓ PREMIUM LIBERADO · {bal} ${sym}","opening":"Abrindo a janela da carteira…"}}};addEventListener("keydown",function(e){self.nxPrKey&&nxPrKey(e)},!0)</script><style>/*nx-pc*/#nxlhud:not(.on),#nxfmhud:not(.on),#nxchud:not(.on){visibility:hidden;transition:opacity .2s,visibility 0s .2s}#nxlhud.on,#nxfmhud.on,#nxchud.on{visibility:visible}html.nxbg #grain{display:none!important}html.mt-on #mt{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}html.mt-on #app{visibility:hidden}html.intro-on #app{visibility:hidden}html.lite .nxdv-bg,html.lite .nxpr-bg,html.lite #nxsc,html.lite #nxfo{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}html.lite .nxdv-bg{background:radial-gradient(ellipse at 50% 40%,rgba(20,30,90,.72),rgba(2,3,10,.93))}html.lite .nxpr-bg{background:radial-gradient(ellipse at 50% 38%,rgba(60,44,10,.62),rgba(2,3,10,.94))}html.lite #nxsc{background:radial-gradient(ellipse at 50% 35%,rgba(20,30,90,.72),rgba(2,3,10,.94))}html.lite #nxfo{background:rgba(2,3,10,.86)}.tbtn,.tv,button.z,#tip,#nxgal button,#nxgal a,#nxtm .tm-b{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}html .frame{-webkit-backdrop-filter:none;backdrop-filter:none;background:linear-gradient(90deg,transparent,rgba(150,170,255,.34) 50%,transparent) top/100% 1px no-repeat,linear-gradient(180deg,rgba(15,20,45,.82),rgba(9,12,28,.8) 36%,rgba(6,9,22,.84))}html.lite #mandy .m-in{animation-play-state:paused}#nxfxn{position:fixed;right:18px;bottom:46px;z-index:9400;max-width:300px;padding:9px 12px;font:500 11px/1.45 var(--f2,monospace);letter-spacing:.04em;color:#dfe6ff;background:rgba(8,11,24,.95);border:1px solid rgba(143,163,255,.38);border-radius:2px;box-shadow:0 10px 30px rgba(0,0,0,.5);opacity:0;transform:translateY(6px);transition:opacity .4s,transform .4s;pointer-events:none}#nxfxn.on{opacity:1;transform:none}@media (max-width:860px){#nxfxn{left:12px;right:12px;bottom:12px;max-width:none}}#cur{display:none!important}body.cc,body.cc *{cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20'%3E%3Ccircle cx='10' cy='10' r='8.5' fill='none' stroke='%23060a18' stroke-opacity='.45' stroke-width='2.5'/%3E%3Ccircle cx='10' cy='10' r='8.5' fill='none' stroke='rgb(230,236,255)' stroke-width='1.2'/%3E%3Ccircle cx='10' cy='10' r='3.6' fill='%234f6dff' fill-opacity='.45'/%3E%3Ccircle cx='10' cy='10' r='1.6' fill='white'/%3E%3C/svg%3E") 10 10,auto!important}body.cc :where(button,input,[data-open],.node,[data-nav],[data-mt],a[href]),body.cc :where(button,input,[data-open],.node,[data-nav],[data-mt],a[href]) *{cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32'%3E%3Ccircle cx='16' cy='16' r='14.5' fill='none' stroke='%23060a18' stroke-opacity='.45' stroke-width='2.5'/%3E%3Ccircle cx='16' cy='16' r='14.5' fill='none' stroke='white' stroke-width='1.2'/%3E%3Ccircle cx='16' cy='16' r='9' fill='%234f6dff' fill-opacity='.45'/%3E%3Ccircle cx='16' cy='16' r='7' fill='white'/%3E%3C/svg%3E") 16 16,pointer!important}html.lite .tv,html.lite .tv:nth-child(2n){transform:none}html.lite #P1,html.lite #P2,html.lite #P3{transform:none!important;will-change:auto!important}html.mt-on #app .fig *{visibility:hidden!important}</style><script>/*nx-pc*/(()=>{
+
+/* opened from MANDY FILES: the same screen in ink, sepia and brass, with Mandy the detective */
+.nxpr.noir { font-family: nxElite, var(--f2); color: #cdbb96; }
+.noir .nxpr-bg { background: radial-gradient(ellipse at 50% 30%, rgba(120, 78, 34, .42), rgba(5, 3, 2, .93)); }
+.noir .nxpr-box { border: 1px solid #6d5432; border-radius: 3px; background: radial-gradient(ellipse 80% 46% at 50% 0%, rgba(196, 140, 72, .3), transparent 70%), linear-gradient(180deg, #1b120b, #0b0806); box-shadow: 0 30px 90px #000, inset 0 0 70px rgba(0, 0, 0, .8); }
+.noir .nxpr-av { width: 128px; height: 122px; margin: -4px 0 -14px; border-radius: 0; } .noir .nxpr-av::before, .noir .nxpr-av::after { display: none; }
+.noir .nxpr-fig, .noir .nxpr-av:is(:hover, :focus-visible) .nxpr-fig { border-radius: 0; background: none; box-shadow: none; -webkit-mask: linear-gradient(#000 80%, transparent 99%); mask: linear-gradient(#000 80%, transparent 99%); }
+.noir .nxpr-fig img { left: -8%; top: 0; width: 118%; }
+.noir .nxpr-bub { border: 0; border-radius: 2px; background: #dcc79c; box-shadow: 0 8px 20px rgba(0, 0, 0, .6); transform: rotate(-.6deg); } .noir .nxpr-bub::before { border: 0; background: #dcc79c; }
+.noir .nxpr-who { color: #8d1320; font-size: 11px; letter-spacing: .1em; } .noir .nxpr-tx { color: #20140a; font-size: 15.5px; }
+.noir .nxpr-h { color: #f6e8c6; font: 400 30px/1 nxLime, Georgia, serif; letter-spacing: 0; } .noir .nxpr-gem { background: radial-gradient(circle at 35% 30%, #ffe9b0, #c98f35 55%, #7a4d12); box-shadow: none; }
+.noir .nxpr-need { border-color: #6d5432; border-radius: 2px; background: rgba(217, 196, 154, .07); } .noir .nxpr-need b { color: #f0c46c; font: 400 34px/1.05 nxLime, Georgia, serif; } .noir .nxpr-need span { color: #f6e8c6; font-size: 14.5px; } .noir .nxpr-need small { color: #b9a680; font-size: 12.5px; }
+.noir .nxpr-pk small { color: #c79a4a; font-size: 12px; letter-spacing: .08em; } .noir .nxpr-pk li { color: #cdbb96; font-size: 14px; } .noir .nxpr-pk li b { color: #c79a4a; } .noir .nxpr-pk li.hl { background: rgba(163, 18, 31, .22); color: #fff1d6; box-shadow: inset 3px 0 0 #d6303f; }
+.noir .nxpr-st { border-color: #4d3b23; border-radius: 2px; background: rgba(0, 0, 0, .35); } .noir .nxpr-st p { color: #cdbb96; font-size: 13.5px; } .noir .nxpr-st.ok { border-color: #7fa074; } .noir .nxpr-st.ok p, .noir.ok .nxpr-h { color: #cfe8c1; }
+.noir .nxpr-b { border-color: #6d5432; border-radius: 2px; background: rgba(217, 196, 154, .07); color: #e6d3aa; font: 400 13.5px/1.2 nxElite, var(--f2); letter-spacing: .05em; } .noir .nxpr-b:is(:hover, :focus-visible) { border-color: #f6e8c6; background: rgba(217, 196, 154, .18); }
+.noir :is(.nxpr-b.main, .nxpr-b.main:hover, .nxpr-b.main:focus-visible) { border-color: #ff6a78; background: #8d1320; color: #fff; font-size: 16px; box-shadow: none; } .noir .nxpr-b.main:is(:hover, :focus-visible) { background: #b01828; } .noir .nxpr-b.ghost { color: #a8966f; border-color: #4d3b23; }
+.noir .nxpr-ca { border-color: #3a2b18; color: #a8966f; font-size: 12px; letter-spacing: .03em; } .noir .nxpr-ca code { color: #e6d3aa; } .noir .nxpr-ca :is(button, a) { border-color: #6d5432; border-radius: 2px; color: #e6d3aa; } .noir :is(.nxpr-x, .nxpr-vo) { border-color: #6d5432; border-radius: 2px; background: #0b0806; color: #e6d3aa; }
+@media (max-width: 640px) { .noir .nxpr-av { width: 104px; height: 99px; } .noir .nxpr-tx { font-size: 14.5px; } }
+</style><script id="nxpr-cfg">self.NXPRC={"token":"0xe3dc40f3951b4a4079ec689e6e59e57be2707fd6","sym":"NEXORA","dec":18,"chain":4663,"min":250000,"free":3,"rpc":["https://rpc.mainnet.chain.robinhood.com","https://robinhood-rpc.publicnode.com"],"buy":"https://ponsfamily.com/launchpad/0xe3dc40f3951b4a4079ec689e6e59e57be2707fd6","dex":"https://dexscreener.com/robinhood/0x8623e14a9d86672d15deaf246cde7b35c43bb5db395f926c6d363935213d6e43","B":{"avif":["assets/mt/b00.1c37bcd1.avif","assets/mt/b01.859b2de0.avif","assets/mt/b02.3588a604.avif","assets/mt/b03.6acd55c5.avif","assets/mt/b04.e713836c.avif","assets/mt/b05.26faf0b8.avif","assets/mt/b06.16751a99.avif","assets/mt/b07.8c33b937.avif","assets/mt/b08.f39b0e31.avif","assets/mt/b09.35d67fa7.avif","assets/mt/b10.75723e10.avif","assets/mt/b11.5504e00f.avif","assets/mt/b12.6956ff7a.avif","assets/mt/b13.1dfc0544.avif","assets/mt/b14.9a750b5a.avif","assets/mt/b15.1893d58a.avif","assets/mt/b16.73135127.avif","assets/mt/b17.3e4c8a65.avif"],"webp":["assets/mt/b00.3000980f.webp","assets/mt/b01.17b8f764.webp","assets/mt/b02.a0af5b7f.webp","assets/mt/b03.e0a14678.webp","assets/mt/b04.c5533206.webp","assets/mt/b05.30c7a527.webp","assets/mt/b06.7dc2c437.webp","assets/mt/b07.e66a0a93.webp","assets/mt/b08.c05fef89.webp","assets/mt/b09.596a03a6.webp","assets/mt/b10.bed9d7b9.webp","assets/mt/b11.be254a48.webp","assets/mt/b12.42ead9b6.webp","assets/mt/b13.fa966c8d.webp","assets/mt/b14.2ae3a2c8.webp","assets/mt/b15.9e448b39.webp","assets/mt/b16.5bd98563.webp","assets/mt/b17.100e23a7.webp"]},"L":{"en":{"type":[["To type in the terminal, you need to hold 250,000 NEXORA. Then I'll give you full token support.","",[[0,5],[0.5,12]]]],"dev":[["Three dev maps are free. To open all the others, hold 250,000 NEXORA in your wallet.","",[[0,12],[0.45,5]]]],"queue":[["Putting a token in the scan queue is premium. Hold 250,000 NEXORA and I'll analyse it for you.","",[[0,10],[0.5,5]]]],"files":[["Some of my files are open to everyone. This one opens when you hold 250,000 NEXORA in your wallet.","",[[0,12],[0.45,5]]]],"low":[["Your wallet doesn't have enough NEXORA yet. You can buy it on Pons.","",[[0,8],[0.5,12]]]],"ok":[["Premium unlocked. Let's go!","",[[0,13],[0.4,14]]]]},"pt":{"type":[["Para digitar no terminal, você precisa ter duzentos e cinquenta mil NEXORA. Aí eu já te dou o suporte dos tokens.","",[[0,5],[0.5,12]]]],"dev":[["Três mapas do dev são grátis. Para abrir todos os outros, tenha duzentos e cinquenta mil NEXORA na carteira.","",[[0,12],[0.45,5]]]],"queue":[["Colocar token na fila do scan é premium. Tenha duzentos e cinquenta mil NEXORA e eu analiso para você.","",[[0,10],[0.5,5]]]],"files":[["Alguns dos meus arquivos são abertos para todos. Este abre com duzentos e cinquenta mil NEXORA na sua carteira.","",[[0,12],[0.45,5]]]],"low":[["Sua carteira ainda não tem NEXORA suficiente. Dá para comprar na Pons.","",[[0,8],[0.5,12]]]],"ok":[["Premium liberado. Bora!","",[[0,13],[0.4,14]]]]}},"U":{"en":{"who":"MANDY","role":"PREMIUM ACCESS","title":"NEXORA PREMIUM","need":"Hold at least {min} ${sym} in your wallet","needS":"No payment and no signature: I only read the balance.","perks":"WHAT PREMIUM UNLOCKS","p_type":"Type in the terminal: questions, token and wallet addresses","p_dev":"Every DEV WALLET map ({free} are free)","p_queue":"Put tokens and wallets in the SCAN QUEUE","p_files":"All the MANDY FILES, new ones every day","st_none":"No wallet connected.","st_check":"Reading the ${sym} balance of {a}…","st_low":"{a} holds {bal} ${sym}. {miss} more to unlock.","st_ok":"{a} holds {bal} ${sym}.","st_err":"Could not read the balance now. Try again in a moment.","connect":"CONNECT WALLET","change":"CHANGE WALLET","retry":"CHECK AGAIN","buy":"BUY ${sym} ON PONS ↗","later":"NOT NOW","go":"CONTINUE ›","unlocked":"PREMIUM UNLOCKED","copy":"COPY CA","copied":"COPIED","von":"Mute Mandy","voff":"Turn Mandy's voice on","again":"Hear Mandy again","close":"Close","ph_term":"Premium: hold {min} ${sym} to type · tap to unlock","ph_box":"Premium: {min} ${sym} to type · tap here","free":"FREE","lock":"PREMIUM","badge":"PREMIUM ✓","toast_ok":"✓ PREMIUM UNLOCKED · {bal} ${sym}","opening":"Opening the wallet window…"},"pt":{"who":"MANDY","role":"ACESSO PREMIUM","title":"NEXORA PREMIUM","need":"Tenha pelo menos {min} ${sym} na carteira","needS":"Sem pagamento e sem assinatura: eu só leio o saldo.","perks":"O QUE O PREMIUM LIBERA","p_type":"Digitar no terminal: perguntas, endereços de token e de carteira","p_dev":"Todos os mapas da CARTEIRA DO DEV ({free} são grátis)","p_queue":"Colocar tokens e carteiras na FILA DO SCAN","p_files":"Todos os MANDY FILES, com casos novos todo dia","st_none":"Nenhuma carteira conectada.","st_check":"Lendo o saldo de ${sym} de {a}…","st_low":"{a} tem {bal} ${sym}. Faltam {miss} para liberar.","st_ok":"{a} tem {bal} ${sym}.","st_err":"Não deu para ler o saldo agora. Tente de novo em instantes.","connect":"CONECTAR CARTEIRA","change":"TROCAR CARTEIRA","retry":"CONFERIR DE NOVO","buy":"COMPRAR ${sym} NA PONS ↗","later":"AGORA NÃO","go":"CONTINUAR ›","unlocked":"PREMIUM LIBERADO","copy":"COPIAR CA","copied":"COPIADO","von":"Silenciar a Mandy","voff":"Ligar a voz da Mandy","again":"Ouvir a Mandy de novo","close":"Fechar","ph_term":"Premium: tenha {min} ${sym} para digitar · toque para liberar","ph_box":"Premium: {min} ${sym} para digitar · toque aqui","free":"GRÁTIS","lock":"PREMIUM","badge":"PREMIUM ✓","toast_ok":"✓ PREMIUM LIBERADO · {bal} ${sym}","opening":"Abrindo a janela da carteira…"}}};addEventListener("keydown",function(e){self.nxPrKey&&nxPrKey(e)},!0)</script><style>/*nx-pc*/#nxlhud:not(.on),#nxfmhud:not(.on),#nxchud:not(.on){visibility:hidden;transition:opacity .2s,visibility 0s .2s}#nxlhud.on,#nxfmhud.on,#nxchud.on{visibility:visible}html.nxbg #grain{display:none!important}html.mt-on #mt{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}html.mt-on #app{visibility:hidden}html.intro-on #app{visibility:hidden}html.lite .nxdv-bg,html.lite .nxpr-bg,html.lite #nxsc,html.lite #nxfo{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}html.lite .nxdv-bg{background:radial-gradient(ellipse at 50% 40%,rgba(20,30,90,.72),rgba(2,3,10,.93))}html.lite .nxpr-bg{background:radial-gradient(ellipse at 50% 38%,rgba(60,44,10,.62),rgba(2,3,10,.94))}html.lite #nxsc{background:radial-gradient(ellipse at 50% 35%,rgba(20,30,90,.72),rgba(2,3,10,.94))}html.lite #nxfo{background:rgba(2,3,10,.86)}.tbtn,.tv,button.z,#tip,#nxgal button,#nxgal a,#nxtm .tm-b{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}html .frame{-webkit-backdrop-filter:none;backdrop-filter:none;background:linear-gradient(90deg,transparent,rgba(150,170,255,.34) 50%,transparent) top/100% 1px no-repeat,linear-gradient(180deg,rgba(15,20,45,.82),rgba(9,12,28,.8) 36%,rgba(6,9,22,.84))}html.lite #mandy .m-in{animation-play-state:paused}#nxfxn{position:fixed;right:18px;bottom:46px;z-index:9400;max-width:300px;padding:9px 12px;font:500 11px/1.45 var(--f2,monospace);letter-spacing:.04em;color:#dfe6ff;background:rgba(8,11,24,.95);border:1px solid rgba(143,163,255,.38);border-radius:2px;box-shadow:0 10px 30px rgba(0,0,0,.5);opacity:0;transform:translateY(6px);transition:opacity .4s,transform .4s;pointer-events:none}#nxfxn.on{opacity:1;transform:none}@media (max-width:860px){#nxfxn{left:12px;right:12px;bottom:12px;max-width:none}}#cur{display:none!important}body.cc,body.cc *{cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20'%3E%3Ccircle cx='10' cy='10' r='8.5' fill='none' stroke='%23060a18' stroke-opacity='.45' stroke-width='2.5'/%3E%3Ccircle cx='10' cy='10' r='8.5' fill='none' stroke='rgb(230,236,255)' stroke-width='1.2'/%3E%3Ccircle cx='10' cy='10' r='3.6' fill='%234f6dff' fill-opacity='.45'/%3E%3Ccircle cx='10' cy='10' r='1.6' fill='white'/%3E%3C/svg%3E") 10 10,auto!important}body.cc :where(button,input,[data-open],.node,[data-nav],[data-mt],a[href]),body.cc :where(button,input,[data-open],.node,[data-nav],[data-mt],a[href]) *{cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32'%3E%3Ccircle cx='16' cy='16' r='14.5' fill='none' stroke='%23060a18' stroke-opacity='.45' stroke-width='2.5'/%3E%3Ccircle cx='16' cy='16' r='14.5' fill='none' stroke='white' stroke-width='1.2'/%3E%3Ccircle cx='16' cy='16' r='9' fill='%234f6dff' fill-opacity='.45'/%3E%3Ccircle cx='16' cy='16' r='7' fill='white'/%3E%3C/svg%3E") 16 16,pointer!important}html.lite .tv,html.lite .tv:nth-child(2n){transform:none}html.lite #P1,html.lite #P2,html.lite #P3{transform:none!important;will-change:auto!important}html.mt-on #app .fig *{visibility:hidden!important}</style><script>/*nx-pc*/(()=>{
   // Computador leve (21/12/2026). Uma animação CSS infinita (a Mandy respirando, os anéis do palco, os pulsos, o fluxo das
   // ligações) obriga o navegador a montar um quadro novo a cada atualização da tela (60 a 144 vezes por segundo), e cada
   // quadro recompõe a tela. Aqui elas param de andar sozinhas e são avançadas a ~15 quadros por segundo, nos mesmos quadros
@@ -2251,7 +2293,7 @@ function nxWheel(e,g){if(e.ctrlKey||e.metaKey||e.shiftKey||!e.deltaY||Math.abs(e
 const out=e.deltaY>0;if(out&&NXvb[2]>=999)return 1;if(!out&&NXvb[2]<=200.5)return 1;e.preventDefault();typeof NXusr!=="undefined"&&(NXusr=1);
 const k=e.deltaMode===1?16:e.deltaMode===2?400:1;nxZoom(Math.exp(Math.max(-90,Math.min(90,e.deltaY*k))*.0035),e.clientX,e.clientY);return 1}
 function R(){const e=ut.view,t=ut.id,n=500,a=280;X("#g").setAttribute("data-v",e),nxGR(e);X("#elabs").innerHTML="",Qe=[];const s=new Set;if(dt(e)){const t="wallets"===e?"w":"t";Object.values(je).forEach(e=>{if(e.k===t&&("t"!==t||nxV3MapPos(e.d))){const n="t"===t?nxV3MapPos(e.d):_e[e.id];e.tx=n[0],e.ty=n[1],e.ts=("w"===t?(10+.5*(e.d.s-40)):(15+Math.min(9,Math.sqrt(e.d.e.length)*1.8)+.18*e.d.s))/e.r,e.to=1,s.add(e.id)}else e.tx=n+1.4*(e.d.x-n),e.ty=a+1.4*(e.d.y-a),e.ts=.4,e.to=0}),Xe.forEach(e=>{e.top=0}),nxRelax(),nxLbGo()}else{const i=je[t];i.tx=n,i.ty=a,i.ts=("wallet"===e?70:62)/i.r,i.to=1,s.add(t);const NXL=nxLim(e,t,i.d.e.length),o="wallet"===e?i.d.e.slice(0,NXL).map(e=>({n:je[e.t],e:e,lab:e.rc<1?"TRADED":"ALLOC "+e.al.toFixed(1)+"%",sz:e.rc<1?15:20+.42*e.al})):i.d.e.slice(0,NXL).map(e=>({n:je[e.w],e:e,lab:"SCORE "+ae[e.w].s.toFixed(1),sz:Math.max(13,14+.9*(ae[e.w].s-60))})),l=o.length,r="wallet"===e?300:335,c="wallet"===e?195:192,d="wallet"===e?-2.45:-Math.PI/2;o.forEach((e,t)=>{const K=nxRing(t,l),i=d+K[0]*Math.PI*2;e.n.tx=n+Math.cos(i)*r*K[1],e.n.ty=a+Math.sin(i)*c*K[1],e.n.ts=e.sz*K[2]/e.n.r,e.n.to=1,s.add(e.n.id);const nxl=e.n.k==="t"?e.n.d.sym:e.n.d.a,o=N("g",{class:"elab ov"+(/TRADED| 0\.0%/.test(e.lab)?"":" al")},X("#elabs")),u=Math.max(8.4*nxl.length,6.6*e.lab.length)+14;N("text",{x:7,y:-3,class:"l1"},o).textContent=nxl,N("text",{x:7,y:12,class:"l2"},o).textContent=e.lab,o.style.opacity=0,Qe.push({g:o,n:e.n,a:i,w:u,o:0})}),Object.values(je).forEach(e=>{s.has(e.id)||(e.tx=n+1.5*(e.d.x-n),e.ty=a+1.5*(e.d.y-a),e.ts=.5,e.to=0)}),nxRelax(),Xe.forEach(n=>{const a="wallet"===e?n.e.w===t:n.e.t===t;if(a)nxEdge(n);else if(!n.g)return void(n.top=0);n.top=a?1:0,n.b.style.strokeWidth=a?("wallet"===e?1.2+Math.min(3.4,.06*n.e.al):1.2+Math.min(3.4,.09*n.e.tw)).toFixed(2):1,n.f.style.strokeWidth=a?2:1})}nxCtl(e,t),Object.values(je).forEach(e=>{e.g.style.pointerEvents=e.to>0?"auto":"none",e.g.classList.toggle("ctr",e.id===t),e.g.classList.toggle("selw","w"===e.k&&e.id===ut.sel)})}let Ze=performance.now(),Je=!0,et=[],tt=!1,nt=!1,at=0;function C(e){nxHov(e);nxPhyHov(e);const t=X("#g");if(Q("#g .hl").forEach(e=>e.classList.remove("hl")),!e)return void t.classList.remove("dim");const n=je[e];n&&0!==n.to&&(t.classList.add("dim"),n.g.classList.add("hl"),Xe.forEach(t=>{t.e.w!==e&&t.e.t!==e||!t.top||(t.g.classList.add("hl"),je[t.e.w===e?t.e.t:t.e.w].g.classList.add("hl"))}))}function F(e,t){const n=X("#tip");if(!e)return void n.classList.remove("on");const s=nxResearchTooltip(je[e]);n.innerHTML=s,n.classList.add("on"),D(t)}function D(e){if(!e)return;const t=X("#tip"),n=Math.min(innerWidth-t.offsetWidth-10,e.clientX+18),a=Math.min(innerHeight-t.offsetHeight-10,e.clientY+16);t.style.left=n+"px",t.style.top=a+"px"}const st=(e,t,n,a)=>`<div class="kv${a?" st":""}"><b>${e}</b><span${n?' class="big"':""}>${t}</span></div>`;const nxResearchAt = "2026-12-19T20:18:02+00:00";
-const nxV3 = {"gate": {"minVolume24h": 5000, "minVolume6h": 1000, "minTxns6h": 10, "minFdv": 5000, "maxFdv": 1000000, "minAvgTrade": 5, "maxIdleMin": 60, "minSellers": 8, "minTraders": 15, "minLiquidity": 2000, "minLiqToFdv": 0.05, "deepHours": [3.0, 1.0], "deepTarget": 10, "passed": 19, "checked": 398, "deep": 10, "rapidDrop": 50}, "lp": {"pons": {"n": "Pons", "u": "https://ponsfamily.com/launchpad/{ca}", "s": "https://ponsfamily.com", "lg": "assets/lp/pons.09565ffc.webp"}, "bankr": {"n": "Bankr", "u": "https://bankr.bot/launches/{ca}", "s": "https://bankr.bot", "lg": "assets/lp/bankr.02d5ebf3.webp"}, "long": {"n": "Long", "u": null, "s": "https://app.long.xyz", "lg": "assets/lp/long.117c03a3.webp"}, "dex": {"n": "DEX Screener", "u": "https://dexscreener.com/robinhood/{id}", "lg": "assets/lp/dex.e6993e21.webp"}}, "scoresAt": "2026-12-19T20:18:02+00:00", "radarAt": "2026-12-20T22:31:52+00:00", "days": 30, "universe": 1122, "kept": 150, "rejected": 289, "noData": 239, "watch": 594, "base": {"at": "2026-12-21T19:22:32+00:00", "radarAt": "2026-12-21T19:38:43+00:00", "checked": 118, "kept": 15, "tokens": 5, "passed": 5, "gateChecked": 260, "cross": 8, "winners": 15}, "detail": "assets/wv3-f3fabbf9/", "devmap": "assets/dv-5eaa68a6/", "dvc": [{"t": "0x2e3af3c78dde94b51a703108eec05abb31064a52", "s": "NYSE", "dv": "0xcfb917f007c217b659baf4f3fae7e44b3607e865", "k": "sold"}, {"t": "0x4e25fc4ca42f79d59c5076d5c944ef69a111f086", "s": "HRGL", "dv": "0xf35960e72d6f4e457702540b63ebab5c81191702", "k": "side"}, {"t": "0x5fe4175522f4826cf873881c69b583a7ce32b863", "s": "Mike", "dv": "0x75fc0a79e653a827cedd31c9cc389727780a07bb", "k": "serial"}, {"t": "0xfecdd53a8078182a4af0634b969f706f4423d935", "s": "HARAMBE", "dv": "0xe491d12804094447b8287f3db620c071005f5cab", "k": "serial"}], "dvm": {"B": {"avif": ["assets/mt/b00.1c37bcd1.avif", "assets/mt/b01.859b2de0.avif", "assets/mt/b02.3588a604.avif", "assets/mt/b03.6acd55c5.avif", "assets/mt/b04.e713836c.avif", "assets/mt/b05.26faf0b8.avif", "assets/mt/b06.16751a99.avif", "assets/mt/b07.8c33b937.avif", "assets/mt/b08.f39b0e31.avif", "assets/mt/b09.35d67fa7.avif", "assets/mt/b10.75723e10.avif", "assets/mt/b11.5504e00f.avif", "assets/mt/b12.6956ff7a.avif", "assets/mt/b13.1dfc0544.avif", "assets/mt/b14.9a750b5a.avif", "assets/mt/b15.1893d58a.avif", "assets/mt/b16.73135127.avif", "assets/mt/b17.3e4c8a65.avif"], "webp": ["assets/mt/b00.3000980f.webp", "assets/mt/b01.17b8f764.webp", "assets/mt/b02.a0af5b7f.webp", "assets/mt/b03.e0a14678.webp", "assets/mt/b04.c5533206.webp", "assets/mt/b05.30c7a527.webp", "assets/mt/b06.7dc2c437.webp", "assets/mt/b07.e66a0a93.webp", "assets/mt/b08.c05fef89.webp", "assets/mt/b09.596a03a6.webp", "assets/mt/b10.bed9d7b9.webp", "assets/mt/b11.be254a48.webp", "assets/mt/b12.42ead9b6.webp", "assets/mt/b13.fa966c8d.webp", "assets/mt/b14.2ae3a2c8.webp", "assets/mt/b15.9e448b39.webp", "assets/mt/b16.5bd98563.webp", "assets/mt/b17.100e23a7.webp"]}, "L": {"en": {"open": [["New on NEXORA: the dev wallet map.", "assets/vo/en/de3c2bec.bt1.mp3", [[0, 0], [0.5, 12]]]], "intro": [["Let me check this dev's wallet.", "assets/vo/en/0e5ae4b8.bt1.mp3", [[0, 8]]], ["Scanning the dev's moves.", "assets/vo/en/bbb4d2a8.bt1.mp3", [[0, 10]]]], "clean": [["The dev never sold. Not one cent.", "assets/vo/en/d54c0ecc.bt1.mp3", [[0, 14]]], ["Clean: this dev never sold a single token.", "assets/vo/en/a2739a13.bt1.mp3", [[0, 13], [0.5, 14]]], ["Good news: the dev never sold.", "assets/vo/en/8443ffe5.bt1.mp3", [[0, 13]]]], "sold": [["The dev sold. This token is out.", "assets/vo/en/8bc9d1f6.bt1.mp3", [[0, 5]]], ["Red flag: the dev sold.", "assets/vo/en/c2b78348.bt1.mp3", [[0, 8], [0.45, 5]]]], "side": [["The dev sold through a side wallet. Out.", "assets/vo/en/d7793761.bt1.mp3", [[0, 8], [0.45, 5]]]], "spread": [["He spread tokens to other wallets, and they sold.", "assets/vo/en/68fbb173.bt1.mp3", [[0, 10], [0.6, 5]]]], "serial": [["His money came from a wallet that launched other tokens.", "assets/vo/en/75ad4b8c.bt1.mp3", [[0, 5], [0.5, 10]]]], "funded": [["Before launching, he got funds from another wallet.", "assets/vo/en/f846e52c.bt1.mp3", [[0, 10]]]], "burn": [["He burned part of his tokens.", "assets/vo/en/d2e6521c.bt1.mp3", [[0, 12]]]], "burnall": [["He burned everything he kept.", "assets/vo/en/9e722b90.bt1.mp3", [[0, 13]]]], "lock": [["He locked tokens in a contract. That's not a sale.", "assets/vo/en/70ee0c74.bt1.mp3", [[0, 10], [0.55, 14]]]], "buy": [["And he kept buying after the launch.", "assets/vo/en/01caa17f.bt1.mp3", [[0, 12]]]], "big": [["Heads up: he still holds a big share.", "assets/vo/en/579ddd04.bt1.mp3", [[0, 5]]]], "sideok": [["His side wallets didn't sell either.", "assets/vo/en/40f0e53b.bt1.mp3", [[0, 14]]]], "nobuy": [["He launched without buying any.", "assets/vo/en/7d186384.bt1.mp3", [[0, 10]]]], "list": [["Only clean devs make the NEXORA list.", "assets/vo/en/23b540f6.bt1.mp3", [[0, 17]]]], "hint": [["Tap any bubble for the details.", "assets/vo/en/a6473e0a.bt1.mp3", [[0, 12]]]]}, "pt": {"open": [["Novidade na NEXORA: o mapa da carteira do dev.", "assets/vo/pt/91a2e335.js3.mp3", [[0, 0], [0.5, 12]]]], "intro": [["Deixa eu ver a carteira desse dev.", "assets/vo/pt/2c02e7b6.js3.mp3", [[0, 8]]], ["Vasculhando os movimentos do dev.", "assets/vo/pt/e4795512.js3.mp3", [[0, 10]]]], "clean": [["O dev nunca vendeu. Nem um centavo.", "assets/vo/pt/763cd80f.js3.mp3", [[0, 14]]], ["Limpo: esse dev nunca vendeu nenhum token.", "assets/vo/pt/e19e16ab.js3.mp3", [[0, 13], [0.5, 14]]], ["Boa not\u00edcia: o dev nunca vendeu.", "assets/vo/pt/2a1949ce.js3.mp3", [[0, 13]]]], "sold": [["O dev vendeu. Esse token t\u00e1 fora.", "assets/vo/pt/059d77c8.js3.mp3", [[0, 5]]], ["Alerta: o dev vendeu.", "assets/vo/pt/dfce6d01.js3.mp3", [[0, 8], [0.45, 5]]]], "side": [["O dev vendeu por uma carteira lateral. T\u00e1 fora.", "assets/vo/pt/0a1a76e1.js3.mp3", [[0, 8], [0.45, 5]]]], "spread": [["Ele espalhou tokens em outras carteiras, e elas venderam.", "assets/vo/pt/c5e11f1a.js3.mp3", [[0, 10], [0.6, 5]]]], "serial": [["O dinheiro dele veio de uma carteira que j\u00e1 lan\u00e7ou outros tokens.", "assets/vo/pt/7d343b7a.js3.mp3", [[0, 5], [0.5, 10]]]], "funded": [["Antes de lan\u00e7ar, ele recebeu dinheiro de outra carteira.", "assets/vo/pt/5c91a3d0.js3.mp3", [[0, 10]]]], "burn": [["Ele queimou parte dos tokens.", "assets/vo/pt/cf23e7d6.js3.mp3", [[0, 12]]]], "burnall": [["Ele queimou tudo o que tinha.", "assets/vo/pt/dd14fb88.js3.mp3", [[0, 13]]]], "lock": [["Ele travou tokens num contrato. Isso n\u00e3o \u00e9 venda.", "assets/vo/pt/2d7f2c77.js3.mp3", [[0, 10], [0.55, 14]]]], "buy": [["E ele continuou comprando depois do lan\u00e7amento.", "assets/vo/pt/aa756212.js3.mp3", [[0, 12]]]], "big": [["Aten\u00e7\u00e3o: ele ainda segura uma fatia grande.", "assets/vo/pt/0bee11a1.js3.mp3", [[0, 5]]]], "sideok": [["As carteiras laterais tamb\u00e9m n\u00e3o venderam.", "assets/vo/pt/9ef94452.js3.mp3", [[0, 14]]]], "nobuy": [["Ele lan\u00e7ou sem comprar nada.", "assets/vo/pt/e61aef06.js3.mp3", [[0, 10]]]], "list": [["S\u00f3 dev limpo entra na lista da NEXORA.", "assets/vo/pt/e09fb74f.js3.mp3", [[0, 17]]]], "hint": [["Toque numa bolha para ver os detalhes.", "assets/vo/pt/df178a67.js3.mp3", [[0, 12]]]]}}, "U": {"en": {"who": "MANDY", "role": "DEV CHECK", "von": "Mute Mandy", "voff": "Turn Mandy's voice on", "again": "Hear Mandy again", "scan": "CHECKING", "cases": "REAL CASES", "casesT": "Real cases from the chain: why a token is out (or in)", "back": "BACK TO"}, "pt": {"who": "MANDY", "role": "CHECAGEM DO DEV", "von": "Silenciar a Mandy", "voff": "Ligar a voz da Mandy", "again": "Ouvir a Mandy de novo", "scan": "CHECANDO", "cases": "CASOS REAIS", "casesT": "Casos reais da blockchain: por que um token fica fora (ou entra)", "back": "VOLTAR PARA"}}}, "mf": {"u": "assets/mf.1f334646.json", "n": 5}, "top10": 1, "rejOn": 1};
+const nxV3 = {"gate": {"minVolume24h": 5000, "minVolume6h": 1000, "minTxns6h": 10, "minFdv": 5000, "maxFdv": 1000000, "minAvgTrade": 5, "maxIdleMin": 60, "minSellers": 8, "minTraders": 15, "minLiquidity": 2000, "minLiqToFdv": 0.05, "deepHours": [3.0, 1.0], "deepTarget": 10, "passed": 19, "checked": 398, "deep": 10, "rapidDrop": 50}, "lp": {"pons": {"n": "Pons", "u": "https://ponsfamily.com/launchpad/{ca}", "s": "https://ponsfamily.com", "lg": "assets/lp/pons.09565ffc.webp"}, "bankr": {"n": "Bankr", "u": "https://bankr.bot/launches/{ca}", "s": "https://bankr.bot", "lg": "assets/lp/bankr.02d5ebf3.webp"}, "long": {"n": "Long", "u": null, "s": "https://app.long.xyz", "lg": "assets/lp/long.117c03a3.webp"}, "dex": {"n": "DEX Screener", "u": "https://dexscreener.com/robinhood/{id}", "lg": "assets/lp/dex.e6993e21.webp"}}, "scoresAt": "2026-12-19T20:18:02+00:00", "radarAt": "2026-12-20T22:31:52+00:00", "days": 30, "universe": 1122, "kept": 150, "rejected": 289, "noData": 239, "watch": 594, "base": {"at": "2026-12-21T19:22:32+00:00", "radarAt": "2026-12-21T19:38:43+00:00", "checked": 118, "kept": 15, "tokens": 5, "passed": 5, "gateChecked": 260, "cross": 8, "winners": 15}, "detail": "assets/wv3-f3fabbf9/", "devmap": "assets/dv-5eaa68a6/", "dvc": [{"t": "0x2e3af3c78dde94b51a703108eec05abb31064a52", "s": "NYSE", "dv": "0xcfb917f007c217b659baf4f3fae7e44b3607e865", "k": "sold"}, {"t": "0x4e25fc4ca42f79d59c5076d5c944ef69a111f086", "s": "HRGL", "dv": "0xf35960e72d6f4e457702540b63ebab5c81191702", "k": "side"}, {"t": "0x5fe4175522f4826cf873881c69b583a7ce32b863", "s": "Mike", "dv": "0x75fc0a79e653a827cedd31c9cc389727780a07bb", "k": "serial"}, {"t": "0xfecdd53a8078182a4af0634b969f706f4423d935", "s": "HARAMBE", "dv": "0xe491d12804094447b8287f3db620c071005f5cab", "k": "serial"}], "dvm": {"B": {"avif": ["assets/mt/b00.1c37bcd1.avif", "assets/mt/b01.859b2de0.avif", "assets/mt/b02.3588a604.avif", "assets/mt/b03.6acd55c5.avif", "assets/mt/b04.e713836c.avif", "assets/mt/b05.26faf0b8.avif", "assets/mt/b06.16751a99.avif", "assets/mt/b07.8c33b937.avif", "assets/mt/b08.f39b0e31.avif", "assets/mt/b09.35d67fa7.avif", "assets/mt/b10.75723e10.avif", "assets/mt/b11.5504e00f.avif", "assets/mt/b12.6956ff7a.avif", "assets/mt/b13.1dfc0544.avif", "assets/mt/b14.9a750b5a.avif", "assets/mt/b15.1893d58a.avif", "assets/mt/b16.73135127.avif", "assets/mt/b17.3e4c8a65.avif"], "webp": ["assets/mt/b00.3000980f.webp", "assets/mt/b01.17b8f764.webp", "assets/mt/b02.a0af5b7f.webp", "assets/mt/b03.e0a14678.webp", "assets/mt/b04.c5533206.webp", "assets/mt/b05.30c7a527.webp", "assets/mt/b06.7dc2c437.webp", "assets/mt/b07.e66a0a93.webp", "assets/mt/b08.c05fef89.webp", "assets/mt/b09.596a03a6.webp", "assets/mt/b10.bed9d7b9.webp", "assets/mt/b11.be254a48.webp", "assets/mt/b12.42ead9b6.webp", "assets/mt/b13.fa966c8d.webp", "assets/mt/b14.2ae3a2c8.webp", "assets/mt/b15.9e448b39.webp", "assets/mt/b16.5bd98563.webp", "assets/mt/b17.100e23a7.webp"]}, "L": {"en": {"open": [["New on NEXORA: the dev wallet map.", "assets/vo/en/de3c2bec.bt1.mp3", [[0, 0], [0.5, 12]]]], "intro": [["Let me check this dev's wallet.", "assets/vo/en/0e5ae4b8.bt1.mp3", [[0, 8]]], ["Scanning the dev's moves.", "assets/vo/en/bbb4d2a8.bt1.mp3", [[0, 10]]]], "clean": [["The dev never sold. Not one cent.", "assets/vo/en/d54c0ecc.bt1.mp3", [[0, 14]]], ["Clean: this dev never sold a single token.", "assets/vo/en/a2739a13.bt1.mp3", [[0, 13], [0.5, 14]]], ["Good news: the dev never sold.", "assets/vo/en/8443ffe5.bt1.mp3", [[0, 13]]]], "sold": [["The dev sold. This token is out.", "assets/vo/en/8bc9d1f6.bt1.mp3", [[0, 5]]], ["Red flag: the dev sold.", "assets/vo/en/c2b78348.bt1.mp3", [[0, 8], [0.45, 5]]]], "side": [["The dev sold through a side wallet. Out.", "assets/vo/en/d7793761.bt1.mp3", [[0, 8], [0.45, 5]]]], "spread": [["He spread tokens to other wallets, and they sold.", "assets/vo/en/68fbb173.bt1.mp3", [[0, 10], [0.6, 5]]]], "serial": [["His money came from a wallet that launched other tokens.", "assets/vo/en/75ad4b8c.bt1.mp3", [[0, 5], [0.5, 10]]]], "funded": [["Before launching, he got funds from another wallet.", "assets/vo/en/f846e52c.bt1.mp3", [[0, 10]]]], "burn": [["He burned part of his tokens.", "assets/vo/en/d2e6521c.bt1.mp3", [[0, 12]]]], "burnall": [["He burned everything he kept.", "assets/vo/en/9e722b90.bt1.mp3", [[0, 13]]]], "lock": [["He locked tokens in a contract. That's not a sale.", "assets/vo/en/70ee0c74.bt1.mp3", [[0, 10], [0.55, 14]]]], "buy": [["And he kept buying after the launch.", "assets/vo/en/01caa17f.bt1.mp3", [[0, 12]]]], "big": [["Heads up: he still holds a big share.", "assets/vo/en/579ddd04.bt1.mp3", [[0, 5]]]], "sideok": [["His side wallets didn't sell either.", "assets/vo/en/40f0e53b.bt1.mp3", [[0, 14]]]], "nobuy": [["He launched without buying any.", "assets/vo/en/7d186384.bt1.mp3", [[0, 10]]]], "list": [["Only clean devs make the NEXORA list.", "assets/vo/en/23b540f6.bt1.mp3", [[0, 17]]]], "hint": [["Tap any bubble for the details.", "assets/vo/en/a6473e0a.bt1.mp3", [[0, 12]]]]}, "pt": {"open": [["Novidade na NEXORA: o mapa da carteira do dev.", "assets/vo/pt/91a2e335.js3.mp3", [[0, 0], [0.5, 12]]]], "intro": [["Deixa eu ver a carteira desse dev.", "assets/vo/pt/2c02e7b6.js3.mp3", [[0, 8]]], ["Vasculhando os movimentos do dev.", "assets/vo/pt/e4795512.js3.mp3", [[0, 10]]]], "clean": [["O dev nunca vendeu. Nem um centavo.", "assets/vo/pt/763cd80f.js3.mp3", [[0, 14]]], ["Limpo: esse dev nunca vendeu nenhum token.", "assets/vo/pt/e19e16ab.js3.mp3", [[0, 13], [0.5, 14]]], ["Boa not\u00edcia: o dev nunca vendeu.", "assets/vo/pt/2a1949ce.js3.mp3", [[0, 13]]]], "sold": [["O dev vendeu. Esse token t\u00e1 fora.", "assets/vo/pt/059d77c8.js3.mp3", [[0, 5]]], ["Alerta: o dev vendeu.", "assets/vo/pt/dfce6d01.js3.mp3", [[0, 8], [0.45, 5]]]], "side": [["O dev vendeu por uma carteira lateral. T\u00e1 fora.", "assets/vo/pt/0a1a76e1.js3.mp3", [[0, 8], [0.45, 5]]]], "spread": [["Ele espalhou tokens em outras carteiras, e elas venderam.", "assets/vo/pt/c5e11f1a.js3.mp3", [[0, 10], [0.6, 5]]]], "serial": [["O dinheiro dele veio de uma carteira que j\u00e1 lan\u00e7ou outros tokens.", "assets/vo/pt/7d343b7a.js3.mp3", [[0, 5], [0.5, 10]]]], "funded": [["Antes de lan\u00e7ar, ele recebeu dinheiro de outra carteira.", "assets/vo/pt/5c91a3d0.js3.mp3", [[0, 10]]]], "burn": [["Ele queimou parte dos tokens.", "assets/vo/pt/cf23e7d6.js3.mp3", [[0, 12]]]], "burnall": [["Ele queimou tudo o que tinha.", "assets/vo/pt/dd14fb88.js3.mp3", [[0, 13]]]], "lock": [["Ele travou tokens num contrato. Isso n\u00e3o \u00e9 venda.", "assets/vo/pt/2d7f2c77.js3.mp3", [[0, 10], [0.55, 14]]]], "buy": [["E ele continuou comprando depois do lan\u00e7amento.", "assets/vo/pt/aa756212.js3.mp3", [[0, 12]]]], "big": [["Aten\u00e7\u00e3o: ele ainda segura uma fatia grande.", "assets/vo/pt/0bee11a1.js3.mp3", [[0, 5]]]], "sideok": [["As carteiras laterais tamb\u00e9m n\u00e3o venderam.", "assets/vo/pt/9ef94452.js3.mp3", [[0, 14]]]], "nobuy": [["Ele lan\u00e7ou sem comprar nada.", "assets/vo/pt/e61aef06.js3.mp3", [[0, 10]]]], "list": [["S\u00f3 dev limpo entra na lista da NEXORA.", "assets/vo/pt/e09fb74f.js3.mp3", [[0, 17]]]], "hint": [["Toque numa bolha para ver os detalhes.", "assets/vo/pt/df178a67.js3.mp3", [[0, 12]]]]}}, "U": {"en": {"who": "MANDY", "role": "DEV CHECK", "von": "Mute Mandy", "voff": "Turn Mandy's voice on", "again": "Hear Mandy again", "scan": "CHECKING", "cases": "REAL CASES", "casesT": "Real cases from the chain: why a token is out (or in)", "back": "BACK TO"}, "pt": {"who": "MANDY", "role": "CHECAGEM DO DEV", "von": "Silenciar a Mandy", "voff": "Ligar a voz da Mandy", "again": "Ouvir a Mandy de novo", "scan": "CHECANDO", "cases": "CASOS REAIS", "casesT": "Casos reais da blockchain: por que um token fica fora (ou entra)", "back": "VOLTAR PARA"}}}, "mf": {"u": "assets/mf.30ac2824.json", "n": 7}, "top10": 1, "rejOn": 1};
 
 function nxResearchText(en, pt) {
   return document.documentElement.lang.toLowerCase().startsWith("pt") ? pt : en;
@@ -4381,6 +4423,9 @@ const nxMfNoises = {
   tock(t, v) { nxMfNz(t, .022, .17, "bandpass", v ? 2100 : 1500, 3, .001); nxTone("sine", v ? 980 : 740, t, .04, .035, {out: we.m, a: .001}); },
   sting(t) { [26, 38, 41, 44].forEach((m, i) => nxTone("triangle", nxF(m), t + i * .008, 2.1, i ? .075 : .16, {out: we.m, a: .004, lp: 1400, lp2: 200})); nxMfNz(t, 1.3, .03, "highpass", 4200, .6, .003); },
   found(t) { [62, 65, 69, 73, 76].forEach((m, i) => nxTone("sine", nxF(m + 12), t + i * .085, 1.3, .03, {out: we.m, a: .003})); },
+  note(t, k) { const m = [74, 77, 81, 76, 79, 84, 77, 81][(k || 0) % 8], f = nxF(m); nxTone("sine", f, t, 1.1, .05, {out: we.m, a: .002}); nxTone("sine", f * 2.76, t, .28, .014, {out: we.m, a: .001}); nxMfNz(t, .01, .03, "bandpass", 5200, 2, .001); },
+  door(t) { nxMfNz(t, .03, .2, "bandpass", 1500, 1.4, .001); nxTone("sawtooth", 210, t + .06, .5, .02, {out: we.m, to: 330, tt: .45, lp: 900, a: .06}); nxMfNz(t + .5, .16, .12, "lowpass", 420, .8, .004); },
+  fire(t) { nxMfNz(t, 2.9, .14, "lowpass", 420, .6, .35, null, 900); for (let i = 0; i < 22; i++) nxMfNz(t + .3 + i * .12 + Math.random() * .08, .012, .05 + Math.random() * .06, "bandpass", 1800 + Math.random() * 2600, 1.6, .001); },
   reel(t) { for (let i = 0; i < 26; i++) nxMfNz(t + i * .062, .02, .02 + .012 * (i % 2), "bandpass", i % 2 ? 1300 : 900, 1.2, .002); nxTone("sawtooth", 49, t, 1.6, .02, {out: we.m, lp: 160, a: .1}); },
 };
 function nxMfFx(k, v) {
@@ -4433,6 +4478,7 @@ function nxMfBadge() {           // on the desk of the office
 function nxMfDid(c) {
   const T = nxV3T, v = nxMf.done["r" + c.id];
   if (!nxMfOk(c.id)) return nxMfCase(c).line;
+  if (nxMfKinds[c.kind]) return nxMfKinds[c.kind].did(c, v);
   if (c.kind === "clones") {
     const r = c.rows.find(x => x.t === c.token), s = `${nxMfN(r.sold)}%`, a = nxMfN(r.ss, 1);
     return v > 0 ? T(`I was out at ${nxMfN(v, 1)}\u00a0s. The dev sold his ${s} at ${a}\u00a0s.`, `Eu saí aos ${nxMfN(v, 1)}\u00a0s. O dev vendeu os ${s} dele aos ${a}\u00a0s.`) : T(`The dev sold his ${s} at ${a}\u00a0s. I was still in.`, `O dev vendeu os ${s} dele aos ${a}\u00a0s. Eu ainda estava dentro.`);
@@ -4462,7 +4508,7 @@ async function nxMfPoster(id) {
   const T = nxV3T, all = id === "all", c = all ? null : nxMf.d.cases.find(x => x.id === id), x = c && nxMfCase(c), rk = nxMfRank(), won = all || nxMfOk(id), did = all ? T("Every file on her desk is closed.", "Todos os arquivos da mesa dela estão fechados.") : nxMfDid(c);
   const key = [id, T("en", "pt"), did, rk.k].join("|");
   if (nxMfPp[key]) return nxMfPp[key];
-  const pose = all ? 10 : {hub: 5, clones: 16, serial: 2, spread: 8, second: 7}[c.kind], src = nxMf.d.M[pose] || nxMf.d.M[4];
+  const pose = all ? 10 : {hub: 5, clones: 16, serial: 2, spread: 8, second: 7}[c.kind] ?? nxMfKinds[c.kind].pose, src = nxMf.d.M[pose] || nxMf.d.M[4];
   const F = (s, f = "nxElite") => `400 ${s}px ${f}, Georgia, serif`;
   const [im] = await Promise.all([nxMfImg(src), document.fonts.load(F(60, "nxLime")), document.fonts.load(F(40))]);
   const W = 1080, H = 1350, cv = document.createElement("canvas"), g = cv.getContext("2d");
@@ -4509,7 +4555,7 @@ async function nxMfPoster(id) {
   const st = document.createElement("canvas"), k = st.getContext("2d");
   st.width = 640; st.height = 210;
   k.strokeStyle = k.fillStyle = "#d6303f"; k.textAlign = "center"; k.textBaseline = "middle";
-  const sw = won ? T("SOLVED", "RESOLVIDO") : T("CASE CLOSED", "CASO FECHADO");
+  const sw = won ? T("SOLVED", "RESOLVIDO") : c && (nxMfKinds[c.kind] || {}).cleared ? T("CLEARED", "INOCENTADO") : T("CASE CLOSED", "CASO FECHADO");
   k.font = F(won ? 86 : 70); const tw = k.measureText(sw).width + 64;
   k.lineWidth = 7; k.strokeRect(320 - tw / 2, 34, tw, 138); k.lineWidth = 2.5; k.strokeRect(320 - tw / 2 + 12, 46, tw - 24, 114);
   k.fillText(sw, 320, 110);
@@ -4619,7 +4665,7 @@ function nxMfMed(a) { const s = a.filter(Number.isFinite).sort((x, y) => x - y);
 // ---- entry points
 function nxMfBar() {             // on top of the radar list
   if (!nxV3.mf) return "";
-  return `<button class="nxmf-bar" data-mf type="button" aria-haspopup="dialog"><b>Mandy Files</b><span>${nxV3.mf.n} ${nxV3T("cases on the table: play the scene, find the culprit", "casos na mesa: jogue a cena, ache o culpado")}</span><em>${nxV3T("ENTER ›", "ENTRAR ›")}</em></button>`;
+  return `<button class="nxmf-bar" data-mf type="button" aria-haspopup="dialog"><b>Mandy Files</b><span>${nxV3.mf.n} ${nxV3T("cases on the table, new ones every day: play the scene, find the culprit", "casos na mesa, novos todo dia: jogue a cena, ache o culpado")}</span><em>${nxV3T("ENTER ›", "ENTRAR ›")}</em></button>`;
 }
 function nxMfChip(bad) {        // in the dev map: the case of this token
   if (!nxV3.mf) return "";
@@ -4631,6 +4677,7 @@ function nxMfCaseBtn() {
 
 // ---- what each case says (numbers from the data)
 function nxMfCase(c) {
+  if (nxMfKinds[c.kind]) return nxMfKinds[c.kind].say(c);
   const R = c.rows, T = nxV3T;
   if (c.kind === "hub") {
     const m = c.money, loop = R.filter(r => r.path.length), back = R.filter(r => r.back), both = R.filter(r => r.path.length || r.back), ss = R.map(r => r.ss).filter(Number.isFinite);
@@ -4742,6 +4789,7 @@ function nxMfRole(r) {          // case of the second wallet: what it did in thi
   return r.role === "paid" ? nxV3T("paid the launch", "pagou o lançamento") : r.role === "bag" ? nxV3T("got the bag, sold in ", "recebeu o pacote, vendeu em ") + nxMfSec(r.ss) : nxV3T("bought the Boss's token", "comprou o token do Chefão");
 }
 function nxMfNodes(c) {          // [{r, lab, v (size), cls, tip}]
+  if (nxMfKinds[c.kind]) return c.rows.map(r => ({r, ...nxMfKinds[c.kind].node(r)}));
   return c.rows.map(r => c.kind === "spread"
     ? {r, lab: nxDvShort(r.a), sub: nxMfN(r.pct) + "%", v: r.pct * 3, cls: r.sold > 0 ? "sold" : "hold"}
     : {r, lab: nxMfSym(r.s), sub: c.kind === "second" ? (r.role === "paid" ? nxV3T("paid", "pagou") : r.role === "bag" ? nxMfSec(r.ss) : nxMfN(r.buy[0], 2) + "%") : c.kind === "hub" ? nxMfSec(r.ss) : r.sold > 0 ? nxMfSec(r.se) : "—", v: c.kind === "second" ? (r.role === "buy" ? Math.max(.6, r.buy[0]) : r.pct) : c.kind === "hub" ? r.pct : r.got, cls: c.kind === "second" ? {paid: "sold", bag: "hand", buy: "hold"}[r.role] : c.kind === "hub" ? "hand" : r.sold > 0 ? (r.ss <= 180 ? "sold" : "late") : "hold"});
@@ -4777,11 +4825,11 @@ function nxMfBoard(box) {
   const curve = (p, bend) => { const mx = (p.x + cx) / 2 + (p.y - cy) * bend, my = (p.y + cy) / 2 - (p.x - cx) * bend; return `M${p.x.toFixed(1)},${p.y.toFixed(1)} Q${mx.toFixed(1)},${my.toFixed(1)} ${cx},${cy}`; };
   const lines = c.kind === "clones" ? "" : pts.map((p, i) => `<g class="ln" data-i="${i}"><path class="${p.cls}" pathLength="1" d="${curve(p, .1)}"/>${c.kind === "hub" && (p.r.path.length || p.r.back) ? `<path class="eth" pathLength="1" d="${curve(p, -.1)}"/>` : ""}</g>`).join("");
   const center = c.kind === "clones" ? "" : `<g class="hub"><circle class="ha" cx="${cx}" cy="${cy}" r="${hubR * 1.75}"/><circle class="sp" cx="${cx}" cy="${cy}" r="${hubR}"/>
-    <text class="h1" x="${cx}" y="${cy + 3}" text-anchor="middle">0</text><text class="h2" x="${cx}" y="${cy + 18}" text-anchor="middle">${c.kind === "hub" ? "DEVS" : c.kind === "spread" ? nxV3T("SENT", "ENVIOS") : "TOKENS"}</text></g>`;
+    <text class="h1" x="${cx}" y="${cy + 3}" text-anchor="middle">0</text><text class="h2" x="${cx}" y="${cy + 18}" text-anchor="middle">${nxMfKinds[c.kind] ? nxMfKinds[c.kind].hub === "ETH" ? nxV3T("WALLETS", "CARTEIRAS") : nxV3T("MOVES", "MOVIMENTOS") : c.kind === "hub" ? "DEVS" : c.kind === "spread" ? nxV3T("SENT", "ENVIOS") : "TOKENS"}</text></g>`;
   const nodes = pts.map((p, i) => `<g class="nd ${p.cls}${p.big ? " big" : ""}" data-i="${i}" data-mfn="${i}" tabindex="0" role="button" aria-label="${p.lab} ${p.sub}">
     <circle class="hit" cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${(p.rr + 9).toFixed(1)}"/><circle class="sp" cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${p.rr.toFixed(1)}"/>
     ${c.kind === "clones" ? (p.big ? `<text class="l1" x="${p.x.toFixed(1)}" y="${(p.y - p.rr - 18).toFixed(1)}" text-anchor="middle">${nxMfN(p.v, 1)}%</text><text class="l2" x="${p.x.toFixed(1)}" y="${(p.y - p.rr - 6).toFixed(1)}" text-anchor="middle">${p.sub}</text>` : "")
-      : `<text class="l1" x="${p.x.toFixed(1)}" y="${(p.y + p.rr + 11).toFixed(1)}" text-anchor="middle">${p.lab.length > 10 && c.kind !== "spread" ? p.lab.slice(0, 9) + "…" : p.lab}</text><text class="l2" x="${p.x.toFixed(1)}" y="${(p.y + p.rr + 21).toFixed(1)}" text-anchor="middle">${p.sub}</text>`}</g>`).join("");
+      : `<text class="l1" x="${p.x.toFixed(1)}" y="${(p.y + p.rr + 11).toFixed(1)}" text-anchor="middle">${p.lab.length > 10 && c.kind !== "spread" && !nxMfKinds[c.kind] ? p.lab.slice(0, 9) + "…" : p.lab}</text><text class="l2" x="${p.x.toFixed(1)}" y="${(p.y + p.rr + 21).toFixed(1)}" text-anchor="middle">${p.sub}</text>`}</g>`).join("");
   box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="group" aria-label="${nxV3T("Evidence board", "Quadro de provas")}">
     <defs>${nxMfGrads()}</defs>${back}${lines}${center}${nodes}</svg>`;
   nxMfStep(nxMf.k, 1);
@@ -4796,7 +4844,7 @@ function nxMfStep(k, still) {
   const h = box.querySelector(".h1"), rg = el.querySelector(".nxmf-rg"), lb = el.querySelector(".nxmf-now"), r = c.rows[nxMf.k - 1];
   h && (h.textContent = nxMf.k);
   rg && (rg.value = nxMf.k);
-  if (lb) lb.innerHTML = !r ? nxV3T("Press REPLAY", "Aperte REPLAY") : c.kind === "spread" ? `<b>${nxDvShort(r.a)}</b> ${nxMfN(r.pct)}% · +${nxMfSec(r.hs)}`
+  if (lb) lb.innerHTML = !r ? nxV3T("Press REPLAY", "Aperte REPLAY") : nxMfKinds[c.kind] ? nxMfKinds[c.kind].now(r) : c.kind === "spread" ? `<b>${nxDvShort(r.a)}</b> ${nxMfN(r.pct)}% · +${nxMfSec(r.hs)}`
     : `<b>${nxMfSym(r.s)}</b> ${nxDvDate(r.ts)} · ${c.kind === "second" ? nxMfRole(r) : c.kind === "hub" ? nxMfN(r.pct, 2) + "% → " + nxV3T("sold in ", "vendido em ") + nxMfSec(r.ss) : nxMfN(r.got, 2) + "% · " + (r.sold > 0 ? nxV3T("sold in ", "vendeu em ") + nxMfSec(r.se) : nxV3T("no sale", "sem venda"))}`;
 }
 
@@ -4804,7 +4852,8 @@ function nxMfStep(k, still) {
 function nxMfDetail(c, r) {
   const T = nxV3T, li = (t, h, tx, k = "") => `<li class="${k}"><span class="t">${t}</span><span class="d">${h}</span>${nxMfTx(tx)}</li>`, st = [];
   const rel = s => (s < 0 ? "−" : "+") + nxMfSec(Math.abs(s));
-  if (c.kind === "second") {
+  if (nxMfKinds[c.kind]) st.push(...nxMfKinds[c.kind].steps(c, r, li));
+  else if (c.kind === "second") {
     r.path.length && st.push(li(rel(r.path[0][4]), T("The second wallet sends ETH to a bridge wallet", "A segunda carteira manda ETH para uma carteira-ponte") + ` <b>${nxMfEth(r.path[0][2])}</b>`, r.path[0][3], "eth"));
     r.own.length && st.push(li(rel(r.own[0][4]), T("The Boss sends ETH to the same one", "O Chefão manda ETH para a mesma") + ` <b>${nxMfEth(r.own[0][2])}</b>`, r.own[0][3], "eth"));
     r.path.length > 1 && st.push(li(rel(r.path[1][4]), T("The bridge wallet pays the dev", "A carteira-ponte paga o dev") + ` <b>${nxMfEth(r.path[1][2])}</b><small>${nxMfAd(r.path[1][0])} → ${nxMfAd(r.dev)}</small>`, r.path[1][3], "eth"));
@@ -4826,7 +4875,7 @@ function nxMfDetail(c, r) {
     st.push(li("0 s", T("Launches", "Lança") + ` <b>${nxMfSym(r.s)}</b> · ${nxMfEth(r.eth)} → ${nxMfN(r.got, 2)}%<small>${nxMfAd(r.dev)}</small>`, r.tx, "la"));
     st.push(r.sold > 0 ? li(rel(r.ss), T("Sells", "Vende") + ` <b>${nxMfN(r.sold, 2)}%</b>${r.n > 1 ? T(` in ${r.n} sales, out at `, ` em ${r.n} vendas, zerado aos `) + nxMfSec(r.se) : ""}`, r.stx, "sell") : li("—", T("No sale by the dev when read", "Nenhuma venda do dev na leitura"), null));
   }
-  const head = c.kind === "spread" ? nxDvShort(r.a) : nxMfSym(r.s), ad = r.t || r.a;
+  const K = nxMfKinds[c.kind], head = K && K.head ? K.head(c, r) : c.kind === "spread" || K ? nxDvShort(r.a) : nxMfSym(r.s), ad = r.t || r.a;
   return `<h3>${head}</h3>
     <p class="ca">${_(ad)} <button class="nxdv-copy sm" data-mfcopy="${_(ad)}" type="button" aria-label="${T("Copy address", "Copiar endereço")}">⧉</button></p>${r.ts ? `<p class="dt">${nxDvDate(r.ts)}</p>` : ""}<ol class="nxmf-st">${st.join("")}</ol>`;
 }
@@ -5157,7 +5206,7 @@ function nxMfSolved(line, fast) {
   if (!box) return;
   cancelAnimationFrame(nxMf.raf);
   nxMf.sc = {};
-  box.onclick = box.onpointermove = box.onpointerdown = box.onfocusin = null;
+  box.onclick = box.onkeydown = box.onpointermove = box.onpointerdown = box.onfocusin = null;
   box.className = "nxmf-board";
   nxMf.seen = 1;
   el.querySelector(".nxmf-case").classList.add("open");
@@ -5184,7 +5233,7 @@ function nxMfShut() {
   nxMfWon(c);
   const p = d.querySelector(".nxmf-paper p");
   if (p && nxMf.sel == null && nxMf.how !== "skip" && !nxMfStill()) { const s = p.textContent; p.textContent = ""; p.style.minHeight = "3em"; setTimeout(() => { if (!p.isConnected) return; p.style.minHeight = ""; p.textContent = s; nxMfType(p); }, 620); }
-  const key = won && !had ? (nxMfRank().full ? "badge" : "won") : nxMf.how === "auto" && !had ? "seen" : c.next ? "still" : "closed";
+  const key = won && !had ? (nxMfRank().full ? "badge" : "won") : nxMf.how === "auto" && !had ? "seen" : c.next ? "still" : (nxMfKinds[c.kind] || {}).cleared ? "cleared" : "closed";
   const say = () => { if (!nxMf.on || nxMf.id !== c.id) return; NXDVM.sp ? setTimeout(say, 300) : nxMfSay(key); };
   setTimeout(say, 500);
 }
@@ -5211,11 +5260,11 @@ function nxMfAsideSet() {
 function nxMfIndex() {
   const T = nxV3T, open = nxV3RadarList(10), files = nxDvCaseList().filter(c => c.live),      // files: opened by the server (top10.py, case_files)
     perm = nxV3.rejOn ? nxV3RejList().filter(t => nxV3Rej(t).k === "perm" && !files.some(f => f.t === t.full)) : [], C = nxMf.d.cases, last = nxMf.d.day;
-  const of = d => C.filter(c => c.day === d || d === last && c.log.some(l => l.d === d)), today = of(last), days = [...new Set(C.map(c => c.day))].sort().reverse();
+  const of = d => C.filter(c => c.day === d || d === last && c.log.some(l => l.d === d)), today = of(last).sort((a, b) => (b.day === last) - (a.day === last)), days = [...new Set(C.map(c => c.day))].sort().reverse();
   const folder = c => {
     const x = nxMfCase(c), ok = nxMfOk(c.id), saw = nxMf.done[c.id] === 2;
-    return `<button class="nxmf-fd k-${c.kind}" data-mfc="${c.id}" type="button"><span class="tab">${T("CASE", "CASO")} ${c.id}</span><strong>${_(x.name)}</strong><span class="ln">${_(x.title)}</span>
-      <span class="go">${_(x.act)} ›</span><span class="nxmf-stamp sm" aria-hidden="true"><b>${T("CLOSED", "FECHADO")}</b></span>${ok ? `<span class="ok">✓ ${T("YOU SOLVED IT", "VOCÊ RESOLVEU")}</span>` : saw ? `<span class="ok w">${T("WATCHED", "ASSISTIDO")}</span>` : c.next ? `<span class="ok n">${c.log.length > 1 ? T("UPDATED ", "ATUALIZADO ") + nxMfDay(c.log[c.log.length - 1].d).slice(0, 5) : T("STILL ON IT", "CONTINUA")}</span>` : ""}</button>`;
+    return `<button class="nxmf-fd k-${c.kind}${nxMfLocked(c) ? " lk" : ""}" data-mfc="${c.id}" type="button"><span class="tab">${T("CASE", "CASO")} ${c.id}</span><strong>${_(x.name)}</strong><span class="ln">${_(x.title)}</span>
+      <span class="go">${_(x.act)} ›</span><span class="nxmf-stamp sm${(nxMfKinds[c.kind] || {}).cleared ? " clr" : ""}" aria-hidden="true"><b>${(nxMfKinds[c.kind] || {}).cleared ? T("CLEARED", "INOCENTE") : T("CLOSED", "FECHADO")}</b></span>${nxMfSeal(c)}${ok ? `<span class="ok">✓ ${T("YOU SOLVED IT", "VOCÊ RESOLVEU")}</span>` : saw ? `<span class="ok w">${T("WATCHED", "ASSISTIDO")}</span>` : c.next ? `<span class="ok n">${c.log.length > 1 ? T("UPDATED ", "ATUALIZADO ") + nxMfDay(c.log[c.log.length - 1].d).slice(0, 5) : T("STILL ON IT", "CONTINUA")}</span>` : ""}</button>`;
   };
   const small = (t, closed) => {
     const ok = nxDvOk(t), r = closed && nxV3Rej(t);
@@ -5228,8 +5277,8 @@ function nxMfIndex() {
       ${w.length ? `<span>${T("same wallet in ", "mesma carteira em ")}${w.slice(0, 3).join(", ")}${w.length > 3 ? " +" + (w.length - 3) : ""}</span>` : ""}<em>${T("CASE FILE ›", "ARQUIVO DO CASO ›")}${nxDvBadge(null, 1)}</em></button>`;
   };
   return `<div class="nxmf-ix">${nxMfMandy()}<div class="nxmf-desk"><p class="nxmf-day">${T("FILE OF THE DAY", "ARQUIVO DO DIA")} · ${nxMfDay(last)}${last === nxMfToday() ? ` · <b>${T("TODAY", "HOJE")}</b>` : ""}</p><h2 id="nxmf-h">Mandy Files</h2>
-    <p class="nt">${T("Pick a case and play the scene. Everything in it happened on the chain.", "Escolha um caso e jogue a cena. Tudo o que está nela aconteceu na blockchain.")}</p>${nxMfBadge()}
-    <div class="nxmf-fds">${today.map(folder).join("")}<div class="nxmf-fd nxt"><span class="tab">${T("NEXT", "PRÓXIMO")}</span><strong>?</strong><span class="ln">${T("Mandy is on the street.", "A Mandy está na rua.")}</span></div></div>
+    <p class="nt">${T("Pick a case and play the scene. Everything in it happened on the chain.", "Escolha um caso e jogue a cena. Tudo o que está nela aconteceu na blockchain.")}</p>${nxMfAccess()}${nxMfBadge()}
+    <div class="nxmf-fds">${today.map(folder).join("")}<div class="nxmf-fd nxt"><span class="tab">${T("NEXT", "PRÓXIMO")}</span><strong>?</strong><span class="ln">${T("Mandy is on the street. New files every day.", "A Mandy está na rua. Arquivo novo todo dia.")}</span></div></div>
     ${days.filter(d => of(d).some(c => !today.includes(c))).map(d => `<h4>${T("FILE OF", "ARQUIVO DE")} ${nxMfDay(d)}</h4><div class="nxmf-fds old">${of(d).filter(c => !today.includes(c)).map(folder).join("")}</div>`).join("")}
     ${perm.length + files.length ? `<h4>${T("CLOSED BY THE LIVE SCAN", "FECHADOS PELO SCAN AO VIVO")} · ${perm.length + files.length}</h4><div class="nxmf-ops">${files.map(auto).join("")}${perm.map(t => small(t, 1)).join("")}</div>` : ""}
     <h4>${T("OPEN CASES", "CASOS ABERTOS")} · ${open.length}</h4><p class="nt">${T("No red flag, the case stays open. If the dev or a wallet of his sells, it closes.", "Sem red flag, o caso fica aberto. Se o dev ou uma carteira dele vender, ele fecha.")}</p>
@@ -5237,17 +5286,18 @@ function nxMfIndex() {
 }
 function nxMfDossier(c) {
   const x = nxMfCase(c), T = nxV3T, L = "ABCDEFG", list = nxMf.d.cases, nx = list[(list.indexOf(c) + 1) % list.length];
-  const key = c.kind === "second" ? [["sell", T("paid the Boss's dev", "pagou o dev do Chefão")], ["tok", T("got the bag", "recebeu o pacote")], ["hold", T("bought the token", "comprou o token")]] : c.kind === "hub" ? [["tok", T("token handed over", "token entregue")], ["eth", T("ETH trail", "rastro de ETH")]] : c.kind === "clones" ? [["sell", T("sold within 3 min", "vendeu em até 3 min")], ["late", T("sold later", "vendeu depois")], ["hold", T("no sale", "sem venda")]]
+  const K = nxMfKinds[c.kind];
+  const key = K ? K.key() : c.kind === "second" ? [["sell", T("paid the Boss's dev", "pagou o dev do Chefão")], ["tok", T("got the bag", "recebeu o pacote")], ["hold", T("bought the token", "comprou o token")]] : c.kind === "hub" ? [["tok", T("token handed over", "token entregue")], ["eth", T("ETH trail", "rastro de ETH")]] : c.kind === "clones" ? [["sell", T("sold within 3 min", "vendeu em até 3 min")], ["late", T("sold later", "vendeu depois")], ["hold", T("no sale", "sem venda")]]
     : c.kind === "serial" ? [["sell", T("sold everything", "vendeu tudo")], ...(c.rows.some(r => r.ss > 180) ? [["late", T("took over 3 min", "levou mais de 3 min")]] : [])] : [["sell", T("sold", "vendeu")], ["hold", T("still holds", "ainda segura")]];
-  const cols = c.kind === "second" ? ["TOKEN", "DEV", T("LAUNCH", "LANÇAMENTO"), T("WHAT IT DID", "O QUE ELA FEZ"), T("BAG", "PACOTE"), T("SOLD AFTER", "VENDIDO EM"), "TX"] : c.kind === "hub" ? ["TOKEN", "DEV", T("LAUNCH", "LANÇAMENTO"), T("HANDED", "ENTREGOU"), T("SOLD AFTER", "VENDIDO EM"), T("ETH TRAIL", "RASTRO DE ETH"), "TX"]
+  const cols = K ? K.cols() : c.kind === "second" ? ["TOKEN", "DEV", T("LAUNCH", "LANÇAMENTO"), T("WHAT IT DID", "O QUE ELA FEZ"), T("BAG", "PACOTE"), T("SOLD AFTER", "VENDIDO EM"), "TX"] : c.kind === "hub" ? ["TOKEN", "DEV", T("LAUNCH", "LANÇAMENTO"), T("HANDED", "ENTREGOU"), T("SOLD AFTER", "VENDIDO EM"), T("ETH TRAIL", "RASTRO DE ETH"), "TX"]
     : c.kind === "spread" ? [T("ADDRESS", "ENDEREÇO"), T("GOT", "RECEBEU"), T("WHEN", "QUANDO"), T("HOLDS NOW", "SEGURA"), "STATUS", "TX"] : ["TOKEN", "DEV", T("LAUNCH", "LANÇAMENTO"), T("GOT", "PEGOU"), T("SOLD", "VENDEU"), T("OUT IN", "SAIU EM"), "TX"];
-  const row = (r, j) => `<tr data-mfn="${j}" tabindex="0">` + (c.kind === "second" ? `<td><b>${nxMfSym(r.s)}</b> ${nxMfAd(r.t)}</td><td>${nxMfAd(r.dev)}</td><td>${nxDvDate(r.ts)}</td><td>${nxMfRole(r)}</td><td>${nxMfN(r.pct, 2)}% → ${r.role === "bag" ? T("this wallet", "esta carteira") : T("the Boss", "o Chefão")}</td><td class="r">${nxMfSec(r.ss)}</td><td>${nxMfTx(r.role === "paid" ? r.path[0][3] : r.role === "buy" ? r.buy[2] : r.stx)}</td>`
+  const row = (r, j) => `<tr data-mfn="${j}" tabindex="0">` + (K ? K.row(r) : c.kind === "second" ? `<td><b>${nxMfSym(r.s)}</b> ${nxMfAd(r.t)}</td><td>${nxMfAd(r.dev)}</td><td>${nxDvDate(r.ts)}</td><td>${nxMfRole(r)}</td><td>${nxMfN(r.pct, 2)}% → ${r.role === "bag" ? T("this wallet", "esta carteira") : T("the Boss", "o Chefão")}</td><td class="r">${nxMfSec(r.ss)}</td><td>${nxMfTx(r.role === "paid" ? r.path[0][3] : r.role === "buy" ? r.buy[2] : r.stx)}</td>`
     : c.kind === "hub" ? `<td><b>${nxMfSym(r.s)}</b> ${nxMfAd(r.t)}</td><td>${nxMfAd(r.dev)}</td><td>${nxDvDate(r.ts)}</td><td>${nxMfN(r.pct, 2)}%</td><td class="r">${nxMfSec(r.ss)}</td><td>${r.path.length ? T("paid by it", "pago por ela") : ""}${r.path.length && r.back ? " + " : ""}${r.back ? T("change back", "troco de volta") : ""}${r.path.length || r.back ? "" : "—"}</td><td>${nxMfTx(r.stx)}</td>`
     : c.kind === "spread" ? `<td>${nxMfAd(r.a)}</td><td>${nxMfN(r.pct)}%</td><td>+${nxMfSec(r.hs)}</td><td>${nxMfN(r.now, 2)}%</td><td class="${r.sold > 0 ? "r" : ""}">${r.sold > 0 ? T("SOLD", "VENDEU") : T("holds", "segura")}</td><td>${nxMfTx(r.stx || r.htx)}</td>`
     : `<td><b>${nxMfSym(r.s)}</b> ${nxMfAd(r.t)}</td><td>${nxMfAd(r.dev)}</td><td>${nxDvDate(r.ts)}</td><td>${nxMfN(r.got, 2)}%</td><td class="${r.sold > 0 ? "r" : ""}">${r.sold > 0 ? nxMfN(r.sold, 2) + "%" : "—"}</td><td>${r.sold > 0 ? nxMfSec(r.se) : "—"}</td><td>${nxMfTx(r.stx || r.tx)}</td>`) + "</tr>";
   return `<article class="nxmf-case k-${c.kind}">
-    <div class="nxmf-hd"><div class="tt"><small>${T("CASE", "CASO")} ${c.id} · ${nxMfDay(c.day)}</small><h2 id="nxmf-h">${_(x.name)}</h2><p class="st">${_(x.title)}</p></div>
-      <div class="nxmf-stamp" role="img" aria-label="${T("Case closed", "Caso fechado")}"><b>${T("CASE CLOSED", "CASO FECHADO")}</b></div></div>
+    <div class="nxmf-hd"><div class="tt"><small>${T("CASE", "CASO")} ${c.id} · ${nxMfDay(c.day)}${nxMfSeal(c)}</small><h2 id="nxmf-h">${_(x.name)}</h2><p class="st">${_(x.title)}</p></div>
+      <div class="nxmf-stamp${K && K.cleared ? " clr" : ""}" role="img" aria-label="${K && K.cleared ? T("Cleared", "Inocentado") : T("Case closed", "Caso fechado")}"><b>${K && K.cleared ? T("CLEARED", "INOCENTADO") : T("CASE CLOSED", "CASO FECHADO")}</b></div></div>
     <div class="nxmf-main"><section class="nxmf-set"><div class="nxmf-sh"><span class="nxmf-act">${_(x.act)}</span><button data-mfauto2 type="button">${T("SHOW ME", "ME MOSTRA")}</button><button data-mfskip type="button">${T("SKIP", "PULAR")}<span class="lg"> ${T("TO THE CONCLUSION", "PARA A CONCLUSÃO")}</span> ›</button></div>
       <div class="nxmf-board"></div><div class="nxmf-ctl"></div><div class="nxmf-key" hidden>${key.map(([k, t]) => `<span class="${k}"><i></i>${_(t)}</span>`).join("")}</div></section>
       <aside class="nxmf-side">${nxMfMandy()}<div class="nxmf-paper"></div></aside></div>
@@ -5255,11 +5305,11 @@ function nxMfDossier(c) {
     <div class="nxmf-after"><div class="nxmf-stats">${x.stats.map(([a, b]) => `<div><b>${a}</b><span>${_(b)}</span></div>`).join("")}</div>
       <h4>${T("EVIDENCE", "PROVAS")}</h4><div class="nxmf-ex">${x.ex.map((e, j) => `<div class="ex"><span class="n">${L[j]}</span><h5>${_(e[0])}</h5><p>${_(e[1])}</p>${e[2] ? nxMfTx(e[2], T("SEE THE TRANSACTION", "VER A TRANSAÇÃO")) : ""}</div>`).join("")}</div>
       <h4>${T("WHAT WE DO NOT KNOW", "O QUE NÃO SABEMOS")}</h4><ul class="nxmf-unk">${x.unk.map(u => `<li>${_(u)}</li>`).join("")}</ul>${nxMfLog(c, x)}
-      <h4>${T("THE WHOLE FILE", "O ARQUIVO COMPLETO")} · ${c.rows.length}</h4><p class="nxmf-sj">${["hub", "serial", "second"].includes(c.kind) ? T("WALLET", "CARTEIRA") : "DEV"} <a href="${NXDV_EXP}/address/${_(x.subj)}" target="_blank" rel="noopener noreferrer">${_(x.subj)} ↗</a> · <a href="${nxDvDebank(x.subj)}" target="_blank" rel="noopener noreferrer">DEBANK ↗</a></p>
+      <h4>${T("THE WHOLE FILE", "O ARQUIVO COMPLETO")} · ${c.rows.length}</h4><p class="nxmf-sj">${x.label || (["hub", "serial", "second"].includes(c.kind) ? T("WALLET", "CARTEIRA") : "DEV")} <a href="${NXDV_EXP}/address/${_(x.subj)}" target="_blank" rel="noopener noreferrer">${_(x.subj)} ↗</a>${x.label === "TOKEN" ? "" : ` · <a href="${nxDvDebank(x.subj)}" target="_blank" rel="noopener noreferrer">DEBANK ↗</a>`}</p>${x.note ? `<p class="nxmf-nte">${_(x.note)}</p>` : ""}
       <div class="nxmf-tb"><table><thead><tr>${cols.map(h => `<th>${h}</th>`).join("")}</tr></thead><tbody>${c.rows.map(row).join("")}</tbody></table></div>
       <p class="nxmf-foot">${T(`Read on the Robinhood chain on ${nxDvDate(c.at)}. A sale = the token left the wallet in a swap. ETH moved inside contracts does not show. The names of the cases are nicknames of ours: an address is not a person's name. Not a recommendation.`,
         `Lido na blockchain da Robinhood em ${nxDvDate(c.at)}. Venda = o token saiu da carteira num swap. ETH movido por dentro de contratos não aparece. Os nomes dos casos são apelidos nossos: endereço não é nome de pessoa. Não é recomendação.`)}</p></div>
-    <div class="nxmf-nav"><button data-mfhome type="button">‹ ${T("ALL CASES", "TODOS OS CASOS")}</button><button data-mfc="${nx.id}" type="button">${T("NEXT CASE", "PRÓXIMO CASO")}: ${_(nxMfCase(nx).name)} ›</button></div></article>`;
+    <div class="nxmf-nav"><button data-mfhome type="button">‹ ${T("ALL CASES", "TODOS OS CASOS")}</button><button data-mfc="${nx.id}" type="button">${T("NEXT CASE", "PRÓXIMO CASO")}: ${_(nxMfCase(nx).name)} ›${nxMfSeal(nx)}</button></div></article>`;
 }
 
 // ---- shell
@@ -5310,10 +5360,11 @@ async function nxMfOpen(id, opener) {
   const t0 = performance.now();
   try {
     nxMf.d = nxMf.d || await fetch(nxV3.mf.u).then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); });
-    if (id && !nxMf.d.cases.some(c => c.id === id)) nxMf.id = null;
+    const ask = nxMf.d.cases.find(c => c.id === id), shut = ask && nxMfLocked(ask);      // a link to a premium file: the office, and Mandy says what it takes
+    if (!ask || shut) nxMf.id = null;
     nxMf.pre = nxMf.pre || Object.values(nxMf.d.M).map(u => { const m = new Image(); m.src = u; return m; });      // the poses change in the middle of a line
     if (!nxMf.on) return;
-    const intro = el.querySelector(".nxmf-intro"), go = () => { if (!nxMf.on || !el.contains(intro) && intro) return; intro && intro.remove(); nxMfRender(); };
+    const intro = el.querySelector(".nxmf-intro"), go = () => { if (!nxMf.on || !el.contains(intro) && intro) return; intro && intro.remove(); nxMfRender(); shut && nxMfGo(id, false); };
     if (!intro) return void go();
     intro.addEventListener("click", go);
     setTimeout(go, Math.max(0, 1900 - (performance.now() - t0)));
@@ -5369,7 +5420,7 @@ function nxMfClick(e) {
   const cp = q("[data-mfcopy]");
   if (cp) { navigator.clipboard && navigator.clipboard.writeText(cp.dataset.mfcopy).then(() => { cp.textContent = "✓"; setTimeout(() => { cp.textContent = "⧉"; }, 1400); }, () => {}); return; }
   const f = q("[data-mfc]");
-  if (f) { nxMfFx("paper"); nxMf.id = f.dataset.mfc; return nxMfRender(); }
+  if (f) { nxMfFx("paper"); return nxMfGo(f.dataset.mfc); }
   const cs = q("[data-mfcs]");
   if (cs) { const o = nxMf.opener, t = cs.dataset.mfcs; nxMfClose(); if (!nxDv.on) nxDv.opener = o; return nxDvOpenCase(t); }
   const dv = q("[data-mfdv]");
@@ -5414,14 +5465,199 @@ addEventListener("keydown", e => {
 addEventListener("resize", () => {
   if (!nxMf.on || !nxMf.id) return;
   clearTimeout(nxMf.rs);
-  nxMf.rs = setTimeout(() => { const b = nxMfBox(), c = b && nxMfC(); if (!b) return; if (nxMf.seen) nxMfBoard(b); else if (c.kind === "hub") { const s = nxMf.st; nxMfScene(b); nxMfStage(s, 1); nxMf.sc.hint(); } else if (c.kind === "spread") nxMf.sc.start(c, b); }, 180);
+  nxMf.rs = setTimeout(() => { const b = nxMfBox(), c = b && nxMfC(); if (!b) return; if (nxMf.seen) nxMfBoard(b); else if (c.kind === "hub") { const s = nxMf.st; nxMfScene(b); nxMfStage(s, 1); nxMf.sc.hint(); } else if (c.kind === "spread" || c.kind === "wheel") nxMf.sc.start(c, b); }, 180);
 });
+// the balance was read, or the wallet left: the seals of the office follow it (premium.js)
+addEventListener("nx-premium", () => { if (nxMf.on && nxMf.d && !nxMf.id && document.querySelector("#nxmf .nxmf-ix")) { const b = document.querySelector("#nxmf .nxmf-desk"), t = document.createElement("div"); t.innerHTML = nxMfIndex(); b && b.replaceWith(t.querySelector(".nxmf-desk")); } });
 // direct link: #files or #files/001 (and the old #cabals)
 (() => {
   const go = () => { const h = location.hash.match(/^#(?:files|cabals)(?:\/(\d+))?/); if (!h || !nxV3.mf) return; let k = 0; const w = () => { document.documentElement.classList.contains("intro-on") && k++ < 200 ? setTimeout(w, 300) : nxMfOpen(h[1]); }; w(); };
   addEventListener("hashchange", go);
   setTimeout(go, 0);
 })();
+
+// ---- MANDY FILES, the file of 23/12/2026: two more kinds of case, each one whole in here (what it says, its bubbles, its table and
+// its scene), and the seal FREE / 250K $NEXORA of every folder (the owner: "haverá arquivos grátis mas para acessar a maioria
+// precisa ter o supply de 250k de Nexora"). mandy_files.js asks nxMfKinds[c.kind] before its own branches.
+//   wheel  fake volume: a few wallets that trade among themselves in the same order. Scene: say who buys next.
+//   burn   a dev that emptied the wallet in one move. Scene: pick the door the tokens went through. This one ends CLEARED.
+
+// ---- free or premium
+const nxMfLocked = c => !!self.NXPRC && !c.free && !(self.nxPrOk && nxPrOk());
+function nxMfSeal(c) {
+  if (!self.NXPRC) return "";
+  const U = NXPRC.U[nxV3T("en", "pt")] || NXPRC.U.en, k = Math.round(NXPRC.min / 1000);
+  return c.free ? `<span class="nxmf-seal free">${U.free}</span>` : self.nxPrOk && nxPrOk() ? "" : `<span class="nxmf-seal lock">${self.nxPrLock ? nxPrLock() : ""}${k}K $${_(NXPRC.sym)}</span>`;
+}
+const nxMfPremPic = {0: 4, 2: 7, 5: 5, 7: 7, 8: 8, 10: 10, 12: 8, 13: 10, 16: 16};
+function nxMfSepia(p) { return nxMf.on && nxMf.d ? nxMf.d.M[nxMfPremPic[p] || 4] || nxMf.d.M[4] : ""; }      // for premium.js
+// open a case, or Mandy's premium screen when it is locked (tap = false: a direct link, nobody touched anything yet)
+function nxMfGo(id, tap = true) {
+  const c = nxMf.d.cases.find(x => x.id === id);
+  if (!c) return;
+  const open = () => { if (!nxMf.on) return void nxMfOpen(id); nxMf.id = id; nxMfRender(); };
+  if (!nxMfLocked(c)) return open();
+  const info = {sym: nxMfCase(c).name};
+  tap ? nxPrGate("files", info, open) : nxPrShow("files", info, open);
+}
+function nxMfAccess() {         // on the desk, over the folders
+  if (!self.NXPRC || self.nxPrOk && nxPrOk()) return "";
+  const n = nxMfN(NXPRC.min), f = nxMf.d.cases.filter(c => c.free).length, all = nxMf.d.cases.length;
+  return `<p class="nxmf-acc"><span class="nxmf-seal free">${(NXPRC.U[nxV3T("en", "pt")] || NXPRC.U.en).free}</span> ${nxV3T(`${f} of the ${all} files are open to everyone.`, `${f} dos ${all} arquivos são abertos para todos.`)}
+    ${nxV3T(`The others open with <b>${n} $${_(NXPRC.sym)}</b> in your wallet. No payment: I only read the balance.`, `Os outros abrem com <b>${n} $${_(NXPRC.sym)}</b> na sua carteira. Sem pagamento: eu só leio o saldo.`)}</p>`;
+}
+
+const nxMfKinds = {
+  wheel: {
+    pose: 3,
+    say(c) {
+      const T = nxV3T, R = c.rows, n = R.length, h = (c.last - c.first) / 3600, vol = nxMfEth(c.vol), sw = nxMfN(c.swaps), top = R.reduce((a, r) => r.n > a.n ? r : a);
+      return {
+        name: T("The Music Box", "A Caixa de Música"), title: T(`${n} wallets, always in the same order`, `${n} carteiras, sempre na mesma ordem`), act: T("SAY WHO BUYS NEXT", "DIGA QUEM COMPRA AGORA"),
+        line: T(`${nxMfSym(c.s)} showed ${vol} of trades. ${n} wallets made ${nxMfN(c.crew, 1)}% of it, taking turns.`, `${nxMfSym(c.s)} mostrava ${vol} em trocas. ${n} carteiras fizeram ${nxMfN(c.crew, 1)}% disso, uma de cada vez.`),
+        subj: c.token, label: "TOKEN",
+        stats: [[vol, T(`traded in ${nxMfN(h)} hours`, `negociados em ${nxMfN(h)} horas`)], [nxMfN(c.crew, 1) + "%", T(`of it by the same ${n} wallets`, `disso pelas mesmas ${n} carteiras`)], [nxMfSec(c.gap), T("from one buy to the next, typically", "entre uma compra e a seguinte, em geral")],
+          [nxMfN(c.same) + "%", T("of the time the next buyer is the expected one", "das vezes quem compra é quem se espera")]],
+        ex: [
+          [T("The same few wallets", "As mesmas carteiras"), T(`${sw} trades by ${n + c.others} wallets. These ${n} made nearly all of them: ${nxDvShort(top.a)} alone traded ${nxMfN(top.n)} times.`, `${sw} trocas de ${n + c.others} carteiras. Estas ${n} fizeram quase todas: só a ${nxDvShort(top.a)} negociou ${nxMfN(top.n)} vezes.`), top.htx],
+          [T("One after the other, in the same order", "Uma depois da outra, na mesma ordem"), T(`Each wallet buys, sells, and the next one buys. In ${nxMfN(c.same, 1)}% of the buys the one that follows is always the same wallet.`, `Cada carteira compra, vende, e a próxima compra. Em ${nxMfN(c.same, 1)}% das compras quem vem depois é sempre a mesma carteira.`), c.play[0][3]],
+          [T("Almost nobody else", "Quase mais ninguém"), T(`The other ${c.others} wallets traded ${nxMfEth(c.othersEth)} in all.`, `As outras ${c.others} carteiras negociaram ${nxMfEth(c.othersEth)} no total.`), null],
+          ...(c.pulled ? [[T("Then the music stopped", "Aí a música parou"), T(`On ${nxDvDate(c.pulled.ts)} the wallet that put the liquidity in took all of it out. The last trade was ${nxMfSec(c.pulled.ts - c.last)} earlier.`, `Em ${nxDvDate(c.pulled.ts)} a carteira que colocou a liquidez tirou tudo. A última troca foi ${nxMfSec(c.pulled.ts - c.last)} antes.`), c.pulled.tx]] : []),
+        ],
+        verdict: T(`The volume is not people. It is the same ETH going round between ${n} wallets, on a clock. Take them away and there is almost no trade left.`, `O volume não é gente. É o mesmo ETH dando voltas entre ${n} carteiras, no relógio. Tire elas e quase não sobra troca.`),
+        unk: [T("Who runs the wallets. An address is not a name.", "Quem controla as carteiras. Endereço não é nome."), T("Whether anybody bought because of that volume, or lost money with it.", "Se alguém comprou por causa desse volume, ou perdeu dinheiro com ele.")],
+        lesson: T("Volume is not people. Count the wallets, not the dollars.", "Volume não é gente. Conte as carteiras, não os dólares."),
+      };
+    },
+    node: r => ({lab: r.a.slice(0, 6), sub: nxMfN(r.n) + "×", v: 5.5, cls: "hand"}),
+    hub: "ETH",
+    now: r => `<b>${nxDvShort(r.a)}</b> ${nxMfN(r.n)} ${nxV3T("trades", "trocas")} · ${nxMfEth(r.eth)}`,
+    steps(c, r, li) {
+      const i = c.rows.indexOf(r), nx = c.rows[(i + 1) % c.rows.length], T = nxV3T;
+      return [li("+" + nxMfSec(r.hs), T("Buys for the first time", "Compra pela primeira vez"), r.htx, "tok"), li(nxMfN(r.n) + "×", T("Buys and sells, again and again", "Compra e vende, de novo e de novo") + ` <b>${nxMfEth(r.eth)}</b><small>${nxMfN(r.pct, 1)}% ${T("of the volume of the pool", "do volume do pool")}</small>`, null, "eth"),
+        ...(r.stx ? [li("—", T("Its last sale when read", "A última venda dela na leitura"), r.stx, "sell")] : []), li("→", T("After it buys, the next is", "Depois dela, compra a") + ` ${nxMfAd(nx.a)}`, null)];
+    },
+    key: () => [["tok", nxV3T("in the order they buy", "na ordem em que compram")]],
+    cols: () => [nxV3T("ADDRESS", "ENDEREÇO"), nxV3T("TRADES", "TROCAS"), "VOLUME", nxV3T("SHARE", "PARTE"), nxV3T("FIRST BUY", "1ª COMPRA"), "TX"],
+    row: r => `<td>${nxMfAd(r.a)}</td><td>${nxMfN(r.n)}</td><td>${nxMfEth(r.eth)}</td><td>${nxMfN(r.pct, 2)}%</td><td>+${nxMfSec(r.hs)}</td><td>${nxMfTx(r.htx)}</td>`,
+    did(c, v) { return v ? nxV3T(`I said who buys next, three times, after ${v} wrong ${v === 1 ? "guess" : "guesses"}. It is a machine.`, `Eu disse três vezes quem ia comprar, depois de errar ${v}. É uma máquina.`) : nxV3T("I said who buys next three times in a row. It is a machine.", "Eu disse três vezes seguidas quem ia comprar. É uma máquina."); },
+  },
+  burn: {
+    pose: 0, cleared: 1,
+    say(c) {
+      const T = nxV3T, R = c.rows, b = R.find(r => r.k === "burn"), buys = R.filter(r => r.k === "buy"), l = R.find(r => r.k === "launch"), sent = R.filter(r => r.k === "sent"), p = nxMfN(b.pct, 2) + "%", s = nxMfSym(c.s), more = nxMfN(buys.reduce((a, r) => a + r.pct, 0), 2) + "%";
+      return {
+        name: T("The Suspect", "A Suspeita"), title: T("The dev emptied the wallet in one move", "O dev esvaziou a carteira de uma vez"), act: T("PICK THE DOOR", "ESCOLHA A PORTA"),
+        line: T(`${p} of ${s} left the dev's wallet in one transaction. It was not a sale: it was burned.`, `${p} de ${s} saíram da carteira do dev numa transação. Não foi venda: foi queima.`),
+        subj: c.dev, label: "DEV", note: T(`${s} is the token of this site. It was read with the same rules as every other case.`, `${s} é o token deste site. Foi lido com as mesmas regras de todos os outros casos.`),
+        stats: [[nxMfN(b.n), T("tokens out in one transaction", "tokens para fora numa transação")], [p, T("of the supply", "da oferta")], [0, T("sales by the dev", "vendas do dev")], [buys.length, T("buys after the launch", "compras depois do lançamento")]],
+        ex: [
+          [T("He kept buying", "Ele continuou comprando"), T(`${nxMfN(l.pct, 2)}% at the launch, then ${buys.length} more buys: +${more}.`, `${nxMfN(l.pct, 2)}% no lançamento, depois mais ${buys.length} compras: +${more}.`), buys[0] && buys[0].htx],
+          [T("Then all of it left at once", "Aí tudo saiu de uma vez"), T(`${nxMfN(b.n)} tokens, ${p} of the supply, on ${nxDvDate(b.ts)}. That is what looks bad from outside.`, `${nxMfN(b.n)} tokens, ${p} da oferta, em ${nxDvDate(b.ts)}. É o que parece ruim olhando de fora.`), b.htx],
+          [T("To an address nobody can open", "Para um endereço que ninguém abre"), T("0x000…dEaD is where tokens are burned. What goes in does not come out.", "0x000…dEaD é onde tokens são queimados. O que entra não sai."), b.htx],
+        ],
+        verdict: T("Cleared. The dev did not sell and did not hide it: he burned everything this wallet held.", "Inocentado. O dev não vendeu e não escondeu: queimou tudo o que esta carteira tinha."),
+        unk: [T("What comes next. A burn shows what he did, not what he will do.", "O que vem depois. Uma queima mostra o que ele fez, não o que vai fazer."), T("Other wallets he may have: here only the wallet that launched the token was read.", "Outras carteiras que ele possa ter: aqui só foi lida a carteira que lançou o token."), ...(sent.length ? [T(`${sent.length} small transfers that were not sales.`, `${sent.length} transferências pequenas que não foram vendas.`)] : [])],
+        lesson: T("A big transfer is not a sale. Look at where it went.", "Transferência grande não é venda. Veja para onde foi."),
+      };
+    },
+    node: r => ({lab: {launch: nxV3T("LAUNCH", "LANÇOU"), buy: nxV3T("BUY", "COMPRA"), burn: nxV3T("BURN", "QUEIMA"), sent: nxV3T("SENT", "ENVIO")}[r.k], sub: (r.k === "burn" ? "−" : "+") + nxMfN(r.pct, 2) + "%", v: r.pct * 9, cls: r.k === "burn" ? "sold" : "hold"}),
+    hub: "TX",
+    now: r => `<b>${nxMfKinds.burn.node(r).lab}</b> ${nxDvDate(r.ts)} · ${nxMfN(r.pct, 2)}%`,
+    head: (c, r) => nxMfKinds.burn.node(r).lab,
+    steps(c, r, li) {
+      const T = nxV3T, t = {launch: T("Launches the token and keeps", "Lança o token e fica com"), buy: T("Buys more", "Compra mais"), burn: T("Sends everything to 0x000…dEaD", "Manda tudo para 0x000…dEaD"), sent: T("Sends to another address", "Manda para outro endereço")}[r.k];
+      return [li(nxDvDate(r.ts).split(" ").slice(0, 2).join(" "), `${t} <b>${nxMfN(r.pct, 2)}%</b><small>${nxMfN(r.n)} tokens</small>`, r.htx, r.k === "burn" ? "sell" : "tok")];
+    },
+    key: () => [["hold", nxV3T("came in", "entrou")], ["sell", nxV3T("burned", "queimado")]],
+    cols: () => [nxV3T("MOVE", "MOVIMENTO"), nxV3T("WHEN", "QUANDO"), "TOKENS", nxV3T("SHARE", "PARTE"), "TX"],
+    row: r => `<td><b>${nxMfKinds.burn.node(r).lab}</b></td><td>${nxDvDate(r.ts)}</td><td>${nxMfN(r.n)}</td><td class="${r.k === "burn" ? "r" : ""}">${r.k === "burn" ? "−" : "+"}${nxMfN(r.pct, 2)}%</td><td>${nxMfTx(r.htx)}</td>`,
+    did(c, v) { const p = nxMfN(c.rows.find(r => r.k === "burn").pct, 2) + "%"; return v ? nxV3T(`I opened ${v} wrong ${v === 1 ? "door" : "doors"} before I found the ${p}: burned, not sold.`, `Abri ${v} ${v === 1 ? "porta errada" : "portas erradas"} antes de achar os ${p}: queimados, não vendidos.`) : nxV3T(`I found the ${p} behind the first door: burned, not sold.`, `Achei os ${p} na primeira porta: queimados, não vendidos.`); },
+  },
+};
+
+// ---- the scenes
+// The Music Box: the real buys of the pool light up one by one; three times it stops and the visitor says who comes next
+nxMfScenes.wheel = {
+  start(c, box) {
+    const n = c.rows.length, W = Math.max(300, box.clientWidth), nar = W < 560, H = nar ? 400 : Math.max(430, Math.min(520, W * .6)), cx = W / 2, cy = H / 2, rx = W / 2 - (nar ? 30 : 74), ry = H / 2 - 44, r = nar ? 11 : 17;
+    this.c = c; this.k = 0; this.hit = 0; this.bad = 0; this.ask = 0; this.end = 0;
+    this.P = c.rows.map((_r, i) => { const a = -Math.PI / 2 + i / n * 2 * Math.PI; return [cx + rx * Math.cos(a), cy + ry * Math.sin(a)]; });
+    box.innerHTML = `<svg class="nxmf-whl" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="group" aria-label="${nxV3T("The wheel of wallets", "A roda das carteiras")}"><defs>${nxMfGrads()}</defs>
+      <ellipse class="gd" cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}"/><g class="tr"></g>
+      <g class="ct"><text class="q" x="${cx}" y="${cy - 8}" text-anchor="middle"></text><text class="s" x="${cx}" y="${cy + 22}" text-anchor="middle"></text></g>
+      ${this.P.map(([x, y], i) => `<g class="wn" data-w="${i}" tabindex="0" role="button" aria-label="${nxDvShort(c.rows[i].a)}"><circle class="hit" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r + 9}"/><circle class="sp" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}"/>
+        ${nar ? "" : `<text class="l2" x="${x.toFixed(1)}" y="${(y + r + 13).toFixed(1)}" text-anchor="middle">${c.rows[i].a.slice(0, 6)}</text>`}</g>`).join("")}</svg>`;
+    const tap = e => { const g = e.target.closest(".wn"); g && this.tap(+g.dataset.w); };
+    box.onclick = tap;
+    box.onkeydown = e => { if ((e.key === "Enter" || e.key === " ") && e.target.closest(".wn")) { e.preventDefault(); tap(e); } };
+    this.txt("", nxV3T("watch the order", "olhe a ordem"));
+    this.bar();
+    nxMfSay("whl_open");
+    nxMfLater(() => this.run(6), 1500);
+  },
+  bar() { nxMfCtl(`<span class="nxmf-stn w">${nxV3T("PREDICTED", "ACERTOS")} <b>${this.hit}</b> / 3${this.bad ? ` · ${nxV3T("WRONG", "ERROS")} <b class="r">${this.bad}</b>` : ""}</span>`); },
+  txt(q, s) { const b = nxMfBox(); b.querySelector(".ct .q").textContent = q; b.querySelector(".ct .s").textContent = s; },
+  light(slow) {                 // one real buy
+    const b = nxMfBox(), p = this.c.play[this.k % this.c.play.length], i = p[0], g = b.querySelector(`[data-w="${i}"]`), a = this.last;
+    b.querySelectorAll(".wn.on").forEach(x => x.classList.remove("on"));
+    g.classList.add("on", "was");
+    if (a != null) { const [x0, y0] = this.P[a], [x1, y1] = this.P[i]; b.querySelector(".tr").insertAdjacentHTML("beforeend", `<path pathLength="1" d="M${x0.toFixed(1)},${y0.toFixed(1)} L${x1.toFixed(1)},${y1.toFixed(1)}"/>`); }
+    this.last = i; this.k++;
+    nxMfFx("note", this.k);
+    slow && this.txt(nxMfEth(p[2]), nxV3T("bought by ", "compra da ") + nxDvShort(this.c.rows[i].a));
+  },
+  run(n) { if (!n) return void this.stop(); this.light(1); nxMfLater(() => this.run(n - 1), 560); },
+  stop() { this.ask = 1; nxMfBox().querySelector("svg").classList.add("ask"); this.txt("?", nxV3T("who buys next? tap", "quem compra agora? toque")); },
+  tap(i) {
+    if (!this.ask || this.end) return;
+    const ok = i === this.c.play[this.k][0], b = nxMfBox();
+    if (!ok) { const g = b.querySelector(`[data-w="${i}"]`); this.bad++; this.bar(); g.classList.remove("no"); void g.getBoundingClientRect(); g.classList.add("no"); nxMfFx("card"); return void nxMfSay("sec_wrong"); }
+    this.ask = 0; this.hit++;
+    b.querySelector("svg").classList.remove("ask");
+    this.bar(); this.light(1); nxMfFx("found");
+    if (this.hit < 3) { this.hit === 1 && nxMfSay("whl_ok"); return void nxMfLater(() => this.run(3), 900); }
+    this.end = 1;
+    nxMfRec(this.bad);
+    nxMfSay("whl_all");
+    let n = this.c.rows.length;
+    const go = () => { if (!n--) return void nxMfLater(() => nxMfSolved(""), 1500); this.light(); nxMfLater(go, 95); };
+    nxMfLater(() => { this.txt(nxMfN(this.c.crew, 1) + "%", nxV3T("of the volume, in a circle", "do volume, em círculo")); go(); }, 700);
+  },
+  next() { return this.c.play[this.k][0]; },
+  auto() { const go = () => { if (this.end) return; this.ask && this.tap(this.c.play[this.k][0]); nxMfLater(go, 700); }; go(); },
+};
+
+// The Suspect: the bag left the wallet; behind which door is it?
+nxMfScenes.burn = {
+  start(c, box) {
+    const T = nxV3T, r = this.r = c.rows.find(x => x.k === "burn"), D = [["sold", T("THE DEV SOLD IT", "O DEV VENDEU")], ["hid", T("THE DEV HID IT", "O DEV ESCONDEU")], ["burn", T("THE DEV BURNED IT", "O DEV QUEIMOU")]];
+    this.c = c; this.bad = 0; this.end = 0;
+    box.innerHTML = `<div class="nxmf-drs"><div class="nxmf-tgt"><small>${nxMfSym(c.s)} · ${nxDvDate(r.ts)}</small><strong>${nxMfN(r.n)}</strong><span>${T(`tokens, ${nxMfN(r.pct, 2)}% of the supply, left the dev's wallet in one transaction`, `tokens, ${nxMfN(r.pct, 2)}% da oferta, saíram da carteira do dev numa transação`)}</span>
+      <code>${T("to", "para")} ${_(r.a.slice(0, 22))}<wbr>${_(r.a.slice(22, 38))}<b>dEaD</b></code></div>
+      <div class="ds">${D.map(([k, l]) => `<button class="nxmf-dr k-${k}" data-mfdoor="${k}" type="button"><span class="in">${k === "burn" ? "<i></i><i></i><i></i><i></i><i></i><b></b>" : `<em>${k === "sold" ? T("No swap in this transaction.", "Não há swap nesta transação.") : T("Nobody holds a key to this address.", "Ninguém tem a chave deste endereço.")}</em>`}</span><span class="lf"><u></u></span><span class="nm">${l}</span></button>`).join("")}</div></div>`;
+    box.onclick = e => { const b = e.target.closest("[data-mfdoor]"); b && this.open(b); };
+    nxMfCtl(`<span class="nxmf-stn w">${T("Read the address. Open one door.", "Leia o endereço. Abra uma porta.")}</span>`);
+    nxMfSay("sus_open");
+  },
+  open(b) {
+    if (this.end || b.classList.contains("op")) return;
+    b.classList.add("op");
+    nxMfFx("door");
+    if (b.dataset.mfdoor !== "burn") { this.bad++; return void nxMfLater(() => nxMfSay("sus_no"), 450); }
+    this.end = 1;
+    nxMfRec(this.bad);
+    const box = nxMfBox(), s = box.querySelector(".nxmf-tgt strong"), n = this.r.n, t0 = performance.now(), sc = nxMf.sc;
+    nxMfFx("fire");
+    box.querySelector(".nxmf-drs").classList.add("hot");
+    const loop = now => { if (nxMf.sc !== sc || !nxMf.on) return; const q = Math.min(1, Math.max(0, (now - t0 - 500) / 2400)); s.textContent = nxMfN(Math.round(n * (1 - q * q * (3 - 2 * q)))); q < 1 && (nxMf.raf = requestAnimationFrame(loop)); };
+    nxMf.raf = requestAnimationFrame(loop);
+    nxMfCtl(`<span class="nxmf-stn w">${nxV3T("Burned.", "Queimado.")} <b>0</b> ${nxV3T("sales by the dev.", "vendas do dev.")}</span>${nxMfTx(this.r.htx)}`);
+    nxMfSay("burnall", () => nxMfLater(() => nxMfSolved("clean"), 900));
+  },
+  auto() { this.open(nxMfBox().querySelector('[data-mfdoor="burn"]')); },
+};
+function nxMfScenesDbg() { return nxMfScenes.wheel.next(); }      // for tests
 
 // ---- CARTEIRA DO DEV (21/12/2026, pedido do dono): a bubble map, opened on top of the page, of what the wallet that
 // launched the token did: who sent it money before the launch, the launch itself, its buys, where it sent ETH, WETH and
@@ -9325,6 +9561,7 @@ document.getElementById("nxrtb")?.addEventListener("click",e=>{e.preventDefault(
     document.querySelectorAll("[data-nx-rainbow]").forEach(function (b) { b.toggleAttribute("data-premium", S.ok); });
     lockInputs();
     paint();
+    if (S.ok !== was) window.dispatchEvent(new Event("nx-premium"));   // MANDY FILES repaints the seals of its folders
     if (S.open && S.ok && !was) {
       sfx("blip");
       // the person came for something (typing, a dev map, the queue): with the wallet connected and the balance there, it just
@@ -9475,7 +9712,11 @@ document.getElementById("nxrtb")?.addEventListener("click",e=>{e.preventDefault(
   };
 
   // ------------------------------------------------------------- the premium screen
+  // opened from the MANDY FILES office: the detective, in sepia (the site stays blue, the office is a film noir)
+  function noir(p) { try { return typeof nxMfSepia === "function" && nxMfSepia(p) || ""; } catch (e) { return ""; } }
   function pic(p) {
+    var n = noir(p);
+    if (n) return '<picture><img alt="" src="' + esc(n) + '" decoding="async" draggable="false"></picture>';
     return '<picture><source type="image/avif" srcset="' + esc(C.B.avif[p] || "") + '"><img alt="" src="' + esc(C.B.webp[p] || "") + '" decoding="async" draggable="false"></picture>';
   }
   function icon(off) {
@@ -9544,7 +9785,7 @@ document.getElementById("nxrtb")?.addEventListener("click",e=>{e.preventDefault(
     var perk = function (k, txt) { return '<li class="' + (S.why === k ? "hl" : "") + '"><b>✓</b><span>' + esc(txt) + "</span></li>"; };
     var head = '<h2 id="nxpr-h" class="nxpr-h"><span class="nxpr-gem" aria-hidden="true">' + LOCK + "</span>" + esc(S.ok ? U("unlocked") : U("title")) + "</h2>";
     var need = '<div class="nxpr-need"><b>' + esc(fmt(C.min)) + " $" + esc(C.sym) + "</b><span>" + esc(U("need")) + "</span><small>" + esc(U("needS")) + "</small></div>";
-    var perks = '<div class="nxpr-pk"><small>' + esc(U("perks")) + "</small><ul>" + perk("type", U("p_type")) + perk("dev", U("p_dev")) + perk("queue", U("p_queue")) + "</ul></div>";
+    var perks = '<div class="nxpr-pk"><small>' + esc(U("perks")) + "</small><ul>" + perk("type", U("p_type")) + perk("dev", U("p_dev")) + perk("queue", U("p_queue")) + (typeof nxMfOpen === "function" ? perk("files", U("p_files")) : "") + "</ul></div>";
     var status = '<div class="nxpr-st ' + S.st + '" aria-live="polite"><p>' + st + "</p>" +
       (S.bal != null ? '<div class="nxpr-bar"><i style="width:' + pct.toFixed(1) + '%"></i></div>' : "") + "</div>";
     var buy = '<a class="nxpr-b buy" href="' + esc(C.buy) + '" target="_blank" rel="noopener noreferrer">' + esc(U("buy")) + "</a>";
@@ -9567,6 +9808,8 @@ document.getElementById("nxrtb")?.addEventListener("click",e=>{e.preventDefault(
     S.info = info || null;
     S.retry = retry || null;
     S.goSeq++;
+    var dark = !!noir(4);
+    if (o.classList.contains("noir") !== dark) { o.classList.toggle("noir", dark); S.pose = null; o.querySelector(".nxpr-fig").innerHTML = pic(4); }
     o.hidden = false;
     document.documentElement.classList.add("nxpr-lock");
     paint();

@@ -20,6 +20,7 @@ function nxMfBadge() {           // on the desk of the office
 function nxMfDid(c) {
   const T = nxV3T, v = nxMf.done["r" + c.id];
   if (!nxMfOk(c.id)) return nxMfCase(c).line;
+  if (nxMfKinds[c.kind]) return nxMfKinds[c.kind].did(c, v);
   if (c.kind === "clones") {
     const r = c.rows.find(x => x.t === c.token), s = `${nxMfN(r.sold)}%`, a = nxMfN(r.ss, 1);
     return v > 0 ? T(`I was out at ${nxMfN(v, 1)}\u00a0s. The dev sold his ${s} at ${a}\u00a0s.`, `Eu saí aos ${nxMfN(v, 1)}\u00a0s. O dev vendeu os ${s} dele aos ${a}\u00a0s.`) : T(`The dev sold his ${s} at ${a}\u00a0s. I was still in.`, `O dev vendeu os ${s} dele aos ${a}\u00a0s. Eu ainda estava dentro.`);
@@ -49,7 +50,7 @@ async function nxMfPoster(id) {
   const T = nxV3T, all = id === "all", c = all ? null : nxMf.d.cases.find(x => x.id === id), x = c && nxMfCase(c), rk = nxMfRank(), won = all || nxMfOk(id), did = all ? T("Every file on her desk is closed.", "Todos os arquivos da mesa dela estão fechados.") : nxMfDid(c);
   const key = [id, T("en", "pt"), did, rk.k].join("|");
   if (nxMfPp[key]) return nxMfPp[key];
-  const pose = all ? 10 : {hub: 5, clones: 16, serial: 2, spread: 8, second: 7}[c.kind], src = nxMf.d.M[pose] || nxMf.d.M[4];
+  const pose = all ? 10 : {hub: 5, clones: 16, serial: 2, spread: 8, second: 7}[c.kind] ?? nxMfKinds[c.kind].pose, src = nxMf.d.M[pose] || nxMf.d.M[4];
   const F = (s, f = "nxElite") => `400 ${s}px ${f}, Georgia, serif`;
   const [im] = await Promise.all([nxMfImg(src), document.fonts.load(F(60, "nxLime")), document.fonts.load(F(40))]);
   const W = 1080, H = 1350, cv = document.createElement("canvas"), g = cv.getContext("2d");
@@ -96,7 +97,7 @@ async function nxMfPoster(id) {
   const st = document.createElement("canvas"), k = st.getContext("2d");
   st.width = 640; st.height = 210;
   k.strokeStyle = k.fillStyle = "#d6303f"; k.textAlign = "center"; k.textBaseline = "middle";
-  const sw = won ? T("SOLVED", "RESOLVIDO") : T("CASE CLOSED", "CASO FECHADO");
+  const sw = won ? T("SOLVED", "RESOLVIDO") : c && (nxMfKinds[c.kind] || {}).cleared ? T("CLEARED", "INOCENTADO") : T("CASE CLOSED", "CASO FECHADO");
   k.font = F(won ? 86 : 70); const tw = k.measureText(sw).width + 64;
   k.lineWidth = 7; k.strokeRect(320 - tw / 2, 34, tw, 138); k.lineWidth = 2.5; k.strokeRect(320 - tw / 2 + 12, 46, tw - 24, 114);
   k.fillText(sw, 320, 110);

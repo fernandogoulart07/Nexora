@@ -9,8 +9,10 @@ cases came out of red_flags.py (every Pons launch of 36 h). Everything here is r
   serial  one wallet that launched many tokens and sold all of each.
   second  a second wallet of the hub's farm: it paid devs whose bag went to the hub, buys the hub's tokens and has devs of its own.
   spread  a dev that never sold, but passed the token to other wallets, and one of them sold.
+  wheel   fake volume: a few wallets that buy and sell among themselves, always in the same order.
+  burn    a dev that emptied the wallet in one move, and where the tokens went (the case that ends cleared).
 
-  NEXORA_CACHE=FOLDER python3 scripts/radar/case_files.py [hub|clones|serial|spread|second]   (hub: ~5 min the first time)
+  NEXORA_CACHE=FOLDER python3 scripts/radar/case_files.py [hub|clones|serial|spread|second|wheel|burn]   (hub: ~5 min the first time)
 Output: data/nexora_mandy_files.json (not public); scripts/mandy_files.py puts it on the site (assets/mf.<hash>.json).
 Limits, said on the page too: who owns a wallet is unknown; ETH moved inside contracts does not show; the ETH trail covers
 PRE_S before the launch and POST_S after the hand-over.
@@ -35,13 +37,18 @@ PRE_S, POST_S = 900, 180
 MIN_LEG = .25                       # an ETH leg counts as funding from 25% of the launch cost
 V4_INIT = tg.topic('Initialize(bytes32,address,address,uint24,int24,address,uint160,int24)')
 V4_SWAP = tg.topic('Swap(bytes32,address,int128,int128,uint160,uint128,int24,uint24)')
+V4_LIQ = tg.topic('ModifyLiquidity(bytes32,address,int24,int24,int256,bytes32)')
+DEAD = '0x000000000000000000000000000000000000dead'
 # day = the daily file the case came out in; next = the work goes on (each run adds to the log when something changed)
+# free = opens for everybody; the others ask for the premium balance (owner's rule, 23/12/2026: some files are free, most are not)
 CASES = [
     {'id': '001', 'kind': 'hub', 'wallet': '0xe0e22a70c23260421ff87c931fd6258b909eb81b', 'days': 8, 'day': '2026-12-22', 'next': 1},
-    {'id': '002', 'kind': 'clones', 'token': '0xe49dd7c4bfbcc0a76290fed98b1dc3ca36997ec4', 'symbol': 'NODAL', 'hours': 4, 'day': '2026-12-22'},
+    {'id': '002', 'kind': 'clones', 'token': '0xe49dd7c4bfbcc0a76290fed98b1dc3ca36997ec4', 'symbol': 'NODAL', 'hours': 4, 'day': '2026-12-22', 'free': 1},
     {'id': '003', 'kind': 'serial', 'wallet': '0xdf2237114d595e0bf4d35cbcdebcdf43c55c4669', 'day': '2026-12-22', 'next': 1},
     {'id': '004', 'kind': 'spread', 'token': '0x42e4c3f264f6c75c07df2e0cc816eb4feeb69da1', 'day': '2026-12-22', 'next': 1},
     {'id': '005', 'kind': 'second', 'wallet': '0xfa02d07b17e9e6fea8bf116d27645f76b4a412dd', 'of': '001', 'days': 8, 'day': '2026-12-22', 'next': 1},
+    {'id': '006', 'kind': 'wheel', 'token': '0x656532550a4dd078572aa1923147d8b85576bf6b', 'pool': '0x6a339a8e84576f66960fad7cd223d94b74b47aace948fb9831c7a2219697ce5c', 'from': 143861718, 'day': '2026-12-23'},
+    {'id': '007', 'kind': 'burn', 'token': '0xe3dc40f3951b4a4079ec689e6e59e57be2707fd6', 'day': '2026-12-23', 'free': 1},
 ]
 
 
@@ -279,6 +286,78 @@ def spread(c, head):
             'devNow': pct(dev_map._balance(t, m['signer'])), 'rows': rows, 'at': tm[head]}
 
 
+def wheel(c, head):
+    """Who trades in the pool, in what order, and how much of the volume is the same few wallets. A buy = ETH went into the pool."""
+    swaps = sorted(rpc.logs(C, c['from'], head, [V4_SWAP, c['pool']], address=tg.POOL_MANAGER, span=60_000, workers=3), key=lambda lg: (block(lg), int(lg['logIndex'], 16)))
+    who = {h: t['from'].lower() for h, t in txs([lg['transactionHash'] for lg in swaps]).items()}
+    S = []
+    for lg in swaps:
+        v = int(lg['data'][2:66], 16)
+        S.append((block(lg), who[lg['transactionHash']], (v - (1 << 256) if v >> 255 else v) / 1e18, lg['transactionHash']))
+    vol, cnt = {}, {}
+    for _, w, v, _ in S:
+        vol[w], cnt[w] = vol.get(w, 0) + abs(v), cnt.get(w, 0) + 1
+    total = sum(vol.values())
+    top = sorted(cnt, key=lambda w: -cnt[w])
+    crew = {w for w in top if cnt[w] > .25 * cnt[top[3]]}                      # they all trade about the same number of times
+    buys = [x for x in S if x[2] < 0 and x[1] in crew]
+    nxt = {}
+    for a, b in zip(buys, buys[1:]):
+        nxt.setdefault(a[1], {}).setdefault(b[1], 0)
+        nxt[a[1]][b[1]] += 1
+    ring = [buys[0][1]]
+    while True:
+        n = max(nxt[ring[-1]], key=nxt[ring[-1]].get)
+        if n in ring:
+            break
+        ring.append(n)
+    assert set(ring) == crew, ('the order does not close', len(ring), len(crew))
+    same = sum(max(nxt[w].values()) for w in ring) / (len(buys) - 1)
+    # a stretch of the real trades with no change of order: the scene plays it
+    run = next(i for i in range(len(buys) - 40) if all(ring[(ring.index(buys[i][1]) + k) % len(ring)] == buys[i + k][1] for k in range(40)))
+    play = buys[run:run + 40]
+    liq = rpc.logs(C, c['from'] - 40_000, head, [V4_LIQ, c['pool']], address=tg.POOL_MANAGER, span=1_000_000, workers=2)
+    # who put the liquidity in, and whether that wallet has taken everything out by now
+    amount = lambda lg: (lambda v: v - (1 << 256) if v >> 255 else v)(int(lg['data'][2 + 128:2 + 192], 16))      # noqa: E731
+    out = [lg for lg in liq if amount(lg) < 0] if liq and sum(map(amount, liq)) == 0 else []
+    if out:
+        by = {h: t['from'].lower() for h, t in txs([liq[0]['transactionHash'], out[-1]['transactionHash']]).items()}
+        assert by[liq[0]['transactionHash']] == by[out[-1]['transactionHash']], 'the liquidity left with another wallet: write it differently'
+    tm = times([S[0][0], S[-1][0], head, *(x[0] for x in play), *(block(lg) for lg in out)] + [min(x[0] for x in S if x[1] == w) for w in ring])
+    gaps = sorted(b[0] - a[0] for a, b in zip(buys, buys[1:]))
+    rows = []
+    for w in ring:
+        mine = [x for x in S if x[1] == w]
+        b0, s1 = next(x for x in mine if x[2] < 0), next((x for x in reversed(mine) if x[2] > 0), None)
+        rows.append({'a': w, 'n': cnt[w], 'eth': round(vol[w], 3), 'pct': round(100 * vol[w] / total, 2), 'hs': tm[b0[0]] - tm[S[0][0]], 'htx': b0[3], 'sold': 1 if s1 else 0,
+                     'stx': s1[3] if s1 else None})
+    rest = [w for w in vol if w not in crew]
+    mid = gaps[len(gaps) // 2]
+    g0 = next(i for i in range(len(buys) - 1) if buys[i + 1][0] - buys[i][0] == mid)
+    return {'token': c['token'], 's': symbols([c['token']])[c['token']], 'wallet': ring[0], 'rows': rows, 'at': tm[head], 'swaps': len(S), 'vol': round(total, 2),
+            'crew': round(100 * sum(vol[w] for w in ring) / total, 2), 'same': round(100 * same, 1), 'gap': sec(buys[g0][0], buys[g0 + 1][0]), 'others': len(rest),
+            'othersEth': round(sum(vol[w] for w in rest), 3), 'first': tm[S[0][0]], 'last': tm[S[-1][0]], 'play': [[ring.index(x[1]), tm[x[0]], round(-x[2], 4), x[3]] for x in play],
+            'pulled': {'ts': tm[block(out[-1])], 'tx': out[-1]['transactionHash'], 'w': by[out[-1]['transactionHash']]} if out else None}
+
+
+def burn(c, head):
+    """Every move of the dev's own token since the launch: what he got, where it went. Only sales, transfers and burns that are on the chain."""
+    t = c['token']
+    m = tg.first_mint(t, head)
+    dev = m['signer']
+    inn, out = transfers(dev, m['block'], head, token=t, side='in'), transfers(dev, m['block'], head, token=t)
+    rc = receipts([lg['transactionHash'] for lg in out])
+    tm = times([block(lg) for lg in inn + out] + [m['block'], head])
+    rows = []
+    for lg in sorted(inn + out, key=lambda lg: (block(lg), int(lg['logIndex'], 16))):
+        a, b = rpc.unpad(lg['topics'][1]), rpc.unpad(lg['topics'][2])
+        came = b == dev
+        k = ('launch' if lg['transactionHash'] == m['tx'] else 'buy') if came else 'burn' if b == DEAD else 'sale' if tg._sold_in(rc[lg['transactionHash']], dev) else 'sent'
+        rows.append({'k': k, 'a': a if came else b, 'pct': pct(raw(lg)), 'ts': tm[block(lg)], 'htx': lg['transactionHash'], 'sold': 1 if k == 'sale' else 0, 'stx': lg['transactionHash'] if k == 'sale' else None,
+                     'n': round(raw(lg) / 1e18)})
+    return {'token': t, 's': symbols([t])[t], 'dev': dev, 'ts': tm[m['block']], 'rows': rows, 'at': tm[head], 'devNow': pct(dev_map._balance(t, dev)), 'burned': pct(dev_map._balance(t, DEAD))}
+
+
 def keep_log(c, was):
     """The log of a case that goes on: one entry per day, only when the number of launches (or of wallets that sold) changed."""
     n = sum(r['sold'] > 0 for r in c['rows']) if c['kind'] == 'spread' else len(c['rows'])
@@ -295,7 +374,7 @@ def run(only):
     def save():
         meta = {c['id']: c for c in CASES}
         for k, v in old.items():
-            v.update({'day': meta[k]['day'], 'next': meta[k].get('next', 0), 'log': keep_log(v, v)})
+            v.update({'day': meta[k]['day'], 'next': meta[k].get('next', 0), 'free': meta[k].get('free', 0), 'log': keep_log(v, v)})
         days = [d for v in old.values() for d in [v['day'], *(x['d'] for x in v['log'])]]
         OUT.write_text(json.dumps({'version': 1, 'chain': C, 'day': max(days), 'cases': [old[k] for k in sorted(old)]}, ensure_ascii=False, separators=(',', ':')) + '\n')
 
@@ -306,7 +385,7 @@ def run(only):
             c = {**c, 'farm': old[c['of']]['rows'], 'hub': old[c['of']]['wallet']}
         log('case', c['id'], c['kind'])
         head = rpc.head(C) - 20
-        old[c['id']] = {'log': (old.get(c['id']) or {}).get('log'), 'id': c['id'], 'kind': c['kind'], **{'hub': hub, 'clones': clones, 'serial': serial, 'spread': spread, 'second': second}[c['kind']](c, head)}
+        old[c['id']] = {'log': (old.get(c['id']) or {}).get('log'), 'id': c['id'], 'kind': c['kind'], **{'hub': hub, 'clones': clones, 'serial': serial, 'spread': spread, 'second': second, 'wheel': wheel, 'burn': burn}[c['kind']](c, head)}
         save()
     save()                                       # "none" as argument: only day / next / log
     for c in old.values():

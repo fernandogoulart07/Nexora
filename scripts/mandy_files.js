@@ -26,7 +26,7 @@ function nxMfMed(a) { const s = a.filter(Number.isFinite).sort((x, y) => x - y);
 // ---- entry points
 function nxMfBar() {             // on top of the radar list
   if (!nxV3.mf) return "";
-  return `<button class="nxmf-bar" data-mf type="button" aria-haspopup="dialog"><b>Mandy Files</b><span>${nxV3.mf.n} ${nxV3T("cases on the table: play the scene, find the culprit", "casos na mesa: jogue a cena, ache o culpado")}</span><em>${nxV3T("ENTER ›", "ENTRAR ›")}</em></button>`;
+  return `<button class="nxmf-bar" data-mf type="button" aria-haspopup="dialog"><b>Mandy Files</b><span>${nxV3.mf.n} ${nxV3T("cases on the table, new ones every day: play the scene, find the culprit", "casos na mesa, novos todo dia: jogue a cena, ache o culpado")}</span><em>${nxV3T("ENTER ›", "ENTRAR ›")}</em></button>`;
 }
 function nxMfChip(bad) {        // in the dev map: the case of this token
   if (!nxV3.mf) return "";
@@ -38,6 +38,7 @@ function nxMfCaseBtn() {
 
 // ---- what each case says (numbers from the data)
 function nxMfCase(c) {
+  if (nxMfKinds[c.kind]) return nxMfKinds[c.kind].say(c);
   const R = c.rows, T = nxV3T;
   if (c.kind === "hub") {
     const m = c.money, loop = R.filter(r => r.path.length), back = R.filter(r => r.back), both = R.filter(r => r.path.length || r.back), ss = R.map(r => r.ss).filter(Number.isFinite);
@@ -149,6 +150,7 @@ function nxMfRole(r) {          // case of the second wallet: what it did in thi
   return r.role === "paid" ? nxV3T("paid the launch", "pagou o lançamento") : r.role === "bag" ? nxV3T("got the bag, sold in ", "recebeu o pacote, vendeu em ") + nxMfSec(r.ss) : nxV3T("bought the Boss's token", "comprou o token do Chefão");
 }
 function nxMfNodes(c) {          // [{r, lab, v (size), cls, tip}]
+  if (nxMfKinds[c.kind]) return c.rows.map(r => ({r, ...nxMfKinds[c.kind].node(r)}));
   return c.rows.map(r => c.kind === "spread"
     ? {r, lab: nxDvShort(r.a), sub: nxMfN(r.pct) + "%", v: r.pct * 3, cls: r.sold > 0 ? "sold" : "hold"}
     : {r, lab: nxMfSym(r.s), sub: c.kind === "second" ? (r.role === "paid" ? nxV3T("paid", "pagou") : r.role === "bag" ? nxMfSec(r.ss) : nxMfN(r.buy[0], 2) + "%") : c.kind === "hub" ? nxMfSec(r.ss) : r.sold > 0 ? nxMfSec(r.se) : "—", v: c.kind === "second" ? (r.role === "buy" ? Math.max(.6, r.buy[0]) : r.pct) : c.kind === "hub" ? r.pct : r.got, cls: c.kind === "second" ? {paid: "sold", bag: "hand", buy: "hold"}[r.role] : c.kind === "hub" ? "hand" : r.sold > 0 ? (r.ss <= 180 ? "sold" : "late") : "hold"});
@@ -184,11 +186,11 @@ function nxMfBoard(box) {
   const curve = (p, bend) => { const mx = (p.x + cx) / 2 + (p.y - cy) * bend, my = (p.y + cy) / 2 - (p.x - cx) * bend; return `M${p.x.toFixed(1)},${p.y.toFixed(1)} Q${mx.toFixed(1)},${my.toFixed(1)} ${cx},${cy}`; };
   const lines = c.kind === "clones" ? "" : pts.map((p, i) => `<g class="ln" data-i="${i}"><path class="${p.cls}" pathLength="1" d="${curve(p, .1)}"/>${c.kind === "hub" && (p.r.path.length || p.r.back) ? `<path class="eth" pathLength="1" d="${curve(p, -.1)}"/>` : ""}</g>`).join("");
   const center = c.kind === "clones" ? "" : `<g class="hub"><circle class="ha" cx="${cx}" cy="${cy}" r="${hubR * 1.75}"/><circle class="sp" cx="${cx}" cy="${cy}" r="${hubR}"/>
-    <text class="h1" x="${cx}" y="${cy + 3}" text-anchor="middle">0</text><text class="h2" x="${cx}" y="${cy + 18}" text-anchor="middle">${c.kind === "hub" ? "DEVS" : c.kind === "spread" ? nxV3T("SENT", "ENVIOS") : "TOKENS"}</text></g>`;
+    <text class="h1" x="${cx}" y="${cy + 3}" text-anchor="middle">0</text><text class="h2" x="${cx}" y="${cy + 18}" text-anchor="middle">${nxMfKinds[c.kind] ? nxMfKinds[c.kind].hub === "ETH" ? nxV3T("WALLETS", "CARTEIRAS") : nxV3T("MOVES", "MOVIMENTOS") : c.kind === "hub" ? "DEVS" : c.kind === "spread" ? nxV3T("SENT", "ENVIOS") : "TOKENS"}</text></g>`;
   const nodes = pts.map((p, i) => `<g class="nd ${p.cls}${p.big ? " big" : ""}" data-i="${i}" data-mfn="${i}" tabindex="0" role="button" aria-label="${p.lab} ${p.sub}">
     <circle class="hit" cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${(p.rr + 9).toFixed(1)}"/><circle class="sp" cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${p.rr.toFixed(1)}"/>
     ${c.kind === "clones" ? (p.big ? `<text class="l1" x="${p.x.toFixed(1)}" y="${(p.y - p.rr - 18).toFixed(1)}" text-anchor="middle">${nxMfN(p.v, 1)}%</text><text class="l2" x="${p.x.toFixed(1)}" y="${(p.y - p.rr - 6).toFixed(1)}" text-anchor="middle">${p.sub}</text>` : "")
-      : `<text class="l1" x="${p.x.toFixed(1)}" y="${(p.y + p.rr + 11).toFixed(1)}" text-anchor="middle">${p.lab.length > 10 && c.kind !== "spread" ? p.lab.slice(0, 9) + "…" : p.lab}</text><text class="l2" x="${p.x.toFixed(1)}" y="${(p.y + p.rr + 21).toFixed(1)}" text-anchor="middle">${p.sub}</text>`}</g>`).join("");
+      : `<text class="l1" x="${p.x.toFixed(1)}" y="${(p.y + p.rr + 11).toFixed(1)}" text-anchor="middle">${p.lab.length > 10 && c.kind !== "spread" && !nxMfKinds[c.kind] ? p.lab.slice(0, 9) + "…" : p.lab}</text><text class="l2" x="${p.x.toFixed(1)}" y="${(p.y + p.rr + 21).toFixed(1)}" text-anchor="middle">${p.sub}</text>`}</g>`).join("");
   box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="group" aria-label="${nxV3T("Evidence board", "Quadro de provas")}">
     <defs>${nxMfGrads()}</defs>${back}${lines}${center}${nodes}</svg>`;
   nxMfStep(nxMf.k, 1);
@@ -203,7 +205,7 @@ function nxMfStep(k, still) {
   const h = box.querySelector(".h1"), rg = el.querySelector(".nxmf-rg"), lb = el.querySelector(".nxmf-now"), r = c.rows[nxMf.k - 1];
   h && (h.textContent = nxMf.k);
   rg && (rg.value = nxMf.k);
-  if (lb) lb.innerHTML = !r ? nxV3T("Press REPLAY", "Aperte REPLAY") : c.kind === "spread" ? `<b>${nxDvShort(r.a)}</b> ${nxMfN(r.pct)}% · +${nxMfSec(r.hs)}`
+  if (lb) lb.innerHTML = !r ? nxV3T("Press REPLAY", "Aperte REPLAY") : nxMfKinds[c.kind] ? nxMfKinds[c.kind].now(r) : c.kind === "spread" ? `<b>${nxDvShort(r.a)}</b> ${nxMfN(r.pct)}% · +${nxMfSec(r.hs)}`
     : `<b>${nxMfSym(r.s)}</b> ${nxDvDate(r.ts)} · ${c.kind === "second" ? nxMfRole(r) : c.kind === "hub" ? nxMfN(r.pct, 2) + "% → " + nxV3T("sold in ", "vendido em ") + nxMfSec(r.ss) : nxMfN(r.got, 2) + "% · " + (r.sold > 0 ? nxV3T("sold in ", "vendeu em ") + nxMfSec(r.se) : nxV3T("no sale", "sem venda"))}`;
 }
 
@@ -211,7 +213,8 @@ function nxMfStep(k, still) {
 function nxMfDetail(c, r) {
   const T = nxV3T, li = (t, h, tx, k = "") => `<li class="${k}"><span class="t">${t}</span><span class="d">${h}</span>${nxMfTx(tx)}</li>`, st = [];
   const rel = s => (s < 0 ? "−" : "+") + nxMfSec(Math.abs(s));
-  if (c.kind === "second") {
+  if (nxMfKinds[c.kind]) st.push(...nxMfKinds[c.kind].steps(c, r, li));
+  else if (c.kind === "second") {
     r.path.length && st.push(li(rel(r.path[0][4]), T("The second wallet sends ETH to a bridge wallet", "A segunda carteira manda ETH para uma carteira-ponte") + ` <b>${nxMfEth(r.path[0][2])}</b>`, r.path[0][3], "eth"));
     r.own.length && st.push(li(rel(r.own[0][4]), T("The Boss sends ETH to the same one", "O Chefão manda ETH para a mesma") + ` <b>${nxMfEth(r.own[0][2])}</b>`, r.own[0][3], "eth"));
     r.path.length > 1 && st.push(li(rel(r.path[1][4]), T("The bridge wallet pays the dev", "A carteira-ponte paga o dev") + ` <b>${nxMfEth(r.path[1][2])}</b><small>${nxMfAd(r.path[1][0])} → ${nxMfAd(r.dev)}</small>`, r.path[1][3], "eth"));
@@ -233,7 +236,7 @@ function nxMfDetail(c, r) {
     st.push(li("0 s", T("Launches", "Lança") + ` <b>${nxMfSym(r.s)}</b> · ${nxMfEth(r.eth)} → ${nxMfN(r.got, 2)}%<small>${nxMfAd(r.dev)}</small>`, r.tx, "la"));
     st.push(r.sold > 0 ? li(rel(r.ss), T("Sells", "Vende") + ` <b>${nxMfN(r.sold, 2)}%</b>${r.n > 1 ? T(` in ${r.n} sales, out at `, ` em ${r.n} vendas, zerado aos `) + nxMfSec(r.se) : ""}`, r.stx, "sell") : li("—", T("No sale by the dev when read", "Nenhuma venda do dev na leitura"), null));
   }
-  const head = c.kind === "spread" ? nxDvShort(r.a) : nxMfSym(r.s), ad = r.t || r.a;
+  const K = nxMfKinds[c.kind], head = K && K.head ? K.head(c, r) : c.kind === "spread" || K ? nxDvShort(r.a) : nxMfSym(r.s), ad = r.t || r.a;
   return `<h3>${head}</h3>
     <p class="ca">${_(ad)} <button class="nxdv-copy sm" data-mfcopy="${_(ad)}" type="button" aria-label="${T("Copy address", "Copiar endereço")}">⧉</button></p>${r.ts ? `<p class="dt">${nxDvDate(r.ts)}</p>` : ""}<ol class="nxmf-st">${st.join("")}</ol>`;
 }
@@ -564,7 +567,7 @@ function nxMfSolved(line, fast) {
   if (!box) return;
   cancelAnimationFrame(nxMf.raf);
   nxMf.sc = {};
-  box.onclick = box.onpointermove = box.onpointerdown = box.onfocusin = null;
+  box.onclick = box.onkeydown = box.onpointermove = box.onpointerdown = box.onfocusin = null;
   box.className = "nxmf-board";
   nxMf.seen = 1;
   el.querySelector(".nxmf-case").classList.add("open");
@@ -591,7 +594,7 @@ function nxMfShut() {
   nxMfWon(c);
   const p = d.querySelector(".nxmf-paper p");
   if (p && nxMf.sel == null && nxMf.how !== "skip" && !nxMfStill()) { const s = p.textContent; p.textContent = ""; p.style.minHeight = "3em"; setTimeout(() => { if (!p.isConnected) return; p.style.minHeight = ""; p.textContent = s; nxMfType(p); }, 620); }
-  const key = won && !had ? (nxMfRank().full ? "badge" : "won") : nxMf.how === "auto" && !had ? "seen" : c.next ? "still" : "closed";
+  const key = won && !had ? (nxMfRank().full ? "badge" : "won") : nxMf.how === "auto" && !had ? "seen" : c.next ? "still" : (nxMfKinds[c.kind] || {}).cleared ? "cleared" : "closed";
   const say = () => { if (!nxMf.on || nxMf.id !== c.id) return; NXDVM.sp ? setTimeout(say, 300) : nxMfSay(key); };
   setTimeout(say, 500);
 }
@@ -618,11 +621,11 @@ function nxMfAsideSet() {
 function nxMfIndex() {
   const T = nxV3T, open = nxV3RadarList(10), files = nxDvCaseList().filter(c => c.live),      // files: opened by the server (top10.py, case_files)
     perm = nxV3.rejOn ? nxV3RejList().filter(t => nxV3Rej(t).k === "perm" && !files.some(f => f.t === t.full)) : [], C = nxMf.d.cases, last = nxMf.d.day;
-  const of = d => C.filter(c => c.day === d || d === last && c.log.some(l => l.d === d)), today = of(last), days = [...new Set(C.map(c => c.day))].sort().reverse();
+  const of = d => C.filter(c => c.day === d || d === last && c.log.some(l => l.d === d)), today = of(last).sort((a, b) => (b.day === last) - (a.day === last)), days = [...new Set(C.map(c => c.day))].sort().reverse();
   const folder = c => {
     const x = nxMfCase(c), ok = nxMfOk(c.id), saw = nxMf.done[c.id] === 2;
-    return `<button class="nxmf-fd k-${c.kind}" data-mfc="${c.id}" type="button"><span class="tab">${T("CASE", "CASO")} ${c.id}</span><strong>${_(x.name)}</strong><span class="ln">${_(x.title)}</span>
-      <span class="go">${_(x.act)} ›</span><span class="nxmf-stamp sm" aria-hidden="true"><b>${T("CLOSED", "FECHADO")}</b></span>${ok ? `<span class="ok">✓ ${T("YOU SOLVED IT", "VOCÊ RESOLVEU")}</span>` : saw ? `<span class="ok w">${T("WATCHED", "ASSISTIDO")}</span>` : c.next ? `<span class="ok n">${c.log.length > 1 ? T("UPDATED ", "ATUALIZADO ") + nxMfDay(c.log[c.log.length - 1].d).slice(0, 5) : T("STILL ON IT", "CONTINUA")}</span>` : ""}</button>`;
+    return `<button class="nxmf-fd k-${c.kind}${nxMfLocked(c) ? " lk" : ""}" data-mfc="${c.id}" type="button"><span class="tab">${T("CASE", "CASO")} ${c.id}</span><strong>${_(x.name)}</strong><span class="ln">${_(x.title)}</span>
+      <span class="go">${_(x.act)} ›</span><span class="nxmf-stamp sm${(nxMfKinds[c.kind] || {}).cleared ? " clr" : ""}" aria-hidden="true"><b>${(nxMfKinds[c.kind] || {}).cleared ? T("CLEARED", "INOCENTE") : T("CLOSED", "FECHADO")}</b></span>${nxMfSeal(c)}${ok ? `<span class="ok">✓ ${T("YOU SOLVED IT", "VOCÊ RESOLVEU")}</span>` : saw ? `<span class="ok w">${T("WATCHED", "ASSISTIDO")}</span>` : c.next ? `<span class="ok n">${c.log.length > 1 ? T("UPDATED ", "ATUALIZADO ") + nxMfDay(c.log[c.log.length - 1].d).slice(0, 5) : T("STILL ON IT", "CONTINUA")}</span>` : ""}</button>`;
   };
   const small = (t, closed) => {
     const ok = nxDvOk(t), r = closed && nxV3Rej(t);
@@ -635,8 +638,8 @@ function nxMfIndex() {
       ${w.length ? `<span>${T("same wallet in ", "mesma carteira em ")}${w.slice(0, 3).join(", ")}${w.length > 3 ? " +" + (w.length - 3) : ""}</span>` : ""}<em>${T("CASE FILE ›", "ARQUIVO DO CASO ›")}${nxDvBadge(null, 1)}</em></button>`;
   };
   return `<div class="nxmf-ix">${nxMfMandy()}<div class="nxmf-desk"><p class="nxmf-day">${T("FILE OF THE DAY", "ARQUIVO DO DIA")} · ${nxMfDay(last)}${last === nxMfToday() ? ` · <b>${T("TODAY", "HOJE")}</b>` : ""}</p><h2 id="nxmf-h">Mandy Files</h2>
-    <p class="nt">${T("Pick a case and play the scene. Everything in it happened on the chain.", "Escolha um caso e jogue a cena. Tudo o que está nela aconteceu na blockchain.")}</p>${nxMfBadge()}
-    <div class="nxmf-fds">${today.map(folder).join("")}<div class="nxmf-fd nxt"><span class="tab">${T("NEXT", "PRÓXIMO")}</span><strong>?</strong><span class="ln">${T("Mandy is on the street.", "A Mandy está na rua.")}</span></div></div>
+    <p class="nt">${T("Pick a case and play the scene. Everything in it happened on the chain.", "Escolha um caso e jogue a cena. Tudo o que está nela aconteceu na blockchain.")}</p>${nxMfAccess()}${nxMfBadge()}
+    <div class="nxmf-fds">${today.map(folder).join("")}<div class="nxmf-fd nxt"><span class="tab">${T("NEXT", "PRÓXIMO")}</span><strong>?</strong><span class="ln">${T("Mandy is on the street. New files every day.", "A Mandy está na rua. Arquivo novo todo dia.")}</span></div></div>
     ${days.filter(d => of(d).some(c => !today.includes(c))).map(d => `<h4>${T("FILE OF", "ARQUIVO DE")} ${nxMfDay(d)}</h4><div class="nxmf-fds old">${of(d).filter(c => !today.includes(c)).map(folder).join("")}</div>`).join("")}
     ${perm.length + files.length ? `<h4>${T("CLOSED BY THE LIVE SCAN", "FECHADOS PELO SCAN AO VIVO")} · ${perm.length + files.length}</h4><div class="nxmf-ops">${files.map(auto).join("")}${perm.map(t => small(t, 1)).join("")}</div>` : ""}
     <h4>${T("OPEN CASES", "CASOS ABERTOS")} · ${open.length}</h4><p class="nt">${T("No red flag, the case stays open. If the dev or a wallet of his sells, it closes.", "Sem red flag, o caso fica aberto. Se o dev ou uma carteira dele vender, ele fecha.")}</p>
@@ -644,17 +647,18 @@ function nxMfIndex() {
 }
 function nxMfDossier(c) {
   const x = nxMfCase(c), T = nxV3T, L = "ABCDEFG", list = nxMf.d.cases, nx = list[(list.indexOf(c) + 1) % list.length];
-  const key = c.kind === "second" ? [["sell", T("paid the Boss's dev", "pagou o dev do Chefão")], ["tok", T("got the bag", "recebeu o pacote")], ["hold", T("bought the token", "comprou o token")]] : c.kind === "hub" ? [["tok", T("token handed over", "token entregue")], ["eth", T("ETH trail", "rastro de ETH")]] : c.kind === "clones" ? [["sell", T("sold within 3 min", "vendeu em até 3 min")], ["late", T("sold later", "vendeu depois")], ["hold", T("no sale", "sem venda")]]
+  const K = nxMfKinds[c.kind];
+  const key = K ? K.key() : c.kind === "second" ? [["sell", T("paid the Boss's dev", "pagou o dev do Chefão")], ["tok", T("got the bag", "recebeu o pacote")], ["hold", T("bought the token", "comprou o token")]] : c.kind === "hub" ? [["tok", T("token handed over", "token entregue")], ["eth", T("ETH trail", "rastro de ETH")]] : c.kind === "clones" ? [["sell", T("sold within 3 min", "vendeu em até 3 min")], ["late", T("sold later", "vendeu depois")], ["hold", T("no sale", "sem venda")]]
     : c.kind === "serial" ? [["sell", T("sold everything", "vendeu tudo")], ...(c.rows.some(r => r.ss > 180) ? [["late", T("took over 3 min", "levou mais de 3 min")]] : [])] : [["sell", T("sold", "vendeu")], ["hold", T("still holds", "ainda segura")]];
-  const cols = c.kind === "second" ? ["TOKEN", "DEV", T("LAUNCH", "LANÇAMENTO"), T("WHAT IT DID", "O QUE ELA FEZ"), T("BAG", "PACOTE"), T("SOLD AFTER", "VENDIDO EM"), "TX"] : c.kind === "hub" ? ["TOKEN", "DEV", T("LAUNCH", "LANÇAMENTO"), T("HANDED", "ENTREGOU"), T("SOLD AFTER", "VENDIDO EM"), T("ETH TRAIL", "RASTRO DE ETH"), "TX"]
+  const cols = K ? K.cols() : c.kind === "second" ? ["TOKEN", "DEV", T("LAUNCH", "LANÇAMENTO"), T("WHAT IT DID", "O QUE ELA FEZ"), T("BAG", "PACOTE"), T("SOLD AFTER", "VENDIDO EM"), "TX"] : c.kind === "hub" ? ["TOKEN", "DEV", T("LAUNCH", "LANÇAMENTO"), T("HANDED", "ENTREGOU"), T("SOLD AFTER", "VENDIDO EM"), T("ETH TRAIL", "RASTRO DE ETH"), "TX"]
     : c.kind === "spread" ? [T("ADDRESS", "ENDEREÇO"), T("GOT", "RECEBEU"), T("WHEN", "QUANDO"), T("HOLDS NOW", "SEGURA"), "STATUS", "TX"] : ["TOKEN", "DEV", T("LAUNCH", "LANÇAMENTO"), T("GOT", "PEGOU"), T("SOLD", "VENDEU"), T("OUT IN", "SAIU EM"), "TX"];
-  const row = (r, j) => `<tr data-mfn="${j}" tabindex="0">` + (c.kind === "second" ? `<td><b>${nxMfSym(r.s)}</b> ${nxMfAd(r.t)}</td><td>${nxMfAd(r.dev)}</td><td>${nxDvDate(r.ts)}</td><td>${nxMfRole(r)}</td><td>${nxMfN(r.pct, 2)}% → ${r.role === "bag" ? T("this wallet", "esta carteira") : T("the Boss", "o Chefão")}</td><td class="r">${nxMfSec(r.ss)}</td><td>${nxMfTx(r.role === "paid" ? r.path[0][3] : r.role === "buy" ? r.buy[2] : r.stx)}</td>`
+  const row = (r, j) => `<tr data-mfn="${j}" tabindex="0">` + (K ? K.row(r) : c.kind === "second" ? `<td><b>${nxMfSym(r.s)}</b> ${nxMfAd(r.t)}</td><td>${nxMfAd(r.dev)}</td><td>${nxDvDate(r.ts)}</td><td>${nxMfRole(r)}</td><td>${nxMfN(r.pct, 2)}% → ${r.role === "bag" ? T("this wallet", "esta carteira") : T("the Boss", "o Chefão")}</td><td class="r">${nxMfSec(r.ss)}</td><td>${nxMfTx(r.role === "paid" ? r.path[0][3] : r.role === "buy" ? r.buy[2] : r.stx)}</td>`
     : c.kind === "hub" ? `<td><b>${nxMfSym(r.s)}</b> ${nxMfAd(r.t)}</td><td>${nxMfAd(r.dev)}</td><td>${nxDvDate(r.ts)}</td><td>${nxMfN(r.pct, 2)}%</td><td class="r">${nxMfSec(r.ss)}</td><td>${r.path.length ? T("paid by it", "pago por ela") : ""}${r.path.length && r.back ? " + " : ""}${r.back ? T("change back", "troco de volta") : ""}${r.path.length || r.back ? "" : "—"}</td><td>${nxMfTx(r.stx)}</td>`
     : c.kind === "spread" ? `<td>${nxMfAd(r.a)}</td><td>${nxMfN(r.pct)}%</td><td>+${nxMfSec(r.hs)}</td><td>${nxMfN(r.now, 2)}%</td><td class="${r.sold > 0 ? "r" : ""}">${r.sold > 0 ? T("SOLD", "VENDEU") : T("holds", "segura")}</td><td>${nxMfTx(r.stx || r.htx)}</td>`
     : `<td><b>${nxMfSym(r.s)}</b> ${nxMfAd(r.t)}</td><td>${nxMfAd(r.dev)}</td><td>${nxDvDate(r.ts)}</td><td>${nxMfN(r.got, 2)}%</td><td class="${r.sold > 0 ? "r" : ""}">${r.sold > 0 ? nxMfN(r.sold, 2) + "%" : "—"}</td><td>${r.sold > 0 ? nxMfSec(r.se) : "—"}</td><td>${nxMfTx(r.stx || r.tx)}</td>`) + "</tr>";
   return `<article class="nxmf-case k-${c.kind}">
-    <div class="nxmf-hd"><div class="tt"><small>${T("CASE", "CASO")} ${c.id} · ${nxMfDay(c.day)}</small><h2 id="nxmf-h">${_(x.name)}</h2><p class="st">${_(x.title)}</p></div>
-      <div class="nxmf-stamp" role="img" aria-label="${T("Case closed", "Caso fechado")}"><b>${T("CASE CLOSED", "CASO FECHADO")}</b></div></div>
+    <div class="nxmf-hd"><div class="tt"><small>${T("CASE", "CASO")} ${c.id} · ${nxMfDay(c.day)}${nxMfSeal(c)}</small><h2 id="nxmf-h">${_(x.name)}</h2><p class="st">${_(x.title)}</p></div>
+      <div class="nxmf-stamp${K && K.cleared ? " clr" : ""}" role="img" aria-label="${K && K.cleared ? T("Cleared", "Inocentado") : T("Case closed", "Caso fechado")}"><b>${K && K.cleared ? T("CLEARED", "INOCENTADO") : T("CASE CLOSED", "CASO FECHADO")}</b></div></div>
     <div class="nxmf-main"><section class="nxmf-set"><div class="nxmf-sh"><span class="nxmf-act">${_(x.act)}</span><button data-mfauto2 type="button">${T("SHOW ME", "ME MOSTRA")}</button><button data-mfskip type="button">${T("SKIP", "PULAR")}<span class="lg"> ${T("TO THE CONCLUSION", "PARA A CONCLUSÃO")}</span> ›</button></div>
       <div class="nxmf-board"></div><div class="nxmf-ctl"></div><div class="nxmf-key" hidden>${key.map(([k, t]) => `<span class="${k}"><i></i>${_(t)}</span>`).join("")}</div></section>
       <aside class="nxmf-side">${nxMfMandy()}<div class="nxmf-paper"></div></aside></div>
@@ -662,11 +666,11 @@ function nxMfDossier(c) {
     <div class="nxmf-after"><div class="nxmf-stats">${x.stats.map(([a, b]) => `<div><b>${a}</b><span>${_(b)}</span></div>`).join("")}</div>
       <h4>${T("EVIDENCE", "PROVAS")}</h4><div class="nxmf-ex">${x.ex.map((e, j) => `<div class="ex"><span class="n">${L[j]}</span><h5>${_(e[0])}</h5><p>${_(e[1])}</p>${e[2] ? nxMfTx(e[2], T("SEE THE TRANSACTION", "VER A TRANSAÇÃO")) : ""}</div>`).join("")}</div>
       <h4>${T("WHAT WE DO NOT KNOW", "O QUE NÃO SABEMOS")}</h4><ul class="nxmf-unk">${x.unk.map(u => `<li>${_(u)}</li>`).join("")}</ul>${nxMfLog(c, x)}
-      <h4>${T("THE WHOLE FILE", "O ARQUIVO COMPLETO")} · ${c.rows.length}</h4><p class="nxmf-sj">${["hub", "serial", "second"].includes(c.kind) ? T("WALLET", "CARTEIRA") : "DEV"} <a href="${NXDV_EXP}/address/${_(x.subj)}" target="_blank" rel="noopener noreferrer">${_(x.subj)} ↗</a> · <a href="${nxDvDebank(x.subj)}" target="_blank" rel="noopener noreferrer">DEBANK ↗</a></p>
+      <h4>${T("THE WHOLE FILE", "O ARQUIVO COMPLETO")} · ${c.rows.length}</h4><p class="nxmf-sj">${x.label || (["hub", "serial", "second"].includes(c.kind) ? T("WALLET", "CARTEIRA") : "DEV")} <a href="${NXDV_EXP}/address/${_(x.subj)}" target="_blank" rel="noopener noreferrer">${_(x.subj)} ↗</a>${x.label === "TOKEN" ? "" : ` · <a href="${nxDvDebank(x.subj)}" target="_blank" rel="noopener noreferrer">DEBANK ↗</a>`}</p>${x.note ? `<p class="nxmf-nte">${_(x.note)}</p>` : ""}
       <div class="nxmf-tb"><table><thead><tr>${cols.map(h => `<th>${h}</th>`).join("")}</tr></thead><tbody>${c.rows.map(row).join("")}</tbody></table></div>
       <p class="nxmf-foot">${T(`Read on the Robinhood chain on ${nxDvDate(c.at)}. A sale = the token left the wallet in a swap. ETH moved inside contracts does not show. The names of the cases are nicknames of ours: an address is not a person's name. Not a recommendation.`,
         `Lido na blockchain da Robinhood em ${nxDvDate(c.at)}. Venda = o token saiu da carteira num swap. ETH movido por dentro de contratos não aparece. Os nomes dos casos são apelidos nossos: endereço não é nome de pessoa. Não é recomendação.`)}</p></div>
-    <div class="nxmf-nav"><button data-mfhome type="button">‹ ${T("ALL CASES", "TODOS OS CASOS")}</button><button data-mfc="${nx.id}" type="button">${T("NEXT CASE", "PRÓXIMO CASO")}: ${_(nxMfCase(nx).name)} ›</button></div></article>`;
+    <div class="nxmf-nav"><button data-mfhome type="button">‹ ${T("ALL CASES", "TODOS OS CASOS")}</button><button data-mfc="${nx.id}" type="button">${T("NEXT CASE", "PRÓXIMO CASO")}: ${_(nxMfCase(nx).name)} ›${nxMfSeal(nx)}</button></div></article>`;
 }
 
 // ---- shell
@@ -717,10 +721,11 @@ async function nxMfOpen(id, opener) {
   const t0 = performance.now();
   try {
     nxMf.d = nxMf.d || await fetch(nxV3.mf.u).then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); });
-    if (id && !nxMf.d.cases.some(c => c.id === id)) nxMf.id = null;
+    const ask = nxMf.d.cases.find(c => c.id === id), shut = ask && nxMfLocked(ask);      // a link to a premium file: the office, and Mandy says what it takes
+    if (!ask || shut) nxMf.id = null;
     nxMf.pre = nxMf.pre || Object.values(nxMf.d.M).map(u => { const m = new Image(); m.src = u; return m; });      // the poses change in the middle of a line
     if (!nxMf.on) return;
-    const intro = el.querySelector(".nxmf-intro"), go = () => { if (!nxMf.on || !el.contains(intro) && intro) return; intro && intro.remove(); nxMfRender(); };
+    const intro = el.querySelector(".nxmf-intro"), go = () => { if (!nxMf.on || !el.contains(intro) && intro) return; intro && intro.remove(); nxMfRender(); shut && nxMfGo(id, false); };
     if (!intro) return void go();
     intro.addEventListener("click", go);
     setTimeout(go, Math.max(0, 1900 - (performance.now() - t0)));
@@ -776,7 +781,7 @@ function nxMfClick(e) {
   const cp = q("[data-mfcopy]");
   if (cp) { navigator.clipboard && navigator.clipboard.writeText(cp.dataset.mfcopy).then(() => { cp.textContent = "✓"; setTimeout(() => { cp.textContent = "⧉"; }, 1400); }, () => {}); return; }
   const f = q("[data-mfc]");
-  if (f) { nxMfFx("paper"); nxMf.id = f.dataset.mfc; return nxMfRender(); }
+  if (f) { nxMfFx("paper"); return nxMfGo(f.dataset.mfc); }
   const cs = q("[data-mfcs]");
   if (cs) { const o = nxMf.opener, t = cs.dataset.mfcs; nxMfClose(); if (!nxDv.on) nxDv.opener = o; return nxDvOpenCase(t); }
   const dv = q("[data-mfdv]");
@@ -821,8 +826,10 @@ addEventListener("keydown", e => {
 addEventListener("resize", () => {
   if (!nxMf.on || !nxMf.id) return;
   clearTimeout(nxMf.rs);
-  nxMf.rs = setTimeout(() => { const b = nxMfBox(), c = b && nxMfC(); if (!b) return; if (nxMf.seen) nxMfBoard(b); else if (c.kind === "hub") { const s = nxMf.st; nxMfScene(b); nxMfStage(s, 1); nxMf.sc.hint(); } else if (c.kind === "spread") nxMf.sc.start(c, b); }, 180);
+  nxMf.rs = setTimeout(() => { const b = nxMfBox(), c = b && nxMfC(); if (!b) return; if (nxMf.seen) nxMfBoard(b); else if (c.kind === "hub") { const s = nxMf.st; nxMfScene(b); nxMfStage(s, 1); nxMf.sc.hint(); } else if (c.kind === "spread" || c.kind === "wheel") nxMf.sc.start(c, b); }, 180);
 });
+// the balance was read, or the wallet left: the seals of the office follow it (premium.js)
+addEventListener("nx-premium", () => { if (nxMf.on && nxMf.d && !nxMf.id && document.querySelector("#nxmf .nxmf-ix")) { const b = document.querySelector("#nxmf .nxmf-desk"), t = document.createElement("div"); t.innerHTML = nxMfIndex(); b && b.replaceWith(t.querySelector(".nxmf-desk")); } });
 // direct link: #files or #files/001 (and the old #cabals)
 (() => {
   const go = () => { const h = location.hash.match(/^#(?:files|cabals)(?:\/(\d+))?/); if (!h || !nxV3.mf) return; let k = 0; const w = () => { document.documentElement.classList.contains("intro-on") && k++ < 200 ? setTimeout(w, 300) : nxMfOpen(h[1]); }; w(); };

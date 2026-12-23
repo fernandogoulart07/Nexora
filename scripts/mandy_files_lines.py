@@ -44,6 +44,16 @@ LINES = {
         {'p': [[0, 8]], 'en': "Close, but no.", 'pt': "Quase, mas não."}],
     'sec_match': [{'p': [[0, 7]], 'en': "To the last cent. The boss and his partner.", 'pt': "Até o último centavo. O chefe e o sócio dele."}],
     'sec_all': [{'p': [[0, 10]], 'en': "And the partner has devs of his own too.", 'pt': "E o sócio também tem os próprios devs."}],
+    # The Music Box
+    'whl_open': [{'p': [[0, 4], [.5, 5]], 'en': "Watch the order. Then you tell me who buys next.", 'pt': "Olhe a ordem. Depois você me diz quem compra."}],
+    'whl_ok': [{'p': [[0, 7]], 'en': "Right. Now do it again.", 'pt': "Certo. Agora faz de novo."}],
+    'whl_all': [{'p': [[0, 2], [.55, 5]], 'en': "You just guessed the market, again and again. Nobody can do that, unless it's a machine.", 'pt': "Você acabou de adivinhar o mercado, várias vezes. Ninguém consegue isso, a não ser que seja uma máquina."}],
+    # The Suspect
+    'sus_open': [{'p': [[0, 8], [.5, 5]], 'en': "Somebody emptied this wallet in one move. Where did it go?", 'pt': "Alguém esvaziou essa carteira de uma vez. Para onde foi?"}],
+    'sus_no': [
+        {'p': [[0, 8]], 'en': "Empty room. Look at the address again.", 'pt': "Sala vazia. Olha o endereço de novo."},
+        {'p': [[0, 4]], 'en': "Not here. Try another door.", 'pt': "Não é aqui. Tenta outra porta."}],
+    'cleared': [{'p': [[0, 7]], 'en': "Cleared. The same rules for everyone, even for us.", 'pt': "Inocente. As mesmas regras para todo mundo, até para nós."}],
     'closed': [{'p': [[0, 4]], 'en': "Case closed.", 'pt': "Caso fechado."}],
     # the prize: the case goes on the visitor's record and there is a poster to share
     'won': [

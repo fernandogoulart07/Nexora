@@ -110,6 +110,7 @@
     document.querySelectorAll("[data-nx-rainbow]").forEach(function (b) { b.toggleAttribute("data-premium", S.ok); });
     lockInputs();
     paint();
+    if (S.ok !== was) window.dispatchEvent(new Event("nx-premium"));   // MANDY FILES repaints the seals of its folders
     if (S.open && S.ok && !was) {
       sfx("blip");
       // the person came for something (typing, a dev map, the queue): with the wallet connected and the balance there, it just
@@ -260,7 +261,11 @@
   };
 
   // ------------------------------------------------------------- the premium screen
+  // opened from the MANDY FILES office: the detective, in sepia (the site stays blue, the office is a film noir)
+  function noir(p) { try { return typeof nxMfSepia === "function" && nxMfSepia(p) || ""; } catch (e) { return ""; } }
   function pic(p) {
+    var n = noir(p);
+    if (n) return '<picture><img alt="" src="' + esc(n) + '" decoding="async" draggable="false"></picture>';
     return '<picture><source type="image/avif" srcset="' + esc(C.B.avif[p] || "") + '"><img alt="" src="' + esc(C.B.webp[p] || "") + '" decoding="async" draggable="false"></picture>';
   }
   function icon(off) {
@@ -329,7 +334,7 @@
     var perk = function (k, txt) { return '<li class="' + (S.why === k ? "hl" : "") + '"><b>✓</b><span>' + esc(txt) + "</span></li>"; };
     var head = '<h2 id="nxpr-h" class="nxpr-h"><span class="nxpr-gem" aria-hidden="true">' + LOCK + "</span>" + esc(S.ok ? U("unlocked") : U("title")) + "</h2>";
     var need = '<div class="nxpr-need"><b>' + esc(fmt(C.min)) + " $" + esc(C.sym) + "</b><span>" + esc(U("need")) + "</span><small>" + esc(U("needS")) + "</small></div>";
-    var perks = '<div class="nxpr-pk"><small>' + esc(U("perks")) + "</small><ul>" + perk("type", U("p_type")) + perk("dev", U("p_dev")) + perk("queue", U("p_queue")) + "</ul></div>";
+    var perks = '<div class="nxpr-pk"><small>' + esc(U("perks")) + "</small><ul>" + perk("type", U("p_type")) + perk("dev", U("p_dev")) + perk("queue", U("p_queue")) + (typeof nxMfOpen === "function" ? perk("files", U("p_files")) : "") + "</ul></div>";
     var status = '<div class="nxpr-st ' + S.st + '" aria-live="polite"><p>' + st + "</p>" +
       (S.bal != null ? '<div class="nxpr-bar"><i style="width:' + pct.toFixed(1) + '%"></i></div>' : "") + "</div>";
     var buy = '<a class="nxpr-b buy" href="' + esc(C.buy) + '" target="_blank" rel="noopener noreferrer">' + esc(U("buy")) + "</a>";
@@ -352,6 +357,8 @@
     S.info = info || null;
     S.retry = retry || null;
     S.goSeq++;
+    var dark = !!noir(4);
+    if (o.classList.contains("noir") !== dark) { o.classList.toggle("noir", dark); S.pose = null; o.querySelector(".nxpr-fig").innerHTML = pic(4); }
     o.hidden = false;
     document.documentElement.classList.add("nxpr-lock");
     paint();

@@ -104,6 +104,9 @@ const nxMfNoises = {
   tock(t, v) { nxMfNz(t, .022, .17, "bandpass", v ? 2100 : 1500, 3, .001); nxTone("sine", v ? 980 : 740, t, .04, .035, {out: we.m, a: .001}); },
   sting(t) { [26, 38, 41, 44].forEach((m, i) => nxTone("triangle", nxF(m), t + i * .008, 2.1, i ? .075 : .16, {out: we.m, a: .004, lp: 1400, lp2: 200})); nxMfNz(t, 1.3, .03, "highpass", 4200, .6, .003); },
   found(t) { [62, 65, 69, 73, 76].forEach((m, i) => nxTone("sine", nxF(m + 12), t + i * .085, 1.3, .03, {out: we.m, a: .003})); },
+  note(t, k) { const m = [74, 77, 81, 76, 79, 84, 77, 81][(k || 0) % 8], f = nxF(m); nxTone("sine", f, t, 1.1, .05, {out: we.m, a: .002}); nxTone("sine", f * 2.76, t, .28, .014, {out: we.m, a: .001}); nxMfNz(t, .01, .03, "bandpass", 5200, 2, .001); },
+  door(t) { nxMfNz(t, .03, .2, "bandpass", 1500, 1.4, .001); nxTone("sawtooth", 210, t + .06, .5, .02, {out: we.m, to: 330, tt: .45, lp: 900, a: .06}); nxMfNz(t + .5, .16, .12, "lowpass", 420, .8, .004); },
+  fire(t) { nxMfNz(t, 2.9, .14, "lowpass", 420, .6, .35, null, 900); for (let i = 0; i < 22; i++) nxMfNz(t + .3 + i * .12 + Math.random() * .08, .012, .05 + Math.random() * .06, "bandpass", 1800 + Math.random() * 2600, 1.6, .001); },
   reel(t) { for (let i = 0; i < 26; i++) nxMfNz(t + i * .062, .02, .02 + .012 * (i % 2), "bandpass", i % 2 ? 1300 : 900, 1.2, .002); nxTone("sawtooth", 49, t, 1.6, .02, {out: we.m, lp: 160, a: .1}); },
 };
 function nxMfFx(k, v) {

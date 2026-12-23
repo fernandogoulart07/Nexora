@@ -9,7 +9,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 HEX40, HEX64 = re.compile(r'0x[0-9a-f]{40}'), re.compile(r'0x[0-9a-f]{64}')
-KINDS = {'hub', 'clones', 'serial', 'spread', 'second'}
+KINDS = {'hub', 'clones', 'serial', 'spread', 'second', 'wheel', 'burn'}
 
 
 def _check(c):
@@ -21,6 +21,8 @@ def _check(c):
         sold = r['ss'] is not None if c['kind'] in ('hub', 'second') else r['sold'] > 0
         assert not sold or HEX64.fullmatch(r.get('stx') or ''), (c['id'], r)
         assert c['kind'] != 'hub' or sold, ('hub row without a sale', r)
+    if c['kind'] == 'burn':                                      # the page says CLEARED: it has to stay true
+        assert c['devNow'] < .01 and not any(r['sold'] for r in c['rows']) and any(r['k'] == 'burn' for r in c['rows']), ('the dev sold or did not burn it all', c['id'])
 
 
 def lines():
@@ -77,6 +79,7 @@ def write(data_dir, enabled=True):
     d = json.loads(src.read_text())
     for c in d['cases']:
         _check(c)
+    assert 0 < sum(bool(c.get('free')) for c in d['cases']) < len(d['cases']) / 2, 'mandy_files: alguns arquivos grátis, a maioria no premium (regra do dono, 23/12/2026)'
     d['L'], d['M'] = lines(), json.loads((ROOT / 'data/mandy_noir.json').read_text())      # M: Mandy the detective, by pose
     loops = ROOT / 'data/mandy_noir_loops.json'
     if loops.exists():
