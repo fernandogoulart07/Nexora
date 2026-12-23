@@ -1,0 +1,13 @@
+{
+ "source": "data/nexora_token_radar.json",
+ "observedAt": "2026-12-20T22:31:52+00:00",
+ "total": 398,
+ "out": {
+  "market": 355,
+  "contract": 14,
+  "traders": 2,
+  "dev": 8
+ },
+ "passed": 19,
+ "rule": "cada token conta na primeira fase em que falha, na ordem do filtro"
+}

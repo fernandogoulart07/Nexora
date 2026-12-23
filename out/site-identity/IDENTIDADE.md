@@ -1,0 +1,37 @@
+# Identidade dos vídeos do SITE (versão 1, 23/12/2026, em teste com o dono)
+
+Pedido do dono: vídeo sobre o site usa a identidade do site. **Jazz, máfia, detetive e preto com fogo laranja são só do MANDY FILES.**
+
+| | SITE | MANDY FILES |
+|---|---|---|
+| Clima | jogo de videogame AAA, menu, fases, placar | filme de máfia, investigação |
+| Cor | azul-marinho quase preto + cobalto | preto, âmbar, persiana |
+| Música | clássica, 8-bit, lo-fi, eletrônica do rádio do site | jazz |
+| Mandy | a pré-renderizada do site (moletom azul), ou sem ela | a detetive 3D |
+
+## O que não muda
+- **Cores** (`K.C` no `kit.js`): fundo `#03050d`, cobalto `#2445ff` / `#4f6dff`, gelo `#a8b9ff`, prata `#c8d0e0`, branco `#eef2ff`. Vermelho `#ff4a60` só
+  para reprovado; verde só para a Robinhood ou quem passou; dourado só num detalhe pequeno.
+- **Letras:** Barlow Condensed 800 (títulos em 3D, com corpo cobalto e frente de metal), 300 bem espaçada (NEXORA e títulos de menu), IBM Plex Mono (dados).
+- **Palco:** horizonte aceso, grade no chão, anéis, feixe de luz, reflexo no chão, mapa de bolhas de vidro ao fundo.
+- **Linguagem de jogo:** menu com opções, "segure para começar", fases, placar, cantos de HUD. Uma ideia de jogo por vídeo.
+- **Movimento (After Effects):** cortes na batida, câmera que empurra na troca com borrão de movimento, meia batida de vazio antes da pancada, brilho e
+  risco de lente azuis. Poucas palavras por tela.
+- **Música:** o tema de 5 notas da NEXORA (lá-ré-mi-fá-lá) abre e fecha todo vídeo, em qualquer estilo. Efeitos: os do site, baixos.
+- **Fim:** logo NEXORA no feixe, "AI WALLET INTELLIGENCE", site e X.
+- **Dados:** só números reais, com a data na tela. Nunca cortes nem pesos do método (Fase V). Passar no filtro não é sinal de compra.
+
+## Três modos
+1. **Com a Mandy** (imagem do site, luz azul de um lado e prata do outro). 2. **Sem a Mandy**, só palco e dados. 3. **Mostrando o site** em telas de
+vidro no palco. O 1º teste mistura 1 e 2.
+
+## Arquivos
+- `kit.js`: o palco, letras 3D, bolhas, painéis, Mandy, faíscas e lente, para qualquer vídeo. `lib/three.js` = three 0.170 empacotado.
+- `filter.js` + `data.json`: vídeo SURVIVE THE FILTER (22,5 s, 96 BPM), 398 tokens do radar de 20/12/2026: mercado −355, contrato −14, negociadores −2,
+  dev −8, passaram 19 (cada token conta na primeira fase em que falhou). É a leitura daquele dia, anterior às regras de liquidez de 22/12.
+- `score.py aaa|8bit|lofi`: as três trilhas com o mesmo tema; `MONTA` escolhe os trechos para a duração do vídeo.
+- Gravar: `export NXV_WORK=PASTA; ./mandy.sh; node render_sfx.js tick blip swell chime rev pulse token wallet swoosh; python3 score.py aaa;
+  node rec.js preview en 8,15 (batidas); node rec.js video en; ./som.sh en aaa`. Precisa de `apt install fluidsynth musescore-general-soundfont` e
+  `pip install scipy mido`.
+
+- [ ] O dono escolher a trilha padrão (clássica, 8-bit ou lo-fi) e aprovar a identidade.

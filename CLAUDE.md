@@ -2360,6 +2360,14 @@ do site + efeitos do site), `rec.js` (`node rec.js preview 20,30` por batida; `n
   última compra em 21/12. "NOT SELLING" é a palavra do dono; o que a blockchain prova é "0 vendidos até agora".
 - "−66% CPU" = página parada, computador, modo LITE (escrito na tela).
 
+### Identidade dos vídeos do SITE (23/12/2026; em teste com o dono)
+Pedido do dono: "quando eu pedir algo relacionado ao site, você me dê a identidade do site… azul, com elementos de jogo de videogame AAA, música clássica,
+8-bit, lo-fi… Eu gosto muito do estilo After Effects". **Jazz e máfia são só do MANDY FILES, que é uma página separada.** Antes de qualquer vídeo do site, ler
+`out/site-identity/IDENTIDADE.md` (cores, letras, palco, movimento, som) e usar o `kit.js` de lá.
+- 1º teste: SURVIVE THE FILTER, 22,5 s, em inglês e português, com 3 trilhas (clássica AAA, 8-bit, lo-fi) sobre o mesmo tema de 5 notas.
+- O vídeo da queima (22/12) não precisa ser refeito (o dono, 23/12).
+- [ ] O dono escolher a trilha padrão e aprovar a identidade.
+
 ### Pendências para 22/12/2026
 - [ ] Vercel Web Analytics: `/_vercel/insights/script.js` responde 404 no ar, então nenhuma visita está sendo contada (dono: conferir se está ligado no painel).
 - [ ] Vigias do GitHub: desde 21/12 cada execução começa a próxima sozinha; conferir amanhã na aba Actions se a corrente não parou (top 10 e atividade).
