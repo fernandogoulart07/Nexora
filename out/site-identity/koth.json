@@ -1,0 +1,282 @@
+{
+ "source": "radar/top10.json (branch nexora-radar-state), histórico dos commits",
+ "day": "2026-12-23",
+ "changes": 16,
+ "minutes": 88,
+ "runner": [
+  3,
+  2
+ ],
+ "steps": [
+  {
+   "at": 1798021497,
+   "utc": "10:24",
+   "top": [
+    "$OMEGA",
+    "$VERIQ",
+    "$CUBS",
+    "$VVET",
+    "$KOMP",
+    "$OFFROUTER",
+    "$SEAL"
+   ],
+   "off": [
+    [
+     "$OVRD",
+     "low volume"
+    ],
+    [
+     "$RUNNER",
+     "low volume"
+    ],
+    [
+     "$WANK",
+     "low volume"
+    ],
+    [
+     "$ENCLAUS",
+     "no recent buys"
+    ],
+    [
+     "$TGRD",
+     "no recent buys"
+    ]
+   ],
+   "say": [
+    "Only 7 tokens",
+    "on the list."
+   ]
+  },
+  {
+   "at": 1798021745,
+   "utc": "10:29",
+   "top": [
+    "$OMEGA",
+    "$RUNNER",
+    "$CUBS",
+    "$VVET",
+    "$KOMP",
+    "$OFFROUTER",
+    "$SEAL"
+   ],
+   "off": [
+    [
+     "$OVRD",
+     "low volume"
+    ],
+    [
+     "$WANK",
+     "low volume"
+    ],
+    [
+     "$ENCLAUS",
+     "no recent buys"
+    ],
+    [
+     "$TGRD",
+     "no recent buys"
+    ],
+    [
+     "$VERIQ",
+     "no recent buys"
+    ]
+   ],
+   "say": [
+    "$VERIQ drops out.",
+    "$RUNNER takes #2."
+   ]
+  },
+  {
+   "at": 1798022276,
+   "utc": "10:37",
+   "top": [
+    "$OMEGA",
+    "$WANK",
+    "$CUBS",
+    "$VVET",
+    "$KOMP",
+    "$OFFROUTER",
+    "$SEAL"
+   ],
+   "off": [
+    [
+     "$OVRD",
+     "low volume"
+    ],
+    [
+     "$ENCLAUS",
+     "no recent buys"
+    ],
+    [
+     "$TGRD",
+     "no recent buys"
+    ],
+    [
+     "$VERIQ",
+     "no recent buys"
+    ],
+    [
+     "$RUNNER",
+     "low volume"
+    ]
+   ],
+   "say": [
+    "$RUNNER loses volume.",
+    "$WANK takes #2."
+   ]
+  },
+  {
+   "at": 1798023260,
+   "utc": "10:54",
+   "top": [
+    "$OMEGA",
+    "$RUNNER",
+    "$WANK",
+    "$CUBS",
+    "$VVET",
+    "$ENCLAUS",
+    "$KOMP",
+    "$OFFROUTER",
+    "$SEAL"
+   ],
+   "off": [
+    [
+     "$OVRD",
+     "low volume"
+    ],
+    [
+     "$TGRD",
+     "no recent buys"
+    ],
+    [
+     "$VERIQ",
+     "no recent buys"
+    ]
+   ],
+   "say": [
+    "$RUNNER is back.",
+    "$ENCLAUS joins."
+   ]
+  },
+  {
+   "at": 1798023561,
+   "utc": "10:59",
+   "top": [
+    "$OMEGA",
+    "$RUNNER",
+    "$WANK",
+    "$VERIQ",
+    "$CUBS",
+    "$VVET",
+    "$ENCLAUS",
+    "$KOMP",
+    "$TGRD",
+    "$OFFROUTER"
+   ],
+   "off": [
+    [
+     "$OVRD",
+     "low volume"
+    ],
+    [
+     "$SEAL",
+     "outranked"
+    ]
+   ],
+   "say": [
+    "$VERIQ and $TGRD return.",
+    "The list is full."
+   ]
+  },
+  {
+   "at": 1798023774,
+   "utc": "11:02",
+   "top": [
+    "$OMEGA",
+    "$WANK",
+    "$VERIQ",
+    "$CUBS",
+    "$VVET",
+    "$ENCLAUS",
+    "$KOMP",
+    "$TGRD",
+    "$OFFROUTER",
+    "$SEAL"
+   ],
+   "off": [
+    [
+     "$OVRD",
+     "low volume"
+    ],
+    [
+     "$RUNNER",
+     "low volume"
+    ]
+   ],
+   "say": [
+    "$RUNNER is out again.",
+    "$SEAL takes #10."
+   ]
+  },
+  {
+   "at": 1798025297,
+   "utc": "11:28",
+   "top": [
+    "$OVRD",
+    "$OMEGA",
+    "$WANK",
+    "$VERIQ",
+    "$CUBS",
+    "$VVET",
+    "$ENCLAUS",
+    "$KOMP",
+    "$TGRD",
+    "$OFFROUTER"
+   ],
+   "off": [
+    [
+     "$RUNNER",
+     "low volume"
+    ],
+    [
+     "$SEAL",
+     "outranked"
+    ]
+   ],
+   "say": [
+    "$SEAL is outranked.",
+    "$OVRD takes #1."
+   ]
+  },
+  {
+   "at": 1798026800,
+   "utc": "11:53",
+   "top": [
+    "$OVRD",
+    "$OMEGA",
+    "$RUNNER",
+    "$WANK",
+    "$VERIQ",
+    "$CUBS",
+    "$VVET",
+    "$ENCLAUS",
+    "$KOMP",
+    "$TGRD"
+   ],
+   "off": [
+    [
+     "$SEAL",
+     "outranked"
+    ],
+    [
+     "$OFFROUTER",
+     "outranked"
+    ]
+   ],
+   "say": [
+    "$RUNNER is back. Again.",
+    "This time at #3."
+   ]
+  }
+ ]
+}
