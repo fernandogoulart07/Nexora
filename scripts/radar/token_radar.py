@@ -42,6 +42,7 @@ import deep_dev  # noqa: E402
 import dev_map  # noqa: E402
 import rpc  # noqa: E402
 import token_gate  # noqa: E402
+import pool_lp  # noqa: E402
 import wallets_v3  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -225,7 +226,7 @@ def main():
         rows.append({
             'token': tok, 'symbol': sym[:20], 'name': (p['baseToken'].get('name') or '')[:40], 'pool': p['pairAddress'].lower(),
             'dex': p.get('dexId'), 'labels': p.get('labels') or [], 'dexes': sorted(d for d in dexes if d), 'url': p.get('url'),
-            'priceUsd': num(p.get('priceUsd')), 'fdv': fdv, 'marketCap': mcap, 'liquidity': liq,
+            'priceUsd': num(p.get('priceUsd')), 'fdv': fdv, 'marketCap': mcap, 'liquidity': liq, 'quoteUsd': pool_lp.quote_usd(p),
             'volume': {k: num(vol.get(k)) for k in ('m5', 'h1', 'h6', 'h24')}, 'change': {k: num(chg.get(k)) for k in ('m5', 'h1', 'h6', 'h24')},
             'txns': {k: (txn.get(k) or {}) for k in ('m5', 'h1', 'h6', 'h24')}, 'createdAt': int(created), 'categories': cats,
             'band': 'EARLY' if value and value <= policy['market_cap']['early_upper_usd'] else 'ALPHA' if value and value <= policy['market_cap']['alpha_upper_usd'] else 'ABOVE_ALPHA' if value else 'UNKNOWN',

@@ -4,7 +4,7 @@
 // independence cannot be proven from public data) or NO_DATA. The score parts and the cuts stay on the server (Fase V).
 //
 // Reading the history: the official RPC answers eth_getLogs without a contract address only 30 000 blocks at a time, so the
-// tokens the wallet received in the 30 days are found window by window (newest first, up to 9 minutes); the tokens
+// tokens the wallet received in the 30 days are found window by window (newest first, up to 30 minutes); the tokens
 // that left the wallet are then read per token (10 million blocks per request). If time runs out, the result says how many
 // days were read. Tokens that only left the wallet in the window (bought before it) are not found: they could not count as
 // complete positions anyway (no cost inside the window).
@@ -14,7 +14,7 @@ const DATA = require('./_scan_data.json');
 const W = DATA.wallet;
 const STABLES = new Set(W.STABLE_SYMBOLS);
 const KEEP = new Set([L.T.SWAP_V4, L.T.SWAP_V3, L.T.SWAP_PCS, L.T.SWAP_V2]);
-const DISCOVER_BUDGET_MS = Number(process.env.SCAN_WALLET_DISCOVER_MS || 9 * 60 * 1000);
+const DISCOVER_BUDGET_MS = Number(process.env.SCAN_WALLET_DISCOVER_MS || 30 * 60 * 1000);
 const MAX_ROWS = 40000;
 const STAGES = ['kind', 'window', 'discover', 'outgoing', 'receipts', 'pools', 'meta', 'prices', 'market', 'finish'];
 const lc = a => String(a || '').toLowerCase();
@@ -88,7 +88,7 @@ async function discover(job, ctx) {
       got = await L.logs(lo, s.cursor, topic, { span, deadline: ctx.deadline, workers: 3 });
     } catch (e) {
       s.spent += Date.now() - t0;
-      if (e instanceof L.Incomplete && /out of time/.test(e.message)) return 'more';   // same round again in the next tick
+      if (e instanceof L.Incomplete && /out of time/.test(e.message) && ctx.deadline.over(6000)) return 'more';   // same round again in the next tick
       throw e;
     }
     s.spent += Date.now() - t0;
@@ -97,6 +97,7 @@ async function discover(job, ctx) {
       s.inRows.push([L.int(lg.blockNumber), L.int(lg.logIndex), lg.transactionHash, lc(lg.address), L.unpad(lg.topics[1]), job.address, lg.data]);
     }
     s.cursor = lo - 1;
+    if (ctx.save) ctx.save();
     if (new Set(s.inRows.map(r => r[2])).size > W.BOT_TXS || s.inRows.length > MAX_ROWS) { s.bot = true; s.cut = true; break; }
   }
   s.from = s.cut ? s.cursor + 1 : s.start;
@@ -127,6 +128,7 @@ async function outgoing(job, ctx) {
       s.outRows.push([L.int(lg.blockNumber), L.int(lg.logIndex), lg.transactionHash, lc(lg.address), job.address, L.unpad(lg.topics[2]), lg.data]);
     }
     s.outI++;
+    if (ctx.save) ctx.save();
   }
   const uniq = new Map();
   for (const r of [...s.inRows, ...s.outRows]) uniq.set(r[2] + ':' + r[1], r);
@@ -490,7 +492,8 @@ function abort(job) {
     score: null, observedAt: new Date().toISOString(), error: job.stage || null };
 }
 
-async function step(job, ctx) {
+const step = (job, ctx) => L.within(ctx.deadline, () => run(job, ctx));
+async function run(job, ctx) {
   const s = job.s || (job.s = { stage: 0 });
   while (s.stage < STAGES.length) {
     if (ctx.deadline.over(3500)) return { done: false };
@@ -504,6 +507,11 @@ async function step(job, ctx) {
       const r = await fn(job, ctx);
       if (r === 'more') return { done: false };
     } catch (e) {
+      if (e && e.soft) {                             // out of time or the node is busy: not a failure, it goes on from here
+        if (ctx.deadline.over(8000)) return { done: false };
+        await L.sleep(1500);
+        continue;
+      }
       s.fails = (s.fails || 0) + 1;
       s.lastError = String((e && e.message) || e).slice(0, 160);
       if (ctx.log) ctx.log('stage ' + name + ' failed (' + s.fails + '): ' + s.lastError);
@@ -513,6 +521,7 @@ async function step(job, ctx) {
     }
     s.stage++;
     s.fails = 0;
+    if (ctx.save) ctx.save();
   }
   return { done: true, result: finish(job) };
 }

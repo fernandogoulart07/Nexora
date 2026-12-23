@@ -6,6 +6,7 @@
 const L = require('./_scan_lib.cjs');
 const DATA = require('./_scan_data.json');
 const MAP = require('./_scan_map.cjs');
+const POOL = require('./_scan_pool.cjs');
 
 const G = DATA.gate;          // token_gate.py constants (exported at build time, same numbers as the radar)
 const P = DATA.policy;        // risk-intelligence/policy.json thresholds
@@ -21,8 +22,11 @@ const GOPLUS_VETO = {
 };
 // A confirmed veto: the token is REJECTED. Every other reason leaves it in QUARANTINE (outside the filter, or not proven).
 const VETO = new Set([...Object.values(GOPLUS_VETO), 'BUY_TAX_HIGH', 'SELL_TAX_HIGH', 'TRANSFER_TAX_HIGH', 'MINTABLE_BY_OWNER',
-  'DEV_SOLD', 'DEV_SIDE_WALLET_SOLD', 'DEV_SIBLING_SOLD', 'DEV_CONTROLS_LIQUIDITY', 'PRICE_COLLAPSE', 'DRAWDOWN_ABOVE_MAX',
+  'DEV_SOLD', 'DEV_SIDE_WALLET_SOLD', 'DEV_SIBLING_SOLD', 'DEV_CONTROLS_LIQUIDITY', 'DEV_REMOVED_LIQUIDITY', 'LINKED_TO_RUG', 'POOL_MONEY_LOW', 'PRICE_COLLAPSE', 'DRAWDOWN_ABOVE_MAX',
   'LIQUIDITY_BELOW_MIN', 'LIQUIDITY_TO_VALUATION_LOW', 'VALUATION_BELOW_MIN', 'WASH_TRADING', 'HONEYPOT_HOLD_OPEN']);
+// Checks that could not be read (the source did not answer). They still keep the token from passing, but they are not a fault
+// of the token: a result with nothing else against it is shown as "could not check", not as outside the filter.
+const UNREAD = new Set(['TRADES_UNAVAILABLE', 'DRAWDOWN_UNREAD', 'GOPLUS_NO_DATA', 'DEV_CHECK_FAILED', 'DEEP_INCOMPLETE', 'SCAN_TIMEOUT', 'POOL_UNREAD']);
 const STAGES = ['meta', 'market', 'contract', 'trades', 'dev', 'deep', 'map', 'finish'];
 
 const lc = a => String(a || '').toLowerCase();
@@ -49,7 +53,7 @@ function pairRow(p, created) {
   return {
     source: 'dexscreener', pool: lc(p.pairAddress), dex: p.dexId || null, url: typeof p.url === 'string' && p.url.startsWith('https://dexscreener.com/') ? p.url : null,
     symbol: L.cleanSymbol(p.baseToken && p.baseToken.symbol), name: L.cleanSymbol(p.baseToken && p.baseToken.name),
-    priceUsd: L.num(p.priceUsd), fdv: L.num(p.fdv), marketCap: L.num(p.marketCap), liquidity: L.num((p.liquidity || {}).usd) || 0,
+    priceUsd: L.num(p.priceUsd), fdv: L.num(p.fdv), marketCap: L.num(p.marketCap), liquidity: L.num((p.liquidity || {}).usd) || 0, realUsd: POOL.quoteUsd(p),
     volume: pick(vol, ['m5', 'h1', 'h6', 'h24'], L.num), change: pick(chg, ['m5', 'h1', 'h6', 'h24'], L.num),
     txns: pick(tx, ['m5', 'h1', 'h6', 'h24'], v => ({ buys: (v && v.buys) || 0, sells: (v && v.sells) || 0 })),
     createdAt: created ? Math.round(created / 1000) : null,
@@ -88,7 +92,8 @@ async function marketData(token) {
 // Drawdown since the robust 72 h high (second highest hourly candle), as token_radar.py.
 async function drawdown(pool) {
   const url = `https://api.geckoterminal.com/api/v2/networks/${L.CHAIN}/pools/${pool}/ohlcv/hour?aggregate=1&limit=168&currency=usd`;
-  const d = await L.fetchJson(url).catch(() => null);
+  const d = await L.fetchJson(url, { timeout: 10000, tries: 1 }).catch(() => undefined);
+  if (d === undefined) return undefined;                 // refused or no answer: asked again later (tradesAgain)
   const c = (((d || {}).data || {}).attributes || {}).ohlcv_list || [];
   c.sort((a, b) => a[0] - b[0]);
   if (c.length < 6) return null;
@@ -123,6 +128,7 @@ function marketReasons(r) {
   const value = r.fdv || r.marketCap, liq = r.liquidity || 0, vol = r.volume || {}, tx = r.txns || {}, chg = r.change || {};
   if (!r.priceUsd) out.push('NO_PRICE');
   if (liq < P.min_liquidity_usd) out.push('LIQUIDITY_BELOW_MIN');
+  if (r.realUsd != null && r.realUsd < (G.MIN_REAL_USD || 1000)) out.push('POOL_MONEY_LOW');   // almost all of it is the token itself
   if (!value) out.push('NO_VALUATION');
   else {
     if (value < G.MIN_FDV) out.push('VALUATION_BELOW_MIN');
@@ -137,9 +143,15 @@ function marketReasons(r) {
   if (n6 < G.MIN_TXNS_6H) out.push('LOW_ACTIVITY_6H');
   else if ((vol[span] || 0) / n6 < G.MIN_AVG_TRADE) out.push('WASH_TRADING');
   if ((chg.m5 || 0) <= -P.rapid_drop_15m_pct || (chg.h1 || 0) <= -40 || (chg.h6 || 0) <= -50 || (chg.h24 || 0) <= -70) out.push('PRICE_COLLAPSE');
+  if (r.ddUnread) out.push('DRAWDOWN_UNREAD');
   if (r.drawdownPct != null && r.drawdownPct >= P.max_drawdown_pct) out.push('DRAWDOWN_ABOVE_MAX');
   if ((DATA.honeypotHolds || []).includes(r.token)) out.push('HONEYPOT_HOLD_OPEN');
   return out;
+}
+
+function setDrawdown(m, v) {
+  m.drawdownPct = v ?? null;
+  if (v === undefined) m.ddUnread = true; else delete m.ddUnread;
 }
 
 async function market(job) {
@@ -152,7 +164,7 @@ async function market(job) {
   }
   m.token = job.address;
   m.slow = await marketSlow();
-  m.drawdownPct = m.pool ? await drawdown(m.pool) : null;
+  setDrawdown(m, m.pool ? await drawdown(m.pool) : null);
   job.s.market = m;
   if (!job.s.meta.symbol && m.symbol) job.s.meta.symbol = m.symbol;
   job.s.reasons.market = marketReasons(m);
@@ -160,7 +172,7 @@ async function market(job) {
 
 // ---------------------------------------------------------------- 2. contract (GoPlus, chain 4663)
 async function contract(job) {
-  const d = await L.fetchJson(`https://api.gopluslabs.io/api/v1/token_security/${L.CHAIN_ID}?contract_addresses=${job.address}`).catch(() => null);
+  const d = await L.fetchJson(`https://api.gopluslabs.io/api/v1/token_security/${L.CHAIN_ID}?contract_addresses=${job.address}`, { timeout: 8000, tries: 2 }).catch(() => null);
   const res = d && d.code === 1 ? ((d.result || {})[job.address] || null) : null;
   if (!res) { job.s.gp = null; job.s.reasons.contract = ['GOPLUS_NO_DATA']; return; }
   const out = Object.entries(GOPLUS_VETO).filter(([k]) => String(res[k]) === '1').map(([, c]) => c);
@@ -180,10 +192,15 @@ async function contract(job) {
 }
 
 // ---------------------------------------------------------------- 3. real traders (GeckoTerminal trades of the pool)
+// GeckoTerminal allows a few requests per minute per IP and answers 429 above that; the servers share their IPs. A list that
+// does not come is asked again while the dev is read and, if it is the only thing missing, about every 15 s for two minutes.
+const TRADE_TRIES = 9, TRADE_GAP_MS = 15000;
 async function trades(job) {
   const pool = job.s.market && job.s.market.pool;
   if (!pool) { job.s.trades = null; return; }
-  const d = await L.fetchJson(`https://api.geckoterminal.com/api/v2/networks/${L.CHAIN}/pools/${pool}/trades`).catch(() => null);
+  job.s.trTry = (job.s.trTry || 0) + 1;
+  const d = await L.fetchJson(`https://api.geckoterminal.com/api/v2/networks/${L.CHAIN}/pools/${pool}/trades`, { timeout: 10000, tries: 1 }).catch(() => null);
+  job.s.trAt = Date.now();
   if (!d) { job.s.trades = null; return; }
   const nowS = Date.now() / 1000, rows = [];
   for (const t of d.data || []) {
@@ -192,6 +209,23 @@ async function trades(job) {
     rows.push({ at: Math.round(at), kind: a.kind, from: lc(a.tx_from_address), usd: L.num(a.volume_in_usd) || 0 });
   }
   job.s.trades = { last: rows.length ? Math.max(...rows.map(r => r.at)) : null, rows: rows.filter(r => nowS - r.at <= 86400) };
+}
+
+async function tradesAgain(job, ctx, wait) {
+  const s = job.s;
+  while (s.market && s.market.pool && (!s.trades || s.market.ddUnread) && (s.trTry || 0) < TRADE_TRIES) {
+    const left = (s.trAt || 0) + (ctx.tradeGap ?? TRADE_GAP_MS) - Date.now();
+    if (left > 0 && !wait) return;
+    if (ctx.deadline.over(Math.max(0, left) + 14000)) return wait ? 'more' : undefined;
+    if (left > 0) await L.sleep(left);
+    if (s.market.ddUnread) {
+      setDrawdown(s.market, await drawdown(s.market.pool));
+      s.reasons.market = marketReasons(s.market);
+    }
+    if (!s.trades) await trades(job);
+    else { s.trTry++; s.trAt = Date.now(); }
+    if (!wait || s.reasons.market.some(r => !UNREAD.has(r))) return;
+  }
 }
 
 function tradeReasons(tr, cluster, slow) {
@@ -216,11 +250,11 @@ function soldIn(receipt, wallet) {
   return false;
 }
 
-async function firstMint(token, head, deadline) {
+async function firstMint(token, head, deadline, memo) {
   const known = KNOWN[token] && KNOWN[token].mint;
   if (known) return known;
   const zero = L.pad(L.A.NATIVE);
-  const ms = await L.logs(0, head, [L.T.TRANSFER, zero], { address: token, span: D.TOKEN_SPAN, deadline });
+  const ms = await L.logs(0, head, [L.T.TRANSFER, zero], { address: token, span: D.TOKEN_SPAN, deadline, memo });
   if (!ms.length) return null;
   ms.sort((a, b) => L.int(a.blockNumber) - L.int(b.blockNumber) || L.int(a.logIndex) - L.int(b.logIndex));
   const m = ms[0];
@@ -230,7 +264,7 @@ async function firstMint(token, head, deadline) {
 }
 
 // Follows the token out of the seed wallets (token_gate.dev_scan): the cluster, the sales and where tokens went.
-async function devScan(token, startBlock, head, d, deadline) {
+async function devScan(token, startBlock, head, d, deadline, save = () => {}) {
   const cluster = d.cluster, scanned = d.scannedTo;
   const seen = new Set([...d.sold.map(s => s.tx), ...d.moved.map(m => m.tx)]);
   const queue = Object.keys(cluster).filter(w => (scanned[w] || 0) < head);
@@ -269,6 +303,7 @@ async function devScan(token, startBlock, head, d, deadline) {
       });
     }
     scanned[w] = head;
+    save();
   }
   d.moved = d.moved.slice(-40);
   return true;
@@ -303,7 +338,7 @@ async function dev(job, ctx) {
     return;
   }
   if (!d.mint) {
-    d.mint = await firstMint(job.address, head, ctx.deadline);
+    d.mint = await firstMint(job.address, head, ctx.deadline, s.memo || (s.memo = {}));
     if (!d.mint) { s.reasons.dev = ['DEV_UNKNOWN']; d.status = 'DONE'; s.skipDeep = 'dev unknown'; return; }
   }
   if (!d.cluster) {
@@ -319,15 +354,34 @@ async function dev(job, ctx) {
     d.scannedTo = {};
     d.sold = []; d.moved = []; d.burned = 0; d.spread = false;
   }
-  const finished = await devScan(job.address, d.mint.block, head, d, ctx.deadline);
+  const finished = await devScan(job.address, d.mint.block, head, d, ctx.deadline, ctx.save);
   if (!finished) return 'more';
   const reasons = [];
   if (d.sold.length) { reasons.push('DEV_SOLD'); d.devStatus = 'SOLD'; }
   else if (d.spread) { reasons.push('DEV_CLUSTER_TOO_WIDE'); d.devStatus = 'SPREAD'; }
   else d.devStatus = 'CLEAN';
   if (s.gp && await lpControlled(s.gp, new Set(Object.keys(d.cluster)))) reasons.push('DEV_CONTROLS_LIQUIDITY');
-  s.reasons.dev = reasons;
+  const lp = await poolCheck(job, ctx);
+  if (lp === 'more') return 'more';
+  s.reasons.dev = [...new Set([...reasons, ...lp])];
   d.status = 'DONE';
+}
+
+// The pool itself, read on chain (api/_scan_pool.cjs): real money in it, liquidity taken out or still held by the dev group.
+async function poolCheck(job, ctx) {
+  const s = job.s, d = s.dev, m = s.market;
+  if (!m || !m.pool) return [];
+  if (ctx.deadline.over(9000)) return 'more';
+  try {
+    const r = await POOL.check(job.address, m.pool, m.priceUsd, d.mint.block, s.head, new Set(Object.keys(d.cluster)), ctx.deadline);
+    s.lp = { usd: r.usd, out: r.out.slice(0, 5), holds: r.holds };
+    if (r.usd != null) { m.realUsd = Math.round(r.usd * 100) / 100; s.reasons.market = marketReasons(m); }
+    return [...(r.out.length ? ['DEV_REMOVED_LIQUIDITY'] : []), ...(r.holds >= POOL.MIN_SHARE ? ['DEV_CONTROLS_LIQUIDITY'] : [])];
+  } catch (e) {
+    if (!(e instanceof POOL.Unread)) throw e;
+    s.lp = { why: String(e.message).slice(0, 100) };
+    return ['POOL_UNREAD'];
+  }
 }
 
 // ---------------------------------------------------------------- 5. deep check: the dev's ETH-funded side wallets (deep_dev.py)
@@ -416,6 +470,7 @@ async function deepScan(job, ctx, dp = job.s.deep) {
     eat(dp, await read(dp.cursor));
     dp.cursor += D.CHUNK;
     dp.scanned = Math.min(dp.hi, dp.cursor) - dp.lo;
+    if (ctx.save) ctx.save();
     if (dp.wide) return true;
   }
   // Backfill passes: rows sent by wallets that joined mid-window, before the block they joined. Wallets found during a pass
@@ -434,6 +489,7 @@ async function deepScan(job, ctx, dp = job.s.deep) {
     if (ctx.deadline.over(6000)) return false;
     eat(dp, await read(dp.bcur), new Set(dp.pass));
     dp.bcur += D.CHUNK;
+    if (ctx.save) ctx.save();
   }
   return true;
 }
@@ -503,7 +559,7 @@ async function ethCluster(seeds, dev, rows, infra) {
 
 // WETH / USDG the members sent to other wallets over the token's life (one hop). Two ways to ask the node, whichever needs fewer
 // requests: one wallet per query (10 million blocks per window) or a list of wallets (100 000 blocks per window). Resumable.
-async function erc20Funding(dp, start, head, infra, deadline) {
+async function erc20Funding(dp, start, head, infra, deadline, save = () => {}) {
   const assets = [L.A.WETH, L.A.USDG];
   const members = Object.keys(dp.members);
   if (!dp.funding) {
@@ -528,6 +584,7 @@ async function erc20Funding(dp, start, head, infra, deadline) {
       f.found[to] = { via: t.asset === L.A.WETH ? 'weth' : 'usdg', from, hop: dp.members[from].hop + 1, tx: lg.transactionHash, block: L.int(lg.blockNumber) };
     }
     f.i++;
+    save();
   }
   const k = await kinds(Object.keys(f.found));
   for (const [t, info] of Object.entries(f.found)) if (k[t] === 'eoa' && !(t in dp.members)) dp.members[t] = info;
@@ -537,7 +594,7 @@ async function erc20Funding(dp, start, head, infra, deadline) {
 // Token transfers of the whole life: who the members passed tokens to (one hop), sales and what the group holds now.
 async function tokenFlow(job, dp, infra, deadline) {
   const s = job.s, d = s.dev;
-  const all = await L.logs(d.mint.block, s.head, [L.T.TRANSFER], { address: job.address, span: D.TOKEN_SPAN, deadline });
+  const all = await L.logs(d.mint.block, s.head, [L.T.TRANSFER], { address: job.address, span: D.TOKEN_SPAN, deadline, memo: s.memo || (s.memo = {}) });
   all.sort((a, b) => L.int(a.blockNumber) - L.int(b.blockNumber) || L.int(a.logIndex) - L.int(b.logIndex));
   const members = dp.members;
   const cands = {};
@@ -582,6 +639,15 @@ async function tokenFlow(job, dp, infra, deadline) {
 const mapWanted = job => !job.auto;
 const NO_MARKET = ['no pair', 'no market data', 'failed earlier checks'];
 
+// Why the wallets linked to the dev put the token out (same as deep_dev.reason).
+function deepWhy(dp) {
+  const vias = [...new Set((dp.sold || []).map(x => x.via))];
+  return vias.includes('lp') ? 'DEV_REMOVED_LIQUIDITY' : vias.includes('rug') ? 'LINKED_TO_RUG'
+    : vias.some(v => v !== 'funder' && v !== 'sibling') ? 'DEV_SIDE_WALLET_SOLD' : 'DEV_SIBLING_SOLD';
+}
+
+const splitSales = list => ({ side: list.filter(x => x.via !== 'seed'), own: list.filter(x => x.via === 'seed') });
+
 async function deep(job, ctx) {
   const s = job.s;
   const known = KNOWN[job.address] && KNOWN[job.address].deep;
@@ -596,10 +662,15 @@ async function deep(job, ctx) {
     s.skipDeep = null;
   }
   if (s.skipDeep) return;
+  if ((!s.trades || (s.market && s.market.ddUnread)) && !s.mapOnly && !(s.deep && s.deep.phase)) {
+    // Worth waiting for only when nothing else is against the token.
+    const alone = !Object.entries(s.reasons).some(([k, v]) => k !== 'trades' && v.some(r => r !== 'DRAWDOWN_UNREAD'));
+    if (await tradesAgain(job, ctx, alone) === 'more') return 'more';
+  }
   s.reasons.trades = tradeReasons(s.trades, new Set(Object.keys((s.dev && s.dev.cluster) || {})), s.market && s.market.slow);
   const failing = Object.values(s.reasons).flat();
   if (failing.length && !ctx.forceDeep) {
-    if (!mapWanted(job)) { s.skipDeep = 'failed earlier checks'; return; }
+    if (!mapWanted(job)) { s.skipDeep = failing.every(r => UNREAD.has(r)) ? 'earlier check unread' : 'failed earlier checks'; return; }
     s.mapOnly = true;
   }
   const d = s.dev;
@@ -625,17 +696,33 @@ async function deep(job, ctx) {
     if (ctx.deadline.over(8000)) return 'more';
   }
   const infra = new Set([...(dp.infraAll || []), job.address, L.A.POOL_MANAGER, L.A.WETH, L.A.USDG, d.mint.factory || '', d.mint.to || '']);
-  if (!(await erc20Funding(dp, d.mint.block, s.head, infra, ctx.deadline))) return 'more';
+  if (!(await erc20Funding(dp, d.mint.block, s.head, infra, ctx.deadline, ctx.save))) return 'more';
   if (ctx.deadline.over(12000)) return 'more';
   if (Object.keys(dp.members).length > D.MAX_MEMBERS) { dp.status = 'TOO_WIDE'; return; }
   const flow = await tokenFlow(job, dp, infra, ctx.deadline);
   if (flow.wide) { dp.status = 'TOO_WIDE'; return; }
-  dp.sold = flow.sold.slice(0, 40);
+  // The seeds are the dev's own group: their sales are DEV_SOLD, never "a side wallet sold".
+  const { side, own } = splitSales(flow.sold);
+  dp.sold = side.slice(0, 40);
+  if (own.length && !(s.reasons.dev || []).includes('DEV_SOLD')) {
+    s.reasons.dev = [...(s.reasons.dev || []), 'DEV_SOLD'];
+    d.devStatus = 'SOLD';
+    d.sold = [...(d.sold || []), ...own.slice(0, 40)];
+  }
   dp.holdPct = flow.holdPct;
   const linked = Object.values(dp.members).filter(m => m.via !== 'seed');
   dp.linked = linked.length;
   dp.byVia = Object.fromEntries(['eth', 'funder', 'sibling', 'weth', 'usdg', 'token'].map(k => [k, linked.filter(m => m.via === k).length]));
-  if (known && known.status === 'SOLD' && !dp.sold.length) dp.sold = known.sold || [];   // a sale already read never goes away
+  if (known && known.status === 'SOLD' && !dp.sold.length) dp.sold = splitSales(known.sold || []).side;   // a sale already read never goes away
+  if (!dp.sold.length && !own.length && s.market && s.market.pool) {
+    // Nobody sold: did a linked wallet take liquidity out, or empty another pool it had opened?
+    if (ctx.deadline.over(9000)) return 'more';
+    try { dp.sold = (await POOL.linked(job.address, s.market.pool, dp.members, d.mint.block, s.head, ctx.deadline)).slice(0, 10); } catch (e) {
+      if (!(e instanceof POOL.Unread)) throw e;
+      dp.status = 'ERROR'; dp.why = String(e.message).slice(0, 100);
+      return;
+    }
+  }
   dp.status = dp.sold.length ? 'SOLD' : 'CLEAN';
 }
 
@@ -644,6 +731,7 @@ const MAP_TTL = 3 * 86400;                               // as long as the resul
 async function map(job, ctx) {
   const s = job.s, d = s.dev || {}, dp = s.deep || {};
   if (s.map) return;
+  if (dp.status && (!s.trades || (s.market && s.market.ddUnread))) await tradesAgain(job, ctx, false);
   if (finish(job).passed) { s.map = { w: 'passed' }; return; }
   if (!d.mint || !d.cluster) { s.map = { w: s.skipDeep === 'dev check failed' ? s.skipDeep : d.mint ? 'shared deployer' : 'dev unknown' }; return; }
   if (!mapWanted(job) && !dp.devRows) { s.map = { w: 'automatic' }; return; }
@@ -667,8 +755,7 @@ function finish(job) {
   s.reasons.trades = tradeReasons(s.trades, cluster, s.market && s.market.slow);
   const deepReasons = [];
   if (dp.status === 'SOLD') {
-    const vias = new Set(dp.sold.map(x => x.via));
-    deepReasons.push([...vias].some(v => v !== 'funder' && v !== 'sibling') ? 'DEV_SIDE_WALLET_SOLD' : 'DEV_SIBLING_SOLD');
+    deepReasons.push(deepWhy(dp));
   } else if (dp.status === 'TOO_WIDE') deepReasons.push('DEEP_TOO_WIDE');
   else if (dp.status === 'ERROR') deepReasons.push('DEEP_INCOMPLETE');
   s.reasons.deep = deepReasons;
@@ -678,13 +765,14 @@ function finish(job) {
   return {
     kind: 'token', chain: L.CHAIN, address: job.address, symbol: (s.meta || {}).symbol || m.symbol || null, name: (s.meta || {}).name || null,
     verdict, passed: !reasons.length && dp.status === 'CLEAN', reasons,
+    unchecked: verdict !== 'REJECTED' && reasons.length > 0 && reasons.every(r => UNREAD.has(r)),
     checks: {
       market: s.reasons.market, contract: s.reasons.contract, trades: s.reasons.trades, dev: s.reasons.dev || [],
       deep: dp.status ? deepReasons : null, deepSkipped: s.skipDeep || null,
     },
     market: s.market ? {
       pool: m.pool, dex: m.dex, url: m.url, source: m.source, priceUsd: m.priceUsd, fdv: m.fdv, marketCap: m.marketCap,
-      liquidity: m.liquidity, volume24h: m.volume.h24, volume6h: m.volume.h6, buys1h: m.txns.h1.buys, sells1h: m.txns.h1.sells,
+      liquidity: m.liquidity, realUsd: m.realUsd ?? null, volume24h: m.volume.h24, volume6h: m.volume.h6, buys1h: m.txns.h1.buys, sells1h: m.txns.h1.sells,
       change1h: m.change.h1, change24h: m.change.h24, drawdownPct: m.drawdownPct, createdAt: m.createdAt,
     } : null,
     contract: s.gp ? { holders: s.gp.holders, tax: s.gp.tax } : null,
@@ -721,17 +809,23 @@ function abort(job) {
     if (s.stage < STAGES.indexOf('deep')) s.skipDeep = 'analysis timed out';
     else s.deep = { ...(s.deep || {}), status: 'ERROR', why: 'analysis timed out' };
   }
-  if (s.stage <= STAGES.indexOf('dev') && !(s.reasons.dev || []).length) s.reasons.dev = ['DEV_CHECK_FAILED'];
+  if (s.stage <= STAGES.indexOf('dev') && !(s.reasons.dev || []).length) {
+    // A sale already read is a fact, even when the rest of the check did not finish.
+    const sold = s.dev && (s.dev.sold || []).length;
+    if (sold) s.dev.devStatus = 'SOLD';
+    s.reasons.dev = [sold ? 'DEV_SOLD' : 'DEV_CHECK_FAILED'];
+  }
   s.reasons.timeout = ['SCAN_TIMEOUT'];
   return finish(job);
 }
 
 // One tick of work. Returns {done, result?}. job.s holds the state between ticks.
-async function step(job, ctx) {
+const step = (job, ctx) => L.within(ctx.deadline, () => run(job, ctx));
+async function run(job, ctx) {
   const s = job.s || (job.s = { stage: 0, reasons: { market: [], contract: [], trades: [], dev: [], deep: [] } });
   while (s.stage < STAGES.length) {
-    if (ctx.deadline.over(3500)) return { done: false };
     const name = STAGES[s.stage];
+    if (ctx.deadline.over(name === 'contract' ? 18500 : 3500)) return { done: false };
     job.stage = name;
     const ts = job.ts || (job.ts = {});            // when each phase started (the live screen shows the times)
     if (!ts[name]) ts[name] = Date.now();
@@ -741,6 +835,11 @@ async function step(job, ctx) {
       const r = await fn(job, ctx);
       if (r === 'more') return { done: false };
     } catch (e) {
+      if (e && e.soft) {                             // out of time or the node is busy: not a failure, it goes on from here
+        if (ctx.deadline.over(8000)) return { done: false };
+        await L.sleep(1500);
+        continue;
+      }
       s.fails = (s.fails || 0) + 1;
       s.lastError = String((e && e.message) || e).slice(0, 160);
       if (ctx.log) ctx.log('stage ' + name + ' failed (' + s.fails + '): ' + s.lastError);
@@ -756,6 +855,8 @@ async function step(job, ctx) {
     }
     s.stage++;
     s.fails = 0;
+    delete s.memo;
+    if (ctx.save) ctx.save();
   }
   return { done: true, result: finish(job) };
 }
@@ -783,7 +884,7 @@ function live(job) {
   const s = job.s;
   if (!s) return null;
   const at = s.stage || 0, R = s.reasons || {}, d = s.dev || {}, dp = s.deep || {}, ts = job.ts || {};
-  const cluster = new Set(Object.keys(d.cluster || {}));
+  const cluster = new Set(Object.keys(d.cluster || {})), m0 = s.market || {};
   const ph = PHASES.map((k, i) => {
     const o = { k, st: 'wait' };
     if (ts[k]) o.t = ts[k];
@@ -794,14 +895,14 @@ function live(job) {
     let r = [];
     if (k === 'market') r = R.market || [];
     else if (k === 'contract') r = R.contract || [];
-    else if (k === 'trades') r = tradeReasons(s.trades, cluster).filter(c => c !== 'DEV_SOLD');
+    else if (k === 'trades') r = tradeReasons(s.trades, cluster, m0.slow).filter(c => c !== 'DEV_SOLD');
     else if (k === 'dev') r = R.dev || [];
     else if (k === 'deep') {
-      if (dp.status === 'SOLD') r = [[...new Set((dp.sold || []).map(x => x.via))].some(v => v !== 'funder' && v !== 'sibling') ? 'DEV_SIDE_WALLET_SOLD' : 'DEV_SIBLING_SOLD'];
+      if (dp.status === 'SOLD') r = [deepWhy(dp)];
       else if (dp.status === 'TOO_WIDE') r = ['DEEP_TOO_WIDE'];
       else if (dp.status === 'ERROR') r = ['DEEP_INCOMPLETE'];
     }
-    o.st = r.length ? 'no' : 'ok';
+    o.st = !r.length ? 'ok' : r.every(c => UNREAD.has(c)) ? 'cut' : 'no';        // cut = could not be read, not a fault
     if (r.length) o.r = r.slice(0, 4);
     return o;
   });
@@ -837,4 +938,4 @@ function live(job) {
   return { ph, f };
 }
 
-module.exports = { step, abort, progress, STAGES, PHASES, live, VETO, pairRow, marketSlow, slowVolume, marketReasons, tradeReasons, soldIn, ethCluster, eat, track };
+module.exports = { step, abort, progress, STAGES, PHASES, live, VETO, UNREAD, tradesAgain, splitSales, pairRow, marketSlow, slowVolume, marketReasons, tradeReasons, soldIn, ethCluster, eat, track };

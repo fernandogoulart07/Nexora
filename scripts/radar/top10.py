@@ -54,6 +54,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import brand_links  # noqa: E402
 import deep_dev  # noqa: E402
 import dev_map  # noqa: E402
+import pool_lp  # noqa: E402
 import rpc  # noqa: E402
 import token_gate  # noqa: E402
 import token_radar  # noqa: E402
@@ -82,10 +83,12 @@ FOLLOW_RETRY_S = 30 * 60       # a follow-up that could not finish (RPC) is trie
 MAX_CASES = 40
 # Reasons that never go away: the token is out for good (the same as the radar and the live veto). Owner (21/12/2026):
 # the dev or a side wallet sold, honeypot, a problem in the contract.
-SALE = {'DEV_SOLD', 'DEV_SIDE_WALLET_SOLD', 'DEV_SIBLING_SOLD'}
+SALE = {'DEV_SOLD', 'DEV_SIDE_WALLET_SOLD', 'DEV_SIBLING_SOLD', 'DEV_REMOVED_LIQUIDITY', 'LINKED_TO_RUG'}
 CONTRACT = {c for c in token_gate.GOPLUS_VETO.values() if c} | {'MINTABLE_BY_OWNER', 'DEV_CONTROLS_LIQUIDITY',
                                                                 'BUY_TAX_HIGH', 'SELL_TAX_HIGH', 'TRANSFER_TAX_HIGH'}
 PERMANENT = SALE | CONTRACT | {'DEV_SHARED_DEPLOYER', 'DEV_CLUSTER_TOO_WIDE', 'DEEP_TOO_WIDE', 'HONEYPOT_HOLD_OPEN'}
+# The source did not answer: says nothing about the token. Alone, the last complete scan stands and the token is tried again.
+UNREAD = {'TRADES_UNAVAILABLE', 'DRAWDOWN_UNREAD', 'DEV_CHECK_FAILED', 'POOL_UNREAD'}
 STAGES = {'gate': 'filter', 'deep': 'deep', 'map': 'map'}
 
 
@@ -192,7 +195,7 @@ def market_rows(tokens, base):
         out[tok] = {
             'token': tok, 'symbol': (p['baseToken'].get('symbol') or b.get('symbol') or tok[:8])[:20], 'pool': p['pairAddress'].lower(),
             'dex': p.get('dexId'), 'url': p.get('url'), 'priceUsd': num(p.get('priceUsd')), 'fdv': fdv, 'marketCap': mcap,
-            'liquidity': liq, 'volume': {k: num(vol.get(k)) for k in ('m5', 'h1', 'h6', 'h24')},
+            'liquidity': liq, 'quoteUsd': pool_lp.quote_usd(p), 'volume': {k: num(vol.get(k)) for k in ('m5', 'h1', 'h6', 'h24')},
             'change': {k: num(chg.get(k)) for k in ('m5', 'h1', 'h6', 'h24')},
             'txns': {k: (txn.get(k) or {}) for k in ('m5', 'h1', 'h6', 'h24')}, 'createdAt': int(created),
             'categories': list(dict.fromkeys(cats)), 'band': b.get('band'), 'info': token_radar.project_links(ps),
@@ -347,7 +350,7 @@ def remap_token(tok, w, head, veto):
     token-flow scan or the live veto)."""
     entry = w.get('e') or {}
     v = (veto or {}).get(tok)
-    if v and v.get('tx'):
+    if v and v.get('tx') and v.get('reason') != 'DEV_REMOVED_LIQUIDITY':
         deep = entry.setdefault('deep', {})
         sold = deep.setdefault('sold', [])
         if not any((s_.get('tx') or '').split(':')[0] == v['tx'] for s_ in sold):
@@ -380,8 +383,12 @@ def scan_token(tok, row, work, policy, now, head, cache):
     cache.update(token_gate.load_cache())
     entry = cache['tokens'].get(tok) or {}
     reasons = list(row.get('gateReasons') or [])
-    w['g'] = row.get('gate') or w.get('g') or {}
     w['e'] = entry
+    if not c:                                              # the price history did not load: the drop from the high is unknown
+        reasons.append('DRAWDOWN_UNREAD')
+    if reasons and set(reasons) <= UNREAD:
+        return 'ERROR', reasons
+    w['g'] = row.get('gate') or w.get('g') or {}
     if reasons:
         return 'REJECTED', reasons
     # 2. the deep dev check (side wallets funded around the launch)
@@ -505,7 +512,7 @@ def write_outputs(state_dir, radar, rows, work, market, live, todo, now, head, s
             if t not in top_now:
                 w = work['tokens'].get(t) or {}
                 if t in (veto or {}):
-                    why = ['DEV_SIDE_WALLET_SOLD']
+                    why = [veto[t].get('reason') or 'DEV_SIDE_WALLET_SOLD']
                 elif w.get('st') != 'CLEAN':
                     why = (w.get('why') or [])[:3]
                 elif t in market:

@@ -2312,6 +2312,44 @@ Pedido do dono: "tokens escaneados pela comunidade, após ser rejeitado, deve fo
 - **Página:** botão MAPA DA CARTEIRA DO DEV logo abaixo do resultado (`mapBtn`, `nxDvOpenScan`), com o motivo no topo do mapa. PREMIUM, como os outros mapas.
 - Medido: $HRGL 5 min 31 s (igual ao mapa do radar, e achou mais 2 vendas laterais), $Mike 6 min 26 s (375 movimentos, 31 carteiras laterais).
 
+### Checagem que não carregou (22/12/2026)
+$VERIQ, $VVET, $CLAWD e $SANTADOGE ficaram FORA DO FILTRO só porque o GeckoTerminal recusou o pedido (429, limite por IP).
+- **Scan (`_scan_token.cjs`):** as negociações e o histórico de preço são pedidos de novo enquanto o dev é lido e, se nada mais pesa contra o token,
+  a cada ~15 s, até 9 vezes (`tradesAgain`). Se mesmo assim faltar, o resultado é **NÃO DEU PARA CHECAR** (`unchecked`, códigos em `UNREAD`): não passa,
+  mas não aparece como defeito; pode ir de novo para a fila depois de 1 min. TVs: `nc`, "NÃO CHECADO".
+- **Falha que passava calada:** histórico de preço que não carregava era ignorado (o $CLAWD estava abaixo do limite de queda). Agora é `DRAWDOWN_UNREAD`.
+- **TOP 10 (`top10.py`, `UNREAD`):** fonte sem resposta vira ERROR (vale o último scan completo e tenta de novo), nunca joga o token nos rejeitados.
+
+### Análises que não terminavam, limite de 40 minutos e POR QUE FOI REPROVADO (22/12/2026)
+O dono viu o $QI fechado em 16:32 com "a análise passou do tempo" e sem um motivo claro ("foi concluido e nao tem nenhuma tese do pq foi reprovado").
+- **Achado no ar:** todas as carteiras e quase todos os tokens que chegavam nas carteiras do dev acabavam em SCAN_TIMEOUT. Com o RPC segurando os pedidos, a
+  chamada passava do fim do pedaço (~50 s), o pedaço inteiro era descartado e o seguinte lia tudo de novo do mesmo ponto.
+- **RPC com hora para parar** (`L.within`, `_scan_lib.cjs`): toda chamada dentro da análise para no fim do pedaço. Acabou o tempo ou RPC ocupado (`e.soft`) não
+  conta como falha. RPC ocupado não divide mais a janela (dobrava os pedidos). `memo` guarda as janelas de logs já lidas.
+- **`ctx.save()`**: guarda o que já terminou; um pedaço descartado volta dali, não do começo. Chamar só onde o estado está inteiro.
+- **Limite: 40 minutos** (`JOB_MAX_MS`, pedido do dono; era 16), contando só o tempo de trabalho: fila parada por mais de 90 s não conta (até 6 vezes). Leitura
+  dos 30 dias da carteira: até 30 min (era 9).
+- **Venda do próprio dev** não aparece mais também como "carteira lateral vendeu" (`splitSales`; o $QI não tem nenhuma carteira lateral).
+- **Venda do dev já lida vale** mesmo se a análise estourar o tempo (`abort`).
+- **Tela:** quadro POR QUE FOI REPROVADO / FICOU FORA DO FILTRO / NÃO DEU PARA CHECAR logo abaixo do resultado do token, uma frase por motivo (`WHY` em
+  `scan_queue.js`, sem cortes nem pesos, Fase V), e o que ficou sem checar à parte.
+
+### Dinheiro real no pool e dev que tira a liquidez (22/12/2026; pedido do dono: "Corrigir o filtro")
+- **O furo:** num teste com 46 tokens, 5 passaram em tudo com o pool vazio. Na Base ($SYRUP, $PQC, $BCAT, $TCAT) o dev pôs 7,5 ETH, tirou tudo 1 a 3 minutos
+  depois e mandou o dinheiro para a carteira que lançou o token seguinte. A DEX Screener seguiu mostrando US$ 30 a 45 mil de liquidez. Na Robinhood, o
+  $BotBook passou com US$ 1 do outro lado do pool. O filtro só procurava **venda** do dev.
+- **Regras novas** (`scripts/radar/pool_lp.py`; na fila, `api/_scan_pool.cjs`), lidas na blockchain:
+  1. `POOL_MONEY_LOW`: menos de US$ 1 mil do outro lado do pool (ETH, USDG…), sem contar o próprio token. V4 = soma de todas as posições (eventos
+     `ModifyLiquidity`) no preço de agora; V2/V3 = saldo do pool. Pode voltar.
+  2. `DEV_REMOVED_LIQUIDITY`: o dev ou carteira ligada a ele tirou qualquer liquidez do pool = fora para sempre. Migração na mesma transação não conta.
+  3. `LINKED_TO_RUG`: carteira do grupo que abriu outro pool e tirou metade ou mais da liquidez dela (7 dias antes do lançamento até agora) = fora para sempre.
+  4. `DEV_CONTROLS_LIQUIDITY` agora também lê o dono atual da posição na blockchain (antes, só o que o GoPlus listava).
+  - `POOL_UNREAD` = a leitura não terminou: não passa, mas não é defeito do token.
+- Onde vale: radar, top 10, Base, fila do scan e a vigia (`watch.py`, chave `pool` nas listas; retirada vira veto). A cotação ao vivo ganhou `poolMoneyUsd`.
+- Limites: posições V4 de outras carteiras do dev que não aparecem ligadas a ele; na regra 3, só pools V4 abertos pelo PositionManager da Uniswap. O dinheiro
+  real de um pool contra um token pouco líquido ($QUBT, $ANT…) é contado pelo preço desse token, que também pode não ter saída.
+- Testes: `risk-intelligence/scan-pool.test.cjs`. No mapa do dev da fila, o selo vira "✕ TIROU A LIQUIDEZ" (nunca o verde).
+
 ### Vídeo "LAST 24 HOURS" (21/12/2026, pedido do dono: atualizações das últimas 24 h, em inglês, sem a Mandy, só legendas e música)
 `out/update-video/` (`NEXORA-Last-24-Hours-en.mp4`, ~65 s, 1920×1080, 60 qps, 128 BPM). Animação própria com telas de verdade do site
 (`shots.js` → `prep.py` → `img/`): `anim.html` + `anim.js` (função pura do tempo, grade de batidas), `mix.py` (TECHNO e SYNTHWAVE do rádio

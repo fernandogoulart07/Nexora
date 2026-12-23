@@ -108,7 +108,7 @@
     }
     return s || null;
   }
-  var VICON = { no: "✕", ok: "✓", watch: "◐", q: "·" };
+  var VICON = { no: "✕", ok: "✓", watch: "◐", q: "·", nc: "–" };
   function cardHTML(id) {
     var s = stateOf(id);
     if (!s) return "";
@@ -116,7 +116,7 @@
     var name = "<b>" + esc(label(j)) + "</b>";
     if (j.status === "done") {
       var v = j.result && window.NXSC && NXSC.verdict ? NXSC.verdict(j.kind, j.result) : [s.v || "q", { no: T("REPROVADO", "REJECTED"), ok: T("PASSOU NO FILTRO", "PASSED THE FILTER"),
-        watch: j.kind === "token" ? T("FORA DO FILTRO", "OUTSIDE THE FILTER") : T("EM OBSERVAÇÃO", "WATCHLIST"), q: T("SEM DADOS", "NO DATA") }[s.v || "q"]];
+        watch: j.kind === "token" ? T("FORA DO FILTRO", "OUTSIDE THE FILTER") : T("EM OBSERVAÇÃO", "WATCHLIST"), q: T("SEM DADOS", "NO DATA"), nc: T("NÃO CHECADO", "NOT CHECKED") }[s.v || "q"]];
       return '<span class="nxqt-r1">' + tag + name + '<span class="nxqt-st done">' + T("ANÁLISE PRONTA", "ANALYSIS READY") + "</span></span>" +
         '<span class="nxqt-r2 ' + v[0] + '"><i class="nxqt-ic">' + (VICON[v[0]] || "·") + "</i><span class=\"nxqt-v\">" + esc(v[1]) + '</span><span class="nxqt-go">' + T("VER RESULTADO ›", "SEE THE RESULT ›") + "</span></span>";
     }
@@ -165,8 +165,8 @@
   }
   function verdictTV(v, k) {
     var t = { no: k === "wallet" ? T("REPROVADA", "REJECTED") : T("REPROVADO", "REJECTED"), ok: T("PASSOU", "PASSED"),
-      watch: k === "token" ? T("FORA DO FILTRO", "OUTSIDE") : T("OBSERVAÇÃO", "WATCH"), q: T("SEM DADOS", "NO DATA") }[v] || T("SEM DADOS", "NO DATA");
-    return [VICON[v] ? v : "q", VICON[v] || "·", t];
+      watch: k === "token" ? T("FORA DO FILTRO", "OUTSIDE") : T("OBSERVAÇÃO", "WATCH"), q: T("SEM DADOS", "NO DATA"), nc: T("NÃO CHECADO", "NOT CHECKED") }[v] || T("SEM DADOS", "NO DATA");
+    return [v === "nc" ? "q" : VICON[v] ? v : "q", VICON[v] || "·", t];
   }
   function panelHTML(d) {
     var mine = function (id) { return !!(window.NXSC && NXSC.mine && NXSC.mine(id)); };

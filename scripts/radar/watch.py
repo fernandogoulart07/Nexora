@@ -26,6 +26,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 import rpc  # noqa: E402
 import token_gate  # noqa: E402
+import pool_lp  # noqa: E402
 from wallet_history import (CHAIN, KEEP, NATIVE, POOL_MANAGER, T_INIT_V4, T_SWAP_V4, T_SWAP_V3, T_SWAP_PCS, T_SWAP_V2,  # noqa: E402
                             T_TRANSFER, WETH, Pricer, decode_str, word, sint)
 
@@ -34,6 +35,7 @@ MAX_EVENTS = 400
 HORIZON = 48 * 3600
 V4_WINDOW = 10_000_000        # the Robinhood RPC accepts 10M blocks per query when the address is fixed
 V4_CACHE = 4000
+MANAGER = {'robinhood': POOL_MANAGER, 'base': '0x498581ff718922c3f8e6a244956af099b2652b2b'}      # Uniswap V4, for pool_lp
 
 
 def get_json(url):
@@ -119,9 +121,9 @@ def top10_watch(state_dir):
     for tok, w in (work.get('tokens') or {}).items():
         d = (w.get('e') or {}).get('deep') or {}
         # the rejected ones that were on the list too (22/12/2026): a later sale opens their case file
-        if (w.get('st') == 'CLEAN' or w.get('was') and not {'DEV_SOLD', 'DEV_SIDE_WALLET_SOLD', 'DEV_SIBLING_SOLD'} & set(w.get('why') or [])) and d.get('status') == 'CLEAN' and d.get('members') and d.get('checkedTo'):
+        if (w.get('st') == 'CLEAN' or w.get('was') and not {'DEV_SOLD', 'DEV_SIDE_WALLET_SOLD', 'DEV_SIBLING_SOLD', 'DEV_REMOVED_LIQUIDITY', 'LINKED_TO_RUG'} & set(w.get('why') or [])) and d.get('status') == 'CLEAN' and d.get('members') and d.get('checkedTo'):
             out.append({'token': tok, 'symbol': w.get('sym'), 'members': sorted(d['members']), 'from': d['checkedTo'],
-                        'mintTx': ((w.get('e') or {}).get('mint') or {}).get('tx')})
+                        'mintTx': ((w.get('e') or {}).get('mint') or {}).get('tx'), 'pool': ((w.get('e') or {}).get('lp') or {}).get('pool')})
     return out
 
 
@@ -179,6 +181,7 @@ def side_sales(chain, tokens, to, vetoed, from_block, head, span, quotes=None):
             rc = dict(zip(hashes, rpc.batch(chain, [('eth_getTransactionReceipt', [h]) for h in hashes], workers=4)))
             if any(r is None for r in rc.values()):
                 raise RuntimeError('receipt missing')
+            gone = pool_lp.new_removals(chain, tok, t['pool'], lo, head, MANAGER[chain], members) if t.get('pool') else []
         except Exception as e:  # noqa: BLE001   read again next run (the block stays unread)
             print('deep veto', t.get('symbol'), 'failed:', str(e)[:120])
             continue
@@ -193,6 +196,11 @@ def side_sales(chain, tokens, to, vetoed, from_block, head, span, quotes=None):
                              'raw': str(int(l['data'], 16) if l['data'] not in ('0x', '') else 0)})
                 print('deep veto', t.get('symbol'), 'side wallet', w, 'sold in', l['transactionHash'])
                 break
+        if gone and not any(v['token'] == tok for v in veto):
+            x = gone[0]
+            veto.append({'token': tok, 'symbol': t.get('symbol'), 'wallet': x['wallet'], 'tx': x['tx'], 'block': x['block'],
+                         'at': rpc.block_times(chain, [x['block']]).get(x['block']), 'reason': 'DEV_REMOVED_LIQUIDITY', 'raw': '0'})
+            print('deep veto', t.get('symbol'), 'liquidity taken out by', x['wallet'], 'in', x['tx'])
         to[tok] = head
     return veto
 

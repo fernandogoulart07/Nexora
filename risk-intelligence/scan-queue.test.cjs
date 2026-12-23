@@ -312,7 +312,7 @@ test('queue: a step that hangs past its deadline is dropped with the last saved 
     assert.equal(r.more, true);
     assert.equal(L.unpack(redis.run(['GET', q.k('st:' + a.job.id)])).t, 1);
     const job = JSON.parse(redis.run(['GET', q.k('job:' + a.job.id)]));
-    job.startedAt = Date.now() - 25 * 60 * 1000;
+    job.startedAt = Date.now() - 41 * 60 * 1000;
     redis.run(['SET', q.k('job:' + a.job.id), JSON.stringify(job)]);
     await q.tick(new L.Deadline(20000));
     assert.equal(calls, 2);                                   // past the limit: closed without working on it again
@@ -321,6 +321,75 @@ test('queue: a step that hangs past its deadline is dropped with the last saved 
     await q.tick(new L.Deadline(20000));
     assert.equal((await q.status(b.job.id)).status, 'running');
   }, { token: hang });
+});
+
+test('queue: a dropped step keeps what it had finished, so the next tick goes on from there', async () => {
+  const slow = { progress: () => 0.3, step: (job, ctx) => {
+    job.s = job.s || { n: 0 };
+    job.s.n++;
+    ctx.save();                                             // whole up to here
+    job.s.half = true;                                      // half-done work: never saved
+    return job.s.n >= 3 ? Promise.resolve({ done: true, result: { verdict: 'QUARANTINE', passed: false, reasons: [] } }) : new Promise(() => {});
+  } };
+  await withQueue(async (q, redis) => {
+    const a = await q.submit({ address: A(1), kind: 'token', ip: 'x' });
+    await q.tick(new L.Deadline(20));
+    const st = L.unpack(redis.run(['GET', q.k('st:' + a.job.id)]));
+    assert.equal(st.n, 1);
+    assert.equal(st.half, undefined);
+    await q.tick(new L.Deadline(20));
+    await q.tick(new L.Deadline(20));
+    assert.equal((await q.status(a.job.id)).status, 'done');
+  }, { token: slow });
+});
+
+test('queue: the limit is 40 minutes of work; time with nobody moving the queue does not count', async () => {
+  const slow = { step: async job => { job.s = { t: 1 }; return { done: false }; }, progress: () => 0.5,
+    abort: () => ({ verdict: 'QUARANTINE', passed: false, reasons: ['SCAN_TIMEOUT'] }) };
+  await withQueue(async (q, redis) => {
+    const a = await q.submit({ address: A(1), kind: 'token', ip: 'x' });
+    await q.tick(new L.Deadline(20000));
+    const set = f => { const j = JSON.parse(redis.run(['GET', q.k('job:' + a.job.id)])); f(j); redis.run(['SET', q.k('job:' + a.job.id), JSON.stringify(j)]); };
+    set(j => { j.startedAt = Date.now() - 30 * 60000; });
+    await q.tick(new L.Deadline(20000));
+    assert.equal((await q.status(a.job.id)).status, 'running');
+    set(j => { j.startedAt = Date.now() - 100 * 60000; j.workedAt = Date.now() - 80 * 60000; });
+    await q.tick(new L.Deadline(20000));
+    assert.equal((await q.status(a.job.id)).status, 'running');
+    set(j => { j.startedAt = Date.now() - 41 * 60000; });
+    await q.tick(new L.Deadline(20000));
+    assert.equal((await q.status(a.job.id)).status, 'done');
+  }, { token: slow });
+});
+
+test('rpc: a busy node stops at the end of the tick as "goes on later", and windows already read are kept', async () => {
+  const real = global.fetch;
+  let busy = false, asked = 0;
+  global.fetch = async () => { asked++; return busy ? { status: 429, ok: false } : { status: 200, ok: true, json: async () => ({ result: [{ address: A(1), topics: ['0x1'], data: '0x', blockNumber: '0x1', logIndex: '0x0', transactionHash: '0x9' }] }) }; };
+  try {
+    const memo = {};
+    await L.logs(1, 100, ['0x1'], { span: 100, memo });
+    assert.equal(asked, 1);
+    assert.equal((await L.logs(1, 100, ['0x1'], { span: 100, memo })).length, 1);
+    assert.equal(asked, 1);
+    busy = true;
+    const t0 = Date.now();
+    await assert.rejects(L.within(new L.Deadline(1500), () => L.logs(1, 200, ['0x1'], { span: 200 })), e => e.soft === true);
+    assert.ok(Date.now() - t0 < 3000);
+  } finally { global.fetch = real; }
+});
+
+test('deep check: a sale by the dev is the dev selling, not a side wallet', () => {
+  const x = TOKEN.splitSales([{ wallet: A(1), via: 'seed' }, { wallet: A(2), via: 'eth' }, { wallet: A(3), via: 'token' }]);
+  assert.deepEqual(x.own.map(y => y.wallet), [A(1)]);
+  assert.deepEqual(x.side.map(y => y.wallet), [A(2), A(3)]);
+});
+
+test('time limit: a sale by the dev already read stays as the reason', () => {
+  const r = TOKEN.abort({ address: A(9), s: { stage: 4, reasons: { market: [], contract: [], trades: [], dev: [], deep: [] }, meta: {},
+    dev: { mint: { signer: A(1), block: 1, tx: '0x1' }, cluster: { [A(1)]: 0 }, sold: [{ tx: '0x2:1', wallet: A(1) }] } } });
+  assert.equal(r.verdict, 'REJECTED');
+  assert.ok(r.reasons.includes('DEV_SOLD') && !r.reasons.includes('DEV_CHECK_FAILED'));
 });
 
 test('queue: preview and production never share a queue', async () => {
@@ -614,4 +683,77 @@ test('dev map: launch, burn, sale and a side wallet sale, read from the chain re
     assert.deepEqual(c.events.map(e => [e.k, e.a, e.eth ?? null, e.pct ?? null]), [
       ['eth_in', A(3), 0.1, null], ['fund', side, 0.05, null], ['launch', pool, 0.01, 5], ['burn', burnTo, null, 1], ['sell', pool, null, 2], ['side_sell', side, null, 0.5]]);
   } finally { Object.assign(L, old); }
+});
+
+// ---------------------------------------------------------------- the trade list did not load (GeckoTerminal 429)
+const POOL = A(77);
+const quietJob = auto => { const j = failedJob(auto); Object.assign(j.s, { skipDeep: null, market: { pool: POOL, volume: {}, txns: { h1: {} }, change: {} } }); j.s.reasons.market = []; return j; };
+const withFetch = async (answer, fn) => {
+  const real = globalThis.fetch; let n = 0;
+  globalThis.fetch = async url => { assert.ok(String(url).includes('/trades')); return answer(++n); };
+  try { await fn(() => n); } finally { globalThis.fetch = real; }
+};
+const no429 = () => new Response('{}', { status: 429 });
+const list = () => new Response(JSON.stringify({ data: Array.from({ length: 30 }, (_, i) => ({ attributes: {
+  block_timestamp: new Date(Date.now() - 60000).toISOString(), kind: i % 2 ? 'sell' : 'buy', tx_from_address: A(2000 + i), volume_in_usd: '20' } })) }), { status: 200 });
+const ctx0 = ms => ({ deadline: new L.Deadline(ms || 60000), store: null, k: x => x, tradeGap: 1 });
+
+test('trades: a list refused by the source is asked again until it comes', async () => {
+  await withFetch(n => (n < 4 ? no429() : list()), async count => {
+    const job = quietJob(true);
+    assert.equal(await TOKEN.tradesAgain(job, ctx0(), true), undefined);
+    assert.equal(count(), 4);
+    assert.deepEqual(TOKEN.tradeReasons(job.s.trades, new Set()), []);
+  });
+});
+
+test('trades: never loaded = could not check: does not pass, and is not shown as a fault', async () => {
+  await withFetch(no429, async count => {
+    const job = quietJob(true);
+    const r = await TOKEN.step(job, ctx0());
+    assert.equal(r.done, true);
+    assert.equal(count(), 9);
+    assert.deepEqual(r.result.reasons, ['TRADES_UNAVAILABLE']);
+    assert.equal(r.result.passed, false);
+    assert.equal(r.result.unchecked, true);
+    assert.equal(r.result.checks.deepSkipped, 'earlier check unread');
+    assert.equal(TOKEN.live(job).ph.find(p => p.k === 'trades').st, 'cut');
+  });
+});
+
+test('trades: no waiting when something else is already against the token', async () => {
+  await withFetch(no429, async count => {
+    const job = quietJob(true);
+    job.s.reasons.market = ['VOLUME_24H_LOW'];
+    const r = await TOKEN.step(job, ctx0());
+    assert.equal(count(), 1);
+    assert.equal(r.result.unchecked, false);
+  });
+});
+
+test('trades: the wait goes on in the next tick when this one is ending', async () => {
+  await withFetch(no429, async () => {
+    const job = quietJob(true);
+    assert.deepEqual(await TOKEN.step(job, ctx0(10000)), { done: false });
+  });
+});
+
+test('drawdown: a price history that did not load is asked again and never passes in silence', async () => {
+  const real = globalThis.fetch;
+  try {
+    for (const loads of [true, false]) {
+      let n = 0;
+      const t0 = Math.floor(Date.now() / 1000), candles = Array.from({ length: 10 }, (_, i) => [t0 - (10 - i) * 3600, 1, i < 5 ? 10 : 1, 1, 1, 5]);
+      globalThis.fetch = async url => (String(url).includes('/ohlcv/')
+        ? (loads && ++n > 2 ? new Response(JSON.stringify({ data: { attributes: { ohlcv_list: candles } } }), { status: 200 }) : no429()) : list());
+      const job = quietJob(true);
+      Object.assign(job.s.market, { ddUnread: true, priceUsd: 1, fdv: 60000, liquidity: 9000, volume: { h24: 40000, h6: 9000 },
+        txns: { h1: { buys: 3 }, h6: { buys: 40, sells: 30 }, h24: { buys: 90, sells: 60 } } });
+      job.s.reasons.market = ['DRAWDOWN_UNREAD'];
+      const r = await TOKEN.step(job, ctx0());
+      assert.equal(r.result.passed, false);
+      assert.equal(r.result.unchecked, !loads);
+      assert.deepEqual(r.result.reasons, [loads ? 'DRAWDOWN_ABOVE_MAX' : 'DRAWDOWN_UNREAD']);
+    }
+  } finally { globalThis.fetch = real; }
 });

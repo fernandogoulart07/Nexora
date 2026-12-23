@@ -45,6 +45,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 import rpc  # noqa: E402
 import token_gate  # noqa: E402
+import pool_lp  # noqa: E402
 
 CHAIN = token_gate.CHAIN
 VERSION = 1
@@ -360,6 +361,8 @@ def check(token, entry, head, prev=None):
             return {'v': VERSION, 'status': 'TOO_WIDE', 'window': lo_hi, 'members': members, 'services': services,
                     'checkedTo': head, 'checkedAt': int(time.time())}
         sold = sales(members, logs, mint['tx'], infra)
+        if not sold:                                       # the pool: liquidity taken out by the group, or other pools it emptied
+            sold = pool_lp.deep_check(CHAIN, token, entry, members, head, token_gate.POOL_MANAGER)
         total = supply(token)
         bal = balances(members, logs)
         linked = {a: m for a, m in members.items() if m['via'] != 'seed'}
@@ -382,6 +385,10 @@ def reason(deep):
     if deep.get('status') != 'SOLD':
         return None
     vias = {s['via'] for s in deep.get('sold', [])}
+    if 'lp' in vias:
+        return 'DEV_REMOVED_LIQUIDITY'
+    if 'rug' in vias:
+        return 'LINKED_TO_RUG'
     return 'DEV_SIDE_WALLET_SOLD' if vias - {'funder', 'sibling'} else 'DEV_SIBLING_SOLD'
 
 
@@ -432,7 +439,7 @@ def run(rows, head, target=TARGET_CLEAN, max_tries=MAX_TRIES, budget_s=BUDGET_S)
         d = (cache['tokens'].get(r['token']) or {}).get('deep') or {}
         if not r.get('gateReasons') and (r.get('deep') or {}).get('status') == 'CLEAN' and d.get('members'):
             watch['tokens'].append({'token': r['token'], 'symbol': r['symbol'], 'members': sorted(d['members']),
-                                    'mintTx': ((cache['tokens'].get(r['token']) or {}).get('mint') or {}).get('tx')})
+                                    'mintTx': ((cache['tokens'].get(r['token']) or {}).get('mint') or {}).get('tx'), 'pool': r['pool']})
     WATCH_FILE.write_text(json.dumps(watch, separators=(',', ':')) + '\n')
     log(f'deep: {clean} clean of {tries} new checks; watch list {len(watch["tokens"])} tokens')
     return clean

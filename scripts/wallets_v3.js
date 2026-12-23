@@ -67,6 +67,8 @@ const nxV3Reasons = {
   LIQUIDITY_BELOW_MIN: ["liquidity too low", "liquidez baixa demais"],
   LIQUIDITY_TO_VALUATION_LOW: ["liquidity low for its value", "liquidez baixa para o valor"],
   DRAWDOWN_ABOVE_MAX: ["deep fall from the top", "queda forte desde o topo"],
+  DEV_REMOVED_LIQUIDITY: ["the dev took the liquidity out", "o dev tirou a liquidez"], LINKED_TO_RUG: ["linked to a wallet that emptied another pool", "ligado a quem já esvaziou outro pool"],
+  POOL_MONEY_LOW: ["almost no real money in the pool", "quase sem dinheiro de verdade no pool"],
   RAPID_DROP: ["fast drop", "queda rápida"],
   VALUATION_BELOW_MIN: ["value below the minimum", "valor abaixo do mínimo"],
   VALUATION_ABOVE_MAX: ["value above US$ 1 million (not a cheap token)", "valor acima de US$ 1 milhão (não é token barato)"],
@@ -150,12 +152,13 @@ document.addEventListener("click", e => {
 // radar list and loses the buy button until the quote recovers.
 const nxV3LiveWhy = {
   liq: ["Liquidity is below the minimum right now.", "A liquidez está abaixo do mínimo agora."],
+  money: ["Almost no real money in the pool right now.", "Quase não há dinheiro de verdade no pool agora."],
   vol: ["24h volume is below the minimum right now.", "O volume de 24h está abaixo do mínimo agora."],
   dead: ["No buys in the last hour.", "Nenhuma compra na última hora."],
   fall: ["The price collapsed in the last hours.", "O preço desabou nas últimas horas."],
   small: ["The value is below the minimum right now.", "O valor está abaixo do mínimo agora."],
   big: ["The value is above the maximum right now (not a cheap token).", "O valor está acima do máximo agora (não é token barato)."],
-  dev: ["A wallet linked to the dev sold: the token is out for good.", "Uma carteira ligada ao dev vendeu: o token saiu de vez."],
+  dev: ["The dev group sold or took the liquidity out: the token is out for good.", "O grupo do dev vendeu ou tirou a liquidez: o token saiu de vez."],
   vol6: ["6h volume is below the minimum right now.", "O volume de 6h está abaixo do mínimo agora."],
   quiet: ["Too few trades in the last 6 hours.", "Poucas negociações nas últimas 6 horas."],
   wash: ["Trades too small on average (volume bot).", "Negociações pequenas demais na média (robô de volume)."],
@@ -185,6 +188,7 @@ function nxV3LiveFail(token) {
   const q = nxV3Quote(token);
   if (!q) return "";
   if (Number.isFinite(q.liquidityUsd) && q.liquidityUsd < (g.minLiquidity || 2000)) return "liq";
+  if (Number.isFinite(q.poolMoneyUsd) && q.poolMoneyUsd < 1000) return "money";
   const value = Number.isFinite(q.fdv) ? q.fdv : q.marketCap;
   if (Number.isFinite(q.liquidityUsd) && Number.isFinite(value) && value > 0 && q.liquidityUsd / value < (g.minLiqToFdv || .05)) return "liq";
   if (Number.isFinite(value) && value < (g.minFdv || 5000)) return "small";
@@ -341,6 +345,8 @@ const nxV3Why = {
   DRAWDOWN_ABOVE_MAX: ["too far below its recent high", "muito abaixo do topo recente"], BELOW_THE_TOP: ["a better-ranked token came in", "um token mais bem colocado entrou"],
   DEV_SOLD: ["the dev sold", "o dev vendeu"], DEV_SIDE_WALLET_SOLD: ["a side wallet of the dev sold", "uma carteira lateral do dev vendeu"],
   DEV_SIBLING_SOLD: ["a wallet of the dev's funder sold", "uma carteira do financiador do dev vendeu"], DEV_SHARED_DEPLOYER: ["launch bot (dev unknown)", "robô de lançamento (dev desconhecido)"],
+  DEV_REMOVED_LIQUIDITY: ["the dev took the liquidity out", "o dev tirou a liquidez"], LINKED_TO_RUG: ["linked to a wallet that emptied another pool", "ligado a quem já esvaziou outro pool"],
+  POOL_MONEY_LOW: ["almost no real money in the pool", "quase sem dinheiro de verdade no pool"],
   DEV_CONTROLS_LIQUIDITY: ["the dev controls the liquidity", "o dev controla a liquidez"], DEV_CLUSTER_TOO_WIDE: ["dev group too wide", "grupo do dev grande demais"],
   DEEP_TOO_WIDE: ["dev group too wide", "grupo do dev grande demais"], FEW_INDEPENDENT_SELLERS: ["few real sellers", "poucos vendedores reais"],
   FEW_TRADERS: ["few different traders", "poucas carteiras negociando"], NO_TRADES_LAST_60_MIN: ["no trade in the last hour", "nenhuma negociação na última hora"],
@@ -652,7 +658,7 @@ function nxV3MapPos(token) {
 // veto of the dev's side wallets, or a sale found by the live scan). A rejected token never shows on the TOP TOKENS
 // map; it shows red in the wallet galaxies and in the TOKENS REJEITADOS section at the bottom of the TOP TOKENS page (owner,
 // 21/12/2026: no menu item or page of its own), and its panel says REJEITADO in big.
-const nxV3RejCodes = {liq: ["LIQUIDITY_BELOW_MIN"], vol: ["VOLUME_24H_LOW"], dead: ["NO_BUYS_LAST_60_MIN"], fall: ["PRICE_COLLAPSE"],
+const nxV3RejCodes = {liq: ["LIQUIDITY_BELOW_MIN"], money: ["POOL_MONEY_LOW"], vol: ["VOLUME_24H_LOW"], dead: ["NO_BUYS_LAST_60_MIN"], fall: ["PRICE_COLLAPSE"],
   small: ["VALUATION_BELOW_MIN"], big: ["VALUATION_ABOVE_MAX"], dev: ["DEV_SIDE_WALLET_SOLD"], vol6: ["VOLUME_6H_LOW"],
   quiet: ["LOW_ACTIVITY_6H"], wash: ["WASH_TRADING"]};
 const nxV3RejSeen = {};          // first time this page saw a token fall (no time from the server)

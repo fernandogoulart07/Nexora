@@ -567,7 +567,8 @@ function nxDvChips(m) {
   const serial = Math.max(0, ...Object.values(nodes).map(n => n.lc || 0));
   let i = 0;
   const chip = (c, h, k) => `<span class="nxdv-chip ${c}"${k ? ` data-c="${k}"` : ""} style="--i:${i++}">${h}</span>`;
-  const res = sold ? ["bad", nxV3T("✕ THE DEV SOLD", "✕ O DEV VENDEU")] : ss ? ["bad", nxV3T("✕ SIDE WALLET SOLD", "✕ CARTEIRA LATERAL VENDEU")]
+  const lp = nxDvLp();      // the liquidity was taken out: never a green verdict
+  const res = lp ? ["bad", nxV3T("✕ LIQUIDITY TAKEN OUT", "✕ TIROU A LIQUIDEZ")] : sold ? ["bad", nxV3T("✕ THE DEV SOLD", "✕ O DEV VENDEU")] : ss ? ["bad", nxV3T("✕ SIDE WALLET SOLD", "✕ CARTEIRA LATERAL VENDEU")]
     : ["ok", nxV3T("✓ DEV NEVER SOLD", "✓ DEV NUNCA VENDEU")];
   return [
     `<span class="nxdv-chip v pend" data-c="v" data-res="${res[0]}" style="--i:${i++}" aria-live="polite"><i class="sp" aria-hidden="true"></i><span class="a">${nxV3T("CHECKING SALES…", "CHECANDO VENDAS…")}</span><span class="b">${res[1]}</span></span>`,
@@ -676,8 +677,10 @@ function nxDvFacts(m) {
   return f;
 }
 // opening → verdict → up to 2 details → closing; kept short (about 8 to 10 seconds)
+const nxDvLp = () => !!(nxDv.t && nxDv.t.scan && nxDv.t.scan.lp);
 function nxDvScript(m, again) {
-  const f = nxDvFacts(m), first = !NXDVM.opened++;
+  const f = nxDvFacts(m), first = !NXDVM.opened++, lp = nxDvLp();
+  if (lp && !f.sold && !f.side) return [first && !again ? "open" : "intro", ...(f.serial ? ["serial"] : [])];      // no line about sales: the chip says it
   const q = [first && !again ? "open" : "intro", f.sold ? "sold" : f.side ? "side" : "clean"];
   const det = (f.bad ? [f.spread && "spread", f.serial && "serial", !f.serial && f.funded && "funded"]
     : [f.big && "big", f.serial && "serial", f.burnall ? "burnall" : f.burn && "burn", f.lock && "lock", f.buy && "buy", f.sideok && "sideok",
@@ -692,7 +695,7 @@ const NXDV_CUE = {spread: ["side", "c-sell"], serial: ["serial", "c-serial"], fu
 function nxDvCue(key) {
   const el = document.getElementById("nxdv");
   if (!el) return;
-  if (["clean", "sold", "side"].includes(key)) nxDvVerdict();
+  if (["clean", "sold", "side"].includes(key) || nxDvLp()) nxDvVerdict();
   el.querySelectorAll(".cue").forEach(x => x.classList.remove("cue"));
   const [chip, node] = NXDV_CUE[key] || [];
   const on = [...(chip ? el.querySelectorAll(`.nxdv-chip[data-c="${chip}"]`) : []), ...(node ? el.querySelectorAll(`.nxdv-map .nxdv-node.${node}`) : [])];

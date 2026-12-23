@@ -2,6 +2,7 @@
 // Shared pieces of the NEXORA scan (api/scan.js): Robinhood RPC client, Upstash Redis REST store, small helpers.
 // Public endpoints only (no keys): the official Robinhood RPC, DEX Screener, GeckoTerminal and GoPlus.
 const zlib = require('node:zlib');
+const { AsyncLocalStorage } = require('node:async_hooks');
 
 const CHAIN = 'robinhood';
 const CHAIN_ID = 4663;
@@ -42,6 +43,16 @@ class Deadline {
 }
 
 class Incomplete extends Error {}
+
+// Every RPC call made inside within(deadline, fn) stops when the deadline is over (22/12/2026). Before, a call waiting for a
+// busy node ran past the end of the tick, the whole tick was dropped and the next one read the same blocks again, so an
+// analysis could stand still until its time limit. `soft` = out of time, not a failure: the work goes on in the next tick.
+const CLOCK = new AsyncLocalStorage();
+const within = (deadline, fn) => CLOCK.run(deadline, fn);
+function outOfTime(what) { const e = new Incomplete(what + ': out of time'); e.soft = true; return e; }
+function checkTime(what, wait = 0) { const d = CLOCK.getStore(); if (d && d.over(wait)) throw outOfTime(what); }
+const capped = ms => { const d = CLOCK.getStore(); return d ? Math.max(500, Math.min(ms, d.left() + 500)) : ms; };
+async function pause(ms) { checkTime('rpc', ms); await sleep(ms); }
 
 async function fetchJson(url, { method = 'GET', body, headers = {}, timeout = 15000, tries = 3, raw = false } = {}) {
   let last;
@@ -92,6 +103,7 @@ async function turn(url) {
   const p = pace(url);
   for (;;) {
     const t = Date.now(), at = Math.max(p.next, p.pausedUntil);
+    checkTime('rpc', Math.max(0, at - t));
     if (at <= t) { p.next = t + p.gap; return; }
     await sleep(Math.min(at - t, 5000));
   }
@@ -106,7 +118,7 @@ async function post(url, payload, timeout = 30000, weight = 1) {
   stats.requests++;
   const r = await fetch(url, {
     method: 'POST', headers: { 'content-type': 'application/json', 'user-agent': UA },
-    body: JSON.stringify(payload), signal: AbortSignal.timeout(timeout), cache: 'no-store',
+    body: JSON.stringify(payload), signal: AbortSignal.timeout(capped(timeout)), cache: 'no-store',
   });
   const host = url.replace(/^https?:\/\//, '').split('/')[0];
   const u = stats.byUrl[host] || (stats.byUrl[host] = { requests: 0, limited: 0 });
@@ -146,9 +158,11 @@ async function call(method, params, { tries = 6, timeout = 30000 } = {}) {
       return out.result;
     } catch (e) {
       last = e;
-      if (e.range || i === tries - 1) throw e;
-      if (!(e instanceof Limited)) await sleep(500 + 1000 * i);
-      else if (e.wait) await sleep(e.wait);
+      if (e.range || e.soft) throw e;
+      checkTime(method);
+      if (i === tries - 1) throw e;
+      if (!(e instanceof Limited)) await pause(500 + 1000 * i);
+      else if (e.wait) await pause(e.wait);
     }
   }
   throw last;
@@ -165,7 +179,7 @@ async function batch(calls, { size = 50, workers = 4, tries = 6, timeout = 30000
       const start = starts[next++];
       let todo = calls.map((c, k) => k).slice(start, start + size);
       let fails = 0;
-      for (let i = 0, limitedTries = 0; todo.length && fails < tries && limitedTries < 40; i++) {
+      for (let i = 0, limitedTries = 0; todo.length && fails < tries && (limitedTries < 40 || CLOCK.getStore()); i++) {
         // After a few refusals in a row every other try goes to the second endpoint.
         const url = MAIN_URLS[Math.min(Math.max(fails >> 1, limitedTries > 3 ? limitedTries % 2 : 0), MAIN_URLS.length - 1)];
         try {
@@ -175,11 +189,13 @@ async function batch(calls, { size = 50, workers = 4, tries = 6, timeout = 30000
           for (const k of todo) { const o = byId.get(k); if (o && !o.error && o.result != null) out[k] = o.result; }
           const before = todo.length;
           todo = todo.filter(k => out[k] == null);
-          if (todo.length) { if (todo.length === before) fails++; await sleep(300 + 300 * fails); }
+          if (todo.length) { if (todo.length === before) fails++; await pause(300 + 300 * fails); }
         } catch (e) {
-          if (e instanceof Limited) { limitedTries++; if (e.wait) await sleep(e.wait); continue; }
+          if (e.soft) throw e;
+          checkTime('batch');
+          if (e instanceof Limited) { limitedTries++; if (e.wait) await pause(e.wait); continue; }
           fails++;
-          await sleep(500 + 700 * fails);
+          await pause(500 + 700 * fails);
         }
       }
     }
@@ -193,7 +209,7 @@ async function logsHead() {
   let last;
   for (let i = 0; i < 6; i++) {
     try { return int((await post(LOGS_URLS[0], { jsonrpc: '2.0', id: 1, method: 'eth_blockNumber', params: [] })).result); }
-    catch (e) { last = e; if (!(e instanceof Limited)) await sleep(500 + 800 * i); }
+    catch (e) { if (e.soft) throw e; last = e; if (!(e instanceof Limited)) await pause(500 + 800 * i); }
   }
   throw last;
 }
@@ -202,17 +218,26 @@ const head = logsHead;
 // eth_getLogs over [from, to] in windows the node accepts (30 000 blocks without a contract address, 10 million with one
 // address and one value per topic, 100 000 with a list). One request at a time on the official RPC, newest windows
 // first; a window with too many results is split. Throws Incomplete when out of time or a window cannot be read.
-async function logs(from, to, topics, { address, span = 30000, deadline, workers = 2, onProgress } = {}) {
+// `memo` (saved with the analysis) keeps the windows already read, so a read cut by the end of a tick goes on where it was.
+async function logs(from, to, topics, { address, span = 30000, deadline, workers = 2, onProgress, memo } = {}) {
   const wins = [];
   for (let hi = to; hi >= from; hi -= span) wins.push([Math.max(from, hi - span + 1), hi]);
   const out = [];
   let next = 0, done = 0, failure = null;
   async function one([lo, hi], depth = 0) {
-    if (deadline && deadline.over(1200)) throw new Incomplete('logs: out of time');
+    const key = memo && [address, topics.join(), lo, hi].join('|');
+    if (key && memo[key]) { out.push(...memo[key]); return; }
+    if (deadline && deadline.over(1200)) throw outOfTime('logs');
     try {
       const res = await call('eth_getLogs', [{ fromBlock: hex(lo), toBlock: hex(hi), topics, ...(address ? { address } : {}) }], { tries: 8 });
       out.push(...res);
+      if (key && res.length <= 2000) {
+        memo[key] = res.map(r => ({ address: r.address, topics: r.topics, data: r.data, blockNumber: r.blockNumber, logIndex: r.logIndex, transactionHash: r.transactionHash }));
+      }
     } catch (e) {
+      if (e.soft) throw e;
+      // A node that is only busy refuses smaller windows too: splitting would double the requests.
+      if (e instanceof Limited) { const b = new Incomplete('logs: the node is busy'); b.soft = true; throw b; }
       if (hi - lo < 50 || depth > 12) throw new Incomplete('logs: ' + String(e.message).slice(0, 80));
       const mid = Math.floor((lo + hi) / 2);
       await one([mid + 1, hi], depth + 1);
@@ -320,7 +345,7 @@ const unpack = s => (s ? JSON.parse(zlib.inflateRawSync(Buffer.from(s, 'base64')
 
 module.exports = {
   CHAIN, CHAIN_ID, T, A, SWAPS, BURN, ADDRESS, UA,
-  sleep, pad, unpad, hex, int, big, num, now, Deadline, Incomplete, fetchJson,
+  sleep, within, pad, unpad, hex, int, big, num, now, Deadline, Incomplete, fetchJson,
   call, batch, head, logsHead, logs, stats, Limited, codeKinds, blockTimes, decodeString, cleanSymbol,
   RestStore, storeFromEnv, envValue, storeWhy, pack, unpack,
 };

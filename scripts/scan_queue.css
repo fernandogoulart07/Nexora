@@ -83,6 +83,13 @@
 #nxsc .nxsc-grid b { display: block; margin-top: 4px; color: #eef2ff; font-weight: 500; font-size: 13px; white-space: nowrap; }
 #nxsc .nxsc-dev, #nxsc .nxsc-note { margin: 6px 0; color: #b9c5e8; font-size: 11px; line-height: 1.5; }
 #nxsc .nxsc-dev a { color: #ffe8cc; }
+#nxsc .nxsc-why { margin: 0 0 10px; padding: 11px 13px; border-radius: 5px; border-left: 3px solid #ffbe6e; background: rgba(255, 190, 110, .08); color: #eef2ff; font: 400 13px/1.5 var(--f2); }
+#nxsc .nxsc-why.no { border-left-color: #ff5a6e; background: rgba(255, 90, 110, .1); }
+#nxsc .nxsc-why.nc { border-left-color: #8fa3ff; background: rgba(79, 109, 255, .1); }
+#nxsc .nxsc-why > b { display: block; margin-bottom: 5px; font-size: 11px; letter-spacing: .1em; }
+#nxsc .nxsc-why ul { margin: 0; padding: 0 0 0 16px; list-style: disc; }
+#nxsc .nxsc-why li { margin: 3px 0; }
+#nxsc .nxsc-why p { margin: 7px 0 0; color: #b9c5e8; font-size: 11px; }
 #nxsc .nxsc-note { padding: 7px 9px; border-left: 2px solid rgba(255, 214, 166, .6); background: rgba(255, 214, 166, .06); }
 #nxsc .nxsc-tb { overflow-x: auto; margin-top: 8px; }
 #nxsc table { width: 100%; border-collapse: collapse; font-size: 11px; }
