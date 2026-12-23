@@ -6,15 +6,16 @@ export const RW = 27.5, RS = 41, N_ = 12, ang = i => -i * TAU / N_;             
 export const CASEROWS = [['0xd0b3…e440', 1], ['0x8ab8…364c', 1], ['0xe913…5a22', 2], ['0x0a6e…119e', 0], ['0x1bcc…1143', 0], ['0x06de…f2d1', 0], ['0xaf3a…5359', 3], ['0x52c7…a037', 0], ['0x8afc…380c', 0], ['0xa067…6bce', 1], ['0xd0f7…c32f', 0]];
 export function table() { const g = G(), r = P.lacquer(0); r.geometry.dispose(); r.geometry = new T.RingGeometry(14, 35, 160, 6); g.add(r);
   const rim = mat({c: col(.030, .018, .012), ro: .2, sp: .8, many: 1}), br = P.brass({ro: .22, many: 1}), tor = (R, y, a, m) => { const o = M3(new T.TorusGeometry(R, a, 14, 220), m, g); o.rotation.x = PI / 2; o.position.y = y; return o; }; tor(35.2, -.35, .42, rim); tor(14, -.35, .42, rim); tor(34.3, .0, .07, br); tor(14.8, .0, .06, br); return g; }
-// a hand on the table: q.set(roll) 0 palm down … 1 palm up; the arm stays where it is
+// a hand on the table: lie(roll) 0 palm down … 1 palm up; the arm stays where it is. hand.py is a RIGHT hand: thumb towards +x with the palm down.
+// The left one is its mirror (side -1), and it turns the other way, so that both thumbs start inside and go over the top to the outside
 export function onTable(kind, o = {}) {
   const g = G(), h = H.hand(kind, o.size || 'far', o); g.add(h); const c = H.cuff(); g.add(c); g.rotation.order = 'YXZ'; g.rotation.x = PI / 2;
-  const lie = (roll, lift = 0, tilt = 0) => { h.rotation.y = PI * roll; g.position.y = .78 + .55 * Math.sin(PI * roll) + lift; g.rotation.x = PI / 2 - tilt; }; lie(0); return {g, h, lie, pose: h.userData.set, u: h.userData.u, tip: h.userData.tip};
+  const R_ = {side: 1}, lie = (roll, lift = 0, tilt = 0) => { h.rotation.y = R_.side * PI * roll; g.position.y = .78 + .55 * Math.sin(PI * roll) + lift; g.rotation.x = PI / 2 - tilt; }; lie(0); return Object.assign(R_, {g, h, lie, pose: h.userData.set, u: h.userData.u, tip: h.userData.tip});
 }
 // somebody at his place: facing the middle of the ring, both arms on the table. h: the hand that will be turned over, l: the other one
 export function seat(i, o = {}) {
   const g = G(), a = ang(i), s = o.none ? null : H.sitter(i + (o.tone || 0)); g.position.set(Math.sin(a) * RS, 0, Math.cos(a) * RS); g.rotation.y = a + PI; if (s) g.add(s);
-  const m = H.suit(i + (o.tone || 0)), arm = (q, w, e) => { const sh = [q * 6.4, 10.2, .1], el = [q * e[0], e[1], e[2]], d = v3(w[0] - el[0], 0, w[1] - el[2]).normalize(), yaw = Math.atan2(d.x, d.z), h = onTable(o.kind || 'white', {size: o.size, seed: i * 2 + (q > 0 ? 1 : 0)}); h.g.position.set(w[0], .78, w[1]); h.g.rotation.y = yaw; if (q < 0) h.h.scale.x = -1; g.add(h.g); if (s) g.add(H.arm(sh, el, [w[0] - d.x * 2.0, .95, w[1] - d.z * 2.0], m)); else h.g.children[1].visible = false; h.yaw = yaw; return h; };
+  const m = H.suit(i + (o.tone || 0)), arm = (q, w, e) => { const sh = [q * 6.4, 10.2, .1], el = [q * e[0], e[1], e[2]], d = v3(w[0] - el[0], 0, w[1] - el[2]).normalize(), yaw = Math.atan2(d.x, d.z), h = onTable(o.kind || 'white', {size: o.size, seed: i * 2 + (q > 0 ? 1 : 0)}); h.g.position.set(w[0], .78, w[1]); h.g.rotation.y = yaw; if (q > 0) { h.h.scale.x = -1; h.side = -1; } g.add(h.g); if (s) g.add(H.arm(sh, el, [w[0] - d.x * 2.0, .95, w[1] - d.z * 2.0], m)); else h.g.children[1].visible = false; h.yaw = yaw; return h; };
   const R = {i, g, s, h: arm(-1, o.w || [-2.3, RS - RW], o.e || [6.6, 1.9, 4.2])}; if (!o.none) R.l = arm(1, o.w2 || [6.2, RS - RW - 2.6], o.e2 || [9.4, 1.9, 2.6]); return R;
 }
 export const wallS = () => { const o = M3(new T.PlaneGeometry(150, 80), mat({c: col(.185, .135, .098), ro: .78, sp: .10, many: 1, fs: 'float pn=smoothstep(.05,.0,abs(fract(oP.x*.07)-.5)*14.);A*=(.62+.75*fbm(oP*.35))*(.94+.12*vn(oP*7.))*(oP.y<-19.?mix(1.,.4,pn):1.);A*=1.-.5*smoothstep(.35,.0,abs(oP.y+19.));N=normalize(N+(vec3(fbm(oP*1.6),fbm(oP*1.6+6.),.47)-.47)*.22);'})); return o; };
