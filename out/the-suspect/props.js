@@ -134,9 +134,10 @@ export function domino() {
   return g;
 }
 // ================= coins, any number of them
+// a token: an N on both faces
 export function coins(n) {
   const geo = new T.LatheGeometry([[0, -.10], [.86, -.10], [.90, -.13], [.98, -.13], [1, -.10], [1, .10], [.98, .13], [.90, .13], [.86, .10], [0, .10]].map(p => new T.Vector2(...p)), 60), ip = new T.InstancedBufferAttribute(new Float32Array(n * 4), 4); for (let i = 0; i < n; i++) ip.setW(i, 1); geo.setAttribute('ip', ip);
-  const o = new T.InstancedMesh(geo, brass({ro: .20, inst: 1, many: 1, fs: '{float r=length(oP.xz),a1=atan(oP.z,oP.x);if(abs(oP.y)<.105&&r>.97){float s=sin(a1*90.)*smoothstep(2.6,.8,fwidth(a1*90.));N=normalize(N+vec3(-oP.z,0,oP.x)*s*.35);A*=.75+.25*s;}else if(r<.86){vec2 q=oP.xz;float d=abs(q.x)*1.55+abs(q.y)*.92,w=fwidth(r)*1.5,g=smoothstep(w,-w,abs(d-.52)-.02)+smoothstep(w,-w,abs(q.y+.05-abs(q.x)*.35)-.018)*step(d,.52);N=normalize(N+vec3(g*.5,0,g*.3));A*=1.-.35*g;}}'}), n); o.frustumCulled = false; o.layers.enable(1); const Q = new T.Object3D();
+  const o = new T.InstancedMesh(geo, brass({ro: .20, inst: 1, many: 1, fs: '{float r=length(oP.xz),a1=atan(oP.z,oP.x);if(abs(oP.y)<.105&&r>.97){float s=sin(a1*90.)*smoothstep(2.6,.8,fwidth(a1*90.));N=normalize(N+vec3(-oP.z,0,oP.x)*s*.35);A*=.75+.25*s;}else if(r<.86){vec2 q=oP.xz*vec2(sign(oP.y),1.);float w=fwidth(r)*1.5,bn=max(abs(abs(q.x)-.32)-.055,abs(q.y)-.44),dn=max(abs(q.y*.32-q.x*.44)/.544-.06,abs(q.y)-.44),g=smoothstep(w,-w,min(bn,dn))+smoothstep(w,-w,abs(r-.70)-.014);N=normalize(N+vec3(g*.5,0,g*.3));A*=1.-.35*g;}}'}), n); o.frustumCulled = false; o.layers.enable(1); const Q = new T.Object3D();
   o.userData = {put(i, x, y, z, ry = 0, rx = 0, rz = 0, s = 1) { Q.position.set(x, y, z); Q.rotation.set(rx, ry, rz); Q.scale.setScalar(s); Q.updateMatrix(); o.setMatrixAt(i, Q.matrix); }, done(k) { o.instanceMatrix.needsUpdate = true; ip.needsUpdate = true; if (k !== undefined) o.count = k; }}; return o;
 }
 // ================= the bills of every show, on a wet brick wall
