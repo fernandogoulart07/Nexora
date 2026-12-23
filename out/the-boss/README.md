@@ -31,7 +31,7 @@ senta na cadeira é uma carteira.
 | `gfx.js` | o motor (three.js): lâmpada com persiana, sombras, espelho, chamas, chuva no vidro, foco, desfoque de movimento, sépia que só guarda o vermelho |
 | `mandy.js` | cabelo, chapéu e casaco |
 | `props.js` | cadeira, carteira de couro, envelope, moeda, saco, carimbo, quadro com as 42 fotos, fósforos, balança |
-| `film_head.js` + `film_tail.js` → `film.js` | cenários e cenas, na batida: 120 por minuto, um compasso = 2 s (`cat film_head.js film_tail.js > film.js`) |
+| `film_head.js` + `film_tail.js` → `film.js` | cenários e cenas, na batida: 120 por minuto, um compasso = 2 s (mudar só as partes e juntar: `cat film_head.js film_tail.js > film.js`) |
 | `band.py`, `score.py` | os músicos (cada nota afinada pelo que se mede na gravação) e a partitura, em dó menor; `times.json` guarda os instantes para os ruídos |
 | `fx.js` | os ruídos: os do MANDY FILES e os do site, mais fósforo, sopro, moeda, couro, linha e coisas que deslizam, feitos com o mesmo motor |
 | `mix.py` | a mixagem: disco no começo, silêncio quando o fósforo apaga e depois do último dos 42, volume que baixa na voz, −14 LUFS |
@@ -47,3 +47,12 @@ node rec.js part 0,1,2 …            # pedaços de 2 s (CUT em rec.js), em para
 node rec.js join
 ```
 Sem placa de vídeo: ~10 quadros do rosto por minuto (só um a cada dois é gerado, mais os da piscada) e ~2 s por quadro do filme.
+
+**Cuidados (aprendidos nesta gravação):**
+- Dois `rec.js part` com o mesmo pedaço ao mesmo tempo escrevem no mesmo arquivo e o vídeo sai rasgado. Dar listas sem repetição a cada um e, no fim, conferir o número de
+  quadros e os erros de leitura de todos (`ffmpeg -v error -i seg/N.mp4 -f null -`).
+- Cada processo guarda a versão do código de quando abriu: depois de mudar uma cena, começar outro.
+- De muito perto (cena de 0:20): luz fraca (`k` .50), pele lisa (`ts` .18 em `mandy.js`) e 8 amostras de foco; com a luz das outras cenas a pele estoura e o cabelo vira tiras.
+- Fumaça e brasa são desenhadas depois do cabelo (`renderOrder`), senão somem na frente dela.
+- A mancha vermelha no nariz vem da luz lateral (`sd`) com pouco ângulo para trás: manter o z em −.55 ou menos.
+- O filme final fica abaixo de 100 MB (limite do GitHub): `-crf 22.5`.
