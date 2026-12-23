@@ -2445,6 +2445,8 @@ wallet do dev para que qualquer movimento suspeito o desclassifique".
   - a cada ~25 min: o que as carteiras ativas da Base compraram passa pela mesma análise; token novo entra sozinho no TOP TOKENS.
   - **Turnos curtos (`TURN_S`, 8 min):** a 1ª rodada no GitHub (tudo de uma vez) passou de 25 min e foi cortada sem gravar nada. Cada turno relê a lista (a leitura mais
     antiga primeiro) ou busca tokens novos, não começa nada depois do prazo, grava o que leu e o próximo continua dali (`NOT_READ_YET`, `since`).
+  - **Só blocos novos (`kept_logs` no `base_tokens.py`):** no GitHub o nó público da Base é até 10× mais lento ($CC0: 761 s por leitura). As consultas de logs longas ficam em
+    disco até ~2 min antes do bloco atual (`$NEXORA_CACHE/base/logs`, no cache do GitHub) e só o que veio depois é lido. A lista é gravada antes dos mapas do dev.
 - **Reprovou = TOKENS REJEITADOS na hora, sem as 48 h de EM OBSERVAÇÃO** (isso é só da Robinhood). Dev, carteira lateral, pool ou contrato = de vez; só o
   mercado = volta quando passar de novo. Fonte que não respondeu não reprova: vale a última leitura por até 2 h.
 - **Mapa do dev na Base (`base_map.py`):** o mesmo do `dev_map.py`. Os blocos onde o ETH do dev se mexeu são achados pelo saldo e pelo nonce em pontos da

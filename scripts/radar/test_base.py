@@ -126,6 +126,30 @@ class Moves(unittest.TestCase):
             self.assertEqual(base_map.moves(A, 100, 1000), [105, 106, 777])
 
 
+class KeptLogs(unittest.TestCase):
+    """A kept query gives the same answer as reading everything, and reads only the new blocks."""
+
+    def test_same_answer_and_only_new_blocks(self):
+        import tempfile
+        from pathlib import Path
+        from unittest import mock
+        import base_live as L
+        bt, asked = L.bt, []
+        chain = [{'blockNumber': hex(b), 'transactionHash': hex(b), 'logIndex': '0x0'} for b in range(0, 900_000, 777)]
+
+        def node(c, a, b, topics, address=None, **k):
+            asked.append((a, b))
+            return [x for x in chain if a <= int(x['blockNumber'], 16) <= b]
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(bt, 'LOGS_DIR', Path(d)), mock.patch.object(bt, '_logs', node), \
+                mock.patch.object(bt, 'clock', lambda: {'oldest': 0}):
+            for start, end in ((1000, 500_000), (1000, 700_000), (90_000, 880_000), (500, 880_000)):
+                got = bt.base_logs('base', start, end, ['t'], address='0xa')
+                self.assertEqual(got, node('base', start, end, ['t']))
+        self.assertEqual(asked[2][0], 500_000 - bt.KEEP_BACK + 1)       # only what came after the first query
+        self.assertEqual(asked[4][0], 700_000 - bt.KEEP_BACK + 1)
+        self.assertEqual(asked[6][0], 500)                              # starts before what is kept: read whole
+
+
 class Turns(unittest.TestCase):
     """A turn that runs out of time loses nothing: what was not read stays as it was and is read next."""
 

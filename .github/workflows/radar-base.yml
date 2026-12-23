@@ -48,7 +48,8 @@ jobs:
             rm -rf .base-in .base-out; mkdir -p .base-in/radar .base-out
             if git fetch -q --depth 1 origin "$BRANCH"; then
               for f in base_work.json activity.json; do git show "FETCH_HEAD:radar/$f" > ".base-in/radar/$f" 2>/dev/null || rm -f ".base-in/radar/$f"; done
-              if timeout 1500 python3 scripts/radar/base_live.py .base-in .base-out && [ -f .base-out/base.json ]; then
+              timeout 1500 python3 scripts/radar/base_live.py .base-in .base-out || echo "the turn did not finish"
+              if [ -f .base-out/base.json ] && [ -f .base-out/base_work.json ]; then      # written before the maps and again after them
                 scripts/radar/commit_state.sh "$BRANCH" "radar: base live" 'rm -rf "$STATE/radar/dvb" && cp -r .base-out/. "$STATE/radar/"' || true
               fi
             fi

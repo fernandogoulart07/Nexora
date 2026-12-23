@@ -30,9 +30,11 @@ Saída: data/nexora_token_radar_base.json, data/nexora_token_gate_base.json (cac
 data/nexora_deep_watch_base.json (carteiras ligadas ao dev que o watch.py vigia)
 """
 import concurrent.futures as cf
+import hashlib
 import json
 import math
 import sys
+import threading
 import time
 from collections import Counter
 from datetime import datetime, timezone
@@ -90,7 +92,45 @@ def base_logs(chain, start, end, topics, address=None, span=None, workers=4, pro
         start = max(start, clock()['oldest'])
         if start > end:
             return []
+        if address and end - start > KEEP_FROM:
+            return kept_logs(start, end, topics, address, span, workers)
     return _logs(chain, start, end, topics, address=address, span=span, workers=workers, progress=progress)
+
+
+# Logs of old blocks never change, and base_live.py asks for the same ones again and again (the life of the token, for the
+# dev, his side wallets, the pool and the map). On the GitHub runner the public node is so slow that one dev took up to
+# 13 minutes per reading (23/12/2026). Each query is kept on disk up to KEEP_BACK blocks from the head: only what came later
+# is read again. The answer is the same as reading everything.
+KEEP_FROM = 200_000             # shorter queries are not kept
+KEEP_BACK = 600                 # ~2 minutes: the newest blocks could still change
+LOGS_DIR = bw.CACHE / 'logs'
+
+
+def kept_logs(start, end, topics, address, span, workers=4):
+    name = hashlib.sha256(json.dumps([address, topics]).encode()).hexdigest()[:32]
+    path, old = LOGS_DIR / f'{name}.json', None
+    try:
+        old = json.loads(path.read_text())
+    except (OSError, ValueError):
+        pass
+    if old and not (old['lo'] <= start <= old['hi']):
+        old = None
+    lo = old['hi'] + 1 if old else start
+    new = _logs(CHAIN, lo, end, topics, address=address, span=span, workers=workers) if lo <= end else []
+    rows = (old['logs'] if old else []) + new
+    upto = max(end - KEEP_BACK, old['hi'] if old else 0)
+    LOGS_DIR.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_suffix(f'.{threading.get_ident()}.tmp')
+    tmp.write_text(json.dumps({'lo': old['lo'] if old else start, 'hi': upto,
+                               'logs': [x for x in rows if int(x['blockNumber'], 16) <= upto]}, separators=(',', ':')))
+    tmp.replace(path)                                 # also marks it as used today
+    return [x for x in rows if start <= int(x['blockNumber'], 16) <= end]
+
+
+def drop_old_logs(days=2):
+    for f in LOGS_DIR.glob('*') if LOGS_DIR.exists() else []:
+        if time.time() - f.stat().st_mtime > days * 86400:
+            f.unlink(missing_ok=True)
 
 
 rpc.logs = base_logs

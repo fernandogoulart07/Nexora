@@ -208,10 +208,13 @@ def main(state_dir, out_dir):
     absorb(work, rows, bt.token_gate.load_cache()['tokens'], places, now)
     prune(work, now)
     head = bt.clock()['head']
-    update_maps(work, head)
-    write(work, out_dir, time.time(), head)
     bw.CACHE.mkdir(parents=True, exist_ok=True)
     shutil.copy(bt.token_gate.CACHE_FILE, GATE)
+    write(work, out_dir, now, head)                        # the readings are already worth keeping if the maps take too long
+    log('list written, maps next')
+    update_maps(work, head)
+    write(work, out_dir, time.time(), head)
+    bt.drop_old_logs()
     log('base live:', 'search' if search else 'list', 'turn', round(time.time() - bt_start), 's |', ' '.join(
         f"{w['row']['symbol']}:{w['st'] if not w['why'] else w['why'][0]}" for w in work['tokens'].values()))
 
