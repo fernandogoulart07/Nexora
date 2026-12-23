@@ -2403,6 +2403,11 @@ nenhuma marca. Música nova, feita junto com a imagem ("não precisa usar a mesm
   e não 17,9; o caso 002 virou "Dezenove Segundos". **Nunca calcular tempo pelo número de blocos.** As somas de ETH também só contam pools cuja moeda é ETH (`eth_pools`).
 - Caso 001 hoje: 42 devs, 42 tokens; caso 004: cinco das onze carteiras já venderam (os textos da página acompanham o número).
 
+### Animação "THE MUSIC BOX" (23/12/2026, pedido do dono: "busque um caso que não foi investigado e faça outro vídeo, mais uma vez, aprimorando tudo… no final coloque algo como Mandy files")
+`out/the-music-box/` (`The-Music-Box-en.mp4`, 73 s, 1920×1080, 60 qps, inglês; história, fontes e como gravar de novo no `README.md` da pasta). Caso 006, volume falso: $TA `0x6565…bf6b`, US$ 1 milhão
+em 24 h feito por 24 carteiras que trocam entre si na mesma ordem. Sem link e sem o nome do projeto; fecha com o letreiro de neon MANDY FILES e o número do caso (padrão dos próximos).
+- Ainda não é um caso jogável na página MANDY FILES (falta o dono pedir). Nunca dizer quem está por trás nem que alguém lucrou.
+
 ### Red flags novos em cada vídeo (22/12/2026)
 Regra do dono: "A partir dos próximos vídeos os tokens red flag devem ser outros… Tokens bons ainda permanecem nos vídeos. Nem que você
 escaneie e busque algo". A lista do que já saiu e os casos prontos estão em `out/video-red-flags/BANCO.md` (transações em `cases.json`);
