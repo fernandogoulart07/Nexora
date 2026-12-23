@@ -221,9 +221,10 @@ let nxV3LiveSig = "";
 function nxV3OnMarket() {
   if (!nxV3) return;
   nxV3LiveValues();
+  nxV3Map.at = 0;
   const list = nxV3RadarList(10);
   // redraw when a token leaves or enters, the live top 10 changes or a number shown in the radar list changes
-  const fails = te.map(t => nxV3LiveFail(t) ? t.id : "").join(",") + (nxV3.rejOn ? "|" + nxV3RejList().map(t => t.id).join(",") : "");
+  const fails = te.map(t => nxV3LiveFail(t) ? t.id : "").join(",") + (nxV3.rejOn ? "|" + nxV3RejList().map(t => t.id + nxV3Rej(t).k).join(",") : "");
   const sig = fails + "|" + te.filter(nxV3Quiet).map(t => t.id).join(",") + "|" + nxV3TopSig + "|" +
     list.map(t => [t.id, nxV3Usd(nxV3Value(t)), nxV3Usd(t.liq || null), nxV3Usd(t.vol24), t.krf || 0].join(":")).join(",");
   if (sig === nxV3LiveSig) return;
@@ -234,7 +235,7 @@ function nxV3OnMarket() {
   document.querySelectorAll("[data-nx-v3-rej]").forEach(el => { el.innerHTML = nxV3RejTable(); });
   nxV3Paint();
   nxV3RenderFeed();
-  if (ut.view === "tokens" && !(first && !fails.replace(/,/g, ""))) { R(); typeof nxLbGo === "function" && nxLbGo(); }
+  if (ut.view === "tokens" && !(first && !fails.replace(/,/g, ""))) nxV3MapDraw();
   if (ut.view !== "wallet") X("#side").innerHTML = q();
   typeof nxTMlive === "function" && nxTMlive();
 }
@@ -391,6 +392,7 @@ function nxV3WhyText(codes) {
 function nxV3Mins(sec) {
   if (!Number.isFinite(sec)) return "—";
   const m = Math.max(0, Math.round((Date.now() / 1000 - sec) / 60));
+  if (m >= 120) return nxV3T(`${Math.round(m / 60)} h ago`, `há ${Math.round(m / 60)} h`);
   return m < 1 ? nxV3T("just now", "agora") : nxV3T(`${m} min ago`, `há ${m} min`);
 }
 // Status line above the radar list: the job, what it is scanning now and the last entries and exits.
@@ -532,7 +534,7 @@ function nxV3Tooltip(node) {
       <em>${nxV3T("WATCHLIST · NOT APPROVED", "EM OBSERVAÇÃO · NÃO APROVADA")}</em>`;
   }
   const rj = nxV3Rej(item);
-  return `<h5>${_(item.sym)}</h5>${rj ? `<div class="nx-v3-tiprej">${nxV3T("REJECTED", "REJEITADO")} · ${_(nxV3WhyText(rj.why))}</div>` : ""}<div>${item.chain === "base" ? "Base" : "Robinhood Chain"}</div>
+  return `<h5>${_(item.sym)}</h5>${rj ? `<div class="nx-v3-tiprej ${rj.k}">${rj.k === "obs" ? nxV3T("UNDER OBSERVATION", "EM OBSERVAÇÃO") : nxV3T("REJECTED", "REJEITADO")} · ${_(nxV3WhyText(rj.why))}</div>` : ""}<div>${item.chain === "base" ? "Base" : "Robinhood Chain"}</div>
     <div>${nxV3T("VALUE (FDV)", "VALOR (FDV)")}<span>${nxV3Usd(nxV3Value(item))}</span></div>
     <div>${nxV3T("LIQUIDITY", "LIQUIDEZ")}<span>${nxV3Usd(item.liq || null)}</span></div>
     <div>${nxV3T("24H VOLUME", "VOLUME 24H")}<span>${nxV3Usd(item.vol24)}</span></div>
@@ -665,14 +667,41 @@ function nxV3Rank(token) {
   return i < 0 ? null : i + 1;
 }
 
-// TOP TOKENS map: only the radar list, each token on the ring spot of its live position (#1 in the middle), so the
-// one below moves up into the place left free. Same rings as ring_layout in build_site.py.
+// TOP TOKENS map (owner, 23/12/2026: "eles precisam entrar e sair […] alterando a cor quando estiver em observação, ao ser
+// rejeitado sair"): the radar list, each token on the ring spot of its live position (#1 in the middle), then the tokens
+// under observation (only the volume is low), in amber on the outer spots. A rejected token leaves the map. It is drawn
+// again only when a token enters, leaves or changes state, never on every quote.
+const nxV3Map = {at: 0, list: [], sig: ""};
+function nxV3MapList() {
+  const now = Date.now();
+  if (nxV3Map.at && now - nxV3Map.at < 300) return nxV3Map.list;
+  const top = nxV3RadarList(100), on = new Set(top);
+  const obs = nxV3.rejOn ? nxV3RejList().filter(t => !on.has(t) && nxV3Rej(t).k === "obs").sort((a, b) => (a.ko ?? a.rel ?? 1e9) - (b.ko ?? b.rel ?? 1e9)) : [];
+  nxV3Map.at = now;
+  return nxV3Map.list = top.concat(obs);
+}
+function nxV3MapDraw() {
+  const n = nxV3RadarList(100).length, sig = nxV3MapList().map((t, i) => t.id + (i < n ? "" : "o")).join();
+  if (sig === nxV3Map.sig) return;
+  nxV3Map.sig = sig;
+  R();
+  if (typeof NXusr !== "undefined" && !NXusr) { NXvb = nxIV("tokens"); nxSetVB(); }   // nobody moved the map: every token stays in view
+  typeof nxLbGo === "function" && nxLbGo();
+}
+// The view the map opens with: every token of the map and its name, as close as they allow.
+function nxV3MapView() {
+  const ps = nxV3Ring(nxV3MapList().length), dx = Math.max(150, ...ps.map(p => Math.abs(p[0] - 500))) + 70, dy = Math.max(90, ...ps.map(p => Math.abs(p[1] - 280))) + 44;
+  const w = Math.min(1000, Math.max(2 * dx, 2 * dy / .56));
+  return w > 930 ? [0, 0, 1000, 560] : [500 - w / 2, 280 - .28 * w, w, .56 * w];
+}
 const nxV3Rings = {};
 function nxV3Ring(n) {
   if (nxV3Rings[n]) return nxV3Rings[n];
   const caps = [1], out = [];
   let sum = 1;
-  while (sum < n) { const c = 6 * caps.length + (caps.length > 2 ? caps.length * 2 : 0); caps.push(c); sum += c; }
+  while (sum < n) { const c = 8 * caps.length - 1; caps.push(c); sum += c; }   // 7, 15, 23…
+  const last = caps.length - 1, left = n - (sum - caps[last]);
+  if (last > 1 && left < 6) { caps.pop(); caps[last - 1] += left; }   // a few more go on the ring before, not alone on a far one
   const k = caps.length - 1;
   caps.forEach((cap, ri) => {
     const m = Math.min(cap, n - out.length), f = ri / Math.max(2, k);   // a short list stays near the middle
@@ -684,7 +713,7 @@ function nxV3Ring(n) {
   return nxV3Rings[n] = out;
 }
 function nxV3MapPos(token) {
-  const list = nxV3RadarList(100), i = list.indexOf(token);
+  const list = nxV3MapList(), i = list.indexOf(token);
   return i < 0 ? null : nxV3Ring(list.length)[i];
 }
 
@@ -694,7 +723,7 @@ function nxV3MapPos(token) {
 // problem); mkt = a weak market now (it goes back to the top when the market passes again). Sources: the server's list
 // (scripts/radar/top10.py → top.rejected), and on this page a token of the top list that fails now (live quote, live
 // veto of the dev's side wallets, or a sale found by the live scan). A rejected token never shows on the TOP TOKENS
-// map; it shows red in the wallet galaxies and in the TOKENS REJEITADOS section at the bottom of the TOP TOKENS page (owner,
+// map (one only under observation does, in amber); it shows red in the wallet galaxies and in the TOKENS REJEITADOS section at the bottom of the TOP TOKENS page (owner,
 // 21/12/2026: no menu item or page of its own), and its panel says REJEITADO in big.
 const nxV3RejCodes = {liq: ["LIQUIDITY_BELOW_MIN"], money: ["POOL_MONEY_LOW"], vol: ["VOLUME_24H_LOW"], dead: ["NO_BUYS_LAST_60_MIN"], fall: ["PRICE_COLLAPSE"],
   small: ["VALUATION_BELOW_MIN"], big: ["VALUATION_ABOVE_MAX"], dev: ["DEV_SIDE_WALLET_SOLD"], vol6: ["VOLUME_6H_LOW"],

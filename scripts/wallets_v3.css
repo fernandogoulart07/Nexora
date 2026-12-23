@@ -169,7 +169,16 @@
 #side .kv:has(.nx-v3-st) > .big{min-width:0;white-space:normal;text-align:right}
 #side .kv .nx-v3-st{display:inline-block;white-space:normal;overflow-wrap:break-word;font-size:clamp(16px,1.45vw,21px);line-height:1.15;letter-spacing:.03em;text-align:right}
 /* EM OBSERVACAO (owner, 23/12/2026): only the volume is low; amber, never the red of a rejection */
-#g .node.token.nx-obs .ring1 { stroke: #f0b450; stroke-width: 2; }
+#g .node.token.nx-obs .body { fill: url(#gOb); }
+#g .node.token.nx-obs .glow { fill: url(#gObG); opacity: .5; }
+#g .node.token.nx-obs .ring1 { stroke: #f0b450; stroke-width: 2; stroke-dasharray: 5 4; }
+#g .node.token.nx-obs .spin circle { stroke: rgba(240, 180, 80, .6); }
+#g .node.token.nx-obs .spin + circle { stroke: rgba(240, 180, 80, .22); }
+/* the map opens with every token in view: no mini map or arrows over them until somebody zooms; on phones the buttons get their own strip */
+.fig.nxall #nxnav { display: none; }
+@media (max-width: 860px) { .fig:has(#g[data-v="tokens"]) { aspect-ratio: auto; width: 100%; height: calc(52vw + 62px); }
+  .fig #g[data-v="tokens"] { height: calc(100% - 44px); } }
+.nx-v3-tiprej.obs { color: #ffc861; }
 #g .node.token.nx-obs .sym, #g .node.token.nx-obs .nxlb .n1 { fill: #ffe6b8; }
 .nx-v3-rejb.obs { border-color: rgba(240, 180, 80, .75); background: linear-gradient(180deg, rgba(86, 60, 12, .5), rgba(36, 24, 5, .5)); box-shadow: none; }
 .nx-v3-rejb.obs b { font-size: 24px; letter-spacing: .08em; color: #ffc861; text-shadow: 0 0 14px rgba(240, 180, 80, .45); }

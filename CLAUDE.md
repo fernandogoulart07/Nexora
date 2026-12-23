@@ -2363,6 +2363,15 @@ O dono viu o $QI fechado em 16:32 com "a análise passou do tempo" e sem um moti
 - O radar e o top 10 (Python, `deep_dev.py`) ainda leem todos os blocos.
 - Testes: `risk-intelligence/scan-sends.test.cjs`.
 
+### Mapa TOP TOKENS com os tokens em observação (23/12/2026)
+Pedido do dono: "pq os tokens não estão aparecendo no mapa de bolhas do top token? eles precisam entrar e sair […] alterando a cor quando estiver em observação, ao ser
+rejeitado sair".
+- O mapa (`nxV3MapList`) = lista do radar no meio + os EM OBSERVAÇÃO em **âmbar** no anel de fora. Rejeitado (de vez ou mercado fraco) sai; os em observação continuam também
+  na seção de baixo, sem número e sem compra. Na Base não há observação: token fraco sai direto.
+- Só é redesenhado quando um token entra, sai ou muda de estado (`nxV3MapDraw`), não a cada cotação.
+- Abre com **todos os tokens à vista e com nome** (antes abria com zoom de 2–3× e no celular quase nada aparecia). Minimapa e setas só depois do zoom; o minimapa mostrava as
+  carteiras na vista dos tokens (corrigido). No celular os botões de zoom têm uma faixa própria embaixo.
+
 ### EM OBSERVAÇÃO: token sem volume não é rejeitado de uma vez (23/12/2026)
 Pedido do dono: "tokens sem volume não podem ser rejeitados de uma vez, na aba dos rejeitados dê a ele um selo de em observação… checagem por 48 horas,
 a cada 12 horas mais ou menos, se ele estiver bom pode voltar para o top, caso não dê volume pode ser descartado" e "não deixe o overdrive no rejeitado".
