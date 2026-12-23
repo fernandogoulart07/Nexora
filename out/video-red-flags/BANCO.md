@@ -10,6 +10,7 @@ $NYSE, $HRGL, $GIPSY, $Mike, $HARAMBE, $GATE, $LAPTOP, $NEMOCHONK, $AGX, $DECLAU
 $NODAL (0xe49d…7ec4, na animação EIGHTEEN SECONDS de 22/12, `out/eighteen-seconds/`), e o Chefão 0xe0e2…b81b com os 42 tokens dele, exemplo $RAVO
 (animação THE BOSS de 22/12, `out/the-boss/`), e o $TA 0x6565…bf6b com a roda das 24 carteiras (volume falso; animação THE MUSIC BOX de 23/12,
 `out/the-music-box/`, fatos em `case.json`). O $Rings 0x4a3c…3c2c é da mesma roda e não apareceu.
+No filme MANDY FILES de 23/12 (`out/mandy-files-film/`): o Reincidente 0xdf22…4669 com os 25 tokens dele (caso 003), $SHAREHOLDER 0x42e4…9da1 (caso 004) e o Sócio 0xfa02…12dd (caso 005).
 
 Fatos do $NODAL, para uma continuação: o dev pagou 1,5 ETH, saiu do lançamento com 47,03% e vendeu tudo numa transação aos 19 s por
 1,5 ETH (não lucrou). (O filme diz 17,9 s: a conta era pelo número de blocos, 0,1 s cada; pelo relógio da blockchain são 19 s.) O nome foi lançado 40 vezes em 75 min por 37 carteiras: em 32 o dev vendeu, em 27 a primeira venda veio em até 3 min.
@@ -21,15 +22,15 @@ Fatos do $NODAL, para uma continuação: o dev pagou 1,5 ETH, saiu do lançament
 lançamentos o ETH saiu dela por uma carteira do meio; 14 devs devolveram o troco. Ela quase empata (~3,0 ETH em lançamentos e compras, ~2,98 ETH de volta, 2 vendas em
 outra moeda fora da conta): **não dizer que ela lucrou**. Continua ativa. Na carteira de cada dev aparece zero venda.
 
-**1b. O Sócio** (caso 005): 0xfa02…12dd pagou devs do Chefão ($QR e $WEDSET). No $WEDSET os dois pagaram juntos: 0,02126 + 0,03243 =
+**1b. O Sócio** (caso 005; já saiu no filme MANDY FILES, fatos para uma continuação): 0xfa02…12dd pagou devs do Chefão ($QR e $WEDSET). No $WEDSET os dois pagaram juntos: 0,02126 + 0,03243 =
 0,05369 ETH, exatamente o que o dev recebeu. Também tem 3 devs próprios ($HALM, $H e outro $MOAT). Nenhuma transferência direta de
 token entre as duas carteiras foi vista: não dizer que é a mesma pessoa.
 
-**3. O Reincidente: o dev em série** (no lugar do $Mike e do $HARAMBE; caso 003)
+**3. O Reincidente: o dev em série** (caso 003; já saiu no filme MANDY FILES, fatos para uma continuação; em 23/12 eram 25 tokens)
 0xdf22…4669 lançou 22 tokens e vendeu 100% em todos os 22; a última venda de cada um saiu entre 6 s e 4 min. Exemplos: $LONG 8 s,
 $hair 7 s (0xf659…86a9), $VLADNALD 16 s, $KID 16 s, $GOBLIN 25 s.
 
-**4. O dev parece limpo, mas espalhou 13%** (atenção: token em alta)
+**4. O dev parece limpo, mas espalhou 13%** (caso 004; já saiu no filme MANDY FILES; atenção: token em alta)
 $SHAREHOLDER (0x42e4…9da1): o dev não vendeu nada. Passou 13% da oferta para 11 endereços, 10 deles nos 4 primeiros
 minutos. Em 22/12 às 22:55 UTC cinco já tinham vendido: três até zerar (a primeira aos 28 min, a última 12,6 h depois do lançamento), uma vendeu metade e
 uma vendeu 0,0035%. As outras não tinham mexido até a leitura. FDV de ~US$ 394 mil às
@@ -37,6 +38,8 @@ uma vendeu 0,0035%. As outras não tinham mexido até a leitura. FDV de ~US$ 394
 
 **Placar das 36 h até 22/12 10:23 UTC (Pons):** 752 lançamentos; em 534 (71%) o dev vendeu; em 333 (44%) ele vendeu tudo em
 até 3 minutos.
+
+**Para o próximo vídeo:** todos os casos prontos já saíram; buscar outros (comando no fim) ou usar a reserva.
 
 **Reserva** (scan do TOP 10): $QFOX (0xf695…488f) o dev controla a liquidez; $TRADEBOT (0x5bfc…1e18) o contrato pode pausar
 as transferências; $COH (0xcbb5…cfe7) o dev vendeu. Falta ler os detalhes antes de usar.
