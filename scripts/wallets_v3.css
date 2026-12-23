@@ -168,3 +168,17 @@
 #side .kv:has(.nx-v3-st){align-items:flex-start}#side .kv:has(.nx-v3-st) > b{padding-top:4px}
 #side .kv:has(.nx-v3-st) > .big{min-width:0;white-space:normal;text-align:right}
 #side .kv .nx-v3-st{display:inline-block;white-space:normal;overflow-wrap:break-word;font-size:clamp(16px,1.45vw,21px);line-height:1.15;letter-spacing:.03em;text-align:right}
+/* EM OBSERVACAO (owner, 23/12/2026): only the volume is low; amber, never the red of a rejection */
+#g .node.token.nx-obs .ring1 { stroke: #f0b450; stroke-width: 2; }
+#g .node.token.nx-obs .sym, #g .node.token.nx-obs .nxlb .n1 { fill: #ffe6b8; }
+.nx-v3-rejb.obs { border-color: rgba(240, 180, 80, .75); background: linear-gradient(180deg, rgba(86, 60, 12, .5), rgba(36, 24, 5, .5)); box-shadow: none; }
+.nx-v3-rejb.obs b { font-size: 24px; letter-spacing: .08em; color: #ffc861; text-shadow: 0 0 14px rgba(240, 180, 80, .45); }
+.nx-v3-rejb.obs span, .nx-v3-rejb.obs small { color: #ffe9c4; }
+.nx-v3-rejb.obs em { color: #f0c070; }
+.nx-v3-rejk.obs { border-color: rgba(240, 180, 80, .7); color: #ffe6b8; background: rgba(240, 180, 80, .14); }
+.nx-v3-rejr.obs td:first-child, .nx-v3-rejr.obs .nx-v3-rejw { color: #ffd890; }
+.nx-v3-obst { display: block; margin-top: 3px; color: #d9b67a; font-size: 10px; white-space: nowrap; }
+.nx-v3-rejmap .obs i { border-color: #f0b450; border-style: dashed; background: radial-gradient(circle at 32% 30%, #ffe9c4, #b97a1c 45%, #3a2506); box-shadow: 0 0 18px rgba(240, 180, 80, .3); }
+.nx-v3-rejmap .obs b { color: #ffe6b8; }
+.nx-v3-rejmap .obs small { color: #f0c070; }
+.nx-v3-qt { padding: 2px 6px; border: 1px solid rgba(240, 180, 80, .45); border-radius: 2px; color: #f0c070; font: 400 10px/1.2 var(--f2); letter-spacing: .08em; white-space: nowrap; }

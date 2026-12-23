@@ -112,10 +112,10 @@ class Rejected(unittest.TestCase):
             out = top10.write_outputs(d, {}, [], work, market, [tok(4)], [], NOW, 1, None, POLICY, {})
         rej = {x['token']: x for x in out['rejected']}
         self.assertEqual(set(rej), {tok(1), tok(2), tok(7)})
-        self.assertEqual(rej[tok(1)]['rk'], 'mkt')
+        self.assertEqual(rej[tok(1)]['rk'], 'obs')
         self.assertIn('NO_BUYS_LAST_60_MIN', rej[tok(1)]['why'])
         self.assertEqual(rej[tok(2)]['rk'], 'perm')
-        self.assertEqual(rej[tok(7)]['rk'], 'mkt')
+        self.assertEqual(rej[tok(7)]['rk'], 'obs')
         self.assertEqual([x['token'] for x in out['list']][:1], [tok(4)])
         self.assertEqual(work['tokens'][tok(4)].get('was'), 1)          # shown now: may be rejected later
         self.assertNotIn(tok(4), rej)
@@ -123,7 +123,8 @@ class Rejected(unittest.TestCase):
     def test_kind(self):
         self.assertEqual(top10.rej_kind(['DEV_SOLD']), 'perm')
         self.assertEqual(top10.rej_kind(['TRANSFER_PAUSABLE']), 'perm')        # a contract problem
-        self.assertEqual(top10.rej_kind(['VOLUME_24H_LOW', 'NO_BUYS_LAST_60_MIN']), 'mkt')
+        self.assertEqual(top10.rej_kind(['VOLUME_24H_LOW', 'NO_BUYS_LAST_60_MIN']), 'obs')
+        self.assertEqual(top10.rej_kind(['VOLUME_24H_LOW', 'POOL_MONEY_LOW']), 'mkt')
 
     def test_remap_after_a_sale(self):
         work = {tok(2): {'st': 'REJECTED', 'was': 1, 'why': ['DEV_SOLD'], 'sc': NOW, 'rj': NOW, 'e': {'mint': {'block': 1}},
@@ -132,6 +133,59 @@ class Rejected(unittest.TestCase):
         self.assertEqual(todo, [('remap', tok(2), top10.TOP - 1)])
         work[tok(2)]['map']['builtAt'] = NOW + 1
         self.assertEqual(top10.plan([], {'tokens': work}, {}, {}, POLICY, NOW)[0], [])
+
+
+class Observation(unittest.TestCase):
+    """Owner, 23/12/2026: low volume = 48 h under observation, a check every ~12 h, then the top again or discarded."""
+    KEPT = next(iter(top10.token_gate.KEEP))
+
+    def dead(self, i, **kw):
+        return good(i, **dict({'volume': {'h1': 0, 'h6': 10, 'h24': 900}, 'txns': {'h1': {'buys': 0, 'sells': 0}, 'h6': {'buys': 1, 'sells': 1}}}, **kw))
+
+    def out(self, work, market, live=()):
+        import tempfile
+        with tempfile.TemporaryDirectory() as d:
+            return top10.write_outputs(d, {}, [], {'tokens': work, 'events': []}, market, list(live), [], NOW, 1, None, POLICY, {})
+
+    def w(self, **kw):
+        return dict({'st': 'CLEAN', 'was': 1, 'sym': 'A', 'sc': NOW - 60, 'rf': NOW - 60, 'e': {'mint': {'signer': tok(500)}}}, **kw)
+
+    def test_starts_and_keeps_its_clock(self):
+        work = {tok(1): self.w(rj=NOW - 70 * 3600, rk='mkt', fn=4), tok(2): self.w(rj=NOW - 40 * 3600, rk='obs', ob=NOW - 40 * 3600, fn=3)}
+        out = self.out(work, {tok(1): self.dead(1), tok(2): self.dead(2)})
+        r = {x['token']: x for x in out['rejected']}
+        self.assertEqual((r[tok(1)]['rk'], r[tok(1)]['ob'], r[tok(1)]['fn']), ('obs', NOW, 0))
+        self.assertEqual((r[tok(2)]['ob'], r[tok(2)]['fn']), (NOW - 40 * 3600, 3))
+        self.assertEqual(r[tok(1)]['nx'], NOW - 60 + 12 * 3600)
+
+    def test_discarded_after_48h(self):
+        work = {tok(1): self.w(rj=NOW - 49 * 3600, rk='obs', ob=NOW - 49 * 3600)}
+        out = self.out(work, {tok(1): self.dead(1)})
+        self.assertEqual((out['rejected'], out['list']), ([], []))
+        self.assertEqual(out['events'][0]['why'], ['NO_VOLUME_48H'])
+        self.assertNotIn('was', work[tok(1)])
+        self.assertEqual(work[tok(1)]['st'], 'REJECTED')                    # only a new full scan brings it back
+        self.assertEqual(self.out(work, {tok(1): self.dead(1)})['rejected'], [])
+
+    def test_volume_back(self):
+        work = {tok(1): self.w(rj=NOW - 9000, rk='obs', ob=NOW - 9000, fn=1)}
+        out = self.out(work, {tok(1): good(1)}, [tok(1)])
+        self.assertEqual([x['token'] for x in out['list']], [tok(1)])
+        self.assertFalse({'rj', 'ob', 'fn'} & set(work[tok(1)]))
+
+    def test_checked_every_12h(self):
+        for ago, want in ((11, []), (13, ['follow'])):
+            w = self.w(rj=NOW - 90000, ob=NOW - 90000, sc=NOW - ago * 3600, rf=NOW - ago * 3600)
+            todo, _ = top10.plan([], {'tokens': {tok(1): w}}, {tok(1): self.dead(1)}, {}, POLICY, NOW)
+            self.assertEqual([k for k, _, _ in todo], want)
+
+    def test_kept_token(self):
+        k = self.KEPT
+        rows, work = [{'token': k, 'symbol': 'OVRD', 'gateReasons': []}], {'tokens': {k: self.w()}}
+        plan = lambda **kw: top10.plan(rows, work, {k: self.dead(1, token=k, **kw)}, {}, POLICY, NOW)[1]
+        self.assertEqual(plan(), [k])                                       # quiet: stays in the top
+        self.assertEqual(plan(liquidity=500), [])                           # a real problem still takes it out
+        self.assertEqual(top10.token_gate.excused({'token': k}, ['FEW_TRADERS', 'DEV_SOLD']), ['DEV_SOLD'])
 
 
 class SlowMarket(unittest.TestCase):
