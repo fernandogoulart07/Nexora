@@ -31,7 +31,7 @@ do MANDY FILES.
 ## Gravar de novo
 Mesmas pastas do THE BOSS (`NXV_MODELS`, `NXV_BAND`, `NXV_WORK`) e `pip install scikit-image`.
 ```
-python3 face.py gen r1 0 2 (e 1 2; r2 a r6); python3 face.py tex r1 0 4 (idem); python3 iris.py r3 X Y R
+python3 face.py gen r1 0 2 (e 1 2; r2 a r6); python3 face.py tex r1 0 4 (idem); python3 iris.py r3 .280 .463 .029 60:.281,.457 100:.291,.418 112:.32,.375 130:.365,.320 170:.337,.352 178:.329,.358 184:.320,.394 192:.320,.390 200:.318,.371 210:.352,.352 240:.392,.349
 python3 photo.py; python3 shapes.py; bash build.sh; node info.js
 python3 score.py; node fx.js; python3 mix.py
 node rec.js preview 15,24.9 4       # quadros soltos em $NXV_WORK/prev
