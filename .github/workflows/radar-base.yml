@@ -1,0 +1,70 @@
+# NEXORA radar: BASE AO VIVO (scripts/radar/base_live.py).
+# Owner, 23/12/2026: "deixe a analise da base rodando sozinha […] tokens do top 10 terao sempre analise periodica da wallet
+# do dev para que qualquer movimento suspeito o desclassifique".
+# One round after another for ~48 min: the tokens of the list are read again (dev, side wallets, pool, contract, traders,
+# price, dev map) and every ~25 min what the active Base wallets bought is read too, so new tokens enter. The round works
+# outside the state branch and only then copies its files there (radar/base.json, base_work.json and dvb/; main ->
+# nexora-radar-state, other branches -> nexora-radar-state-preview, one short pass). The other jobs never write these files.
+# On main each run starts the next one when it ends, like radar-top10.yml. To stop the chain: cancel the running run in the
+# Actions tab or commit a file .github/keeper-off.
+name: radar-base
+on:
+  schedule:
+    - cron: '*/15 * * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [scripts/radar/base_live.py, scripts/radar/base_map.py, scripts/radar/base_tokens.py, scripts/radar/base_active.py, scripts/radar/dev_map.py, scripts/radar/deep_dev.py, scripts/radar/pool_lp.py, scripts/radar/token_gate.py, scripts/radar/rpc.py, data/nexora_wallet_scores_base.json, .github/workflows/radar-base.yml]
+permissions:
+  contents: write
+  actions: write
+concurrency:
+  group: radar-base-${{ github.ref_name }}
+  cancel-in-progress: false
+jobs:
+  keep:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    env:
+      NEXORA_CACHE: ${{ github.workspace }}/.nexora-cache
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      # what the last rounds already read: first mints, dev groups, funders and what the active wallets bought
+      - uses: actions/cache/restore@v4
+        with:
+          path: .nexora-cache/base
+          key: base-live-${{ github.run_id }}
+          restore-keys: base-live-
+      - name: Rounds
+        env:
+          BRANCH: ${{ github.ref_name == 'main' && 'nexora-radar-state' || 'nexora-radar-state-preview' }}
+        run: |
+          end=$((SECONDS + 48 * 60))
+          while :; do
+            t0=$SECONDS
+            rm -rf .base-in .base-out; mkdir -p .base-in/radar .base-out
+            if git fetch -q --depth 1 origin "$BRANCH"; then
+              for f in base_work.json activity.json; do git show "FETCH_HEAD:radar/$f" > ".base-in/radar/$f" 2>/dev/null || rm -f ".base-in/radar/$f"; done
+              if timeout 1500 python3 scripts/radar/base_live.py .base-in .base-out && [ -f .base-out/base.json ]; then
+                scripts/radar/commit_state.sh "$BRANCH" "radar: base live" 'rm -rf "$STATE/radar/dvb" && cp -r .base-out/. "$STATE/radar/"' || true
+              fi
+            fi
+            [ "$GITHUB_REF_NAME" = main ] || break
+            [ $((end - SECONDS)) -gt 240 ] || break
+            wait=$((360 - (SECONDS - t0))); [ $wait -gt 20 ] || wait=20      # a round starts at most every 6 min
+            sleep $wait
+          done
+      - uses: actions/cache/save@v4
+        if: always()
+        with:
+          path: .nexora-cache/base
+          key: base-live-${{ github.run_id }}
+      - name: Start the next run (GitHub drops most scheduled runs)
+        if: ${{ !cancelled() && github.ref_name == 'main' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          [ -f .github/keeper-off ] && { echo "keeper-off: the chain stops here"; exit 0; }
+          gh workflow run radar-base.yml --repo "$GITHUB_REPOSITORY" --ref main || echo "could not start the next run (the schedule will)"

@@ -2,7 +2,7 @@
 // short cache. Main reads nexora-radar-state; Vercel previews read nexora-radar-state-preview.
 const STATE_BRANCH = process.env.VERCEL_ENV === 'preview' ? 'nexora-radar-state-preview' : 'nexora-radar-state';
 const BASE = 'https://raw.githubusercontent.com/fernandogoulart07/Nexora/' + STATE_BRANCH + '/radar/';
-const FILE = /^[a-z0-9_]+\.json$|^dv\/0x[0-9a-f]{40}\.json$/;
+const FILE = /^[a-z0-9_]+\.json$|^dvb?\/0x[0-9a-f]{40}\.json$/;
 
 function createStateReader(ttl = 30000, fetcher = (...a) => fetch(...a), now = Date.now) {
   const cache = new Map();

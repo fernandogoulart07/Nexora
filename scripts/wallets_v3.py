@@ -138,12 +138,30 @@ def relevance(r, now):
         + 0.4 * cats + 0.05 * max(-20, min(20, flow))
 
 
+def gate_passed(radar):
+    """The radar tokens that passed the gate (token_gate.py). Everything else stays off the site."""
+    return [r for r in radar['tokens'] if r['status'] == 'QUARANTINE' and r.get('gate') and r.get('gateReasons') == [] and ADDRESS.fullmatch(r['token'])]
+
+
+def base_places(radar, rows, base_now):
+    """Place of Base tokens on the TOP TOKENS list (owner, 21/12/2026: they go there too): how many Robinhood tokens rank
+    above each one, in the whole radar (bo, the scale of the live list's `o`) and in the build's own list (br, of `rel`)."""
+    now = datetime.fromisoformat(radar['observedAt']).timestamp()
+    all_rel = [relevance(r, now) for r in radar['tokens']]
+    clean_rel = [relevance(r, now) for r in gate_passed(radar) if (r.get('deep') or {}).get('status') == 'CLEAN']
+    out = {}
+    for r in rows:
+        v = relevance(r, base_now)
+        tie = round(0.9 - min(v, 100) / 200, 4)                # between two Robinhood places, the more relevant first
+        out[r['token']] = (sum(1 for x in all_rel if x > v) - 1 + tie, sum(1 for x in clean_rel if x > v) + tie)
+    return out
+
+
 def graph(v3, ring_layout, short):
     scores, radar = v3['scores'], v3['radar']
     now = datetime.fromisoformat(radar['observedAt']).timestamp()
     wallets = kept_wallets(scores)
-    # Only the tokens that passed the gate (token_gate.py). Everything else stays off the site.
-    passed = [r for r in radar['tokens'] if r['status'] == 'QUARANTINE' and r.get('gate') and r.get('gateReasons') == [] and ADDRESS.fullmatch(r['token'])]
+    passed = gate_passed(radar)
     # Deep-clean tokens first (deep_dev.py): they take radar #1, #2… so the radar list and its top 5 count without gaps.
     passed.sort(key=lambda r: 0 if (r.get('deep') or {}).get('status') == 'CLEAN' else 1)
     for r in passed:
@@ -160,15 +178,7 @@ def graph(v3, ring_layout, short):
         for r in base_passed:
             r['_chain'] = 'base'
             radar_rows['base:' + r['token']] = r
-        # Place on the TOP TOKENS list (owner, 21/12/2026: Base tokens go there too): how many Robinhood tokens rank above
-        # it, in the whole radar (bo, the scale of the live list's `o`) and in the build's own list (br, the scale of `rel`).
-        base_now = datetime.fromisoformat(base['radar']['observedAt']).timestamp()
-        all_rel = [relevance(r, now) for r in radar['tokens']]
-        clean_rel = [relevance(r, now) for r in passed if (r.get('deep') or {}).get('status') == 'CLEAN']
-        for r in base_passed:
-            v = relevance(r, base_now)
-            tie = round(0.9 - min(v, 100) / 200, 4)            # between two Robinhood places, the more relevant first
-            base_place[r['token']] = (sum(1 for x in all_rel if x > v) - 1 + tie, sum(1 for x in clean_rel if x > v) + tie)
+        base_place = base_places(radar, base_passed, datetime.fromisoformat(base['radar']['observedAt']).timestamp())
         bw = kept_wallets(base['scores'])[:MAX_BASE_WALLETS]
         for w in bw:
             w['_chain'] = 'base'
@@ -425,10 +435,13 @@ def write_devmaps(tokens, data_dir, enabled=True):
     out = ROOT / 'assets'
     src = Path(data_dir) / 'nexora_dev_maps.json'
     maps = json.loads(src.read_text()).get('tokens', {}) if enabled and src.exists() else {}
+    bsrc = Path(data_dir) / 'nexora_dev_maps_base.json'      # Base (scripts/radar/base_live.py)
+    if maps and bsrc.exists():
+        maps.update(json.loads(bsrc.read_text()).get('tokens', {}))
     files, cases = {}, []
     for t in tokens:
         m = maps.get(t['full'])
-        if not t.get('dp') or not m or not ADDRESS.fullmatch(m.get('dev') or ''):
+        if not (t.get('dp') or t.get('dpb')) or not m or not ADDRESS.fullmatch(m.get('dev') or ''):
             continue
         t['dv'] = m['dev']
         files[t['full']] = json.dumps(m, ensure_ascii=False, separators=(',', ':')).encode()

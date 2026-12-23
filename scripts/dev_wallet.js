@@ -7,14 +7,18 @@
 // Signs are always from the dev's side: + came into his wallet, − went out.
 
 const nxDv = {cache: {}, on: false, t: null, m: null, g: null, sel: null, opener: null, rs: 0};
-const NXDV_EXP = "https://robinhoodchain.blockscout.com";
+// the chain of the open map: explorer, dollar token and names (Base maps: scripts/radar/base_map.py)
+const nxDvBase = () => (nxDv.m && nxDv.m.chain || nxDv.t && nxDv.t.chain) === "base";
+const nxDvExp = () => nxDvBase() ? "https://basescan.org" : "https://robinhoodchain.blockscout.com";
+const nxDvExpN = () => nxDvBase() ? "Basescan" : "Blockscout";
+const nxDvUsd = () => nxDvBase() ? "USDC" : "USDG";
 const NXDV_IN = new Set(["eth_in", "usdg_in", "weth_in", "swap_in", "tok_in", "tok_mint", "tok_buy", "launch_tok"]);
 const NXDV_TOK = new Set(["burn", "sell", "side_sell", "tok_contract", "tok_wallet", "tok_side", "tok_in", "tok_mint"]);
 
 function nxDvOk(t) { return !!(t && t.dv && (nxV3.devmap || t.dvl)); }
 // PREMIUM (21/12/2026, owner): the first NXPRC.free tokens of the live radar list are free; the others, and the real cases,
 // need NXPRC.min $NEXORA in the connected wallet (scripts/premium.js). Without the premium module everything is open.
-function nxDvFree(t) {          // counted among the listed tokens that have a map (Base tokens have none yet)
+function nxDvFree(t) {          // counted among the listed tokens that have a map 
   if (!self.NXPRC) return true;
   const i = nxV3RadarList(100).filter(nxDvOk).indexOf(t);
   return i >= 0 && i < NXPRC.free;
@@ -60,7 +64,7 @@ function nxDvPct(v) {
 }
 function nxDvAmt(e) {
   if (e.asset === "WETH") return nxV3Num(e.amt, e.amt >= 1 ? 3 : 4) + " WETH";
-  if (e.asset === "USDG") return nxV3Usd(e.amt) + " " + nxV3T("in USDG", "em USDG");
+  if (e.asset === "USDG" || e.asset === "USDC") return nxV3Usd(e.amt) + " " + nxV3T("in ", "em ") + e.asset;
   return "";
 }
 function nxDvRel(ts, launch) {
@@ -127,9 +131,10 @@ function nxDvRole(n) {
   if (n.side) {
     const v = {funder: ["DEV'S FUNDER", "FINANCIADOR DO DEV"], eth: ["FUNDED BY THE DEV", "ABASTECIDA PELO DEV"],
       sibling: ["SAME FUNDER AS THE DEV", "MESMO FINANCIADOR"], token: ["GOT TOKEN FROM THE DEV", "RECEBEU TOKEN DO DEV"],
-      weth: ["GOT WETH FROM THE GROUP", "RECEBEU WETH DO GRUPO"], usdg: ["GOT USDG FROM THE GROUP", "RECEBEU USDG DO GRUPO"]}[n.side.via];
+      weth: ["GOT WETH FROM THE GROUP", "RECEBEU WETH DO GRUPO"], usdg: [`GOT ${nxDvUsd()} FROM THE GROUP`, `RECEBEU ${nxDvUsd()} DO GRUPO`]}[n.side.via];
     return v ? nxV3T(...v) : nxV3T("SIDE WALLET", "CARTEIRA LATERAL");
   }
+  if (ks.has("launch") && l === "CREATE2") return nxV3T("OWN LAUNCH · NO LAUNCHPAD", "LANÇAMENTO PRÓPRIO");
   if (ks.has("launch")) return (l && l !== "launchpad" ? l.toUpperCase() : "LAUNCHPAD") + nxV3T(" · LAUNCH", " · LANÇAMENTO");
   if (l === "Uniswap v4") return ks.has("tok_buy") ? nxV3T("UNISWAP V4 · BUYS", "UNISWAP V4 · COMPRAS") : "UNISWAP V4";
   if (l === "WETH") return "WETH";
@@ -158,8 +163,8 @@ function nxDvLine(n, full) {
   if (s.tokIn) out.push("+" + nxDvPct(s.tokIn) + nxV3T(" token", " do token"));
   if (s.ethIn) out.push("+" + nxDvEth(s.ethIn));
   if (s.ethOut) out.push("−" + nxDvEth(s.ethOut));
-  if (s.usdIn) out.push("+" + nxV3Usd(s.usdIn) + " USDG");
-  if (s.usdOut) out.push("−" + nxV3Usd(s.usdOut) + " USDG");
+  if (s.usdIn) out.push("+" + nxV3Usd(s.usdIn) + " " + nxDvUsd());
+  if (s.usdOut) out.push("−" + nxV3Usd(s.usdOut) + " " + nxDvUsd());
   if (s.wIn) out.push("+" + nxV3Num(s.wIn, 4) + " WETH");
   if (s.wOut) out.push("−" + nxV3Num(s.wOut, 4) + " WETH");
   if (!out.length && n.side) out.push(n.side.eth ? "+" + nxDvEth(n.side.eth) : nxV3T("linked", "ligada"));
@@ -213,9 +218,10 @@ function nxDvAbout(n, m) {
       eth: ["The dev sent it ETH around the launch, so it counts as the dev's group.", "O dev mandou ETH para ela em volta do lançamento, por isso conta como grupo do dev."],
       sibling: ["The dev's funder also funded this wallet around the launch.", "O financiador do dev também abasteceu esta carteira em volta do lançamento."],
       token: ["The dev passed token to it, so it counts as the dev's group.", "O dev passou token para ela, por isso conta como grupo do dev."]}[n.side.via]
-      || ["Linked to the dev by WETH or USDG transfers.", "Ligada ao dev por envios de WETH ou USDG."];
+      || [`Linked to the dev by WETH or ${nxDvUsd()} transfers.`, `Ligada ao dev por envios de WETH ou ${nxDvUsd()}.`];
     return nxV3T(...why) + held + serial;
   }
+  if (n.ks.has("launch") && n.info.l === "CREATE2") return nxV3T("The public deployer contract: the dev created the token himself, with no launchpad.", "Contrato público de criação: o dev criou o token por conta própria, sem launchpad.");
   if (n.ks.has("launch")) return nxV3T("The launchpad contract: the transaction that created the token.", "Contrato do launchpad: a transação que criou o token.");
   if (n.info.l === "Uniswap v4") return nxV3T("Swaps on Uniswap v4: the token came into the dev wallet in a trade (a buy).", "Trocas na Uniswap v4: o token entrou na carteira do dev numa troca (compra).");
   if (n.info.l === "WETH") return nxV3T("WETH is ETH in token form: the dev wrapped his own ETH.", "WETH é ETH em formato de token: o dev trocou o próprio ETH.");
@@ -252,12 +258,12 @@ function nxDvStory(m, g) {
     });
     if (preAll.length > 3) li.push(["in", nxV3T(`…and ${preAll.length - 3} more transfers before the launch (timeline).`, `…e mais ${preAll.length - 3} transferências antes do lançamento (linha do tempo).`)]);
   } else {
-    li.push(["in", nxV3T(`He received no ETH, WETH or USDG in the ${m.win.pre} h before the launch: the money was already in the wallet (older history on DeBank).`,
-      `Não recebeu ETH, WETH nem USDG nas ${m.win.pre} h antes do lançamento: o dinheiro já estava na carteira (histórico mais antigo no DeBank).`)]);
+    li.push(["in", nxV3T(`He received no ETH, WETH or ${nxDvUsd()} in the ${m.win.pre} h before the launch: the money was already in the wallet (older history on DeBank).`,
+      `Não recebeu ETH, WETH nem ${nxDvUsd()} nas ${m.win.pre} h antes do lançamento: o dinheiro já estava na carteira (histórico mais antigo no DeBank).`)]);
   }
   const launch = ev.find(e => e.k === "launch"), lp = launch && node(launch.a);
   const name = lp && lp.info.l && lp.info.l !== "launchpad" ? lp.info.l : "";
-  const where = name ? nxV3T(`on ${name}`, `na ${name}`) : nxV3T("on a launchpad", "num launchpad");
+  const where = name === "CREATE2" ? nxV3T("the token himself, with no launchpad,", "o token por conta própria, sem launchpad,") : name ? nxV3T(`on ${name}`, `na ${name}`) : nxV3T("on a launchpad", "num launchpad");
   if (launch) li.push(["buy", launch.pct ? nxV3T(`<b>Launched</b> ${where} on ${nxDvDate(L)}: paid ${nxDvEth(launch.eth)} and kept <b>${nxDvPct(launch.pct)}</b> of the supply.`,
     `<b>Lançou</b> ${where} em ${nxDvDate(L)}: pagou ${nxDvEth(launch.eth)} e ficou com <b>${nxDvPct(launch.pct)}</b> da oferta.`)
     : nxV3T(`<b>Launched</b> ${where} on ${nxDvDate(L)} without buying: he kept no token.`, `<b>Lançou</b> ${where} em ${nxDvDate(L)} sem comprar: não ficou com token.`)]);
@@ -295,16 +301,16 @@ function nxDvStory(m, g) {
 function nxDvDetail(n, m) {
   const L = m.launch.ts, wallet = n.info.k !== "contract" && n.info.k !== "burn";
   const evs = n.ev.slice().sort((a, b) => a.b - b.b).map(e => `<li class="k-${nxDvEvCls(e)}"><span class="t">${nxDvRel(e.ts, L)}</span>
-    <span class="d">${nxDvEvText(e, n)}</span>${e.tx ? `<a href="${NXDV_EXP}/tx/${_(e.tx)}" target="_blank" rel="noopener noreferrer" aria-label="${nxV3T("transaction", "transação")}">TX ↗</a>` : ""}</li>`).join("");
+    <span class="d">${nxDvEvText(e, n)}</span>${e.tx ? `<a href="${nxDvExp()}/tx/${_(e.tx)}" target="_blank" rel="noopener noreferrer" aria-label="${nxV3T("transaction", "transação")}">TX ↗</a>` : ""}</li>`).join("");
   const side = n.side && n.side.tx ? `<li class="k-side"><span class="t">${nxDvRel(n.side.ts, L)}</span><span class="d">${nxV3T("Linked to the dev's group", "Ligada ao grupo do dev")}${n.side.eth ? " · " + nxDvEth(n.side.eth) : ""}</span>
-    <a href="${NXDV_EXP}/tx/${_(n.side.tx)}" target="_blank" rel="noopener noreferrer">TX ↗</a></li>` : "";
+    <a href="${nxDvExp()}/tx/${_(n.side.tx)}" target="_blank" rel="noopener noreferrer">TX ↗</a></li>` : "";
   return `<button class="nxdv-back" data-dvback type="button">‹ ${nxV3T("BACK TO THE SUMMARY", "VOLTAR AO RESUMO")}</button>
     <h4 class="c-${nxDvCls(n)}">${_(nxDvRole(n))}</h4>
     <div class="nxdv-addr"><code>${_(n.a)}</code><button class="nxdv-copy sm" data-dvcopy="${_(n.a)}" type="button" aria-label="${nxV3T("Copy address", "Copiar endereço")}">⧉</button></div>
     <p class="nxdv-about">${nxDvAbout(n, m)}</p>
     ${nxDvLine(n, 1) ? `<p class="nxdv-sum">${nxDvLine(n, 1)}</p>` : ""}
     <ul class="nxdv-evs">${evs}${side}</ul>
-    <div class="nxdv-nlinks"><a href="${NXDV_EXP}/address/${_(n.a)}" target="_blank" rel="noopener noreferrer">BLOCKSCOUT ↗</a>
+    <div class="nxdv-nlinks"><a href="${nxDvExp()}/address/${_(n.a)}" target="_blank" rel="noopener noreferrer">${nxDvExpN().toUpperCase()} ↗</a>
       ${wallet ? `<a href="${nxDvDebank(n.a)}" target="_blank" rel="noopener noreferrer">DEBANK ↗</a>` : ""}</div>`;
 }
 
@@ -553,9 +559,9 @@ function nxDvTimeline(m, g) {
     const who = n ? nxDvRole(n) : "";
     return `<li class="k-${nxDvEvCls(e)}" data-dvn="${_(e.a)}" tabindex="0"><span class="t">${nxDvRel(e.ts, L)}</span>
       <span class="d">${nxDvEvText(e, n)}<small>${_(who)} · ${nxDvShort(e.a)} · ${nxDvDate(e.ts)}</small></span>
-      ${e.tx ? `<a href="${NXDV_EXP}/tx/${_(e.tx)}" target="_blank" rel="noopener noreferrer" aria-label="${nxV3T("transaction", "transação")}">TX ↗</a>` : ""}</li>`;
+      ${e.tx ? `<a href="${nxDvExp()}/tx/${_(e.tx)}" target="_blank" rel="noopener noreferrer" aria-label="${nxV3T("transaction", "transação")}">TX ↗</a>` : ""}</li>`;
   }).join("");
-  const more = m.dropped ? `<li class="k-eth"><span class="t">…</span><span class="d">${nxV3T(`${m.dropped} older token moves left out (on Blockscout)`, `${m.dropped} movimentações antigas do token fora da lista (no Blockscout)`)}</span></li>` : "";
+  const more = m.dropped ? `<li class="k-eth"><span class="t">…</span><span class="d">${nxV3T(`${m.dropped} older token moves left out (on ${nxDvExpN()})`, `${m.dropped} movimentações antigas do token fora da lista (no ${nxDvExpN()})`)}</span></li>` : "";
   return `<h4>${nxV3T("TIMELINE", "LINHA DO TEMPO")} <small>${ev.length}</small></h4><ol class="nxdv-tl">${more}${rows}</ol>`;
 }
 
@@ -584,7 +590,7 @@ function nxDvChips(m) {
 
 function nxDvLegend() {
   const it = (c, en, pt) => `<span class="lg-${c}"><i></i>${nxV3T(en, pt)}</span>`;
-  return `<div class="nxdv-legend">${it("eth", "ETH", "ETH")}${it("stab", "WETH / USDG", "WETH / USDG")}${it("buy", "launch / buy", "lançamento / compra")}
+  return `<div class="nxdv-legend">${it("eth", "ETH", "ETH")}${it("stab", "WETH / " + nxDvUsd(), "WETH / " + nxDvUsd())}${it("buy", "launch / buy", "lançamento / compra")}
     ${it("tok", "token sent", "token enviado")}${it("burn", "burn", "queima")}${it("sell", "sale", "venda")}<span class="lg-side"><i></i>${nxV3T("side wallet", "carteira lateral")}</span>
     <span class="lg-sign">${nxV3T("+ came in · − went out (dev's side)", "+ entrou · − saiu (lado do dev)")}</span></div>`;
 }
@@ -876,7 +882,7 @@ function nxDvShell(t) {
       <div class="nxdv-acts">
         ${t.k && nxDv.home ? `<button class="nxdv-link back" data-dvhome type="button">‹ ${nxV3T("BACK TO", "VOLTAR PARA")} ${_(nxDv.home.sym)}</button>` : ""}
         <a class="nxdv-link db" href="${nxDvDebank(t.dv)}" target="_blank" rel="noopener noreferrer">DEBANK ↗</a>
-        <a class="nxdv-link" href="${NXDV_EXP}/address/${_(t.dv)}" target="_blank" rel="noopener noreferrer">BLOCKSCOUT ↗</a>
+        <a class="nxdv-link" href="${nxDvExp()}/address/${_(t.dv)}" target="_blank" rel="noopener noreferrer">${nxDvExpN().toUpperCase()} ↗</a>
         <button class="nxdv-x" data-dvx type="button" aria-label="${nxV3T("Close", "Fechar")}">✕</button>
       </div>
     </header>
@@ -918,6 +924,7 @@ function nxDvScanFile() {
 async function nxDvLoad(t, opener) {
   nxDvMStop();
   nxDv.t = t;
+  nxDv.m = null;
   nxDv.sel = null;
   nxDv.opener = opener || nxDv.opener || document.activeElement;
   const el = nxDvShell(t);
@@ -948,8 +955,8 @@ function nxDvRender(el) {
     <div class="nxdv-main">
       <div class="nxdv-mapw"><div class="nxdv-map"></div>${nxDvLegend()}</div>
       <aside class="nxdv-side"><div class="nxdv-card" aria-live="polite"></div>${nxDvTimeline(m, g)}
-        <p class="nxdv-note">${nxV3T(`Read on the Robinhood chain on ${nxDvDate(m.builtAt)}. ETH: direct transfers from ${m.win.pre} h before to ${m.win.post} h after the launch (ETH moved inside contracts, and older transfers, do not show). Token, WETH and USDG: every transfer since the launch. Side wallets: the deep check of the radar. The whole history of the wallet is on DeBank and Blockscout. Not a recommendation.`,
-          `Lido na blockchain da Robinhood em ${nxDvDate(m.builtAt)}. ETH: transferências diretas de ${m.win.pre} h antes a ${m.win.post} h depois do lançamento (ETH movido por dentro de contratos, e transferências mais antigas, não aparecem). Token, WETH e USDG: todas as transferências desde o lançamento. Carteiras laterais: a análise profunda do radar. O histórico inteiro da carteira está no DeBank e no Blockscout. Não é recomendação.`)}</p>
+        <p class="nxdv-note">${nxV3T(`Read on ${nxDvBase() ? "Base" : "the Robinhood chain"} on ${nxDvDate(m.builtAt)}. ETH: direct transfers from ${m.win.pre} h before to ${m.win.post} h after the launch (ETH moved inside contracts, and older transfers, do not show). Token, WETH and ${nxDvUsd()}: every transfer since the launch. Side wallets: the deep check of the radar. The whole history of the wallet is on DeBank and ${nxDvExpN()}. Not a recommendation.`,
+          `Lido na blockchain da ${nxDvBase() ? "Base" : "Robinhood"} em ${nxDvDate(m.builtAt)}. ETH: transferências diretas de ${m.win.pre} h antes a ${m.win.post} h depois do lançamento (ETH movido por dentro de contratos, e transferências mais antigas, não aparecem). Token, WETH e ${nxDvUsd()}: todas as transferências desde o lançamento. Carteiras laterais: a análise profunda do radar. O histórico inteiro da carteira está no DeBank e no ${nxDvExpN()}. Não é recomendação.`)}</p>
       </aside>
     </div>`;
   nxDvMap(el.querySelector(".nxdv-map"));

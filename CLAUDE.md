@@ -2426,6 +2426,24 @@ todos para serem analisados, começando pelo dev, caso o dev não tenha moviment
   14 carteiras da Base no mapa. $WISH e $MNX têm só ~30 holders e ~80% da oferta ainda no pool. As carteiras compram e vendem em horas: quase
   nenhuma ainda segura esses tokens.
 
+### BASE AO VIVO: a análise da Base roda sozinha e tem a CARTEIRA DO DEV (23/12/2026)
+Pedidos do dono: "tokens no top 10 principalmente os da base estão sem dev wallet, precisamos desses dados rodando" e "deixe a análise da base rodando
+sozinha pois o volume está alto… as que forem ruins caem para rejeitadas direto, dando lugar a outras, tokens do top 10 terão sempre análise periódica da
+wallet do dev para que qualquer movimento suspeito o desclassifique".
+- **`scripts/radar/base_live.py`** (GitHub Actions `radar-base.yml`, só no `main`, uma execução começa a próxima; para parar: `.github/keeper-off`):
+  - a cada rodada (~6 a 10 min): os tokens da lista são relidos começando pelo dev (dev, carteiras laterais, pool, contrato, negociações) e o mapa do dev é
+    refeito quando ele ou o grupo dele se mexe (ETH, nonce, WETH, USDC ou saldo do token de qualquer carteira do grupo);
+  - a cada ~25 min: o que as carteiras ativas da Base compraram passa pela mesma análise; token novo entra sozinho no TOP TOKENS.
+- **Reprovou = TOKENS REJEITADOS na hora, sem as 48 h de EM OBSERVAÇÃO** (isso é só da Robinhood). Dev, carteira lateral, pool ou contrato = de vez; só o
+  mercado = volta quando passar de novo. Fonte que não respondeu não reprova: vale a última leitura por até 2 h.
+- **Mapa do dev na Base (`base_map.py`):** o mesmo do `dev_map.py`. Os blocos onde o ETH do dev se mexeu são achados pelo saldo e pelo nonce em pontos da
+  janela do lançamento. Link do Basescan e USDC no lugar de Blockscout e USDG. Sem "já lançou N tokens" (esse índice é só da Pons). Token lançado há mais de
+  ~28 dias fica com o último mapa lido.
+- **Dados:** `radar/base.json`, `radar/dvb/<token>.json` e `radar/base_work.json` no branch de estado; `/api/activity` (`base` e `?dv=`), `/api/market` cota os
+  tokens novos e o `watch.py` vigia os devs deles. Sem a lista fresca (90 min) o site volta para a do build.
+- **`base_active.py`** guarda as transações já lidas e não relê as fazendas conhecidas. As notas das carteiras da Base continuam manuais
+  (`base_wallets.py refresh`).
+
 ### Vídeo "LAST 24 HOURS" (21/12/2026, pedido do dono: atualizações das últimas 24 h, em inglês, sem a Mandy, só legendas e música)
 `out/update-video/` (`NEXORA-Last-24-Hours-en.mp4`, ~65 s, 1920×1080, 60 qps, 128 BPM). Animação própria com telas de verdade do site
 (`shots.js` → `prep.py` → `img/`): `anim.html` + `anim.js` (função pura do tempo, grade de batidas), `mix.py` (TECHNO e SYNTHWAVE do rádio
@@ -2442,7 +2460,7 @@ do site + efeitos do site), `rec.js` (`node rec.js preview 20,30` por batida; `n
 - [ ] Notas das carteiras são de 19/12: refazer `wallet_history.py` → `token_radar.py` → build, e automatizar.
 - [ ] Painel MANDY AO VIVO da fila (`claude/scan-fila`): pronto desde 21/12, falta decidir; conferir com as TVs novas, que mostram a mesma fila.
 - [x] TVs laterais com o scan: feito em 21/12 (3 TVs com a fila ao vivo); desde 22/12 as 5 TVs, uma análise em cada (Fase AM).
-- [ ] Base: scan completo automático e mapa da CARTEIRA DO DEV.
+- [x] Base: scan completo automático e mapa da CARTEIRA DO DEV (23/12, BASE AO VIVO).
 - [ ] Premium: a trava do mapa do dev e do terminal é só na página; prova de posse exige assinatura grátis (decisão do dono).
 - [ ] Testar num iPhone de verdade: conectar carteira pelo app, som na volta.
 - [ ] Vozes: 10 falas do premium sem gravação até a cota da ElevenLabs voltar (~03/01/2027).
@@ -2758,6 +2776,7 @@ scripts/scan_term.js, .css, scan_lines.py → a FILA DO SCAN no terminal da Mand
 api/scan.js, api/_scan_*.cjs                → fila e análise real de token e carteira (Upstash Redis; Fase AG)
 scripts/premium.py, .js, .css, premium_lines.py → NEXORA PREMIUM: 250 mil $NEXORA na carteira conectada, tela da Mandy e travas (Fase AI)
 scripts/radar/base_active.py             → Base: carteiras mais ativas, fazendas fora e o que elas estão comprando
+scripts/radar/base_live.py, base_map.py    → BASE AO VIVO: a lista da Base relida sozinha e a CARTEIRA DO DEV na Base
 scripts/radar/base_wallets.py, base_tokens.py → Base: tokens que mais subiram, compradores cedo cruzados, nota V3 e filtro duro com o dev pelo nonce (Fase AJ)
 api/_premium.cjs, _premium.json             → leitura do saldo de $NEXORA do `holder` antes de entrar na fila do scan (Fase AI)
 scripts/analytics.py                      → script do Vercel Web Analytics (visitas e pessoas diferentes)

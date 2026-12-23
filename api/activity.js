@@ -1,7 +1,7 @@
 // Live feed of the watched Robinhood wallets (written every minute by .github/workflows/radar-wallets.yml
 // on the state branch). Observation only: events are swaps the wallets signed, never approvals or signals.
 // Also the live top 10 of the radar (scripts/radar/top10.py, .github/workflows/radar-top10.yml): `top` in the same
-// answer, and ?dv=0x… gives the dev wallet map of a token of that list (radar/dv/<token>.json).
+// answer, the live Base list (scripts/radar/base_live.py, .github/workflows/radar-base.yml): `base`, and ?dv=0x… gives the dev wallet map of a token of that list (radar/dv/<token>.json, radar/dvb/ for Base).
 const {createStateReader, STATE_BRANCH} = require('./_state.cjs');
 const URL = 'https://raw.githubusercontent.com/fernandogoulart07/Nexora/' + STATE_BRANCH + '/radar/activity.json';
 const ADDR = /^0x[0-9a-f]{40}$/, TX = /^0x[0-9a-f]{64}$/, POOL = /^0x(?:[0-9a-f]{40}|[0-9a-f]{64})$/;
@@ -24,7 +24,7 @@ function cleanTop(d) {
       px: num(x.px), fdv: num(x.fdv), mcap: num(x.mcap), liq: num(x.liq), vol1: num(x.vol1), vol24: num(x.vol24), chg1: num(x.chg1),
       chg24: num(x.chg24), buys1: num(x.buys1), sells1: num(x.sells1), born: num(x.born),
       cats: (Array.isArray(x.cats) ? x.cats : []).filter(c => CATS.has(c)), band: typeof x.band === 'string' && CODE.test(x.band) ? x.band : null,
-      mk: x.mk === 1 ? 1 : 0, sc: num(x.sc), rf: num(x.rf), in: num(x.in),
+      mk: x.mk === 1 ? 1 : 0, sc: num(x.sc), rf: num(x.rf), in: num(x.in), ...(num(x.mc) ? {mc: x.mc} : {}),
       g: {dev: g.dev === 'CLEAN' ? 'CLEAN' : null, sl: num(g.sl), tr: num(g.tr), lt: num(g.lt), hc: num(g.hc), bn: num(g.bn), ck: num(g.ck),
         dl: num(g.dl), dh: num(g.dh)}};
     if (typeof x.lp === 'string' && LP.test(x.lp)) out.lp = x.lp;
@@ -119,7 +119,7 @@ module.exports = async (req, res) => {
     const token = String(q.dv || '').toLowerCase();
     if (!ADDR.test(token)) return res.status(400).json({error: 'bad_token'});
     try {
-      const map = cleanMap(await readState('dv/' + token + '.json'), token);
+      const map = cleanMap(await readState('dv/' + token + '.json'), token) || cleanMap(await readState('dvb/' + token + '.json'), token);
       if (!map) { res.setHeader('Cache-Control', 'no-store'); return res.status(404).json({error: 'no_map'}); }
       res.setHeader('Cache-Control', 'public, max-age=0, must-revalidate');
       res.setHeader('Vercel-CDN-Cache-Control', 'public, s-maxage=60, stale-while-revalidate=60');
@@ -130,8 +130,9 @@ module.exports = async (req, res) => {
     }
   }
   try {
-    const [data, top] = await Promise.all([read(), readState('top10.json').then(cleanTop).catch(() => null)]);
+    const [data, top, base] = await Promise.all([read(), readState('top10.json').then(cleanTop).catch(() => null), readState('base.json').then(cleanTop).catch(() => null)]);
     if (top) data.top = top; else delete data.top;
+    if (base) data.base = base; else delete data.base;
     res.setHeader('Cache-Control', 'public, max-age=0, must-revalidate');
     res.setHeader('Vercel-CDN-Cache-Control', Object.keys(q).length ? 'no-store' : 'public, s-maxage=20, stale-while-revalidate=20');
     return res.status(200).json(data);

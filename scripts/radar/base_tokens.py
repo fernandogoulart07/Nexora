@@ -393,7 +393,8 @@ def write_watch(rows):
 
 
 # ---------------------------------------------------------------- radar rows
-def main():
+def main(only=None, also=()):
+    """only: read just these tokens (the dev check of the list, base_live.py). also: tokens always read again."""
     policy = json.loads((ROOT / 'risk-intelligence/policy.json').read_text())
     th = policy['thresholds']
     holds = {h['token_address'].lower() for h in policy.get('honeypot_holds', [])}
@@ -426,7 +427,7 @@ def main():
         before = {r['token'] for r in json.loads(OUT.read_text())['tokens'] if r['status'] == 'QUARANTINE'}
     except (OSError, ValueError):
         before = set()
-    cands = sorted(set(buyers) | set(holders) | own | listed | set(act) | before)
+    cands = sorted(set(buyers) | set(holders) | own | listed | set(act) | before | set(also)) if only is None else sorted(only)
     pairs = token_radar.dex_pairs(cands)
     rows = []
     for tok in cands:

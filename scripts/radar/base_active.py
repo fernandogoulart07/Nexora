@@ -64,6 +64,18 @@ def batch(calls, size=40):
     return out
 
 
+def trade(t, r):
+    """What a swap moved in the wallet that signed it: [block, ETH sent, {token: net amount}]. 0 = not a swap."""
+    if r.get('status') != '0x1' or not any(g['topics'] and g['topics'][0] in SWAPS for g in r['logs']):
+        return 0
+    w, moved = t['from'].lower(), defaultdict(int)
+    for g in r['logs']:
+        if len(g['topics']) == 3 and g['topics'][0] == bw.T_TRANSFER and g['data'] not in ('0x', ''):
+            a, amt = g['address'].lower(), int(g['data'], 16)
+            moved[a] += amt * ((rpc.unpad(g['topics'][2]) == w) - (rpc.unpad(g['topics'][1]) == w))
+    return [int(r['blockNumber'], 16), int(t.get('value') or '0x0', 16), {a: d for a, d in moved.items() if d}]
+
+
 def main():
     clock = bw.Clock()
     scores = json.loads(SCORES.read_text())
@@ -71,6 +83,8 @@ def main():
     kept = {w['address'] for w in wallets_v3.kept_wallets(scores)}
     then = clock.head - int(DAYS * 86400 / bw.BLOCK_S)
     res = batch([('eth_getTransactionCount', [w['address'], hex(b)]) for w in rows for b in (then, clock.head)], 50)
+    known = groups(rows, {})                                # farms the last study already found: not worth reading again
+    count = Counter(known.values())
     wallets, want = [], []
     for k, w in enumerate(rows):
         a, b = res[2 * k], res[2 * k + 1]
@@ -81,25 +95,30 @@ def main():
         robot = any(r in ROBOT for r in w['reasons']) or n1 - n0 > bw.BOT_TXS
         wallets.append({'w': w['address'], 'txs': n1 - n0, 'score': w['score'], 'status': w['status'], 'robot': robot,
                         'kept': w['address'] in kept})
-        if not robot:
+        if not robot and count[known[w['address']]] < FARM:
             want += [(w['address'], n) for n in range(n0, n1)]
     wallets.sort(key=lambda x: -x['txs'])
     txs_of = {x['w']: x['txs'] for x in wallets}
     bw.log('wallets', len(wallets), 'active', sum(x['txs'] > 0 for x in wallets), 'transactions to read', len(want))
-    txs = [t for t in batch([('eth_getTransactionBySenderAndNonce', [w, hex(n)]) for w, n in want], 50) if t and t.get('hash')]
-    rcs = batch([('eth_getTransactionReceipt', [t['hash']]) for t in txs])
-    unread = len(want) - len(txs) + sum(r is None for r in rcs)
-    bw.log('receipts', len(rcs), 'not read', unread)
+    # A transaction never changes: only the new ones are read (base_live.py runs this again and again).
+    old = bw.load('active_tx.json') or {}
+    seen = {k: old[k] for k in (f'{w}:{n}' for w, n in want) if k in old}
+    new = [(w, n) for w, n in want if f'{w}:{n}' not in seen]
+    got = batch([('eth_getTransactionBySenderAndNonce', [w, hex(n)]) for w, n in new], 50)
+    txs = [(f'{w}:{n}', t) for (w, n), t in zip(new, got) if t and t.get('hash')]
+    rcs = batch([('eth_getTransactionReceipt', [t['hash']]) for _, t in txs])
+    unread = len(new) - len(txs) + sum(r is None for r in rcs)
+    bw.log('receipts', len(rcs), 'kept from before', len(seen), 'not read', unread)
+    for (k, t), r in zip(txs, rcs):
+        if r:
+            seen[k] = trade(t, r)
+    bw.save('active_tx.json', seen)
     tokens = defaultdict(dict)
-    for t, r in zip(txs, rcs):
-        if not r or r.get('status') != '0x1' or not any(g['topics'] and g['topics'][0] in SWAPS for g in r['logs']):
+    for k, x in seen.items():
+        if not x:
             continue
-        w, moved = t['from'].lower(), defaultdict(int)
-        for g in r['logs']:
-            if len(g['topics']) == 3 and g['topics'][0] == bw.T_TRANSFER and g['data'] not in ('0x', ''):
-                a, amt = g['address'].lower(), int(g['data'], 16)
-                moved[a] += amt * ((rpc.unpad(g['topics'][2]) == w) - (rpc.unpad(g['topics'][1]) == w))
-        at = clock.ts(int(r['blockNumber'], 16))
+        w, (block, value, moved) = k.split(':')[0], x
+        at = clock.ts(block)
         for a, d in moved.items():
             if not d or a in QUOTES:
                 continue
@@ -108,7 +127,7 @@ def main():
                 p['buys'] += 1
                 p['in'] += d
                 p['last'] = max(p['last'], round(at))
-                p['eth'] += int(t.get('value') or '0x0', 16) / 1e18 - min(0, moved.get(bw.WETH, 0)) / 1e18
+                p['eth'] += value / 1e18 - min(0, moved.get(bw.WETH, 0)) / 1e18
                 p['usdc'] -= min(0, moved.get(bw.USDC, 0)) / 1e6
             else:
                 p['sells'] += 1

@@ -80,3 +80,13 @@ test('cleanTop passes the observation of a token with low volume', () => {
   assert.equal(r[0].rk, 'obs'); assert.equal(r[0].ob, now - 9); assert.equal(r[0].fn, 2); assert.equal(r[0].nx, now + 99);
   assert.equal(r[1].ob, undefined);
 });
+
+test('Base live list: the same cleaning, with the last look at the dev', () => {
+  const x = cleanTop(doc({chain: 'base', list: [{token: A, sym: '$MNX', o: 2.4, mk: 1, rf: now, mc: now - 30, dv: B, dvAt: now, g: {dev: 'CLEAN'}}]})).list[0];
+  assert.equal(x.mc, now - 30); assert.equal(x.dv, B); assert.equal(x.o, 2.4);
+});
+test('state reader opens the Base dev maps and nothing outside', async () => {
+  const read = createStateReader(1000, async () => ({ok: true, status: 200, json: async () => ({v: 1})}));
+  assert.deepEqual(await read('dvb/' + A + '.json'), {v: 1});
+  await assert.rejects(read('dvc/' + A + '.json'));
+});

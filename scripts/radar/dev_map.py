@@ -44,6 +44,7 @@ SYMBOL = '0x95d89b41'
 DECIMALS = '0x313ce567'
 MAX_EVENTS = 400              # a busy dev: the newest token moves are kept, the page says how many were left out
 LAUNCHPAD_CONTRACTS = {'0x134216de473810945cd63d6c874e7a5c42e64ced': 'Pons'}
+STABLE = 'USDG'               # base_map.py sets the Base values of CHAIN, TOKEN_SPAN, KNOWN and STABLE
 KNOWN = {token_gate.WETH: 'WETH', token_gate.USDG: 'USDG', token_gate.POOL_MANAGER: 'Uniswap v4'}
 # Pons launches: the factory logs every new token with its creator in topic 2 (read on the chain on 21/12/2026: 6 532
 # launches by 5 551 creators, the first one after block 120 000 000). Only Pons is counted (the other launchpads do not
@@ -117,6 +118,8 @@ def pons_launches(addresses, head, known=None):
     blocks after checked_to are read again, and the dict is updated in place.
     """
     out = {}
+    if CHAIN != 'robinhood':
+        return out                                        # Pons only exists on Robinhood
     for a in list(dict.fromkeys(addresses))[:MAX_LAUNCH_LOOKUPS]:     # in the order given (most important first)
         prev = (known or {}).get(a)
         start, found = (prev[0] + 1, [tuple(x) for x in prev[1]]) if prev else (PONS_START, [])
@@ -252,7 +255,7 @@ def build(token, symbol, entry, head, window_rows=None, launches_known=None):
         g = (h, side, weth) if swap else (h, side, weth, f, t)
         if g not in grouped:
             grouped[g] = {'k': ('swap_' if swap else ('weth_' if weth else 'usdg_')) + side, 'b': int(lg['blockNumber'], 16), 'tx': h,
-                          'a': f if side == 'in' else t, 'asset': 'WETH' if weth else 'USDG', 'amt': 0.0}
+                          'a': f if side == 'in' else t, 'asset': 'WETH' if weth else STABLE, 'amt': 0.0}
             events.append(grouped[g])
         grouped[g]['amt'] += amount
         if swap and token_gate.POOL_MANAGER in (f, t):
@@ -360,7 +363,7 @@ def build(token, symbol, entry, head, window_rows=None, launches_known=None):
     held = _balance(token, dev)
     sold = [e for e in events if e['k'] == 'sell']
     out = {
-        'v': VERSION, 'token': token, 'sym': symbol, 'dev': dev, 'builtAt': int(time.time()), 'head': head,
+        'v': VERSION, 'chain': CHAIN, 'token': token, 'sym': symbol, 'dev': dev, 'builtAt': int(time.time()), 'head': head,
         'launch': {'b': mint['block'], 'ts': times.get(mint['block']), 'tx': mint['tx'], 'factory': mint.get('factory')},
         'win': {'lo': lo, 'hi': hi, 'loTs': times.get(lo), 'hiTs': times.get(hi), 'pre': deep_dev.PRE_HOURS, 'post': deep_dev.POST_HOURS},
         'now': {'eth': round(int(bal, 16) / 1e18, 6) if bal else None, 'nonce': int(nonce, 16) if nonce else None, 'pct': _pct(held, total)},

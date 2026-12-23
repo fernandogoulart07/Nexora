@@ -8,6 +8,8 @@ from unittest import mock
 sys.path.insert(0, str(Path(__file__).parent))
 import base_active  # noqa: E402
 import base_tokens as bt  # noqa: E402
+import base_live  # noqa: E402
+import base_map  # noqa: E402
 
 POLICY = json.loads((bt.ROOT / 'risk-intelligence/policy.json').read_text())
 A = '0x' + 'a' * 40
@@ -65,6 +67,63 @@ class DevFirst(unittest.TestCase):
     def test_unread_never_passes(self):
         self.assertEqual(self.run_one(gp=None), (['GOPLUS_NO_DATA'], False))
         self.assertEqual(self.run_one(deep='ERROR', gp={'is_honeypot': '0'})[0], ['DEEP_CHECK_ERROR'])
+
+
+def row(why=(), tok=A):
+    return {'token': tok, 'symbol': 'T', 'pool': '0x' + 'c' * 40, 'gateReasons': list(why), 'gate': {'devStatus': 'CLEAN'}}
+
+
+class Live(unittest.TestCase):
+    def setUp(self):
+        self.work = {'tokens': {}, 'events': []}
+
+    def go(self, why=(), now=100):
+        base_live.absorb(self.work, [row(why)], {A: {'deep': {'status': 'CLEAN', 'members': {A: {}}}}}, {A: 2.5}, now)
+        return self.work['tokens'].get(A)
+
+    def test_never_approved_never_shows(self):
+        self.assertIsNone(self.go(['VOLUME_6H_LOW']))
+
+    def test_weak_market_falls_at_once_and_comes_back(self):
+        self.go()
+        w = self.go(['VOLUME_6H_LOW'], 200)
+        self.assertEqual((w['st'], w['rj'], base_live.kind(w['why'])), ('REJECTED', 200, 'mkt'))
+        w = self.go(now=300)
+        self.assertEqual((w['st'], w['ok']), ('CLEAN', 300))
+        self.assertNotIn('rj', w)
+
+    def test_dev_sale_is_for_good(self):
+        self.go()
+        self.go(['DEV_SOLD'], 200)
+        w = self.go(now=300)
+        self.assertEqual((w['st'], w['why']), ('REJECTED', ['DEV_SOLD']))
+
+    def test_sale_after_a_weak_market(self):
+        self.go()
+        self.go(['VOLUME_6H_LOW'], 200)
+        w = self.go(['DEV_SIDE_WALLET_SOLD'], 300)
+        self.assertEqual((w['why'], w['rj']), (['DEV_SIDE_WALLET_SOLD'], 200))
+
+    def test_not_read_keeps_the_last_reading(self):
+        self.go()
+        w = self.go(['DEEP_CHECK_ERROR', 'TRADES_UNAVAILABLE'], 200)
+        self.assertEqual((w['st'], w['ok']), ('CLEAN', 100))
+
+    def test_live_veto(self):
+        self.go()
+        base_live.veto(self.work, [{'token': A, 'wallet': A, 'tx': '0x1', 'block': 5, 'raw': '7'}], 200)
+        w = self.work['tokens'][A]
+        self.assertEqual((w['why'], w['e']['deep']['status']), (['DEV_SIDE_WALLET_SOLD'], 'SOLD'))
+
+
+class Moves(unittest.TestCase):
+    def test_finds_every_block_where_eth_moved(self):
+        at = {105: 3, 106: 9, 777: 1}                       # block -> what came in
+
+        def ask(calls, size=50):
+            return [hex(sum(v for b, v in at.items() if b <= int(p[1], 16))) if m == 'eth_getBalance' else '0x0' for m, p in calls]
+        with mock.patch.object(base_map, 'ask', ask):
+            self.assertEqual(base_map.moves(A, 100, 1000), [105, 106, 777])
 
 
 if __name__ == '__main__':
