@@ -1,0 +1,250 @@
+{
+ "at": "23 December 2026",
+ "c003": [
+  {
+   "s": "SZN",
+   "got": 10.4574,
+   "sold": 10.4574,
+   "se": 10,
+   "t": "0x0b43af29d0322712af09f137a99e27d670c45f66"
+  },
+  {
+   "s": "QQQ",
+   "got": 8.113,
+   "sold": 8.113,
+   "se": 184,
+   "t": "0xa7b6832fffd6824b3aa0e3d4910935a2ad059e5c"
+  },
+  {
+   "s": "VLAD",
+   "got": 7.5788,
+   "sold": 7.5788,
+   "se": 72,
+   "t": "0x30279d3504cf5f0ed40bad84e35a1bfffcb377ce"
+  },
+  {
+   "s": "up",
+   "got": 7.9729,
+   "sold": 7.9729,
+   "se": 9,
+   "t": "0xecb493072489b5f22d1efeae6b0a0335dc632fa9"
+  },
+  {
+   "s": "GUILLAUME",
+   "got": 12.1554,
+   "sold": 12.1554,
+   "se": 9,
+   "t": "0x93ac2c0faecf010944374935fe7b11920c941076"
+  },
+  {
+   "s": "PILL",
+   "got": 10.9655,
+   "sold": 10.9655,
+   "se": 29,
+   "t": "0xf275eee396f011164f64204ed4c91521c791636a"
+  },
+  {
+   "s": "PTS",
+   "got": 6.1591,
+   "sold": 6.1591,
+   "se": 65,
+   "t": "0x7ad8bdcf668e56d9e2ccb10121aae4716db82701"
+  },
+  {
+   "s": "TH\u00d6NK",
+   "got": 15.6605,
+   "sold": 15.6605,
+   "se": 6,
+   "t": "0xf984182fe2125e02dce0e562b3b186e6b7772dd7"
+  },
+  {
+   "s": "MUHARD",
+   "got": 6.2999,
+   "sold": 6.2999,
+   "se": 15,
+   "t": "0x4237049cb564b813f955729b4caba53aa251969a"
+  },
+  {
+   "s": "Donut",
+   "got": 10.5741,
+   "sold": 10.5741,
+   "se": 246,
+   "t": "0xe2bc50f461ed0e6bb2a4320ddb4f0dc9b2cdadc0"
+  },
+  {
+   "s": "TradeBot",
+   "got": 8.5823,
+   "sold": 8.5823,
+   "se": 45,
+   "t": "0xecfbf8685c2a9c10341319efa38d6c3704de4d3b"
+  },
+  {
+   "s": "Rat",
+   "got": 12.4402,
+   "sold": 12.4402,
+   "se": 27,
+   "t": "0xf82d70814ae90288f7c48a540a52d4cd56bfedda"
+  },
+  {
+   "s": "CRYPTOCAT",
+   "got": 11.0308,
+   "sold": 11.0308,
+   "se": 80,
+   "t": "0x9d6090610c727b597c6515a431a4a142798fa945"
+  },
+  {
+   "s": "DONUT",
+   "got": 6.1892,
+   "sold": 6.1892,
+   "se": 35,
+   "t": "0x5af10333d2e33da266cb51c2eee4ff7a47fde699"
+  },
+  {
+   "s": "BOT",
+   "got": 8.6496,
+   "sold": 8.6496,
+   "se": 31,
+   "t": "0x3ae58ad1a1cb646517959e3420babecf81100815"
+  },
+  {
+   "s": "BAGGIE",
+   "got": 10.604,
+   "sold": 10.604,
+   "se": 12,
+   "t": "0xe9524b24f452880612af5fc43ea3385ad53eed4f"
+  },
+  {
+   "s": "GOBLIN",
+   "got": 8.8355,
+   "sold": 8.8355,
+   "se": 25,
+   "t": "0x56ae8fd6071925a3fe7c1eaa970cd9e59185bab3"
+  },
+  {
+   "s": "LONG",
+   "got": 8.7545,
+   "sold": 8.7545,
+   "se": 8,
+   "t": "0x7936a4249ea23954f767049807238cc431c0ed61"
+  },
+  {
+   "s": "hair",
+   "got": 8.4494,
+   "sold": 8.4494,
+   "se": 7,
+   "t": "0xf6595aedfa63d8ec75c8723544dac661136b86a9"
+  },
+  {
+   "s": "hair",
+   "got": 8.4488,
+   "sold": 8.4488,
+   "se": 30,
+   "t": "0x42659afa4f980fb9638c820db1e96ee6a3e51504"
+  },
+  {
+   "s": "VLADNALD",
+   "got": 10.9582,
+   "sold": 10.9582,
+   "se": 16,
+   "t": "0xdfaf0b5723f1d9095a3ff193c85e3537cfebcc97"
+  },
+  {
+   "s": "KID",
+   "got": 10.7816,
+   "sold": 10.7816,
+   "se": 16,
+   "t": "0xa0955a5f13dc332416588d5677ed7c79dbf28da9"
+  },
+  {
+   "s": "TENEV",
+   "got": 11.5213,
+   "sold": 11.5213,
+   "se": 5,
+   "t": "0xc2fdca8a787d94114617bea4b1fc8c46ee5918ad"
+  },
+  {
+   "s": "Tenv",
+   "got": 11.5163,
+   "sold": 11.5163,
+   "se": 6,
+   "t": "0x2651376e3b17e7a56e17b245a34b7f62dbee66ed"
+  },
+  {
+   "s": "Tenev",
+   "got": 8.9016,
+   "sold": 8.9016,
+   "se": 27,
+   "t": "0x1abb0d7853852eb16cff9b1414c94b04f85bc88d"
+  }
+ ],
+ "c004": {
+  "s": "SHAREHOLDER",
+  "token": "0x42e4c3f264f6c75c07df2e0cc816eb4feeb69da1",
+  "rows": [
+   {
+    "a": "0xd0b3f02a7ce7669acb6eaf251e719f62426be440",
+    "sold": 1.0,
+    "pct": 1.0
+   },
+   {
+    "a": "0x8ab8c0843d9738885d6273dfe3de86c56eea364c",
+    "sold": 1.0,
+    "pct": 1.0
+   },
+   {
+    "a": "0xe9132a6e4a610b796abba5fd4210911fafa55a22",
+    "sold": 0.5,
+    "pct": 1.0
+   },
+   {
+    "a": "0x0a6ebed0155edb4b21d92ad02897a626cd90119e",
+    "sold": 0.0,
+    "pct": 2.0
+   },
+   {
+    "a": "0x1bcc5f67cd17e13770f199fa03bc043b0cde1143",
+    "sold": 0.0,
+    "pct": 1.0
+   },
+   {
+    "a": "0x06de9c48b1e639ed5c13ec8fbd4080a38e39f2d1",
+    "sold": 0.0,
+    "pct": 1.0
+   },
+   {
+    "a": "0xaf3a73c19118409936bdea72fd975c7539f85359",
+    "sold": 0.0035,
+    "pct": 1.0
+   },
+   {
+    "a": "0x52c754cbaa03a8cda2b3d125ec441f9d754da037",
+    "sold": 0.0,
+    "pct": 1.0
+   },
+   {
+    "a": "0x8afc1142f5d3ca6c55bbc8c81d0c9cdf2cce380c",
+    "sold": 0.0,
+    "pct": 1.0
+   },
+   {
+    "a": "0xa0670863bd5cd0d60022bab2eed78e81e1a06bce",
+    "sold": 1.0,
+    "pct": 1.0
+   },
+   {
+    "a": "0xd0f7d8c6e9f6d80c297bebe4f7fd1b9c8125c32f",
+    "sold": 0.0,
+    "pct": 2.0
+   }
+  ]
+ },
+ "c005": {
+  "sum": 0.05369,
+  "a": 0.03243,
+  "b": 0.02126,
+  "x": [
+   0.00901,
+   0.01921
+  ]
+ }
+}
