@@ -1,15 +1,15 @@
 // Mandy, third version: the living face of face.py, and round it real hair, a felt hat with drops of rain on it and a trench coat with its seams.
 import {MANY_, T, L, NOISE, LIGHT, PI, v3, col, cl, sg, mix, sm, hash, mat, surf, M3, white} from './gfx.js';
-export const POSES = await (await fetch('poses.json')).json();
+export const POSES = await (await fetch('poses.json')).json(), IRIS = await (await fetch('iris.json')).json();
 const G = () => new T.Group();
 const AT2 = `vec2 at(vec2 u,vec4 r){return vec2(mix(r.x,r.z,u.x)/2304.,1.-mix(r.y,r.w,1.-u.y)/1920.);}`;
 export function mandy() {
   MANY_.n = 2;
-  const g = new T.Group(), head = new T.Group(), hat = new T.Group(), U = {...L, A: {value: white}, nk: {value: .02}, hI: {value: new T.Matrix4()}, sw: {value: new T.Vector4()}, eg: {value: 0}, ts: {value: 1}};
+  const g = new T.Group(), head = new T.Group(), hat = new T.Group(), U = {...L, A: {value: white}, nk: {value: .02}, hI: {value: new T.Matrix4()}, sw: {value: new T.Vector4()}, eg: {value: 0}, ir: {value: new T.Vector4(0, 0, 1, 0)}, ia: {value: 0}, ts: {value: 1}};
   const face = new T.Mesh(new T.PlaneGeometry(1, 1, 170, 170), new T.ShaderMaterial({uniforms: U, defines: {MANY: 2}, transparent: true, side: T.DoubleSide,
     vertexShader: `uniform sampler2D A;varying vec3 wP;varying vec2 vU;${AT2}
      void main(){vU=uv;float z=(texture2D(A,at(uv,vec4(770.,1538.,1150.,1918.))).r*2.-1.)*2.6;vec4 w=modelMatrix*vec4(position,1.);w.z+=clamp(z,-.22,1.2);wP=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`,
-    fragmentShader: NOISE + LIGHT + `uniform sampler2D A;uniform float nk,eg,ts;uniform mat4 hI;varying vec3 wP;varying vec2 vU;${AT2}
+    fragmentShader: NOISE + LIGHT + `uniform sampler2D A;uniform float nk,eg,ts,ia;uniform vec4 ir;uniform mat4 hI;varying vec3 wP;varying vec2 vU;${AT2}
      float lt(vec2 u){return texture2D(A,at(u,vec4(1.,1.,1535.,1535.))).r;}
      void main(){float a=texture2D(A,at(vU,vec4(1537.,1.,2303.,767.))).r;vec2 e=smoothstep(vec2(0),vec2(.02,nk),vU)*smoothstep(vec2(1),vec2(.98),vU);a*=e.x*e.y;if(a<.01)discard;
      float l=lt(vU),m=texture2D(A,at(vU,vec4(1537.,769.,2303.,1535.))).r;vec2 n=vec2(texture2D(A,at(vU,vec4(2.,1538.,382.,1918.))).r,texture2D(A,at(vU,vec4(386.,1538.,766.,1918.))).r)*2.-1.;
@@ -20,7 +20,12 @@ export function mandy() {
      float por=(vn(vec3(vU*420.,1.))-.5)*.10*skin*(1.-m);vec3 N=normalize(vec3(n*1.05-(vec2(lx,ly)*mix(1.2,2.6,skin)-por)*ts,sqrt(max(.10,1.-dot(n,n)))));vec3 V=normalize(cP-wP);
      float al=pow(l,2.1)*1.55;vec3 A3=mix(vec3(al),vec3(.235,.011,.013)*(.04+pow(l,1.6)*4.2),m);float hair=(1.-skin)*(1.-m);float ova=1.-smoothstep(.88,1.12,length((wP.xy-vec2(-.1,-.5))/vec2(2.05,1.5))),eye=ova*hair;hair*=1.-ova;
      vec3 c=shade(wP,N,V,A3,mix(mix(.50,.60,hair),.30,m),0.,mix(mix(.17,.30,hair*.6)*(1.-.8*eye),1.,m),.25,.22);
-     c*=mix(.22,1.,max(smoothstep(1.95,1.40,abs(hp.x+.22)),step(1.4,hp.y)))*mix(.45,1.,smoothstep(1.16,.86,hp.y));float glint=smoothstep(.62,.95,l-lb*.55)*ova*(1.-m);c+=glint*(.55*kC*(.35+.65*gobo(wP))*max(0.,dot(normalize(kP-wP),vec3(0,0,1)))+lC[0]*.12+eg);gl_FragColor=vec4(c,a);}`}));
+     c*=mix(.22,1.,max(smoothstep(1.95,1.40,abs(hp.x+.22)),step(1.4,hp.y)))*mix(.45,1.,smoothstep(1.16,.86,hp.y));float glint=smoothstep(.62,.95,l-lb*.55)*ova*(1.-m);c+=glint*(.55*kC*(.35+.65*gobo(wP))*max(0.,dot(normalize(kP-wP),vec3(0,0,1)))+lC[0]*.12+eg);
+     if(ir.w>0.){vec2 q=(vU-ir.xy)/ir.z;float d=length(q);if(d<1.){vec3 R=vec3(0);vec2 b=q*(1.+.35*d*d);                       // what she is looking at, small and bent, on the wet of the eye: the ring of dancers and the light over it
+       for(int i=0;i<14;i++){float t1=ia+float(i)/14.*6.2832,zf=.5-.5*sin(t1);vec2 p=vec2(cos(t1)*.66,-.20-.24*sin(t1)*-1.*-1.);float s1=mix(.055,.12,1.-zf);vec2 k=(b-p)/s1;float body=smoothstep(1.,.5,length(k*vec2(1.5,.62)))*step(k.y,1.1),hd=smoothstep(.62,.30,length(k-vec2(0,1.25)));R+=body*vec3(.30,.17,.10)*(.5+.5*step(.0,cos(t1+1.)))+body*vec3(.55,.03,.02)*smoothstep(.4,1.,sin(t1*3.))+hd*vec3(1.5,1.30,1.0);}
+       for(int i=0;i<9;i++){float f=float(i)/9.*6.2832+ia*.3;vec2 p=vec2(cos(f)*.24,.42+.05*sin(f));R+=vec3(1.7,1.2,.7)*smoothstep(.055,.0,length(b-p));}
+       c+=R*ir.w*smoothstep(1.,.80,d)*(1.-smoothstep(.30,.62,l));}}
+     gl_FragColor=vec4(c,a);}`}));
   g.add(face); g.add(head); head.add(hat);
   // the fedora
   const felt = mat({c: col(.105, .088, .073), ro: .84, sp: .13, fz: .60, k: 'felt', wr: .15, wet: 5.2}), H = 3.75, AX = 3.62, AZ = 4.15;
@@ -80,7 +85,7 @@ export function mandy() {
   const E = (p, y, r) => new T.Matrix4().makeRotationFromEuler(new T.Euler(p * PI / 180, y * PI / 180, r * PI / 180, 'ZYX')), C = new T.Matrix4().makeScale(1, -1, -1), im = new Map(), Qn = new T.Quaternion();
   const set = (shot, t) => { const P = POSES.q[shot], r = POSES.rig[P.rig], k = cl((t - P.t0) * 60, 0, P.f.length - 1.001), i = Math.floor(k), f = P.f[i].map((a, j) => mix(a, P.f[i + 1][j], k - i)), s = SWAY[shot][i].map((a, j) => mix(a, SWAY[shot][i + 1][j], k - i)), side = P.rig === 'W' ? 9 : 5.6, cy = P.rig === 'W' ? .144 : -.331;
     face.scale.set(side, side, 1); face.position.set(0, cy, 0); const M = C.clone().multiply(E(r.p + f[0], r.y + f[1], r.r + f[2])).multiply(E(r.p, r.y, r.r).transpose()).multiply(C); Qn.setFromRotationMatrix(M); U.sw.value.set(s[0], s[1] + .012 * Math.sin(t * 1.3), 0, 0);
-    U.ts.value = shot === 'm3' ? .18 : 1; head.quaternion.copy(Qn); head.position.set(PV.x + f[3] * side / 2, PV.y - (f[4] + .009) * side / 2, PV.z); hat.position.copy(HP).sub(PV); hat.rotation.set(.045, 0, -.07); coat.position.y = -.05 + .035 * Math.sin(t * 1.7); g.updateMatrixWorld(true); L.hM.value.copy(hat.matrixWorld).invert(); U.hI.value.copy(hair.matrixWorld).invert(); };
+    U.ts.value = shot === 'm3' ? .18 : 1; { const I = IRIS[shot], k = I && I[Math.max(0, Math.min(I.length - 1, Math.round((t - POSES.q[shot].t0) * 60)))]; U.ir.value.set(...(k ? [k[0], k[1], k[2], .55] : [0, 0, 1, 0])); U.ia.value = (t - 33) * 4.7; } head.quaternion.copy(Qn); head.position.set(PV.x + f[3] * side / 2, PV.y - (f[4] + .009) * side / 2, PV.z); hat.position.copy(HP).sub(PV); hat.rotation.set(.045, 0, -.07); coat.position.y = -.05 + .035 * Math.sin(t * 1.7); g.updateMatrixWorld(true); L.hM.value.copy(hat.matrixWorld).invert(); U.hI.value.copy(hair.matrixWorld).invert(); };
   const load = async (shot, t) => { const P = POSES.q[shot], n = Math.round(cl((t - P.t0) * 60, 0, P.f.length - 1)), url = `/w/tex/${shot}/${String(n).padStart(4, '0')}.jpg`; if (!im.has(url)) { const r = await fetch(url); if (!r.ok) throw Error('no face yet: ' + url); const b = await createImageBitmap(await r.blob(), {imageOrientation: 'flipY'}), x = new T.Texture(b); x.flipY = false; x.generateMipmaps = true; x.minFilter = T.LinearMipmapLinearFilter; x.needsUpdate = true; im.set(url, x); if (im.size > 3) { const [k, o] = im.entries().next().value; o.dispose(); o.image.close(); im.delete(k); } } U.A.value = im.get(url); };
   MANY_.n = 0; return {g, set, load, hat, head, coat, face, hair, felt, U};
 }
