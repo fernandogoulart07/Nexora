@@ -1,0 +1,454 @@
+{
+"case": "003",
+"wallet": "0xdf2237114d595e0bf4d35cbcdebcdf43c55c4669",
+"read": "2026-12-23 14:25:55 UTC",
+"chain": "Robinhood Chain",
+"note": "paid = ETH sent with the launch transaction; back = ETH the sales paid to the wallet (event of the router); s = seconds from the launch to each sale; now = tokens left",
+"rows": [
+{
+"t": "0x0b43af29d0322712af09f137a99e27d670c45f66",
+"s": "SZN",
+"ts": 1797370864,
+"tx": "0x758e683b9d26a69877f8430ca2e30849738c79f2f9ed25704ecf218f662715cd",
+"paid": 0.2429,
+"pct": 10.4574,
+"sales": [
+[
+10,
+0.2347,
+"0x88d1b581738e6d395f013fac782ae5307cba55b49cdcaaa5ef0b28e29b36ee68"
+]
+],
+"back": 0.2347,
+"now": 0.0
+},
+{
+"t": "0xa7b6832fffd6824b3aa0e3d4910935a2ad059e5c",
+"s": "QQQ",
+"ts": 1797371445,
+"tx": "0x6bfb5f069a9a801e1668eb9b2999efccf86ed06cd7a4186ae9561a63a1ee88d8",
+"paid": 0.1823,
+"pct": 8.113,
+"sales": [
+[
+184,
+0.1745,
+"0x746ff985f38e95247f3e3709e53a7dd8fdb6e433ed017b2805f190965984977a"
+]
+],
+"back": 0.1745,
+"now": 0.0
+},
+{
+"t": "0x30279d3504cf5f0ed40bad84e35a1bfffcb377ce",
+"s": "VLAD",
+"ts": 1797441371,
+"tx": "0x5c156bd1fb7881a44ad7b0833fd4cfc41477675f1bfe51f85897368a41b102c6",
+"paid": 0.1823,
+"pct": 7.5788,
+"sales": [
+[
+72,
+0.1744,
+"0xae49c726e630d63605f91e614b2170728eb2ff8cfeb403ac5218fa678bebd11d"
+]
+],
+"back": 0.1744,
+"now": 0.0
+},
+{
+"t": "0xecb493072489b5f22d1efeae6b0a0335dc632fa9",
+"s": "up",
+"ts": 1797473797,
+"tx": "0x0c408538fa1c4973e729090331787b7d7d5db22b682743a296255795d5fdcf8f",
+"paid": 0.1823,
+"pct": 7.9729,
+"sales": [
+[
+9,
+0.2728,
+"0x8582a08e0a7f094c3b5d2ca76e620e5db88483c2fc286282c70be21db43a834e"
+]
+],
+"back": 0.2728,
+"now": 0.0
+},
+{
+"t": "0x93ac2c0faecf010944374935fe7b11920c941076",
+"s": "GUILLAUME",
+"ts": 1797478421,
+"tx": "0x9107b321750553831fe9bab34c08793304afa078992b936b5560da55d08fc864",
+"paid": 0.2429,
+"pct": 12.1554,
+"sales": [
+[
+9,
+0.2324,
+"0x3b5e48b6badcf81b25f8e762848ab0eb3942bfa9b5b96d3dd71471b86d2530cd"
+]
+],
+"back": 0.2324,
+"now": 0.0
+},
+{
+"t": "0xf275eee396f011164f64204ed4c91521c791636a",
+"s": "PILL",
+"ts": 1797526787,
+"tx": "0x1894d2637eebc6b4fbdfdf285989b2a2f8f2319c1f4a85cf7ab88ee6f2210702",
+"paid": 0.2429,
+"pct": 10.9655,
+"sales": [
+[
+29,
+0.2326,
+"0xcb390bfb923bb92dd245d6cd1ababd3d922699bd44652aad0a1a3f1e7952d32b"
+]
+],
+"back": 0.2326,
+"now": 0.0
+},
+{
+"t": "0x7ad8bdcf668e56d9e2ccb10121aae4716db82701",
+"s": "PTS",
+"ts": 1797535273,
+"tx": "0x50d31262db908365aa44f6a8ca00fd4a04b3007199f24985be3c23d0bfe278b9",
+"paid": 0.1015,
+"pct": 6.1591,
+"sales": [
+[
+65,
+0.0967,
+"0x529fbe1aabe41fdd17332cafd16f37c30544e8c13a8a5999d7d18eed5faacf13"
+]
+],
+"back": 0.0967,
+"now": 0.0
+},
+{
+"t": "0xf984182fe2125e02dce0e562b3b186e6b7772dd7",
+"s": "THÖNK",
+"ts": 1797535287,
+"tx": "0x6ff12b27975c65239d634609c32c0a83c9366072ce41fa641e976ebbdff392e4",
+"paid": 0.3338,
+"pct": 15.6605,
+"sales": [
+[
+6,
+0.5773,
+"0x2a782fca1817018b290fba4365a1ac19a6177dd59f9c0284a76f43a79d8e36e9"
+]
+],
+"back": 0.5773,
+"now": 0.0
+},
+{
+"t": "0x4237049cb564b813f955729b4caba53aa251969a",
+"s": "MUHARD",
+"ts": 1797542371,
+"tx": "0x9265010e5bf9e577d2b2d336ff8babfcfe2f4b8a9b770a9ec54caa3cfb5ed0b7",
+"paid": 0.1823,
+"pct": 6.2999,
+"sales": [
+[
+15,
+0.1738,
+"0xbf573f3eb1c5e44427a88eaa763a4f3749032033b922fec0f4157d0a0fc204d5"
+]
+],
+"back": 0.1738,
+"now": 0.0
+},
+{
+"t": "0xe2bc50f461ed0e6bb2a4320ddb4f0dc9b2cdadc0",
+"s": "Donut",
+"ts": 1797609508,
+"tx": "0xe9978dcf0570d14563728125e72eca3e2686a74ef372fbf3fdbfdad0617f5ce0",
+"paid": 0.1823,
+"pct": 10.5741,
+"sales": [
+[
+246,
+0.1746,
+"0xc175ba47a8d0783d2b9f8708e033d97a2d8c5573571b3ad648e9298c96242888"
+]
+],
+"back": 0.1746,
+"now": 0.0
+},
+{
+"t": "0xecfbf8685c2a9c10341319efa38d6c3704de4d3b",
+"s": "TradeBot",
+"ts": 1797612854,
+"tx": "0x45f5dee7f5bd1adf533ed3febc1efe18ccdaa8b9c4e5eb9d60926e83876d45c8",
+"paid": 0.1823,
+"pct": 8.5823,
+"sales": [
+[
+6,
+0.1042,
+"0xd10816da76cf836006e0d1e0e77ce223451849ca04e8d6ed614b1c6f0d028872"
+],
+[
+45,
+0.0832,
+"0xab662e3f21697811d377fb0ea4a5d5ca00625578bade70db4dbe2cfed5586987"
+]
+],
+"back": 0.1874,
+"now": 0.0
+},
+{
+"t": "0xf82d70814ae90288f7c48a540a52d4cd56bfedda",
+"s": "Rat",
+"ts": 1797613061,
+"tx": "0x9cc298bf02d3ba5889095fe6c8a5962d0bbb0b5a3d5deed1921be11f8132e62e",
+"paid": 0.2429,
+"pct": 12.4402,
+"sales": [
+[
+27,
+0.2352,
+"0x0c1db03175cd0bd6210479fe94b5938cdb6af83b3fd8847ce1e20b81cdcc035c"
+]
+],
+"back": 0.2352,
+"now": 0.0
+},
+{
+"t": "0x9d6090610c727b597c6515a431a4a142798fa945",
+"s": "CRYPTOCAT",
+"ts": 1797614011,
+"tx": "0x125517f94d760b1063ef093e1be1dcc2135944556dfe1cefb19eac403991c4af",
+"paid": 0.2429,
+"pct": 11.0308,
+"sales": [
+[
+80,
+0.233,
+"0x06abe9b4de12120b92afbabb0f1bc9c76be708c0aa26cac07cdd151b61796722"
+]
+],
+"back": 0.233,
+"now": 0.0
+},
+{
+"t": "0x5af10333d2e33da266cb51c2eee4ff7a47fde699",
+"s": "DONUT",
+"ts": 1797620284,
+"tx": "0x428822979bbd4e6a3e3fde74d68f5c9cbf5e380663c9d270a1931f4710556ace",
+"paid": 0.1015,
+"pct": 6.1892,
+"sales": [
+[
+35,
+0.0968,
+"0xf0fe04d65b17abb8152d1739d2bb00a9404ed533ec2e39468361b75eb9963bca"
+]
+],
+"back": 0.0968,
+"now": 0.0
+},
+{
+"t": "0x3ae58ad1a1cb646517959e3420babecf81100815",
+"s": "BOT",
+"ts": 1797632471,
+"tx": "0xfd6840d146f7599881922f61adfcbc4f9a0048c8ea263ee7817c7f1da4a1fcf4",
+"paid": 0.1823,
+"pct": 8.6496,
+"sales": [
+[
+31,
+0.1746,
+"0x2166867a342536b236e4784f95a79187e494c9d9586c93c854a0f72d8510f42d"
+]
+],
+"back": 0.1746,
+"now": 0.0
+},
+{
+"t": "0xe9524b24f452880612af5fc43ea3385ad53eed4f",
+"s": "BAGGIE",
+"ts": 1797639458,
+"tx": "0x61191252db00b25b638b60e207a5e252ac30fe09c75203473f67a5720f489a83",
+"paid": 0.1823,
+"pct": 10.604,
+"sales": [
+[
+12,
+0.1752,
+"0x6deb137dd376521af02aa84692776aa0a9a3e6be4cf7f2fd75281e1d67466fbf"
+]
+],
+"back": 0.1752,
+"now": 0.0
+},
+{
+"t": "0x56ae8fd6071925a3fe7c1eaa970cd9e59185bab3",
+"s": "GOBLIN",
+"ts": 1797796190,
+"tx": "0xa025d1d1f032d60cceb5287018a0c72411204a3cb2234ecf142f4c414db23d85",
+"paid": 0.1823,
+"pct": 8.8355,
+"sales": [
+[
+25,
+0.1746,
+"0x82b36a27354de641d2da2ce00a57877a68c9dbfee83dd5af5316eafe49dc9e72"
+]
+],
+"back": 0.1746,
+"now": 0.0
+},
+{
+"t": "0x7936a4249ea23954f767049807238cc431c0ed61",
+"s": "LONG",
+"ts": 1797809249,
+"tx": "0xe9eabcd20d9ee7939cb769345152a487a0481246d8bf2c897015d5346e39d0c2",
+"paid": 0.1823,
+"pct": 8.7545,
+"sales": [
+[
+8,
+0.1746,
+"0xd2b16cf0c239a5a204bb1bd73d408ca4961f9b90aa54b132419ca7ccb59f32cf"
+]
+],
+"back": 0.1746,
+"now": 0.0
+},
+{
+"t": "0xf6595aedfa63d8ec75c8723544dac661136b86a9",
+"s": "hair",
+"ts": 1797882554,
+"tx": "0x0c79d4fea55979b4b9f9c04d128c330b6189f75cfada7bad904d44f24713703a",
+"paid": 0.1823,
+"pct": 8.4494,
+"sales": [
+[
+5,
+0.1632,
+"0x6c043b62406b6d6cd07005554a41008b0a30f2dee1263b24047bfdaf1ad0f9f5"
+],
+[
+5,
+0.0723,
+"0x0a0ebc3c779ad54072143e1637f96ffead0030da73b8ce27ea5df3b4239939b2"
+],
+[
+6,
+0.032,
+"0x6479e44224a24fb776b01c21313fc19d1e55fa816f07ee97408b4d390bab11de"
+],
+[
+7,
+0.0449,
+"0xb7f9d5cee9d84d0bab6d946a2d0fe73f8d9e7fb842e585850fc45964e71d96e2"
+]
+],
+"back": 0.3124,
+"now": 0.0
+},
+{
+"t": "0x42659afa4f980fb9638c820db1e96ee6a3e51504",
+"s": "hair",
+"ts": 1797882586,
+"tx": "0xc948e6d53de55f7f1a706c138a35b89e36fc5e4e06e8232a9c03fe67c2dd9314",
+"paid": 0.1823,
+"pct": 8.4488,
+"sales": [
+[
+30,
+0.1746,
+"0xbb97859b867ae6f7187b29b43b8fcdf3d63f3415955bd015c6cc00fd105ea4b1"
+]
+],
+"back": 0.1746,
+"now": 0.0
+},
+{
+"t": "0xdfaf0b5723f1d9095a3ff193c85e3537cfebcc97",
+"s": "VLADNALD",
+"ts": 1797882596,
+"tx": "0x68fa476f4ac4cdea3bbb43528cb0af65504b8e199862a550694309fa34e8ac24",
+"paid": 0.2429,
+"pct": 10.9582,
+"sales": [
+[
+16,
+0.2328,
+"0x5ba63427704b4bf9dedd3b07fa5c7e57395d45c3aeadc8b31f3a3e8642ffe24d"
+]
+],
+"back": 0.2328,
+"now": 0.0
+},
+{
+"t": "0xa0955a5f13dc332416588d5677ed7c79dbf28da9",
+"s": "KID",
+"ts": 1797896643,
+"tx": "0xb7da8cf6217f1c0c893ee4cdfd8231bd25780787ecb5a21c8eb598b50650bc76",
+"paid": 0.1823,
+"pct": 10.7816,
+"sales": [
+[
+16,
+0.1896,
+"0x7d8794e86ccba9b4f1b3d0ac769d6153c0c96a09cede8a60efa3abd0ef395ec5"
+]
+],
+"back": 0.1896,
+"now": 0.0
+},
+{
+"t": "0xc2fdca8a787d94114617bea4b1fc8c46ee5918ad",
+"s": "TENEV",
+"ts": 1797980231,
+"tx": "0x84d76d3723336ce642523b29876e82f21024904f88f2fb89a7225059dddc9dc0",
+"paid": 0.2429,
+"pct": 11.5213,
+"sales": [
+[
+5,
+0.2857,
+"0x1b9bcf4597ac0a4252f95a7a4bc96ff155454d9ed2e244060706313035c9f716"
+]
+],
+"back": 0.2857,
+"now": 0.0
+},
+{
+"t": "0x2651376e3b17e7a56e17b245a34b7f62dbee66ed",
+"s": "Tenv",
+"ts": 1797980244,
+"tx": "0x1fc0258d417ae60b8b9d9f39a3ef51bb634953e54d203989552b46037c288c78",
+"paid": 0.2429,
+"pct": 11.5163,
+"sales": [
+[
+6,
+0.2328,
+"0x90ea28ada8bc3fdbdaf23fafc225565f99c5ad0bedc355d9ef3eed595dfad611"
+]
+],
+"back": 0.2328,
+"now": 0.0
+},
+{
+"t": "0x1abb0d7853852eb16cff9b1414c94b04f85bc88d",
+"s": "Tenev",
+"ts": 1797980302,
+"tx": "0x309e45858b98c47fbeb496c721a4d47970d83c18e3582503930e6d90be4003dc",
+"paid": 0.1823,
+"pct": 8.9016,
+"sales": [
+[
+27,
+0.1745,
+"0x7a60f8aadc58403d5613774064fe6f93e99f475bb134428305da6de19df0cc0d"
+]
+],
+"back": 0.1745,
+"now": 0.0
+}
+]
+}
