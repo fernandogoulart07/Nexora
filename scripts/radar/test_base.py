@@ -126,5 +126,29 @@ class Moves(unittest.TestCase):
             self.assertEqual(base_map.moves(A, 100, 1000), [105, 106, 777])
 
 
+class Turns(unittest.TestCase):
+    """A turn that runs out of time loses nothing: what was not read stays as it was and is read next."""
+
+    def test_not_read_keeps_the_last_reading(self):
+        import base_live as L
+        w = {'st': 'CLEAN', 'why': [], 'row': {'symbol': 'A'}, 'e': {}, 'ok': 5}
+        work = {'tokens': {'0xa': w}, 'events': []}
+        L.absorb(work, [{'token': '0xa', 'symbol': 'A', 'gateReasons': [L.bt.NOT_READ]}, {'token': '0xb', 'symbol': 'B', 'gateReasons': [L.bt.NOT_READ]}], {}, {}, 9)
+        self.assertEqual((w['st'], w['ok'], list(work['tokens'])), ('CLEAN', 5, ['0xa']))
+
+    def test_no_token_starts_after_the_deadline(self):
+        import base_live as L
+        from unittest import mock
+        bt, tg = L.bt, L.bt.token_gate
+        row = {'token': '0xa', 'symbol': 'A', 'pool': '0xp', 'priceUsd': 1}
+        with mock.patch.object(tg, 'load_cache', lambda: {'tokens': {}}), mock.patch.object(tg, 'save_cache', lambda c: None), \
+                mock.patch.object(tg, 'mark_slow', lambda r: None), mock.patch.object(tg, 'market_reasons', lambda r, p: []), \
+                mock.patch.object(tg, 'summary', lambda *a: {}), mock.patch.object(tg, 'goplus') as gp, mock.patch.object(bt, 'first_mint') as mint, \
+                mock.patch.object(tg, 'dev_check') as dev:
+            bt.dev_first([row], {}, 0, 0, deadline=1)
+        self.assertEqual(row['gateReasons'], [bt.NOT_READ])
+        self.assertFalse(gp.called or mint.called or dev.called)
+
+
 if __name__ == '__main__':
     unittest.main()

@@ -29,6 +29,7 @@ DAYS = 7
 SCORES = bw.ROOT / 'data/nexora_wallet_scores_base.json'
 ROBOT = ('BOT_HIGH_FREQUENCY', 'LAUNCH_SNIPER')
 SAME_SHARE, SAME_MIN, FARM = 0.6, 8, 4
+CHUNK = 1000                    # transactions read (and saved) at a time
 SWAPS = bw.KEEP - {bw.T_TRANSFER}
 QUOTES = {bw.WETH, bw.USDC}
 
@@ -76,7 +77,8 @@ def trade(t, r):
     return [int(r['blockNumber'], 16), int(t.get('value') or '0x0', 16), {a: d for a, d in moved.items() if d}]
 
 
-def main():
+def main(deadline=None):
+    """True when everything was read. Past `deadline` it stops, keeps what it read (active_tx.json) and goes on next time."""
     clock = bw.Clock()
     scores = json.loads(SCORES.read_text())
     rows = scores['wallets']
@@ -104,15 +106,21 @@ def main():
     old = bw.load('active_tx.json') or {}
     seen = {k: old[k] for k in (f'{w}:{n}' for w, n in want) if k in old}
     new = [(w, n) for w, n in want if f'{w}:{n}' not in seen]
-    got = batch([('eth_getTransactionBySenderAndNonce', [w, hex(n)]) for w, n in new], 50)
-    txs = [(f'{w}:{n}', t) for (w, n), t in zip(new, got) if t and t.get('hash')]
-    rcs = batch([('eth_getTransactionReceipt', [t['hash']]) for _, t in txs])
-    unread = len(new) - len(txs) + sum(r is None for r in rcs)
-    bw.log('receipts', len(rcs), 'kept from before', len(seen), 'not read', unread)
-    for (k, t), r in zip(txs, rcs):
-        if r:
-            seen[k] = trade(t, r)
-    bw.save('active_tx.json', seen)
+    kept_before, unread = len(seen), 0
+    for i in range(0, len(new), CHUNK):
+        if deadline and time.time() > deadline:
+            bw.log('time is up: read', i, 'of', len(new), 'new transactions; the rest goes on next time')
+            return False
+        part = new[i:i + CHUNK]
+        got = batch([('eth_getTransactionBySenderAndNonce', [w, hex(n)]) for w, n in part], 50)
+        txs = [(f'{w}:{n}', t) for (w, n), t in zip(part, got) if t and t.get('hash')]
+        rcs = batch([('eth_getTransactionReceipt', [t['hash']]) for _, t in txs])
+        unread += len(part) - len(txs) + sum(r is None for r in rcs)
+        for (k, t), r in zip(txs, rcs):
+            if r:
+                seen[k] = trade(t, r)
+        bw.save('active_tx.json', seen)
+    bw.log('new transactions', len(new), 'kept from before', kept_before, 'not read', unread)
     tokens = defaultdict(dict)
     for k, x in seen.items():
         if not x:
@@ -160,6 +168,7 @@ def main():
     out.sort(key=lambda x: -x['pull'])
     bw.save('active.json', {'at': now, 'days': DAYS, 'unread': unread, 'wallets': wallets, 'tokens': out})
     bw.log('tokens bought', len(out), 'by 2+ independent wallets', sum(x['buyers'] > 1 for x in out))
+    return True
 
 
 if __name__ == '__main__':

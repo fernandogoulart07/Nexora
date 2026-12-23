@@ -1,8 +1,9 @@
 # NEXORA radar: BASE AO VIVO (scripts/radar/base_live.py).
 # Owner, 23/12/2026: "deixe a analise da base rodando sozinha […] tokens do top 10 terao sempre analise periodica da wallet
 # do dev para que qualquer movimento suspeito o desclassifique".
-# One round after another for ~48 min: the tokens of the list are read again (dev, side wallets, pool, contract, traders,
-# price, dev map) and every ~25 min what the active Base wallets bought is read too, so new tokens enter. The round works
+# One short turn after another for ~48 min: the tokens of the list are read again (dev, side wallets, pool, contract, traders,
+# price, dev map) and every ~25 min the turns in between read what the active Base wallets bought, so new tokens enter. A turn
+# starts no new token after 8 min and the next one goes on from there. The turn works
 # outside the state branch and only then copies its files there (radar/base.json, base_work.json and dvb/; main ->
 # nexora-radar-state, other branches -> nexora-radar-state-preview, one short pass). The other jobs never write these files.
 # On main each run starts the next one when it ends, like radar-top10.yml. To stop the chain: cancel the running run in the
@@ -53,7 +54,7 @@ jobs:
             fi
             [ "$GITHUB_REF_NAME" = main ] || break
             [ $((end - SECONDS)) -gt 240 ] || break
-            wait=$((360 - (SECONDS - t0))); [ $wait -gt 20 ] || wait=20      # a round starts at most every 6 min
+            wait=$((240 - (SECONDS - t0))); [ $wait -gt 20 ] || wait=20      # a turn starts at most every 4 min
             sleep $wait
           done
       - uses: actions/cache/save@v4

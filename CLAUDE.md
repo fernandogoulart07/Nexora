@@ -2434,6 +2434,8 @@ wallet do dev para que qualquer movimento suspeito o desclassifique".
   - a cada rodada (~6 a 10 min): os tokens da lista são relidos começando pelo dev (dev, carteiras laterais, pool, contrato, negociações) e o mapa do dev é
     refeito quando ele ou o grupo dele se mexe (ETH, nonce, WETH, USDC ou saldo do token de qualquer carteira do grupo);
   - a cada ~25 min: o que as carteiras ativas da Base compraram passa pela mesma análise; token novo entra sozinho no TOP TOKENS.
+  - **Turnos curtos (`TURN_S`, 8 min):** a 1ª rodada no GitHub (tudo de uma vez) passou de 25 min e foi cortada sem gravar nada. Cada turno relê a lista (a leitura mais
+    antiga primeiro) ou busca tokens novos, não começa nada depois do prazo, grava o que leu e o próximo continua dali (`NOT_READ_YET`, `since`).
 - **Reprovou = TOKENS REJEITADOS na hora, sem as 48 h de EM OBSERVAÇÃO** (isso é só da Robinhood). Dev, carteira lateral, pool ou contrato = de vez; só o
   mercado = volta quando passar de novo. Fonte que não respondeu não reprova: vale a última leitura por até 2 h.
 - **Mapa do dev na Base (`base_map.py`):** o mesmo do `dev_map.py`. Os blocos onde o ETH do dev se mexeu são achados pelo saldo e pelo nonce em pontos da

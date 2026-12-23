@@ -2,10 +2,12 @@
 rodando sozinha pois o volume esta alto, as do top 10 devem ter dev wallet sendo analisadas, as que forem ruins caem para
 rejeitadas direto […] dando lugar a outras, tokens do top 10 terao sempre analise periodica da wallet do dev").
 
-One call = one round (.github/workflows/radar-base.yml calls it again and again):
-  * every round: the tokens of the list are read again, starting from the dev (base_tokens.dev_first: dev, side wallets and
+One call = one short turn (.github/workflows/radar-base.yml calls it again and again), of one of two kinds:
+  * the list: its tokens are read again (the one read longest ago first), starting from the dev (base_tokens.dev_first: dev, side wallets and
     pool, contract, traders and price), and the CARTEIRA DO DEV map is built again when the dev or his group moved;
-  * every FULL_S: what the active Base wallets bought (base_active.py) goes through the same analysis, so new tokens enter.
+  * the search, every FULL_S: what the active Base wallets bought (base_active.py) goes through the same analysis, so new
+    tokens enter. On the GitHub runner this does not fit in one turn (23/12/2026: a whole round was cut at 25 min and lost
+    everything): each turn stops after TURN_S, keeps what it read, and the next search goes on from there.
 A token of the list that fails goes to TOKENS REJEITADOS at once, with no observation time on Base: for good when it is the
 dev, his side wallets, the pool or the contract; `mkt` when only the market failed (it comes back when it passes again). A
 source that did not answer is not a defect: the last full reading stays, and after STALE_S without one the page hides it.
@@ -30,9 +32,11 @@ import top10  # noqa: E402
 bt, bw, wallets_v3 = base_map.bt, base_map.bw, base_map.bt.wallets_v3
 FULL_S = 25 * 60
 ACTIVE_S = 45 * 60
+LIST_S = 5 * 60                 # a list read less than this ago leaves the turn to the search
+TURN_S = 8 * 60                 # no new token (or map) is started after this
 STALE_S = 2 * 3600
 MAX_LIST, MAX_REJ, EVENTS = 25, 20, 20
-UNREAD = top10.UNREAD | {'DEEP_CHECK_ERROR', 'GOPLUS_NO_DATA', 'DEV_UNKNOWN'}      # for a token that was already read whole once
+UNREAD = top10.UNREAD | {'DEEP_CHECK_ERROR', 'GOPLUS_NO_DATA', 'DEV_UNKNOWN', bt.NOT_READ}      # for a token that was already read whole once
 PERMANENT = top10.PERMANENT | {'DEEP_CHECK_TOO_WIDE'}
 GATE = bw.CACHE / 'gate.json'
 ROW = ('token', 'symbol', 'pool', 'dex', 'url', 'priceUsd', 'fdv', 'marketCap', 'liquidity', 'volume', 'change', 'txns', 'createdAt',
@@ -111,7 +115,7 @@ def prune(work, now):
 def update_maps(work, head):
     def one(item):
         tok, w = item
-        if not (w.get('e') or {}).get('mint'):
+        if not (w.get('e') or {}).get('mint') or time.time() > bt_start + TURN_S + 120:
             return
         try:
             p = base_map.pulse(tok, w['e'])
@@ -164,7 +168,7 @@ def write(work, out_dir, now, head):
 
 
 def main(state_dir, out_dir):
-    state, now = Path(state_dir) / 'radar', time.time()
+    state, now, deadline = Path(state_dir) / 'radar', time.time(), bt_start + TURN_S
     work = top10.load_json(state / 'base_work.json', None) or {'version': 1, 'tokens': {}, 'events': []}
     if GATE.exists():                                      # what the last rounds already read (GitHub cache)
         shutil.copy(GATE, bt.token_gate.CACHE_FILE)
@@ -179,28 +183,36 @@ def main(state_dir, out_dir):
             cache['tokens'][tok] = w['e']
     bt.token_gate.save_cache(cache)
     veto(work, (top10.load_json(state / 'activity.json', None) or {}).get('veto') or [], now)
-    mine = [t for t, w in work['tokens'].items() if kind(w['why']) != 'perm']
-    full = not mine or now - (work.get('full') or 0) >= FULL_S
-    if full:
-        if now - (bw.load('active.json') or {'at': 0})['at'] >= ACTIVE_S:
-            base_active.main()
-        bt.main(also=mine)
-    else:
-        bt.main(only=mine)
-    got = json.loads(bt.OUT.read_text())
+    mine = sorted((t for t, w in work['tokens'].items() if kind(w['why']) != 'perm'), key=lambda t: work['tokens'][t].get('try') or 0)
+    search = not mine or (now - (work.get('listAt') or 0) < LIST_S and now - (work.get('full') or 0) >= FULL_S)
+    rows = []
+    if not search:
+        bt.main(only=mine, deadline=deadline)
+        rows = json.loads(bt.OUT.read_text())['tokens']
+        for r in rows:
+            if bt.NOT_READ not in r['gateReasons']:
+                work['tokens'][r['token']]['try'] = int(time.time())
+        work['listAt'] = int(time.time())
+    elif now - (bw.load('active.json') or {'at': 0})['at'] < ACTIVE_S or base_active.main(deadline):
+        since = work.setdefault('since', int(now))          # when this search began
+        bt.main(skip=set(mine), since=since, deadline=deadline)
+        rows = json.loads(bt.OUT.read_text())['tokens']
+        left = sum(bt.NOT_READ in r['gateReasons'] for r in rows)
+        log('search:', len(rows), 'tokens,', left, 'left for the next turn')
+        if not left:
+            work['full'], work['read'] = int(time.time()), len(rows)
+            work.pop('since')
     now = time.time()
     radar = json.loads((bt.ROOT / 'data/nexora_token_radar.json').read_text())
-    places = {t: round(p[0], 4) for t, p in wallets_v3.base_places(radar, [r for r in got['tokens'] if not r['gateReasons']], now).items()}
-    absorb(work, got['tokens'], bt.token_gate.load_cache()['tokens'], places, now)
-    if full:
-        work['full'], work['read'] = int(now), len(got['tokens'])
+    places = {t: round(p[0], 4) for t, p in wallets_v3.base_places(radar, [r for r in rows if not r['gateReasons']], now).items()}
+    absorb(work, rows, bt.token_gate.load_cache()['tokens'], places, now)
     prune(work, now)
     head = bt.clock()['head']
     update_maps(work, head)
     write(work, out_dir, time.time(), head)
     bw.CACHE.mkdir(parents=True, exist_ok=True)
     shutil.copy(bt.token_gate.CACHE_FILE, GATE)
-    log('base live:', 'full' if full else 'list', 'round', round(time.time() - bt_start), 's |', ' '.join(
+    log('base live:', 'search' if search else 'list', 'turn', round(time.time() - bt_start), 's |', ' '.join(
         f"{w['row']['symbol']}:{w['st'] if not w['why'] else w['why'][0]}" for w in work['tokens'].values()))
 
 

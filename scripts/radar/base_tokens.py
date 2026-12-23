@@ -56,6 +56,7 @@ SCORES = ROOT / 'data/nexora_wallet_scores_base.json'
 MAX_CANDIDATES = 400
 PARALLEL = 3
 FUNDER_DAYS = 4
+NOT_READ = 'NOT_READ_YET'
 MAX_SENDS = 300                 # a seed that signed more than this in the window is a service, not a dev
 
 # ---------------------------------------------------------------- the Base constants for the shared engines
@@ -290,8 +291,10 @@ def each(fn, rows):
         return list(pool.map(fn, rows))
 
 
-def dev_first(rows, policy, now, head):
-    """The hard gate and the deep dev check, starting from the dev: the rest is only read for a token whose dev is clean."""
+def dev_first(rows, policy, now, head, deadline=None):
+    """The hard gate and the deep dev check, starting from the dev: the rest is only read for a token whose dev is clean.
+    Past `deadline` no other token is started: the ones left get NOT_READ_YET (base_live.py reads them next time)."""
+    late = lambda: bool(deadline) and time.time() > deadline
     cache = token_gate.load_cache()
     token_gate.mark_slow(rows)
     for r in rows:
@@ -303,18 +306,20 @@ def dev_first(rows, policy, now, head):
 
     def mint(r):
         e = cache['tokens'][r['token']]
-        if not e.get('mint'):
+        if not e.get('mint') and not late():
             try:
                 e['mint'] = first_mint(r['token'], head)
             except Exception as err:  # noqa: BLE001
                 deep_dev.log('  mint lookup failed', r['symbol'], str(err)[:120])
     each(mint, live)
     deployers = Counter(e['mint']['signer'] for e in cache['tokens'].values() if e.get('mint'))
-    gps = {r['token']: token_gate.goplus(r['token']) for r in live}          # also names the creator and the owner
+    gps = {r['token']: None if late() else token_gate.goplus(r['token']) for r in live}          # also names the creator and the owner
 
     def dev(r):
         """1. The dev, the wallets linked to him and the pool."""
         tok, t0 = r['token'], time.time()
+        if late():
+            return [NOT_READ]
         try:
             why, entry = token_gate.dev_check(tok, gps[tok], head, cache, deployers)
             if entry.get('mint') and not why:
@@ -327,6 +332,7 @@ def dev_first(rows, policy, now, head):
         except Exception as e:  # noqa: BLE001
             why, entry = ['DEV_CHECK_FAILED'], cache['tokens'][tok]
             deep_dev.log('  dev check failed', r['symbol'], str(e)[:120])
+        cache['tokens'][tok]['tried'] = int(time.time())
         deep_dev.log(f"  dev {r['symbol']:<12} {'CLEAN' if not why else ' '.join(why)} ({time.time() - t0:.0f}s)")
         return list(why)
     devs = each(dev, live)
@@ -335,7 +341,7 @@ def dev_first(rows, policy, now, head):
         tok = r['token']
         entry, gp = cache['tokens'][tok], gps[tok]
         cluster, tr = set((entry.get('scan') or {}).get('cluster') or {}), None
-        reasons = why + token_gate.goplus_reasons(gp)
+        reasons = why if NOT_READ in why else why + token_gate.goplus_reasons(gp)
         if not reasons:                                            # 2. dev and contract fine: traders and price history
             tr = token_gate.trades(r['pool'], now)
             if tr is None:
@@ -393,8 +399,9 @@ def write_watch(rows):
 
 
 # ---------------------------------------------------------------- radar rows
-def main(only=None, also=()):
-    """only: read just these tokens (the dev check of the list, base_live.py). also: tokens always read again."""
+def main(only=None, also=(), skip=(), since=0, deadline=None):
+    """only: read just these tokens, in this order (the dev check of the list, base_live.py). also: tokens always read again.
+    skip: tokens read apart. since: leave out what was already read after this time (a search that goes on where it stopped)."""
     policy = json.loads((ROOT / 'risk-intelligence/policy.json').read_text())
     th = policy['thresholds']
     holds = {h['token_address'].lower() for h in policy.get('honeypot_holds', [])}
@@ -474,8 +481,14 @@ def main(only=None, also=()):
 
     rows.sort(key=relevance, reverse=True)
     rows = rows[:MAX_CANDIDATES]
+    if skip or since:
+        done = token_gate.load_cache()['tokens']
+        rows = [r for r in rows if r['token'] not in skip and (not since or (done.get(r['token']) or {}).get('tried', 0) < since)]
+    if only is not None:
+        place = {t: k for k, t in enumerate(only)}
+        rows.sort(key=lambda r: place[r['token']])
     head = clock()['head']
-    dev_first(rows, policy, now, head)
+    dev_first(rows, policy, now, head, deadline)
     age_from_mint(rows, now)
     for r in rows:
         if r['token'] in holds and 'HONEYPOT_HOLD_OPEN' not in r['gateReasons']:
