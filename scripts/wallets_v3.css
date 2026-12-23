@@ -191,3 +191,6 @@
 .nx-v3-rejmap .obs b { color: #ffe6b8; }
 .nx-v3-rejmap .obs small { color: #f0c070; }
 .nx-v3-qt { padding: 2px 6px; border: 1px solid rgba(240, 180, 80, .45); border-radius: 2px; color: #f0c070; font: 400 10px/1.2 var(--f2); letter-spacing: .08em; white-space: nowrap; }
+/* the tag of a live list (23/12/2026): the green of the TOP 10 LIVE bar */
+.demo[data-nx-live] { color: #9df5c6; border-color: rgba(63, 208, 143, .4); background: rgba(63, 208, 143, .06); }
+.demo[data-nx-live]::before { content: ""; display: inline-block; width: 6px; height: 6px; margin-right: 7px; border-radius: 50%; background: #3fd08f; vertical-align: 1px; }

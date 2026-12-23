@@ -2372,6 +2372,13 @@ rejeitado sair".
 - Abre com **todos os tokens à vista e com nome** (antes abria com zoom de 2–3× e no celular quase nada aparecia). Minimapa e setas só depois do zoom; o minimapa mostrava as
   carteiras na vista dos tokens (corrigido). No celular os botões de zoom têm uma faixa própria embaixo.
 
+### Selo AO VIVO no TOP TOKENS (23/12/2026)
+Pedido do dono: "Corrigir o selo". O TOP TOKENS dizia DADOS FIXOS, mas a lista já é ao vivo.
+- **AO VIVO** (verde, `data-nx-live`; `nxV3LiveTag` em `wallets_v3.js`): topo do TOP TOKENS e as seções TOP TOKENS, TOKENS REJEITADOS e RADAR (também a da página inicial). Só
+  enquanto a lista do servidor está fresca (`nxV3Top()`, a regra da barra TOP 10 AO VIVO); se ela para, volta DADOS FIXOS sozinho.
+- **DADOS FIXOS continua** nas carteiras e na ficha do token (as notas não se atualizam sozinhas).
+- **ROADMAP:** a fala gravada diz "Dados Fixos", então os destaques `status` e `snapshot` agora abrem sempre o TOP WALLETS e nunca acendem um selo AO VIVO.
+
 ### EM OBSERVAÇÃO: token sem volume não é rejeitado de uma vez (23/12/2026)
 Pedido do dono: "tokens sem volume não podem ser rejeitados de uma vez, na aba dos rejeitados dê a ele um selo de em observação… checagem por 48 horas,
 a cada 12 horas mais ou menos, se ele estiver bom pode voltar para o top, caso não dê volume pode ser descartado" e "não deixe o overdrive no rejeitado".

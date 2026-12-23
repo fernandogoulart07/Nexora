@@ -957,6 +957,9 @@ html.lite #nxlp .dim{backdrop-filter:none;-webkit-backdrop-filter:none;backgroun
 .nx-v3-rejmap .obs b { color: #ffe6b8; }
 .nx-v3-rejmap .obs small { color: #f0c070; }
 .nx-v3-qt { padding: 2px 6px; border: 1px solid rgba(240, 180, 80, .45); border-radius: 2px; color: #f0c070; font: 400 10px/1.2 var(--f2); letter-spacing: .08em; white-space: nowrap; }
+/* the tag of a live list (23/12/2026): the green of the TOP 10 LIVE bar */
+.demo[data-nx-live] { color: #9df5c6; border-color: rgba(63, 208, 143, .4); background: rgba(63, 208, 143, .06); }
+.demo[data-nx-live]::before { content: ""; display: inline-block; width: 6px; height: 6px; margin-right: 7px; border-radius: 50%; background: #3fd08f; vertical-align: 1px; }
 /* CARTEIRA DO DEV (21/12/2026): the dev wallet bubble map, on top of the page (below the custom cursor, layer 9500) */
 .nxdv-entry { display: grid; gap: 5px; margin: 10px 0 6px; }
 .nxdv-cta { flex: 1; display: flex; align-items: center; gap: 10px; min-width: 0; padding: 9px 11px; border: 1px solid rgba(255, 214, 166, .55);
@@ -4110,8 +4113,22 @@ function nxV3Sections() {
   nxV3Paint();
 }
 
-// The live sections say so in their tag (the helper prints the snapshot tag on every section).
+// The live sections say so in their tag (the helper prints the snapshot tag on every section). The radar list, TOP TOKENS
+// (map and table) and the rejected tokens are LIVE only while the server's list is fresh, the same rule as the TOP 10 LIVE
+// bar; without it the snapshot tag comes back. The wallets keep the snapshot tag: their scores do not refresh by themselves.
+// The tag is written in English and translated by the page, and only when its state changes.
+function nxV3LiveTag(el, on) {
+  if (!el || el.hasAttribute("data-nx-live") === on) return;
+  el.toggleAttribute("data-nx-live", on);
+  el.textContent = on ? "LIVE" : "SNAPSHOT DATA";
+}
 function nxV3Tags() {
+  const live = !!nxV3Top();
+  nxV3LiveTag(document.querySelector(".tbar .demo"), live && ut.view === "tokens");
+  document.querySelectorAll("[data-nx-v3-radar],[data-nx-v3-top],[data-nx-v3-rej]").forEach(el => {
+    const sec = el.closest(".sec");
+    sec && nxV3LiveTag(sec.querySelector(".sh .demo"), live);
+  });
   document.querySelectorAll("#secs .sec").forEach(sec => {
     if (sec.querySelector("[data-nx-v3-feed],[data-nx-v3-feed-token]")) {
       const tag = sec.querySelector(".sh .demo");
@@ -4187,6 +4204,7 @@ async function nxV3Poll() {
     nxV3ApplyTop();
     nxV3RenderFeed();
     nxV3OnMarket();
+    nxV3Tags();
     if (!document.hidden) nxV3Act.timer = setTimeout(nxV3Poll, 30000);
   }
 }
@@ -8072,9 +8090,10 @@ const NXRTA = {
   talk_btn: {ok: () => !!document.getElementById("mtopen"), sel: () => nxrtQ("#mtopen")},
   terminal_input: {nat: "term", ring: 1, run: () => Ht.show(), sel: () => nxrtQ("#mtin")},
   back_btn: {pill: 1},
-  // o rótulo de dados fixos e, na retrospectiva, o HISTÓRICO ao lado; nunca um "LIVE"
-  status: {v: "page", sel: () => [...nxrtQ(".tbar .demo"), ...nxrtQ(".tbar .live").filter(e => !/\bLIVE\b|AO VIVO/i.test(e.textContent))]},
-  snapshot: {v: "page", sel: () => nxrtQ("#secs > .sec .sh .demo").slice(0, 1)},
+  // o rótulo de dados fixos e, na retrospectiva, o HISTÓRICO ao lado; nunca um "LIVE". Sempre no mapa das carteiras: a
+  // fala diz "Dados Fixos", e em TOP TOKENS e no radar o selo é AO VIVO (data-nx-live)
+  status: {v: "wallets", sel: () => [...nxrtQ(".tbar .demo:not([data-nx-live])"), ...nxrtQ(".tbar .live").filter(e => !/\bLIVE\b|AO VIVO/i.test(e.textContent))]},
+  snapshot: {v: "wallets", sel: () => nxrtQ("#secs > .sec .sh .demo:not([data-nx-live])").filter(e => /SNAPSHOT|FIXOS/i.test(e.textContent)).slice(0, 1)},
   cab_chains: {v: "cab", ok: nxrtHas.cab, sel: () => nxrtQ("#nxcab .cb-chn")},
   net_label: {v: "wallets", sel: () => nxrtQ("#side .note")},
   watchlist: {ok: () => !!document.querySelector('#menu a[href*="research-v3"]'), sel: () => nxrtQ('#menu a[href*="research-v3"]')},

@@ -123,9 +123,10 @@ const NXRTA = {
   talk_btn: {ok: () => !!document.getElementById("mtopen"), sel: () => nxrtQ("#mtopen")},
   terminal_input: {nat: "term", ring: 1, run: () => Ht.show(), sel: () => nxrtQ("#mtin")},
   back_btn: {pill: 1},
-  // o rótulo de dados fixos e, na retrospectiva, o HISTÓRICO ao lado; nunca um "LIVE"
-  status: {v: "page", sel: () => [...nxrtQ(".tbar .demo"), ...nxrtQ(".tbar .live").filter(e => !/\bLIVE\b|AO VIVO/i.test(e.textContent))]},
-  snapshot: {v: "page", sel: () => nxrtQ("#secs > .sec .sh .demo").slice(0, 1)},
+  // o rótulo de dados fixos e, na retrospectiva, o HISTÓRICO ao lado; nunca um "LIVE". Sempre no mapa das carteiras: a
+  // fala diz "Dados Fixos", e em TOP TOKENS e no radar o selo é AO VIVO (data-nx-live)
+  status: {v: "wallets", sel: () => [...nxrtQ(".tbar .demo:not([data-nx-live])"), ...nxrtQ(".tbar .live").filter(e => !/\bLIVE\b|AO VIVO/i.test(e.textContent))]},
+  snapshot: {v: "wallets", sel: () => nxrtQ("#secs > .sec .sh .demo:not([data-nx-live])").filter(e => /SNAPSHOT|FIXOS/i.test(e.textContent)).slice(0, 1)},
   cab_chains: {v: "cab", ok: nxrtHas.cab, sel: () => nxrtQ("#nxcab .cb-chn")},
   net_label: {v: "wallets", sel: () => nxrtQ("#side .note")},
   watchlist: {ok: () => !!document.querySelector('#menu a[href*="research-v3"]'), sel: () => nxrtQ('#menu a[href*="research-v3"]')},

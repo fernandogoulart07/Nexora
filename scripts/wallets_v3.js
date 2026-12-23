@@ -899,8 +899,22 @@ function nxV3Sections() {
   nxV3Paint();
 }
 
-// The live sections say so in their tag (the helper prints the snapshot tag on every section).
+// The live sections say so in their tag (the helper prints the snapshot tag on every section). The radar list, TOP TOKENS
+// (map and table) and the rejected tokens are LIVE only while the server's list is fresh, the same rule as the TOP 10 LIVE
+// bar; without it the snapshot tag comes back. The wallets keep the snapshot tag: their scores do not refresh by themselves.
+// The tag is written in English and translated by the page, and only when its state changes.
+function nxV3LiveTag(el, on) {
+  if (!el || el.hasAttribute("data-nx-live") === on) return;
+  el.toggleAttribute("data-nx-live", on);
+  el.textContent = on ? "LIVE" : "SNAPSHOT DATA";
+}
 function nxV3Tags() {
+  const live = !!nxV3Top();
+  nxV3LiveTag(document.querySelector(".tbar .demo"), live && ut.view === "tokens");
+  document.querySelectorAll("[data-nx-v3-radar],[data-nx-v3-top],[data-nx-v3-rej]").forEach(el => {
+    const sec = el.closest(".sec");
+    sec && nxV3LiveTag(sec.querySelector(".sh .demo"), live);
+  });
   document.querySelectorAll("#secs .sec").forEach(sec => {
     if (sec.querySelector("[data-nx-v3-feed],[data-nx-v3-feed-token]")) {
       const tag = sec.querySelector(".sh .demo");
@@ -976,6 +990,7 @@ async function nxV3Poll() {
     nxV3ApplyTop();
     nxV3RenderFeed();
     nxV3OnMarket();
+    nxV3Tags();
     if (!document.hidden) nxV3Act.timer = setTimeout(nxV3Poll, 30000);
   }
 }
