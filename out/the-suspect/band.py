@@ -1,5 +1,6 @@
-"""The band of THE MUSIC BOX: a small sampler over real recordings (all CC0): upright bass and brushes by Karoryfer (meatbass, swirly-drums), muted trumpet,
-trombones, horn, tuba, strings, glockenspiel, timpani and cymbals from VSCO 2 CE, tenor sax, vibraphone and Steinway from VCSL (both Versilian Studios).
+"""The band of THE SUSPECT: a small sampler over real recordings (all CC0): upright bass and brushes by Karoryfer (meatbass, swirly-drums), muted trumpet,
+trombones, horn, tuba, strings, glockenspiel, timpani and cymbals from VSCO 2 CE, vibraphone, Steinway, chromatic harmonica (two of them and
+its accents, in octaves, make the bandoneon) and rubbed wine glasses from VCSL (both Versilian Studios).
 Every note is the nearest recording, moved to the right pitch by what is measured in it (file names are not trusted), with its own attack, bend,
 vibrato and swell. Instruments live outside the project: NXV_BAND (default /home/user)."""
 import glob, json, os, re, random
@@ -14,6 +15,8 @@ SRC = {  # name: (folder, pattern of the files, group that says how loud)
  'ctrem': (V + 'Strings/Cello Section/trem', r'_([A-G]#?)(\d)_v(\d)'), 'cello': (V + 'Strings/Cello Section/susvib', r'_([A-G]#?)(\d)_v(\d)'), 'cpizz': (V + 'Strings/Cello Section/pizzT', r'_([A-G]#?)(\d)_v(\d)'), 'vtrem': (V + 'Strings/Violin Section/Trem', r'_([A-G]#?)(\d)_v(\d)'),
  'violin': (V + 'Strings/Violin Section/susVib', r'_([A-G]#?)(\d)_v(\d)'), 'viola': (V + 'Strings/Viola Section/susvib', r'_([A-G]#?)(\d)_v(\d)'), 'pizz': (V + 'Strings/Violin Section/Pizz', r'_([A-G]#?)(\d)_v(\d)'),
  'sax': (C + 'Aerophones/Reed Aerophones/Tenor Saxophone/Non-Vibrato', r'_([A-G]#?)(\d)_vl(\d)'), 'vibes': (C + 'Idiophones/Struck Idiophones/Vibraphone/Soft Mallets', r'_([A-G]#?)(\d)_v(\d)'), 'bowed': (C + 'Idiophones/Struck Idiophones/Vibraphone/Bowed', r'_([A-G]#?)(\d)()_'),
+ 'bdn': (C + 'Aerophones/Free Aerophones/Harmonica-Hohner-Super64/Sustains/Normal', r'_([A-G]#?)(\d)()\.wav'), 'bdna': (C + 'Aerophones/Free Aerophones/Harmonica-Hohner-Super64/Sustains/Accented', r'_([A-G]#?)(\d)()\.wav'),
+ 'glass': (C + 'Idiophones/Friction Idiophones/Wine Glasses/Sustains/Slow', r'_([A-G]#?)(\d)()_'),
  'glock': (V + 'Percussion/Glock', r'_([A-G]#?)(\d)()\.wav'), 'horn': (V + 'Brass/F Horn/mute', r'_([A-G]#?)(\d)_v(\d)'),
  'piano': (C + 'Chordophones/Zithers/Grand Piano, Steinway B/Sus', r'_([A-G]#?)(\d)_vl(\d)'), 'timp': (V + 'Percussion/Timpani', r'()()_?v(\d)')}
 
@@ -37,9 +40,10 @@ def read(p):
 
 def index():
     J = f'{W}/band.json'
-    if os.path.exists(J): return json.load(open(J))
-    D = {}
+    D = json.load(open(J)) if os.path.exists(J) else {}
+    if all(k in D for k in SRC): return D
     for k, (d, pat) in SRC.items():
+        if k in D: continue
         L = []
         for p in sorted(glob.glob(d + '/*.wav')):
             g = re.search(pat, os.path.basename(p))

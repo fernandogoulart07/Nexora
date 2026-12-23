@@ -1,4 +1,4 @@
-// The picture engine of THE MUSIC BOX, third generation (before: ../eighteen-seconds/gfx.js, ../the-boss/gfx.js). One lamp with something in front of
+// The picture engine of THE SUSPECT, fourth generation (before: ../eighteen-seconds, ../the-boss, ../the-music-box). One lamp with something in front of
 // it and real shadows, a rim light, smoke, black lacquer that mirrors, small flames, drops of rain. New: crowds (one figure drawn hundreds of
 // times, each with its own light and its own fire), porcelain, wet asphalt, and figures that pass in front of the lamp and cross her face.
 import * as T from '/three/three.module.js';
@@ -65,7 +65,7 @@ const KIND = {plain: '', felt: `float n=fbm(oP*2.2),g=vn(oP*30.)*.6+vn(oP*61.)*.
   brush: `float r=vn(vec3(atan(oP.y,oP.x)*160.,length(oP.xy)*3.,1.));Ro=clamp(Ro+.16*(r-.5),.05,1.);A*=.92+.16*r;`,
   brick: `vec2 b=oP.xy*vec2(.62,1.7);float ro=floor(b.y);b.x+=.5*mod(ro,2.);vec2 f=fract(b),i=vec2(floor(b.x),ro);float e=smoothstep(.0,.06,f.x)*smoothstep(1.,.94,f.x)*smoothstep(.0,.13,f.y)*smoothstep(1.,.87,f.y);A*=mix(.25,.55+.75*h2(i),e)*(.7+.7*fbm(oP*3.));N=normalize(N+vec3((smoothstep(.12,.0,f.x)-smoothstep(.88,1.,f.x))*-.7,(smoothstep(.2,.0,f.y)-smoothstep(.8,1.,f.y))*-.9,0)+(vec3(fbm(oP*7.),fbm(oP*7.+4.),.5)-.47)*.5);`};
 // black lacquer: what stands on it, seen in it, softer the further it is from the table and broken by the unevenness of the varnish
-const MIR = `{vec4 q=mM*vec4(wP,1.);vec2 u=q.xy/q.w,w=(vec2(fbm(wP*1.9),fbm(wP*1.9+7.))-.47)*.012+N.xz*.02;vec3 r=vec3(0);float a=6.283*h2(gl_FragCoord.xy+si*7.3);for(int i=0;i<5;i++){a+=2.39996;r+=min(texture2D(mT,u+w+vec2(cos(a),sin(a))*sqrt((float(i)+.5)/5.)*.0045*(1.+3.*Ro)).rgb,vec3(6.));}float f=pow(1.-max(dot(normalize(cP-wP),vec3(0,1,0)),0.),3.);C+=r/5.*MK*(.32+.68*f)*mix(.72,1.12,fbm(wP*.55+3.));}`;
+const MIR = `{vec4 q=mM*vec4(wP,1.);vec2 u=q.xy/q.w,w=(vec2(fbm(wP*1.9),fbm(wP*1.9+7.))-.47)*.012+N.xz*MW;vec3 r=vec3(0);float a=6.283*h2(gl_FragCoord.xy+si*7.3);for(int i=0;i<5;i++){a+=2.39996;r+=min(texture2D(mT,u+w+vec2(cos(a),sin(a))*sqrt((float(i)+.5)/5.)*.0045*(1.+3.*Ro)).rgb,vec3(6.));}float f=pow(1.-max(dot(normalize(cP-wP),vec3(0,1,0)),0.),3.);C+=r/5.*MK*(.32+.68*f)*mix(.72,1.12,fbm(wP*.55+3.));}`;
 // a figure made of flash paper: the edge of the fire runs over it and nothing is left behind
 const BURN = `vec3 burn=vec3(0);if(vI.y>0.){float n=fbm(oP*1.7+vI.z*31.)*.75+.25*fbm(oP*6.+vI.z*7.)+.16*(oP.y/5.),b=vI.y*1.12-.02;if(n<b-.02)discard;float e=smoothstep(b+.16,b-.01,n);burn=vec3(7.,4.3,1.9)*e*e*e*e+vec3(1.9,.62,.16)*e;A*=1.-.95*smoothstep(b+.26,b+.05,n);}`;
 export const MANY_ = {n: 0};                                                  // small flames that every new material is lit by
@@ -74,7 +74,7 @@ export function mat(o = {}) {
   return new T.ShaderMaterial({uniforms: u, defines: o.many || MANY_.n ? {MANY: o.many === 1 ? 6 : o.many || MANY_.n} : {}, side: o.side ?? T.DoubleSide, transparent: !!o.tr, depthWrite: o.dw ?? !o.tr, blending: o.add ? T.AdditiveBlending : T.NormalBlending, vertexShader: (o.vs ? NOISE : '') + (o.at || '') + VS.replace('/*MOVE*/', o.vs || ''), fragmentShader: NOISE + LIGHT + `
 varying vec3 wP,wN,oP;varying vec2 vU;varying vec4 vI;uniform vec3 alb,em;uniform float ro,me,sp,fz,wr,al,uM;uniform sampler2D map;${o.fu || ''}
 void main(){vec3 N=normalize(wN)*(gl_FrontFacing?1.:-1.),V=normalize(cP-wP),A=alb;float Ro=ro,a=al,S_=sp,Me=me;vec3 Em=vec3(0);if(uM>.5){vec4 m=texture2D(map,vU);A*=pow(m.rgb,vec3(2.2));a*=m.a;}${KIND[o.k || 'plain'].replace(/LS/g, (o.ls || 7).toFixed(2))}${o.wet ? WET.replace('WD', o.wet.toFixed(2)) : ''}${o.fs || ''}
- ${o.inst ? BURN : ''}vec3 C=(shade(wP,N,V,A,Ro,Me,S_,fz,wr)+Em)${o.inst ? '*vI.w+(A+.035+.25*pow(1.-max(dot(N,V),0.),2.))*(vI.x>0.?vI.x*vec3(1.35,.98,.52):-vI.x*vec3(1.7,.05,.045))+burn' : ''}+em*${o.map ? 'pow(texture2D(map,vU).rgb,vec3(2.2))' : 'vec3(1)'};${o.mir ? MIR.replace('MK', o.mir.toFixed(3)) : ''}${o.post || ''}
+ ${o.inst ? BURN : ''}vec3 C=(shade(wP,N,V,A,Ro,Me,S_,fz,wr)+Em)${o.inst ? '*vI.w+(A+.035+.25*pow(1.-max(dot(N,V),0.),2.))*(vI.x>0.?vI.x*vec3(1.35,.98,.52):-vI.x*vec3(1.7,.05,.045))+burn' : ''}+em*${o.map ? 'pow(texture2D(map,vU).rgb,vec3(2.2))' : 'vec3(1)'};${o.mir ? MIR.replace('MK', o.mir.toFixed(3)).replace('MW', (o.mw ?? .02).toFixed(3)) : ''}${o.post || ''}
  gl_FragColor=vec4(C,a);}`});
 }
 export const cvs = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f && f(c.getContext('2d'), w, h); return c; };
