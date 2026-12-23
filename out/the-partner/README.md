@@ -17,6 +17,8 @@ $BANZUKE `0x63a8…3109` 38 s, $SWORN `0xc953…67ee` 48 s, $HOODBASKET `0xa51e�
 **Voz:** só falas que já estavam gravadas (`VO` e `OFF` em `acting.py`).
 
 ## O que melhorou em relação a THE REPEAT OFFENDER
+- **Ela conta em três tempos:** primeiro ouve a valsa de olhos fechados, depois conta a história quase sem se mexer e a câmera entra nos olhos no instante em que o vermelho aparece neles, e por fim sabe quem está
+  atrás dela e pisca para nós, não para ele. Atuação da décima versão (`../mandy-kit/`), partitura em `acting.py`.
 - **O lobo:** `wolf.py` esculpe a cabeça e faz crescer o pelo, fio por fio; `wolf.js` move as orelhas, a cabeça e os olhos. Contra a luz ele é só contorno: aparecem a borda do pelo e dois olhos.
 - **As patas:** a mão do filme anterior com 26 mil fios e cinco garras.
 - **Quem está na janela aparece nos olhos dela:** persiana, silhueta e os dois pontos vermelhos, pequenos e curvos na íris.
@@ -30,4 +32,4 @@ Os mesmos arquivos de `../clean-hands/`, mais: `wolf.py` + `wolf.js` (o lobo e a
 Ruídos novos, feitos com o mesmo motor dos do site: trovão perto e longe, rosnado, garras na madeira e a persiana que gira. O resto são os do site e do MANDY FILES.
 
 ## Gravar de novo
-Igual a `../clean-hands/README.md`, com `python3 wolf.py` antes do `build.sh`.
+Igual a `../clean-hands/README.md`, com `python3 wolf.py` antes do `build.sh`; o rosto, como em `../mandy-kit/README.md` (tomadas `r1` a `r3`).

@@ -24,11 +24,11 @@ Fatos do $NODAL, para uma continuação: o dev pagou 1,5 ETH, saiu do lançament
 lançamentos o ETH saiu dela por uma carteira do meio; 14 devs devolveram o troco. Ela quase empata (~3,0 ETH em lançamentos e compras, ~2,98 ETH de volta, 2 vendas em
 outra moeda fora da conta): **não dizer que ela lucrou**. Continua ativa. Na carteira de cada dev aparece zero venda.
 
-**1b. O Sócio** (caso 005; já saiu no filme MANDY FILES, fatos para uma continuação): 0xfa02…12dd pagou devs do Chefão ($QR e $WEDSET). No $WEDSET os dois pagaram juntos: 0,02126 + 0,03243 =
+**1b. O Sócio** (caso 005; já saiu no filme MANDY FILES e em THE PARTNER, `out/the-partner/`): 0xfa02…12dd pagou devs do Chefão ($QR e $WEDSET). No $WEDSET os dois pagaram juntos: 0,02126 + 0,03243 =
 0,05369 ETH, exatamente o que o dev recebeu. Também tem 3 devs próprios ($HALM, $H e outro $MOAT). Nenhuma transferência direta de
 token entre as duas carteiras foi vista: não dizer que é a mesma pessoa.
 
-**3. O Reincidente: o dev em série** (caso 003; já saiu no filme MANDY FILES, fatos para uma continuação; em 23/12 eram 25 tokens)
+**3. O Reincidente: o dev em série** (caso 003; já saiu no filme MANDY FILES e em THE REPEAT OFFENDER, `out/repeat-offender/`; em 23/12 eram 25 tokens)
 0xdf22…4669 lançou 22 tokens e vendeu 100% em todos os 22; a última venda de cada um saiu entre 6 s e 4 min. Exemplos: $LONG 8 s,
 $hair 7 s (0xf659…86a9), $VLADNALD 16 s, $KID 16 s, $GOBLIN 25 s.
 
