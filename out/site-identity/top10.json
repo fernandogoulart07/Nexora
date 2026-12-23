@@ -1,0 +1,214 @@
+{
+ "source": "radar/top10.json, branch nexora-radar-state (histórico dos commits)",
+ "day": "2026-12-23",
+ "changes": 14,
+ "seconds": 3800,
+ "states": [
+  {
+   "at": 1798021497,
+   "utc": "10:24",
+   "top": [
+    "$OMEGA",
+    "$VERIQ",
+    "$CUBS",
+    "$VVET",
+    "$KOMP",
+    "$OFFROUTER",
+    "$SEAL"
+   ]
+  },
+  {
+   "at": 1798021745,
+   "utc": "10:29",
+   "top": [
+    "$OMEGA",
+    "$RUNNER",
+    "$CUBS",
+    "$VVET",
+    "$KOMP",
+    "$OFFROUTER",
+    "$SEAL"
+   ]
+  },
+  {
+   "at": 1798022276,
+   "utc": "10:37",
+   "top": [
+    "$OMEGA",
+    "$WANK",
+    "$CUBS",
+    "$VVET",
+    "$KOMP",
+    "$OFFROUTER",
+    "$SEAL"
+   ]
+  },
+  {
+   "at": 1798023260,
+   "utc": "10:54",
+   "top": [
+    "$OMEGA",
+    "$RUNNER",
+    "$WANK",
+    "$CUBS",
+    "$VVET",
+    "$ENCLAUS",
+    "$KOMP",
+    "$OFFROUTER",
+    "$SEAL"
+   ]
+  },
+  {
+   "at": 1798023561,
+   "utc": "10:59",
+   "top": [
+    "$OMEGA",
+    "$RUNNER",
+    "$WANK",
+    "$VERIQ",
+    "$CUBS",
+    "$VVET",
+    "$ENCLAUS",
+    "$KOMP",
+    "$TGRD",
+    "$OFFROUTER"
+   ]
+  },
+  {
+   "at": 1798023774,
+   "utc": "11:02",
+   "top": [
+    "$OMEGA",
+    "$WANK",
+    "$VERIQ",
+    "$CUBS",
+    "$VVET",
+    "$ENCLAUS",
+    "$KOMP",
+    "$TGRD",
+    "$OFFROUTER",
+    "$SEAL"
+   ]
+  },
+  {
+   "at": 1798025297,
+   "utc": "11:28",
+   "top": [
+    "$OVRD",
+    "$OMEGA",
+    "$WANK",
+    "$VERIQ",
+    "$CUBS",
+    "$VVET",
+    "$ENCLAUS",
+    "$KOMP",
+    "$TGRD",
+    "$OFFROUTER"
+   ]
+  }
+ ],
+ "events": [
+  {
+   "utc": "10:24",
+   "at": 1798021497,
+   "k": "out",
+   "sym": "$TGRD",
+   "why": [
+    "NO_BUYS_LAST_60_MIN"
+   ]
+  },
+  {
+   "utc": "10:29",
+   "at": 1798021745,
+   "k": "out",
+   "sym": "$VERIQ",
+   "why": [
+    "NO_BUYS_LAST_60_MIN"
+   ]
+  },
+  {
+   "utc": "10:29",
+   "at": 1798021745,
+   "k": "in",
+   "sym": "$RUNNER"
+  },
+  {
+   "utc": "10:37",
+   "at": 1798022276,
+   "k": "out",
+   "sym": "$RUNNER",
+   "why": [
+    "VOLUME_6H_LOW"
+   ]
+  },
+  {
+   "utc": "10:37",
+   "at": 1798022276,
+   "k": "in",
+   "sym": "$WANK"
+  },
+  {
+   "utc": "10:54",
+   "at": 1798023260,
+   "k": "in",
+   "sym": "$ENCLAUS"
+  },
+  {
+   "utc": "10:54",
+   "at": 1798023260,
+   "k": "in",
+   "sym": "$RUNNER"
+  },
+  {
+   "utc": "10:59",
+   "at": 1798023561,
+   "k": "out",
+   "sym": "$SEAL",
+   "why": [
+    "BELOW_THE_TOP"
+   ]
+  },
+  {
+   "utc": "10:59",
+   "at": 1798023561,
+   "k": "in",
+   "sym": "$TGRD"
+  },
+  {
+   "utc": "10:59",
+   "at": 1798023561,
+   "k": "in",
+   "sym": "$VERIQ"
+  },
+  {
+   "utc": "11:02",
+   "at": 1798023774,
+   "k": "out",
+   "sym": "$RUNNER",
+   "why": [
+    "VOLUME_6H_LOW"
+   ]
+  },
+  {
+   "utc": "11:02",
+   "at": 1798023774,
+   "k": "in",
+   "sym": "$SEAL"
+  },
+  {
+   "utc": "11:28",
+   "at": 1798025297,
+   "k": "out",
+   "sym": "$SEAL",
+   "why": [
+    "BELOW_THE_TOP"
+   ]
+  },
+  {
+   "utc": "11:28",
+   "at": 1798025297,
+   "k": "in",
+   "sym": "$OVRD"
+  }
+ ]
+}
