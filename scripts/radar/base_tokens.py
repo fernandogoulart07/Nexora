@@ -66,6 +66,9 @@ token_gate.CHAIN, token_gate.CHAIN_ID = CHAIN, 8453
 token_gate.CACHE_FILE = ROOT / 'data/nexora_token_gate_base.json'
 token_gate.WETH, token_gate.USDG, token_gate.POOL_MANAGER = bw.WETH, bw.USDC, bw.POOL_MANAGER
 token_gate.SWAPS = set(token_gate.SWAPS) | {bw.T_SWAP_AERO}
+# Owner, 23/12/2026 ("Aceitar 24 horas"): on Base up to a day without a buy never rejects a token, slow market or not (the
+# last hour took out $AIGO with US$ 61 thousand of volume in the day). The page has the same rule (nxV3Slow).
+token_gate.market_slow = lambda: True
 deep_dev.CHAIN = CHAIN
 deep_dev.TOKEN_SPAN = deep_dev.LIST_SPAN = bw.SPAN
 token_radar.CHAIN = CHAIN

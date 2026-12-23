@@ -2383,6 +2383,8 @@ deve ser sim levado em consideracao".
   `base.json`; a fila do scan e as análises automáticas leem dali (`api/_market_data.cjs`, mesmas constantes, com teste).
 - **Site:** os números da régua nunca saem do servidor. A API manda só o nível (`volumeLevel` e `noVolume6h` na cotação, `vl` nas listas): 0 = **SEM VOLUME** (no lugar do valor),
   1 = o volume normal, 2 = etiqueta VOLUME ALTO. Token com volume mas sem compra recente = EM OBSERVAÇÃO · POUCO MOVIMENTO.
+- **Base: até 24 h sem compra (decisão do dono, "Aceitar 24 horas"):** vale sempre, com o mercado parado ou não (`base_tokens.py`, `nxV3Slow`). A regra de 1 hora tinha tirado o
+  $AIGO com US$ 61 mil de volume no dia. Na Robinhood continua 1 hora, e 24 h só com o mercado parado.
 - **Liquidez não mudou** (decisão do dono, depois de pensar em baixar para US$ 500 e cancelar): US$ 2 mil ou mais, 5% ou mais do valor do token e US$ 1 mil de dinheiro real no pool.
 
 ### Selo AO VIVO no TOP TOKENS (23/12/2026)

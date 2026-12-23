@@ -160,6 +160,17 @@ class Turns(unittest.TestCase):
         L.absorb(work, [{'token': '0xa', 'symbol': 'A', 'gateReasons': [L.bt.NOT_READ]}, {'token': '0xb', 'symbol': 'B', 'gateReasons': [L.bt.NOT_READ]}], {}, {}, 9)
         self.assertEqual((w['st'], w['ok'], list(work['tokens'])), ('CLEAN', 5, ['0xa']))
 
+    def test_a_day_without_a_buy_is_fine_on_base(self):
+        from unittest import mock
+        tg = bt.token_gate
+        r = {'token': A, 'priceUsd': 1, 'fdv': 5e4, 'liquidity': 1.5e4, 'quoteUsd': 5000, 'volume': {'h24': 61000},
+             'txns': {'h1': {'buys': 0}, 'h6': {'buys': 0, 'sells': 1}, 'h24': {'buys': 40, 'sells': 30}}}
+        with mock.patch.object(tg, '_get', side_effect=AssertionError('no request needed')):
+            self.assertTrue(tg.mark_slow([r]))
+        self.assertEqual(tg.market_reasons(r, POLICY), [])
+        self.assertIn('NO_BUYS_LAST_60_MIN', tg.market_reasons(dict(r, txns={'h24': {'buys': 0, 'sells': 70}}), POLICY))
+        self.assertIn('VOLUME_24H_LOW', tg.market_reasons(dict(r, volume={'h24': 500}), POLICY))
+
     def test_no_token_starts_after_the_deadline(self):
         import base_live as L
         from unittest import mock
