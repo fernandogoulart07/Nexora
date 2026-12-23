@@ -5,7 +5,7 @@
 // turns. Nothing runs while nobody has the site open (Upstash bills each command). A visitor's address always goes first:
 // see Queue.next(). SCAN_AUTO=0 on Vercel turns it off.
 const L = require('./_scan_lib.cjs');
-const { marketReasons, pairRow, marketSlow, volumeStandard } = require('./_scan_token.cjs');
+const { marketReasons, pairRow, marketSlow, marketStandard } = require('./_scan_token.cjs');
 let DATA = {};
 try { DATA = require('./_scan_data.json'); } catch { DATA = {}; }
 
@@ -43,8 +43,8 @@ async function tokenRows(list) {
       if (!best.has(a) || best.get(a).liquidity < row.liquidity) best.set(a, row);
     }
   }));
-  const [slow, volMin] = await Promise.all([marketSlow(), volumeStandard()]);
-  for (const r of best.values()) Object.assign(r, { slow, volMin });
+  const [slow, std] = await Promise.all([marketSlow(), marketStandard()]);
+  for (const r of best.values()) Object.assign(r, { slow, std });
   return [...best.values()];
 }
 

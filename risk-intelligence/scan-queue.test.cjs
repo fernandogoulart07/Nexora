@@ -617,16 +617,16 @@ test('slow market: a few hours without a buy do not reject, liquidity and volume
   assert.equal(TOKEN.slowVolume(pools(60)), true);
   assert.equal(TOKEN.slowVolume(pools(150)), false);
   assert.equal(TOKEN.slowVolume(pools(0, 3)), false);       // too little to tell: strict rule
-  const r = { priceUsd: 1, fdv: 50000, liquidity: 15000, volume: { h6: 3000, h24: 12000 }, change: {}, txns: { h1: { buys: 0, sells: 0 }, h6: { buys: 12, sells: 9 }, h24: { buys: 30, sells: 20 } } };
+  const r = { priceUsd: 1, fdv: 50000, liquidity: 15000, volume: { h6: 3000, h24: 9000 }, change: {}, txns: { h1: { buys: 0, sells: 0 }, h6: { buys: 12, sells: 9 }, h24: { buys: 30, sells: 20 } } };
   // nothing in the last 6 hours, trades earlier in the day
-  const still = { ...r, slow: true, volume: { h6: 0, h24: 12000 }, txns: { h1: {}, h6: {}, h24: { buys: 30, sells: 20 } } };
+  const still = { ...r, slow: true, volume: { h6: 0, h24: 9000 }, txns: { h1: {}, h6: {}, h24: { buys: 30, sells: 20 } } };
   assert.deepEqual(TOKEN.marketReasons(still), []);
   assert.deepEqual(TOKEN.marketReasons({ ...still, slow: false }), ['VOLUME_6H_LOW', 'NO_BUYS_LAST_60_MIN', 'LOW_ACTIVITY_6H']);
   assert.deepEqual(TOKEN.marketReasons(r), ['NO_BUYS_LAST_60_MIN']);
   assert.deepEqual(TOKEN.marketReasons({ ...r, slow: true }), []);
-  // the daily volume follows the market (token_gate.volume_standard): not measured = the floor
-  assert.deepEqual(TOKEN.marketReasons({ ...r, slow: true, volMin: 14200 }), ['VOLUME_24H_LOW']);
-  assert.deepEqual(TOKEN.marketReasons({ ...r, slow: true, volume: { h6: 3000, h24: 9000 } }), ['VOLUME_24H_LOW']);
+  // the daily volume follows the market (token_gate.market_standard): not measured = the floor
+  assert.deepEqual(TOKEN.marketReasons({ ...r, slow: true, std: { low: 9100, high: 20000 } }), ['VOLUME_24H_LOW']);
+  assert.deepEqual(TOKEN.marketReasons({ ...r, slow: true, volume: { h6: 3000, h24: 900 } }), ['VOLUME_24H_LOW']);
   assert.deepEqual(TOKEN.marketReasons({ ...r, slow: true, liquidity: 500 }), ['LIQUIDITY_BELOW_MIN', 'LIQUIDITY_TO_VALUATION_LOW']);
   assert.ok(TOKEN.marketReasons({ ...r, slow: true, txns: { h1: {}, h6: {}, h24: { buys: 0, sells: 12 } } }).includes('NO_BUYS_LAST_60_MIN'));
   const rows = [], at = h => ({ last: Date.now() / 1000 - h * 3600, rows });

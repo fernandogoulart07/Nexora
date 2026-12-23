@@ -517,7 +517,7 @@ def main(only=None, also=(), skip=(), since=0, deadline=None):
         return 3.0 * conv + 1.5 * (act.get(r['token']) or {}).get('pull', 0) + 1.2 * len(r['holders']) + 2.0 * mine + 2.0 * early + 0.6 * math.log10(1 + (r['volume']['h24'] or 0)) \
             + 0.4 * len(set(r['categories']) & {'NEW', 'VOLUME'}) + 0.05 * max(-20, min(20, flow))
 
-    token_gate.mark_volume(rows, policy, measure=only is None)      # the few tokens of the list say nothing about the market
+    token_gate.mark_market(rows, policy, measure=only is None)      # the few tokens of the list say nothing about the market
     rows.sort(key=relevance, reverse=True)
     rows = rows[:MAX_CANDIDATES]
     if skip or since:
@@ -541,7 +541,7 @@ def main(only=None, also=(), skip=(), since=0, deadline=None):
         'version': 1, 'chain': CHAIN, 'observedAt': datetime.fromtimestamp(now, timezone.utc).isoformat(timespec='seconds'),
         'policy': policy['version'], 'note': 'Observation only. Nothing is approved without the three honeypot checks.',
         'walletScoresAt': scores['observedAt'], 'keptWallets': len(kept),
-        'gate': {'minVolume24h': token_gate.min_volume(), 'minVolume6h': token_gate.MIN_VOLUME_6H,
+        'gate': {'std': token_gate.use_standard(),
                  'minTxns6h': token_gate.MIN_TXNS_6H, 'minFdv': token_gate.MIN_FDV, 'maxFdv': token_gate.MAX_FDV,
                  'minAvgTrade': token_gate.MIN_AVG_TRADE, 'maxIdleMin': token_gate.MAX_IDLE_MIN, 'minSellers': token_gate.MIN_SELLERS,
                  'minTraders': token_gate.MIN_TRADERS, 'minLiquidity': th['min_liquidity_usd'], 'minLiqToFdv': th['min_liquidity_to_valuation_ratio'],

@@ -9,7 +9,7 @@ const MAP = require('./_scan_map.cjs');
 const POOL = require('./_scan_pool.cjs');
 const SENDS = require('./_scan_sends.cjs');
 const { createStateReader } = require('./_state.cjs');
-const { volumeMin, volumeLevel } = require('./_market_data.cjs');
+const { marketRule, volumeLevel, noVolume6h } = require('./_market_data.cjs');
 
 const G = DATA.gate;          // token_gate.py constants (exported at build time, same numbers as the radar)
 const P = DATA.policy;        // risk-intelligence/policy.json thresholds
@@ -126,10 +126,10 @@ async function marketSlow() {
   return SLOW.v;
 }
 
-// The daily volume a token needs today: measured on the whole market by the top 10 job (token_gate.volume_standard), read
-// from its state file; not measured = the floor.
+// The volume a token needs today: measured on the whole market by the top 10 job
+// (token_gate.market_standard), read from its state file; not measured = the floor.
 const readState = createStateReader(300000);
-const volumeStandard = async () => volumeMin(await readState('top10.json').catch(() => null));
+const marketStandard = async () => marketRule(await readState('top10.json').catch(() => null));
 
 function marketReasons(r) {
   const out = [];
@@ -143,9 +143,9 @@ function marketReasons(r) {
     if (value > G.MAX_FDV) out.push('VALUATION_ABOVE_MAX');
     if (liq / value < P.min_liquidity_to_valuation_ratio) out.push('LIQUIDITY_TO_VALUATION_LOW');
   }
-  if ((vol.h24 || 0) < (r.volMin || G.MIN_VOLUME_24H)) out.push('VOLUME_24H_LOW');
+  if (!volumeLevel(vol.h24 || 0, r.std)) out.push('VOLUME_24H_LOW');
   const span = r.slow ? 'h24' : 'h6';                       // slow market: the 6 h rules look at the whole day
-  if (!r.slow && (vol.h6 || 0) < G.MIN_VOLUME_6H) out.push('VOLUME_6H_LOW');
+  if (!r.slow && noVolume6h(vol.h6 || 0, r.std)) out.push('VOLUME_6H_LOW');
   if (((tx[r.slow ? 'h24' : 'h1'] || {}).buys || 0) < G.MIN_BUYS_1H) out.push('NO_BUYS_LAST_60_MIN');
   const n6 = ((tx[span] || {}).buys || 0) + ((tx[span] || {}).sells || 0);
   if (n6 < G.MIN_TXNS_6H) out.push('LOW_ACTIVITY_6H');
@@ -163,7 +163,7 @@ function setDrawdown(m, v) {
 }
 
 async function market(job) {
-  const slow = marketSlow(), std = volumeStandard();
+  const slow = marketSlow(), std = marketStandard();
   const m = await marketData(job.address);
   if (!m) {
     job.s.market = null;
@@ -173,7 +173,7 @@ async function market(job) {
   }
   m.token = job.address;
   m.slow = await slow;
-  m.volMin = await std;
+  m.std = await std;
   // Nine in ten of the tokens that fail, fail here: one that already did does not spend the few requests a minute of
   // GeckoTerminal (price history, trades) that the others wait for.
   setDrawdown(m, m.pool && !(mapWanted(job) && marketReasons(m).length) ? await drawdown(m.pool) : null);
@@ -840,7 +840,7 @@ function finish(job) {
     },
     market: s.market ? {
       pool: m.pool, dex: m.dex, url: m.url, source: m.source, priceUsd: m.priceUsd, fdv: m.fdv, marketCap: m.marketCap,
-      liquidity: m.liquidity, realUsd: m.realUsd ?? null, volume24h: m.volume.h24, volumeLevel: volumeLevel(m.volume.h24 || 0, m.volMin), volume6h: m.volume.h6, buys1h: m.txns.h1.buys, sells1h: m.txns.h1.sells,
+      liquidity: m.liquidity, realUsd: m.realUsd ?? null, volume24h: m.volume.h24, volumeLevel: volumeLevel(m.volume.h24 || 0, m.std), volume6h: m.volume.h6, buys1h: m.txns.h1.buys, sells1h: m.txns.h1.sells,
       change1h: m.change.h1, change24h: m.change.h24, drawdownPct: m.drawdownPct, createdAt: m.createdAt,
     } : null,
     contract: s.gp ? { holders: s.gp.holders, tax: s.gp.tax } : null,
@@ -981,7 +981,7 @@ function live(job) {
   if (s.meta) { f.sym = s.meta.symbol || null; f.name = s.meta.name || null; }
   const m = s.market;
   if (m) {
-    f.m = { fdv: r0(m.fdv), liq: r0(m.liquidity), v24: r0(m.volume && m.volume.h24), vl: volumeLevel((m.volume && m.volume.h24) || 0, m.volMin), v6: r0(m.volume && m.volume.h6),
+    f.m = { fdv: r0(m.fdv), liq: r0(m.liquidity), v24: r0(m.volume && m.volume.h24), vl: volumeLevel((m.volume && m.volume.h24) || 0, m.std), v6: r0(m.volume && m.volume.h6),
       b1: m.txns && m.txns.h1 ? m.txns.h1.buys : null, s1: m.txns && m.txns.h1 ? m.txns.h1.sells : null,
       dd: r0(m.drawdownPct, 1), age: m.createdAt || null };
   } else if (at > 1) f.m = null;
@@ -1009,4 +1009,4 @@ function live(job) {
   return { ph, f };
 }
 
-module.exports = { deepScan, groupTransfers, firstMint, step, abort, progress, STAGES, PHASES, live, VETO, UNREAD, tradesAgain, splitSales, pairRow, marketSlow, volumeStandard, slowVolume, marketReasons, tradeReasons, soldIn, ethCluster, eat, track };
+module.exports = { deepScan, groupTransfers, firstMint, step, abort, progress, STAGES, PHASES, live, VETO, UNREAD, tradesAgain, splitSales, pairRow, marketSlow, marketStandard, slowVolume, marketReasons, tradeReasons, soldIn, ethCluster, eat, track };

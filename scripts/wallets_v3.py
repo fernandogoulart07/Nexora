@@ -165,7 +165,7 @@ def volume_tags(rows_by_chain):
     policy = json.loads((Path(__file__).resolve().parents[1] / 'risk-intelligence/policy.json').read_text())
     out = set()
     for chain, rows in rows_by_chain.items():
-        need = token_gate.HIGH_VOLUME_X * (token_gate.volume_standard(rows, policy) or token_gate.MIN_VOLUME_24H)
+        need = (token_gate.market_standard(rows, policy) or {'high': token_gate.HIGH_VOLUME_24H})['high']
         out |= {(chain, r['token']) for r in rows if (num((r.get('volume') or {}).get('h24')) or 0) >= need}
     return out
 
@@ -361,7 +361,8 @@ def graph(v3, ring_layout, short):
     sys.path.insert(0, str(Path(__file__).parent / 'radar'))
     from token_gate import KEEP                            # tokens the owner keeps in the ranking through quiet spells
     gate_cfg = dict(radar.get('gate') or {}, keep=sorted(KEEP))
-    gate_cfg.pop('minVolume24h', None)                     # the standard follows the market and never goes to the page
+    for k in ('minVolume24h', 'minVolume6h', 'std'):    # the standard follows the market and never goes to the page
+        gate_cfg.pop(k, None)
     meta_out = {'gate': dict(gate_cfg, passed=len(passed), checked=len(radar['tokens']),
                              deep=sum(1 for t in tokens if t.get('dp'))),
                 'lp': brand_links.js_config(), 'scoresAt': scores['observedAt'], 'radarAt': radar['observedAt'], 'days': scores['window']['days'],

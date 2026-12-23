@@ -156,7 +156,7 @@ def write(work, out_dir, now, head):
     top10.write_json(out / 'base.json', {
         'version': 1, 'chain': 'base', 'at': int(now), 'updatedAt': datetime.fromtimestamp(now, timezone.utc).isoformat(timespec='seconds'),
         'slow': any(w['row'].get('slow') for w in ts.values()), 'fullAt': work.get('full'), 'read': work.get('read'),
-        'volMin': bt.token_gate.min_volume(),               # the standard of today (servers only)
+        'std': bt.token_gate.use_standard(),                # volume asked today (servers only)
         'list': [public(t, ts[t]) for t in clean], 'rejected': [dict(public(t, ts[t]), rk=kind(ts[t]['why']), why=ts[t]['why'][:4], rj=ts[t]['rj']) for t in rej],
         'events': work['events'], 'note': 'Observation only. Not approved, not a buy signal.'})
     for t, w in ts.items():
@@ -184,7 +184,7 @@ def main(state_dir, out_dir):
             cache['tokens'][tok] = w['e']
     bt.token_gate.save_cache(cache)
     veto(work, (top10.load_json(state / 'activity.json', None) or {}).get('veto') or [], now)
-    bt.token_gate.min_volume(work.get('volMin'))            # the last search measured the market; the list turns use it
+    bt.token_gate.use_standard(work.get('std'))            # the last search measured the market; the list turns use it
     mine = sorted((t for t, w in work['tokens'].items() if kind(w['why']) != 'perm'), key=lambda t: work['tokens'][t].get('try') or 0)
     search = not mine or (now - (work.get('listAt') or 0) < LIST_S and now - (work.get('full') or 0) >= FULL_S)
     rows = []
@@ -204,7 +204,7 @@ def main(state_dir, out_dir):
         if not left:
             work['full'], work['read'] = int(time.time()), len(rows)
             work.pop('since')
-    work['volMin'] = bt.token_gate.min_volume()
+    work['std'] = bt.token_gate.use_standard()
     now = time.time()
     radar = json.loads((bt.ROOT / 'data/nexora_token_radar.json').read_text())
     places = {t: round(p[0], 4) for t, p in wallets_v3.base_places(radar, [r for r in rows if not r['gateReasons']], now).items()}

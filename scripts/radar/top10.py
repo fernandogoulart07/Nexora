@@ -597,7 +597,7 @@ def write_outputs(state_dir, radar, rows, work, market, live, todo, now, head, s
                               'nx': int(follow_due(work['tokens'][t]))} if kind == 'obs' else {})) for t, why, kind in rejected],
         'cases': cases,
         'slow': any(m.get('slow') for m in market.values()),   # the whole market is slow: 24 h without a buy, not 1 h
-        'volMin': token_gate.min_volume(),                     # the standard of today (read by the servers, never sent to the page)
+        'std': token_gate.use_standard(),                      # volume asked today: read by the servers, never sent to the page
         'scanning': scanning, 'queue': queue, 'events': work['events'],
         'stats': {'candidates': min(CANDIDATES, len(rows)), 'live': len(live), 'clean': len(clean),
                   'rejected': sum(1 for w in work['tokens'].values() if w.get('st') == 'REJECTED')},
@@ -725,11 +725,11 @@ def main(mode, state_dir, done_file=None):
     want = [r['token'] for r in rows[:CANDIDATES]] + [t for t, w in work['tokens'].items() if w.get('st') == 'CLEAN' or w.get('was')]
     market = market_rows(list(dict.fromkeys(want)), base)
     token_gate.mark_slow(market.values())
-    token_gate.min_volume((load_json(Path(state_dir) / 'radar/top10.json', None) or {}).get('volMin'))
-    token_gate.mark_volume(market.values(), policy)
+    token_gate.use_standard((load_json(Path(state_dir) / 'radar/top10.json', None) or {}).get('std'))
+    token_gate.mark_market(market.values(), policy)
     head = rpc.head(CHAIN)
     todo, live = plan(rows, work, market, veto, policy, now)
-    log(f'plan: {len(market)} quoted, {len(live)} pass the market now, volume standard {token_gate.min_volume()}, work {[(k, (market.get(t) or {}).get("symbol"), s) for k, t, s in todo]}')
+    log(f'plan: {len(market)} quoted, {len(live)} pass the market now, standard {token_gate.use_standard()}, work {[(k, (market.get(t) or {}).get("symbol"), s) for k, t, s in todo]}')
     if mode == 'plan' or not todo:
         first = todo[0] if todo else None
         scanning = {'token': first[1], 'sym': wallets_v3.symbol(market[first[1]]['symbol']), 'k': first[0], 'at': int(now)} \
@@ -756,7 +756,7 @@ def main(mode, state_dir, done_file=None):
     now = time.time()
     market = market_rows(list(dict.fromkeys(want + [t for t, w in work['tokens'].items() if w.get('st') == 'CLEAN'])), base)
     token_gate.mark_slow(market.values())
-    token_gate.mark_volume(market.values(), policy)
+    token_gate.mark_market(market.values(), policy)
     todo, live = plan(rows, work, market, veto, policy, now)
     nxt = next((x for x in todo if x[0] == 'scan'), None)
     scanning = {'token': nxt[1], 'sym': wallets_v3.symbol(market[nxt[1]]['symbol']), 'k': 'scan', 'at': int(now)} if nxt else None

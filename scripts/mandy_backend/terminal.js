@@ -140,7 +140,7 @@ function nxLookupOffMap(result) {
   const money = (v) => Number.isFinite(v) ? "US$ " + new Intl.NumberFormat("en-US", { notation: v >= 1e4 ? "compact" : "standard",
     maximumFractionDigits: v >= 1e4 ? 1 : 0 }).format(v) : "—";
   const min = (typeof nxV3 === "object" && nxV3 && nxV3.gate) || {};
-  const minLiq = min.minLiquidity || 2000, noVol = Number.isFinite(result.volume24) && result.volume24 < 10000;   // the lowest the market standard goes
+  const minLiq = min.minLiquidity || 2000, noVol = Number.isFinite(result.volume24) && result.volume24 < 1000;   // the lowest the market standard goes
   const why = [];
   if (Number.isFinite(result.liquidity) && result.liquidity < minLiq) why.push(nxLookupText("liquidez abaixo do mínimo", "liquidity below the minimum"));
   if (noVol) why.push(nxLookupText("sem volume", "no volume"));

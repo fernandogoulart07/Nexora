@@ -17,8 +17,8 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'scripts' / 'radar'))
 sys.path.insert(0, str(ROOT / 'scripts'))
 
-import token_gate  # noqa: E402
 import pool_lp  # noqa: E402
+import token_gate  # noqa: E402
 import deep_dev  # noqa: E402
 import wallet_history  # noqa: E402
 import wallets_v3  # noqa: E402
@@ -106,7 +106,7 @@ def main():
     data = {
         'version': 1,
         'policyVersion': policy.get('version'),
-        'gate': {k: getattr(token_gate, k) for k in ('MIN_FDV', 'MAX_FDV', 'MIN_VOLUME_24H', 'MIN_VOLUME_6H', 'MIN_TXNS_6H',
+        'gate': {k: getattr(token_gate, k) for k in ('MIN_FDV', 'MAX_FDV', 'MIN_VOLUME_24H', 'MAX_VOLUME_24H', 'HIGH_VOLUME_24H', 'VOLUME_6H_SHARE', 'MIN_TXNS_6H',
                                                       'MIN_AVG_TRADE', 'MIN_BUYS_1H', 'MAX_IDLE_MIN', 'SLOW_IDLE_MIN', 'MIN_SELLERS', 'MIN_TRADERS',
                                                       'MAX_TAX', 'MAX_CLUSTER', 'MAX_HOPS', 'SHARED_DEPLOYER')} | {'MIN_REAL_USD': pool_lp.MIN_REAL_USD},
         'policy': {k: th[k] for k in ('min_liquidity_usd', 'min_liquidity_to_valuation_ratio', 'rapid_drop_15m_pct', 'max_drawdown_pct')},

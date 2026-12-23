@@ -92,7 +92,7 @@ test('state reader opens the Base dev maps and nothing outside', async () => {
 });
 
 test('the volume level reaches the page, the standard of the market does not', () => {
-  const r = cleanTop(doc({volMin: 14200, list: [{token: A, sym: '$A', vl: 2}, {token: '0x' + 'b'.repeat(40), sym: '$B', vl: 7}]}));
+  const r = cleanTop(doc({std: {low: 2500, high: 28600}, list: [{token: A, sym: '$A', vl: 2}, {token: '0x' + 'b'.repeat(40), sym: '$B', vl: 7}]}));
   assert.deepEqual(r.list.map(x => x.vl), [2, null]);
-  assert.ok(!JSON.stringify(r).includes('14200'));
+  assert.ok(!JSON.stringify(r).includes('28600'));
 });
