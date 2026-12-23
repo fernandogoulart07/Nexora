@@ -100,7 +100,13 @@ def first_mint(token, head):
     """The first mint of the token, searched forward from 3 days before its pool was created."""
     born = BORN.get(token)
     c = clock()
-    if not born or block_of(born) <= c['oldest']:
+    if not born:
+        # DEX Screener gives no age for some pools (YB, 23/12/2026). Searched from the start of the history, and only when the
+        # token did not exist there yet: otherwise a later mint would pass as the first one, with the wrong dev.
+        if rpc.call(CHAIN, 'eth_getCode', [token, hex(c['oldest'] + 432_000)]) not in ('0x', '0x0'):
+            return None
+        born = c['ts'] - (head - c['oldest']) * bw.BLOCK_S + 4 * 86400
+    if block_of(born) <= c['oldest']:
         return None                                   # the pool is older than the history the node keeps: so is the mint
     lo = max(c['oldest'], block_of(born - 3 * 86400))
     zero = rpc.pad('0x' + '0' * 40)
@@ -361,6 +367,17 @@ def dev_first(rows, policy, now, head):
     token_gate.save_cache(cache)
 
 
+def age_from_mint(rows, now):
+    """A pool with no age on DEX Screener takes the age of its token, from the first mint."""
+    cache, c = token_gate.load_cache()['tokens'], clock()
+    for r in rows:
+        mint = (cache.get(r['token']) or {}).get('mint')
+        if not r['createdAt'] and mint:
+            r['createdAt'] = int(c['ts'] - (c['head'] - mint['block']) * bw.BLOCK_S)
+            if now - r['createdAt'] <= 48 * 3600:
+                r['categories'] = ['NEW'] + r['categories']
+
+
 def write_watch(rows):
     """Clean tokens and the wallets linked to their dev, for the live veto (watch.py base_veto)."""
     cache, out = token_gate.load_cache()['tokens'], []
@@ -423,7 +440,7 @@ def main():
         fdv, mcap = token_radar.num(p.get('fdv')), token_radar.num(p.get('marketCap'))
         liq = token_radar.num((p.get('liquidity') or {}).get('usd')) or 0
         vol, txn, chg = p.get('volume') or {}, p.get('txns') or {}, p.get('priceChange') or {}
-        created = min((q.get('pairCreatedAt') or now * 1000) for q in ps) / 1000
+        created = min((q['pairCreatedAt'] for q in ps if q.get('pairCreatedAt')), default=0) / 1000
         BORN[tok] = created
         value = fdv if fdv else mcap
         cats = []
@@ -458,6 +475,7 @@ def main():
     rows = rows[:MAX_CANDIDATES]
     head = clock()['head']
     dev_first(rows, policy, now, head)
+    age_from_mint(rows, now)
     for r in rows:
         if r['token'] in holds and 'HONEYPOT_HOLD_OPEN' not in r['gateReasons']:
             r['gateReasons'].append('HONEYPOT_HOLD_OPEN')

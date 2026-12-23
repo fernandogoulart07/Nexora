@@ -2421,7 +2421,10 @@ todos para serem analisados, começando pelo dev, caso o dev não tenha moviment
 - **Token com mais de ~28 dias:** continua fora (DEV_UNKNOWN); o nó público da Base não guarda o lançamento. Resolver exige chave de provedor.
 - **Rodar:** `base_active.py` → `base_wallets.py refresh` (~15 min) → `base_tokens.py` (~5 min) → build, com o mesmo `NEXORA_CACHE`. Não rodar o `discover`
   junto: os dois disputam o limite do GeckoTerminal. Testes: `python3 -m unittest scripts/radar/test_base.py` (separado do `test_top10.py`).
-- **Em andamento (23/12):** falta a rodada final dos tokens depois do `refresh` e o build; o site ainda não mudou.
+- **Pool sem data na DEX Screener ($YB):** a idade vem do lançamento na blockchain (antes era "agora", e o dev errado podia ser achado).
+- **Rodada de 23/12 (17:46 UTC):** 345 tokens lidos, **9 no filtro**: $RATTLE, $MNX, $BLACKROCK, $YB, $AIGO, $CC0, $WISH, $BASEMONKE e $KELD (eram 5; $ERA saiu).
+  14 carteiras da Base no mapa. $WISH e $MNX têm só ~30 holders e ~80% da oferta ainda no pool. As carteiras compram e vendem em horas: quase
+  nenhuma ainda segura esses tokens.
 
 ### Vídeo "LAST 24 HOURS" (21/12/2026, pedido do dono: atualizações das últimas 24 h, em inglês, sem a Mandy, só legendas e música)
 `out/update-video/` (`NEXORA-Last-24-Hours-en.mp4`, ~65 s, 1920×1080, 60 qps, 128 BPM). Animação própria com telas de verdade do site
