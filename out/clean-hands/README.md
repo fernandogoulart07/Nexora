@@ -3,6 +3,9 @@
 Animação do caso 004 da Mandy detetive, **Mãos Limpas**. Pedido do dono: "quero o maos limpas primeiro, depois o reincidente e por ultimo o socio". 72 s, 1920×1080, 60 quadros por segundo, em
 inglês. `Clean-Hands-en.mp4`. Sem link e sem o nome do projeto.
 
+**Corrigido em 23/12/2026** (o dono: "as maos ficaram ao contrario"): a mão direita e a esquerda estavam trocadas em todas as cenas. Agora, palmas na mesa, os polegares apontam um para o outro. A regra está em
+`../mandy-kit/README.md`. Duas legendas mudaram de lugar porque a mão certa passava por baixo delas.
+
 **História:** duas luvas brancas numa luz de abajur. "The dev never sold": as mãos do dev têm 13 fichas, e depois nenhuma, sem uma venda. Atrás delas, a sombra de onze outras mãos. A luz cai, a
 Mandy acende a lanterna e, numa tomada só, dá a volta na mesa: cada mão se vira e mostra a palma. Cinco têm tinta vermelha (venderam); seis, não. "He spread tokens to other wallets, and they
 sold." Fecha com a conta, a pergunta WHOSE HANDS? THE CHAIN DOES NOT SAY e a piscadela dela.
