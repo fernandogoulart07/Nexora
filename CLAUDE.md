@@ -2366,7 +2366,7 @@ Pedido do dono: "quando eu pedir algo relacionado ao site, você me dê a identi
 `out/site-identity/IDENTIDADE.md` (cores, letras, palco, movimento, som) e usar o `kit.js` de lá.
 - 1º teste: SURVIVE THE FILTER, 22,5 s, em inglês e português, com 3 trilhas (clássica AAA, 8-bit, lo-fi) sobre o mesmo tema de 5 notas.
 - O vídeo da queima (22/12) não precisa ser refeito (o dono, 23/12).
-- 2º vídeo: KING OF THE HILL (top 10 ao vivo, 24 s, trilha "barroco arcade"). **Vídeos somente em inglês** (o dono, 23/12/2026).
+- 2º vídeo: KING OF THE HILL (top 10 ao vivo, 24 s, trilha "barroco arcade"). O dono achou a 1ª versão confusa e pouco legível: refeito em lista (`-v2-en`) e em 16 bits (`-16bit-en`), com luzes amarelas; o que mudou no padrão está no fim do `IDENTIDADE.md`. **Vídeos somente em inglês** (o dono, 23/12/2026).
 - [ ] O dono escolher a trilha padrão e aprovar a identidade.
 
 ### Pendências para 22/12/2026

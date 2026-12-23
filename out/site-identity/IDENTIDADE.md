@@ -41,3 +41,10 @@ vidro no palco. O 1º teste mistura 1 e 2.
 - Trilha nova `score_top10.py barroco`: cravo e violinos em círculo de quintas + batida de videogame; na rebobinada a própria música toca ao contrário.
 - Gravar: `FILM=top10 NXV_WORK=PASTA node rec.js video en` e juntar com `mix-barroco.wav` (ou `trilhas/barroco.m4a`).
 - Token que sai por falta de volume fica azul-gelo com "under watch", nunca vermelho (regra do dono de 23/12).
+
+## KING OF THE HILL refeito (23/12/2026)
+O dono sobre a 1ª versão: "o contraste das letras pouco visíveis, e ele ficou confuso… cores mais em harmonia, letras mais legíveis, ritmo um pouco mais lento, e a ordem mais clara". O que muda no padrão:
+- **Texto importante nunca em 3D nem com brilho por cima:** letra chapada, branca ou amarela, sobre painel escuro, desenhada por cima da lente (HUD).
+- **Ordem = lista de cima para baixo com número.** Uma mudança por vez (sai → a fila anda → entra) e uma frase dizendo o que aconteceu. Quem sai vai para um lugar visível, com o motivo.
+- **Cores:** azul-marinho, cobalto, branco e **luzes amarelas** (regra do dono, 23/12). Amarelo também marca o que acabou de entrar.
+- `koth.js` (lista) e `koth16.js` (16 bits, 480×270 ampliado 4×, Mandy em pixel art de `sprites/`), mesmos dados `koth.json`, 96 BPM, 38,75 s. Som: `score_koth.py hd|16bit`. Gravar: `FILM=koth|koth16 NXV_WORK=PASTA node rec.js video en`.
