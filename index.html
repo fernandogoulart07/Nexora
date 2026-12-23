@@ -5478,23 +5478,27 @@ const NXSTOP=new Set(["holders", "markets", "matrix", "perp", "stray", "bound", 
 {n:"DOWNTEMPO",e:60/92/4,sw:1.12,f:(s,t)=>{const bar=s>>4,b=s%16,C=[[45,52,57,60],[43,50,55,59],[41,48,53,57],[40,47,52,55]][bar%4];(b===0||b===6||b===10)&&NXD.kick(t,.3);(b===4||b===12)&&NXD.snare(t,.12);b%4===2&&NXD.hat(t,.02);b===2&&nxChord(C.map(m=>m+12),t,.3,.016,"triangle",{dl:1,rv:1});(b===0||b===8)&&nxTone("sine",nxF(C[0]-12),t,.9,.2,{a:.02})}},
 {n:"RETRO 8-BIT",e:60/120/4,sw:1,f:(s,t)=>{const bar=s>>4,b=s%16,C=[[60,64,67],[57,60,64],[53,57,60],[55,59,62]][bar%4];nxTone("square",nxF(C[b%3]+12+(b%8>3?12:0)),t,.09,.026,{lp:3500});b%4===0&&nxTone("triangle",nxF(C[0]-12),t,.2,.24);b%8===0&&nxNoise(t,.08,.1,"lowpass",900,.6);b%8===4&&nxNoise(t,.1,.09,"bandpass",3000,.8);b%2===1&&nxNoise(t,.03,.025,"highpass",8000,.6)}},
 {n:"SPACE DRIFT",e:60/64/4,sw:1,f:(s,t)=>{const b=s%32,C=[[48,55,62,67],[46,53,60,65],[44,51,58,63],[43,50,57,62]][(s>>5)%4];b===0&&nxChord(C,t,10,.024,"sine",{a:3,sus:1,rv:1});b%2===0&&nxTone("sine",nxF(C[(b>>1)%4]+24),t,.6,.024,{dl:1,rv:1,a:.01});b===16&&nxNoise(t,5,.005,"bandpass",800,.4,{rv:1})}},
-{n:"METAL",e:60/150/4,sw:1,f:(s,t)=>{const bar=s>>4,b=s%16,ph=bar%32,E=60/150/4,R=MTR,
-ln=A=>{let l=1;while(b+l<16&&A[b+l]===0)l++;return l},G=(m,l,pm,g)=>mtG(m,t,pm?Math.min(.11,l*E):l*E*.95,pm,g),
-Bs=(m,l)=>nxTone("sawtooth",nxF(m-12),t,Math.max(.09,l*E*.9),.07,{lp:520,a:.003}),
-K=g=>{nxTone("sine",150,t,.28,g||.3,{to:45,tt:.11,a:.001});nxNoise(t,.012,.045,"highpass",3500,.7)},
-Sn=()=>{NXD.snare(t,.17);nxNoise(t,.08,.045,"highpass",5200,.6)},H=g=>NXD.hat(t,g||.02),Cr=()=>nxNoise(t,1.5,.05,"highpass",4300,.4,{rv:1}),
-Rd=()=>nxNoise(t,.25,.02,"highpass",6500,.6,{rv:1}),Tm=f=>nxTone("sine",f,t,.26,.22,{to:f*.6,tt:.22,a:.002}),
-riff=A=>{const x=A[b];if(x===-1){G(40,1,1,.2);b%2===0&&Bs(40,1)}else if(x>0){const l=ln(A);G(x,l,0,.24);Bs(x,l)}};
-if(ph<4){const gal=[1,0,1,1][b%4];if(ph===3&&b>=12){const m=[43,44,45,46][b-12];G(m,1,0,.22);Bs(m,1);K(.22);Sn()}else if(gal){G(40,1,1,.2);b%4===0&&Bs(40,2);K(b%4===0?.3:.2)}ph===0&&b===0&&Cr();ph>=2&&(b===4||b===12)&&Sn();ph>=2&&b%2===0&&H()}
-else if(ph<12){const A=R[(ph-4)%4];riff(A);if(ph>=8)K(b%4===0?.3:.18);else(A[b]>0||b%4===0||b%4===3)&&K();(b===4||b===12)&&Sn();if(ph>=8)b%2===0&&Rd();else b%2===0&&H();b===0&&(ph===4||ph===8)&&Cr()}
-else if(ph<20){const k=ph-12,C=[40,48,50,47][k%4];if(b%2===0){G(C,2,0,b%4===0?.24:.17);Bs(C,2);K(b%4===0?.3:.22)}(b===4||b===12)&&Sn();if(b===0)Cr();else b%2===0&&Rd();
-MTM[k].forEach(([st,m,l,h])=>{if(st===b){mtLead(m,t,l*E*.97,0);k>=4&&h&&mtLead(h,t,l*E*.97,1)}})}
-else if(ph<24){const k=ph-20,r=[45,40,41,47][k],T=k<2?[0,3,7]:[0,4,7],i=[0,1,2,3,4,5,4,3,2,1,0,1,2,3,4,5][b];nxTone("square",nxF(r+24+T[i%3]+12*Math.floor(i/3)),t,.09,.016,{lp:4200,a:.002,dl:b%4===0?1:0});
-if(b===0){G(r,8,0,.22);Bs(r,8)}else b>8&&b%2===0&&G(r,1,1,.18);(b===0||b===8||b===10)&&K();b===8&&Sn();b%2===1&&H(.012);ph===20&&b===0&&Cr()}
-else if(ph<30){const k=ph-24;riff(R[k%4]);K(b%4===0?.3:.18);(b===4||b===12)&&Sn();b%2===0&&Rd();b===0&&(k===0||k===4)&&Cr();
-const SC=[64,66,67,69,71,72,75,76,78,79,81,83,84,87,88],base=[0,2,4,3,6,5][k];if(b<12){const j=(b>>2)+(b&3);mtLead(SC[k%2?base+7-j:base+j],t,E*.95,0)}else if(b===12)mtLead(SC[Math.min(12,base+(k%2?2:7))],t,4*E*.97,0)}
-else if(ph===30){const X={0:[40,6],6:[46,4],10:[45,6]}[b];if(X){G(X[0],X[1],0,.26);Bs(X[0],X[1]);K(.32);Cr()}b===12&&Sn()}
-else if(b<8){G(40,1,1,.2);K(.22);b%2===0&&Bs(40,1);b===4&&Sn()}else{Tm([240,240,200,200,165,165,130,110][b-8]);b>=14&&Sn()}}},
+{n:"METAL",e:60/120/4,sw:1,f:(s,t)=>{const bar=s>>4,b=s%16,ph=bar%32,E=60/120/4,
+G=(m,l,pm,g)=>mtG(m,t,pm?.13:l*E*.94,pm,g),Bs=(m,l)=>{nxTone("sawtooth",nxF(m-12),t,Math.max(.1,l*E*.9),.075,{lp:620,lp2:260,a:.003});nxTone("sine",nxF(m-12),t,Math.max(.1,l*E*.9),.07,{a:.004})},
+K=g=>{nxTone("sine",150,t,.3,g||.32,{to:44,tt:.11,a:.001});nxNoise(t,.012,.045,"highpass",3500,.7)},Sn=g=>{NXD.snare(t,g||.18);g||nxNoise(t,.09,.05,"highpass",5200,.6)},H=g=>NXD.hat(t,g||.02),
+Cr=()=>nxNoise(t,1.6,.055,"highpass",4300,.4,{rv:1}),Tm=(f,g)=>nxTone("sine",f,t,.3,g||.22,{to:f*.6,tt:.22,a:.002}),
+Br=(N,l,g)=>N.forEach(m=>{nxTone("sawtooth",nxF(m),t,l*E,g||.017,{lp:3200,lp2:1100,a:.012,rv:1});nxTone("sawtooth",nxF(m)*1.005,t,l*E,(g||.017)*.8,{lp:2600,lp2:900,a:.016})}),
+St=(N,l,g)=>N.forEach(m=>nxTone("sawtooth",nxF(m),t,l*E,g||.007,{lp:2400,a:.08,sus:1,rv:1})),Bl=(m,g)=>nxTone("square",nxF(m),t,.1,g||.012,{lp:4600,a:.002}),
+hit=N=>{K(.36);Cr();Tm(82,.26);Br(N,5,.022)},L=(A,g)=>A.forEach(([st,m,l,h])=>{if(st===b){mtLead(m,t,l*E*.96,0);h&&mtLead(h,t,l*E*.96,1);nxTone("square",nxF(m),t,l*E*.96,.013,{lp:3600,a:.006,dl:1})}}),
+RF={0:[0,2],2:[0,1],3:[0,1],4:[3,2],6:[0,1],7:[0,1],8:[5,2],10:[3,2],12:[-2,2],14:[0,2]},riff=(tr,g)=>{const x=RF[b];if(x){const m=40+x[0]+tr,sh=x[1]===1;G(m,x[1],sh,(sh?.2:.24)*(g||1));Bs(m,x[1])}},
+beat=v=>{[0,3,6,8,11].includes(b)&&K();b%8===4&&Sn();(b===7||b===15)&&Sn(.045);b%2===0?H(.024):H(.01);b===14&&NXD.ohat(t,.03)},dbl=()=>{K(b%4===0?.32:.19);b%8===4&&Sn();b%2===0&&nxNoise(t,.25,.02,"highpass",6500,.6,{rv:1})},
+fill=()=>{if(b>=8){Tm([240,240,200,200,165,165,130,110][b-8]);Sn(.05+.012*(b-8))}};
+if(ph===0){b===0&&St([52,59,64],14,.008);if(b===4)hit([52,59,64]);if(b===8){hit([52,59,64,67]);G(40,8,0,.25);Bs(40,8)}b>=12&&(Sn(.1),Tm(130+10*b))}
+else if(ph===1){const g=[1,0,1,1][b%4];g&&G(40,1,1,.2);b%4===0&&(K(),Bs(40,2));b%4===2&&K(.2);b%2===0&&H();fill()}
+else if(ph<10){const k=ph-2,tr=[0,-2,3,0][k%4];if(k===7&&b>=8){const m=[43,45,46,47][(b-8)>>1];b%2===0&&(G(m,2,0,.24),Bs(m,2));fill()}else{riff(tr);beat()}b===0&&k%4===0&&Cr();b===0&&k<4&&Br([[52,59,64],[50,57,62],[55,59,62],[52,59,67]][k],2);
+k>=4&&L([[[0,83,2],[2,79,1],[3,78,1],[4,76,5]],[[2,74,2],[4,78,2],[6,81,4],[12,79,2],[14,78,2]],[[0,86,2],[2,83,1],[3,81,1],[4,79,6],[12,81,2],[14,83,2]],[[0,76,6]]][k-4]);b%4===2&&k<4&&Bl([76,79,83,79][b>>2]+(k===1?-2:0),.01)}
+else if(ph<18){const k=ph-10,C=[40,48,50,47][k%4],Q=[[64,67,71],[64,67,72],[62,66,69],[63,66,71]][k%4];if([0,3,6,8,11,14].includes(b)){const l=b===8||b===0||b===3?3:2;G(C,l,0,.21);Bs(C,l)}beat();b===0&&(Cr(),Br(Q,6,.013),St(Q,14,.006));
+L([[[0,71,2],[2,76,1],[3,78,1],[4,79,2],[6,83,6]],[[0,84,3],[3,83,3],[6,79,2],[8,76,6]],[[0,78,2],[2,79,1],[3,81,1],[4,86,4],[8,83,2],[10,81,4]],[[0,78,4],[4,75,4],[8,83,7]],[[0,71,2,67],[2,76,1,71],[3,78,1,74],[4,79,2,76],[6,83,6,79]],[[0,84,3,79],[3,83,3,79],[6,79,2,76],[8,88,6,84]],[[0,86,3,81],[3,85,1,81],[4,86,2,81],[6,81,2,78],[8,90,6,86]],[[0,87,4,83],[4,83,4,78],[8,78,2,75],[10,83,6,78]]][k])}
+else if(ph<22){const k=ph-18,r=[40,48,45,47][k],T=[[0,3,7],[0,4,7],[0,3,7],[0,4,7]][k],i=[0,1,2,3,4,5,4,3,2,1,0,1,2,3,4,5][b];nxTone("square",nxF(r+24+T[i%3]+12*Math.floor(i/3)),t,.1,.017,{lp:4400,a:.002,dl:b%4===0?1:0});
+if(b===0){hit([r+12,r+19,r+24]);G(r,10,0,.2);Bs(r,10);St(T.map(x=>r+24+x),15,.007)}(b===8||b===14)&&K();b===8&&k<3&&Sn();b%4===2&&H();if(k===3){b>=8&&b%2===0&&Tm(95+6*b,.16);b>=12&&Sn(.05+.02*(b-12))}}
+else if(ph<28){const k=ph-22;riff([0,3,-2,0,3,0][k]);dbl();b===0&&k%2===0&&Cr();const SC=[64,66,67,69,71,72,75,76,78,79,81,83,84,87,88,91],B0=[0,3,2,5,8,6][k];if(b<8)mtLead(SC[B0+(k%2?7-(b>>1)-(b&1)*2:(b>>1)+(b&1)*2)],t,E*.95,0);else b===8?mtLead(SC[B0+7],t,3*E,0):b===11?mtLead(SC[B0+5],t,E*.95,0):b===12&&mtLead(SC[B0+(k===5?8:4)],t,4*E*.97,0)}
+else if(ph<31){const k=ph-28,C=[40,48,50][k],Q=[[64,68,71],[64,67,72],[62,66,69]][k];if(b%4===0||b%4===3){G(C,b%4?1:3,0,.21);Bs(C,b%4?1:3)}beat();b===0&&(Cr(),Br(Q,8,.016),St(Q,15,.007));L([[[0,71,2,68],[2,76,2,71],[4,78,2,75],[6,80,2,76],[8,83,7,80]],[[0,84,4,79],[4,83,2,79],[6,79,2,76],[8,88,7,84]],[[0,86,4,81],[4,85,2,81],[6,86,2,81],[8,90,7,86]]][k])}
+else{if(b===0){hit([52,59,64,68,71]);G(40,7,0,.25);Bs(40,7);mtLead(88,t,7*E,0);mtLead(83,t,7*E,1)}fill()}}},
 {n:"AKU AKU BEAT",e:60/116/4,sw:1.12,f:(s,t)=>{const bar=s>>4,b=s%16,ph=bar%8,C=[[55,59,62],[53,57,60],[52,55,60],[50,55,59]][bar%4],R=[43,41,40,38][bar%4],
 mar=(m,v)=>{nxTone("sine",nxF(m),t,.22,v,{a:.002});nxTone("triangle",nxF(m)*4,t,.05,v*.25,{a:.001})},bongo=(f,v)=>nxTone("sine",f,t,.13,v,{to:f*.7,tt:.08,a:.001});
 [0,3,6,8,10,11,14].includes(b)&&nxTone("sawtooth",nxF(R-12+(b===11?12:b===14?7:0)),t,.14,.07,{lp:750,lp2:240,a:.003});
@@ -6881,7 +6885,7 @@ function nxFoDbg() {
 }
 (function nxFoH() { const h = () => { location.hash === "#fomo" && setTimeout(nxFomo, document.readyState === "complete" ? 0 : 900) }; h(); addEventListener("hashchange", h) })();
 /*nx-radio-fm*/
-const NXFMD = {u: "assets/fm.1608c412.json", d: null, el: null};
+const NXFMD = {u: "assets/fm.5def5397.json", d: null, el: null};
 const NXFMT = {
   en: {back: "‹ NEXORA", tag: "LIVE WITH MANDY · 19 ORIGINAL STATIONS", von: "VOICE ON", voff: "VOICE OFF", air: "ON AIR", auto: "AUTO DJ",
     np: "NOW PLAYING", bar: "BAR", what: "WHAT IS IT?", like: "DO YOU LIKE IT?", dance: "DANCE!", shuf: "SHUFFLE", next: "UP NEXT",
