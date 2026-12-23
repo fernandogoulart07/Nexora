@@ -1,6 +1,6 @@
 // THE SUSPECT: the scenes. A tango, 120 to the minute: a beat is half a second, a bar is two, and every cut falls on a beat. The numbers and the
 // hours are those of case.json (the wallet that launched $NEXORA, read on the Robinhood chain on 23 December 2026, 02:21 UTC).
-import {T, W, H, PI, cl, sg, mix, sm, out, inn, back, hash, v3, col, scene, L, F, R, lamp, lights, blinds, white, render, plate, ov, OV, cvs, ctex, M3, mat} from './gfx.js';
+import {T, W, H, PI, cl, sg, mix, sm, out, inn, back, hash, v3, col, scene, L, F, R, lamp, lights, blinds, white, render, plate, ov, OV, cvs, ctex, M3, mat, surf} from './gfx.js';
 import {mandy} from './mandy.js';
 import * as P from './props.js';
 import * as Z from './sets.js';

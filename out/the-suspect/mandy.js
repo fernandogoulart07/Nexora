@@ -5,11 +5,11 @@ const G = () => new T.Group();
 const AT2 = `vec2 at(vec2 u,vec4 r){return vec2(mix(r.x,r.z,u.x)/2304.,1.-mix(r.y,r.w,1.-u.y)/1920.);}`;
 export function mandy() {
   MANY_.n = 2;
-  const g = new T.Group(), head = new T.Group(), hat = new T.Group(), U = {...L, A: {value: white}, nk: {value: .02}, hI: {value: new T.Matrix4()}, sw: {value: new T.Vector4()}, eg: {value: 0}, ir: {value: new T.Vector4(0, 0, 1, 0)}, ia: {value: 0}, ts: {value: 1}};
+  const g = new T.Group(), head = new T.Group(), hat = new T.Group(), U = {...L, A: {value: white}, nk: {value: .02}, hI: {value: new T.Matrix4()}, sw: {value: new T.Vector4()}, eg: {value: 0}, ir: {value: new T.Vector4(0, 0, 1, 0)}, ia: {value: 0}, ts: {value: 1}, lg: {value: 1}};
   const face = new T.Mesh(new T.PlaneGeometry(1, 1, 170, 170), new T.ShaderMaterial({uniforms: U, defines: {MANY: 2}, transparent: true, side: T.DoubleSide,
     vertexShader: `uniform sampler2D A;varying vec3 wP;varying vec2 vU;${AT2}
      void main(){vU=uv;float z=(texture2D(A,at(uv,vec4(770.,1538.,1150.,1918.))).r*2.-1.)*2.6;vec4 w=modelMatrix*vec4(position,1.);w.z+=clamp(z,-.22,1.2);wP=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`,
-    fragmentShader: NOISE + LIGHT + `uniform sampler2D A;uniform float nk,eg,ts,ia;uniform vec4 ir;uniform mat4 hI;varying vec3 wP;varying vec2 vU;${AT2}
+    fragmentShader: NOISE + LIGHT + `uniform sampler2D A;uniform float nk,eg,ts,ia,lg;uniform vec4 ir;uniform mat4 hI;varying vec3 wP;varying vec2 vU;${AT2}
      float lt(vec2 u){return texture2D(A,at(u,vec4(1.,1.,1535.,1535.))).r;}
      void main(){float a=texture2D(A,at(vU,vec4(1537.,1.,2303.,767.))).r;vec2 e=smoothstep(vec2(0),vec2(.02,nk),vU)*smoothstep(vec2(1),vec2(.98),vU);a*=e.x*e.y;if(a<.01)discard;
      float l=lt(vU),m=texture2D(A,at(vU,vec4(1537.,769.,2303.,1535.))).r;vec2 n=vec2(texture2D(A,at(vU,vec4(2.,1538.,382.,1918.))).r,texture2D(A,at(vU,vec4(386.,1538.,766.,1918.))).r)*2.-1.;
@@ -19,7 +19,7 @@ export function mandy() {
      n=clamp(n,-.93,.93);n/=1.+1.5*dot(n,n)*skin*(1.-smoothstep(-2.,-1.2,wP.y));a*=mix(smoothstep(.16,.26,l+m),1.,smoothstep(-2.95,-2.75,wP.y));{vec3 h=(hM*vec4(wP,1.)).xyz;float f=max(0.,h.z)/6.6;if(h.y>-.10-1.15*f*f)discard;}
      float por=(vn(vec3(vU*420.,1.))-.5)*.10*skin*(1.-m);vec3 N=normalize(vec3(n*1.05-(vec2(lx,ly)*mix(1.2,2.6,skin)-por)*ts,sqrt(max(.10,1.-dot(n,n)))));vec3 V=normalize(cP-wP);
      float al=pow(l,2.1)*1.55;vec3 A3=mix(vec3(al),vec3(.235,.011,.013)*(.04+pow(l,1.6)*4.2),m);float hair=(1.-skin)*(1.-m);float ova=1.-smoothstep(.88,1.12,length((wP.xy-vec2(-.1,-.5))/vec2(2.05,1.5))),eye=ova*hair;hair*=1.-ova;
-     vec3 c=shade(wP,N,V,A3,mix(mix(.50,.60,hair),.30,m),0.,mix(mix(.17,.30,hair*.6)*(1.-.8*eye),1.,m),.25,.22);
+     vec3 c=shade(wP,N,V,A3,mix(mix(.50,.60,hair),mix(.46,.30,lg),m),0.,mix(mix(.17,.30,hair*.6)*(1.-.8*eye)*mix(.55,1.,lg),mix(.16,1.,lg),m),.25,.22);
      c*=mix(.22,1.,max(smoothstep(1.95,1.40,abs(hp.x+.22)),step(1.4,hp.y)))*mix(.45,1.,smoothstep(1.16,.86,hp.y));float glint=smoothstep(.62,.95,l-lb*.55)*ova*(1.-m);c+=glint*(.55*kC*(.35+.65*gobo(wP))*max(0.,dot(normalize(kP-wP),vec3(0,0,1)))+lC[0]*.12+eg);
      if(ir.w>0.){vec2 q=(vU-ir.xy)/ir.z;float d=length(q);if(d<1.){vec3 R=vec3(0);vec2 b=q*(1.+.35*d*d);                       // what she is looking at, small and bent, on the wet of the eye: the photograph in its tray, or the mouth of the furnace
       if(ia<0.){vec2 p=(b-vec2(.04,-.10))/vec2(.50,.62);p=mat2(.985,-.17,.17,.985)*p;float in_=step(max(abs(p.x),abs(p.y)),1.);vec2 h=p-vec2(0.,.10);float ha=max(smoothstep(.98,.90,length(h/vec2(.80,.13))),step(length((h-vec2(0.,.22))/vec2(.40,.36)),1.)*step(0.,h.y+.05)),hd=step(length((p-vec2(0.,-.20))/vec2(.30,.36)),1.),bo=step(p.y,-.52+.30*exp(-p.x*p.x*3.))*step(abs(p.x),.86);
