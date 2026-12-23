@@ -398,10 +398,6 @@ A 1ª versão (`scripts/score_secret.py`, chave `pontuacao_secreta`) foi trocada
     com guitarra solo e segunda voz em terças (13–20), arpejos de chip (21–24), solo com escala menor harmônica (25–30), quebra e
     virada de tons (31–32). Guitarras com distorção de verdade (`mtDist`: WaveShaper, uma de cada lado do estéreo), baixo serra.
     Não copia nenhuma música de jogo.
-    - **Música nova (23/12/2026, pedido do dono: "quero substituir o metal do site por uma música como essa", a do vídeo da luta):** 120 BPM, Mi menor,
-      32 compassos (64 s): duas pancadas e galope, riff com metais, refrão Em–C–D–B com a assinatura da NEXORA, arpejo de chip, solo em menor harmônica
-      com bumbo duplo e final em Mi maior. Mesmo volume e mesma CPU da antiga. A fala "cento e cinquenta batidas por minuto" saiu; a nova (origem no
-      jogo de luta) está só em texto: gravar com `mandy_tts.py en|pt` quando houver cota.
   - **AKU AKU BEAT:** música **original** no clima das fases tribais/ilha do Crash Bandicoot Warped (marimba, bongôs, chocalho,
     baixo funkeado, metais curtos, assobio na melodia). Não copia a melodia do jogo (direitos autorais). O nome usa um personagem
     da franquia; se um dia for problema, trocar o nome (ex.: "TIKI BEAT").

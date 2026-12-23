@@ -503,8 +503,8 @@ VARIA = {
     'metal': {
         'what': [("The riff hammers a low E while the drums gallop, then the chorus climbs E minor, C, D and B. Halfway through, a chip arpeggio sneaks in, like the game just reached the boss level.",
                   "O riff fica martelando um Mi grave enquanto a bateria galopa, e o refrão sobe Mi menor, Dó, Ré e Si. No meio aparece um arpejo de videogame, como se o jogo tivesse chegado na fase do chefão."),
-                 ("This one came from a fighting game we made for a video. Brass on every punch, two distorted guitars, one on each side, and a solo in harmonic minor for the final round.",
-                  "Essa aqui nasceu de um jogo de luta que a gente fez pra um vídeo. Metais em cada soco, duas guitarras com distorção, uma de cada lado, e um solo em menor harmônica pro round final.")],
+                 ("A hundred and fifty beats per minute, two guitars, one on each side, both distorted for real. The solo uses the harmonic minor scale, which is why it sounds so dramatic.",
+                  "Cento e cinquenta batidas por minuto, duas guitarras, uma de cada lado, as duas com distorção de verdade. O solo usa a escala menor harmônica, por isso soa tão dramático.")],
         'like': [("Like it? I'd turn it up to eleven if the slider went that far.",
                   "Se eu gosto? Se desse, eu colocava o volume no máximo e mais um pouco."),
                  ("I love it. It's the only station where I'm allowed to shout.",
