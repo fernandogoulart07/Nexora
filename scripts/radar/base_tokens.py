@@ -17,6 +17,10 @@ address, 50 000 blocks per query, ~28 days of logs). What changes:
   * Candidates: the tokens the Base wallets of the map traded (base_wallets.py) plus the Base discovery list, with a
     value up to US$ 1 million (owner's asymmetry rule).
 
+  * Order (owner, 23/12/2026): the tokens the most active wallets are buying come first (base_active.py), and each one is
+    read starting from the dev. Dev, side wallets and pool clean -> contract, real traders and price history. A dev with
+    something wrong stops the analysis there (the reasons say what). Every check of the hard gate still has to pass.
+
 Limits (same as Robinhood, plus): ETH moved inside a contract call is not seen; the dev's funder is only the first
 one; a token launched by a shared deployer (Clanker, Zora, Bankr, Flaunch… the signer launches many tokens) has no
 identifiable dev and fails.
@@ -25,10 +29,12 @@ Uso: NEXORA_CACHE=PASTA python3 scripts/radar/base_tokens.py [0xTOKEN para diagn
 Saída: data/nexora_token_radar_base.json, data/nexora_token_gate_base.json (cache, não público) e
 data/nexora_deep_watch_base.json (carteiras ligadas ao dev que o watch.py vigia)
 """
+import concurrent.futures as cf
 import json
 import math
 import sys
 import time
+from collections import Counter
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -47,7 +53,8 @@ CHAIN = 'base'
 OUT = ROOT / 'data/nexora_token_radar_base.json'
 WATCH_FILE = ROOT / 'data/nexora_deep_watch_base.json'
 SCORES = ROOT / 'data/nexora_wallet_scores_base.json'
-MAX_CANDIDATES = 260
+MAX_CANDIDATES = 400
+PARALLEL = 3
 FUNDER_DAYS = 4
 MAX_SENDS = 300                 # a seed that signed more than this in the window is a service, not a dev
 
@@ -93,8 +100,8 @@ def first_mint(token, head):
     """The first mint of the token, searched forward from 3 days before its pool was created."""
     born = BORN.get(token)
     c = clock()
-    if not born:
-        return None
+    if not born or block_of(born) <= c['oldest']:
+        return None                                   # the pool is older than the history the node keeps: so is the mint
     lo = max(c['oldest'], block_of(born - 3 * 86400))
     zero = rpc.pad('0x' + '0' * 40)
     step = bw.SPAN * 8
@@ -119,6 +126,22 @@ class Incomplete(Exception):
     pass
 
 
+def used_by_authorization(a, n, lo, hi):
+    """True when nonce n of this wallet was spent by an EIP-7702 authorization (it made the wallet a smart account) and not
+    by a transaction: the block where the nonce went up holds no transaction of the wallet with it, and does hold an
+    authorization with that nonce. Read on chain; anything else stays unread (the token does not pass)."""
+    while hi - lo > 1:
+        mid = (lo + hi) // 2
+        if int(rpc.call(CHAIN, 'eth_getTransactionCount', [a, hex(mid)]), 16) > n:
+            hi = mid
+        else:
+            lo = mid
+    txs = (rpc.call(CHAIN, 'eth_getBlockByNumber', [hex(hi), True]) or {}).get('transactions') or []
+    if any(t['from'].lower() == a and int(t['nonce'], 16) == n for t in txs):
+        return False
+    return any(int(x['nonce'], 16) == n for t in txs for x in t.get('authorizationList') or [])
+
+
 def sends(addresses, lo, hi):
     """Transactions each address signed in [lo, hi]: {address: [(block, from, to, value_hex, hash)]} (None = too many)."""
     addresses = sorted(set(addresses))
@@ -137,6 +160,8 @@ def sends(addresses, lo, hi):
     got = rpc.batch(CHAIN, [('eth_getTransactionBySenderAndNonce', [a, hex(n)]) for a, n in want], size=50, workers=6)
     for (a, n), t in zip(want, got):
         if t is None:
+            if used_by_authorization(a, n, lo, hi):
+                continue
             raise Incomplete('transaction by nonce missing')
         out[a].append((int(t['blockNumber'], 16), a, (t.get('to') or '').lower(), t.get('value') or '0x0', t['hash']))
     return out
@@ -253,25 +278,87 @@ def deep_check(token, entry, head, prev=None):
         return {'v': deep_dev.VERSION, 'status': 'ERROR', 'why': f'{type(e).__name__}: {str(e)[:150]}', 'checkedAt': int(time.time())}
 
 
-def deep_run(rows, head):
-    """Every token that passed the gate gets the deep check (no top-10 limit here: the map shows them all)."""
+def each(fn, rows):
+    """A few tokens at a time (each one already reads with 4 to 8 connections of its own)."""
+    with cf.ThreadPoolExecutor(PARALLEL) as pool:
+        return list(pool.map(fn, rows))
+
+
+def dev_first(rows, policy, now, head):
+    """The hard gate and the deep dev check, starting from the dev: the rest is only read for a token whose dev is clean."""
     cache = token_gate.load_cache()
+    token_gate.mark_slow(rows)
     for r in rows:
-        if r.get('gateReasons'):
-            continue
-        entry = cache['tokens'].get(r['token']) or {}
-        d = deep_check(r['token'], entry, head, entry.get('deep'))
-        entry['deep'] = d
-        cache['tokens'][r['token']] = entry
-        token_gate.save_cache(cache)
-        r['deep'] = deep_dev.summary(d)
-        why = deep_dev.reason(d)
-        if why:
-            r['gateReasons'] = sorted(set(r['gateReasons']) | {why})
-        elif d['status'] != 'CLEAN':
-            r['gateReasons'] = sorted(set(r['gateReasons']) | {'DEEP_CHECK_' + d['status']})
-        deep_dev.log(f"  deep {r['symbol']:<12} {d['status']:<8} linked {d.get('linked', '-')} sold {len(d.get('sold') or [])} "
-                     f"hold {d.get('holdPct')}% {d.get('why') or ''} {d.get('secs', '')}s")
+        r['gateReasons'] = token_gate.market_reasons(r, policy)
+    live = [r for r in rows if not r['gateReasons']]
+    deep_dev.log('gate: market ok', len(live), 'of', len(rows))
+    for r in live:
+        cache['tokens'].setdefault(r['token'], {})
+
+    def mint(r):
+        e = cache['tokens'][r['token']]
+        if not e.get('mint'):
+            try:
+                e['mint'] = first_mint(r['token'], head)
+            except Exception as err:  # noqa: BLE001
+                deep_dev.log('  mint lookup failed', r['symbol'], str(err)[:120])
+    each(mint, live)
+    deployers = Counter(e['mint']['signer'] for e in cache['tokens'].values() if e.get('mint'))
+    gps = {r['token']: token_gate.goplus(r['token']) for r in live}          # also names the creator and the owner
+
+    def dev(r):
+        """1. The dev, the wallets linked to him and the pool."""
+        tok, t0 = r['token'], time.time()
+        try:
+            why, entry = token_gate.dev_check(tok, gps[tok], head, cache, deployers)
+            if entry.get('mint') and not why:
+                why = pool_lp.gate_check(CHAIN, tok, r['pool'], r.get('priceUsd'), entry, head, token_gate.POOL_MANAGER, token_gate.USDG)
+            if entry.get('mint') and not why:
+                d = entry['deep'] = deep_check(tok, entry, head, entry.get('deep'))
+                r['deep'] = deep_dev.summary(d)
+                bad = deep_dev.reason(d) or ('DEEP_CHECK_' + d['status'] if d['status'] != 'CLEAN' else None)
+                why = [bad] if bad else []
+        except Exception as e:  # noqa: BLE001
+            why, entry = ['DEV_CHECK_FAILED'], cache['tokens'][tok]
+            deep_dev.log('  dev check failed', r['symbol'], str(e)[:120])
+        deep_dev.log(f"  dev {r['symbol']:<12} {'CLEAN' if not why else ' '.join(why)} ({time.time() - t0:.0f}s)")
+        return list(why)
+    devs = each(dev, live)
+    token_gate.save_cache(cache)
+    for r, why in zip(live, devs):
+        tok = r['token']
+        entry, gp = cache['tokens'][tok], gps[tok]
+        cluster, tr = set((entry.get('scan') or {}).get('cluster') or {}), None
+        reasons = why + token_gate.goplus_reasons(gp)
+        if not reasons:                                            # 2. dev and contract fine: traders and price history
+            tr = token_gate.trades(r['pool'], now)
+            if tr is None:
+                reasons.append('TRADES_UNAVAILABLE')
+            else:
+                idle = token_gate.SLOW_IDLE_MIN if r.get('slow') else token_gate.MAX_IDLE_MIN
+                if not tr['last'] or now - tr['last'] > idle * 60:
+                    reasons.append('NO_TRADES_LAST_60_MIN')
+                others = [t for t in tr['rows'] if t['from'] not in cluster]
+                if len({t['from'] for t in others if t['kind'] == 'sell'}) < token_gate.MIN_SELLERS:
+                    reasons.append('FEW_INDEPENDENT_SELLERS')
+                if len({t['from'] for t in others}) < token_gate.MIN_TRADERS:
+                    reasons.append('FEW_TRADERS')
+                if any(t['kind'] == 'sell' and t['from'] in cluster for t in tr['rows']):
+                    reasons.append('DEV_SOLD')
+                    entry['devStatus'] = 'SOLD'
+            c = token_radar.candles(r['pool'])
+            recent = [x for x in c if x[0] >= now - 72 * 3600] or c
+            highs = sorted(x[2] for x in recent)
+            top = highs[-2] if len(highs) >= 2 else highs[-1] if highs else None
+            if top:
+                r['high72h'], r['drawdownPct'] = top, round(100 * (1 - c[-1][4] / top), 1)
+                if r['drawdownPct'] >= policy['thresholds']['max_drawdown_pct']:
+                    reasons.append('DRAWDOWN_ABOVE_MAX')
+            else:
+                reasons.append('DRAWDOWN_UNREAD')
+        r['gateReasons'] = sorted(set(reasons))
+        r['gate'] = token_gate.summary(entry, gp, tr, cluster)
+    token_gate.save_cache(cache)
 
 
 def write_watch(rows):
@@ -317,7 +404,12 @@ def main():
                 own.add(p['token'])
     disc = bw.load('discover.json') or {'tokens': []}
     listed = {r['token'] for r in disc['tokens'] if (r.get('fdv') or 0) <= token_gate.MAX_FDV * 1.5}
-    cands = sorted(set(buyers) | set(holders) | own | listed)
+    act = {t['token']: t for t in (bw.load('active.json') or {'tokens': []})['tokens']}      # base_active.py
+    try:                                             # what is on the site now is always read again
+        before = {r['token'] for r in json.loads(OUT.read_text())['tokens'] if r['status'] == 'QUARANTINE'}
+    except (OSError, ValueError):
+        before = set()
+    cands = sorted(set(buyers) | set(holders) | own | listed | set(act) | before)
     pairs = token_radar.dex_pairs(cands)
     rows = []
     for tok in cands:
@@ -326,7 +418,7 @@ def main():
             continue
         p = token_radar.best_pair(ps)
         sym = p['baseToken']['symbol']
-        if sym.upper() in token_radar.SKIP_SYMBOLS or sym.upper() in bw.MAJORS or tok.startswith('0xb2000000000000000000'):
+        if sym.upper() in token_radar.SKIP_SYMBOLS or sym.upper() in bw.MAJORS or (tok.startswith('0xb2000000000000000000') and tok not in act):
             continue
         fdv, mcap = token_radar.num(p.get('fdv')), token_radar.num(p.get('marketCap'))
         liq = token_radar.num((p.get('liquidity') or {}).get('usd')) or 0
@@ -351,6 +443,7 @@ def main():
             'holders': [{'wallet': h['wallet'], 'usd': round(h['qty'] * token_radar.num(p.get('priceUsd')), 2) if token_radar.num(p.get('priceUsd')) else None}
                         for h in holders.get(tok, [])],
             'info': token_radar.project_links(ps), 'chain': CHAIN,
+            'active': {k: act[tok][k] for k in ('buyers', 'pull')} if tok in act else None,
         })
 
     def relevance(r):
@@ -358,30 +451,16 @@ def main():
         early = 1.0 if r['band'] == 'EARLY' else 0.7 if r['band'] == 'ALPHA' else 0.2
         flow = (r['txns']['h1'].get('buys') or 0) - (r['txns']['h1'].get('sells') or 0)
         mine = 1.0 if r['token'] in own else 0.0
-        return 3.0 * conv + 1.2 * len(r['holders']) + 2.0 * mine + 2.0 * early + 0.6 * math.log10(1 + (r['volume']['h24'] or 0)) \
+        return 3.0 * conv + 1.5 * (act.get(r['token']) or {}).get('pull', 0) + 1.2 * len(r['holders']) + 2.0 * mine + 2.0 * early + 0.6 * math.log10(1 + (r['volume']['h24'] or 0)) \
             + 0.4 * len(set(r['categories']) & {'NEW', 'VOLUME'}) + 0.05 * max(-20, min(20, flow))
 
     rows.sort(key=relevance, reverse=True)
     rows = rows[:MAX_CANDIDATES]
-    token_gate.mark_slow(rows)
-    alive = [r for r in rows if not token_gate.market_reasons(r, policy)]
-    deep_dev.log('base: candidates', len(rows), 'market ok', len(alive))
-    for r in alive[:80]:
-        c = token_radar.candles(r['pool'])
-        if len(c) < 6:
-            r['drawdownPct'] = None
-            continue
-        recent = [x for x in c if x[0] >= now - 72 * 3600] or c
-        highs = sorted(x[2] for x in recent)
-        robust = highs[-2] if len(highs) >= 2 else highs[-1]
-        r['drawdownPct'] = round(100 * (1 - c[-1][4] / robust), 1) if robust else None
-        r['high72h'] = robust
     head = clock()['head']
-    token_gate.gate(rows, policy, now)
+    dev_first(rows, policy, now, head)
     for r in rows:
         if r['token'] in holds and 'HONEYPOT_HOLD_OPEN' not in r['gateReasons']:
             r['gateReasons'].append('HONEYPOT_HOLD_OPEN')
-    deep_run(rows, head)
     for r in rows:
         if not r['gateReasons']:
             r['dexPaid'] = token_radar.dex_paid(r['token'])
@@ -401,7 +480,6 @@ def main():
     OUT.write_text(json.dumps(out, separators=(',', ':')) + '\n')
     write_watch(rows)
     q = [r for r in rows if r['status'] == 'QUARANTINE']
-    from collections import Counter
     deep_dev.log('base tokens', len(rows), 'passed', len(q), 'reasons', Counter(x for r in rows for x in r['gateReasons']).most_common(14))
     for r in q[:20]:
         deep_dev.log(f"  {r['symbol']:<12} fdv {r['fdv'] or 0:>10,.0f} liq {r['liquidity']:>9,.0f} vol24 {r['volume']['h24'] or 0:>10,.0f} "

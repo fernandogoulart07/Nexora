@@ -954,7 +954,49 @@ def score():
     return result
 
 
+def refresh():
+    """The wallets already studied, read again up to now (scores, positions, links to tokens) without looking for new ones.
+    Run base_active.py first: its farms (4+ wallets buying the same tokens) count as synchronized and stay off the map.
+    What was found when the winners were read block by block (snipers, synchronized entries) stays with the wallet."""
+    f = ROOT / 'data/nexora_wallet_scores_base.json'
+    old = json.loads(f.read_text())
+    active = load('active.json')
+    if not active:
+        raise SystemExit('run base_active.py first')
+    save('candidates.json', {w['address']: [e['token'] for e in w.get('earlyIn') or []] for w in old['wallets']})
+    save('discover.json', {'tokens': []})
+    early_d = {}
+    for w in old['wallets']:
+        for e in w.get('earlyIn') or []:
+            early_d.setdefault(e['token'], {'sym': e['sym'], 'early': {}})['early'][w['address']] = {'room': e['room'], 'first': w['address']}
+    save('early.json', early_d)
+    history()
+    new = score()
+    was, farm = {w['address']: w for w in old['wallets']}, defaultdict(set)
+    for x in active['wallets']:
+        if x.get('farm'):
+            farm[x['group']].add(x['w'])
+    group = {w: ws for ws in farm.values() for w in ws}
+    for w in new['wallets']:
+        a = w['address']
+        together = set(w['syncWith']) | set(was[a].get('syncWith') or []) | (group.get(a, set()) - {a})
+        w['syncWith'] = sorted(together)
+        keep = {'LAUNCH_SNIPER'} & set(was[a]['reasons']) | ({'SYNCHRONIZED_ENTRIES'} if together else set())
+        w['reasons'] += sorted(keep - set(w['reasons']))
+        if 'LAUNCH_SNIPER' in w['reasons']:
+            w['status'] = 'REJECTED'
+    new['wallets'].sort(key=lambda x: (x['status'] != 'WATCHLIST', -(x.get('score') or -1)))
+    new['universe'] = dict(old['universe'], refreshed=True)
+    new['counts'] = dict(Counter(x['status'] for x in new['wallets']))
+    new['reasons'] = dict(Counter(x.split(':')[0] for w in new['wallets'] for x in w['reasons']))
+    f.write_text(json.dumps(new, separators=(',', ':')) + '\n')
+    log('refresh done', new['counts'], new['reasons'])
+
+
 if __name__ == '__main__':
+    if sys.argv[1:] == ['refresh']:
+        refresh()
+        sys.exit()
     step = sys.argv[1] if len(sys.argv) > 1 else 'all'
     for name, fn in (('discover', discover), ('early', early), ('cross', cross), ('history', history), ('score', score)):
         if step in (name, 'all'):

@@ -2403,6 +2403,26 @@ Pedido do dono: "tokens muito rapido podem entrar na lista sem o limite de 5, li
 - **Pool com muitas retiradas de liquidez:** lê até 5.000 (era 600, e o token ficava em POOL_UNREAD para sempre). No $PIPEDOG apareceu que quem lançou tirou
   liquidez duas vezes. A fila (`_scan_pool.cjs`) continua com 600.
 
+### Base: carteiras mais ativas primeiro, e a análise começa pelo dev (23/12/2026)
+Pedido do dono: "analise somente as wallets da base, as que tiverem mais movimentação deverão ser priorizadas, com isso pegue os melhores tokens e coloque
+todos para serem analisados, começando pelo dev, caso o dev não tenha movimentações suspeitas faça mais análise".
+- **`base_active.py` (~2 min):** movimentação = transações assinadas em 7 dias (nonce agora − nonce antes); lê todas e tira as compras de verdade. A força de
+  compra de cada token soma as carteiras que compraram (mais ativa pesa mais; quem está no mapa, quem comprou há pouco e quem ainda segura também).
+- **Fazenda de carteiras (`FARM`):** 67 das 118 carteiras da Base compram os mesmos tokens nos mesmos minutos. Contando só movimentação, elas eram o topo
+  inteiro. Grupo de 4 ou mais comprando os mesmos tokens (60% da lista maior, 8 ou mais em comum) fica fora da conta e do mapa (regra das cabalas).
+- **`base_wallets.py refresh`:** refaz notas, posições e ligações das carteiras já estudadas, sem procurar novas (sem GeckoTerminal). Guarda o que já se sabia
+  (sniper, entradas sincronizadas).
+- **`base_tokens.py` (`dev_first`):** mercado → dev, carteiras laterais e pool → contrato → negociações e preço. Dev com problema para ali. As regras são as
+  mesmas; o histórico de preço que não carrega agora reprova (`DRAWDOWN_UNREAD`), como na fila.
+- **Nonce gasto por autorização (EIP-7702):** carteira que vira conta inteligente gasta um nonce sem transação, e o token ficava em DEEP_CHECK_ERROR para
+  sempre. Agora vale se o bloco inteiro provar isso (`used_by_authorization`).
+- **Tokens B20 (endereço `0xb2000…`):** o padrão nativo da Base, em que o emissor pode ter pausa e bloqueio; não são só ações tokenizadas. O GoPlus não lê
+  esse tipo, então ficam fora (`GOPLUS_NO_DATA`), mesmo com o dev limpo ($HYDRA). Para aceitá-los é preciso ler os papéis do emissor na blockchain.
+- **Token com mais de ~28 dias:** continua fora (DEV_UNKNOWN); o nó público da Base não guarda o lançamento. Resolver exige chave de provedor.
+- **Rodar:** `base_active.py` → `base_wallets.py refresh` (~15 min) → `base_tokens.py` (~5 min) → build, com o mesmo `NEXORA_CACHE`. Não rodar o `discover`
+  junto: os dois disputam o limite do GeckoTerminal. Testes: `python3 -m unittest scripts/radar/test_base.py` (separado do `test_top10.py`).
+- **Em andamento (23/12):** falta a rodada final dos tokens depois do `refresh` e o build; o site ainda não mudou.
+
 ### Vídeo "LAST 24 HOURS" (21/12/2026, pedido do dono: atualizações das últimas 24 h, em inglês, sem a Mandy, só legendas e música)
 `out/update-video/` (`NEXORA-Last-24-Hours-en.mp4`, ~65 s, 1920×1080, 60 qps, 128 BPM). Animação própria com telas de verdade do site
 (`shots.js` → `prep.py` → `img/`): `anim.html` + `anim.js` (função pura do tempo, grade de batidas), `mix.py` (TECHNO e SYNTHWAVE do rádio
@@ -2734,6 +2754,7 @@ scripts/scan_tvs.js, .css                 → a FILA DO SCAN nas 5 TVs laterais,
 scripts/scan_term.js, .css, scan_lines.py → a FILA DO SCAN no terminal da Mandy (cartão ao vivo e painel) e as falas prontas para gravar, chave fila_terminal
 api/scan.js, api/_scan_*.cjs                → fila e análise real de token e carteira (Upstash Redis; Fase AG)
 scripts/premium.py, .js, .css, premium_lines.py → NEXORA PREMIUM: 250 mil $NEXORA na carteira conectada, tela da Mandy e travas (Fase AI)
+scripts/radar/base_active.py             → Base: carteiras mais ativas, fazendas fora e o que elas estão comprando
 scripts/radar/base_wallets.py, base_tokens.py → Base: tokens que mais subiram, compradores cedo cruzados, nota V3 e filtro duro com o dev pelo nonce (Fase AJ)
 api/_premium.cjs, _premium.json             → leitura do saldo de $NEXORA do `holder` antes de entrar na fila do scan (Fase AI)
 scripts/analytics.py                      → script do Vercel Web Analytics (visitas e pessoas diferentes)
