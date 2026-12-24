@@ -28,10 +28,10 @@ def wipes():
         for f in range(90):
             u = f / 90; k = 1.0 + .035 * u; x = int(W * sm(u, .24, .60)); im = zoom(a, k); n = zoom(b, k); im[:, :x] = n[:, :x]
             if 0 < x < W: g = np.exp(-(((np.arange(W) - x) / 5.) ** 2))[None, :, None] * 210 + np.exp(-(((np.arange(W) - x) / 60.) ** 2))[None, :, None] * 26; im = im + g * np.array([150, 215, 255]) / 255
-            put(im, T['new'], 70, 940, min(1, x / 420)); put(im, T['old'], W - 330, 940, min(1, (W - x) / 420)); put(im, LAB[i], 80, 60, E(u / .10)); yield im * (1 + .55 * np.exp(-f / 2.6))
+            put(im, T['new'], 20, 940, min(1, x / 420)); put(im, T['old'], W - 330, 940, min(1, (W - x) / 420)); put(im, LAB[i], 80, 60, E(u / .10)); yield im * (1 + .55 * np.exp(-f / 2.6))
 def film():
-    for f, im in enumerate(frames('a')): put(im, T['before'], 70, 930, E(f / 14), E(f / 22)); yield im
-    for f, im in enumerate(frames('b')): put(im, T['now'], 70, 930, E(f / 14), E(f / 16)); yield im * (1 + .6 * np.exp(-f / 2.6))
+    for f, im in enumerate(frames('a')): put(im, T['before'], 20, 940, E(f / 14), E(f / 22)); yield im
+    for f, im in enumerate(frames('b')): put(im, T['now'], 20, 940, E(f / 14), E(f / 16)); yield im * (1 + .6 * np.exp(-f / 2.6))
     yield from wipes()
     for f, im in enumerate(frames('c')): put(im, T['glass'], 70, 60, E((f - 20) / 10) * (1 - sm(f, 130, 160)), np.clip((f - 20) / 40, 0, 1)); yield im * (1 + .5 * np.exp(-f / 2.6))
     for f, im in enumerate(frames('d')): put(im, T['shh'], 70, 60, E((f - 96) / 10) * (1 - sm(f, 190, 215)), np.clip((f - 96) / 26, 0, 1)); yield im * (1 + .5 * np.exp(-f / 2.6)) * (1 - sm(f, 285, 322))
