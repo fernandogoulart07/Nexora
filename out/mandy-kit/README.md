@@ -23,7 +23,7 @@ o exemplo do último filme montado (THE PARTNER). Fotos de como ela deve ficar: 
 | Conferência | `textcheck.js` | `node textcheck.js PASTA SEGUNDOS`: legendas que se encostam, saem da tela ou somem depressa demais. Rodar antes de gravar |
 
 ## O que melhorou agora (décima primeira versão, 24/12/2026)
-Pedido do dono: "ja faca a aprimoracao novamente, sempre aprimorando". Antes e depois: `ref/antes-depois-11.mp4`.
+Pedido do dono: "ja faca a aprimoracao novamente, sempre aprimorando". Antes e depois: `ref/antes-depois-11.mp4`; fotos: `ref/modelo-11-*.jpg`.
 - **Luz que encosta:** onde duas coisas se aproximam a luz some um pouco (dobra, canto, embaixo da aba, dedo no lábio), e tudo que fica entre a lâmpada e uma superfície deixa sombra nela. É o que tira a cara de
   boneco. O vermelho ganhou lado escuro: dá para ler as dobras da fita e do forro.
 - **Rosto com volume:** o nariz faz sombra na bochecha e o queixo no pescoço; a linha do queixo é dela, não a borda da foto; o pescoço foi esculpido, com tendões, e aparece em qualquer enquadramento.
