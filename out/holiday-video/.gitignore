@@ -1,0 +1,4 @@
+prev/
+node_modules
+audio/*.wav
+__pycache__/

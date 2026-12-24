@@ -2591,6 +2591,12 @@ tem **filme** (3:28, em inglês) e **dossiê** no lugar da cena, está ABERTO, �
 - **Peso:** o filme tem ~36 MB. A Vercel grátis tem ~100 GB de tráfego por mês (~2.700 filmes inteiros). Se apertar, trocar `v` no `mandy_case_008.py` pelo vídeo num servidor próprio.
 - **Chave `caso_008`** (precisa da `mandy_files`). Para tirar do ar depressa: `False`, build, push. Para apagar o filme do endereço dele também, tirar `assets/mf8/`.
 
+### Três filmes de Natal (24/12/2026, pedido do dono: "3 vídeos estilo apple mostrando o fluxo do site… todas com músicas diferentes e uma leve temática de natal")
+`out/holiday-video/` (README lá dentro; só em inglês, 1080p a 60 qps): **1 Naughty or nice?** (27 s, a fila do scan: o token é um enfeite que passa por cinco luzes; $SANTA e
+$KERB, escaneados de verdade em 24/12), **2 Who wrapped it?** (28,8 s, a CARTEIRA DO DEV: a fita do presente vira as linhas do mapa, caso $HRGL) e **3 This tree is live** (31 s, o
+mapa e o TOP 10: as 164 carteiras são a árvore). Peças 3D feitas em three.js (`kit.js`, `ribbon.js`), gorro da Mandy que segue a cabeça dela (`hat.js`, `mandy.py`) e três
+músicas originais escritas nota por nota (`score.py` + `music/`): swing, jazz noir e valsa.
+
 ### Vídeo "LAST 24 HOURS" (21/12/2026, pedido do dono: atualizações das últimas 24 h, em inglês, sem a Mandy, só legendas e música)
 `out/update-video/` (`NEXORA-Last-24-Hours-en.mp4`, ~65 s, 1920×1080, 60 qps, 128 BPM). Animação própria com telas de verdade do site
 (`shots.js` → `prep.py` → `img/`): `anim.html` + `anim.js` (função pura do tempo, grade de batidas), `mix.py` (TECHNO e SYNTHWAVE do rádio
