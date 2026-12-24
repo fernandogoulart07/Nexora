@@ -14,6 +14,8 @@ test('every case has its whole file, in both languages, with no hole in the text
     const [text, html] = OUT[c.id + g];
     assert.ok(text.length > 3000, `${c.id} ${g}: the text is too short (${text.length})`);
     for (const s of [text, html]) assert.doesNotMatch(s, /undefined|NaN|\[object|\bnull\b/, `${c.id} ${g}`);
+    for (const s of [text, html]) assert.doesNotMatch(s, /&lt;\/?[a-z]|&amp;[a-z#]+;/, `${c.id} ${g}: code on the page`);      // 24/12/2026: a chart of case 012 came out as its own code
+    assert.doesNotMatch(text, /<\/?[a-z]/, `${c.id} ${g}: code in the text`);
   }
 });
 
