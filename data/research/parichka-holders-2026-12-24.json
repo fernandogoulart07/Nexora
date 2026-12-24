@@ -1,0 +1,3214 @@
+{
+ "note": "PARICHKA: the wallets tied to the launcher and today's top 10% of holders. On-chain facts only: an address is not a person.",
+ "token": "0x402c2a9d5a97b89381c5159006113735c9b7e9b3",
+ "launcher": "0xea1a19ed166097b3574a68f363292ef006700c90",
+ "commission_account": "0x393e9df6c0f24b5560d8a6ae70a9ab731d1f26c5",
+ "read_until_block": 145933508,
+ "read_until": "2026-12-24T21:33:17Z",
+ "group": [
+  {
+   "a": "0x488f55402774166c77dedf8b2543dec3b8ac4654",
+   "first_money": "2026-09-08T09:04:25Z",
+   "eth": 0.006546,
+   "launches_of_408": 235
+  },
+  {
+   "a": "0x5a83b69412118cc309786edb6b06e3dce57ad2e0",
+   "first_money": "2026-09-09T21:26:31Z",
+   "eth": 0.005177,
+   "launches_of_408": 235
+  },
+  {
+   "a": "0x175fad1b4f685ec1578ce37bf9b974849a862cda",
+   "first_money": "2026-09-09T08:24:56Z",
+   "eth": 0.005699,
+   "launches_of_408": 217
+  },
+  {
+   "a": "0x7430a5771f67103ae35e80347b9aee0a6e2f7234",
+   "first_money": "2026-09-08T05:00:49Z",
+   "eth": 0.006069,
+   "launches_of_408": 217
+  },
+  {
+   "a": "0x9fe262aec87838af0ee51e20df9a9f59aba6dde8",
+   "first_money": "2026-09-08T13:10:36Z",
+   "eth": 0.00521,
+   "launches_of_408": 216
+  },
+  {
+   "a": "0xb7c5b9777bb1026a318250b7804e4f74d13b63f4",
+   "first_money": "2026-09-06T15:02:11Z",
+   "eth": 0.004925,
+   "launches_of_408": 192
+  },
+  {
+   "a": "0x10d414ee5a551848d3e6adcd6879b86c95ab31f2",
+   "first_money": "2026-09-08T05:02:06Z",
+   "eth": 0.005557,
+   "launches_of_408": 193
+  },
+  {
+   "a": "0x5cc1c58ca11ae6019e8f728aaf38f9e81fdcae46",
+   "first_money": "2026-09-09T19:20:11Z",
+   "eth": 0.006453,
+   "launches_of_408": 188
+  },
+  {
+   "a": "0xb62a3b1e5e27baf7c3ad47a1d18736b2ff47d3b2",
+   "first_money": "2026-09-07T23:07:26Z",
+   "eth": 0.006496,
+   "launches_of_408": 191
+  },
+  {
+   "a": "0xfa8f569ac6483ebb3961ab88fe19b9dff20d5fe6",
+   "first_money": "2026-09-07T22:10:44Z",
+   "eth": 0.005117,
+   "launches_of_408": 190
+  },
+  {
+   "a": "0x42d7d58412b0c7e85a13e1fdea86616e802ff0bc",
+   "first_money": "2026-09-08T07:52:26Z",
+   "eth": 0.006001,
+   "launches_of_408": 181
+  },
+  {
+   "a": "0xfae8f18696e4d2d39176fe2e8766a8a4fe04db1a",
+   "first_money": "2026-09-07T09:22:10Z",
+   "eth": 0.006062,
+   "launches_of_408": 180
+  },
+  {
+   "a": "0xce738ea783021f3f4952792441ac46b9f882069e",
+   "first_money": "2026-09-07T22:13:34Z",
+   "eth": 0.006183,
+   "launches_of_408": 173
+  },
+  {
+   "a": "0x47d13f402ef5530179b25cf18c86af2ab1f61194",
+   "first_money": "2026-09-08T08:37:05Z",
+   "eth": 0.006097,
+   "launches_of_408": 176
+  },
+  {
+   "a": "0x2a977712e75d3f13a96e83e171f17aef4907b941",
+   "first_money": "2026-09-07T23:01:50Z",
+   "eth": 0.006338,
+   "launches_of_408": 150
+  },
+  {
+   "a": "0x1ec728963872ff7262e4141571f8ca63b1bb47bd",
+   "first_money": "2026-09-09T21:21:14Z",
+   "eth": 0.006076,
+   "launches_of_408": 155
+  },
+  {
+   "a": "0x15d9b1c088eb74e43bc1908d0349c8b38a9f1225",
+   "first_money": "2026-09-09T14:12:25Z",
+   "eth": 0.005924,
+   "launches_of_408": 161
+  },
+  {
+   "a": "0xfb291c63b3e3e86612dc0faab130a75785d493ef",
+   "first_money": "2026-09-07T04:00:01Z",
+   "eth": 0.006238,
+   "launches_of_408": 162
+  },
+  {
+   "a": "0x0029b2417e47bb7b0e682db105b847bc861a508a",
+   "first_money": "2026-09-08T00:32:11Z",
+   "eth": 0.005509,
+   "launches_of_408": 167
+  },
+  {
+   "a": "0xfa4f705943d5f1a344db68512f86c0fe36e7a22a",
+   "first_money": "2026-09-09T20:00:29Z",
+   "eth": 0.005062,
+   "launches_of_408": 161
+  },
+  {
+   "a": "0x238ecf347ecae17ac564dda6cca17f994eb89789",
+   "first_money": "2026-09-07T01:50:10Z",
+   "eth": 0.005564,
+   "launches_of_408": 162
+  },
+  {
+   "a": "0x3ba8300b12ff48c944ae2fd8ff0b59aaf82ba0f5",
+   "first_money": "2026-09-09T09:27:23Z",
+   "eth": 0.006724,
+   "launches_of_408": 154
+  },
+  {
+   "a": "0x6cdb5e94f71828c45efa3716416f10c300cd37ff",
+   "first_money": "2026-09-07T09:12:38Z",
+   "eth": 0.005766,
+   "launches_of_408": 158
+  },
+  {
+   "a": "0x7842bf98ab701308f302a78f957386cf68f996b4",
+   "first_money": "2026-09-08T09:08:46Z",
+   "eth": 0.005749,
+   "launches_of_408": 357
+  },
+  {
+   "a": "0xe4f4a0904cd0c50823eb114959d3c0b73c862694",
+   "first_money": "2026-09-07T09:15:17Z",
+   "eth": 0.005972,
+   "launches_of_408": 358
+  },
+  {
+   "a": "0xbf0da818d49cfd47c1a3105742aeb2a44e20634e",
+   "first_money": "2026-09-09T12:28:22Z",
+   "eth": 0.0036,
+   "launches_of_408": 341
+  },
+  {
+   "a": "0xad089f84efb2cb39563b58ce0f3d4ea2e86305c3",
+   "first_money": "2026-09-09T12:21:26Z",
+   "eth": 0.004995,
+   "launches_of_408": 5
+  },
+  {
+   "a": "0xe321f31064fd72af09dac758c2269e6ae3ae7b6a",
+   "first_money": "2026-09-09T00:23:06Z",
+   "eth": 0.005176,
+   "launches_of_408": 5
+  },
+  {
+   "a": "0x83e2b8c97e6e0eec08cff558b118ed49ff847eef",
+   "first_money": "2026-09-07T09:16:10Z",
+   "eth": 0.006514,
+   "launches_of_408": 5
+  }
+ ],
+ "facts": {
+  "token_transactions_read": 20245,
+  "with_the_commission_account": 1119,
+  "wallets_using_it": 30,
+  "other_users_of_the_same_bot_checked": 990,
+  "launches_with_the_group": 373,
+  "launches_of_others_checked": 400,
+  "of_others_with_the_group": 0,
+  "peak_joint_share_pct": 52.8,
+  "peak_after_s": 11,
+  "usd_in": 43022,
+  "usd_out": 113536,
+  "group_eth_change": 41.07,
+  "last_sale": "2026-12-24T19:20:20Z",
+  "share_now_pct": 0,
+  "peak_after_blocks": 104
+ },
+ "examples": {
+  "launcher_sale_with_the_account": "0xfa662868361c70c7a31aaee51e048514641371b31601b2c2dbcef89d8df95071",
+  "group_buy_with_the_account": "0x96d654b8359a1c98aa97f2e45f2faeb47a168dcaaac06ee7035ada167cbb4515",
+  "commission_paid_to_the_launcher": [
+   [
+    "0x1810b37d96e89bfcd90cd135ebb360168466eae11d5caa68d937a9e0f97c86fd",
+    0.006208
+   ],
+   [
+    "0x98fc015e143dd61f026adabdff79a4ed0ad9fc6a5157cf6ea8651d98da3bc230",
+    0.947704
+   ],
+   [
+    "0xf3d07ae55b49b211b5bbc798516163cae86cfd195be68515ae7b3ac80497a773",
+    0.011149
+   ],
+   [
+    "0x9a44035e8abd22901aa474848372ac86a8495bab3850bc03019c5293f95a2488",
+    0.021384
+   ],
+   [
+    "0x2a06b5a4d8bbbb816b0df22479bb2786b6e599e31368e0e25b185eed6919e840",
+    0.015452
+   ]
+  ]
+ },
+ "holders": {
+  "wallets_with_balance": 1012,
+  "top_10pct": 101,
+  "top_10pct_share": 62.26,
+  "top_10_share": 24.57,
+  "fee_wallet": "0xf5c4f3dc02c3fb9279495a8fef7b0741da956157",
+  "platform_contract": "0x267444d099b10fb5ed7c3cc7b7c767adca574952",
+  "platform_contract_share": 8.1633,
+  "linked_pair": [
+   "0xb7b0b498182fcf520d4c3c1c6b444b3f58f758b9",
+   "0x0a6ebed0155edb4b21d92ad02897a626cd90119e"
+  ],
+  "linked_to_the_launcher_found": 0
+ },
+ "limits": [
+  "ETH moved inside contracts is not seen",
+  "a wallet of the same person with another account, funded elsewhere, leaves no trace here",
+  "launches of others: random sample of 400 within 30 min of 90 of his launches"
+ ],
+ "crossCheck": {
+  "readTo": 145933508,
+  "newWallets": {
+   "neverUsedBeforeLaunch": 214,
+   "holders": 1012,
+   "supplyPct": 7.45,
+   "otherTokensSameAgePct": {
+    "OMEGA": 1.9,
+    "MIRAI": 1.9,
+    "CUBS": 6.3,
+    "OVRD": 4.2,
+    "VERIQ": 7.7,
+    "NODR": 5.9,
+    "GRNT": 3.9
+   },
+   "boughtWithin1sOfEachOther": 0,
+   "firstBuyMedianUsd": 5.24,
+   "olderHoldersFirstBuyMedianUsd": 19.12,
+   "moneyOrigin": "first buys paid by apps; origin on this chain not visible",
+   "signedByAnotherPayer": 201,
+   "paidThroughRelayBridge": 41
+  },
+  "holderReward": {
+   "contract": "0x9a2abe83d98ca80c953fd12a94498a8f0e62014f",
+   "paidUsd": 11169,
+   "rounds": 21,
+   "correlationWithBalance": 0.973
+  },
+  "earlyBuyersOutsideOperation": [
+   {
+    "untilSeconds": 10,
+    "buyers": 7,
+    "stillHolding1usd": 1,
+    "supplyPct": 0.085
+   },
+   {
+    "untilSeconds": 30,
+    "buyers": 33,
+    "stillHolding1usd": 4,
+    "supplyPct": 1.977
+   },
+   {
+    "untilSeconds": 60,
+    "buyers": 91,
+    "stillHolding1usd": 9,
+    "supplyPct": 4.315
+   },
+   {
+    "untilSeconds": 120,
+    "buyers": 232,
+    "stillHolding1usd": 22,
+    "supplyPct": 5.717
+   }
+  ],
+  "groupsBuyingTogether": {
+   "rule": "same second, 3 or more times",
+   "groups": 24,
+   "wallets": 67,
+   "boughtPctWithRebuys": 37.1,
+   "holdPct": 0.039,
+   "list": [
+    [
+     "0x5c0e405c99e734aabbd9208e97b033de5eae14ec",
+     "0xe80b1da1f81295bc12011ca322f635383e9155fe"
+    ],
+    [
+     "0x9debaf794213659d12b289653588f1339c11e209",
+     "0x9853da9c33825b755f0c3c14153952f918ac329e",
+     "0x59658f2eecafdcc367c25c8a3fc62df70ef520a5",
+     "0x87c62acd4a57676d4bf1f7a1983c9a14815ffef9"
+    ],
+    [
+     "0x42d2de90317f4435a2595acc4f6e627e51a0d372",
+     "0xc77f825e78f5b29177dcfb8f977796f00b0ad414"
+    ],
+    [
+     "0x611a109f519ebd6c942fba1975cb5e4941deb12c",
+     "0x43a36afa438fc1805a646fddeee38b291cc3ea6f",
+     "0x7e0d57744e835a3ce0576d9611e253b244372ddc",
+     "0x1c8afd53c5c2947f51dbc37d973eb5a92e257eba"
+    ],
+    [
+     "0x3596c1423d7a21597c631c60db12042ce7d64d98",
+     "0x5cc026f73b51564d61d74097e47a926bd0d77fc3",
+     "0xe09c86733e710d59b33b84c32e75711ca40dea37",
+     "0xfba7d81fa690ce6b4baa6faef4efe3fb74a905c2"
+    ],
+    [
+     "0xf0701cd6ae9c9d3e4b4ac0d79e03838bcf434db5",
+     "0x40097b2fb2f95715044aeaa62800c8d01c5831f7",
+     "0x2f3ca86e9313975841061d421672d7a7411186b1"
+    ],
+    [
+     "0xd2e9d42f4e79e2c8e69b6d1398b118642621e5fb",
+     "0x476909429862312f6bf97c5e51c32c9224778015"
+    ],
+    [
+     "0x9361c02b4d764441cba0efde47b32c9619059557",
+     "0x42260fd5dc054399d016ba3109e4b8ad25bf0b16"
+    ],
+    [
+     "0x51b669fcabafd7bf40e17990ae6f345203b3d3c3",
+     "0x4ac93cc2fbf18d2e27cc1011a4378bccf06c331a"
+    ],
+    [
+     "0xb2fee1ab14d2e3a0ef23a5ac3786e2bece166c9a",
+     "0x441fdaec7e98e680a7f5e28eaec0ad8d3200447e",
+     "0xddb568a3aed016b4a811691a55f55b05574938d7"
+    ],
+    [
+     "0x86ccdde8c5a250196036c8ffb96b72a18f875ab9",
+     "0x9719cadd39ca85677def712e37a2d217c8e08f4e",
+     "0x21faf075bbd36f3eaeb651e118ac26363e3704b6",
+     "0x139dea575a2bc277db90253c9c53b8a777bca9b6",
+     "0xe14df62d81fed928be2ab5d4a9833f0821576f03",
+     "0x8c9f9d28788c2b78a3ae85c2db32c4f13a61e75a"
+    ],
+    [
+     "0xc3450e1bcd97ed037eab7da3171ead98715ac176",
+     "0x5e95dc89ad63a1a3a36cc195a4cd9321d8efa21c"
+    ],
+    [
+     "0xf8a171376339833f8b3544cca226ac3c1954c567",
+     "0x8eda8b7b24130a1d4f2b8ab2cfdec41fd2e5482c"
+    ],
+    [
+     "0x183ec581f0126ad2bbbfbd9f26cebd12a87dc513",
+     "0xfa1764495b2aaf04810d9f156e414c8edb5a546e"
+    ],
+    [
+     "0x74d70d800bc79eafdd7e3472b45e8e685100d320",
+     "0x1ae96fce954058d55814dabdf53344c5240797bb",
+     "0xc9096ebb4b37dafa0f415bb8b3bf87c3ff1a5a2e"
+    ],
+    [
+     "0x73ba6fc0216976cbed3f89c3cb73552df62d6002",
+     "0xa558fc3530e80076b4feec228499c89956acb11a"
+    ],
+    [
+     "0x999557b4702cabc012526728a5d56f1b70199999",
+     "0x2186ea091e57db12f398199c2cf2ef4f91ddc578"
+    ],
+    [
+     "0x4758dc169a0ce27b7d2f7cf3e66525e579c56fa4",
+     "0x9ecd51eacedb649a3459d7a4033ca380b1483390",
+     "0x1d6c7e27230a7d9c4c5f0bd75d902fd938c70b2f"
+    ],
+    [
+     "0x2422fe8a1ccb19189d9536583452cda95acbc7b6",
+     "0x9a457d0e1249805f8a03071f52e70c4fa0593768"
+    ],
+    [
+     "0x59fa3a6ac364b3797385ddd41f4303f541facc5e",
+     "0xda6a1db985aa3b570bf0f9598027a81b3e3426de",
+     "0xead83be617c510d1a3de2a704767d1f1a74bbf57",
+     "0xc3d16ee7192c083776b60cd03c7a180363033c8d"
+    ],
+    [
+     "0xc8836917acdca39e60812f01a68fad6fff625ec4",
+     "0xccd1aa084bab1d2a67594d7e57464703a05ddcf2"
+    ],
+    [
+     "0x0061fe3a04240f84427d7d300abb3cdf82fbfdbe",
+     "0x2696934aa490450c0d30cb8c7e853e119659ff1f"
+    ],
+    [
+     "0x02209e3473ff4a36abe86ea11a45d2b08db9cf26",
+     "0xed9984976742d6e66ab4f10b9ad0f2b23b6c72da",
+     "0x101155dcb56f5d060f775c5994ad0d11ab43e4ef",
+     "0x83ef38c0ed6d605e01fc35010991a4be9a8f631d",
+     "0xa87f08881a80bcfe486e87c422f4990f70fedd07"
+    ],
+    [
+     "0x682cf68fc214d99b0cbb2438d44bcd921f763b4f",
+     "0x4a938ba2623300a8844dfd714b296a031dcd0027"
+    ]
+   ],
+   "jointPeakPct": 17.26,
+   "jointPeakAtSeconds": 349.8,
+   "onePaidTheOther": 7,
+   "bornTogether": 4,
+   "linkedToOperation": 0,
+   "seenInOther408": 26,
+   "seenIn400LaunchesByOthers": 7
+  },
+  "pastLaunchers": {
+   "launchesRead": 517687,
+   "peopleHere": 68,
+   "serialThatEmptyTheirShare": 24,
+   "rows": [
+    {
+     "wallet": "0x17bb3f846ef1dd12d42a25475f75f2225f24039b",
+     "launches": 600,
+     "read": 12,
+     "withDevShare": 12,
+     "shareLeft90": 11,
+     "within10min": 11,
+     "holderRank": null,
+     "holdsPct": 0.0
+    },
+    {
+     "wallet": "0x6a2953b9d68ed5921aa5873a97c9367bec3b16d6",
+     "launches": 313,
+     "read": 12,
+     "withDevShare": 9,
+     "shareLeft90": 9,
+     "within10min": 8,
+     "holderRank": null,
+     "holdsPct": 0.0
+    },
+    {
+     "wallet": "0xa83b73f5644cde337b61da79589f10ea15548811",
+     "launches": 47,
+     "read": 12,
+     "withDevShare": 12,
+     "shareLeft90": 12,
+     "within10min": 12,
+     "holderRank": null,
+     "holdsPct": 0.0
+    },
+    {
+     "wallet": "0x2422fe8a1ccb19189d9536583452cda95acbc7b6",
+     "launches": 37,
+     "read": 12,
+     "withDevShare": 12,
+     "shareLeft90": 12,
+     "within10min": 10,
+     "holderRank": null,
+     "holdsPct": 0.0
+    },
+    {
+     "wallet": "0xb0f4bad42f89266e49314e7d7892b818aeb3572f",
+     "launches": 28,
+     "read": 12,
+     "withDevShare": 12,
+     "shareLeft90": 12,
+     "within10min": 12,
+     "holderRank": null,
+     "holdsPct": 0.0
+    },
+    {
+     "wallet": "0x0730afe50ef27ac58656fc55d1068eac59972bc8",
+     "launches": 28,
+     "read": 12,
+     "withDevShare": 6,
+     "shareLeft90": 5,
+     "within10min": 5,
+     "holderRank": null,
+     "holdsPct": 0.0
+    },
+    {
+     "wallet": "0xc587243979f0a21c86a52e7f77d7e3a7ff33aaca",
+     "launches": 23,
+     "read": 12,
+     "withDevShare": 12,
+     "shareLeft90": 12,
+     "within10min": 12,
+     "holderRank": null,
+     "holdsPct": 0.0
+    },
+    {
+     "wallet": "0xca227657b0ffc755cccf9f063cc430d1d663ae8c",
+     "launches": 21,
+     "read": 12,
+     "withDevShare": 12,
+     "shareLeft90": 12,
+     "within10min": 12,
+     "holderRank": null,
+     "holdsPct": 0.0
+    },
+    {
+     "wallet": "0xcf1c3cd7ad8d342cecdcafb205fd22d071b4d5be",
+     "launches": 20,
+     "read": 12,
+     "withDevShare": 12,
+     "shareLeft90": 12,
+     "within10min": 12,
+     "holderRank": null,
+     "holdsPct": 0.0
+    },
+    {
+     "wallet": "0x246fbee2e146a1a4e325fec6a195479879a0b7a8",
+     "launches": 18,
+     "read": 12,
+     "withDevShare": 12,
+     "shareLeft90": 12,
+     "within10min": 11,
+     "holderRank": null,
+     "holdsPct": 0.0
+    },
+    {
+     "wallet": "0xc6ec2f1c48c65b0f089aee3de71264559afd2411",
+     "launches": 16,
+     "read": 12,
+     "withDevShare": 12,
+     "shareLeft90": 12,
+     "within10min": 12,
+     "holderRank": null,
+     "holdsPct": 0.0
+    },
+    {
+     "wallet": "0xa27e68666c3c9a69fe4f1f1956f56d991d273455",
+     "launches": 13,
+     "read": 12,
+     "withDevShare": 0,
+     "shareLeft90": 0,
+     "within10min": 0,
+     "holderRank": 144,
+     "holdsPct": 0.1043
+    },
+    {
+     "wallet": "0xf8a171376339833f8b3544cca226ac3c1954c567",
+     "launches": 13,
+     "read": 12,
+     "withDevShare": 12,
+     "shareLeft90": 12,
+     "within10min": 12,
+     "holderRank": null,
+     "holdsPct": 0.0
+    },
+    {
+     "wallet": "0x85c4ff2d2ee094a182b3aa1bef62da3e9a2b59d8",
+     "launches": 11,
+     "read": 11,
+     "withDevShare": 10,
+     "shareLeft90": 10,
+     "within10min": 10,
+     "holderRank": null,
+     "holdsPct": 0.0
+    },
+    {
+     "wallet": "0xc5606cde16fb8c39cc68d1d97700883ae951ff56",
+     "launches": 11,
+     "read": 11,
+     "withDevShare": 11,
+     "shareLeft90": 11,
+     "within10min": 11,
+     "holderRank": null,
+     "holdsPct": 0.0
+    },
+    {
+     "wallet": "0x00775eeec09b6e0743462e4e3a8410b6f1574949",
+     "launches": 10,
+     "read": 10,
+     "withDevShare": 7,
+     "shareLeft90": 7,
+     "within10min": 6,
+     "holderRank": null,
+     "holdsPct": 0.0
+    },
+    {
+     "wallet": "0x538eae3017ef7e48af53f7a4d0b1f4d23d68df35",
+     "launches": 6,
+     "read": 6,
+     "withDevShare": 6,
+     "shareLeft90": 6,
+     "within10min": 6,
+     "holderRank": null,
+     "holdsPct": 0.0
+    },
+    {
+     "wallet": "0x24389cb07fae2a77881fee65ca8d7af6857d8ef5",
+     "launches": 6,
+     "read": 6,
+     "withDevShare": 6,
+     "shareLeft90": 6,
+     "within10min": 6,
+     "holderRank": null,
+     "holdsPct": 0.0
+    },
+    {
+     "wallet": "0xe15abc30abe98e1188f9f370232514dda6999969",
+     "launches": 6,
+     "read": 6,
+     "withDevShare": 5,
+     "shareLeft90": 5,
+     "within10min": 5,
+     "holderRank": null,
+     "holdsPct": 0.0
+    },
+    {
+     "wallet": "0x9a457d0e1249805f8a03071f52e70c4fa0593768",
+     "launches": 6,
+     "read": 6,
+     "withDevShare": 6,
+     "shareLeft90": 6,
+     "within10min": 6,
+     "holderRank": null,
+     "holdsPct": 0.0
+    },
+    {
+     "wallet": "0xa4da50744f07f826bf3e183764c0f182d0038b42",
+     "launches": 6,
+     "read": 6,
+     "withDevShare": 6,
+     "shareLeft90": 6,
+     "within10min": 6,
+     "holderRank": null,
+     "holdsPct": 0.0
+    },
+    {
+     "wallet": "0xa420cde34cfeb1f7775195b0b3360fa384eb3811",
+     "launches": 5,
+     "read": 5,
+     "withDevShare": 2,
+     "shareLeft90": 2,
+     "within10min": 1,
+     "holderRank": null,
+     "holdsPct": 0.0
+    },
+    {
+     "wallet": "0xccdae85563d7ce37ce78bbc623dd7e1e35378937",
+     "launches": 5,
+     "read": 5,
+     "withDevShare": 5,
+     "shareLeft90": 5,
+     "within10min": 3,
+     "holderRank": null,
+     "holdsPct": 0.0
+    },
+    {
+     "wallet": "0x6365f0eb07a88496a32244d81b8ffda1ab730d59",
+     "launches": 5,
+     "read": 5,
+     "withDevShare": 5,
+     "shareLeft90": 5,
+     "within10min": 4,
+     "holderRank": null,
+     "holdsPct": 0.0
+    },
+    {
+     "wallet": "0xa39d82b9178c210effae834c6e025f1a3a66d996",
+     "launches": 5,
+     "read": 5,
+     "withDevShare": 0,
+     "shareLeft90": 0,
+     "within10min": 0,
+     "holderRank": 273,
+     "holdsPct": 0.0363
+    },
+    {
+     "wallet": "0x3b758187b64989da8453259de3fe06275e236266",
+     "launches": 5,
+     "read": 5,
+     "withDevShare": 2,
+     "shareLeft90": 2,
+     "within10min": 1,
+     "holderRank": null,
+     "holdsPct": 0.0
+    },
+    {
+     "wallet": "0x47ad5642fc6367625ac48e133351849b095effe5",
+     "launches": 4,
+     "read": 4,
+     "withDevShare": 1,
+     "shareLeft90": 1,
+     "within10min": 1,
+     "holderRank": null,
+     "holdsPct": 0.0
+    },
+    {
+     "wallet": "0xac6f8a5c00d924bf65ad5bb6c5497c0ad83405d0",
+     "launches": 4,
+     "read": 4,
+     "withDevShare": 4,
+     "shareLeft90": 4,
+     "within10min": 4,
+     "holderRank": 480,
+     "holdsPct": 0.0086
+    },
+    {
+     "wallet": "0x7ce3cd0717443ed2c165f26ba7fc3edf3a0856ab",
+     "launches": 4,
+     "read": 4,
+     "withDevShare": 4,
+     "shareLeft90": 4,
+     "within10min": 4,
+     "holderRank": null,
+     "holdsPct": 0.0
+    },
+    {
+     "wallet": "0x0ae0f31cd5c597985b688f2326a87a76da88d97d",
+     "launches": 3,
+     "read": 3,
+     "withDevShare": 1,
+     "shareLeft90": 1,
+     "within10min": 0,
+     "holderRank": 310,
+     "holdsPct": 0.0271
+    },
+    {
+     "wallet": "0xa45111cdd1443e9f47e749ab714ace08915d3b45",
+     "launches": 3,
+     "read": 3,
+     "withDevShare": 0,
+     "shareLeft90": 0,
+     "within10min": 0,
+     "holderRank": 526,
+     "holdsPct": 0.0065
+    },
+    {
+     "wallet": "0x584918c2ed491fffbc324f9d78b31d199c9ca22d",
+     "launches": 2,
+     "read": 2,
+     "withDevShare": 0,
+     "shareLeft90": 0,
+     "within10min": 0,
+     "holderRank": null,
+     "holdsPct": 0.0
+    },
+    {
+     "wallet": "0x2b05dc65f49e5f53d488efa56c3bb4b124afaa81",
+     "launches": 2,
+     "read": 2,
+     "withDevShare": 0,
+     "shareLeft90": 0,
+     "within10min": 0,
+     "holderRank": null,
+     "holdsPct": 0.0
+    },
+    {
+     "wallet": "0x8f68a2162bd4513e061ab3253bc02cf5a3c49257",
+     "launches": 2,
+     "read": 2,
+     "withDevShare": 1,
+     "shareLeft90": 1,
+     "within10min": 1,
+     "holderRank": null,
+     "holdsPct": 0.0
+    },
+    {
+     "wallet": "0xa55509bdab3cd808132b93f8029f973d3226361b",
+     "launches": 2,
+     "read": 2,
+     "withDevShare": 2,
+     "shareLeft90": 2,
+     "within10min": 2,
+     "holderRank": null,
+     "holdsPct": 0.0
+    },
+    {
+     "wallet": "0x48d5f0f56101a018e50adff60dd5aa3f0736bc3c",
+     "launches": 2,
+     "read": 2,
+     "withDevShare": 1,
+     "shareLeft90": 1,
+     "within10min": 1,
+     "holderRank": null,
+     "holdsPct": 0.0
+    },
+    {
+     "wallet": "0xa795e37db4561a813befb242f6b5463802720141",
+     "launches": 2,
+     "read": 2,
+     "withDevShare": 0,
+     "shareLeft90": 0,
+     "within10min": 0,
+     "holderRank": 973,
+     "holdsPct": 0.0
+    },
+    {
+     "wallet": "0x49477ee189f76c1316df0b3b13219f44ff1c34f0",
+     "launches": 2,
+     "read": 2,
+     "withDevShare": 0,
+     "shareLeft90": 0,
+     "within10min": 0,
+     "holderRank": null,
+     "holdsPct": 0.0
+    },
+    {
+     "wallet": "0xf34c03987666c57c1ec028ada26adcfdf3b5179e",
+     "launches": 2,
+     "read": 2,
+     "withDevShare": 2,
+     "shareLeft90": 2,
+     "within10min": 2,
+     "holderRank": null,
+     "holdsPct": 0.0
+    },
+    {
+     "wallet": "0x344f4f974161e30df31da2b1e0db66b5f8604aaa",
+     "launches": 2,
+     "read": 2,
+     "withDevShare": 2,
+     "shareLeft90": 2,
+     "within10min": 0,
+     "holderRank": null,
+     "holdsPct": 0.0
+    },
+    {
+     "wallet": "0x64d6faf4a0fcdb556a243a0b7c429641f31ca147",
+     "launches": 2,
+     "read": 2,
+     "withDevShare": 2,
+     "shareLeft90": 2,
+     "within10min": 1,
+     "holderRank": 470,
+     "holdsPct": 0.0095
+    },
+    {
+     "wallet": "0x9b49067240f1191834efc9a139dd0187d63923e5",
+     "launches": 1,
+     "read": 1,
+     "withDevShare": 0,
+     "shareLeft90": 0,
+     "within10min": 0,
+     "holderRank": null,
+     "holdsPct": 0.0
+    },
+    {
+     "wallet": "0x77a4ed7938e0299a22551bfb523f444b6217f0d9",
+     "launches": 1,
+     "read": 1,
+     "withDevShare": 1,
+     "shareLeft90": 1,
+     "within10min": 1,
+     "holderRank": 20,
+     "holdsPct": 0.8354
+    },
+    {
+     "wallet": "0x7f450a80da872dfe130b5280ad8cb8dd20dfe5f6",
+     "launches": 1,
+     "read": 1,
+     "withDevShare": 1,
+     "shareLeft90": 1,
+     "within10min": 1,
+     "holderRank": 635,
+     "holdsPct": 0.0033
+    },
+    {
+     "wallet": "0x456199b2a5e0693b44b3c4431193de4ad4e41e38",
+     "launches": 1,
+     "read": 1,
+     "withDevShare": 1,
+     "shareLeft90": 1,
+     "within10min": 1,
+     "holderRank": null,
+     "holdsPct": 0.0
+    },
+    {
+     "wallet": "0x60f2af9a66c896867f8c26dc3963a1cbcd06eaf0",
+     "launches": 1,
+     "read": 1,
+     "withDevShare": 1,
+     "shareLeft90": 1,
+     "within10min": 1,
+     "holderRank": null,
+     "holdsPct": 0.0
+    },
+    {
+     "wallet": "0x7b43205f483d70013ca484a04a1ad169cc975666",
+     "launches": 1,
+     "read": 1,
+     "withDevShare": 0,
+     "shareLeft90": 0,
+     "within10min": 0,
+     "holderRank": null,
+     "holdsPct": 0.0
+    },
+    {
+     "wallet": "0x8a2a3d6fcefd9427ac46b07c91d21207aaa0e168",
+     "launches": 1,
+     "read": 1,
+     "withDevShare": 1,
+     "shareLeft90": 1,
+     "within10min": 1,
+     "holderRank": 169,
+     "holdsPct": 0.0852
+    },
+    {
+     "wallet": "0x56878000b7b3b7b4717f73dc6d415e42233d935e",
+     "launches": 1,
+     "read": 1,
+     "withDevShare": 0,
+     "shareLeft90": 0,
+     "within10min": 0,
+     "holderRank": 1003,
+     "holdsPct": 0.0
+    },
+    {
+     "wallet": "0xe96f6ef1a72876c448424d028e294dc859246470",
+     "launches": 1,
+     "read": 1,
+     "withDevShare": 0,
+     "shareLeft90": 0,
+     "within10min": 0,
+     "holderRank": null,
+     "holdsPct": 0.0
+    },
+    {
+     "wallet": "0xaee5d8e1bf09bb9c0f30efb245491d5dc718fb3f",
+     "launches": 1,
+     "read": 1,
+     "withDevShare": 1,
+     "shareLeft90": 1,
+     "within10min": 1,
+     "holderRank": null,
+     "holdsPct": 0.0
+    },
+    {
+     "wallet": "0x2398e6edb795ea753e487930202d9fcd82111614",
+     "launches": 1,
+     "read": 1,
+     "withDevShare": 1,
+     "shareLeft90": 1,
+     "within10min": 1,
+     "holderRank": null,
+     "holdsPct": 0.0
+    },
+    {
+     "wallet": "0x9a8138b9a3aaec5118ad054753c8bf4abb5b4ef2",
+     "launches": 1,
+     "read": 1,
+     "withDevShare": 1,
+     "shareLeft90": 1,
+     "within10min": 1,
+     "holderRank": null,
+     "holdsPct": 0.0
+    },
+    {
+     "wallet": "0xfa9eef219741557d060af0dd51fd4bbeeb12bcf8",
+     "launches": 1,
+     "read": 1,
+     "withDevShare": 1,
+     "shareLeft90": 1,
+     "within10min": 1,
+     "holderRank": null,
+     "holdsPct": 0.0
+    },
+    {
+     "wallet": "0x1db3c47997df9dcf9361c99fd95ca6a2c229bf10",
+     "launches": 1,
+     "read": 1,
+     "withDevShare": 0,
+     "shareLeft90": 0,
+     "within10min": 0,
+     "holderRank": null,
+     "holdsPct": 0.0
+    },
+    {
+     "wallet": "0x08a02bcd61976c6eb28946431f7b0640762680d9",
+     "launches": 1,
+     "read": 1,
+     "withDevShare": 0,
+     "shareLeft90": 0,
+     "within10min": 0,
+     "holderRank": null,
+     "holdsPct": 0.0
+    },
+    {
+     "wallet": "0xd4576c74567b8aef5021922759f3ee2ca850804e",
+     "launches": 1,
+     "read": 1,
+     "withDevShare": 0,
+     "shareLeft90": 0,
+     "within10min": 0,
+     "holderRank": null,
+     "holdsPct": 0.0
+    },
+    {
+     "wallet": "0x0a2d2a4f892a8675f8145b3c46ae1df96e030271",
+     "launches": 1,
+     "read": 1,
+     "withDevShare": 0,
+     "shareLeft90": 0,
+     "within10min": 0,
+     "holderRank": 253,
+     "holdsPct": 0.042
+    },
+    {
+     "wallet": "0x8ab46af11e60efa4373ca384e23166147d2aea9f",
+     "launches": 1,
+     "read": 1,
+     "withDevShare": 0,
+     "shareLeft90": 0,
+     "within10min": 0,
+     "holderRank": null,
+     "holdsPct": 0.0
+    },
+    {
+     "wallet": "0x749a37e788614f6ae75248ebc4d4c74406efee3a",
+     "launches": 1,
+     "read": 1,
+     "withDevShare": 1,
+     "shareLeft90": 0,
+     "within10min": 0,
+     "holderRank": 787,
+     "holdsPct": 0.0011
+    },
+    {
+     "wallet": "0x8a6e61972a4f7fe61d7b4a0c5969e7cf72dd402c",
+     "launches": 1,
+     "read": 1,
+     "withDevShare": 0,
+     "shareLeft90": 0,
+     "within10min": 0,
+     "holderRank": null,
+     "holdsPct": 0.0
+    },
+    {
+     "wallet": "0xa6080556d6ffa47ab6e44cb0c2fe3cc6f91dd441",
+     "launches": 1,
+     "read": 1,
+     "withDevShare": 0,
+     "shareLeft90": 0,
+     "within10min": 0,
+     "holderRank": null,
+     "holdsPct": 0.0
+    },
+    {
+     "wallet": "0xfbae1d381f9a249780b2b81c05c1025f476cc30b",
+     "launches": 1,
+     "read": 1,
+     "withDevShare": 0,
+     "shareLeft90": 0,
+     "within10min": 0,
+     "holderRank": 405,
+     "holdsPct": 0.0135
+    },
+    {
+     "wallet": "0x8eda8b7b24130a1d4f2b8ab2cfdec41fd2e5482c",
+     "launches": 1,
+     "read": 1,
+     "withDevShare": 1,
+     "shareLeft90": 1,
+     "within10min": 1,
+     "holderRank": null,
+     "holdsPct": 0.0
+    },
+    {
+     "wallet": "0xe089b53318e4b1259cd2c7ebb1a7bc76fbc9ebb9",
+     "launches": 1,
+     "read": 1,
+     "withDevShare": 1,
+     "shareLeft90": 1,
+     "within10min": 0,
+     "holderRank": 942,
+     "holdsPct": 0.0001
+    },
+    {
+     "wallet": "0xbfb7770b543fe0efc0fc4f31f43c72eb1becb827",
+     "launches": 1,
+     "read": 1,
+     "withDevShare": 1,
+     "shareLeft90": 1,
+     "within10min": 1,
+     "holderRank": null,
+     "holdsPct": 0.0
+    },
+    {
+     "wallet": "0xdcec3841b3c1392a841981b825bd386d296e5011",
+     "launches": 1,
+     "read": 1,
+     "withDevShare": 1,
+     "shareLeft90": 1,
+     "within10min": 1,
+     "holderRank": 205,
+     "holdsPct": 0.068
+    },
+    {
+     "wallet": "0xab5926772422a340b6927c0042473a7470339541",
+     "launches": 1,
+     "read": 1,
+     "withDevShare": 1,
+     "shareLeft90": 1,
+     "within10min": 1,
+     "holderRank": null,
+     "holdsPct": 0.0
+    }
+   ]
+  },
+  "topHolder": {
+   "wallet": "0xb7b0b498182fcf520d4c3c1c6b444b3f58f758b9",
+   "firstMoneyUTC": "2026-12-23 16:44",
+   "sentTo": "0x0a6ebed0155edb4b21d92ad02897a626cd90119e",
+   "pct": [4.65, 1.17],
+   "note": "the second wallet also received 2% of SHAREHOLDER from the wallet that launched it (case 004) and tokens of 14 other projects from other wallets; no link to this launcher found"
+  },
+  "launcherOtherTokens": {
+   "holdersSeenInOther408": 32,
+   "supplyPct": 6.3,
+   "seenInTwoOrMore": 5,
+   "holdersSeenIn400LaunchesByOthers": 5
+  }
+ },
+ "moneyTrail": {
+  "operation": [
+   {
+    "wallet": "0xea1a19ed166097b3574a68f363292ef006700c90",
+    "throwaway": null,
+    "source": "0x88d25c861938a91af4ad57ad964a8fcc6c6351d3",
+    "kind": "service 0x88d2",
+    "eth": 0.006001,
+    "tx": [
+     "0x32ae60b67e53fd44df8093229924aa2bb23a2e14bf7b881ce3d226213cdead2e"
+    ]
+   },
+   {
+    "wallet": "0x488f55402774166c77dedf8b2543dec3b8ac4654",
+    "throwaway": null,
+    "source": "0x88d25c861938a91af4ad57ad964a8fcc6c6351d3",
+    "kind": "service 0x88d2",
+    "eth": 0.006546,
+    "tx": [
+     "0x6435fd397d5df6aa528c0e26f435f5028b3b2306796b473a20f56742c246be5a"
+    ]
+   },
+   {
+    "wallet": "0x5a83b69412118cc309786edb6b06e3dce57ad2e0",
+    "throwaway": "0x3874d29528b3738c21a9df44a2fbf54570222cd8",
+    "source": "0x88d25c861938a91af4ad57ad964a8fcc6c6351d3",
+    "kind": "service 0x88d2",
+    "eth": 0.0051773689225,
+    "tx": [
+     "0x22d900d7b811f6c79e80678f6301e7ad75fc898be26e2cdfdf4285d96ae2067f",
+     "0xe5904f3a464ab6dfc0a89a2ea9401470b1894f1ee5ad784a0776233019ce9393"
+    ]
+   },
+   {
+    "wallet": "0x175fad1b4f685ec1578ce37bf9b974849a862cda",
+    "throwaway": "0x6bb99b53a77411624d34e4d118bd90165374866d",
+    "source": "0x88d25c861938a91af4ad57ad964a8fcc6c6351d3",
+    "kind": "service 0x88d2",
+    "eth": 0.0056986568125,
+    "tx": [
+     "0x04cbda4800c3780b8a0740033107321657f8940c1f2327135967c78ecc48ee0a",
+     "0x784a3b10150aeb6a1830fd04754a0ec5b55d6dbece8fadb5b7b478d3f834e82a"
+    ]
+   },
+   {
+    "wallet": "0x7430a5771f67103ae35e80347b9aee0a6e2f7234",
+    "throwaway": "0x6d09a235a3a27a0ce8dcfc6a6c9a681a842c94b9",
+    "source": "0x6085932878d587332419ac976fc13d98eba6fdab",
+    "kind": "relay bridge",
+    "eth": 0.006068610293208456,
+    "tx": [
+     "0xa15978b5454dad91ca1886c30767313a24cd2c5532a9bc4a180e2c818f450af5",
+     "0x8558233692fc74dd863af123de77273798f1b58bdaaf78b44a9cb8f0149abf5a"
+    ]
+   },
+   {
+    "wallet": "0x9fe262aec87838af0ee51e20df9a9f59aba6dde8",
+    "throwaway": "0x9c7d9c95850e98a27c1f1a40e2f7349362b783d1",
+    "source": "0xcc4bc7882d5ec4a3716e589ab3d816b61ae47a1a",
+    "kind": "relay bridge",
+    "eth": 0.005210248386123108,
+    "tx": [
+     "0x44e7e8d23e8e492ed6ed8004b9f94a5422aa9f4ac2be90c655c93bf1743c98b1",
+     "0x4c81514a129a76db6572d7698c31eba36d29d07954460ef63c55b51c45da1d57"
+    ]
+   },
+   {
+    "wallet": "0xb7c5b9777bb1026a318250b7804e4f74d13b63f4",
+    "throwaway": null,
+    "source": "0x88d25c861938a91af4ad57ad964a8fcc6c6351d3",
+    "kind": "service 0x88d2",
+    "eth": 0.004925,
+    "tx": [
+     "0x15f2105ab0cc69f06674fd34999127c45e4ff999709b4837ec3a1c22fc4dbee0"
+    ]
+   },
+   {
+    "wallet": "0x10d414ee5a551848d3e6adcd6879b86c95ab31f2",
+    "throwaway": "0x66d98d57515799822b6dec8f9a5ca5a193978ce7",
+    "source": "0x88d25c861938a91af4ad57ad964a8fcc6c6351d3",
+    "kind": "service 0x88d2",
+    "eth": 0.005556635683195,
+    "tx": [
+     "0xe33ba31ee460c6b7b33e8898eefc20764a309f82dfe8999270c681d6f2b7bc1b",
+     "0xeb30fb7e9433ac0b11847354c9eb03ce31fb28e1f4c6122954591c4091bcc6fb"
+    ]
+   },
+   {
+    "wallet": "0x5cc1c58ca11ae6019e8f728aaf38f9e81fdcae46",
+    "throwaway": null,
+    "source": "0xd0a1f16bf2010985d861671293420d61f1d9130a",
+    "kind": "other service",
+    "eth": 0.006453,
+    "tx": [
+     "0x7528988a4e3cd455ad6383a2345bc6be4fcfba78ec7838f9d98bf87f3a5b9f91"
+    ]
+   },
+   {
+    "wallet": "0xb62a3b1e5e27baf7c3ad47a1d18736b2ff47d3b2",
+    "throwaway": null,
+    "source": "0x88d25c861938a91af4ad57ad964a8fcc6c6351d3",
+    "kind": "service 0x88d2",
+    "eth": 0.006496,
+    "tx": [
+     "0x851343edc20a5c5824666d0f55f875da690b8e83faeaa0fbf9b76d58df8d709a"
+    ]
+   },
+   {
+    "wallet": "0xfa8f569ac6483ebb3961ab88fe19b9dff20d5fe6",
+    "throwaway": "0x7e65d286d39b4c2a5901f4597ab97e35e2bb73cc",
+    "source": "0x88d25c861938a91af4ad57ad964a8fcc6c6351d3",
+    "kind": "service 0x88d2",
+    "eth": 0.0051171490975,
+    "tx": [
+     "0xf6f2c156098b03eac10ee49454eed6e421e5a8877d5c653216a2aef90ffb3c90",
+     "0xe001b430a7510b2ad99802608e6c4ee1a4954d5655842360b18be9b5d3ac94e3"
+    ]
+   },
+   {
+    "wallet": "0x42d7d58412b0c7e85a13e1fdea86616e802ff0bc",
+    "throwaway": null,
+    "source": "0x88d25c861938a91af4ad57ad964a8fcc6c6351d3",
+    "kind": "service 0x88d2",
+    "eth": 0.006001,
+    "tx": [
+     "0x79b156275aa9910234c0c7091afb7fcdd30eb32e34b0f4549370f5c922dead0a"
+    ]
+   },
+   {
+    "wallet": "0xfae8f18696e4d2d39176fe2e8766a8a4fe04db1a",
+    "throwaway": null,
+    "source": "0x88d25c861938a91af4ad57ad964a8fcc6c6351d3",
+    "kind": "service 0x88d2",
+    "eth": 0.006062,
+    "tx": [
+     "0x9ab44cb2519f027bc00936daa664401429dc848ccb8f4d5f231d17345c1a8223"
+    ]
+   },
+   {
+    "wallet": "0xce738ea783021f3f4952792441ac46b9f882069e",
+    "throwaway": "0x2e9d163030325eb22bdc4bb6e824afb5cba86147",
+    "source": "0x88d25c861938a91af4ad57ad964a8fcc6c6351d3",
+    "kind": "service 0x88d2",
+    "eth": 0.0061831603325,
+    "tx": [
+     "0x1080c64d3e78535f905219c1e6e0b6645a1e5c349fd57b1a00eed1bf998ee642",
+     "0x32b88d44b4592e441e4e95ac241a302323e9256aa4aace863c4b0a873955d95a"
+    ]
+   },
+   {
+    "wallet": "0x47d13f402ef5530179b25cf18c86af2ab1f61194",
+    "throwaway": null,
+    "source": "0x81adf99fcc6073157008e25010967d307875c13c",
+    "kind": "relay bridge",
+    "eth": 0.006096773680588593,
+    "tx": [
+     "0xe6c9dc13f0bc638fc976b2cc99e9995d679153e3dcc7a66e68c55b6aaeda8e0c"
+    ]
+   },
+   {
+    "wallet": "0x2a977712e75d3f13a96e83e171f17aef4907b941",
+    "throwaway": "0x45abb7c16dc2bdcee3c46e60b97d44b49337e30f",
+    "source": "0xd9497b53abcd6972b6370cb195b6bfd6b280e607",
+    "kind": "relay bridge",
+    "eth": 0.006337667625602916,
+    "tx": [
+     "0xf3f0c67be5fcf8f96699da20c00bd2d4272390d16f02591ec819ddb33dcf110c",
+     "0x658c833a98ab22c4a5f7bbd7fdad1e70bb42c58323c351b87c8c86558b4de079"
+    ]
+   },
+   {
+    "wallet": "0x1ec728963872ff7262e4141571f8ca63b1bb47bd",
+    "throwaway": "0xe0cfa4a91ca73131046285c156f7734b5c196faf",
+    "source": "0x88d25c861938a91af4ad57ad964a8fcc6c6351d3",
+    "kind": "service 0x88d2",
+    "eth": 0.006076379475,
+    "tx": [
+     "0x751ed59d10aadb3c3f21247462652515978c6ebbac744c5409f54b2f3b920eee",
+     "0x43c944a0d830635ece89a0399db2630aa3f9a07a7ea322d9f594c9eec115e612"
+    ]
+   },
+   {
+    "wallet": "0x15d9b1c088eb74e43bc1908d0349c8b38a9f1225",
+    "throwaway": null,
+    "source": "0x88d25c861938a91af4ad57ad964a8fcc6c6351d3",
+    "kind": "service 0x88d2",
+    "eth": 0.005924,
+    "tx": [
+     "0x5952921ed3dad7ecc77302d21275fd7808af741fd8a41d515d7e516bb2e9880f"
+    ]
+   },
+   {
+    "wallet": "0xfb291c63b3e3e86612dc0faab130a75785d493ef",
+    "throwaway": "0x7dacba484ab503176b5e053b55fc8fe1e72d1a7a",
+    "source": "0x88d25c861938a91af4ad57ad964a8fcc6c6351d3",
+    "kind": "service 0x88d2",
+    "eth": 0.0062379287875,
+    "tx": [
+     "0x4fed1172c41560d0935f5588c25434352b194849076c60c6cdd87e5c4973d13f",
+     "0x827506e14b51ddd6598d39f282591371235a81c3a84ea92f382ac79b22bffb3e"
+    ]
+   },
+   {
+    "wallet": "0x0029b2417e47bb7b0e682db105b847bc861a508a",
+    "throwaway": null,
+    "source": "0x88d25c861938a91af4ad57ad964a8fcc6c6351d3",
+    "kind": "service 0x88d2",
+    "eth": 0.005509,
+    "tx": [
+     "0x1dfd643266372b41b39dbba6139f12771117477505b4727b9199d06562474d88"
+    ]
+   },
+   {
+    "wallet": "0xfa4f705943d5f1a344db68512f86c0fe36e7a22a",
+    "throwaway": "0x103ef5523e7dfc5e227cd6e19889e1a2694b8539",
+    "source": "0x88d25c861938a91af4ad57ad964a8fcc6c6351d3",
+    "kind": "service 0x88d2",
+    "eth": 0.0050622717975,
+    "tx": [
+     "0x6924ba5e57d19a57e3c3efe368f7321bd2468634f7c561c2ae1e3cf67f872740",
+     "0x5b241625132f08af00eb76df57a4edd89d9818caf03f3267a691043c375aa7c6"
+    ]
+   },
+   {
+    "wallet": "0x238ecf347ecae17ac564dda6cca17f994eb89789",
+    "throwaway": null,
+    "source": "0x88d25c861938a91af4ad57ad964a8fcc6c6351d3",
+    "kind": "service 0x88d2",
+    "eth": 0.005564,
+    "tx": [
+     "0xf6f0520ebd1f84d59a9166df33f4f0723d05bad07d5c3800832ebc1541a3473e"
+    ]
+   },
+   {
+    "wallet": "0x3ba8300b12ff48c944ae2fd8ff0b59aaf82ba0f5",
+    "throwaway": null,
+    "source": "0x0ec4e45f9ce3020024c0418a74cd31fbc487038f",
+    "kind": "relay bridge",
+    "eth": 0.006724066153483816,
+    "tx": [
+     "0x9a083703d0366e5127854d40a85af612e9833ac412b6531a474a43087bab7adb"
+    ]
+   },
+   {
+    "wallet": "0x6cdb5e94f71828c45efa3716416f10c300cd37ff",
+    "throwaway": "0x5e564d70917e65fe62df231b2d81f6c9039d17b0",
+    "source": "0x059df16bdcf8a6bd20bb4814518ff6a2df3c7b11",
+    "kind": "relay bridge",
+    "eth": 0.005766200560530795,
+    "tx": [
+     "0xe92468b1124129aa16cb87d931e472556a3199072ad032708006bba5d1c68daa",
+     "0x3f3178d12b0530a732949674522d6ecf7497c95711709e2a830bccf2ff04b5e8"
+    ]
+   },
+   {
+    "wallet": "0x7842bf98ab701308f302a78f957386cf68f996b4",
+    "throwaway": "0x98fa5a0914510c0ea4b38663b7fcb8f839c4f287",
+    "source": "0x88d25c861938a91af4ad57ad964a8fcc6c6351d3",
+    "kind": "service 0x88d2",
+    "eth": 0.0057492675575,
+    "tx": [
+     "0x9c753caaf85dd73b5a4ffbb7d43fa6c92f0579606e7c214c4255696a400ac7bf",
+     "0x30357e57b2b9a80fb57080a3ba32ee362b389b6f375176cc37987127c30c20a1"
+    ]
+   },
+   {
+    "wallet": "0xe4f4a0904cd0c50823eb114959d3c0b73c862694",
+    "throwaway": "0x346adfacbcc2b9dd23fb632c1ac90804529790f8",
+    "source": "0x88d25c861938a91af4ad57ad964a8fcc6c6351d3",
+    "kind": "service 0x88d2",
+    "eth": 0.0059715437725,
+    "tx": [
+     "0xe6d90a072f66aa73f58c30d9cbaaada7cd00419e5af3fc85d851319d399a561e",
+     "0x921e1c0f30e8dc3970c26c4a2799e88dc2c495f125f2b5bb46668ac177d0a2e9"
+    ]
+   },
+   {
+    "wallet": "0xbf0da818d49cfd47c1a3105742aeb2a44e20634e",
+    "throwaway": "0x5b34d5be137522b3033846541a4c5029149b8561",
+    "source": "0x56c262027e0de4aea31d2489529cb25d23e58a8b",
+    "kind": "relay bridge",
+    "eth": 0.003599789011588518,
+    "tx": [
+     "0xc7f0eb3bc1446e29e7e5c34a3c823516ceb17e3ec6da9101254e2fb16a7b2b67",
+     "0xb53028b63a72f83a025cf296a7ab874ca5a8d3963cf1ee9a9aadccd12d53bef3"
+    ]
+   },
+   {
+    "wallet": "0xad089f84efb2cb39563b58ce0f3d4ea2e86305c3",
+    "throwaway": "0x9e842021d69063a8302a1c80385e4114cc88ae06",
+    "source": "0xe209e0047731aa494289e1af9a0d03da19c5ef08",
+    "kind": "relay bridge",
+    "eth": 0.004995156574712205,
+    "tx": [
+     "0x4222c1d883d949dfcde64a4b60c184aa1586993c00f5476988accec5e15333a0",
+     "0xd493cca343de08738dd0b58cbe794802a2f5621e99104a1f7de58a41ef8344e8"
+    ]
+   },
+   {
+    "wallet": "0xe321f31064fd72af09dac758c2269e6ae3ae7b6a",
+    "throwaway": "0x8ee56928108c487195dcbaabb78d0d3bc2f527c4",
+    "source": "0x88d25c861938a91af4ad57ad964a8fcc6c6351d3",
+    "kind": "service 0x88d2",
+    "eth": 0.005176023085,
+    "tx": [
+     "0xd3fe338a7720a330992736e8a1f5fb6a9b154b849f5b6932392814638e3510cb",
+     "0x78cbadda4be37732dfd4f576dca1d7f2f88c0f615afe97044c760eab30404119"
+    ]
+   },
+   {
+    "wallet": "0x83e2b8c97e6e0eec08cff558b118ed49ff847eef",
+    "throwaway": null,
+    "source": "0x698dd6c03b50c3d4af12932a0388338bcdd3aaed",
+    "kind": "relay bridge",
+    "eth": 0.006513772453412134,
+    "tx": [
+     "0xae503bab0afb83373734128a23ccb3af5d557094e2e4c40f5799b90dcc972a43"
+    ]
+   }
+  ],
+  "throwawayWallets": 17,
+  "secondsHeld": [
+   36,
+   121
+  ],
+  "control": {
+   "biggestHoldersWithReadableFirstEth": 33,
+   "fromThrowaway": 0
+  },
+  "limit": "the Relay bridge no longer answers origin lookups without a key; the owner of 0x88d2 was not identified"
+ },
+ "sharesNow": {
+  "at": "2026-12-24 22:06 UTC",
+  "marketCapUsd": 215533,
+  "poolLiquidityUsd": 35655.71,
+  "pct": {
+   "operation": 0,
+   "newWallets": 5.88,
+   "firstMinute": 4.19,
+   "topHolderAnd12th": 5.82,
+   "groupsBuyingTogether": 0.04,
+   "pastLaunchersWhoEmptiedAShare": 0.96,
+   "allWithoutDoubleCount": 16.78
+  }
+ },
+ "withoutThePool": {
+  "at": "2026-12-24 22:06 UTC",
+  "pool": {
+   "address": "0x8366a39cc670b4001a1121b8f6a443a643e40951",
+   "what": "Uniswap v4 PoolManager",
+   "pct": 8.42
+  },
+  "ponsLocker": {
+   "address": "0x267444d099b10fb5ed7c3cc7b7c767adca574952",
+   "what": "Pons contract that holds the liquidity position NFT and received the reserve when the pool opened; nothing left it",
+   "pct": 8.16,
+   "nft": 4578075,
+   "tx": "0x316b19c2833b506ff4cf707f8cccff85c78d16f68e17559a963ebb4f965ca921"
+  },
+  "heldByPeopleWallets": 1065,
+  "heldByPeoplePct": 83.42,
+  "groups": {
+   "newWallets": {
+    "wallets": 214,
+    "pctOfSupply": 5.88,
+    "pctHeldByPeople": 7.04,
+    "usd": 12663,
+    "stillHolding": 202
+   },
+   "firstMinute": {
+    "wallets": 9,
+    "pctOfSupply": 4.19,
+    "pctHeldByPeople": 5.02,
+    "usd": 9019,
+    "stillHolding": 8
+   },
+   "topPersonAnd12th": {
+    "wallets": 2,
+    "pctOfSupply": 5.82,
+    "pctHeldByPeople": 6.97,
+    "usd": 12533
+   },
+   "pastLaunchersWhoEmptiedAShare": {
+    "wallets": 8,
+    "pctOfSupply": 0.96,
+    "pctHeldByPeople": 1.15,
+    "usd": 2068
+   },
+   "allWithoutDoubleCount": {
+    "wallets": 231,
+    "pctOfSupply": 16.74,
+    "pctHeldByPeople": 20.07,
+    "usd": 36081
+   }
+  }
+ },
+ "operationCurve": {
+  "launch": "2026-12-24T18:06:25Z",
+  "unit": "seconds after the launch (block clock), % of supply held by the launcher and the 29 wallets",
+  "bySecond": [
+   [
+    0,
+    20.78
+   ],
+   [
+    3,
+    22.01
+   ],
+   [
+    4,
+    35.52
+   ],
+   [
+    5,
+    35.42
+   ],
+   [
+    6,
+    44.89
+   ],
+   [
+    7,
+    45.83
+   ],
+   [
+    8,
+    47.4
+   ],
+   [
+    9,
+    49.72
+   ],
+   [
+    10,
+    49.93
+   ],
+   [
+    11,
+    51.9
+   ],
+   [
+    12,
+    51.1
+   ],
+   [
+    13,
+    51.23
+   ],
+   [
+    14,
+    51.9
+   ],
+   [
+    15,
+    51.48
+   ],
+   [
+    16,
+    50.99
+   ],
+   [
+    17,
+    50.61
+   ],
+   [
+    18,
+    49.74
+   ],
+   [
+    19,
+    49.09
+   ],
+   [
+    20,
+    48.41
+   ],
+   [
+    21,
+    48.58
+   ],
+   [
+    25,
+    48.09
+   ],
+   [
+    26,
+    47.62
+   ],
+   [
+    27,
+    47.17
+   ],
+   [
+    28,
+    46.51
+   ],
+   [
+    29,
+    45.89
+   ],
+   [
+    30,
+    45.32
+   ],
+   [
+    31,
+    44.96
+   ],
+   [
+    32,
+    44.62
+   ],
+   [
+    33,
+    43.95
+   ],
+   [
+    34,
+    43.47
+   ],
+   [
+    38,
+    44.87
+   ],
+   [
+    39,
+    44.93
+   ],
+   [
+    40,
+    45.17
+   ],
+   [
+    41,
+    45.36
+   ],
+   [
+    42,
+    45.16
+   ],
+   [
+    43,
+    44.78
+   ],
+   [
+    44,
+    44.42
+   ],
+   [
+    47,
+    46.97
+   ],
+   [
+    48,
+    46.34
+   ],
+   [
+    49,
+    46.05
+   ],
+   [
+    50,
+    45.5
+   ],
+   [
+    51,
+    44.99
+   ],
+   [
+    52,
+    44.49
+   ],
+   [
+    53,
+    44.01
+   ],
+   [
+    54,
+    43.77
+   ],
+   [
+    55,
+    43.54
+   ],
+   [
+    56,
+    43.31
+   ],
+   [
+    57,
+    43.08
+   ],
+   [
+    61,
+    42.85
+   ],
+   [
+    62,
+    42.58
+   ],
+   [
+    63,
+    42.32
+   ],
+   [
+    64,
+    41.93
+   ],
+   [
+    65,
+    41.68
+   ],
+   [
+    66,
+    41.3
+   ],
+   [
+    67,
+    40.8
+   ],
+   [
+    68,
+    40.32
+   ],
+   [
+    69,
+    39.85
+   ],
+   [
+    70,
+    39.5
+   ],
+   [
+    71,
+    39.16
+   ],
+   [
+    72,
+    39.05
+   ],
+   [
+    73,
+    38.82
+   ],
+   [
+    74,
+    38.5
+   ],
+   [
+    75,
+    38.17
+   ],
+   [
+    76,
+    37.96
+   ],
+   [
+    78,
+    38.44
+   ],
+   [
+    79,
+    38.13
+   ],
+   [
+    80,
+    40.09
+   ],
+   [
+    81,
+    40.54
+   ],
+   [
+    82,
+    41.76
+   ],
+   [
+    83,
+    41.36
+   ],
+   [
+    84,
+    41.88
+   ],
+   [
+    85,
+    41.12
+   ],
+   [
+    86,
+    40.75
+   ],
+   [
+    87,
+    40.57
+   ],
+   [
+    88,
+    40.05
+   ],
+   [
+    89,
+    39.73
+   ],
+   [
+    90,
+    39.42
+   ],
+   [
+    91,
+    39.12
+   ],
+   [
+    92,
+    38.7
+   ],
+   [
+    93,
+    38.3
+   ],
+   [
+    94,
+    38.04
+   ],
+   [
+    95,
+    37.79
+   ],
+   [
+    96,
+    37.44
+   ],
+   [
+    97,
+    37.22
+   ],
+   [
+    104,
+    37.11
+   ],
+   [
+    105,
+    36.9
+   ],
+   [
+    107,
+    36.6
+   ],
+   [
+    108,
+    36.4
+   ],
+   [
+    109,
+    36.2
+   ],
+   [
+    110,
+    36.0
+   ],
+   [
+    111,
+    35.81
+   ],
+   [
+    112,
+    35.61
+   ],
+   [
+    114,
+    35.42
+   ],
+   [
+    115,
+    35.33
+   ],
+   [
+    120,
+    34.92
+   ],
+   [
+    124,
+    34.52
+   ],
+   [
+    139,
+    34.48
+   ],
+   [
+    140,
+    34.41
+   ],
+   [
+    141,
+    34.38
+   ],
+   [
+    145,
+    33.73
+   ],
+   [
+    148,
+    33.62
+   ],
+   [
+    149,
+    33.53
+   ],
+   [
+    151,
+    33.47
+   ],
+   [
+    152,
+    33.28
+   ],
+   [
+    154,
+    33.19
+   ],
+   [
+    155,
+    33.04
+   ],
+   [
+    156,
+    32.98
+   ],
+   [
+    157,
+    32.83
+   ],
+   [
+    158,
+    32.4
+   ],
+   [
+    160,
+    32.28
+   ],
+   [
+    161,
+    32.08
+   ],
+   [
+    162,
+    31.99
+   ],
+   [
+    163,
+    31.74
+   ],
+   [
+    164,
+    31.22
+   ],
+   [
+    169,
+    34.08
+   ],
+   [
+    170,
+    33.65
+   ],
+   [
+    171,
+    33.05
+   ],
+   [
+    172,
+    32.68
+   ],
+   [
+    173,
+    32.51
+   ],
+   [
+    174,
+    32.34
+   ],
+   [
+    175,
+    32.18
+   ],
+   [
+    176,
+    31.86
+   ],
+   [
+    177,
+    31.39
+   ],
+   [
+    178,
+    31.07
+   ],
+   [
+    180,
+    30.92
+   ],
+   [
+    181,
+    30.76
+   ],
+   [
+    182,
+    30.46
+   ],
+   [
+    183,
+    30.15
+   ],
+   [
+    184,
+    30.0
+   ],
+   [
+    185,
+    29.86
+   ],
+   [
+    186,
+    29.71
+   ],
+   [
+    187,
+    29.56
+   ],
+   [
+    188,
+    29.27
+   ],
+   [
+    189,
+    28.98
+   ],
+   [
+    190,
+    28.69
+   ],
+   [
+    191,
+    28.41
+   ],
+   [
+    192,
+    28.13
+   ],
+   [
+    193,
+    27.85
+   ],
+   [
+    194,
+    27.72
+   ],
+   [
+    195,
+    27.58
+   ],
+   [
+    196,
+    27.31
+   ],
+   [
+    197,
+    27.18
+   ],
+   [
+    198,
+    26.78
+   ],
+   [
+    199,
+    26.51
+   ],
+   [
+    200,
+    26.25
+   ],
+   [
+    201,
+    26.0
+   ],
+   [
+    202,
+    25.74
+   ],
+   [
+    203,
+    25.49
+   ],
+   [
+    204,
+    25.24
+   ],
+   [
+    205,
+    25.11
+   ],
+   [
+    206,
+    24.87
+   ],
+   [
+    210,
+    24.5
+   ],
+   [
+    215,
+    24.17
+   ],
+   [
+    218,
+    24.11
+   ],
+   [
+    219,
+    23.9
+   ],
+   [
+    220,
+    23.72
+   ],
+   [
+    222,
+    23.62
+   ],
+   [
+    223,
+    23.49
+   ],
+   [
+    224,
+    23.2
+   ],
+   [
+    227,
+    23.04
+   ],
+   [
+    228,
+    22.9
+   ],
+   [
+    229,
+    22.85
+   ],
+   [
+    230,
+    22.71
+   ],
+   [
+    231,
+    22.62
+   ],
+   [
+    232,
+    22.49
+   ],
+   [
+    233,
+    22.46
+   ],
+   [
+    234,
+    22.34
+   ],
+   [
+    236,
+    22.23
+   ],
+   [
+    237,
+    22.08
+   ],
+   [
+    239,
+    21.95
+   ],
+   [
+    240,
+    21.87
+   ],
+   [
+    241,
+    21.69
+   ],
+   [
+    242,
+    21.56
+   ],
+   [
+    243,
+    21.19
+   ],
+   [
+    244,
+    21.13
+   ],
+   [
+    245,
+    21.03
+   ],
+   [
+    246,
+    20.93
+   ],
+   [
+    247,
+    20.84
+   ],
+   [
+    248,
+    20.76
+   ],
+   [
+    249,
+    20.66
+   ],
+   [
+    250,
+    20.54
+   ],
+   [
+    251,
+    20.44
+   ],
+   [
+    254,
+    21.88
+   ],
+   [
+    255,
+    22.22
+   ],
+   [
+    256,
+    21.92
+   ],
+   [
+    257,
+    21.65
+   ],
+   [
+    258,
+    21.39
+   ],
+   [
+    259,
+    23.06
+   ],
+   [
+    260,
+    22.77
+   ],
+   [
+    261,
+    22.25
+   ],
+   [
+    262,
+    21.89
+   ],
+   [
+    263,
+    21.66
+   ],
+   [
+    264,
+    21.3
+   ],
+   [
+    265,
+    21.07
+   ],
+   [
+    266,
+    20.96
+   ],
+   [
+    267,
+    20.62
+   ],
+   [
+    268,
+    20.29
+   ],
+   [
+    269,
+    20.08
+   ],
+   [
+    270,
+    19.97
+   ],
+   [
+    271,
+    19.76
+   ],
+   [
+    272,
+    19.55
+   ],
+   [
+    273,
+    19.24
+   ],
+   [
+    274,
+    18.73
+   ],
+   [
+    278,
+    18.22
+   ],
+   [
+    279,
+    18.01
+   ],
+   [
+    280,
+    17.81
+   ],
+   [
+    281,
+    17.61
+   ],
+   [
+    282,
+    17.41
+   ],
+   [
+    283,
+    17.22
+   ],
+   [
+    284,
+    17.02
+   ],
+   [
+    285,
+    16.93
+   ],
+   [
+    286,
+    16.75
+   ],
+   [
+    289,
+    16.57
+   ],
+   [
+    290,
+    16.48
+   ],
+   [
+    291,
+    16.3
+   ],
+   [
+    292,
+    16.13
+   ],
+   [
+    294,
+    15.96
+   ],
+   [
+    295,
+    15.79
+   ],
+   [
+    296,
+    15.71
+   ],
+   [
+    297,
+    15.63
+   ],
+   [
+    305,
+    16.6
+   ],
+   [
+    306,
+    16.52
+   ],
+   [
+    310,
+    17.24
+   ],
+   [
+    311,
+    17.37
+   ],
+   [
+    313,
+    16.85
+   ],
+   [
+    314,
+    16.41
+   ],
+   [
+    316,
+    16.33
+   ],
+   [
+    317,
+    16.16
+   ],
+   [
+    318,
+    15.92
+   ],
+   [
+    319,
+    15.61
+   ],
+   [
+    320,
+    14.92
+   ],
+   [
+    321,
+    12.85
+   ],
+   [
+    325,
+    12.68
+   ],
+   [
+    329,
+    12.58
+   ],
+   [
+    330,
+    12.45
+   ],
+   [
+    332,
+    12.37
+   ],
+   [
+    333,
+    12.14
+   ],
+   [
+    335,
+    11.93
+   ],
+   [
+    336,
+    11.29
+   ],
+   [
+    338,
+    11.14
+   ],
+   [
+    339,
+    11.04
+   ],
+   [
+    340,
+    10.96
+   ],
+   [
+    341,
+    10.89
+   ],
+   [
+    342,
+    10.85
+   ],
+   [
+    343,
+    10.82
+   ],
+   [
+    344,
+    10.79
+   ],
+   [
+    345,
+    10.71
+   ],
+   [
+    346,
+    10.66
+   ],
+   [
+    347,
+    10.6
+   ],
+   [
+    348,
+    10.48
+   ],
+   [
+    349,
+    10.39
+   ],
+   [
+    350,
+    10.33
+   ],
+   [
+    351,
+    10.14
+   ],
+   [
+    352,
+    9.56
+   ],
+   [
+    353,
+    8.95
+   ],
+   [
+    474,
+    10.08
+   ],
+   [
+    475,
+    10.54
+   ],
+   [
+    476,
+    10.36
+   ],
+   [
+    477,
+    10.2
+   ],
+   [
+    479,
+    10.04
+   ],
+   [
+    480,
+    9.97
+   ],
+   [
+    481,
+    9.9
+   ],
+   [
+    489,
+    9.83
+   ],
+   [
+    490,
+    9.76
+   ],
+   [
+    491,
+    9.69
+   ],
+   [
+    498,
+    9.62
+   ],
+   [
+    499,
+    9.49
+   ],
+   [
+    502,
+    9.42
+   ],
+   [
+    503,
+    9.36
+   ],
+   [
+    508,
+    9.32
+   ],
+   [
+    509,
+    9.28
+   ],
+   [
+    510,
+    9.24
+   ],
+   [
+    511,
+    9.16
+   ],
+   [
+    512,
+    9.12
+   ],
+   [
+    513,
+    9.09
+   ],
+   [
+    514,
+    9.05
+   ],
+   [
+    515,
+    9.01
+   ],
+   [
+    516,
+    8.97
+   ],
+   [
+    517,
+    8.9
+   ],
+   [
+    519,
+    8.86
+   ],
+   [
+    520,
+    8.83
+   ],
+   [
+    521,
+    8.75
+   ],
+   [
+    522,
+    8.72
+   ],
+   [
+    523,
+    8.68
+   ],
+   [
+    524,
+    8.61
+   ],
+   [
+    525,
+    8.58
+   ],
+   [
+    526,
+    8.51
+   ],
+   [
+    528,
+    8.47
+   ],
+   [
+    529,
+    8.4
+   ],
+   [
+    530,
+    8.37
+   ],
+   [
+    531,
+    8.3
+   ],
+   [
+    532,
+    8.23
+   ],
+   [
+    533,
+    8.2
+   ],
+   [
+    534,
+    8.16
+   ],
+   [
+    535,
+    8.1
+   ],
+   [
+    537,
+    8.03
+   ],
+   [
+    538,
+    8.0
+   ],
+   [
+    539,
+    7.93
+   ],
+   [
+    540,
+    7.9
+   ],
+   [
+    541,
+    7.84
+   ],
+   [
+    542,
+    7.81
+   ],
+   [
+    543,
+    7.74
+   ],
+   [
+    544,
+    7.71
+   ],
+   [
+    545,
+    7.68
+   ],
+   [
+    546,
+    7.62
+   ],
+   [
+    547,
+    7.56
+   ],
+   [
+    556,
+    7.51
+   ],
+   [
+    557,
+    7.46
+   ],
+   [
+    558,
+    7.42
+   ],
+   [
+    559,
+    7.38
+   ],
+   [
+    560,
+    7.35
+   ],
+   [
+    561,
+    7.32
+   ],
+   [
+    562,
+    7.27
+   ],
+   [
+    564,
+    7.25
+   ],
+   [
+    565,
+    7.24
+   ],
+   [
+    566,
+    7.22
+   ],
+   [
+    567,
+    7.05
+   ],
+   [
+    569,
+    6.92
+   ],
+   [
+    571,
+    6.85
+   ],
+   [
+    572,
+    6.78
+   ],
+   [
+    573,
+    6.72
+   ],
+   [
+    575,
+    6.55
+   ],
+   [
+    577,
+    6.46
+   ],
+   [
+    578,
+    6.36
+   ],
+   [
+    579,
+    6.22
+   ],
+   [
+    580,
+    6.05
+   ],
+   [
+    581,
+    5.83
+   ],
+   [
+    582,
+    5.76
+   ],
+   [
+    583,
+    5.67
+   ],
+   [
+    584,
+    5.64
+   ],
+   [
+    585,
+    5.55
+   ],
+   [
+    588,
+    5.46
+   ],
+   [
+    589,
+    5.42
+   ],
+   [
+    590,
+    5.38
+   ],
+   [
+    591,
+    5.32
+   ],
+   [
+    592,
+    5.25
+   ],
+   [
+    593,
+    5.2
+   ],
+   [
+    594,
+    5.17
+   ],
+   [
+    595,
+    5.14
+   ],
+   [
+    596,
+    5.05
+   ],
+   [
+    597,
+    5.0
+   ],
+   [
+    598,
+    4.89
+   ],
+   [
+    600,
+    4.55
+   ],
+   [
+    601,
+    4.5
+   ],
+   [
+    602,
+    4.46
+   ],
+   [
+    603,
+    4.42
+   ],
+   [
+    604,
+    4.38
+   ],
+   [
+    605,
+    4.35
+   ],
+   [
+    606,
+    4.25
+   ],
+   [
+    607,
+    4.05
+   ],
+   [
+    2283,
+    3.92
+   ],
+   [
+    2285,
+    3.88
+   ],
+   [
+    2286,
+    3.8
+   ],
+   [
+    2287,
+    3.74
+   ],
+   [
+    2289,
+    3.54
+   ],
+   [
+    3518,
+    3.42
+   ],
+   [
+    3519,
+    3.32
+   ],
+   [
+    3523,
+    3.25
+   ],
+   [
+    3524,
+    3.04
+   ],
+   [
+    3763,
+    2.53
+   ],
+   [
+    3770,
+    2.03
+   ],
+   [
+    3845,
+    1.9
+   ],
+   [
+    3846,
+    1.81
+   ],
+   [
+    3847,
+    1.74
+   ],
+   [
+    3848,
+    1.52
+   ],
+   [
+    4383,
+    1.47
+   ],
+   [
+    4385,
+    1.36
+   ],
+   [
+    4386,
+    1.01
+   ],
+   [
+    4432,
+    0.76
+   ],
+   [
+    4433,
+    0.57
+   ],
+   [
+    4435,
+    0.0
+   ]
+  ],
+  "climb": [
+   [
+    0.0,
+    20.78
+   ],
+   [
+    2.86,
+    20.86
+   ],
+   [
+    2.96,
+    21.2
+   ],
+   [
+    3.07,
+    21.28
+   ],
+   [
+    3.17,
+    21.68
+   ],
+   [
+    3.28,
+    21.83
+   ],
+   [
+    3.38,
+    22.01
+   ],
+   [
+    3.49,
+    22.25
+   ],
+   [
+    3.6,
+    25.05
+   ],
+   [
+    3.7,
+    28.45
+   ],
+   [
+    3.81,
+    30.25
+   ],
+   [
+    3.91,
+    33.36
+   ],
+   [
+    4.02,
+    35.14
+   ],
+   [
+    4.12,
+    35.24
+   ],
+   [
+    4.23,
+    35.4
+   ],
+   [
+    4.44,
+    35.52
+   ],
+   [
+    4.65,
+    34.42
+   ],
+   [
+    4.76,
+    35.75
+   ],
+   [
+    4.97,
+    37.29
+   ],
+   [
+    5.18,
+    35.42
+   ],
+   [
+    5.61,
+    36.57
+   ],
+   [
+    5.71,
+    37.45
+   ],
+   [
+    5.82,
+    37.98
+   ],
+   [
+    5.92,
+    40.02
+   ],
+   [
+    6.03,
+    45.02
+   ],
+   [
+    6.24,
+    46.57
+   ],
+   [
+    6.45,
+    44.89
+   ],
+   [
+    6.98,
+    43.38
+   ],
+   [
+    7.19,
+    44.17
+   ],
+   [
+    7.3,
+    44.64
+   ],
+   [
+    7.4,
+    45.0
+   ],
+   [
+    7.62,
+    45.83
+   ],
+   [
+    7.72,
+    44.47
+   ],
+   [
+    7.83,
+    47.06
+   ],
+   [
+    8.25,
+    45.83
+   ],
+   [
+    8.57,
+    46.86
+   ],
+   [
+    8.67,
+    47.4
+   ],
+   [
+    8.78,
+    47.56
+   ],
+   [
+    8.88,
+    49.6
+   ],
+   [
+    9.1,
+    50.34
+   ],
+   [
+    9.2,
+    50.83
+   ],
+   [
+    9.41,
+    49.72
+   ],
+   [
+    9.84,
+    48.73
+   ],
+   [
+    10.58,
+    49.93
+   ],
+   [
+    10.79,
+    51.78
+   ],
+   [
+    11.0,
+    52.8
+   ]
+  ]
+ },
+ "firstMinuteEntry": [
+  4,
+  15,
+  15,
+  29,
+  33,
+  33,
+  40,
+  60
+ ]
+}
