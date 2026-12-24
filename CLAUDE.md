@@ -2539,6 +2539,10 @@ O dono: "o mandy files não abre em uma barra, exemplo nexorapons.app/mandyfiles
 - **Quem chega pelo link vai direto para o arquivo**, sem o logo do site antes; o som liga no 1º toque (regra dos navegadores). SAIR leva ao site.
 - **Servidor:** `vercel.json` (rotas) e `wallet-rainbow/deploy.mjs`, que grava a mesma página em `dist/mandyfiles/` com nome, descrição e imagem próprios para quem compartilha
   (`og-mandyfiles.jpg`).
+- **Cada caso tem a imagem dele no link** (o dono: "como vou compartilhar isso"): `python3 scripts/mandy_share_cards.py [009 …]` → `assets/mfc/og-<caso>.*.jpg` (nome e frase do caso, em inglês,
+  1200×630). O build grava `wallet-rainbow/files.json` e o `deploy.mjs` faz uma página por caso em `dist/mandyfiles/<caso>/`. Caso novo = rodar isso; o build para se faltar a imagem e
+  avisa quando o texto do caso mudou e ela ficou velha. Botão **COPIAR LINK** no topo da página (no celular abre o compartilhar do aparelho).
+- **Nome de função:** todos os `mandy_files*.js` ficam no mesmo bloco, e duas funções com o mesmo nome se apagam (há teste).
 - **REGRA para arquivos novos:** a página agora abre em mais de um endereço, então todo arquivo é chamado a partir da raiz (`/assets/…`, nunca `assets/…`). O `scripts/paths.py` faz isso no
   fim do build e para se sobrar algum; pacote JSON que leva nomes de arquivos passa por `paths.pack()`.
 - **Nos vídeos do MANDY FILES** o encerramento mostra `nexorapons.app/mandyfiles` (o dono: "ao invés de só o endereço do site tenha junto o /mandyfiles").
@@ -2921,6 +2925,7 @@ scripts/polish.py, perf.py, galaxy.py…    → ajustes aplicados pelo build_sit
 scripts/mandy_files.py, .js, .css, _lines.py → MANDY FILES (menu 03, /mandyfiles): casos reais com uma cena para jogar em cada
 scripts/mandy_files_more.js, _sound.js, _win.js → tipos novos de caso, o som de filme antigo e o cartaz / patente de quem resolve
 scripts/mandy_files_new.js, _book.js       → cenas dos casos 009 a 011; o dossiê escrito de todos os casos e a pasta ARQUIVADOS
+scripts/mandy_share_cards.py, .js         → a imagem do link de cada caso do MANDY FILES (assets/mfc/og-*.jpg); wallet-rainbow/files.json é a lista para o deploy
 scripts/mandy_case_art.py, .js, mandy_case_text.cjs → a imagem de cada caso (assets/mfc/); nome e frase de cada um para o build e os testes
 scripts/radar/case_more.py                → coleta dos casos 009 a 011 na blockchain
 scripts/radar/wallet_rotation.py           → rotação das carteiras do mapa (radar/wallets.json)

@@ -726,11 +726,21 @@ function nxMfUrl(off) {
   const c = !off && nxMf.id, arc = !off && !c && nxMf.arc, to = off ? nxMf.home || "/" : NXMF_AT + (c ? "/" + c : arc ? "/archive" : "") + location.search, at = nxMfAt();
   if (at === undefined && !off) nxMf.home = location.pathname + location.search + location.hash;
   nxMf.ttl = nxMf.ttl || (/^Mandy Files/.test(document.title) ? document.querySelector('meta[name="nx-t"]')?.content || "NEXORA" : document.title);      // the page at /mandyfiles comes with its own name
-  const x = c && nxMfX(c) ? nxMfP(nxV3.mf.x.t) : c ? nxMfCase(nxMfC()).name : arc ? nxV3T("Archive", "Arquivados") : "";
+  const x = c && nxMfX(c) ? nxMfP((nxV3.mf.b.find(b => b.id === c) || {}).n) : c ? nxMfCase(nxMfC()).name : arc ? nxV3T("Archive", "Arquivados") : "";
   document.title = off ? nxMf.ttl : x ? `${x} · Mandy Files${c ? " " + c : ""}` : "Mandy Files · NEXORA";
   if (off) nxMf.ttl = "";
   if (location.pathname + location.search + location.hash !== to && !(off && at === undefined)) try { history[nxMf.rep ? "replaceState" : "pushState"](null, "", to); } catch (e) {}
   nxMf.rep = 0;
+}
+// COPY LINK, on top of every page of the files (24/12/2026, the owner: "como vou compartilhar isso"); on a phone, the share menu of the phone
+const nxMfLinkIc = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13.5a4.5 4.5 0 0 0 6.6.4l3-3a4.5 4.5 0 0 0-6.4-6.4l-1.4 1.4"/><path d="M14 10.5a4.5 4.5 0 0 0-6.6-.4l-3 3a4.5 4.5 0 0 0 6.4 6.4l1.4-1.4"/></svg>';
+const nxMfLinkT = () => nxV3T("<i>COPY </i>LINK", "<i>COPIAR </i>LINK");
+function nxMfLink(b) {
+  const u = nxMfSite + (nxMf.id ? "/" + nxMf.id : nxMf.arc ? "/archive" : ""), T = nxV3T, t = b.querySelector("span"), ask = () => prompt(T("Copy the link:", "Copie o link:"), u);
+  const ok = () => { b.classList.add("ok"); t.textContent = "✓ " + T("LINK COPIED", "LINK COPIADO"); clearTimeout(nxMf.lt); nxMf.lt = setTimeout(() => { b.classList.remove("ok"); t.innerHTML = nxMfLinkT(); }, 1800); };
+  const copy = () => navigator.clipboard ? navigator.clipboard.writeText(u).then(ok, ask) : ask();
+  if (navigator.share && matchMedia("(pointer:coarse)").matches) navigator.share({title: document.title, url: u}).catch(e => { e.name !== "AbortError" && copy(); });
+  else copy();
 }
 async function nxMfOpen(id, opener, arc = 0) {
   if (!nxV3.mf) return;
@@ -753,7 +763,7 @@ async function nxMfOpen(id, opener, arc = 0) {
   NXDVM.root = "#nxmf";
   NXDVM.pic = p => (nxMfVid(p), nxMfPic(p));
   el.innerHTML = `<div class="nxmf-room" aria-hidden="true"><i class="lamp"></i><i class="blinds"></i><i class="smoke"></i></div>
-    <header><button data-mfhome type="button" hidden>‹ ${nxV3T("ALL CASES", "TODOS OS CASOS")}</button><button class="mu" data-mfmus type="button"></button><button class="x" data-mfx type="button">${nxV3T("LEAVE", "SAIR")} ✕</button></header>
+    <header><button data-mfhome type="button" hidden>‹ ${nxV3T("ALL CASES", "TODOS OS CASOS")}</button><button class="lk" data-mfln type="button" aria-label="${nxV3T("Copy the link", "Copiar o link")}">${nxMfLinkIc}<span>${nxMfLinkT()}</span></button><button class="mu" data-mfmus type="button"></button><button class="x" data-mfx type="button">${nxV3T("LEAVE", "SAIR")} ✕</button></header>
     <div class="nxmf-body"></div><div class="nxmf-grain" aria-hidden="true"><i></i></div>${first && !nxMfStill() ? `<div class="nxmf-intro" aria-hidden="true"><span>Mandy Files</span></div>` : ""}`;
   el.classList.add("on");
   document.documentElement.classList.add("nxdv-lock", "nxmf-on");
@@ -814,6 +824,7 @@ function nxMfClick(e) {
   if (e.defaultPrevented) return;
   if (q("a")) return;
   if (q("[data-mfmus]")) return nxMfMusic(1);
+  if (q("[data-mfln]")) return nxMfLink(q("[data-mfln]"));
   if (q("[data-mfposx]") || e.target.classList.contains("nxmf-pos")) return void nxMfPosterClose();
   if (q("[data-mfsh]")) return nxMfShare();
   const xp = q("[data-mfx1]"), po = q("[data-mfpos]");
