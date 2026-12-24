@@ -6,6 +6,7 @@ NEXORA (azul-noite, os vídeos da Mandy, telas reais do site) com a do app.
 | Arquivo | Duração | Batidas |
 |---|---|---|
 | `Mandy-is-on-fomo-en.mp4` | 37 s | 0 Mandy is on **fomo** → 8 o perfil dela (@nexora_pons) → 16 "1000x is rare. It's also real." → 20 $PONS, 28 $WALLET, 32 $HOOKR: o número sobe junto com o gráfico real → 36 "Most never get there. So she keeps hunting." → 40 a noite toda escaneando (hora de Nova York) → 56 "Until she finds the best runner." → 64 Follow the hunt |
+| `Mandy-1000x-is-rare-en.mp4` | 29 s | o mesmo vídeo, a partir de "1000x is rare" (batida 16), a pedido do dono: `SEG=480-555 node rec.js video` + os pedaços 03 a 11, com a música a partir de 8 s |
 | `TIBBIR-on-Altcoinist-en.mp4` | 29 s | 0 One token. → 4 $TIBBIR → 8 Altcoinist, Top Finds → 20 1,371x, $331K → $454M → 30 saiu da Base, hoje na Robinhood Chain, com o contrato atual → 40 o botão do Altcoinist no site real → 48 $TIBBIR on Altcoinist |
 
 - **Números (`data/numbers.json`):** no vídeo do fomo, `x` = maior fechamento diário ÷ fechamento da 1ª hora do 1º pool (GeckoTerminal, lido em 24/12 00:2x UTC).
