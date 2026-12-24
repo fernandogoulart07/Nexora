@@ -2494,6 +2494,16 @@ ficou incrivel… padronize isso e smpre deixe o caso mais relevante em evidenci
 - **009:** só contam os 4 valores em ETH que passaram todos pelo mesmo contrato (40 de 40 na amostra); o de 2,511342 é citado à parte e não entra na conta.
 - Falas novas sem gravação até a cota da ElevenLabs voltar.
 
+### Links do MANDY FILES para compartilhar (24/12/2026)
+O dono, com a página aberta e só `nexorapons.app` na barra: "não apareceu /files, como vou compartilhar isso".
+- **Endereços de verdade:** `/files`, `/files/009` e `/files/archive`. A barra acompanha o que está aberto, o Voltar do navegador volta um passo e o botão **COPIAR LINK** fica no topo (no
+  celular abre o compartilhar do aparelho). `#files/009`, `#files` e `#cabals` continuam abrindo e viram o endereço novo.
+- **Imagem do link:** cada página tem a sua (nome e frase do caso, em inglês, 1200×630): `python3 scripts/mandy_share_cards.py [office 009 …]` → `assets/mfc/og-*.jpg`. Caso novo = rodar
+  isso; o build para se faltar e avisa quando o texto do caso mudou e a imagem ficou velha.
+- **Como funciona:** o build grava `wallet-rainbow/files.json`; o `deploy.mjs` faz uma cópia da página por endereço com o título, a frase e a imagem; o `vercel.json` manda
+  `/files/assets/*` para `/assets/*` (os arquivos pedidos por nome relativo). No `index.html` do repositório (sem o meta `nx-v`) a página usa `#files/009`.
+- **Nome de função:** todos os `mandy_files*.js` ficam no mesmo bloco; duas funções com o mesmo nome se apagam (há teste).
+
 ### Token aceito entra na hora nos dois mapas (24/12/2026)
 Pedido do dono: "tokens bons entram no mapa de bolhas imediatamente, tanto no mapa das wallets quanto no mapa de tokens, deixando o sistema de revisar sempre ativo".
 - Passou na fila do scan → bolha **verde** no TOP TOKENS (sem número) e na galáxia de cada carteira do site que negociou ele, com aviso na tela (`nxV3AccSync`). As TVs avisam a
@@ -2908,6 +2918,7 @@ scripts/polish.py, perf.py, galaxy.py…    → ajustes aplicados pelo build_sit
 scripts/mandy_files.py, .js, .css, _lines.py → MANDY FILES (menu 03, #files): casos reais com uma cena para jogar em cada
 scripts/mandy_files_more.js, _sound.js, _win.js → tipos novos de caso, o som de filme antigo e o cartaz / patente de quem resolve
 scripts/mandy_files_new.js, _book.js       → cenas dos casos 009 a 011; o dossiê escrito de todos os casos e a pasta ARQUIVADOS
+scripts/mandy_share_cards.py, .js         → a imagem de cada link do MANDY FILES (assets/mfc/og-*.jpg); wallet-rainbow/files.json é a lista para o deploy
 scripts/mandy_case_art.py, .js, mandy_case_text.cjs → a imagem de cada caso (assets/mfc/); nome e frase de cada um para o build e os testes
 scripts/radar/case_more.py                → coleta dos casos 009 a 011 na blockchain
 scripts/radar/wallet_rotation.py           → rotação das carteiras do mapa (radar/wallets.json)

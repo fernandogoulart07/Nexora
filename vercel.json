@@ -10,6 +10,15 @@
       ]
     },
     {
+      "source": "/files/assets/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    },
+    {
       "source": "/og.jpg",
       "headers": [
         {
@@ -32,6 +41,24 @@
       "nexora-radar-state-preview": false
     }
   },
+  "rewrites": [
+    {
+      "source": "/files/assets/(.*)",
+      "destination": "/assets/$1"
+    },
+    {
+      "source": "/files/(\\d+)",
+      "destination": "/files/$1/index.html"
+    },
+    {
+      "source": "/files",
+      "destination": "/files/index.html"
+    },
+    {
+      "source": "/files/((?!assets/).*)",
+      "destination": "/files/index.html"
+    }
+  ],
   "redirects": [
     {
       "source": "/radar.html",

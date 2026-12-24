@@ -688,6 +688,36 @@ function nxMfDossier(c) {
     <div class="nxmf-nav"><button data-mfhome type="button">‹ ${T("ALL CASES", "TODOS OS CASOS")}</button><button data-mfc="${nx.id}" type="button">${T("NEXT CASE", "PRÓXIMO CASO")}: ${_(nxMfCase(nx).name)} ›${nxMfSeal(nx)}</button></div></article>`;
 }
 
+// ---- the address (24/12/2026, the owner: "não apareceu /files, como vou compartilhar isso"). On the published site the office, the archive and
+// every case are real pages, each with its own card when the link is pasted (/files, /files/archive, /files/009: wallet-rainbow/deploy.mjs and
+// vercel.json); the bar follows what is open and the browser's Back goes back one step. The page of the repository (no nx-v) keeps #files/009.
+const nxMfTail = () => nxMf.id ? "/" + nxMf.id : nxMf.arc ? "/archive" : "";
+const nxMfReal = () => !!document.querySelector('meta[name="nx-v"]');
+function nxMfHere() {                    // what the address asks for: {id, arc}, or null when it is not about the files
+  const h = /^#(?:files|cabals)(?=\/|$)(.*)/.exec(location.hash), p = h ? "/files" + h[1] : location.pathname, m = /^\/files(?:\/([^/]*))?\/?$/.exec(p);
+  return m && {id: /^\d+$/.test(m[1] || "") ? m[1] : null, arc: /^(?:arquivad\w*|archive)$/.test(m[1] || "") ? 1 : 0, old: !!h};
+}
+function nxMfAddr(fix) {                  // fix = the address was wrong or old: replaced, not one more step back
+  const real = nxMfReal(), here = nxMfHere(), to = real ? (nxMf.on ? "/files" + nxMfTail() : "/") + location.search + (nxMf.on ? "" : nxMf.hb || "") : location.pathname + location.search + (nxMf.on ? "#files" + nxMfTail() : "");
+  if (nxMf.on && !here) nxMf.hb = location.hash;        // the view of the site (#top-tokens) comes back when the files close
+  try {
+    if (!nxMf.on && !here) return;
+    if (location.pathname + location.search + location.hash !== to) history[fix || here && here.old && real ? "replaceState" : "pushState"](null, "", to);
+  } catch (e) {}
+}
+function nxMfTitle() {                   // the name of the tab (and of the link in a list of favourites)
+  const T = nxV3T, c = nxMf.on && nxMf.id && (nxMfX(nxMf.id) ? nxMfP((nxV3.mf.b.find(b => b.id === nxMf.id) || {}).n || ["", ""]) : nxMf.d && nxMf.d.cases.some(x => x.id === nxMf.id) ? nxMfCase(nxMfC()).name : "");
+  if (nxMf.on) { nxMf.tt = nxMf.tt || (/^Mandy Files/.test(document.title) ? "NEXORA — AI Wallet Intelligence" : document.title); document.title = `Mandy Files${c ? ` · ${T("Case", "Caso")} ${nxMf.id}: ${c}` : nxMf.arc ? " · " + T("Archive", "Arquivados") : ""} — NEXORA`; }
+  else if (nxMf.tt) { document.title = nxMf.tt; nxMf.tt = ""; }
+}
+function nxMfLink(b) {                   // COPY LINK, on top of every page of the files; on a phone, the share menu of the phone
+  const u = nxMfSite + nxMfTail(), T = nxV3T, ok = () => { b.classList.add("ok"); b.querySelector("span").textContent = "✓ " + T("LINK COPIED", "LINK COPIADO"); clearTimeout(nxMf.lt); nxMf.lt = setTimeout(() => { b.classList.remove("ok"); b.querySelector("span").innerHTML = nxMfLinkT(); }, 1800); };
+  const copy = () => navigator.clipboard ? navigator.clipboard.writeText(u).then(ok, () => prompt(T("Copy the link:", "Copie o link:"), u)) : prompt(T("Copy the link:", "Copie o link:"), u);
+  if (navigator.share && matchMedia("(pointer:coarse)").matches) navigator.share({title: document.title, url: u}).catch(e => { e.name !== "AbortError" && copy(); });
+  else copy();
+}
+const nxMfLinkIc = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13.5a4.5 4.5 0 0 0 6.6.4l3-3a4.5 4.5 0 0 0-6.4-6.4l-1.4 1.4"/><path d="M14 10.5a4.5 4.5 0 0 0-6.6-.4l-3 3a4.5 4.5 0 0 0 6.4 6.4l1.4-1.4"/></svg>';
+const nxMfLinkT = () => nxV3T('<i>COPY </i>LINK', '<i>COPIAR </i>LINK');
 // ---- shell
 function nxMfRender() {
   const el = document.getElementById("nxmf");
@@ -697,6 +727,8 @@ function nxMfRender() {
   nxMf.sel = null; nxMf.seen = 0; nxMf.sc = {}; nxMf.how = "play"; NXDVM.pose = 4;
   nxMfPosterClose();
   el.classList.remove("reel");
+  nxMfAddr(nxMf.fix); nxMf.fix = 0;
+  nxMfTitle();
   el.querySelector("header [data-mfhome]").hidden = !nxMf.id && !nxMf.arc;
   nxMfBack();
   if (nxMfX(nxMf.id)) return void nxMfFilm();
@@ -732,18 +764,19 @@ async function nxMfOpen(id, opener, arc = 0) {
   NXDVM.root = "#nxmf";
   NXDVM.pic = p => (nxMfVid(p), nxMfPic(p));
   el.innerHTML = `<div class="nxmf-room" aria-hidden="true"><i class="lamp"></i><i class="blinds"></i><i class="smoke"></i></div>
-    <header><button data-mfhome type="button" hidden>‹ ${nxV3T("ALL CASES", "TODOS OS CASOS")}</button><button class="mu" data-mfmus type="button"></button><button class="x" data-mfx type="button">${nxV3T("LEAVE", "SAIR")} ✕</button></header>
+    <header><button data-mfhome type="button" hidden>‹ ${nxV3T("ALL CASES", "TODOS OS CASOS")}</button><button class="lk" data-mfln type="button" aria-label="${nxV3T("Copy the link", "Copiar o link")}">${nxMfLinkIc}<span>${nxMfLinkT()}</span></button><button class="mu" data-mfmus type="button"></button><button class="x" data-mfx type="button">${nxV3T("LEAVE", "SAIR")} ✕</button></header>
     <div class="nxmf-body"></div><div class="nxmf-grain" aria-hidden="true"><i></i></div>${first && !nxMfStill() ? `<div class="nxmf-intro" aria-hidden="true"><span>Mandy Files</span></div>` : ""}`;
   el.classList.add("on");
   document.documentElement.classList.add("nxdv-lock", "nxmf-on");
   nxMf.on = true; nxMf.id = id || null; nxMf.arc = arc;
+  nxMfAddr(nxMf.fix);
   nxMfMusic();
   first && nxMfFx(nxMfStill() ? "paper" : "reel");
   el.querySelector(".x").focus({preventScroll: true});
   const t0 = performance.now();
   try {
     nxMf.d = nxMf.d || await fetch(nxV3.mf.u).then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); });
-    if (!nxMfX(id) && !nxMf.d.cases.some(c => c.id === id)) nxMf.id = null;      // a link to a premium file opens its preview
+    if (!nxMfX(id) && !nxMf.d.cases.some(c => c.id === id) && nxMf.id === id) { nxMf.fix = !!id; nxMf.id = null; }      // a link to a premium file opens its preview
     nxMf.pre = nxMf.pre || Object.values(nxMf.d.M).map(u => { const m = new Image(); m.src = u; return m; });      // the poses change in the middle of a line
     if (!nxMf.on) return;
     const intro = el.querySelector(".nxmf-intro"), go = () => { if (!nxMf.on || !el.contains(intro) && intro) return; intro && intro.remove(); nxMfRender(); };
@@ -770,7 +803,8 @@ function nxMfClose() {
   el.innerHTML = "";
   document.documentElement.classList.remove("nxmf-on");
   if (!nxDv.on) document.documentElement.classList.remove("nxdv-lock");
-  try { if (/^#(files|cabals)/.test(location.hash)) history.replaceState(null, "", location.pathname + location.search); } catch (e) {}
+  nxMfAddr();
+  nxMfTitle();
   const b = nxMf.opener;
   nxMf.opener = null;
   b && b.isConnected && b.focus && b.focus({preventScroll: true});
@@ -793,6 +827,7 @@ function nxMfClick(e) {
   if (e.defaultPrevented) return;
   if (q("a")) return;
   if (q("[data-mfmus]")) return nxMfMusic(1);
+  if (q("[data-mfln]")) return nxMfLink(q("[data-mfln]"));
   if (q("[data-mfposx]") || e.target.classList.contains("nxmf-pos")) return void nxMfPosterClose();
   if (q("[data-mfsh]")) return nxMfShare();
   const xp = q("[data-mfx1]"), po = q("[data-mfpos]");
@@ -858,9 +893,24 @@ addEventListener("resize", () => {
 });
 // the balance was read, or the wallet left: the seals of the office follow it (premium.js)
 addEventListener("nx-premium", () => { if (nxMf.on && nxMf.d && !nxMf.id && document.querySelector("#nxmf .nxmf-ix")) { const b = document.querySelector("#nxmf .nxmf-desk"), t = document.createElement("div"); t.innerHTML = nxMfIndex(); b && b.replaceWith(t.querySelector(".nxmf-desk")); } });
-// direct link: #files, #files/001 or #files/arquivados (and the old #cabals)
+// direct link: #files, #files/001, /files/001, /files/archive (and the old #cabals); also the browser's Back and Forward
 (() => {
-  const go = () => { const h = location.hash.match(/^#(?:files|cabals)(?:\/(\d+))?/); if (!h || !nxV3.mf) return; /^#cabals/.test(location.hash) && history.replaceState(null, "", location.hash.replace("cabals", "files")); let k = 0; const w = () => { document.documentElement.classList.contains("intro-on") && k++ < 200 ? setTimeout(w, 300) : nxMfOpen(h[1], null, nxMfArcRx.test(location.hash) ? 1 : 0); }; w(); };
+  const go = () => {
+    const h = nxMfHere();
+    if (!nxV3.mf) return;
+    if (!h) return void (nxMf.on && nxMfClose());
+    if (nxMf.on) {
+      if (h.id === nxMf.id && (h.id || h.arc === nxMf.arc)) return;
+      nxMf.id = h.id;
+      if (!h.id) nxMf.arc = h.arc;
+      if (nxMf.id && nxMf.d && !nxMfX(nxMf.id) && !nxMf.d.cases.some(c => c.id === nxMf.id)) { nxMf.id = null; nxMf.fix = 1; }
+      return void (nxMf.d && document.querySelector("#nxmf .nxmf-intro") === null && nxMfRender());
+    }
+    let k = 0;
+    const w = () => { const q = nxMfHere(); q && (document.documentElement.classList.contains("intro-on") && k++ < 200 ? setTimeout(w, 300) : nxMf.on || (nxMf.fix = 1, nxMfOpen(q.id, null, q.arc))); };
+    w();
+  };
+  addEventListener("popstate", go);
   addEventListener("hashchange", go);
   setTimeout(go, 0);
 })();

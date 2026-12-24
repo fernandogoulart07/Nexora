@@ -315,8 +315,7 @@ function nxMfTipWire(el) {
   el.addEventListener("toggle", e => e.target.open && nxMfHashMore(e.target), true);
 }
 
-// ---- THE ARCHIVE: the closed cases after their 3 days on the desk, in drawers. #files/arquivados
-const nxMfArcRx = /^#files\/(?:arquivad\w*|archive)/;
+// ---- THE ARCHIVE: the closed cases after their 3 days on the desk, in drawers. /files/archive
 function nxMfLive() {                    // closed by the live scan (top10.py): the ones with a file, and the ones that only left the list
   const files = nxDvCaseList().filter(c => c.live);
   return {files, perm: nxV3.rejOn ? nxV3RejList().filter(t => nxV3Rej(t).k === "perm" && !files.some(f => f.t === t.full)) : []};

@@ -68,6 +68,40 @@ def ads(d, src, x):
     return sorted(out, key=lambda b: -b['w'])
 
 
+# ---- the links (24/12/2026; owner: "não apareceu /files, como vou compartilhar isso"): /files and /files/<id> are pages with their own card
+SITE = 'https://nexorapons.app'
+
+
+def share_texts():
+    """Name and first line of the office and of every case, in English (the posts are in English)."""
+    src = ROOT / 'data/nexora_mandy_files.json'
+    d = json.loads(src.read_text())
+    x = mandy_case_008.write(ROOT / 'data', True) if features.on('caso_008') else None
+    out = [{'id': 'office', 'name': 'Mandy Files', 'line': 'Pick a case and play the scene. Everything in it happened on the blockchain.', 'pic': '', 'film': 0}]
+    for b in sorted(ads(d, src, x), key=lambda b: b['id']):
+        out.append({'id': b['id'], 'name': b['n'][0], 'line': b['h'][0], 'pic': b['c'], 'film': b.get('film', 0)})
+    return out
+
+
+def card_key(i, name, line):
+    return hashlib.sha1(json.dumps([i, name, line, (ROOT / 'scripts/mandy_share_cards.js').read_text(), (ROOT / 'scripts/mandy_share_cards.py').read_text()]).encode()).hexdigest()[:8]
+
+
+def share(b):
+    """wallet-rainbow/files.json: read by the deploy (the scripts and the data do not go to Vercel)."""
+    card = {}
+    for i in ['office', *(x['id'] for x in b)]:
+        f = glob.glob(str(ROOT / f'assets/mfc/og-{i}.*.jpg'))
+        assert len(f) == 1, f'mandy_files: falta a imagem do link {i} (python3 scripts/mandy_share_cards.py {i})'
+        card[i] = f'{SITE}/assets/mfc/{Path(f[0]).name}'
+        x = next((x for x in b if x['id'] == i), None)
+        if x and Path(f[0]).name != f"og-{i}.{card_key(i, x['n'][0], x['h'][0])}.jpg":
+            print(f'mandy_files: a imagem do link do caso {i} é de um texto antigo (python3 scripts/mandy_share_cards.py {i})')
+    out = [{'path': 'files', 'title': 'Mandy Files — real cases from the blockchain', 'text': 'Pick a case and play the scene. Everything in it happened on the blockchain.', 'image': card['office']}]
+    out += [{'path': f"files/{x['id']}", 'title': f"Mandy Files · Case {x['id']}: {x['n'][0]}", 'text': x['h'][0], 'image': card[x['id']]} for x in sorted(b, key=lambda x: x['id'])]
+    (ROOT / 'wallet-rainbow/files.json').write_text(json.dumps(out, ensure_ascii=False, indent=1) + '\n')
+
+
 def lines():
     """Mandy's lines (mandy_files_lines.py) with the recording of each one when it exists (key 'mf' of the voice manifest)."""
     import mandy_files_lines as ml
@@ -120,6 +154,7 @@ def write(data_dir, enabled=True):
     if not enabled or not src.exists():
         for f in old:
             Path(f).unlink()
+        (ROOT / 'wallet-rainbow/files.json').write_text('[]\n')
         mandy_case_008.write(data_dir, False)
         return None
     d = json.loads(src.read_text())
@@ -142,5 +177,6 @@ def write(data_dir, enabled=True):
     print(f"mandy_files: {len(d['cases'])} casos fechados, {len(raw) / 1024:.0f} KB")
     x = mandy_case_008.write(data_dir, features.on('caso_008'))    # the case with a film, on top of the office and of the home page
     b = ads(d, src, x)
+    share(b)
     print('mandy_files: em evidência: ' + ' > '.join(f"{i['id']} ({i['w']})" for i in b[:4]))
     return {'u': 'assets/' + out.name, 'n': len(d['cases']), 'b': b, **({'x': {'id': x['id'], 'u': x['u'], 'h': x['h']}} if x else {})}

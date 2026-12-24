@@ -46,3 +46,17 @@ test('a new case stays 12 hours in the strip, then goes to the folders; a closed
   assert.equal(see('2026-12-27T13:07Z'), 'a:open b:archive c:archive d:open e:closed');       // came out closed: 3 days from the hour it went live
   assert.equal(see('2026-12-29T20:00Z'), 'a:open b:archive c:archive d:open e:archive');      // came out open and closed later: 3 days from then
 });
+
+test('no function of the files hides another one with the same name', () => {        // 24/12/2026: the second nxMfBar moved the address of the home page
+  const fs = require('fs'), path = require('path'), dir = path.join(__dirname, '../scripts'), seen = {};
+  for (const f of fs.readdirSync(dir).filter(f => /^mandy_files.*\.js$/.test(f)))
+    for (const m of fs.readFileSync(path.join(dir, f), 'utf8').matchAll(/^(?:async )?(?:function ([\w$]+)\(|(?:const|let) ([\w$]+) =)/gm)) { const n = m[1] || m[2]; assert.ok(!seen[n], `${n}: ${seen[n]} and ${f}`); seen[n] = f; }
+});
+
+test('every case has a link of its own, with a picture that exists', () => {
+  const fs = require('fs'), path = require('path'), root = path.join(__dirname, '..'), list = JSON.parse(fs.readFileSync(path.join(root, 'wallet-rainbow/files.json'), 'utf8'));
+  const ids = JSON.parse(fs.readFileSync(path.join(root, 'data/nexora_mandy_files.json'), 'utf8')).cases.map(c => 'files/' + c.id);
+  const paths = list.map(x => x.path);
+  for (const p of ['files', 'files/008', ...ids]) assert.ok(paths.includes(p), p);
+  for (const x of list) { assert.ok(x.title.length <= 70 && x.text.length <= 200, x.path); assert.ok(fs.existsSync(path.join(root, new URL(x.image).pathname)), x.image); }
+});

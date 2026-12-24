@@ -1,7 +1,7 @@
 // ---- MANDY FILES, the prize (22/12/2026): a case closed by playing goes on the visitor's record, gives a rank and a film poster of
 // the case to share (drawn in a canvas, nothing leaves the browser). "SHOW ME" and "SKIP" open the case but do not count as solved.
 // nx_mf: {"001": 1 solved | 2 only watched, "r001": what the visitor did (seconds, wrong tries, cards)}
-const nxMfSite = "https://nexorapons.app/#files";
+const nxMfSite = "https://nexorapons.app/files";
 const nxMfOk = id => nxMf.done[id] === 1;
 const nxMfRec = v => { if (nxMf.how === "play") nxMf.done["r" + nxMf.id] = v; };
 function nxMfSave() { try { localStorage.setItem("nx_mf", JSON.stringify(nxMf.done)); } catch (e) {} }
