@@ -213,6 +213,32 @@ def side_sales(chain, tokens, to, vetoed, from_block, head, span, quotes=None):
     return veto
 
 
+def keep(events, wallets, now):
+    """The feed: the operations of the wallets that are watched now. A new reading of the wallets takes some off the map, and what they did
+    before is still in the saved feed: it goes away with them (24/12/2026: it stopped every round with a KeyError)."""
+    return sorted([e for e in events if e.get('at') and now - e['at'] <= HORIZON and e['wallet'] in wallets], key=lambda e: -e['at'])[:MAX_EVENTS]
+
+
+def convergence(events, wallets, now):
+    """Two or more watched wallets that bought the same token in the last 6 hours."""
+    by_tok = defaultdict(lambda: {'buyers': {}, 'sellers': set(), 'usd': 0.0, 'last': 0})
+    for e in events:
+        if now - e['at'] > 6 * 3600:
+            continue
+        t = by_tok[e['token']]
+        t['symbol'] = e['symbol']
+        if e['side'] == 'buy':
+            t['buyers'][e['wallet']] = max(t['buyers'].get(e['wallet'], 0), e['at'])
+            t['usd'] += e['usd'] or 0
+        else:
+            t['sellers'].add(e['wallet'])
+        t['last'] = max(t['last'], e['at'])
+    conv = [{'token': tok, 'symbol': t['symbol'], 'buyers': len(t['buyers']), 'sellers': len(t['sellers']),
+             'scoreSum': round(sum((wallets.get(w) or {}).get('score') or 0 for w in t['buyers']), 1), 'usd': round(t['usd'], 2),
+             'lastAt': t['last'], 'status': 'QUARANTINE'} for tok, t in by_tok.items() if len(t['buyers']) >= 2]
+    return sorted(conv, key=lambda c: (-c['buyers'], -c['scoreSum']))
+
+
 def main(state_dir, max_blocks=120_000):
     state_file = Path(state_dir) / 'radar' / 'activity.json'
     state_file.parent.mkdir(parents=True, exist_ok=True)
@@ -296,7 +322,7 @@ def main(state_dir, max_blocks=120_000):
     seen = {(e['tx'], e['token'], e['wallet']) for e in state.get('events', [])}
     events = [e for e in new if (e['tx'], e['token'], e['wallet']) not in seen] + state.get('events', [])
     now = time.time()
-    events = sorted([e for e in events if e.get('at') and now - e['at'] <= HORIZON], key=lambda e: -e['at'])[:MAX_EVENTS]
+    events = keep(events, wallets, now)
     # First buy of a token by a wallet, as far as this feed and the 30-day history know.
     known_pos = state.get('known', {})
     for e in sorted(new, key=lambda e: e['at'] or 0):
@@ -304,25 +330,7 @@ def main(state_dir, max_blocks=120_000):
         if e['side'] == 'buy' and k not in known_pos and e['token'][:12] not in watch.get('known', {}).get(e['wallet'], []):
             e['firstBuy'] = True
             known_pos[k] = e['at']
-    by_tok = defaultdict(lambda: {'buyers': {}, 'sellers': set(), 'usd': 0.0, 'last': 0})
-    for e in events:
-        if now - e['at'] > 6 * 3600:
-            continue
-        t = by_tok[e['token']]
-        t['symbol'] = e['symbol']
-        if e['side'] == 'buy':
-            t['buyers'][e['wallet']] = max(t['buyers'].get(e['wallet'], 0), e['at'])
-            t['usd'] += e['usd'] or 0
-        else:
-            t['sellers'].add(e['wallet'])
-        t['last'] = max(t['last'], e['at'])
-    conv = []
-    for tok, t in by_tok.items():
-        if len(t['buyers']) >= 2:
-            conv.append({'token': tok, 'symbol': t['symbol'], 'buyers': len(t['buyers']), 'sellers': len(t['sellers']),
-                         'scoreSum': round(sum(wallets[w].get('score') or 0 for w in t['buyers']), 1), 'usd': round(t['usd'], 2),
-                         'lastAt': t['last'], 'status': 'QUARANTINE'})
-    conv.sort(key=lambda c: (-c['buyers'], -c['scoreSum']))
+    conv = convergence(events, wallets, now)
     market = {}
     want = sorted({e['token'] for e in events[:120]} | {c['token'] for c in conv})
     for i in range(0, len(want), 30):
