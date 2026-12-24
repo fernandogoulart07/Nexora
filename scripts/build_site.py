@@ -183,6 +183,8 @@ if research:
             v3_meta['top10'] = 1
         if features.on('tokens_rejeitados'):   # TOKENS REJEITADOS (Fase AJ): tokens que saíram do top, com o motivo
             v3_meta['rejOn'] = 1
+        if features.on('fase2') and features.on('top10_vivo'):   # FASE 2 (24/12/2026): tokens aceitos na fila do scan
+            v3_meta['p2'] = 1
         v3_meta['gate'].setdefault('rapidDrop', json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'risk-intelligence', 'policy.json')))['thresholds']['rapid_drop_15m_pct'])
         print(f"carteiras_v3: {len(ee)} carteiras, {len(te)} tokens, {len(ne)} ligações, posições {v3_size/1024:.0f} KB")
         CHAIN_LABEL = 'Robinhood Chain'

@@ -10,6 +10,7 @@ const L = require('./_scan_lib.cjs');
 const TOKEN = require('./_scan_token.cjs');
 const WALLET = require('./_scan_wallet.cjs');
 const AUTO = require('./_scan_auto.cjs');
+const LINKS = require('./_scan_links.cjs');
 
 const MOD = { token: TOKEN, wallet: WALLET };
 const MAX_WAITING = Number(process.env.SCAN_MAX_WAITING || 40);
@@ -226,6 +227,7 @@ class Queue {
     if (j.early && j.status === 'running') o.early = j.early;   // it cannot pass any more: the reason is known, the rest goes on
     // the phases and what was read so far: whole while it runs (and in the full result), as a short code in the lists
     if (j.live) { if (full || j.status === 'running') o.live = j.live; else o.p = phaseCode(j.live); }
+    if (j.log && (full || j.status === 'running')) o.log = full ? j.log : j.log.slice(-2);      // the messages of the analysis
     if (j.result) o.result = full ? j.result : summary(j.result);
     return o;
   }
@@ -236,6 +238,7 @@ class Queue {
     if (!job) return null;
     const out = this.pub(job, false);
     if (job.live) out.live = job.live;
+    if (job.log) out.log = job.log;
     if (job.status === 'running') {
       if (!AVG.v || Date.now() - AVG.at > 60000) { AVG.v = await this.averages(); AVG.at = Date.now(); }
       out.position = 0;
@@ -334,6 +337,7 @@ class Queue {
             working = null;
             const back = kept || packed;
             job.s = back ? L.unpack(back) : undefined;
+            if (work.log) job.log = work.log;
             if (kept) { job.ts = { ...work.ts }; job.stage = work.stage; }
             r = { done: false };
           } else { Object.assign(job, work); r = got; }
@@ -414,7 +418,7 @@ class Queue {
     };
     const brief = j => ({ id: j.id, kind: j.kind, address: j.address, symbol: j.symbol || null });
     const run = r => Object.assign(brief(r), { slot: r.slot, stage: r.stage, progress: r.progress || 0, etaSec: r.etaSec, startedAt: r.startedAt,
-      detail: r.detail || null, live: r.live || null, ...(r.early ? { early: r.early } : {}) });
+      detail: r.detail || null, live: r.live || null, ...(r.log ? { log: r.log.slice(-2) } : {}), ...(r.early ? { early: r.early } : {}) });
     const runs = snap.runs.map(run);
     const r = snap.running;
     const tv = {
@@ -426,6 +430,14 @@ class Queue {
     };
     await this.cmd('SET', this.k('tv'), JSON.stringify(tv), 'EX', 900);
     return { tv, busy: snap.busy, empty: tv.idle };
+  }
+
+  // The tokens that passed (FASE 2), newest first: read by the top 10 job (scripts/radar/top10.py) and by the TOP TOKENS page.
+  async passed() {
+    const key = this.k('acc');
+    const { keep, old } = await LINKS.accepted(this.store, key);
+    if (old.length) await this.cmd('HDEL', key, ...old);
+    return { enabled: true, at: Math.floor(Date.now() / 1000), tokens: keep };
   }
 
   async hasWork() {
@@ -471,6 +483,7 @@ function summary(r) {
   if (r.kind === 'wallet') { o.score = r.score; o.closed = r.stats ? r.stats.closed : null; o.onMap = r.onMap || null; }
   if (r.unchecked) o.unchecked = true;
   if (r.kind === 'token' && r.market) { o.fdv = r.market.fdv; o.liquidity = r.market.liquidity; }
+  if (r.phase2) o.p2 = { n: r.phase2.links ? r.phase2.links.length : null, place: r.phase2.place };
   return o;
 }
 

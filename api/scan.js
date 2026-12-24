@@ -8,6 +8,7 @@
 //   GET  /api/scan?live=<job>                              -> a running job as the live screen follows it: phases and what was
 //                                                              read so far (one command; CDN copy of a few seconds)
 //   GET  /api/scan?map=<token>                             -> the dev's bubble map of a token that did not pass
+//   GET  /api/scan?passed=1                                -> FASE 2: the tokens that passed, with the wallets of the site in them
 //   GET  /api/scan?kick=1                                  -> runs one tick of the worker (the page, the worker itself and the
 //                                                              GitHub watchdog call it)
 // Robinhood Chain only. Needs Upstash Redis (KV_REST_API_URL / KV_REST_API_TOKEN from Vercel's Upstash integration); without
@@ -21,6 +22,7 @@ const ADDRESS = /^0x[0-9a-fA-F]{40}$/;
 const ERC20_SUPPLY = '0x18160ddd';
 const started = Symbol.for('nx.scan.started');
 const TVMEM = { tv: null, at: 0 };
+const PASSMEM = { v: null, at: 0 };
 const LIVEMEM = new Map();                     // job id -> {job, at}: the live screen of several visitors, one read per 3 s
 
 function send(res, code, body, cache = 'no-store') {
@@ -132,6 +134,11 @@ module.exports = async function handler(req, res) {
       if (!ADDRESS.test(token)) return send(res, 400, { error: 'bad_address' });
       const raw = await store.cmd('GET', queue.k('map:' + token));
       return raw ? send(res, 200, JSON.parse(raw), 'public, s-maxage=600') : send(res, 404, { error: 'no_map' });
+    }
+    if (q.passed) {
+      const now = Date.now();
+      if (!PASSMEM.v || now - PASSMEM.at > 30000) { PASSMEM.v = await queue.passed(); PASSMEM.at = now; }
+      return send(res, 200, PASSMEM.v, 'public, s-maxage=60, stale-while-revalidate=120');
     }
     if (q.live) {
       const id = String(q.live).replace(/[^0-9a-f]/g, '').slice(0, 24);

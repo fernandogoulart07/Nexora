@@ -11,6 +11,7 @@ and the wallets already scored (status, flags and position on the map). Stays on
 import json
 import sys
 from collections import Counter
+from datetime import datetime
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -18,6 +19,7 @@ sys.path.insert(0, str(ROOT / 'scripts' / 'radar'))
 sys.path.insert(0, str(ROOT / 'scripts'))
 
 import pool_lp  # noqa: E402
+import features  # noqa: E402
 import token_gate  # noqa: E402
 import deep_dev  # noqa: E402
 import wallet_history  # noqa: E402
@@ -94,6 +96,25 @@ def auto_pool(cache, scores):
     return {'tokens': [[t, smart[t]] for t in tokens[:1400]], 'wallets': [w['address'] for w in line], 'skip': sorted(skip)}
 
 
+def site_wallets():
+    """The wallets of the site's map, [address, score] (both chains: the same address works on Robinhood)."""
+    v3 = wallets_v3.load(ROOT / 'data') or {}
+    out = {w['address']: w['score'] for w in wallets_v3.kept_wallets(v3.get('scores') or {'wallets': []})}
+    for w in wallets_v3.kept_wallets((v3.get('base') or {}).get('scores') or {'wallets': []})[:wallets_v3.MAX_BASE_WALLETS]:
+        out.setdefault(w['address'], w['score'])
+    return [[a, round(s, 1)] for a, s in out.items()]
+
+
+def radar_scale():
+    """Relevance of every token of the last radar, best first: where a new token falls on the TOP TOKENS list (the same
+    scale as wallets_v3.base_places). Stays on the server."""
+    radar = load('data/nexora_token_radar.json')
+    if not radar:
+        return []
+    now = datetime.fromisoformat(radar['observedAt']).timestamp()
+    return sorted((round(wallets_v3.relevance(r, now), 4) for r in radar['tokens']), reverse=True)
+
+
 def main():
     policy = load('risk-intelligence/policy.json', {})
     wpolicy = load('risk-intelligence/wallet-policy.json', {})
@@ -126,6 +147,11 @@ def main():
         'knownTokens': known_tokens(cache),
         'knownWallets': known_wallets(scores, universe),
         'auto': auto_pool(cache, scores),
+        # FASE 2 (24/12/2026): what a token that passes needs (api/_scan_links.cjs)
+        'phase2': features.on('fase2'),
+        'site': site_wallets(),
+        'rel': radar_scale(),
+        'bands': [policy['market_cap'][k] for k in ('early_upper_usd', 'alpha_upper_usd')] if policy.get('market_cap') else [],
         'scoresAt': scores.get('observedAt'),
     }
     OUT.write_text(json.dumps(data, separators=(',', ':')) + '\n')

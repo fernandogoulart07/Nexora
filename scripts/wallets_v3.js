@@ -252,6 +252,7 @@ function nxV3OnMarket() {
   document.querySelectorAll("[data-nx-v3-radar]").forEach(el => { el.innerHTML = nxV3RadarTable(+el.dataset.nxV3Radar || 10); });
   document.querySelectorAll("[data-nx-v3-top]").forEach(el => { el.innerHTML = nxV3TopTable(); });
   document.querySelectorAll("[data-nx-v3-rej]").forEach(el => { el.innerHTML = nxV3RejTable(); });
+  nxV3P2Draw();
   nxV3Paint();
   nxV3RenderFeed();
   if (ut.view === "tokens" && !(first && !fails.replace(/,/g, ""))) nxV3MapDraw();
@@ -324,10 +325,105 @@ function nxV3Node(t, base) {
   g.addEventListener("mouseleave", () => { C(null); F(null); });
   g.addEventListener("click", () => { F(null); P("t", t.id); });
 }
+// ---- FASE 2 (owner, 24/12/2026): "se o token passar no filtro, de uma atenção a ele, veja se ele está ligado a wallets do
+// site, e acrescente o na lista […] fora do top 10, analisar […] gere o dev wallet e depois veja se o cabe no top 10".
+// The scan queue finds the wallets of the map that traded an accepted token (api/_scan_links.cjs, only swaps they signed),
+// the server scans it in full and gives it a place (scripts/radar/top10.py). Here: its real links, and the board that says
+// where each accepted token is in the process.
+function nxV3Link(t, links) {
+  if (!nxV3.p2) return;
+  let n = 0;
+  for (const l of links) {
+    const w = nxV3WalletOf(l.a);
+    if (!w || t.e.some(e => e.w === w.id)) continue;
+    const e = {w: w.id, t: t.id, al: l.h ? Math.round(1000 * l.h / ((w.openUsd || 0) + l.h)) / 10 : 0, rc: l.h ? 1 : .15, d: 0, ch: 0, hl: 0, rv: l.h ? 300 : 150, tw: 0};
+    ne.push(e); t.e.push(e); w.e.push(e); n++;
+    Xe.push({e, g: null, b: null, f: null, op: 0, top: 0, hid: 1, fd: 1e3 * (2.6 - 1.8 * e.rc), P: X("#edges")});
+    w.evidence.push({tokenId: t.id, at: l.at, usd: l.u, ...(l.h ? {open: l.h} : l.s ? {saleUsd: l.s} : {})});
+  }
+  if (!n) return;
+  t.e.forEach(e => { e.tw = 100 / t.e.length; });
+  t.elite = t.e.filter(e => ae[e.w].s >= 90).length; t.nw = t.e.length;
+  if (typeof nxTMdata === "function") nxTMdata.d = null;                // the terminal's map reads the links again
+  if (ut.view === "token" && ut.id === t.id || ut.view === "wallet" && t.e.some(e => e.w === ut.id)) setTimeout(() => { R(); nxV3Sections(); }, 0);
+}
+function nxV3WalletOf(address) {
+  if (!nxV3WalletOf.by) nxV3WalletOf.by = Object.fromEntries(ee.map(w => [w.full, w]));
+  return nxV3WalletOf.by[address] || null;
+}
+const nxV3P2 = {data: null, at: 0, busy: 0};
+// The queue's own list (GET /api/scan?passed=1, a CDN copy of 1 min): a token accepted a moment ago is there before the
+// server's next look. Asked only while the TOP TOKENS page is open.
+function nxV3P2Load() {
+  if (!nxV3.p2 || nxV3P2.busy || document.hidden || Date.now() - nxV3P2.at < 60000) return;
+  nxV3P2.busy = 1; nxV3P2.at = Date.now();
+  fetch("/api/scan?passed=1", {headers: {Accept: "application/json"}, signal: AbortSignal.timeout(8000)}).then(r => r.ok ? r.json() : null).then(d => {
+    if (d && Array.isArray(d.tokens)) nxV3P2.data = d.tokens.filter(x => x && /^0x[0-9a-f]{40}$/.test(x.token) && Number.isFinite(x.at)).slice(0, 30);
+  }).catch(() => {}).then(() => { nxV3P2.busy = 0; nxV3P2Draw(); });
+}
+function nxV3P2Sym(s) { return "$" + String(s || "TOKEN").replace(/^\$/, "").replace(/[^\w .$#·-]/g, "").slice(0, 20); }
+// Every accepted token with its state now. The page's own live list has the last word on the place.
+function nxV3P2List() {
+  if (!nxV3.p2) return [];
+  const top = nxV3Top(), out = new Map(), now = Date.now() / 1000;
+  for (const x of (top && top.phase2) || []) out.set(x.token, {...x});
+  for (const x of nxV3P2.data || []) {
+    const had = out.get(x.token);
+    if (had) { had.id = x.id || had.id; had.map = x.map; had.qdv = x.dv; if (x.at > had.at) had.at = x.at; if ((x.links || []).length > (had.lk || []).length) had.lk = x.links; }
+    else if (now - x.at < 72 * 3600) out.set(x.token, {token: x.token, sym: x.sym, at: x.at, st: "wait", why: [], lk: x.links || [], id: x.id, fdv: x.fdv, map: x.map, qdv: x.dv});
+  }
+  return [...out.values()].map(x => {
+    const t = te.find(o => o.full === x.token), rank = t ? nxV3Rank(t) : null, rej = t && !rank ? nxV3Rej(t) : null;
+    const e = {...x, t, sym: t ? t.sym : nxV3P2Sym(x.sym)};
+    if (rank) { e.st = rank <= 10 ? "in" : "below"; e.p = rank; }
+    else { delete e.p; if (rej) { e.st = rej.k === "perm" ? "out" : "weak"; e.why = rej.why; } else if (e.st === "in" || e.st === "below") e.st = t && t.kl === 1 ? "weak" : "scan"; }
+    return e;
+  }).sort((a, b) => b.at - a.at);
+}
+function nxV3P2State(x) {
+  const why = (x.why || []).length ? nxV3WhyText(x.why, x.t || {chain: "robinhood"}) : "";
+  return {
+    in: ["ok", nxV3T("IN THE TOP 10", "ENTROU NO TOP 10") + ` · #${x.p}`, nxV3T("The full analysis came out clean and it has the strength to be among the ten.", "A análise completa saiu limpa e ele tem força para estar entre os dez.")],
+    below: ["watch", nxV3T("OUTSIDE THE TOP 10", "FORA DO TOP 10") + ` · #${x.p}`, nxV3T("On the list, clean. It moves up if it gains strength or if one of the ten leaves.", "Na lista, limpo. Sobe se ganhar força ou se um dos dez sair.")],
+    scan: ["run", nxV3T("FULL ANALYSIS RUNNING", "ANÁLISE COMPLETA RODANDO"), nxV3T("Filter, dev, side wallets and dev map, all over again, before it gets a place.", "Filtro, dev, carteiras laterais e mapa do dev, tudo de novo, antes de ter um lugar.")],
+    wait: ["run", nxV3T("WAITING FOR THE FULL ANALYSIS", "ESPERANDO A ANÁLISE COMPLETA"), nxV3T("It passed in the scan queue. The server analyses it in full before it gets a place.", "Passou na fila do scan. O servidor faz a análise completa antes de ele ter um lugar.")],
+    weak: ["watch", nxV3T("WEAK MARKET NOW", "MERCADO FRACO AGORA"), (why ? why[0].toUpperCase() + why.slice(1) + ". " : "") + nxV3T("It is still followed.", "Continua sendo acompanhado.")],
+    out: ["no", nxV3T("FAILED THE FULL ANALYSIS", "REPROVADO NA ANÁLISE COMPLETA"), why ? why[0].toUpperCase() + why.slice(1) + "." : ""],
+  }[x.st];
+}
+function nxV3P2Board() {
+  const list = nxV3P2List();
+  if (!list.length) return `<p class="note">${nxV3T("No token passed in the scan queue in the last 3 days. When one passes, it shows up here with each step: the site's wallets in it, the dev map, the server's full analysis and whether it fits in the TOP 10.",
+    "Nenhum token passou na fila do scan nos últimos 3 dias. Quando um passar, ele aparece aqui com cada passo: as carteiras do site nele, o mapa do dev, a análise completa do servidor e se ele cabe no TOP 10.")}</p>`;
+  return `<div class="nx-v3-p2">${list.map(x => {
+    const [css, head, text] = nxV3P2State(x), t = x.t, lk = x.lk || [], done = x.st === "in" || x.st === "below";
+    const step = (st, label) => `<li class="${st}"><i aria-hidden="true">${st === "ok" ? "✓" : st === "no" ? "✕" : ""}</i>${label}</li>`;
+    // the server's map of the dev when it has one, else the one the scan queue built (kept for 3 days)
+    const dv = !!(t && typeof nxDvOk === "function" && nxDvOk(t)), qm = !dv && x.map && x.qdv && x.st !== "out" && typeof nxDvOpenScan === "function";
+    return `<article class="${css}"${t ? ` data-hl="${t.id}"` : ""}><header><b>${_(x.sym)}</b><span class="nx-v3-p2k ${css}">${head}</span><time>${nxV3T("passed", "passou")} ${nxV3Mins(x.at)}</time></header>
+      <ol>${step("ok", nxV3T("Filter", "Filtro"))}${step("ok", nxV3T(`Site wallets: ${lk.length}`, `Carteiras do site: ${lk.length}`))}${step(dv || qm || done || x.st === "out" ? "ok" : "run", nxV3T("Dev map", "Mapa do dev"))}${step(done ? "ok" : x.st === "out" ? "no" : x.st === "weak" ? "wait" : "run", nxV3T("Full analysis", "Análise completa"))}${step(done ? "ok" : "wait", nxV3T("Place", "Lugar"))}</ol>
+      <p>${_(text)}</p>
+      ${lk.length ? `<div class="nx-v3-p2w">${lk.slice(0, 6).map(l => { const w = nxV3WalletOf(l.a); return w ? `<button type="button" data-open="w:${w.id}" data-nav class="${l.h ? "h" : ""}">#${w.rank} · ${w.a}<small>${nxV3T("bought", "comprou")} ${nxV3Usd(l.u)}${l.h ? ` · ${nxV3T("holds", "segura")} ${nxV3Usd(l.h)}` : ""}</small></button>` : ""; }).join("")}${lk.length > 6 ? `<span>+${lk.length - 6}</span>` : ""}</div>` : ""}
+      <div class="nx-v3-act">${t && t.kl === 1 ? `<button class="nx-v3-open" data-open="t:${t.id}" data-nav type="button">${nxV3T("OPEN GALAXY ›", "ABRIR GALÁXIA ›")}</button>` : ""}${dv ? nxDvRadarBtn(t) : qm ? `<button class="nx-v3-open nxdv-rbtn" data-p2map="${x.token}" type="button" aria-haspopup="dialog">${nxDvGlyph()}${nxV3T("DEV WALLET ›", "CARTEIRA DO DEV ›")}${nxDvBadge(null, 1)}</button>` : ""}${x.id ? `<button class="nx-v3-open" data-scanq="${_(x.id)}" type="button">${nxV3T("SEE THE SCAN ›", "VER A PESQUISA ›")}</button>` : ""}</div></article>`;
+  }).join("")}</div>`;
+}
+document.addEventListener("click", ev => {
+  const b = ev.target.closest && ev.target.closest("[data-p2map]"), x = b && nxV3P2List().find(o => o.token === b.dataset.p2map);
+  if (x) nxDvOpenScan({t: x.token, s: x.sym, dv: x.qdv, at: x.map, ok: true, why: []}, b);
+});
+function nxV3P2Draw() {
+  document.querySelectorAll("[data-nx-v3-p2]").forEach(el => { const h = nxV3P2Board(); if (el._h !== h) { el.innerHTML = h; el._h = h; } });
+}
+if (nxV3 && nxV3.p2) self.nxP2 = {     // for the queue's screens (scripts/scan_queue.js)
+  of: address => nxV3P2List().find(x => x.token === address && !(x.st === "wait" && !nxV3Top())) || null,
+  wallet: address => { const w = nxV3WalletOf(address); return w ? {id: w.id, rank: w.rank} : null; },
+  open: id => P("w", id),
+  top: () => { B("tokens"); setTimeout(() => { const s = document.querySelector("[data-nx-v3-p2]"); s && s.closest(".sec").scrollIntoView({block: "start"}); }, 350); },
+};
 function nxV3ApplyTop() {
   const top = nxV3Top(), bt = nxV3Base();
   const sig = [top, bt].map(d => d ? d.at + ":" + d.list.map(x => x.token + (x.mk ? "+" : "-") + (x.rf || 0)).join() + "|" +
-    (d.rejected || []).map(x => x.token + x.rk + x.rj + (x.fn || 0)).join() : "").join("||");
+    (d.rejected || []).map(x => x.token + x.rk + x.rj + (x.fn || 0)).join() + "|" + (d.phase2 || []).map(x => x.token + x.st + (x.p || 0)).join() : "").join("||");
   if (sig === nxV3TopSig) return false;
   nxV3TopSig = sig;
   const by = Object.fromEntries(te.map(t => [t.full, t]));
@@ -345,6 +441,7 @@ function nxV3ApplyTop() {
     if (x.web) t.web = x.web;
     if (x.xu) t.xu = x.xu;
     if (x.lp) t.lp = t.lp || x.lp;
+    if (x.lk) nxV3Link(t, x.lk);
     nums(t, x);
   };
   for (const x of bt ? bt.list : []) {
@@ -371,6 +468,7 @@ function nxV3ApplyTop() {
     t.kr = x;
     if (x.dv) { t.dv = x.dv; t.dvl = x.dvAt || 1; }
     if (x.lp) t.lp = t.lp || x.lp;
+    if (x.lk) nxV3Link(t, x.lk);
     nums(t, x);
   }
   for (const x of top.list) {
@@ -431,9 +529,13 @@ function nxV3TopBar() {
   if (!nxV3.top10) return "";
   if (!top) return `<div class="nx-v3-live off"><b>${nxV3T("TOP 10", "TOP 10")}</b><span>${nxV3T("live scan unavailable right now: list of the last radar run", "scan ao vivo indisponível agora: lista da última rodada do radar")}</span></div>`;
   const sym = x => _(String(x.sym || "").replace(/^\$?/, "$"));
-  const scan = top.scanning ? `<span class="nx-v3-scan"><i aria-hidden="true"></i>${nxV3T("SCANNING", "ANALISANDO")} <b>${sym(top.scanning)}</b> · ${nxV3T("entering the top 10: filter, dev, side wallets", "entrando no top 10: filtro, dev, carteiras laterais")}</span>` : "";
+  const p2 = top.scanning && nxV3.p2 && (top.phase2 || []).some(x => x.token === top.scanning.token);
+  const scan = top.scanning ? `<span class="nx-v3-scan"><i aria-hidden="true"></i>${p2 ? nxV3T("PHASE 2", "FASE 2") : nxV3T("SCANNING", "ANALISANDO")} <b>${sym(top.scanning)}</b> · ${p2 ? nxV3T("passed in the scan queue: full analysis before it gets a place", "passou na fila do scan: análise completa antes de ter um lugar") : nxV3T("entering the top 10: filter, dev, side wallets", "entrando no top 10: filtro, dev, carteiras laterais")}</span>` : "";
   const bt = nxV3Base();
-  const ev = (top.events || []).concat(bt ? (bt.events || []).map(e => ({...e, chain: "base"})) : []).sort((a, b) => b.at - a.at).filter(e => e.at > top.at - 6 * 3600).slice(0, 3).map(e => e.k === "in"
+  const ev = (top.events || []).concat(bt ? (bt.events || []).map(e => ({...e, chain: "base"})) : []).sort((a, b) => b.at - a.at).filter(e => e.at > top.at - 6 * 3600).filter(e => nxV3.p2 || e.k !== "acc" && e.k !== "below").slice(0, nxV3.p2 ? 4 : 3).map(e => e.k === "acc"
+    ? `<span class="acc">★ ${sym(e)} ${nxV3T("passed in the scan queue: phase 2", "passou na fila do scan: fase 2")} · ${nxV3Mins(e.at)}</span>`
+    : e.k === "below" ? `<span class="acc">◇ ${sym(e)} ${nxV3T("clean, outside the top 10", "limpo, fora do top 10")} · ${nxV3Mins(e.at)}</span>`
+    : e.k === "in"
     ? `<span class="in">↑ ${sym(e)} ${nxV3T("entered", "entrou")} · ${nxV3T("clean scan", "scan limpo")} ${nxV3Mins(e.sc || e.at)}</span>`
     : e.k === "out" ? `<span class="out">↓ ${sym(e)} ${nxV3T("left", "saiu")} · ${_(nxV3WhyText(e.why, e))}</span>`
     : `<span class="rej">✕ ${sym(e)} ${nxV3T("failed the scan", "reprovado no scan")} · ${_(nxV3WhyText(e.why, e))}</span>`).join("");
@@ -852,8 +954,9 @@ function nxV3TopTable() {
   const list = nxV3RadarList(100);
   if (!list.length) return `<p class="note">${nxV3T("No token on the radar right now.", "Nenhum token no radar agora.")}</p>`;
   const dv = typeof nxDvRadarBtn === "function" && list.some(t => nxDvOk(t));
-  const body = list.map((t, i) => `<tr data-open="t:${t.id}" data-hl="${t.id}" data-nav tabindex="0">
-      <td>#${i + 1} ${_(t.sym)}</td><td>${nxV3Net(t)}</td><td>${nxV3CatTags(t)}</td><td class="n">${t.e.length}</td>
+  const acc = new Set(nxV3P2List().map(x => x.token));
+  const body = list.map((t, i) => `${nxV3.p2 && i === 10 ? `<tr class="nx-v3-cut"><td colspan="${dv ? 10 : 9}">${nxV3T("OUTSIDE THE TOP 10 · clean too: they move up when they gain strength or when one of the ten leaves", "FORA DO TOP 10 · limpos também: sobem quando ganham força ou quando um dos dez sai")}</td></tr>` : ""}<tr data-open="t:${t.id}" data-hl="${t.id}" data-nav tabindex="0">
+      <td>#${i + 1} ${_(t.sym)}${acc.has(t.full) ? ` <span class="nx-v3-p2k">${nxV3T("PHASE 2", "FASE 2")}</span>` : ""}</td><td>${nxV3Net(t)}</td><td>${nxV3CatTags(t)}</td><td class="n">${t.e.length}</td>
       <td class="n">${nxMarketSlot(t, "fdv")}</td><td class="n">${nxMarketSlot(t, "liquidityUsd")}</td><td class="n">${nxMarketSlot(t, "volume24h")}</td>
       <td>${nxV3Age(t.born)}</td><td>${nxV3Status(t)}</td>${dv ? `<td>${nxDvRadarBtn(t)}</td>` : ""}</tr>`).join("");
   return `<div class="nx-v3-ttbl">` + ot([["TOKEN"], [nxV3T("NETWORK", "REDE")], [nxV3T("MOMENT", "MOMENTO")], [nxV3T("WALLETS", "CARTEIRAS"), "n"], ["FDV", "n"], [nxV3T("LIQUIDITY", "LIQUIDEZ"), "n"],
@@ -915,9 +1018,13 @@ function nxV3Sections() {
       `<p class="note">${nxV3T("The radar list, live: only tokens that pass the filter right now and whose dev never sold, not even through a wallet he funded. When one falls out, it leaves the list and the ones below move up. Quotes: DEX Screener, refreshed every 10 s.",
         "A lista do radar, ao vivo: só tokens que passam no filtro agora e cujo dev nunca vendeu, nem por uma carteira que ele abasteceu. Quando um sai do filtro, ele sai da lista e os de baixo sobem. Cotações: DEX Screener, a cada 10 s.")}</p>` +
       `<div data-nx-v3-top>${nxV3TopTable()}</div>`) +
+      (nxV3.p2 ? it(nxV3T("PHASE 2 · ACCEPTED IN THE SCAN QUEUE", "FASE 2 · ACEITOS NA FILA DO SCAN"),
+        `<p class="note">${nxV3T("Every token that passes in the scan queue gets more attention: the wallets of the site that traded it, the map of its dev, a place on the list outside the TOP 10 and a full analysis by the server, which then says whether it fits in the TOP 10. Not approved, not a recommendation.",
+          "Todo token que passa na fila do scan ganha mais atenção: as carteiras do site que negociaram ele, o mapa do dev, um lugar na lista fora do TOP 10 e uma análise completa do servidor, que depois diz se ele cabe no TOP 10. Não aprovados, não é recomendação.")}</p><div data-nx-v3-p2>${nxV3P2Board()}</div>`, "p2") : "") +
       (nxV3.rejOn ? it(nxV3T("REJECTED TOKENS", "TOKENS REJEITADOS"), nxV3RejNote() + `<div data-nx-v3-rej>${nxV3RejTable()}</div>`, "rej") : "") + radar + feed;
     nxV3Tags();
     nxV3Poll();
+    nxV3P2Load();
     nxV3Paint();
     return;
   }
@@ -947,7 +1054,7 @@ function nxV3LiveTag(el, on) {
 function nxV3Tags() {
   const live = !!nxV3Top();
   nxV3LiveTag(document.querySelector(".tbar .demo"), live && ut.view === "tokens");
-  document.querySelectorAll("[data-nx-v3-radar],[data-nx-v3-top],[data-nx-v3-rej]").forEach(el => {
+  document.querySelectorAll("[data-nx-v3-radar],[data-nx-v3-top],[data-nx-v3-p2],[data-nx-v3-rej]").forEach(el => {
     const sec = el.closest(".sec");
     sec && nxV3LiveTag(sec.querySelector(".sh .demo"), live);
   });
@@ -1026,6 +1133,7 @@ async function nxV3Poll() {
     nxV3ApplyTop();
     nxV3RenderFeed();
     nxV3OnMarket();
+    if (ut.view === "tokens") { nxV3P2Load(); nxV3P2Draw(); }
     nxV3Tags();
     if (!document.hidden) nxV3Act.timer = setTimeout(nxV3Poll, 30000);
   }

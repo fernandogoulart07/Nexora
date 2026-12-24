@@ -575,4 +575,4 @@ function live(job) {
   return { ph, f };
 }
 
-module.exports = { step, abort, progress, STAGES, PHASES, live, walletScore, makePricer, blockAt };
+module.exports = { step, abort, progress, STAGES, PHASES, live, walletScore, makePricer, blockAt, steps: { receipts, pools, meta, prices } };

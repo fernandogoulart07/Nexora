@@ -532,8 +532,8 @@ test('live phases: a token shows each phase with what failed, and the deep check
     dev: { status: null, dev: A(9), mint: { signer: A(9), block: 5 }, cluster: { [A(9)]: 0, [A(8)]: 1 }, scannedTo: { [A(9)]: 100 }, sold: [], moved: [], burned: 1 },
   } };
   let lv = TOKEN.live(job);
-  assert.deepEqual(lv.ph.map(p => p.k), ['meta', 'market', 'contract', 'trades', 'dev', 'deep', 'map']);
-  assert.deepEqual(lv.ph.map(p => p.st), ['ok', 'no', 'ok', 'ok', 'run', 'wait', 'wait']);
+  assert.deepEqual(lv.ph.map(p => p.k), ['meta', 'market', 'contract', 'trades', 'dev', 'deep', 'links', 'map', 'place']);
+  assert.deepEqual(lv.ph.map(p => p.st), ['ok', 'no', 'ok', 'ok', 'run', 'wait', 'wait', 'wait', 'wait']);
   assert.deepEqual(lv.ph[1].r, ['LIQUIDITY_BELOW_MIN']);
   assert.equal(lv.ph[4].t, 5);
   assert.equal(lv.f.sym, 'ABC');
@@ -544,7 +544,7 @@ test('live phases: a token shows each phase with what failed, and the deep check
   assert.equal(lv.f.dv.a, A(9));
   assert.equal(lv.f.dv.cl, 2);
   assert.equal(lv.f.dv.read, 1);
-  assert.equal(Q.phaseCode(lv), 'oxoor..');
+  assert.equal(Q.phaseCode(lv), 'oxoor....');
   job.s.skipDeep = 'failed earlier checks';
   lv = TOKEN.live(job);
   assert.equal(lv.ph[5].st, 'skip');

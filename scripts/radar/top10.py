@@ -33,6 +33,13 @@ watch.py. The radar itself (token_radar.py) is still run by hand; this keeps its
      to the top as soon as the volume is back. After OBS_S without it: discarded (off the site; only a new full scan, as for
      a token never seen, brings it back). token_gate.KEEP never leaves the top for being quiet.
 
+  7. FASE 2 (owner, 24/12/2026: "se o token passar no filtro, de uma atencao a ele, veja se ele esta ligado a wallets do site,
+     e acrescente o na lista, fazendo todo o processo de antes colocar ele fora do top 10, analisar e etc, nesse processo gere
+     o dev wallet e depois veja se o cabe no top 10, isso para todos os tokens que forem aceitos"): every token the scan queue
+     accepted (GET SITE/api/scan?passed=1, api/_scan_links.cjs) is a candidate here, wherever it stands: the same full scan and
+     dev map as any other, its place on the same scale (the wallets of the site that traded it count), and it stays on the
+     list below the top 10 while it passes. Nothing the queue said is taken as proof: only this scan makes a token clean.
+
 State branch files (commit_state.sh adds the folder radar/):
   radar/top10.json        public: the clean list in relevance order, the rejected list, what is being scanned, entries
                           and exits
@@ -53,6 +60,7 @@ import shutil
 import sys
 import tempfile
 import time
+import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -85,7 +93,14 @@ FAIL_S = 2 * 60                # a refresh that failed waits this long, so it ne
 RETRY_S = 60 * 60              # a token that failed for a reason that can change is scanned again after this
 DROP_S = 6 * 3600              # a clean token out of the top for this long leaves the list (a new scan brings it back)
 PAID_S = 12 * 3600             # the paid DEX Screener profile is read again after this
-MAX_LIST = 25
+MAX_LIST = 40
+# FASE 2: the tokens the scan queue accepted
+SITE = os.environ.get('NEXORA_SITE', 'https://nexorapons.app')
+ACC_KEEP_S = 7 * 86400         # an accepted token is followed as one for this long; after that, as any other of the list
+ACC_SHOW_S = 72 * 3600         # its line on the FASE 2 board of the page
+ACC_MAX = 30
+ACC_REFRESH_S = 50 * 60        # below the top 10 + reserve: the page asks for a full scan of the last 2 h
+ACC_PLACE_S = 6 * 3600         # its place is measured again after this (not on every step: the list would jump)
 EVENTS = 30
 REJ_MKT_S = 72 * 3600          # a token rejected for a weak market stays in TOKENS REJEITADOS this long
 REJ_PERM_S = 14 * 86400        # a token out for good stays there this long
@@ -218,31 +233,175 @@ def market_rows(tokens, base):
     return out
 
 
+# ------------------------------------------------------------------ FASE 2: tokens accepted by the scan queue
+def site_wallets():
+    """The wallets of the site's map (address -> score), the same list the queue uses (scripts/scan_data.py)."""
+    return dict(load_json(ROOT / 'api/_scan_data.json', {}).get('site') or [])
+
+
+def fetch_accepted():
+    """What the queue accepted, or None when the site does not answer (what is already known stands)."""
+    try:
+        req = urllib.request.Request(SITE + '/api/scan?passed=1', headers={'User-Agent': 'nexora-research/0.1', 'Accept': 'application/json'})
+        with urllib.request.urlopen(req, timeout=12) as r:
+            d = json.loads(r.read(600_000))
+        return d['tokens'] if isinstance(d.get('tokens'), list) else None
+    except Exception as e:  # noqa: BLE001   the top 10 goes on without it
+        log('accepted tokens unavailable:', type(e).__name__, str(e)[:80])
+        return None
+
+
+def _num(v, hi=1e12):
+    return v if isinstance(v, (int, float)) and not isinstance(v, bool) and 0 <= v <= hi else None
+
+
+def clean_links(links, site):
+    """Only wallets of the map, with a buy or a position of at least MIN_POSITION_USD (never a wallet that did not trade it)."""
+    out = {}
+    for x in links if isinstance(links, list) else []:
+        if not isinstance(x, dict) or x.get('a') not in site:
+            continue
+        u, sold, held, at = _num(x.get('u')), _num(x.get('s')), _num(x.get('h')), _num(x.get('at'), 1e11)
+        if u is None or at is None or max(u, held or 0) < 20:
+            continue
+        row = {'a': x['a'], 'u': u, 's': sold or 0, 'h': held or 0, 'at': int(at), 'n': int(_num(x.get('n')) or 0)}
+        if isinstance(x.get('tx'), str) and len(x['tx']) == 66 and x['tx'].startswith('0x') and all(c in '0123456789abcdef' for c in x['tx'][2:]):
+            row['tx'] = x['tx']
+        out[x['a']] = row
+    return sorted(out.values(), key=lambda x: (-(x['h'] > 0), -x['u']))[:20]
+
+
+def merge_accepted(work, got, site, now):
+    """The accepted tokens go into work (`cm`), newest first; the wallets of the site in them stay in `lk`."""
+    rows = [x for x in got or [] if isinstance(x, dict) and wallets_v3.ADDRESS.fullmatch(str(x.get('token') or '')) and _num(x.get('at'), 1e11)]
+    for x in sorted(rows, key=lambda x: -x['at'])[:ACC_MAX]:
+        if not now - ACC_KEEP_S < x['at'] <= now + 600:
+            continue
+        w = work['tokens'].setdefault(x['token'], {})
+        cm = w.get('cm')
+        links = clean_links(x.get('links'), site)
+        if not cm or cm['at'] < x['at']:
+            jid = x.get('id') if isinstance(x.get('id'), str) and x['id'].isalnum() and len(x['id']) <= 24 else None
+            w.setdefault('sym', str(x.get('sym') or x['token'][:8])[:20])
+            new = {'at': int(x['at']), 'id': jid}
+            if cm and cm.get('first'):
+                new['first'] = cm['first']
+            elif w.get('st') != 'CLEAN':                     # a token already on the list is no news
+                work.setdefault('events', []).insert(0, {'at': int(x['at']), 'k': 'acc', 'token': x['token'],
+                                                         'sym': wallets_v3.symbol(w['sym']), 'why': []})
+            new.setdefault('first', int(x['at']))
+            w['cm'] = new
+        if links and links != w.get('lk'):
+            w['lk'] = links
+            w['cm'].pop('oAt', None)                          # measured again with them
+    for w in work['tokens'].values():
+        if w.get('cm') and now - w['cm']['at'] > ACC_KEEP_S:
+            w.pop('cm')
+
+
+def accepted(work):
+    return [t for t, w in work['tokens'].items() if w.get('cm')]
+
+
+def place_accepted(work, market, radar, site, policy, now):
+    """Place of an accepted token on the scale of the radar list (as wallets_v3.base_places and api/_scan_links.cjs): the
+    wallets of the site that bought it in the last 72 h and those that hold it, then its own market."""
+    scale = None
+    cap = policy.get('market_cap') or {}
+    for t in accepted(work):
+        w, m = work['tokens'][t], market.get(t)
+        if not m:
+            continue
+        value = m.get('fdv') or m.get('marketCap')
+        if not m.get('band'):
+            m['band'] = 'UNKNOWN' if not value else 'EARLY' if value <= cap['early_upper_usd'] else 'ALPHA' if value <= cap['alpha_upper_usd'] else 'ABOVE_ALPHA'
+        if w['cm'].get('oAt') and now - w['cm']['oAt'] < ACC_PLACE_S:
+            continue
+        if scale is None:
+            at = datetime.fromisoformat(radar['observedAt']).timestamp()
+            scale = [wallets_v3.relevance(r, at) for r in radar['tokens']]
+        lk = w.get('lk') or []
+        v = wallets_v3.relevance({**m, 'buyers': [{'at': x['at'], 'score': site.get(x['a'])} for x in lk], 'holders': [x for x in lk if x['h']],
+                                  'categories': (m.get('categories') or []) + (['VOLUME'] if m.get('vl') == 2 else [])}, now)
+        w['cm']['o'] = round(sum(1 for x in scale if x > v) - 1 + 0.9 - min(v, 100) / 200, 4)
+        w['cm']['oAt'] = int(now)
+
+
+def place_of(tok, order, work):
+    """The place of a token on the list: the last radar's, or the one measured when the queue accepted it, the better one."""
+    w = work['tokens'].get(tok) or {}
+    cm = (w.get('cm') or {}).get('o')
+    if tok in order:
+        return order[tok] if cm is None else min(order[tok], cm)
+    return cm if cm is not None else w.get('o', 1e9)
+
+
+def phase2_board(work, market, live, listed, top_now, scanning, policy, veto, now):
+    """One line per accepted token for the page: where it is in the process and why.
+    st: wait (its turn did not come), scan (being read), in (top 10), below (clean, outside the top 10), weak (the market
+    is weak now: it goes on being read), out (failed the full scan)."""
+    out = []
+    on = [t for t in listed if t in live]
+    for t in accepted(work):
+        w = work['tokens'][t]
+        if now - w['cm']['at'] > ACC_SHOW_S:
+            continue
+        m, st, why = market.get(t), w.get('st'), []
+        weak = token_gate.market_reasons(m, policy) if m else ['NO_QUOTE']
+        if t in veto or st == 'REJECTED':
+            why = [veto[t].get('reason') or 'DEV_SIDE_WALLET_SOLD'] if t in veto else list(w.get('why') or ['REJECTED'])
+            k = 'out' if rej_kind(why) == 'perm' or not weak else 'weak'
+        elif st == 'CLEAN':
+            k = 'in' if t in top_now else 'below' if t in on else 'weak'
+            why = weak if k == 'weak' else []
+        elif weak and not w.get('go'):
+            k, why = 'weak', weak
+        else:
+            k = 'scan' if w.get('go') or (scanning or {}).get('token') == t else 'wait'
+        row = {'token': t, 'sym': wallets_v3.symbol(w.get('sym') or t[:8]), 'at': w['cm']['at'], 'id': w['cm'].get('id'), 'st': k, 'why': why[:4],
+               'sc': w.get('rf') or (w.get('sc') if st in ('CLEAN', 'REJECTED') else None), 'lk': (w.get('lk') or [])[:12],
+               'fdv': (m or {}).get('fdv'), 'liq': (m or {}).get('liquidity')}
+        if t in on:
+            row['p'], row['n'] = on.index(t) + 1, len(on)
+        if w.get('map') and wallets_v3.ADDRESS.fullmatch(w['map'].get('dev') or ''):
+            row['dv'] = w['map']['dev']
+        out.append(row)
+    return sorted(out, key=lambda x: -x['at'])[:ACC_MAX]
+
+
 # ------------------------------------------------------------------ plan
 def plan(rows, work, market, veto, policy, now):
     """What the list should be now, and the work left: [(kind, token, slot)], kind = 'scan' (enters) or 'refresh'."""
     order = {r['token']: i for i, r in enumerate(rows)}
     base_reasons = {r['token']: r.get('gateReasons') for r in rows}
     cands = [r['token'] for r in rows[:CANDIDATES]]
-    cands += sorted((t for t, w in work['tokens'].items() if w.get('st') == 'CLEAN' and t not in cands), key=lambda t: order.get(t, 1e9))
-    cands.sort(key=lambda t: order.get(t, work['tokens'].get(t, {}).get('o', 1e9)))
+    seen = set(cands)
+    cands += [t for t, w in work['tokens'].items() if (w.get('st') == 'CLEAN' or w.get('cm')) and t not in seen]
+    cands.sort(key=lambda t: place_of(t, order, work))
     live, todo, top = [], [], []
     for tok in cands:
         w = work['tokens'].get(tok) or {}
-        if tok in veto:
+        full = len(top) >= TOP + RESERVE
+        if tok in veto or full and not w.get('cm'):         # below the reserve only the accepted ones are looked at (FASE 2)
             continue
         m = market.get(tok)
         if not m or token_gate.market_reasons(m, policy):
             continue
         if w.get('st') == 'REJECTED':
             why = set(w.get('why') or [])
-            if why & PERMANENT or now - (w.get('sc') or 0) < RETRY_S:
+            if why & PERMANENT or now - (w.get('sc') or 0) < RETRY_S and not (w.get('cm') or {}).get('at', 0) > (w.get('sc') or 0):
                 continue
-        elif not w and set(base_reasons.get(tok) or []) & PERMANENT:
+        elif not w.get('st') and not w.get('cm') and set(base_reasons.get(tok) or []) & PERMANENT:
             continue                                        # the last radar already rejected it for good
         live.append(tok)
         slot = len(top)
-        if w.get('st') == 'CLEAN':
+        if full:
+            if w.get('st') == 'CLEAN':
+                if now - (w.get('rf') or w.get('sc') or 0) >= ACC_REFRESH_S and now - (w.get('ff') or 0) >= FAIL_S:
+                    todo.append(('refresh', tok, TOP + RESERVE))
+            elif w.get('st') != 'ERROR' or w.get('go') or now - (w.get('sc') or 0) >= error_wait(w):
+                todo.append(('scan', tok, TOP))             # with the reserve: a visitor is waiting to see where it stands
+        elif w.get('st') == 'CLEAN':
             top.append(tok)
             if now - (w.get('rf') or w.get('sc') or 0) >= REFRESH_S and now - (w.get('ff') or 0) >= FAIL_S:
                 todo.append(('refresh', tok, slot))
@@ -251,8 +410,6 @@ def plan(rows, work, market, veto, policy, now):
         else:
             todo.append(('scan', tok, slot))
             top.append(tok)                                 # counts as taken while it is scanned (it may fail)
-        if len(top) >= TOP + RESERVE:
-            break
     # A token that was on the list and was rejected for a sale: its dev map is built again once, so the sale shows.
     for tok, w in work['tokens'].items():
         if w.get('was') and w.get('st') == 'REJECTED' and set(w.get('why') or []) & SALE and w.get('e', {}).get('mint') \
@@ -479,6 +636,8 @@ def public_token(tok, w, m, launchpads):
               'dl': deep.get('linked'), 'dh': deep.get('holdPct')},
         'sc': w.get('sc'), 'rf': w.get('rf') or w.get('sc'), 'in': w.get('in'),
     }
+    if w.get('lk'):                                        # FASE 2: the wallets of the site that traded it
+        out['lk'] = w['lk'][:12]
     if tok in launchpads:
         out['lp'] = launchpads[tok]
     if (w.get('paid') or [0, False])[1]:
@@ -498,8 +657,8 @@ def write_outputs(state_dir, radar, rows, work, market, live, todo, now, head, s
     launchpads = brand_links.load_tokens()
     order = {r['token']: i for i, r in enumerate(rows)}
     for tok, w in work['tokens'].items():
-        if tok in order:
-            w['o'] = order[tok]
+        if tok in order or w.get('cm'):
+            w['o'] = place_of(tok, order, work)
     clean = sorted((t for t, w in work['tokens'].items() if w.get('st') == 'CLEAN'), key=lambda t: work['tokens'][t].get('o', 1e9))
     for t in clean:
         if t in market:
@@ -580,6 +739,14 @@ def write_outputs(state_dir, radar, rows, work, market, live, todo, now, head, s
                                   'why': why or ['OUT']})
     for t in dropped:
         events.insert(0, {'at': int(now), 'k': 'out', 'token': t, 'sym': wallets_v3.symbol(work['tokens'][t].get('sym') or t[:8]), 'why': ['NO_VOLUME_48H']})
+    listed = [t for t in keep if t not in {r[0] for r in rejected}]
+    on = [t for t in listed if t in live]
+    for t in on:                                           # an accepted token whose full scan is clean but has no seat in the top 10
+        w = work['tokens'][t]
+        if w.get('cm') and not w['cm'].get('told'):
+            w['cm']['told'] = 1
+            if t not in top_now and not (prev_top and t in prev_top):
+                events.insert(0, {'at': int(now), 'k': 'below', 'token': t, 'sym': wallets_v3.symbol(w.get('sym')), 'why': [], 'p': on.index(t) + 1})
     work['events'] = events[:EVENTS]
     for t in top_now:
         if not work['tokens'][t].get('in'):
@@ -590,7 +757,8 @@ def write_outputs(state_dir, radar, rows, work, market, live, todo, now, head, s
     out = {
         'version': VERSION, 'chain': CHAIN, 'updatedAt': iso(now), 'at': int(now), 'head': head, 'radarAt': radar.get('observedAt'),
         'top': TOP, 'reserve': RESERVE, 'refreshS': REFRESH_S,
-        'list': [public_token(t, work['tokens'][t], market[t], launchpads) for t in keep if t not in {r[0] for r in rejected}],
+        'list': [public_token(t, work['tokens'][t], market[t], launchpads) for t in listed],
+        'phase2': phase2_board(work, market, live, listed, top_now, scanning, policy or {}, veto or {}, now),
         'rejected': [dict(public_token(t, work['tokens'][t], market.get(t) or {}, launchpads), rk=kind, why=why[:4],
                           rj=work['tokens'][t]['rj'],
                           **({'ob': work['tokens'][t]['ob'], 'fn': work['tokens'][t].get('fn') or 0,
@@ -622,7 +790,7 @@ def write_outputs(state_dir, radar, rows, work, market, live, todo, now, head, s
         if w.get('st') == 'CLEAN' or (w.get('e') or {}).get('deep', {}).get('status') == 'CLEAN' or w.get('was'):
             slim['tokens'][t] = w                          # the rejected that were on the list keep their dev map
         else:
-            slim['tokens'][t] = {k: w[k] for k in ('sym', 'o', 'st', 'why', 'sc', 'tm', 'go', 'er') if k in w}
+            slim['tokens'][t] = {k: w[k] for k in ('sym', 'o', 'st', 'why', 'sc', 'tm', 'go', 'er', 'cm', 'lk') if k in w}
     write_json(state / 'top10_work.json', slim)
     return out
 
@@ -663,7 +831,7 @@ def run_item(item, work, market, order, policy, head, cache, veto):
             log('  follow failed', w.get('sym'), type(e).__name__, str(e)[:120])
     else:
         row = dict(market[tok])
-        row['_o'] = order.get(tok, (work['tokens'].get(tok) or {}).get('o', 1e9))
+        row['_o'] = place_of(tok, order, work)
         t0 = time.time()
         try:
             st, why = scan_token(tok, row, work, policy, time.time(), head, cache)
@@ -722,11 +890,14 @@ def main(mode, state_dir, done_file=None):
             w.update(st='REJECTED', why=[v.get('reason') or 'DEV_SIDE_WALLET_SOLD'], sc=int(now))
             if w.get('was'):
                 w['rj'], w['rk'] = int(now), 'perm'
-    want = [r['token'] for r in rows[:CANDIDATES]] + [t for t, w in work['tokens'].items() if w.get('st') == 'CLEAN' or w.get('was')]
+    site = site_wallets()
+    merge_accepted(work, fetch_accepted(), site, now)
+    want = [r['token'] for r in rows[:CANDIDATES]] + [t for t, w in work['tokens'].items() if w.get('st') == 'CLEAN' or w.get('was') or w.get('cm')]
     market = market_rows(list(dict.fromkeys(want)), base)
     token_gate.mark_slow(market.values())
     token_gate.use_standard((load_json(Path(state_dir) / 'radar/top10.json', None) or {}).get('std'))
     token_gate.mark_market(market.values(), policy)
+    place_accepted(work, market, radar, site, policy, now)
     head = rpc.head(CHAIN)
     todo, live = plan(rows, work, market, veto, policy, now)
     log(f'plan: {len(market)} quoted, {len(live)} pass the market now, standard {token_gate.use_standard()}, work {[(k, (market.get(t) or {}).get("symbol"), s) for k, t, s in todo]}')
@@ -757,6 +928,7 @@ def main(mode, state_dir, done_file=None):
     market = market_rows(list(dict.fromkeys(want + [t for t, w in work['tokens'].items() if w.get('st') == 'CLEAN'])), base)
     token_gate.mark_slow(market.values())
     token_gate.mark_market(market.values(), policy)
+    place_accepted(work, market, radar, site, policy, now)
     todo, live = plan(rows, work, market, veto, policy, now)
     nxt = next((x for x in todo if x[0] == 'scan'), None)
     scanning = {'token': nxt[1], 'sym': wallets_v3.symbol(market[nxt[1]]['symbol']), 'k': 'scan', 'at': int(now)} if nxt else None

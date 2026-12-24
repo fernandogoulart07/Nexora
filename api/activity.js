@@ -17,6 +17,9 @@ function cleanTop(d) {
   const sym = s => typeof s === 'string' ? s.replace(/[^\w .$#-]/g, '').slice(0, 21) : '$TOKEN';
   const codes = a => (Array.isArray(a) ? a : []).filter(c => typeof c === 'string' && CODE.test(c)).slice(0, 4);
   const https = (u, host) => typeof u === 'string' && u.length <= 200 && u.startsWith('https://' + (host || '')) && !/["'<>\s]/.test(u) ? u : null;
+  // The wallets of the site that traded a token the scan queue accepted (FASE 2): buys, sales and what each one holds
+  const linksOf = a => (Array.isArray(a) ? a : []).filter(l => l && ADDR.test(l.a) && num(l.u) !== null && num(l.at)).slice(0, 12)
+    .map(l => ({a: l.a, u: l.u, s: num(l.s) || 0, h: num(l.h) || 0, n: num(l.n) || 0, at: l.at, ...(typeof l.tx === 'string' && TX.test(l.tx) ? {tx: l.tx} : {})}));
   const one_ = x => {
     const g = x.g || {};
     const out = {token: x.token, sym: sym(x.sym), o: num(x.o), pool: typeof x.pool === 'string' && POOL.test(x.pool) ? x.pool : null,
@@ -32,16 +35,23 @@ function cleanTop(d) {
     if (web && !/^https:\/\/([^/]*\.)?(x\.com|twitter\.com|t\.me|telegram\.me|dexscreener\.com)(\/|$)/i.test(web)) out.web = web;
     if (typeof x.xu === 'string' && /^https:\/\/x\.com\/[A-Za-z0-9_]{1,15}$/.test(x.xu)) out.xu = x.xu;
     if (typeof x.dv === 'string' && ADDR.test(x.dv)) { out.dv = x.dv; out.dvAt = num(x.dvAt); }
+    const lk = linksOf(x.lk);
+    if (lk.length) out.lk = lk;
     return out;
   };
-  const list = d.list.filter(x => x && ADDR.test(x.token)).slice(0, 25).map(one_);
+  const list = d.list.filter(x => x && ADDR.test(x.token)).slice(0, 40).map(one_);
   // TOKENS REJEITADOS: tokens that were on the list and fail now (rk: perm = out for good, mkt = weak market, may return, obs = under
   // observation for low volume: since ob, fn checks done, next one at nx)
   const rejected = (Array.isArray(d.rejected) ? d.rejected : []).filter(x => x && ADDR.test(x.token) && num(x.rj)).slice(0, 30)
     .map(x => Object.assign(one_(x), {rk: x.rk === 'perm' || x.rk === 'obs' ? x.rk : 'mkt', why: codes(x.why), rj: x.rj},
       x.rk === 'obs' ? {ob: num(x.ob), fn: num(x.fn), nx: num(x.nx)} : {}));
-  const ev = (Array.isArray(d.events) ? d.events : []).filter(e => e && ADDR.test(e.token) && num(e.at) && ['in', 'out', 'rej'].includes(e.k))
-    .slice(0, 30).map(e => ({at: e.at, k: e.k, token: e.token, sym: sym(e.sym), why: codes(e.why), sc: num(e.sc)}));
+  const ev = (Array.isArray(d.events) ? d.events : []).filter(e => e && ADDR.test(e.token) && num(e.at) && ['in', 'out', 'rej', 'acc', 'below'].includes(e.k))
+    .slice(0, 30).map(e => ({at: e.at, k: e.k, token: e.token, sym: sym(e.sym), why: codes(e.why), sc: num(e.sc), ...(num(e.p) ? {p: e.p} : {})}));
+  // FASE 2: the tokens the scan queue accepted and where each one is in the server's own process
+  const phase2 = (Array.isArray(d.phase2) ? d.phase2 : []).filter(x => x && ADDR.test(x.token) && num(x.at) && ['wait', 'scan', 'in', 'below', 'weak', 'out'].includes(x.st))
+    .slice(0, 30).map(x => ({token: x.token, sym: sym(x.sym), at: x.at, st: x.st, why: codes(x.why), sc: num(x.sc), fdv: num(x.fdv), liq: num(x.liq), lk: linksOf(x.lk),
+      ...(typeof x.id === 'string' && /^[0-9a-z]{1,24}$/.test(x.id) ? {id: x.id} : {}), ...(num(x.p) ? {p: x.p, n: num(x.n)} : {}),
+      ...(typeof x.dv === 'string' && ADDR.test(x.dv) ? {dv: x.dv} : {})}));
   const one = s => s && ADDR.test(s.token) ? {token: s.token, sym: sym(s.sym), k: s.k === 'refresh' ? 'refresh' : 'scan', at: num(s.at)} : null;
   const queue = (Array.isArray(d.queue) ? d.queue : []).map(one).filter(Boolean).slice(0, 4);
   const st = d.stats || {};
@@ -54,7 +64,7 @@ function cleanTop(d) {
       with: (Array.isArray(l.with) ? l.with : []).filter(o => o && ADDR.test(o.token) && ROLE.has(o.r)).slice(0, 6).map(o => ({token: o.token, sym: sym(o.sym), r: o.r}))})),
   }));
   return {version: 1, at: d.at, updatedAt: typeof d.updatedAt === 'string' ? d.updatedAt.slice(0, 30) : null, top: num(d.top) || 10,
-    refreshS: num(d.refreshS), slow: d.slow === true, cases, list, rejected, scanning: one(d.scanning), queue, events: ev,
+    refreshS: num(d.refreshS), slow: d.slow === true, cases, list, rejected, phase2, scanning: one(d.scanning), queue, events: ev,
     stats: {candidates: num(st.candidates), live: num(st.live), clean: num(st.clean), rejected: num(st.rejected)},
     stale: Date.now() - d.at * 1000 > 45 * 60e3};
 }

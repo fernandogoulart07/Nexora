@@ -142,6 +142,111 @@ class Round(unittest.TestCase):
         self.assertNotIn('er', self.item(work, 'refresh', 'CLEAN', []))
 
 
+class Phase2(unittest.TestCase):
+    """Owner, 24/12/2026: every token the scan queue accepts goes on the list outside the top 10, is scanned in full, gets
+    its dev map and then its place."""
+    SITE = {tok(900): 90.0, tok(901): 60.0}
+
+    def got(self, i, **kw):
+        return dict({'token': tok(i), 'sym': f'A{i}', 'at': NOW - 60, 'id': 'abc123', 'links': []}, **kw)
+
+    def link(self, a, **kw):
+        return dict({'a': a, 'u': 120.5, 's': 10, 'h': 0, 'at': NOW - 7200, 'n': 1, 'tx': '0x' + 'a' * 64}, **kw)
+
+    def merge(self, work, got, now=NOW):
+        top10.merge_accepted(work, got, self.SITE, now)
+        return work
+
+    def test_only_wallets_of_the_map_that_really_traded_it(self):
+        L = self.link
+        out = top10.clean_links([L(tok(900)), L(tok(5)), L(tok(901), u=3, h=5), L(tok(901), u=0, h=45, tx='<b>'), L(tok(900), u='9e9'), None, 7], self.SITE)
+        self.assertEqual([x['a'] for x in out], [tok(901), tok(900)])
+        self.assertNotIn('tx', out[0])
+        self.assertEqual(out[1]['u'], 120.5)
+
+    def test_what_the_site_sends_is_checked_and_an_answer_missing_changes_nothing(self):
+        work = self.merge({'tokens': {}, 'events': []}, [self.got(40, links=[self.link(tok(900))]), self.got(41, token='0xZZ'), 'x', self.got(42, at=NOW + 9999),
+                                                         self.got(43, at=NOW - 8 * 86400), self.got(44, sym='x' * 500, id='<script>')])
+        self.assertEqual(sorted(work['tokens']), [tok(40), tok(44)])
+        self.assertEqual(len(work['tokens'][tok(44)]['sym']), 20)
+        self.assertIsNone(work['tokens'][tok(44)]['cm']['id'])
+        self.assertEqual([e['k'] for e in work['events']], ['acc', 'acc'])
+        before = json.dumps(work)
+        self.assertEqual(json.dumps(self.merge(work, None)), before)
+        self.assertEqual(json.dumps(self.merge(work, [self.got(40, links=[self.link(tok(900))])])), before)      # the same news twice
+        self.merge(work, None, NOW + top10.ACC_KEEP_S)
+        self.assertEqual(top10.accepted(work), [])
+
+    def plan(self, work, extra=()):
+        rows = [{'token': tok(i), 'symbol': f'T{i}', 'gateReasons': []} for i in range(30)]
+        market = {tok(i): good(i) for i in [*range(30), *extra]}
+        return top10.plan(rows, work, market, {}, POLICY, NOW), market
+
+    def clean(self, n):
+        return {tok(i): {'st': 'CLEAN', 'sc': NOW - 60, 'rf': NOW - 60} for i in range(n)}
+
+    def test_scanned_wherever_it_stands_and_then_kept_below_the_top(self):
+        work = {'tokens': dict(self.clean(12), **{tok(40): {'cm': {'at': NOW - 60, 'o': 25.5}}}), 'events': []}
+        (todo, live), _ = self.plan(work, [40])
+        self.assertEqual([x[:2] for x in todo], [('scan', tok(40))])
+        self.assertEqual(live[-1], tok(40))
+        self.assertEqual(len(live), 13)                                  # the others below the reserve stay out as before
+        work['tokens'][tok(40)].update(st='CLEAN', sc=NOW - 60, rf=NOW - 60)
+        self.assertEqual(self.plan(work, [40])[0][0], [])
+        work['tokens'][tok(40)]['rf'] = NOW - top10.ACC_REFRESH_S
+        self.assertEqual(self.plan(work, [40])[0][0], [('refresh', tok(40), top10.TOP + top10.RESERVE)])
+
+    def test_accepted_after_a_rejection_that_can_change_is_read_at_once_but_never_after_a_sale(self):
+        for why, sc, n in ((['VOLUME_6H_LOW'], NOW - 600, 1), (['VOLUME_6H_LOW'], NOW - 30, 0), (['DEV_SOLD'], NOW - 600, 0)):
+            work = {'tokens': dict(self.clean(12), **{tok(40): {'st': 'REJECTED', 'why': why, 'sc': sc, 'cm': {'at': NOW - 60, 'o': 25.5}}})}
+            self.assertEqual(len(self.plan(work, [40])[0][0]), n, why)
+
+    def test_a_place_among_the_first_makes_it_enter_the_top(self):
+        work = {'tokens': dict(self.clean(12), **{tok(40): {'cm': {'at': NOW - 60, 'o': 2.5}}})}
+        (todo, live), _ = self.plan(work, [40])
+        self.assertEqual(todo[0], ('scan', tok(40), 3))
+        self.assertEqual(live[3], tok(40))
+
+    def test_place_counts_the_wallets_of_the_site_and_does_not_move_on_every_step(self):
+        radar = {'observedAt': '2026-12-20T00:00:00+00:00', 'tokens': [{'token': tok(i), 'buyers': [{'at': 1.8e9, 'score': 80}] * (10 - i), 'holders': []} for i in range(10)]}
+        def place(links, **kw):
+            work = {'tokens': {tok(40): {'cm': {'at': NOW}, 'lk': links, **kw}}}
+            top10.place_accepted(work, {tok(40): good(40)}, radar, self.SITE, POLICY, NOW)
+            return work['tokens'][tok(40)]['cm']['o']
+        alone, two = place([]), place([self.link(tok(900), h=50), self.link(tok(901), h=50)])
+        self.assertLess(two, alone)
+        work = {'tokens': {tok(40): {'cm': {'at': NOW, 'o': 7.5, 'oAt': NOW - 60}}}}
+        top10.place_accepted(work, {tok(40): good(40)}, radar, self.SITE, POLICY, NOW)
+        self.assertEqual(work['tokens'][tok(40)]['cm']['o'], 7.5)
+        self.assertEqual(top10.place_of(tok(3), {tok(3): 3}, {'tokens': {tok(3): {'cm': {'o': 9.5}}}}), 3)      # never loses its place
+
+    def test_board_and_events(self):
+        import tempfile
+        work = {'tokens': dict(self.clean(12)), 'events': []}
+        for i, o in ((40, 25.5), (41, 26.5), (42, 27.5), (43, 28.5), (44, 2.5)):
+            work['tokens'][tok(i)] = {'sym': f'A{i}', 'cm': {'at': NOW - 60 - i, 'first': NOW - 60, 'o': o, 'oAt': NOW}, 'lk': [self.link(tok(900))]}
+        work['tokens'][tok(40)].update(st='CLEAN', sc=NOW - 60, rf=NOW - 60, map={'dev': tok(77), 'builtAt': 1})
+        work['tokens'][tok(41)].update(st='REJECTED', why=['DEV_SOLD'], sc=NOW - 30)
+        work['tokens'][tok(44)].update(st='CLEAN', sc=NOW - 60, rf=NOW - 60)
+        (todo, live), market = self.plan(work, [40, 41, 42, 44])
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(top10, 'case_files', return_value=[]):
+            (Path(d) / 'radar').mkdir()
+            top10.write_json(Path(d) / 'radar/top10.json', {'list': [{'token': tok(i), 'mk': 1} for i in range(10)]})
+            out = top10.write_outputs(d, {'observedAt': 'x'}, [{'token': tok(i)} for i in range(30)], work, market, live, todo, NOW, 1, None, POLICY, {})
+            slim = json.loads((Path(d) / 'radar/top10_work.json').read_text())['tokens']
+        got = {x['token']: x for x in out['phase2']}
+        self.assertEqual({t[-2:]: x['st'] for t, x in got.items()}, {'28': 'below', '29': 'out', '2a': 'wait', '2b': 'weak', '2c': 'in'})
+        self.assertEqual((got[tok(40)]['p'], got[tok(40)]['n'], got[tok(40)]['dv']), (13, 13, tok(77)))           # 11 of the radar (12 with 44, the reserve), then this one
+        self.assertEqual(got[tok(44)]['p'], 4)
+        self.assertEqual(got[tok(41)]['why'], ['DEV_SOLD'])
+        self.assertEqual(got[tok(43)]['why'], ['NO_QUOTE'])
+        self.assertEqual([(e['k'], e['token']) for e in out['events'] if e['k'] in ('in', 'below')], [('below', tok(40)), ('in', tok(44))])
+        self.assertIn(tok(40), [x['token'] for x in out['list']])
+        self.assertEqual([x['lk'][0]['a'] for x in out['list'] if x['token'] == tok(40)], [tok(900)])
+        self.assertTrue(all(slim[tok(i)].get('cm') and slim[tok(i)].get('lk') for i in (40, 41, 42, 43, 44)))
+        self.assertNotIn(tok(41), [x['token'] for x in out['rejected']])            # never shown on the site before: not a rejected token
+
+
 class Funding(unittest.TestCase):
     """deep_dev.erc20_funding: only what was not read yet, wallet by wallet when that is fewer queries."""
 

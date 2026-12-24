@@ -12,8 +12,10 @@ async function extraMarket() {
   const fresh = async (file, chain) => {
     let top = null;
     try { top = await readState(file); } catch { return []; }
-    return (top && Array.isArray(top.list) ? top.list : []).filter(x => x && /^0x[0-9a-f]{40}$/.test(x.token) && !known.has(x.token))
-    .slice(0, 30).map(x => ({chain, address: x.token, pool: typeof x.pool === 'string' ? x.pool : null}));
+    // the list, and the accepted tokens still in the process (FASE 2)
+    const all = [...(top && Array.isArray(top.list) ? top.list : []), ...(top && Array.isArray(top.phase2) ? top.phase2 : [])];
+    return all.filter((x, i) => x && all.findIndex(y => y && y.token === x.token) === i).filter(x => x && /^0x[0-9a-f]{40}$/.test(x.token) && !known.has(x.token))
+    .slice(0, 60).map(x => ({chain, address: x.token, pool: typeof x.pool === 'string' ? x.pool : null}));
   };
   const list = (await Promise.all([fresh('top10.json', 'robinhood'), fresh('base.json', 'base')])).flat();
   if (!list.length) return null;

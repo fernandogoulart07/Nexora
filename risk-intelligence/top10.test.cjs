@@ -96,3 +96,18 @@ test('the volume level reaches the page, the standard of the market does not', (
   assert.deepEqual(r.list.map(x => x.vl), [2, null]);
   assert.ok(!JSON.stringify(r).includes('28600'));
 });
+
+test('phase 2: only well-formed lines and links go to the page', () => {
+  const l = {a: B, u: 120, s: 3, h: 0, n: 1, at: now - 99, tx: '0x' + 'c'.repeat(64)};
+  const t = cleanTop(doc({phase2: [{token: A, sym: '$NEW', at: now - 9, st: 'below', why: [], p: 12, n: 14, id: 'abc1', dv: B, lk: [l, {a: 'x', u: 1, at: 1}, {...l, tx: '"><'}]},
+    {token: A, st: 'hacked', at: now}, {token: 'nope', st: 'in', at: now}, {token: B, sym: '<b>', at: now, st: 'out', why: ['DEV_SOLD', '<i>'], id: '<x>'}],
+    events: [{k: 'acc', token: A, at: now, sym: '$NEW'}, {k: 'below', token: A, at: now, sym: '$NEW', p: 12}, {k: 'zzz', token: A, at: now}]}));
+  assert.equal(t.phase2.length, 2);
+  assert.deepEqual(t.phase2[0].lk, [l, {a: B, u: 120, s: 3, h: 0, n: 1, at: now - 99}]);
+  assert.equal(t.phase2[0].p, 12);
+  assert.equal(t.phase2[1].sym, 'b');
+  assert.deepEqual(t.phase2[1].why, ['DEV_SOLD']);
+  assert.equal(t.phase2[1].id, undefined);
+  assert.deepEqual(t.events.map(e => e.k), ['acc', 'below']);
+  assert.deepEqual(cleanTop(doc()).phase2, []);
+});

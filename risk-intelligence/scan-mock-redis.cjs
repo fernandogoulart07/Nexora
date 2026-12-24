@@ -61,6 +61,7 @@ function createMockRedis() {
         data.set(a[0], e);
         return 1;
       }
+      case 'HDEL': { const e = live(a[0]); let n = 0; for (const f of a.slice(1)) if (e && f in e.v) { delete e.v[f]; n++; } return n; }
       case 'HGETALL': { const e = live(a[0]); return e ? Object.entries(e.v).flat() : []; }
       default: throw new Error('ERR unknown command ' + c);
     }

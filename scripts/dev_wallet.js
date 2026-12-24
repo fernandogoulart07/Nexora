@@ -919,6 +919,7 @@ self.nxDvOpenScan = nxDvOpenScan;
 self.nxDvBadge = nxDvBadge;
 function nxDvScanFile() {
   const q = nxDv.t && nxDv.t.scan;
+  if (q && q.ok) return `<div class="nxdv-file nxdv-fok"><p><b>${nxV3T("PASSED THE FILTER · PHASE 2", "PASSOU NO FILTRO · FASE 2")}</b> ${nxV3T("Under observation, not a buy signal: the server analyses it in full again before it gets a place on the list.", "Em observação, não é sinal de compra: o servidor faz a análise completa de novo antes de ele ter um lugar na lista.")}</p></div>`;
   return q ? `<div class="nxdv-file"><p><b>${q.no ? nxV3T("REJECTED IN THE SCAN", "REPROVADO NO SCAN") : nxV3T("OUTSIDE THE FILTER", "FORA DO FILTRO")}</b> ${_(q.why.join(" · "))}</p></div>` : "";
 }
 async function nxDvLoad(t, opener) {
