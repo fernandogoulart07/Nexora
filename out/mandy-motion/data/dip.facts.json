@@ -1,0 +1,48 @@
+{
+"vol": [
+697.07,
+586.66,
+328.99,
+235.1,
+418.7,
+282.21,
+342.74,
+311.48,
+300.65,
+168.12,
+158.47,
+256.05,
+235.17,
+240.75,
+255.59,
+213.08,
+218.84,
+212.38,
+271.74,
+264.16,
+268.61
+],
+"q": [
+{
+"s": "$OVRD",
+"h": 187
+},
+{
+"s": "$CUBS",
+"h": 251
+},
+{
+"s": "$MRV",
+"h": 843
+}
+],
+"read": 137,
+"sold": 42,
+"_fontes": {
+"vol": "DefiLlama, volume das DEX na Robinhood Chain por dia, 3 a 23/12/2026 (US$ mi)",
+"q": "DexScreener, 24/12/2026 00:18 UTC: $OVRD 0 compras e 1 venda na última hora, -38,8% em 24 h; $CUBS 0 compras e 2 vendas; $MRV 0 compras e 0 vendas, -14,2% em 24 h. Nenhuma ficou 6 h sem compra.",
+"dev": "radar/dv/<token>.json do keeper, 24/12 00:12 UTC: OVRD 14 compras, 2 queimas, 0 vendas; CUBS 3 compras, 3 queimas, 0 vendas; MRV 10 carteiras ligadas, 2 queimas, 0 vendas",
+"dead": "data/nexora_dev_cases.json: NYSE 2 vendas de 7,54% com 26 s de diferença; Mike 2 vendas do dev e 29 carteiras ligadas vendendo. DexScreener 24/12 00:18 UTC: 0 negociações em 24 h nos dois",
+"read": "data/nexora_token_gate.json: 137 tokens da Robinhood com o grupo do dev lido, 42 com venda do dev ou de carteira ligada"
+}
+}

@@ -1,0 +1,20 @@
+{
+"finds": [
+{
+"s": "$STONK",
+"in": "$166K",
+"g": 2218468
+},
+{
+"s": "$MarsCoin",
+"in": "$421K",
+"g": 2384387
+}
+],
+"_fontes": {
+"finds": "fomo.family/social-trading, quadro The best trades on fomo, lido em 23/12/2026: STONK investiu 166,1K, +2.218.468,38; MarsCoin investiu 420,9K, +2.384.386,97. AMC: 3ª melhor operação de um perfil mostrado na mesma página, +411.089,48 (+27.566,21%)",
+"stats": "fomo.family/social-trading, fomo today, 23/12/2026: 4M+ usuários, 176M+ operações, US$ 45B+",
+"160": "fomo.family/blog/news/trenches-are-dead, 15/12/2025: turned $160 into nearly $100k in a single month on fomo",
+"read": "NEXORA radar, 23/12/2026: 757 lidos, 21 passaram"
+}
+}

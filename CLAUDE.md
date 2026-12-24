@@ -2489,6 +2489,20 @@ do site + efeitos do site), `rec.js` (`node rec.js preview 20,30` por batida; `n
   última compra em 21/12. "NOT SELLING" é a palavra do dono; o que a blockchain prova é "0 vendidos até agora".
 - "−66% CPU" = página parada, computador, modo LITE (escrito na tela).
 
+### Vídeos da Mandy em movimento: Altcoinist, Robinhood com pouco volume e FOMO (23/12/2026)
+**Regras do dono para todo vídeo daqui em diante:** texto sempre em **inglês** ("tudo que eu pedir de video deve ser em ingles") e **uma estética só por vídeo** (a da NEXORA ou a
+da outra marca, nunca misturadas). O link de indicação vai no comentário e não é citado no vídeo.
+- `out/mandy-motion/` (1920×1080, 60 qps, sem voz): `NEXORA-Mandy-on-Altcoinist-en.mp4` (46 s, preto/verde/branco, Kanit), `NEXORA-Dead-or-Discount-en.mp4` (48 s, NEXORA, Barlow
+  Condensed: volume da Robinhood caiu, morto ou em promoção, a carteira do dev responde) e `NEXORA-Mandy-on-FOMO-en.mp4` (45 s, quase preto/anil/lavanda, minúsculas, Onest).
+- **Como funciona:** `engine.js` (motor em canvas, tudo é função do tempo, desfoque de movimento com 8 subquadros), `scenes/<v>.js` (as cenas), `arr/<v>.py` (o arranjo) e `beat.py`
+  (os instrumentos; grava a trilha e o instante de cada bumbo, palma e nota, que as formas leem para bater no ritmo). `<v>` = `alt`, `dip` ou `fomo`.
+- **Refazer:** `python3 mandy.py && python3 phase.py` (quadros da Mandy), `node render_sfx.js tick swoosh chime token blip`, `python3 beat.py <v>`, `python3 mix.py <v>`,
+  `node rec.js preview <v> 1.2,3.4 && python3 sheet.py <v> 4` (prévias em `work/`) e `./make.sh <v> NOME` (~3 min). `work/` e `audio/` ficam fora do repositório.
+- **Fonte de cada número:** `data/<v>.facts.json`, campo `_fontes`. Picos do Altcoinist conferidos com o GeckoTerminal; números da Robinhood são de 24/12 00:18 UTC (0 compras na última
+  hora, nenhum ficou 6 h sem compra). Nada é "aprovado" nem sinal de compra.
+- Os nomes de quem achou os tokens na imagem do Top Finds do Altcoinist (`sam_firstlook`, `jonas_onbase`, `teo_earlybird`) não existem no X: podem ser de demonstração.
+- FOMO: os termos deles pedem autorização por escrito para usar nome e logo em divulgação com indicação (ver Fase D8b).
+
 ### Pendências para 22/12/2026
 - [ ] Vercel Web Analytics: `/_vercel/insights/script.js` responde 404 no ar, então nenhuma visita está sendo contada (dono: conferir se está ligado no painel).
 - [ ] Vigias do GitHub: desde 21/12 cada execução começa a próxima sozinha; conferir amanhã na aba Actions se a corrente não parou (top 10 e atividade).
