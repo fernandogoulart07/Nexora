@@ -60,3 +60,14 @@ test('every case has a link of its own, with a picture that exists', () => {    
   for (const id of ['008', ...DATA.cases.map(c => c.id)]) assert.ok(ids.includes(id), id);
   for (const x of list) { assert.ok(x.title.length <= 70 && x.text.length <= 200, x.id); assert.ok(fs.existsSync(path.join(ROOT, new URL(x.image).pathname)), x.image); }
 });
+
+test('Mandy at her desk: every gesture, clip and recording she is asked for exists', () => {        // 24/12/2026: data/mandy_noir.json (scripts/mandy_noir.py), played by scripts/mandy_files_act.js
+  const V = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/mandy_noir.json'), 'utf8')), src = fs.readFileSync(path.join(ROOT, 'scripts/mandy_files_act.js'), 'utf8'), size = {av1: 0, avc: 0, webm: 0};
+  const keys = new Function('return ' + src.match(/const nxMnKey = (\{[\s\S]*?\});/)[1])(), lines = fs.readFileSync(path.join(ROOT, 'scripts/mandy_files_lines.py'), 'utf8') + fs.readFileSync(path.join(ROOT, 'scripts/dev_lines.py'), 'utf8');
+  for (const [k, c] of Object.entries(keys)) { assert.ok(lines.includes(`'${k}': [`), `no line '${k}'`); assert.ok(!c || V.c[c], `${k}: no clip '${c}'`); }
+  for (const c of ['idle1', 'idle2', 'idle3', 'look_l', 'look_r', 'think', 'loupe']) assert.ok(V.c[c], c);
+  for (const [n, c] of Object.entries(V.c)) { assert.ok(c.d > 1.5 && c.d < 6, n); for (const q of Object.keys(size)) size[q] += fs.statSync(path.join(ROOT, c[q])).size; }
+  for (const [h, c] of Object.entries(V.s)) { assert.ok(V.c[c], c); assert.ok(fs.readdirSync(path.join(ROOT, 'assets/vo/en')).some(f => f.startsWith(h + '.')), `${c}: no recording ${h}`); }
+  for (const p of [0, 2, 3, 4, 5, 7, 8, 10, 16]) assert.ok(fs.existsSync(path.join(ROOT, V.m[p] || '-')), `no still picture ${p}`);
+  assert.ok(size.av1 < 2.2e6 && size.avc < 3.4e6, `too heavy: ${JSON.stringify(size)}`);
+});

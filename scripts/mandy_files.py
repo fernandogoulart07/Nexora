@@ -166,13 +166,8 @@ def write(data_dir, enabled=True):
     for c in d['cases']:
         _check(c)
     assert 0 < sum(bool(c.get('free')) for c in d['cases']) < len(d['cases']) / 2, 'mandy_files: alguns arquivos grátis, a maioria no premium (regra do dono, 23/12/2026)'
-    d['L'], d['M'] = lines(), json.loads((ROOT / 'data/mandy_noir.json').read_text())      # M: Mandy the detective, by pose
-    loops = ROOT / 'data/mandy_noir_loops.json'
-    if loops.exists():
-        d['V'] = json.loads(loops.read_text())                   # V: the same detective in video (mandy_noir_loops.py)
-        for e in d['V'].values():
-            if 'still' in e:                                     # poses that only exist as a loop bring their own picture
-                d['M'][str(e.pop('pose'))] = e.pop('still')
+    d['L'], d['V'] = lines(), json.loads((ROOT / 'data/mandy_noir.json').read_text())      # V: the clips of Mandy the detective (mandy_noir.py)
+    d['M'] = d['V'].pop('m')                                      # M: her still pictures, by pose
     raw = paths.pack(json.dumps(d, ensure_ascii=False, separators=(',', ':')).encode())
     out = ROOT / f'assets/mf.{hashlib.sha1(raw).hexdigest()[:8]}.json'
     for f in old:

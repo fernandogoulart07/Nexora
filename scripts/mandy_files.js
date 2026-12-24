@@ -328,28 +328,9 @@ function nxMfStage(i, still) {
   return (M.length - 1) * each + dur + 350;
 }
 
-// ---- Mandy the detective: the noir poses (scripts/mandy_noir.py) in place of the terminal busts
-const nxMfPose = {4: 4, 5: 5, 7: 7, 8: 8, 10: 10, 16: 16, 0: 0, 2: 2, 3: 3, 9: 7, 12: 10, 13: 7, 14: 7, 15: 10, 17: 8};
+// ---- Mandy the detective: data/mandy_noir.json (M: still pictures by pose, V: her clips, played by mandy_files_act.js)
+const nxMfPose = {0: 0, 2: 2, 3: 3, 4: 4, 5: 5, 7: 7, 8: 8, 10: 10, 16: 16, 9: 7, 12: 10, 13: 7, 14: 7, 15: 10, 17: 8};
 const nxMfPic = p => `<picture><img alt="" src="${nxMf.d && (nxMf.d.M[nxMfPose[p] ?? 4] || nxMf.d.M[4]) || ""}" decoding="async" draggable="false"></picture>`;
-// Mandy in video (data/mandy_noir_loops.json, player of mandy_video.py); without it, the picture of the pose stays
-const nxMfLoop = {0: "wave", 2: "count", 3: "point", 4: "listening", 5: "finger_up", 7: "idle", 8: "thinking", 10: "idle", 16: "finger_up"};
-function nxMfVid(p) {
-  const V = nxMf.d && nxMf.d.V, mv = self.nxMV, av = document.querySelector("#nxmf .nxdv-mav");
-  if (!V || !mv || !mv.place || mv.dead || !av) return;
-  if (!nxMf.vp) {
-    const h = nxMf.vh = document.createElement("span");
-    h.className = "nxmf-vid";
-    h.setAttribute("aria-hidden", "true");
-    mv.add(Object.fromEntries(Object.entries(V).map(([k, e]) => ["noir:" + k, {noir: e}])));
-    nxMf.vp = mv.place(h, "noir", "face");
-    document.addEventListener("visibilitychange", () => nxMf.on && nxMf.vp.set(!document.hidden));
-  }
-  if (nxMf.vh.parentNode !== av) av.appendChild(nxMf.vh);      // one player for the whole visit, moved from screen to screen
-  nxMf.vp.fit();
-  nxMf.vp.set(!document.hidden);
-  const l = nxMfLoop[nxMfPose[p] ?? 4];
-  nxMf.vp.show("noir:" + (V[l] ? l : "listening"));
-}
 function nxMfMandy() {
   if (!nxDvMOn()) return "";
   return `<div class="nxdv-mandy nxmf-m"><button class="nxdv-mav" data-dvmagain type="button" aria-label="${_(nxDvMU("again"))}"><span class="nxdv-mfig">${nxMfPic(4)}</span></button>
@@ -364,7 +345,9 @@ function nxMfItem(key) {
 function nxMfSay(key, done) {
   nxDvMOn() && nxDvMStop();
   const run = ++nxMf.run, it = nxMfItem(key), end = () => run === nxMf.run && nxMf.on && done && done();
-  it && nxDvMOn() ? nxDvMSay(it, end) : setTimeout(end, 1800);
+  if (!it || !nxDvMOn()) return void setTimeout(end, 1800);
+  nxMnSay(key, it[1]);
+  nxDvMSay(it, end);
 }
 const nxMfC = () => nxMf.d.cases.find(x => x.id === nxMf.id);
 const nxMfBox = () => document.querySelector("#nxmf .nxmf-board");
@@ -704,7 +687,7 @@ function nxMfRender() {
   const c = nxMf.id && nxMfC(), body = el.querySelector(".nxmf-body"), peek = nxMf.peek = !!c && nxMfLocked(c);
   body.innerHTML = peek ? nxMfPeek(c) : c ? nxMfDossier(c) : nxMfIndex();
   body.scrollTop = 0;
-  nxMfVid(4);
+  nxMnAt();
   if (!c) return void nxMfSay(nxMf.arc ? "arc" : "hello");
   if (peek) return void nxMfPeekRun(c);
   nxMf.sc = nxMfScenes[c.kind];
@@ -761,7 +744,7 @@ async function nxMfOpen(id, opener, arc = 0) {
   if (first) nxMf.opener = opener || document.activeElement;
   nxDvMOn() && nxDvMStop();
   NXDVM.root = "#nxmf";
-  NXDVM.pic = p => (nxMfVid(p), nxMfPic(p));
+  NXDVM.pic = p => nxMfPic(nxMnHow() ? 4 : p); NXDVM.act = nxMnVoice;
   el.innerHTML = `<div class="nxmf-room" aria-hidden="true"><i class="lamp"></i><i class="blinds"></i><i class="smoke"></i></div>
     <header><button data-mfhome type="button" hidden>‹ ${nxV3T("ALL CASES", "TODOS OS CASOS")}</button><button class="lk" data-mfln type="button" aria-label="${nxV3T("Copy the link", "Copiar o link")}">${nxMfLinkIc}<span>${nxMfLinkT()}</span></button><button class="mu" data-mfmus type="button"></button><button class="x" data-mfx type="button">${nxV3T("LEAVE", "SAIR")} ✕</button></header>
     <div class="nxmf-body"></div><div class="nxmf-grain" aria-hidden="true"><i></i></div>${first && !nxMfStill() ? `<div class="nxmf-intro" aria-hidden="true"><span>Mandy Files</span></div>` : ""}`;
@@ -775,7 +758,7 @@ async function nxMfOpen(id, opener, arc = 0) {
   try {
     nxMf.d = nxMf.d || await fetch(nxV3.mf.u).then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); });
     if (!nxMfX(id) && !nxMf.d.cases.some(c => c.id === id)) nxMf.id = null;      // a link to a premium file opens its preview
-    nxMf.pre = nxMf.pre || Object.values(nxMf.d.M).map(u => { const m = new Image(); m.src = u; return m; });      // the poses change in the middle of a line
+    nxMf.pre = nxMf.pre || (nxMnHow() ? [nxMf.d.M[4]] : Object.values(nxMf.d.M)).map(u => { const m = new Image(); m.src = u; return m; });      // still pictures: the poses change in the middle of a line
     if (!nxMf.on) return;
     const intro = el.querySelector(".nxmf-intro"), go = () => { if (!nxMf.on || !el.contains(intro) && intro) return; intro && intro.remove(); nxMfRender(); };
     if (!intro) return void go();
@@ -794,8 +777,8 @@ function nxMfClose() {
   nxDvMOn() && nxDvMStop();
   nxMf.on = false; nxMf.sc = null; nxMf.pos = null;
   nxMfMusic();
-  nxMf.vp && nxMf.vp.set(false);
-  NXDVM.root = "#nxdv"; NXDVM.pic = null; NXDVM.pose = -1;
+  nxMnOff();
+  NXDVM.root = "#nxdv"; NXDVM.pic = NXDVM.act = null; NXDVM.pose = -1;
   el.classList.remove("on", "reel");
   el.querySelectorAll("video").forEach(v => v.pause());
   el.innerHTML = "";

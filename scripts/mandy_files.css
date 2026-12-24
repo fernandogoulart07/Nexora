@@ -31,11 +31,12 @@ button.nxmf-chip.open { border-color: rgba(217, 196, 154, .65); background: rgba
 .nxmf-body { position: relative; z-index: 4; flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; padding: 6px 22px 30px; scrollbar-color: #6d5432 transparent; }
 
 /* Mandy the detective */
-#nxmf .nxmf-m { display: block; width: auto; min-height: 0; } #nxmf .nxdv-mav { display: block; position: relative; width: 100%; height: auto; aspect-ratio: 671 / 645; border-radius: 0; overflow: visible; }
+#nxmf .nxmf-m { display: block; width: auto; min-height: 0; } #nxmf .nxdv-mav { display: block; position: relative; width: 100%; height: auto; aspect-ratio: 720 / 690; border-radius: 0; overflow: visible; }
 #nxmf .nxdv-mav::before, #nxmf .nxdv-mav::after { display: none; }
-#nxmf .nxdv-mfig { inset: 0; border-radius: 0; background: none; box-shadow: none; overflow: visible; -webkit-mask: linear-gradient(#000 80%, transparent 99%); mask: linear-gradient(#000 80%, transparent 99%); transform-origin: 50% 100%; animation: nxmfBre 5s ease-in-out infinite; } #nxmf .nxdv-mav:is(:hover, :focus-visible) .nxdv-mfig { box-shadow: none; }
-.nxmf-vid { position: absolute; inset: 0; pointer-events: none; -webkit-mask: linear-gradient(#000 80%, transparent 99%); mask: linear-gradient(#000 80%, transparent 99%); } #nxmf .nxmf-vid .mvc { width: 100%; height: 100%; } #nxmf .nxdv-mav:has(.mv-on) .nxdv-mfig { opacity: 0; transition: opacity 0s .4s; animation: none; }
+#nxmf .nxdv-mfig { inset: 0; border-radius: 0; background: none; box-shadow: none; overflow: visible; transform-origin: 50% 100%; animation: nxmfBre 5s ease-in-out infinite; } #nxmf .nxdv-mav:is(:hover, :focus-visible) .nxdv-mfig { box-shadow: none; }
 #nxmf .nxdv-mfig img { position: absolute; left: 0; top: 0; width: 100%; } @keyframes nxmfBre { 50% { transform: scale(1.012, 1.018); } }
+/* in motion (mandy_files_act.js): the picture under her goes out when the first one of the video is there */
+.nxmn, .nxmn > * { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; } .nxmn.gl video { width: 2px; height: 2px; opacity: 0; } .nxmn.plain video { opacity: 0; transition: opacity .2s linear; } .nxmn.plain video.on { opacity: 1; } #nxmf .nxdv-mav.live .nxdv-mfig { visibility: hidden; animation: none; }
 #nxmf .nxdv-mbub { position: relative; margin: -34px 0 0; padding: 12px 44px 11px 15px; border: 0; border-radius: 2px; background: var(--mfp); color: #20140a; box-shadow: 0 10px 26px rgba(0, 0, 0, .6); transform: rotate(-.7deg); animation: none; }
 #nxmf .nxdv-mbub::before { left: 50%; top: -5px; margin: 0; border: 0; background: var(--mfp); } #nxmf .nxdv-mbub small { color: #8d1320; font: 400 11px/1.2 nxElite, var(--f2); letter-spacing: .1em; }
 #nxmf .nxdv-mtx { color: #20140a; font-size: 16px; line-height: 1.38; min-height: 2.76em; } #nxmf .nxdv-mvo { position: absolute; right: 8px; top: 9px; width: 28px; height: 28px; border-color: rgba(60, 36, 12, .5); background: none; color: #4a2f12; }

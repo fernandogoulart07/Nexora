@@ -2463,10 +2463,7 @@ diferentes, interações únicas… simples de entender… a Mandy como detetive
   continuar um caso com `next: 1`; 2) item em `CASES` com o dia e o `up` (hora da publicação no `main`, UTC); 3) `NEXORA_CACHE=PASTA python3 scripts/radar/case_files.py TIPO`
   (`none` = só o dia, o `up`, o `next` e o diário); 4) nome e textos em `nxMfCase` do `scripts/mandy_files.js`; 5) build. Um tipo novo precisa de cena nova em
   `nxMfScenes` (`start`, `auto`). O diário guarda o que mudou de um dia para o outro. Hoje é manual.
-- **Mandy detetive:** `scripts/mandy_noir.py` (poses paradas: chapéu com fita vermelha, casaco, camisa e gravata, sépia) e
-  `scripts/mandy_noir_loops.py` (os vídeos do busto do terminal pelo mesmo visual, quadro a quadro: o chapéu segue a cabeça) →
-  `assets/noir/`, `data/mandy_noir.json`, `data/mandy_noir_loops.json`. Tocador: o do terminal (`nxMV.place`). Sem placa de vídeo, com
-  economia de dados ou "reduzir movimento": a pose parada, respirando. Pacote para animações novas do dono: `out/mandy-detetive-grok/`.
+- **Mandy detetive:** a mesma dos filmes, em 18 clipes curtos (ver "A Mandy dos filmes na mesa do MANDY FILES", abaixo).
 - **Som (`scripts/mandy_files_sound.js`):** jazz original em Ré menor (76 BPM, trompete com surdina e vibrafone, gerado no navegador, sem arquivo), que toca
   no lugar da estação enquanto a página está aberta (`NXR.alt` no agendador do `radio.py`) e a devolve ao sair; botão ♪ MÚSICA (`nx_mfm`). Efeitos
   próprios por cena (máquina de escrever, carimbo, ficha, lanterna, relógio, sino), só com o som do site ligado. A conclusão aparece datilografada.
@@ -2487,6 +2484,21 @@ diferentes, interações únicas… simples de entender… a Mandy como detetive
   site de hoje (com a FASE 2) e a NEXORA CABALS saiu do repositório: código, pacotes, evidências (24 MB), 42 vozes, chaves e o capítulo do
   Roadmap. O que ficou de propósito está na nota da Fase F.
 - **Filmes dos casos e o MANDY KIT** (a Mandy em 3D) continuam no branch `claude/stoic-ramanujan-l9nbma`, fora deste: não são do site.
+
+### A Mandy dos filmes na mesa do MANDY FILES (24/12/2026)
+Pedido do dono: "agora voce vai aprimorar as animacoes da mandy de dentro do mandy files no site, otimize melhore e etc". Saiu o busto do terminal pintado de sépia; no lugar dele está
+o modelo 3D do MANDY KIT, gravado sem fundo em `out/mandy-site/` (atuação, luz, gravador e como refazer no `README.md` de lá).
+- **18 clipes de 2 a 4,6 s que saem de uma pose e voltam para a mesma pose:** qualquer um emenda no outro sem corte. Espera (3), olhar o jogo à direita e à esquerda, dois dedos no chapéu com
+  piscadela, lupa, dedo nos lábios, não, sim, pensar e 7 falas. **Regra:** clipe novo começa e termina na pose comum (`HEAD` e `BASE` no `acting.py`).
+- **Quando ela faz cada coisa** (`nxMnKey` em `scripts/mandy_files_act.js`, prefixo `nxMn`): chapéu ao receber e no caso resolvido; "shh" na prévia dos arquivos PREMIUM; lupa ao abrir uma cena; não e
+  sim conforme a jogada. Enquanto espera, olha para onde o mouse está ou para o quadro.
+- **A boca:** as gravações em inglês que a página usa (`V.s`: 7 falas do mapa do dev) têm clipe próprio, com a boca certa. As outras falas, só escritas, usam um clipe de fala qualquer. Quando as 41 falas
+  forem gravadas na ElevenLabs, fazer os clipes delas (`VO` no `acting.py`).
+- **Tocador:** um canvas só e dois vídeos pequenos; reação no meio de outro clipe entra em 0,2 s, misturada no shader. Cada clipe é baixado uma vez, quando vai ser usado. Para fora da tela, com a aba
+  escondida ou com um filme aberto. **Computador sem placa de vídeo** (antes: imagem parada): os mesmos clipes em WebM transparente, menores e a 15 quadros. "Reduzir movimento" e economia de dados:
+  imagem parada. Testes: `?mvforce` (WebGL sem placa), `?mvplain` (WebM) e `nxMnDbg()`.
+- **Arquivos:** `python3 scripts/mandy_noir.py` → `assets/noir/c-*`, `m*` e `data/mandy_noir.json`. As bordas somem no escuro dentro do próprio vídeo (sem máscara de CSS).
+  O visual antigo (e o pacote `out/mandy-detetive-grok/`, feito dele) não é mais usado.
 
 ### MANDY FILES completo: dossiê, ARQUIVADOS e faixa padrão (24/12/2026; no `main` desde 24/12)
 Pedidos do dono: "gere 3 casos para o mandy files, nao é para gerar videos… depois crie algo intuitivo"; "revise os casos abertos… os casos que estiverem fechado
@@ -3054,7 +3066,7 @@ scripts/radar/case_more.py                → coleta dos casos 009 a 011 na bloc
 scripts/radar/wallet_rotation.py           → rotação das carteiras do mapa (radar/wallets.json)
 scripts/mandy_case_008.py, mandy_files_film.js → o caso 008 em destaque: textos, conferência e a tela do filme com o dossiê
 scripts/radar/case_files.py, red_flags.py  → coleta dos casos do MANDY FILES na blockchain e busca de casos novos
-scripts/mandy_noir.py, mandy_noir_loops.py → a Mandy detetive: poses paradas e vídeos (assets/noir/)
+scripts/mandy_noir.py, mandy_files_act.js → a Mandy detetive na mesa do MANDY FILES: dos quadros de out/mandy-site aos clipes (assets/noir/) e o tocador
 scripts/mandy_map.py, mandy_map.js        → mapa de bolhas dentro do terminal da Mandy (Fase D6)
 scripts/galaxy_style.py                   → novo visual das bolhas da página inicial (Fase D7)
 scripts/trade.py, fomo.py                 → botão TRADE (Altcoinist/BasedBot) e página "Mandy no FOMO" (Fase D8)

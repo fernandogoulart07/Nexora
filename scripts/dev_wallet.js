@@ -732,6 +732,7 @@ function nxDvMFig(p) {
   const f = document.querySelector(NXDVM.root + " .nxdv-mfig");
   if (!f || NXDVM.pose === p) return;
   NXDVM.pose = p;
+  if (f.parentNode.classList.contains("live")) return;        // MANDY FILES: she is moving, the picture under her is not seen
   const w = document.createElement("div");
   w.innerHTML = nxDvMPic(p);
   const pic = w.firstChild, img = pic.querySelector("img");
@@ -778,6 +779,7 @@ function nxDvMSay(item, done) {
     cancelAnimationFrame(NXDVM.raf);
     if (sp.talking) nxDvMDuck(0);
     row.classList.remove("talk");
+    NXDVM.act && NXDVM.act(0);                             // MANDY FILES: her mouth stops
     S.forEach(x => x.classList.add("v"));
     if (!cut) done();
   };
@@ -787,7 +789,7 @@ function nxDvMSay(item, done) {
     show(f);
     f < 1 ? NXDVM.raf = requestAnimationFrame(loop) : sp.fin(0);
   };
-  const silent = () => { if (NXDVM.sp !== sp) return; sp.t0 = performance.now(); row.classList.add("talk"); NXDVM.raf = requestAnimationFrame(loop); };
+  const silent = () => { if (NXDVM.sp !== sp) return; sp.t0 = performance.now(); row.classList.add("talk"); NXDVM.act && NXDVM.act(1); NXDVM.raf = requestAnimationFrame(loop); };
   show(0);
   if (!talk) return silent();
   try { if (!we.ctx) n(); } catch (e) {}
@@ -810,6 +812,7 @@ function nxDvMSay(item, done) {
     nxDvMDuck(1);
     row.classList.add("talk");
     src.start();
+    NXDVM.act && NXDVM.act(1);
     cancelAnimationFrame(NXDVM.raf);
     NXDVM.raf = requestAnimationFrame(loop);
   };

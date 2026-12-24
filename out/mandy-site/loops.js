@@ -1,0 +1,14 @@
+// Mandy in the office of MANDY FILES: one figure, one lamp, one camera, so that any loop can follow any other.
+import * as X from '/gfx.js'; const {F, PI, mix, sm, col, scene, lamp, lights, render, R} = X; const {mandy, POSES} = await import('/mandy.js'), GE = await import('/gestures.js');
+const q = new URLSearchParams(location.search), C = q.get('c'), M = mandy(); scene.add(M.g);
+M.coat.traverse(o => { if (o.isMesh && o.geometry.parameters?.radius === .19) o.visible = false; });                                                        // the buttons of the straps: from here only two black dots
+const H0 = +(q.get('h') || 18), Y0 = +(q.get('y') || -1.75), X0 = +(q.get('x') || 0);
+const cam = () => { const fov = 24, z = H0 / 2 / Math.tan(fov * PI / 360); return {p: [X0, Y0, z], to: [X0, Y0, 0], fov, foc: z - .3, ap: .02, vol: 0}; };
+// the lamp of the street comes through the blinds: warm bands across the coat, the face stays clear
+const gob = (() => { const c = document.createElement('canvas'); c.width = c.height = 512; const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, 512, 512); x.filter = 'blur(5px)'; x.fillStyle = '#000'; for (let i = 0; i < 14; i++) x.fillRect(-20, i * 38 + 6, 560, 13); x.filter = 'blur(26px)'; x.fillStyle = 'rgba(255,255,255,.90)'; x.beginPath(); x.ellipse(+(q.get('ex') || 262), +(q.get('ey') || 196), 62, 62, 0, 0, 7); x.fill(); x.filter = 'none'; const t = new X.T.CanvasTexture(c); return t; })();
+const LT = q.get('lt') || 'b', LIT = () => { const o = {a: [.34, .60, .35, 1.0], b: [.58, .34, .40, 1.15], c: [.0, .45, .5, 1.05], d: [.45, .20, .7, 1.2]}[LT], [gk, rr, ss, k] = o; lamp([-8, 7, 14], [0, -2.0, 0], {c: [1.78 * k, 1.36 * k, .84 * k], cone: 36, soft: 9, sr: .003, g: gob, gk, sx: 1.0, sy: 1.0, y: .02}); lights({rd: [.92, .22, -.62], rc: [rr, rr * .10, rr * .05], sd: [-.92, .30, -.4], sc: [ss * 1.5, ss * 1.05, ss * .45], at: [.034, .026, .018], ab: [.016, .011, .007], ek: .3, hk: .3, pp: [4, -5, 9], pc: [.44, .31, .16]}); };
+// the gloved hand: which clip has one, and when it is there
+const GEST = {brim: [() => GE.salute(M, {side: 1}), .98], loupe: [() => GE.loupe(M, {side: 1, eye: 1, hold: 2.0}), 1.10], hush: [() => GE.hush(M, {side: 1, hold: 1.05}), .98]}[C], S = GEST && GEST[0](), T0 = GEST && GEST[1];
+F.ex.value = 1.12; F.bl.value = .5; F.sp.value = .92; F.ab.value = 0; F.gr.value = 0; F.vg.value = 0; F.mt.value = 1;
+const PQ = POSES.q[C]; window.__n = Math.floor((PQ.f.length - 1) / 2);
+window.__frame = async (i, n) => { const s = PQ.t0 + (i + .5) / 30; await M.load(C, s); M.U.nk.value = .02; M.U.lg.value = .6; M.U.pu.value = .42; M.coat.visible = true; await render(s, u => { M.set(C, u); LIT(); const c = cam(); S && S.set(u, T0, c.p); return c; }, n || 5, .5); R.getContext().finish(); return 1; }; window.__ready = 1;
