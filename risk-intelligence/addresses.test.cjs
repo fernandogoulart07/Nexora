@@ -32,6 +32,6 @@ test('every token of the site has its address, and the names file agrees', () =>
 });
 test('the server opens the site at an address of one word, after everything else', () => {
   const r = JSON.parse(read('vercel.json')).rewrites;
-  assert.equal(r.at(-1).source, '/:name([^/.]+)');
+  assert.equal(r.at(-1).source, '/:name([^/.]+){/}?');
   assert.equal(r.at(-1).destination, '/index.html');
 });
