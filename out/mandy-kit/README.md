@@ -13,16 +13,26 @@ o exemplo do último filme montado (THE PARTNER). Fotos de como ela deve ficar: 
 | Rosto vivo | `face.py`, `eyes.py`, `lids.py` | A pose séria do terminal (`assets/mt/b05`) ampliada, movida quadro a quadro (LivePortrait) e nítida (GFPGAN), com olhos que giram de verdade, batom e cílios pintados pelos 203 pontos do rosto |
 | Gestos | `gestures.js` | `const S = salute(M, {side, kind})` e, por quadro, `S.set(t, instante)`: dois dedos na aba do chapéu e um estalo do pulso. `loupe(M, {hold})`: a lupa sobe até um olho. `hush(M, {hold})`: o dedo de luva nos lábios. Os dois seguem o rosto, onde a cabeça for (o `set` recebe também a posição da câmera). A luz tem de vir do lado oposto à mão, senão a sombra cobre o rosto |
 | Olhos que refletem | `mandy.js` | A íris leva a janela, a lanterna, o fogo: o que ela vê aparece pequeno e curvo no olho |
+| Casaco, camisa, gravata; cílios | `trench.py` → `trench.bin`, `lash.py` → `lash.bin` | Peças inteiras, com avesso e espessura. Tomada nova de rosto: rodar `python3 lash.py` depois dela (os cílios seguem os pontos das pálpebras) |
 | Cabelo, chapéu, casaco | `mandy.js` | `const M = mandy()`; por quadro: `await M.load(tomada, t)` e `M.set(tomada, t)`; `M.U` são os ajustes (`pu` pupila, `lg` brilho do batom, `tk` lanterna no olho, `rl`/`rs` janela no olho, `eg` brilho da piscadela) |
 | Mãos | `hand.py` → `hand.bin`, `hands.js` | `hand('white' \| 'black' \| 'red' \| 'brass', 'fine' \| 'far')`; `POSE`, `blend`, `alive`; manga, punho, fichas, lanterna |
 | Gente de terno | `bust.py` → `bust.bin`, `hands.js` | `sitter(i)`, `arm(…)` |
-| Lobo e patas | `wolf.py` → `wolf.bin`, `wolf.js` | silhueta com pelo e dois olhos acesos |
+| Os três lobos | `wolf.py` → `wolf.bin`, `suit.py` → `suit.bin`, `wolf.js` | `wolf({who: 'boss' \| 'partner' \| 'runner'})` e, por quadro, `userData.set({t, turn, nod, tilt, jaw, snarl, grin, frown, ear, look, open, eyes, fire})`: o Chefão (chapéu, charuto, cicatriz, risca de giz), o Sócio (gravata de bolinhas, dentes) e o Reincidente (magro, orelha mordida, sempre de saída). Ver os três: `pack.html` |
 | Lugares e objetos | `sets.js`, `den.js`, `props.js`, `boss_props.js` | mesa redonda, janela com persiana e raio, poltrona, neon MANDY FILES, rua molhada, chuva, moedas, carimbo, taça, velas |
 | Motor | `gfx.js` | luz com sombra, sombra de contato e de canto, persiana, vidro que aumenta (`GLASS`), espelho no preto laqueado, foco, desfoque de movimento, sépia que só guarda o vermelho |
 | Música e ruídos | `band.py`, `stage.py`, `score.py`, `fx.js`, `mix.py` | instrumentos de verdade (CC0), ruídos do site e do MANDY FILES, −14 LUFS. Melodia de sopro ou de arco: `Part.line([(t, nota, segundos, acento)…])`; cada músico no seu lugar: `stage.place(som, 'sax')` e `stage.tail(…)`. Exemplo inteiro: `test-score.py` |
+| Recortada, sem fundo | `F.mt` no `gfx.js` | `F.mt.value = 1` grava a figura com transparência, para pôr em cima de papel, letra ou outro vídeo (`../mandy-promos/clip.js`) |
 | Conferência | `textcheck.js` | `node textcheck.js PASTA SEGUNDOS`: legendas que se encostam, saem da tela ou somem depressa demais. Rodar antes de gravar |
 
-## O que melhorou agora (décima primeira versão, 24/12/2026)
+## O que melhorou agora (décima segunda versão, 24/12/2026)
+Pedido do dono: "faca mais aprimoracoes amandy agora e aos lobos que sao os antagonistas". Fotos: `ref/modelo-12-*.jpg` e `ref/lobo-*.jpg`.
+- **Casaco de verdade:** um trench inteiro (mangas, lapelas cruzadas, alças, a pala do ombro direito), com espessura, avesso e costura de linha clara; antes eram placas. A gola levanta e abraça o pescoço.
+- **Camisa e gravata:** colarinho com pé, dobra e pontas; gravata de sarja com nó de alfaiate.
+- **Cílios e sobrancelhas de fio:** crescem da pálpebra e abrem e fecham com ela; na piscadela eles se juntam em leque. Antes eram pintados na foto.
+- **Íris:** fibras, anel escuro na borda e a luz que atravessa o olho do lado oposto da lâmpada.
+- **Três lobos com cara própria** (acima): viram a cabeça, franzem, mostram os dentes, rugem, mexem as orelhas; pelo em três comprimentos, bigodes, nariz molhado, terno com ombro e lapela de corte limpo. A boca abre no máximo .37: mais que isso rasga.
+
+## O que melhorou na décima primeira versão (24/12/2026)
 Pedido do dono: "ja faca a aprimoracao novamente, sempre aprimorando". Antes e depois: `ref/antes-depois-11.mp4`; fotos: `ref/modelo-11-*.jpg`.
 - **Luz que encosta:** onde duas coisas se aproximam a luz some um pouco (dobra, canto, embaixo da aba, dedo no lábio), e tudo que fica entre a lâmpada e uma superfície deixa sombra nela. É o que tira a cara de
   boneco. O vermelho ganhou lado escuro: dá para ler as dobras da fita e do forro.

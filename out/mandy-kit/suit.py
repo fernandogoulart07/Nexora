@@ -1,6 +1,6 @@
 """The suit of the pack: a double-breasted jacket with padded shoulders and sleeves that hang, a shirt, a collar with two points, a tie with its knot, every piece a solid of its own.
 python3 suit.py → suit.json + suit.bin. The same seat as bust.py: the collar at y = 13.6, the button at 4.2."""
-import json, os
+import json, os, sys
 import numpy as np
 from shapes import cap, smin, ell
 from bust import mesh, smax
@@ -22,7 +22,7 @@ def sleeves(P):
 def jacket(P):
     q = P.copy(); q[:, 0] = np.abs(q[:, 0]); x, y, z = P.T; ax = q[:, 0]; d = body(P); f = (z > 0)
     d = d + .08 * np.sin(ax * 2.0 + y * .85) * np.exp(-((y - 3.5) / 3.5) ** 2) + .05 * np.sin(y * 1.7 + ax * .9 + 2 * np.sin(x * .4)) * np.clip((9 - y) / 6, 0, 1)
-    h, l = hw(y), lap(y); nw = np.clip(.30 * (ax - h - 1.35), 0, .5); notch = np.clip(1 - np.maximum(0, np.abs(y - 9.65 - .30 * (ax - h)) - nw) / .05, 0, 1) * np.clip((ax - h - 1.35) / .1, 0, 1); on = np.clip((l - ax) / .09, 0, 1) * np.clip((ax - h + .05) / .12, 0, 1) * f * np.clip((y - Y0 + .1) / .3, 0, 1) * (1 - notch); roll = 1 + .9 * np.exp(-((ax - h) / .35) ** 2)
+    h, l = hw(y), lap(y); nw = np.clip(.30 * (ax - h - 1.35), 0, .5); notch = np.clip(1 - np.maximum(0, np.abs(y - 9.65 - .30 * (ax - h)) - nw) / .13, 0, 1) * np.clip((ax - h - 1.35) / .16, 0, 1); on = ss(l - ax, 0, .17) * np.clip((ax - h + .05) / .14, 0, 1) * f * np.clip((y - Y0 + .1) / .3, 0, 1) * (1 - notch); roll = 1 + .9 * np.exp(-((ax - h) / .35) ** 2)
     d = d - .17 * on * roll; d = d - .10 * np.clip((x + 2.1 + .02 * y) / .08, 0, 1) * f * np.clip((Y0 + .4 - y) / .5, 0, 1); d = d + 1.05 * np.clip((h - ax) / .10, 0, 1) * f * np.clip((y - Y0) / .4, 0, 1)
     d = smin(d, sleeves(P), .16)
     c = cap(P, A([0, 11.2, -1.0]), A([0, 14.4, -1.3]), 2.75, 2.30); c = smax(c, -cap(P, A([0, 10.0, -.9]), A([0, 16.5, -1.1]), 2.30, 2.02), .1); c = smax(c, z - .8 - .60 * (13.9 - y), .15); d = smin(d, c, .35)
@@ -42,10 +42,21 @@ def wings(P):                                                    # the collar: a
 
 if __name__ == '__main__':
     J, blob = {}, b''
-    for n, f, lo, hi, h in (('jacket', jacket, (-11, -4.8, -5.2), (11, 15.4, 5.6), .125), ('shirt', shirt, (-3.4, 3.0, 1.2), (3.4, 13.8, 4.8), .11), ('tie', tie, (-1.2, 2.8, 2.0), (1.2, 12.8, 5.0), .042), ('knot', knot, (-1, 11.8, 1.6), (1, 13.4, 4.6), .042), ('wings', wings, (-2.4, 10.8, .8), (2.4, 14.0, 4.6), .036)):
+    for n, f, lo, hi, h in (('jacket', jacket, (-11, -4.8, -5.2), (11, 15.4, 5.6), .078), ('shirt', shirt, (-3.4, 3.0, 1.2), (3.4, 13.8, 4.8), .11), ('tie', tie, (-1.2, 2.8, 2.0), (1.2, 12.8, 5.0), .042), ('knot', knot, (-1, 11.8, 1.6), (1, 13.4, 4.6), .042), ('wings', wings, (-2.4, 10.8, .8), (2.4, 14.0, 4.6), .036)):
         v, nn, t = mesh(f, lo, hi, h); J[n] = dict(at=len(blob), n=len(v), m=len(t)); blob += v.tobytes() + nn.tobytes() + t.tobytes(); print(n, len(v), 'points')
     F = lambda x, y: line([x], [y], lambda P: jacket(P))[0]
+    def skin(x, y, h):                                               # a point h above the cloth, straight out of it: where the shoulder slopes away, in front is not enough
+        p = A([[x, y, F(x, y)]]); n = np.array([(jacket(p + np.eye(3)[i] * .12) - jacket(p - np.eye(3)[i] * .12))[0] for i in range(3)]); return p[0] + n / np.linalg.norm(n) * h
     J['edge'] = [[round(float(hw(y)) + .03, 3), round(float(y), 3), round(F(float(hw(y)) + .16, y), 3)] for y in np.linspace(Y0 + .06, 12.6, 40)]
-    for n, a, b in (('lap', Y0 + .3, 9.44), ('col', 9.95, 12.2)): J[n] = [[round(float(lap(A(y))) - .05, 3), round(float(y), 3), round(F(float(lap(A(y))) - .15, y), 3)] for y in np.linspace(a, b, 26)]
+    for n, a, b in (('lap', Y0 + .3, 9.86), ('col', 10.98, 12.75)): J[n] = [[round(float(v), 3) for v in skin(float(lap(A(y))) - .17, y, -.022) + A([.10, 0, .02])] for y in np.linspace(a, b, 40)]
+    def cutline(k):                                                  # the two sides of the notch, from its corner to the rim
+        o = []
+        for u in np.linspace(1.42, 2.62, 16):
+            y = 10.1
+            for _ in range(6): y = 9.65 + .30 * u + k * min(.5, .30 * max(0, u - 1.35)) + k * .09
+            x = float(hw(A(y))) + u
+            if x < float(lap(A(y))) - .10: o.append([round(float(v), 3) for v in skin(x, y, -.015)])
+        return o
+    J['nlo'], J['nup'] = cutline(-1), cutline(1)
     J['btn'] = [[x, y, round(F(x, y), 3)] for x in (-1.75, 1.95) for y in (2.4, -.4, -3.2)]
     open(f'{D}/suit.bin', 'wb').write(blob); json.dump(J, open(f'{D}/suit.json', 'w')); print(len(blob) // 1024, 'KB')
