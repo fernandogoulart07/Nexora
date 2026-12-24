@@ -57,6 +57,10 @@
     {
       "source": "/mandyfiles/:id",
       "destination": "/mandyfiles/index.html"
+    },
+    {
+      "source": "/:name([^/.]+)",
+      "destination": "/index.html"
     }
   ]
 }

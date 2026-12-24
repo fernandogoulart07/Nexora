@@ -350,7 +350,7 @@ function nxV3P2Load(id) {
   nxV3P2.busy = 1; nxV3P2.at = Date.now();
   fetch("/api/scan?passed=1" + (id ? "&j=" + encodeURIComponent(id) : ""), {headers: {Accept: "application/json"}, signal: AbortSignal.timeout(8000)}).then(r => r.ok ? r.json() : null).then(d => {
     if (d && Array.isArray(d.tokens)) nxV3P2.data = d.tokens.filter(x => x && /^0x[0-9a-f]{40}$/.test(x.token) && Number.isFinite(x.at)).slice(0, 30);
-  }).catch(() => {}).then(() => { nxV3P2.busy = 0; nxV3AccSync(); nxV3P2Draw(); });
+  }).catch(() => {}).then(() => { nxV3P2.busy = 0; nxV3AccSync(); nxV3P2Draw(); typeof nxAdLive === "function" && nxAdLive(1); });
 }
 // An accepted token is on both bubble maps at once (owner, 24/12/2026: "tokens bons entram no mapa de bolhas imediatamente, tanto
 // no mapa das wallets quanto no mapa de tokens, deixando o sistema de revisar sempre ativo"): on TOP TOKENS, in green, outside the
@@ -1265,6 +1265,7 @@ async function nxV3Poll() {
     nxV3AccSync();
     if (ut.view === "tokens") nxV3P2Draw();
     nxV3Tags();
+    typeof nxAdLive === "function" && nxAdLive();      // someone came by the address of a token that entered after this build
     if (!document.hidden) nxV3Act.timer = setTimeout(nxV3Poll, 30000);
   }
 }

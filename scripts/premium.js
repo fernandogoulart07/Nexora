@@ -370,6 +370,7 @@
     if (S.addr && S.st !== "check" && Date.now() - S.at > 30000) check();
     setTimeout(function () { var b = o.querySelector(".nxpr-b"); b && b.focus({ preventScroll: true }); }, 60);
   }
+  S.close = close;                            // the back of the browser (scripts/addresses.js)
   function close() {
     var o = document.getElementById("nxpr");
     if (!o || !S.open) return;

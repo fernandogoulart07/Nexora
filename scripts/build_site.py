@@ -189,6 +189,9 @@ if research:
             v3_meta['p2'] = 1
         if features.on('rotacao_carteiras'):   # rotação das carteiras do mapa: quem entrou e saiu na última leitura completa
             v3_meta['rot'] = wallets_v3.last_rotation(DATA)
+        if features.on('enderecos'):   # /$ovrd: o nome de cada token no endereço; só o build do site registra os novos
+            import addresses
+            v3_meta['ad'] = addresses.pack(te, os.path.abspath(OUT) == os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'index.html'))
         v3_meta['gate'].setdefault('rapidDrop', json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'risk-intelligence', 'policy.json')))['thresholds']['rapid_drop_15m_pct'])
         print(f"carteiras_v3: {len(ee)} carteiras, {len(te)} tokens, {len(ne)} ligações, posições {v3_size/1024:.0f} KB")
         CHAIN_LABEL = 'Robinhood Chain'
@@ -330,6 +333,7 @@ if features.on('scan_real'):  # FILA DO SCAN: análise real do token / carteira 
 import premium
 premium.write_server(features.on('premium'))  # api/_premium.json: o servidor da fila confere o saldo só com a chave ligada
 if features.on('premium'): s=premium.apply(s)  # PREMIUM: 250 mil $NEXORA para digitar no terminal, abrir os mapas do dev e usar a fila
+if features.on('enderecos'): s=addresses.apply(s)  # cada token tem o seu endereço, /$ovrd, e o voltar do navegador funciona (24/12/2026)
 import audio_wake
 if features.on('audio_volta'): s=audio_wake.apply(s)  # o som volta depois de sair do site (o iPhone deixava o som "interrupted")
 import perf_pc
