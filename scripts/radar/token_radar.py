@@ -131,18 +131,20 @@ def candles(pool):
 
 def project_links(pairs):
     """Website and X of the project as DEX Screener lists them (the project fills its own profile)."""
-    web, x = None, None
+    web, x, site = None, None, None                        # site: also http, read by project_check.py, never a link on the page
     for q in pairs:
         info = q.get('info') or {}
         for w in info.get('websites') or []:
             u = (w.get('url') or '').strip()
             if not web and u.startswith('https://') and len(u) <= 200:
                 web = u
+            if not site and u.startswith(('https://', 'http://')) and len(u) <= 200:
+                site = u
         for so in info.get('socials') or []:
             u = (so.get('url') or '').strip()
             if not x and (so.get('type') == 'twitter' or 'x.com/' in u or 'twitter.com/' in u):
                 x = u[:200]
-    return {'web': web, 'x': x}
+    return {'web': web, 'x': x, **({'site': site} if site and not web else {})}
 
 
 def dex_paid(token):

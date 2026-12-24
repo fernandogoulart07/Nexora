@@ -567,6 +567,11 @@ function nxDvTimeline(m, g) {
 
 // the checks on top of the map: they come in one by one; the verdict starts as CHECKING and is resolved when Mandy says it
 // (nxDvCue), or at once without her. data-c = the line of Mandy that lights the chip up.
+// the project vanished (token_gate.FLAGGED): a red flag that is not on the chain, so the verdict about sales stays as it is
+function nxDvGone() {
+  const a = nxDv.t && nxDv.t.full, t = a && te.find(o => o.full === a), c = a && nxDvCaseList().find(x => x.t === a);
+  return !!c && c.k === "gone" || !!t && nxV3Gone(nxV3Rej(t));
+}
 function nxDvChips(m) {
   const now = m.now || {}, ev = m.events || [], sold = ev.some(e => e.k === "sell") || m.sold, ss = ev.some(e => e.k === "side_sell");
   const side = (m.side || []).length, nodes = m.nodes || {}, dl = (m.devLaunches || {}).n || 0;
@@ -578,7 +583,8 @@ function nxDvChips(m) {
     : ["ok", nxV3T("✓ DEV NEVER SOLD", "✓ DEV NUNCA VENDEU")];
   return [
     `<span class="nxdv-chip v pend" data-c="v" data-res="${res[0]}" style="--i:${i++}" aria-live="polite"><i class="sp" aria-hidden="true"></i><span class="a">${nxV3T("CHECKING SALES…", "CHECANDO VENDAS…")}</span><span class="b">${res[1]}</span></span>`,
-    typeof nxMfChip === "function" ? nxMfChip(sold || ss) : "",
+    nxDvGone() ? chip("bad", nxV3T("⚠ RED FLAG · THE PROJECT VANISHED", "⚠ RED FLAG · O PROJETO SUMIU")) : "",
+    typeof nxMfChip === "function" ? nxMfChip(sold || ss || nxDvGone()) : "",
     serial ? chip("bad", nxV3T(`⚠ FUNDER LAUNCHED ${serial} TOKENS`, `⚠ FINANCIADOR LANÇOU ${serial} TOKENS`), "serial") : "",
     dl ? chip("warn", nxV3T(`DEV LAUNCHED ${dl} OTHER ${dl === 1 ? "TOKEN" : "TOKENS"}`, `DEV LANÇOU MAIS ${dl} ${dl === 1 ? "TOKEN" : "TOKENS"}`), "serial") : "",
     chip("", nxV3T("LAUNCHED ", "LANÇOU ") + `<b>${nxDvDate(m.launch.ts)}</b>`, "launch"),
@@ -643,7 +649,7 @@ function nxDvFile() {
 function nxDvCases() {
   const list = nxDvCaseList();
   if (!list.length) return "";
-  const why = {sold: nxV3T("dev sold", "dev vendeu"), side: nxV3T("side wallet sold", "carteira lateral vendeu"), serial: nxV3T("suspect funder", "financiador suspeito"), contract: nxV3T("contract problem", "problema no contrato")};
+  const why = {sold: nxV3T("dev sold", "dev vendeu"), side: nxV3T("side wallet sold", "carteira lateral vendeu"), serial: nxV3T("suspect funder", "financiador suspeito"), contract: nxV3T("contract problem", "problema no contrato"), gone: nxV3T("the project vanished", "o projeto sumiu")};
   const U = nxDvMOn() ? nxDvMU : k => ({cases: nxV3T("REAL CASES", "CASOS REAIS"), casesT: ""})[k];
   return `<div class="nxdv-cases" role="group" aria-label="${_(U("casesT") || U("cases"))}"><span class="lb">${_(U("cases"))}</span>${list.map(c =>
     `<button class="nxdv-cs${nxDv.t && nxDv.t.k && nxDv.t.full === c.t ? " on" : ""}" data-dvcase="${_(c.t)}" type="button"${nxDv.t && nxDv.t.k && nxDv.t.full === c.t ? ' aria-current="true"' : ""}><b>✕ $${_(c.s.replace(/^\$/, ""))}${nxDvBadge(null, 1)}</b><span>${_(why[c.k] || "")}</span></button>`).join("")}${typeof nxMfCaseBtn === "function" ? nxMfCaseBtn() : ""}</div>`;
@@ -692,7 +698,7 @@ function nxDvScript(m, again) {
     : [f.big && "big", f.serial && "serial", f.burnall ? "burnall" : f.burn && "burn", f.lock && "lock", f.buy && "buy", f.sideok && "sideok",
       f.nobuy && "nobuy", !f.serial && f.funded && "funded"]).filter(Boolean).slice(0, 2);
   q.push(...det);
-  if (det.length < 2) { const c = first ? "hint" : f.bad ? "" : "list"; c && q.push(c); }
+  if (det.length < 2) { const c = first ? "hint" : f.bad || nxDvGone() ? "" : "list"; c && q.push(c); }
   return q;
 }
 // what lights up with each line: the verdict chip, the chip of the line and its bubbles on the map

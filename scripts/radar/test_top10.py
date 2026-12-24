@@ -335,7 +335,7 @@ class Rejected(unittest.TestCase):
 
 class Observation(unittest.TestCase):
     """Owner, 23 and 24/12/2026: a day without a buy = 48 h under observation, a check every ~12 h, then back or discarded."""
-    KEPT = next(iter(top10.token_gate.KEEP))
+    KEPT = tok(77)
 
     def dead(self, i, **kw):
         return good(i, **dict({'volume': {'h1': 0, 'h6': 10, 'h24': 900}, 'txns': {'h1': {'buys': 0, 'sells': 0}, 'h6': {'buys': 0, 'sells': 1}, 'h24': {'buys': 0, 'sells': 5}}}, **kw))
@@ -379,11 +379,148 @@ class Observation(unittest.TestCase):
 
     def test_kept_token(self):
         k = self.KEPT
-        rows, work = [{'token': k, 'symbol': 'OVRD', 'gateReasons': []}], {'tokens': {k: self.w()}}
+        top10.token_gate.KEEP.add(k)
+        self.addCleanup(top10.token_gate.KEEP.discard, k)
+        rows, work = [{'token': k, 'symbol': 'KEPT', 'gateReasons': []}], {'tokens': {k: self.w()}}
         plan = lambda **kw: top10.plan(rows, work, {k: self.dead(1, token=k, **kw)}, {}, POLICY, NOW)[1]
         self.assertEqual(plan(), [k])                                       # quiet: stays in the top
         self.assertEqual(plan(liquidity=500), [])                           # a real problem still takes it out
         self.assertEqual(top10.token_gate.excused({'token': k}, ['FEW_TRADERS', 'DEV_SOLD']), ['DEV_SOLD'])
+
+
+class Flagged(unittest.TestCase):
+    """Owner, 24/12/2026: "overdrive desativou o x e sumiu, remova o agora e coloque em red flag"."""
+    T = next(iter(top10.token_gate.FLAGGED))
+    F = {t: f['why'] for t, f in top10.token_gate.FLAGGED.items()}
+
+    def test_out_for_good_whatever_the_market_says(self):
+        w = {'st': 'CLEAN', 'was': 1, 'sym': 'OVRD', 'sc': NOW - 60, 'rf': NOW - 60, 'paid': [NOW, True], 'info': {'x': 'https://x.com/UseOverdrive'},
+             'e': {'mint': {'signer': tok(500)}}, 'map': {'dev': tok(500), 'builtAt': NOW}, 'cm': {'at': NOW - 10}}
+        work = {'tokens': {self.T: w}, 'events': []}
+        market = {self.T: good(1, token=self.T, on=1)}
+        top10.flag_tokens(work, self.F, NOW)
+        todo, live = top10.plan([{'token': self.T, 'symbol': 'OVRD', 'gateReasons': []}], work, market, {}, POLICY, NOW + 9000)
+        self.assertEqual((todo, live), ([], []))                            # never scanned to come back, accepted by the queue or not
+        import tempfile
+        with tempfile.TemporaryDirectory() as d:
+            out = top10.write_outputs(d, {}, [], work, market, live, todo, NOW, 1, None, POLICY, {})
+        self.assertEqual(out['list'], [])
+        r = out['rejected'][0]
+        self.assertEqual((r['token'], r['rk'], r['why']), (self.T, 'perm', ['X_GONE', 'SITE_GONE']))
+        self.assertNotIn('xu', r)                                           # no link to a dead account
+        self.assertEqual((out['cases'][0]['k'], out['events'][0]['k'], out['events'][0]['why']), ('gone', 'out', ['X_GONE', 'SITE_GONE']))
+        n = len(work['events'])
+        top10.flag_tokens(work, self.F, NOW + 60)                                   # once
+        self.assertEqual((len(work['events']), w['rj']), (n, NOW))
+
+    def test_a_sale_stays_next_to_it(self):
+        work = {'tokens': {self.T: {'st': 'REJECTED', 'was': 1, 'why': ['DEV_SOLD', 'VOLUME_24H_LOW'], 'sym': 'OVRD'}}}
+        top10.flag_tokens(work, self.F, NOW)
+        self.assertEqual(work['tokens'][self.T]['why'], ['X_GONE', 'SITE_GONE', 'DEV_SOLD'])
+        self.assertEqual(top10.case_kind(work['tokens'][self.T]['why']), 'sold')
+
+
+class ProjectCheck(unittest.TestCase):
+    """Owner, 24/12/2026: "faca analises a cada 24 horas em todos os tokens, se o x ou site sumir rejeite o imediatamente"."""
+    pc = top10.project_check
+
+    def read(self, items, now, x=None, web=None, control=True):
+        """One pass with the answers given: x = {handle: state}, web = {url: state}; the others are there."""
+        from unittest import mock
+        with mock.patch.object(self.pc, 'x_state', lambda h: (x or {}).get(h, 1)), mock.patch.object(self.pc, 'x_answers', lambda: control), \
+                mock.patch.object(self.pc, 'site_state', lambda u, seen=False: (web or {}).get(u, 1)):
+            return self.pc.run(items, now, log=lambda *a: None)
+
+    def item(self, x='proj', web='https://proj.app'):
+        return {}, {'x': x and 'https://x.com/' + x, 'web': web}
+
+    def test_once_a_day(self):
+        it = {tok(1): self.item()}
+        self.assertEqual(self.read(it, NOW), {})
+        p = it[tok(1)][0]['pj']
+        self.assertEqual((p['x'], p['web'], p['at'], p['nx']), ('proj', 'https://proj.app', NOW, NOW + 24 * 3600))
+        self.assertEqual(self.read(it, NOW + 3600, x={'proj': 0}), {})      # not due yet: not read
+        self.assertFalse(self.pc.suspect(it[tok(1)][0]))
+
+    def test_x_or_site_gone_is_read_twice_minutes_apart(self):
+        for ans, code in (({'x': {'proj': 0}}, 'X_GONE'), ({'web': {'https://proj.app': 0}}, 'SITE_GONE')):
+            it = {tok(1): self.item()}
+            self.assertEqual(self.read(it, NOW, **ans), {})
+            self.assertTrue(self.pc.suspect(it[tok(1)][0]))                 # off the list already
+            self.assertEqual(self.read(it, NOW + 300, **ans), {tok(1): [code]})
+
+    def test_back_at_the_second_reading(self):
+        it = {tok(1): self.item()}
+        self.read(it, NOW, x={'proj': 0})
+        self.assertEqual(self.read(it, NOW + 300), {})
+        self.assertFalse(self.pc.suspect(it[tok(1)][0]))
+
+    def test_no_answer_says_nothing(self):
+        it = {tok(1): self.item()}
+        for i in range(5):
+            self.assertEqual(self.read(it, NOW + i * 3700, x={'proj': None}), {})
+        self.assertFalse(self.pc.suspect(it[tok(1)][0]))
+        self.assertEqual(self.read(it, NOW + 90000, x={'proj': 0}, control=False), {})      # X does not know real accounts: ignored
+        self.assertFalse(self.pc.suspect(it[tok(1)][0]))
+
+    def test_server_silent_for_a_day(self):
+        it, no = {tok(1): self.item()}, {'https://proj.app': None}
+        self.assertEqual(self.read(it, NOW, web=no), {})
+        self.assertEqual(self.read(it, NOW + 23 * 3600, web=no), {})
+        self.assertEqual(self.read(it, NOW + 24 * 3600, web=no), {})        # a day: first reading as gone
+        self.assertEqual(self.read(it, NOW + 24 * 3600 + 300, web=no), {tok(1): ['SITE_GONE']})
+
+    def test_many_at_once_need_more_readings(self):
+        it = {tok(i): self.item(x=f'p{i}', web=None) for i in range(5)}
+        bad = {f'p{i}': 0 for i in range(5)}
+        got = [len(self.read(it, NOW + i * 300, x=bad)) for i in range(4)]
+        self.assertEqual(got, [0, 0, 0, 5])
+
+    def test_link_taken_off_the_profile_is_still_read(self):
+        w, info = self.item()
+        self.read({tok(1): (w, info)}, NOW)
+        gone = {tok(1): (w, {'x': None, 'web': None})}
+        self.read(gone, NOW + 90000, x={'proj': 0})
+        self.assertEqual(self.read(gone, NOW + 90300, x={'proj': 0}), {tok(1): ['X_GONE']})
+
+    def test_no_links_no_rejection(self):
+        it = {tok(1): ({}, {'x': None, 'web': 'https://t.me/group'}), tok(2): ({}, None)}
+        self.assertEqual(self.read(it, NOW), {})
+        self.assertNotIn('at', it[tok(1)][0]['pj'])
+
+    def test_what_a_site_answers(self):
+        from unittest import mock
+        def st(codes, url='https://a.app/', seen=False, dns=False):
+            with mock.patch.object(self.pc, 'status', lambda u: codes.get(u)), mock.patch.object(self.pc, 'no_domain', lambda h: dns):
+                return self.pc.site_state(url, seen)
+        self.assertEqual([st({'https://a.app/': c}) for c in (200, 403, 429, 404, 410, 500, 503)], [1, 1, 1, 0, 0, None, None])
+        self.assertEqual((st({}), st({}, dns=True)), (None, 0))
+        inner = {'https://a.app/x': 404, 'https://a.app/': 200}
+        self.assertEqual((st(inner, 'https://a.app/x'), st(inner, 'https://a.app/x', seen=True)), (1, 0))
+        for u in ('http://127.0.0.1/', 'http://169.254.169.254/x', 'http://10.0.0.1/', 'file:///etc/passwd'):
+            self.assertFalse(self.pc._public(u))
+
+    def test_out_of_the_list_and_of_the_galaxies(self):
+        w = lambda: {'st': 'CLEAN', 'was': 1, 'sym': 'A', 'sc': NOW, 'rf': NOW, 'info': {'x': 'https://x.com/a1'}}
+        work = {'tokens': {tok(1): w(), tok(2): dict(w(), info={'x': 'https://x.com/a2'})}, 'events': []}
+        market = {tok(i): good(i, on=1) for i in (1, 2, 3)}
+        rows = [{'token': tok(3), 'symbol': 'GAL', 'gateReasons': [], 'info': {'x': 'https://x.com/a3'}}, {'token': tok(4), 'gateReasons': ['VOLUME_24H_LOW'], 'info': {'x': 'https://x.com/a4'}}]
+        from unittest import mock
+        with mock.patch.object(self.pc, 'x_state', lambda h: {'a1': 0, 'a3': 0, 'a4': 0}.get(h, 1)), mock.patch.object(self.pc, 'x_answers', lambda: True):
+            top10.check_projects(work, market, rows, NOW)
+            self.assertEqual(top10.plan([{'token': tok(i), 'gateReasons': []} for i in (1, 2)], work, market, {}, POLICY, NOW)[1], [tok(2)])      # off at the first reading
+            top10.check_projects(work, market, rows, NOW + 300)
+        a, b, g = (work['tokens'].get(tok(i)) for i in (1, 2, 3))
+        self.assertEqual((a['st'], a['why'], a['rk'], b['st']), ('REJECTED', ['X_GONE'], 'perm', 'CLEAN'))
+        self.assertEqual((g['st'], g['why'], g.get('was')), ('REJECTED', ['X_GONE'], None))
+        self.assertNotIn(tok(4), work['tokens'])                            # never on the site: not read
+        import tempfile
+        with tempfile.TemporaryDirectory() as d:
+            out = top10.write_outputs(d, {}, rows, work, market, [tok(2)], [], NOW + 300, 1, None, POLICY, {})
+        self.assertEqual([x['token'] for x in out['list']], [tok(2)])
+        self.assertEqual(out['list'][0]['pj'], {'at': NOW, 'x': 1, 'w': 0})
+        self.assertEqual([x['token'] for x in out['rejected']], [tok(1)])
+        self.assertEqual(out['gone'], [{'token': tok(3), 'why': ['X_GONE'], 'at': NOW + 300}])
 
 
 class MarketStandard(unittest.TestCase):

@@ -15,7 +15,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: [scripts/radar/base_live.py, scripts/radar/base_map.py, scripts/radar/base_tokens.py, scripts/radar/base_active.py, scripts/radar/dev_map.py, scripts/radar/deep_dev.py, scripts/radar/pool_lp.py, scripts/radar/token_gate.py, scripts/radar/rpc.py, data/nexora_wallet_scores_base.json, .github/workflows/radar-base.yml]
+    paths: [scripts/radar/base_live.py, scripts/radar/base_map.py, scripts/radar/base_tokens.py, scripts/radar/base_active.py, scripts/radar/dev_map.py, scripts/radar/deep_dev.py, scripts/radar/pool_lp.py, scripts/radar/project_check.py, scripts/radar/token_gate.py, scripts/radar/rpc.py, data/nexora_wallet_scores_base.json, .github/workflows/radar-base.yml]
 permissions:
   contents: write
   actions: write

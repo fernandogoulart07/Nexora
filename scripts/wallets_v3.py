@@ -179,12 +179,14 @@ def volume_tags(rows_by_chain):
 
 
 def graph(v3, ring_layout, short):
+    sys.path.insert(0, str(Path(__file__).parent / 'radar'))
+    from token_gate import FLAGGED, KEEP                   # taken out by hand (RED FLAG) / kept in the ranking through quiet spells
     scores, radar = v3['scores'], v3['radar']
     now = datetime.fromisoformat(radar['observedAt']).timestamp()
     wallets = kept_wallets(scores)
     passed = gate_passed(radar)
     # Deep-clean tokens first (deep_dev.py): they take radar #1, #2… so the radar list and its top 5 count without gaps.
-    passed.sort(key=lambda r: 0 if (r.get('deep') or {}).get('status') == 'CLEAN' else 1)
+    passed.sort(key=lambda r: 0 if (r.get('deep') or {}).get('status') == 'CLEAN' and r['token'] not in FLAGGED else 1)
     for r in passed:
         r['_chain'] = 'robinhood'
     radar_rows = {'robinhood:' + r['token']: r for r in passed}
@@ -270,7 +272,10 @@ def graph(v3, ring_layout, short):
             if chain == 'base':
                 tokens[-1]['bo'], tokens[-1]['br'] = (round(x, 4) for x in base_place[tok])
             tokens[-1]['gate'].update(dl=deep.get('linked'), dh=deep.get('holdPct'))
-        if r.get('dexPaid'):
+        flag = FLAGGED.get(tok)
+        if flag:                               # RED FLAG by hand: rejected from the first draw, no link to its site or X
+            tokens[-1]['fl'] = {'why': list(flag['why']), 'at': flag['at']}
+        elif r.get('dexPaid'):
             # paid DEX Screener profile: the project's own website and X (owner, 20/12/2026)
             web, xu = project_web((r.get('info') or {}).get('web')), project_x((r.get('info') or {}).get('x'))
             if web:
@@ -366,13 +371,11 @@ def graph(v3, ring_layout, short):
                 row[2] = sym[row[0]]
             elif row[0]:
                 row[0] = ''
-    sys.path.insert(0, str(Path(__file__).parent / 'radar'))
-    from token_gate import KEEP                            # tokens the owner keeps in the ranking through quiet spells
     gate_cfg = dict(radar.get('gate') or {}, keep=sorted(KEEP))
     for k in ('minVolume24h', 'minVolume6h', 'std'):    # the standard follows the market and never goes to the page
         gate_cfg.pop(k, None)
     meta_out = {'gate': dict(gate_cfg, passed=len(passed), checked=len(radar['tokens']),
-                             deep=sum(1 for t in tokens if t.get('dp'))),
+                             deep=sum(1 for t in tokens if t.get('dp') and not t.get('fl'))),
                 'lp': brand_links.js_config(), 'scoresAt': scores['observedAt'], 'radarAt': radar['observedAt'], 'days': scores['window']['days'],
                 'universe': len(scores['wallets']), 'kept': len(ee),
                 'rejected': sum(1 for w in scores['wallets'] if w['status'] == 'REJECTED'),

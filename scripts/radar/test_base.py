@@ -116,6 +116,21 @@ class Live(unittest.TestCase):
         self.assertEqual((w['why'], w['e']['deep']['status']), (['DEV_SIDE_WALLET_SOLD'], 'SOLD'))
 
 
+class ProjectGone(unittest.TestCase):
+    """The X or the website of a Base token disappeared (project_check.py): off the list, then out for good."""
+    def test_out_for_good(self):
+        pc = base_live.project_check
+        w = lambda x: {'st': 'CLEAN', 'why': [], 'was': 1, 'row': {'symbol': 'T', 'info': {'x': 'https://x.com/' + x}}}
+        work = {'tokens': {'0xa': w('gone1'), '0xb': w('here1')}, 'events': []}
+        with mock.patch.object(pc, 'x_state', lambda h: 0 if h == 'gone1' else 1), mock.patch.object(pc, 'x_answers', lambda: True):
+            base_live.check_projects(work, 1000)
+            self.assertTrue(pc.suspect(work['tokens']['0xa']))
+            self.assertEqual(work['tokens']['0xa']['st'], 'CLEAN')
+            base_live.check_projects(work, 1000 + 300)
+        a = work['tokens']['0xa']
+        self.assertEqual((a['st'], a['why'], base_live.kind(a['why']), work['tokens']['0xb']['st']), ('REJECTED', ['X_GONE'], 'perm', 'CLEAN'))
+
+
 class Moves(unittest.TestCase):
     def test_finds_every_block_where_eth_moved(self):
         at = {105: 3, 106: 9, 777: 1}                       # block -> what came in

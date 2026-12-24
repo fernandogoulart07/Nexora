@@ -28,6 +28,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 import base_map  # noqa: E402  (first: it sets the Base constants of the shared engines)
 import base_active  # noqa: E402
+import project_check  # noqa: E402
 import top10  # noqa: E402
 
 bt, bw, wallets_v3 = base_map.bt, base_map.bw, base_map.bt.wallets_v3
@@ -104,6 +105,13 @@ def veto(work, vetoes, now):
         w.pop('pulse', None)
 
 
+def check_projects(work, now):
+    """The X and the website of every token, once a day (project_check.py): a project that vanished is out for good."""
+    items = {t: (w, w['row'].get('info')) for t, w in work['tokens'].items() if w.get('row') and kind(w['why']) != 'perm'}
+    for tok, why in project_check.run(items, now, log=log).items():
+        reject(work, tok, work['tokens'][tok], why, now)
+
+
 def prune(work, now):
     for tok, w in list(work['tokens'].items()):
         if w['st'] == 'REJECTED' and now - w['rj'] > {'perm': top10.REJ_PERM_S, 'obs': top10.OBS_S}.get(kind(w['why']), top10.REJ_MKT_S):
@@ -152,7 +160,7 @@ def write(work, out_dir, now, head):
         shutil.rmtree(out / 'dvb')
     (out / 'dvb').mkdir(parents=True)
     ts = work['tokens']
-    clean = sorted((t for t, w in ts.items() if w['st'] == 'CLEAN'),
+    clean = sorted((t for t, w in ts.items() if w['st'] == 'CLEAN' and not project_check.suspect(w)),
                    key=lambda t: (bt.token_gate.thin(ts[t]['row'], ts[t].get('g')), ts[t].get('o') if ts[t].get('o') is not None else 1e9))[:MAX_LIST]
     rej = sorted((t for t, w in ts.items() if w['st'] == 'REJECTED'), key=lambda t: -ts[t]['rj'])
     top10.write_json(out / 'base.json', {
@@ -212,6 +220,7 @@ def main(state_dir, out_dir):
     radar = json.loads((bt.ROOT / 'data/nexora_token_radar.json').read_text())
     places = {t: round(p[0], 4) for t, p in wallets_v3.base_places(radar, [r for r in rows if not r['gateReasons']], now).items()}
     absorb(work, rows, bt.token_gate.load_cache()['tokens'], places, now)
+    check_projects(work, now)                              # before the list is written: a new token too
     prune(work, now)
     head = bt.clock()['head']
     bw.CACHE.mkdir(parents=True, exist_ok=True)

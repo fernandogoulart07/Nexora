@@ -135,6 +135,7 @@
     LINKED_TO_RUG: ["ligado a quem já esvaziou outro pool", "linked to a wallet that emptied another pool"],
     POOL_MONEY_LOW: ["quase não há dinheiro de verdade no pool", "almost no real money in the pool"],
     POOL_UNREAD: ["a leitura do pool não terminou", "the pool could not be read"],
+    X_GONE: ["a conta do projeto no X sumiu", "the project's X account is gone"], SITE_GONE: ["o site do projeto saiu do ar", "the project's website is offline"],
     DEEP_TOO_WIDE: ["carteiras ligadas ao dev demais para liberar", "too many wallets linked to the dev to clear"],
     DEEP_INCOMPLETE: ["análise das carteiras do dev incompleta", "dev wallet check incomplete"],
     SCAN_TIMEOUT: ["a análise passou do tempo", "the analysis ran out of time"], SCAN_FAILED: ["a análise falhou", "the analysis failed"],
@@ -864,6 +865,8 @@
     VALUATION_BELOW_MIN: ["O valor de mercado é baixo demais.", "The market value is too low."],
     WASH_TRADING: ["O volume parece feito por robô, com muitas negociações minúsculas.", "The volume looks bot made, with many tiny trades."],
     HONEYPOT_HOLD_OPEN: ["Há uma suspeita de honeypot em revisão.", "A honeypot suspicion is under review."],
+    X_GONE: ["A conta do projeto no X sumiu: o X responde que ela não existe.", "The project's X account is gone: X answers that it does not exist."],
+    SITE_GONE: ["O site do projeto está fora do ar.", "The project's website is offline."],
     DEV_SHARED_DEPLOYER: ["Foi lançado por um robô de lançamento: não dá para saber quem é o dev nem se ele vendeu.", "It was launched by a launch bot: there is no way to know who the dev is or whether they sold."],
   };
   // "no volume" says it all: the 6 hours do not need a line of their own
