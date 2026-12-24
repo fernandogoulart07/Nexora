@@ -3597,7 +3597,7 @@
     "https://dexscreener.com/base/0xe50d98edc5727092c92cb31f47a77083ae3062b7"
    ],
    "firstRecordedAt": "2026-12-24T13:07:22.965Z",
-   "recordedAt": "2026-12-24T13:07:22.965Z"
+   "recordedAt": "2026-12-24T13:22:48.319Z"
   },
   "base:0x4d9980676f9aa891d897394fbbcf47c025c88172:0xef73e5124ffb467a4790450ca246447e96150bc2@2026-12-24T13": {
    "key": "base:0x4d9980676f9aa891d897394fbbcf47c025c88172:0xef73e5124ffb467a4790450ca246447e96150bc2",
@@ -3626,7 +3626,7 @@
     "https://dexscreener.com/base/0xef73e5124ffb467a4790450ca246447e96150bc2"
    ],
    "firstRecordedAt": "2026-12-24T13:07:22.965Z",
-   "recordedAt": "2026-12-24T13:07:22.965Z"
+   "recordedAt": "2026-12-24T13:22:48.319Z"
   },
   "base:0xdcdd3a0425770fea7f4d90fd8810e08fde6b2ca9:0x4760b87bd7d5babeab498987b94541f00ce8f04d@2026-12-24T13": {
    "key": "base:0xdcdd3a0425770fea7f4d90fd8810e08fde6b2ca9:0x4760b87bd7d5babeab498987b94541f00ce8f04d",
@@ -3643,9 +3643,9 @@
    "marketScore": null,
    "scoreGap": "POLICY_MARKET_SCORE_WEIGHTS_UNDEFINED",
    "peakPrice": 0.0351,
-   "drawdownPct": 19.715099715099715,
-   "priceUsd": 0.02818,
-   "quotedAt": "2026-12-24T13:07:23.511Z",
+   "drawdownPct": 20.256410256410252,
+   "priceUsd": 0.02799,
+   "quotedAt": "2026-12-24T13:22:48.675Z",
    "previous": {
     "decision": "EM_OBSERVACAO",
     "marketScore": null,
@@ -3656,7 +3656,7 @@
     "https://dexscreener.com/base/0x4760b87bd7d5babeab498987b94541f00ce8f04d"
    ],
    "firstRecordedAt": "2026-12-24T13:07:22.965Z",
-   "recordedAt": "2026-12-24T13:07:22.965Z"
+   "recordedAt": "2026-12-24T13:22:48.319Z"
   },
   "base:0x3ec2156d4c0a9cbdab4a016633b7bcf6a8d68ea2:0x5116773e18a9c7bb03ebb961b38678e45e238923@2026-12-24T13": {
    "key": "base:0x3ec2156d4c0a9cbdab4a016633b7bcf6a8d68ea2:0x5116773e18a9c7bb03ebb961b38678e45e238923",
@@ -3671,10 +3671,10 @@
    ],
    "marketScore": null,
    "scoreGap": "POLICY_MARKET_SCORE_WEIGHTS_UNDEFINED",
-   "peakPrice": 0.0001053,
+   "peakPrice": 0.0001056,
    "drawdownPct": 0,
-   "priceUsd": 0.0001053,
-   "quotedAt": "2026-12-24T13:07:23.511Z",
+   "priceUsd": 0.0001056,
+   "quotedAt": "2026-12-24T13:22:48.675Z",
    "previous": {
     "decision": "EM_OBSERVACAO",
     "marketScore": null,
@@ -3685,7 +3685,7 @@
     "https://dexscreener.com/base/0x5116773e18a9c7bb03ebb961b38678e45e238923"
    ],
    "firstRecordedAt": "2026-12-24T13:07:22.965Z",
-   "recordedAt": "2026-12-24T13:07:22.965Z"
+   "recordedAt": "2026-12-24T13:22:48.319Z"
   },
   "base:0xb20000000000000000000078ee7ce2fe4908108c:0xf668e21993f0acd7ab00bb1cfbaed0df28a3c8ec@2026-12-24T13": {
    "key": "base:0xb20000000000000000000078ee7ce2fe4908108c:0xf668e21993f0acd7ab00bb1cfbaed0df28a3c8ec",
@@ -3701,9 +3701,9 @@
    "marketScore": null,
    "scoreGap": "POLICY_MARKET_SCORE_WEIGHTS_UNDEFINED",
    "peakPrice": 145.18,
-   "drawdownPct": 3.251136520181841,
-   "priceUsd": 140.46,
-   "quotedAt": "2026-12-24T13:07:23.511Z",
+   "drawdownPct": 3.2924645267943253,
+   "priceUsd": 140.4,
+   "quotedAt": "2026-12-24T13:22:48.675Z",
    "previous": {
     "decision": "EM_OBSERVACAO",
     "marketScore": null,
@@ -3714,7 +3714,7 @@
     "https://dexscreener.com/base/0xf668e21993f0acd7ab00bb1cfbaed0df28a3c8ec"
    ],
    "firstRecordedAt": "2026-12-24T13:07:22.965Z",
-   "recordedAt": "2026-12-24T13:07:22.965Z"
+   "recordedAt": "2026-12-24T13:22:48.319Z"
   },
   "base:0x311935cd80b76769bf2ecc9d8ab7635b2139cf82:0xc01c2800186207270ba5386532a8173c5b7dd194@2026-12-24T13": {
    "key": "base:0x311935cd80b76769bf2ecc9d8ab7635b2139cf82:0xc01c2800186207270ba5386532a8173c5b7dd194",
@@ -3743,7 +3743,7 @@
     "https://dexscreener.com/base/0xc01c2800186207270ba5386532a8173c5b7dd194"
    ],
    "firstRecordedAt": "2026-12-24T13:07:22.965Z",
-   "recordedAt": "2026-12-24T13:07:22.965Z"
+   "recordedAt": "2026-12-24T13:22:48.319Z"
   },
   "base:0xacfe6019ed1a7dc6f7b508c02d1b04ec88cc21bf:0xdebaebe5b2729f7d62072b2ea40472d78d2c1626@2026-12-24T13": {
    "key": "base:0xacfe6019ed1a7dc6f7b508c02d1b04ec88cc21bf:0xdebaebe5b2729f7d62072b2ea40472d78d2c1626",
@@ -3772,7 +3772,7 @@
     "https://dexscreener.com/base/0xdebaebe5b2729f7d62072b2ea40472d78d2c1626"
    ],
    "firstRecordedAt": "2026-12-24T13:07:22.965Z",
-   "recordedAt": "2026-12-24T13:07:22.965Z"
+   "recordedAt": "2026-12-24T13:22:48.319Z"
   },
   "base:0x07b3d902783c3c12b077508c3b5c00113d1291d0:0x2df380544b88adb3ad0a94100dcc45fd705aae2d@2026-12-24T13": {
    "key": "base:0x07b3d902783c3c12b077508c3b5c00113d1291d0:0x2df380544b88adb3ad0a94100dcc45fd705aae2d",
@@ -3787,10 +3787,10 @@
    ],
    "marketScore": null,
    "scoreGap": "POLICY_MARKET_SCORE_WEIGHTS_UNDEFINED",
-   "peakPrice": 0.01315,
+   "peakPrice": 0.01317,
    "drawdownPct": 0,
-   "priceUsd": 0.01315,
-   "quotedAt": "2026-12-24T13:07:23.511Z",
+   "priceUsd": 0.01317,
+   "quotedAt": "2026-12-24T13:22:48.675Z",
    "previous": {
     "decision": "EM_OBSERVACAO",
     "marketScore": null,
@@ -3801,7 +3801,7 @@
     "https://dexscreener.com/base/0x2df380544b88adb3ad0a94100dcc45fd705aae2d"
    ],
    "firstRecordedAt": "2026-12-24T13:07:22.965Z",
-   "recordedAt": "2026-12-24T13:07:22.965Z"
+   "recordedAt": "2026-12-24T13:22:48.319Z"
   },
   "base:0xb2000000000000000000007b9fcbd005511acbd5:0x880db7dda4407d99508574e680d067d1164b3cfe@2026-12-24T13": {
    "key": "base:0xb2000000000000000000007b9fcbd005511acbd5:0x880db7dda4407d99508574e680d067d1164b3cfe",
@@ -3817,9 +3817,9 @@
    "marketScore": null,
    "scoreGap": "POLICY_MARKET_SCORE_WEIGHTS_UNDEFINED",
    "peakPrice": 157.36,
-   "drawdownPct": 0.7816471784443446,
-   "priceUsd": 156.13,
-   "quotedAt": "2026-12-24T13:07:23.511Z",
+   "drawdownPct": 0.6926792069140819,
+   "priceUsd": 156.27,
+   "quotedAt": "2026-12-24T13:22:48.675Z",
    "previous": {
     "decision": "EM_OBSERVACAO",
     "marketScore": null,
@@ -3830,7 +3830,7 @@
     "https://dexscreener.com/base/0x880db7dda4407d99508574e680d067d1164b3cfe"
    ],
    "firstRecordedAt": "2026-12-24T13:07:22.965Z",
-   "recordedAt": "2026-12-24T13:07:22.965Z"
+   "recordedAt": "2026-12-24T13:22:48.319Z"
   },
   "base:0x3f5bf3edac59d650d8fdf9657a71f2f904a3a4ee:0xc85d5cb72d1aad6f152a8decad228ae4a59ac9b3@2026-12-24T13": {
    "key": "base:0x3f5bf3edac59d650d8fdf9657a71f2f904a3a4ee:0xc85d5cb72d1aad6f152a8decad228ae4a59ac9b3",
@@ -3859,7 +3859,7 @@
     "https://dexscreener.com/base/0xc85d5cb72d1aad6f152a8decad228ae4a59ac9b3"
    ],
    "firstRecordedAt": "2026-12-24T13:07:22.965Z",
-   "recordedAt": "2026-12-24T13:07:22.965Z"
+   "recordedAt": "2026-12-24T13:22:48.319Z"
   },
   "base:0x22af33fe49fd1fa80c7149773dde5890d3c76f3b:0xaec085e5a5ce8d96a7bdd3eb3a62445d4f6ce703@2026-12-24T13": {
    "key": "base:0x22af33fe49fd1fa80c7149773dde5890d3c76f3b:0xaec085e5a5ce8d96a7bdd3eb3a62445d4f6ce703",
@@ -3877,7 +3877,7 @@
    "peakPrice": 0.0001801,
    "drawdownPct": 0,
    "priceUsd": 0.0001801,
-   "quotedAt": "2026-12-24T13:07:23.511Z",
+   "quotedAt": "2026-12-24T13:22:48.675Z",
    "previous": {
     "decision": "EM_OBSERVACAO",
     "marketScore": null,
@@ -3888,7 +3888,7 @@
     "https://dexscreener.com/base/0xaec085e5a5ce8d96a7bdd3eb3a62445d4f6ce703"
    ],
    "firstRecordedAt": "2026-12-24T13:07:22.965Z",
-   "recordedAt": "2026-12-24T13:07:22.965Z"
+   "recordedAt": "2026-12-24T13:22:48.319Z"
   },
   "base:0xc0634090f2fe6c6d75e61be2b949464abb498973:0xd9edc75a3a797ec92ca370f19051babebfb2edee@2026-12-24T13": {
    "key": "base:0xc0634090f2fe6c6d75e61be2b949464abb498973:0xd9edc75a3a797ec92ca370f19051babebfb2edee",
@@ -3904,9 +3904,9 @@
    "marketScore": null,
    "scoreGap": "POLICY_MARKET_SCORE_WEIGHTS_UNDEFINED",
    "peakPrice": 0.03716,
-   "drawdownPct": 8.073196986006447,
-   "priceUsd": 0.03416,
-   "quotedAt": "2026-12-24T13:07:23.511Z",
+   "drawdownPct": 7.938643702906356,
+   "priceUsd": 0.03421,
+   "quotedAt": "2026-12-24T13:22:48.675Z",
    "previous": {
     "decision": "EM_OBSERVACAO",
     "marketScore": null,
@@ -3917,7 +3917,7 @@
     "https://dexscreener.com/base/0xd9edc75a3a797ec92ca370f19051babebfb2edee"
    ],
    "firstRecordedAt": "2026-12-24T13:07:22.965Z",
-   "recordedAt": "2026-12-24T13:07:22.965Z"
+   "recordedAt": "2026-12-24T13:22:48.319Z"
   },
   "base:0x3e12b9d6a4d12cd9b4a6d613872d0eb32f68b380:0xafe30319a948f322585fafc1cab1671a47eb3786@2026-12-24T13": {
    "key": "base:0x3e12b9d6a4d12cd9b4a6d613872d0eb32f68b380:0xafe30319a948f322585fafc1cab1671a47eb3786",
@@ -3933,9 +3933,9 @@
    "marketScore": null,
    "scoreGap": "POLICY_MARKET_SCORE_WEIGHTS_UNDEFINED",
    "peakPrice": 0.08836,
-   "drawdownPct": 2.410593028519681,
-   "priceUsd": 0.08623,
-   "quotedAt": "2026-12-24T13:07:23.511Z",
+   "drawdownPct": 2.433227704843821,
+   "priceUsd": 0.08621,
+   "quotedAt": "2026-12-24T13:22:48.675Z",
    "previous": {
     "decision": "EM_OBSERVACAO",
     "marketScore": null,
@@ -3946,7 +3946,7 @@
     "https://dexscreener.com/base/0xafe30319a948f322585fafc1cab1671a47eb3786"
    ],
    "firstRecordedAt": "2026-12-24T13:07:22.965Z",
-   "recordedAt": "2026-12-24T13:07:22.965Z"
+   "recordedAt": "2026-12-24T13:22:48.319Z"
   },
   "base:0x9b5e262cf9bb04869ab40b19af91d2dc85761722:0x85f1aa3a70fedd1c52705c15baed143e675cd626@2026-12-24T13": {
    "key": "base:0x9b5e262cf9bb04869ab40b19af91d2dc85761722:0x85f1aa3a70fedd1c52705c15baed143e675cd626",
@@ -3963,9 +3963,9 @@
    "marketScore": null,
    "scoreGap": "POLICY_MARKET_SCORE_WEIGHTS_UNDEFINED",
    "peakPrice": 0.01162,
-   "drawdownPct": 12.048192771084343,
-   "priceUsd": 0.01022,
-   "quotedAt": "2026-12-24T13:07:23.511Z",
+   "drawdownPct": 12.220309810671248,
+   "priceUsd": 0.0102,
+   "quotedAt": "2026-12-24T13:22:48.675Z",
    "previous": {
     "decision": "EM_OBSERVACAO",
     "marketScore": null,
@@ -3976,7 +3976,7 @@
     "https://dexscreener.com/base/0x85f1aa3a70fedd1c52705c15baed143e675cd626"
    ],
    "firstRecordedAt": "2026-12-24T13:07:22.965Z",
-   "recordedAt": "2026-12-24T13:07:22.965Z"
+   "recordedAt": "2026-12-24T13:22:48.319Z"
   },
   "base:0x9d0e8f5b25384c7310cb8c6ae32c8fbeb645d083:0xa75f386c129f0478d61d1692ee7cc71beb468d92@2026-12-24T13": {
    "key": "base:0x9d0e8f5b25384c7310cb8c6ae32c8fbeb645d083:0xa75f386c129f0478d61d1692ee7cc71beb468d92",
@@ -3993,9 +3993,9 @@
    "marketScore": null,
    "scoreGap": "POLICY_MARKET_SCORE_WEIGHTS_UNDEFINED",
    "peakPrice": 0.358,
-   "drawdownPct": 8.435754189944134,
-   "priceUsd": 0.3278,
-   "quotedAt": "2026-12-24T13:07:23.511Z",
+   "drawdownPct": 8.91061452513966,
+   "priceUsd": 0.3261,
+   "quotedAt": "2026-12-24T13:22:48.675Z",
    "previous": {
     "decision": "EM_OBSERVACAO",
     "marketScore": null,
@@ -4006,7 +4006,7 @@
     "https://dexscreener.com/base/0xa75f386c129f0478d61d1692ee7cc71beb468d92"
    ],
    "firstRecordedAt": "2026-12-24T13:07:22.965Z",
-   "recordedAt": "2026-12-24T13:07:22.965Z"
+   "recordedAt": "2026-12-24T13:22:48.319Z"
   },
   "robinhood:0x4065bc57cc92e47380433e0e5055b94e578b8cbd:0x826d473341b675b7d21bdcd0147c42d171cc9c9a@2026-12-24T13": {
    "key": "robinhood:0x4065bc57cc92e47380433e0e5055b94e578b8cbd:0x826d473341b675b7d21bdcd0147c42d171cc9c9a",
@@ -4035,7 +4035,7 @@
     "https://dexscreener.com/robinhood/0x826d473341b675b7d21bdcd0147c42d171cc9c9a"
    ],
    "firstRecordedAt": "2026-12-24T13:07:22.965Z",
-   "recordedAt": "2026-12-24T13:07:22.965Z"
+   "recordedAt": "2026-12-24T13:22:48.319Z"
   },
   "robinhood:0xe80e1fc7e6ecb748c9bddec2b14cef2f64fc85a0:0xc00baefba6893f64c2f3114e8a34d6a87ad62932@2026-12-24T13": {
    "key": "robinhood:0xe80e1fc7e6ecb748c9bddec2b14cef2f64fc85a0:0xc00baefba6893f64c2f3114e8a34d6a87ad62932",
@@ -4064,7 +4064,7 @@
     "https://dexscreener.com/robinhood/0xc00baefba6893f64c2f3114e8a34d6a87ad62932"
    ],
    "firstRecordedAt": "2026-12-24T13:07:22.965Z",
-   "recordedAt": "2026-12-24T13:07:22.965Z"
+   "recordedAt": "2026-12-24T13:22:48.319Z"
   },
   "robinhood:0xb2075e5ce1f2953613a4750f0464d69f14840e95:0xee430b7595708f7fa167a5f8efdb981db760d338@2026-12-24T13": {
    "key": "robinhood:0xb2075e5ce1f2953613a4750f0464d69f14840e95:0xee430b7595708f7fa167a5f8efdb981db760d338",
@@ -4093,7 +4093,7 @@
     "https://dexscreener.com/robinhood/0xee430b7595708f7fa167a5f8efdb981db760d338"
    ],
    "firstRecordedAt": "2026-12-24T13:07:22.965Z",
-   "recordedAt": "2026-12-24T13:07:22.965Z"
+   "recordedAt": "2026-12-24T13:22:48.319Z"
   },
   "robinhood:0x809c19207b7c1c161b04abb64d70164214568515:0x608cd0537ebb6710511fc830188be4950bab4e67@2026-12-24T13": {
    "key": "robinhood:0x809c19207b7c1c161b04abb64d70164214568515:0x608cd0537ebb6710511fc830188be4950bab4e67",
@@ -4122,7 +4122,7 @@
     "https://dexscreener.com/robinhood/0x608cd0537ebb6710511fc830188be4950bab4e67"
    ],
    "firstRecordedAt": "2026-12-24T13:07:22.965Z",
-   "recordedAt": "2026-12-24T13:07:22.965Z"
+   "recordedAt": "2026-12-24T13:22:48.319Z"
   },
   "robinhood:0x5c12e01e0701989acb241cd8ae31ed9ce2815607:0x1e96036bb0cbccd90027dfc7a9628e72c69b15ac@2026-12-24T13": {
    "key": "robinhood:0x5c12e01e0701989acb241cd8ae31ed9ce2815607:0x1e96036bb0cbccd90027dfc7a9628e72c69b15ac",
@@ -4151,7 +4151,7 @@
     "https://dexscreener.com/robinhood/0x1e96036bb0cbccd90027dfc7a9628e72c69b15ac"
    ],
    "firstRecordedAt": "2026-12-24T13:07:22.965Z",
-   "recordedAt": "2026-12-24T13:07:22.965Z"
+   "recordedAt": "2026-12-24T13:22:48.319Z"
   },
   "robinhood:0x8514d076def64dde58fd80a39bf4e46d0251c8ad:0x285b75a8520d1d7a8648722bb93a9a5abc5c184b@2026-12-24T13": {
    "key": "robinhood:0x8514d076def64dde58fd80a39bf4e46d0251c8ad:0x285b75a8520d1d7a8648722bb93a9a5abc5c184b",
@@ -4180,7 +4180,7 @@
     "https://dexscreener.com/robinhood/0x285b75a8520d1d7a8648722bb93a9a5abc5c184b"
    ],
    "firstRecordedAt": "2026-12-24T13:07:22.965Z",
-   "recordedAt": "2026-12-24T13:07:22.965Z"
+   "recordedAt": "2026-12-24T13:22:48.319Z"
   },
   "robinhood:0x020bfc650a365f8bb26819deaabf3e21291018b4:0xd42a491087a15e5afd51feb3606066cc152d2b09@2026-12-24T13": {
    "key": "robinhood:0x020bfc650a365f8bb26819deaabf3e21291018b4:0xd42a491087a15e5afd51feb3606066cc152d2b09",
@@ -4209,7 +4209,7 @@
     "https://dexscreener.com/robinhood/0xd42a491087a15e5afd51feb3606066cc152d2b09"
    ],
    "firstRecordedAt": "2026-12-24T13:07:22.965Z",
-   "recordedAt": "2026-12-24T13:07:22.965Z"
+   "recordedAt": "2026-12-24T13:22:48.319Z"
   },
   "robinhood:0x0e0d2c89a5a019fe1cf762e5e33187631dacc21b:0x714442e9a611f8561a7df108d6d925132937cfb8@2026-12-24T13": {
    "key": "robinhood:0x0e0d2c89a5a019fe1cf762e5e33187631dacc21b:0x714442e9a611f8561a7df108d6d925132937cfb8",
@@ -4233,7 +4233,7 @@
     "https://dexscreener.com/robinhood/0x714442e9a611f8561a7df108d6d925132937cfb8"
    ],
    "firstRecordedAt": "2026-12-24T13:07:22.965Z",
-   "recordedAt": "2026-12-24T13:07:22.965Z"
+   "recordedAt": "2026-12-24T13:22:48.319Z"
   },
   "robinhood:0x39dbed3a2bd333467115de45665cc57f813c4571:0x51b6ca77deae9f17c1d89edfb301ae50053c57a5@2026-12-24T13": {
    "key": "robinhood:0x39dbed3a2bd333467115de45665cc57f813c4571:0x51b6ca77deae9f17c1d89edfb301ae50053c57a5",
@@ -4262,7 +4262,7 @@
     "https://dexscreener.com/robinhood/0x51b6ca77deae9f17c1d89edfb301ae50053c57a5"
    ],
    "firstRecordedAt": "2026-12-24T13:07:22.965Z",
-   "recordedAt": "2026-12-24T13:07:22.965Z"
+   "recordedAt": "2026-12-24T13:22:48.319Z"
   },
   "robinhood:0x0339f5459fc690ac85f1782e15782a151b4a9e1b:0x9501a20bedb8bea0798fe5d4c411f5e270965d49@2026-12-24T13": {
    "key": "robinhood:0x0339f5459fc690ac85f1782e15782a151b4a9e1b:0x9501a20bedb8bea0798fe5d4c411f5e270965d49",
@@ -4277,10 +4277,10 @@
    ],
    "marketScore": null,
    "scoreGap": "POLICY_MARKET_SCORE_WEIGHTS_UNDEFINED",
-   "peakPrice": 0.01876,
+   "peakPrice": 0.01898,
    "drawdownPct": 0,
-   "priceUsd": 0.01876,
-   "quotedAt": "2026-12-24T13:07:23.508Z",
+   "priceUsd": 0.01898,
+   "quotedAt": "2026-12-24T13:22:48.722Z",
    "previous": {
     "decision": "EM_OBSERVACAO",
     "marketScore": null,
@@ -4291,7 +4291,7 @@
     "https://dexscreener.com/robinhood/0x9501a20bedb8bea0798fe5d4c411f5e270965d49"
    ],
    "firstRecordedAt": "2026-12-24T13:07:22.965Z",
-   "recordedAt": "2026-12-24T13:07:22.965Z"
+   "recordedAt": "2026-12-24T13:22:48.319Z"
   },
   "robinhood:0xbbb6c29bcc3a1028a2b54310df73f4f7a3bcb373:0x75ae79fd767a7cc410ab4eed13f8d3498e878d6a@2026-12-24T13": {
    "key": "robinhood:0xbbb6c29bcc3a1028a2b54310df73f4f7a3bcb373:0x75ae79fd767a7cc410ab4eed13f8d3498e878d6a",
@@ -4306,10 +4306,10 @@
    ],
    "marketScore": null,
    "scoreGap": "POLICY_MARKET_SCORE_WEIGHTS_UNDEFINED",
-   "peakPrice": 154.92,
+   "peakPrice": 155.14,
    "drawdownPct": 0,
-   "priceUsd": 154.92,
-   "quotedAt": "2026-12-24T13:07:23.508Z",
+   "priceUsd": 155.14,
+   "quotedAt": "2026-12-24T13:22:48.722Z",
    "previous": {
     "decision": "EM_OBSERVACAO",
     "marketScore": null,
@@ -4320,7 +4320,7 @@
     "https://dexscreener.com/robinhood/0x75ae79fd767a7cc410ab4eed13f8d3498e878d6a"
    ],
    "firstRecordedAt": "2026-12-24T13:07:22.965Z",
-   "recordedAt": "2026-12-24T13:07:22.965Z"
+   "recordedAt": "2026-12-24T13:22:48.319Z"
   },
   "robinhood:0xe8ffd7e24187f72afb08d75b1bb13088a989a791:0xd64fbda67e1015df43fa5e49f02ca844729e5f94@2026-12-24T13": {
    "key": "robinhood:0xe8ffd7e24187f72afb08d75b1bb13088a989a791:0xd64fbda67e1015df43fa5e49f02ca844729e5f94",
@@ -4344,7 +4344,7 @@
     "https://dexscreener.com/robinhood/0xd64fbda67e1015df43fa5e49f02ca844729e5f94"
    ],
    "firstRecordedAt": "2026-12-24T13:07:22.965Z",
-   "recordedAt": "2026-12-24T13:07:22.965Z"
+   "recordedAt": "2026-12-24T13:22:48.319Z"
   },
   "robinhood:0x9fae5c14252275bea63cb5bcaac9793cd87c1e18:0x49b920781c52eebf9c614a5f2f31eaa16db0765d@2026-12-24T13": {
    "key": "robinhood:0x9fae5c14252275bea63cb5bcaac9793cd87c1e18:0x49b920781c52eebf9c614a5f2f31eaa16db0765d",
@@ -4373,7 +4373,7 @@
     "https://dexscreener.com/robinhood/0x49b920781c52eebf9c614a5f2f31eaa16db0765d"
    ],
    "firstRecordedAt": "2026-12-24T13:07:22.965Z",
-   "recordedAt": "2026-12-24T13:07:22.965Z"
+   "recordedAt": "2026-12-24T13:22:48.319Z"
   },
   "robinhood:0xebcf298afefe06d3966ecd3eba442cdb5ff49134:0x27f0308dce75f267188700465b8d2b81c50b9e31@2026-12-24T13": {
    "key": "robinhood:0xebcf298afefe06d3966ecd3eba442cdb5ff49134:0x27f0308dce75f267188700465b8d2b81c50b9e31",
@@ -4402,7 +4402,7 @@
     "https://dexscreener.com/robinhood/0x27f0308dce75f267188700465b8d2b81c50b9e31"
    ],
    "firstRecordedAt": "2026-12-24T13:07:22.965Z",
-   "recordedAt": "2026-12-24T13:07:22.965Z"
+   "recordedAt": "2026-12-24T13:22:48.319Z"
   },
   "robinhood:0x2cf388ae29a440a0974273c95a7a40a67c421ccd:0x0fbdb3e5ca5bf31c14b3602ada49514ce9554b09@2026-12-24T13": {
    "key": "robinhood:0x2cf388ae29a440a0974273c95a7a40a67c421ccd:0x0fbdb3e5ca5bf31c14b3602ada49514ce9554b09",
@@ -4431,7 +4431,7 @@
     "https://dexscreener.com/robinhood/0x0fbdb3e5ca5bf31c14b3602ada49514ce9554b09"
    ],
    "firstRecordedAt": "2026-12-24T13:07:22.965Z",
-   "recordedAt": "2026-12-24T13:07:22.965Z"
+   "recordedAt": "2026-12-24T13:22:48.319Z"
   },
   "robinhood:0x8d8f2c3f64fd900a63cb5622146885bbe79b7b99:0x26142a580bb40122756f5abfe3f74c35d5dcc043@2026-12-24T13": {
    "key": "robinhood:0x8d8f2c3f64fd900a63cb5622146885bbe79b7b99:0x26142a580bb40122756f5abfe3f74c35d5dcc043",
@@ -4460,7 +4460,7 @@
     "https://dexscreener.com/robinhood/0x26142a580bb40122756f5abfe3f74c35d5dcc043"
    ],
    "firstRecordedAt": "2026-12-24T13:07:22.965Z",
-   "recordedAt": "2026-12-24T13:07:22.965Z"
+   "recordedAt": "2026-12-24T13:22:48.319Z"
   }
  }
 }
