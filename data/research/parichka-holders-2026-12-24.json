@@ -260,7 +260,9 @@
    "boughtWithin1sOfEachOther": 0,
    "firstBuyMedianUsd": 5.24,
    "olderHoldersFirstBuyMedianUsd": 19.12,
-   "moneyOrigin": "first buys paid by apps; origin on this chain not visible"
+   "moneyOrigin": "first buys paid by apps; origin on this chain not visible",
+   "signedByAnotherPayer": 201,
+   "paidThroughRelayBridge": 41
   },
   "holderReward": {
    "contract": "0x9a2abe83d98ca80c953fd12a94498a8f0e62014f",
@@ -416,7 +418,14 @@
      "0x682cf68fc214d99b0cbb2438d44bcd921f763b4f",
      "0x4a938ba2623300a8844dfd714b296a031dcd0027"
     ]
-   ]
+   ],
+   "jointPeakPct": 17.26,
+   "jointPeakAtSeconds": 349.8,
+   "onePaidTheOther": 7,
+   "bornTogether": 4,
+   "linkedToOperation": 0,
+   "seenInOther408": 26,
+   "seenIn400LaunchesByOthers": 7
   },
   "pastLaunchers": {
    "launchesRead": 517687,
@@ -1116,6 +1125,351 @@
    "supplyPct": 6.3,
    "seenInTwoOrMore": 5,
    "holdersSeenIn400LaunchesByOthers": 5
+  }
+ },
+ "moneyTrail": {
+  "operation": [
+   {
+    "wallet": "0xea1a19ed166097b3574a68f363292ef006700c90",
+    "throwaway": null,
+    "source": "0x88d25c861938a91af4ad57ad964a8fcc6c6351d3",
+    "kind": "service 0x88d2",
+    "eth": 0.006001,
+    "tx": [
+     "0x32ae60b67e53fd44df8093229924aa2bb23a2e14bf7b881ce3d226213cdead2e"
+    ]
+   },
+   {
+    "wallet": "0x488f55402774166c77dedf8b2543dec3b8ac4654",
+    "throwaway": null,
+    "source": "0x88d25c861938a91af4ad57ad964a8fcc6c6351d3",
+    "kind": "service 0x88d2",
+    "eth": 0.006546,
+    "tx": [
+     "0x6435fd397d5df6aa528c0e26f435f5028b3b2306796b473a20f56742c246be5a"
+    ]
+   },
+   {
+    "wallet": "0x5a83b69412118cc309786edb6b06e3dce57ad2e0",
+    "throwaway": "0x3874d29528b3738c21a9df44a2fbf54570222cd8",
+    "source": "0x88d25c861938a91af4ad57ad964a8fcc6c6351d3",
+    "kind": "service 0x88d2",
+    "eth": 0.0051773689225,
+    "tx": [
+     "0x22d900d7b811f6c79e80678f6301e7ad75fc898be26e2cdfdf4285d96ae2067f",
+     "0xe5904f3a464ab6dfc0a89a2ea9401470b1894f1ee5ad784a0776233019ce9393"
+    ]
+   },
+   {
+    "wallet": "0x175fad1b4f685ec1578ce37bf9b974849a862cda",
+    "throwaway": "0x6bb99b53a77411624d34e4d118bd90165374866d",
+    "source": "0x88d25c861938a91af4ad57ad964a8fcc6c6351d3",
+    "kind": "service 0x88d2",
+    "eth": 0.0056986568125,
+    "tx": [
+     "0x04cbda4800c3780b8a0740033107321657f8940c1f2327135967c78ecc48ee0a",
+     "0x784a3b10150aeb6a1830fd04754a0ec5b55d6dbece8fadb5b7b478d3f834e82a"
+    ]
+   },
+   {
+    "wallet": "0x7430a5771f67103ae35e80347b9aee0a6e2f7234",
+    "throwaway": "0x6d09a235a3a27a0ce8dcfc6a6c9a681a842c94b9",
+    "source": "0x6085932878d587332419ac976fc13d98eba6fdab",
+    "kind": "relay bridge",
+    "eth": 0.006068610293208456,
+    "tx": [
+     "0xa15978b5454dad91ca1886c30767313a24cd2c5532a9bc4a180e2c818f450af5",
+     "0x8558233692fc74dd863af123de77273798f1b58bdaaf78b44a9cb8f0149abf5a"
+    ]
+   },
+   {
+    "wallet": "0x9fe262aec87838af0ee51e20df9a9f59aba6dde8",
+    "throwaway": "0x9c7d9c95850e98a27c1f1a40e2f7349362b783d1",
+    "source": "0xcc4bc7882d5ec4a3716e589ab3d816b61ae47a1a",
+    "kind": "relay bridge",
+    "eth": 0.005210248386123108,
+    "tx": [
+     "0x44e7e8d23e8e492ed6ed8004b9f94a5422aa9f4ac2be90c655c93bf1743c98b1",
+     "0x4c81514a129a76db6572d7698c31eba36d29d07954460ef63c55b51c45da1d57"
+    ]
+   },
+   {
+    "wallet": "0xb7c5b9777bb1026a318250b7804e4f74d13b63f4",
+    "throwaway": null,
+    "source": "0x88d25c861938a91af4ad57ad964a8fcc6c6351d3",
+    "kind": "service 0x88d2",
+    "eth": 0.004925,
+    "tx": [
+     "0x15f2105ab0cc69f06674fd34999127c45e4ff999709b4837ec3a1c22fc4dbee0"
+    ]
+   },
+   {
+    "wallet": "0x10d414ee5a551848d3e6adcd6879b86c95ab31f2",
+    "throwaway": "0x66d98d57515799822b6dec8f9a5ca5a193978ce7",
+    "source": "0x88d25c861938a91af4ad57ad964a8fcc6c6351d3",
+    "kind": "service 0x88d2",
+    "eth": 0.005556635683195,
+    "tx": [
+     "0xe33ba31ee460c6b7b33e8898eefc20764a309f82dfe8999270c681d6f2b7bc1b",
+     "0xeb30fb7e9433ac0b11847354c9eb03ce31fb28e1f4c6122954591c4091bcc6fb"
+    ]
+   },
+   {
+    "wallet": "0x5cc1c58ca11ae6019e8f728aaf38f9e81fdcae46",
+    "throwaway": null,
+    "source": "0xd0a1f16bf2010985d861671293420d61f1d9130a",
+    "kind": "other service",
+    "eth": 0.006453,
+    "tx": [
+     "0x7528988a4e3cd455ad6383a2345bc6be4fcfba78ec7838f9d98bf87f3a5b9f91"
+    ]
+   },
+   {
+    "wallet": "0xb62a3b1e5e27baf7c3ad47a1d18736b2ff47d3b2",
+    "throwaway": null,
+    "source": "0x88d25c861938a91af4ad57ad964a8fcc6c6351d3",
+    "kind": "service 0x88d2",
+    "eth": 0.006496,
+    "tx": [
+     "0x851343edc20a5c5824666d0f55f875da690b8e83faeaa0fbf9b76d58df8d709a"
+    ]
+   },
+   {
+    "wallet": "0xfa8f569ac6483ebb3961ab88fe19b9dff20d5fe6",
+    "throwaway": "0x7e65d286d39b4c2a5901f4597ab97e35e2bb73cc",
+    "source": "0x88d25c861938a91af4ad57ad964a8fcc6c6351d3",
+    "kind": "service 0x88d2",
+    "eth": 0.0051171490975,
+    "tx": [
+     "0xf6f2c156098b03eac10ee49454eed6e421e5a8877d5c653216a2aef90ffb3c90",
+     "0xe001b430a7510b2ad99802608e6c4ee1a4954d5655842360b18be9b5d3ac94e3"
+    ]
+   },
+   {
+    "wallet": "0x42d7d58412b0c7e85a13e1fdea86616e802ff0bc",
+    "throwaway": null,
+    "source": "0x88d25c861938a91af4ad57ad964a8fcc6c6351d3",
+    "kind": "service 0x88d2",
+    "eth": 0.006001,
+    "tx": [
+     "0x79b156275aa9910234c0c7091afb7fcdd30eb32e34b0f4549370f5c922dead0a"
+    ]
+   },
+   {
+    "wallet": "0xfae8f18696e4d2d39176fe2e8766a8a4fe04db1a",
+    "throwaway": null,
+    "source": "0x88d25c861938a91af4ad57ad964a8fcc6c6351d3",
+    "kind": "service 0x88d2",
+    "eth": 0.006062,
+    "tx": [
+     "0x9ab44cb2519f027bc00936daa664401429dc848ccb8f4d5f231d17345c1a8223"
+    ]
+   },
+   {
+    "wallet": "0xce738ea783021f3f4952792441ac46b9f882069e",
+    "throwaway": "0x2e9d163030325eb22bdc4bb6e824afb5cba86147",
+    "source": "0x88d25c861938a91af4ad57ad964a8fcc6c6351d3",
+    "kind": "service 0x88d2",
+    "eth": 0.0061831603325,
+    "tx": [
+     "0x1080c64d3e78535f905219c1e6e0b6645a1e5c349fd57b1a00eed1bf998ee642",
+     "0x32b88d44b4592e441e4e95ac241a302323e9256aa4aace863c4b0a873955d95a"
+    ]
+   },
+   {
+    "wallet": "0x47d13f402ef5530179b25cf18c86af2ab1f61194",
+    "throwaway": null,
+    "source": "0x81adf99fcc6073157008e25010967d307875c13c",
+    "kind": "relay bridge",
+    "eth": 0.006096773680588593,
+    "tx": [
+     "0xe6c9dc13f0bc638fc976b2cc99e9995d679153e3dcc7a66e68c55b6aaeda8e0c"
+    ]
+   },
+   {
+    "wallet": "0x2a977712e75d3f13a96e83e171f17aef4907b941",
+    "throwaway": "0x45abb7c16dc2bdcee3c46e60b97d44b49337e30f",
+    "source": "0xd9497b53abcd6972b6370cb195b6bfd6b280e607",
+    "kind": "relay bridge",
+    "eth": 0.006337667625602916,
+    "tx": [
+     "0xf3f0c67be5fcf8f96699da20c00bd2d4272390d16f02591ec819ddb33dcf110c",
+     "0x658c833a98ab22c4a5f7bbd7fdad1e70bb42c58323c351b87c8c86558b4de079"
+    ]
+   },
+   {
+    "wallet": "0x1ec728963872ff7262e4141571f8ca63b1bb47bd",
+    "throwaway": "0xe0cfa4a91ca73131046285c156f7734b5c196faf",
+    "source": "0x88d25c861938a91af4ad57ad964a8fcc6c6351d3",
+    "kind": "service 0x88d2",
+    "eth": 0.006076379475,
+    "tx": [
+     "0x751ed59d10aadb3c3f21247462652515978c6ebbac744c5409f54b2f3b920eee",
+     "0x43c944a0d830635ece89a0399db2630aa3f9a07a7ea322d9f594c9eec115e612"
+    ]
+   },
+   {
+    "wallet": "0x15d9b1c088eb74e43bc1908d0349c8b38a9f1225",
+    "throwaway": null,
+    "source": "0x88d25c861938a91af4ad57ad964a8fcc6c6351d3",
+    "kind": "service 0x88d2",
+    "eth": 0.005924,
+    "tx": [
+     "0x5952921ed3dad7ecc77302d21275fd7808af741fd8a41d515d7e516bb2e9880f"
+    ]
+   },
+   {
+    "wallet": "0xfb291c63b3e3e86612dc0faab130a75785d493ef",
+    "throwaway": "0x7dacba484ab503176b5e053b55fc8fe1e72d1a7a",
+    "source": "0x88d25c861938a91af4ad57ad964a8fcc6c6351d3",
+    "kind": "service 0x88d2",
+    "eth": 0.0062379287875,
+    "tx": [
+     "0x4fed1172c41560d0935f5588c25434352b194849076c60c6cdd87e5c4973d13f",
+     "0x827506e14b51ddd6598d39f282591371235a81c3a84ea92f382ac79b22bffb3e"
+    ]
+   },
+   {
+    "wallet": "0x0029b2417e47bb7b0e682db105b847bc861a508a",
+    "throwaway": null,
+    "source": "0x88d25c861938a91af4ad57ad964a8fcc6c6351d3",
+    "kind": "service 0x88d2",
+    "eth": 0.005509,
+    "tx": [
+     "0x1dfd643266372b41b39dbba6139f12771117477505b4727b9199d06562474d88"
+    ]
+   },
+   {
+    "wallet": "0xfa4f705943d5f1a344db68512f86c0fe36e7a22a",
+    "throwaway": "0x103ef5523e7dfc5e227cd6e19889e1a2694b8539",
+    "source": "0x88d25c861938a91af4ad57ad964a8fcc6c6351d3",
+    "kind": "service 0x88d2",
+    "eth": 0.0050622717975,
+    "tx": [
+     "0x6924ba5e57d19a57e3c3efe368f7321bd2468634f7c561c2ae1e3cf67f872740",
+     "0x5b241625132f08af00eb76df57a4edd89d9818caf03f3267a691043c375aa7c6"
+    ]
+   },
+   {
+    "wallet": "0x238ecf347ecae17ac564dda6cca17f994eb89789",
+    "throwaway": null,
+    "source": "0x88d25c861938a91af4ad57ad964a8fcc6c6351d3",
+    "kind": "service 0x88d2",
+    "eth": 0.005564,
+    "tx": [
+     "0xf6f0520ebd1f84d59a9166df33f4f0723d05bad07d5c3800832ebc1541a3473e"
+    ]
+   },
+   {
+    "wallet": "0x3ba8300b12ff48c944ae2fd8ff0b59aaf82ba0f5",
+    "throwaway": null,
+    "source": "0x0ec4e45f9ce3020024c0418a74cd31fbc487038f",
+    "kind": "relay bridge",
+    "eth": 0.006724066153483816,
+    "tx": [
+     "0x9a083703d0366e5127854d40a85af612e9833ac412b6531a474a43087bab7adb"
+    ]
+   },
+   {
+    "wallet": "0x6cdb5e94f71828c45efa3716416f10c300cd37ff",
+    "throwaway": "0x5e564d70917e65fe62df231b2d81f6c9039d17b0",
+    "source": "0x059df16bdcf8a6bd20bb4814518ff6a2df3c7b11",
+    "kind": "relay bridge",
+    "eth": 0.005766200560530795,
+    "tx": [
+     "0xe92468b1124129aa16cb87d931e472556a3199072ad032708006bba5d1c68daa",
+     "0x3f3178d12b0530a732949674522d6ecf7497c95711709e2a830bccf2ff04b5e8"
+    ]
+   },
+   {
+    "wallet": "0x7842bf98ab701308f302a78f957386cf68f996b4",
+    "throwaway": "0x98fa5a0914510c0ea4b38663b7fcb8f839c4f287",
+    "source": "0x88d25c861938a91af4ad57ad964a8fcc6c6351d3",
+    "kind": "service 0x88d2",
+    "eth": 0.0057492675575,
+    "tx": [
+     "0x9c753caaf85dd73b5a4ffbb7d43fa6c92f0579606e7c214c4255696a400ac7bf",
+     "0x30357e57b2b9a80fb57080a3ba32ee362b389b6f375176cc37987127c30c20a1"
+    ]
+   },
+   {
+    "wallet": "0xe4f4a0904cd0c50823eb114959d3c0b73c862694",
+    "throwaway": "0x346adfacbcc2b9dd23fb632c1ac90804529790f8",
+    "source": "0x88d25c861938a91af4ad57ad964a8fcc6c6351d3",
+    "kind": "service 0x88d2",
+    "eth": 0.0059715437725,
+    "tx": [
+     "0xe6d90a072f66aa73f58c30d9cbaaada7cd00419e5af3fc85d851319d399a561e",
+     "0x921e1c0f30e8dc3970c26c4a2799e88dc2c495f125f2b5bb46668ac177d0a2e9"
+    ]
+   },
+   {
+    "wallet": "0xbf0da818d49cfd47c1a3105742aeb2a44e20634e",
+    "throwaway": "0x5b34d5be137522b3033846541a4c5029149b8561",
+    "source": "0x56c262027e0de4aea31d2489529cb25d23e58a8b",
+    "kind": "relay bridge",
+    "eth": 0.003599789011588518,
+    "tx": [
+     "0xc7f0eb3bc1446e29e7e5c34a3c823516ceb17e3ec6da9101254e2fb16a7b2b67",
+     "0xb53028b63a72f83a025cf296a7ab874ca5a8d3963cf1ee9a9aadccd12d53bef3"
+    ]
+   },
+   {
+    "wallet": "0xad089f84efb2cb39563b58ce0f3d4ea2e86305c3",
+    "throwaway": "0x9e842021d69063a8302a1c80385e4114cc88ae06",
+    "source": "0xe209e0047731aa494289e1af9a0d03da19c5ef08",
+    "kind": "relay bridge",
+    "eth": 0.004995156574712205,
+    "tx": [
+     "0x4222c1d883d949dfcde64a4b60c184aa1586993c00f5476988accec5e15333a0",
+     "0xd493cca343de08738dd0b58cbe794802a2f5621e99104a1f7de58a41ef8344e8"
+    ]
+   },
+   {
+    "wallet": "0xe321f31064fd72af09dac758c2269e6ae3ae7b6a",
+    "throwaway": "0x8ee56928108c487195dcbaabb78d0d3bc2f527c4",
+    "source": "0x88d25c861938a91af4ad57ad964a8fcc6c6351d3",
+    "kind": "service 0x88d2",
+    "eth": 0.005176023085,
+    "tx": [
+     "0xd3fe338a7720a330992736e8a1f5fb6a9b154b849f5b6932392814638e3510cb",
+     "0x78cbadda4be37732dfd4f576dca1d7f2f88c0f615afe97044c760eab30404119"
+    ]
+   },
+   {
+    "wallet": "0x83e2b8c97e6e0eec08cff558b118ed49ff847eef",
+    "throwaway": null,
+    "source": "0x698dd6c03b50c3d4af12932a0388338bcdd3aaed",
+    "kind": "relay bridge",
+    "eth": 0.006513772453412134,
+    "tx": [
+     "0xae503bab0afb83373734128a23ccb3af5d557094e2e4c40f5799b90dcc972a43"
+    ]
+   }
+  ],
+  "throwawayWallets": 17,
+  "secondsHeld": [
+   36,
+   121
+  ],
+  "control": {
+   "biggestHoldersWithReadableFirstEth": 33,
+   "fromThrowaway": 0
+  },
+  "limit": "the Relay bridge no longer answers origin lookups without a key; the owner of 0x88d2 was not identified"
+ },
+ "sharesNow": {
+  "at": "2026-12-24 22:06 UTC",
+  "marketCapUsd": 215533,
+  "poolLiquidityUsd": 35655.71,
+  "pct": {
+   "operation": 0,
+   "newWallets": 5.88,
+   "firstMinute": 4.19,
+   "topHolderAnd12th": 5.82,
+   "groupsBuyingTogether": 0.04,
+   "pastLaunchersWhoEmptiedAShare": 0.96,
+   "allWithoutDoubleCount": 16.78
   }
  }
 }
