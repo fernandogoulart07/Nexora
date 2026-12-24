@@ -12,8 +12,9 @@ const nxMf = {on: false, d: null, id: null, sel: null, seen: 0, st: 0, run: 0, k
   done: (() => { try { return JSON.parse(localStorage.getItem("nx_mf") || "{}") || {}; } catch (e) { return {}; } })()};
 const nxMfN = (v, d = 0) => nxV3Num(v, d);
 const nxMfEth = v => nxMfN(v, v >= 1 ? 2 : 4) + " ETH";
-const nxMfTx = (h, label = "TX") => h ? `<a href="${NXDV_EXP}/tx/${_(h)}" target="_blank" rel="noopener noreferrer">${label} ↗</a>` : "";
-const nxMfAd = a => `<a class="ad" href="${NXDV_EXP}/address/${_(a)}" target="_blank" rel="noopener noreferrer">${nxDvShort(a)}</a>`;
+const NXMF_EXP = "https://robinhoodchain.blockscout.com";   // every case so far happened on Robinhood Chain
+const nxMfTx = (h, label = "TX") => h ? `<a href="${NXMF_EXP}/tx/${_(h)}" target="_blank" rel="noopener noreferrer">${label} ↗</a>` : "";
+const nxMfAd = a => `<a class="ad" href="${NXMF_EXP}/address/${_(a)}" target="_blank" rel="noopener noreferrer">${nxDvShort(a)}</a>`;
 const nxMfSym = s => "$" + _(String(s).replace(/^\$/, ""));
 function nxMfSec(s) {
   if (!Number.isFinite(s)) return "—";
@@ -283,7 +284,7 @@ function nxMfScene(box) {
     const n = P[k], y = n.Y + n.R + 14, tx = (cls, yy, s) => `<text class="${cls}" x="${Math.max(s.length * 4 + 4, Math.min(W - s.length * 4 - 4, n.X)).toFixed(1)}" y="${yy.toFixed(1)}" text-anchor="middle">${s}</text>`;
     const g = `<circle class="halo" cx="${n.X.toFixed(1)}" cy="${n.Y.toFixed(1)}" r="${(n.R * 1.45).toFixed(1)}"/><circle class="sp" cx="${n.X.toFixed(1)}" cy="${n.Y.toFixed(1)}" r="${n.R.toFixed(1)}"/>` +
       (n.side ? "" : tx("l1", y, n.t) + tx("l2", y + 12, n.a ? nxDvShort(n.a) : n.s || ""));
-    return n.a ? `<a class="dn ${n.c}" data-k="${k}" href="${NXDV_EXP}/address/${_(n.a)}" target="_blank" rel="noopener noreferrer" aria-label="${n.t || ""} ${nxDvShort(n.a)}">${g}</a>` : `<g class="dn ${n.c}" data-k="${k}">${g}</g>`;
+    return n.a ? `<a class="dn ${n.c}" data-k="${k}" href="${NXMF_EXP}/address/${_(n.a)}" target="_blank" rel="noopener noreferrer" aria-label="${n.t || ""} ${nxDvShort(n.a)}">${g}</a>` : `<g class="dn ${n.c}" data-k="${k}">${g}</g>`;
   }).join("");
   box.innerHTML = `<svg class="nxmf-trail" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="group" aria-label="${nxV3T("Demonstration", "Demonstração")}"><defs>${nxMfGrads()}</defs>${lines.join("")}${nodes}${labs.join("")}</svg>`;
   nxMfStage(nxMf.st, 1);
@@ -666,7 +667,7 @@ function nxMfDossier(c) {
     <div class="nxmf-after"><div class="nxmf-stats">${x.stats.map(([a, b]) => `<div><b>${a}</b><span>${_(b)}</span></div>`).join("")}</div>
       <h4>${T("EVIDENCE", "PROVAS")}</h4><div class="nxmf-ex">${x.ex.map((e, j) => `<div class="ex"><span class="n">${L[j]}</span><h5>${_(e[0])}</h5><p>${_(e[1])}</p>${e[2] ? nxMfTx(e[2], T("SEE THE TRANSACTION", "VER A TRANSAÇÃO")) : ""}</div>`).join("")}</div>
       <h4>${T("WHAT WE DO NOT KNOW", "O QUE NÃO SABEMOS")}</h4><ul class="nxmf-unk">${x.unk.map(u => `<li>${_(u)}</li>`).join("")}</ul>${nxMfLog(c, x)}
-      <h4>${T("THE WHOLE FILE", "O ARQUIVO COMPLETO")} · ${c.rows.length}</h4><p class="nxmf-sj">${x.label || (["hub", "serial", "second"].includes(c.kind) ? T("WALLET", "CARTEIRA") : "DEV")} <a href="${NXDV_EXP}/address/${_(x.subj)}" target="_blank" rel="noopener noreferrer">${_(x.subj)} ↗</a>${x.label === "TOKEN" ? "" : ` · <a href="${nxDvDebank(x.subj)}" target="_blank" rel="noopener noreferrer">DEBANK ↗</a>`}</p>${x.note ? `<p class="nxmf-nte">${_(x.note)}</p>` : ""}
+      <h4>${T("THE WHOLE FILE", "O ARQUIVO COMPLETO")} · ${c.rows.length}</h4><p class="nxmf-sj">${x.label || (["hub", "serial", "second"].includes(c.kind) ? T("WALLET", "CARTEIRA") : "DEV")} <a href="${NXMF_EXP}/address/${_(x.subj)}" target="_blank" rel="noopener noreferrer">${_(x.subj)} ↗</a>${x.label === "TOKEN" ? "" : ` · <a href="${nxDvDebank(x.subj)}" target="_blank" rel="noopener noreferrer">DEBANK ↗</a>`}</p>${x.note ? `<p class="nxmf-nte">${_(x.note)}</p>` : ""}
       <div class="nxmf-tb"><table><thead><tr>${cols.map(h => `<th>${h}</th>`).join("")}</tr></thead><tbody>${c.rows.map(row).join("")}</tbody></table></div>
       <p class="nxmf-foot">${T(`Read on the Robinhood chain on ${nxDvDate(c.at)}. A sale = the token left the wallet in a swap. ETH moved inside contracts does not show. The names of the cases are nicknames of ours: an address is not a person's name. Not a recommendation.`,
         `Lido na blockchain da Robinhood em ${nxDvDate(c.at)}. Venda = o token saiu da carteira num swap. ETH movido por dentro de contratos não aparece. Os nomes dos casos são apelidos nossos: endereço não é nome de pessoa. Não é recomendação.`)}</p></div>

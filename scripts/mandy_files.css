@@ -6,7 +6,7 @@
 button.nxmf-chip { font: 400 10px/1.4 var(--f2); letter-spacing: .08em; cursor: pointer; }
 button.nxmf-chip.open { border-color: rgba(217, 196, 154, .65); background: rgba(217, 196, 154, .12); color: #f3deb0; } button.nxmf-chip.closed { border-color: #d6303f; background: rgba(163, 18, 31, .3); color: #ffd0d5; }
 .nxdv-cs.nxmf-cs { border-color: rgba(217, 196, 154, .7); background: rgba(217, 196, 154, .14); } .nxdv-cs.nxmf-cs b { color: #f6e2b6; }
-.mi.nxmfm { color: #f0dcb0; } .mi.nxmfm .nw { margin-left: 12px; font: 400 9.5px/1 var(--f2); letter-spacing: .18em; color: #ffd9dd; border: 1px solid rgba(214, 48, 63, .85); padding: 4px 6px 3px; border-radius: 2px; }
+.mi.nxmfm { color: #f0dcb0; } .mi.nxmfm .nw { flex: none; margin-left: 12px; font: 400 9.5px/1 var(--f2); letter-spacing: .18em; color: #ffd9dd; border: 1px solid rgba(214, 48, 63, .85); padding: 4px 6px 3px; border-radius: 2px; }
 
 #nxmf { --mfi: #0b0806; --mfp: #dcc79c; --mfc: #f6e8c6; --mfr: #d6303f; --mfk: #c79a4a; position: fixed; inset: 0; z-index: 9360; display: none; flex-direction: column; background: var(--mfi); color: #cdbb96; font: 400 14px/1.55 nxElite, var(--f2); overflow: hidden; overflow: clip; }
 #nxmf.on { display: flex; } html.nxmf-on :is(#app, #nxdv) { visibility: hidden; } html.nxmf-on #nxrt { z-index: 9400; }

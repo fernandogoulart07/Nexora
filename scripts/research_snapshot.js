@@ -193,7 +193,7 @@ function nxResearchSiteRequest(question) {
   if (/\b(?:melhor token|melhores tokens|top tokens?|best tokens?|latest signal|sinal atual|sinais atuais)\b/.test(text)) {
     return nxResearchOfferNavigation(question, "tokens", nxResearchNoTokens(), "top_tokens");
   }
-  const request = text.match(/^(?:mandy )?(?:(?:me )?(?:mostra|mostre|abre|abra|abrir|ver|open|show)(?: me)? (?:(?:o|a|the) )?|(?:quero (?:ver|abrir) )(?:(?:o|a) )?)(roadmap|cabals|mandy files|files|fomo|nexora fm|radio|mapa de carteiras|mapa historico de tokens|wallet map|historical token map)$/);
+  const request = text.match(/^(mandy files|os? casos?(?: da mandy)?|(?:the )?cases|detetive|detective|farmers?)$/) && ["", "files"] || text.match(/^(?:mandy )?(?:(?:me )?(?:mostra|mostre|abre|abra|abrir|ver|open|show)(?: me)? (?:(?:o|a|the) )?|(?:quero (?:ver|abrir) )(?:(?:o|a) )?)(roadmap|cabals|mandy files|files|fomo|nexora fm|radio|mapa de carteiras|mapa historico de tokens|wallet map|historical token map)$/);
   if (!request || /cabals|files/.test(request[1]) && typeof nxMfOpen !== "function") return false;
   const destination = {
     "nexora fm": "radio",
