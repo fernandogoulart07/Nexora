@@ -16,7 +16,7 @@ import paths
 
 ROOT = Path(__file__).resolve().parents[1]
 HEX40, HEX64 = re.compile(r'0x[0-9a-f]{40}'), re.compile(r'0x[0-9a-f]{64}')
-KINDS = {'hub', 'clones', 'serial', 'spread', 'second', 'wheel', 'burn', 'suitcase', 'robot', 'twins'}
+KINDS = {'hub', 'clones', 'serial', 'spread', 'second', 'wheel', 'burn', 'suitcase', 'robot', 'twins', 'bread'}
 
 
 def _check(c):

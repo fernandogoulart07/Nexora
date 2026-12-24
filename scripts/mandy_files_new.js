@@ -3,6 +3,8 @@
 //   suitcase  BASE: the same ETH opens one token after another. Scene: the hats on the table, follow the suitcase.
 //   robot     a contract that buys the launches in the first seconds. Scene: a duel, three steps to buy before it does.
 //   twins     tokens with the same name. Scene: a police line-up, find the real one by its address.
+//   bread     (case 012) one wallet that launches whatever people are talking about and is out in seconds. Scene: a bread with a coin
+//             inside; the visitor cuts it slice by slice, or leaves the table.
 const nxMfWhen = ts => new Intl.DateTimeFormat(nxV3T("en-US", "pt-BR"), {timeZone: "UTC", hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23"}).format(ts * 1000);
 const nxMfSgn = v => (v < 0 ? "−" : "+") + nxMfN(Math.abs(v), Math.abs(v) >= 1 ? 2 : 4) + " ETH";
 const nxMfAll = c => (c.rest || []).concat(c.rows);
@@ -117,6 +119,43 @@ Object.assign(nxMfKinds, {
     cols: () => ["TOKEN", "DEV", nxV3T("LAUNCH", "LANÇAMENTO"), nxV3T("DEV GOT", "DEV PEGOU"), nxV3T("DEV SOLD", "DEV VENDEU"), nxV3T("TRADED IN 24 H", "NEGOCIADO EM 24 H"), "TX"],
     row: r => `<td><b>${nxMfSym(r.g)}</b> ${nxMfAd(r.t)}</td><td>${nxMfAd(r.dev)}</td><td>${nxDvDate(r.ts)}</td><td>${nxMfN(r.got, 2)}%</td><td class="${r.sold > 0 ? "r" : ""}">${r.sold > 0 ? nxMfN(r.sold, 2) + "%" : "—"}</td><td>${r.mkt ? "US$ " + nxMfN(r.mkt.v24) : "—"}</td><td>${nxMfTx(r.tx)}</td>`,
     did(c, v) { return v ? nxV3T(`I read ${v} wrong ${v === 1 ? "address" : "addresses"} before I found the real one. The name was the same on all of them.`, `Li ${v} ${v === 1 ? "endereço errado" : "endereços errados"} antes de achar o verdadeiro. O nome era o mesmo em todos.`) : nxV3T("I found the real one at the first try: by the address, not by the name.", "Achei o verdadeiro de primeira: pelo endereço, não pelo nome."); },
+  },
+
+  bread: {
+    pose: 8,
+    say(c) {
+      const T = nxV3T, A = nxMfAll(c), n = A.length, m = A.find(r => r.t === c.token), S = nxMfSym(c.s), usd = v => "US$ " + nxMfN(v), days = Math.round((A[n - 1].ts - A[0].ts) / 86400), q = A.filter(r => r.se <= 20).length, last = A[n - 1], late = nxMfSec(c.peak[0] - m.ts - m.se);
+      return {
+        name: T("The Coin in the Bread", "A Moeda no Pão"), title: T(`${n} tokens baked, and no coin left in any`, `${n} tokens no forno, e nenhuma moeda sobrou`), act: T("FIND THE COIN", "ACHE A MOEDA"),
+        line: T(`The wallet that launched ${S} took ${nxMfN(m.got, 1)}% of it and sold everything in ${nxMfSec(m.se)}. It has launched ${n} tokens, and kept none.`, `A carteira que lançou o ${S} pegou ${nxMfN(m.got, 1)}% e vendeu tudo em ${nxMfSec(m.se)}. Ela já lançou ${n} tokens, e não guardou nenhum.`),
+        subj: c.wallet, label: T("WALLET", "CARTEIRA"), note: T(`${S} is ${c.token}. Other tokens use the same name: compare the address.`, `${S} é ${c.token}. Outros tokens usam o mesmo nome: compare o endereço.`), next: T("The oven is still on. I count the launches again at every reading.", "O forno continua aceso. Eu conto os lançamentos de novo a cada leitura."),
+        stats: [[n, T(`tokens launched in ${days} days`, `tokens lançados em ${days} dias`)], [nxMfN(m.got, 1) + "%", T(`of ${S}, taken inside the launch`, `do ${S}, pegos dentro do lançamento`)], [nxMfSec(m.se), T("until the launcher had none left", "até quem lançou não ter mais nada")], [usd(c.made), T(`from sales, after paying ${usd(c.spent)}`, `em vendas, depois de pagar ${usd(c.spent)}`)]],
+        ex: [
+          [T("The coin had an owner", "A moeda já tinha dono"), T(`${nxMfWhen(m.ts)} UTC: ${S} is born. In the same transaction, the wallet that launched it takes ${nxMfN(m.got, 2)}% for ${usd(c.spent)}.`, `${nxMfWhen(m.ts)} UTC: nasce o ${S}. Na mesma transação, a carteira que lançou pega ${nxMfN(m.got, 2)}% por ${usd(c.spent)}.`), m.tx],
+          [T(`Out in ${nxMfSec(m.se)}`, `Fora em ${nxMfSec(m.se)}`), T(`${c.sales.length} sales in a row. The first came ${nxMfSec(m.ss)} after the launch, the last at ${nxMfSec(m.se)}. ${usd(c.made)} came out.`, `${c.sales.length} vendas seguidas. A primeira veio ${nxMfSec(m.ss)} depois do lançamento, a última aos ${nxMfSec(m.se)}. Saíram ${usd(c.made)}.`), m.stx],
+          [T(`The same recipe, ${n} times`, `A mesma receita, ${n} vezes`), T(`One wallet signed ${n} launches. In all of them its slice left the wallet; in ${q}, within 20 seconds.`, `Uma carteira só assinou ${n} lançamentos. Em todos a fatia dela saiu da carteira; em ${q}, em até 20 segundos.`), last.stx],
+          [T("The price went up without the launcher", "O preço subiu sem quem lançou"), T(`${S} reached ${usd(c.peak[1])} at ${nxMfWhen(c.peak[0]).slice(0, 5)} UTC, ${late} after that wallet sold its last token. When this was read, ${nxMfN(c.holders)} wallets were holding it.`, `O ${S} chegou a ${usd(c.peak[1])} às ${nxMfWhen(c.peak[0]).slice(0, 5)} UTC, ${late} depois de essa carteira vender o último token. Na leitura, ${nxMfN(c.holders)} carteiras seguravam.`), null],
+        ],
+        verdict: T("This is the pattern of a scam: take the name everybody is talking about, grab a fifth of the token before anyone can, and sell it to the first people who arrive. The price can still go up. Whoever launched it already left.",
+          "Este é o padrão de um golpe: pegar o nome de que todo mundo está falando, ficar com um quinto do token antes de qualquer um e vender para quem chega primeiro. O preço ainda pode subir. Quem lançou já foi embora."),
+        unk: [T("Who controls the wallet. An address is not a name.", "Quem controla a carteira. Endereço não é nome."), T(`Whether another wallet of the same people still holds ${S}, or whether the launcher earns fees from its trades. That was not proven here.`, `Se outra carteira das mesmas pessoas ainda tem ${S}, ou se quem lançou ganha taxas das negociações. Isso não foi provado aqui.`),
+          T("The author of the post has no link to the token that anybody has shown: the post talks about a Bulgarian tradition and names no token.", "Ninguém mostrou ligação do autor do post com o token: o post fala de uma tradição búlgara e não cita nenhum token.")],
+        lesson: T("Before the chart, look at who launched it: how much they took, how fast they sold, and how many times they did it before.", "Antes do gráfico, olhe quem lançou: quanto pegou, em quanto tempo vendeu e quantas vezes já fez isso."),
+      };
+    },
+    node: r => { const s = nxMfSym(r.s); return {lab: s.length > 11 ? [...s].slice(0, 10).join("") + "…" : s, sub: nxMfSec(r.se), v: 1 + Math.min(10, r.got / 4), cls: "sold"}; },
+    hub: "TOKENS", hubLab: () => "TOKENS",
+    now: r => `<b>${nxMfSym(r.s)}</b> ${nxDvDate(r.ts)} · ${nxMfN(r.got, 1)}% · ${nxV3T("out in ", "zerou em ")}${nxMfSec(r.se)}`,
+    head: (c, r) => nxMfSym(r.s),
+    steps(c, r, li) {
+      const T = nxV3T, usd = v => "US$ " + nxMfN(v);
+      return [li("0 s", T("Launched. In the same transaction the wallet takes", "Lançado. Na mesma transação a carteira pega") + ` <b>${nxMfN(r.got, 2)}%</b>${r.usd > 10 ? `<small>${T("paying", "pagando")} ${usd(r.usd)}</small>` : ""}`, r.tx, "la"), li("+" + nxMfSec(r.ss), T("First sale", "Primeira venda"), r.stx, "sell"),
+        li("+" + nxMfSec(r.se), T("Nothing left", "Não sobrou nada") + `<small>${r.n} ${r.n === 1 ? T("sale", "venda") : T("sales", "vendas")}${r.backUsd ? " · " + usd(r.backUsd) : ""}</small>`, null, "sell")];
+    },
+    key: () => [["sell", nxV3T("taken at the launch, sold right after", "pego no lançamento, vendido em seguida")]],
+    cols: () => ["TOKEN", nxV3T("LAUNCH", "LANÇAMENTO"), nxV3T("TOOK", "PEGOU"), nxV3T("PAID", "PAGOU"), nxV3T("OUT IN", "ZEROU EM"), nxV3T("GOT BACK", "RECEBEU"), "TX"],
+    row: r => `<td><b>${nxMfSym(r.s)}</b> ${nxMfAd(r.t)}</td><td>${nxDvDate(r.ts)}</td><td>${nxMfN(r.got, 2)}%</td><td>${r.usd > 1 ? "US$ " + nxMfN(r.usd) : "—"}</td><td class="r">${nxMfSec(r.se)}</td><td>${r.backUsd ? "US$ " + nxMfN(r.backUsd) : "—"}</td><td>${nxMfTx(r.tx, nxV3T("LAUNCH", "LANÇ."))} ${nxMfTx(r.stx, nxV3T("SALE", "VENDA"))}</td>`,
+    did(c, v) { const n = nxMfAll(c).length; return v < 6 ? nxV3T(`I left the table after ${v} ${v === 1 ? "slice" : "slices"}. The same wallet has served ${n} of these.`, `Saí da mesa depois de ${v} ${v === 1 ? "fatia" : "fatias"}. A mesma carteira já serviu ${n} desses.`) : nxV3T(`I cut the whole bread looking for the coin. It was gone in ${nxMfSec(c.sales[c.sales.length - 1][0])}.`, `Cortei o pão inteiro procurando a moeda. Ela sumiu em ${nxMfSec(c.sales[c.sales.length - 1][0])}.`); },
   },
 });
 
@@ -313,4 +352,69 @@ nxMfScenes.twins = {
     const go = () => { const b = S.shift(); if (!b) return; this.pick(b); nxMfLater(go, 750); };
     go();
   },
+};
+
+// The Coin in the Bread: six slices. Each cut moves the clock along the real sales of the launcher; the visitor can leave the table
+nxMfScenes.bread = {
+  start(c, box) {
+    const T = nxV3T, n = 6, R = 132, w = 2 * Math.PI / n, at = (r, a) => `${(r * Math.cos(a)).toFixed(1)} ${(r * Math.sin(a)).toFixed(1)}`;
+    this.c = c; this.m = nxMfAll(c).find(r => r.t === c.token); this.k = 0; this.end = 0;
+    this.cum = c.sales.reduce((a, s) => (a.push([s[0], (a.length ? a[a.length - 1][1] : 0) + s[1], (a.length ? a[a.length - 1][2] : 0) + s[3], s[4]]), a), []);
+    const slice = i => { const a = -Math.PI / 2 + i * w, b = a + w, q = a + w / 2;
+      return `<g class="sl" data-mfsl="${i}" tabindex="0" role="button" aria-label="${T("Slice", "Fatia")} ${i + 1}" style="--x:${(Math.cos(q) * 34).toFixed(1)}px;--y:${(Math.sin(q) * 34).toFixed(1)}px"><path class="cr" d="M0 0 L${at(R, a)} A${R} ${R} 0 0 1 ${at(R, b)} Z"/><path class="tp" d="M${at(16, q)} L${at(R - 13, a + .1)} A${R - 13} ${R - 13} 0 0 1 ${at(R - 13, b - .1)} Z"/><path class="sc" d="M${at(58, q - .26)} Q${at(82, q)} ${at(58, q + .26)} M${at(88, q - .24)} Q${at(114, q)} ${at(88, q + .24)}"/></g>`; };
+    box.innerHTML = `<div class="nxmf-brd"><div class="nxmf-tgt"><small>${nxMfSym(c.s)} · ${nxMfWhen(this.m.ts)} UTC</small><strong>0 s</strong><span></span></div>
+      <svg class="lf" viewBox="-190 -178 380 356" role="group" aria-label="${T("A bread cut in six", "Um pão cortado em seis")}"><ellipse cy="14" rx="178" ry="160" class="pt"/><ellipse cy="10" rx="150" ry="136" class="pi"/><g class="co"><circle r="25"/><circle r="18"/><path d="M-8 8 L8 -8 M-8 -8 L8 8"/></g>${Array.from({length: n}, (_v, i) => slice(i)).join("")}</svg>
+      <p class="ms" aria-live="polite"></p><button class="nxmf-big" data-mflv type="button">${T("LEAVE THE TABLE", "SAIR DA MESA")}</button></div>`;
+    box.onclick = e => { if (e.target.closest("[data-mflv]")) return this.leave(); const g = e.target.closest("[data-mfsl]"); g && this.cut(g); };
+    box.onkeydown = e => { const g = (e.key === "Enter" || e.key === " ") && e.target.closest("[data-mfsl]"); if (g) { e.preventDefault(); this.cut(g); } };
+    this.show(null);
+    this.q(".ms").innerHTML = T("There is a coin inside, and it is worth a fifth of the bread. Cut a slice.", "Tem uma moeda aí dentro, e ela vale um quinto do pão. Corte uma fatia.");
+    this.bar();
+    nxMfSay("bread_open");
+  },
+  q(s) { return nxMfBox().querySelector(s); },
+  bar() { nxMfCtl(`<span class="nxmf-stn w">${nxV3T("SLICES", "FATIAS")} <b>${this.k}</b> / 6</span>`); },
+  show(x) {                     // x = [second, % sold so far, dollars so far, transaction]
+    const T = nxV3T, left = Math.max(0, this.m.got - (x ? x[1] : 0));
+    this.q(".nxmf-tgt strong").textContent = (x ? x[0] : 0) + " s";
+    this.q(".nxmf-tgt span").textContent = left < .01 ? T("the baker has nothing left", "o padeiro não tem mais nada") : T(`the baker holds ${nxMfN(left, 1)}%`, `o padeiro segura ${nxMfN(left, 1)}%`);
+  },
+  cut(g) {
+    if (this.end || g.classList.contains("on")) return;
+    const T = nxV3T, x = this.cum[Math.ceil(this.cum.length * ++this.k / 6) - 1];
+    g.classList.add("on");
+    nxMfFx("card");
+    this.bar();
+    this.show(x);
+    this.q(".ms").innerHTML = T(`No coin. By second <b>${x[0]}</b> the baker had sold <b>${nxMfN(x[1], 1)}%</b> for <b>US$ ${nxMfN(x[2])}</b>. ${nxMfTx(x[3])}`, `Sem moeda. Até o segundo <b>${x[0]}</b>, o padeiro já tinha vendido <b>${nxMfN(x[1], 1)}%</b> por <b>US$ ${nxMfN(x[2])}</b>. ${nxMfTx(x[3])}`);
+    if (this.k < 6) return void ((this.k === 1 || this.k === 4) && nxMfSay("bread_miss"));
+    this.end = 1;
+    nxMfRec(6);
+    this.close("bread_none");
+  },
+  leave() {
+    if (this.end) return;
+    this.end = 1;
+    nxMfRec(this.k);
+    const T = nxV3T, x = this.cum[this.cum.length - 1];
+    nxMfFx("found");
+    this.show(x);
+    this.q(".ms").innerHTML = T(`Good call. At second <b>${x[0]}</b> the coin was already sold, for <b>US$ ${nxMfN(x[2])}</b>. ${nxMfTx(x[3])}`, `Boa. No segundo <b>${x[0]}</b> a moeda já estava vendida, por <b>US$ ${nxMfN(x[2])}</b>. ${nxMfTx(x[3])}`);
+    this.close("bread_left");
+  },
+  close(line) {                 // the empty place of the coin, and then all the breads of the same oven
+    this.q(".nxmf-brd").classList.add("done");
+    nxMfSay(line);
+    nxMfLater(() => {
+      const b = nxMfBox(), s = b.querySelector(".nxmf-tgt strong"), t0 = performance.now(), sc = nxMf.sc, n = nxMfAll(this.c).length;
+      nxMfSay("bread_all");
+      b.querySelector(".nxmf-brd").classList.add("sum");
+      b.querySelector(".nxmf-tgt small").textContent = nxV3T("TOKENS LAUNCHED BY THE SAME WALLET", "TOKENS LANÇADOS PELA MESMA CARTEIRA");
+      b.querySelector(".nxmf-tgt span").textContent = nxV3T("it kept none of them", "não guardou nenhum");
+      const loop = now => { if (nxMf.sc !== sc || !nxMf.on) return; const q = nxMfStill() ? 1 : Math.min(1, Math.max(0, (now - t0) / 2400)); s.textContent = nxMfN(Math.round(1 + (n - 1) * q * q * q)); q < 1 ? nxMf.raf = requestAnimationFrame(loop) : nxMfFx("sting"); };
+      nxMf.raf = requestAnimationFrame(loop);
+      nxMfLater(() => nxMfSolved(""), 5000);
+    }, 3400);
+  },
+  auto() { const L = [...nxMfBox().querySelectorAll(".sl:not(.on)")], go = () => { const g = L.shift(); if (!g || this.end) return; this.cut(g); nxMfLater(go, 900); }; go(); },
 };

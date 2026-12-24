@@ -2442,6 +2442,7 @@ diferentes, interações únicas… simples de entender… a Mandy como detetive
   | 009 A Mala (Base) | `suitcase` | NÃO PERCA A MALA DE VISTA: jogo dos três chapéus; o mesmo dinheiro abre um token atrás do outro |
   | 010 A Mão Mais Rápida | `robot` | DUELE COM O ROBÔ: comprar e vender mais rápido que ele |
   | 011 Os Xarás | `twins` | ACHE O VERDADEIRO: fila de suspeitos com o mesmo nome |
+  | 012 A Moeda no Pão ($PARICHKA) | `bread` | ACHE A MOEDA: cortar o pão fatia por fatia, com as vendas reais no relógio, ou sair da mesa |
 - **Prévia dos casos PREMIUM (24/12/2026, o dono: "os casos que não são free dão uma prévia do caso, mas exigem o supply de 250k do token"):** tocar numa pasta com cadeado (ou
   abrir o link direto dela) mostra a prévia (`nxMfPeek` no `mandy_files_more.js`): nome, resumo, os primeiros lançamentos do quadro, 2 dos 4 números e a prova A com a transação.
   A cena, a conclusão, as outras provas e a tabela não são escritas na página. O botão ABRIR O CASO COMPLETO · 250.000 $NEXORA abre a tela do premium; com o saldo, o caso abre
@@ -2570,6 +2571,15 @@ publicação, com a página antiga na memória (menu 03 CABALS) e os números ao
 - **Não alcança** as abas abertas antes desta mudança: essas precisam ser recarregadas uma vez pela pessoa.
 - `#cabals` continua abrindo o MANDY FILES e o endereço vira `/mandyfiles`. A Mandy não fala mais a palavra; ela só reconhece se a pessoa digitar.
 - Chave `pagina_nova` (código em `scripts/fresh.py`).
+
+### Caso 012 do MANDY FILES: "The Coin in the Bread" / "A Moeda no Pão" (24/12/2026; grátis, aberto)
+Pedido do dono: "prepare o caso e faca um video mais rapido no estilo after efects com a estetica do mandy files, exponha que o token que esta subindo muito é scam".
+- **$PARICHKA** (`0x402c2a9d5a97b89381c5159006113735c9b7e9b3`): quem lançou pegou 20,78% no lançamento e vendeu tudo em 20 s. A mesma carteira (`0xea1a…0c90`) lançou 408 tokens em 106 dias e
+  a fatia dela saiu da carteira em todos; em 365, em até 20 s. Coleta: `case_more.py` (`bread`), que lê as duas fábricas da Pons.
+- **O texto diz "padrão de golpe", com as transações.** O post público sobre o pão não cita token, e a página diz que ninguém mostrou ligação do autor com ele: manter assim.
+- **Fábrica nova da Pons (`0x7ed598bc…`):** a venda dela paga pelo evento `0x8113d738…` e passa por um roteador. O filtro (`token_gate._sold_in`) não reconhece essa venda, e a conta de
+  lançamentos (`token_gate.launches`, `_scan_map.launched`) só olha a fábrica antiga. **Ainda não corrigido no filtro.**
+- **Vídeo:** `out/parichka-video/` (inglês, sem voz).
 
 ### Caso 008 em destaque no MANDY FILES: "Four Signatures" / "Quatro Assinaturas" (24/12/2026)
 Pedido do dono: "esse video servira para divulgar, e ja aproveita e deixe o caso da o1 dentro do mandy files em destaque". É um caso à parte dos 7 jogáveis:
