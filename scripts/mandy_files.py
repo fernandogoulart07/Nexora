@@ -22,6 +22,9 @@ KINDS = {'hub', 'clones', 'serial', 'spread', 'second', 'wheel', 'burn', 'suitca
 def _check(c):
     """The dossier accuses a wallet in public: every row needs its address and its transactions."""
     assert c['kind'] in KINDS and c['rows'], c['id']
+    assert c['day'] < '2026-12-24' or re.fullmatch(r'\d{4}-\d\d-\d\dT\d\d:\d\dZ', c.get('up') or ''), f"mandy_files: falta 'up' (quando entrou no site, UTC) no caso {c['id']}"
+    assert re.fullmatch(r'\d{4}-\d\d-\d\dT\d\d:\d\dZ', c.get('shut') or '2026-01-01T00:00Z'), f"mandy_files: 'shut' do caso {c['id']} é a hora em que fechou, UTC"
+    assert not (c.get('next') and c.get('filed')), f"mandy_files: caso {c['id']} aberto e arquivado"
     assert HEX40.fullmatch(c.get('wallet') or c.get('dev') or ''), c['id']
     for r in c['rows'] + (c.get('rest') or []):
         assert HEX40.fullmatch(r.get('t') or r.get('a') or '') and HEX64.fullmatch(r.get('tx') or r.get('htx') or ''), (c['id'], r)
@@ -58,7 +61,7 @@ def ads(d, src, x):
     out = []
     for c in d['cases']:
         last, size = c['log'][-1], c['n'] if c['kind'] == 'suitcase' else len(c['rows']) + len(c.get('rest') or [])
-        out.append({'id': c['id'], **say[c['id']], **art(c['id']), 'o': int(bool(c.get('next'))), 'free': int(bool(c.get('free'))), 'day': c['day'], 'd': last['d'],
+        out.append({'id': c['id'], **say[c['id']], **art(c['id']), 'o': int(bool(c.get('next'))), 'free': int(bool(c.get('free'))), 'day': c['day'], 'd': last['d'], **({'up': c['up']} if c.get('up') else {}),
                     'w': relevance(bool(c.get('next')), 0, last['d'] == d['day'], size, bool(c.get('free')))})
     if x:
         out.append({'id': x['id'], 'n': x['n'], 't': x['t'], 'h': x['h'], 'c': x['c'], 'e': x['e'], 'o': 1, 'free': 1, 'film': 1, 'day': x['day'], 'd': x['day'], 'w': relevance(1, 1, 0, x['size'], 1)})
