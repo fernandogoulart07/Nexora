@@ -1,0 +1,8 @@
+__pycache__/
+# meshes that a script makes in a few seconds (rec.js calls it when one is missing)
+trench.bin
+suit.bin
+wolf.bin
+# the facts and the film: only after the owner has posted it
+case.json
+*.mp4

@@ -25,7 +25,16 @@ o exemplo do último filme montado (THE PARTNER). Fotos de como ela deve ficar: 
 | **Encerramento (padrão do dono, 24/12/2026)** | `sets.js` (neon), `../mandy-promos/lib.js` (`endCard`) | Letreiro MANDY FILES e, quando o vídeo mostra o endereço do site, **`nexorapons.app/mandyfiles`**, nunca só `nexorapons.app`. O endereço fica inteiro na tela por mais de 1 s |
 | Conferência | `textcheck.js` | `node textcheck.js PASTA SEGUNDOS`: legendas que se encostam, saem da tela ou somem depressa demais. Rodar antes de gravar |
 
-## O que melhorou agora (décima segunda versão, 24/12/2026)
+## O que melhorou agora (décima terceira versão, 24/12/2026: Natal)
+Veio do filme THE NAUGHTY LIST (`../the-naughty-list/`).
+- **Roupa de Natal (`xmas.js`):** gorro de veludo que veste a cabeça dela (`const H = crown(M)`; por quadro `H.set(t)`), barra de pelo e pompom com peso; `santa()` é o gorro avulso (no letreiro, num lobo). Árvore, presentes, laço, neve que cai
+  e neve assentada, pisca-pisca, duende, galhada de rena, nariz aceso, barba falsa com elástico: `dressUp(lobo, 'boss' | 'partner' | 'runner')`.
+- **Pelo branco de verdade (`wolf.js`, `coat({wh})`):** a luz atravessa o fio e a sombra fica clara. Com `wh: 0` (o padrão) os lobos continuam como eram.
+- **Árvore nos olhos dela (`mandy.js`, `M.U.tr` e `M.U.trt`):** pequena, curva e piscando; 0 = desligada.
+- **Ruídos novos (`fx.js`):** pé de meia, guizo, papel que desenrola, lápis, caixa que se mexe, elástico, flash, carvão, vento.
+- **Natal em papel cortado** (vídeos After Effects): `../xmas-update/yule.js`.
+
+## O que melhorou na décima segunda versão (24/12/2026)
 Pedido do dono: "faca mais aprimoracoes amandy agora e aos lobos que sao os antagonistas". Fotos: `ref/modelo-12-*.jpg` e `ref/lobo-*.jpg`.
 - **Casaco de verdade:** um trench inteiro (mangas, lapelas cruzadas, alças, a pala do ombro direito), com espessura, avesso e costura de linha clara; antes eram placas. A gola levanta e abraça o pescoço.
 - **Camisa e gravata:** colarinho com pé, dobra e pontas; gravata de sarja com nó de alfaiate.
