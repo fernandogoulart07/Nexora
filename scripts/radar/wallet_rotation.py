@@ -309,6 +309,7 @@ def main(state_dir):
     slim = ('a', 's', 'n', 'w', 'pnl', 'at', 'st', 'live')
     out = {'version': 1, 'at': int(time.time()), 'scoresAt': scores['observedAt'], 'nextTurn': next_turn(now), 'perDay': MAX_DAY,
            'map': len(current), 'read': len(reviews), 'funders': sum(1 for a in current if a in funders), 'swaps': swaps[-40:],
+           'now': [{k: r.get(k) for k in ('a', 's', 'n', 'w', 'x2', 'pnl', 'open', 'last', 't24', 't7', 'np', 'at')} for r in reviews.values() if r['ok']],
            'line': [{k: c[k] for k in slim if k in c} for c in line[:20]], 'refused': refused[:20], 'weak': weak[:30]}
     radar.mkdir(parents=True, exist_ok=True)
     (radar / 'wallets.json').write_text(json.dumps(out, separators=(',', ':')) + '\n')

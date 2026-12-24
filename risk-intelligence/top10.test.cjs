@@ -117,9 +117,11 @@ test('rotation of the wallets: only well-formed changes go to the page', () => {
   const A = '0x' + 'a'.repeat(40), B = '0x' + 'b'.repeat(40);
   const d = cleanWallets({version: 1, at: 1, scoresAt: '2026-12-24', swaps: [
     {at: 5, in: {a: A, s: 60, ps: [[B, '<b>X', 1, 1, 50, 60, 1.2, 0, null, 9, 1], ['bad']]}, out: {a: B, s: 50, why: 'IDLE'}}, {at: 5, in: {a: 'x', s: 1}, out: {a: B}}],
+    now: [{a: A, s: 60.5, at: 9, n: 4, evil: 1}, {a: B, s: 'x', at: 9}],
     line: [{a: A, s: 61, st: 'ready', live: 1, ps: ['never']}], weak: [{a: B, s: 1, why: '<script>'}], refused: [], funders: {x: 1}});
   assert.equal(d.swaps.length, 1);
   assert.deepEqual(d.swaps[0].in.ps, [[B, 'bX', 1, 1, 50, 60, 1.2, 0, null, 9, 1]]);
+  assert.deepEqual([d.now.length, d.now[0].s, d.now[0].evil], [1, 60.5, undefined]);
   assert.equal(d.line[0].ps, undefined);
   assert.equal(d.weak[0].why, null);
   assert.equal(d.funders, undefined);

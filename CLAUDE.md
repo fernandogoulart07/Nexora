@@ -2498,7 +2498,7 @@ Pedido do dono: "Wallets aprovadas entram para a analise para substituir wallets
   fila, fora de grupo coordenado, sem compras no mesmo segundo em 3+ tokens e sem financiador em comum com uma do mapa. **Até 5 trocas por dia, só com nota maior**; quem saiu
   espera 7 dias. Financiador que veio por contrato fica como "não lido". Carteiras da Base não entram na rotação.
 - **Na página:** a que entra ocupa a bolha, o lugar e a linha da que saiu (`nxV3Swap`); quadro ROTAÇÃO DAS CARTEIRAS com quem entrou, quem saiu, a fila e quem pode sair. As trocas
-  valem para o build em que foram feitas (`scoresAt`); uma leitura completa nova refaz a lista e grava a diferença em `data/nexora_wallet_rotation.json`.
+  valem para o build em que foram feitas (`scoresAt`); carteira do mapa lida de novo troca os números na hora (`now`, LIDA DE NOVO na ficha); uma leitura completa nova refaz a lista e grava a diferença em `data/nexora_wallet_rotation.json`.
 - Testes: `python3 -m unittest scripts/radar/test_rotation.py`.
 
 ### Rodada de 12 horas nas mini TVs e site de testes ao vivo (24/12/2026)

@@ -684,6 +684,14 @@ function nxV3ApplyWallets() {
   const d = nxV3RotData();
   if (!d) return;
   let n = 0;
+  // the wallets of the map the queue read again: their numbers of now, no new build needed
+  for (const x of d.now || []) {
+    const w = nxV3WalletOf(x.a);
+    if (!w || (w.seenAt || 0) >= x.at) continue;
+    Object.assign(w, {seenAt: x.at, s: Math.round(10 * x.s) / 10, closed: x.n || 0, wr: x.n ? (x.w || 0) / x.n : null, x2: x.x2 || 0, rpnl: x.pnl || 0, pnl: x.pnl || 0,
+      openUsd: x.open || 0, lastAt: x.last || w.lastAt, t24: x.t24 || 0, t7: x.t7 || 0, npos: x.np || w.npos, performanceScore: Math.round(x.s), pairedTrades: x.n || 0});
+    n++;
+  }
   for (const x of d.swaps || []) {
     const key = x.out.a + x.in.a;
     if (nxV3Rot.done.has(key)) continue;
@@ -835,6 +843,7 @@ function nxV3Sidebar() {
       ${st(nxV3T("HOLDING NOW", "SEGURANDO AGORA"), nxV3Usd(w.openUsd))}
       ${st(nxV3T("TRADES · 24H / 7D", "OPERAÇÕES · 24H / 7D"), w.t24 + " / " + w.t7)}
       ${st(nxV3T("LAST TRADE", "ÚLTIMA OPERAÇÃO"), nxV3Ago(w.lastAt))}
+      ${w.swapAt ? st(nxV3T("ENTERED THE MAP", "ENTROU NO MAPA"), nxV3Mins(w.swapAt)) : w.seenAt ? st(nxV3T("READ AGAIN", "LIDA DE NOVO"), nxV3Mins(w.seenAt)) : ""}
       ${(w.e || []).length ? "" : `<p class="note nx-v3-warn">${nxV3T("None of this wallet's tokens passes the NEXORA filter right now (liquidity, volume, contract, dev never sold), so the map shows no token. Its trades are in the table below.",
         "Nenhum token desta carteira passa no filtro da NEXORA agora (liquidez, volume, contrato, dev que nunca vendeu), então o mapa não mostra token. As operações estão na tabela abaixo.")}</p>`}
       ${w.sync ? `<p class="note nx-v3-warn">⚠ ${nxV3T("Entered the same tokens in the same block as other wallets. Watch for coordination.",
@@ -1193,6 +1202,8 @@ function nxV3Tags() {
     const sec = el.closest(".sec");
     sec && nxV3LiveTag(sec.querySelector(".sh .demo"), live);
   });
+  const rot = document.querySelector("[data-nx-v3-rot]");
+  rot && nxV3LiveTag(rot.closest(".sec").querySelector(".sh .demo"), !!nxV3RotData());
   document.querySelectorAll("#secs .sec").forEach(sec => {
     if (sec.querySelector("[data-nx-v3-feed],[data-nx-v3-feed-token]")) {
       const tag = sec.querySelector(".sh .demo");
