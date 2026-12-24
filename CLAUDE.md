@@ -2551,6 +2551,11 @@ sumir rejeite o imediatamente".
 - **$OVRD:** o dev **não vendeu** (0,62% na carteira, duas queimas). A página e os vídeos dizem que o projeto sumiu, nunca que ele vendeu.
 - Testes: `Flagged` e `ProjectCheck` no `test_top10.py`, `ProjectGone` no `test_base.py`.
 
+### Vídeo "Today's Top 10. Reviewed." (24/12/2026)
+Pedido do dono: "um video curto mostrando o top 10 do dia, mas antes revise eles, mostre os melhores e piores, dando destaque ao overdrive falando que o dev sumiu e abandonou a
+comunidade, estilo apple com musica calma". `out/top10-video/` (`NEXORA-Top-10-Reviewed-en.mp4`, 40 s, inglês, sem voz, música calma a 60 BPM). O `README.md` de lá diz como refazer
+com o top 10 de outro dia: as fotos do site, os preços e a leitura do X e do site saem sozinhos.
+
 ### Rodada de 12 horas nas mini TVs e site de testes ao vivo (24/12/2026)
 Pedido do dono: "de 5 em 5 wallets e tokens para ser escaneados nas mini tvs durante 12 horas".
 - **`ROUND` no `api/_scan_auto.cjs`:** por 12 h, contadas da primeira vez que a fila fica vazia depois de publicado, os próximos 5 entram assim que os 5 terminam. Depois volta a 5

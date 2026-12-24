@@ -35,16 +35,16 @@ watch.py. The radar itself (token_radar.py) is still run by hand; this keeps its
      never seen, brings it back). With buys but little trading (token_gate.thin) a token of the site stays on the list, after
      the ones that have it. One that passes and has no seat in the top 10 stays below it, like the ones of FASE 2.
 
-  8. RED FLAG (owner, 24/12/2026: "faca analises a cada 24 horas em todos os tokens, se o x ou site sumir rejeite o
-     imediatamente"): the project's X account and website are read once a day (project_check.py); a token whose project
-     vanished is out for good. The ones taken out by hand are in token_gate.FLAGGED.
-
   7. FASE 2 (owner, 24/12/2026: "se o token passar no filtro, de uma atencao a ele, veja se ele esta ligado a wallets do site,
      e acrescente o na lista, fazendo todo o processo de antes colocar ele fora do top 10, analisar e etc, nesse processo gere
      o dev wallet e depois veja se o cabe no top 10, isso para todos os tokens que forem aceitos"): every token the scan queue
      accepted (GET SITE/api/scan?passed=1, api/_scan_links.cjs) is a candidate here, wherever it stands: the same full scan and
      dev map as any other, its place on the same scale (the wallets of the site that traded it count), and it stays on the
      list below the top 10 while it passes. Nothing the queue said is taken as proof: only this scan makes a token clean.
+
+  8. RED FLAG (owner, 24/12/2026: "faca analises a cada 24 horas em todos os tokens, se o x ou site sumir rejeite o
+     imediatamente"): the project's X account and website are read once a day (project_check.py); a token whose project
+     vanished is out for good. The ones taken out by hand are in token_gate.FLAGGED.
 
 State branch files (commit_state.sh adds the folder radar/):
   radar/top10.json        public: the clean list in relevance order, the rejected list, what is being scanned, entries

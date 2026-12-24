@@ -13,3 +13,6 @@ node_modules/
 .base-in/
 .base-out/
 .nexora-cache/
+/out/top10-video/img/
+/out/top10-video/prev/
+/out/top10-video/audio/mix.wav
