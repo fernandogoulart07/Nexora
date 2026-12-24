@@ -2497,7 +2497,7 @@ da outra marca, nunca misturadas). O link de indicação vai no comentário e n�
 - **Como funciona:** `engine.js` (motor em canvas, tudo é função do tempo, desfoque de movimento com 8 subquadros), `scenes/<v>.js` (as cenas), `arr/<v>.py` (o arranjo) e `beat.py`
   (os instrumentos; grava a trilha e o instante de cada bumbo, palma e nota, que as formas leem para bater no ritmo). `<v>` = `alt`, `dip` ou `fomo`.
 - **Refazer:** `python3 mandy.py && python3 phase.py` (quadros da Mandy), `node render_sfx.js tick swoosh chime token blip`, `python3 beat.py <v>`, `python3 mix.py <v>`,
-  `node rec.js preview <v> 1.2,3.4 && python3 sheet.py <v> 4` (prévias em `work/`) e `./make.sh <v> NOME` (~3 min). `work/` e `audio/` ficam fora do repositório.
+  `node rec.js preview <v> 1.2,3.4 && python3 sheet.py <v> 4` (prévias em `work/`), `node sweep.js sweep <v>` (acha quadro que dá erro, 15 s) e `./make.sh <v> NOME` (~3 min). `work/` e `audio/` ficam fora do repositório.
 - **Fonte de cada número:** `data/<v>.facts.json`, campo `_fontes`. Picos do Altcoinist conferidos com o GeckoTerminal; números da Robinhood são de 24/12 00:18 UTC (0 compras na última
   hora, nenhum ficou 6 h sem compra). Nada é "aprovado" nem sinal de compra.
 - Os nomes de quem achou os tokens na imagem do Top Finds do Altcoinist (`sam_firstlook`, `jonas_onbase`, `teo_earlybird`) não existem no X: podem ser de demonstração.
