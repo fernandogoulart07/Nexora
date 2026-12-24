@@ -258,6 +258,7 @@ def twins(c, head_, log=print):
 PONS2, PONS2_CREATED = '0x7ed598bcef8bd9edd8c97a195c6d13f40801ec7e', '0x8d4aad4953d0ca700d468f3753aa14432d1b35b43ec6409f051fb6aa43a89607'      # token, pool, creator in the topics
 CURVE_SELL = '0x8113d738'                # the sale event of the curve of the new Pons (a curve paid in ETH leaves no other mark in the receipt)
 ZERO = '0x' + '0' * 40
+RUDE = ('nigg', 'penis', 'dickshit', 'pussy')      # names that are a slur or a dirty word: the launch counts, the word is not published
 
 
 def _paid(receipt, token, wallet):
@@ -316,6 +317,9 @@ def bread(c, head, log=print):
     supply = pair['fdv'] / float(pair['priceUsd'])
     px = sorted(req(f"https://api.geckoterminal.com/api/v2/networks/robinhood/pools/{pair['pairAddress']}/ohlcv/minute?aggregate=1&limit=1000&currency=usd")['data']['attributes']['ohlcv_list'])
     assert all(r['gone'] >= r['got'] - .01 for r in rows if r['n'] or r['gone']), 'a launch where something was left: write it differently'
+    for r in rows:
+        if any(k in r['s'].lower() for k in RUDE):
+            r['s'] = '█████'
     known = [r for r in rows if r['usd'] > 10 and r['backUsd']]              # launches paid in dollars and sold for dollars: the only ones whose result can be read
     step = max(1, len(px) // 48)
     cut = lambda r: {k: v for k, v in r.items() if k not in ('dev', 'gone', 'back', 'eth')}      # noqa: E731

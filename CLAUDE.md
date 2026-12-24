@@ -2572,8 +2572,8 @@ publicação, com a página antiga na memória (menu 03 CABALS) e os números ao
 - `#cabals` continua abrindo o MANDY FILES e o endereço vira `/mandyfiles`. A Mandy não fala mais a palavra; ela só reconhece se a pessoa digitar.
 - Chave `pagina_nova` (código em `scripts/fresh.py`).
 
-### Caso 012 do MANDY FILES: "The Coin in the Bread" / "A Moeda no Pão" (24/12/2026; grátis, aberto)
-Pedido do dono: "prepare o caso e faca um video mais rapido no estilo after efects com a estetica do mandy files, exponha que o token que esta subindo muito é scam".
+### Caso 012 do MANDY FILES: "The Coin in the Bread" / "A Moeda no Pão" (24/12/2026; PREMIUM, aberto)
+Pedido do dono: "prepare o caso e faca um video mais rapido no estilo after efects com a estetica do mandy files, exponha que o token que esta subindo muito é scam" e "o caso sera pago os 250k de nexora".
 - **$PARICHKA** (`0x402c2a9d5a97b89381c5159006113735c9b7e9b3`): quem lançou pegou 20,78% no lançamento e vendeu tudo em 20 s. A mesma carteira (`0xea1a…0c90`) lançou 408 tokens em 106 dias e
   a fatia dela saiu da carteira em todos; em 365, em até 20 s. Coleta: `case_more.py` (`bread`), que lê as duas fábricas da Pons.
 - **O texto diz "padrão de golpe", com as transações.** O post público sobre o pão não cita token, e a página diz que ninguém mostrou ligação do autor com ele: manter assim.
