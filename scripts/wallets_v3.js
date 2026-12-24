@@ -308,6 +308,7 @@ function nxV3Node(t, base) {
   const sym = g.querySelector(".sym");
   if (sym) sym.textContent = t.sym;
   tpl.g.parentNode.appendChild(g);
+  g.style.display = "";                                                  // the copied bubble may be hidden now: the copy would stay hidden for good
   je[t.id] = {id: t.id, k: "t", d: t, g, r: tpl.r, sp: g.querySelector(".spin"), x: 500, y: 280, s: 1, o: 0, tx: 500, ty: 280, ts: 1, to: 0, ph: 6 * Math.random()};
   if (typeof et !== "undefined" && Array.isArray(et)) et.push(je[t.id]);   // the drawing loop's list of bubbles
   g.addEventListener("mouseenter", ev => { C(t.id); F(t.id, ev); i("tick"); });
