@@ -11,7 +11,7 @@ negociação da DEX Screener às 2:43. A lição: nunca comprar pelo nome, compa
 | Trecho | O quê |
 |---|---|
 | 0 a 10,7 s | filme: a Mandy, as luzes se acendem, a fila de suspeitos, o título |
-| 10,7 a 23,5 s | **site:** o MANDY FILES, a mão de luva vermelha abre o arquivo 011 e joga a cena; três toques, três cópias |
+| 10,7 a 23,5 s | **site:** o MANDY FILES, rola pelos onze casos, a mão de luva vermelha abre o arquivo 011 e joga a cena; três toques, três cópias |
 | 23,5 a 29,9 s | filme: a mesma parede em 3D, com as mesmas três placas viradas; a lâmpada vai de um em um até achar |
 | 29,9 a 34,1 s | **site:** o verdadeiro, encontrado |
 | 34,1 a 42,7 s | filme: os $TENEV aparecem no tempo real da corrida (comprimido); os 28 $PONTE, e 23 caem |
