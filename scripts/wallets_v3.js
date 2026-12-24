@@ -965,8 +965,8 @@ function nxV3TopTable() {
 
 function nxV3RadarTable(limit) {
   const list = nxV3RadarList(limit);
-  if (!list.length) return nxV3TopBar() + `<p class="note">${nxV3T("No token on the radar right now.", "Nenhum token no radar agora.")}</p>`;
-  return nxV3TopBar() + `<div class="nx-v3-radar">${list.map((t, i) => `<div class="nx-v3-rt" data-hl="${t.id}">
+  if (!list.length) return nxV3TopBar() + (typeof nxMfBar === "function" ? nxMfBar() : "") + `<p class="note">${nxV3T("No token on the radar right now.", "Nenhum token no radar agora.")}</p>`;
+  return nxV3TopBar() + (typeof nxMfBar === "function" ? nxMfBar() : "") + `<div class="nx-v3-radar">${list.map((t, i) => `<div class="nx-v3-rt" data-hl="${t.id}">
       <div class="nx-v3-rh"><b>#${i + 1} ${_(t.sym)}</b>${nxV3Net(t)}${nxV3QuietChip(t)}${nxV3ScanChip(t)}<span>${nxV3CatTags(t)}</span></div>
       <div class="nx-v3-rs"><span>FDV <b>${nxV3Usd(nxV3Value(t))}</b></span><span>${nxV3T("LIQ.", "LIQ.")} <b>${nxV3Usd(t.liq || null)}</b></span>
         <span>${nxV3T("VOL 24H", "VOL 24H")} <b>${nxV3Vol(t)}</b></span><span>${nxV3T("WALLETS", "CARTEIRAS")} <b>${t.e.length}</b></span>

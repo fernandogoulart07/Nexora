@@ -3,6 +3,7 @@ sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 import features
 import research_snapshot
 import wallets_v3
+import mandy_files
 DATA=os.environ.get('NEXORA_DATA',os.path.join(os.path.dirname(__file__),'..','data'))
 SRC=sys.argv[1]; OUT=sys.argv[2]
 main=json.load(open(DATA+'/nexora_wallets.json'))['wallets']
@@ -179,6 +180,7 @@ if research:
         if dv_n:
             v3_meta['dvm'] = wallets_v3.devmap_mandy()     # Mandy no mapa do dev: poses e falas gravadas (Fase AF)
             print(f"mapa_dev: carteira do dev de {dv_n} tokens e {len(v3_meta['dvc'])} casos reais")
+        v3_meta['mf'] = mandy_files.write(DATA, bool(dv_n) and features.on('mandy_files'))  # MANDY FILES: dossiês dos casos fechados
         if features.on('top10_vivo'):   # TOP 10 AO VIVO (Fase AH): a lista do servidor (radar/top10.json via /api/activity)
             v3_meta['top10'] = 1
         if features.on('tokens_rejeitados'):   # TOKENS REJEITADOS (Fase AJ): tokens que saíram do top, com o motivo
@@ -305,6 +307,7 @@ if features.on('bolhas_vidro'):  # bolhas de vidro do Bubble Lab (Fase R); confl
     if features.on('bolhas_novas'): raise SystemExit("features: 'bolhas_vidro' precisa da 'bolhas_novas' desligada")
     s=bubble_skin.apply(s)
 import token_bar
+if v3_meta and v3_meta.get('mf'): s=mandy_files.menu(s)  # 03 MANDY FILES no lugar da NEXORA CABALS (antes do ROADMAP, que usa o próximo item livre)
 if features.on('faixa_token'): s=token_bar.apply(s)  # faixa do token (X, Pons, CA) embaixo do logo e item ROADMAP no menu (Fase S)
 import roadmap
 if features.on('roadmap_mandy'): s=roadmap.apply(s)  # ROADMAP: visita guiada com a Mandy pelas telas reais (terminal de tela cheia + painel)

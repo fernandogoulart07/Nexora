@@ -118,6 +118,10 @@ const nxResearchDestinations = {
     label: ["Cabals", "o Cabals"],
     open: () => nxcbOpen(),
   },
+  files: {
+    label: ["Mandy Files", "o Mandy Files"],
+    open: () => typeof nxMfOpen === "function" && nxMfOpen(),
+  },
   fomo: {
     label: ["the FOMO card", "o cartão da Mandy no FOMO"],
     open: () => nxFomo(),
@@ -193,10 +197,12 @@ function nxResearchSiteRequest(question) {
   if (/\b(?:melhor token|melhores tokens|top tokens?|best tokens?|latest signal|sinal atual|sinais atuais)\b/.test(text)) {
     return nxResearchOfferNavigation(question, "tokens", nxResearchNoTokens(), "top_tokens");
   }
-  const request = text.match(/^(?:mandy )?(?:(?:me )?(?:mostra|mostre|abre|abra|abrir|ver|open|show)(?: me)? (?:(?:o|a|the) )?|(?:quero (?:ver|abrir) )(?:(?:o|a) )?)(roadmap|cabals|fomo|nexora fm|radio|mapa de carteiras|mapa historico de tokens|wallet map|historical token map)$/);
-  if (!request) return false;
+  const request = text.match(/^(?:mandy )?(?:(?:me )?(?:mostra|mostre|abre|abra|abrir|ver|open|show)(?: me)? (?:(?:o|a|the) )?|(?:quero (?:ver|abrir) )(?:(?:o|a) )?)(roadmap|cabals|mandy files|files|fomo|nexora fm|radio|mapa de carteiras|mapa historico de tokens|wallet map|historical token map)$/);
+  if (!request || /cabals|files/.test(request[1]) && typeof nxMfOpen !== "function" && typeof nxcbOpen !== "function") return false;
   const destination = {
     "nexora fm": "radio",
+    "mandy files": "files",
+    cabals: typeof nxcbOpen === "function" ? "cabals" : "files",      // NEXORA CABALS gave place to Mandy Files
     "mapa de carteiras": "wallets",
     "wallet map": "wallets",
     "mapa historico de tokens": "tokens",
@@ -357,7 +363,7 @@ function nxResearchRoadmapAnswer(text) {
     "start.start", "start.menu", "start.news", "map.bubbles", "map.list", "map.zoom",
     "tokens.links", "terminal.name", "terminal.where", "data.snapshot", "data.network", "data.verify",
     "cabals.clues", "cabals.wallet", "cabals.tour", "fomo.profile", "fm.fm", "fm.station", "fm.quiet", "fm.lang",
-  ].find(key => Fe(entries[key][0]) === text);
+  ].find(key => entries[key] && Fe(entries[key][0]) === text);
   return id && entries[id][1][0];
 }
 

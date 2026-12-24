@@ -106,5 +106,5 @@ def apply(html: str) -> str:
     once('function P(e,t,n=!0,a){', JS + 'function P(e,t,n=!0,a){')
     # o agendador da música usa a estação escolhida (ritmo, swing e instrumentos)
     once('function c(){const e=we.ctx;for(;xe.t<e.currentTime+.3;)r(xe.step,xe.t),xe.step++,xe.t+=Ee*(xe.step%2?1.1:.9)}',
-         'function c(){const e=we.ctx,S=NXR.st[NXR.i]||NXR.st[0],T=S.e||Ee,W=S.sw||1.1;for(;xe.t<e.currentTime+.3;)(S.f?S.f(xe.step,xe.t):r(xe.step,xe.t)),xe.step++,xe.t+=T*(xe.step%2?W:2-W)}')
+         'function c(){const e=we.ctx,S=NXR.alt||NXR.st[NXR.i]||NXR.st[0],T=S.e||Ee,W=S.sw||1.1;for(;xe.t<e.currentTime+.3;)(S.f?S.f(xe.step,xe.t):r(xe.step,xe.t)),xe.step++,xe.t+=T*(xe.step%2?W:2-W)}')
     return html

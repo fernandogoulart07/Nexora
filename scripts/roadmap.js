@@ -46,7 +46,7 @@ function nxrtQ(sel) {
 const nxrtHas = {
   cab: () => typeof nxcbOpen === "function", cabm: () => typeof nxcmTour === "function",
   fomo: () => typeof nxFomo === "function", trade: () => typeof nxTrade === "function",
-  fm: () => typeof nxfmOpen === "function"
+  fm: () => typeof nxfmOpen === "function", mf: () => typeof nxMfOpen === "function" && !!nxV3.mf
 };
 function nxrtCab() { return nxrtT(() => NXC.on) ? 1 : 0 }
 function nxrtFM() { return nxrtT(() => NXFM.on || NXFM.opening) ? 1 : 0 }
@@ -56,6 +56,7 @@ function nxrtNat() {
   if (nxrtT(() => Ht.open)) return "term";
   const fo = document.getElementById("nxfo"); if (fo && fo.classList.contains("on")) return "fomo";
   if (nxrtFM()) return "fm";
+  if (nxrtT(() => nxMf.on)) return "mf";
   if (nxrtCab() && nxrtT(() => nxcmOn())) return "cabm";
   return "";
 }
@@ -104,6 +105,7 @@ const NXRTA = {
   mi_tokens: {sel: () => nxrtQ('#menu [data-menu="tokens"]')},
   mi_roadmap: {sel: () => nxrtQ("#nxrtb")},
   mi_cabals: {ok: nxrtHas.cab, sel: () => nxrtQ("#nxcabb")},
+  mi_files: {ok: nxrtHas.mf, sel: () => nxrtQ("#menu .nxmfm")},
   mi_fomo: {ok: nxrtHas.fomo, sel: () => nxrtQ("#nxfob")},
   map: {v: "wallets", sel: () => nxrtQ(".gwrap")},
   tokens: {v: "tokens", sel: () => nxrtQ(".gwrap")},
@@ -139,6 +141,7 @@ const NXRTA = {
   trade_menu: {v: "token", ok: nxrtHas.trade, run: nxrtTrade, sel: () => nxrtQ("#nxtr.on")},
   token_data: {v: "token", sel: () => nxrtQ("#side")},
   fm_open: {ok: nxrtHas.fm, nat: "fm", ring: 1, run: () => nxfmOpen(), sel: () => nxrtQ("#nxfm .dl")},
+  mf_open: {ok: nxrtHas.mf, nat: "mf", ring: 1, run: () => nxMfOpen(), sel: () => nxrtQ("#nxmf .nxmf-fd").slice(0, 1)},
   radio: {v: "page", ok: () => !!document.getElementById("nxradio"), sel: () => nxrtQ("#nxradio")},
   voice_btn: {own: 1, sel: () => nxrtOwn(NXRT.mode === "con" ? ".rt-con .rt-vo" : ".rt-dock .rt-vo")},
   lang: {v: "page", ok: () => !!document.getElementById("nxlang"), sel: () => nxrtQ("#nxlang")},
@@ -167,6 +170,7 @@ async function nxrtLeave(keep) {
   if (keep !== "term" && nxrtT(() => Ht.open)) { nxrtT(() => Ht.hide()); await nxrtSleep(420) }
   if (keep !== "fomo") nxrtT(() => nxFoX());
   nxrtT(() => nxTrX());
+  if (keep !== "mf") nxrtT(() => nxMfClose());
   if (keep !== "fm" && nxrtFM()) { nxrtT(() => nxfmClose()); await nxrtUntil(() => !nxrtFM(), 2500) }
   if (keep !== "cab" && nxrtCab()) { nxrtT(() => nxcbClose()); await nxrtUntil(() => !nxrtCab(), 2500); await nxrtSleep(200) }
 }
@@ -493,6 +497,7 @@ function nxrtResume() {
   if (nat === "term") nxrtT(() => Ht.hide());
   else if (nat === "fomo") nxrtT(() => nxFoX());
   else if (nat === "fm") nxrtT(() => nxfmClose());
+  else if (nat === "mf") nxrtT(() => nxMfClose());
   else if (nat === "cabm") nxrtT(() => nxcmSkip());
   nxrtT(() => nxTrX());
   try { i("swoosh") } catch (e) {}

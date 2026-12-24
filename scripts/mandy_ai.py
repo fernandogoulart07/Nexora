@@ -31,7 +31,7 @@ def money(v):
 
 V3_ABOUT = ('The main map shows scored Robinhood Chain and Base wallets (NEXORA Score from their last 30 days of on-chain trades, '
             'all on the watchlist, none approved) and a low-cap token radar (tokens under observation, never a buy signal). '
-            'NEXORA Cabals covers Robinhood Chain, Base and Elysium.')
+            'Mandy Files (menu 03) is a detective page with real cases read on Robinhood Chain, each one with a scene to play and the transactions.')
 V3_ACTIONS = ('Site actions with this data: for the bubble map choose open_map (target "radar", "wallets", a token ID or a '
               'wallet number); for the token radar or the best tokens choose show_radar; for what the watched wallets are '
               'buying or doing now choose live_activity (the site writes the live numbers, so keep say short and generic); '
