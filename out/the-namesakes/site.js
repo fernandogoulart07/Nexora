@@ -26,10 +26,10 @@ const VW = 1600, VH = 900;
       const [x, y, q] = o.cam(f), w = VW / q, h = VH / q, X = cl(x - w / 2, 0, VW - w), Y = cl(y - h / 2, 0, VH - h), sh = await cdp.send('Page.captureScreenshot', {format: 'jpeg', quality: 94, clip: {x: X, y: Y, width: w, height: h, scale: 1920 / w}}); fs.writeFileSync(`${out}/${String(f).padStart(5, '0')}.jpg`, Buffer.from(sh.data, 'base64')); } };
   const OFF = [1720, 1010];
   // ---- take 1: the office of MANDY FILES → the file 011 → the twelve; three presses, three copies
-  const SC = 470, bar = await box('[data-mfc="011"]'), by = bar[1] - SC, T1 = b(6, 1); let W_ = null;
+  const bar = await box('[data-mfc="011"]'), by = 566, SC = Math.round(bar[1] - by), T1 = b(6, 1); let W_ = null;
   let cam = way([[0, 800, 450, 1.0], k_(150, b(6), 960, 520, 1.12), k_(60, T1, 960, by, 1.42)]), cur = way([[0, ...OFF], k_(58, b(6) - 14, 1240, by + 60), k_(36, T1 - 6, 1010, by + 6)]);
-  await take(b(5) - 14, T1 + 5, {scroll: way([[0, 0], k_(66, b(5, 3) + 8, SC)]), cam, cur, press: [T1]});
-  console.log('case page:', await ev(() => [document.querySelector('#nxmf h2').innerText, __scr().scrollTop, document.querySelectorAll('[data-mfsus]').length]));
+  await take(b(5) - 14, T1 + 5, {scroll: (w => f => f > T1 ? 0 : w(f))(way([[0, 0], k_(104, b(5, 3) + 20, SC)])), cam, cur, press: [T1]});
+  console.log('at', bar, SC); console.log('case page:', await ev(() => [document.querySelector('#nxmf h2').innerText, __scr().scrollTop, document.querySelectorAll('[data-mfsus]').length]));
   await scroll(0);
   const P = []; for (let i = 0; i < 12; i++) P.push(await box(sus(i))); const tg = await box('.nxmf-tgt strong'), wl = await box('.nxmf-lup .wall'), h2 = await box('#nxmf h2'), SY = Math.max(0, wl[1] + wl[3] / 2 - 500);
   const Q = TAPS.map(i => [P[i][0] + 6, P[i][1] - SY + 6]), X = [b(9), b(9, 2), b(10)];

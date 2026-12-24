@@ -2583,6 +2583,15 @@ Pedido do dono: "prepare o caso e faca um video mais rapido no estilo after efec
 - **Vídeo:** `out/parichka-video/` (25 s, inglês), no estilo do LOOK CLOSER: papel recortado, jornal, lupa e a Mandy em 3D. A 1ª versão, em preto e dourado, o dono recusou ("está ficando feio, ele deve ficar no
   estilo desse"). O vídeo diz "scam" porque o dono pediu ("mostrando de cara que é scam"); a página continua com "padrão de golpe".
 
+### Filmes dos casos 009, 010 e 011 (24/12/2026)
+Pedido do dono: "tem 3 casos novos, em 2 deles quero um video em 3d padrao, no outro quero um video que alterne entre mostrar o site funcionando e o filme passando".
+Os três em inglês, 1080p a 60 quadros, com a Mandy desde o primeiro quadro, hora de Nova York e som −14 LUFS. Não são do site (`out/` não é publicado).
+- **009, `out/the-suitcase/`** (74 s, 3D): a mesma mala vermelha abre um token atrás do outro no corredor de um hotel.
+- **010, `out/the-fastest-hand/`** (76 s, 3D): duelo num saloon com a mão de metal que compra em 1,5 s.
+- **011, `out/the-namesakes/`** (64 s, site + 3D): a página de verdade do caso 011 (`site.js` grava, com o mouse de verdade) alterna com o filme; a passagem é uma tira de película (`comp.py`).
+- Cada pasta tem o `README.md` com o passo a passo. Regravar pede as peças pesadas do MANDY KIT, que ficam no branch `claude/stoic-ramanujan-l9nbma`.
+- Vozes: só trechos já gravados, porque a ElevenLabs está sem cota até ~03/01/2027. **Um endereço não é uma pessoa:** nenhum dos três acusa alguém.
+
 ### Caso 008 em destaque no MANDY FILES: "Four Signatures" / "Quatro Assinaturas" (24/12/2026)
 Pedido do dono: "esse video servira para divulgar, e ja aproveita e deixe o caso da o1 dentro do mandy files em destaque". É um caso à parte dos 7 jogáveis:
 tem **filme** (3:28, em inglês) e **dossiê** no lugar da cena, está ABERTO, é grátis e não conta no placar do visitante.
