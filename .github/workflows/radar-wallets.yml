@@ -43,12 +43,17 @@ jobs:
           while :; do
             timeout 600 scripts/radar/commit_state.sh "$BRANCH" "radar: wallet activity ($TRIGGER)" '
               for i in 1 2 3 4; do
-                python3 scripts/radar/watch.py "$STATE" || true
+                python3 scripts/radar/watch.py "$STATE" && echo ok >> "$RUNNER_TEMP/watch.ok" || echo no >> "$RUNNER_TEMP/watch.no"
                 [ "$i" = 4 ] || sleep 60
               done' || sleep 20
             [ $((end - SECONDS)) -gt 300 ] || break
             sleep 30
           done
+          # a robot that fails at every reading is red here (24/12/2026: it was green while the live feed stood still); the next run starts anyway
+          touch "$RUNNER_TEMP/watch.ok" "$RUNNER_TEMP/watch.no"
+          ok=$(wc -l < "$RUNNER_TEMP/watch.ok"); no=$(wc -l < "$RUNNER_TEMP/watch.no")
+          echo "readings: $ok ok, $no failed"
+          [ "$ok" -ge "$no" ]
       - name: Start the next run (GitHub drops most scheduled runs)
         if: ${{ !cancelled() && github.ref_name == 'main' }}
         env:

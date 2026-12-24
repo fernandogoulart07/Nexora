@@ -2510,6 +2510,8 @@ Pedido do dono: "Wallets aprovadas entram para a analise para substituir wallets
 - **Na página:** a que entra ocupa a bolha, o lugar e a linha da que saiu (`nxV3Swap`); quadro ROTAÇÃO DAS CARTEIRAS com quem entrou, quem saiu, a fila e quem pode sair. As trocas
   valem para o build em que foram feitas (`scoresAt`); carteira do mapa lida de novo troca os números na hora (`now`, LIDA DE NOVO na ficha); uma leitura completa nova refaz a lista e grava a diferença em `data/nexora_wallet_rotation.json`.
 - Testes: `python3 -m unittest scripts/radar/test_rotation.py`.
+- **Atividade ao vivo parada por ~1 h em 24/12:** o `watch.py` quebrava com as operações antigas das carteiras que tinham saído do mapa (KeyError), e o `|| true` do workflow deixava
+  a execução verde. Agora a operação de quem saiu do mapa sai junto do arquivo (`keep`), há teste (`test_watch.py`) e a execução fica vermelha se a maioria das leituras falhar.
 
 ### Leitura completa de 24/12/2026 e robô de lançamento
 - **Carteiras (até 07:09 UTC):** 1.659 da Robinhood lidas, 150 no mapa (60 entraram, 45 saíram, 26 delas por entradas sincronizadas); 14 da Base. **Tokens:** Robinhood 752 candidatos, 44 no
