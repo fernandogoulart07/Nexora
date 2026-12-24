@@ -27,7 +27,7 @@ o exemplo do último filme montado (THE PARTNER). Fotos de como ela deve ficar: 
 
 ## O que melhorou agora (décima quarta versão, 24/12/2026: a mesa dela no site)
 Veio dos clipes da página MANDY FILES (`../mandy-site/`).
-- **Chapéu (`mandy.js`):** o vinco dos lados é mais raso e mais largo; antes virava dois riscos pretos na copa.
+- **Chapéu (`mandy.js`):** o vinco dos lados é mais raso e mais largo; antes virava dois riscos pretos na copa. O vinco fundo de antes está no histórico (`git log -p mandy.js`).
 - **Pose em comum (`../mandy-site/acting.py`, `score`):** amarra o começo e o fim de uma atuação na mesma pose, sem velocidade. Serve para qualquer clipe que precise emendar em outro.
 - **Meia taxa de quadros:** `gen` pode fazer só os quadros ímpares (30 por segundo); `lash.py` e as íris completam o meio do caminho. Pasta de saída: `SITE_OV`.
 - **Luz da persiana no casaco com o rosto limpo:** a máscara `gob` do `../mandy-site/loops.js`.
