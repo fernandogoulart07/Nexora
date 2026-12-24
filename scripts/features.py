@@ -50,8 +50,8 @@ FEATURES = {
     # carteiras laterais) com o link do DeBank, aberto na própria tela pelos tokens da lista do radar.
     'mapa_dev': True,
     # 22/12/2026: MANDY FILES: casos abertos (tokens da lista, sem red flag) e casos fechados (dossiês com as provas on-chain),
-    # abertos pelo mapa do dev, pela lista do radar e por #files.
-    'mandy_files': True,      # MANDY FILES (menu 03, #files): casos reais fechados, cada um com uma cena para jogar; precisa da mapa_dev (22/12/2026)
+    # abertos pelo mapa do dev, pela lista do radar e por /mandyfiles.
+    'mandy_files': True,      # MANDY FILES (menu 03, /mandyfiles): casos reais fechados, cada um com uma cena para jogar; precisa da mapa_dev (22/12/2026)
     'caso_008': True,         # caso 008 (o1) em destaque no MANDY FILES: filme + dossiê (24/12/2026); precisa da mandy_files. Para tirar do ar depressa: False, build e push
     # 21/12/2026: FILA DO SCAN (Fase AG): token ou carteira colado no terminal da Mandy vai para a fila de análise real
     # (/api/scan, um por vez). Sem o Upstash Redis na Vercel, a API responde {enabled:false} e o terminal volta à busca antiga.

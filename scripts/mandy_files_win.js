@@ -1,7 +1,7 @@
 // ---- MANDY FILES, the prize (22/12/2026): a case closed by playing goes on the visitor's record, gives a rank and a film poster of
 // the case to share (drawn in a canvas, nothing leaves the browser). "SHOW ME" and "SKIP" open the case but do not count as solved.
 // nx_mf: {"001": 1 solved | 2 only watched, "r001": what the visitor did (seconds, wrong tries, cards)}
-const nxMfSite = "https://nexorapons.app/#files";
+const nxMfSite = "https://nexorapons.app/mandyfiles";
 const nxMfOk = id => nxMf.done[id] === 1;
 const nxMfRec = v => { if (nxMf.how === "play") nxMf.done["r" + nxMf.id] = v; };
 function nxMfSave() { try { localStorage.setItem("nx_mf", JSON.stringify(nxMf.done)); } catch (e) {} }
@@ -105,7 +105,7 @@ async function nxMfPoster(id) {
   for (let i = 0; i < 900; i++) { k.globalAlpha = Math.random() * .8; k.fillRect(Math.random() * 640, Math.random() * 210, 1 + Math.random() * 3.5, 1 + Math.random() * 2.5); }
   g.save(); g.translate(Math.max(262, 62 + (tw / 2 + 4) * .98), 640); g.rotate(-.2); g.globalAlpha = .96; g.drawImage(st, -320, -105); g.restore();
   // rank and address
-  g.font = F(27); g.fillStyle = "#c79a4a"; g.fillText("nexorapons.app", 68, H - 62);
+  g.font = F(27); g.fillStyle = "#c79a4a"; g.fillText("nexorapons.app/mandyfiles", 68, H - 62);
   g.textAlign = "right"; g.fillStyle = "#cdbb96"; const rt = won ? rk.name : "$NEXORA", rw = g.measureText(rt).width; g.fillText(rt, W - 66, H - 62);
   if (won) { g.fillStyle = "#e9b65a"; g.font = "30px Georgia, serif"; g.fillText("★".repeat(rk.k), W - 66 - rw - 16, H - 61); }
   g.textAlign = "left";
