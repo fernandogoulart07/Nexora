@@ -9,10 +9,12 @@
 
 Launches of the last 48 h come from red_flags.py (its red_flags.json; pass the folder in NEXORA_FLAGS).
 """
+import calendar
 import collections
 import concurrent.futures as cf
 import json
 import os
+import re
 import time
 import urllib.request
 from pathlib import Path
@@ -327,3 +329,28 @@ def bread(c, head, log=print):
             'loss': sum(r['backUsd'] < r['usd'] for r in known)}, 'at': tm[head], 'sales': sales, 'spent': next(r['usd'] for r in rows if r['t'] == c['token']), 'made': round(usd, 2),
             'holders': sum(v > 0 for v in bal.values()), 'mkt': {'at': int(time.time()), 'fdv': round(pair['fdv']), 'liq': round((pair.get('liquidity') or {}).get('usd') or 0), 'v24': round(pair['volume']['h24']), 'pool': pair['pairAddress']},
             'peak': [max(px, key=lambda x: x[2])[0], round(max(x[2] for x in px) * supply)], 'px': [[x[0], round(x[4] * supply)] for x in px[::step]]}
+
+
+def look(name):
+    """The second look at a case: who bought with the launcher, where their money came from and who holds the token now. Everything comes
+    from the study in data/research/ (on-chain facts, read once at the hour it says); here it is only made small and checked again."""
+    J = json.loads((Path(__file__).resolve().parents[2] / 'data/research' / name).read_text())
+    ts = lambda s: calendar.timegm(time.strptime(s[:16].replace('T', ' '), '%Y-%m-%d %H:%M')) + (int(s[17:19]) if s[17:19].isdigit() else 0)
+    F, M, N, P, H = J['facts'], J['moneyTrail'], J['crossCheck']['newWallets'], J['withoutThePool'], J['crossCheck']['topHolder']
+    g, kind = P['groups'], {'service': 's', 'relay b': 'b'}
+    first = dict((r['a'], r['first_money']) for r in J['group'])
+    crew = [[r['wallet'], round(r['eth'], 5), kind.get(r['kind'][:7], 'o'), r['throwaway'] or 0, *r['tx'][:2]] for r in M['operation']]
+    crew.sort(key=lambda r: (r[0] != J['launcher'], first.get(r[0], '')))
+    curve = {t: v for t, v in J['operationCurve']['bySecond']}
+    at = lambda t: curve[max(k for k in curve if k <= t)]
+    steps = [0, 3, 4, 6, 8, 11, 20, 30, 45, 60, 90, 120, 180, 300, 600, 900, 1200, 1800, 2700, 3600, 4435]
+    out = {'at': ts(P['at']), 'n': F['wallets_using_it'], 'acct': J['commission_account'], 'tx': [J['examples']['group_buy_with_the_account'], J['examples']['launcher_sale_with_the_account'], J['examples']['commission_paid_to_the_launcher'][1][0]],
+           'with': F['launches_with_the_group'], 'others': [F['of_others_with_the_group'], F['launches_of_others_checked']], 'peak': [F['peak_after_s'], F['peak_joint_share_pct']], 'in': F['usd_in'], 'out': F['usd_out'], 'last': ts(F['last_sale']),
+           'curve': [[t, F['peak_joint_share_pct'] if t == F['peak_after_s'] else at(t)] for t in steps], 'crew': crew, 'thrown': [M['throwawayWallets'], *M['secondsHeld']], 'control': [M['control']['fromThrowaway'], M['control']['biggestHoldersWithReadableFirstEth']],
+           'cap': J['sharesNow']['marketCapUsd'], 'pool': round(J['sharesNow']['poolLiquidityUsd']), 'people': [P['heldByPeopleWallets'], P['heldByPeoplePct']], 'lock': [P['ponsLocker']['address'], P['ponsLocker']['pct'], P['ponsLocker']['tx']], 'inPool': P['pool']['pct'],
+           'new': [N['neverUsedBeforeLaunch'], N['holders'], min(N['otherTokensSameAgePct'].values()), max(N['otherTokensSameAgePct'].values()), len(N['otherTokensSameAgePct']), N['signedByAnotherPayer'], g['newWallets']['pctOfSupply'], g['newWallets']['usd']],
+           'snipe': [g['firstMinute']['stillHolding'], J['crossCheck']['earlyBuyersOutsideOperation'][2]['buyers'], g['firstMinute']['pctOfSupply'], g['firstMinute']['usd']], 'big': [H['wallet'], H['sentTo'], *H['pct'], g['topPersonAnd12th']['pctOfSupply'], g['topPersonAnd12th']['usd'], ts(H['firstMoneyUTC'])],
+           'past': [g['pastLaunchersWhoEmptiedAShare'][k] for k in ('wallets', 'pctOfSupply', 'usd')], 'all': [g['allWithoutDoubleCount'][k] for k in ('pctOfSupply', 'usd')]}
+    assert len(crew) == out['n'] == 30 and sum(bool(r[3]) for r in crew) == out['thrown'][0] and all(re.fullmatch('0x[0-9a-f]{64}', h) for r in crew for h in r[4:]), name
+    assert J['sharesNow']['pct']['operation'] == 0 and J['holders']['linked_to_the_launcher_found'] == 0 and curve[max(curve)] == 0 and out['last'] - ts(J['operationCurve']['launch']) == max(curve), name      # the page says: they hold nothing, no link found
+    return out
