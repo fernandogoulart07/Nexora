@@ -724,7 +724,7 @@ function nxMfAt() {            // undefined = another page, "" = the office, "ar
 }
 function nxMfUrl(off) {
   const c = !off && nxMf.id, arc = !off && !c && nxMf.arc, to = off ? nxMf.home || "/" : NXMF_AT + (c ? "/" + c : arc ? "/archive" : "") + location.search, at = nxMfAt();
-  if (at === undefined && !off) nxMf.home = location.pathname + location.search + location.hash;
+  if (at === undefined && !off) nxMf.home = self.nxAdPage ? nxAdPage() : location.pathname + location.search + location.hash;
   nxMf.ttl = nxMf.ttl || (/^Mandy Files/.test(document.title) ? document.querySelector('meta[name="nx-t"]')?.content || "NEXORA" : document.title);      // the page at /mandyfiles comes with its own name
   const x = c && nxMfX(c) ? nxMfP((nxV3.mf.b.find(b => b.id === c) || {}).n) : c ? nxMfCase(nxMfC()).name : arc ? nxV3T("Archive", "Arquivados") : "";
   document.title = off ? nxMf.ttl : x ? `${x} · Mandy Files${c ? " " + c : ""}` : "Mandy Files · NEXORA";
@@ -802,6 +802,7 @@ function nxMfClose() {
   document.documentElement.classList.remove("nxmf-on");
   if (!nxDv.on) document.documentElement.classList.remove("nxdv-lock");
   nxMfUrl(1);
+  self.nxAdScan && nxAdScan();
   const b = nxMf.opener;
   nxMf.opener = null;
   b && b.isConnected && b.focus && b.focus({preventScroll: true});

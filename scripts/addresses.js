@@ -12,7 +12,9 @@
 // one, or a contract nobody scanned (/0x…), offers the scan.
 // Part 3: the wallets, at /wallet/0x… (the old #wallet-w1 was also a place in a list), and the map of the dev's wallet of a token, at
 // /$name/dev, on top of the page, of an analysis or of the terminal. By the link, the map waits for the lists of the server.
-// The other pages keep the # they had until their part. nxAdDbg() for tests.
+// Part 4: the other screens: /tokens, /scan (the queue), /radio, /roadmap, /fomo and /terminal; /wallets is the first page. The $ tells a
+// token from a screen: /$scan is a token, /scan is the queue. The old links (#fila, #fm, #roadmap, #fomo, #top-tokens) still open them.
+// Every window over the page is a step of the browser (the list `o` of its state, below). nxAdDbg() for tests.
 const nxAd = {ttl: (document.querySelector('meta[name="nx-t"]') || {}).content || document.title, of: null, n: 0, last: null, app: 0, say: undefined, want: "", y: 0, href: "", term: null, find: null, t: 0, dev: "", ask: null};
 const nxAdClean = v => String(v || "").split("·")[0].toLowerCase().replace(/[^\p{L}\p{N}_]+/gu, "-").replace(/^[-_]+|[-_]+$/g, "");
 const nxAdBase = sym => nxAdClean(sym).slice(0, 24) || "token";
@@ -32,17 +34,19 @@ function nxAdMap() {
 }
 // the same wallet can be on the map twice, once per network: the one of the Base says so
 const nxAdTwin = w => w.net === "base" && ee.some(o => o !== w && o.net !== "base" && o.full.toLowerCase() === w.full.toLowerCase());
-const nxAdKey = (view, id) => view === "token" && se[id] ? (nxAdMap(), "/$" + encodeURIComponent(se[id].sl)) : view === "wallet" && ae[id] ? "/wallet/" + ae[id].full.toLowerCase() + (nxAdTwin(ae[id]) ? "-base" : "") : view === "tokens" ? "/#top-tokens" : "/";
+const nxAdKey = (view, id) => view === "token" && se[id] ? (nxAdMap(), "/$" + encodeURIComponent(se[id].sl)) : view === "wallet" && ae[id] ? "/wallet/" + ae[id].full.toLowerCase() + (nxAdTwin(ae[id]) ? "-base" : "") : view === "tokens" ? "/tokens" : "/";
 const nxAdCA = /^0x[0-9a-f]{40}$/;
 const nxAdNow = () => nxAdKey(ut.view, ut.id);
 // {view, id} = a page of the site; {want} = a name (or a contract) that is not on it, or not yet; dev = with the map of the dev; null = the
-// address of something else
+// address of something else; {win} = a window over the page
+const nxAdWinOf = {scan: "scan", radio: "radio", roadmap: "roadmap", fomo: "fomo", terminal: "terminal"}, nxAdOld = {"#fila": "scan", "#queue": "scan", "#fm": "radio", "#roadmap": "roadmap", "#fomo": "fomo"};
 function nxAdAt(path = location.pathname, hash = location.hash) {
   let m, p = path;
   try { p = decodeURIComponent(path); } catch (e) {}
   if (p === "/" || p === "/index.html") {
     if (!hash || hash === "#" || hash === "#top-wallets") return {view: "wallets", id: null};
     if (hash === "#top-tokens" || hash === "#rejected-tokens") return {view: "tokens", id: null};
+    if (Object.hasOwn(nxAdOld, hash)) return {win: nxAdOld[hash]};
     if (/^#wallet-\w+$/.test(hash)) return {view: "wallets", id: null};      // a place in an old list says nothing
     // the old link of a token: the ones that came live carry the start of the contract; a place in an old list says nothing
     if (m = /^#token-(\w+)$/.exec(hash)) { const t = /^tk/.test(m[1]) && te.find(t => t.full.slice(2, 10) === m[1].slice(2)); return t ? {view: "token", id: t.id} : {view: "tokens", id: null}; }
@@ -56,6 +60,10 @@ function nxAdAt(path = location.pathname, hash = location.hash) {
   if (m = /^(\/[^/]{1,80})\/dev\/?$/i.exec(p)) { const at = nxAdAt(encodeURI(m[1]), ""); return at && (at.want || at.view === "token") ? {...at, dev: 1} : at; }
   m = /^\/([^/]{1,80})\/?$/.exec(p);
   if (!m || /^mandyfiles$/i.test(m[1])) return null;
+  const pg = m[1].toLowerCase();
+  if (Object.hasOwn(nxAdWinOf, pg)) return {win: pg};
+  if (pg === "tokens") return {view: "tokens", id: null};
+  if (pg === "wallets" || pg === "wallet") return {view: "wallets", id: null};
   const s = nxAdClean(m[1]) || "token", of = nxAdMap(), k = s.lastIndexOf("-"), end = s.slice(k + 1);
   if (nxAdCA.test(s)) {
     const t = te.find(t => t.full === s), w = !t && ee.find(w => String(w.full).toLowerCase() === s);
@@ -67,84 +75,45 @@ function nxAdAt(path = location.pathname, hash = location.hash) {
 }
 const nxAdHref = a => { const i = a.indexOf("#"); return nxAdAt(i < 0 ? a : a.slice(0, i), i < 0 ? "" : a.slice(i)); };
 const nxAdShort = a => a.slice(0, 6) + "…" + a.slice(-4);
+const nxAdName = {scan: ["SCAN QUEUE", "FILA DO SCAN"], radio: ["RADIO", "RÁDIO"], roadmap: ["ROADMAP", "ROADMAP"], fomo: ["MANDY ON FOMO", "MANDY NO FOMO"], terminal: ["MANDY TERMINAL", "TERMINAL DA MANDY"]};
 const nxAdTitle = () => {
-  const j = nxAdScanOf(), d = nxAdDevOf();
-  document.title = d ? `${d.sym.split("·")[0]} · ${nxV3T("DEV WALLET", "CARTEIRA DO DEV")} · NEXORA` : j && j.address ? `${j.symbol ? "$" + String(j.symbol).replace(/^\$/, "") : nxAdShort(j.address)} · NEXORA` : ut.view === "token" && se[ut.id] ? `${se[ut.id].sym} · NEXORA` : ut.view === "wallet" && ae[ut.id] ? `${nxAdShort(ae[ut.id].full)} · NEXORA` : nxAd.ttl;
+  if (typeof nxMf !== "undefined" && nxMf.on) return;                 // the MANDY FILES write their own
+  const x = (nxAdWins(1) || []).pop(), j = x && (x.j || x.t);
+  const t = !x ? ut.view === "token" && se[ut.id] ? se[ut.id].sym : ut.view === "wallet" && ae[ut.id] ? nxAdShort(ae[ut.id].full) : ut.view === "tokens" ? "TOP TOKENS" : ""
+    : x.k === "dev" ? `${x.s.split("·")[0]} · ${nxV3T("DEV WALLET", "CARTEIRA DO DEV")}` : j && j.address ? j.symbol ? "$" + String(j.symbol).replace(/^\$/, "") : nxAdShort(j.address) : nxV3T(...nxAdName[x.k === "job" ? "scan" : x.k]);
+  document.title = t ? t + " · NEXORA" : nxAd.ttl;
 };
-const nxAdSet = (how, state, to) => { try { history[how](state, "", to); } catch (e) {} nxAd.last = history.state; nxAd.href = to; };
+const nxAdHere = () => location.pathname + location.hash;
+const nxAdMark = () => { nxAd.last = history.state; nxAd.href = nxAdHere(); };
+const nxAdSet = (how, state, to) => { try { history[how](state, "", to); } catch (e) {} nxAdMark(); };
+const nxAdStack = () => ut.stack.map(x => nxAdKey(x.view, x.id));
 // after every change of view (V): the address follows. A step of the browser, unless the bar is already there
 function nxAdView() {
-  const to = nxAdNow(), s = history.state || {};
+  const to = nxAdNow(), s = history.state || {}, o = s.o || [];
   if (typeof nxMf !== "undefined" && nxMf.on) return void (nxMf.home = to);       // the MANDY FILES has its own address on top
-  if ((s.q || s.d) && s.b === to) return nxAdTitle();       // the page under an analysis was only drawn again
-  const at = nxAdAt(), same = !s.q && !s.d && at && at.view === ut.view && at.id === ut.id;
+  if (o.length && s.b === to) return nxAdTitle();       // the page under a window was only drawn again
+  const at = nxAdAt(), same = !o.length && at && at.view === ut.view && at.id === ut.id;
   nxAd.want = ""; nxAdNote();
   // from the analysis of a token to its own page: one address, one step
-  if (s.q && location.pathname === to) return nxAdSet("replaceState", {nx: 1, st: ut.stack.map(x => nxAdKey(x.view, x.id))}, to), nxAdTitle();
-  if (!same) {
+  if (o.length && location.pathname === to) nxAdSet("replaceState", {nx: 1, st: nxAdStack()}, to);
+  else if (!same) {
     // the page left behind keeps where it was; the new one knows the way of the BACK button, by address
     try { history.scrollRestoration = "manual"; history.replaceState({...history.state, y: nxAd.y}, ""); } catch (e) {}
-    nxAdSet("pushState", {nx: 1, st: ut.stack.map(x => nxAdKey(x.view, x.id))}, to);
-  } else if (location.pathname + location.hash !== to) nxAdSet("replaceState", history.state, to);
+    nxAdSet("pushState", {nx: 1, st: nxAdStack()}, to);
+  } else if (nxAdHere() !== to) nxAdSet("replaceState", history.state, to);
   nxAdTitle();
 }
 // the BACK button of the page: when the step behind is the same one, it is the back of the browser
 function nxAdBack(say) {
   const s = history.state, b = ut.stack[ut.stack.length - 1];
-  if (!s || !s.nx || !b || s.st[s.st.length - 1] !== nxAdKey(b.view, b.id) || nxAdNow() !== location.pathname + location.hash) return false;
+  if (!s || !s.nx || !b || s.st[s.st.length - 1] !== nxAdKey(b.view, b.id) || nxAdNow() !== nxAdHere()) return false;
   nxAd.app = 1; nxAd.say = say;
   history.back();
   return true;
 }
-// a window over the page without an address of its own: how to close it, when there is one open
-function nxAdCover(q, d) {
-  const on = id => { const e = document.getElementById(id); return e && e.classList.contains("on"); };
-  if (on("nxtr") && typeof nxTrX === "function") return nxTrX;
-  if (on("nxfo") && typeof nxFoX === "function") return nxFoX;
-  if (self.NXPR && NXPR.open && NXPR.close) return NXPR.close;
-  if (d) return null;                             // the map of the dev, or an analysis, has the address left behind or the one ahead: nxAdPop
-  if (nxAdDevOf()) return nxDvClose;
-  if (q) return null;
-  if (self.NXSC && NXSC.open) return NXSC.closeQ;
-  if (typeof NXFM !== "undefined" && NXFM.on) return nxfmClose;
-  if (typeof NXRT !== "undefined" && NXRT.mode === "con") return nxrtClose;
-  return Ht.open ? Ht.hide : null;
-}
-function nxAdPop() {
-  const app = nxAd.app, say = nxAd.say, l = nxAd.last || {}, st = history.state || {};
-  nxAd.app = 0; nxAd.say = undefined;
-  if (Tt || typeof nxMf !== "undefined" && nxMf.on) return;
-  if (app === 2) { nxAd.last = history.state; nxAdView(); return nxAdScan(); }      // the analysis was closed by its own button
-  const at = nxAdAt(), close = !app && (at || st.q) && nxAdCover(l.q || st.q && !nxAdCA.test(st.q), l.d || st.d);
-  if (close) {                                    // back closes the window and the page stays where it was
-    const to = l.q || l.d ? nxAd.href : nxAdNow(), s = nxAd.last;
-    nxAdSet("pushState", s, to);
-    close();
-    return nxAdSet("replaceState", s, to);           // some of them clean the address when they close
-  }
-  nxAd.last = history.state;
-  nxAd.dev = "";
-  if (l.d && nxAdDevOf()) nxDvClose();
-  if (l.q && !st.q) nxAdScanOff(l);
-  if (st.d) {                                     // forward to the map of a dev: the page and the analysis under it, then the map
-    const on = nxAdHref(st.b || "/");
-    if (on && on.view) nxAdTo(on, st, 0);
-    if (st.q && !nxAdCA.test(st.q) && !nxAdSame(st.q)) NXSC.openQ(st.q);
-    nxAd.dev = st.d;
-    return nxAdDevGo(st.q);
-  }
-  if (st.q) {
-    if (nxAdSame(st.q)) return nxAdTitle();        // it never closed: only the map over it did
-    if (!(nxAdCA.test(st.q) && at && at.view)) return nxAdScanGo(st);
-    nxAdOwn(st);                                  // Mandy was talking about a token of the site: its page
-  }
-  if (!at) return;
-  if (at.want) return nxAdAsk(at.want, at);
-  nxAdTo(at, st, app, say);
-}
 const nxAdOwn = st => nxAdSet("replaceState", {nx: 1, st: [...(st.st || []), st.b || "/"]}, location.pathname);
 function nxAdTo(at, st, app, say) {
-  if (at.view === ut.view && at.id === ut.id) return nxAdTitle();
+  if (at.view === ut.view && at.id === ut.id) return;
   ut.stack = (st.st || []).map(nxAdHref).filter(a => a && a.view);
   ut.view = at.view; ut.id = at.id;
   if (dt(at.view)) ut.list = at.view;
@@ -154,15 +123,30 @@ function nxAdTo(at, st, app, say) {
   const go = () => scrollTo({top: st.y || 0, behavior: "instant"});
   go(); requestAnimationFrame(go);
 }
-// ---- the analysis of a token (part 2). Its step of the browser: {q: the job (or the contract), b: the address of the page under it,
-// p: that page is the step before, l: it was opened from the list of the queue}
-// what is on the screen now: a job, null, or "wait" while its contract is not known yet
-function nxAdScanOf() {
-  if (self.NXSC && NXSC.open && NXSC.sel) return NXSC.now() || "wait";
-  return Ht.open && nxAd.term || null;
-}
-const nxAdSame = q => { const j = nxAdScanOf(); return !!j && j !== "wait" && (j.id || j.address) === q; };
+// ---- the windows over the page (parts 2 to 4). Each one is a step of the browser, and its address is the one of the window on top.
+// The state of a step: {b: the address of the page under them, o: the windows, from the bottom to the top}, and each window is
+// {k: "terminal" (t: what Mandy is talking about in it: the address is of that token or wallet) | "radio" | "roadmap" | "scan" | "job" (an
+// analysis, q: its id, or the contract) | "fomo" | "dev" (d: the contract), p: 1 = the step before is this one without it}
 const nxAdDevOf = () => typeof nxDv !== "undefined" && nxDv.on && nxDv.t || null;
+const nxAdOnCls = id => { const e = document.getElementById(id); return !!e && e.classList.contains("on"); };
+// what is open now. null while the contract of an analysis is not known yet (all = 1: the list anyway)
+function nxAdWins(all) {
+  const w = [], d = nxAdDevOf();
+  if (Ht.open) w.push({k: "terminal", t: nxAd.term});
+  if (typeof NXFM !== "undefined" && (NXFM.on || NXFM.opening) && !NXFM.off) w.push({k: "radio"});
+  if (typeof NXRT !== "undefined" && NXRT.mode === "con") w.push({k: "roadmap"});
+  if (self.NXSC && NXSC.open) {
+    const j = NXSC.sel && NXSC.now();
+    if (NXSC.sel && !j && !all) return null;
+    if (!NXSC.sel || NXSC.list) w.push({k: "scan"});
+    if (NXSC.sel) w.push({k: "job", q: j ? j.id || j.address : NXSC.sel, j});
+  }
+  if (nxAdOnCls("nxfo")) w.push({k: "fomo"});
+  if (d) w.push({k: "dev", d: d.full, s: d.sym});
+  return w;
+}
+const nxAdEq = (a, b) => a.k === b.k && a.q === b.q && a.d === b.d;
+const nxAdWinAt = x => x.k === "job" ? nxAdScanKey(x.j) : x.k === "dev" ? nxAdScanKey({address: x.d, symbol: x.s}) + "/dev" : x.t ? nxAdScanKey(x.t) : "/" + x.k;
 function nxAdScanKey(j) {
   const a = String(j.address).toLowerCase(), gone = nxV3.ad || {}, t = j.kind !== "wallet" && te.find(t => t.full === a);
   if (t) return nxAdKey("token", t.id);
@@ -172,59 +156,86 @@ function nxAdScanKey(j) {
   if (!own && s && (of.has(s) || gone[s])) s = nxAdBase(j.symbol) + "-" + a.slice(-4);      // that name belongs to a token of the site
   return s ? "/$" + encodeURIComponent(s) : "/" + a;
 }
-// called by the queue and by the terminal after every change of what they show
+// called by every window after it opens, closes or changes what it shows: the address follows, one step for each window
 const nxAdScan = self.nxAdScan = () => { clearTimeout(nxAd.t); nxAd.t = setTimeout(nxAdScanSet); };
+self.nxAdPage = nxAdNow;
 function nxAdScanSet() {
   if (Tt || typeof nxMf !== "undefined" && nxMf.on) return;
-  const j = nxAdScanOf(), s = history.state || {}, page = nxAdNow(), d = nxAdDevOf();
-  if (d) {                                        // {d: the contract}, on top of what had the address before
-    const to = nxAdScanKey({address: d.full, symbol: d.sym}) + "/dev";
-    nxAd.dev = "";
-    if (!s.d) {
-      try { history.replaceState({...history.state, y: scrollY}, "", /^#(fila|queue)$/.test(location.hash) ? page : location.href); } catch (e) {}
-      nxAdSet("pushState", {nx: 1, st: s.st || [], q: s.q, l: s.l, b: page, p: 1, d: d.full}, to);
-    } else if (s.d !== d.full || location.pathname !== to) nxAdSet("replaceState", {...s, d: d.full}, to);      // from one map to another
-    return nxAdTitle();
+  const s = history.state || {}, o = s.o || [], w = nxAdWins(), page = nxAdNow(), at = nxAdAt() || {};
+  if (nxAd.dev && (nxAdDevOf() || {}).full === nxAd.dev) nxAd.dev = "";
+  if (!w || nxAd.dev && o.some(x => x.d)) return;        // on its way
+  const link = !o.length && (at.want || at.win);         // who came by the link has no page of the site behind: closing it leaves the page
+  const set = (how, k) => nxAdSet(how, {nx: 1, st: s.st || [], y: how === "pushState" ? scrollY : s.y, ...(k ? {b: page, o: w.slice(0, k).map((x, i) => ({k: x.k, q: x.q, d: x.d, t: x.t || undefined, p: o[i] ? o[i].p : link && !i ? 0 : 1}))} : {})}, k ? nxAdWinAt(w[k - 1]) : page);
+  const more = o.length - w.length;
+  let n = o.length;
+  if (more > 0) {                                        // closed by its own button
+    let k = 0;
+    while (k < more && o[o.length - 1 - k].p) k++;
+    if (k) { nxAd.app = 2; return history.go(-k); }
+    set("replaceState", n = w.length);
+  } else if (n) {                                        // another one in the same place, or another subject
+    if (!w.slice(0, n).every((x, i) => nxAdEq(x, o[i])) || n === w.length && (nxAdHere() !== nxAdWinAt(w[n - 1]) || JSON.stringify(w[n - 1].t || 0) !== JSON.stringify(o[n - 1].t || 0))) set("replaceState", n);
+  } else if (at.win && !w.length) set("replaceState", 0);  // a window that this build does not have
+  else if (link && w.length) set("replaceState", n = 1);
+  if (n < w.length) {
+    // (an old #fila left behind would open the queue again when it is closed)
+    try { history.scrollRestoration = "manual"; history.replaceState({...history.state, y: scrollY}, "", Object.hasOwn(nxAdOld, location.hash) ? page : location.href); } catch (e) {}
+    while (n < w.length) set("pushState", ++n);
   }
-  if (s.d) {
-    if (nxAd.dev) return;                         // it is on its way
-    if (s.p) { nxAd.app = 2; return history.back(); }
-    return nxAdSet("replaceState", {nx: 1, st: s.st || [], y: s.y}, s.b || page), nxAdTitle();
-  }
-  if (j === "wait") return;
-  if (!j) {
-    if (!s.q) return;
-    if (s.p) { nxAd.app = 2; return history.back(); }
-    nxAdSet("replaceState", {nx: 1, st: s.st || [], y: s.y}, s.b || page);
-    return nxAdTitle();
-  }
-  const to = nxAdScanKey(j), q = j.id || j.address, l = self.NXSC && NXSC.open && NXSC.list ? 1 : 0;
-  if (s.q) { if (s.q !== q || location.pathname !== to) nxAdSet("replaceState", {...s, q, l}, to); }
-  // who came by the link has no page of the site behind: closing it leaves the page
-  else if ((nxAdAt() || {}).want) nxAdSet("replaceState", {nx: 1, st: [], q, b: page, l}, to);
-  else {
-    // (#fila opens the queue: left behind, it would open it again when the analysis is closed)
-    try { history.replaceState({...history.state, y: scrollY}, "", /^#(fila|queue)$/.test(location.hash) ? page : location.href); } catch (e) {}
-    nxAdSet("pushState", {nx: 1, st: s.st || [], q, b: page, p: 1, l}, to);
-  }
+  nxAdMark();
   nxAdTitle();
 }
-// back from an analysis: its screen closes (or goes to the list it came from), and so does the terminal that had its address
-function nxAdScanOff(l) {
-  nxAd.term = null;
-  if (self.NXSC && NXSC.open) l.l && NXSC.sel ? NXSC.back() : NXSC.closeQ();
-  else if (Ht.open) Ht.hide();
+// a window over the page without an address of its own: how to close it, when there is one open
+function nxAdCover() {
+  if (nxAdOnCls("nxtr") && typeof nxTrX === "function") return nxTrX;
+  return self.NXPR && NXPR.open && NXPR.close || null;
 }
-function nxAdScanGo(st) {
-  const at = nxAdHref(st.b || "/");
-  if (at && at.view) nxAdTo(at, st, 0);
-  NXSC.openQ(st.q);
+function nxAdPop() {
+  const app = nxAd.app, say = nxAd.say, last = nxAd.last, was = nxAd.href, st = history.state || {}, at = nxAdAt();
+  nxAd.app = 0; nxAd.say = undefined;
+  if (Tt || typeof nxMf !== "undefined" && nxMf.on) return;
+  const close = !app && (at || st.o) && nxAdCover();
+  if (close) {                                    // back closes it and the rest stays where it was
+    nxAdSet("pushState", last, was);
+    close();
+    return nxAdSet("replaceState", last, was);
+  }
+  nxAdMark();
+  if (app === 2) { nxAdView(); return nxAdScan(); }      // a window was closed by its own button
+  nxAd.dev = "";
+  if (!at && !st.o) return;
+  const o = st.o || (at.win ? [{k: at.win}] : []), on = o.length ? nxAdHref(st.b || "/") : at;
+  nxAdOff(o);
+  if (!o.length && on.want) return nxAdAsk(on.want, on);
+  if (on && on.view) nxAdTo(on, st, app, say);
+  nxAdOpen(o);
+  nxAdTitle();
 }
-// after each answer of the terminal: the token it is about
+// back and forward: the windows of the step that are not open, open; the others close
+const nxAdFam = k => k === "job" ? "scan" : k;
+function nxAdOff(o) {
+  for (const x of nxAdWins(1).reverse()) if (!o.some(y => nxAdFam(y.k) === nxAdFam(x.k)))
+    x.k === "dev" ? nxDvClose() : x.k === "fomo" ? nxFoX() : x.k === "roadmap" ? nxrtClose() : x.k === "radio" ? nxfmClose() : x.k === "terminal" ? Ht.hide() : NXSC.open && NXSC.closeQ();
+}
+function nxAdOpen(o) {
+  const w = nxAdWins(1), on = x => w.some(y => nxAdEq(x, y));
+  o.forEach((x, i) => {
+    if (x.k === "terminal") { Ht.open || Ht.show(); nxAd.term = x.t || null; }
+    else if (x.k === "dev") { if (!on(x)) { nxAd.dev = x.d; typeof nxV3Act !== "undefined" && nxV3Act.attempted && nxAdDevGo(); } }      // else nxAdLive opens it, with the lists of the server
+    else if (x.k === "job") { if (self.NXSC) { on(x) || NXSC.openQ(x.q); NXSC.list = i && o[i - 1].k === "scan" ? 1 : 0; } }
+    else if (x.k === "scan") { if (self.NXSC && !(o[i + 1] && o[i + 1].k === "job")) NXSC.open ? NXSC.sel && NXSC.back() : NXSC.openQ(); }
+    else if (on(x)) return;
+    else if (x.k === "radio") typeof nxfmOpen === "function" && nxfmOpen();
+    else if (x.k === "fomo") typeof nxFomo === "function" && nxFomo();
+    else if (x.k === "roadmap") typeof nxrtOpen === "function" && (NXRT.mode ? nxrtCon("home") : nxrtOpen());
+  });
+  nxAdScan();
+}
+// after each answer of the terminal: the token or the wallet it is about
 function nxAdTurn(c) {
   if (!c) return;
   if (c.k === "token" && c.t && c.t.full) nxAd.term = {id: null, kind: "token", address: c.t.full, symbol: c.t.sym.split("·")[0]};
-  else if (c.k === "scan" && c.job) nxAd.term = c.job;
+  else if (c.k === "scan" && c.job) nxAd.term = {id: c.job.id, kind: c.job.kind, address: c.job.address, symbol: c.job.symbol, sl: c.job.sl};
   else if (c.k === "wallet" && c.w && c.w.full) nxAd.term = {id: null, kind: "wallet", address: c.w.full, wid: c.w.id};
   else return;
   nxAdScan();
@@ -237,15 +248,15 @@ function nxAdAsk(name, at) {
   nxV3Poll();
 }
 function nxAdLive(end) {
-  if (!nxAd.want) return nxAd.dev && nxAdDevGo((history.state || {}).q);
+  if (!nxAd.want) return nxAd.dev && nxAdDevGo();
   const at = nxAdAt();
-  if (!at || at.view && at.view !== "token" && at.view !== "wallet") return void (nxAd.want = "", nxAdNote());      // the person went somewhere else
-  if (at.view) return nxAdHere(at.view, at.id);
+  if (!at || at.win || at.view && at.view !== "token" && at.view !== "wallet") return void (nxAd.want = "", nxAdNote());      // the person went somewhere else
+  if (at.view) return nxAdFound(at.view, at.id);
   if (!end && typeof nxV3P2 !== "undefined" && nxV3P2.busy) return;       // the list of the scan queue is still on its way
   nxAdScanned();
 }
 // it is on the site after all: its page (and the map of the dev, when the address asks for it)
-function nxAdHere(view, id) {
+function nxAdFound(view, id) {
   const dev = nxAd.ask.dev && view === "token" && se[id].full;
   nxAd.want = ""; ut.list = view === "token" ? "tokens" : "wallets";
   P(view[0], id, !1);
@@ -259,19 +270,19 @@ async function nxAdScanned() {
   const r = await find;
   if (nxAd.want !== name) return;
   const known = nxAdCA.test(name) ? name : (nxV3.ad || {})[name], a = r && (r.job || r.gone) ? (r.job || r.gone).address : known, t = a && ask.kind !== "wallet" && te.find(t => t.full === a);
-  if (t) return nxAdHere("token", t.id);
+  if (t) return nxAdFound("token", t.id);
   // the map of a real case: a token that is out for good
   const c = ask.dev && typeof nxDvCaseList === "function" && nxDvCaseList().find(c => c.t === a || c.t === known || nxAdScanKey({address: c.t, symbol: c.s}) === "/$" + encodeURIComponent(name));
   if (c) { nxAd.want = ""; nxAdNote(); nxAdSet("replaceState", null, nxAdNow()); nxAd.dev = c.t; return nxAdDevGo(); }
   if (!a) return nxAdNote("no");
   nxAd.want = ""; nxAdNote();
   NXSC.show(r && (r.job || r.gone) ? r : {gone: {address: a, kind: ask.kind, symbol: a === name ? null : name.toUpperCase()}});
-  if (ask.dev && r && r.job) { nxAdScanSet(); nxAd.dev = a; nxAdDevGo(r.job.id); }
+  if (ask.dev && r && r.job) { nxAdScanSet(); nxAd.dev = a; nxAdDevGo(); }
 }
 // ---- the map of the dev's wallet of a contract (nxAd.dev), wherever it is: the list of the site, the real cases, the tokens that passed in
-// the queue, or the analysis under it (q). Who comes by a link and has no premium sees Mandy telling what it takes, not the wallet window
-function nxAdDevGo(q) {
-  const a = nxAd.dev, off = () => { nxAd.dev = ""; nxAdScan(); };
+// the queue, or the analysis under it. Who comes by a link and has no premium sees Mandy telling what it takes, not the wallet window
+function nxAdDevGo() {
+  const a = nxAd.dev, q = self.NXSC && NXSC.open && NXSC.sel && !nxAdCA.test(NXSC.sel) && NXSC.sel, off = () => { nxAd.dev = ""; nxAdScan(); };
   if (!a || typeof nxDv === "undefined") return off();
   if (nxAdDevOf() && nxDv.t.full === a) return off();
   const t = te.find(t => t.full === a), c = nxDvCaseList().find(c => c.t === a), x = nxV3P2List().find(x => x.token === a && x.map && x.qdv);
@@ -279,7 +290,7 @@ function nxAdDevGo(q) {
   if (t && nxDvOk(t)) open = () => nxDvOpen(t.id), free = nxDvFree(t);
   else if (c && nxV3.devmap) open = () => nxDvOpenCase(a);
   else if (x) open = () => nxDvOpenScan({t: x.token, s: x.sym, dv: x.qdv, at: x.map, ok: !0, why: []});
-  else if (q && self.NXSC && NXSC.map) open = () => NXSC.map(q, off);
+  else if (q && NXSC.map) open = () => NXSC.map(q, off);
   else return off();
   if (!free && self.NXPRC && self.nxPrOk && !nxPrOk()) { off(); return nxPrShow("dev", {sym: sym || "$" + String((NXSC.now() || {}).symbol || "").replace(/^\$/, "")}, () => { nxAd.dev = a; open(); }); }
   open();
@@ -306,32 +317,43 @@ function nxAdNote(k) {
 }
 // first page: called before the first drawing, in the place of the old #top-tokens / #token- / #wallet-
 function nxAdStart() {
-  const st = history.state || {}, deep = location.pathname !== "/" && location.pathname !== "/index.html";
-  let at = nxAdAt();
-  // the page was loaded again with an analysis or the map of a dev open
-  const scan = deep && st.q && !(nxAdCA.test(st.q) && (st.d || at && at.view)) ? st : null, dev = deep && st.d || at && at.dev && at.view === "token" && se[at.id].full || "";
-  if (scan || deep && st.d) at = nxAdHref(st.b || "/");
-  else if (st.q) nxAdOwn(st);
-  if (at && at.view) {
-    ut.view = at.view; ut.id = at.id;
-    if (dt(at.view)) ut.list = at.view; else if (at.view === "wallet") ut.sel = at.id; else ut.list = "tokens";
+  let st = history.state || {};
+  const at = nxAdAt(), deep = location.pathname !== "/" && location.pathname !== "/index.html" || at && at.win, root = document.documentElement;
+  let o = deep && st.o || (at && at.win ? [{k: at.win}] : []);
+  const top = o[o.length - 1];
+  if (st.o) {
+    // loaded again: what Mandy was saying in the terminal is gone; its address is the one of the token or the wallet she was talking about
+    if (top && top.k === "terminal" && top.t) {
+      if (at && at.view) { nxAdOwn(st); st = history.state || {}; o = []; } else o = [{k: "job", q: top.t.id || top.t.address, p: top.p}];
+    } else o = o.filter((x, i) => x.k !== "terminal" || i === o.length - 1);
+    if (o.length) nxAdSet("replaceState", {...st, o}, location.pathname);
+  }
+  const on = o.length ? nxAdHref(st.b || "/") : at;
+  if (on && on.view) {
+    ut.view = on.view; ut.id = on.id;
+    if (dt(on.view)) ut.list = on.view; else if (on.view === "wallet") ut.sel = on.id; else ut.list = "tokens";
     ut.stack = (st.st || []).map(nxAdHref).filter(a => a && a.view);       // loaded again: the BACK button still knows the way
     const to = nxAdNow();
-    if (!scan && !st.d && location.pathname + location.hash !== to) nxAdSet("replaceState", history.state, to.replace(/(?=#|$)/, location.search));
+    if (!o.length && nxAdHere() !== to) nxAdSet("replaceState", history.state, to.replace(/(?=#|$)/, location.search));
     nxAdTitle();
   }
-  nxAd.last = history.state; nxAd.href = location.pathname + location.hash; nxAd.dev = dev;
+  nxAdMark();
+  nxAd.dev = !o.length && at && at.dev && at.view === "token" && se[at.id].full || "";
   addEventListener("popstate", nxAdPop);          // also fires when only the # changes
-  if (!scan && !at || !deep) return;
-  // who comes by the link of a token does not wait for the logo of the site
+  new MutationObserver(() => Tt || nxAdTitle()).observe(root, {attributes: true, attributeFilter: ["lang"]});
+  if (!o.length && !at || !deep) return root.classList.remove("nxad-go");
+  // who comes by a link does not wait for the logo of the site. The windows wait for the pack of the visitor's language (it comes a
+  // moment after the page), or their first texts would be in English
+  let k = 0;
+  const late = () => { try { return localStorage.getItem("nx_lang") === "pt" && !/^pt/.test(root.lang); } catch (e) { return false; } };
   const go = () => {
-    if (!self.NXSC && document.readyState === "loading") return setTimeout(go, 30);      // the queue is in a script of its own, below
+    if (!self.NXSC && document.readyState === "loading" || o.length && late() && k++ < 100) return setTimeout(go, 30);      // the queue is in a script of its own, below
     if (Tt) { n(); K(); X("#intro").style.display = "none"; }
-    document.documentElement.classList.remove("nxad-go");
-    if (scan) self.NXSC && NXSC.openQ(scan.q);
-    else if (at.want) return nxAdAsk(at.want, at);
-    if (nxAd.dev && typeof nxV3Act !== "undefined" && nxV3Act.attempted) nxAdDevGo(st.q);      // else nxAdLive opens it, with the lists of the server
+    root.classList.remove("nxad-go");
+    if (!o.length && at.want) return nxAdAsk(at.want, at);
+    if (nxAd.dev && typeof nxV3Act !== "undefined" && nxV3Act.attempted) nxAdDevGo();      // else nxAdLive opens it, with the lists of the server
+    if (o.length) nxAdOpen(o);
   };
   setTimeout(go, 0);
 }
-self.nxAdDbg = () => ({at: nxAdAt(), view: ut.view, id: ut.id, sym: ut.view === "token" ? se[ut.id].sym : "", want: nxAd.want, dev: nxAd.dev, scan: nxAdScanOf(), st: history.state, stack: ut.stack.map(x => nxAdKey(x.view, x.id)), names: Object.fromEntries([...nxAdMap()].map(([k, t]) => [k, t.full]))});
+self.nxAdDbg = () => ({at: nxAdAt(), view: ut.view, id: ut.id, sym: ut.view === "token" ? se[ut.id].sym : "", want: nxAd.want, dev: nxAd.dev, wins: (nxAdWins(1) || []).map(x => x.k), st: history.state, stack: nxAdStack(), names: Object.fromEntries([...nxAdMap()].map(([k, t]) => [k, t.full]))});

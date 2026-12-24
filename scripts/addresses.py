@@ -1,7 +1,7 @@
 """O endereço de cada página (24/12/2026, o dono: "tudo está com nexorapons.app, está faltando /... o ideal seria mostrar
 nexorapons.app/$name, nome do token, e isso vale pra tudo no site"). Parte 1: os tokens do site, em /$ovrd. Parte 2: os tokens
 escaneados na fila, em /$nome também (no servidor, api/_scan_names.cjs). Parte 3: as carteiras, em /wallet/0x…, e o mapa da
-carteira do dev, em /$nome/dev.
+carteira do dev, em /$nome/dev. Parte 4: as outras telas, em /tokens, /scan, /radio, /roadmap, /fomo e /terminal.
 
 O nome nunca muda de token: data/nexora_names.json guarda a quem cada nome pertence (o primeiro que usou), também depois que o
 token sai do site. Outro token com o mesmo nome fica com o fim do contrato: /$nodal-3f9a. Sem isso, um clone tomaria o
@@ -64,7 +64,7 @@ CSS = ('#nxadn{position:fixed;left:50%;bottom:22px;z-index:9480;transform:transl
        'box-shadow:0 12px 40px rgba(0,0,0,.6)}#nxadn b{overflow-wrap:anywhere}#nxadn span{padding-right:7px}#nxadn button{flex:none;min-height:36px;padding:0 12px;border:1px solid rgba(120,150,255,.55);'
        'border-radius:3px;background:none;color:inherit;font:inherit;cursor:pointer}#nxadn [data-l]{background:#2c49f0;border-color:#5f7bff}')
 # who comes by the link of a token never sees the logo of the site first (nxAdStart); if the page fails, the logo comes back
-GO = ('<script>/^\\/(?!mandyfiles\\b)(wallet\\/)?[^\\/.]+(\\/dev)?\\/?$/i.test(location.pathname)&&(document.documentElement.classList.add("nxad-go"),'
+GO = ('<script>(/^\\/(?!mandyfiles\\b)(wallet\\/)?[^\\/.]+(\\/dev)?\\/?$/i.test(location.pathname)||/^#(fila|queue|fm|roadmap|fomo)$/.test(location.hash))&&(document.documentElement.classList.add("nxad-go"),'
       'setTimeout(()=>document.documentElement.classList.remove("nxad-go"),8e3))</script><style>html.nxad-go #intro{visibility:hidden}</style></head>')
 
 
@@ -95,6 +95,7 @@ def apply(html):
     # part 2: the token Mandy is talking about in the terminal, and the end of it
     once('R=me(),wt(n),gt(),setTimeout(It,60)}', 'R=me(),wt(n),gt(),setTimeout(It,60),nxAdTurn(n)}')
     once('E.hide=function(){if(E.open){E.open=!1,', 'E.hide=function(){if(E.open){E.open=!1,nxAd.term=null,nxAdScan(),')
+    once('clearTimeout(H),E.open=!0,N=document.activeElement', 'clearTimeout(H),E.open=!0,nxAdScan(),N=document.activeElement')      # part 4: /terminal
     once('function P(e,t,n=!0,a){', (HERE / 'addresses.js').read_text(encoding='utf-8') + 'function P(e,t,n=!0,a){')
     once('</head>', f'<style id="nxad-css">{CSS}</style>' + GO)
     return html

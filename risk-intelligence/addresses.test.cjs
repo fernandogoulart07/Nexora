@@ -39,3 +39,14 @@ test('the server opens the site at an address of one word, after everything else
   for (const x of ['/:w(wallet|Wallet|WALLET)/:a([^/.]+){/}?', '/:name([^/.]+)/:d(dev|Dev|DEV){/}?']) assert.equal(r.find(o => o.source === x).destination, '/index.html');
   assert.ok(r.findIndex(o => o.source === '/mandyfiles/:id') < r.findIndex(o => /:d\(dev/.test(o.source)));
 });
+test('a screen, a page, a token or a wallet: each address opens one thing', () => {
+  const A = '0x' + 'a1'.repeat(20), W = '0x' + 'b2'.repeat(20), te = [{ id: 't1', sym: '$SCAN', full: A }], ee = [{ id: 'w1', net: 'robinhood', full: W }, { id: 'w2', net: 'base', full: W }];
+  const cut = src.slice(src.indexOf('const nxAdClean'), src.indexOf('const nxAdShort'));
+  const { at, key } = new Function('te', 'ee', 'ae', 'se', 'nxV3', 'nxAd', 'ut', 'location', cut + ';return {at:nxAdHref,key:nxAdKey};')(te, ee, { w1: ee[0], w2: ee[1] }, { t1: te[0] }, { ad: {} }, { of: null, n: 0 }, {}, {});
+  for (const k of ['scan', 'radio', 'roadmap', 'fomo', 'terminal']) assert.deepEqual([at('/' + k), at('/' + k.toUpperCase() + '/')], [{ win: k }, { win: k }]);
+  for (const [k, v] of [['#fila', 'scan'], ['#queue', 'scan'], ['#fm', 'radio'], ['#roadmap', 'roadmap'], ['#fomo', 'fomo']]) assert.deepEqual(at('/' + k), { win: v });      // the old links
+  assert.deepEqual([at('/tokens'), at('/#top-tokens'), at('/#token-t1'), at('/'), at('/wallets')].map(x => x.view), ['tokens', 'tokens', 'tokens', 'wallets', 'wallets']);
+  assert.deepEqual([at('/$scan'), at('/%24SCAN'), at('/$scan/dev')], [{ view: 'token', id: 't1' }, { view: 'token', id: 't1' }, { view: 'token', id: 't1', dev: 1 }]);      // a token called like a screen: the $ tells
+  assert.deepEqual([at('/radio-1'), at('/constructor')], [{ want: 'radio-1' }, { want: 'constructor' }]);
+  for (const [v, id] of [['token', 't1'], ['wallet', 'w1'], ['wallet', 'w2'], ['tokens', null], ['wallets', null]]) assert.deepEqual(at(key(v, id)), { view: v, id });      // there and back
+});

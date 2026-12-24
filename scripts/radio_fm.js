@@ -48,8 +48,10 @@ function nxfmPack() {
 }
 function nxfmOpen() {
   const F = NXFM;
+  if (F.off) { clearTimeout(F.off); F.off = 0; nxfmHud(0); return void (self.nxAdScan && nxAdScan()) }   // voltou antes de fechar de vez
   if (F.on || F.opening) return;
   F.opening = 1;
+  self.nxAdScan && nxAdScan();                         // o endereço dela: /radio (scripts/addresses.js)
   try { n() } catch (e) {}
   try { i("swell") } catch (e) {}
   try { nxRMenu(!1) } catch (e) {}
@@ -57,10 +59,11 @@ function nxfmOpen() {
   const t0 = performance.now();
   nxfmPack()
     .then(() => setTimeout(() => {
+      if (!F.opening) return;                          // fechada enquanto abria
       nxfmMount(); F.on = !0; F.opening = 0;
       document.documentElement.classList.add("fm-on");
       F.title = document.title; document.title = "NEXORA FM";
-      try { history.replaceState(null, "", "#fm") } catch (e) {}
+      if (self.nxAdScan) nxAdScan(); else try { history.replaceState(null, "", "#fm") } catch (e) {}
       F.t0 = performance.now(); F.played = new Set([NXR.i]); F.k = NXR.i; F.said = {}; F.visit = performance.now();
       nxfmTheme(NXR.i, 1); nxfmLabels(); nxfmRender();
       requestAnimationFrame(() => NXFMD.el.classList.add("in"));
@@ -73,26 +76,28 @@ function nxfmOpen() {
       setTimeout(() => { F.on && nxfmSay(back ? "_back" : "_hello") }, 900);
       nxfmPlan();
     }, Math.max(0, 760 - (performance.now() - t0))))
-    .catch(() => { F.opening = 0; nxfmHud(0) });
+    .catch(() => { F.opening = 0; nxfmHud(0); self.nxAdScan && nxAdScan() });
 }
 function nxfmClose() {
   const F = NXFM;
-  if (!F.on) return;
+  if (F.opening) { F.opening = 0; nxfmHud(0); return void (self.nxAdScan && nxAdScan()) }
+  if (!F.on || F.off) return;
   try { i("rev") } catch (e) {}
   const long = performance.now() - F.t0 > 20000;
   if (long && F.voice !== 0 && !F.sp) nxfmSay("_bye", null, 1); else if (!(F.sp && F.sp.bye)) nxfmStop();
   nxfmHud(1, "NEXORA");
-  setTimeout(() => {
-    F.on = !1; clearTimeout(F.tA); clearTimeout(F.tB); clearTimeout(F.tI); clearTimeout(F.stT); cancelAnimationFrame(F.raf);
+  F.off = setTimeout(() => {
+    F.on = !1; F.off = 0; clearTimeout(F.tA); clearTimeout(F.tB); clearTimeout(F.tI); clearTimeout(F.stT); cancelAnimationFrame(F.raf);
     NXFMD.el.classList.remove("in", "dance", "tune"); nxfmAskShow(0);
     document.documentElement.classList.remove("fm-on");
     document.title = F.title || document.title;
     nxfmVid();
     nxtuClose();                                       // sintonizador: solta o som e fica valendo a estação mais perto
     if (F.an) { try { F.an.disconnect() } catch (e) {} F.an = null }
-    try { history.replaceState(null, "", location.pathname + location.search) } catch (e) {}
+    if (self.nxAdScan) nxAdScan(); else try { history.replaceState(null, "", location.pathname + location.search) } catch (e) {}
     setTimeout(() => nxfmHud(0), 160);
   }, 420);
+  self.nxAdScan && nxAdScan();
 }
 
 /* ---------- tela ---------- */

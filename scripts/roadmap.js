@@ -264,6 +264,7 @@ function nxrtOpen() {
   const el = NXRT.el; el.hidden = false; el.className = "hud";
   el.querySelector(".rt-hud small").textContent = nxrtU("hud"); el.querySelector(".rt-hud em").textContent = nxrtU("hud2");
   NXRT.mode = "con"; NXRT.view = ""; self.nxRtCon = true; nxrtBlock(1);
+  self.nxAdScan && nxAdScan();                         // o endereço: /roadmap (scripts/addresses.js)
   NXRT.tick || (NXRT.tick = setInterval(nxrtTick, 300));
   requestAnimationFrame(() => el.classList.add("hin"));
   setTimeout(() => NXRT.mode === "con" && nxrtCon("home"), nxrtRM() ? 60 : 760);
@@ -277,6 +278,7 @@ function nxrtClose() {
   if (!NXRT.mode) return;
   nxrtStop(1); NXRT.tg = null; NXRT.ps = 0; nxrtHl([]); NXRT.aseq++;
   const el = NXRT.el; NXRT.mode = ""; self.nxRtCon = false; nxrtBlock(0); nxrtSave();
+  self.nxAdScan && nxAdScan();
   clearInterval(NXRT.tick); NXRT.tick = 0;
   el.classList.remove("in", "hin"); el.querySelector(".rt-spot").classList.remove("on");
   try { i("rev") } catch (e) {}
@@ -291,6 +293,7 @@ function nxrtCon(view) {
   const el = NXRT.el, was = NXRT.mode;
   nxrtStop(1); NXRT.tg = null; NXRT.ps = 0; nxrtHl([]); NXRT.aseq++;
   NXRT.mode = "con"; NXRT.view = view; self.nxRtCon = true; nxrtBlock(1);
+  self.nxAdScan && nxAdScan();
   el.hidden = false; el.className = "con" + (was === "con" && el.classList.contains("in") ? " in" : "");
   el.querySelector(".rt-spot").classList.remove("on");
   requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add("in")));
@@ -367,6 +370,7 @@ function nxrtChapter(k, qid, quiet) {
   // pergunta que não existe mais (progresso salvo de um roteiro antigo, chave desligada): volta para a demonstração
   if (qid && !NXRTD.S[k].qs.some(q => q.id === qid && nxrtQOk(NXRTD.S[k], q))) qid = "";
   NXRT.c = k; NXRT.q = qid || ""; NXRT.mode = "dock"; NXRT.why = ""; self.nxRtCon = false; nxrtBlock(0);
+  self.nxAdScan && nxAdScan();
   NXRT.seen.add(NXRTD.S[k].id); NXRT.qs = !nxrtSheet() || !qid ? 1 : 0;
   const el = NXRT.el; el.hidden = false; el.className = "dock" + (first ? "" : " in");
   requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add("in")));

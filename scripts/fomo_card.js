@@ -122,6 +122,7 @@ function nxFoX() {
   nxFoStop(); clearTimeout(NXFOS.st);
   p.classList.remove("on"); p.setAttribute("aria-hidden", "true");
   location.hash === "#fomo" && history.replaceState(null, "", location.pathname + location.search);
+  self.nxAdScan && nxAdScan();
   NXfoB && NXfoB.focus && NXfoB.focus({preventScroll: !0});
   return !0;
 }
@@ -165,6 +166,7 @@ function nxFomo() {
   // antes da voz, o texto aparece apagado (as palavras acendem no tempo da fala)
   p.querySelector(".fo-tx").innerHTML = ln[0].split(/\s+/).map(w => "<span>" + nxFoE(w) + "</span>").join(" ");
   p.removeAttribute("aria-hidden"); p.classList.add("on");
+  self.nxAdScan && nxAdScan();                         // o endereço: /fomo (scripts/addresses.js)
   const f = p.querySelector(".fo-big"); f && f.focus({preventScroll: !0});
   clearTimeout(NXFOS.st); NXFOS.st = setTimeout(() => { p.classList.contains("on") && nxFoTalk() }, 380);
 }
