@@ -1,0 +1,215 @@
+MANDY FILES · CASE 008
+THE o1 CASE: THE FULL FILE
+
+December 22, 5:25 AM UTC. @stambouli_o1, founder of @o1_exchange, writes: "at this point, there're only the true believers." [1]
+
+Five hours earlier, seven withdrawals had taken 28.8 million $O out of one of the project's vaults. It took 3 minutes and 5 seconds.
+
+In the hour before and the hour after that post, wallets fed by the project's vaults sold $O 3,704 times.
+
+This is the whole case, in order. All times are UTC. Numbers in brackets are links, listed at the end of each part. The transaction hashes are at the end of the file. What we read on the blockchain ourselves is marked ✓. What other people said carries their @.
+
+
+1. BEFORE THE WARNING
+
+• Aug 2025: o1 raises its seed round, co-led by Coinbase Ventures. [2]
+• Sep 18, 2025: @buildonbase puts Jerry Pan, o1's founder, in an official Base workshop. [3]
+• Feb 12, 2026: @buildonbase names o1 among its "key partners". [4]
+• Jun 2: o1 publishes the rules of $O. About its Treasury, 16% of the supply, it says: "Only used for long-term development of the platform and does not benefit insiders." Team and investors are locked for a year. [5]
+• Jun 16: @CoinbaseMarkets announces support for $O. [6] The token goes live the next day.
+
+
+2. ONE DETECTIVE
+
+• Jun 24: @votesa takes the airdrop apart on-chain and posts it in public: "95% of the tokens claimed so far went to wallets that had never made a single transaction, and almost none of it has moved since." [7]
+• Jul 16: @stambouli_o1 thanks the Base team by name, @jessepollak and @Nibel_eth included. [8]
+• Jul 17: @votesa says o1's core developer had promised a full report on those findings. No report. Instead, a screenshot: blocked by @o1_exchange and by @stambouli_o1. "apparently the report concluded that blocking me was cheaper." [9]
+• Jul 20: after the noise around his profile picture and a token called $BRIAN, @brian_armstrong writes that his posts and profile pics are "not endorsements or commitments to anything". [10] @votesa answers: "base did not find compliance. it found plausible deniability." [11]
+• Aug 18: o1 removes vesting and allocations from its launchpad. @stambouli_o1 cites user concerns about them being "heavily misused for rugs and scams". [12]
+
+
+3. THE SLEEPERS
+
+✅ We found 10,657 of those airdrop wallets. On June 26 they held 26,233,111 $O.
+✅ On October 25, four months later, every balance was the same. Not one token had moved.
+
+What were they waiting for?
+
+
+4. THE APPLAUSE
+
+After the June 24 warning, we counted 12 public posts from Base, @jessepollak and @Nibel_eth giving o1 or its founder a stage:
+
+• Aug 8, @base: "its largest launchpad" [13]
+• Aug 22, @base: "$200 million in total trading volume" [14]
+• Aug 27, @jessepollak, quoting Jerry Pan: "I'm bullish on experimentation with pairing" [15]
+• Sep 3, @base: o1 in the "25 things" of the month [16]
+• Sep 16, @buildonbase: first Builder Roundtable, with o1 [17]
+• Sep 30, @Nibel_eth: "@baseapac cooking with @stambouli_o1 and @juliezize" [18]
+• Oct 6, @base: o1 in the monthly list again [19]
+• Oct 21, @jessepollak, replying to Jerry Pan: "true" [20]
+• Nov 20, @buildonbase: Base Builder Show with Jerry Pan, two posts [21] [22]
+• Nov 20, @Nibel_eth: "I asked @stambouli_o1 what makes @o1_exchange unique?" [23]
+• Dec 11, @buildonbase: Roundtable with o1 and Jerry Pan [24]
+
+And on Aug 24, @CoinbaseMarkets announced trading for $BASECAT [25], a token born on o1's launchpad. [26]
+
+In the middle of it, on Nov 5, @0xDeployer, of Bankr, says in public that "95% of the o1 airdrop routed to team wallets". [27] The accusation is @0xDeployer's, and it credits @votesa's receipts.
+
+What makes o1 unique? Good question.
+
+
+5. THEY WAKE UP
+
+Three coins are born on o1's own launchpad, on Robinhood Chain. They trade against wstO, which is $O wrapped. A small group buys first. Then the sleeping airdrop walks in.
+
+✅ JERRY, Nov 29, 18:10. [28]
+50 early wallets. 2,461 airdrop wallets.
+The early group put in 4,687 $O and took out 6,118,085.
+
+✅ NAIWA, Nov 30, 10:14. [29]
+13 early wallets. 2,871 airdrop wallets, the first one 42 seconds after launch.
+In: 113,846 $O. Out: 7,123,903.
+
+✅ TRIANGLE, Dec 21, 18:43. [30]
+31 early wallets, 14 of them buying in the same second.
+Then 8,736 airdrop wallets: 17,317 buys, zero sales.
+In: 7,838 $O. Out: 11,355,004.
+
+✅ Dec 23, 03:44: the early wallets, 94 in total, start moving 25,509,789 $O back to Base.
+
+
+6. WHO PAID THE GAS
+
+✅ Those airdrop wallets made 43,126 trades in the three coins. Five wallets signed all of them.
+✅ On Dec 20, between 16:18 and 16:24, all five received 0.01 ETH from the same address: 0x3f80f138221cd5aa201b41456f6400f379508433. [31]
+✅ One of the five had already received 0.01 ETH from it on Nov 29 at 17:14, 56 minutes before JERRY was launched. The hashes of the six payments are at the end of the file.
+✅ The public name of that address is o1exchangerewards.base.eth. It has more than 35,500 transactions on Base.
+
+Fair warning: anyone can register a .base.eth name. Names can be faked. Payments can't.
+
+
+7. THE VAULTS
+
+✅ In May, one address received the full supply of 1 billion $O [42] and split it. The amounts match o1's published table.
+• Vault C: 40 million (Treasury) [32]
+• The contract that feeds Vault A: 120 million (Treasury) [33] [34]
+• Vault B: 60 million (Liquidity) [35]
+
+✅ From Nov 29 to Dec 22, 97.99 million $O left the three vaults in 28 withdrawals. The 28 hashes are at the end of the file. About 55 million came from the Treasury share and 43 million from Liquidity.
+
+• Nov 29: 7.5 million, in under 2 minutes, less than an hour before JERRY was launched
+• Dec 1 and 2: 5.1 million
+• Dec 11: 2 million
+• Dec 12: 29 million, 8 withdrawals in 98 minutes
+• Dec 20: 11.5 million
+• Dec 21: 14 million
+• Dec 22: 28.8 million, 7 withdrawals in 3 minutes
+
+✅ All three vaults now read zero.
+✅ 105 million $O still sit behind Vault A.
+
+
+8. THE MACHINE
+
+✅ Dec 19, 00:10:53: the first sale. Dec 23, 07:09:06: the last.
+✅ 20 wallets, all fed by the vaults, 18 of them directly. 134,353 sales on Base. 70.56 million $O, about $26 million (our estimate, using the average price of each hour).
+✅ From the evening of Dec 20, 13 of the 14 wallets still to sell kept the same rhythm: typically one sale every 4 seconds.
+✅ 57% of all the sales landed in the same block as a sale from another wallet of the group. In 1,211 blocks, six of them sold at once. A block lasts 0.2 seconds. [36]
+
+Dec 17: $O tops at $1.37 on Coinbase. Dec 23, 9 PM: $0.18. That is −87% in six days.
+
+On Dec 23 it all came out:
+• @OnchainSynapse: "$15.6M left one Safe and spread across 11 wallets." [37]
+• @0xDeployer counts "225,000+ automated micro-sells" across several networks and exchanges. [38] We counted Base only. Hours later, a second post adds the three coins to the total. [39]
+• @votesa closes the loop from June: "Airdrop wallets: -$8.4M" and "Launch wallets, 94 in total: +$8.1M". [40]
+
+
+9. FOUR SIGNATURES
+
+✅ No single key could open those vaults. Each one has six keys and needs four signatures.
+✅ We read all 28 withdrawals. Four signatures, every time.
+✅ Eight different keys exist across the three vaults. All eight signed at least once.
+✅ One key signed all 28: 0xcf806e3a5e61f5cf91d46b8a8c81e6ef436dc81e. The eight keys are at the end of the file.
+
+At least four approvals. 28 times. Nobody opened those doors by accident.
+
+
+10. WHAT WE DO NOT KNOW
+
+• Who holds the eight keys. A blockchain shows wallets, not people. In our film the suspect is the founder, because he is the face of the project and has the most to explain. We found nothing that ties him, or anyone else by name, to a key, a signature or a sale.
+• Whether Coinbase, Base or @Nibel_eth knew any of this. A public post of support does not prove it.
+• Whether the sales alone caused the crash.
+
+And in o1's favor:
+• The team's 100 million and the investors' 180 million $O have not moved since launch.
+• o1 had disclosed that 40 million $O of the Treasury and all 60 million of Liquidity would be unlocked from day one. [5]
+• Its whitepaper reserves the right to use the treasury for "discretionary market operations such as liquidity support". [41]
+
+
+THE QUESTIONS
+
+@o1_exchange @stambouli_o1: who holds the eight keys? Who approved the 28 withdrawals? Where did the money go? Who paid the gas for the airdrop wallets?
+
+@coinbase @base @jessepollak @Nibel_eth: after June 24, who checked?
+
+As of December 24 we have found no public answer to these findings. If one comes, it goes in this file.
+
+@votesa, you saw it first.
+
+We know the keys. Not the hands.
+Case 008 stays open.
+
+$Nexora
+
+
+REFERENCES
+
+Posts and documents
+[1] https://x.com/stambouli_o1/status/2135245230722982074
+[2] https://www.rootdata.com/news/340960
+[3] https://x.com/buildonbase/status/1968775196984127978
+[4] https://x.com/buildonbase/status/2022065512348614690
+[5] https://docs.o1.exchange/token/disclosure
+[6] https://x.com/CoinbaseMarkets/status/2066914819286900973
+[7] https://x.com/votesa/status/2069856283428081802
+[8] https://x.com/stambouli_o1/status/2077825794814931101
+[9] https://x.com/votesa/status/2078074808483369166
+[10] https://x.com/brian_armstrong/status/2079211558769697163
+[11] https://x.com/votesa/status/2079328928854909161
+[12] https://x.com/stambouli_o1/status/2089576920908234799
+[13] https://x.com/base/status/2086000799902015520
+[14] https://x.com/base/status/2091078873521750227
+[15] https://x.com/jessepollak/status/2093014677861331308
+[16] https://x.com/base/status/2095480324616593599
+[17] https://x.com/buildonbase/status/2100291096114782389
+[18] https://x.com/Nibel_eth/status/2105275166360211686
+[19] https://x.com/base/status/2107418741524815878
+[20] https://x.com/jessepollak/status/2112940959273243088
+[21] https://x.com/buildonbase/status/2123757931195928850
+[22] https://x.com/buildonbase/status/2123812542195605736
+[23] https://x.com/Nibel_eth/status/2123812815685460143
+[24] https://x.com/buildonbase/status/2131312655667482889
+[25] https://x.com/CoinbaseMarkets/status/2091917535335563606
+[26] https://iq.wiki/wiki/basecat/milestones
+[27] https://x.com/0xDeployer/status/2118239501462163627
+
+On-chain
+[28] JERRY https://robinhoodchain.blockscout.com/token/0xa00ef2d78d8dc3406d7801edce19dcc14517c801
+[29] NAIWA https://robinhoodchain.blockscout.com/token/0x5878564557e078d3adec294ff3bcc2f9ce341b01
+[30] TRIANGLE https://robinhoodchain.blockscout.com/token/0x0cb84df6a838dd458b58d0e995da3e8266741101
+[31] The gas wallet https://robinhoodchain.blockscout.com/address/0x3f80f138221cd5aa201b41456f6400f379508433
+[32] Vault C https://basescan.org/address/0x5b07984626c4b1faa3cfc1710052bf57857adad2
+[33] Vault A https://basescan.org/address/0x6b10326e82ada7bd701d9a4ad48feee4e9dec47a
+[34] The contract behind Vault A https://basescan.org/address/0x7022c09e1a7fb3823a3ec26585bc7a2b00df8fe5
+[35] Vault B https://basescan.org/address/0x139a5bedaef0be8d9775238e9681f3ff0ebc8de2
+[36] Six wallets, one block https://basescan.org/block/73797342
+
+More posts and documents
+[37] https://x.com/OnchainSynapse/status/2135588928841240812
+[38] https://x.com/0xDeployer/status/2135590629459783687
+[39] https://x.com/0xDeployer/status/2135782361245823172
+[40] https://x.com/votesa/status/2135790295900213286
+[41] https://docs.o1.exchange/token/whitepaper
+
+[42] The $O token https://basescan.org/token/0x182fa643e5f29d5eca75e7b9cf9336a3fe4620b2

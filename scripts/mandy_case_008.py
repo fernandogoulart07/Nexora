@@ -140,6 +140,53 @@ THANKS = ('@votesa, you saw it first.', '@votesa, você viu primeiro.')
 LAST = ('We know the keys. Not the hands.', 'Conhecemos as chaves. Não as mãos.')
 
 
+# the whole case written out, at the end of the page (24/12, the owner: "no arquivo no final coloque o texto maior com os links de referência
+# dividido em cada parte com os hash no final"). Source: data/nexora_case_008_en.txt and _pt.txt, one line = one line on the page:
+# "1. TITLE" opens a part, "• " = item, "✅ " = read on the chain, [n] = link n of the REFERENCES list closing the file.
+GAS = [(1795972440, '0x514ab7010a63bf418e27800e12af7a2ec51d7411d5bba28db5b7a78421e51a37'), (1797783480, '0xcf279f11bb814f5599d8daabc7b2d12cbb703005c5c8cfb23bdbcf746a3fffea'), (1797783780, '0xf134c34b90543ea557e3bc950c706a22dc38f13bd06b190bd430a410e3180f4a'),
+       (1797783780, '0xd27eeacff2958cf6597f2f03b7a8152008a125b01f473f221036ba54fd5ed144'), (1797783780, '0x5ba2e3aa27331d99456c1f02897774218dbdcfedb1b9de0e89599f8ae1e3238f'), (1797783840, '0xb3bffb5456eb6899469527d9c35b1fcac0b27e360606b9b2ec36ea23924f19e2')]
+GAS_TO = ['0x6b24…d693', '0x6b24…d693', '0x52a9…c434', '0x53ce…21d4', '0x123d…f179', '0xf337…beac']
+
+
+def _text(path):
+    """{t: title, s: [[part title, [[kind, text]…], [numbers of its links]]…], r: {n: [label, url]}}"""
+    head, refs = re.split(r'\n(?:REFERENCES|REFERÊNCIAS)\n', path.read_text(encoding='utf-8'))
+    R = {}
+    for n, label, url in re.findall(r'^\[(\d+)\] (?:(.+) )?(https://\S+)$', refs, re.M):
+        R[int(n)] = [label, url]
+    lines = head.strip().split('\n')
+    title, parts, last = lines[1], [['', [], []]], ''
+    for l in lines[2:]:
+        l = re.sub(r'"([^"]*)"', '“\\1”', l.strip())
+        if re.fullmatch(r'\d+\. [^a-z]+|THE QUESTIONS|AS PERGUNTAS', l):
+            parts.append([l, [], []])
+        elif l:
+            B, k = parts[-1][1], {'•': 'li', '✅': 'ok'}.get(l[0], 'p')
+            t = l if k == 'p' else l[2:]
+            if k == 'p' and last and B and B[-1][0] != 'li':
+                B[-1][1] += '\n' + t      # a line right under another one belongs to it
+            else:
+                B.append([k, t])
+            parts[-1][2] += [int(n) for n in re.findall(r'\[(\d+)\]', l) if int(n) not in parts[-1][2]]
+        last = l
+    for q in parts:
+        q[2].sort()
+    return dict(t=title, s=parts, r=R)
+
+
+def _check_text(en, pt, url):
+    assert [len(x['s']) for x in (en, pt)] == [12, 12], [[q[0] for q in x['s']] for x in (en, pt)]
+    assert {n: r[1] for n, r in en['r'].items()} == {n: r[1] for n, r in pt['r'].items()} and sorted(en['r']) == list(range(1, 43))
+    used = set()
+    for a, b in zip(en['s'], pt['s']):
+        assert sorted(a[2]) == sorted(b[2]) and [k for k, _ in a[1]] == [k for k, _ in b[1]], ('the two languages do not match', a[0], b[0])
+        ta, tb = (' '.join(t for _, t in q[1]) for q in (a, b))
+        assert sorted(re.findall(r'@\w+', ta)) == sorted(re.findall(r'@\w+', tb)), ('@ of the two languages', a[0])
+        used |= set(a[2])
+    assert used == set(en['r']) and all(url.fullmatch(r[1]) for r in en['r'].values())
+    assert len(GAS) == len(GAS_TO) == 6 and all(re.fullmatch(r'0x[0-9a-f]{64}', h) for _, h in GAS)
+
+
 def _check(p):
     """This page accuses in public: every link in full, every text in both languages, every withdrawal with its four signatures."""
     url = re.compile(r'https://(x\.com/\w+/status/\d{19}|(basescan\.org|robinhoodchain\.blockscout\.com)/((tx/0x[0-9a-f]{64})|((address|token)/0x[0-9a-f]{40})|(block/\d+))|docs\.o1\.exchange/token/\w+|www\.rootdata\.com/news/\d+|iq\.wiki/[\w/]+)')
@@ -155,6 +202,8 @@ def _check(p):
     assert len(V) == 28 and sum(v[2] for v in V) == 97988579 and len(K) == len(set(K)) == 8
     assert all(re.fullmatch(r'0x[0-9a-f]{64}', v[3]) and len(set(v[4])) == 4 for v in V) and all(0 in v[4] for v in V)
     assert sum(h[0] for h in p['hours']) == 134353 and all(any(k in v[4] for v in V) for k in range(8))
+    _check_text(p['text'][0], p['text'][1], url)
+    assert {h for _, h in GAS} == {u[-66:] for ch in FILE if ch['id'] == 'gas' for e in ch['ev'] for u in e[4] if '/tx/' in u}
     ids = {ch['id'] for ch in FILE} | {'ask'}
     assert all(f[2] is None or f[2] in ids for f in FILM)
 
@@ -173,6 +222,8 @@ def write(data_dir, enabled=True):
             Path(f).unlink()
         return None
     p = json.loads(src.read_text())
+    p['text'] = [_text(Path(data_dir) / f'nexora_case_008_{lang}.txt') for lang in ('en', 'pt')]
+    p['gas'] = [[ts, to, h] for (ts, h), to in zip(GAS, GAS_TO)]
     _check(p)
     d = dict(id=ID, day=DAY, name=NAME, title=TITLE, hook=HOOK, lead=LEAD, stats=STATS, film=FILM, file=FILE, unk=UNK, favor=FAVOR, ask=ASK, reply=REPLY, thanks=THANKS, last=LAST, p=p,
              v=[[_one('film.*.av1.mp4'), 'video/mp4; codecs="av01.0.09M.10"'], [_one('film.*.avc.mp4'), 'video/mp4; codecs="avc1.640020"']], cover=_one('cover.*.webp'))
