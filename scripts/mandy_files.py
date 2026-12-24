@@ -1,4 +1,5 @@
-"""MANDY FILES (22/12/2026, key 'mandy_files'): the case archive opened from the dev map, the radar list and #files.
+"""MANDY FILES (22/12/2026, key 'mandy_files'): the case archive opened from the dev map, the radar list and its own address,
+nexorapons.app/mandyfiles (/mandyfiles/001 = a case).
 Data: scripts/radar/case_files.py -> data/nexora_mandy_files.json; here it becomes assets/mf.<hash>.json, downloaded only
 when the page opens. Page: mandy_files.js / .css, put in the wallets_v3 block by research_snapshot.apply (before dev_wallet.js)."""
 import glob
@@ -11,6 +12,7 @@ from pathlib import Path
 
 import features
 import mandy_case_008
+import paths
 
 ROOT = Path(__file__).resolve().parents[1]
 HEX40, HEX64 = re.compile(r'0x[0-9a-f]{40}'), re.compile(r'0x[0-9a-f]{64}')
@@ -88,6 +90,9 @@ LOCK = '<li><button class="mi lock" data-nav data-menu="lock"><span class="bul">
 ITEM = ('<li><button class="mi nxmfm" type="button" data-nav data-mf aria-haspopup="dialog" title="MANDY FILES"><span class="bul"></span>{n:02d}  MANDY FILES'
         '<span class="nw">NEW</span></button></li>')
 MENU_END = '</ul></nav></header>'
+# who comes by the address of the page never sees the logo of the site first (mandy_files.js, direct link)
+GO = ('<script>/^\\/mandyfiles(\\/|$)/i.test(location.pathname)||/^#(files|cabals)/.test(location.hash)?document.documentElement.classList.add("nxmf-go"):0</script>'
+      '<style>html.nxmf-go #intro{visibility:hidden}</style></head>')
 
 
 def menu(html):
@@ -96,6 +101,11 @@ def menu(html):
     i = k if k >= 0 else html.index(MENU_END)
     n = html[html.rfind('<nav', 0, i):i].count('<li>') + 1
     return html[:i] + ITEM.format(n=n) + html[i + (len(LOCK) if k >= 0 else 0):]
+
+
+def head(html):
+    assert html.count('</head>') == 1, 'mandy_files: </head>'
+    return html.replace('</head>', GO)
 
 
 def fonts():
@@ -130,7 +140,7 @@ def write(data_dir, enabled=True):
         for e in d['V'].values():
             if 'still' in e:                                     # poses that only exist as a loop bring their own picture
                 d['M'][str(e.pop('pose'))] = e.pop('still')
-    raw = json.dumps(d, ensure_ascii=False, separators=(',', ':')).encode()
+    raw = paths.pack(json.dumps(d, ensure_ascii=False, separators=(',', ':')).encode())
     out = ROOT / f'assets/mf.{hashlib.sha1(raw).hexdigest()[:8]}.json'
     for f in old:
         if Path(f) != out:

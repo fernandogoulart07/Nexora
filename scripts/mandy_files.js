@@ -2,7 +2,7 @@
 // detetive; enquanto não tiver red flags o caso fica aberto"; "pode ser diário, os casos em destaque; no outro dia mais casos ou
 // continuar um deles"; "vamos substituir o NEXORA CABALS pelo Mandy Files … vários casos, todos com nomes diferentes, interações
 // únicas, simples de entender … a Mandy como detetive … a estética de máfia dos filmes antigos".
-// Full screen (menu 03, #files, #cabals, the dev map and the radar list): the office = the file of the day + the open cases
+// Full screen (menu 03, nexorapons.app/mandyfiles, the dev map and the radar list): the office = the file of the day + the open cases
 // (tokens of the live list, no red flag so far); a case = a scene to play (nxMfScenes, one of its own per case), then the
 // board with every launch, the stamp, the conclusion, the evidence and the whole file with every transaction.
 // Data: scripts/radar/case_files.py → assets/mf.<hash>.json (scripts/mandy_files.py), downloaded when the page opens. Only
@@ -693,6 +693,7 @@ function nxMfRender() {
   el.classList.remove("reel");
   el.querySelector("header [data-mfhome]").hidden = !nxMf.id && !nxMf.arc;
   nxMfBack();
+  nxMfUrl();
   if (nxMfX(nxMf.id)) return void nxMfFilm();
   const c = nxMf.id && nxMfC(), body = el.querySelector(".nxmf-body"), peek = nxMf.peek = !!c && nxMfLocked(c);
   body.innerHTML = peek ? nxMfPeek(c) : c ? nxMfDossier(c) : nxMfIndex();
@@ -705,6 +706,26 @@ function nxMfRender() {
 }
 const nxMfBack = () => { const b = document.querySelector("#nxmf header [data-mfhome]"); b.textContent = "‹ " + (nxMf.id && nxMf.arc ? nxV3T("ARCHIVE", "ARQUIVADOS") : nxV3T("ALL CASES", "TODOS OS CASOS")); };
 const nxMfHome = () => { if (nxMf.id) nxMf.id = null; else nxMf.arc = 0; nxMfRender(); };      // a case goes back to where it was opened: the desk or the archive
+// The address follows the page (24/12/2026, the owner: "o mandy files não abre em uma barra, exemplo nexorapons.app/mandyfiles,
+// posteriormente o número do caso /001"): /mandyfiles = the office, /mandyfiles/001 = a case, /mandyfiles/archive = the closed ones.
+// The server gives the site at all of them (vercel.json, wallet-rainbow/deploy.mjs) and the page opens by itself, without the logo
+// of the site before it. Every step is a step of the browser: back and forward work. #files, #files/001, #files/arquivados and
+// #cabals still open it and become the new address.
+const NXMF_AT = "/mandyfiles";
+function nxMfAt() {            // undefined = another page, "" = the office, "archive", "001" = a case
+  const m = location.hash.match(/^#(?:files|cabals)(?:\/([\w-]+))?/) || location.pathname.match(/^\/mandyfiles(?:\/([\w-]+))?(?=\/|$)/i), x = m && m[1] || "";
+  return !m ? undefined : nxMfArcRx.test(x) ? "archive" : /^\d{1,4}$/.test(x) ? x.padStart(3, "0") : "";
+}
+function nxMfUrl(off) {
+  const c = !off && nxMf.id, arc = !off && !c && nxMf.arc, to = off ? nxMf.home || "/" : NXMF_AT + (c ? "/" + c : arc ? "/archive" : "") + location.search, at = nxMfAt();
+  if (at === undefined && !off) nxMf.home = location.pathname + location.search + location.hash;
+  nxMf.ttl = nxMf.ttl || (/^Mandy Files/.test(document.title) ? document.querySelector('meta[name="nx-t"]')?.content || "NEXORA" : document.title);      // the page at /mandyfiles comes with its own name
+  const x = c && nxMfX(c) ? nxMfP(nxV3.mf.x.t) : c ? nxMfCase(nxMfC()).name : arc ? nxV3T("Archive", "Arquivados") : "";
+  document.title = off ? nxMf.ttl : x ? `${x} · Mandy Files${c ? " " + c : ""}` : "Mandy Files · NEXORA";
+  if (off) nxMf.ttl = "";
+  if (location.pathname + location.search + location.hash !== to && !(off && at === undefined)) try { history[nxMf.rep ? "replaceState" : "pushState"](null, "", to); } catch (e) {}
+  nxMf.rep = 0;
+}
 async function nxMfOpen(id, opener, arc = 0) {
   if (!nxV3.mf) return;
   let el = document.getElementById("nxmf");
@@ -764,7 +785,7 @@ function nxMfClose() {
   el.innerHTML = "";
   document.documentElement.classList.remove("nxmf-on");
   if (!nxDv.on) document.documentElement.classList.remove("nxdv-lock");
-  try { if (/^#(files|cabals)/.test(location.hash)) history.replaceState(null, "", location.pathname + location.search); } catch (e) {}
+  nxMfUrl(1);
   const b = nxMf.opener;
   nxMf.opener = null;
   b && b.isConnected && b.focus && b.focus({preventScroll: true});
@@ -852,9 +873,25 @@ addEventListener("resize", () => {
 });
 // the balance was read, or the wallet left: the seals of the office follow it (premium.js)
 addEventListener("nx-premium", () => { if (nxMf.on && nxMf.d && !nxMf.id && document.querySelector("#nxmf .nxmf-ix")) { const b = document.querySelector("#nxmf .nxmf-desk"), t = document.createElement("div"); t.innerHTML = nxMfIndex(); b && b.replaceWith(t.querySelector(".nxmf-desk")); } });
-// direct link: #files, #files/001 or #files/arquivados (and the old #cabals)
+// direct link, back and forward
 (() => {
-  const go = () => { const h = location.hash.match(/^#(?:files|cabals)(?:\/(\d+))?/); if (!h || !nxV3.mf) return; /^#cabals/.test(location.hash) && history.replaceState(null, "", location.hash.replace("cabals", "files")); let k = 0; const w = () => { document.documentElement.classList.contains("intro-on") && k++ < 200 ? setTimeout(w, 300) : nxMfOpen(h[1], null, nxMfArcRx.test(location.hash) ? 1 : 0); }; w(); };
-  addEventListener("hashchange", go);
-  setTimeout(go, 0);
+  const go = () => {
+    const at = nxMfAt(), arc = at === "archive" ? 1 : 0, id = arc ? "" : at;
+    if (at === undefined) { if (nxMf.on) { nxMf.rep = 1; nxMfClose(); } return; }
+    if (!nxV3.mf) return;
+    nxMf.rep = 1;                 // the address is already in the history
+    // a link to the file opens the file: the logo of the site (click, letters, 5.6 s) stays for who comes in by the front door
+    if (Tt) { n(); K(); X("#intro").style.display = "none"; }
+    document.documentElement.classList.remove("nxmf-go");
+    if (!nxMf.on || !nxMf.d) return void nxMfOpen(id, null, arc);
+    nxMf.id = id && (nxMfX(id) || nxMf.d.cases.some(c => c.id === id)) ? id : null;
+    if (!nxMf.id) nxMf.arc = arc;
+    nxMfRender();
+  };
+  addEventListener("popstate", go);      // also fires when only the # changes
+  // the pack of the visitor's language comes a moment later than the page: wait for it, or the first texts stay in English
+  let k = 0;
+  const late = () => { try { return localStorage.getItem("nx_lang") === "pt" && !/^pt/.test(document.documentElement.lang); } catch (e) { return false; } };
+  const w = () => { nxMfAt() !== undefined && (late() && k++ < 60 ? setTimeout(w, 50) : go()); };
+  setTimeout(w, 0);
 })();
