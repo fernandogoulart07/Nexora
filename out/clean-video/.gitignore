@@ -1,0 +1,5 @@
+prev/
+hat/node_modules/
+audio/mix.wav
+__pycache__/
+data/run.json

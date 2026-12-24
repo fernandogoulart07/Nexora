@@ -2479,6 +2479,13 @@ wallet do dev para que qualquer movimento suspeito o desclassifique".
 - **`base_active.py`** guarda as transações já lidas e não relê as fazendas conhecidas. As notas das carteiras da Base continuam manuais
   (`base_wallets.py refresh`).
 
+### Vídeo "What's new" (23/12/2026, pedido do dono: atualizações do dia "sem revelar o sistema", estilo After Effects "limpo e minimalista igual a Apple")
+`out/clean-video/` (`NEXORA-Whats-New-en.mp4`, 84 s, 1920×1080, 60 qps, 120 BPM, em inglês, sem voz). Fundo branco ou preto, uma ideia por vez, letras
+grandes e trechos do site real; música original sintetizada no mesmo compasso (`score.py`, `arrange.py`). Roteiro e como gravar de novo: `README.md` de lá.
+- Regras do dono para esse tipo de vídeo: não mostrar volume, cortes nem prazos do filtro; dizer só que o volume é lido de acordo com o mercado e que cada
+  market cap e cada rede tem a sua análise; MANDY FILES só com o nome e o chapéu, sem spoiler.
+- `site.js` grava o site com relógio virtual e respostas reais guardadas (`stub.js`); os detalhes de cada fase ficam desfocados (`css` em `clips.js`).
+
 ### Vídeo "LAST 24 HOURS" (21/12/2026, pedido do dono: atualizações das últimas 24 h, em inglês, sem a Mandy, só legendas e música)
 `out/update-video/` (`NEXORA-Last-24-Hours-en.mp4`, ~65 s, 1920×1080, 60 qps, 128 BPM). Animação própria com telas de verdade do site
 (`shots.js` → `prep.py` → `img/`): `anim.html` + `anim.js` (função pura do tempo, grade de batidas), `mix.py` (TECHNO e SYNTHWAVE do rádio

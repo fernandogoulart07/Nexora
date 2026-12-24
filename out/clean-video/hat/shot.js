@@ -1,0 +1,4 @@
+// node shot.js FILE rx,ry,rz[,la] …   (several poses → FILE_0.png …)
+const {chromium} = require('playwright'), fs = require('fs'); (async () => { const b = await chromium.launch({args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader']}), p = await b.newPage(); p.on('console', m => /error|warn/i.test(m.type()) && console.log(m.text().slice(0, 600))); p.on('pageerror', e => console.log('ERR', e.message));
+  await p.goto('http://127.0.0.1:8765/out/clean-video/hat/hat.html'); await p.waitForFunction('window.__ready', null, {timeout: 60000});
+  const [out, ...ps] = process.argv.slice(2); for (let i = 0; i < ps.length; i++) { const u = await p.evaluate(a => __hat(...a), ps[i].split(',').map(Number)); fs.writeFileSync(`${out}_${String(i).padStart(3, '0')}.png`, Buffer.from(u.split(',')[1], 'base64')); } await b.close(); })();
