@@ -2486,6 +2486,13 @@ grandes e trechos do site real; música original sintetizada no mesmo compasso (
   market cap e cada rede tem a sua análise; MANDY FILES só com o nome e o chapéu, sem spoiler.
 - `site.js` grava o site com relógio virtual e respostas reais guardadas (`stub.js`); os detalhes de cada fase ficam desfocados (`css` em `clips.js`).
 
+### Vídeos "Mandy is on fomo" e "$TIBBIR on Altcoinist" (24/12/2026, pedido do dono)
+`out/mandy-on/` (37 s e 29 s, 1920×1080, 60 qps, 120 BPM, em inglês, sem voz; roteiro e como gravar de novo no `README.md` de lá). A Mandy em vídeo já no 1º quadro, a cara da
+NEXORA misturada com a do app, telas reais do site e uma música original para cada um.
+- Regras do dono: começar rápido já com a Mandy; hora dos Estados Unidos (Nova York); não falar do link de indicação.
+- "1000x" só com exemplos reais, com fonte e datas na tela ($PONS, $WALLET, $HOOKR: do lançamento ao topo), nunca como promessa nem como resultado dos sinais da Mandy.
+- **$TIBBIR trocou de contrato em setembro de 2026:** o atual fica na Robinhood Chain (`0x4db7…7Bbf`); o da Base é o antigo.
+
 ### Vídeo "LAST 24 HOURS" (21/12/2026, pedido do dono: atualizações das últimas 24 h, em inglês, sem a Mandy, só legendas e música)
 `out/update-video/` (`NEXORA-Last-24-Hours-en.mp4`, ~65 s, 1920×1080, 60 qps, 128 BPM). Animação própria com telas de verdade do site
 (`shots.js` → `prep.py` → `img/`): `anim.html` + `anim.js` (função pura do tempo, grade de batidas), `mix.py` (TECHNO e SYNTHWAVE do rádio

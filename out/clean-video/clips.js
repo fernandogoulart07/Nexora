@@ -9,6 +9,8 @@ const tokens = async X => { await X.p.evaluate(() => { location.hash = '#rejecte
 const top = f => X => X.p.evaluate(([t]) => { const a = window.__ST.act; const keep = JSON.parse(JSON.stringify(a)); keep.top = t; window.__ST.act = keep; }, [JSON.parse(fs.readFileSync(__dirname + '/data/' + f))]);
 const DONE = RUN ? (RUN.snaps.find(q => q.live[RUN.ids[0]].status === 'done') || RUN.snaps[RUN.snaps.length - 1]).t : 0;   // when the first token's answer came
 module.exports = {
+  // the BUY TOKEN menu of a token on the radar, with the bots (used by out/mandy-on)
+  buy: {dur: 2.5, hold: 412500, setup: async X => { await X.p.evaluate(() => { const b = [...document.querySelectorAll('button')].find(e => /BUY TOKEN/i.test(e.innerText)); b.setAttribute('data-buy', 1); b.scrollIntoView({block: 'center', behavior: 'instant'}); }); await X.adv(800); }, steps: [{t: 1, w: 120, f: X => X.p.evaluate(() => document.querySelector('[data-buy]').click())}], info: js(() => { const r = e => { const q = e.getBoundingClientRect(); return [q.x, q.y, q.width, q.height].map(Math.round); }; return {b: r(document.querySelector('[data-buy]')), m: [...document.querySelectorAll('body>div,body>section')].filter(e => /altcoinist/i.test(e.innerText || '') && getComputedStyle(e).position === 'fixed').map(e => [e.id, e.className, ...r(e)])}; })},
   home: {dur: 2, hold: 412500},
   menu: {dur: 1, hold: 412500, info: js(() => [...document.querySelectorAll('*')].filter(e => e.children.length < 6 && /03\s*CABALS/i.test(e.innerText || '')).slice(-2).map(e => { const r = e.getBoundingClientRect(); return [e.tagName, e.className, r.x, r.y, r.width, r.height]; }))},
   // locked field → the wallet with 250K → a token → a wallet
