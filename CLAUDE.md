@@ -2582,6 +2582,9 @@ Pedido do dono: "prepare o caso e faca um video mais rapido no estilo after efec
   (evento `0x8d4aad49…`, token no tópico 1, criador no 3) e em nenhum a carteira que lançou vendeu; as carteiras laterais não foram conferidas por esse caminho.
 - **Vídeo:** `out/parichka-video/` (25 s, inglês), no estilo do LOOK CLOSER: papel recortado, jornal, lupa e a Mandy em 3D. A 1ª versão, em preto e dourado, o dono recusou ("está ficando feio, ele deve ficar no
   estilo desse"). O vídeo diz "scam" porque o dono pediu ("mostrando de cara que é scam"); a página continua com "padrão de golpe".
+- **Depois da publicação (24/12, à noite):** `data/research/parichka-holders-2026-12-24.json` tem a investigação dos donos: 29 carteiras compraram junto com quem lançou (mesma conta de comissão no robô de compra), tiveram 52,8% do supply
+  em 11 s e venderam tudo até 19:20 UTC; 17 das 30 receberam o primeiro dinheiro por carteiras descartáveis; nenhuma ligação achada com os maiores donos de hoje. A liquidez está num contrato da Pons. **A página do caso ainda não tem isso** (esperando o sim do dono).
+- **2º vídeo, "CASE STILL OPEN":** `out/parichka-verdict-video/` (39 s, inglês). O dono pediu um alerta sem FUD: a primeira impressão foi scam, o caso está aberto e não é 100% comprovado, com os pontos positivos reforçados.
 
 ### Caso 008 em destaque no MANDY FILES: "Four Signatures" / "Quatro Assinaturas" (24/12/2026)
 Pedido do dono: "esse video servira para divulgar, e ja aproveita e deixe o caso da o1 dentro do mandy files em destaque". É um caso à parte dos 7 jogáveis:
