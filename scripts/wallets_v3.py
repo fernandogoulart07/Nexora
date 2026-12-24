@@ -101,7 +101,7 @@ def last_rotation(data_dir):
     board. Always an object: the board also follows the live rotation (scripts/radar/wallet_rotation.py)."""
     src = Path(data_dir) / 'nexora_wallet_rotation.json'
     d = json.loads(src.read_text()) if src.exists() else {}
-    return {'at': d.get('at'), 'in': d.get('in', [])[:40], 'out': d.get('out', [])[:40], 'read': d.get('read')}
+    return {'at': d.get('at'), 'in': d.get('in', [])[:200], 'out': d.get('out', [])[:200], 'read': d.get('read')}
 
 
 def position_weight(p, now):
