@@ -15,6 +15,7 @@ const nxMfPremPic = {0: 4, 2: 7, 5: 5, 7: 7, 8: 8, 10: 10, 12: 8, 13: 10, 16: 16
 function nxMfSepia(p) { return nxMf.on && nxMf.d ? nxMf.d.M[nxMfPremPic[p] || 4] || nxMf.d.M[4] : ""; }      // for premium.js
 // open a case, or Mandy's premium screen when it is locked (tap = false: a direct link, nobody touched anything yet)
 function nxMfGo(id, tap = true) {
+  if (nxMfX(id)) { if (!nxMf.on) return void nxMfOpen(id); nxMf.id = id; return void nxMfRender(); }
   const c = nxMf.d.cases.find(x => x.id === id);
   if (!c) return;
   const open = () => { if (!nxMf.on) return void nxMfOpen(id); nxMf.id = id; nxMfRender(); };

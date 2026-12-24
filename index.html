@@ -800,7 +800,7 @@ html.lite #nxlp .dim{backdrop-filter:none;-webkit-backdrop-filter:none;backgroun
 .sec.p2 { scroll-margin-top: 76px; } .sec.p2 .sh h3 { color: #ffd6a6; }
 .sec.p2 .note { margin-bottom: 14px; }
 @media (prefers-reduced-motion: reduce) { .nx-v3-p2 li.run i { animation: none; } }
-@font-face{font-family:nxLime;font-display:swap;src:url(assets/noir/lime.b5672956.woff2) format('woff2')}@font-face{font-family:nxElite;font-display:swap;src:url(assets/noir/elite.f6a504bc.woff2) format('woff2')}/* MANDY FILES (22/12/2026): a film noir office on top of everything (the dev map is 9350). Ink, sepia, brass and one red. */
+@font-face{font-family:nxLime;font-display:swap;src:url(assets/noir/lime.b5672956.woff2) format('woff2')}@font-face{font-family:nxElite;font-display:swap;src:url(assets/noir/elite.f6a504bc.woff2) format('woff2')}@font-face{font-family:nxNum;font-display:swap;src:url(assets/pm400.bff159cb.woff2) format('woff2');unicode-range:U+30-39}/* MANDY FILES (22/12/2026): a film noir office on top of everything (the dev map is 9350). Ink, sepia, brass and one red. */
 .nxmf-bar { display: flex; align-items: center; gap: 6px 16px; flex-wrap: wrap; width: 100%; margin: 12px 0 10px; padding: 11px 16px; border: 1px solid #6d5432; border-left: 5px solid #a3121f; border-radius: 2px;
   background: linear-gradient(100deg, #1d140d, #0c0806 70%); color: #d9c49a; font: 400 12px/1.4 var(--f2); text-align: start; cursor: pointer; transition: border-color .15s, background .15s; }
 .nxmf-bar b { font: 400 23px/1 nxLime, Georgia, serif; color: #f6e8c6; } .nxmf-bar em { margin-left: auto; color: #f1b9a8; font-style: normal; letter-spacing: .1em; }
@@ -940,6 +940,64 @@ button.nxmf-chip.open { border-color: rgba(217, 196, 154, .65); background: rgba
 @keyframes nxmfFire { from { transform: scale(.94, .86) skewX(-4deg); } to { transform: scale(1.06, 1.1) skewX(5deg); } } .nxmf-dr .in b { position: absolute; left: 0; right: 0; bottom: 8%; height: 9px; background: repeating-linear-gradient(90deg, #1b0d05 0 9px, transparent 9px 19px); }
 .nxmf-drs.hot { background: radial-gradient(ellipse 60% 50% at 84% 78%, rgba(255, 140, 40, .28), transparent); transition: background .6s; }
 @media (max-width: 860px) { .nxmf-fd .nxmf-seal { right: 8px; } .nxmf-drs { padding: 12px 10px 14px; gap: 14px; } .nxmf-drs .nxmf-tgt { padding: 11px 14px 7px; } .nxmf-whl .ct .q { font-size: 34px; } .nxmf-whl .ct .s { font-size: 12.5px; } .nxmf-hd small .nxmf-seal { margin-left: 6px; } }
+/* the case with a film (mandy_files_film.js): the poster on the desk and on the home page */
+.nxmf-bar.x { position: relative; flex-wrap: nowrap; gap: 18px; padding: 0 18px 0 0; min-height: 92px; overflow: hidden; border-color: #7c2a2c; border-left-width: 1px; background: linear-gradient(100deg, #1a0708, #0b0605 70%); }
+.nxmf-bar.x img { flex: none; align-self: stretch; width: 190px; min-height: 92px; object-fit: cover; object-position: 46% 60%; -webkit-mask: linear-gradient(90deg, #000 62%, transparent); mask: linear-gradient(90deg, #000 62%, transparent); }
+.nxmf-bar.x .tx { display: grid; gap: 4px; min-width: 0; padding: 12px 0; } .nxmf-bar.x small { color: #ff8a94; font: 400 11px/1.3 var(--f2); letter-spacing: .1em; } .nxmf-bar.x b { font-size: 27px; } .nxmf-bar.x .tx > span { color: #d9c49a; }
+.nxmf-bar.x em { flex: none; margin-left: auto; padding: 11px 15px 9px; border: 1px solid #d6303f; background: #8d1320; color: #fff; letter-spacing: .06em; } .nxmf-bar.x:is(:hover, :focus-visible) { border-color: #d6303f; background: linear-gradient(100deg, #270b0c, #120807 70%); } .nxmf-bar.x:hover em { background: #b01a2a; }
+#nxmf .nxmf-bill { position: relative; display: grid; align-items: end; width: 100%; min-height: clamp(270px, 27vw, 372px); margin: 14px 0 20px; padding: 0; border: 1px solid #7c2a2c; border-radius: 3px; overflow: hidden; background: #050302; text-align: start; box-shadow: 0 18px 40px rgba(0, 0, 0, .65); transition: border-color .2s; }
+.nxmf-bill img { position: absolute; right: 0; top: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 28%; transform: translateX(19%); transition: transform .6s cubic-bezier(.2, .8, .2, 1); } .nxmf-bill::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, #050302 19%, rgba(5, 3, 2, .82) 40%, rgba(5, 3, 2, 0) 68%); }
+#nxmf .nxmf-bill:is(:hover, :focus-visible) { border-color: #d6303f; } .nxmf-bill:is(:hover, :focus-visible) img { transform: translateX(19%) scale(1.025); }
+.nxmf-bill .tx { position: relative; z-index: 1; display: grid; justify-items: start; gap: 9px; max-width: 470px; padding: 26px 28px 24px; } .nxmf-bill small { color: #e6b9a0; font-size: 14px; } .nxmf-bill small i { margin-right: 8px; padding: 4px 8px 2px; border: 1px solid #ff6a78; color: #ff9aa4; font-style: normal; }
+.nxmf-bill strong { color: var(--mfc); font: 400 clamp(38px, 4.4vw, 62px)/.96 nxLime, Georgia, serif; } .nxmf-bill .tx > span { color: #d9c49a; font-size: 16px; line-height: 1.42; } .nxmf-bill em { margin-top: 6px; padding: 12px 17px 9px; background: #a3121f; color: #fff; font-style: normal; font-size: 14px; } .nxmf-bill:hover em { background: #c41c2d; }
+.nxmf-bill > .nxmf-seal { position: absolute; z-index: 1; right: 14px; top: 14px; }
+/* its page: the screen, the chapters, the file. The 1 and the 0 of the typewriter are an l and an O (o1, $O, 0x…): the figures come from the font of the site */
+#nxmf.reel .nxmf-grain, #nxmf.reel .nxmf-room .smoke { display: none; } .nxmf-film { max-width: 1180px; margin: 0 auto; } #nxmf :is(.nxmf-film, .nxmf-bill), #nxmf .nxmf-film :is(h4, button, .n, .st, small, .nxmf-doc b) { font-family: nxNum, nxElite, var(--f2); } #nxmf .nxmf-film .nxmf-stamp { opacity: 1; } .nxmf-film .nxmf-hd .st { max-width: 720px; }
+.nxmf-cin { position: relative; width: min(100%, calc(66vh * 16 / 9)); aspect-ratio: 16 / 9; margin: 16px auto 0; background: #000; box-shadow: 0 0 0 1px #5a2022, 0 26px 60px rgba(0, 0, 0, .8), 0 0 90px rgba(163, 18, 31, .16); scroll-margin: 12px; } .nxmf-cin video { display: block; width: 100%; height: 100%; background: #000; }
+#nxmf .nxmf-cin:not(.on) .nxmf-pl { position: absolute; inset: 0; display: grid; align-content: center; justify-items: center; gap: 6px; width: 100%; border: 0; background: radial-gradient(ellipse at 50% 60%, rgba(5, 3, 2, .3), rgba(5, 3, 2, .66)); color: #fff; } #nxmf .nxmf-cin.on .nxmf-pl { display: none; }
+.nxmf-pl i { position: relative; width: 92px; height: 92px; margin-bottom: 8px; border-radius: 50%; background: #c41c2d; box-shadow: 0 10px 34px rgba(0, 0, 0, .6); transition: transform .2s, background .2s; } .nxmf-pl i::before { content: ""; position: absolute; left: 36px; top: 27px; border-left: 31px solid #fff; border-block: 19px solid transparent; } .nxmf-pl:hover i { transform: scale(1.07); background: #dd2c3e; }
+#nxmf .nxmf-pl b { font: 400 clamp(24px, 3vw, 36px)/1.1 nxLime, Georgia, serif; text-shadow: 0 2px 14px #000; } .nxmf-pl span { font-size: 14px; color: #f0dcb8; text-shadow: 0 1px 8px #000; } .nxmf-cin.bad .nxmf-pl { background: rgba(5, 3, 2, .84); }
+.nxmf-chs { display: flex; gap: 1px; width: min(100%, calc(66vh * 16 / 9)); margin: 1px auto 0; overflow-x: auto; scrollbar-width: none; } .nxmf-chs::-webkit-scrollbar { display: none; }
+#nxmf .nxmf-chs button { flex: 1 0 auto; min-width: 84px; padding: 9px 9px 7px; border: 0; border-top: 3px solid #5a2022; background: rgba(26, 12, 9, .9); color: #b9a680; font-size: 12.5px; line-height: 1.25; text-align: start; white-space: nowrap; } .nxmf-chs i { display: block; color: #8d7f63; font-style: normal; font-size: 11.5px; }
+#nxmf .nxmf-chs button:hover { background: #2c100f; color: #fff; } #nxmf .nxmf-chs button.on { border-top-color: #ff4a5b; background: #3a1113; color: #fff; } .nxmf-chs .on i { color: #ffb3ba; }
+.nxmf-film .nxmf-stats { margin-top: 26px; } #nxmf .nxmf-film .nxmf-stats b { white-space: nowrap; }
+.nxmf-file { display: grid; grid-template-columns: 214px minmax(0, 1fr); gap: 0 46px; margin-top: 34px; align-items: start; } .nxmf-toc { position: sticky; top: 8px; display: grid; } #nxmf .nxmf-toc b { margin-bottom: 8px; color: var(--mfk); }
+#nxmf .nxmf-toc button { display: flex; gap: 10px; padding: 8px 0 6px; border: 0; border-top: 1px solid #3a2b18; background: none; color: #b9a680; font-size: 13.5px; line-height: 1.3; text-align: start; } #nxmf .nxmf-toc button:hover { color: #fff; } .nxmf-toc i { min-width: 16px; color: #8d7f63; font-style: normal; }
+.nxmf-doc { min-width: 0; font-size: 16px; line-height: 1.55; } #nxmf .nxmf-doc b { color: var(--mfc); } .nxmf-doc p { margin: 0; max-width: 74ch; } .nxmf-lead { display: grid; gap: 14px; font-size: 18px; } .nxmf-doc .src { font-size: .8em; white-space: nowrap; }
+.nxmf-chp { padding-top: 46px; scroll-margin-top: -20px; } .nxmf-chp header { display: flex; align-items: center; gap: 14px; padding-bottom: 9px; border-bottom: 1px solid #5a2022; } .nxmf-chp header .n { color: #ff6a78; font: 400 21px/1 nxElite, var(--f2); }
+.nxmf-chp h3 { flex: 1; margin: 0; color: var(--mfc); font: 400 clamp(27px, 3vw, 37px)/1.05 nxLime, Georgia, serif; } #nxmf .nxmf-at { flex: none; padding: 8px 11px 6px; border: 1px solid #7c2a2c; border-radius: 2px; background: none; color: #ffb3ba; font-size: 12.5px; white-space: nowrap; } #nxmf .nxmf-at:hover { background: #8d1320; color: #fff; }
+.nxmf-chp .in { margin-top: 16px; } .nxmf-chp .fin { margin-top: 22px; padding-left: 16px; border-left: 3px solid #d6303f; color: var(--mfc); font-size: 19px; line-height: 1.4; }
+.nxmf-ev { list-style: none; margin: 14px 0 0; padding: 0; } .nxmf-ev li { display: grid; grid-template-columns: 118px minmax(0, 1fr); gap: 0 16px; padding: 12px 0 10px; border-top: 1px solid #2c2013; } .nxmf-ev li:first-child { border-top: 0; } .nxmf-ev .d { color: var(--mfk); font-size: 14px; line-height: 1.75; }
+.nxmf-ev .w { display: flex; flex-wrap: wrap; gap: 2px 12px; margin-top: 3px; font-size: 12px; } .nxmf-ev .w i { color: #8d7f63; font-style: normal; } .nxmf-ev .k-chain .w i { color: #a9cf93; } .nxmf-ev .k-chain .w i::before { content: "✓ "; } .nxmf-ev.alt { margin-top: 10px; padding-top: 4px; border-top: 1px solid #5a4326; }
+.nxmf-lk { display: flex; flex-wrap: wrap; gap: 6px 20px; padding-top: 12px; font-size: 13.5px; }
+.nxmf-co { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 20px; } .nxmf-co > div { padding: 15px 16px 12px; border: 1px solid #5a4326; background: rgba(217, 196, 154, .05); } .nxmf-co h5 { margin: 0; color: var(--mfc); font: 400 25px/1.1 nxLime, Georgia, serif; } .nxmf-co small { font-size: 12.5px; color: #b9a680; }
+.nxmf-co dl { display: grid; grid-template-columns: 1fr auto; gap: 1px 10px; margin: 10px 0; font-size: 13.5px; } .nxmf-co dd { margin: 0; color: var(--mfc); } .nxmf-co p { display: grid; padding-top: 9px; border-top: 1px solid #3a2b18; font-size: 13.5px; } #nxmf .nxmf-co .big { color: #ff8a94; font-size: 21px; line-height: 1.3; }
+/* 28 withdrawals, 8 keys */
+.nxmf-kb { margin-top: 20px; } .nxmf-kb tbody tr { opacity: 1; transform: none; transition: none; } .nxmf-kb tbody tr:hover { background: rgba(217, 196, 154, .09); box-shadow: none; } #nxmf .nxmf-kb th { font: inherit; letter-spacing: 0; text-transform: none; } .nxmf-kb .cap { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; max-width: none; padding-bottom: 10px; font-size: 15px; } .nxmf-kb .cap span { color: var(--mfk); font-size: 13px; } .nxmf-kb .cap small { margin-left: auto; color: #8d7f63; font-size: 12.5px; }
+.nxmf-kb .sc { overflow-x: auto; } .nxmf-kb table { width: 100%; border-collapse: collapse; font: 400 12.5px/1 var(--f2); font-variant-numeric: tabular-nums; } .nxmf-kb :is(th, td) { padding: 0 8px; height: 25px; text-align: start; font-weight: 400; white-space: nowrap; } .nxmf-kb thead th { height: 34px; color: var(--mfk); }
+.nxmf-kb tbody th { color: #cdbb96; } .nxmf-kb tbody th span { display: inline-block; min-width: 56px; color: var(--mfc); } .nxmf-kb .nd > * { border-top: 1px solid #3a2b18; } .nxmf-kb .q { text-align: end; color: var(--mfc); } .nxmf-kb .k { width: 7.6%; padding: 0; text-align: center; } .nxmf-kb .tx { text-align: end; font-size: 12px; } .nxmf-kb em { font-style: normal; }
+.nxmf-kb .k i { display: inline-block; width: 13px; height: 13px; border-radius: 50%; background: #b98f4e; vertical-align: middle; } #nxmf .nxmf-kb thead button { width: 100%; padding: 8px 0 6px; border: 0; border-bottom: 2px solid transparent; background: none; color: #cdbb96; font: 400 12.5px/1 var(--f2); } #nxmf .nxmf-kb thead button:hover { color: #fff; }
+.nxmf-kb tfoot :is(th, td) { height: 34px; border-top: 1px solid #5a4326; color: var(--mfc); } #nxmf .nxmf-kb thead button[aria-pressed="true"] { border-color: #ff4a5b; color: #fff; }
+.nxmf-kb[data-key="0"] [data-k="0"], .nxmf-kb[data-key="1"] [data-k="1"], .nxmf-kb[data-key="2"] [data-k="2"], .nxmf-kb[data-key="3"] [data-k="3"], .nxmf-kb[data-key="4"] [data-k="4"], .nxmf-kb[data-key="5"] [data-k="5"], .nxmf-kb[data-key="6"] [data-k="6"], .nxmf-kb[data-key="7"] [data-k="7"] { background: rgba(214, 48, 63, .13); color: #fff; } .nxmf-kb[data-key="0"] [data-k="0"] i, .nxmf-kb[data-key="1"] [data-k="1"] i, .nxmf-kb[data-key="2"] [data-k="2"] i, .nxmf-kb[data-key="3"] [data-k="3"] i, .nxmf-kb[data-key="4"] [data-k="4"] i, .nxmf-kb[data-key="5"] [data-k="5"] i, .nxmf-kb[data-key="6"] [data-k="6"] i, .nxmf-kb[data-key="7"] [data-k="7"] i { background: #ff4a5b; }
+/* the sales and the price */
+#nxmf .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } .nxmf-film figure { margin: 22px 0 0; } .nxmf-film figcaption { margin-bottom: 10px; color: var(--mfk); font-size: 13.5px; } .nxmf-film figcaption small { color: #8d7f63; font-size: 12.5px; }
+.nxmf-hrs .ch { position: relative; height: 214px; touch-action: pan-y; } .nxmf-hrs svg { position: absolute; inset: 0; width: 100%; height: 100%; } .nxmf-hrs rect { fill: #c98a4b; } .nxmf-hrs rect.on { fill: #fff1cf; } .nxmf-hrs line { stroke: rgba(217, 196, 154, .13); vector-effect: non-scaling-stroke; } .nxmf-hrs .ax { stroke: rgba(217, 196, 154, .4); }
+.nxmf-hrs :is(.gl, .dl) { position: absolute; color: #a8966f; font: 400 11.5px/1 var(--f2); pointer-events: none; } .nxmf-hrs .gl { left: 0; transform: translateY(-50%); } .nxmf-hrs .dl { bottom: 2px; white-space: nowrap; }
+.nxmf-hrs .pm { position: absolute; top: 0; bottom: 11.6%; width: 0; border-left: 1.5px dashed #ff6a78; pointer-events: none; } #nxmf .nxmf-hrs .pm b { position: absolute; right: 7px; top: -3px; color: #ffb3ba; font-size: 12.5px; white-space: nowrap; }
+.nxmf-hrs .tip { position: absolute; top: 20px; z-index: 2; margin-left: 10px; padding: 8px 11px 6px; border: 1px solid #6d5432; background: #0b0806; color: #cdbb96; font: 400 12.5px/1.45 var(--f2); white-space: nowrap; pointer-events: none; } .nxmf-hrs .tip.r { transform: translateX(-100%); margin-left: -10px; } .nxmf-hrs .tip[hidden] { display: none; }
+.nxmf-prc > div { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; align-items: end; max-width: 620px; } .nxmf-prc span { display: grid; justify-items: center; gap: 5px; } #nxmf .nxmf-prc b { font: 400 13px/1 var(--f2); } .nxmf-prc i { width: 26px; border-radius: 3px 3px 0 0; background: #c98a4b; } .nxmf-prc span small { color: #a8966f; font: 400 11.5px/1.2 var(--f2); }
+/* doubts, the other side, questions */
+.nxmf-two { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 18px; } .nxmf-two > div { padding: 16px 20px 14px; border: 1px solid #5a4326; background: rgba(217, 196, 154, .05); } #nxmf .nxmf-two h4 { margin: 0 0 10px; } .nxmf-two ul { display: grid; gap: 11px; margin: 0; padding-left: 17px; font-size: 15px; line-height: 1.5; }
+.nxmf-ask .to { margin-top: 22px; font-size: 15px; } .nxmf-ask ul { margin: 6px 0 0; padding: 0; list-style: none; color: var(--mfc); font: 400 clamp(21px, 2.3vw, 28px)/1.32 nxLime, Georgia, serif; } .nxmf-ask .rp { margin-top: 20px; } .nxmf-ask .rp + .rp { margin-top: 8px; }
+.nxmf-sh2 { display: flex; flex-wrap: wrap; gap: 10px; padding-top: 26px; } #nxmf .nxmf-sh2 button { padding: 13px 18px 10px; border: 1px solid #6d5432; border-radius: 2px; background: rgba(11, 8, 6, .7); font-size: 14px; } #nxmf .nxmf-sh2 button:first-child { border-color: #d6303f; background: #8d1320; color: #fff; } #nxmf .nxmf-sh2 button:hover { border-color: #fff; color: #fff; }
+@media (max-width: 860px) {
+  .nxmf-bar.x { min-height: 0; flex-wrap: wrap; gap: 0 14px; padding: 0 0 12px; } .nxmf-bar.x img { width: 100%; height: 112px; min-height: 0; object-position: 50% 62%; -webkit-mask: linear-gradient(#000 60%, transparent); mask: linear-gradient(#000 60%, transparent); } .nxmf-bar.x .tx { width: 100%; padding: 4px 14px 10px; } .nxmf-bar.x em { margin: 0 14px; }
+  #nxmf .nxmf-bill { min-height: 0; } .nxmf-bill img { position: relative; height: auto; aspect-ratio: 16 / 10; object-position: 50% 20%; transform: none !important; } .nxmf-bill::after { background: linear-gradient(180deg, transparent 24%, #050302 58%); } .nxmf-bill .tx { margin-top: -84px; padding: 0 16px 18px; } .nxmf-bill .tx > span { font-size: 15px; }
+  .nxmf-film .nxmf-hd { align-items: flex-start; } .nxmf-cin { width: calc(100% + 28px); margin-inline: -14px; } .nxmf-pl i { width: 72px; height: 72px; } .nxmf-pl i::before { left: 28px; top: 21px; border-left-width: 24px; border-block-width: 15px; } .nxmf-chs { width: calc(100% + 28px); margin-inline: -14px; }
+  .nxmf-file { grid-template-columns: minmax(0, 1fr); margin-top: 26px; } .nxmf-toc { display: none; } .nxmf-doc { font-size: 15.5px; } .nxmf-lead { font-size: 16.5px; } .nxmf-chp { padding-top: 38px; } .nxmf-at span { display: none; }
+  .nxmf-ev li { grid-template-columns: minmax(0, 1fr); } .nxmf-co, .nxmf-two { grid-template-columns: minmax(0, 1fr); } .nxmf-kb .cap small { margin-left: 0; width: 100%; } .nxmf-kb :is(th, td) { padding: 0 4px; font-size: 11px; } #nxmf .nxmf-kb thead button { padding: 6px 0 7px; font-size: 11.5px; } .nxmf-kb thead .k button { writing-mode: vertical-rl; letter-spacing: .06em; } .nxmf-kb thead th { height: 52px; vertical-align: bottom; } .nxmf-kb tbody th span { min-width: 0; display: block; margin-bottom: 3px; } .nxmf-kb :is(.v, .tx) { text-align: center; } .nxmf-kb .nd > * { padding-top: 5px; } .nxmf-kb .k { min-width: 23px; padding: 0; } .nxmf-kb .tx em { display: none; }
+  .nxmf-hrs .ch { height: 184px; } #nxmf .nxmf-hrs .pm b { font-size: 11px; } .nxmf-hrs .dl { font-size: 10px; } .nxmf-prc i { width: 20px; } #nxmf .nxmf-prc b { font-size: 11px; } .nxmf-prc span small { font-size: 10px; } .nxmf-prc > div { gap: 3px; }
+}
 /* CARTEIRA DO DEV (21/12/2026): the dev wallet bubble map, on top of the page (below the custom cursor, layer 9500) */
 .nxdv-entry { display: grid; gap: 5px; margin: 10px 0 6px; }
 .nxdv-cta { flex: 1; display: flex; align-items: center; gap: 10px; min-width: 0; padding: 9px 11px; border: 1px solid rgba(255, 214, 166, .55);
@@ -2405,7 +2463,7 @@ function nxWheel(e,g){if(e.ctrlKey||e.metaKey||e.shiftKey||!e.deltaY||Math.abs(e
 const out=e.deltaY>0;if(out&&NXvb[2]>=999)return 1;if(!out&&NXvb[2]<=200.5)return 1;e.preventDefault();typeof NXusr!=="undefined"&&(NXusr=1);
 const k=e.deltaMode===1?16:e.deltaMode===2?400:1;nxZoom(Math.exp(Math.max(-90,Math.min(90,e.deltaY*k))*.0035),e.clientX,e.clientY);return 1}
 function R(){const e=ut.view,t=ut.id,n=500,a=280;X("#g").setAttribute("data-v",e),nxGR(e);X("#elabs").innerHTML="",Qe=[];const s=new Set;if(dt(e)){const t="wallets"===e?"w":"t";Object.values(je).forEach(e=>{if(e.k===t&&("t"!==t||nxV3MapPos(e.d))){const n="t"===t?nxV3MapPos(e.d):_e[e.id];e.tx=n[0],e.ty=n[1],e.ts=("w"===t?(10+.5*(e.d.s-40)):(15+Math.min(9,Math.sqrt(e.d.e.length)*1.8)+.18*e.d.s))/e.r,e.to=1,s.add(e.id)}else e.tx=n+1.4*(e.d.x-n),e.ty=a+1.4*(e.d.y-a),e.ts=.4,e.to=0}),Xe.forEach(e=>{e.top=0}),nxRelax(),nxLbGo()}else{const i=je[t];i.tx=n,i.ty=a,i.ts=("wallet"===e?70:62)/i.r,i.to=1,s.add(t);const NXL=nxLim(e,t,i.d.e.length),o="wallet"===e?i.d.e.slice(0,NXL).map(e=>({n:je[e.t],e:e,lab:e.rc<1?"TRADED":"ALLOC "+e.al.toFixed(1)+"%",sz:e.rc<1?15:20+.42*e.al})):i.d.e.slice(0,NXL).map(e=>({n:je[e.w],e:e,lab:"SCORE "+ae[e.w].s.toFixed(1),sz:Math.max(13,14+.9*(ae[e.w].s-60))})),l=o.length,r="wallet"===e?300:335,c="wallet"===e?195:192,d="wallet"===e?-2.45:-Math.PI/2;o.forEach((e,t)=>{const K=nxRing(t,l),i=d+K[0]*Math.PI*2;e.n.tx=n+Math.cos(i)*r*K[1],e.n.ty=a+Math.sin(i)*c*K[1],e.n.ts=e.sz*K[2]/e.n.r,e.n.to=1,s.add(e.n.id);const nxl=e.n.k==="t"?e.n.d.sym:e.n.d.a,o=N("g",{class:"elab ov"+(/TRADED| 0\.0%/.test(e.lab)?"":" al")},X("#elabs")),u=Math.max(8.4*nxl.length,6.6*e.lab.length)+14;N("text",{x:7,y:-3,class:"l1"},o).textContent=nxl,N("text",{x:7,y:12,class:"l2"},o).textContent=e.lab,o.style.opacity=0,Qe.push({g:o,n:e.n,a:i,w:u,o:0})}),Object.values(je).forEach(e=>{s.has(e.id)||(e.tx=n+1.5*(e.d.x-n),e.ty=a+1.5*(e.d.y-a),e.ts=.5,e.to=0)}),nxRelax(),Xe.forEach(n=>{const a="wallet"===e?n.e.w===t:n.e.t===t;if(a)nxEdge(n);else if(!n.g)return void(n.top=0);n.top=a?1:0,n.b.style.strokeWidth=a?("wallet"===e?1.2+Math.min(3.4,.06*n.e.al):1.2+Math.min(3.4,.09*n.e.tw)).toFixed(2):1,n.f.style.strokeWidth=a?2:1})}nxCtl(e,t),Object.values(je).forEach(e=>{e.g.style.pointerEvents=e.to>0?"auto":"none",e.g.classList.toggle("ctr",e.id===t),e.g.classList.toggle("selw","w"===e.k&&e.id===ut.sel)})}let Ze=performance.now(),Je=!0,et=[],tt=!1,nt=!1,at=0;function C(e){nxHov(e);nxPhyHov(e);const t=X("#g");if(Q("#g .hl").forEach(e=>e.classList.remove("hl")),!e)return void t.classList.remove("dim");const n=je[e];n&&0!==n.to&&(t.classList.add("dim"),n.g.classList.add("hl"),Xe.forEach(t=>{t.e.w!==e&&t.e.t!==e||!t.top||(t.g.classList.add("hl"),je[t.e.w===e?t.e.t:t.e.w].g.classList.add("hl"))}))}function F(e,t){const n=X("#tip");if(!e)return void n.classList.remove("on");const s=nxResearchTooltip(je[e]);n.innerHTML=s,n.classList.add("on"),D(t)}function D(e){if(!e)return;const t=X("#tip"),n=Math.min(innerWidth-t.offsetWidth-10,e.clientX+18),a=Math.min(innerHeight-t.offsetHeight-10,e.clientY+16);t.style.left=n+"px",t.style.top=a+"px"}const st=(e,t,n,a)=>`<div class="kv${a?" st":""}"><b>${e}</b><span${n?' class="big"':""}>${t}</span></div>`;const nxResearchAt = "2026-12-19T20:18:02+00:00";
-const nxV3 = {"gate": {"minTxns6h": 10, "minFdv": 5000, "maxFdv": 1000000, "minAvgTrade": 5, "maxIdleMin": 60, "minSellers": 8, "minTraders": 15, "minLiquidity": 2000, "minLiqToFdv": 0.05, "deepHours": [3.0, 1.0], "deepTarget": 10, "keep": ["0x0f49c62d6b594323f7e61a8578c48d41b5e889e2"], "passed": 19, "checked": 398, "deep": 10, "rapidDrop": 50}, "lp": {"pons": {"n": "Pons", "u": "https://ponsfamily.com/launchpad/{ca}", "s": "https://ponsfamily.com", "lg": "assets/lp/pons.09565ffc.webp"}, "bankr": {"n": "Bankr", "u": "https://bankr.bot/launches/{ca}", "s": "https://bankr.bot", "lg": "assets/lp/bankr.02d5ebf3.webp"}, "long": {"n": "Long", "u": null, "s": "https://app.long.xyz", "lg": "assets/lp/long.117c03a3.webp"}, "dex": {"n": "DEX Screener", "u": "https://dexscreener.com/robinhood/{id}", "lg": "assets/lp/dex.e6993e21.webp"}}, "scoresAt": "2026-12-19T20:18:02+00:00", "radarAt": "2026-12-20T22:31:52+00:00", "days": 30, "universe": 1122, "kept": 149, "rejected": 289, "noData": 239, "watch": 594, "base": {"at": "2026-12-23T17:39:56+00:00", "radarAt": "2026-12-23T18:56:18+00:00", "checked": 118, "kept": 14, "tokens": 8, "passed": 8, "gateChecked": 359, "cross": 10, "winners": 15}, "detail": "assets/wv3-f5a17a18/", "devmap": "assets/dv-d4986dd8/", "dvc": [{"t": "0x2e3af3c78dde94b51a703108eec05abb31064a52", "s": "NYSE", "dv": "0xcfb917f007c217b659baf4f3fae7e44b3607e865", "k": "sold"}, {"t": "0x4e25fc4ca42f79d59c5076d5c944ef69a111f086", "s": "HRGL", "dv": "0xf35960e72d6f4e457702540b63ebab5c81191702", "k": "side"}, {"t": "0x5fe4175522f4826cf873881c69b583a7ce32b863", "s": "Mike", "dv": "0x75fc0a79e653a827cedd31c9cc389727780a07bb", "k": "serial"}, {"t": "0xfecdd53a8078182a4af0634b969f706f4423d935", "s": "HARAMBE", "dv": "0xe491d12804094447b8287f3db620c071005f5cab", "k": "serial"}], "dvm": {"B": {"avif": ["assets/mt/b00.1c37bcd1.avif", "assets/mt/b01.859b2de0.avif", "assets/mt/b02.3588a604.avif", "assets/mt/b03.6acd55c5.avif", "assets/mt/b04.e713836c.avif", "assets/mt/b05.26faf0b8.avif", "assets/mt/b06.16751a99.avif", "assets/mt/b07.8c33b937.avif", "assets/mt/b08.f39b0e31.avif", "assets/mt/b09.35d67fa7.avif", "assets/mt/b10.75723e10.avif", "assets/mt/b11.5504e00f.avif", "assets/mt/b12.6956ff7a.avif", "assets/mt/b13.1dfc0544.avif", "assets/mt/b14.9a750b5a.avif", "assets/mt/b15.1893d58a.avif", "assets/mt/b16.73135127.avif", "assets/mt/b17.3e4c8a65.avif"], "webp": ["assets/mt/b00.3000980f.webp", "assets/mt/b01.17b8f764.webp", "assets/mt/b02.a0af5b7f.webp", "assets/mt/b03.e0a14678.webp", "assets/mt/b04.c5533206.webp", "assets/mt/b05.30c7a527.webp", "assets/mt/b06.7dc2c437.webp", "assets/mt/b07.e66a0a93.webp", "assets/mt/b08.c05fef89.webp", "assets/mt/b09.596a03a6.webp", "assets/mt/b10.bed9d7b9.webp", "assets/mt/b11.be254a48.webp", "assets/mt/b12.42ead9b6.webp", "assets/mt/b13.fa966c8d.webp", "assets/mt/b14.2ae3a2c8.webp", "assets/mt/b15.9e448b39.webp", "assets/mt/b16.5bd98563.webp", "assets/mt/b17.100e23a7.webp"]}, "L": {"en": {"open": [["New on NEXORA: the dev wallet map.", "assets/vo/en/de3c2bec.bt1.mp3", [[0, 0], [0.5, 12]]]], "intro": [["Let me check this dev's wallet.", "assets/vo/en/0e5ae4b8.bt1.mp3", [[0, 8]]], ["Scanning the dev's moves.", "assets/vo/en/bbb4d2a8.bt1.mp3", [[0, 10]]]], "clean": [["The dev never sold. Not one cent.", "assets/vo/en/d54c0ecc.bt1.mp3", [[0, 14]]], ["Clean: this dev never sold a single token.", "assets/vo/en/a2739a13.bt1.mp3", [[0, 13], [0.5, 14]]], ["Good news: the dev never sold.", "assets/vo/en/8443ffe5.bt1.mp3", [[0, 13]]]], "sold": [["The dev sold. This token is out.", "assets/vo/en/8bc9d1f6.bt1.mp3", [[0, 5]]], ["Red flag: the dev sold.", "assets/vo/en/c2b78348.bt1.mp3", [[0, 8], [0.45, 5]]]], "side": [["The dev sold through a side wallet. Out.", "assets/vo/en/d7793761.bt1.mp3", [[0, 8], [0.45, 5]]]], "spread": [["He spread tokens to other wallets, and they sold.", "assets/vo/en/68fbb173.bt1.mp3", [[0, 10], [0.6, 5]]]], "serial": [["His money came from a wallet that launched other tokens.", "assets/vo/en/75ad4b8c.bt1.mp3", [[0, 5], [0.5, 10]]]], "funded": [["Before launching, he got funds from another wallet.", "assets/vo/en/f846e52c.bt1.mp3", [[0, 10]]]], "burn": [["He burned part of his tokens.", "assets/vo/en/d2e6521c.bt1.mp3", [[0, 12]]]], "burnall": [["He burned everything he kept.", "assets/vo/en/9e722b90.bt1.mp3", [[0, 13]]]], "lock": [["He locked tokens in a contract. That's not a sale.", "assets/vo/en/70ee0c74.bt1.mp3", [[0, 10], [0.55, 14]]]], "buy": [["And he kept buying after the launch.", "assets/vo/en/01caa17f.bt1.mp3", [[0, 12]]]], "big": [["Heads up: he still holds a big share.", "assets/vo/en/579ddd04.bt1.mp3", [[0, 5]]]], "sideok": [["His side wallets didn't sell either.", "assets/vo/en/40f0e53b.bt1.mp3", [[0, 14]]]], "nobuy": [["He launched without buying any.", "assets/vo/en/7d186384.bt1.mp3", [[0, 10]]]], "list": [["Only clean devs make the NEXORA list.", "assets/vo/en/23b540f6.bt1.mp3", [[0, 17]]]], "hint": [["Tap any bubble for the details.", "assets/vo/en/a6473e0a.bt1.mp3", [[0, 12]]]]}, "pt": {"open": [["Novidade na NEXORA: o mapa da carteira do dev.", "assets/vo/pt/91a2e335.js3.mp3", [[0, 0], [0.5, 12]]]], "intro": [["Deixa eu ver a carteira desse dev.", "assets/vo/pt/2c02e7b6.js3.mp3", [[0, 8]]], ["Vasculhando os movimentos do dev.", "assets/vo/pt/e4795512.js3.mp3", [[0, 10]]]], "clean": [["O dev nunca vendeu. Nem um centavo.", "assets/vo/pt/763cd80f.js3.mp3", [[0, 14]]], ["Limpo: esse dev nunca vendeu nenhum token.", "assets/vo/pt/e19e16ab.js3.mp3", [[0, 13], [0.5, 14]]], ["Boa not\u00edcia: o dev nunca vendeu.", "assets/vo/pt/2a1949ce.js3.mp3", [[0, 13]]]], "sold": [["O dev vendeu. Esse token t\u00e1 fora.", "assets/vo/pt/059d77c8.js3.mp3", [[0, 5]]], ["Alerta: o dev vendeu.", "assets/vo/pt/dfce6d01.js3.mp3", [[0, 8], [0.45, 5]]]], "side": [["O dev vendeu por uma carteira lateral. T\u00e1 fora.", "assets/vo/pt/0a1a76e1.js3.mp3", [[0, 8], [0.45, 5]]]], "spread": [["Ele espalhou tokens em outras carteiras, e elas venderam.", "assets/vo/pt/c5e11f1a.js3.mp3", [[0, 10], [0.6, 5]]]], "serial": [["O dinheiro dele veio de uma carteira que j\u00e1 lan\u00e7ou outros tokens.", "assets/vo/pt/7d343b7a.js3.mp3", [[0, 5], [0.5, 10]]]], "funded": [["Antes de lan\u00e7ar, ele recebeu dinheiro de outra carteira.", "assets/vo/pt/5c91a3d0.js3.mp3", [[0, 10]]]], "burn": [["Ele queimou parte dos tokens.", "assets/vo/pt/cf23e7d6.js3.mp3", [[0, 12]]]], "burnall": [["Ele queimou tudo o que tinha.", "assets/vo/pt/dd14fb88.js3.mp3", [[0, 13]]]], "lock": [["Ele travou tokens num contrato. Isso n\u00e3o \u00e9 venda.", "assets/vo/pt/2d7f2c77.js3.mp3", [[0, 10], [0.55, 14]]]], "buy": [["E ele continuou comprando depois do lan\u00e7amento.", "assets/vo/pt/aa756212.js3.mp3", [[0, 12]]]], "big": [["Aten\u00e7\u00e3o: ele ainda segura uma fatia grande.", "assets/vo/pt/0bee11a1.js3.mp3", [[0, 5]]]], "sideok": [["As carteiras laterais tamb\u00e9m n\u00e3o venderam.", "assets/vo/pt/9ef94452.js3.mp3", [[0, 14]]]], "nobuy": [["Ele lan\u00e7ou sem comprar nada.", "assets/vo/pt/e61aef06.js3.mp3", [[0, 10]]]], "list": [["S\u00f3 dev limpo entra na lista da NEXORA.", "assets/vo/pt/e09fb74f.js3.mp3", [[0, 17]]]], "hint": [["Toque numa bolha para ver os detalhes.", "assets/vo/pt/df178a67.js3.mp3", [[0, 12]]]]}}, "U": {"en": {"who": "MANDY", "role": "DEV CHECK", "von": "Mute Mandy", "voff": "Turn Mandy's voice on", "again": "Hear Mandy again", "scan": "CHECKING", "cases": "REAL CASES", "casesT": "Real cases from the chain: why a token is out (or in)", "back": "BACK TO"}, "pt": {"who": "MANDY", "role": "CHECAGEM DO DEV", "von": "Silenciar a Mandy", "voff": "Ligar a voz da Mandy", "again": "Ouvir a Mandy de novo", "scan": "CHECANDO", "cases": "CASOS REAIS", "casesT": "Casos reais da blockchain: por que um token fica fora (ou entra)", "back": "VOLTAR PARA"}}}, "mf": {"u": "assets/mf.30ac2824.json", "n": 7}, "top10": 1, "rejOn": 1, "p2": 1};
+const nxV3 = {"gate": {"minTxns6h": 10, "minFdv": 5000, "maxFdv": 1000000, "minAvgTrade": 5, "maxIdleMin": 60, "minSellers": 8, "minTraders": 15, "minLiquidity": 2000, "minLiqToFdv": 0.05, "deepHours": [3.0, 1.0], "deepTarget": 10, "keep": ["0x0f49c62d6b594323f7e61a8578c48d41b5e889e2"], "passed": 19, "checked": 398, "deep": 10, "rapidDrop": 50}, "lp": {"pons": {"n": "Pons", "u": "https://ponsfamily.com/launchpad/{ca}", "s": "https://ponsfamily.com", "lg": "assets/lp/pons.09565ffc.webp"}, "bankr": {"n": "Bankr", "u": "https://bankr.bot/launches/{ca}", "s": "https://bankr.bot", "lg": "assets/lp/bankr.02d5ebf3.webp"}, "long": {"n": "Long", "u": null, "s": "https://app.long.xyz", "lg": "assets/lp/long.117c03a3.webp"}, "dex": {"n": "DEX Screener", "u": "https://dexscreener.com/robinhood/{id}", "lg": "assets/lp/dex.e6993e21.webp"}}, "scoresAt": "2026-12-19T20:18:02+00:00", "radarAt": "2026-12-20T22:31:52+00:00", "days": 30, "universe": 1122, "kept": 149, "rejected": 289, "noData": 239, "watch": 594, "base": {"at": "2026-12-23T17:39:56+00:00", "radarAt": "2026-12-23T18:56:18+00:00", "checked": 118, "kept": 14, "tokens": 8, "passed": 8, "gateChecked": 359, "cross": 10, "winners": 15}, "detail": "assets/wv3-f5a17a18/", "devmap": "assets/dv-d4986dd8/", "dvc": [{"t": "0x2e3af3c78dde94b51a703108eec05abb31064a52", "s": "NYSE", "dv": "0xcfb917f007c217b659baf4f3fae7e44b3607e865", "k": "sold"}, {"t": "0x4e25fc4ca42f79d59c5076d5c944ef69a111f086", "s": "HRGL", "dv": "0xf35960e72d6f4e457702540b63ebab5c81191702", "k": "side"}, {"t": "0x5fe4175522f4826cf873881c69b583a7ce32b863", "s": "Mike", "dv": "0x75fc0a79e653a827cedd31c9cc389727780a07bb", "k": "serial"}, {"t": "0xfecdd53a8078182a4af0634b969f706f4423d935", "s": "HARAMBE", "dv": "0xe491d12804094447b8287f3db620c071005f5cab", "k": "serial"}], "dvm": {"B": {"avif": ["assets/mt/b00.1c37bcd1.avif", "assets/mt/b01.859b2de0.avif", "assets/mt/b02.3588a604.avif", "assets/mt/b03.6acd55c5.avif", "assets/mt/b04.e713836c.avif", "assets/mt/b05.26faf0b8.avif", "assets/mt/b06.16751a99.avif", "assets/mt/b07.8c33b937.avif", "assets/mt/b08.f39b0e31.avif", "assets/mt/b09.35d67fa7.avif", "assets/mt/b10.75723e10.avif", "assets/mt/b11.5504e00f.avif", "assets/mt/b12.6956ff7a.avif", "assets/mt/b13.1dfc0544.avif", "assets/mt/b14.9a750b5a.avif", "assets/mt/b15.1893d58a.avif", "assets/mt/b16.73135127.avif", "assets/mt/b17.3e4c8a65.avif"], "webp": ["assets/mt/b00.3000980f.webp", "assets/mt/b01.17b8f764.webp", "assets/mt/b02.a0af5b7f.webp", "assets/mt/b03.e0a14678.webp", "assets/mt/b04.c5533206.webp", "assets/mt/b05.30c7a527.webp", "assets/mt/b06.7dc2c437.webp", "assets/mt/b07.e66a0a93.webp", "assets/mt/b08.c05fef89.webp", "assets/mt/b09.596a03a6.webp", "assets/mt/b10.bed9d7b9.webp", "assets/mt/b11.be254a48.webp", "assets/mt/b12.42ead9b6.webp", "assets/mt/b13.fa966c8d.webp", "assets/mt/b14.2ae3a2c8.webp", "assets/mt/b15.9e448b39.webp", "assets/mt/b16.5bd98563.webp", "assets/mt/b17.100e23a7.webp"]}, "L": {"en": {"open": [["New on NEXORA: the dev wallet map.", "assets/vo/en/de3c2bec.bt1.mp3", [[0, 0], [0.5, 12]]]], "intro": [["Let me check this dev's wallet.", "assets/vo/en/0e5ae4b8.bt1.mp3", [[0, 8]]], ["Scanning the dev's moves.", "assets/vo/en/bbb4d2a8.bt1.mp3", [[0, 10]]]], "clean": [["The dev never sold. Not one cent.", "assets/vo/en/d54c0ecc.bt1.mp3", [[0, 14]]], ["Clean: this dev never sold a single token.", "assets/vo/en/a2739a13.bt1.mp3", [[0, 13], [0.5, 14]]], ["Good news: the dev never sold.", "assets/vo/en/8443ffe5.bt1.mp3", [[0, 13]]]], "sold": [["The dev sold. This token is out.", "assets/vo/en/8bc9d1f6.bt1.mp3", [[0, 5]]], ["Red flag: the dev sold.", "assets/vo/en/c2b78348.bt1.mp3", [[0, 8], [0.45, 5]]]], "side": [["The dev sold through a side wallet. Out.", "assets/vo/en/d7793761.bt1.mp3", [[0, 8], [0.45, 5]]]], "spread": [["He spread tokens to other wallets, and they sold.", "assets/vo/en/68fbb173.bt1.mp3", [[0, 10], [0.6, 5]]]], "serial": [["His money came from a wallet that launched other tokens.", "assets/vo/en/75ad4b8c.bt1.mp3", [[0, 5], [0.5, 10]]]], "funded": [["Before launching, he got funds from another wallet.", "assets/vo/en/f846e52c.bt1.mp3", [[0, 10]]]], "burn": [["He burned part of his tokens.", "assets/vo/en/d2e6521c.bt1.mp3", [[0, 12]]]], "burnall": [["He burned everything he kept.", "assets/vo/en/9e722b90.bt1.mp3", [[0, 13]]]], "lock": [["He locked tokens in a contract. That's not a sale.", "assets/vo/en/70ee0c74.bt1.mp3", [[0, 10], [0.55, 14]]]], "buy": [["And he kept buying after the launch.", "assets/vo/en/01caa17f.bt1.mp3", [[0, 12]]]], "big": [["Heads up: he still holds a big share.", "assets/vo/en/579ddd04.bt1.mp3", [[0, 5]]]], "sideok": [["His side wallets didn't sell either.", "assets/vo/en/40f0e53b.bt1.mp3", [[0, 14]]]], "nobuy": [["He launched without buying any.", "assets/vo/en/7d186384.bt1.mp3", [[0, 10]]]], "list": [["Only clean devs make the NEXORA list.", "assets/vo/en/23b540f6.bt1.mp3", [[0, 17]]]], "hint": [["Tap any bubble for the details.", "assets/vo/en/a6473e0a.bt1.mp3", [[0, 12]]]]}, "pt": {"open": [["Novidade na NEXORA: o mapa da carteira do dev.", "assets/vo/pt/91a2e335.js3.mp3", [[0, 0], [0.5, 12]]]], "intro": [["Deixa eu ver a carteira desse dev.", "assets/vo/pt/2c02e7b6.js3.mp3", [[0, 8]]], ["Vasculhando os movimentos do dev.", "assets/vo/pt/e4795512.js3.mp3", [[0, 10]]]], "clean": [["O dev nunca vendeu. Nem um centavo.", "assets/vo/pt/763cd80f.js3.mp3", [[0, 14]]], ["Limpo: esse dev nunca vendeu nenhum token.", "assets/vo/pt/e19e16ab.js3.mp3", [[0, 13], [0.5, 14]]], ["Boa not\u00edcia: o dev nunca vendeu.", "assets/vo/pt/2a1949ce.js3.mp3", [[0, 13]]]], "sold": [["O dev vendeu. Esse token t\u00e1 fora.", "assets/vo/pt/059d77c8.js3.mp3", [[0, 5]]], ["Alerta: o dev vendeu.", "assets/vo/pt/dfce6d01.js3.mp3", [[0, 8], [0.45, 5]]]], "side": [["O dev vendeu por uma carteira lateral. T\u00e1 fora.", "assets/vo/pt/0a1a76e1.js3.mp3", [[0, 8], [0.45, 5]]]], "spread": [["Ele espalhou tokens em outras carteiras, e elas venderam.", "assets/vo/pt/c5e11f1a.js3.mp3", [[0, 10], [0.6, 5]]]], "serial": [["O dinheiro dele veio de uma carteira que j\u00e1 lan\u00e7ou outros tokens.", "assets/vo/pt/7d343b7a.js3.mp3", [[0, 5], [0.5, 10]]]], "funded": [["Antes de lan\u00e7ar, ele recebeu dinheiro de outra carteira.", "assets/vo/pt/5c91a3d0.js3.mp3", [[0, 10]]]], "burn": [["Ele queimou parte dos tokens.", "assets/vo/pt/cf23e7d6.js3.mp3", [[0, 12]]]], "burnall": [["Ele queimou tudo o que tinha.", "assets/vo/pt/dd14fb88.js3.mp3", [[0, 13]]]], "lock": [["Ele travou tokens num contrato. Isso n\u00e3o \u00e9 venda.", "assets/vo/pt/2d7f2c77.js3.mp3", [[0, 10], [0.55, 14]]]], "buy": [["E ele continuou comprando depois do lan\u00e7amento.", "assets/vo/pt/aa756212.js3.mp3", [[0, 12]]]], "big": [["Aten\u00e7\u00e3o: ele ainda segura uma fatia grande.", "assets/vo/pt/0bee11a1.js3.mp3", [[0, 5]]]], "sideok": [["As carteiras laterais tamb\u00e9m n\u00e3o venderam.", "assets/vo/pt/9ef94452.js3.mp3", [[0, 14]]]], "nobuy": [["Ele lan\u00e7ou sem comprar nada.", "assets/vo/pt/e61aef06.js3.mp3", [[0, 10]]]], "list": [["S\u00f3 dev limpo entra na lista da NEXORA.", "assets/vo/pt/e09fb74f.js3.mp3", [[0, 17]]]], "hint": [["Toque numa bolha para ver os detalhes.", "assets/vo/pt/df178a67.js3.mp3", [[0, 12]]]]}}, "U": {"en": {"who": "MANDY", "role": "DEV CHECK", "von": "Mute Mandy", "voff": "Turn Mandy's voice on", "again": "Hear Mandy again", "scan": "CHECKING", "cases": "REAL CASES", "casesT": "Real cases from the chain: why a token is out (or in)", "back": "BACK TO"}, "pt": {"who": "MANDY", "role": "CHECAGEM DO DEV", "von": "Silenciar a Mandy", "voff": "Ligar a voz da Mandy", "again": "Ouvir a Mandy de novo", "scan": "CHECANDO", "cases": "CASOS REAIS", "casesT": "Casos reais da blockchain: por que um token fica fora (ou entra)", "back": "VOLTAR PARA"}}}, "mf": {"u": "assets/mf.30ac2824.json", "n": 7, "x": {"id": "008", "u": "assets/mf8/case.c1cfc71d.json", "n": ["Four Signatures", "Quatro Assinaturas"], "t": ["The o1 case", "O caso o1"], "h": ["98 million $O tokens left three vaults. Every door needed four signatures.", "98 milh\u00f5es de tokens $O sa\u00edram de tr\u00eas cofres. Cada porta exigia quatro assinaturas."], "c": "assets/mf8/cover.e130fa0c.webp", "e": "assets/mf8/eyes.b3a69aff.webp"}}, "top10": 1, "rejOn": 1, "p2": 1};
 
 function nxResearchText(en, pt) {
   return document.documentElement.lang.toLowerCase().startsWith("pt") ? pt : en;
@@ -5014,6 +5072,7 @@ function nxMfMed(a) { const s = a.filter(Number.isFinite).sort((x, y) => x - y);
 // ---- entry points
 function nxMfBar() {             // on top of the radar list
   if (!nxV3.mf) return "";
+  if (nxV3.mf.x) return nxMfBarX();                // the case with a film is the one in the window (mandy_files_film.js)
   return `<button class="nxmf-bar" data-mf type="button" aria-haspopup="dialog"><b>Mandy Files</b><span>${nxV3.mf.n} ${nxV3T("cases on the table, new ones every day: play the scene, find the culprit", "casos na mesa, novos todo dia: jogue a cena, ache o culpado")}</span><em>${nxV3T("ENTER ›", "ENTRAR ›")}</em></button>`;
 }
 function nxMfChip(bad) {        // in the dev map: the case of this token
@@ -5626,7 +5685,7 @@ function nxMfIndex() {
       ${w.length ? `<span>${T("same wallet in ", "mesma carteira em ")}${w.slice(0, 3).join(", ")}${w.length > 3 ? " +" + (w.length - 3) : ""}</span>` : ""}<em>${T("CASE FILE ›", "ARQUIVO DO CASO ›")}${nxDvBadge(null, 1)}</em></button>`;
   };
   return `<div class="nxmf-ix">${nxMfMandy()}<div class="nxmf-desk"><p class="nxmf-day">${T("FILE OF THE DAY", "ARQUIVO DO DIA")} · ${nxMfDay(last)}${last === nxMfToday() ? ` · <b>${T("TODAY", "HOJE")}</b>` : ""}</p><h2 id="nxmf-h">Mandy Files</h2>
-    <p class="nt">${T("Pick a case and play the scene. Everything in it happened on the chain.", "Escolha um caso e jogue a cena. Tudo o que está nela aconteceu na blockchain.")}</p>${nxMfAccess()}${nxMfBadge()}
+    <p class="nt">${T("Pick a case and play the scene. Everything in it happened on the chain.", "Escolha um caso e jogue a cena. Tudo o que está nela aconteceu na blockchain.")}</p>${nxMfBill()}${nxMfAccess()}${nxMfBadge()}
     <div class="nxmf-fds">${today.map(folder).join("")}<div class="nxmf-fd nxt"><span class="tab">${T("NEXT", "PRÓXIMO")}</span><strong>?</strong><span class="ln">${T("Mandy is on the street. New files every day.", "A Mandy está na rua. Arquivo novo todo dia.")}</span></div></div>
     ${days.filter(d => of(d).some(c => !today.includes(c))).map(d => `<h4>${T("FILE OF", "ARQUIVO DE")} ${nxMfDay(d)}</h4><div class="nxmf-fds old">${of(d).filter(c => !today.includes(c)).map(folder).join("")}</div>`).join("")}
     ${perm.length + files.length ? `<h4>${T("CLOSED BY THE LIVE SCAN", "FECHADOS PELO SCAN AO VIVO")} · ${perm.length + files.length}</h4><div class="nxmf-ops">${files.map(auto).join("")}${perm.map(t => small(t, 1)).join("")}</div>` : ""}
@@ -5669,8 +5728,10 @@ function nxMfRender() {
   cancelAnimationFrame(nxMf.raf);
   nxMf.sel = null; nxMf.seen = 0; nxMf.sc = {}; nxMf.how = "play"; NXDVM.pose = 4;
   nxMfPosterClose();
+  el.classList.remove("reel");
+  el.querySelector("header [data-mfhome]").hidden = !nxMf.id;
+  if (nxMfX(nxMf.id)) return void nxMfFilm();
   const c = nxMf.id && nxMfC(), body = el.querySelector(".nxmf-body");
-  el.querySelector("header [data-mfhome]").hidden = !c;
   body.innerHTML = c ? nxMfDossier(c) : nxMfIndex();
   body.scrollTop = 0;
   nxMfVid(4);
@@ -5709,7 +5770,7 @@ async function nxMfOpen(id, opener) {
   const t0 = performance.now();
   try {
     nxMf.d = nxMf.d || await fetch(nxV3.mf.u).then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); });
-    const ask = nxMf.d.cases.find(c => c.id === id), shut = ask && nxMfLocked(ask);      // a link to a premium file: the office, and Mandy says what it takes
+    const ask = nxMfX(id) || nxMf.d.cases.find(c => c.id === id), shut = ask && nxMfLocked(ask);      // a link to a premium file: the office, and Mandy says what it takes
     if (!ask || shut) nxMf.id = null;
     nxMf.pre = nxMf.pre || Object.values(nxMf.d.M).map(u => { const m = new Image(); m.src = u; return m; });      // the poses change in the middle of a line
     if (!nxMf.on) return;
@@ -5732,7 +5793,8 @@ function nxMfClose() {
   nxMfMusic();
   nxMf.vp && nxMf.vp.set(false);
   NXDVM.root = "#nxdv"; NXDVM.pic = null; NXDVM.pose = -1;
-  el.classList.remove("on");
+  el.classList.remove("on", "reel");
+  el.querySelectorAll("video").forEach(v => v.pause());
   el.innerHTML = "";
   document.documentElement.classList.remove("nxmf-on");
   if (!nxDv.on) document.documentElement.classList.remove("nxdv-lock");
@@ -5765,6 +5827,7 @@ function nxMfClick(e) {
   if (xp) return void nxMfPostX(xp.dataset.mfx1);
   if (po) return nxMfPosterOpen(po.dataset.mfpos, po);
   if (q("[data-mfx]")) return nxMfClose();
+  if (nxMfX(nxMf.id) && nxMfFilmClick(q)) return;
   if (q("[data-mfhome]")) { nxMf.id = null; return nxMfRender(); }
   const cp = q("[data-mfcopy]");
   if (cp) { navigator.clipboard && navigator.clipboard.writeText(cp.dataset.mfcopy).then(() => { cp.textContent = "✓"; setTimeout(() => { cp.textContent = "⧉"; }, 1400); }, () => {}); return; }
@@ -5790,7 +5853,7 @@ document.addEventListener("click", e => {
   if (!b) return;
   e.preventDefault();
   e.stopPropagation();
-  nxMfOpen(null, b);
+  nxMfOpen(b.dataset.mf || null, b);
 }, true);
 addEventListener("keydown", e => {
   if (!nxMf.on) return;
@@ -5805,7 +5868,7 @@ addEventListener("keydown", e => {
     e.preventDefault();
     e.target.dispatchEvent(new MouseEvent("click", {bubbles: true, cancelable: true}));
   } else if (e.key === "Tab") {
-    const f = [...document.querySelectorAll((nxMf.pos ? "#nxmf .nxmf-pos" : "#nxmf") + " :is(a,button,input,[tabindex='0'])")].filter(x => x.getClientRects().length);
+    const f = [...document.querySelectorAll((nxMf.pos ? "#nxmf .nxmf-pos" : "#nxmf") + " :is(a,button,input,video[controls],[tabindex='0'])")].filter(x => x.getClientRects().length);
     if (!f.length) return;
     if (e.shiftKey && document.activeElement === f[0]) { e.preventDefault(); f[f.length - 1].focus(); }
     else if (!e.shiftKey && document.activeElement === f[f.length - 1]) { e.preventDefault(); f[0].focus(); }
@@ -5842,6 +5905,7 @@ const nxMfPremPic = {0: 4, 2: 7, 5: 5, 7: 7, 8: 8, 10: 10, 12: 8, 13: 10, 16: 16
 function nxMfSepia(p) { return nxMf.on && nxMf.d ? nxMf.d.M[nxMfPremPic[p] || 4] || nxMf.d.M[4] : ""; }      // for premium.js
 // open a case, or Mandy's premium screen when it is locked (tap = false: a direct link, nobody touched anything yet)
 function nxMfGo(id, tap = true) {
+  if (nxMfX(id)) { if (!nxMf.on) return void nxMfOpen(id); nxMf.id = id; return void nxMfRender(); }
   const c = nxMf.d.cases.find(x => x.id === id);
   if (!c) return;
   const open = () => { if (!nxMf.on) return void nxMfOpen(id); nxMf.id = id; nxMfRender(); };
@@ -6007,6 +6071,195 @@ nxMfScenes.burn = {
   auto() { this.open(nxMfBox().querySelector('[data-mfdoor="burn"]')); },
 };
 function nxMfScenesDbg() { return nxMfScenes.wheel.next(); }      // for tests
+
+// ---- MANDY FILES, the case with a film (24/12/2026): the owner: "deixe o caso da o1 dentro do mandy files em destaque". It is not a
+// scene to play, it is the film plus the whole file: the film on top, its chapters under it (a tap goes to that moment), then the file
+// chapter by chapter, with every link, the board of the 28 withdrawals and their signatures, what we do not know and what speaks for
+// the other side. Data and texts: mandy_case_008.py → assets/mf8/case.<hash>.json, downloaded when it opens; the film only on play.
+// It does not count in the visitor's record (nothing to solve): the case is OPEN. nxV3.mf.x = {id, u, n, t, h, c cover, e eyes}.
+const nxMfX = id => { const x = nxV3.mf && nxV3.mf.x; return x && x.id === id ? {id, free: 1, film: 1} : null; };
+const nxMfP = p => p ? nxV3T(p[0], p[1]) : "";
+const nxMfFm = {d: null, k: -1, key: 0, tm: 0};
+// **strong**, @name (goes to the profile) and nothing else
+const nxMfRich = s => _(s).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/(^|[^\w/.])@([A-Za-z0-9_]{2,15})/g, '$1<a href="https://x.com/$2" target="_blank" rel="noopener noreferrer nofollow">@$2</a>');
+const nxMfClk = s => Math.floor(s / 60) + ":" + String(Math.floor(s % 60)).padStart(2, "0");
+const nxMfUtc = (ts, day) => new Intl.DateTimeFormat(nxV3T("en-US", "pt-BR"), {timeZone: "UTC", month: "short", day: "numeric", ...(day ? {} : {hour: "2-digit", minute: "2-digit", hourCycle: "h23"})}).format(ts * 1000);
+
+// ---- on the home page and in the office
+function nxMfBarX() {
+  const x = nxV3.mf.x;
+  return `<button class="nxmf-bar x" data-mf="${x.id}" type="button" aria-haspopup="dialog"><img src="${x.e}" alt="" loading="lazy" decoding="async"><span class="tx"><small>MANDY FILES · ${nxV3T("CASE", "CASO")} ${x.id} · ${nxV3T("OPEN", "ABERTO")}</small><b>${_(nxMfP(x.n))}</b><span>${_(nxMfP(x.h))}</span></span><em>${nxV3T("WATCH THE FILM ›", "VER O FILME ›")}</em></button>`;
+}
+function nxMfBill() {
+  const x = nxV3.mf.x, T = nxV3T;
+  if (!x) return "";
+  return `<button class="nxmf-bill" data-mfc="${x.id}" type="button"><img src="${x.c}" alt="" decoding="async"><span class="tx"><small><i>${T("OPEN", "ABERTO")}</i> ${T("CASE", "CASO")} ${x.id} · ${_(nxMfP(x.t))}</small><strong>${_(nxMfP(x.n))}</strong><span>${_(nxMfP(x.h))}</span><em>▶ ${T("WATCH THE FILM AND READ THE FILE", "VER O FILME E LER O DOSSIÊ")}</em></span>${nxMfSeal({free: 1})}</button>`;
+}
+
+// ---- the page
+async function nxMfFilm() {
+  const el = document.getElementById("nxmf"), x = nxV3.mf.x, body = el.querySelector(".nxmf-body");
+  nxDvMOn() && nxDvMStop();
+  nxMf.vp && nxMf.vp.set(false);
+  if (!nxMfFm.d) {
+    body.innerHTML = `<div class="nxdv-load">${nxV3T("Opening the case…", "Abrindo o caso…")}</div>`;
+    try { nxMfFm.d = await fetch(x.u).then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); }); }
+    catch (e) { if (nxMf.on && nxMf.id === x.id) body.innerHTML = `<div class="nxdv-load err">${nxV3T("Could not open this case now.", "Não deu para abrir este caso agora.")}<button class="nx-v3-open" data-mfc="${x.id}" type="button">${nxV3T("TRY AGAIN", "TENTAR DE NOVO")}</button></div>`; return; }
+    if (!nxMf.on || nxMf.id !== x.id) return;
+  }
+  nxMfFm.k = -1; nxMfFm.key = 0;
+  body.innerHTML = nxMfFilmHtml(nxMfFm.d);
+  body.scrollTop = 0;
+  const v = body.querySelector("video");
+  v.addEventListener("timeupdate", () => nxMfFilmAt(v.currentTime));
+  v.addEventListener("play", () => { clearTimeout(nxMfFm.tm); el.classList.add("reel"); body.querySelector(".nxmf-cin").classList.add("on"); v.controls = true; nxMfTune(nxMfHush); });
+  const rest = () => { el.classList.remove("reel"); nxMf.on && nxMfMusic(); };      // the jazz of the office comes back
+  v.addEventListener("pause", () => { clearTimeout(nxMfFm.tm); nxMfFm.tm = setTimeout(() => v.paused && rest(), 1600); });
+  v.addEventListener("ended", () => { clearTimeout(nxMfFm.tm); rest(); });
+  v.addEventListener("error", () => nxMfFilmErr(body));
+  [...v.children].pop().addEventListener("error", () => nxMfFilmErr(body));
+  nxMfSalesWire(body.querySelector(".nxmf-hrs"));
+  // a machine that would stutter on the 1080p version (AV1) starts on the light one (H.264, 720p)
+  const [hi, lo] = nxMfFm.d.v, mc = navigator.mediaCapabilities, down = () => { if (v.children.length > 1 && v.paused && !v.currentTime && v.canPlayType(lo[1])) { v.firstElementChild.remove(); v.load(); } };
+  if (document.querySelector(".lite")) down();
+  else if (mc && mc.decodingInfo) mc.decodingInfo({type: "file", video: {contentType: hi[1], width: 1920, height: 1080, bitrate: 14e5, framerate: 60}}).then(r => { r.supported && !r.smooth && down(); }, () => {});
+}
+function nxMfFilmErr(body) {
+  const c = body.querySelector(".nxmf-cin");
+  c.classList.remove("on"); c.classList.add("bad");
+  c.querySelector(".nxmf-pl b").textContent = nxV3T("The film did not load. Try again.", "O filme não carregou. Tente de novo.");
+}
+function nxMfFilmPlay(t) {
+  const v = document.querySelector("#nxmf .nxmf-cin video");
+  if (!v) return;
+  if (v.error || v.networkState === 3) v.load();
+  const at = () => { v.currentTime = t; };
+  if (t != null) v.readyState > 0 ? at() : v.addEventListener("loadedmetadata", at, {once: true});
+  const p = v.play();
+  p && p.catch(() => {});
+  t != null && document.querySelector("#nxmf .nxmf-cin").scrollIntoView({block: "center", behavior: nxMfStill() ? "auto" : "smooth"});
+}
+function nxMfFilmAt(s) {
+  const F = nxMfFm.d.film;
+  let k = 0;
+  F.forEach((f, i) => { if (s >= f[0] - .05) k = i; });
+  if (k === nxMfFm.k) return;
+  nxMfFm.k = k;
+  const row = document.querySelector("#nxmf .nxmf-chs");
+  row.querySelectorAll("button").forEach((b, i) => { b.classList.toggle("on", i === k); i === k ? b.setAttribute("aria-current", "true") : b.removeAttribute("aria-current"); });
+  const b = row.children[k];      // the row follows the film on a phone; never the page
+  row.scrollWidth > row.clientWidth && row.scrollTo({left: b.offsetLeft - row.clientWidth / 2 + b.offsetWidth / 2, behavior: "smooth"});
+}
+
+const nxMfWho = {chain: ["READ ON-CHAIN", "LIDO NA BLOCKCHAIN"], said: ["SAID IN PUBLIC", "DITO EM PÚBLICO"], doc: ["DOCUMENT", "DOCUMENTO"]};
+// the label of the line is written once: the next ones of the same kind only bring their links
+function nxMfEv(e, i, all) {
+  const [d, k, en, pt, L] = e, n = L.length, one = k === "chain" ? nxV3T("CHECK", "CONFERIR") : nxV3T("SOURCE", "FONTE"), lab = !i || all[i - 1][1] !== k;
+  return `<li class="k-${k}"><span class="d">${_(nxMfP(d))}</span><div><p>${nxMfRich(nxV3T(en, pt))}</p>${lab || n ? `<span class="w">${lab ? `<i>${nxMfP(nxMfWho[k])}</i>` : ""}${L.map((u, j) => `<a href="${_(u)}" target="_blank" rel="noopener noreferrer nofollow">${one}${n > 1 ? " " + (j + 1) : ""} ↗</a>`).join("")}</span>` : ""}</div></li>`;
+}
+function nxMfFilmHtml(d) {
+  const T = nxV3T, F = d.film, toc = [...d.file.map(c => [c.id, nxMfP(c.name)]), ["unk", T("What we do not know", "O que não sabemos")], ["ask", T("The questions", "As perguntas")]];
+  const jump = (t, big) => `<button class="nxmf-at" data-mfat="${t}" type="button">▶ ${nxMfClk(t)}${big ? ` <span>${T("IN THE FILM", "NO FILME")}</span>` : ""}</button>`;
+  const chap = (c, i) => `<section class="nxmf-chp" id="nxmf-c-${c.id}"><header><span class="n">${i + 1}</span><h3>${_(nxMfP(c.name))}</h3>${jump(c.t, 1)}</header>
+    ${c.intro ? `<p class="in">${nxMfRich(nxMfP(c.intro))}</p>` : ""}${c.board === "coins" ? nxMfCoins(d.p) : c.board === "sales" ? nxMfSales(d.p) : c.board === "keys" ? nxMfKeys(d.p) : ""}
+    ${c.ev.length ? `<ol class="nxmf-ev">${c.ev.map(nxMfEv).join("")}</ol>` : ""}${c.more ? `<ol class="nxmf-ev alt">${c.more.map(nxMfEv).join("")}</ol>` : ""}
+    ${c.links ? `<p class="nxmf-lk">${c.links.map(([n, u]) => `<a href="${_(u)}" target="_blank" rel="noopener noreferrer nofollow">${_(nxMfP(n))} ↗</a>`).join("")}</p>` : ""}${c.end ? `<p class="fin">${_(nxMfP(c.end))}</p>` : ""}</section>`;
+  return `<article class="nxmf-film">
+    <div class="nxmf-hd"><div class="tt"><small>${T("CASE", "CASO")} ${d.id} · ${nxMfDay(d.day)}${nxMfSeal({free: 1})}</small><h2 id="nxmf-h">${_(nxMfP(d.name))}</h2><p class="st">${_(nxMfP(d.title))}. ${_(nxMfP(d.hook))}</p></div>
+      <div class="nxmf-stamp" role="img" aria-label="${T("Case open", "Caso aberto")}"><b>${T("OPEN", "ABERTO")}</b></div></div>
+    <div class="nxmf-cin"><video preload="none" playsinline poster="${d.cover}" aria-label="${_(nxMfP(d.name))}">${d.v.map(([u, t]) => `<source src="${u}" type='${t}'>`).join("")}</video>
+      <button class="nxmf-pl" data-mfat="" type="button"><i aria-hidden="true"></i><b>${T("WATCH THE FILM", "VER O FILME")}</b><span>${nxMfClk(208)} · ${T("SOUND ON", "LIGUE O SOM · EM INGLÊS")}</span></button></div>
+    <div class="nxmf-chs" role="group" aria-label="${T("Chapters of the film", "Capítulos do filme")}">${F.map(f => `<button data-mfat="${f[0]}" type="button"><i>${nxMfClk(f[0])}</i>${_(nxMfP(f[1]))}</button>`).join("")}</div>
+    <div class="nxmf-stats">${d.stats.map(([a, b]) => `<div><b>${_(nxMfP(a))}</b><span>${_(nxMfP(b))}</span></div>`).join("")}</div>
+    <div class="nxmf-file"><nav class="nxmf-toc" aria-label="${T("Chapters of the file", "Capítulos do dossiê")}"><b>${T("THE FILE", "O DOSSIÊ")}</b>${toc.map(([id, n], i) => `<button data-mfto="${id}" type="button"><i>${i + 1}</i>${_(n)}</button>`).join("")}</nav>
+      <div class="nxmf-doc"><div class="nxmf-lead">${d.lead.map(l => `<p>${nxMfRich(nxV3T(l[0], l[1]))}${l[2] ? ` <a class="src" href="${_(l[2])}" target="_blank" rel="noopener noreferrer nofollow">${T("SOURCE", "FONTE")} ↗</a>` : ""}</p>`).join("")}</div>
+        ${d.file.map(chap).join("")}
+        <section class="nxmf-chp" id="nxmf-c-unk"><header><span class="n">${d.file.length + 1}</span><h3>${T("What we do not know", "O que não sabemos")}</h3></header>
+          <div class="nxmf-two"><div><h4>${T("NOT PROVEN", "NÃO ESTÁ PROVADO")}</h4><ul>${d.unk.map(u => `<li>${nxMfRich(nxMfP(u))}</li>`).join("")}</ul></div>
+          <div><h4>${T("IN o1'S FAVOR", "A FAVOR DA o1")}</h4><ul>${d.favor.map(f => `<li>${nxMfRich(nxV3T(f[0], f[1]))}${f[2] ? ` <a class="src" href="${_(f[2])}" target="_blank" rel="noopener noreferrer nofollow">${T("SOURCE", "FONTE")} ↗</a>` : ""}</li>`).join("")}</ul></div></div></section>
+        <section class="nxmf-chp nxmf-ask" id="nxmf-c-ask"><header><span class="n">${d.file.length + 2}</span><h3>${T("The questions", "As perguntas")}</h3>${jump(180, 1)}</header>
+          ${d.ask.map(([w, q]) => `<p class="to">${w.map(a => nxMfRich("@" + a)).join(" ")}</p><ul>${q.map(x => `<li>${_(nxMfP(x))}</li>`).join("")}</ul>`).join("")}
+          <p class="rp">${_(nxMfP(d.reply))}</p><p class="rp">${nxMfRich(nxMfP(d.thanks))}</p><p class="fin">${_(nxMfP(d.last))}</p>
+          <p class="nxmf-sh2"><button data-mfsh8="x" type="button">${T("POST THIS CASE ON X", "POSTAR ESTE CASO NO X")} ↗</button><button data-mfsh8="cp" type="button">${T("COPY THE LINK", "COPIAR O LINK")}</button></p></section></div></div>
+    <p class="nxmf-foot">${T("Read on Base and on Robinhood Chain on December 23 and 24, 2026. All times are UTC. An address is not a person: no signature, sale or key here is tied to a name. What other people said carries their name and the link. Not a recommendation.",
+      "Lido na Base e na Robinhood Chain em 23 e 24 de dezembro de 2026. Horários em UTC. Endereço não é pessoa: nenhuma assinatura, venda ou chave aqui está ligada a um nome. O que outras pessoas disseram leva o nome delas e o link. Não é recomendação.")}</p>
+    <div class="nxmf-nav"><button data-mfhome type="button">‹ ${T("ALL CASES", "TODOS OS CASOS")}</button><button data-mfc="${nxMf.d.cases[0].id}" type="button">${T("NEXT CASE", "PRÓXIMO CASO")}: ${_(nxMfCase(nxMf.d.cases[0]).name)} ›${nxMfSeal(nxMf.d.cases[0])}</button></div></article>`;
+}
+
+// ---- the three coins: what the early wallets put in and what they took out
+function nxMfCoins(p) {
+  const T = nxV3T;
+  return `<div class="nxmf-co">${p.coins.map(c => `<div><h5>${_(c.s)}</h5><small>${nxMfUtc(c.ts)} UTC · <a href="https://robinhoodchain.blockscout.com/token/${c.t}" target="_blank" rel="noopener noreferrer nofollow">${nxDvShort(c.t)} ↗</a></small>
+    <dl><dt>${T("early wallets", "carteiras do começo")}</dt><dd>${nxMfN(c.early)}</dd><dt>${T("airdrop wallets", "carteiras do airdrop")}</dt><dd>${nxMfN(c.air)}</dd></dl>
+    <p><span>${T("The early wallets put in", "As do começo puseram")}</span><b>${nxMfN(c.put)} $O</b><span>${T("and took out", "e tiraram")}</span><b class="big">${nxMfN(c.got)} $O</b></p></div>`).join("")}</div>`;
+}
+
+// ---- 28 withdrawals x 8 keys. A tap on a key follows it down the board
+// "Nov 29" / "29/nov", the way the file writes its dates
+function nxMfD8(ts) { const d = new Date(ts * 1000), m = d.getUTCMonth(), n = d.getUTCDate(); return nxV3T("JanFebMarAprMayJunJulAugSepOctNovDec".slice(m * 3, m * 3 + 3) + " " + n, n + "/" + "janfevmarabrmaijunjulagosetoutnovdez".slice(m * 3, m * 3 + 3)); }
+function nxMfKeys(p) {
+  const T = nxV3T, K = p.keys, sum = K.map((_k, i) => p.vaults.filter(v => v[4].includes(i)).length);
+  let day = "";
+  const row = v => { const d = nxMfD8(v[0]), h = nxMfUtc(v[0]).slice(-5), nw = d !== day; day = d;
+    return `<tr${nw ? ' class="nd"' : ""}><th scope="row"><span>${nw ? d : ""}</span> ${h}</th><td class="v">${v[1]}</td><td class="q">${nxMfN(v[2] / 1e6, 2)}M</td>${K.map((_k, i) => `<td class="k${v[4].includes(i) ? " on" : ""}" data-k="${i}">${v[4].includes(i) ? `<i></i><span class="sr">${T("signed", "assinou")}</span>` : ""}</td>`).join("")}<td class="tx"><a href="https://basescan.org/tx/${v[3]}" target="_blank" rel="noopener noreferrer nofollow" aria-label="${T("Transaction", "Transação")} ${d} ${h}">TX<em> ↗</em></a></td></tr>`; };
+  return `<div class="nxmf-kb" data-key="0"><p class="cap">${nxMfKeyCap(p, 0)}</p><div class="sc"><table><thead><tr><th scope="col">UTC</th><th scope="col">${T("VAULT", "COFRE")}</th><th scope="col" class="q">$O</th>${K.map((k, i) => `<th scope="col" class="k" data-k="${i}"><button data-mfkey="${i}" type="button" aria-pressed="${!i}" aria-label="${T("Key", "Chave")} ${nxDvShort(k)}, ${sum[i]} ${T("of", "de")} 28">${k.slice(2, 6)}</button></th>`).join("")}<th></th></tr></thead>
+    <tbody>${p.vaults.map(row).join("")}</tbody><tfoot><tr><th scope="row" colspan="2">${T("TOTAL", "TOTAL")}</th><td class="q">${nxMfN(p.vaults.reduce((a, v) => a + v[2], 0) / 1e6, 2)}M</td>${sum.map((n, i) => `<td class="k" data-k="${i}">${n}</td>`).join("")}<td></td></tr></tfoot></table></div></div>`;
+}
+function nxMfKeyCap(p, i) {
+  const k = p.keys[i], n = p.vaults.filter(v => v[4].includes(i)).length;
+  return `<span>${nxV3T("KEY", "CHAVE")}</span> <a href="https://basescan.org/address/${k}" target="_blank" rel="noopener noreferrer nofollow">${nxDvShort(k)} ↗</a> <b>${n === 28 ? nxV3T("signed all 28 withdrawals", "assinou as 28 retiradas") : nxV3T(`signed ${n} of the 28`, `assinou ${n} das 28`)}</b><small>${nxV3T("Tap a key to follow it.", "Toque numa chave para seguir.")}</small>`;
+}
+function nxMfKeyTap(i) {
+  const b = document.querySelector("#nxmf .nxmf-kb");
+  b.dataset.key = i;
+  b.querySelector(".cap").innerHTML = nxMfKeyCap(nxMfFm.d.p, i);
+  b.querySelectorAll("[data-mfkey]").forEach(x => x.setAttribute("aria-pressed", String(+x.dataset.mfkey === i)));
+}
+
+// ---- the sales, hour by hour, and the price of $O
+function nxMfSales(p) {
+  const T = nxV3T, H = p.hours, n = H.length, W = 1000, h = 190, top = 6000, B = 22, L = 46, bw = (W - L) / n, y = v => h - B - v / top * (h - B - 12), post = 77 + 25 / 60;
+  const max = Math.max(...p.price.map(x => x[1]));
+  return `<figure class="nxmf-hrs" tabindex="0" role="group" aria-label="${T("Sales per hour, December 19 to 23. Peak: 5,388 sales in one hour, December 22 at 15:00. Use the arrow keys to read each hour.", "Vendas por hora, de 19 a 23 de dezembro. Pico: 5.388 vendas em uma hora, em 22 de dezembro às 15h. Use as setas para ler cada hora.")}"><figcaption>${T("SALES PER HOUR, ALL 20 WALLETS", "VENDAS POR HORA, AS 20 CARTEIRAS")}</figcaption>
+    <div class="ch"><svg viewBox="0 0 ${W} ${h}" preserveAspectRatio="none" aria-hidden="true">${[2000, 4000, 6000].map(v => `<line x1="${L}" x2="${W}" y1="${y(v)}" y2="${y(v)}"/>`).join("")}${H.map((x, i) => x[0] ? `<rect data-h="${i}" x="${(L + i * bw + bw * .14).toFixed(2)}" y="${y(x[0]).toFixed(1)}" width="${(bw * .72).toFixed(2)}" height="${(h - B - y(x[0])).toFixed(1)}"/>` : "").join("")}<line class="ax" x1="${L}" x2="${W}" y1="${h - B}" y2="${h - B}"/></svg>
+      ${[2000, 4000, 6000].map(v => `<span class="gl" style="top:${(y(v) / h * 100).toFixed(1)}%">${v / 1000}K</span>`).join("")}${[0, 1, 2, 3, 4].map(i => `<span class="dl" style="left:${((L + i * 24 * bw) / W * 100).toFixed(2)}%">${nxMfD8(p.h0 + i * 86400)}</span>`).join("")}
+      <span class="pm" style="left:${((L + post * bw) / W * 100).toFixed(2)}%"><b>${T("“only the true believers”", "“só restam os que acreditam”")}</b></span><span class="tip" hidden></span></div><p class="sr" aria-live="polite"></p></figure>
+    <figure class="nxmf-prc"><figcaption>${T("PRICE OF $O ON COINBASE", "PREÇO DO $O NA COINBASE")} <small>${T("the highest of each day; the last one is Dec 23, 9 PM", "o mais alto de cada dia; o último é de 23/dez, 21h")}</small></figcaption><div>${p.price.map(([d, v]) => `<span><b>${T("$" + v.toFixed(2), "US$ " + v.toFixed(2).replace(".", ","))}</b><i style="height:${(v / max * 92).toFixed(0)}px"></i><small>${nxMfD8(Date.parse(d + "T12:00:00Z") / 1000)}</small></span>`).join("")}</div></figure>`;
+}
+function nxMfSalesWire(f) {
+  if (!f) return;
+  const p = nxMfFm.d.p, H = p.hours, box = f.querySelector(".ch"), tip = f.querySelector(".tip"), live = f.querySelector(".sr"), bars = [...f.querySelectorAll("rect")];
+  let cur = -1;
+  const show = (i, say) => {
+    cur = Math.max(0, Math.min(H.length - 1, i));
+    const [n, o] = H[cur], t = nxMfUtc(p.h0 + cur * 3600), left = 4.6 + (cur + .5) / H.length * 95.4;
+    bars.forEach(b => b.classList.toggle("on", +b.dataset.h === cur));
+    tip.hidden = false;
+    tip.innerHTML = `<b>${nxMfN(n)}</b> ${nxV3T("sales", "vendas")}<br>${nxMfN(o / 1e6, 2)}M $O<br><small>${t} UTC</small>`;
+    tip.style.left = left + "%";
+    tip.classList.toggle("r", left > 72);
+    if (say) live.textContent = `${t}: ${nxMfN(n)} ${nxV3T("sales", "vendas")}`;
+  };
+  const off = () => { cur = -1; tip.hidden = true; bars.forEach(b => b.classList.remove("on")); };
+  box.addEventListener("pointermove", e => { const r = box.getBoundingClientRect(), q = ((e.clientX - r.left) / r.width - .046) / .954; q >= 0 && show(Math.floor(q * H.length)); });
+  box.addEventListener("pointerdown", e => { const r = box.getBoundingClientRect(), q = ((e.clientX - r.left) / r.width - .046) / .954; q >= 0 && show(Math.floor(q * H.length)); });
+  box.addEventListener("pointerleave", off);
+  f.addEventListener("blur", off);
+  f.addEventListener("keydown", e => { const s = {ArrowLeft: -1, ArrowRight: 1}[e.key]; if (!s) return; e.preventDefault(); e.stopPropagation(); show(cur < 0 ? 87 : cur + s, 1); });
+}
+
+// ---- taps of this page (called first by nxMfClick); true = done
+function nxMfFilmClick(q) {
+  const at = q("[data-mfat]"), to = q("[data-mfto]"), k = q("[data-mfkey]"), sh = q("[data-mfsh8]"), x = nxV3.mf.x;
+  if (at) { nxMfFilmPlay(at.dataset.mfat === "" ? null : +at.dataset.mfat); return true; }
+  if (to) { const s = document.getElementById("nxmf-c-" + to.dataset.mfto); s && s.scrollIntoView({block: "start", behavior: nxMfStill() ? "auto" : "smooth"}); return true; }
+  if (k) { nxMfKeyTap(+k.dataset.mfkey); return true; }
+  if (!sh) return false;
+  const u = nxMfSite + "/" + x.id;
+  if (sh.dataset.mfsh8 === "x") window.open("https://x.com/intent/post?text=" + encodeURIComponent(`${nxMfP(x.h)}\n\n${nxV3T("Case 008 is open. Mandy Files, at $Nexora", "O caso 008 está aberto. Mandy Files, na $Nexora")}`) + "&url=" + encodeURIComponent(u), "_blank", "noopener");
+  else navigator.clipboard && navigator.clipboard.writeText(u).then(() => { const t = sh.textContent; sh.textContent = "✓ " + nxV3T("COPIED", "COPIADO"); setTimeout(() => { sh.textContent = t; }, 1500); }, () => {});
+  return true;
+}
 
 // ---- CARTEIRA DO DEV (21/12/2026, pedido do dono): a bubble map, opened on top of the page, of what the wallet that
 // launched the token did: who sent it money before the launch, the launch itself, its buys, where it sent ETH, WETH and

@@ -27,6 +27,7 @@ function nxMfMed(a) { const s = a.filter(Number.isFinite).sort((x, y) => x - y);
 // ---- entry points
 function nxMfBar() {             // on top of the radar list
   if (!nxV3.mf) return "";
+  if (nxV3.mf.x) return nxMfBarX();                // the case with a film is the one in the window (mandy_files_film.js)
   return `<button class="nxmf-bar" data-mf type="button" aria-haspopup="dialog"><b>Mandy Files</b><span>${nxV3.mf.n} ${nxV3T("cases on the table, new ones every day: play the scene, find the culprit", "casos na mesa, novos todo dia: jogue a cena, ache o culpado")}</span><em>${nxV3T("ENTER ›", "ENTRAR ›")}</em></button>`;
 }
 function nxMfChip(bad) {        // in the dev map: the case of this token
@@ -639,7 +640,7 @@ function nxMfIndex() {
       ${w.length ? `<span>${T("same wallet in ", "mesma carteira em ")}${w.slice(0, 3).join(", ")}${w.length > 3 ? " +" + (w.length - 3) : ""}</span>` : ""}<em>${T("CASE FILE ›", "ARQUIVO DO CASO ›")}${nxDvBadge(null, 1)}</em></button>`;
   };
   return `<div class="nxmf-ix">${nxMfMandy()}<div class="nxmf-desk"><p class="nxmf-day">${T("FILE OF THE DAY", "ARQUIVO DO DIA")} · ${nxMfDay(last)}${last === nxMfToday() ? ` · <b>${T("TODAY", "HOJE")}</b>` : ""}</p><h2 id="nxmf-h">Mandy Files</h2>
-    <p class="nt">${T("Pick a case and play the scene. Everything in it happened on the chain.", "Escolha um caso e jogue a cena. Tudo o que está nela aconteceu na blockchain.")}</p>${nxMfAccess()}${nxMfBadge()}
+    <p class="nt">${T("Pick a case and play the scene. Everything in it happened on the chain.", "Escolha um caso e jogue a cena. Tudo o que está nela aconteceu na blockchain.")}</p>${nxMfBill()}${nxMfAccess()}${nxMfBadge()}
     <div class="nxmf-fds">${today.map(folder).join("")}<div class="nxmf-fd nxt"><span class="tab">${T("NEXT", "PRÓXIMO")}</span><strong>?</strong><span class="ln">${T("Mandy is on the street. New files every day.", "A Mandy está na rua. Arquivo novo todo dia.")}</span></div></div>
     ${days.filter(d => of(d).some(c => !today.includes(c))).map(d => `<h4>${T("FILE OF", "ARQUIVO DE")} ${nxMfDay(d)}</h4><div class="nxmf-fds old">${of(d).filter(c => !today.includes(c)).map(folder).join("")}</div>`).join("")}
     ${perm.length + files.length ? `<h4>${T("CLOSED BY THE LIVE SCAN", "FECHADOS PELO SCAN AO VIVO")} · ${perm.length + files.length}</h4><div class="nxmf-ops">${files.map(auto).join("")}${perm.map(t => small(t, 1)).join("")}</div>` : ""}
@@ -682,8 +683,10 @@ function nxMfRender() {
   cancelAnimationFrame(nxMf.raf);
   nxMf.sel = null; nxMf.seen = 0; nxMf.sc = {}; nxMf.how = "play"; NXDVM.pose = 4;
   nxMfPosterClose();
+  el.classList.remove("reel");
+  el.querySelector("header [data-mfhome]").hidden = !nxMf.id;
+  if (nxMfX(nxMf.id)) return void nxMfFilm();
   const c = nxMf.id && nxMfC(), body = el.querySelector(".nxmf-body");
-  el.querySelector("header [data-mfhome]").hidden = !c;
   body.innerHTML = c ? nxMfDossier(c) : nxMfIndex();
   body.scrollTop = 0;
   nxMfVid(4);
@@ -722,7 +725,7 @@ async function nxMfOpen(id, opener) {
   const t0 = performance.now();
   try {
     nxMf.d = nxMf.d || await fetch(nxV3.mf.u).then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); });
-    const ask = nxMf.d.cases.find(c => c.id === id), shut = ask && nxMfLocked(ask);      // a link to a premium file: the office, and Mandy says what it takes
+    const ask = nxMfX(id) || nxMf.d.cases.find(c => c.id === id), shut = ask && nxMfLocked(ask);      // a link to a premium file: the office, and Mandy says what it takes
     if (!ask || shut) nxMf.id = null;
     nxMf.pre = nxMf.pre || Object.values(nxMf.d.M).map(u => { const m = new Image(); m.src = u; return m; });      // the poses change in the middle of a line
     if (!nxMf.on) return;
@@ -745,7 +748,8 @@ function nxMfClose() {
   nxMfMusic();
   nxMf.vp && nxMf.vp.set(false);
   NXDVM.root = "#nxdv"; NXDVM.pic = null; NXDVM.pose = -1;
-  el.classList.remove("on");
+  el.classList.remove("on", "reel");
+  el.querySelectorAll("video").forEach(v => v.pause());
   el.innerHTML = "";
   document.documentElement.classList.remove("nxmf-on");
   if (!nxDv.on) document.documentElement.classList.remove("nxdv-lock");
@@ -778,6 +782,7 @@ function nxMfClick(e) {
   if (xp) return void nxMfPostX(xp.dataset.mfx1);
   if (po) return nxMfPosterOpen(po.dataset.mfpos, po);
   if (q("[data-mfx]")) return nxMfClose();
+  if (nxMfX(nxMf.id) && nxMfFilmClick(q)) return;
   if (q("[data-mfhome]")) { nxMf.id = null; return nxMfRender(); }
   const cp = q("[data-mfcopy]");
   if (cp) { navigator.clipboard && navigator.clipboard.writeText(cp.dataset.mfcopy).then(() => { cp.textContent = "✓"; setTimeout(() => { cp.textContent = "⧉"; }, 1400); }, () => {}); return; }
@@ -803,7 +808,7 @@ document.addEventListener("click", e => {
   if (!b) return;
   e.preventDefault();
   e.stopPropagation();
-  nxMfOpen(null, b);
+  nxMfOpen(b.dataset.mf || null, b);
 }, true);
 addEventListener("keydown", e => {
   if (!nxMf.on) return;
@@ -818,7 +823,7 @@ addEventListener("keydown", e => {
     e.preventDefault();
     e.target.dispatchEvent(new MouseEvent("click", {bubbles: true, cancelable: true}));
   } else if (e.key === "Tab") {
-    const f = [...document.querySelectorAll((nxMf.pos ? "#nxmf .nxmf-pos" : "#nxmf") + " :is(a,button,input,[tabindex='0'])")].filter(x => x.getClientRects().length);
+    const f = [...document.querySelectorAll((nxMf.pos ? "#nxmf .nxmf-pos" : "#nxmf") + " :is(a,button,input,video[controls],[tabindex='0'])")].filter(x => x.getClientRects().length);
     if (!f.length) return;
     if (e.shiftKey && document.activeElement === f[0]) { e.preventDefault(); f[f.length - 1].focus(); }
     else if (!e.shiftKey && document.activeElement === f[f.length - 1]) { e.preventDefault(); f[0].focus(); }

@@ -7,6 +7,9 @@ import json
 import re
 from pathlib import Path
 
+import features
+import mandy_case_008
+
 ROOT = Path(__file__).resolve().parents[1]
 HEX40, HEX64 = re.compile(r'0x[0-9a-f]{40}'), re.compile(r'0x[0-9a-f]{64}')
 KINDS = {'hub', 'clones', 'serial', 'spread', 'second', 'wheel', 'burn'}
@@ -65,7 +68,10 @@ def fonts():
         src = glob.glob(str(ROOT / f'assets/noir/{f}.*.woff2'))
         assert len(src) == 1, f'mandy_files: assets/noir/{f}.*.woff2'
         css += f"@font-face{{font-family:{name};font-display:swap;src:url(assets/noir/{Path(src[0]).name}) format('woff2')}}"
-    return css
+    # figures of the site font inside the typewriter one: its 1 is an l and its 0 an O (page of the case with a film)
+    num = glob.glob(str(ROOT / 'assets/pm400.*.woff2'))
+    assert len(num) == 1, 'mandy_files: assets/pm400.*.woff2'
+    return css + f"@font-face{{font-family:nxNum;font-display:swap;src:url(assets/{Path(num[0]).name}) format('woff2');unicode-range:U+30-39}}"
 
 
 def write(data_dir, enabled=True):
@@ -74,6 +80,7 @@ def write(data_dir, enabled=True):
     if not enabled or not src.exists():
         for f in old:
             Path(f).unlink()
+        mandy_case_008.write(data_dir, False)
         return None
     d = json.loads(src.read_text())
     for c in d['cases']:
@@ -93,4 +100,5 @@ def write(data_dir, enabled=True):
             Path(f).unlink()
     out.write_bytes(raw)
     print(f"mandy_files: {len(d['cases'])} casos fechados, {len(raw) / 1024:.0f} KB")
-    return {'u': 'assets/' + out.name, 'n': len(d['cases'])}
+    x = mandy_case_008.write(data_dir, features.on('caso_008'))    # the case with a film, on top of the office and of the home page
+    return {'u': 'assets/' + out.name, 'n': len(d['cases']), **({'x': x} if x else {})}
