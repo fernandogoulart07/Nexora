@@ -1,0 +1,245 @@
+{
+ "note": "PARICHKA: the wallets tied to the launcher and today's top 10% of holders. On-chain facts only: an address is not a person.",
+ "token": "0x402c2a9d5a97b89381c5159006113735c9b7e9b3",
+ "launcher": "0xea1a19ed166097b3574a68f363292ef006700c90",
+ "commission_account": "0x393e9df6c0f24b5560d8a6ae70a9ab731d1f26c5",
+ "read_until_block": 145933508,
+ "read_until": "2026-12-24T21:33:17Z",
+ "group": [
+  {
+   "a": "0x488f55402774166c77dedf8b2543dec3b8ac4654",
+   "first_money": "2026-09-08T09:04:25Z",
+   "eth": 0.006546,
+   "launches_of_408": 235
+  },
+  {
+   "a": "0x5a83b69412118cc309786edb6b06e3dce57ad2e0",
+   "first_money": "2026-09-09T21:26:31Z",
+   "eth": 0.005177,
+   "launches_of_408": 235
+  },
+  {
+   "a": "0x175fad1b4f685ec1578ce37bf9b974849a862cda",
+   "first_money": "2026-09-09T08:24:56Z",
+   "eth": 0.005699,
+   "launches_of_408": 217
+  },
+  {
+   "a": "0x7430a5771f67103ae35e80347b9aee0a6e2f7234",
+   "first_money": "2026-09-08T05:00:49Z",
+   "eth": 0.006069,
+   "launches_of_408": 217
+  },
+  {
+   "a": "0x9fe262aec87838af0ee51e20df9a9f59aba6dde8",
+   "first_money": "2026-09-08T13:10:36Z",
+   "eth": 0.00521,
+   "launches_of_408": 216
+  },
+  {
+   "a": "0xb7c5b9777bb1026a318250b7804e4f74d13b63f4",
+   "first_money": "2026-09-06T15:02:11Z",
+   "eth": 0.004925,
+   "launches_of_408": 192
+  },
+  {
+   "a": "0x10d414ee5a551848d3e6adcd6879b86c95ab31f2",
+   "first_money": "2026-09-08T05:02:06Z",
+   "eth": 0.005557,
+   "launches_of_408": 193
+  },
+  {
+   "a": "0x5cc1c58ca11ae6019e8f728aaf38f9e81fdcae46",
+   "first_money": "2026-09-09T19:20:11Z",
+   "eth": 0.006453,
+   "launches_of_408": 188
+  },
+  {
+   "a": "0xb62a3b1e5e27baf7c3ad47a1d18736b2ff47d3b2",
+   "first_money": "2026-09-07T23:07:26Z",
+   "eth": 0.006496,
+   "launches_of_408": 191
+  },
+  {
+   "a": "0xfa8f569ac6483ebb3961ab88fe19b9dff20d5fe6",
+   "first_money": "2026-09-07T22:10:44Z",
+   "eth": 0.005117,
+   "launches_of_408": 190
+  },
+  {
+   "a": "0x42d7d58412b0c7e85a13e1fdea86616e802ff0bc",
+   "first_money": "2026-09-08T07:52:26Z",
+   "eth": 0.006001,
+   "launches_of_408": 181
+  },
+  {
+   "a": "0xfae8f18696e4d2d39176fe2e8766a8a4fe04db1a",
+   "first_money": "2026-09-07T09:22:10Z",
+   "eth": 0.006062,
+   "launches_of_408": 180
+  },
+  {
+   "a": "0xce738ea783021f3f4952792441ac46b9f882069e",
+   "first_money": "2026-09-07T22:13:34Z",
+   "eth": 0.006183,
+   "launches_of_408": 173
+  },
+  {
+   "a": "0x47d13f402ef5530179b25cf18c86af2ab1f61194",
+   "first_money": "2026-09-08T08:37:05Z",
+   "eth": 0.006097,
+   "launches_of_408": 176
+  },
+  {
+   "a": "0x2a977712e75d3f13a96e83e171f17aef4907b941",
+   "first_money": "2026-09-07T23:01:50Z",
+   "eth": 0.006338,
+   "launches_of_408": 150
+  },
+  {
+   "a": "0x1ec728963872ff7262e4141571f8ca63b1bb47bd",
+   "first_money": "2026-09-09T21:21:14Z",
+   "eth": 0.006076,
+   "launches_of_408": 155
+  },
+  {
+   "a": "0x15d9b1c088eb74e43bc1908d0349c8b38a9f1225",
+   "first_money": "2026-09-09T14:12:25Z",
+   "eth": 0.005924,
+   "launches_of_408": 161
+  },
+  {
+   "a": "0xfb291c63b3e3e86612dc0faab130a75785d493ef",
+   "first_money": "2026-09-07T04:00:01Z",
+   "eth": 0.006238,
+   "launches_of_408": 162
+  },
+  {
+   "a": "0x0029b2417e47bb7b0e682db105b847bc861a508a",
+   "first_money": "2026-09-08T00:32:11Z",
+   "eth": 0.005509,
+   "launches_of_408": 167
+  },
+  {
+   "a": "0xfa4f705943d5f1a344db68512f86c0fe36e7a22a",
+   "first_money": "2026-09-09T20:00:29Z",
+   "eth": 0.005062,
+   "launches_of_408": 161
+  },
+  {
+   "a": "0x238ecf347ecae17ac564dda6cca17f994eb89789",
+   "first_money": "2026-09-07T01:50:10Z",
+   "eth": 0.005564,
+   "launches_of_408": 162
+  },
+  {
+   "a": "0x3ba8300b12ff48c944ae2fd8ff0b59aaf82ba0f5",
+   "first_money": "2026-09-09T09:27:23Z",
+   "eth": 0.006724,
+   "launches_of_408": 154
+  },
+  {
+   "a": "0x6cdb5e94f71828c45efa3716416f10c300cd37ff",
+   "first_money": "2026-09-07T09:12:38Z",
+   "eth": 0.005766,
+   "launches_of_408": 158
+  },
+  {
+   "a": "0x7842bf98ab701308f302a78f957386cf68f996b4",
+   "first_money": "2026-09-08T09:08:46Z",
+   "eth": 0.005749,
+   "launches_of_408": 357
+  },
+  {
+   "a": "0xe4f4a0904cd0c50823eb114959d3c0b73c862694",
+   "first_money": "2026-09-07T09:15:17Z",
+   "eth": 0.005972,
+   "launches_of_408": 358
+  },
+  {
+   "a": "0xbf0da818d49cfd47c1a3105742aeb2a44e20634e",
+   "first_money": "2026-09-09T12:28:22Z",
+   "eth": 0.0036,
+   "launches_of_408": 341
+  },
+  {
+   "a": "0xad089f84efb2cb39563b58ce0f3d4ea2e86305c3",
+   "first_money": "2026-09-09T12:21:26Z",
+   "eth": 0.004995,
+   "launches_of_408": 5
+  },
+  {
+   "a": "0xe321f31064fd72af09dac758c2269e6ae3ae7b6a",
+   "first_money": "2026-09-09T00:23:06Z",
+   "eth": 0.005176,
+   "launches_of_408": 5
+  },
+  {
+   "a": "0x83e2b8c97e6e0eec08cff558b118ed49ff847eef",
+   "first_money": "2026-09-07T09:16:10Z",
+   "eth": 0.006514,
+   "launches_of_408": 5
+  }
+ ],
+ "facts": {
+  "token_transactions_read": 20245,
+  "with_the_commission_account": 1119,
+  "wallets_using_it": 30,
+  "other_users_of_the_same_bot_checked": 990,
+  "launches_with_the_group": 373,
+  "launches_of_others_checked": 400,
+  "of_others_with_the_group": 0,
+  "peak_joint_share_pct": 52.8,
+  "peak_after_s": 10.4,
+  "usd_in": 43022,
+  "usd_out": 113536,
+  "group_eth_change": 41.07,
+  "last_sale": "2026-12-24T19:26:04Z",
+  "share_now_pct": 0
+ },
+ "examples": {
+  "launcher_sale_with_the_account": "0xfa662868361c70c7a31aaee51e048514641371b31601b2c2dbcef89d8df95071",
+  "group_buy_with_the_account": "0x96d654b8359a1c98aa97f2e45f2faeb47a168dcaaac06ee7035ada167cbb4515",
+  "commission_paid_to_the_launcher": [
+   [
+    "0x1810b37d96e89bfcd90cd135ebb360168466eae11d5caa68d937a9e0f97c86fd",
+    0.006208
+   ],
+   [
+    "0x98fc015e143dd61f026adabdff79a4ed0ad9fc6a5157cf6ea8651d98da3bc230",
+    0.947704
+   ],
+   [
+    "0xf3d07ae55b49b211b5bbc798516163cae86cfd195be68515ae7b3ac80497a773",
+    0.011149
+   ],
+   [
+    "0x9a44035e8abd22901aa474848372ac86a8495bab3850bc03019c5293f95a2488",
+    0.021384
+   ],
+   [
+    "0x2a06b5a4d8bbbb816b0df22479bb2786b6e599e31368e0e25b185eed6919e840",
+    0.015452
+   ]
+  ]
+ },
+ "holders": {
+  "wallets_with_balance": 1012,
+  "top_10pct": 101,
+  "top_10pct_share": 62.26,
+  "top_10_share": 24.57,
+  "fee_wallet": "0xf5c4f3dc02c3fb9279495a8fef7b0741da956157",
+  "platform_contract": "0x267444d099b10fb5ed7c3cc7b7c767adca574952",
+  "platform_contract_share": 8.1633,
+  "linked_pair": [
+   "0xb7b0b498182fcf520d4c3c1c6b444b3f58f758b9",
+   "0x0a6ebed0155edb4b21d92ad02897a626cd90119e"
+  ],
+  "linked_to_the_launcher_found": 0
+ },
+ "limits": [
+  "ETH moved inside contracts is not seen",
+  "a wallet of the same person with another account, funded elsewhere, leaves no trace here",
+  "launches of others: random sample of 400 within 30 min of 90 of his launches"
+ ]
+}
