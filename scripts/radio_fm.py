@@ -20,6 +20,7 @@ import hashlib, json, os, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, 'scripts'))
+import paths  # noqa: E402
 import radio_fm_lines as LN  # noqa: E402
 from mandy_tts import vk  # noqa: E402
 
@@ -375,7 +376,7 @@ function nxtuUI() { const el = NXFMD.el; el && (el.querySelector(".nd").style.le
 
 
 def write_pack(pack):
-    raw = json.dumps(pack, separators=(',', ':'), ensure_ascii=False).encode()
+    raw = paths.pack(json.dumps(pack, separators=(',', ':'), ensure_ascii=False).encode())
     h = hashlib.sha1(raw).hexdigest()[:8]
     for f in os.listdir(os.path.join(ROOT, 'assets')):
         if f.startswith('fm.') and f.endswith('.json'):

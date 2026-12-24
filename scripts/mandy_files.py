@@ -1,4 +1,5 @@
-"""MANDY FILES (22/12/2026, key 'mandy_files'): the case archive opened from the dev map, the radar list and #files.
+"""MANDY FILES (22/12/2026, key 'mandy_files'): the case archive opened from the dev map, the radar list and its own address,
+nexorapons.app/mandyfiles (/mandyfiles/001 = a case).
 Data: scripts/radar/case_files.py -> data/nexora_mandy_files.json; here it becomes assets/mf.<hash>.json, downloaded only
 when the page opens. Page: mandy_files.js / .css, put in the wallets_v3 block by research_snapshot.apply (before dev_wallet.js)."""
 import glob
@@ -11,6 +12,7 @@ from pathlib import Path
 
 import features
 import mandy_case_008
+import paths
 
 ROOT = Path(__file__).resolve().parents[1]
 HEX40, HEX64 = re.compile(r'0x[0-9a-f]{40}'), re.compile(r'0x[0-9a-f]{64}')
@@ -68,19 +70,16 @@ def ads(d, src, x):
     return sorted(out, key=lambda b: -b['w'])
 
 
-# ---- the links (24/12/2026; owner: "não apareceu /files, como vou compartilhar isso"): /files and /files/<id> are pages with their own card
+# ---- the link of each case (24/12/2026; owner: "como vou compartilhar isso"): /mandyfiles/<id> is a page with its own card; the office has og-mandyfiles.jpg
 SITE = 'https://nexorapons.app'
 
 
 def share_texts():
-    """Name and first line of the office and of every case, in English (the posts are in English)."""
+    """Name and first line of every case, in English (the posts are in English)."""
     src = ROOT / 'data/nexora_mandy_files.json'
     d = json.loads(src.read_text())
     x = mandy_case_008.write(ROOT / 'data', True) if features.on('caso_008') else None
-    out = [{'id': 'office', 'name': 'Mandy Files', 'line': 'Pick a case and play the scene. Everything in it happened on the blockchain.', 'pic': '', 'film': 0}]
-    for b in sorted(ads(d, src, x), key=lambda b: b['id']):
-        out.append({'id': b['id'], 'name': b['n'][0], 'line': b['h'][0], 'pic': b['c'], 'film': b.get('film', 0)})
-    return out
+    return [{'id': b['id'], 'name': b['n'][0], 'line': b['h'][0], 'pic': b['c'], 'film': b.get('film', 0)} for b in sorted(ads(d, src, x), key=lambda b: b['id'])]
 
 
 def card_key(i, name, line):
@@ -89,16 +88,14 @@ def card_key(i, name, line):
 
 def share(b):
     """wallet-rainbow/files.json: read by the deploy (the scripts and the data do not go to Vercel)."""
-    card = {}
-    for i in ['office', *(x['id'] for x in b)]:
+    out = []
+    for x in sorted(b, key=lambda x: x['id']):
+        i = x['id']
         f = glob.glob(str(ROOT / f'assets/mfc/og-{i}.*.jpg'))
         assert len(f) == 1, f'mandy_files: falta a imagem do link {i} (python3 scripts/mandy_share_cards.py {i})'
-        card[i] = f'{SITE}/assets/mfc/{Path(f[0]).name}'
-        x = next((x for x in b if x['id'] == i), None)
-        if x and Path(f[0]).name != f"og-{i}.{card_key(i, x['n'][0], x['h'][0])}.jpg":
+        if Path(f[0]).name != f"og-{i}.{card_key(i, x['n'][0], x['h'][0])}.jpg":
             print(f'mandy_files: a imagem do link do caso {i} é de um texto antigo (python3 scripts/mandy_share_cards.py {i})')
-    out = [{'path': 'files', 'title': 'Mandy Files — real cases from the blockchain', 'text': 'Pick a case and play the scene. Everything in it happened on the blockchain.', 'image': card['office']}]
-    out += [{'path': f"files/{x['id']}", 'title': f"Mandy Files · Case {x['id']}: {x['n'][0]}", 'text': x['h'][0], 'image': card[x['id']]} for x in sorted(b, key=lambda x: x['id'])]
+        out.append({'id': i, 'title': f"Mandy Files · Case {i}: {x['n'][0]}", 'text': x['h'][0], 'image': f'{SITE}/assets/mfc/{Path(f[0]).name}'})
     (ROOT / 'wallet-rainbow/files.json').write_text(json.dumps(out, ensure_ascii=False, indent=1) + '\n')
 
 
@@ -125,6 +122,9 @@ LOCK = '<li><button class="mi lock" data-nav data-menu="lock"><span class="bul">
 ITEM = ('<li><button class="mi nxmfm" type="button" data-nav data-mf aria-haspopup="dialog" title="MANDY FILES"><span class="bul"></span>{n:02d}  MANDY FILES'
         '<span class="nw">NEW</span></button></li>')
 MENU_END = '</ul></nav></header>'
+# who comes by the address of the page never sees the logo of the site first (mandy_files.js, direct link)
+GO = ('<script>/^\\/mandyfiles(\\/|$)/i.test(location.pathname)||/^#(files|cabals)/.test(location.hash)?document.documentElement.classList.add("nxmf-go"):0</script>'
+      '<style>html.nxmf-go #intro{visibility:hidden}</style></head>')
 
 
 def menu(html):
@@ -133,6 +133,11 @@ def menu(html):
     i = k if k >= 0 else html.index(MENU_END)
     n = html[html.rfind('<nav', 0, i):i].count('<li>') + 1
     return html[:i] + ITEM.format(n=n) + html[i + (len(LOCK) if k >= 0 else 0):]
+
+
+def head(html):
+    assert html.count('</head>') == 1, 'mandy_files: </head>'
+    return html.replace('</head>', GO)
 
 
 def fonts():
@@ -168,7 +173,7 @@ def write(data_dir, enabled=True):
         for e in d['V'].values():
             if 'still' in e:                                     # poses that only exist as a loop bring their own picture
                 d['M'][str(e.pop('pose'))] = e.pop('still')
-    raw = json.dumps(d, ensure_ascii=False, separators=(',', ':')).encode()
+    raw = paths.pack(json.dumps(d, ensure_ascii=False, separators=(',', ':')).encode())
     out = ROOT / f'assets/mf.{hashlib.sha1(raw).hexdigest()[:8]}.json'
     for f in old:
         if Path(f) != out:

@@ -1,6 +1,6 @@
-// The card of each link of MANDY FILES (24/12/2026; owner: "não apareceu /files, como vou compartilhar isso"): what X, Telegram and WhatsApp show
-// when nexorapons.app/files or /files/009 is pasted. 1200 × 630, in English (the language of the posts), the picture of the case and its name.
-//   python3 scripts/mandy_share_cards.py [office 009 …]      (it calls this one: IN.json with the texts → FOLDER/<id>.png)
+// The card of each case of MANDY FILES (24/12/2026; owner: "como vou compartilhar isso"): what X, Telegram and WhatsApp show
+// when nexorapons.app/mandyfiles/009 is pasted. 1200 × 630, in English (the language of the posts), the picture of the case and its name.
+//   python3 scripts/mandy_share_cards.py [009 …]      (it calls this one: IN.json with the texts → FOLDER/<id>.png)
 const {chromium} = require('playwright'), fs = require('fs'), path = require('path');
 const [, , list, out] = process.argv, root = path.join(__dirname, '..');
 const b64 = (f, t) => `data:${t};base64,${fs.readFileSync(path.join(root, f)).toString('base64')}`;
@@ -15,7 +15,7 @@ const page = c => `<!doctype html><meta charset="utf-8"><style>
 .sh{position:absolute;inset:0;background:linear-gradient(90deg,#070403 0,rgba(7,4,3,.93) 28%,rgba(7,4,3,.62) 46%,transparent 66%),linear-gradient(0deg,rgba(7,4,3,.7),transparent 30%)}
 .tx{position:absolute;left:64px;top:0;bottom:0;width:620px;display:flex;flex-direction:column;justify-content:center;gap:24px}
 .k{display:flex;align-items:center;gap:18px;font-size:26px;letter-spacing:.06em;color:#e0b25a}
-h1{font:400 ${c.s}px/1.02 Lime,serif;letter-spacing:.005em;text-shadow:0 4px 0 rgba(0,0,0,.55)}p{font-size:${c.name === 'Mandy Files' ? 33 : 30}px;line-height:1.42;color:#eadbb8}
+h1{font:400 ${c.s}px/1.02 Lime,serif;letter-spacing:.005em;text-shadow:0 4px 0 rgba(0,0,0,.55)}p{font-size:30px;line-height:1.42;color:#eadbb8}
 .u{position:absolute;left:64px;bottom:40px;font-size:24px;letter-spacing:.04em;color:#c9b083}.r{position:absolute;left:0;top:0;bottom:0;width:12px;background:#b01d2a}</style>
 <i class="bl"></i><img class="im" src="${b64(c.img, 'image/webp')}"><i class="sh"></i><i class="r"></i>
 <div class="tx"><div class="k"><span>${esc(c.top)}</span></div><h1>${esc(c.name)}</h1><p>${esc(c.line)}</p></div><div class="u">${c.url}</div>`;

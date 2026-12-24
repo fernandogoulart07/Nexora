@@ -1,7 +1,7 @@
-"""The pictures of the links of MANDY FILES: runs mandy_share_cards.js (Playwright) and writes assets/mfc/og-<id>.<hash>.jpg (1200 × 630).
-  python3 scripts/mandy_share_cards.py [office 009 …]      (no id: all of them)
+"""The picture of the link of each case of MANDY FILES: runs mandy_share_cards.js (Playwright) and writes assets/mfc/og-<id>.<hash>.jpg (1200 × 630).
+  python3 scripts/mandy_share_cards.py [009 …]      (no id: all of them)
 The name of the file comes from the texts and from the drawing: the build says when a case changed and its picture is the old one.
-mandy_files.share() finds them and writes wallet-rainbow/files.json, which the deploy turns into the pages /files and /files/<id>."""
+mandy_files.share() finds them and writes wallet-rainbow/files.json, which the deploy turns into the pages /mandyfiles/<id>. The office has og-mandyfiles.jpg."""
 import glob
 import json
 import os
@@ -26,10 +26,9 @@ def main(ids):
         i = s['id']
         if ids and i not in ids:
             continue
-        pic = 'assets/noir/' + Path(glob.glob(str(ROOT / 'assets/noir/m4.*.webp'))[0]).name if i == 'office' else s['pic']
-        x, fade = (560, 1) if i == 'office' else (215, 40) if s['film'] else (320, 34)
-        items.append({'id': i, 'img': pic, 'x': x, 'f': fade,
-                      'top': 'THE CASE ARCHIVE' if i == 'office' else f'MANDY FILES · CASE {i}', 'name': s['name'], 'line': s['line'], 'url': 'nexorapons.app/files' + ('' if i == 'office' else '/' + i)})
+        x, fade = (215, 40) if s['film'] else (320, 34)
+        items.append({'id': i, 'img': s['pic'].lstrip('/'), 'x': x, 'f': fade,
+                      'top': f'MANDY FILES · CASE {i}', 'name': s['name'], 'line': s['line'], 'url': 'nexorapons.app/mandyfiles/' + i})
     with tempfile.TemporaryDirectory() as tmp:
         (Path(tmp) / 'in.json').write_text(json.dumps(items))
         env = {**os.environ, 'NODE_PATH': subprocess.run(['npm', 'root', '-g'], capture_output=True, text=True, check=True).stdout.strip()}
