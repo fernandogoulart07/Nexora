@@ -37,8 +37,8 @@ export async function slim(html, dist) {
       if (min.includes('</' + tag)) throw new Error('closing tag inside ' + tag);
       if (tag === 'script' && code.length > BIG) {
         if (src) throw new Error('two main scripts');
-        src = 'assets/app.' + createHash('sha256').update(min).digest('hex').slice(0, 10) + '.js';
-        writeFileSync(resolve(dist, src), min);
+        src = '/assets/app.' + createHash('sha256').update(min).digest('hex').slice(0, 10) + '.js';
+        writeFileSync(resolve(dist, '.' + src), min);
         out += `<script${attrs} src="${src}"></script>`;
       } else out += `<${tag}${attrs}>${min}</${tag}>`;
     }

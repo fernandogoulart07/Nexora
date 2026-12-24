@@ -1,9 +1,9 @@
 // Live feed of the watched Robinhood wallets (written every minute by .github/workflows/radar-wallets.yml
 // on the state branch). Observation only: events are swaps the wallets signed, never approvals or signals.
 // Also the live top 10 of the radar (scripts/radar/top10.py, .github/workflows/radar-top10.yml): `top` in the same
-// answer, and ?dv=0x… gives the dev wallet map of a token of that list (radar/dv/<token>.json).
-const {createStateReader, STATE_BRANCH} = require('./_state.cjs');
-const URL = 'https://raw.githubusercontent.com/fernandogoulart07/Nexora/' + STATE_BRANCH + '/radar/activity.json';
+// answer, the live Base list (scripts/radar/base_live.py, .github/workflows/radar-base.yml): `base`, and ?dv=0x… gives the dev wallet map of a token of that list (radar/dv/<token>.json, radar/dvb/ for Base).
+const {createStateReader, BASE} = require('./_state.cjs');
+const URL = BASE + 'activity.json';
 const ADDR = /^0x[0-9a-f]{40}$/, TX = /^0x[0-9a-f]{64}$/, POOL = /^0x(?:[0-9a-f]{40}|[0-9a-f]{64})$/;
 let cached = null, expires = 0, pending = null;
 const num = v => typeof v === 'number' && Number.isFinite(v) ? v : null;
@@ -17,6 +17,9 @@ function cleanTop(d) {
   const sym = s => typeof s === 'string' ? s.replace(/[^\w .$#-]/g, '').slice(0, 21) : '$TOKEN';
   const codes = a => (Array.isArray(a) ? a : []).filter(c => typeof c === 'string' && CODE.test(c)).slice(0, 4);
   const https = (u, host) => typeof u === 'string' && u.length <= 200 && u.startsWith('https://' + (host || '')) && !/["'<>\s]/.test(u) ? u : null;
+  // The wallets of the site that traded a token the scan queue accepted (FASE 2): buys, sales and what each one holds
+  const linksOf = a => (Array.isArray(a) ? a : []).filter(l => l && ADDR.test(l.a) && num(l.u) !== null && num(l.at)).slice(0, 12)
+    .map(l => ({a: l.a, u: l.u, s: num(l.s) || 0, h: num(l.h) || 0, n: num(l.n) || 0, at: l.at, ...(typeof l.tx === 'string' && TX.test(l.tx) ? {tx: l.tx} : {})}));
   const one_ = x => {
     const g = x.g || {};
     const out = {token: x.token, sym: sym(x.sym), o: num(x.o), pool: typeof x.pool === 'string' && POOL.test(x.pool) ? x.pool : null,
@@ -24,7 +27,7 @@ function cleanTop(d) {
       px: num(x.px), fdv: num(x.fdv), mcap: num(x.mcap), liq: num(x.liq), vol1: num(x.vol1), vol24: num(x.vol24), chg1: num(x.chg1),
       chg24: num(x.chg24), buys1: num(x.buys1), sells1: num(x.sells1), born: num(x.born),
       cats: (Array.isArray(x.cats) ? x.cats : []).filter(c => CATS.has(c)), band: typeof x.band === 'string' && CODE.test(x.band) ? x.band : null,
-      mk: x.mk === 1 ? 1 : 0, sc: num(x.sc), rf: num(x.rf), in: num(x.in),
+      mk: x.mk === 1 ? 1 : 0, vl: [0, 1, 2].includes(x.vl) ? x.vl : null, sc: num(x.sc), rf: num(x.rf), in: num(x.in), ...(num(x.mc) ? {mc: x.mc} : {}),
       g: {dev: g.dev === 'CLEAN' ? 'CLEAN' : null, sl: num(g.sl), tr: num(g.tr), lt: num(g.lt), hc: num(g.hc), bn: num(g.bn), ck: num(g.ck),
         dl: num(g.dl), dh: num(g.dh)}};
     if (typeof x.lp === 'string' && LP.test(x.lp)) out.lp = x.lp;
@@ -32,14 +35,23 @@ function cleanTop(d) {
     if (web && !/^https:\/\/([^/]*\.)?(x\.com|twitter\.com|t\.me|telegram\.me|dexscreener\.com)(\/|$)/i.test(web)) out.web = web;
     if (typeof x.xu === 'string' && /^https:\/\/x\.com\/[A-Za-z0-9_]{1,15}$/.test(x.xu)) out.xu = x.xu;
     if (typeof x.dv === 'string' && ADDR.test(x.dv)) { out.dv = x.dv; out.dvAt = num(x.dvAt); }
+    const lk = linksOf(x.lk);
+    if (lk.length) out.lk = lk;
     return out;
   };
-  const list = d.list.filter(x => x && ADDR.test(x.token)).slice(0, 25).map(one_);
-  // TOKENS REJEITADOS: tokens that were on the list and fail now (rk: perm = out for good, mkt = weak market, may return)
+  const list = d.list.filter(x => x && ADDR.test(x.token)).slice(0, 40).map(one_);
+  // TOKENS REJEITADOS: tokens that were on the list and fail now (rk: perm = out for good, mkt = weak market, may return, obs = under
+  // observation for low volume: since ob, fn checks done, next one at nx)
   const rejected = (Array.isArray(d.rejected) ? d.rejected : []).filter(x => x && ADDR.test(x.token) && num(x.rj)).slice(0, 30)
-    .map(x => Object.assign(one_(x), {rk: x.rk === 'perm' ? 'perm' : 'mkt', why: codes(x.why), rj: x.rj}));
-  const ev = (Array.isArray(d.events) ? d.events : []).filter(e => e && ADDR.test(e.token) && num(e.at) && ['in', 'out', 'rej'].includes(e.k))
-    .slice(0, 30).map(e => ({at: e.at, k: e.k, token: e.token, sym: sym(e.sym), why: codes(e.why), sc: num(e.sc)}));
+    .map(x => Object.assign(one_(x), {rk: x.rk === 'perm' || x.rk === 'obs' ? x.rk : 'mkt', why: codes(x.why), rj: x.rj},
+      x.rk === 'obs' ? {ob: num(x.ob), fn: num(x.fn), nx: num(x.nx)} : {}));
+  const ev = (Array.isArray(d.events) ? d.events : []).filter(e => e && ADDR.test(e.token) && num(e.at) && ['in', 'out', 'rej', 'acc', 'below'].includes(e.k))
+    .slice(0, 30).map(e => ({at: e.at, k: e.k, token: e.token, sym: sym(e.sym), why: codes(e.why), sc: num(e.sc), ...(num(e.p) ? {p: e.p} : {})}));
+  // FASE 2: the tokens the scan queue accepted and where each one is in the server's own process
+  const phase2 = (Array.isArray(d.phase2) ? d.phase2 : []).filter(x => x && ADDR.test(x.token) && num(x.at) && ['wait', 'scan', 'in', 'below', 'weak', 'out'].includes(x.st))
+    .slice(0, 30).map(x => ({token: x.token, sym: sym(x.sym), at: x.at, st: x.st, why: codes(x.why), sc: num(x.sc), fdv: num(x.fdv), liq: num(x.liq), lk: linksOf(x.lk),
+      ...(typeof x.id === 'string' && /^[0-9a-z]{1,24}$/.test(x.id) ? {id: x.id} : {}), ...(num(x.p) ? {p: x.p, n: num(x.n)} : {}),
+      ...(typeof x.dv === 'string' && ADDR.test(x.dv) ? {dv: x.dv} : {})}));
   const one = s => s && ADDR.test(s.token) ? {token: s.token, sym: sym(s.sym), k: s.k === 'refresh' ? 'refresh' : 'scan', at: num(s.at)} : null;
   const queue = (Array.isArray(d.queue) ? d.queue : []).map(one).filter(Boolean).slice(0, 4);
   const st = d.stats || {};
@@ -52,9 +64,26 @@ function cleanTop(d) {
       with: (Array.isArray(l.with) ? l.with : []).filter(o => o && ADDR.test(o.token) && ROLE.has(o.r)).slice(0, 6).map(o => ({token: o.token, sym: sym(o.sym), r: o.r}))})),
   }));
   return {version: 1, at: d.at, updatedAt: typeof d.updatedAt === 'string' ? d.updatedAt.slice(0, 30) : null, top: num(d.top) || 10,
-    refreshS: num(d.refreshS), slow: d.slow === true, cases, list, rejected, scanning: one(d.scanning), queue, events: ev,
+    refreshS: num(d.refreshS), slow: d.slow === true, cases, list, rejected, phase2, scanning: one(d.scanning), queue, events: ev,
     stats: {candidates: num(st.candidates), live: num(st.live), clean: num(st.clean), rejected: num(st.rejected)},
     stale: Date.now() - d.at * 1000 > 45 * 60e3};
+}
+
+// The rotation of the map's wallets (scripts/radar/wallet_rotation.py): the changes since the last build, who waits to enter and who
+// is no longer interesting. Only well-formed fields go to the page.
+function cleanWallets(d) {
+  if (!d || d.version !== 1 || !num(d.at) || typeof d.scoresAt !== 'string') return null;
+  const list = (a, n) => (Array.isArray(a) ? a : []).filter(x => x && ADDR.test(x.a)).slice(0, n);
+  const code = c => typeof c === 'string' && CODE.test(c) ? c : null;
+  const row = p => Array.isArray(p) && ADDR.test(p[0]) ? [p[0], typeof p[1] === 'string' ? p[1].replace(/[^\w .$#-]/g, '').slice(0, 21) : '?', ...[2, 3, 4, 5, 6, 7, 8, 9].map(i => num(p[i])), p[10] === 1 ? 1 : 0] : null;
+  const swaps = (Array.isArray(d.swaps) ? d.swaps : []).filter(x => x && num(x.at) && x.in && x.out && ADDR.test(x.in.a) && ADDR.test(x.out.a) && num(x.in.s)).slice(-40).map(x => ({
+    at: x.at, out: {a: x.out.a, s: num(x.out.s), why: code(x.out.why)},
+    in: {a: x.in.a, ...Object.fromEntries(['s', 'n', 'w', 'x2', 'pnl', 'open', 'last', 't24', 't7', 'paid', 'np', 'delay'].map(k => [k, num(x.in[k])])),
+      ps: (Array.isArray(x.in.ps) ? x.in.ps : []).map(row).filter(Boolean).slice(0, 40)}}));
+  return {version: 1, at: d.at, scoresAt: d.scoresAt.slice(0, 32), nextTurn: num(d.nextTurn), perDay: num(d.perDay), map: num(d.map), read: num(d.read), swaps,
+    now: list(d.now, 200).filter(x => num(x.s) !== null && num(x.at)).map(x => ({a: x.a, ...Object.fromEntries(['s', 'n', 'w', 'x2', 'pnl', 'open', 'last', 't24', 't7', 'np', 'at'].map(k => [k, num(x[k])]))})),
+    line: list(d.line, 20).map(x => ({a: x.a, s: num(x.s), n: num(x.n), w: num(x.w), pnl: num(x.pnl), at: num(x.at), st: x.st === 'ready' ? 'ready' : 'checking', live: x.live === 1 ? 1 : 0})),
+    refused: list(d.refused, 20).map(x => ({a: x.a, s: num(x.s), why: code(x.why)})), weak: list(d.weak, 30).map(x => ({a: x.a, s: num(x.s), why: code(x.why)}))};
 }
 
 // A dev map of the live list, as the page draws it (same file format as assets/dv-<hash>/<token>.json).
@@ -117,7 +146,7 @@ module.exports = async (req, res) => {
     const token = String(q.dv || '').toLowerCase();
     if (!ADDR.test(token)) return res.status(400).json({error: 'bad_token'});
     try {
-      const map = cleanMap(await readState('dv/' + token + '.json'), token);
+      const map = cleanMap(await readState('dv/' + token + '.json'), token) || cleanMap(await readState('dvb/' + token + '.json'), token);
       if (!map) { res.setHeader('Cache-Control', 'no-store'); return res.status(404).json({error: 'no_map'}); }
       res.setHeader('Cache-Control', 'public, max-age=0, must-revalidate');
       res.setHeader('Vercel-CDN-Cache-Control', 'public, s-maxage=60, stale-while-revalidate=60');
@@ -128,8 +157,11 @@ module.exports = async (req, res) => {
     }
   }
   try {
-    const [data, top] = await Promise.all([read(), readState('top10.json').then(cleanTop).catch(() => null)]);
+    const [data, top, base, wallets] = await Promise.all([read(), readState('top10.json').then(cleanTop).catch(() => null), readState('base.json').then(cleanTop).catch(() => null),
+      readState('wallets.json').then(cleanWallets).catch(() => null)]);
     if (top) data.top = top; else delete data.top;
+    if (base) data.base = base; else delete data.base;
+    if (wallets) data.wallets = wallets; else delete data.wallets;
     res.setHeader('Cache-Control', 'public, max-age=0, must-revalidate');
     res.setHeader('Vercel-CDN-Cache-Control', Object.keys(q).length ? 'no-store' : 'public, s-maxage=20, stale-while-revalidate=20');
     return res.status(200).json(data);
@@ -140,3 +172,4 @@ module.exports = async (req, res) => {
 };
 
 module.exports.cleanTop = cleanTop;
+module.exports.cleanWallets = cleanWallets;

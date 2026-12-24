@@ -38,6 +38,22 @@ function selectQuote(pairs, chain, address, queriedAt, preferredPool = null) {
     change5m: finite(p.priceChange?.m5) };
 }
 
+// The 24 h volume the filter asks today, by the strength of the market of the chain (scripts/radar/token_gate.market_standard
+// → std of the state files): 0 = no volume, 1 = fine, 2 = high. Only the level goes to the page, never the numbers (owner,
+// 23/12/2026). Same constants as token_gate.py (tested).
+const RULE = {MIN_VOLUME_24H: 1000, MAX_VOLUME_24H: 5000, HIGH_VOLUME_24H: 20000, VOLUME_6H_SHARE: .2};
+function marketRule(state) {
+  const s = (state && state.std) || {}, ok = v => typeof v === 'number' && Number.isFinite(v) && v > 0;
+  return {low: ok(s.low) ? Math.min(RULE.MAX_VOLUME_24H, Math.max(RULE.MIN_VOLUME_24H, s.low)) : RULE.MIN_VOLUME_24H,
+    high: ok(s.high) ? Math.max(RULE.MAX_VOLUME_24H, s.high) : RULE.HIGH_VOLUME_24H};
+}
+function volumeLevel(v24, rule) {
+  const {low, high} = rule || marketRule(null);
+  if (!Number.isFinite(v24)) return null;
+  return v24 < low ? 0 : v24 >= high ? 2 : 1;
+}
+const noVolume6h = (v6, rule) => Number.isFinite(v6) && v6 < RULE.VOLUME_6H_SHARE * (rule || marketRule(null)).low;
+
 function createMarketFeed(tokens, fetcher = (...args) => fetch(...args), now = Date.now) {
   const byChain = {}, preferred = new Map();
   for (const {chain,address,pool} of tokens) {
@@ -90,4 +106,4 @@ function createMarketFeed(tokens, fetcher = (...args) => fetch(...args), now = D
     return pending;
   };
 }
-module.exports = {createMarketFeed, selectQuote};
+module.exports = {createMarketFeed, selectQuote, RULE, marketRule, volumeLevel, noVolume6h};

@@ -74,3 +74,63 @@ test('case files: only well-formed fields go to the page', () => {
   assert.deepEqual(out.cases[0], {token: T, sym: '$Xb', dev: D, k: 'contract', why: ['DEV_SOLD'], at: 5, fn: 2, mapAt: 9,
     links: [{a: D, r: 'dev', with: [{token: T, sym: '$Y', r: 'side'}]}]});
 });
+test('cleanTop passes the observation of a token with low volume', () => {
+  const r = cleanTop(doc({rejected: [{token: A, rk: 'obs', why: ['VOLUME_6H_LOW'], rj: now - 9, ob: now - 9, fn: 2, nx: now + 99},
+    {token: B, rk: 'mkt', why: [], rj: now, ob: 5}]})).rejected;
+  assert.equal(r[0].rk, 'obs'); assert.equal(r[0].ob, now - 9); assert.equal(r[0].fn, 2); assert.equal(r[0].nx, now + 99);
+  assert.equal(r[1].ob, undefined);
+});
+
+test('Base live list: the same cleaning, with the last look at the dev', () => {
+  const x = cleanTop(doc({chain: 'base', list: [{token: A, sym: '$MNX', o: 2.4, mk: 1, rf: now, mc: now - 30, dv: B, dvAt: now, g: {dev: 'CLEAN'}}]})).list[0];
+  assert.equal(x.mc, now - 30); assert.equal(x.dv, B); assert.equal(x.o, 2.4);
+});
+test('state reader opens the Base dev maps and nothing outside', async () => {
+  const read = createStateReader(1000, async () => ({ok: true, status: 200, json: async () => ({v: 1})}));
+  assert.deepEqual(await read('dvb/' + A + '.json'), {v: 1});
+  await assert.rejects(read('dvc/' + A + '.json'));
+});
+
+test('the volume level reaches the page, the standard of the market does not', () => {
+  const r = cleanTop(doc({std: {low: 2500, high: 28600}, list: [{token: A, sym: '$A', vl: 2}, {token: '0x' + 'b'.repeat(40), sym: '$B', vl: 7}]}));
+  assert.deepEqual(r.list.map(x => x.vl), [2, null]);
+  assert.ok(!JSON.stringify(r).includes('28600'));
+});
+
+test('phase 2: only well-formed lines and links go to the page', () => {
+  const l = {a: B, u: 120, s: 3, h: 0, n: 1, at: now - 99, tx: '0x' + 'c'.repeat(64)};
+  const t = cleanTop(doc({phase2: [{token: A, sym: '$NEW', at: now - 9, st: 'below', why: [], p: 12, n: 14, id: 'abc1', dv: B, lk: [l, {a: 'x', u: 1, at: 1}, {...l, tx: '"><'}]},
+    {token: A, st: 'hacked', at: now}, {token: 'nope', st: 'in', at: now}, {token: B, sym: '<b>', at: now, st: 'out', why: ['DEV_SOLD', '<i>'], id: '<x>'}],
+    events: [{k: 'acc', token: A, at: now, sym: '$NEW'}, {k: 'below', token: A, at: now, sym: '$NEW', p: 12}, {k: 'zzz', token: A, at: now}]}));
+  assert.equal(t.phase2.length, 2);
+  assert.deepEqual(t.phase2[0].lk, [l, {a: B, u: 120, s: 3, h: 0, n: 1, at: now - 99}]);
+  assert.equal(t.phase2[0].p, 12);
+  assert.equal(t.phase2[1].sym, 'b');
+  assert.deepEqual(t.phase2[1].why, ['DEV_SOLD']);
+  assert.equal(t.phase2[1].id, undefined);
+  assert.deepEqual(t.events.map(e => e.k), ['acc', 'below']);
+  assert.deepEqual(cleanTop(doc()).phase2, []);
+});
+
+test('rotation of the wallets: only well-formed changes go to the page', () => {
+  const {cleanWallets} = require('../api/activity.js');
+  const A = '0x' + 'a'.repeat(40), B = '0x' + 'b'.repeat(40);
+  const d = cleanWallets({version: 1, at: 1, scoresAt: '2026-12-24', swaps: [
+    {at: 5, in: {a: A, s: 60, ps: [[B, '<b>X', 1, 1, 50, 60, 1.2, 0, null, 9, 1], ['bad']]}, out: {a: B, s: 50, why: 'IDLE'}}, {at: 5, in: {a: 'x', s: 1}, out: {a: B}}],
+    now: [{a: A, s: 60.5, at: 9, n: 4, evil: 1}, {a: B, s: 'x', at: 9}],
+    line: [{a: A, s: 61, st: 'ready', live: 1, ps: ['never']}], weak: [{a: B, s: 1, why: '<script>'}], refused: [], funders: {x: 1}});
+  assert.equal(d.swaps.length, 1);
+  assert.deepEqual(d.swaps[0].in.ps, [[B, 'bX', 1, 1, 50, 60, 1.2, 0, null, 9, 1]]);
+  assert.deepEqual([d.now.length, d.now[0].s, d.now[0].evil], [1, 60.5, undefined]);
+  assert.equal(d.line[0].ps, undefined);
+  assert.equal(d.weak[0].why, null);
+  assert.equal(d.funders, undefined);
+  assert.equal(cleanWallets(null), null);
+});
+
+test('a preview reads the live lists of the site and falls back to its own branch', () => {
+  const {branches} = require('../api/_state.cjs');
+  assert.deepEqual(branches('top10.json', 'production'), ['nexora-radar-state']);
+  assert.deepEqual(branches('top10.json', 'preview'), ['nexora-radar-state', 'nexora-radar-state-preview']);
+  assert.equal(branches('wallets.json', 'preview')[0], 'nexora-radar-state-preview');
+});

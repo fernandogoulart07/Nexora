@@ -70,7 +70,9 @@
       trades: ["conferindo quem compra e vende de verdade", "checking who really buys and sells"],
       dev: ["achando o dev e o que ele fez com o token", "finding the dev and what they did with the token"],
       deep: ["seguindo o ETH do dev antes e depois do lançamento", "following the dev's ETH before and after the launch"],
+      links: ["fase 2: procurando as carteiras do site no token", "phase 2: looking for the site's wallets in the token"],
       map: ["montando o mapa da carteira do dev", "building the map of the dev's wallet"],
+      place: ["fase 2: vendo se cabe no TOP 10", "phase 2: seeing whether it fits in the TOP 10"],
       finish: ["fechando o resultado", "wrapping up the result"],
     },
     wallet: {
@@ -104,7 +106,7 @@
     LIQUIDITY_TO_VALUATION_LOW: ["liquidez pequena para o valor do token", "liquidity too small for the token's value"],
     VALUATION_BELOW_MIN: ["valor de mercado baixo demais", "market value too low"],
     VALUATION_ABOVE_MAX: ["valor de mercado acima do teto da NEXORA", "market value above the NEXORA ceiling"],
-    VOLUME_24H_LOW: ["volume de 24h baixo", "low 24h volume"], VOLUME_6H_LOW: ["volume de 6h baixo", "low 6h volume"],
+    VOLUME_24H_LOW: ["sem volume", "no volume"], VOLUME_6H_LOW: ["sem volume nas últimas 6 horas", "no volume in the last 6 hours"],
     NO_BUYS_LAST_60_MIN: ["nenhuma compra na última hora", "no buys in the last hour"],
     LOW_ACTIVITY_6H: ["pouca atividade em 6h", "little activity in 6h"], WASH_TRADING: ["robô de volume", "volume bot"],
     PRICE_COLLAPSE: ["queda forte de preço", "sharp price drop"], DRAWDOWN_ABOVE_MAX: ["longe demais do topo", "too far below its high"],
@@ -153,7 +155,8 @@
     token: [["meta", "LEITURA DO TOKEN", "TOKEN READ", "TOKEN", "TOKEN"], ["market", "MERCADO", "MARKET", "MERCADO", "MARKET"],
       ["contract", "SEGURANÇA DO CONTRATO", "CONTRACT SAFETY", "CONTRATO", "CONTRACT"], ["trades", "QUEM COMPRA E VENDE", "WHO BUYS AND SELLS", "NEGOCIAÇÃO", "TRADING"],
       ["dev", "O DEV", "THE DEV", "DEV", "DEV"], ["deep", "CARTEIRAS DO DEV", "DEV WALLETS", "CARTEIRAS DO DEV", "DEV WALLETS"],
-      ["map", "MAPA DO DEV", "DEV MAP", "MAPA DO DEV", "DEV MAP"]],
+      ["links", "CARTEIRAS DO SITE", "THE SITE'S WALLETS", "CARTEIRAS DO SITE", "SITE WALLETS"], ["map", "MAPA DO DEV", "DEV MAP", "MAPA DO DEV", "DEV MAP"],
+      ["place", "LUGAR NA LISTA", "PLACE ON THE LIST", "LUGAR NA LISTA", "PLACE"]],
     wallet: [["addr", "ENDEREÇO", "ADDRESS", "ENDEREÇO", "ADDRESS"], ["days", "30 DIAS DE OPERAÇÕES", "30 DAYS OF TRADES", "30 DIAS", "30 DAYS"],
       ["sales", "VENDAS", "SALES", "VENDAS", "SALES"], ["txs", "TRANSAÇÕES", "TRANSACTIONS", "TRANSAÇÕES", "TRANSACTIONS"],
       ["prices", "PREÇOS DOS TOKENS", "TOKEN PRICES", "PREÇOS", "PRICES"]],
@@ -171,7 +174,7 @@
   };
   // why a token has no dev map (api/_scan_token.cjs, map())
   var NOMAP = {
-    passed: ["o token passou no filtro: o mapa é montado para os que não passam", "the token passed the filter: the map is built for the ones that do not"],
+    passed: ["o mapa não foi montado nesta análise: mande o token de novo", "the map was not built in this analysis: send the token again"],
     automatic: ["análise automática: cole o CA para montar o mapa", "automatic analysis: paste the CA to build the map"],
     "dev unknown": ["sem mapa: o dev não foi achado", "no map: the dev was not found"],
     "shared deployer": ["sem mapa: lançado por robô de lançamento, não dá para saber quem é o dev", "no map: launched by a launch bot, the dev cannot be known"],
@@ -184,6 +187,10 @@
     var defs = PH[j.kind] || PH.token, lv = j.live && j.live.ph, by = {};
     if (lv) lv.forEach(function (p) { by[p.k] = p; });
     var code = !lv && j.p ? String(j.p) : null;
+    // FASE 2 (24/12/2026): its phases show only for a token that passed; an older result has neither
+    var two = j.kind !== "wallet" && (code ? code.length > 8 && code.charAt(6) !== "s" && code.charAt(6) !== "." : lv && j.live.p2);
+    if (j.kind !== "wallet" && code && code.length > 8 && !two) code = code.slice(0, 6) + code.charAt(7);
+    if (!two) defs = defs.filter(function (d) { return d[0] !== "links" && d[0] !== "place"; });
     var cur = j.kind === "wallet" ? W_OF[j.stage] : j.stage, past = true;
     return defs.map(function (d, i) {
       var p = by[d[0]] || {}, st = p.st;
@@ -213,7 +220,7 @@
     if (k === "market") {
       if (f.m === null) return T("sem par de negociação", "no trading pair");
       if (!f.m) return run ? T("lendo liquidez, volume e preço", "reading liquidity, volume and price") : "";
-      return "FDV " + usd(f.m.fdv) + " · " + T("liquidez ", "liquidity ") + usd(f.m.liq) + " · " + T("vol. 24h ", "24h vol. ") + usd(f.m.v24) +
+      return "FDV " + usd(f.m.fdv) + " · " + T("liquidez ", "liquidity ") + usd(f.m.liq) + " · " + (f.m.vl === 0 ? T("sem volume", "no volume") : (f.m.vl === 2 ? T("volume alto ", "high volume ") : T("vol. 24h ", "24h vol. ")) + usd(f.m.v24)) +
         (f.m.b1 != null ? " · " + T("compras 1h ", "buys 1h ") + num(f.m.b1) : "");
     }
     if (k === "contract") {
@@ -222,6 +229,7 @@
       return (f.c.h ? num(f.c.h) + " holders · " : "") + T("taxa ", "tax ") + tax(f.c.tax && f.c.tax[0]) + " / " + tax(f.c.tax && f.c.tax[1]);
     }
     if (k === "trades") {
+      if (ph.st === "skip") return T("não precisou: o token já falhou antes", "not needed: the token already failed");
       if (f.tr === null) return T("a lista de negociações não carregou", "the trade list did not load");
       if (!f.tr) return run ? T("lendo as últimas negociações do pool", "reading the pool's latest trades") : "";
       return num(f.tr.n) + T(" negociações em 24h · ", " trades in 24h · ") + num(f.tr.sel) + T(" vendedores reais · ", " real sellers · ") + num(f.tr.trd) + T(" carteiras", " wallets");
@@ -232,6 +240,14 @@
       return "dev " + short(f.dv.a) + (st ? " · " + st : "") + (f.dv.cl > 1 ? " · " + T("grupo de ", "group of ") + num(f.dv.cl) + T(" carteiras", " wallets") : "") +
         (run && f.dv.cl ? " · " + num(f.dv.read) + "/" + num(f.dv.cl) + T(" lidas", " read") : "") + (f.dv.burn ? " · " + T("queimou ", "burned ") + f.dv.burn + "×" : "");
     }
+    if (k === "links") {
+      if (ph.st === "skip") return T("a rede não respondeu", "the network did not answer");
+      if (!f.lk) return run ? T("marcando a vida inteira do token", "marking the token's whole life") : "";
+      if (f.lk.n != null) return f.lk.n ? num(f.lk.n) + T(" de ", " of ") + num(f.lk.of) + T(" negociaram", " traded it") + (f.lk.h ? " · " + num(f.lk.h) + T(f.lk.h === 1 ? " ainda segura" : " ainda seguram", " still holding") : "") : T("nenhuma das ", "none of the ") + num(f.lk.of) + T(" negociou", " traded it");
+      if (f.lk.tx != null) return T("conferindo ", "checking ") + num(f.lk.tx) + T(" transações de ", " transactions of ") + num(f.lk.seen) + T(" carteiras", " wallets");
+      return T("blocos ", "blocks ") + num(f.lk.b) + " / " + num(f.lk.to) + (f.lk.seen ? " · " + num(f.lk.seen) + T(" carteiras vistas", " wallets seen") : "");
+    }
+    if (k === "place") return f.pl ? placeText(f.pl) : run ? T("comparando com a lista de agora", "comparing with the list of now") : "";
     if (k === "map") {
       if (ph.st === "skip") return noMap(ph.w);
       if (f.mp && f.mp.n != null) return num(f.mp.n) + T(" movimentos do dev", " moves by the dev") + (f.mp.side ? " · " + num(f.mp.side) + T(" carteiras laterais", " side wallets") : "");
@@ -254,9 +270,95 @@
     }
     return "";
   }
+  // Where the token would stand, by the numbers of now (the server's full analysis decides)
+  function placeText(p) {
+    if (p.st === "on") return T("já está na lista, em #", "already on the list, at #") + p.p;
+    if (p.st === "gone") return T("o servidor já tinha tirado este token de vez", "the server had already put this token out for good") + (p.why && p.why[0] ? ": " + reason(p.why[0]) : "");
+    if (p.st !== "fit") return T("o servidor vai dizer se ele cabe", "the server will say whether it fits");
+    return p.p <= (p.top || 10) ? T("pelos números de agora ele cabe no TOP 10, em #", "by the numbers of now it fits in the TOP 10, at #") + p.p
+      : T("pelos números de agora fica fora do TOP 10, em #", "by the numbers of now it stays outside the TOP 10, at #") + p.p;
+  }
+
+  // ------------------------------------------------------------- the messages of the process (24/12/2026)
+  // Owner: "constantemente tera mensagens mostrando o processo dentro da pesquisa". The server sends only a code and the facts
+  // (job.log, say() in api/_scan_token.cjs); the sentence is written here. msg(x) = [css, text].
+  function msg(x) {
+    var f = x.f || {}, bad = f.r ? oneVol(f.r).map(reason).join(" · ") : "", css = f.st === "no" ? "no" : f.st === "ok" ? "ok" : "inf";
+    var cut = function (p, e) { return ["inf", T(p, e) + (bad ? ": " + bad : "")]; };
+    switch (x.c) {
+      case "meta": return ["ok", T("Achei o token ", "Found the token ") + (f.s ? "$" + String(f.s).replace(/^\$/, "") : "") + (f.n && f.n !== f.s ? " (" + f.n + ")" : "")];
+      case "market": return css === "ok" ? ["ok", T("Mercado dentro do filtro: FDV ", "Market inside the filter: FDV ") + usd(f.fdv) + T(", liquidez ", ", liquidity ") + usd(f.liq)]
+        : css === "no" ? ["no", T("Mercado fora do filtro: ", "Market outside the filter: ") + bad] : cut("Não deu para ler todo o mercado", "The market could not be fully read");
+      case "contract": return css === "ok" ? ["ok", T("Contrato limpo: sem honeypot, taxa alta ou trava do dono", "Clean contract: no honeypot, high tax or owner trap") + (f.h ? " · " + num(f.h) + " holders" : "")]
+        : css === "no" ? ["no", T("Problema no contrato: ", "Contract problem: ") + bad] : cut("O contrato não pôde ser checado", "The contract could not be checked");
+      case "trades": return css === "ok" ? ["ok", num(f.sel) + T(" vendedores de verdade em 24h: dá para vender", " real sellers in 24h: selling works")]
+        : css === "no" ? ["no", T("Negociação fraca: ", "Weak trading: ") + bad] : f.st === "skip" ? ["inf", T("Negociações: não precisou, o token já falhou antes", "Trades: not needed, the token already failed")] : cut("As negociações não carregaram", "The trades did not load");
+      case "dev": return css === "ok" ? ["ok", T("Achei o dev ", "Found the dev ") + short(f.a) + T(": nunca vendeu", ": never sold")]
+        : css === "no" ? ["no", "Dev " + short(f.a) + ": " + bad] : cut("A checagem do dev não terminou", "The dev check did not finish");
+      case "deep": return css === "ok" ? ["ok", f.lk ? num(f.lk) + T(f.lk === 1 ? " carteira ligada ao dev: não vendeu" : " carteiras ligadas ao dev: nenhuma vendeu", f.lk === 1 ? " wallet linked to the dev: it did not sell" : " wallets linked to the dev: none sold") : T("O dev não abasteceu nenhuma carteira no lançamento", "The dev funded no wallet around the launch")]
+        : css === "no" ? ["no", T("Carteiras do dev: ", "Dev wallets: ") + bad] : ["inf", T("Carteiras do dev ", "Dev wallets ") + (SKIP[f.w] ? T(SKIP[f.w][0], SKIP[f.w][1]) : T("não checadas", "not checked"))];
+      case "p2": return ["p2", T("Passou no filtro! Começa a FASE 2: mais atenção neste token", "It passed the filter! PHASE 2 starts: more attention on this token")];
+      case "add": return ["p2", T("Entrou na lista da NEXORA, por enquanto fora do TOP 10", "It joined the NEXORA list, outside the TOP 10 for now")];
+      case "links0": return ["inf", T("Procurando as ", "Looking for the ") + num(f.of) + T(" carteiras do site neste token", " wallets of the site in this token")];
+      case "link": return ["w", T("Carteira do site ", "Site wallet ") + short(f.a) + T(" comprou ", " bought ") + usd(f.u) + (f.h ? T(" e ainda segura ", " and still holds ") + usd(f.h) : T("; hoje não segura mais", "; it no longer holds it"))];
+      case "links": return f.n ? ["ok", num(f.n) + T(f.n === 1 ? " carteira do site negociou este token" : " carteiras do site negociaram este token", f.n === 1 ? " wallet of the site traded this token" : " wallets of the site traded this token") + (f.h ? T("; ", "; ") + num(f.h) + T(f.h === 1 ? " ainda segura" : " ainda seguram", " still holding") : "")]
+        : ["inf", T("Nenhuma carteira do site negociou este token ainda", "No wallet of the site traded this token yet")];
+      case "map": return ["ok", T("Mapa da carteira do dev pronto: ", "Dev wallet map ready: ") + num(f.n) + T(" movimentos", " moves") + (f.side ? T(" e ", " and ") + num(f.side) + T(f.side === 1 ? " carteira lateral" : " carteiras laterais", f.side === 1 ? " side wallet" : " side wallets") : "")];
+      case "place": var t = placeText(f); return [f.st === "gone" ? "no" : "p2", t.charAt(0).toUpperCase() + t.slice(1)];
+    }
+    return null;
+  }
+  function lastMsg(j) {
+    for (var L = (j && j.log) || [], i = L.length - 1; i >= 0; i--) { var m = msg(L[i]); if (m) return m; }
+    return null;
+  }
+  function lastLine(j) { var m = lastMsg(j); return m ? '<div class="nxsc-last ' + m[0] + '">' + esc(m[1]) + "</div>" : ""; }
+  // The feed: newest first, with the minute of the analysis; the last one stands out while it runs.
+  function feed(j, live) {
+    var L = (j.log || []).map(function (x) { var m = msg(x); return m && [x.t, m]; }).filter(Boolean).reverse();
+    if (!L.length) return "";
+    return '<section class="nxsc-feed' + (live ? " on" : "") + '"><h4>' + T("O QUE ESTÁ ACONTECENDO", "WHAT IS HAPPENING") + '</h4><ol' + (live ? ' aria-live="polite" aria-relevant="additions"' : "") + ">" + L.map(function (x) {
+      return '<li class="' + x[1][0] + '"><time>' + (j.startedAt ? clock(Math.max(0, x[0] - j.startedAt)) : "") + "</time><span>" + esc(x[1][1]) + "</span></li>";
+    }).join("") + "</ol></section>";
+  }
+
+  // ------------------------------------------------------------- FASE 2 in the result: what the server's own analysis says
+  // nxP2 (scripts/wallets_v3.js) follows the live list: st wait, scan, in, below, weak, out.
+  function serverState(a) { try { return self.nxP2 ? nxP2.of(a) : null; } catch (e) { return null; } }
+  function stateText(x) {
+    var why = (x.why || []).map(reason).slice(0, 2).join(" · "), at = x.p ? " · #" + x.p : "";
+    switch (x.st) {
+      case "in": return ["ok", T("ENTROU NO TOP 10", "IN THE TOP 10") + at, T("A análise completa do servidor também saiu limpa, e ele tem força para estar entre os dez.", "The server's full analysis came out clean too, and it is strong enough to be among the ten.")];
+      case "below": return ["watch", T("NA LISTA, FORA DO TOP 10", "ON THE LIST, OUTSIDE THE TOP 10") + at, T("A análise completa saiu limpa. Se ganhar força, ou se alguém do TOP 10 sair, ele sobe.", "The full analysis came out clean. If it gains strength, or someone leaves the TOP 10, it moves up.")];
+      case "scan": return ["run", T("ANÁLISE COMPLETA DO SERVIDOR RODANDO", "THE SERVER'S FULL ANALYSIS IS RUNNING"), T("Filtro, dev, carteiras laterais e mapa do dev, tudo de novo, antes de ter um lugar.", "Filter, dev, side wallets and dev map, all over again, before it gets a place.")];
+      case "weak": return ["watch", T("MERCADO FRACO AGORA", "WEAK MARKET NOW"), T("Continua sendo acompanhado e volta a ser analisado quando o mercado melhorar", "It is still followed and is analysed again when the market improves") + (why ? ": " + why : "") + "."];
+      case "out": return ["no", T("NÃO PASSOU NA ANÁLISE COMPLETA", "DID NOT PASS THE FULL ANALYSIS"), (why || T("não passou no filtro", "did not pass the filter")) + "."];
+    }
+    return ["run", T("ESPERANDO A ANÁLISE COMPLETA DO SERVIDOR", "WAITING FOR THE SERVER'S FULL ANALYSIS"), T("Está na lista, fora do TOP 10. O servidor olha a fila de tokens a cada poucos minutos.", "It is on the list, outside the TOP 10. The server looks at the waiting tokens every few minutes.")];
+  }
+  function walletChip(x) {
+    var w = null;
+    try { w = self.nxP2 && nxP2.wallet(x.a); } catch (e) {}
+    var t = "<b>" + (w ? "#" + w.rank + " · " : "") + esc(short(x.a)) + "</b><small>" + T("comprou ", "bought ") + usd(x.u) + (x.h ? T(" · segura ", " · holds ") + usd(x.h) : x.s ? T(" · vendeu ", " · sold ") + usd(x.s) : "") + "</small>";
+    return w ? '<button type="button" class="nxsc-w' + (x.h ? " h" : "") + '" data-a="wallet" data-v="' + esc(w.id) + '">' + t + "</button>"
+      : '<a class="nxsc-w' + (x.h ? " h" : "") + '" href="https://debank.com/profile/' + esc(x.a) + '" target="_blank" rel="noopener noreferrer">' + t + "</a>";
+  }
+  function phase2Box(j, r) {
+    var p = r.phase2;
+    if (!p) return "";
+    var sv = serverState(j.address), st = sv ? stateText(sv) : p.place && p.place.st === "gone" ? stateText({ st: "out", why: p.place.why }) : stateText({ st: "wait" });
+    var est = !sv && p.place && p.place.st !== "gone" ? placeText(p.place) : "";
+    return '<section class="nxsc-p2"><h4><b>' + T("FASE 2", "PHASE 2") + "</b> " + T("O TOKEN PASSOU: MAIS ATENÇÃO NELE", "THE TOKEN PASSED: MORE ATTENTION ON IT") + '</h4><div class="nxsc-p2s ' + st[0] + '"><b>' + esc(st[1]) + "</b><small>" + esc(st[2]) + "</small>" +
+      (est ? "<small>" + esc(est.charAt(0).toUpperCase() + est.slice(1)) + ".</small>" : "") + '</div><p class="nxsc-p2w">' +
+      (!p.links ? T("As carteiras do site não puderam ser conferidas neste token.", "The site's wallets could not be checked in this token.") : p.links.length
+        ? "<b>" + num(p.links.length) + "</b> " + T(p.links.length === 1 ? "carteira do site negociou este token:" : "carteiras do site negociaram este token:", p.links.length === 1 ? "wallet of the site traded this token:" : "wallets of the site traded this token:")
+        : T("Nenhuma das ", "None of the ") + num(p.of) + T(" carteiras do site negociou este token ainda.", " wallets of the site traded this token yet.")) + "</p>" +
+      (p.links && p.links.length ? '<div class="nxsc-ws">' + p.links.slice(0, 12).map(walletChip).join("") + "</div>" : "") + mapBtn(j, r) +
+      (self.nxP2 && sv ? '<button type="button" class="nxsc-top" data-a="top">' + T("VER NO TOP TOKENS ›", "SEE IT IN TOP TOKENS ›") + "</button>" : "") + "</section>";
+  }
   function phaseWhy(ph) {
-    if (ph.st === "no" && ph.r) return ph.r.map(reason).join(" · ");
-    if (ph.st === "cut" && ph.r) return ph.r.map(reason).join(" · ");
+    if (ph.st === "no" && ph.r) return oneVol(ph.r).map(reason).join(" · ");
+    if (ph.st === "cut" && ph.r) return oneVol(ph.r).map(reason).join(" · ");
     if (ph.st === "cut") return T("interrompida: a análise passou do tempo", "cut short: the analysis ran out of time");
     return "";
   }
@@ -285,6 +387,13 @@
     if (r.passed) return ["ok", T("PASSOU NO FILTRO · QUARENTENA", "PASSED THE FILTER · QUARANTINE")];
     if (r.unchecked) return ["q", T("NÃO DEU PARA CHECAR", "COULD NOT CHECK")];
     return ["watch", T("FORA DO FILTRO", "OUTSIDE THE FILTER")];
+  }
+  // (23/12/2026) A token that failed one check cannot pass any more: the server says so at once (`early`) and goes on with
+  // the dev and the map. [css, verdict, what goes on]
+  function early(j) {
+    if (!j || !j.early || j.status === "done") return null;
+    var v = verdict(j.kind, j.early);
+    return [v[0], v[1], j.stage === "map" || j.stage === "deep" ? T("montando o mapa do dev", "building the dev map") : T("conferindo o dev", "checking the dev")];
   }
   function label(j) {
     if (j.kind === "token") return j.symbol ? "$" + esc(String(j.symbol).replace(/^\$/, "")) : short(j.address);
@@ -382,7 +491,9 @@
   };
 
   NXSC.verdict = verdict; NXSC.stage = stageText; NXSC.label = label; NXSC.mine = isMine;
-  NXSC.phases = phaseList; NXSC.phaseFact = phaseFact; NXSC.phaseWhy = phaseWhy; NXSC.phaseNow = phaseNow; NXSC.reason = reason; NXSC.clock = clock;
+  NXSC.phases = phaseList; NXSC.phaseFact = phaseFact; NXSC.phaseWhy = phaseWhy; NXSC.phaseNow = phaseNow; NXSC.reason = reason; NXSC.clock = clock; NXSC.early = early;
+  NXSC.lastMsg = lastMsg;                                    // [css, text] of the newest message
+  NXSC.two = function (j) { return !!(j && j.live && j.live.p2); };   // this analysis is in FASE 2
   // the job's whole list of running analyses (one per side TV), also from a server from before the 5 TVs
   NXSC.runs = function (s) { return s ? s.runs || (s.running ? [Object.assign({ slot: 0 }, s.running)] : []) : []; };
 
@@ -400,10 +511,14 @@
           NXSC.st[r.job.id] = { job: r.job, at: Date.now() };     // the live card in the terminal follows this
           // started or finished: the TVs and the terminal panel ask again now, not at their next look
           if (was && was !== r.job.status && window.NXTV && NXTV.fresh) NXTV.fresh(r.job.id + "-" + r.job.status);
+          var told = NXSC.told || (NXSC.told = {});
           if (r.job.status === "done") {
             NXSC.full[r.job.id] = r.job;
             markSeen(r.job.id);
-            toast(r.job);
+            if (told[r.job.id] !== verdict(r.job.kind, r.job.result)[1] || (r.job.result && r.job.result.map)) toast(r.job, told[r.job.id]);
+          } else if (early(r.job) && !told[r.job.id]) {
+            told[r.job.id] = early(r.job)[1];
+            toast(Object.assign({}, r.job, { result: r.job.early }), "", 1);
           }
         });
         watch();
@@ -411,7 +526,7 @@
     }, NXSC.open || document.documentElement.classList.contains("mt-on") ? 6000 : 9000);
   }
 
-  function toast(job) {
+  function toast(job, before, soon) {
     // inside Mandy's terminal the live card of this analysis already shows the result (scripts/scan_term.js)
     if (document.documentElement.classList.contains("mt-on") && document.querySelector('.nxqt-job[data-qt="' + String(job.id).replace(/["\\]/g, "") + '"]')) return;
     var el = document.getElementById("nxsc-toast");
@@ -426,7 +541,7 @@
     var v = verdict(job.kind, job.result);
     el.dataset.id = job.id;
     el.className = "on " + v[0];
-    el.innerHTML = '<i class="d"></i><span>' + T("ANÁLISE PRONTA", "ANALYSIS READY") + " · <b>" + label(job) + "</b> · " + esc(v[1]) + '</span><em>' + T("VER ›", "SEE ›") + "</em>";
+    el.innerHTML = '<i class="d"></i><span>' + (soon ? T("JÁ TEM RESPOSTA", "ALREADY ANSWERED") : before === v[1] ? T("MAPA DO DEV PRONTO", "DEV MAP READY") : T("ANÁLISE PRONTA", "ANALYSIS READY")) + " · <b>" + label(job) + "</b> · " + esc(v[1]) + '</span><em>' + T("VER ›", "SEE ›") + "</em>";
     clearTimeout(el._t);
     el._t = setTimeout(function () { el.classList.remove("on"); }, 14000);
     if (NXSC.open) render();
@@ -453,6 +568,7 @@
       else if (a === "back") { NXSC.sel = null; render(); }
       else if (a === "open") { NXSC.focus = null; NXSC.sel = b.getAttribute("data-id"); render(); loadFull(NXSC.sel); livePoll(); }
       else if (a === "map") openMap(NXSC.full[NXSC.sel], b);
+      else if (a === "top" || a === "wallet") { closeQ(); try { a === "top" ? nxP2.top() : nxP2.open(b.getAttribute("data-v")); } catch (x) {} }
       else if (a === "copy") { try { navigator.clipboard.writeText(b.getAttribute("data-v")); b.textContent = T("COPIADO", "COPIED"); } catch (x) {} }
     });
     o.addEventListener("submit", function (e) {
@@ -578,6 +694,9 @@
     var best = Object.assign({}, c[0][0]);
     if (!best._at) best._at = c[0][1];
     if (!best.live) { var lv = c.filter(function (y) { return y[0].live; })[0]; if (lv) best.live = lv[0].live; }
+    // the lists carry only the last messages: the longest copy has the whole feed, plus what is newer in the others
+    var log = c.reduce(function (a, y) { return (y[0].log || []).length > a.length ? y[0].log : a; }, []);
+    if (log.length) best.log = c.reduce(function (a, y) { return a.concat((y[0].log || []).filter(function (m) { return m.t > a[a.length - 1].t; })); }, log.slice());
     return best;
   }
   // Between two reads the bar keeps moving toward the expected end (never past 97%) and the minutes count down.
@@ -607,13 +726,18 @@
   var PICON = { ok: "✓", no: "✕", skip: "–", cut: "!", run: "", wait: "", done: "✓" };
   // The phases one under the other, with the time each one started, what was read and what failed.
   function timeline(j, live) {
-    var L = phaseList(j), t0 = j.startedAt;
+    var L = phaseList(j), t0 = j.startedAt, two = L.some(function (p) { return p.k === "links"; });
+    var part = function (n, text) { return '<li class="nxsc-part p' + n + '"><b>' + T("FASE ", "PHASE ") + n + "</b> <span>" + text + "</span></li>"; };
     var rows = L.map(function (p) {
       var fact = phaseFact(j, p), why = phaseWhy(p);
-      return '<li class="' + p.st + '"><i class="nxsc-tl-ic">' + (PICON[p.st] || "") + '</i><span class="nxsc-tl-t">' + (p.t && t0 ? clock(p.t - t0) : "") +
+      return (two && p.k === "meta" ? part(1, T("O FILTRO", "THE FILTER")) : two && p.k === "links" ? part(2, T("PASSOU: MAIS ATENÇÃO NELE", "PASSED: MORE ATTENTION ON IT")) : "") + '<li class="' + p.st + '"><i class="nxsc-tl-ic">' + (PICON[p.st] || "") + '</i><span class="nxsc-tl-t">' + (p.t && t0 ? clock(p.t - t0) : "") +
         "</span><div><b>" + esc(p.name) + "</b>" + (fact ? '<span class="nxsc-tl-f">' + esc(fact) + "</span>" : "") + (why ? '<span class="nxsc-tl-w">' + esc(why) + "</span>" : "") + "</div></li>";
     }).join("");
     var end = j.status === "done";
+    // what comes after the filter, while it can still pass
+    if (!two && !end && j.kind === "token" && !early(j) && j.live && j.live.ph && j.live.ph.some(function (p) { return p.k === "links"; })) {
+      rows += part(2, T("SE PASSAR: CARTEIRAS DO SITE, LISTA, MAPA DO DEV E TOP 10", "IF IT PASSES: SITE WALLETS, LIST, DEV MAP AND TOP 10"));
+    }
     return '<ol class="nxsc-tl' + (live ? " nxsc-tlv" : "") + '">' + rows + '<li class="end ' + (end ? "ok" : "wait") + '"><i class="nxsc-tl-ic">' + (end ? "◉" : "") + '</i><span class="nxsc-tl-t">' +
       (end && t0 && j.doneAt ? clock(j.doneAt - t0) : "") + "</span><div><b>" + T("RESULTADO", "RESULT") + "</b></div></li></ol>";
   }
@@ -659,12 +783,12 @@
       var runs = NXSC.runs(s).slice().sort(function (a, b) { return (a.slot || 0) - (b.slot || 0); });
       body += '<section class="nxsc-now"><h4>' + T("ANALISANDO AGORA", "ANALYSING NOW") + (runs.length ? " · " + runs.length + " / " + n : "") + "</h4>";
       runs.forEach(function (r) {
-        var now = phaseNow(r);
+        var now = phaseNow(r), er = early(r);
         body += '<button type="button" class="nxsc-cur' + (isMine(r.id) ? " me" : "") + (r.id === NXSC.focus ? " hl" : "") + '" data-a="open" data-id="' + esc(r.id) + '"><div class="nxsc-row">' + kindTag(r.kind) + "<b>" + label(r) + "</b>" +
           (isMine(r.id) ? '<span class="nxsc-me">' + T("SUA", "YOURS") + "</span>" : "") + (n > 1 ? '<span class="nxsc-tvn">TV ' + ((r.slot || 0) + 1) + "</span>" : "") +
           '<span class="nxsc-sp"></span><span class="nxsc-eta">' + T("falta ", "") + mins(r.etaSec) + T("", " left") + "</span></div>" +
           bar(r.progress) + pips(r) + '<div class="nxsc-st"><i class="nxsc-pulse"></i>' + esc(now && now.ph.st === "run" ? now.ph.name + (now.text ? " · " + now.text : "") : stageText(r)) +
-          '</div><span class="nxsc-go">' + T("VER AO VIVO ›", "WATCH LIVE ›") + "</span></button>";
+          '</div>' + lastLine(r) + (NXSC.two(r) ? '<span class="nxsc-v p2">' + T("PASSOU · FASE 2", "PASSED · PHASE 2") + "</span> " : "") + (er ? '<span class="nxsc-v ' + er[0] + '">' + esc(er[1]) + '</span> ' : "") + '<span class="nxsc-go">' + T("VER AO VIVO ›", "WATCH LIVE ›") + "</span></button>";
       });
       if (!runs.length) body += '<p class="nxsc-empty">' + T("Nada rodando agora. Cole um endereço acima.", "Nothing running now. Paste an address above.") + "</p>";
       body += "</section>";
@@ -699,7 +823,7 @@
   }
 
   function checks(title, list, okText) {
-    var bad = (list || []).filter(Boolean);
+    var bad = oneVol((list || []).filter(Boolean));
     var nc = bad.length && bad.every(function (c) { return UNREAD[c]; });
     return '<li class="' + (nc ? "skip" : bad.length ? "no" : "ok") + '"><b>' + (nc ? "–" : bad.length ? "✕" : "✓") + " " + esc(title) + "</b><span>" +
       (bad.length ? bad.map(reason).map(esc).join(" · ") : esc(okText)) + "</span></li>";
@@ -742,8 +866,10 @@
     HONEYPOT_HOLD_OPEN: ["Há uma suspeita de honeypot em revisão.", "A honeypot suspicion is under review."],
     DEV_SHARED_DEPLOYER: ["Foi lançado por um robô de lançamento: não dá para saber quem é o dev nem se ele vendeu.", "It was launched by a launch bot: there is no way to know who the dev is or whether they sold."],
   };
+  // "no volume" says it all: the 6 hours do not need a line of their own
+  function oneVol(a) { return a.indexOf("VOLUME_24H_LOW") < 0 ? a : a.filter(function (c) { return c !== "VOLUME_6H_LOW"; }); }
   function whyBox(r) {
-    var all = r.reasons || [], bad = all.filter(function (c) { return !UNREAD[c]; });
+    var all = oneVol(r.reasons || []), bad = all.filter(function (c) { return !UNREAD[c]; });
     var open = all.filter(function (c) { return UNREAD[c] && (c !== "SCAN_TIMEOUT" || all.every(function (x) { return UNREAD[x] && x === c; })); });
     if (!all.length) return "";
     var li = function (c) { var w = WHY[c], t = w ? T(w[0], w[1]) : reason(c); return "<li>" + esc(t.charAt(0).toUpperCase() + t.slice(1)) + "</li>"; };
@@ -764,7 +890,7 @@
   function openMap(j, btn) {
     var r = j && j.result;
     if (!r || !r.map || !r.dev) return;
-    nxDvOpenScan({ t: j.address, s: j.symbol || short(j.address), dv: r.dev.address, at: r.map.at, no: r.verdict === "REJECTED", lp: (r.reasons || []).indexOf("DEV_REMOVED_LIQUIDITY") >= 0, why: (r.reasons || []).map(reason), seen: j.doneAt }, btn);
+    nxDvOpenScan({ t: j.address, s: j.symbol || short(j.address), dv: r.dev.address, at: r.map.at, no: r.verdict === "REJECTED", ok: !!r.passed, lp: (r.reasons || []).indexOf("DEV_REMOVED_LIQUIDITY") >= 0, why: (r.reasons || []).map(reason), seen: j.doneAt }, btn);
   }
   function detail(id) {
     var j = pick(id);
@@ -783,31 +909,35 @@
         return '<div class="nxsc-body">' + back + top + '<div class="nxsc-lvh"><span class="nxsc-live wait"><i></i>' + T("NA FILA", "QUEUED") + "</span>" + (pos ? "<span>#" + pos + "</span>" : "") +
           '<span class="nxsc-sp"></span><span>' + (starts != null && starts < 5 ? T("começando…", "starting…") : T("começa em ", "starts in ") + mins(starts)) + "</span></div>" + timeline(j, true) + note + "</div>";
       }
-      var l = liveP(j), slots = (NXSC.snap && NXSC.snap.slots) || 5;
+      var er = early(j), l = liveP(j), slots = (NXSC.snap && NXSC.snap.slots) || 5;
       return '<div class="nxsc-body">' + back + top + '<div class="nxsc-lvh"><span class="nxsc-live"><i></i>' + T("AO VIVO", "LIVE") + "</span>" +
         (slots > 1 && j.slot != null ? '<span class="nxsc-tvn">TV ' + (j.slot + 1) + "</span>" : "") + '<span class="nxsc-sp"></span><span>' + T("tempo ", "time ") +
         '<b data-nx="el">' + clock(j.startedAt ? Date.now() - j.startedAt : null) + "</b></span><span>" + T("falta ", "left ") + '<b data-nx="eta">' + mins(l.eta) + "</b></span>" +
-        '<span class="nxsc-pct" data-nx="pct">' + Math.round(100 * l.p) + "%</span></div>" + bar(l.p, 1) + timeline(j, true) + note + "</div>";
+        '<span class="nxsc-pct" data-nx="pct">' + Math.round(100 * l.p) + "%</span></div>" + bar(l.p, 1) +
+        (er ? '<div class="nxsc-big ' + er[0] + '">' + esc(er[1]) + "<small>" + esc(er[2]) + "…</small></div>" + whyBox(j.early) : "") +
+        (NXSC.two(j) ? '<div class="nxsc-big ok">' + T("PASSOU NO FILTRO · FASE 2", "PASSED THE FILTER · PHASE 2") + "<small>" + T("carteiras do site, mapa do dev e TOP 10…", "site wallets, dev map and TOP 10…") + "</small></div>" : "") +
+        feed(j, true) + timeline(j, true) + note + "</div>";
     }
     var r = j.result || {};
     var v = verdict(j.kind, r);
     var out = '<div class="nxsc-body">' + back + top + '<div class="nxsc-big ' + v[0] + '">' + esc(v[1]) + "<small>" + ago(j.doneAt) + "</small></div>";
     if (r.unchecked) out += '<p class="nxsc-note">' + T("Nada contra o token foi achado: uma das fontes não respondeu. Sem essa checagem ele não passa no filtro. Você pode mandar de novo para a fila.", "Nothing was found against the token: one of the sources did not answer. Without that check it does not pass the filter. You can send it to the queue again.") + "</p>";
-    if (j.kind === "token") out += whyBox(r) + mapBtn(j, r);
+    if (j.kind === "token") out += whyBox(r) + (r.phase2 ? phase2Box(j, r) : mapBtn(j, r));
     if (j.live && j.live.ph) {
-      out += '<details class="nxsc-how"><summary>' + T("COMO FOI A ANÁLISE", "HOW THE ANALYSIS WENT") + (j.startedAt && j.doneAt ? " · " + clock(j.doneAt - j.startedAt) : "") + "</summary>" + timeline(j) + "</details>";
+      out += '<details class="nxsc-how"><summary>' + T("COMO FOI A ANÁLISE", "HOW THE ANALYSIS WENT") + (j.startedAt && j.doneAt ? " · " + clock(j.doneAt - j.startedAt) : "") + "</summary>" + feed(j) + timeline(j) + "</details>";
     }
     if (j.kind === "token") {
       var c = r.checks || {}, m = r.market || {}, d = r.dev || {}, dp = r.deep;
       out += '<ul class="nxsc-ck">' +
         checks(T("Mercado", "Market"), c.market, T("liquidez, volume, compras e preço dentro do filtro", "liquidity, volume, buys and price inside the filter")) +
         checks(T("Contrato", "Contract"), c.contract, T("sem honeypot, taxa alta ou poder do dono", "no honeypot, high tax or owner powers")) +
-        checks(T("Negociação", "Trading"), c.trades, T("vendedores de verdade e negociação na última hora", "real sellers and trades in the last hour")) +
+        (r.checks && c.trades === null ? '<li class="skip"><b>– ' + T("Negociação", "Trading") + "</b><span>" + T("não precisou: o token já falhou antes", "not needed: the token already failed") + "</span></li>"
+          : checks(T("Negociação", "Trading"), c.trades, T("vendedores de verdade e negociação na última hora", "real sellers and trades in the last hour"))) +
         checks("Dev", c.dev, T("o dev nunca vendeu", "the dev never sold")) +
         (dp ? checks(T("Carteiras laterais do dev", "Dev side wallets"), c.deep, T((dp.linked || 0) + " carteiras ligadas ao dev, nenhuma vendeu", (dp.linked || 0) + " wallets linked to the dev, none sold"))
           : '<li class="skip"><b>– ' + T("Carteiras laterais do dev", "Dev side wallets") + "</b><span>" + (SKIP[c.deepSkipped] ? T(SKIP[c.deepSkipped][0], SKIP[c.deepSkipped][1]) : r.unchecked ? T("não checadas: faltou uma checagem antes", "not checked: an earlier check is missing") : T("não checadas: o token já falhou antes", "not checked: the token failed earlier")) + "</span></li>") +
         "</ul>";
-      out += '<div class="nxsc-grid">' + stat("FDV", usd(m.fdv)) + stat(T("Liquidez", "Liquidity"), usd(m.liquidity)) + (m.realUsd != null ? stat(T("Dinheiro real no pool", "Real money in the pool"), usd(m.realUsd)) : "") + stat(T("Volume 24h", "24h volume"), usd(m.volume24h)) +
+      out += '<div class="nxsc-grid">' + stat("FDV", usd(m.fdv)) + stat(T("Liquidez", "Liquidity"), usd(m.liquidity)) + (m.realUsd != null ? stat(T("Dinheiro real no pool", "Real money in the pool"), usd(m.realUsd)) : "") + stat(T("Volume 24h", "24h volume"), m.volumeLevel === 0 ? T("SEM VOLUME", "NO VOLUME") : usd(m.volume24h)) +
         stat(T("Compras / vendas 1h", "Buys / sells 1h"), num(m.buys1h) + " / " + num(m.sells1h)) + stat(T("Queda desde o topo", "Below the high"), m.drawdownPct != null ? num(m.drawdownPct, 1) + "%" : "—") +
         stat(T("Vendedores reais 24h", "Real sellers 24h"), num(r.sellers24h)) + stat("Holders", num(r.contract && r.contract.holders)) +
         stat(T("Taxa compra / venda", "Buy / sell tax"), r.contract && r.contract.tax ? r.contract.tax.map(function (t) { return t == null ? "—" : num(100 * t, 1) + "%"; }).join(" / ") : "—") + "</div>";

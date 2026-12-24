@@ -9,6 +9,9 @@ Sources, each one recorded per wallet:
   gecko:SYM   senders of recent public trades >= US$ 50 in trending / new / high-volume pools
 
 Uso: python3 scripts/radar/universe.py [HORAS_INICIAIS=3] [POR_TOKEN=60]
+     python3 scripts/radar/universe.py fresh PASTA   (24/12/2026: keeps the wallets already studied and adds new candidates:
+       first buyers of the tokens that pass the filter now, recent public trades and the wallets the scan queue left in
+       observation; PASTA has the state branch's top10.json and, when saved, scan.json = GET /api/scan of the site)
 Saída: data/nexora_universe.json
 """
 import json
@@ -180,5 +183,73 @@ def main(hours=3.0, per_token=60):
     print('universe', len(wallets), 'contracts', len(contracts))
 
 
-if __name__ == '__main__':
+def fresh(folder, hours=3.0, per_token=40):
+    """More candidates on top of the ones already studied: what is good now shows who is good now."""
+    out = json.loads((ROOT / 'data/nexora_universe.json').read_text())
+    wallets = {w['address']: w for w in out['wallets']}
+    before = len(wallets)
+
+    def add(address, source):
+        w = wallets.setdefault(address.lower(), {'address': address.lower(), 'sources': []})
+        if source not in w['sources']:
+            w['sources'].append(source)
+
+    folder = Path(folder)
+    top = json.loads((folder / 'top10.json').read_text())
+    seeds = {t['token']: t for t in top['list'] + [x for x in top.get('phase2') or [] if x['st'] != 'rej']}
+    born = {}
+    todo = sorted(seeds)
+    for i in range(0, len(todo), 30):
+        for p in get(f"{DEX}/tokens/v1/{CHAIN}/" + ','.join(todo[i:i + 30])) or []:
+            a = p['baseToken']['address'].lower()
+            if p.get('pairCreatedAt'):
+                born[a] = min(born.get(a, 1 << 60), p['pairCreatedAt'])
+    for t in todo:
+        sym = seeds[t]['sym'].lstrip('$')
+        if t not in born:
+            print('no launch time', sym)
+            continue
+        try:
+            found = early_buyers(t, born[t], hours, per_token)
+        except Exception as exc:  # noqa: BLE001
+            print('early buyers failed', sym, exc)
+            continue
+        for w in found:
+            add(w, 'early:' + sym)
+        print('early', sym, len(found), flush=True)
+    try:
+        pools = trending_pools()
+    except Exception as exc:  # noqa: BLE001
+        print('pools failed', exc)
+        pools = []
+    for p in pools:
+        try:
+            data = gecko(f"/networks/robinhood/pools/{p['pool']}/trades?trade_volume_in_usd_greater_than=50")
+        except Exception as exc:  # noqa: BLE001
+            print('trades failed', p['sym'], exc)
+            continue
+        senders = {t['attributes']['tx_from_address'].lower() for t in data.get('data', [])}
+        for w in senders:
+            add(w, 'gecko:' + p['sym'])
+        print('gecko', p['sym'], len(senders), flush=True)
+    scan = folder / 'scan.json'
+    if scan.exists():
+        for r in json.loads(scan.read_text()).get('recent') or []:
+            if r['kind'] == 'wallet':
+                add(r['address'], 'scan')
+    new = sorted(a for a, w in wallets.items() if 'contract' not in w)
+    for a, c in zip(new, rpc.batch(CHAIN, [('eth_getCode', [a, 'latest']) for a in new], fast=True)):
+        # an EIP-7702 account (0xef0100...) is a normal wallet
+        if c and c not in ('0x', '0x0') and not c.startswith('0xef0100'):
+            wallets[a]['contract'] = True
+    out.update({'builtAt': datetime.now(timezone.utc).isoformat(timespec='seconds'), 'seedPools': pools or out.get('seedPools'),
+                'wallets': sorted(wallets.values(), key=lambda w: w['address']),
+                'counts': {'wallets': len(wallets), 'contracts': sum(bool(w.get('contract')) for w in wallets.values())}})
+    (ROOT / 'data/nexora_universe.json').write_text(json.dumps(out, indent=1) + '\n')
+    print('universe', before, '->', len(wallets), 'contracts', out['counts']['contracts'])
+
+
+if __name__ == '__main__' and sys.argv[1:2] == ['fresh']:
+    fresh(sys.argv[2])
+elif __name__ == '__main__':
     main(float(sys.argv[1]) if len(sys.argv) > 1 else 3.0, int(sys.argv[2]) if len(sys.argv) > 2 else 60)

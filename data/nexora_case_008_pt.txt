@@ -1,0 +1,215 @@
+MANDY FILES · CASO 008
+O CASO o1: O DOSSIÊ COMPLETO
+
+22 de dezembro, 5h25 da manhã (UTC). @stambouli_o1, fundador da @o1_exchange, escreve: "at this point, there're only the true believers". Em português: "a esta altura, só restam os que acreditam de verdade". [1]
+
+Cinco horas antes, sete retiradas tinham tirado 28,8 milhões de $O de um dos cofres do projeto. Levou 3 minutos e 5 segundos.
+
+Na hora antes e na hora depois desse post, carteiras abastecidas pelos cofres do projeto venderam $O 3.704 vezes.
+
+Este é o caso inteiro, em ordem. Todos os horários são UTC. Os números entre colchetes são links, listados no fim de cada parte. Os hashes das transações estão no fim do arquivo. O que nós mesmos lemos na blockchain leva ✓. O que outras pessoas disseram leva o @ delas. As frases dos posts foram traduzidas do inglês; o original está em cada link.
+
+
+1. ANTES DO ALERTA
+
+• Ago/2025: a o1 capta sua rodada inicial, com a Coinbase Ventures entre os líderes. [2]
+• 18/set/2025: @buildonbase leva Jerry Pan, fundador da o1, a um workshop oficial da Base. [3]
+• 12/fev/2026: @buildonbase põe a o1 entre os seus "parceiros-chave". [4]
+• 2/jun: a o1 publica as regras do $O. Sobre o caixa do projeto (Treasury), 16% da oferta, ela diz: "Usado apenas para o desenvolvimento de longo prazo da plataforma e não beneficia pessoas de dentro." Time e investidores ficam travados por um ano. [5]
+• 16/jun: @CoinbaseMarkets anuncia suporte ao $O. [6] O token estreia no dia seguinte.
+
+
+2. O DETETIVE
+
+• 24/jun: @votesa desmonta o airdrop na blockchain e publica: "95% dos tokens retirados até agora foram para carteiras que nunca tinham feito uma única transação, e quase nada se moveu desde então." [7]
+• 16/jul: @stambouli_o1 agradece ao time da Base pelo nome, incluindo @jessepollak e @Nibel_eth. [8]
+• 17/jul: @votesa conta que o principal desenvolvedor da o1 tinha prometido um relatório completo sobre os achados. O relatório não veio. No lugar dele, uma captura de tela: bloqueio de @o1_exchange e de @stambouli_o1. "pelo visto, o relatório concluiu que me bloquear saía mais barato." [9]
+• 20/jul: depois do barulho em torno da sua foto de perfil e de um token chamado $BRIAN, @brian_armstrong escreve que seus posts e fotos de perfil "não são endosso nem compromisso com nada". [10] @votesa responde: "a base não encontrou conformidade. encontrou uma negação plausível." [11]
+• 18/ago: a o1 tira do seu launchpad a trava e a reserva de tokens (vesting e allocations). @stambouli_o1 cita a preocupação dos usuários de que elas estavam sendo "muito usadas para rugs e golpes". [12]
+
+
+3. AS ADORMECIDAS
+
+✅ Encontramos 10.657 dessas carteiras do airdrop. Em 26 de junho, elas tinham 26.233.111 $O.
+✅ Em 25 de outubro, quatro meses depois, todos os saldos eram os mesmos. Nenhum token tinha saído do lugar.
+
+O que elas estavam esperando?
+
+
+4. OS APLAUSOS
+
+Depois do alerta de 24 de junho, contamos 12 posts públicos da Base, de @jessepollak e de @Nibel_eth dando palco à o1 ou ao fundador dela:
+
+• 8/ago, @base: "seu maior launchpad" [13]
+• 22/ago, @base: "US$ 200 milhões em volume total negociado" [14]
+• 27/ago, @jessepollak, citando Jerry Pan: "Estou otimista com os experimentos de pareamento" [15]
+• 3/set, @base: a o1 na lista das "25 coisas" do mês [16]
+• 16/set, @buildonbase: primeira Builder Roundtable, com a o1 [17]
+• 30/set, @Nibel_eth: "@baseapac mandando ver com @stambouli_o1 e @juliezize" [18]
+• 6/out, @base: a o1 de novo na lista do mês [19]
+• 21/out, @jessepollak, respondendo a Jerry Pan: "verdade" [20]
+• 20/nov, @buildonbase: Base Builder Show com Jerry Pan, dois posts [21] [22]
+• 20/nov, @Nibel_eth: "Perguntei a @stambouli_o1 o que torna a @o1_exchange única?" [23]
+• 11/dez, @buildonbase: Roundtable com a o1 e Jerry Pan [24]
+
+E em 24 de agosto @CoinbaseMarkets anunciou a negociação do $BASECAT [25], um token nascido no launchpad da o1. [26]
+
+No meio disso, em 5 de novembro, @0xDeployer, da Bankr, diz em público que "95% do airdrop da o1 foi parar em carteiras do time". [27] A acusação é de @0xDeployer e dá o crédito às provas de @votesa.
+
+O que torna a o1 única? Boa pergunta.
+
+
+5. ELAS ACORDAM
+
+Três moedas nascem no launchpad da própria o1, na Robinhood Chain. Elas são negociadas contra wstO, que é o $O embrulhado. Um grupo pequeno compra primeiro. Depois entra o airdrop adormecido.
+
+✅ JERRY, 29/nov, 18h10. [28]
+50 carteiras do começo. 2.461 carteiras do airdrop.
+O grupo do começo pôs 4.687 $O e tirou 6.118.085.
+
+✅ NAIWA, 30/nov, 10h14. [29]
+13 carteiras do começo. 2.871 carteiras do airdrop, a primeira delas 42 segundos depois do lançamento.
+Entrou: 113.846 $O. Saiu: 7.123.903.
+
+✅ TRIANGLE, 21/dez, 18h43. [30]
+31 carteiras do começo, 14 delas comprando no mesmo segundo.
+Depois, 8.736 carteiras do airdrop: 17.317 compras, zero vendas.
+Entrou: 7.838 $O. Saiu: 11.355.004.
+
+✅ 23/dez, 3h44: as carteiras do começo, 94 no total, começam a levar 25.509.789 $O de volta para a Base.
+
+
+6. QUEM PAGOU A TAXA
+
+✅ Essas carteiras do airdrop fizeram 43.126 negociações nas três moedas. Cinco carteiras assinaram todas.
+✅ Em 20 de dezembro, entre 16h18 e 16h24, as cinco receberam 0,01 ETH do mesmo endereço: 0x3f80f138221cd5aa201b41456f6400f379508433. [31]
+✅ Uma das cinco já tinha recebido 0,01 ETH dele em 29 de novembro, às 17h14, 56 minutos antes do lançamento da JERRY. Os hashes dos seis pagamentos estão no fim do arquivo.
+✅ O nome público desse endereço é o1exchangerewards.base.eth. Ele tem mais de 35.500 transações na Base.
+
+Aviso justo: qualquer pessoa pode registrar um nome .base.eth. Nomes podem ser falsos. Pagamentos, não.
+
+
+7. OS COFRES
+
+✅ Em maio, um único endereço recebeu a oferta inteira, 1 bilhão de $O [42], e dividiu tudo. Os valores batem com a tabela que a o1 publicou.
+• Cofre C: 40 milhões (Treasury, o caixa) [32]
+• O contrato que alimenta o cofre A: 120 milhões (Treasury) [33] [34]
+• Cofre B: 60 milhões (Liquidity, a liquidez) [35]
+
+✅ De 29 de novembro a 22 de dezembro, 97,99 milhões de $O saíram dos três cofres em 28 retiradas. Os 28 hashes estão no fim do arquivo. Cerca de 55 milhões vieram do caixa e 43 milhões, da liquidez.
+
+• 29/nov: 7,5 milhões, em menos de 2 minutos, menos de uma hora antes do lançamento da JERRY
+• 1 e 2/dez: 5,1 milhões
+• 11/dez: 2 milhões
+• 12/dez: 29 milhões, 8 retiradas em 98 minutos
+• 20/dez: 11,5 milhões
+• 21/dez: 14 milhões
+• 22/dez: 28,8 milhões, 7 retiradas em 3 minutos
+
+✅ Os três cofres hoje marcam zero.
+✅ Outros 105 milhões de $O continuam atrás do cofre A.
+
+
+8. A MÁQUINA
+
+✅ 19/dez, 00:10:53: a primeira venda. 23/dez, 07:09:06: a última.
+✅ 20 carteiras, todas abastecidas pelos cofres, 18 delas direto. 134.353 vendas na Base. 70,56 milhões de $O, cerca de US$ 26 milhões (estimativa nossa, pelo preço médio de cada hora).
+✅ A partir da noite de 20 de dezembro, 13 das 14 carteiras que ainda iam vender seguiram o mesmo ritmo: em geral, uma venda a cada 4 segundos.
+✅ 57% de todas as vendas caíram no mesmo bloco que a venda de outra carteira do grupo. Em 1.211 blocos, seis delas venderam ao mesmo tempo. Um bloco dura 0,2 segundo. [36]
+
+17/dez: o $O chega ao topo, US$ 1,37 na Coinbase. 23/dez, 21h: US$ 0,18. São −87% em seis dias.
+
+Em 23 de dezembro, tudo veio a público:
+• @OnchainSynapse: "US$ 15,6 milhões saíram de um Safe e se espalharam por 11 carteiras." [37]
+• @0xDeployer conta "mais de 225.000 microvendas automatizadas" em várias redes e corretoras. [38] Nós contamos só a Base. Horas depois, um segundo post soma as três moedas à conta. [39]
+• @votesa fecha o ciclo aberto em junho: "Carteiras do airdrop: -US$ 8,4 mi" e "Carteiras do lançamento, 94 no total: +US$ 8,1 mi". [40]
+
+
+9. QUATRO ASSINATURAS
+
+✅ Nenhuma chave sozinha abria esses cofres. Cada um tem seis chaves e exige quatro assinaturas.
+✅ Lemos as 28 retiradas. Quatro assinaturas, todas as vezes.
+✅ Somando os três cofres, existem oito chaves diferentes. As oito assinaram pelo menos uma vez.
+✅ Uma delas assinou as 28: 0xcf806e3a5e61f5cf91d46b8a8c81e6ef436dc81e. As oito chaves estão no fim do arquivo.
+
+Pelo menos quatro aprovações. 28 vezes. Ninguém abriu essas portas sem querer.
+
+
+10. O QUE NÓS NÃO SABEMOS
+
+• Quem segura as oito chaves. A blockchain mostra carteiras, não pessoas. No nosso filme, o suspeito é o fundador, porque ele é o rosto do projeto e quem mais tem a explicar. Não achamos nada que ligue ele, ou qualquer outra pessoa com nome, a uma chave, a uma assinatura ou a uma venda.
+• Se a Coinbase, a Base ou @Nibel_eth sabiam de algo disso. Um post público de apoio não prova isso.
+• Se as vendas, sozinhas, causaram a queda.
+
+E a favor da o1:
+• Os 100 milhões de $O do time e os 180 milhões dos investidores não se moveram desde o lançamento.
+• A o1 já tinha avisado que 40 milhões de $O do caixa e todos os 60 milhões da liquidez estariam liberados desde o primeiro dia. [5]
+• O whitepaper reserva o direito de usar o caixa em "operações discricionárias de mercado, como suporte de liquidez". [41]
+
+
+AS PERGUNTAS
+
+@o1_exchange @stambouli_o1: quem segura as oito chaves? Quem aprovou as 28 retiradas? Para onde foi o dinheiro? Quem pagou a taxa das carteiras do airdrop?
+
+@coinbase @base @jessepollak @Nibel_eth: depois de 24 de junho, quem conferiu?
+
+Até 24 de dezembro, não encontramos nenhuma resposta pública a estes achados. Se vier uma, ela entra neste arquivo.
+
+@votesa, você viu primeiro.
+
+Conhecemos as chaves. Não as mãos.
+O caso 008 continua aberto.
+
+$Nexora
+
+
+REFERÊNCIAS
+
+Posts e documentos
+[1] https://x.com/stambouli_o1/status/2135245230722982074
+[2] https://www.rootdata.com/news/340960
+[3] https://x.com/buildonbase/status/1968775196984127978
+[4] https://x.com/buildonbase/status/2022065512348614690
+[5] https://docs.o1.exchange/token/disclosure
+[6] https://x.com/CoinbaseMarkets/status/2066914819286900973
+[7] https://x.com/votesa/status/2069856283428081802
+[8] https://x.com/stambouli_o1/status/2077825794814931101
+[9] https://x.com/votesa/status/2078074808483369166
+[10] https://x.com/brian_armstrong/status/2079211558769697163
+[11] https://x.com/votesa/status/2079328928854909161
+[12] https://x.com/stambouli_o1/status/2089576920908234799
+[13] https://x.com/base/status/2086000799902015520
+[14] https://x.com/base/status/2091078873521750227
+[15] https://x.com/jessepollak/status/2093014677861331308
+[16] https://x.com/base/status/2095480324616593599
+[17] https://x.com/buildonbase/status/2100291096114782389
+[18] https://x.com/Nibel_eth/status/2105275166360211686
+[19] https://x.com/base/status/2107418741524815878
+[20] https://x.com/jessepollak/status/2112940959273243088
+[21] https://x.com/buildonbase/status/2123757931195928850
+[22] https://x.com/buildonbase/status/2123812542195605736
+[23] https://x.com/Nibel_eth/status/2123812815685460143
+[24] https://x.com/buildonbase/status/2131312655667482889
+[25] https://x.com/CoinbaseMarkets/status/2091917535335563606
+[26] https://iq.wiki/wiki/basecat/milestones
+[27] https://x.com/0xDeployer/status/2118239501462163627
+
+Na blockchain
+[28] JERRY https://robinhoodchain.blockscout.com/token/0xa00ef2d78d8dc3406d7801edce19dcc14517c801
+[29] NAIWA https://robinhoodchain.blockscout.com/token/0x5878564557e078d3adec294ff3bcc2f9ce341b01
+[30] TRIANGLE https://robinhoodchain.blockscout.com/token/0x0cb84df6a838dd458b58d0e995da3e8266741101
+[31] A carteira que pagou a taxa https://robinhoodchain.blockscout.com/address/0x3f80f138221cd5aa201b41456f6400f379508433
+[32] Cofre C https://basescan.org/address/0x5b07984626c4b1faa3cfc1710052bf57857adad2
+[33] Cofre A https://basescan.org/address/0x6b10326e82ada7bd701d9a4ad48feee4e9dec47a
+[34] O contrato por trás do cofre A https://basescan.org/address/0x7022c09e1a7fb3823a3ec26585bc7a2b00df8fe5
+[35] Cofre B https://basescan.org/address/0x139a5bedaef0be8d9775238e9681f3ff0ebc8de2
+[36] Seis carteiras, um bloco https://basescan.org/block/73797342
+
+Mais posts e documentos
+[37] https://x.com/OnchainSynapse/status/2135588928841240812
+[38] https://x.com/0xDeployer/status/2135590629459783687
+[39] https://x.com/0xDeployer/status/2135782361245823172
+[40] https://x.com/votesa/status/2135790295900213286
+[41] https://docs.o1.exchange/token/whitepaper
+
+[42] O token $O https://basescan.org/token/0x182fa643e5f29d5eca75e7b9cf9336a3fe4620b2

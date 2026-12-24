@@ -8,7 +8,7 @@
    Celular e tablet (≤ 1240 px, sem TVs): uma faixa fina embaixo do rádio com o que está sendo analisado.
    Dados: GET /api/scan?tv=1, uma cópia pequena da fila guardada numa chave só do Redis e no cache da Vercel (a Upstash cobra por
    comando: olhar a TV custa 1 comando). Pede a cada 12 s com a fila andando e a cada 75 s parada; nada com a aba escondida ou
-   com a NEXORA CABALS ou a NEXORA FM abertas. Com o terminal da Mandy aberto, os mesmos dados vão para o painel da fila dentro
+   com o MANDY FILES ou a NEXORA FM abertos. Com o terminal da Mandy aberto, os mesmos dados vão para o painel da fila dentro
    dele (NXTV.term, scripts/scan_term.js) e as TVs ficam paradas. Com a tela da fila aberta, usa os dados dela. NXTV.fresh(id)
    pede de novo logo depois de um envio, com um parâmetro que passa pelo cache da Vercel. Entre duas leituras só os números que
    andam (tempo, barra, minutos) mudam, uma vez por segundo, sem redesenhar a TV. Prefixo nxtv / NXTV. */
@@ -71,7 +71,7 @@
       return r.passed ? "ok" : r.unchecked ? "nc" : "watch";
     };
     var b = function (j) { return { id: j.id, kind: j.kind, address: j.address, symbol: j.symbol || null }; };
-    var run = function (r) { return Object.assign(b(r), { slot: r.slot, stage: r.stage, progress: r.progress || 0, etaSec: r.etaSec, startedAt: r.startedAt, detail: r.detail || null, live: r.live || null }); };
+    var run = function (r) { return Object.assign(b(r), { slot: r.slot, stage: r.stage, progress: r.progress || 0, etaSec: r.etaSec, startedAt: r.startedAt, detail: r.detail || null, live: r.live || null, log: r.log || null, early: r.early || null }); };
     var runs = runsOf(s).map(run);
     return {
       enabled: true, at: Date.now(), idle: !runs.length && !s.waiting.length, slots: s.slots || 1,
@@ -88,7 +88,7 @@
   function busyPage() {
     var c = document.documentElement.className + " " + (document.body ? document.body.className : "");
     if (NXTV.term && /\bmt-on\b/.test(c)) return false;     // the terminal shows the queue too (scripts/scan_term.js)
-    return /\b(mt-on|cab-on|fm-on)\b/.test(c);
+    return /\b(mt-on|nxmf-on|fm-on)\b/.test(c);
   }
   function termPage() { return /\bmt-on\b/.test(document.documentElement.className); }
 
@@ -106,7 +106,7 @@
       .catch(function () { return null; })
       .then(function (d) {
         if (d && d.enabled === false) { NXTV.data = null; off(); NXTV.timer = setTimeout(poll, 10 * 60000); return; }
-        if (d && d.enabled) { NXTV.data = d; NXTV.at = Date.now(); NXTV.fails = 0; render(); }
+        if (d && d.enabled) { NXTV.data = d; NXTV.at = Date.now(); NXTV.fails = 0; render(); try { self.nxP2 && nxP2.seen(d.recent); } catch (e) {} }
         else NXTV.fails++;
         var idle = NXTV.data ? NXTV.data.idle : true;
         NXTV.timer = setTimeout(poll, NXTV.fails ? Math.min(120000, 20000 * NXTV.fails) : idle ? IDLE_MS : BUSY_MS);
@@ -189,8 +189,12 @@
     var l = live(d, j);
     var st = run ? '<small class="nxtv-st"><span>' + esc(run.short) + "</span>" + (now && now.ph.k === run.k && now.text ? " · " + esc(now.text) : "") + "</small>"
       : '<small class="nxtv-st">' + esc(stage(j)) + "</small>";
-    var fail = bad && window.NXSC && NXSC.phaseWhy ? '<small class="nxtv-fail">✕ ' + esc(NXSC.phaseWhy(bad)) + "</small>" : "";
-    return head("TV " + (x.i + 1) + " · " + T("AO VIVO", "LIVE"), "run", '<em class="nxtv-el" data-nx="el">' + clock(j.startedAt ? Date.now() - j.startedAt : null) + "</em>") +
+    var er = window.NXSC && NXSC.early ? NXSC.early(Object.assign({ status: "running" }, j)) : null;
+    var fail = er ? '<small class="nxtv-fail ' + er[0] + '">' + (er[0] === "no" ? "✕ " : "◐ ") + "<b>" + esc(er[1]) + "</b>" + (bad ? " · " + esc(NXSC.phaseWhy(bad)) : "") + "</small>" : bad && window.NXSC && NXSC.phaseWhy ? '<small class="nxtv-fail">✕ ' + esc(NXSC.phaseWhy(bad)) + "</small>" : "";
+    // the last thing the analysis found, in one line; without room for both, it takes the place of the phase's own line
+    var m = !fail && window.NXSC && NXSC.lastMsg ? NXSC.lastMsg(j) : null, two = window.NXSC && NXSC.two && NXSC.two(j);
+    if (m) st = (run ? '<small class="nxtv-st nxtv-st1"><span>' + esc(run.short) + "</span>" + (now && now.ph.k === run.k && now.text ? " · " + esc(now.text) : "") + "</small>" : "") + '<small class="nxtv-msg ' + m[0] + '">' + esc(m[1]) + "</small>";
+    return head("TV " + (x.i + 1) + (two ? "" : " · " + T("AO VIVO", "LIVE")), "run", (two ? '<span class="nxtv-two">' + T("FASE 2", "PHASE 2") + "</span>" : "") + '<em class="nxtv-el" data-nx="el">' + clock(j.startedAt ? Date.now() - j.startedAt : null) + "</em>") +
       nm(j) + pips(L) + st + fail +
       '<div class="nxtv-bar"><i data-nx="bar" style="width:' + Math.round(100 * l.p) + '%"></i></div>' +
       '<div class="nxtv-row"><span class="nxtv-pct" data-nx="pct">' + Math.round(100 * l.p) + '%</span><span class="nxtv-eta" data-nx="eta">' + esc(mins(l.eta)) + "</span></div>" +
@@ -276,7 +280,8 @@
     var R = runsOf(d).slice().sort(function (a, b) { return (a.startedAt || 0) - (b.startedAt || 0); }), r = R[0], txt, cls = "idle";
     if (r) {
       cls = "run";
-      txt = '<span class="v">' + T("ANALISANDO ", "SCANNING ") + "</span><b>" + esc(label(r)) + "</b>" + (R.length > 1 ? ' <span class="v">+' + (R.length - 1) + "</span>" : "");
+      var two = window.NXSC && NXSC.two && NXSC.two(r), m = window.NXSC && NXSC.lastMsg ? NXSC.lastMsg(r) : null;
+      txt = '<span class="v">' + (two ? T("FASE 2 ", "PHASE 2 ") : T("ANALISANDO ", "SCANNING ")) + "</span><b>" + esc(label(r)) + "</b>" + (two && m ? " · " + esc(m[1]) : "") + (R.length > 1 ? ' <span class="v">+' + (R.length - 1) + "</span>" : "");
     } else if (d.recent && d.recent[0]) {
       var j = d.recent[0], v = verdict(j.v, j.kind);
       txt = T("ÚLTIMO ", "LAST ") + "<b>" + esc(label(j)) + '</b> <span class="' + v[0] + '">' + v[1] + " " + esc(v[2]) + "</span>";

@@ -114,10 +114,6 @@ const nxResearchDestinations = {
     label: ["the Roadmap", "o Roadmap"],
     open: () => nxrtOpen(),
   },
-  cabals: {
-    label: ["Cabals", "o Cabals"],
-    open: () => nxcbOpen(),
-  },
   files: {
     label: ["Mandy Files", "o Mandy Files"],
     open: () => typeof nxMfOpen === "function" && nxMfOpen(),
@@ -197,12 +193,12 @@ function nxResearchSiteRequest(question) {
   if (/\b(?:melhor token|melhores tokens|top tokens?|best tokens?|latest signal|sinal atual|sinais atuais)\b/.test(text)) {
     return nxResearchOfferNavigation(question, "tokens", nxResearchNoTokens(), "top_tokens");
   }
-  const request = text.match(/^(?:mandy )?(?:(?:me )?(?:mostra|mostre|abre|abra|abrir|ver|open|show)(?: me)? (?:(?:o|a|the) )?|(?:quero (?:ver|abrir) )(?:(?:o|a) )?)(roadmap|cabals|mandy files|files|fomo|nexora fm|radio|mapa de carteiras|mapa historico de tokens|wallet map|historical token map)$/);
-  if (!request || /cabals|files/.test(request[1]) && typeof nxMfOpen !== "function" && typeof nxcbOpen !== "function") return false;
+  const request = text.match(/^(mandy files|os? casos?(?: da mandy)?|(?:the )?cases|detetive|detective|farmers?)$/) && ["", "files"] || text.match(/^(?:mandy )?(?:(?:me )?(?:mostra|mostre|abre|abra|abrir|ver|open|show)(?: me)? (?:(?:o|a|the) )?|(?:quero (?:ver|abrir) )(?:(?:o|a) )?)(roadmap|cabals|mandy files|files|fomo|nexora fm|radio|mapa de carteiras|mapa historico de tokens|wallet map|historical token map)$/);
+  if (!request || /cabals|files/.test(request[1]) && typeof nxMfOpen !== "function") return false;
   const destination = {
     "nexora fm": "radio",
     "mandy files": "files",
-    cabals: typeof nxcbOpen === "function" ? "cabals" : "files",      // NEXORA CABALS gave place to Mandy Files
+    cabals: "files",      // the old page gave place to Mandy Files
     "mapa de carteiras": "wallets",
     "wallet map": "wallets",
     "mapa historico de tokens": "tokens",
@@ -362,7 +358,7 @@ function nxResearchRoadmapAnswer(text) {
   const id = [
     "start.start", "start.menu", "start.news", "map.bubbles", "map.list", "map.zoom",
     "tokens.links", "terminal.name", "terminal.where", "data.snapshot", "data.network", "data.verify",
-    "cabals.clues", "cabals.wallet", "cabals.tour", "fomo.profile", "fm.fm", "fm.station", "fm.quiet", "fm.lang",
+    "fomo.profile", "fm.fm", "fm.station", "fm.quiet", "fm.lang",
   ].find(key => entries[key] && Fe(entries[key][0]) === text);
   return id && entries[id][1][0];
 }
@@ -473,6 +469,7 @@ function nxMarketFormat(value, field) {
   return nxResearchMoney(value);
 }
 function nxMarketValue(token, field) {
+  if (field === "volume24h" && token.v3 && nxV3VolLevel(token) === 0) return nxV3Vol(token);
   const q = nxMarket.quotes[nxMarketKey(token)];
   if (!q || !Number.isFinite(q.queriedAt) || Date.now()-q.queriedAt > 30000 || (token.pool && q.pairAddress !== token.pool)) {
     // No fresh exact-pool quote: the radar's last valid quote, visibly dated. Never a zero.

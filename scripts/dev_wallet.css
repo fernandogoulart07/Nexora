@@ -287,10 +287,12 @@ html.nxdv-lock, html.nxdv-lock body { overflow: hidden !important; }
   .nxdv-mav { width: 48px; height: 48px; }
   .nxdv-mtx { font-size: 12px; }
   .nxdv-cases { padding: 6px 12px; }
-  .nxdv-case { white-space: nowrap; }
+  .nxdv-tt small { flex-wrap: wrap; row-gap: 3px; } .nxdv-case { flex: none; margin-left: 0; white-space: nowrap; letter-spacing: .06em; }
   .nxdv-case .w { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   .nxdv-chip, .nxdv-chip.v.res, .nxdv-chip.cue, .nxdv-story li, .nxdv-mbub, .nxdv-case, .nxdv-node.cue .halo, .nxdv-node.n-dev .halo { animation: none !important; }
   .nxdv-chip.v.pend::after, .nxdv-mandy.talk .nxdv-mav::before, .nxdv-mandy.talk .nxdv-mav::after { animation: none; display: none; }
 }
+.nxdv-file.nxdv-fok { border-color: rgba(63, 208, 143, .3); background: rgba(63, 208, 143, .06); color: #cfe9dc; }
+.nxdv-file.nxdv-fok p > b { color: #9df5c6; }

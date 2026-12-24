@@ -17,7 +17,7 @@ O que faz:
 Não dá para mostrar os posts do FOMO dentro do site: o FOMO não tem API pública conhecida nem página para embutir.
 Aplicado pelo scripts/build_site.py depois do trade e antes do i18n_site.
 
-Cartão novo (Fase D8b, 13/12/2026, chave 'fomo_mandy'; pedido do dono: "faça o mesmo [que na CABALS] no FOMO: um botão
+Cartão novo (Fase D8b, 13/12/2026, chave 'fomo_mandy'; pedido do dono: "um botão
 bem grande com a logo do FOMO; na bolinha, ela falando 'ei, entre no FOMO e veja os resultados'; tire os tokens de baixo e
 deixe mais limpo; cada vez que entrar, uma linha de diálogo diferente, pelo menos umas 3"):
 - a cada abertura a Mandy fala na bolinha (retrato redondo) uma das falas de scripts/fomo_lines.py, gravadas nas duas vozes,
@@ -275,12 +275,11 @@ def apply(html: str) -> str:
     lock = '<li><button class="mi lock" data-nav data-menu="lock"><span class="bul"></span>...<span class="lk">LOCKED</span></button></li>'
     item = ('<li><button class="mi nxfob" id="nxfob" data-nav data-menu="fomo" title="MANDY ON FOMO" aria-haspopup="dialog">'
             '<span class="bul"></span>04  MANDY FOMO</button></li>')
-    if html.count(lock) == 2:   # NEXORA CABALS desligada (scripts/features.py): os dois LOCKED estão lá; troca o último
+    if html.count(lock) == 2:   # os dois LOCKED estão lá (o MANDY FILES entra depois, no primeiro): troca o último
         i = html.rindex(lock); html = html[:i] + item + html[i + len(lock):]
     else:
         once(lock, item)
-    html = features.once_any(html, [('if(n)"cabals"===n.dataset.menu?nxcbOpen():', 'if(n)"fomo"===n.dataset.menu?nxFomo():"cabals"===n.dataset.menu?nxcbOpen():'),
-                                    ('if(n)"lock"===n.dataset.menu?(', 'if(n)"fomo"===n.dataset.menu?nxFomo():"lock"===n.dataset.menu?(')], 'fomo')
+    html = features.once_any(html, [('if(n)"lock"===n.dataset.menu?(', 'if(n)"fomo"===n.dataset.menu?nxFomo():"lock"===n.dataset.menu?(')], 'fomo')
     # respostas da Mandy: "fomo / seus sinais" → botão MANDY ON FOMO ›
     # o contexto dos botões sai do texto da resposta (a fala do FOMO está no NXSAY e cairia em "network");
     # "como comprar": com um token aberto na página, os botões dele (TRADE incluído); senão, nenhum

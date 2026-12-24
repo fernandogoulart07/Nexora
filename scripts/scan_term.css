@@ -41,7 +41,7 @@
 #nxqt button{font:inherit;letter-spacing:inherit;color:inherit;background:none;border:0;padding:0;text-align:left;cursor:pointer;width:100%}
 .nxqt-hd{display:flex;align-items:center;gap:7px;font-size:9.5px!important;letter-spacing:.2em!important;color:#aebcff!important}
 .nxqt-hd span:first-of-type{color:#fff;white-space:nowrap;min-width:0;overflow:hidden;text-overflow:ellipsis}
-.nxqt-hd small{margin-left:auto;font-size:9px;letter-spacing:.14em;color:rgba(190,200,235,.7);white-space:nowrap}
+.nxqt-hd small{min-width:0;overflow:hidden;text-overflow:ellipsis;margin-left:auto;font-size:9px;letter-spacing:.14em;color:rgba(190,200,235,.7);white-space:nowrap}
 .nxqt-open{flex:none;color:#fff;border:1px solid rgba(143,163,255,.5);padding:2px 6px;border-radius:2px;font-size:8.5px}
 .nxqt-hd:hover .nxqt-open,.nxqt-hd:focus-visible .nxqt-open{background:rgba(79,109,255,.3)}
 .nxqt-now{display:block;padding:6px 7px!important;border:1px solid rgba(89,208,255,.3)!important;border-radius:2px;background:rgba(40,80,200,.12)!important}
@@ -76,3 +76,7 @@
   .nxqt-job{max-width:none}
 }
 @media (prefers-reduced-motion:reduce){.nxqt-dot,.nxqt-bar.wait i{animation:none}.nxqt-bar i{transition:none}#nxqt{transition:none}}
+/* FASE 2 and the last message of the process (24/12/2026) */
+.nxqt-msg { display: block; margin-top: 5px; color: #c9d4ff; font-size: 11px; line-height: 1.4; letter-spacing: .02em; white-space: normal; text-align: left; }
+.nxqt-msg.p2 { color: #ffd6a6; } .nxqt-msg.w { color: #a9e4ff; } .nxqt-msg.no { color: #ffb1bc; }
+.nxqt-st.two { color: #ffd6a6; }

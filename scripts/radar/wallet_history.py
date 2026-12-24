@@ -117,6 +117,25 @@ def receipts(hashes):
     return have
 
 
+def block_times(blocks):
+    """block -> unix time, kept in the cache part by part: a run that is cut goes on from there."""
+    f = CACHE / 'blocktimes.json'
+    have = json.loads(f.read_text()) if f.exists() else {}
+    todo = [b for b in blocks if str(b) not in have]
+    log('block times to fetch', len(todo), 'cached', len(have))
+    for i in range(0, len(todo), 20000):
+        part = todo[i:i + 20000]
+        res = rpc.batch_spread(CHAIN, [('eth_getBlockByNumber', [hex(b), False]) for b in part], size=100)
+        have.update({str(b): int(r['timestamp'], 16) for b, r in zip(part, res) if r})
+        f.write_text(json.dumps(have))
+        log(f'  block times {min(i + 20000, len(todo))}/{len(todo)}')
+    missing = [b for b in blocks if str(b) not in have]
+    if missing:
+        have.update({str(b): t for b, t in rpc.block_times(CHAIN, missing, workers=2).items()})
+        f.write_text(json.dumps(have))
+    return have
+
+
 def token_meta(addresses):
     f = CACHE / 'tokens.json'
     have = json.loads(f.read_text()) if f.exists() else {}
@@ -165,12 +184,14 @@ def v4_pools(ids, end):
     """pool id -> [currency0, currency1] from the PoolManager Initialize events."""
     f = CACHE / 'v4pools.json'
     have = json.loads(f.read_text()) if f.exists() else {}
-    if not set(ids) - set(have):
+    upto = CACHE / 'v4pools_to.json'       # the registry was already read up to this block: a missing pool stays missing
+    if not set(ids) - set(have) or (upto.exists() and json.loads(upto.read_text()) >= end):
         return have
     got = rpc.logs(CHAIN, 0, end, [T_INIT_V4], address=POOL_MANAGER, span=1_000_000, workers=4)
     for l in got:
         have[l['topics'][1]] = [rpc.unpad(l['topics'][2]), rpc.unpad(l['topics'][3])]
     f.write_text(json.dumps(have))
+    upto.write_text(json.dumps(end))
     log('v4 pools', len(have))
     return have
 
@@ -433,9 +454,13 @@ def main(days=30):
     contracts = {w['address'] for w in universe['wallets'] if w.get('contract')}
     wallets = sorted(w['address'] for w in universe['wallets'] if not w.get('contract'))
     sources = {w['address']: w['sources'] for w in universe['wallets']}
-    end = rpc.head(CHAIN)
     import universe as uni  # noqa: E402  (block_at)
-    start = uni.block_at(time.time() - days * 86400, end)
+
+    def window():
+        end = rpc.head(CHAIN)
+        return [uni.block_at(time.time() - days * 86400, end), end]
+    # the window belongs to the cached transfers: a run that is resumed keeps it, so the file never claims blocks it did not read
+    start, end = cached('window.json', window)
     log('wallets', len(wallets), 'blocks', start, end)
     rows = transfer_logs(wallets, start, end)
     log('transfer rows', len(rows))
@@ -471,10 +496,7 @@ def main(days=30):
     meta = token_meta(tokens | {WETH})
     eth_at = eth_prices()
     blocks = sorted({r['block'] for r in rc.values()})
-    times = cached(f'blocktimes_{start}_{end}.json', lambda: {str(k): v for k, v in rpc.block_times(CHAIN, blocks, workers=6).items()})
-    missing = [b for b in blocks if str(b) not in times]
-    if missing:
-        times.update({str(k): v for k, v in rpc.block_times(CHAIN, missing, workers=6).items()})
+    times = block_times(sorted({*blocks, end}))
     pricer = Pricer(meta, pairs, v4, eth_at)
     quote_like = {WETH, NATIVE} | pricer.stables
     log('tokens', len(meta), 'v4 pools', len(v4), 'pairs', len(pairs), 'blocks', len(blocks))
@@ -556,7 +578,7 @@ def main(days=30):
 
     all_tokens = {e[3] for evs in events.values() for e in evs}
     market = cached(f'dexscreener_{end}.json', lambda: dexscreener_tokens(sorted(all_tokens)))
-    now = time.time()
+    now = times[str(end)]                # the numbers are the ones of the last block read
 
     out_wallets = []
     for w in wallets:

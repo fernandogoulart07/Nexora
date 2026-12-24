@@ -92,6 +92,204 @@ class Plan(unittest.TestCase):
 
 
 
+class Round(unittest.TestCase):
+    """Owner, 23/12/2026: quick tokens with no limit, at most 5 slow ones per round."""
+
+    def test_quick_first_with_no_limit_then_five_slow(self):
+        work = {'tokens': {tok(i): {'st': 'CLEAN', 'rf': NOW - 600 - i, 'tm': 500 if i < 3 else 20} for i in range(10)}}
+        work['tokens'].update({tok(20 + i): {'st': 'ERROR', 'go': 1, 'sc': NOW - i} for i in range(4)})
+        todo = [('refresh', tok(i), i) for i in range(10)] + [('scan', tok(20 + i), 5) for i in range(4)] + \
+               [('scan', tok(30 + i), 6) for i in range(6)] + [('follow', tok(40), 12)]
+        got = [t for k, t, s in top10.round_of(todo, work, NOW)]
+        self.assertEqual(got[:7], [tok(i) for i in range(9, 2, -1)])               # quick refreshes, the oldest first
+        self.assertEqual(got[7:13], [tok(30 + i) for i in range(6)])               # every new token, more than 5
+        self.assertEqual(got[13:18], [tok(2), tok(1), tok(0), tok(23), tok(22)])   # 5 slow: the list first, then the oldest
+        self.assertEqual(got[18:], [tok(40)])
+
+    def test_a_late_token_of_the_list_goes_first_even_if_slow(self):
+        work = {'tokens': {tok(0): {'st': 'CLEAN', 'rf': NOW - 1300, 'tm': 600}, tok(1): {'st': 'CLEAN', 'rf': NOW - 500, 'tm': 5}}}
+        todo = [('refresh', tok(1), 0), ('refresh', tok(0), 1)]
+        self.assertEqual([x[1] for x in top10.round_of(todo, work, NOW)], [tok(0), tok(1)])
+
+    def item(self, work, kind, st, why):
+        market = {tok(1): good(1)}
+        with mock.patch.object(top10, 'scan_token', return_value=(st, why)), mock.patch.object(top10, 'log'):
+            top10.run_item((kind, tok(1), 0), work, market, {}, POLICY, 1, {}, {})
+        return work['tokens'][tok(1)]
+
+    def test_turn_that_ended_goes_on_and_failures_wait_longer(self):
+        w = self.item({'tokens': {tok(1): {}}}, 'scan', 'ERROR', ['DEEP_time budget: 40 chunks'])
+        self.assertEqual((w['st'], w['go'], w.get('er')), ('ERROR', 1, None))
+        rows = [{'token': tok(1), 'gateReasons': []}]
+        plan = lambda work, now: top10.plan(rows, work, {tok(1): good(1)}, {}, POLICY, now)[0]   # noqa: E731
+        self.assertEqual(plan({'tokens': {tok(1): w}}, w['sc'] + 1), [('scan', tok(1), 0)])     # no wait
+        work = {'tokens': {tok(1): w}}
+        for n in (1, 2, 3):
+            w = self.item(work, 'scan', 'ERROR', ['POOL_UNREAD'])
+            self.assertEqual((w['er'], w.get('go')), (n, None))
+        self.assertEqual(plan(work, w['sc'] + 1100), [])
+        self.assertEqual(len(plan(work, w['sc'] + 1201)), 1)
+
+    def test_failed_refresh_keeps_the_scan_and_lets_the_others_pass(self):
+        import time
+        work = {'tokens': {tok(1): {'st': 'CLEAN', 'sc': 100, 'rf': 200}}}
+        w = self.item(work, 'refresh', 'ERROR', ['POOL_UNREAD'])
+        self.assertEqual((w['st'], w['rf']), ('CLEAN', 200))
+        rows = [{'token': tok(1), 'gateReasons': []}]
+        now = time.time()
+        self.assertEqual(top10.plan(rows, work, {tok(1): good(1)}, {}, POLICY, now)[0], [])
+        self.assertEqual(len(top10.plan(rows, work, {tok(1): good(1)}, {}, POLICY, now + top10.FAIL_S + 5)[0]), 1)
+        self.assertNotIn('er', self.item(work, 'refresh', 'CLEAN', []))
+
+
+class Phase2(unittest.TestCase):
+    """Owner, 24/12/2026: every token the scan queue accepts goes on the list outside the top 10, is scanned in full, gets
+    its dev map and then its place."""
+    SITE = {tok(900): 90.0, tok(901): 60.0}
+
+    def got(self, i, **kw):
+        return dict({'token': tok(i), 'sym': f'A{i}', 'at': NOW - 60, 'id': 'abc123', 'links': []}, **kw)
+
+    def link(self, a, **kw):
+        return dict({'a': a, 'u': 120.5, 's': 10, 'h': 0, 'at': NOW - 7200, 'n': 1, 'tx': '0x' + 'a' * 64}, **kw)
+
+    def merge(self, work, got, now=NOW):
+        top10.merge_accepted(work, got, self.SITE, now)
+        return work
+
+    def test_only_wallets_of_the_map_that_really_traded_it(self):
+        L = self.link
+        out = top10.clean_links([L(tok(900)), L(tok(5)), L(tok(901), u=3, h=5), L(tok(901), u=0, h=45, tx='<b>'), L(tok(900), u='9e9'), None, 7], self.SITE)
+        self.assertEqual([x['a'] for x in out], [tok(901), tok(900)])
+        self.assertNotIn('tx', out[0])
+        self.assertEqual(out[1]['u'], 120.5)
+
+    def test_what_the_site_sends_is_checked_and_an_answer_missing_changes_nothing(self):
+        work = self.merge({'tokens': {}, 'events': []}, [self.got(40, links=[self.link(tok(900))]), self.got(41, token='0xZZ'), 'x', self.got(42, at=NOW + 9999),
+                                                         self.got(43, at=NOW - 8 * 86400), self.got(44, sym='x' * 500, id='<script>')])
+        self.assertEqual(sorted(work['tokens']), [tok(40), tok(44)])
+        self.assertEqual(len(work['tokens'][tok(44)]['sym']), 20)
+        self.assertIsNone(work['tokens'][tok(44)]['cm']['id'])
+        self.assertEqual([e['k'] for e in work['events']], ['acc', 'acc'])
+        before = json.dumps(work)
+        self.assertEqual(json.dumps(self.merge(work, None)), before)
+        self.assertEqual(json.dumps(self.merge(work, [self.got(40, links=[self.link(tok(900))])])), before)      # the same news twice
+        self.merge(work, None, NOW + top10.ACC_KEEP_S)
+        self.assertEqual(top10.accepted(work), [])
+
+    def plan(self, work, extra=()):
+        rows = [{'token': tok(i), 'symbol': f'T{i}', 'gateReasons': []} for i in range(30)]
+        market = {tok(i): good(i) for i in [*range(30), *extra]}
+        return top10.plan(rows, work, market, {}, POLICY, NOW), market
+
+    def clean(self, n):
+        return {tok(i): {'st': 'CLEAN', 'sc': NOW - 60, 'rf': NOW - 60} for i in range(n)}
+
+    def test_scanned_wherever_it_stands_and_then_kept_below_the_top(self):
+        work = {'tokens': dict(self.clean(12), **{tok(40): {'cm': {'at': NOW - 60, 'o': 25.5}}}), 'events': []}
+        (todo, live), _ = self.plan(work, [40])
+        self.assertEqual([x[:2] for x in todo], [('scan', tok(40))])
+        self.assertEqual(live[-1], tok(40))
+        self.assertEqual(len(live), 13)                                  # the others below the reserve stay out as before
+        work['tokens'][tok(40)].update(st='CLEAN', sc=NOW - 60, rf=NOW - 60)
+        self.assertEqual(self.plan(work, [40])[0][0], [])
+        work['tokens'][tok(40)]['rf'] = NOW - top10.ACC_REFRESH_S
+        self.assertEqual(self.plan(work, [40])[0][0], [('refresh', tok(40), top10.TOP + top10.RESERVE)])
+
+    def test_accepted_after_a_rejection_that_can_change_is_read_at_once_but_never_after_a_sale(self):
+        for why, sc, n in ((['VOLUME_6H_LOW'], NOW - 600, 1), (['VOLUME_6H_LOW'], NOW - 30, 0), (['DEV_SOLD'], NOW - 600, 0)):
+            work = {'tokens': dict(self.clean(12), **{tok(40): {'st': 'REJECTED', 'why': why, 'sc': sc, 'cm': {'at': NOW - 60, 'o': 25.5}}})}
+            self.assertEqual(len(self.plan(work, [40])[0][0]), n, why)
+
+    def test_a_place_among_the_first_makes_it_enter_the_top(self):
+        work = {'tokens': dict(self.clean(12), **{tok(40): {'cm': {'at': NOW - 60, 'o': 2.5}}})}
+        (todo, live), _ = self.plan(work, [40])
+        self.assertEqual(todo[0], ('scan', tok(40), 3))
+        self.assertEqual(live[3], tok(40))
+
+    def test_place_counts_the_wallets_of_the_site_and_does_not_move_on_every_step(self):
+        radar = {'observedAt': '2026-12-20T00:00:00+00:00', 'tokens': [{'token': tok(i), 'buyers': [{'at': 1.8e9, 'score': 80}] * (10 - i), 'holders': []} for i in range(10)]}
+        def place(links, **kw):
+            work = {'tokens': {tok(40): {'cm': {'at': NOW}, 'lk': links, **kw}}}
+            top10.place_accepted(work, {tok(40): good(40)}, radar, self.SITE, POLICY, NOW)
+            return work['tokens'][tok(40)]['cm']['o']
+        alone, two = place([]), place([self.link(tok(900), h=50), self.link(tok(901), h=50)])
+        self.assertLess(two, alone)
+        work = {'tokens': {tok(40): {'cm': {'at': NOW, 'o': 7.5, 'oAt': NOW - 60}}}}
+        top10.place_accepted(work, {tok(40): good(40)}, radar, self.SITE, POLICY, NOW)
+        self.assertEqual(work['tokens'][tok(40)]['cm']['o'], 7.5)
+        self.assertEqual(top10.place_of(tok(3), {tok(3): 3}, {'tokens': {tok(3): {'cm': {'o': 9.5}}}}), 3)      # never loses its place
+
+    def test_board_and_events(self):
+        import tempfile
+        work = {'tokens': dict(self.clean(12)), 'events': []}
+        for i, o in ((40, 25.5), (41, 26.5), (42, 27.5), (43, 28.5), (44, 2.5)):
+            work['tokens'][tok(i)] = {'sym': f'A{i}', 'cm': {'at': NOW - 60 - i, 'first': NOW - 60, 'o': o, 'oAt': NOW}, 'lk': [self.link(tok(900))]}
+        work['tokens'][tok(40)].update(st='CLEAN', sc=NOW - 60, rf=NOW - 60, map={'dev': tok(77), 'builtAt': 1})
+        work['tokens'][tok(41)].update(st='REJECTED', why=['DEV_SOLD'], sc=NOW - 30)
+        work['tokens'][tok(44)].update(st='CLEAN', sc=NOW - 60, rf=NOW - 60)
+        (todo, live), market = self.plan(work, [40, 41, 42, 44])
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(top10, 'case_files', return_value=[]):
+            (Path(d) / 'radar').mkdir()
+            top10.write_json(Path(d) / 'radar/top10.json', {'list': [{'token': tok(i), 'mk': 1} for i in range(10)]})
+            out = top10.write_outputs(d, {'observedAt': 'x'}, [{'token': tok(i)} for i in range(30)], work, market, live, todo, NOW, 1, None, POLICY, {})
+            slim = json.loads((Path(d) / 'radar/top10_work.json').read_text())['tokens']
+        got = {x['token']: x for x in out['phase2']}
+        self.assertEqual({t[-2:]: x['st'] for t, x in got.items()}, {'28': 'below', '29': 'out', '2a': 'wait', '2b': 'weak', '2c': 'in'})
+        self.assertEqual((got[tok(40)]['p'], got[tok(40)]['n'], got[tok(40)]['dv']), (13, 13, tok(77)))           # 11 of the radar (12 with 44, the reserve), then this one
+        self.assertEqual(got[tok(44)]['p'], 4)
+        self.assertEqual(got[tok(41)]['why'], ['DEV_SOLD'])
+        self.assertEqual(got[tok(43)]['why'], ['NO_QUOTE'])
+        self.assertEqual([(e['k'], e['token']) for e in out['events'] if e['k'] in ('in', 'below')], [('below', tok(40)), ('in', tok(44))])
+        self.assertIn(tok(40), [x['token'] for x in out['list']])
+        self.assertEqual([x['lk'][0]['a'] for x in out['list'] if x['token'] == tok(40)], [tok(900)])
+        self.assertTrue(all(slim[tok(i)].get('cm') and slim[tok(i)].get('lk') for i in (40, 41, 42, 43, 44)))
+        self.assertNotIn(tok(41), [x['token'] for x in out['rejected']])            # never shown on the site before: not a rejected token
+
+
+class Funding(unittest.TestCase):
+    """deep_dev.erc20_funding: only what was not read yet, wallet by wallet when that is fewer queries."""
+
+    def test_queries(self):
+        q = top10.deep_dev.fund_queries
+        self.assertEqual(q({'a': 1, 'b': 1}, 1, 64_000_000, {}), [(['a'], 1, 10_000_000), (['b'], 1, 10_000_000)])
+        self.assertEqual(q({'a': 1, 'b': 1}, 1, 1000, {'a': 900}), [(['b'], 1, 10_000_000), (['a'], 901, 10_000_000)])
+        self.assertEqual(q({'a': 1}, 1, 1000, {'a': 1000}), [])
+        many = {str(i): 1 for i in range(100)}
+        self.assertEqual(q(many, 1, 50_000, {}), [(list(many), 1, 100_000)])           # a young token: one list
+
+
+class Spread(unittest.TestCase):
+    """A dev that sent the token to hundreds of wallets is out without reading every receipt; contracts are still read."""
+
+    def scan(self, kind):
+        G = top10.token_gate
+        lgs = [{'transactionHash': hex(i), 'logIndex': '0x0', 'blockNumber': '0x5', 'data': '0x1',
+                'topics': [top10.rpc.TRANSFER, top10.rpc.pad(tok(1)), top10.rpc.pad(tok(100 + i))]} for i in range(300)]
+        with mock.patch.object(G.rpc, 'logs', return_value=lgs), mock.patch.object(G, '_code_kind', side_effect=lambda a: {x: kind for x in a}), \
+                mock.patch.object(G.rpc, 'batch', return_value=[{'logs': []}] * 300) as b:
+            return G.dev_scan(tok(9), 1, 10, {tok(1)}), b.call_count
+
+    def test_many_wallets_or_many_contracts(self):
+        r, reads = self.scan('eoa')
+        self.assertEqual((r['spread'], reads, r['scannedTo']), (True, 0, {}))
+        r, reads = self.scan('contract')
+        self.assertEqual((r['spread'], reads, len(r['moved'])), (False, 1, 40))
+
+
+class LaunchRobot(unittest.TestCase):
+    """A signer that launched many tokens is out even when only one of them is a candidate of this run."""
+
+    def test_counts_every_launch_and_reads_only_new_blocks(self):
+        G, cache = top10.token_gate, {'tokens': {tok(9): {'mint': {'signer': tok(1), 'block': 5, 'tx': '0x1', 'to': None}}}}
+        with mock.patch.object(G.rpc, 'logs', return_value=[{}] * 3) as logs:
+            self.assertEqual(G.launches(tok(1), G.PONS_START + 10, cache), 3)
+            self.assertEqual(G.launches(tok(1), G.PONS_START + 10, cache), 3)
+            self.assertEqual(logs.call_count, 1)
+            self.assertEqual(G.dev_check(tok(9), {}, G.PONS_START + 20, cache, {tok(1): 1})[0], ['DEV_SHARED_DEPLOYER'])      # 3 + 3
+            self.assertEqual(logs.call_args[0][1], G.PONS_START + 11)
+
+
 class Rejected(unittest.TestCase):
     """TOKENS REJEITADOS: only tokens that were on the list; perm (out for good) and mkt (weak market, comes back)."""
 
@@ -112,10 +310,10 @@ class Rejected(unittest.TestCase):
             out = top10.write_outputs(d, {}, [], work, market, [tok(4)], [], NOW, 1, None, POLICY, {})
         rej = {x['token']: x for x in out['rejected']}
         self.assertEqual(set(rej), {tok(1), tok(2), tok(7)})
-        self.assertEqual(rej[tok(1)]['rk'], 'mkt')
+        self.assertEqual(rej[tok(1)]['rk'], 'obs')
         self.assertIn('NO_BUYS_LAST_60_MIN', rej[tok(1)]['why'])
         self.assertEqual(rej[tok(2)]['rk'], 'perm')
-        self.assertEqual(rej[tok(7)]['rk'], 'mkt')
+        self.assertEqual(rej[tok(7)]['rk'], 'obs')
         self.assertEqual([x['token'] for x in out['list']][:1], [tok(4)])
         self.assertEqual(work['tokens'][tok(4)].get('was'), 1)          # shown now: may be rejected later
         self.assertNotIn(tok(4), rej)
@@ -123,7 +321,8 @@ class Rejected(unittest.TestCase):
     def test_kind(self):
         self.assertEqual(top10.rej_kind(['DEV_SOLD']), 'perm')
         self.assertEqual(top10.rej_kind(['TRANSFER_PAUSABLE']), 'perm')        # a contract problem
-        self.assertEqual(top10.rej_kind(['VOLUME_24H_LOW', 'NO_BUYS_LAST_60_MIN']), 'mkt')
+        self.assertEqual(top10.rej_kind(['VOLUME_24H_LOW', 'NO_BUYS_LAST_60_MIN']), 'obs')
+        self.assertEqual(top10.rej_kind(['VOLUME_24H_LOW', 'POOL_MONEY_LOW']), 'mkt')
 
     def test_remap_after_a_sale(self):
         work = {tok(2): {'st': 'REJECTED', 'was': 1, 'why': ['DEV_SOLD'], 'sc': NOW, 'rj': NOW, 'e': {'mint': {'block': 1}},
@@ -132,6 +331,106 @@ class Rejected(unittest.TestCase):
         self.assertEqual(todo, [('remap', tok(2), top10.TOP - 1)])
         work[tok(2)]['map']['builtAt'] = NOW + 1
         self.assertEqual(top10.plan([], {'tokens': work}, {}, {}, POLICY, NOW)[0], [])
+
+
+class Observation(unittest.TestCase):
+    """Owner, 23/12/2026: low volume = 48 h under observation, a check every ~12 h, then the top again or discarded."""
+    KEPT = next(iter(top10.token_gate.KEEP))
+
+    def dead(self, i, **kw):
+        return good(i, **dict({'volume': {'h1': 0, 'h6': 10, 'h24': 900}, 'txns': {'h1': {'buys': 0, 'sells': 0}, 'h6': {'buys': 1, 'sells': 1}}}, **kw))
+
+    def out(self, work, market, live=()):
+        import tempfile
+        with tempfile.TemporaryDirectory() as d:
+            return top10.write_outputs(d, {}, [], {'tokens': work, 'events': []}, market, list(live), [], NOW, 1, None, POLICY, {})
+
+    def w(self, **kw):
+        return dict({'st': 'CLEAN', 'was': 1, 'sym': 'A', 'sc': NOW - 60, 'rf': NOW - 60, 'e': {'mint': {'signer': tok(500)}}}, **kw)
+
+    def test_starts_and_keeps_its_clock(self):
+        work = {tok(1): self.w(rj=NOW - 70 * 3600, rk='mkt', fn=4), tok(2): self.w(rj=NOW - 40 * 3600, rk='obs', ob=NOW - 40 * 3600, fn=3)}
+        out = self.out(work, {tok(1): self.dead(1), tok(2): self.dead(2)})
+        r = {x['token']: x for x in out['rejected']}
+        self.assertEqual((r[tok(1)]['rk'], r[tok(1)]['ob'], r[tok(1)]['fn']), ('obs', NOW, 0))
+        self.assertEqual((r[tok(2)]['ob'], r[tok(2)]['fn']), (NOW - 40 * 3600, 3))
+        self.assertEqual(r[tok(1)]['nx'], NOW - 60 + 12 * 3600)
+
+    def test_discarded_after_48h(self):
+        work = {tok(1): self.w(rj=NOW - 49 * 3600, rk='obs', ob=NOW - 49 * 3600)}
+        out = self.out(work, {tok(1): self.dead(1)})
+        self.assertEqual((out['rejected'], out['list']), ([], []))
+        self.assertEqual(out['events'][0]['why'], ['NO_VOLUME_48H'])
+        self.assertNotIn('was', work[tok(1)])
+        self.assertEqual(work[tok(1)]['st'], 'REJECTED')                    # only a new full scan brings it back
+        self.assertEqual(self.out(work, {tok(1): self.dead(1)})['rejected'], [])
+
+    def test_volume_back(self):
+        work = {tok(1): self.w(rj=NOW - 9000, rk='obs', ob=NOW - 9000, fn=1)}
+        out = self.out(work, {tok(1): good(1)}, [tok(1)])
+        self.assertEqual([x['token'] for x in out['list']], [tok(1)])
+        self.assertFalse({'rj', 'ob', 'fn'} & set(work[tok(1)]))
+
+    def test_checked_every_12h(self):
+        for ago, want in ((11, []), (13, ['follow'])):
+            w = self.w(rj=NOW - 90000, ob=NOW - 90000, sc=NOW - ago * 3600, rf=NOW - ago * 3600)
+            todo, _ = top10.plan([], {'tokens': {tok(1): w}}, {tok(1): self.dead(1)}, {}, POLICY, NOW)
+            self.assertEqual([k for k, _, _ in todo], want)
+
+    def test_kept_token(self):
+        k = self.KEPT
+        rows, work = [{'token': k, 'symbol': 'OVRD', 'gateReasons': []}], {'tokens': {k: self.w()}}
+        plan = lambda **kw: top10.plan(rows, work, {k: self.dead(1, token=k, **kw)}, {}, POLICY, NOW)[1]
+        self.assertEqual(plan(), [k])                                       # quiet: stays in the top
+        self.assertEqual(plan(liquidity=500), [])                           # a real problem still takes it out
+        self.assertEqual(top10.token_gate.excused({'token': k}, ['FEW_TRADERS', 'DEV_SOLD']), ['DEV_SOLD'])
+
+
+class MarketStandard(unittest.TestCase):
+    """Owner, 23/12/2026: the daily volume follows the strength of the market, and only goes down from the old US$ 5 thousand."""
+    P = {'thresholds': {'min_liquidity_usd': 2000, 'min_liquidity_to_valuation_ratio': .05, 'rapid_drop_15m_pct': 50}}
+
+    def setUp(self):
+        tg = top10.token_gate
+        self.addCleanup(tg.use_standard, {'low': tg.MIN_VOLUME_24H, 'high': tg.HIGH_VOLUME_24H})
+
+    def rows(self, scale, n=60, **kw):
+        return [dict({'token': tok(i), 'fdv': 5e4, 'liquidity': 1.5e4, 'volume': {'h24': scale * (i + 1)},
+                      'txns': {'h24': {'buys': 30, 'sells': 20}}, 'categories': ['NEW', 'VOLUME']}, **kw) for i in range(n)]
+
+    def std(self, *a, **kw):
+        return top10.token_gate.market_standard(self.rows(*a, **kw), self.P)
+
+    def test_volume_follows_the_market(self):
+        self.assertEqual(self.std(100), {'low': 2100, 'high': 5000})       # the quietest third, the busiest fifth
+        self.assertEqual(self.std(200), {'low': 4200, 'high': 9800})       # twice the market, twice the standard
+        self.assertEqual(self.std(10)['low'], 1000)                                  # weak market: never below US$ 1 thousand
+        self.assertEqual(self.std(9000)['low'], 5000)                                # strong: never above the old rule
+
+    def test_only_live_tokens_of_the_size_count(self):
+        for kw in ({'fdv': 5e7}, {'liquidity': 100}, {'txns': {'h24': {'buys': 2}}}):
+            self.assertIsNone(self.std(200, **kw))
+        self.assertIsNone(self.std(200, n=20))                                       # too few to tell
+
+    def test_levels_and_tag(self):
+        tg = top10.token_gate
+        rows = self.rows(200)
+        want = {'low': 4200, 'high': 9800}
+        self.assertEqual(tg.mark_market(rows, self.P), want)
+        self.assertEqual([rows[i]['vl'] for i in (0, 19, 20, 47, 48, 59)], [0, 0, 1, 1, 2, 2])
+        self.assertEqual([rows[i]['categories'] for i in (20, 59)], [['NEW'], ['NEW', 'VOLUME']])
+        self.assertEqual(tg.mark_market(self.rows(9000, n=5), self.P), want)         # a small sample keeps the last standard
+        self.assertEqual(tg.mark_market(self.rows(9000), self.P, measure=False), want)
+        r = dict(rows[19], priceUsd=1, slow=True)
+        self.assertEqual(tg.market_reasons(r, self.P), ['VOLUME_24H_LOW'])
+        self.assertEqual(tg.market_reasons(dict(r, volume={'h24': 4300}), self.P), [])
+        tx = {k: {'buys': 30, 'sells': 20} for k in ('h1', 'h6', 'h24')}
+        six = lambda v: tg.market_reasons(dict(r, slow=False, volume={'h24': 4300, 'h6': v}, txns=tx), self.P)
+        self.assertEqual(six(850), [])                                               # a fifth of the daily minimum in 6 h
+        self.assertIn('VOLUME_6H_LOW', six(830))
+        for bad in (None, 7000, {'low': 1}, {'low': 'x', 'high': 1}):
+            self.assertEqual(tg.use_standard(bad), want)
+        self.assertEqual(tg.use_standard({'low': 1, 'high': 1}), {'low': 1000, 'high': 5000})
 
 
 class SlowMarket(unittest.TestCase):

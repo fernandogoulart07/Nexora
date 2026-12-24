@@ -10,6 +10,11 @@ const MAX_EVENTS = 200, MAX_LOOKUPS = 16, MAX_ROWS = 300;
 const PONS = '0x134216de473810945cd63d6c874e7a5c42e64ced';
 const PONS_CREATED = '0x842c5bda411a0e2bd89d5c6ff6127908991b5ace838b8ffea29341800846f331';
 const PONS_START = 120000000;
+// the tokens a wallet launched on Pons, oldest first
+async function launched(a, head, deadline) {
+  const got = await L.logs(PONS_START, head, [PONS_CREATED, null, L.pad(a)], { address: PONS, span: D.TOKEN_SPAN, deadline });
+  return [...new Set(got.sort((x, y) => L.int(x.blockNumber) - L.int(y.blockNumber)).map(lg => L.unpad(lg.topics[1])))];
+}
 const KNOWN = { [L.A.WETH]: 'WETH', [L.A.USDG]: 'USDG', [L.A.POOL_MANAGER]: 'Uniswap v4', [PONS]: 'Pons' };
 const lc = a => String(a || '').toLowerCase();
 const rnd = (v, d) => Math.round(v * 10 ** d) / 10 ** d;
@@ -214,11 +219,10 @@ async function step(job, ctx, rows, win, soldIn) {
   for (const a of p.look) {
     if (p.launches[a]) continue;
     if (ctx.deadline.over(8000)) return 'more';
-    const got = await L.logs(PONS_START, s.head, [PONS_CREATED, null, L.pad(a)], { address: PONS, span: D.TOKEN_SPAN, deadline: ctx.deadline });
-    p.launches[a] = [...new Set(got.sort((x, y) => L.int(x.blockNumber) - L.int(y.blockNumber)).map(lg => L.unpad(lg.topics[1])))];
+    p.launches[a] = await launched(a, s.head, ctx.deadline);
   }
   if (ctx.deadline.over(10000)) return 'more';
   return closing(job, mp.core, p);
 }
 
-module.exports = { step, core, pct };
+module.exports = { step, core, pct, launched };

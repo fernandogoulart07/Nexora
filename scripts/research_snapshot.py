@@ -299,7 +299,7 @@ def apply(html, snapshot, v3=None):
         if v3.get('devmap'):   # CARTEIRA DO DEV (key mapa_dev): bubble map of the dev wallet, opened on top of the page
             if v3.get('mf'):   # MANDY FILES (key mandy_files): before dev_wallet.js, its Escape handler has to run first
                 mf_file = SCRIPT.with_name('mandy_files.js')
-                for part in ('_sound', '_win', '', '_more'):
+                for part in ('_sound', '_win', '', '_more', '_new', '_book', '_film'):
                     js += '\n' + SCRIPT.with_name(f'mandy_files{part}.js').read_text(encoding='utf-8')
                 import mandy_files
                 css += mandy_files.fonts() + mf_file.with_suffix('.css').read_text(encoding='utf-8')
@@ -332,7 +332,16 @@ def apply(html, snapshot, v3=None):
         # token that falls out of the filter leaves the map and the next one moves into its place (wallets_v3.js)
         once('("t"!==t||te.indexOf(e.d)<100)){const n=_e[e.id];',
              '("t"!==t||nxV3MapPos(e.d))){const n="t"===t?nxV3MapPos(e.d):_e[e.id];')
-        maybe('const n=je[d.id],p=_e[d.id];', 'const n=je[d.id],p=v==="tokens"?nxV3MapPos(d):_e[d.id];')
+        maybe('const n=je[d.id],p=_e[d.id];', 'const n=je[d.id],p=v==="tokens"?n&&nxV3MapPos(d)&&[n.tx,n.ty]:_e[d.id];')
+        # every token of the map fits in the opening view, always with its name; the mini map shows this view's bubbles
+        maybe('function nxIV(v){if(v!=="wallets"&&v!=="tokens")return[0,0,1000,560];const g=X("#g"),w0=g&&(g.clientWidth||g.getBoundingClientRect().width);w0&&(NXfw=w0);',
+              'function nxIV(v){if(v!=="wallets"&&v!=="tokens")return[0,0,1000,560];const g=X("#g"),w0=g&&(g.clientWidth||g.getBoundingClientRect().width);w0&&(NXfw=w0);if(v==="tokens")return nxV3MapView();')
+        maybe('nxDet();nxNav(z);', 'nxDet();g.parentElement.classList.toggle("nxall",ut.view==="tokens"&&!NXusr);nxNav(z);')
+        maybe('const on=1/U>=.1*nxLbF();', 'const on=ut.view==="tokens"||1/U>=.1*nxLbF();')
+        maybe('on=P>=.1*f,', 'on=v==="tokens"||P>=.1*f,')
+        maybe('Object.values(je).forEach(o=>{if(o.o>.05&&o.g&&o.g.style.display!=="none")h+=`<circle cx="${o.x.toFixed(0)}" cy="${o.y.toFixed(0)}" r="${Math.max(6,o.r*o.s).toFixed(0)}" class="${o.k}"/>`})',
+              'Object.values(je).forEach(o=>{if(o.to>0)h+=`<circle cx="${o.tx.toFixed(0)}" cy="${o.ty.toFixed(0)}" r="${Math.max(o.k==="t"?14:6,o.r*o.ts).toFixed(0)}" class="${o.k}"/>`})')
+        maybe('if(key!==NXkey){NXkey=key;cancelAnimationFrame(NXanim);NXvb=nxIV(v);', 'if(key!==NXkey){NXkey=key;NXmmT=-1e9;cancelAnimationFrame(NXanim);NXvb=nxIV(v);')
         maybe('case"tokens":te.slice(0,3).forEach(', 'case"tokens":nxV3RadarList(3).forEach(')
     once('ee.length>12?12+.6*(e.d.s-60):34+1.9*(e.d.s-74)',
          '10+.5*(e.d.s-40)' if v3 else '14+Math.min(8,2*(e.d.evidence?.length||0))+.18*e.d.s')
@@ -368,13 +377,21 @@ def apply(html, snapshot, v3=None):
              '<radialGradient id="gRj" cx="50%" cy="50%" r="50%" fx="32%" fy="30%"><stop offset="0" stop-color="#ffe0e3"/>'
              '<stop offset=".45" stop-color="#d8243a"/><stop offset="1" stop-color="#3a0710"/></radialGradient>'
              '<radialGradient id="gRjG"><stop offset="0" stop-color="#ff3b52" stop-opacity=".5"/><stop offset=".4" stop-color="#ff3b52" stop-opacity=".16"/>'
-             '<stop offset="1" stop-color="#ff3b52" stop-opacity="0"/></radialGradient><radialGradient id="gWs"')
+             '<stop offset="1" stop-color="#ff3b52" stop-opacity="0"/></radialGradient>'
+             '<radialGradient id="gAc" cx="50%" cy="50%" r="50%" fx="32%" fy="30%"><stop offset="0" stop-color="#e6fff1"/>'
+             '<stop offset=".45" stop-color="#1f9b5e"/><stop offset="1" stop-color="#042a18"/></radialGradient>'
+             '<radialGradient id="gAcG"><stop offset="0" stop-color="#3dff9a" stop-opacity=".45"/><stop offset=".4" stop-color="#3dff9a" stop-opacity=".14"/>'
+             '<stop offset="1" stop-color="#3dff9a" stop-opacity="0"/></radialGradient>'
+             '<radialGradient id="gOb" cx="50%" cy="50%" r="50%" fx="32%" fy="30%"><stop offset="0" stop-color="#fff3d6"/>'
+             '<stop offset=".45" stop-color="#b9781a"/><stop offset="1" stop-color="#2e1c04"/></radialGradient>'
+             '<radialGradient id="gObG"><stop offset="0" stop-color="#ffb43b" stop-opacity=".45"/><stop offset=".4" stop-color="#ffb43b" stop-opacity=".14"/>'
+             '<stop offset="1" stop-color="#ffb43b" stop-opacity="0"/></radialGradient><radialGradient id="gWs"')
     html = html.replace("fe=e=>30+1.4*(e.s-74),me=e=>21+1.02*(e.s-65)", "fe=e=>Math.max(12,30+1.4*(e.s-74)),me=e=>Math.max(12,21+1.02*(e.s-65))")
     html = html.replace("2*Math.PI*n/t.qual-6+\" 6\"", "Math.max(1,2*Math.PI*n/Math.max(1,t.qual)-6)+\" 6\"")
     if not v3:
         html = html.replace("SIZE = NEXORA SCORE", "SIZE = VERIFIED BUYS")
     html = html.replace("SIZE = INTELLIGENCE SCORE", "SIZE = LINKED WALLETS" if v3 else "SIZE = HISTORICAL BUYERS")
-    html = html.replace("RING SEGMENTS = QUALIFIED WALLETS", "RING = TOKEN UNDER OBSERVATION" if v3 else "RING = HISTORICAL TOKEN")
+    html = html.replace("RING SEGMENTS = QUALIFIED WALLETS", "GREEN = JUST PASSED THE SCAN · AMBER = UNDER OBSERVATION" if v3 else "RING = HISTORICAL TOKEN")
     html = html.replace("GLOW = CONFIDENCE", "GOLD RING = TOKEN")
     if not v3:
         html = html.replace("TAMANHO = NEXORA SCORE", "TAMANHO = COMPRAS VERIFICADAS")

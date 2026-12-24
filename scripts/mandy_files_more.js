@@ -13,20 +13,76 @@ function nxMfSeal(c) {
 }
 const nxMfPremPic = {0: 4, 2: 7, 5: 5, 7: 7, 8: 8, 10: 10, 12: 8, 13: 10, 16: 16};
 function nxMfSepia(p) { return nxMf.on && nxMf.d ? nxMf.d.M[nxMfPremPic[p] || 4] || nxMf.d.M[4] : ""; }      // for premium.js
-// open a case, or Mandy's premium screen when it is locked (tap = false: a direct link, nobody touched anything yet)
-function nxMfGo(id, tap = true) {
-  const c = nxMf.d.cases.find(x => x.id === id);
-  if (!c) return;
-  const open = () => { if (!nxMf.on) return void nxMfOpen(id); nxMf.id = id; nxMfRender(); };
-  if (!nxMfLocked(c)) return open();
-  const info = {sym: nxMfCase(c).name};
-  tap ? nxPrGate("files", info, open) : nxPrShow("files", info, open);
+// open a case: the whole file, or its preview when it is locked (nxMfRender decides)
+function nxMfGo(id) {
+  if (!nxMfX(id) && !nxMf.d.cases.some(x => x.id === id)) return;
+  if (!nxMf.on) return void nxMfOpen(id);
+  nxMf.id = id;
+  nxMfRender();
 }
+// ---- the preview of a premium file (24/12/2026, the owner: "os casos que não são free dão uma prévia do caso, mas exigem o
+// supply de 250k do token"): the first launches of the board, two numbers and the first proof with its transaction. The scene,
+// the conclusion, the other proofs and the table stay closed (they are not written in the page at all) until the wallet has them.
+const nxMfPeekN = n => Math.max(3, Math.min(6, Math.round(n / 5)));
+const nxMfBars = (...w) => `<span class="nxmf-hid" aria-hidden="true">${w.map(x => `<i style="width:${x}%"></i>`).join("")}</span>`;
+function nxMfPeek(c) {
+  const x = nxMfCase(c), T = nxV3T, L = "ABCDEFG", list = nxMf.d.cases, nx = list[(list.indexOf(c) + 1) % list.length], n = nxMfAll(c).length, k = nxMfPeekN(c.rows.length), ad = (nxV3.mf.b || []).find(b => b.id === c.id), min = `${nxMfN(NXPRC.min)} $${_(NXPRC.sym)}`;
+  const go = `<button class="go" data-mfunl type="button">${self.nxPrLock ? nxPrLock() : ""}${T("OPEN THE WHOLE CASE", "ABRIR O CASO COMPLETO")} · ${min}</button>`;
+  return `<article class="nxmf-case peek k-${c.kind}">
+    <div class="nxmf-hd${ad && ad.c ? " art" : ""}">${ad && ad.c ? `<img class="ar" src="${ad.c}" alt="" decoding="async">` : ""}<div class="tt"><small>${T("CASE", "CASO")} ${c.id} · ${nxMfDay(c.day)}${nxMfSeal(c)}</small><h2 id="nxmf-h">${_(x.name)}</h2><p class="st">${_(x.title)}</p></div>
+      <div class="nxmf-stamp"><b>${T("PREVIEW", "PRÉVIA")}</b></div></div>
+    <div class="nxmf-main"><section class="nxmf-set"><div class="nxmf-sh"><span class="nxmf-act"><i>${T("PREVIEW", "PRÉVIA")} · </i>${T("HOW IT STARTS", "COMO COMEÇA")}</span><span class="nxmf-now"></span></div>
+      <div class="nxmf-bdw"><div class="nxmf-board"></div><div class="nxmf-cur"><p>${T(`These are ${k} of ${n}. The rest is in the whole case.`, `Estes são ${k} de ${n}. O resto está no caso completo.`)}</p>${go}</div></div></section>
+      <aside class="nxmf-side">${nxMfMandy()}<div class="nxmf-paper"><h4>${T("PREVIEW", "PRÉVIA")}</h4><p>${_(x.line)}</p><div class="ls"><b>${T("IN THE WHOLE CASE", "NO CASO COMPLETO")}</b>
+        <ul><li>${T("The scene for you to play", "A cena para você jogar")}: ${_(x.act.toLowerCase())}</li><li>${T("The conclusion and the lesson", "A conclusão e a lição")}</li><li>${T(`${x.ex.length} proofs, with the transactions`, `${x.ex.length} provas, com as transações`)}</li>
+        <li>${T("The whole file: texts, drawings, links and hashes", "O dossiê inteiro: textos, desenhos, links e hashes")}</li><li>${T(`The ${n} lines of the file, step by step`, `As ${n} linhas do arquivo, passo a passo`)}</li><li>${T("The poster of who solves it", "O cartaz de quem resolve")}</li></ul></div></div></aside></div>
+    <div class="nxmf-after"><div class="nxmf-stats">${x.stats.map(([a, b], j) => j < 2 ? `<div><b>${a}</b><span>${_(b)}</span></div>` : `<div class="no"><b>${nxMfBars(62)}</b><span>${_(b)}</span></div>`).join("")}</div>
+      <h4>${T("EVIDENCE", "PROVAS")}</h4><div class="nxmf-ex">${x.ex.map((e, j) => `<div class="ex${j ? " no" : ""}"><span class="n">${L[j]}</span><h5>${_(e[0])}</h5>${j ? nxMfBars(100, 92, 48) : `<p>${_(e[1])}</p>${e[2] ? nxMfTx(e[2], T("SEE THE TRANSACTION", "VER A TRANSAÇÃO")) : ""}`}</div>`).join("")}</div>
+      <div class="nxmf-unl"><div><h3>${T("The conclusion is in the whole case", "A conclusão está no caso completo")}</h3>
+        <p>${T(`It opens with <b>${min}</b> in your wallet. No payment and no signature: I only read the balance.`, `Ele abre com <b>${min}</b> na sua carteira. Sem pagamento e sem assinatura: eu só leio o saldo.`)}</p></div>${go}</div></div>
+    <div class="nxmf-nav"><button data-mfhome type="button">‹ ${T("ALL CASES", "TODOS OS CASOS")}</button><button data-mfc="${nx.id}" type="button">${T("NEXT CASE", "PRÓXIMO CASO")}: ${_(nxMfCase(nx).name)} ›${nxMfSeal(nx)}</button></div></article>`;
+}
+function nxMfPeekBoard(c, still) {
+  const box = nxMfBox(), k = nxMfPeekN(c.rows.length);
+  if (!box) return;
+  nxMf.k = still ? k : 1;
+  nxMfBoard(box);
+  box.querySelector("svg").removeAttribute("role");
+  box.querySelectorAll(".nd").forEach(g => {      // nothing to tap here; the closed ones have no name, no number and no color
+    const i = +g.dataset.i;
+    for (const a of ["data-mfn", "tabindex", "role", "aria-label"]) g.removeAttribute(a);
+    if (i < k) return void (c.kind === "spread" && g.classList.replace("sold", "hold"));      // who sold is what the scene asks
+    g.removeAttribute("data-i");
+    g.setAttribute("class", "nd veil in");
+    g.querySelectorAll("text").forEach(t => t.remove());
+  });
+  const put = [];         // the first ones stand side by side: a name that would touch another one waits for the whole case
+  box.querySelectorAll(".nd:not(.veil)").forEach(g => {
+    const b = [...g.querySelectorAll("text")].map(t => t.getBBox()), hit = b.some(r => put.some(q => r.x < q.x + q.width && q.x < r.x + r.width && r.y + 2 < q.y + q.height && q.y + 2 < r.y + r.height));
+    hit ? g.querySelectorAll("text").forEach(t => t.remove()) : put.push(...b);
+  });
+  box.querySelectorAll(".ln").forEach(g => { +g.dataset.i >= k ? g.remove() : c.kind === "spread" && g.querySelectorAll(".sold").forEach(p => p.setAttribute("class", "hold")); });
+}
+function nxMfPeekRun(c) {
+  const still = nxMfStill(), k = nxMfPeekN(c.rows.length), end = () => { const a = document.querySelector("#nxmf .peek"); a && a.classList.add("cut"); };
+  nxMfPeekBoard(c, still);
+  nxMfSay("peek");
+  if (still) return end();
+  nxMf.tm = setInterval(() => { nxMfStep(nxMf.k + 1); if (nxMf.k >= k) { clearInterval(nxMf.tm); nxMf.tm = 0; nxMfLater(end, 500); } }, 620);
+}
+function nxMfUnlock() {
+  const c = nxMf.id && nxMfC();
+  if (!c) return;
+  const open = () => { if (!nxMf.on) return void nxMfOpen(c.id); if (nxMf.id === c.id && !nxMf.peek) return; nxMf.id = c.id; nxMfRender(); };
+  nxPrGate("files", {sym: nxMfCase(c).name}, open) || open();
+}
+// the wallet got there with the preview open (the premium screen, when it is up, opens the case itself)
+addEventListener("nx-premium", () => { if (nxMf.on && nxMf.d && nxMf.peek && nxMfC() && !nxMfLocked(nxMfC()) && !(self.NXPR && NXPR.open)) nxMfRender(); });
 function nxMfAccess() {         // on the desk, over the folders
   if (!self.NXPRC || self.nxPrOk && nxPrOk()) return "";
   const n = nxMfN(NXPRC.min), f = nxMf.d.cases.filter(c => c.free).length, all = nxMf.d.cases.length;
   return `<p class="nxmf-acc"><span class="nxmf-seal free">${(NXPRC.U[nxV3T("en", "pt")] || NXPRC.U.en).free}</span> ${nxV3T(`${f} of the ${all} files are open to everyone.`, `${f} dos ${all} arquivos são abertos para todos.`)}
-    ${nxV3T(`The others open with <b>${n} $${_(NXPRC.sym)}</b> in your wallet. No payment: I only read the balance.`, `Os outros abrem com <b>${n} $${_(NXPRC.sym)}</b> na sua carteira. Sem pagamento: eu só leio o saldo.`)}</p>`;
+    ${nxV3T(`The others show a preview, and the whole case opens with <b>${n} $${_(NXPRC.sym)}</b> in your wallet. No payment: I only read the balance.`, `Os outros mostram uma prévia, e o caso completo abre com <b>${n} $${_(NXPRC.sym)}</b> na sua carteira. Sem pagamento: eu só leio o saldo.`)}</p>`;
 }
 
 const nxMfKinds = {

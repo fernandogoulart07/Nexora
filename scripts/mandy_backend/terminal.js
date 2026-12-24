@@ -140,13 +140,13 @@ function nxLookupOffMap(result) {
   const money = (v) => Number.isFinite(v) ? "US$ " + new Intl.NumberFormat("en-US", { notation: v >= 1e4 ? "compact" : "standard",
     maximumFractionDigits: v >= 1e4 ? 1 : 0 }).format(v) : "—";
   const min = (typeof nxV3 === "object" && nxV3 && nxV3.gate) || {};
-  const minLiq = min.minLiquidity || 2000, minVol = min.minVolume24h || 5000;
+  const minLiq = min.minLiquidity || 2000, noVol = Number.isFinite(result.volume24) && result.volume24 < 1000;   // the lowest the market standard goes
   const why = [];
   if (Number.isFinite(result.liquidity) && result.liquidity < minLiq) why.push(nxLookupText("liquidez abaixo do mínimo", "liquidity below the minimum"));
-  if (Number.isFinite(result.volume24) && result.volume24 < minVol) why.push(nxLookupText("volume de 24h baixo", "low 24h volume"));
+  if (noVol) why.push(nxLookupText("sem volume", "no volume"));
   if (result.buys1h === 0) why.push(nxLookupText("nenhuma compra na última hora", "no buys in the last hour"));
-  const facts = nxLookupText(`Liquidez ${money(result.liquidity)} · volume 24h ${money(result.volume24)}`,
-    `Liquidity ${money(result.liquidity)} · 24h volume ${money(result.volume24)}`) +
+  const facts = nxLookupText(`Liquidez ${money(result.liquidity)}`, `Liquidity ${money(result.liquidity)}`) +
+    (noVol ? "" : nxLookupText(` · volume 24h ${money(result.volume24)}`, ` · 24h volume ${money(result.volume24)}`)) +
     (Number.isFinite(result.buys1h) ? nxLookupText(` · compras na última hora ${result.buys1h}`, ` · buys in the last hour ${result.buys1h}`) : "");
   return nxLookupText(`$${result.symbol || "TOKEN"} não está no mapa: está fora do filtro da NEXORA`, `$${result.symbol || "TOKEN"} is not on the map: it is outside the NEXORA filter`) +
     (why.length ? " (" + why.join(", ") + ")" : nxLookupText(" (não passou nas checagens ou ainda não foi checado)", " (it failed the checks or was not checked yet)")) + ". " +

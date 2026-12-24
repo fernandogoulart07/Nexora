@@ -10,6 +10,7 @@ const L = require('./_scan_lib.cjs');
 const TOKEN = require('./_scan_token.cjs');
 const WALLET = require('./_scan_wallet.cjs');
 const AUTO = require('./_scan_auto.cjs');
+const LINKS = require('./_scan_links.cjs');
 
 const MOD = { token: TOKEN, wallet: WALLET };
 const MAX_WAITING = Number(process.env.SCAN_MAX_WAITING || 40);
@@ -24,6 +25,7 @@ const LOCK_MS = 75000;
 const OVERRUN_MS = 3000;                 // a step still running this long after its deadline is dropped (see tick)
 const DEFAULT_MS = { token: 9 * 60 * 1000, wallet: 9 * 60 * 1000 };   // measured 21/12: a full token check ~9 min, a wallet ~9 min
 const RECENT = 30;
+const WALLETS_KEEP_S = 14 * 86400;       // how long the reading of a wallet counts for the rotation of the map
 const TV_BUSY_MS = 12000;                // TV copy of the queue: read again every 12 s while something runs or waits
 const TV_IDLE_MS = 90000;                // and every 90 s when the queue is empty
 const SLOTS_MAX = 5;                     // the page has 5 side TVs
@@ -93,10 +95,29 @@ class Queue {
     return { job, reused: false };
   }
 
-  // Empty queue: at most once an hour the server fills it by itself (api/_scan_auto.cjs). Returns how many it added.
+  // Is the 12-hour round on? It starts by itself the first time the queue is found empty after this code goes live (one key per round).
+  async round(now = Date.now()) {
+    if (!AUTO.ROUND) return false;
+    const key = this.k('auto:round:' + AUTO.ROUND);
+    let at = Number(await this.cmd('GET', key));
+    if (!at) { await this.cmd('SET', key, String(now), 'NX', 'EX', 30 * 86400); at = now; }
+    return now - at < AUTO.ROUND_MS;
+  }
+
+  // The five of a batch ended (nobody running, nobody waiting): the next five, while the 12-hour round is on.
+  async refill(pick = AUTO.pick) {
+    if (!AUTO.on() || !AUTO.ROUND) return 0;
+    const [curs, n] = await this.pipe([['MGET', ...this.curKeys()], ['LLEN', this.k('q')]]);
+    if ((curs || []).some(Boolean) || Number(n) > 0 || !(await this.round())) return 0;
+    return this.auto(pick);
+  }
+
+  // Empty queue: the server fills it by itself (api/_scan_auto.cjs), once an hour, or as soon as the last five end while the
+  // 12-hour round is on. Returns how many it added.
   async auto(pick = AUTO.pick) {
     if (!AUTO.on()) return 0;
     if (await this.cmd('SET', this.k('auto:due'), '1', 'NX', 'EX', AUTO.EVERY_S) !== 'OK') return 0;
+    if (await this.round()) await this.cmd('SET', this.k('auto:due'), '1', 'EX', AUTO.ROUND_GAP_S);
     const raw = await this.cmd('GET', this.k('auto:st'));
     const { items, state } = await pick(raw ? JSON.parse(raw) : {});
     if (!items.length) {                      // the sources did not answer: try again in 5 minutes, not in an hour
@@ -222,8 +243,11 @@ class Queue {
     const o = { id: j.id, kind: j.kind, address: j.address, symbol: j.symbol, status: j.status, stage: j.stage, progress: j.progress,
       detail: j.detail || null, createdAt: j.createdAt, startedAt: j.startedAt, doneAt: j.doneAt };
     if (j.slot != null) o.slot = j.slot;
+    if (j.earlyAt) o.earlyAt = j.earlyAt;
+    if (j.early && j.status === 'running') o.early = j.early;   // it cannot pass any more: the reason is known, the rest goes on
     // the phases and what was read so far: whole while it runs (and in the full result), as a short code in the lists
     if (j.live) { if (full || j.status === 'running') o.live = j.live; else o.p = phaseCode(j.live); }
+    if (j.log && (full || j.status === 'running')) o.log = full ? j.log : j.log.slice(-2);      // the messages of the analysis
     if (j.result) o.result = full ? j.result : summary(j.result);
     return o;
   }
@@ -234,6 +258,7 @@ class Queue {
     if (!job) return null;
     const out = this.pub(job, false);
     if (job.live) out.live = job.live;
+    if (job.log) out.log = job.log;
     if (job.status === 'running') {
       if (!AVG.v || Date.now() - AVG.at > 60000) { AVG.v = await this.averages(); AVG.at = Date.now(); }
       out.position = 0;
@@ -314,12 +339,14 @@ class Queue {
           working = work;
           // Live: while the step runs, the job is saved every LIVE_MS with its phase and what it read so far (the TVs and the
           // live screen follow it). The last save is awaited before the end of the tick, so it never lands after it.
-          beat = setInterval(() => {
-            if (saving) return;
+          const show = () => {
+            if (saving || working !== work) return;
             let view;
             try { view = this.view(work, mod); } catch (e) { return; }
             saving = this.cmd('SET', this.k('job:' + id), JSON.stringify(view), 'EX', RESULT_TTL).catch(() => null).then(() => { saving = null; });
-          }, LIVE_MS);
+          };
+          beat = setInterval(show, LIVE_MS);
+          ctx.show = show;                   // something worth seeing now (the early answer): not in 8 s
           const late = new Promise(ok => { timer = setTimeout(ok, Math.max(0, deadline.left()) + OVERRUN_MS, 'late'); });
           const step = mod.step(work, ctx);
           step.catch(() => {});
@@ -330,6 +357,7 @@ class Queue {
             working = null;
             const back = kept || packed;
             job.s = back ? L.unpack(back) : undefined;
+            if (work.log) job.log = work.log;
             if (kept) { job.ts = { ...work.ts }; job.stage = work.stage; }
             r = { done: false };
           } else { Object.assign(job, work); r = got; }
@@ -349,9 +377,12 @@ class Queue {
       delete job.s;
       if (r.done) {
         job.status = 'done';
+        delete job.early;
         job.doneAt = Date.now();
         job.result = r.result;
         if (r.result && r.result.symbol) job.symbol = r.result.symbol;
+        const keep = job.keep;
+        delete job.keep;
         const took = job.doneAt - job.startedAt;
         const avgKey = this.k('avg:' + job.kind);
         const prev = Number(await this.cmd('GET', avgKey)) || DEFAULT_MS[job.kind];
@@ -366,6 +397,9 @@ class Queue {
         if (job.kind === 'wallet' && r.result && r.result.candidate) {
           cmds.push(['HSET', this.k('cand'), job.address, JSON.stringify({ score: r.result.score, at: job.doneAt, id })]);
         }
+        // every wallet read again: the ones of the map (still good?) and the approved ones that may take a place there
+        if (job.kind === 'wallet' && keep) cmds.push(['HSET', this.k('wr'), job.address, JSON.stringify({ ...keep, at: Math.floor(job.doneAt / 1000), id })]);
+        else if (job.kind === 'wallet' && r.result && r.result.coverage && r.result.coverage.complete) cmds.push(['HDEL', this.k('wr'), job.address]);
         await this.pipe(cmds);
         more = Number(await this.cmd('LLEN', this.k('q'))) > 0;
       } else {
@@ -409,7 +443,7 @@ class Queue {
     };
     const brief = j => ({ id: j.id, kind: j.kind, address: j.address, symbol: j.symbol || null });
     const run = r => Object.assign(brief(r), { slot: r.slot, stage: r.stage, progress: r.progress || 0, etaSec: r.etaSec, startedAt: r.startedAt,
-      detail: r.detail || null, live: r.live || null });
+      detail: r.detail || null, live: r.live || null, ...(r.log ? { log: r.log.slice(-2) } : {}), ...(r.early ? { early: r.early } : {}) });
     const runs = snap.runs.map(run);
     const r = snap.running;
     const tv = {
@@ -421,6 +455,27 @@ class Queue {
     };
     await this.cmd('SET', this.k('tv'), JSON.stringify(tv), 'EX', 900);
     return { tv, busy: snap.busy, empty: tv.idle };
+  }
+
+  // The tokens that passed (FASE 2), newest first: read by the top 10 job (scripts/radar/top10.py) and by the TOP TOKENS page.
+  async passed() {
+    const key = this.k('acc');
+    const { keep, old } = await LINKS.accepted(this.store, key);
+    if (old.length) await this.cmd('HDEL', key, ...old);
+    return { enabled: true, at: Math.floor(Date.now() / 1000), tokens: keep };
+  }
+
+  // The wallets read in the last days, for the rotation of the map (GET /api/scan?wallets=1): `rev` = wallets of the map read
+  // again, `cand` = approved wallets that are not on it.
+  async wallets(now = Math.floor(Date.now() / 1000)) {
+    const flat = (await this.cmd('HGETALL', this.k('wr'))) || [], all = [], old = [];
+    for (let i = 0; i + 1 < flat.length; i += 2) {
+      let v; try { v = JSON.parse(flat[i + 1]); } catch { v = null; }
+      if (!v || !L.ADDRESS.test(flat[i]) || now - v.at > WALLETS_KEEP_S) old.push(flat[i]); else all.push({ a: flat[i], ...v });
+    }
+    if (old.length) await this.cmd('HDEL', this.k('wr'), ...old);
+    all.sort((x, y) => (y.s || 0) - (x.s || 0));
+    return { enabled: true, at: now, cand: all.filter(x => !x.map && x.ok).slice(0, 60), rev: all.filter(x => x.map) };
   }
 
   async hasWork() {
@@ -466,6 +521,7 @@ function summary(r) {
   if (r.kind === 'wallet') { o.score = r.score; o.closed = r.stats ? r.stats.closed : null; o.onMap = r.onMap || null; }
   if (r.unchecked) o.unchecked = true;
   if (r.kind === 'token' && r.market) { o.fdv = r.market.fdv; o.liquidity = r.market.liquidity; }
+  if (r.phase2) o.p2 = { n: r.phase2.links ? r.phase2.links.length : null, place: r.phase2.place };
   return o;
 }
 

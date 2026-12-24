@@ -11,14 +11,16 @@ and the wallets already scored (status, flags and position on the map). Stays on
 import json
 import sys
 from collections import Counter
+from datetime import datetime
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'scripts' / 'radar'))
 sys.path.insert(0, str(ROOT / 'scripts'))
 
-import token_gate  # noqa: E402
 import pool_lp  # noqa: E402
+import features  # noqa: E402
+import token_gate  # noqa: E402
 import deep_dev  # noqa: E402
 import wallet_history  # noqa: E402
 import wallets_v3  # noqa: E402
@@ -91,7 +93,28 @@ def auto_pool(cache, scores):
     line = [w for w in wallets if w.get('status') == 'WATCHLIST' and not w.get('reasons') and not w.get('syncWith')
             and w['address'] not in kept | side and (w.get('stats') or {}).get('x2')]
     line.sort(key=lambda w: (-(w.get('score') or 0), w['address']))
-    return {'tokens': [[t, smart[t]] for t in tokens[:1400]], 'wallets': [w['address'] for w in line], 'skip': sorted(skip)}
+    # the wallets of the map, read again in turns, the last of the ranking first (the rotation: scripts/radar/wallet_rotation.py)
+    review = [w['address'] for w in reversed(wallets_v3.kept_wallets(scores))]
+    return {'tokens': [[t, smart[t]] for t in tokens[:1400]], 'wallets': [w['address'] for w in line], 'review': review, 'skip': sorted(skip)}
+
+
+def site_wallets():
+    """The wallets of the site's map, [address, score] (both chains: the same address works on Robinhood)."""
+    v3 = wallets_v3.load(ROOT / 'data') or {}
+    out = {w['address']: w['score'] for w in wallets_v3.kept_wallets(v3.get('scores') or {'wallets': []})}
+    for w in wallets_v3.kept_wallets((v3.get('base') or {}).get('scores') or {'wallets': []})[:wallets_v3.MAX_BASE_WALLETS]:
+        out.setdefault(w['address'], w['score'])
+    return [[a, round(s, 1)] for a, s in out.items()]
+
+
+def radar_scale():
+    """Relevance of every token of the last radar, best first: where a new token falls on the TOP TOKENS list (the same
+    scale as wallets_v3.base_places). Stays on the server."""
+    radar = load('data/nexora_token_radar.json')
+    if not radar:
+        return []
+    now = datetime.fromisoformat(radar['observedAt']).timestamp()
+    return sorted((round(wallets_v3.relevance(r, now), 4) for r in radar['tokens']), reverse=True)
 
 
 def main():
@@ -106,7 +129,7 @@ def main():
     data = {
         'version': 1,
         'policyVersion': policy.get('version'),
-        'gate': {k: getattr(token_gate, k) for k in ('MIN_FDV', 'MAX_FDV', 'MIN_VOLUME_24H', 'MIN_VOLUME_6H', 'MIN_TXNS_6H',
+        'gate': {k: getattr(token_gate, k) for k in ('MIN_FDV', 'MAX_FDV', 'MIN_VOLUME_24H', 'MAX_VOLUME_24H', 'HIGH_VOLUME_24H', 'VOLUME_6H_SHARE', 'MIN_TXNS_6H',
                                                       'MIN_AVG_TRADE', 'MIN_BUYS_1H', 'MAX_IDLE_MIN', 'SLOW_IDLE_MIN', 'MIN_SELLERS', 'MIN_TRADERS',
                                                       'MAX_TAX', 'MAX_CLUSTER', 'MAX_HOPS', 'SHARED_DEPLOYER')} | {'MIN_REAL_USD': pool_lp.MIN_REAL_USD},
         'policy': {k: th[k] for k in ('min_liquidity_usd', 'min_liquidity_to_valuation_ratio', 'rapid_drop_15m_pct', 'max_drawdown_pct')},
@@ -120,12 +143,18 @@ def main():
                                                     'min_realized_2x_tokens', 'min_closed_win_rate',
                                                     'min_net_realized_pnl_usd_exclusive', 'min_history_days')},
         },
-        'sharedDeployers': sorted(s for s, n in deployers.items() if n >= token_gate.SHARED_DEPLOYER),
+        'sharedDeployers': sorted({s for s, n in deployers.items() if n >= token_gate.SHARED_DEPLOYER} |
+                                  {s for s, (_, n) in cache.get('launches', {}).items() if n >= token_gate.SHARED_DEPLOYER}),
         'honeypotHolds': sorted({h['token_address'].lower() for h in policy.get('honeypot_holds', [])}),
         'groups': {m.lower(): g['id'] for g in report.get('groups', []) for m in g.get('members', [])},
         'knownTokens': known_tokens(cache),
         'knownWallets': known_wallets(scores, universe),
         'auto': auto_pool(cache, scores),
+        # FASE 2 (24/12/2026): what a token that passes needs (api/_scan_links.cjs)
+        'phase2': features.on('fase2'),
+        'site': site_wallets(),
+        'rel': radar_scale(),
+        'bands': [policy['market_cap'][k] for k in ('early_upper_usd', 'alpha_upper_usd')] if policy.get('market_cap') else [],
         'scoresAt': scores.get('observedAt'),
     }
     OUT.write_text(json.dumps(data, separators=(',', ':')) + '\n')

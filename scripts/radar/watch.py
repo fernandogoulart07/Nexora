@@ -146,8 +146,9 @@ def deep_veto(state, head, state_dir=None):
     return veto, track
 
 
-def base_veto(veto, track):
-    """The same veto for the Base tokens of the TOP TOKENS list. Returns (new vetoes, track)."""
+def base_veto(veto, track, state_dir=None):
+    """The same veto for the Base tokens of the TOP TOKENS list: the last build (data/nexora_deep_watch_base.json) and the live
+    list (radar/base_work.json, base_live.py). Returns (new vetoes, track)."""
     path = ROOT / 'data/nexora_deep_watch_base.json'
     if not path.exists():
         return [], track
@@ -158,7 +159,14 @@ def base_veto(veto, track):
     except Exception as e:  # noqa: BLE001
         print('base veto failed:', str(e)[:120])
         return [], track
-    new = side_sales('base', watch['tokens'], to, {v['token'] for v in veto}, watch['fromBlock'], head, BASE_SPAN, BASE_QUOTES)
+    live = []
+    try:
+        live = json.loads((Path(state_dir) / 'radar/base_work.json').read_text()).get('watch') or []
+    except (OSError, ValueError, TypeError):
+        pass
+    mine = {t['token'] for t in live}
+    tokens = live + [t for t in watch['tokens'] if t['token'] not in mine]
+    new = side_sales('base', tokens, to, {v['token'] for v in veto}, watch['fromBlock'], head, BASE_SPAN, BASE_QUOTES)
     return new, {'builtAt': watch['builtAt'], 'to': to}
 
 
@@ -211,6 +219,11 @@ def main(state_dir, max_blocks=120_000):
     state = json.loads(state_file.read_text()) if state_file.exists() else {}
     watch = json.loads((ROOT / 'data/nexora_watchlist.json').read_text())
     wallets = {w['address']: w for w in watch['wallets']}
+    rot = Path(state_dir) / 'radar' / 'wallets.json'          # the rotation of the map (wallet_rotation.py): who entered is watched too
+    rot = json.loads(rot.read_text()) if rot.exists() else {}
+    if rot.get('scoresAt') == watch['scoresAt']:
+        for x in rot.get('swaps', []):
+            wallets.setdefault(x['in']['a'], {'address': x['in']['a'], 'score': x['in']['s']})
     head = rpc.head(CHAIN)
     start = max(state.get('lastBlock', head - 36_000) + 1, head - max_blocks)
     if start > head:
@@ -329,7 +342,7 @@ def main(state_dir, max_blocks=120_000):
         'v4': dict(list(v4.items())[-V4_CACHE:]),
     }
     out['veto'], out['deepWatch'] = deep_veto(state, head, state_dir)
-    more, out['deepWatchBase'] = base_veto(out['veto'], dict(state.get('deepWatchBase') or {}))
+    more, out['deepWatchBase'] = base_veto(out['veto'], dict(state.get('deepWatchBase') or {}), state_dir)
     out['veto'] += more
     state_file.write_text(json.dumps(out, separators=(',', ':')) + '\n')
     print(f"blocks {start}-{head} logs {len(rows)} txs {len(hashes)} new events {len(new)} convergence {len(conv)}")

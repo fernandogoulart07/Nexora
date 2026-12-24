@@ -2,17 +2,17 @@
    terminal de tela cheia (console) com a Mandy, os capítulos e o banco de perguntas; cada capítulo leva para as telas
    reais do site (modo painel: a tela de verdade com destaque dourado e o painel da Mandy no canto, ou uma folha embaixo no
    celular). Quando a pessoa toca em algo da página ou abre uma tela que fala (terminal, FOMO, NEXORA FM, a Mandy da
-   NEXORA CABALS), o Roadmap se recolhe num botão "◂ VOLTAR AO ROADMAP" e volta à mesma etapa.
+   MANDY FILES), o Roadmap se recolhe num botão "◂ VOLTAR AO ROADMAP" e volta à mesma etapa.
    Catálogo FECHADO (scripts/roadmap_lines.py): as falas são escolhidas por id; nada aqui chama o modelo nem o motor de
    respostas do terminal. O método das notas é segredo da NEXORA: a pergunta sobre o cálculo responde a fala fixa.
    Fonte legível; scripts/roadmap.py injeta no site (dados em NXRTD). Prefixo nxrt / NXRT (o #nxrm é do menu da rádio).
    Usa do site: P/B (abrir carteira/token/lista; o 4º/2º argumento !1 deixa a Mandy da página calada), ut (vista atual),
    se (tokens), Ht (terminal), we/xe (áudio), i() (efeitos), n() (destrava o áudio), Oe.voice, Tt (abertura do site);
-   e, quando ligados: nxcbOpen/nxcbClose/NXC/NXCB/nxcbEv/nxcbSel (Cabals), nxcmOn/nxcmTour/nxcmSkip (Mandy na Cabals),
+   e, quando ligados: nxMf/nxMfOpen/nxMfClose (Mandy Files),
    nxFomo/nxFoX (FOMO), nxTrade/nxTrX (TRADE), nxfmOpen/nxfmClose/NXFM (NEXORA FM). */
 const NXRT = {el: null, mode: "", view: "", why: "", c: -1, q: "", sp: null, raf: 0, mute: 0, pose: -1, back: null,
   tg: null, ps: 0, line: null, cut: 0, aseq: 0, tick: 0, said: 0, fw: "", ft: "", ovf: 0, seen: new Set(), qs: 0, hl: []};
-self.nxRtCon = false;   // console aberto: as animações do site param (como com a NEXORA CABALS)
+self.nxRtCon = false;   // console aberto: as animações do site param (como com a NEXORA FM)
 const NXRTB = new Map();
 const nxrtT = f => { try { return f() } catch (e) { return undefined } };
 function nxrtLg() { try { return typeof NXI !== "undefined" && NXI.lang === "pt" ? "pt" : "en" } catch (e) { return "en" } }
@@ -44,20 +44,17 @@ function nxrtQ(sel) {
 
 /* ---------- o que existe neste build e nesta tela ---------- */
 const nxrtHas = {
-  cab: () => typeof nxcbOpen === "function", cabm: () => typeof nxcmTour === "function",
   fomo: () => typeof nxFomo === "function", trade: () => typeof nxTrade === "function",
   fm: () => typeof nxfmOpen === "function", mf: () => typeof nxMfOpen === "function" && !!nxV3.mf
 };
-function nxrtCab() { return nxrtT(() => NXC.on) ? 1 : 0 }
 function nxrtFM() { return nxrtT(() => NXFM.on || NXFM.opening) ? 1 : 0 }
-function nxrtPage() { return !nxrtCab() && !nxrtFM() }
+function nxrtPage() { return !nxrtFM() }
 // telas da Mandy que falam ou cobrem a página: o Roadmap se cala e espera
 function nxrtNat() {
   if (nxrtT(() => Ht.open)) return "term";
   const fo = document.getElementById("nxfo"); if (fo && fo.classList.contains("on")) return "fomo";
   if (nxrtFM()) return "fm";
   if (nxrtT(() => nxMf.on)) return "mf";
-  if (nxrtCab() && nxrtT(() => nxcmOn())) return "cabm";
   return "";
 }
 // primeira carteira e primeiro token das listas (lidos da tabela; guardados para quando a lista não está na tela)
@@ -96,7 +93,7 @@ function nxrtTrade() {
 }
 
 /* Ações dos botões ("ME MOSTRA ›", "ABRIR FICHA ›"…) e dos destaques durante as falas.
-   v = tela necessária (wallets, tokens, wallet, token, profile, graph, score, page, cab); sel = o que acende;
+   v = tela necessária (wallets, tokens, wallet, token, profile, graph, score, page); sel = o que acende;
    run = o que abrir depois de chegar na tela; nat = abre uma tela que fala; ring = só o contorno, sem escurecer;
    own = parte do próprio Roadmap; ok = existe neste build. */
 const NXRTA = {
@@ -104,7 +101,6 @@ const NXRTA = {
   mi_wallets: {sel: () => nxrtQ('#menu [data-menu="wallets"]')},
   mi_tokens: {sel: () => nxrtQ('#menu [data-menu="tokens"]')},
   mi_roadmap: {sel: () => nxrtQ("#nxrtb")},
-  mi_cabals: {ok: nxrtHas.cab, sel: () => nxrtQ("#nxcabb")},
   mi_files: {ok: nxrtHas.mf, sel: () => nxrtQ("#menu .nxmfm")},
   mi_fomo: {ok: nxrtHas.fomo, sel: () => nxrtQ("#nxfob")},
   map: {v: "wallets", sel: () => nxrtQ(".gwrap")},
@@ -125,16 +121,12 @@ const NXRTA = {
   talk_btn: {ok: () => !!document.getElementById("mtopen"), sel: () => nxrtQ("#mtopen")},
   terminal_input: {nat: "term", ring: 1, run: () => Ht.show(), sel: () => nxrtQ("#mtin")},
   back_btn: {pill: 1},
-  // o rótulo de dados fixos e, na retrospectiva, o HISTÓRICO ao lado; nunca um "LIVE"
-  status: {v: "page", sel: () => [...nxrtQ(".tbar .demo"), ...nxrtQ(".tbar .live").filter(e => !/\bLIVE\b|AO VIVO/i.test(e.textContent))]},
-  snapshot: {v: "page", sel: () => nxrtQ("#secs > .sec .sh .demo").slice(0, 1)},
-  cab_chains: {v: "cab", ok: nxrtHas.cab, sel: () => nxrtQ("#nxcab .cb-chn")},
+  // o rótulo de dados fixos e, na retrospectiva, o HISTÓRICO ao lado; nunca um "LIVE". Sempre no mapa das carteiras: a
+  // fala diz "Dados Fixos", e em TOP TOKENS e no radar o selo é AO VIVO (data-nx-live)
+  status: {v: "wallets", sel: () => [...nxrtQ(".tbar .demo:not([data-nx-live])"), ...nxrtQ(".tbar .live").filter(e => !/\bLIVE\b|AO VIVO/i.test(e.textContent))]},
+  snapshot: {v: "wallets", sel: () => nxrtQ("#secs > .sec .sh .demo:not([data-nx-live])").filter(e => /SNAPSHOT|FIXOS/i.test(e.textContent)).slice(0, 1)},
   net_label: {v: "wallets", sel: () => nxrtQ("#side .note")},
   watchlist: {ok: () => !!document.querySelector('#menu a[href*="research-v3"]'), sel: () => nxrtQ('#menu a[href*="research-v3"]')},
-  cab_timeline: {v: "cab", ok: nxrtHas.cab, sel: () => nxrtQ("#nxcab .cb-tlh, #nxcab .cb-tlw")},
-  cab_clues: {v: "cab", ok: nxrtHas.cab, run: () => { NXCB.tab = "clues"; nxcbEv() }, sel: () => nxrtQ("#nxcab .cb-ev")},
-  cab_wallet: {v: "cab", ok: nxrtHas.cab, run: () => { NXCB.sel < 0 ? nxcbSel(0) : (NXCB.tab = "wallet", nxcbEv()) }, sel: () => nxrtQ("#nxcab .cb-ev")},
-  cab_tour: {v: "cab", ok: nxrtHas.cabm, nat: "cabm", run: () => nxcmTour(0)},
   fomo_card: {ok: nxrtHas.fomo, nat: "fomo", ring: 1, run: () => nxFomo(), sel: () => nxrtQ("#nxfo .fo-big")},
   trade_btn: {v: "token", ok: nxrtHas.trade, sel: () => { const a = nxrtQ("#nxgal .nxtrb"); return a.length ? a : nxrtQ("#side .nxbots") }},
   trade_menu: {v: "token", ok: nxrtHas.trade, run: nxrtTrade, sel: () => nxrtQ("#nxtr.on")},
@@ -150,7 +142,6 @@ function nxrtOk(a) { const A = NXRTA[a]; return !!A && (!A.ok || !!nxrtT(A.ok)) 
 // a tela pedida já está aberta?
 function nxrtVOk(v) {
   if (!v) return true;
-  if (v === "cab") return !!nxrtCab() && !nxrtFM();
   if (!nxrtPage()) return false;
   const w = ut.view;
   return v === "page" || v === "graph" || w === v || (v === "profile" && (w === "wallet" || w === "token")) ||
@@ -171,17 +162,8 @@ async function nxrtLeave(keep) {
   nxrtT(() => nxTrX());
   if (keep !== "mf") nxrtT(() => nxMfClose());
   if (keep !== "fm" && nxrtFM()) { nxrtT(() => nxfmClose()); await nxrtUntil(() => !nxrtFM(), 2500) }
-  if (keep !== "cab" && nxrtCab()) { nxrtT(() => nxcbClose()); await nxrtUntil(() => !nxrtCab(), 2500); await nxrtSleep(200) }
 }
 async function nxrtGo(v, seq) {
-  if (v === "cab") {
-    await nxrtLeave("cab");
-    if (!nxrtCab()) { nxrtT(() => nxcbOpen()); await nxrtUntil(() => nxrtCab() && NXCB.el, 6000, seq) }
-    // a Mandy da NEXORA CABALS fala primeiro (uma vez a cada abertura do site); o Roadmap espera ela terminar
-    await nxrtSleep(650);
-    await nxrtUntil(() => !nxrtT(() => nxcmOn()), 120000, seq);
-    return;
-  }
   await nxrtLeave();
   if (nxrtVOk(v)) return;
   const w = ut.view;
@@ -466,7 +448,7 @@ async function nxrtShow(a, auto, btn) {
   let wt = 0;
   if (btn) { btn.dataset.t = btn.textContent; wt = setTimeout(() => { btn.classList.add("busy"); btn.textContent = nxrtU("wait") }, 380) }
   const done = () => { clearTimeout(wt); if (btn) { btn.classList.remove("busy"); btn.dataset.t && (btn.textContent = btn.dataset.t) } };
-  if (!auto) { try { i("tick") } catch (e) {} if (A.nat || A.v === "cab") { nxrtStop(1); NXRT.cut = 0 } }
+  if (!auto) { try { i("tick") } catch (e) {} if (A.nat) { nxrtStop(1); NXRT.cut = 0 } }
   if (A.nat !== "term") await nxrtGo(A.v || (A.nat ? "" : "page"), seq);
   if (seq !== NXRT.aseq || !NXRT.mode) return done();
   if (A.run) { try { A.run() } catch (e) {} }
@@ -497,7 +479,6 @@ function nxrtResume() {
   else if (nat === "fomo") nxrtT(() => nxFoX());
   else if (nat === "fm") nxrtT(() => nxfmClose());
   else if (nat === "mf") nxrtT(() => nxMfClose());
-  else if (nat === "cabm") nxrtT(() => nxcmSkip());
   nxrtT(() => nxTrX());
   try { i("swoosh") } catch (e) {}
   const s = nxrtLoad();
@@ -659,7 +640,7 @@ function nxrtSay(tx, item, cue, still) {
   const play = buf => {
     if (NXRT.sp !== sp) return;
     if (!NXRT.vg) {
-      // voz → limitador → saída (como na NEXORA FM e na Cabals): somada à música, a voz nunca estoura
+      // voz → limitador → saída (como na NEXORA FM): somada à música, a voz nunca estoura
       NXRT.vg = ctx.createGain(); const L = ctx.createDynamicsCompressor(), pre = ctx.createGain(); pre.gain.value = .565;
       L.threshold.value = -9; L.knee.value = 3; L.ratio.value = 12; L.attack.value = .003; L.release.value = .15;
       NXRT.vg.connect(pre); pre.connect(L); L.connect(ctx.destination);

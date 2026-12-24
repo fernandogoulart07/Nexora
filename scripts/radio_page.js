@@ -13,14 +13,14 @@ self.nxrdLs = self.nxrdLs || performance.now();       // hora da última fala da
 
 // chamado pelo nxRSet a cada troca de estação feita pela pessoa
 function nxrdSt(k) {
-  if (NXFM.on || NXFM.opening || window.NXC && NXC.on) return;
+  if (NXFM.on || NXFM.opening) return;
   const R = NXRD; R.k = k; R.lastCh = performance.now(); R.n++;
   nxfmPack().then(() => { NXR.i === k && nxrdDance(k) }).catch(() => {});
   clearTimeout(R.sT); R.sT = setTimeout(() => nxrdLine(k), 900);   // trocando rápido, conta só a última parada
 }
 function nxrdLine(k) {
   const R = NXRD, now = performance.now();
-  if (NXR.i !== k || NXFM.on || window.NXC && NXC.on || !Oe.on || Ht.open || Ht.spk) return;   // não atropela outra fala
+  if (NXR.i !== k || NXFM.on || !Oe.on || Ht.open || Ht.spk) return;   // não atropela outra fala
   const quiet = now - self.nxrdLs >= 6e5;            // 10 minutos sem falar nada
   if (!quiet && R.n < R.need) return;
   const pool = quiet ? R.B : R.L, key = quiet ? "b" : "l";
@@ -60,7 +60,7 @@ function nxrdCheck() {
   const R = NXRD; if (!R.on) return;
   const now = performance.now();
   if (Ht.spk) R.until = Math.max(R.until, now + 1500);
-  const stop = NXFM.on || window.NXC && NXC.on || Ht.open || document.hidden || !nxrdHost();
+  const stop = NXFM.on || Ht.open || document.hidden || !nxrdHost();
   if (!stop && now < Math.min(R.until, (R.lastCh || now) + 25000)) return void (R.endT = setTimeout(nxrdCheck, 400));
   nxrdOff(stop);
 }

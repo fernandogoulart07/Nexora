@@ -1,9 +1,9 @@
 # NEXORA: continuar em outra sessão
 
-Cole isto no começo da nova conversa: "Leia CONTINUAR.md e CLAUDE.md do repo fernandogoulart07/nexora, branch mandy-video, e continue as tarefas pendentes. Responda sempre em português do Brasil."
+Cole isto no começo da nova conversa: "Leia CONTINUAR.md e CLAUDE.md do repo nexoraMandy/Nexora, branch mandy-video, e continue as tarefas pendentes. Responda sempre em português do Brasil."
 
 ## Onde está o trabalho
-- Repo: `fernandogoulart07/nexora`, branch **`mandy-video`** (vira o preview da Vercel). **Não fazer push na `main`** sem o dono autorizar.
+- Repo: `nexoraMandy/Nexora`, branch **`mandy-video`** (vira o preview da Vercel). **Não fazer push na `main`** sem o dono autorizar.
 - Build: `python3 -I scripts/build_site.py scripts/base_index.html index.html`
   (módulos em ordem: mandy_links, galaxy, mandy_voice, radio, perf, polish, mandy_video, i18n_site, limits)
 - O CLAUDE.md do repo tem o histórico das fases (Fase M: vídeos da Mandy; Fase N: idiomas).

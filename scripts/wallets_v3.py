@@ -96,6 +96,14 @@ def kept_wallets(scores):
     return out[:MAX_WALLETS]
 
 
+def last_rotation(data_dir):
+    """What the last full reading of the wallets changed on the map (scripts/radar/export_watchlist.py), for the page's rotation
+    board. Always an object: the board also follows the live rotation (scripts/radar/wallet_rotation.py)."""
+    src = Path(data_dir) / 'nexora_wallet_rotation.json'
+    d = json.loads(src.read_text()) if src.exists() else {}
+    return {'at': d.get('at'), 'in': d.get('in', [])[:200], 'out': d.get('out', [])[:200], 'read': d.get('read')}
+
+
 def position_weight(p, now):
     """Order of a wallet's tokens: what it holds now, then recent trades, then size."""
     open_usd = p.get('openUsd') or 0
@@ -138,12 +146,43 @@ def relevance(r, now):
         + 0.4 * cats + 0.05 * max(-20, min(20, flow))
 
 
+def gate_passed(radar):
+    """The radar tokens that passed the gate (token_gate.py). Everything else stays off the site."""
+    return [r for r in radar['tokens'] if r['status'] == 'QUARANTINE' and r.get('gate') and r.get('gateReasons') == [] and ADDRESS.fullmatch(r['token'])]
+
+
+def base_places(radar, rows, base_now):
+    """Place of Base tokens on the TOP TOKENS list (owner, 21/12/2026: they go there too): how many Robinhood tokens rank
+    above each one, in the whole radar (bo, the scale of the live list's `o`) and in the build's own list (br, of `rel`)."""
+    now = datetime.fromisoformat(radar['observedAt']).timestamp()
+    all_rel = [relevance(r, now) for r in radar['tokens']]
+    clean_rel = [relevance(r, now) for r in gate_passed(radar) if (r.get('deep') or {}).get('status') == 'CLEAN']
+    out = {}
+    for r in rows:
+        v = relevance(r, base_now)
+        tie = round(0.9 - min(v, 100) / 200, 4)                # between two Robinhood places, the more relevant first
+        out[r['token']] = (sum(1 for x in all_rel if x > v) - 1 + tie, sum(1 for x in clean_rel if x > v) + tie)
+    return out
+
+
+def volume_tags(rows_by_chain):
+    """(chain, token) of the tokens with high volume when the radar ran, by the standard of the market then; the live quote
+    decides again on the page."""
+    sys.path.insert(0, str(Path(__file__).parent / 'radar'))
+    import token_gate
+    policy = json.loads((Path(__file__).resolve().parents[1] / 'risk-intelligence/policy.json').read_text())
+    out = set()
+    for chain, rows in rows_by_chain.items():
+        need = (token_gate.market_standard(rows, policy) or {'high': token_gate.HIGH_VOLUME_24H})['high']
+        out |= {(chain, r['token']) for r in rows if (num((r.get('volume') or {}).get('h24')) or 0) >= need}
+    return out
+
+
 def graph(v3, ring_layout, short):
     scores, radar = v3['scores'], v3['radar']
     now = datetime.fromisoformat(radar['observedAt']).timestamp()
     wallets = kept_wallets(scores)
-    # Only the tokens that passed the gate (token_gate.py). Everything else stays off the site.
-    passed = [r for r in radar['tokens'] if r['status'] == 'QUARANTINE' and r.get('gate') and r.get('gateReasons') == [] and ADDRESS.fullmatch(r['token'])]
+    passed = gate_passed(radar)
     # Deep-clean tokens first (deep_dev.py): they take radar #1, #2… so the radar list and its top 5 count without gaps.
     passed.sort(key=lambda r: 0 if (r.get('deep') or {}).get('status') == 'CLEAN' else 1)
     for r in passed:
@@ -160,15 +199,7 @@ def graph(v3, ring_layout, short):
         for r in base_passed:
             r['_chain'] = 'base'
             radar_rows['base:' + r['token']] = r
-        # Place on the TOP TOKENS list (owner, 21/12/2026: Base tokens go there too): how many Robinhood tokens rank above
-        # it, in the whole radar (bo, the scale of the live list's `o`) and in the build's own list (br, the scale of `rel`).
-        base_now = datetime.fromisoformat(base['radar']['observedAt']).timestamp()
-        all_rel = [relevance(r, now) for r in radar['tokens']]
-        clean_rel = [relevance(r, now) for r in passed if (r.get('deep') or {}).get('status') == 'CLEAN']
-        for r in base_passed:
-            v = relevance(r, base_now)
-            tie = round(0.9 - min(v, 100) / 200, 4)            # between two Robinhood places, the more relevant first
-            base_place[r['token']] = (sum(1 for x in all_rel if x > v) - 1 + tie, sum(1 for x in clean_rel if x > v) + tie)
+        base_place = base_places(radar, base_passed, datetime.fromisoformat(base['radar']['observedAt']).timestamp())
         bw = kept_wallets(base['scores'])[:MAX_BASE_WALLETS]
         for w in bw:
             w['_chain'] = 'base'
@@ -202,6 +233,7 @@ def graph(v3, ring_layout, short):
 
     launchpads = brand_links.load_tokens()     # token -> launchpad id (scripts/radar/launchpads.py)
     tokens, token_ids = [], {}
+    high_volume = volume_tags({'robinhood': radar['tokens'], 'base': base['radar']['tokens'] if base else []})
     for i, key in enumerate(order):
         r = radar_rows[key]
         chain, tok = r['_chain'], r['token']
@@ -212,7 +244,8 @@ def graph(v3, ring_layout, short):
         vol = {k: num(v) for k, v in (r.get('volume') or {}).items()}
         chg = {k: num(v) for k, v in (r.get('change') or {}).items()}
         tx1 = r.get('txns', {}).get('h1') or {}
-        created, cats, band = r.get('createdAt'), list(r.get('categories') or []), r.get('band')
+        created, band = r.get('createdAt'), r.get('band')
+        cats = [c for c in r.get('categories') or [] if c != 'VOLUME'] + (['VOLUME'] if (chain, tok) in high_volume else [])
         status, reasons, dd = r['status'], list(r.get('reasons') or []), num(r.get('drawdownPct'))
         url = r.get('url')
         g = r.get('gate') or {}
@@ -333,7 +366,11 @@ def graph(v3, ring_layout, short):
                 row[2] = sym[row[0]]
             elif row[0]:
                 row[0] = ''
-    gate_cfg = radar.get('gate') or {}
+    sys.path.insert(0, str(Path(__file__).parent / 'radar'))
+    from token_gate import KEEP                            # tokens the owner keeps in the ranking through quiet spells
+    gate_cfg = dict(radar.get('gate') or {}, keep=sorted(KEEP))
+    for k in ('minVolume24h', 'minVolume6h', 'std'):    # the standard follows the market and never goes to the page
+        gate_cfg.pop(k, None)
     meta_out = {'gate': dict(gate_cfg, passed=len(passed), checked=len(radar['tokens']),
                              deep=sum(1 for t in tokens if t.get('dp'))),
                 'lp': brand_links.js_config(), 'scoresAt': scores['observedAt'], 'radarAt': radar['observedAt'], 'days': scores['window']['days'],
@@ -423,10 +460,13 @@ def write_devmaps(tokens, data_dir, enabled=True):
     out = ROOT / 'assets'
     src = Path(data_dir) / 'nexora_dev_maps.json'
     maps = json.loads(src.read_text()).get('tokens', {}) if enabled and src.exists() else {}
+    bsrc = Path(data_dir) / 'nexora_dev_maps_base.json'      # Base (scripts/radar/base_live.py)
+    if maps and bsrc.exists():
+        maps.update(json.loads(bsrc.read_text()).get('tokens', {}))
     files, cases = {}, []
     for t in tokens:
         m = maps.get(t['full'])
-        if not t.get('dp') or not m or not ADDRESS.fullmatch(m.get('dev') or ''):
+        if not (t.get('dp') or t.get('dpb')) or not m or not ADDRESS.fullmatch(m.get('dev') or ''):
             continue
         t['dv'] = m['dev']
         files[t['full']] = json.dumps(m, ensure_ascii=False, separators=(',', ':')).encode()

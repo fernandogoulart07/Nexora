@@ -532,8 +532,8 @@ test('live phases: a token shows each phase with what failed, and the deep check
     dev: { status: null, dev: A(9), mint: { signer: A(9), block: 5 }, cluster: { [A(9)]: 0, [A(8)]: 1 }, scannedTo: { [A(9)]: 100 }, sold: [], moved: [], burned: 1 },
   } };
   let lv = TOKEN.live(job);
-  assert.deepEqual(lv.ph.map(p => p.k), ['meta', 'market', 'contract', 'trades', 'dev', 'deep', 'map']);
-  assert.deepEqual(lv.ph.map(p => p.st), ['ok', 'no', 'ok', 'ok', 'run', 'wait', 'wait']);
+  assert.deepEqual(lv.ph.map(p => p.k), ['meta', 'market', 'contract', 'trades', 'dev', 'deep', 'links', 'map', 'place']);
+  assert.deepEqual(lv.ph.map(p => p.st), ['ok', 'no', 'ok', 'ok', 'run', 'wait', 'wait', 'wait', 'wait']);
   assert.deepEqual(lv.ph[1].r, ['LIQUIDITY_BELOW_MIN']);
   assert.equal(lv.ph[4].t, 5);
   assert.equal(lv.f.sym, 'ABC');
@@ -544,7 +544,7 @@ test('live phases: a token shows each phase with what failed, and the deep check
   assert.equal(lv.f.dv.a, A(9));
   assert.equal(lv.f.dv.cl, 2);
   assert.equal(lv.f.dv.read, 1);
-  assert.equal(Q.phaseCode(lv), 'oxoor..');
+  assert.equal(Q.phaseCode(lv), 'oxoor....');
   job.s.skipDeep = 'failed earlier checks';
   lv = TOKEN.live(job);
   assert.equal(lv.ph[5].st, 'skip');
@@ -624,6 +624,9 @@ test('slow market: a few hours without a buy do not reject, liquidity and volume
   assert.deepEqual(TOKEN.marketReasons({ ...still, slow: false }), ['VOLUME_6H_LOW', 'NO_BUYS_LAST_60_MIN', 'LOW_ACTIVITY_6H']);
   assert.deepEqual(TOKEN.marketReasons(r), ['NO_BUYS_LAST_60_MIN']);
   assert.deepEqual(TOKEN.marketReasons({ ...r, slow: true }), []);
+  // the daily volume follows the market (token_gate.market_standard): not measured = the floor
+  assert.deepEqual(TOKEN.marketReasons({ ...r, slow: true, std: { low: 9100, high: 20000 } }), ['VOLUME_24H_LOW']);
+  assert.deepEqual(TOKEN.marketReasons({ ...r, slow: true, volume: { h6: 3000, h24: 900 } }), ['VOLUME_24H_LOW']);
   assert.deepEqual(TOKEN.marketReasons({ ...r, slow: true, liquidity: 500 }), ['LIQUIDITY_BELOW_MIN', 'LIQUIDITY_TO_VALUATION_LOW']);
   assert.ok(TOKEN.marketReasons({ ...r, slow: true, txns: { h1: {}, h6: {}, h24: { buys: 0, sells: 12 } } }).includes('NO_BUYS_LAST_60_MIN'));
   const rows = [], at = h => ({ last: Date.now() / 1000 - h * 3600, rows });
@@ -757,3 +760,41 @@ test('drawdown: a price history that did not load is asked again and never passe
     }
   } finally { globalThis.fetch = real; }
 });
+
+test('auto: the 12-hour round puts the next five in as soon as the last five end, and only then', async () => { await withQueue(async (q, redis) => {
+  const AUTO = require(path.join(API, '_scan_auto.cjs'));
+  let n = 0;
+  const pick = async () => ({ items: [0, 1, 2, 3, 4].map(i => ({ kind: i % 2 ? 'wallet' : 'token', address: '0x' + String(++n).padStart(40, '0') })), state: {} });
+  assert.equal(await q.refill(pick), 5);                     // empty: the round starts by itself
+  assert.equal(await q.refill(pick), 0);                     // five are waiting
+  assert.ok(redis.data.get(q.k('auto:due')).exp - Date.now() <= AUTO.ROUND_GAP_S * 1000);
+  await q.cmd('DEL', q.k('q')); await q.cmd('DEL', q.k('auto:due'));
+  assert.equal(await q.refill(pick), 5);
+  await q.cmd('DEL', q.k('q')); await q.cmd('DEL', q.k('auto:due'));
+  await q.cmd('SET', q.k('auto:round:' + AUTO.ROUND), String(Date.now() - AUTO.ROUND_MS - 1));
+  assert.equal(await q.refill(pick), 0);                     // twelve hours later the round is over...
+  assert.equal(await q.auto(pick), 5);                       // ...and the TVs go back to one batch an hour
+  assert.ok(redis.data.get(q.k('auto:due')).exp - Date.now() > 3000 * 1000);
+}, {}); });
+
+test('auto: the wallets of the batch are one from outside and one of the map, in turns', async () => {
+  const AUTO = require(path.join(API, '_scan_auto.cjs'));
+  const W = n => '0x' + String(n).padStart(40, '0'), src = { freshTokens: async () => [], tokenRows: async () => [] };
+  const data = { auto: { tokens: [], wallets: [1, 2, 3, 4, 5].map(W), review: [91, 92, 93].map(W), skip: [] } };
+  const a = await AUTO.pick({}, Date.now(), src, data);
+  assert.deepEqual(a.items.map(x => x.address), [1, 91, 2, 92, 3].map(W));
+  const b = await AUTO.pick(a.state, Date.now(), src, data);
+  assert.deepEqual(b.items.map(x => x.address), [93, 4, 5].map(W));       // the ones read a moment ago rest
+});
+
+test('rotation: the readings of the map and the approved wallets are kept apart', async () => { await withQueue(async (q, redis) => {
+  const now = Math.floor(Date.now() / 1000);
+  const W = n => '0x' + String(n).padStart(40, '0');
+  const put = (n, v) => q.cmd('HSET', q.k('wr'), W(n), JSON.stringify(v));
+  await put(1, { map: 1, ok: 0, s: 40, at: now }); await put(2, { map: 0, ok: 1, s: 60, at: now, ps: [] });
+  await put(3, { map: 0, ok: 1, s: 70, at: now }); await put(4, { map: 0, ok: 1, s: 90, at: now - 20 * 86400 });
+  const d = await q.wallets();
+  assert.deepEqual(d.cand.map(x => x.a), [W(3), W(2)]);
+  assert.deepEqual(d.rev.map(x => x.a), [W(1)]);
+  assert.equal(((await q.cmd('HGETALL', q.k('wr'))) || []).length, 6);          // the old reading is gone
+}, {}); });

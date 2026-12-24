@@ -25,7 +25,7 @@ function nxfmBpm(i) { const s = NXR.st[i]; return s && s.e ? Math.round(15 / s.e
 function nxfmKey(i) { return NXFMD.d ? NXFMD.d.K[i] : "fm" }
 function nxfmEsc(s) { return String(s).replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"})[c]) }
 
-/* ---------- carregamento (mesma ideia da NEXORA CABALS) ---------- */
+/* ---------- carregamento ---------- */
 function nxfmHud(on, big) {
   let h = document.getElementById("nxfmhud");
   if (!h) {

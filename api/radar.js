@@ -5,9 +5,9 @@ const {createMarketFeed}=require('./_market_data.cjs');
 const {evaluate,validState,keyOf}=require('./_radar_core.cjs');
 const getMarket=createMarketFeed(manifest.tokens);
 // Preview deployments read the preview state branch, so a preview never writes or reads production data.
-const STATE_BRANCH=process.env.VERCEL_ENV==='preview'?'nexora-radar-state-preview':'nexora-radar-state';
-const STATE_URL='https://raw.githubusercontent.com/fernandogoulart07/Nexora/'+STATE_BRANCH+'/radar/state.json';
-const API_URL='https://api.github.com/repos/fernandogoulart07/Nexora/contents/radar/state.json?ref='+STATE_BRANCH;
+const {STATE_BRANCH,REPO,BASE}=require('./_state.cjs');
+const STATE_URL=BASE+'state.json';
+const API_URL='https://api.github.com/repos/'+REPO+'/contents/radar/state.json?ref='+STATE_BRANCH;
 let cached=null, cachedAvailable=false, expires=0, pending, nextFallback=0;
 const stamp=x=>x?.reviewedAt?Date.parse(x.reviewedAt):0;
 const admissible=x=>validState(x)&&stamp(x)<=Date.now()+60000;

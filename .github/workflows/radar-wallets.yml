@@ -4,15 +4,15 @@
 # on main it then starts the next run itself (workflow_dispatch with the job's own token), so one run is always going and
 # the schedule and the push only restart the chain if it ever stops. To stop it: cancel the running run in the Actions tab
 # (a cancelled run does not start another) or commit a file .github/keeper-off.
-# Writes only radar/activity.json on the state branch (main -> nexora-radar-state, other branches -> nexora-radar-state-preview).
+# Writes only radar/activity.json, radar/wallets.json and radar/wallets_work.json on the state branch (main -> nexora-radar-state, other branches -> nexora-radar-state-preview).
 name: radar-wallets
 on:
   schedule:
     - cron: '*/5 * * * *'
   workflow_dispatch:
   push:
-    branches: [main, claude/adoring-meitner-6tqz44, claude/top5-deep-dev]
-    paths: [scripts/radar/watch.py, scripts/radar/rpc.py, scripts/radar/wallet_history.py, scripts/radar/token_gate.py, data/nexora_watchlist.json, data/nexora_deep_watch.json, data/nexora_deep_watch_base.json, .github/workflows/radar-wallets.yml]
+    branches: [main, claude/adoring-meitner-6tqz44, claude/top5-deep-dev, claude/optimistic-feynman-2f5icu]
+    paths: [scripts/radar/watch.py, scripts/radar/wallet_rotation.py, scripts/radar/rpc.py, scripts/radar/wallet_history.py, scripts/radar/token_gate.py, data/nexora_watchlist.json, data/nexora_deep_watch.json, data/nexora_deep_watch_base.json, .github/workflows/radar-wallets.yml]
 permissions:
   contents: write
   actions: write
@@ -27,6 +27,12 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 1
+      # Rotation of the map's wallets (24/12/2026): who is no longer interesting, who may enter, and the turn at 00:00 in Brasília.
+      - name: Rotate wallets
+        env:
+          BRANCH: ${{ github.ref_name == 'main' && 'nexora-radar-state' || 'nexora-radar-state-preview' }}
+        run: |
+          timeout 480 scripts/radar/commit_state.sh "$BRANCH" "radar: wallet rotation" 'python3 scripts/radar/wallet_rotation.py "$STATE"' || true
       - name: Watch wallets
         env:
           BRANCH: ${{ github.ref_name == 'main' && 'nexora-radar-state' || 'nexora-radar-state-preview' }}

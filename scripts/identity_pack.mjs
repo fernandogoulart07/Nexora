@@ -1,5 +1,5 @@
 // Identity pack for the site: runs the same classifier and convergence code the agents use (risk-intelligence/),
-// so the home page, Bubble Map, panels, terminal, Mandy and cabals read ONE decision per wallet.
+// so the home page, Bubble Map, panels, terminal and Mandy read ONE decision per wallet.
 // Input (stdin, JSON):  {now_ms, mode, records:[wallet identity evidence], positions:[{token, address, position}],
 //                        tokens:{tokenAddrLower:{observation?|status?, cabal_warning?}}, mentions:{token:[...]}, cabal_addrs:[...]}
 // Output (stdout, JSON): {ids:[walletIdentity + extras], conv:{tokenAddrLower: tokenConvergence result}}

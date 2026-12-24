@@ -126,9 +126,17 @@
       p = Math.max(0.03, p);
       var now = window.NXSC && NXSC.phaseNow ? NXSC.phaseNow(j) : null;
       var st = now && now.ph.st === "run" ? now.ph.name + (now.text ? " · " + now.text : "") : window.NXSC && NXSC.stage ? NXSC.stage(j) : "";
-      return '<span class="nxqt-r1">' + tag + name + '<span class="nxqt-st run"><i class="nxqt-dot"></i>' + T("ANALISANDO", "ANALYSING") + "</span></span>" +
+      var er = window.NXSC && NXSC.early ? NXSC.early(j) : null;
+      if (er) {
+        return '<span class="nxqt-r1">' + tag + name + '<span class="nxqt-st run"><i class="nxqt-dot"></i>' + esc(er[2].toUpperCase()) + "</span></span>" +
+          '<span class="nxqt-bar"><i style="width:' + Math.round(100 * p) + '%"></i></span>' +
+          '<span class="nxqt-r2 ' + er[0] + '"><i class="nxqt-ic">' + (VICON[er[0]] || "·") + '</i><span class="nxqt-v">' + esc(er[1]) + '</span><span class="nxqt-go">' + T("VER O MOTIVO ›", "SEE WHY ›") + "</span></span>";
+      }
+      var two = window.NXSC && NXSC.two && NXSC.two(j), m = window.NXSC && NXSC.lastMsg ? NXSC.lastMsg(j) : null;
+      return '<span class="nxqt-r1">' + tag + name + '<span class="nxqt-st run' + (two ? " two" : "") + '"><i class="nxqt-dot"></i>' + (two ? T("PASSOU · FASE 2", "PASSED · PHASE 2") : T("ANALISANDO", "ANALYSING")) + "</span></span>" +
         '<span class="nxqt-bar"><i style="width:' + Math.round(100 * p) + '%"></i></span>' +
-        '<span class="nxqt-r2"><span class="nxqt-pct">' + Math.round(100 * p) + '%</span><span class="nxqt-stg">' + esc(st) + '</span><span class="nxqt-eta">' + esc(mins(eta)) + "</span></span>";
+        '<span class="nxqt-r2"><span class="nxqt-pct">' + Math.round(100 * p) + '%</span><span class="nxqt-stg">' + esc(st) + '</span><span class="nxqt-eta">' + esc(mins(eta)) + "</span></span>" +
+        (m ? '<span class="nxqt-msg ' + m[0] + '">' + esc(m[1]) + "</span>" : "");
     }
     var left = j.startsInSec != null ? Math.max(0, j.startsInSec - dt) : null;
     return '<span class="nxqt-r1">' + tag + name + '<span class="nxqt-st wait">' + T("NA FILA", "IN THE QUEUE") + (j.position ? " · #" + j.position : "") + "</span></span>" +
@@ -168,6 +176,11 @@
       watch: k === "token" ? T("FORA DO FILTRO", "OUTSIDE") : T("OBSERVAÇÃO", "WATCH"), q: T("SEM DADOS", "NO DATA"), nc: T("NÃO CHECADO", "NOT CHECKED") }[v] || T("SEM DADOS", "NO DATA");
     return [v === "nc" ? "q" : VICON[v] ? v : "q", VICON[v] || "·", t];
   }
+  // the newest message of an analysis (scripts/scan_queue.js), with its phase when the token already passed
+  function lineOf(r) {
+    var m = window.NXSC && NXSC.lastMsg ? NXSC.lastMsg(r) : null, two = m && NXSC.two && NXSC.two(r);
+    return m ? '<span class="nxqt-msg ' + m[0] + '">' + (two ? T("FASE 2 · ", "PHASE 2 · ") : "") + esc(m[1]) + "</span>" : "";
+  }
   function panelHTML(d) {
     var mine = function (id) { return !!(window.NXSC && NXSC.mine && NXSC.mine(id)); };
     var you = function (id) { return mine(id) ? '<em class="nxqt-you">' + T("SUA", "YOURS") + "</em>" : ""; };
@@ -186,7 +199,7 @@
         (r.kind === "token" ? "T" : "W") + "</span><b>" + esc(label(r)) + "</b>" + you(r.id) + (R.length > 1 && r.slot != null ? '<span class="nxqt-tv">TV ' + (r.slot + 1) + "</span>" : "") +
         '<span class="nxqt-eta">' + esc(mins(eta)) + "</span></span>" +
         '<span class="nxqt-bar"><i style="width:' + Math.round(100 * p) + '%"></i></span><span class="nxqt-r2"><span class="nxqt-pct">' + Math.round(100 * p) + "%</span>" +
-        '<span class="nxqt-stg">' + esc(stg) + "</span></span></button>";
+        '<span class="nxqt-stg">' + esc(stg) + "</span></span>" + lineOf(r) + "</button>";
     });
     if (R.length > 3) h += '<small class="nxqt-more">+' + (R.length - 3) + T(" analisando agora", " more scanning now") + "</small>";
     if (!R.length) {

@@ -1,13 +1,13 @@
 """ROADMAP: terminal de visita guiada com a Mandy (pedido do dono em 13/12/2026, prompt "NEXORA Roadmap Terminal Mandy").
 
-O item ROADMAP do menu (antes "SOON") abre um terminal de tela cheia no estilo da chegada da NEXORA CABALS: fundo azul-preto,
-azuis da NEXORA e o dourado da Cabals só na seleção, na fala ativa e no destaque. A Mandy (retrato e poses oficiais) dá as
-boas-vindas e oferece COMEÇAR VISITA, ESCOLHER UMA PERGUNTA e PULAR ABERTURA. À esquerda, os 8 capítulos (o Cabals com o
-selo EM TESTE). Cada capítulo leva para a tela de verdade: a parte explicada fica acesa (contorno dourado; o resto escurece,
+O item ROADMAP do menu (antes "SOON") abre um terminal de tela cheia com fundo azul-preto,
+azuis da NEXORA e o dourado só na seleção, na fala ativa e no destaque. A Mandy (retrato e poses oficiais) dá as
+boas-vindas e oferece COMEÇAR VISITA, ESCOLHER UMA PERGUNTA e PULAR ABERTURA. À esquerda, os capítulos.
+Cada um leva para a tela de verdade: a parte explicada fica acesa (contorno dourado; o resto escurece,
 mas a página continua clicável) e a Mandy fala num painel no canto (folha embaixo no celular). Perguntas prontas por
 capítulo: a pergunta aparece como mensagem do visitante, ela responde (voz gravada, palavras acendendo no tempo da voz) e
 oferece ME MOSTRA ou a ação exata (ABRIR FICHA, ABRIR O TERMINAL…). Tocar em algo da página ou abrir uma tela que fala
-(terminal, FOMO, NEXORA FM, a Mandy da Cabals) recolhe o Roadmap no botão "◂ VOLTAR AO ROADMAP", que volta à mesma etapa.
+(terminal, FOMO, NEXORA FM, o Mandy Files) recolhe o Roadmap no botão "◂ VOLTAR AO ROADMAP", que volta à mesma etapa.
 - Catálogo fechado em scripts/roadmap_lines.py (falas por id; nada chama o modelo). A pergunta do cálculo da nota responde a
   fala fixa de sigilo. Vozes: chave 'rm' de data/voice_lines.json (python3 scripts/mandy_tts.py en|pt).
 - Etapa e pergunta guardadas na sessão (nx_rt); voz liga/desliga no painel (nx_rtv) e respeita o VOZ da Mandy do site.
@@ -270,7 +270,7 @@ def apply(html: str) -> str:
     # com o console aberto ou o foco no painel, o terminal da Mandy não captura as teclas
     if 'function nxOvl(){' in html:
         once('function nxOvl(){', 'function nxOvl(){if(self.nxrtOvl&&nxrtOvl())return!0;')
-    # com o console de tela cheia aberto, as animações do site param (como com a NEXORA CABALS e a FM)
+    # com o console de tela cheia aberto, as animações do site param (como com a NEXORA FM)
     once('!a.matches&&!Ht.open', '!a.matches&&!Ht.open&&!self.nxRtCon')
     once('!document.hidden&&!Tt&&!Ht.open', '!document.hidden&&!Tt&&!Ht.open&&!self.nxRtCon')
     once('||document.hidden||Ht.open', '||document.hidden||Ht.open||self.nxRtCon')

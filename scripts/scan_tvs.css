@@ -35,6 +35,8 @@ html.nxtv-on #crt { bottom: 46px; }   /* the FX · HIGH button sits under the la
 .nxtv-st { color: rgba(201, 212, 255, .72); font-size: 8.5px; line-height: 1.3; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow-wrap: anywhere; }
 .nxtv-st span { color: #fff; letter-spacing: .1em; }
 .nxtv-fail { color: #ff8796; font-size: 8.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.nxtv-fail.watch { color: #ffc46b; }
+.nxtv-fail b { font-weight: 700; }
 .nxtv-bar { height: 4px; margin-top: auto; border-radius: 2px; background: rgba(143, 163, 255, .16); overflow: hidden; flex: none; }
 .nxtv-bar i { display: block; height: 100%; border-radius: 2px; background: linear-gradient(90deg, #4f6dff, #8fa3ff 70%, #ffd6a6); transition: width .9s linear; }
 .nxtv-row { display: flex; justify-content: space-between; color: rgba(201, 212, 255, .85); font-variant-numeric: tabular-nums; }
@@ -48,7 +50,7 @@ html.nxtv-on #crt { bottom: 46px; }   /* the FX · HIGH button sits under the la
 .nxtv-more { font-size: 8px; letter-spacing: .1em; color: #ffd6a6; }
 @media (min-width:1700px) { .nxtv { font-size: 11px; padding: 10px 12px 9px; gap: 5px; } .nxtv-h, .nxtv-st, .nxtv-fail, .nxtv-idle small, .nxtv-go, .nxtv-more { font-size: 9.5px; }
   .nxtv-nm b { font-size: 17px; } .nxtv-k { font-size: 8px; } .nxtv-ph i { height: 5px; } .nxtv-v { font-size: 11px; } }
-@media (max-height:820px) and (min-width:1241px) { .nxtv { gap: 3px; padding-top: 6px; } .nxtv-fail { display: none; } .nxtv-st { -webkit-line-clamp: 1; } }
+@media (max-height:820px) and (min-width:1241px) { .nxtv { gap: 3px; padding-top: 6px; } .nxtv-fail:not(.no):not(.watch) { display: none; } .nxtv-st { -webkit-line-clamp: 1; } }
 @media (max-height:700px) and (min-width:1241px) { .nxtv-st { display: none; } }
 html.lite .nxtv-ph i.run { animation: none; opacity: 1; }
 
@@ -70,3 +72,10 @@ html.lite .nxtv-ph i.run { animation: none; opacity: 1; }
 }
 @media (max-width:380px) { .nxtv-on #nxtvm .nxtvm-n, .nxtv-on #nxtvm .nxtvm-x .v { display: none; } }
 @media (prefers-reduced-motion:reduce) { .nxtv-dot.run, .nxtv-ph i.run { animation: none; } .nxtv-bar i, .nxtvm-bar { transition: none; } }
+
+/* FASE 2 and the last message of the process (24/12/2026) */
+.nxtv-msg { color: #dbe3ff; font-size: 8.5px; line-height: 1.3; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.nxtv-msg.p2 { color: #ffd6a6; } .nxtv-msg.w { color: #a9e4ff; } .nxtv-msg.no { color: #ff8796; }
+.nxtv-h .nxtv-two { flex: none; padding: 1px 4px; border: 1px solid rgba(255, 214, 166, .6); border-radius: 2px; color: #ffd6a6; }
+@media (min-width:1700px) { .nxtv-msg { font-size: 9.5px; } }
+@media (max-height:820px) and (min-width:1241px) { .nxtv-msg { -webkit-line-clamp: 1; } }
