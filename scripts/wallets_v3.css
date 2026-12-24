@@ -168,7 +168,7 @@
 #side .kv:has(.nx-v3-st){align-items:flex-start}#side .kv:has(.nx-v3-st) > b{padding-top:4px}
 #side .kv:has(.nx-v3-st) > .big{min-width:0;white-space:normal;text-align:right}
 #side .kv .nx-v3-st{display:inline-block;white-space:normal;overflow-wrap:break-word;font-size:clamp(16px,1.45vw,21px);line-height:1.15;letter-spacing:.03em;text-align:right}
-/* EM OBSERVACAO (owner, 23/12/2026): only the volume is low; amber, never the red of a rejection */
+/* EM OBSERVACAO (owner, 24/12/2026): a day without a buy; amber, never the red of a rejection */
 #g .node.token.nx-obs .body { fill: url(#gOb); }
 #g .node.token.nx-obs .glow { fill: url(#gObG); opacity: .5; }
 #g .node.token.nx-obs .ring1 { stroke: #f0b450; stroke-width: 2; stroke-dasharray: 5 4; }

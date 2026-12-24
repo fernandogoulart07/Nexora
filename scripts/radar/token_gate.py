@@ -6,8 +6,8 @@ run counts as a failure (fail_closed, policy.json): the token stays off the site
 
 1. Market (DEX Screener, best pair): FDV >= MIN_FDV (below that a launchpad token is at its floor or rugged),
    FDV <= MAX_FDV (owner's asymmetry rule, 19/12/2026: cheap tokens only, never 10 / 20 / 50 million), liquidity >= policy min_liquidity_usd, liquidity / FDV >= policy ratio, 24 h volume above the "no
-   volume" line of the market now (market_standard, US$ 1 to 5 thousand) and a fifth of it in 6 h, at least one buy in the last hour (policy require_recent_real_buys), at least
-   MIN_TXNS_6H transactions in 6 h with an average trade >= MIN_AVG_TRADE (tiny trades in bulk = volume bot),
+   volume" line of the market now (market_standard, US$ 1 to 5 thousand), at least one buy in the last 24 h (policy require_recent_real_buys), at least
+   MIN_TXNS_24H transactions in 24 h with an average trade >= MIN_AVG_TRADE (tiny trades in bulk = volume bot),
    and no price collapse (the 5 min rapid drop of the policy, -40 % in 1 h, -50 % in 6 h or -70 % in 24 h).
    The hourly-candle drawdown of the policy is applied by token_radar.py where candles exist.
 2. Contract (GoPlus token security, chain 4663): honeypot, cannot buy / sell all, taxes >= MAX_TAX, owner can
@@ -17,6 +17,7 @@ run counts as a failure (fail_closed, policy.json): the token stays off the site
 3. Real traders (GeckoTerminal trades of the pool): at least MIN_SELLERS distinct wallets outside the dev
    cluster sold in the last 24 h (evidence that selling works), at least MIN_TRADERS distinct wallets traded
    (a handful of wallets making all the trades = volume bot), and a trade in the last MAX_IDLE_MIN minutes.
+   For a token already on the site (`on`) the only one of these that takes it out is a day without a buy (excused).
 4. Dev never sold (Robinhood RPC): the dev is the wallet that signed the transaction of the first mint (the
    launchpad factory call or the contract creation), plus the GoPlus creator / owner when they are a wallet used
    for this token only. The cluster follows the token from the dev to other wallets (EOA or EIP-7702 accounts),
@@ -60,14 +61,17 @@ NO_VOLUME_SHARE = 1 / 3        # part of the live tokens that trade less than "n
 HIGH_VOLUME_SHARE = 4 / 5      # part of the live tokens that trade less than "high volume" (the VOLUME tag)
 HIGH_VOLUME_24H = 20_000       # US$, high volume while the market was not measured
 VOLUME_SAMPLE = 30             # fewer live tokens than this say nothing about the market: the last standard stays
-VOLUME_6H_SHARE = 0.2          # of the daily minimum, in the last 6 h (US$ 1 thousand of the 5 it was)
-MIN_TXNS_6H = 10
-MIN_AVG_TRADE = 5              # US$ per transaction in 6 h
-MIN_BUYS_1H = 1
-MAX_IDLE_MIN = 60              # last trade seen by GeckoTerminal
-SLOW_IDLE_MIN = 1440           # in a slow market (owner, 22/12/2026) up to a day without a buy does not reject a token:
-                               # the 6 h rules (volume, activity) look at 24 h too, see market_reasons
-# Lack of trades alone (nothing wrong with the token): it goes under observation, not out (top10.py, owner, 23/12/2026).
+# Every check of the trading looks at the last 24 h, on both networks and in any market (owner, 24/12/2026: "o veriq foi
+# removido por nao ter compras, mas ele teve varias movimentacoes... somente tokens com mais de 24 horas sem compras entram
+# pra observacao"). Until then Robinhood asked for a buy in the last hour and for volume in the last 6 h. The codes keep
+# their old names (LAST_60_MIN, 6H): saved results and open pages know them.
+MIN_TXNS_24H = 10
+MIN_AVG_TRADE = 5              # US$ per transaction in 24 h
+MIN_BUYS_24H = 1
+MAX_IDLE_MIN = 1440            # last trade seen by GeckoTerminal
+# Lack of trades alone, nothing wrong with the token. A new token does not enter with one of these; a token already on the
+# site (`on`) only leaves for a day without a buy (NO_BUYS), and then it goes under observation, not out (top10.py).
+NO_BUYS = {'NO_BUYS_LAST_60_MIN', 'NO_TRADES_LAST_60_MIN'}
 QUIET = {'VOLUME_24H_LOW', 'VOLUME_6H_LOW', 'NO_BUYS_LAST_60_MIN', 'LOW_ACTIVITY_6H', 'NO_TRADES_LAST_60_MIN',
          'FEW_INDEPENDENT_SELLERS', 'FEW_TRADERS'}
 # Tokens the owner asked to keep in the ranking (23/12/2026: "nao deixe o overdrive no rejeitado"): being quiet, and the
@@ -75,7 +79,6 @@ QUIET = {'VOLUME_24H_LOW', 'VOLUME_6H_LOW', 'NO_BUYS_LAST_60_MIN', 'LOW_ACTIVITY
 # (liquidity, pool money, price collapse, contract, dev).
 KEEP = {'0x0f49c62d6b594323f7e61a8578c48d41b5e889e2'}          # $OVRD
 KEEP_OK = QUIET | {'WASH_TRADING', 'DRAWDOWN_ABOVE_MAX'}
-SLOW_POOLS = 20                # slow = the last hour of the biggest pools of the chain is below their 24 h hourly average
 MIN_SELLERS = 8                # distinct sellers outside the dev cluster in 24 h
 MIN_TRADERS = 15               # distinct wallets in the trades of the last 24 h
 MAX_TAX = 0.10
@@ -134,32 +137,6 @@ def num(v):
         return None
 
 
-_slow = {'at': 0, 'v': False}
-
-
-def slow_volume(pools):
-    """True when the last hour traded less than the average hour of the last 24 (GeckoTerminal pools)."""
-    vols = [(p.get('attributes') or {}).get('volume_usd') or {} for p in pools or []]
-    h1, h24 = (sum(num(v.get(k)) or 0 for v in vols) for k in ('h1', 'h24'))
-    return len(vols) >= 10 and h24 > 0 and h1 < h24 / 24
-
-
-def market_slow():
-    """Is the whole market of the chain slow now? Read at most every 10 minutes; no answer = no (the strict rule)."""
-    if time.time() - _slow['at'] > 600:
-        d = _get(f'https://api.geckoterminal.com/api/v2/networks/{CHAIN}/pools?page=1&sort=h24_volume_usd_desc', 'gk', 2.3)
-        _slow.update(at=time.time(), v=slow_volume(((d or {}).get('data') or [])[:SLOW_POOLS]))
-    return _slow['v']
-
-
-def mark_slow(rows):
-    """Market rows carry the state of the market (`slow`), read by market_reasons."""
-    slow = market_slow()
-    for r in rows:
-        r['slow'] = slow
-    return slow
-
-
 _standard = {'low': MIN_VOLUME_24H, 'high': HIGH_VOLUME_24H}
 
 
@@ -171,7 +148,7 @@ def market_standard(rows, policy):
         value, liq, day = r.get('fdv') or r.get('marketCap') or 0, r.get('liquidity') or 0, (r.get('txns') or {}).get('h24') or {}
         v = num((r.get('volume') or {}).get('h24')) or 0
         if MIN_FDV <= value <= MAX_FDV and liq >= th['min_liquidity_usd'] and liq / value >= th['min_liquidity_to_valuation_ratio'] \
-                and v > 0 and (day.get('buys') or 0) + (day.get('sells') or 0) >= MIN_TXNS_6H:
+                and v > 0 and (day.get('buys') or 0) + (day.get('sells') or 0) >= MIN_TXNS_24H:
             vols.append(v)
     if len(vols) < VOLUME_SAMPLE:
         return None
@@ -209,7 +186,21 @@ def mark_market(rows, policy, measure=True):
 
 # 1. Market -----------------------------------------------------------------------------------------------
 def excused(r, reasons):
-    return [c for c in reasons if c not in KEEP_OK] if r.get('token') in KEEP else list(reasons)
+    if r.get('token') in KEEP:
+        return [c for c in reasons if c not in KEEP_OK]
+    if r.get('on') and (((r.get('txns') or {}).get('h24') or {}).get('buys') or 0) >= MIN_BUYS_24H:
+        return [c for c in reasons if c not in QUIET]        # already on the site and somebody bought it today: it stays
+    return list(reasons)
+
+
+def thin(r, g=None):
+    """A token of the site that stays only because it still has buys: too little trading today to take a place of the top 10
+    from one that has it. g = the summary of its last full scan (sellers and traders)."""
+    if r.get('token') in KEEP:
+        return False
+    tx, g = (r.get('txns') or {}).get('h24') or {}, g or {}
+    return not volume_level((r.get('volume') or {}).get('h24')) or (tx.get('buys') or 0) + (tx.get('sells') or 0) < MIN_TXNS_24H \
+        or g.get('sellers24h') is not None and g['sellers24h'] < MIN_SELLERS or g.get('traders24h') is not None and g['traders24h'] < MIN_TRADERS
 
 
 def market_reasons(r, policy):
@@ -237,17 +228,13 @@ def market_reasons(r, policy):
             out.append('LIQUIDITY_TO_VALUATION_LOW')
     if not volume_level(vol.get('h24')):
         out.append('VOLUME_24H_LOW')
-    slow = bool(r.get('slow'))
-    if not slow and (num(vol.get('h6')) or 0) < VOLUME_6H_SHARE * _standard['low']:
-        out.append('VOLUME_6H_LOW')
-    if ((tx.get('h24' if slow else 'h1') or {}).get('buys') or 0) < MIN_BUYS_1H:
+    day = tx.get('h24') or {}
+    if (day.get('buys') or 0) < MIN_BUYS_24H:
         out.append('NO_BUYS_LAST_60_MIN')
-    span = 'h24' if slow else 'h6'
-    h6 = tx.get(span) or {}
-    n6 = (h6.get('buys') or 0) + (h6.get('sells') or 0)
-    if n6 < MIN_TXNS_6H:
+    n = (day.get('buys') or 0) + (day.get('sells') or 0)
+    if n < MIN_TXNS_24H:
         out.append('LOW_ACTIVITY_6H')
-    elif (num(vol.get(span)) or 0) / n6 < MIN_AVG_TRADE:
+    elif (num(vol.get('h24')) or 0) / n < MIN_AVG_TRADE:
         out.append('WASH_TRADING')
     if (num(chg.get('m5')) or 0) <= -th['rapid_drop_15m_pct'] or (num(chg.get('h1')) or 0) <= -40 \
             or (num(chg.get('h6')) or 0) <= -50 or (num(chg.get('h24')) or 0) <= -70:
@@ -520,7 +507,6 @@ def gate(rows, policy, now, progress=True):
     """Applies the four checks to radar rows (in place): r['gate'] = summary, r['gateReasons'] = failures."""
     cache = load_cache()
     head = rpc.head(CHAIN)
-    mark_slow(rows)
     th_drawdown = policy['thresholds']['max_drawdown_pct']
     for r in rows:
         r['gateReasons'] = market_reasons(r, policy)
@@ -563,7 +549,7 @@ def gate(rows, policy, now, progress=True):
         if tr is None:
             reasons.append('TRADES_UNAVAILABLE')
         else:
-            if not tr['last'] or now - tr['last'] > (SLOW_IDLE_MIN if r.get('slow') else MAX_IDLE_MIN) * 60:
+            if not tr['last'] or now - tr['last'] > MAX_IDLE_MIN * 60:
                 reasons.append('NO_TRADES_LAST_60_MIN')
             sellers = {t['from'] for t in tr['rows'] if t['kind'] == 'sell' and t['from'] not in cluster}
             if len(sellers) < MIN_SELLERS:

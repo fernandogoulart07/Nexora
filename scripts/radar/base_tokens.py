@@ -66,9 +66,6 @@ token_gate.CHAIN, token_gate.CHAIN_ID = CHAIN, 8453
 token_gate.CACHE_FILE = ROOT / 'data/nexora_token_gate_base.json'
 token_gate.WETH, token_gate.USDG, token_gate.POOL_MANAGER = bw.WETH, bw.USDC, bw.POOL_MANAGER
 token_gate.SWAPS = set(token_gate.SWAPS) | {bw.T_SWAP_AERO}
-# Owner, 23/12/2026 ("Aceitar 24 horas"): on Base up to a day without a buy never rejects a token, slow market or not (the
-# last hour took out $AIGO with US$ 61 thousand of volume in the day). The page has the same rule (nxV3Slow).
-token_gate.market_slow = lambda: True
 deep_dev.CHAIN = CHAIN
 deep_dev.TOKEN_SPAN = deep_dev.LIST_SPAN = bw.SPAN
 token_radar.CHAIN = CHAIN
@@ -339,7 +336,6 @@ def dev_first(rows, policy, now, head, deadline=None):
     Past `deadline` no other token is started: the ones left get NOT_READ_YET (base_live.py reads them next time)."""
     late = lambda: bool(deadline) and time.time() > deadline
     cache = token_gate.load_cache()
-    token_gate.mark_slow(rows)
     for r in rows:
         r['gateReasons'] = token_gate.market_reasons(r, policy)
     live = [r for r in rows if not r['gateReasons']]
@@ -390,8 +386,7 @@ def dev_first(rows, policy, now, head, deadline=None):
             if tr is None:
                 reasons.append('TRADES_UNAVAILABLE')
             else:
-                idle = token_gate.SLOW_IDLE_MIN if r.get('slow') else token_gate.MAX_IDLE_MIN
-                if not tr['last'] or now - tr['last'] > idle * 60:
+                if not tr['last'] or now - tr['last'] > token_gate.MAX_IDLE_MIN * 60:
                     reasons.append('NO_TRADES_LAST_60_MIN')
                 others = [t for t in tr['rows'] if t['from'] not in cluster]
                 if len({t['from'] for t in others if t['kind'] == 'sell'}) < token_gate.MIN_SELLERS:
@@ -411,7 +406,7 @@ def dev_first(rows, policy, now, head, deadline=None):
                     reasons.append('DRAWDOWN_ABOVE_MAX')
             else:
                 reasons.append('DRAWDOWN_UNREAD')
-        r['gateReasons'] = sorted(set(reasons))
+        r['gateReasons'] = sorted(set(token_gate.excused(r, reasons)))
         r['gate'] = token_gate.summary(entry, gp, tr, cluster)
     token_gate.save_cache(cache)
 
@@ -508,7 +503,7 @@ def main(only=None, also=(), skip=(), since=0, deadline=None):
             'buyers': sorted(buyers.get(tok, []), key=lambda b: b['at']), 'seed': None, 'gecko': [],
             'holders': [{'wallet': h['wallet'], 'usd': round(h['qty'] * token_radar.num(p.get('priceUsd')), 2) if token_radar.num(p.get('priceUsd')) else None}
                         for h in holders.get(tok, [])],
-            'info': token_radar.project_links(ps), 'chain': CHAIN,
+            'info': token_radar.project_links(ps), 'chain': CHAIN, 'on': only is not None or tok in before,      # already on the site: token_gate.excused
             'active': {k: act[tok][k] for k in ('buyers', 'pull')} if tok in act else None,
         })
 
@@ -545,7 +540,7 @@ def main(only=None, also=(), skip=(), since=0, deadline=None):
         'policy': policy['version'], 'note': 'Observation only. Nothing is approved without the three honeypot checks.',
         'walletScoresAt': scores['observedAt'], 'keptWallets': len(kept),
         'gate': {'std': token_gate.use_standard(),
-                 'minTxns6h': token_gate.MIN_TXNS_6H, 'minFdv': token_gate.MIN_FDV, 'maxFdv': token_gate.MAX_FDV,
+                 'minTxns6h': token_gate.MIN_TXNS_24H, 'minFdv': token_gate.MIN_FDV, 'maxFdv': token_gate.MAX_FDV,
                  'minAvgTrade': token_gate.MIN_AVG_TRADE, 'maxIdleMin': token_gate.MAX_IDLE_MIN, 'minSellers': token_gate.MIN_SELLERS,
                  'minTraders': token_gate.MIN_TRADERS, 'minLiquidity': th['min_liquidity_usd'], 'minLiqToFdv': th['min_liquidity_to_valuation_ratio'],
                  'deepHours': [deep_dev.PRE_HOURS, deep_dev.POST_HOURS], 'deepMethod': 'nonce'},

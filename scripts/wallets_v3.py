@@ -9,7 +9,7 @@ when a wallet is opened, so the page stays small.
 
 Rules (risk-intelligence/METHODOLOGY_V3.md): nothing here is APPROVED. Wallets on the map are a
 watchlist (independence cannot be verified from public logs). Tokens: only the ones that passed the hard
-gate of scripts/radar/token_gate.py (liquidity, volume, a buy in the last hour, GoPlus contract checks, real
+gate of scripts/radar/token_gate.py (liquidity, volume, a buy in the last 24 h, GoPlus contract checks, real
 sellers, the dev never sold) reach the site, as QUARANTINE (the on-chain sale simulation is not run). A
 rejected token never appears: not on the map, not in the radar, not in a wallet galaxy, not as a link.
 The wallet's own trade history (positions file) still lists every trade, without a map link.

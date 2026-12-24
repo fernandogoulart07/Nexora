@@ -20,7 +20,7 @@ def tok(i):
 def good(i, **kw):
     """A market row that passes token_gate.market_reasons."""
     r = {'token': tok(i), 'symbol': f'T{i}', 'priceUsd': 0.001, 'fdv': 50_000, 'liquidity': 10_000,
-         'volume': {'h1': 500, 'h6': 3000, 'h24': 12_000}, 'txns': {'h1': {'buys': 4, 'sells': 2}, 'h6': {'buys': 20, 'sells': 10}},
+         'volume': {'h1': 500, 'h6': 3000, 'h24': 12_000}, 'txns': {'h1': {'buys': 4, 'sells': 2}, 'h6': {'buys': 20, 'sells': 10}, 'h24': {'buys': 60, 'sells': 40}},
          'change': {'m5': 0, 'h1': 1, 'h6': 2, 'h24': 3}, 'drawdownPct': 10}
     r.update(kw)
     return r
@@ -295,10 +295,10 @@ class Rejected(unittest.TestCase):
 
     def test_rejected_list(self):
         import tempfile
-        bad = good(1, txns={'h1': {'buys': 0, 'sells': 3}, 'h6': {'buys': 20, 'sells': 10}})
+        bad = good(1, txns={'h24': {'buys': 0, 'sells': 30}})
         market = {tok(1): bad, tok(4): good(4), tok(5): good(5), tok(7): good(7)}
         work = {'tokens': {
-            tok(1): {'st': 'CLEAN', 'was': 1, 'sym': 'A', 'o': 1, 'sc': NOW - 60},            # weak market now
+            tok(1): {'st': 'CLEAN', 'was': 1, 'sym': 'A', 'o': 1, 'sc': NOW - 60},            # a whole day without a buy
             tok(2): {'st': 'REJECTED', 'was': 1, 'sym': 'B', 'why': ['DEV_SIDE_WALLET_SOLD'], 'sc': NOW - 30, 'rj': NOW - 30, 'rk': 'perm'},
             tok(3): {'st': 'REJECTED', 'sym': 'C', 'why': ['DEV_SOLD'], 'sc': NOW - 30},       # never on the site
             tok(4): {'st': 'CLEAN', 'sym': 'D', 'o': 4, 'sc': NOW - 60},                       # in the top now
@@ -313,7 +313,7 @@ class Rejected(unittest.TestCase):
         self.assertEqual(rej[tok(1)]['rk'], 'obs')
         self.assertIn('NO_BUYS_LAST_60_MIN', rej[tok(1)]['why'])
         self.assertEqual(rej[tok(2)]['rk'], 'perm')
-        self.assertEqual(rej[tok(7)]['rk'], 'obs')
+        self.assertEqual(rej[tok(7)]['rk'], 'mkt')                      # only a day without a buy is observation
         self.assertEqual([x['token'] for x in out['list']][:1], [tok(4)])
         self.assertEqual(work['tokens'][tok(4)].get('was'), 1)          # shown now: may be rejected later
         self.assertNotIn(tok(4), rej)
@@ -334,11 +334,11 @@ class Rejected(unittest.TestCase):
 
 
 class Observation(unittest.TestCase):
-    """Owner, 23/12/2026: low volume = 48 h under observation, a check every ~12 h, then the top again or discarded."""
+    """Owner, 23 and 24/12/2026: a day without a buy = 48 h under observation, a check every ~12 h, then back or discarded."""
     KEPT = next(iter(top10.token_gate.KEEP))
 
     def dead(self, i, **kw):
-        return good(i, **dict({'volume': {'h1': 0, 'h6': 10, 'h24': 900}, 'txns': {'h1': {'buys': 0, 'sells': 0}, 'h6': {'buys': 1, 'sells': 1}}}, **kw))
+        return good(i, **dict({'volume': {'h1': 0, 'h6': 10, 'h24': 900}, 'txns': {'h1': {'buys': 0, 'sells': 0}, 'h6': {'buys': 0, 'sells': 1}, 'h24': {'buys': 0, 'sells': 5}}}, **kw))
 
     def out(self, work, market, live=()):
         import tempfile
@@ -421,38 +421,56 @@ class MarketStandard(unittest.TestCase):
         self.assertEqual([rows[i]['categories'] for i in (20, 59)], [['NEW'], ['NEW', 'VOLUME']])
         self.assertEqual(tg.mark_market(self.rows(9000, n=5), self.P), want)         # a small sample keeps the last standard
         self.assertEqual(tg.mark_market(self.rows(9000), self.P, measure=False), want)
-        r = dict(rows[19], priceUsd=1, slow=True)
+        r = dict(rows[19], priceUsd=1)
         self.assertEqual(tg.market_reasons(r, self.P), ['VOLUME_24H_LOW'])
         self.assertEqual(tg.market_reasons(dict(r, volume={'h24': 4300}), self.P), [])
-        tx = {k: {'buys': 30, 'sells': 20} for k in ('h1', 'h6', 'h24')}
-        six = lambda v: tg.market_reasons(dict(r, slow=False, volume={'h24': 4300, 'h6': v}, txns=tx), self.P)
-        self.assertEqual(six(850), [])                                               # a fifth of the daily minimum in 6 h
-        self.assertIn('VOLUME_6H_LOW', six(830))
         for bad in (None, 7000, {'low': 1}, {'low': 'x', 'high': 1}):
             self.assertEqual(tg.use_standard(bad), want)
         self.assertEqual(tg.use_standard({'low': 1, 'high': 1}), {'low': 1000, 'high': 5000})
 
 
-class SlowMarket(unittest.TestCase):
-    def test_no_buys_for_hours(self):
-        tg = top10.token_gate
-        policy = {'thresholds': {'min_liquidity_usd': 2000, 'min_liquidity_to_valuation_ratio': .05, 'rapid_drop_15m_pct': 50}}
-        r = {'priceUsd': 1, 'fdv': 5e4, 'liquidity': 1.5e4, 'volume': {'h6': 3000, 'h24': 9000}, 'txns': {'h1': {'buys': 0}, 'h6': {'buys': 12, 'sells': 9}, 'h24': {'buys': 30, 'sells': 20}}}
-        still = dict(r, slow=True, volume={'h6': 0, 'h24': 9000}, txns={'h24': {'buys': 30, 'sells': 20}})
-        self.assertEqual(tg.market_reasons(still, policy), [])
-        self.assertEqual(tg.market_reasons(r, policy), ['NO_BUYS_LAST_60_MIN'])
-        self.assertEqual(tg.market_reasons(dict(r, slow=True), policy), [])
-        pool = lambda h1: [{'attributes': {'volume_usd': {'h1': str(h1), 'h24': '2400'}}}] * 20
-        self.assertTrue(tg.slow_volume(pool(60)))
-        self.assertFalse(tg.slow_volume(pool(150)))
-        self.assertFalse(tg.slow_volume([]))
-        # the real reader, with only the network replaced (22/12/2026: a wrong source name stopped the whole job)
-        import io
-        from unittest import mock
-        tg._slow['at'] = 0
-        with mock.patch.object(tg.urllib.request, 'urlopen', lambda *a, **k: io.StringIO(json.dumps({'data': pool(60)}))):
-            self.assertTrue(tg.market_slow())
-        tg._slow.update(at=0, v=False)
+class DayRule(unittest.TestCase):
+    """Owner, 24/12/2026: "somente tokens com mais de 24 horas sem compras entram pra observacao" ($VERIQ had 43 buys in the day
+    and was taken out for having none in the last hour)."""
+    P = {'thresholds': {'min_liquidity_usd': 2000, 'min_liquidity_to_valuation_ratio': .05, 'rapid_drop_15m_pct': 50}}
+
+    def row(self, i=1, buys=43, sells=33, vol=5237, **kw):
+        return dict({'token': tok(i), 'priceUsd': 1, 'fdv': 23484, 'liquidity': 13658, 'quoteUsd': 6000, 'volume': {'h6': 0, 'h24': vol},
+                     'txns': {'h1': {'buys': 0, 'sells': 0}, 'h6': {'buys': 0, 'sells': 0}, 'h24': {'buys': buys, 'sells': sells}}}, **kw)
+
+    def test_hours_without_a_buy_do_not_count(self):
+        why = lambda **kw: top10.token_gate.market_reasons(self.row(**kw), self.P)
+        self.assertEqual(why(), [])
+        self.assertEqual(why(buys=0), ['NO_BUYS_LAST_60_MIN'])
+        self.assertEqual(why(buys=0, on=1), ['NO_BUYS_LAST_60_MIN'])
+        self.assertEqual(why(buys=2, sells=1, vol=300), ['VOLUME_24H_LOW', 'LOW_ACTIVITY_6H'])       # a new one does not enter
+        self.assertEqual(why(buys=2, sells=1, vol=300, on=1), [])                                      # one of the site stays
+        self.assertEqual(why(buys=2, sells=1, vol=300, on=1, liquidity=500), ['LIQUIDITY_BELOW_MIN', 'LIQUIDITY_TO_VALUATION_LOW'])
+
+    def test_kinds(self):
+        self.assertEqual([top10.rej_kind(x) for x in (['NO_BUYS_LAST_60_MIN'], ['NO_BUYS_LAST_60_MIN', 'VOLUME_24H_LOW'], ['VOLUME_24H_LOW'], ['FEW_TRADERS'])],
+                         ['obs', 'obs', 'mkt', 'mkt'])
+
+    def test_little_trading_goes_after_the_others_and_nothing_vanishes(self):
+        import tempfile
+        old = {'st': 'CLEAN', 'was': 1, 'sc': NOW - 3 * 3600, 'rf': NOW - 3 * 3600, 'g': {'sellers24h': 20, 'traders24h': 40}}
+        work = {'tokens': {tok(i): dict(old, sym=f'T{i}', o=i) for i in range(1, 16)},
+                'events': [{'at': NOW - 60, 'k': 'out', 'token': tok(15), 'why': ['NO_BUYS_LAST_60_MIN']}, {'at': NOW - 60, 'k': 'out', 'token': tok(14), 'why': ['BELOW_THE_TOP']}]}
+        market = {tok(i): self.row(i) for i in range(1, 16)}
+        market[tok(1)] = self.row(1, buys=3, sells=1, vol=200)          # best place, almost no trading
+        work['tokens'][tok(2)]['g'] = {'sellers24h': 3, 'traders24h': 40}
+        market[tok(3)] = self.row(3, buys=0, sells=9)                   # a whole day without a buy
+        top10.mark_on(market, work)
+        todo, live = top10.plan([], work, market, {}, self.P, NOW)
+        order = [tok(i) for i in (*range(4, 16), 1, 2)]
+        self.assertEqual(live, order)
+        self.assertEqual({t for k, t, _ in todo if k == 'refresh'}, set(order))      # the ones below the top 10 are read again too
+        with tempfile.TemporaryDirectory() as d:
+            out = top10.write_outputs(d, {}, [], work, market, live, [], NOW, 1, None, self.P, {})
+        self.assertEqual([x['token'] for x in out['list']], order)
+        self.assertEqual([x['token'] for x in out['list'] if x['th']], [tok(1), tok(2)])
+        self.assertEqual([(x['token'], x['rk']) for x in out['rejected']], [(tok(3), 'obs')])
+        self.assertEqual([e['why'] for e in out['events']], [['BELOW_THE_TOP']])       # "no buys" is no longer true for 15
 
 
 class Unread(unittest.TestCase):

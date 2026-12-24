@@ -63,7 +63,7 @@ const nxV3Reasons = {
   HONEYPOT_CHECKS_MISSING: ["honeypot checks pending", "verificações de honeypot pendentes"],
   HONEYPOT_SIMULATION_MISSING: ["sale not simulated on-chain", "venda não simulada na blockchain"],
   INDEPENDENCE_NOT_VERIFIED: ["buyer independence not verified", "independência dos compradores não verificada"],
-  NO_BUYS_LAST_60_MIN: ["no buys in the last hour", "sem compras na última hora"],
+  NO_BUYS_LAST_60_MIN: ["no buys in 24 hours", "sem compras em 24 horas"],
   LIQUIDITY_BELOW_MIN: ["liquidity too low", "liquidez baixa demais"],
   LIQUIDITY_TO_VALUATION_LOW: ["liquidity low for its value", "liquidez baixa para o valor"],
   DRAWDOWN_ABOVE_MAX: ["deep fall from the top", "queda forte desde o topo"],
@@ -73,8 +73,7 @@ const nxV3Reasons = {
   VALUATION_BELOW_MIN: ["value below the minimum", "valor abaixo do mínimo"],
   VALUATION_ABOVE_MAX: ["value above US$ 1 million (not a cheap token)", "valor acima de US$ 1 milhão (não é token barato)"],
   VOLUME_24H_LOW: ["no volume", "sem volume"],
-  VOLUME_6H_LOW: ["no volume in the last 6 hours", "sem volume nas últimas 6 horas"],
-  LOW_ACTIVITY_6H: ["few trades in 6h", "poucas negociações em 6h"],
+  LOW_ACTIVITY_6H: ["few trades in 24h", "poucas negociações em 24h"],
   WASH_TRADING: ["tiny trades in bulk (volume bot)", "negociações minúsculas em massa (robô de volume)"],
   PRICE_COLLAPSE: ["price collapsed", "preço desabou"],
   DEV_SOLD: ["the dev sold", "o dev vendeu"],
@@ -113,7 +112,7 @@ function nxV3BuyButton(token) {
   if (typeof nxTrade !== "function" || !token.full) return "";
   if ((nxV3Rej(token) || {}).k === "obs") return `<span class="nx-v3-shop nx-v3-off">${nxV3T("UNDER OBSERVATION · NO BUY", "EM OBSERVAÇÃO · SEM COMPRA")}</span>`;
   if (nxV3Rej(token)) return `<span class="nx-v3-shop nx-v3-off nx-v3-rejbuy">${nxV3T("REJECTED · NO BUY", "REJEITADO · SEM COMPRA")}</span>`;
-  if (nxV3LiveFail(token)) return `<span class="nx-v3-shop nx-v3-off" title="${_(nxV3T(...nxV3LiveText(token, nxV3LiveFail(token))))}">${nxV3T("OUT OF THE FILTER NOW", "FORA DO FILTRO AGORA")}</span>`;
+  if (nxV3LiveFail(token)) return `<span class="nx-v3-shop nx-v3-off" title="${_(nxV3T(...nxV3LiveWhy[nxV3LiveFail(token)]))}">${nxV3T("OUT OF THE FILTER NOW", "FORA DO FILTRO AGORA")}</span>`;
   if (token.acc) return `<span class="nx-v3-shop nx-v3-off">${nxV3T("FULL ANALYSIS RUNNING · NO BUY YET", "ANÁLISE COMPLETA RODANDO · AINDA SEM COMPRA")}</span>`;
   return `<button class="nx-v3-shop" type="button" data-shop="${token.id}" data-tr="${token.id}" aria-haspopup="dialog">${nxV3T("BUY TOKEN ▾", "COMPRAR TOKEN ▾")}</button>`;
 }
@@ -150,19 +149,19 @@ document.addEventListener("click", e => {
 
 // ---- the hard gate (scripts/radar/token_gate.py) and its live part in the browser.
 // Every token here passed the gate when the radar ran. The live DEX Screener quote (same pool, < 30 s) is checked
-// again: if liquidity, volume, buys in the last hour or the price fall break the rule now, the token leaves the
-// radar list and loses the buy button until the quote recovers.
+// again: if liquidity, value or the price fall break the rule now, or nobody bought in the last 24 h, the token leaves the
+// radar list and loses the buy button until the quote recovers. Little volume alone never takes out a token of the site
+// (owner, 24/12/2026: "somente tokens com mais de 24 horas sem compras entram pra observação"): it is marked and goes last.
 const nxV3LiveWhy = {
   liq: ["Liquidity is below the minimum right now.", "A liquidez está abaixo do mínimo agora."],
   money: ["Almost no real money in the pool right now.", "Quase não há dinheiro de verdade no pool agora."],
   vol: ["No volume right now.", "Sem volume agora."],
-  dead: ["No buys in the last hour.", "Nenhuma compra na última hora."],
+  dead: ["No buys in the last 24 hours.", "Nenhuma compra nas últimas 24 horas."],
   fall: ["The price collapsed in the last hours.", "O preço desabou nas últimas horas."],
   small: ["The value is below the minimum right now.", "O valor está abaixo do mínimo agora."],
   big: ["The value is above the maximum right now (not a cheap token).", "O valor está acima do máximo agora (não é token barato)."],
   dev: ["The dev group sold or took the liquidity out: the token is out for good.", "O grupo do dev vendeu ou tirou a liquidez: o token saiu de vez."],
-  vol6: ["No volume in the last 6 hours.", "Sem volume nas últimas 6 horas."],
-  quiet: ["Too few trades in the last 6 hours.", "Poucas negociações nas últimas 6 horas."],
+  quiet: ["Too few trades in the last 24 hours.", "Poucas negociações nas últimas 24 horas."],
   wash: ["Trades too small on average (volume bot).", "Negociações pequenas demais na média (robô de volume)."],
 };
 // Fresh DEX Screener quote of the token's own pool (< 30 s), or null.
@@ -193,20 +192,13 @@ function nxV3Vetoed(token) {
 }
 // The market part of the hard gate, the same rule as scripts/radar/token_gate.market_reasons (fields the quote lacks
 // are skipped). The live top 10 (scripts/radar/top10.py) uses the same rule to decide who is in it.
-const nxV3LiveDay = {dead: ["No buys in the last 24 hours.", "Nenhuma compra nas últimas 24 horas."], quiet: ["Too few trades in the last 24 hours.", "Poucas negociações nas últimas 24 horas."]};
-function nxV3LiveText(token, fail) { return nxV3Slow(token) && nxV3LiveDay[fail] || nxV3LiveWhy[fail]; }
-// The whole market is slow now (server, radar/top10.json): up to a day without a buy does not reject a token (owner, 22/12/2026).
-// On Base that is always the rule (owner, 23/12/2026: "Aceitar 24 horas"; base_tokens.py).
-function nxV3Slow(token) {
-  if (token && token.chain === "base") return true;
-  const t = nxV3Act.data && (token && token.chain === "base" ? nxV3Act.data.base : nxV3Act.data.top);
-  return !!(t && t.slow && !t.stale);
-}
 // A token the owner keeps in the ranking (token_gate.KEEP, $OVRD): being quiet does not take it out.
 function nxV3Kept(token) { return ((nxV3.gate || {}).keep || []).includes(token.full); }
-function nxV3Quiet(token) { return nxV3Kept(token) && !nxV3LiveFail(token) ? nxV3LiveFail(token, 1) : ""; }
-const nxV3QuietCodes = new Set(["vol", "vol6", "dead", "quiet"]);
-// strict = the rule without that exception
+// On the list with too little trading today ("vol", "quiet" or, for a kept one, any of the others): a mark, never an exit.
+function nxV3Quiet(token) { return nxV3LiveFail(token) ? "" : nxV3LiveFail(token, 1) || (token.kth ? "quiet" : ""); }
+// After the tokens that have trading (token_gate.thin, the same order as the server's).
+function nxV3Thin(token) { return !nxV3Kept(token) && !!nxV3Quiet(token); }
+// strict = every rule a new token has to pass; without it, what takes out a token already on the site
 function nxV3LiveFail(token, strict) {
   if (nxV3Vetoed(token)) return "dev";
   if (token.kl === 2) return "dev";                     // the live scan found a sale by the dev or a side wallet
@@ -220,15 +212,12 @@ function nxV3LiveFail(token, strict) {
   if (Number.isFinite(value) && value < (g.minFdv || 5000)) return "small";
   if (Number.isFinite(value) && value > (g.maxFdv || 1e6)) return "big";
   const calm = !strict && nxV3Kept(token);
-  if (!calm && q.volumeLevel === 0) return "vol";
-  const slow = nxV3Slow(token) && Number.isFinite(q.buys24h) && Number.isFinite(q.sells24h);     // the 6 h rules look at the whole day
-  if (!calm && !slow && q.noVolume6h === true) return "vol6";
-  if (!calm && q.buys1h === 0 && !(slow && q.buys24h > 0)) return "dead";
-  const bn = slow ? q.buys24h : q.buys6h, sn = slow ? q.sells24h : q.sells6h, vn = slow ? q.volume24h : q.volume6h;
-  if (!calm && Number.isFinite(bn) && Number.isFinite(sn)) {
-    const n6 = bn + sn;
-    if (n6 < (g.minTxns6h || 10)) return "quiet";
-    if (Number.isFinite(vn) && vn / n6 < (g.minAvgTrade || 5)) return "wash";
+  if (!calm && q.buys24h === 0) return "dead";
+  if (strict && q.volumeLevel === 0) return "vol";
+  if (!calm && Number.isFinite(q.buys24h) && Number.isFinite(q.sells24h)) {
+    const n = q.buys24h + q.sells24h, few = n < (g.minTxns6h || 10);
+    if (strict && few) return "quiet";
+    if (!few && Number.isFinite(q.volume24h) && q.volume24h / n < (g.minAvgTrade || 5)) return "wash";
   }
   if ((Number.isFinite(q.change5m) && q.change5m <= -(g.rapidDrop || 50)) || (Number.isFinite(q.change1h) && q.change1h <= -40) ||
       (Number.isFinite(q.change6h) && q.change6h <= -50) || (Number.isFinite(q.change24h) && q.change24h <= -70)) return "fall";
@@ -457,7 +446,7 @@ function nxV3ApplyTop() {
   if (sig === nxV3TopSig) return false;
   nxV3TopSig = sig;
   const by = Object.fromEntries(te.map(t => [t.full, t]));
-  te.forEach(t => { if (t.kl !== 2) t.kl = 0; t.kr = null; t.bl = 0; });
+  te.forEach(t => { if (t.kl !== 2) t.kl = 0; t.kr = null; t.bl = t.kth = 0; });
   // numbers of the server's last scan: a token injected now, or one without a live quote
   const nums = (t, x) => {
     if (!t.kx && nxV3Quote(t)) return;
@@ -478,7 +467,7 @@ function nxV3ApplyTop() {
     const t = by[x.token] || nxV3Inject(x, "base");
     if (!t) continue;
     by[x.token] = t;
-    Object.assign(t, {bl: 1, bo: x.o ?? t.bo ?? 1e3, br: t.br ?? x.o ?? 1e3, dpb: 1, krf: x.rf, kin: x.in, kmc: x.mc});
+    Object.assign(t, {bl: 1, kth: x.th, bo: x.o ?? t.bo ?? 1e3, br: t.br ?? x.o ?? 1e3, dpb: 1, krf: x.rf, kin: x.in, kmc: x.mc});
     facts(t, x);
   }
   for (const x of (nxV3.rejOn && bt && bt.rejected) || []) {
@@ -504,7 +493,7 @@ function nxV3ApplyTop() {
   for (const x of top.list) {
     const t = by[x.token] || nxV3Inject(x);
     if (!t || t.kl === 2) continue;
-    Object.assign(t, {kl: 1, ko: x.o, km: x.mk, ksc: x.sc, krf: x.rf, kin: x.in, dp: 1});
+    Object.assign(t, {kl: 1, kth: x.th, ko: x.o, km: x.mk, ksc: x.sc, krf: x.rf, kin: x.in, dp: 1});
     facts(t, x);
   }
   // the live scan found a sale (it rejected a token that was clean): out for good on this page too
@@ -518,8 +507,8 @@ function nxV3TopOk(t, top) {
 }
 
 const nxV3Why = {
-  NO_BUYS_LAST_60_MIN: ["no buys in the last hour", "nenhuma compra na última hora"], VOLUME_24H_LOW: ["no volume", "sem volume"],
-  VOLUME_6H_LOW: ["no volume in the last 6 hours", "sem volume nas últimas 6 horas"], LOW_ACTIVITY_6H: ["too few trades in 6h", "poucas negociações em 6h"],
+  NO_BUYS_LAST_60_MIN: ["no buys in the last 24 hours", "nenhuma compra nas últimas 24 horas"], VOLUME_24H_LOW: ["no volume", "sem volume"],
+  LOW_ACTIVITY_6H: ["too few trades in 24h", "poucas negociações em 24h"],
   WASH_TRADING: ["volume bot", "robô de volume"], LIQUIDITY_BELOW_MIN: ["liquidity below the minimum", "liquidez abaixo do mínimo"],
   LIQUIDITY_TO_VALUATION_LOW: ["liquidity too low for its value", "liquidez baixa para o valor"], VALUATION_BELOW_MIN: ["value below US$ 5 thousand", "valor abaixo de US$ 5 mil"],
   VALUATION_ABOVE_MAX: ["value above US$ 1 million", "valor acima de US$ 1 milhão"], PRICE_COLLAPSE: ["price collapse", "queda forte do preço"],
@@ -530,21 +519,15 @@ const nxV3Why = {
   POOL_MONEY_LOW: ["almost no real money in the pool", "quase sem dinheiro de verdade no pool"],
   DEV_CONTROLS_LIQUIDITY: ["the dev controls the liquidity", "o dev controla a liquidez"], DEV_CLUSTER_TOO_WIDE: ["dev group too wide", "grupo do dev grande demais"],
   DEEP_TOO_WIDE: ["dev group too wide", "grupo do dev grande demais"], FEW_INDEPENDENT_SELLERS: ["few real sellers", "poucos vendedores reais"],
-  FEW_TRADERS: ["few different traders", "poucas carteiras negociando"], NO_TRADES_LAST_60_MIN: ["no trade in the last hour", "nenhuma negociação na última hora"],
+  FEW_TRADERS: ["few different traders", "poucas carteiras negociando"], NO_TRADES_LAST_60_MIN: ["no trade in the last 24 hours", "nenhuma negociação nas últimas 24 horas"],
   TRANSFER_PAUSABLE: ["transfers can be paused", "transferência pausável"], MINTABLE_BY_OWNER: ["the owner can mint", "o dono pode emitir"],
   HONEYPOT: ["honeypot", "honeypot"], CANNOT_SELL_ALL: ["cannot sell everything", "não dá para vender tudo"], UPGRADEABLE_PROXY: ["upgradeable contract", "contrato atualizável"],
-  NO_VOLUME_48H: ["48 hours without the volume coming back", "48 horas sem o volume voltar"], GOPLUS_NO_DATA: ["contract not checked yet", "contrato ainda não checado"], NO_QUOTE: ["no quote", "sem cotação"],
+  NO_VOLUME_48H: ["48 hours under observation without a buy", "48 horas em observação sem nenhuma compra"], GOPLUS_NO_DATA: ["contract not checked yet", "contrato ainda não checado"], NO_QUOTE: ["no quote", "sem cotação"],
 };
-// with the 24 h rule, "no buys" and "few trades" speak of the day
-const nxV3WhyDay = {
-  NO_BUYS_LAST_60_MIN: ["no buys in the last 24 hours", "nenhuma compra nas últimas 24 horas"], NO_TRADES_LAST_60_MIN: ["no trades in the last 24 hours", "nenhuma negociação nas últimas 24 horas"],
-  LOW_ACTIVITY_6H: ["too few trades in 24h", "poucas negociações em 24h"],
-};
-function nxV3WhyText(codes, token) {
-  const base = token && token.chain === "base" && nxV3Base();       // a reason the server gave under the 1 h rule keeps its words
-  const day = token && (base ? base.slow !== false : nxV3Slow(token));
-  const noVol = (codes || []).includes("VOLUME_24H_LOW");         // one "no volume" is enough
-  const out = (codes || []).filter(c => !(noVol && c === "VOLUME_6H_LOW")).map(c => day && nxV3WhyDay[c] || nxV3Why[c]).map(x => x ? nxV3T(...x) : null).filter(Boolean);
+function nxV3WhyText(codes) {
+  // a day without a buy says it all: the volume and the number of trades do not need words of their own
+  const dead = (codes || []).includes("NO_BUYS_LAST_60_MIN");
+  const out = (codes || []).filter(c => !(dead && /^(VOLUME_24H_LOW|LOW_ACTIVITY_6H|NO_TRADES_LAST_60_MIN|FEW_)/.test(c))).map(c => nxV3Why[c]).map(x => x ? nxV3T(...x) : null).filter(Boolean);
   return out.length ? out.slice(0, 2).join(", ") : nxV3T("did not pass the filter", "não passou no filtro");
 }
 function nxV3Mins(sec) {
@@ -575,7 +558,7 @@ function nxV3TopBar() {
 }
 function nxV3QuietChip(t) {
   const q = nxV3Quiet(t);
-  return q ? `<span class="nx-v3-qt">${q === "vol" || q === "vol6" ? nxV3T("NO VOLUME NOW", "SEM VOLUME AGORA") : q === "dead" ? nxV3T("NO BUYS IN THE LAST HOUR", "SEM COMPRA NA ÚLTIMA HORA") : nxV3T("FEW TRADES NOW", "POUCAS NEGOCIAÇÕES AGORA")}</span>` : "";
+  return q ? `<span class="nx-v3-qt">${q === "vol" ? nxV3T("NO VOLUME NOW", "SEM VOLUME AGORA") : q === "dead" ? nxV3T("NO BUYS IN 24 HOURS", "SEM COMPRA EM 24 HORAS") : nxV3T("FEW TRADES NOW", "POUCAS NEGOCIAÇÕES AGORA")}</span>` : "";
 }
 function nxV3ScanChip(t) {
   return (t.kl === 1 || t.bl === 1) && t.krf ? `<span class="nx-v3-sc" title="${_(nxV3T("Last full scan of this token (filter, dev, side wallets, dev map)", "Último scan completo deste token (filtro, dev, carteiras laterais, mapa do dev)"))}">SCAN ✓ ${nxV3Mins(t.krf)}</span>` : "";
@@ -596,7 +579,7 @@ function nxV3Checks(token) {
   return `<ul class="nx-v3-checks${anim ? " anim" : ""}">
     ${row(fail !== "liq", `Liquidity ${nxV3Usd(token.liq || null)} (minimum ${minLiq})`, `Liquidez ${nxV3Usd(token.liq || null)} (mínimo ${minLiq})`)}
     ${low === "vol" || vl === 0 ? row(false, "No volume", "Sem volume") : vl === 2 ? row(true, `High volume: ${vol} in 24h`, `Volume alto: ${vol} em 24h`) : row(true, `24h volume ${vol}`, `Volume 24h ${vol}`)}
-    ${row(low !== "dead", `Last trade ${nxV3Ago(g.lt)} · ${token.chain === "base" ? "buys in the last 24 hours" : nxV3Slow(token) ? "slow market: buys in the last 24 hours" : "buys in the last hour"}`, `Última transação ${nxV3Ago(g.lt)} · ${token.chain === "base" ? "compras nas últimas 24 horas" : nxV3Slow(token) ? "mercado parado: compras nas últimas 24 horas" : "compras na última hora"}`)}
+    ${row(low !== "dead", `Last trade ${nxV3Ago(g.lt)} · buys in the last 24 hours`, `Última transação ${nxV3Ago(g.lt)} · compras nas últimas 24 horas`)}
     ${row(dev, dev ? `Dev never sold${g.bn ? " (burned " + g.bn + "×)" : ""}` : "Dev not verified", dev ? `Dev nunca vendeu${g.bn ? " (queimou " + g.bn + "×)" : ""}` : "Dev não verificado",
       typeof nxDvMini === "function" ? nxDvMini(token) : "")}
     ${fail === "dev" ? row(false, nxV3LiveWhy.dev[0], nxV3LiveWhy.dev[1])
@@ -615,7 +598,7 @@ function nxV3Checks(token) {
 function nxV3Status(token) {
   if (token.acc && !nxV3LiveFail(token)) return nxV3T("PASSED THE SCAN · FULL ANALYSIS RUNNING", "PASSOU NO SCAN · ANÁLISE COMPLETA RODANDO");
   const live = nxV3LiveFail(token);
-  if (token.chain !== "base" && nxV3QuietCodes.has(live)) return nxV3ObsWord(live === "vol" || live === "vol6");
+  if (live === "dead") return nxV3ObsWord();
   if (token.status === "REJECTED" || nxV3LiveFail(token)) return nxV3T("REJECTED", "REPROVADO");
   if (token.status === "QUARANTINE") return nxV3T("PASSED THE FILTER · WATCH", "PASSOU NO FILTRO · OBSERVAÇÃO");
   return nxV3T("NOT REVIEWED", "SEM REVISÃO");
@@ -635,7 +618,7 @@ function nxV3TokenSummary(token) {
   const n = token.e.length;
   const linked = nxV3T(`${n} watched ${n === 1 ? "wallet" : "wallets"} traded it`, `${n} ${n === 1 ? "carteira vigiada negociou" : "carteiras vigiadas negociaram"}`);
   const g = token.gate || {}, fail = nxV3LiveFail(token);
-  const gate = fail ? nxV3T("It is out of the filter right now: ", "Está fora do filtro agora: ") + nxV3T(...nxV3LiveText(token, fail)) + " "
+  const gate = fail ? nxV3T("It is out of the filter right now: ", "Está fora do filtro agora: ") + nxV3T(...nxV3LiveWhy[fail]) + " "
     : nxV3T(`It passed the filter: dev never sold${token.dp ? ", nor any wallet he funded" : ""}, contract checked, ${g.sl ?? "—"} real sellers in 24h, last trade ${nxV3Ago(g.lt)}. `,
       `Passou no filtro: o dev nunca vendeu${token.dp ? ", nem as carteiras que ele abasteceu" : ""}, contrato checado, ${g.sl ?? "—"} vendedores reais em 24h, última transação ${nxV3Ago(g.lt)}. `);
   return where + (facts ? ": " + facts : "") + ". " + linked + ". " + gate +
@@ -922,7 +905,7 @@ function nxV3RadarList(limit) {
   const top = nxV3Top();
   const list = top ? te.filter(t => t.dpb ? nxV3BaseOk(t) : nxV3TopOk(t, top)).map(t => [t.dpb ? t.bo : t.ko, t])
     : te.filter(t => t.dpb ? nxV3BaseOk(t) : t.rel && t.dp && !nxV3LiveFail(t)).map(t => [t.dpb ? t.br : t.rel, t]);
-  return list.sort((a, b) => a[0] - b[0]).slice(0, limit).map(x => x[1]);
+  return list.map(x => [nxV3Thin(x[1]) ? 1 : 0, ...x]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).slice(0, limit).map(x => x[2]);
 }
 // Base tokens are on the same list (owner, 21/12/2026: "os tokens da base não aparecem em top token"). A Base token needs its
 // own live quote inside the filter (no quote = not shown) and, while the live Base list is fresh, to be on it with a full
@@ -944,7 +927,7 @@ function nxV3Rank(token) {
 
 // TOP TOKENS map (owner, 23/12/2026: "eles precisam entrar e sair […] alterando a cor quando estiver em observação, ao ser
 // rejeitado sair"): the radar list, each token on the ring spot of its live position (#1 in the middle), then the tokens
-// under observation (only the volume is low), in amber on the outer spots. A rejected token leaves the map. It is drawn
+// under observation (a day without a buy), in amber on the outer spots. A rejected token leaves the map. It is drawn
 // again only when a token enters, leaves or changes state, never on every quote.
 const nxV3Map = {at: 0, list: [], sig: ""};
 function nxV3MapList() {
@@ -1001,9 +984,8 @@ function nxV3MapPos(token) {
 // veto of the dev's side wallets, or a sale found by the live scan). A rejected token never shows on the TOP TOKENS
 // map (one only under observation does, in amber); it shows red in the wallet galaxies and in the TOKENS REJEITADOS section at the bottom of the TOP TOKENS page (owner,
 // 21/12/2026: no menu item or page of its own), and its panel says REJEITADO in big.
-const nxV3RejCodes = {liq: ["LIQUIDITY_BELOW_MIN"], money: ["POOL_MONEY_LOW"], vol: ["VOLUME_24H_LOW"], dead: ["NO_BUYS_LAST_60_MIN"], fall: ["PRICE_COLLAPSE"],
-  small: ["VALUATION_BELOW_MIN"], big: ["VALUATION_ABOVE_MAX"], dev: ["DEV_SIDE_WALLET_SOLD"], vol6: ["VOLUME_6H_LOW"],
-  quiet: ["LOW_ACTIVITY_6H"], wash: ["WASH_TRADING"]};
+const nxV3RejCodes = {liq: ["LIQUIDITY_BELOW_MIN"], money: ["POOL_MONEY_LOW"], dead: ["NO_BUYS_LAST_60_MIN"], fall: ["PRICE_COLLAPSE"],
+  small: ["VALUATION_BELOW_MIN"], big: ["VALUATION_ABOVE_MAX"], dev: ["DEV_SIDE_WALLET_SOLD"], wash: ["WASH_TRADING"]};
 const nxV3RejSeen = {};          // first time this page saw a token fall (no time from the server)
 function nxV3Rej(t) {
   if (!nxV3.rejOn || !t) return null;
@@ -1015,7 +997,7 @@ function nxV3Rej(t) {
   // the wallet galaxies only: they turn red there
   // with the server's list, only a token on it falls here; one the server discarded (48 h without volume) does not come back
   const list = nxV3Top() && !t.dpb ? !!t.kl : t.dpb && nxV3Base() ? t.bl === 1 : !!(t.dp || t.dpb || t.kl || t.kr);
-  return {k: live === "dev" ? "perm" : nxV3QuietCodes.has(live) && t.chain !== "base" ? "obs" : "mkt", why: t.kr && t.kr.why || nxV3RejCodes[live], at, list};
+  return {k: live === "dev" ? "perm" : live === "dead" ? "obs" : "mkt", why: t.kr && t.kr.why || nxV3RejCodes[live], at, list};
 }
 function nxV3RejList() {
   return te.filter(t => { const r = nxV3Rej(t); return r && r.list && !(!t.dpb && nxV3Top() && nxV3TopOk(t, nxV3Top())); })
@@ -1025,16 +1007,15 @@ function nxV3RejList() {
 function nxV3ObsText(r) {
   if (!Number.isFinite(r.ob)) return "";
   const now = Date.now() / 1000, h = s => Math.max(1, Math.ceil(s / 3600)), left = r.ob + 48 * 3600 - now;
+  if (!Number.isFinite(r.nx)) return left > 0 ? nxV3T(`${h(left)} h left`, `faltam ${h(left)} h`) : "";      // Base: read again on every turn
   return nxV3T(`${r.fn || 0} of 4 checks`, `${r.fn || 0} de 4 checagens`) +
     (Number.isFinite(r.nx) && (r.fn || 0) < 4 && r.nx < r.ob + 48 * 3600 ? r.nx > now ? nxV3T(` · next in ~${h(r.nx - now)} h`, ` · próxima em ~${h(r.nx - now)} h`) : nxV3T(" · next one soon", " · próxima em breve") : "") +
     (left > 0 ? nxV3T(` · ${h(left)} h left`, ` · faltam ${h(left)} h`) : "");
 }
-// under observation: without volume, or with volume but no recent buys / few trades
-function nxV3ObsWord(noVolume) {
-  return noVolume ? nxV3T("UNDER OBSERVATION · NO VOLUME", "EM OBSERVAÇÃO · SEM VOLUME") : nxV3T("UNDER OBSERVATION · FEW TRADES", "EM OBSERVAÇÃO · POUCO MOVIMENTO");
-}
+// under observation: only a whole day without a single buy puts a token here (owner, 24/12/2026)
+function nxV3ObsWord() { return nxV3T("UNDER OBSERVATION · 24 H WITHOUT A BUY", "EM OBSERVAÇÃO · 24 H SEM COMPRA"); }
 function nxV3RejKind(r) {
-  if (r.k === "obs") return nxV3ObsWord((r.why || []).some(c => /VOLUME/.test(c)));
+  if (r.k === "obs") return nxV3ObsWord();
   return r.k === "perm" ? nxV3T("OUT FOR GOOD", "SAIU DE VEZ") : nxV3T("WEAK MARKET · MAY COME BACK", "MERCADO FRACO · PODE VOLTAR");
 }
 // red bubbles: the wallet galaxies and the token view
@@ -1048,8 +1029,8 @@ function nxV3RejBanner(t) {
   if (!r) return "";
   return `<div class="nx-v3-rejb ${r.k}" role="status"><b>${r.k === "obs" ? nxV3T("UNDER OBSERVATION", "EM OBSERVAÇÃO") : nxV3T("REJECTED", "REJEITADO")}</b>
     <span>${_(nxV3WhyText(r.why, t))}</span><em>${nxV3RejKind(r)}${r.at ? " · " + nxV3Mins(r.at) : ""}</em>
-    <small>${r.k === "obs" ? _(nxV3ObsText(r)) + (nxV3ObsText(r) ? ". " : "") + (!Number.isFinite(r.ob) ? nxV3T("Nothing against the token, it only lacks trading: it goes back to the top as soon as that comes back.", "Nada contra o token, só falta movimento: volta para o top assim que o movimento voltar.") : nxV3T("Nothing against the token, it only lacks trading: it is watched for 48 hours, with a check about every 12 hours. If the trading comes back, it returns to the top; if not, it is discarded.",
-        "Nada contra o token, só falta movimento: fica 48 horas em observação, com uma checagem a cada 12 horas mais ou menos. Se o movimento voltar, volta para o top; se não, é descartado."))
+    <small>${r.k === "obs" ? _(nxV3ObsText(r)) + (nxV3ObsText(r) ? ". " : "") + (!Number.isFinite(r.ob) ? nxV3T("Nothing against the token: nobody bought it in the last 24 hours. It goes back to the list with the first buy.", "Nada contra o token: ninguém comprou nas últimas 24 horas. Volta para a lista com a primeira compra.") : nxV3T("Nothing against the token: nobody bought it in the last 24 hours. It is watched for up to 48 hours, with the dev checked again. The first buy brings it back to the list; without any, it is discarded.",
+        "Nada contra o token: ninguém comprou nas últimas 24 horas. Fica até 48 horas em observação, com o dev checado de novo. A primeira compra traz ele de volta para a lista; sem nenhuma, é descartado."))
       : r.k === "perm" ? nxV3T("It left the TOP TOKENS for good: it never comes back.", "Saiu do TOP TOKENS de vez: não volta mais.")
       : nxV3T("It left the TOP TOKENS while the market is weak. When it passes the filter again, it goes back to the top.",
         "Saiu do TOP TOKENS enquanto o mercado está fraco. Quando passar no filtro de novo, volta para o top.")}</small></div>`;
@@ -1078,8 +1059,8 @@ function nxV3RejTable() {
     ["FDV", "n"], [nxV3T("LIQUIDITY", "LIQUIDEZ"), "n"], [nxV3T("24H VOLUME", "VOLUME 24H"), "n"]].concat(dv ? [["DEV"]] : []), body) + `</div>`;
 }
 function nxV3RejNote() {
-  return `<p class="note">${nxV3T("Tokens that were on the TOP TOKENS and failed later. Out for good: the dev or a wallet linked to him sold, honeypot or a contract problem. Under observation (Robinhood): only the trading is missing (volume or recent buys); watched for 48 hours, checked about every 12 hours, then back to the top or discarded. Weak market: liquidity or value below the minimum, price collapse… it goes back to the top by itself when the market passes the filter again. A token that was never approved never shows here. Red in the wallet galaxies.",
-    "Tokens que estavam no TOP TOKENS e reprovaram depois. Saiu de vez: o dev ou uma carteira ligada a ele vendeu, honeypot ou problema no contrato. Em observação (Robinhood): só falta movimento (volume ou compra recente); fica 48 horas, com checagem a cada 12 horas mais ou menos, e volta para o top ou é descartado. Mercado fraco: liquidez ou valor abaixo do mínimo, queda forte… volta sozinho para o top quando o mercado passar no filtro de novo. Token que nunca foi aprovado nunca aparece aqui. Ficam vermelhos nas galáxias das carteiras.")}</p>`;
+  return `<p class="note">${nxV3T("Tokens that were on the TOP TOKENS and failed later. Out for good: the dev or a wallet linked to him sold, honeypot or a contract problem. Under observation: only a token that went more than 24 hours without a single buy; watched for up to 48 hours, back to the list with the first buy, or discarded. Weak market: liquidity or value below the minimum, price collapse… it goes back to the top by itself when the market passes the filter again. A token that was never approved never shows here. Red in the wallet galaxies.",
+    "Tokens que estavam no TOP TOKENS e reprovaram depois. Saiu de vez: o dev ou uma carteira ligada a ele vendeu, honeypot ou problema no contrato. Em observação: só o token que ficou mais de 24 horas sem nenhuma compra; fica até 48 horas, volta para a lista com a primeira compra ou é descartado. Mercado fraco: liquidez ou valor abaixo do mínimo, queda forte… volta sozinho para o top quando o mercado passar no filtro de novo. Token que nunca foi aprovado nunca aparece aqui. Ficam vermelhos nas galáxias das carteiras.")}</p>`;
 }
 if (nxV3 && nxV3.rejOn) {
   // no buy for a rejected token: the BUY / TRADE buttons of the map bar, the terminal and the panels stop here
