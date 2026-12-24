@@ -11,6 +11,10 @@ LINES = {
         {'p': [[0, 0], [.55, 3]], 'en': "The cases of the day are on my desk. Pick one.", 'pt': "Os casos do dia estão na minha mesa. Escolha um."},
         {'p': [[0, 7], [.6, 3]], 'en': "This city never sleeps, and neither do the launches. Pick a case.", 'pt': "Esta cidade não dorme, e os lançamentos também não. Escolha um caso."},
         {'p': [[0, 5], [.5, 4]], 'en': "No red flag, the case stays open. With proof, I close it.", 'pt': "Sem red flag, o caso fica aberto. Com prova, eu fecho."}],
+    # the preview of a premium file
+    'peek': [
+        {'p': [[0, 4], [.5, 5]], 'en': "This is how the case starts. The rest of the file opens with NEXORA in your wallet.", 'pt': "É assim que o caso começa. O resto do arquivo abre com NEXORA na sua carteira."},
+        {'p': [[0, 8], [.5, 3]], 'en': "I can show you the first page. The whole file is for who holds NEXORA.", 'pt': "A primeira página eu mostro. O arquivo inteiro é para quem tem NEXORA."}],
     # The Boss: tap what glows (the other steps use 'funded' and 'side' of dev_lines.py, already recorded)
     'boss_open': [{'p': [[0, 8], [.5, 5]], 'en': "Dozens of devs, and none of them is the boss. Tap what glows and follow the money.", 'pt': "Dezenas de devs, e nenhum deles é o chefe. Toque no que brilha e siga o dinheiro."}],
     'hub_launch': [{'p': [[0, 10]], 'en': "With that money he launches the token and keeps a bag.", 'pt': "Com esse dinheiro ele lança o token e fica com um pacote."}],

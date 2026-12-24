@@ -157,11 +157,10 @@ Rótulo: DADOS / DATA
   - PT: É um retrato dos dados em um momento, não uma leitura ao vivo. Procura esse selo em cada tela.
   - EN: It's a picture of the data at one moment. Look for the label that comes with each screen.
   - Botão: MOSTRAR O SELO › (`snapshot`)
-- **Como escolho outra rede?** / *How do I pick another network?*  (chave `cabalas`)
-  - PT: O mapa principal mostra carteiras históricas da Robinhood Chain e da Base. O seletor de redes no Cabals permite explorar outras redes.
-  - EN: The main map currently shows historical wallets from Robinhood Chain and Base. The network selector in Cabals lets you explore other networks.
-  - Botão: ABRIR CABALS › (`cab_chains`)
-  - Outra resposta quando `!cabalas`: PT: Por enquanto, o mapa principal mostra carteiras históricas da Robinhood Chain e da Base. O nome da rede fica no painel ao lado do mapa. / EN: For now, the main map shows historical wallets from Robinhood Chain and Base. The network name is in the panel next to the map.
+- **Como escolho outra rede?** / *How do I pick another network?*
+  - PT: Por enquanto, o mapa principal mostra carteiras históricas da Robinhood Chain e da Base. O nome da rede fica no painel ao lado do mapa.
+  - EN: For now, the main map shows historical wallets from Robinhood Chain and Base. The network name is in the panel next to the map.
+  - Botão: ME MOSTRA › (`net_label`)
 - **Onde confiro os avisos e a origem dos dados?** / *Where do I check the warnings and the data's origin?*
   - PT: Abre uma ficha comigo. Os links pra conferir na fonte ficam aqui, junto dos controles do mapa.
   - EN: Open a profile with me. The links to check the source are here, next to the map controls.
@@ -171,33 +170,33 @@ Rótulo: DADOS / DATA
   - EN: It's the research area. Open it with me and check the status shown on each entry.
   - Botão: MOSTRAR A WATCHLIST › (`watchlist`)
 
-## Capítulo 6 · NEXORA Cabals / NEXORA Cabals (só aparece com a chave `cabalas`; selo EM TESTE)
+## Capítulo 6 · Mandy Files / Mandy Files (só aparece com a chave `mandy_files`)
 
-Rótulo: CABALS / CABALS
+Rótulo: MANDY FILES / MANDY FILES
 
-**Demonstração** (acende na tela real, na ordem da fala: mi_cabals)
+**Demonstração** (acende na tela real: mi_files)
 
-- **PT:** O Cabals ainda está em teste. Lá ficam grupos de carteiras que parecem se mover juntas, organizados em casos.
-- **EN:** Cabals is still in testing. It holds groups of wallets that seem to move together, organized as cases.
+- **PT:** Aqui é o meu escritório. Cada arquivo é um caso real, e você joga a cena para descobrir o que o dev fez.
+- **EN:** This is my office. Each file is a real case, and you play the scene to find out what the dev did.
 
 **Perguntas**
 
-- **O que eu vejo no Cabals?** / *What do I see in Cabals?*
-  - PT: Você entra num caso e acompanha os movimentos mostrados na linha do tempo. Eu te levo até o primeiro.
-  - EN: You open a case and follow the moves shown on the timeline. I'll take you to the first one.
-  - Botão: ABRIR CABALS › (`cab_timeline`)
-- **Onde encontro as pistas?** / *Where do I find the clues?*
-  - PT: Toca na aba Pistas. Daí você consegue voltar pro trecho do caso que quer conferir.
-  - EN: Tap the Clues tab. From there you can jump back to the part of the case you want to check.
-  - Botão: ABRIR PISTAS › (`cab_clues`)
-- **Posso ver de qual carteira veio uma atividade?** / *Can I see which wallet an activity came from?*
-  - PT: Abre a entrada na linha do tempo. Quando houver uma ficha disponível, ela aparece por aqui.
-  - EN: Open the entry on the timeline. When a profile is available, it shows up right here.
-  - Botão: ME MOSTRA › (`cab_wallet`)
-- **Tem uma visita só do Cabals?** / *Is there a tour just for Cabals?*  (chave `cabalas_mandy`)
-  - PT: Tem. Você pode abrir o tutorial do Cabals e passar por cada parte com calma.
-  - EN: There is. You can open the Cabals tutorial and go through each part at your own pace.
-  - Botão: ABRIR O TUTORIAL DO CABALS › (`cab_tour`)
+- **O que são os casos?** / *What are the cases?*
+  - PT: Lançamentos reais em que tinha algo errado. Escolhe uma pasta, joga a cena, e eu te mostro as provas.
+  - EN: Real launches where something was off. Pick a folder, play the scene, and I show you the proof.
+  - Botão: ABRIR O MANDY FILES › (`mf_open`)
+- **Tem alguma coisa inventada?** / *Is any of it made up?*
+  - PT: Não. Cada passo tem a transação para conferir, e o que eu não sei está escrito no caso.
+  - EN: No. Every step has its transaction to check, and what I don't know is written in the case.
+  - Botão: ABRIR O MANDY FILES › (`mf_open`)
+- **Por que tem casos abertos?** / *Why are some cases open?*
+  - PT: Sem red flag, o caso continua aberto. Se o dev ou uma carteira dele vender, ele fecha.
+  - EN: No red flag, the case stays open. If the dev or a wallet of his sells, it closes.
+  - Botão: ABRIR O MANDY FILES › (`mf_open`)
+- **O que eu ganho quando resolvo um?** / *What do I get for solving one?*
+  - PT: O caso entra na sua ficha, a sua patente sobe, e você leva um cartaz de cinema para compartilhar.
+  - EN: The case goes on your record, your rank goes up, and you get a movie poster to share.
+  - Botão: ABRIR O MANDY FILES › (`mf_open`)
 
 ## Capítulo 7 · Mandy no FOMO e Trade / Mandy on FOMO and Trade (só aparece com a chave `fomo|trade`)
 

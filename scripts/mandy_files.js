@@ -31,11 +31,11 @@ function nxMfMed(a) { const s = a.filter(Number.isFinite).sort((x, y) => x - y);
 const nxMfAds = () => { const B = nxV3.mf && nxV3.mf.b || [], now = Date.parse(nxMfToday()), w = b => b.w - .5 * Math.max(0, (now - Date.parse(b.d)) / 864e5); return [...B].sort((x, y) => w(y) - w(x) || (y.id > x.id ? 1 : -1)); };
 function nxMfAdBar(b, k = "data-mf") {   // the strip: home page and office
   const T = nxV3T;
-  return `<button class="nxmf-bar x" ${k}="${b.id}" type="button"${k === "data-mf" ? ` aria-haspopup="dialog"` : ""}>${b.e ? `<img src="${b.e}" alt="" loading="lazy" decoding="async">` : ""}<span class="tx"><small>MANDY FILES · ${T("CASE", "CASO")} ${b.id} · ${b.o ? T("OPEN", "ABERTO") : T("CLOSED", "FECHADO")}${b.film ? "" : nxMfSeal(b)}</small><b>${_(nxV3T(...b.n))}</b><span>${_(nxV3T(...b.h))}</span></span><em>${b.film ? T("WATCH THE FILM ›", "VER O FILME ›") : T("OPEN THE CASE ›", "ABRIR O CASO ›")}</em></button>`;
+  return `<button class="nxmf-bar x" ${k}="${b.id}" type="button"${k === "data-mf" ? ` aria-haspopup="dialog"` : ""}>${b.e ? `<img src="${b.e}" alt="" loading="lazy" decoding="async">` : ""}<span class="tx"><small>MANDY FILES · ${T("CASE", "CASO")} ${b.id} · ${b.o ? T("OPEN", "ABERTO") : T("CLOSED", "FECHADO")}${b.film ? "" : nxMfSeal(b)}</small><b>${_(nxV3T(...b.n))}</b><span>${_(nxV3T(...b.h))}</span></span><em>${b.film ? T("WATCH THE FILM ›", "VER O FILME ›") : nxMfLocked(b) ? T("SEE THE PREVIEW ›", "VER A PRÉVIA ›") : T("OPEN THE CASE ›", "ABRIR O CASO ›")}</em></button>`;
 }
 function nxMfBill() {            // the big one, on the desk of the office
   const b = nxMfAds()[0], T = nxV3T;
-  return b ? `<button class="nxmf-bill" data-mfc="${b.id}" type="button"><img src="${b.c}" alt="" decoding="async"><span class="tx"><small><i>${b.o ? T("OPEN", "ABERTO") : T("CLOSED", "FECHADO")}</i> ${T("CASE", "CASO")} ${b.id} · ${_(nxV3T(...b.t))}</small><strong>${_(nxV3T(...b.n))}</strong><span>${_(nxV3T(...b.h))}</span><em>${b.film ? "▶ " + T("WATCH THE FILM AND READ THE FILE", "VER O FILME E LER O DOSSIÊ") : T("PLAY THE SCENE AND READ THE FILE", "JOGAR A CENA E LER O DOSSIÊ")}</em></span>${nxMfSeal(b)}</button>` : "";
+  return b ? `<button class="nxmf-bill" data-mfc="${b.id}" type="button"><img src="${b.c}" alt="" decoding="async"><span class="tx"><small><i>${b.o ? T("OPEN", "ABERTO") : T("CLOSED", "FECHADO")}</i> ${T("CASE", "CASO")} ${b.id} · ${_(nxV3T(...b.t))}</small><strong>${_(nxV3T(...b.n))}</strong><span>${_(nxV3T(...b.h))}</span><em>${b.film ? "▶ " + T("WATCH THE FILM AND READ THE FILE", "VER O FILME E LER O DOSSIÊ") : nxMfLocked(b) ? T("SEE THE PREVIEW", "VER A PRÉVIA") : T("PLAY THE SCENE AND READ THE FILE", "JOGAR A CENA E LER O DOSSIÊ")}</em></span>${nxMfSeal(b)}</button>` : "";
 }
 function nxMfBar() {             // on top of the radar list: the most relevant case of the moment
   if (!nxV3.mf) return "";
@@ -631,7 +631,7 @@ const nxMfClr = c => (nxMfKinds[c.kind] || {}).cleared;
 function nxMfFolder(c) {
   const T = nxV3T, x = nxMfCase(c), ok = nxMfOk(c.id), saw = nxMf.done[c.id] === 2, op = nxMfOpenC(c), key = `${c.id} ${x.name} ${x.title} ${c.wallet || ""} ${c.dev || ""} ${c.token || ""} ${[...new Set(nxMfAll(c).map(r => (r.s || r.g || "") + " " + (r.t || r.a || "")))].join(" ")}`.toLowerCase();
   return `<button class="nxmf-fd k-${c.kind}${nxMfLocked(c) ? " lk" : ""}" data-mfc="${c.id}" data-find="${_(key)}" type="button"><span class="tab">${T("CASE", "CASO")} ${c.id}${op && c.log.length > 1 ? " · " + T("UPDATED ", "ATUALIZADO ") + nxMfDay(c.log[c.log.length - 1].d).slice(0, 5) : ""}</span><strong>${_(x.name)}</strong><span class="ln">${_(x.title)}</span>
-      <span class="go">${_(x.act)} ›</span><span class="nxmf-stamp sm${nxMfClr(c) ? " clr" : op ? " opn" : ""}" aria-hidden="true"><b>${nxMfClr(c) ? T("CLEARED", "INOCENTE") : op ? T("OPEN", "ABERTO") : T("CLOSED", "FECHADO")}</b></span>${nxMfSeal(c)}${ok ? `<span class="ok">✓ ${T("YOU SOLVED IT", "VOCÊ RESOLVEU")}</span>` : saw ? `<span class="ok w">${T("WATCHED", "ASSISTIDO")}</span>` : ""}</button>`;
+      <span class="go">${nxMfLocked(c) ? T("SEE THE PREVIEW", "VER A PRÉVIA") : _(x.act)} ›</span><span class="nxmf-stamp sm${nxMfClr(c) ? " clr" : op ? " opn" : ""}" aria-hidden="true"><b>${nxMfClr(c) ? T("CLEARED", "INOCENTE") : op ? T("OPEN", "ABERTO") : T("CLOSED", "FECHADO")}</b></span>${nxMfSeal(c)}${ok ? `<span class="ok">✓ ${T("YOU SOLVED IT", "VOCÊ RESOLVEU")}</span>` : saw ? `<span class="ok w">${T("WATCHED", "ASSISTIDO")}</span>` : ""}</button>`;
 }
 function nxMfSmall(t, closed) {
   const T = nxV3T, ok = nxDvOk(t), r = closed && nxV3Rej(t);
@@ -694,11 +694,12 @@ function nxMfRender() {
   el.querySelector("header [data-mfhome]").hidden = !nxMf.id && !nxMf.arc;
   nxMfBack();
   if (nxMfX(nxMf.id)) return void nxMfFilm();
-  const c = nxMf.id && nxMfC(), body = el.querySelector(".nxmf-body");
-  body.innerHTML = c ? nxMfDossier(c) : nxMfIndex();
+  const c = nxMf.id && nxMfC(), body = el.querySelector(".nxmf-body"), peek = nxMf.peek = !!c && nxMfLocked(c);
+  body.innerHTML = peek ? nxMfPeek(c) : c ? nxMfDossier(c) : nxMfIndex();
   body.scrollTop = 0;
   nxMfVid(4);
   if (!c) return void nxMfSay(nxMf.arc ? "arc" : "hello");
+  if (peek) return void nxMfPeekRun(c);
   nxMf.sc = nxMfScenes[c.kind];
   nxMf.sc.start(c, nxMfBox());
 }
@@ -736,11 +737,10 @@ async function nxMfOpen(id, opener, arc = 0) {
   const t0 = performance.now();
   try {
     nxMf.d = nxMf.d || await fetch(nxV3.mf.u).then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); });
-    const ask = nxMfX(id) || nxMf.d.cases.find(c => c.id === id), shut = ask && nxMfLocked(ask);      // a link to a premium file: the office, and Mandy says what it takes
-    if (!ask || shut) nxMf.id = null;
+    if (!nxMfX(id) && !nxMf.d.cases.some(c => c.id === id)) nxMf.id = null;      // a link to a premium file opens its preview
     nxMf.pre = nxMf.pre || Object.values(nxMf.d.M).map(u => { const m = new Image(); m.src = u; return m; });      // the poses change in the middle of a line
     if (!nxMf.on) return;
-    const intro = el.querySelector(".nxmf-intro"), go = () => { if (!nxMf.on || !el.contains(intro) && intro) return; intro && intro.remove(); nxMfRender(); shut && nxMfGo(id, false); };
+    const intro = el.querySelector(".nxmf-intro"), go = () => { if (!nxMf.on || !el.contains(intro) && intro) return; intro && intro.remove(); nxMfRender(); };
     if (!intro) return void go();
     intro.addEventListener("click", go);
     setTimeout(go, Math.max(0, 1900 - (performance.now() - t0)));
@@ -801,6 +801,7 @@ function nxMfClick(e) {
   if (bk) { navigator.clipboard && navigator.clipboard.writeText(nxMfBookPlain(nxMfC())).then(() => { bk.textContent = "✓ " + nxV3T("COPIED", "COPIADO"); setTimeout(() => { bk.textContent = nxV3T("COPY THE TEXT", "COPIAR O TEXTO"); }, 1500); }, () => {}); return; }
   const cp = q("[data-mfcopy]");
   if (cp) { navigator.clipboard && navigator.clipboard.writeText(cp.dataset.mfcopy).then(() => { cp.textContent = "✓"; setTimeout(() => { cp.textContent = "⧉"; }, 1400); }, () => {}); return; }
+  if (q("[data-mfunl]")) return nxMfUnlock();
   const f = q("[data-mfc]");
   if (f) { nxMfFx("paper"); return nxMfGo(f.dataset.mfc); }
   const cs = q("[data-mfcs]");
@@ -813,7 +814,7 @@ function nxMfClick(e) {
   if (q("[data-mfauto]")) return nxMf.sc && nxMf.sc.auto && nxMf.sc.auto();
   if (q("[data-mfskip]")) { nxMf.how = "skip"; return nxMfSolved("", 1); }
   if (q("[data-dvmvo]")) return nxDvMVoice();
-  if (q("[data-dvmagain]")) return nxMfSay(nxMf.id ? "hint" : "hello");
+  if (q("[data-dvmagain]")) return nxMfSay(nxMf.peek ? "peek" : nxMf.id ? "hint" : "hello");
   if (q("[data-mfback]")) return nxMfSelect(null);
   const n = q("[data-mfn]");
   if (n) nxMfSelect(+n.dataset.mfn);
@@ -847,13 +848,13 @@ addEventListener("keydown", e => {
 addEventListener("resize", () => {
   if (!nxMf.on || !nxMf.id) return;
   clearTimeout(nxMf.rs);
-  nxMf.rs = setTimeout(() => { const b = nxMfBox(), c = b && nxMfC(); if (!b) return; if (nxMf.seen) nxMfBoard(b); else if (c.kind === "hub") { const s = nxMf.st; nxMfScene(b); nxMfStage(s, 1); nxMf.sc.hint(); } else if (c.kind === "spread" || c.kind === "wheel") nxMf.sc.start(c, b); }, 180);
+  nxMf.rs = setTimeout(() => { const b = nxMfBox(), c = b && nxMfC(); if (!b) return; if (nxMf.peek) nxMfPeekBoard(c, 1); else if (nxMf.seen) nxMfBoard(b); else if (c.kind === "hub") { const s = nxMf.st; nxMfScene(b); nxMfStage(s, 1); nxMf.sc.hint(); } else if (c.kind === "spread" || c.kind === "wheel") nxMf.sc.start(c, b); }, 180);
 });
 // the balance was read, or the wallet left: the seals of the office follow it (premium.js)
 addEventListener("nx-premium", () => { if (nxMf.on && nxMf.d && !nxMf.id && document.querySelector("#nxmf .nxmf-ix")) { const b = document.querySelector("#nxmf .nxmf-desk"), t = document.createElement("div"); t.innerHTML = nxMfIndex(); b && b.replaceWith(t.querySelector(".nxmf-desk")); } });
 // direct link: #files, #files/001 or #files/arquivados (and the old #cabals)
 (() => {
-  const go = () => { const h = location.hash.match(/^#(?:files|cabals)(?:\/(\d+))?/); if (!h || !nxV3.mf) return; let k = 0; const w = () => { document.documentElement.classList.contains("intro-on") && k++ < 200 ? setTimeout(w, 300) : nxMfOpen(h[1], null, nxMfArcRx.test(location.hash) ? 1 : 0); }; w(); };
+  const go = () => { const h = location.hash.match(/^#(?:files|cabals)(?:\/(\d+))?/); if (!h || !nxV3.mf) return; /^#cabals/.test(location.hash) && history.replaceState(null, "", location.hash.replace("cabals", "files")); let k = 0; const w = () => { document.documentElement.classList.contains("intro-on") && k++ < 200 ? setTimeout(w, 300) : nxMfOpen(h[1], null, nxMfArcRx.test(location.hash) ? 1 : 0); }; w(); };
   addEventListener("hashchange", go);
   setTimeout(go, 0);
 })();

@@ -173,8 +173,8 @@ SAY = {
         "Airdrops chegam na blockchain como qualquer outra transferência. Abra uma carteira e use o link do explorador no perfil dela para ver de onde veio cada token.",
     "I love the moment someone opens a wallet and finds a good story in it. That's my favorite part of the job.":
         "Eu adoro quando alguém abre uma carteira e encontra uma boa história nela. É a minha parte favorita do trabalho.",
-    "A cabal is a group of wallets that move together. I keep cases like that in Mandy Files, right in the menu.":
-        "Uma cabala é um grupo de carteiras que se move junto. Eu guardo casos assim no Mandy Files, direto no menu.",
+    "When a group of wallets moves together, I open a case. They are all in Mandy Files, right in the menu.":
+        "Quando um grupo de carteiras se move junto, eu abro um caso. Estão todos no Mandy Files, direto no menu.",
     "Mandy Files is my detective office. Every case is a real one from the chain, and you play the scene. It's in the menu.":
         "O Mandy Files é o meu escritório de detetive. Todo caso é real, da blockchain, e você joga a cena. Fica no menu.",
     "Smart wallets are the ones NEXORA highlights on the map, one sphere each. Open any sphere to see its profile, positions and trades.":
