@@ -111,3 +111,24 @@ test('phase 2: only well-formed lines and links go to the page', () => {
   assert.deepEqual(t.events.map(e => e.k), ['acc', 'below']);
   assert.deepEqual(cleanTop(doc()).phase2, []);
 });
+
+test('rotation of the wallets: only well-formed changes go to the page', () => {
+  const {cleanWallets} = require('../api/activity.js');
+  const A = '0x' + 'a'.repeat(40), B = '0x' + 'b'.repeat(40);
+  const d = cleanWallets({version: 1, at: 1, scoresAt: '2026-12-24', swaps: [
+    {at: 5, in: {a: A, s: 60, ps: [[B, '<b>X', 1, 1, 50, 60, 1.2, 0, null, 9, 1], ['bad']]}, out: {a: B, s: 50, why: 'IDLE'}}, {at: 5, in: {a: 'x', s: 1}, out: {a: B}}],
+    line: [{a: A, s: 61, st: 'ready', live: 1, ps: ['never']}], weak: [{a: B, s: 1, why: '<script>'}], refused: [], funders: {x: 1}});
+  assert.equal(d.swaps.length, 1);
+  assert.deepEqual(d.swaps[0].in.ps, [[B, 'bX', 1, 1, 50, 60, 1.2, 0, null, 9, 1]]);
+  assert.equal(d.line[0].ps, undefined);
+  assert.equal(d.weak[0].why, null);
+  assert.equal(d.funders, undefined);
+  assert.equal(cleanWallets(null), null);
+});
+
+test('a preview reads the live lists of the site and falls back to its own branch', () => {
+  const {branches} = require('../api/_state.cjs');
+  assert.deepEqual(branches('top10.json', 'production'), ['nexora-radar-state']);
+  assert.deepEqual(branches('top10.json', 'preview'), ['nexora-radar-state', 'nexora-radar-state-preview']);
+  assert.equal(branches('wallets.json', 'preview')[0], 'nexora-radar-state-preview');
+});

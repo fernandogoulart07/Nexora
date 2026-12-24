@@ -226,3 +226,30 @@
 .sec.p2 { scroll-margin-top: 76px; } .sec.p2 .sh h3 { color: #ffd6a6; }
 .sec.p2 .note { margin-bottom: 14px; }
 @media (prefers-reduced-motion: reduce) { .nx-v3-p2 li.run i { animation: none; } }
+/* 24/12/2026: a token the scan queue has just accepted, on the maps while the full analysis runs */
+#g .node.token.nx-acc .body { fill: url(#gAc); }
+#g .node.token.nx-acc .glow { fill: url(#gAcG); opacity: .7; }
+#g .node.token.nx-acc .ring1 { stroke: #5dffa8; stroke-width: 2; }
+#g .node.token.nx-acc .spin circle { stroke: rgba(93, 255, 168, .75); }
+#g .node.token.nx-acc .spin + circle { stroke: rgba(93, 255, 168, .25); }
+#g .node.token.nx-acc .sym, #g .node.token.nx-acc .nxlb .n1 { fill: #d6ffe7; }
+/* 24/12/2026: rotation of the map's wallets: who entered, who left, who waits */
+.nx-v3-swaps { display: grid; gap: 8px; margin: 10px 0 16px; }
+.nx-v3-swaps > div { display: grid; grid-template-columns: 92px 1fr 1fr; gap: 10px; align-items: center; padding: 8px 12px; border: 1px solid rgba(120, 150, 255, .16); border-radius: 10px; background: rgba(12, 20, 48, .45); }
+.nx-v3-swaps time { font: 10px var(--f2); color: #8fa0cf; }
+.nx-v3-swaps span { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.nx-v3-swaps .in { color: #5dffa8; } .nx-v3-swaps .out { color: #ffb26b; }
+.nx-v3-rot { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.nx-v3-rot.two { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 12px; }
+.nx-v3-rot > div { padding: 12px 14px; border: 1px solid rgba(120, 150, 255, .16); border-top: 2px solid #5dffa8; border-radius: 10px; background: rgba(12, 20, 48, .45); min-width: 0; }
+.nx-v3-rot > .weak { border-top-color: #ffb26b; } .nx-v3-rot > .no { border-top-color: #ff6b78; }
+.nx-v3-rot h4 { margin: 0 0 2px; font: 600 13px var(--f1); letter-spacing: .1em; color: #eef2ff; }
+.nx-v3-rot > div > p { margin: 0 0 8px; font: 10px var(--f2); color: #8fa0cf; }
+.nx-v3-rot button, .nx-v3-rot a, .nx-v3-swaps button, .nx-v3-swaps a { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; min-width: 0; padding: 6px 8px; border: 0; border-radius: 7px; background: none; color: #dbe4ff; text-align: left; text-decoration: none; cursor: pointer; }
+.nx-v3-rot button, .nx-v3-rot a { width: 100%; }
+.nx-v3-rot button:hover, .nx-v3-rot a:hover, .nx-v3-swaps button:hover, .nx-v3-swaps a:hover { background: rgba(120, 150, 255, .12); }
+.nx-v3-rot b, .nx-v3-swaps b { font: 500 11px var(--f2); } .nx-v3-rot i, .nx-v3-swaps i { font: 600 13px var(--f1); font-style: normal; color: #9fc0ff; }
+.nx-v3-rot small, .nx-v3-swaps small { font: 10px/1.35 var(--f2); color: #9aa8d4; }
+.nx-v3-rotb { margin-top: 16px; } .nx-v3-rotb summary { cursor: pointer; font: 11px var(--f2); letter-spacing: .06em; color: #b9c7f2; padding: 8px 0; }
+.nx-v3-rotb .two { max-height: 420px; overflow: auto; }
+@media (max-width: 860px) { .nx-v3-rot, .nx-v3-rot.two { grid-template-columns: 1fr; } .nx-v3-swaps > div { grid-template-columns: 1fr; gap: 4px; } }

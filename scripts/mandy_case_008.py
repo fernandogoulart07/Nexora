@@ -238,4 +238,4 @@ def write(data_dir, enabled=True):
             Path(f).unlink()
     out.write_bytes(raw)
     print(f'mandy_files: caso {ID} em destaque, {len(raw) / 1024:.0f} KB + filme')
-    return dict(id=ID, u='assets/mf8/' + out.name, n=NAME, t=TITLE, h=HOOK, c=d['cover'], e=_one('eyes.*.webp'))
+    return dict(id=ID, u='assets/mf8/' + out.name, n=NAME, t=TITLE, h=HOOK, c=d['cover'], e=_one('eyes.*.webp'), day=DAY, size=int(STATS[2][0][0].replace(',', '')))

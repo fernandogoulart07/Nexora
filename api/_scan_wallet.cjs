@@ -450,7 +450,7 @@ function finish(job) {
       buyUsd: Math.round(p.busd * 100) / 100, sellUsd: Math.round(p.susd * 100) / 100,
       multiple: multiple != null ? Math.round(multiple * 1000) / 1000 : null,
       realizedUsd: complete ? Math.round(p.realized * 100) / 100 : null, openUsd: mk.price ? Math.round(sellable * 100) / 100 : null,
-      closed, complete, lastAt: p.last,
+      closed, complete, lastAt: p.last, firstAt: p.first,
     });
   }
   st.realized_pnl_usd -= gasUsd;
@@ -471,6 +471,14 @@ function finish(job) {
   // Would it pass the map cut? (secret: only the yes / no leaves the server)
   const cut = !s.cut && status === 'WATCHLIST' && score >= W.MAP_MIN_SCORE && st.closed >= W.MAP_MIN_CLOSED && st.realized_pnl_usd > 0 && !reasons.length;
   positions.sort((a, b) => (b.buyUsd + (b.openUsd || 0)) - (a.buyUsd + (a.openUsd || 0)) || (b.lastAt || 0) - (a.lastAt || 0));
+  // For the rotation of the map's wallets (scripts/radar/wallet_rotation.py): the numbers of this reading and, in a wallet that may
+  // enter, its positions (the independence check compares its entries with those of the map). Never part of the page's result.
+  const onMap = !!(known && known.rank);
+  if (!s.cut && (cut || onMap)) {
+    job.keep = { map: onMap ? 1 : 0, ok: cut ? 1 : 0, s: score, st: status, r: reasons, n: st.closed, w: st.wins, x2: st.x2, pnl: Math.round(st.realized_pnl_usd),
+      open: Math.round(st.open_value_usd), last: lastTrade, t24: trades24h, t7: trades7d, paid: st.positions_paid, np: positions.length, delay: st.entry_delay_min,
+      ...(onMap ? {} : { ps: positions.slice(0, 40).map(p => [p.token, p.sym, p.buys, p.sells, p.buyUsd, p.sellUsd, p.multiple, p.openUsd, p.firstAt, p.lastAt, p.closed ? 1 : 0]) }) };
+  }
   return {
     ...base, verdict: status === 'REJECTED' ? 'REJECTED' : 'QUARANTINE', status, reasons, score,
     stats: {
@@ -478,7 +486,7 @@ function finish(job) {
       openValueUsd: Math.round(st.open_value_usd * 100) / 100, positionsPaid: st.positions_paid, tokens: positions.length,
       trades24h, trades7d, lastTradeAt: lastTrade, unpriced,
     },
-    positions: positions.slice(0, 10),
+    positions: positions.slice(0, 10).map(({ firstAt, ...p }) => p),
     coverage: { days: Math.min(W.DAYS, days), fullDays: W.DAYS, complete: !s.cut, fromBlock: s.from, toBlock: s.end, txs: (s.txs || []).length },
     independence: known ? 'universe' : 'not_checked',
     onMap: known && known.rank ? known.rank : null,

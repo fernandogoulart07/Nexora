@@ -9,6 +9,7 @@
 //                                                              read so far (one command; CDN copy of a few seconds)
 //   GET  /api/scan?map=<token>                             -> the dev's bubble map of a token that did not pass
 //   GET  /api/scan?passed=1                                -> FASE 2: the tokens that passed, with the wallets of the site in them
+//   GET  /api/scan?wallets=1                               -> the wallets read again and the approved ones, for the rotation of the map
 //   GET  /api/scan?kick=1                                  -> runs one tick of the worker (the page, the worker itself and the
 //                                                              GitHub watchdog call it)
 // Robinhood Chain only. Needs Upstash Redis (KV_REST_API_URL / KV_REST_API_TOKEN from Vercel's Upstash integration); without
@@ -23,7 +24,20 @@ const ERC20_SUPPLY = '0x18160ddd';
 const started = Symbol.for('nx.scan.started');
 const TVMEM = { tv: null, at: 0 };
 const PASSMEM = { v: null, at: 0 };
+const WALLMEM = { v: null, at: 0 };
 const LIVEMEM = new Map();                     // job id -> {job, at}: the live screen of several visitors, one read per 3 s
+
+// The test site (a Vercel preview) has no queue of its own: it shows the one of the site, read only (the TVs, the live screens, the
+// results, the maps). It never sends, never kicks. SCAN_MIRROR=0 turns it off.
+const MIRROR = 'https://nexorapons.app/api/scan';
+async function mirror(q) {
+  if (process.env.VERCEL_ENV !== 'preview' || process.env.SCAN_MIRROR === '0' || q.kick) return null;
+  const p = new URLSearchParams();
+  for (const k of ['id', 'map', 'passed', 'live', 'tv', 'wallets']) if (typeof q[k] === 'string' && /^[0-9a-zA-Z]{1,64}$/.test(q[k])) p.set(k, q[k]);
+  const r = await fetch(MIRROR + (p.size ? '?' + p : ''), { headers: { accept: 'application/json', 'user-agent': 'nexora-preview' }, signal: AbortSignal.timeout(9000) }).catch(() => null);
+  const body = r && await r.json().catch(() => null);
+  return body ? { code: r.status, body } : null;
+}
 
 function send(res, code, body, cache = 'no-store') {
   res.setHeader('Cache-Control', cache);
@@ -60,6 +74,8 @@ async function work(queue, req, t0) {
   // is free starts one more chain of ticks; each chain hands its next tick to a fresh invocation.
   if (r && r.fanout) await kick(req);
   if (r && r.more) await kick(req);
+  // The last of the five ended: during the 12-hour round the next five go in at once, with or without somebody looking.
+  else if (r && (r.done || r.idle) && await queue.refill().catch(() => 0)) await kick(req);
 }
 
 async function kick(req) {
@@ -90,7 +106,10 @@ async function classify(address) {
 module.exports = async function handler(req, res) {
   const t0 = Date.now();
   const store = L.storeFromEnv();
-  if (!store) return send(res, 200, { enabled: false, reason: 'storage_not_configured' });
+  if (!store) {
+    const m = req.method === 'GET' ? await mirror(req.query || {}) : null;
+    return m ? send(res, m.code, m.body, 'public, s-maxage=10') : send(res, 200, { enabled: false, reason: 'storage_not_configured' });
+  }
   const queue = new Queue(store);
   const q = req.query || {};
   try {
@@ -139,6 +158,11 @@ module.exports = async function handler(req, res) {
       const now = Date.now();
       if (!PASSMEM.v || now - PASSMEM.at > 30000) { PASSMEM.v = await queue.passed(); PASSMEM.at = now; }
       return send(res, 200, PASSMEM.v, 'public, s-maxage=60, stale-while-revalidate=120');
+    }
+    if (q.wallets) {
+      const now = Date.now();
+      if (!WALLMEM.v || now - WALLMEM.at > 120000) { WALLMEM.v = await queue.wallets(); WALLMEM.at = now; }
+      return send(res, 200, WALLMEM.v, 'public, s-maxage=300, stale-while-revalidate=600');
     }
     if (q.live) {
       const id = String(q.live).replace(/[^0-9a-f]/g, '').slice(0, 24);

@@ -2,7 +2,7 @@
 // scene to play, it is the film plus the whole file: the film on top, its chapters under it (a tap goes to that moment), then the file
 // chapter by chapter, with every link, the board of the 28 withdrawals and their signatures, what we do not know and what speaks for
 // the other side. Data and texts: mandy_case_008.py → assets/mf8/case.<hash>.json, downloaded when it opens; the film only on play.
-// It does not count in the visitor's record (nothing to solve): the case is OPEN. nxV3.mf.x = {id, u, n, t, h, c cover, e eyes}.
+// It does not count in the visitor's record (nothing to solve): the case is OPEN. nxV3.mf.x = {id, u, h}; how it is announced: nxMfAds in mandy_files.js.
 const nxMfX = id => { const x = nxV3.mf && nxV3.mf.x; return x && x.id === id ? {id, free: 1, film: 1} : null; };
 const nxMfP = p => p ? nxV3T(p[0], p[1]) : "";
 const nxMfFm = {d: null, k: -1, key: 0, tm: 0};
@@ -10,17 +10,6 @@ const nxMfFm = {d: null, k: -1, key: 0, tm: 0};
 const nxMfRich = s => _(s).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/(^|[^\w/.])@([A-Za-z0-9_]{2,15})/g, '$1<a href="https://x.com/$2" target="_blank" rel="noopener noreferrer nofollow">@$2</a>');
 const nxMfClk = s => Math.floor(s / 60) + ":" + String(Math.floor(s % 60)).padStart(2, "0");
 const nxMfUtc = (ts, day) => new Intl.DateTimeFormat(nxV3T("en-US", "pt-BR"), {timeZone: "UTC", month: "short", day: "numeric", ...(day ? {} : {hour: "2-digit", minute: "2-digit", hourCycle: "h23"})}).format(ts * 1000);
-
-// ---- on the home page and in the office
-function nxMfBarX() {
-  const x = nxV3.mf.x;
-  return `<button class="nxmf-bar x" data-mf="${x.id}" type="button" aria-haspopup="dialog"><img src="${x.e}" alt="" loading="lazy" decoding="async"><span class="tx"><small>MANDY FILES · ${nxV3T("CASE", "CASO")} ${x.id} · ${nxV3T("OPEN", "ABERTO")}</small><b>${_(nxMfP(x.n))}</b><span>${_(nxMfP(x.h))}</span></span><em>${nxV3T("WATCH THE FILM ›", "VER O FILME ›")}</em></button>`;
-}
-function nxMfBill() {
-  const x = nxV3.mf.x, T = nxV3T;
-  if (!x) return "";
-  return `<button class="nxmf-bill" data-mfc="${x.id}" type="button"><img src="${x.c}" alt="" decoding="async"><span class="tx"><small><i>${T("OPEN", "ABERTO")}</i> ${T("CASE", "CASO")} ${x.id} · ${_(nxMfP(x.t))}</small><strong>${_(nxMfP(x.n))}</strong><span>${_(nxMfP(x.h))}</span><em>▶ ${T("WATCH THE FILM AND READ THE FILE", "VER O FILME E LER O DOSSIÊ")}</em></span>${nxMfSeal({free: 1})}</button>`;
-}
 
 // ---- the page
 async function nxMfFilm() {

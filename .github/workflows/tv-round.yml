@@ -1,0 +1,43 @@
+# NEXORA: a 12-hour round on the side TVs (24/12/2026, owner: "adicione tambem de 5 em 5 wallets e tokens para ser escaneados nas
+# mini tvs durante 12 horas").
+# The site fills its own scan queue five by five (tokens and wallets mixed, api/_scan_auto.cjs) while somebody looks at the TVs.
+# This run is that somebody for 12 hours: it reads GET /api/scan?tv=1 once a minute, exactly what an open page does. It sends no
+# address and needs no key. With the round of api/_scan_queue.cjs live on the site (AUTO.ROUND) the next five enter as soon as the
+# last five end; before that, one batch an hour.
+# To run another round: change ROUND below and push, or start it by hand once the file is on main. To stop: cancel the run.
+name: tv-round
+on:
+  push:
+    branches: [main, claude/optimistic-feynman-2f5icu]
+    paths: [.github/workflows/tv-round.yml]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: tv-round
+  cancel-in-progress: true
+env:
+  ROUND: '2026-12-24'
+  SITE: https://nexorapons.app
+  WATCH: |
+    end=$((SECONDS + 4 * 3600 - 60)); last=
+    while [ $SECONDS -lt $end ]; do
+      now=$(curl -fsS --max-time 20 -A nexora-tv-round "$SITE/api/scan?tv=1" 2>/dev/null | jq -r '[.runs[]? | "TV\(.slot + 1) \(.kind) \(.symbol // .address[0:10])"] | sort | join(" · ")' 2>/dev/null) || now=
+      if [ -n "$now" ] && [ "$now" != "$last" ]; then echo "$(date -u +%H:%M) $now"; last=$now; fi
+      sleep 60
+    done
+jobs:
+  hours_1_4:
+    runs-on: ubuntu-latest
+    timeout-minutes: 245
+    steps: [{ name: Watch the TVs, run: 'bash -c "$WATCH"' }]
+  hours_5_8:
+    needs: hours_1_4
+    runs-on: ubuntu-latest
+    timeout-minutes: 245
+    steps: [{ name: Watch the TVs, run: 'bash -c "$WATCH"' }]
+  hours_9_12:
+    needs: hours_5_8
+    runs-on: ubuntu-latest
+    timeout-minutes: 245
+    steps: [{ name: Watch the TVs, run: 'bash -c "$WATCH"' }]

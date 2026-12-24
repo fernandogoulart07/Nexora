@@ -69,6 +69,22 @@ function cleanTop(d) {
     stale: Date.now() - d.at * 1000 > 45 * 60e3};
 }
 
+// The rotation of the map's wallets (scripts/radar/wallet_rotation.py): the changes since the last build, who waits to enter and who
+// is no longer interesting. Only well-formed fields go to the page.
+function cleanWallets(d) {
+  if (!d || d.version !== 1 || !num(d.at) || typeof d.scoresAt !== 'string') return null;
+  const list = (a, n) => (Array.isArray(a) ? a : []).filter(x => x && ADDR.test(x.a)).slice(0, n);
+  const code = c => typeof c === 'string' && CODE.test(c) ? c : null;
+  const row = p => Array.isArray(p) && ADDR.test(p[0]) ? [p[0], typeof p[1] === 'string' ? p[1].replace(/[^\w .$#-]/g, '').slice(0, 21) : '?', ...[2, 3, 4, 5, 6, 7, 8, 9].map(i => num(p[i])), p[10] === 1 ? 1 : 0] : null;
+  const swaps = (Array.isArray(d.swaps) ? d.swaps : []).filter(x => x && num(x.at) && x.in && x.out && ADDR.test(x.in.a) && ADDR.test(x.out.a) && num(x.in.s)).slice(-40).map(x => ({
+    at: x.at, out: {a: x.out.a, s: num(x.out.s), why: code(x.out.why)},
+    in: {a: x.in.a, ...Object.fromEntries(['s', 'n', 'w', 'x2', 'pnl', 'open', 'last', 't24', 't7', 'paid', 'np', 'delay'].map(k => [k, num(x.in[k])])),
+      ps: (Array.isArray(x.in.ps) ? x.in.ps : []).map(row).filter(Boolean).slice(0, 40)}}));
+  return {version: 1, at: d.at, scoresAt: d.scoresAt.slice(0, 32), nextTurn: num(d.nextTurn), perDay: num(d.perDay), map: num(d.map), read: num(d.read), swaps,
+    line: list(d.line, 20).map(x => ({a: x.a, s: num(x.s), n: num(x.n), w: num(x.w), pnl: num(x.pnl), at: num(x.at), st: x.st === 'ready' ? 'ready' : 'checking', live: x.live === 1 ? 1 : 0})),
+    refused: list(d.refused, 20).map(x => ({a: x.a, s: num(x.s), why: code(x.why)})), weak: list(d.weak, 30).map(x => ({a: x.a, s: num(x.s), why: code(x.why)}))};
+}
+
 // A dev map of the live list, as the page draws it (same file format as assets/dv-<hash>/<token>.json).
 function cleanMap(m, token) {
   if (!m || m.token !== token || !ADDR.test(m.dev || '') || !Array.isArray(m.events) || !Array.isArray(m.side) || !m.nodes) return null;
@@ -140,9 +156,11 @@ module.exports = async (req, res) => {
     }
   }
   try {
-    const [data, top, base] = await Promise.all([read(), readState('top10.json').then(cleanTop).catch(() => null), readState('base.json').then(cleanTop).catch(() => null)]);
+    const [data, top, base, wallets] = await Promise.all([read(), readState('top10.json').then(cleanTop).catch(() => null), readState('base.json').then(cleanTop).catch(() => null),
+      readState('wallets.json').then(cleanWallets).catch(() => null)]);
     if (top) data.top = top; else delete data.top;
     if (base) data.base = base; else delete data.base;
+    if (wallets) data.wallets = wallets; else delete data.wallets;
     res.setHeader('Cache-Control', 'public, max-age=0, must-revalidate');
     res.setHeader('Vercel-CDN-Cache-Control', Object.keys(q).length ? 'no-store' : 'public, s-maxage=20, stale-while-revalidate=20');
     return res.status(200).json(data);
@@ -153,3 +171,4 @@ module.exports = async (req, res) => {
 };
 
 module.exports.cleanTop = cleanTop;
+module.exports.cleanWallets = cleanWallets;

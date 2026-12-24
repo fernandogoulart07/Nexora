@@ -93,7 +93,9 @@ def auto_pool(cache, scores):
     line = [w for w in wallets if w.get('status') == 'WATCHLIST' and not w.get('reasons') and not w.get('syncWith')
             and w['address'] not in kept | side and (w.get('stats') or {}).get('x2')]
     line.sort(key=lambda w: (-(w.get('score') or 0), w['address']))
-    return {'tokens': [[t, smart[t]] for t in tokens[:1400]], 'wallets': [w['address'] for w in line], 'skip': sorted(skip)}
+    # the wallets of the map, read again in turns, the last of the ranking first (the rotation: scripts/radar/wallet_rotation.py)
+    review = [w['address'] for w in reversed(wallets_v3.kept_wallets(scores))]
+    return {'tokens': [[t, smart[t]] for t in tokens[:1400]], 'wallets': [w['address'] for w in line], 'review': review, 'skip': sorted(skip)}
 
 
 def site_wallets():

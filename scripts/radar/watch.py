@@ -219,6 +219,11 @@ def main(state_dir, max_blocks=120_000):
     state = json.loads(state_file.read_text()) if state_file.exists() else {}
     watch = json.loads((ROOT / 'data/nexora_watchlist.json').read_text())
     wallets = {w['address']: w for w in watch['wallets']}
+    rot = Path(state_dir) / 'radar' / 'wallets.json'          # the rotation of the map (wallet_rotation.py): who entered is watched too
+    rot = json.loads(rot.read_text()) if rot.exists() else {}
+    if rot.get('scoresAt') == watch['scoresAt']:
+        for x in rot.get('swaps', []):
+            wallets.setdefault(x['in']['a'], {'address': x['in']['a'], 'score': x['in']['s']})
     head = rpc.head(CHAIN)
     start = max(state.get('lastBlock', head - 36_000) + 1, head - max_blocks)
     if start > head:

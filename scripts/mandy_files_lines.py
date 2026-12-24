@@ -61,7 +61,32 @@ LINES = {
         {'p': [[0, 4], [.5, 7]], 'en': "Good work, detective. The poster is yours.", 'pt': "Bom trabalho, detetive. O cartaz é seu."}],
     'seen': [{'p': [[0, 8]], 'en': "You only watched. Play the scene and the case is yours.", 'pt': "Você só assistiu. Jogue a cena e o caso é seu."}],
     'badge': [{'p': [[0, 0], [.6, 7]], 'en': "Every file on my desk is closed. You are my right hand now.", 'pt': "Todos os arquivos da minha mesa estão fechados. Agora você é meu braço direito."}],
-    'still': [{'p': [[0, 4], [.4, 8]], 'en': "Case closed, but I'm not done with this one.", 'pt': "Caso fechado, mas eu ainda não terminei com esse."}],
+    'still': [{'p': [[0, 4], [.4, 8]], 'en': "This one stays open. They are still moving, and so am I.", 'pt': "Esse continua aberto. Eles ainda se mexem, e eu também."}],
+    # the archive (24/12/2026)
+    'arc': [
+        {'p': [[0, 3], [.55, 4]], 'en': "Everything in these drawers is closed. The proof stays here.", 'pt': "Tudo nessas gavetas está fechado. A prova fica aqui."},
+        {'p': [[0, 5]], 'en': "Closed cases don't disappear. They wait for whoever wants to read.", 'pt': "Caso fechado não some. Ele espera quem quiser ler."}],
+    # The Suitcase: the hats on the table
+    'cup_open': [{'p': [[0, 8], [.5, 5]], 'en': "The money is under one of the hats. Don't take your eyes off it.", 'pt': "O dinheiro está embaixo de um dos chapéus. Não tire os olhos dele."}],
+    'cup_miss': [
+        {'p': [[0, 8]], 'en': "Empty. The suitcase already left this one.", 'pt': "Vazio. A mala já saiu daqui."},
+        {'p': [[0, 4]], 'en': "Not that hat. Look again.", 'pt': "Não é esse chapéu. Olha de novo."}],
+    'cup_ok': [{'p': [[0, 7]], 'en': "Good eye. Now it changes hands, and it goes faster.", 'pt': "Bom olho. Agora ela troca de mão, e vai mais rápido."}],
+    'cup_all': [{'p': [[0, 2], [.5, 16]], 'en': "You followed it through three rooms. Now look at how many there were.", 'pt': "Você seguiu a mala por três quartos. Agora veja quantos foram."}],
+    # The Fastest Hand: the duel
+    'duel_open': [{'p': [[0, 5], [.5, 4]], 'en': "You against the robot. Wait for the bell, and be quick.", 'pt': "Você contra o robô. Espere o sino, e seja rápido."}],
+    'duel_win': [{'p': [[0, 7]], 'en': "You were faster this time. It doesn't get tired. Do you?", 'pt': "Dessa vez você foi mais rápido. Ele não cansa. E você?"}],
+    'duel_lose': [
+        {'p': [[0, 8]], 'en': "It bought before you read the name.", 'pt': "Ele comprou antes de você ler o nome."},
+        {'p': [[0, 16]], 'en': "Too slow. The machine is already waiting for you to buy.", 'pt': "Devagar demais. A máquina já está esperando você comprar."}],
+    'duel_all': [{'p': [[0, 5], [.5, 8]], 'en': "It does this all day long. Don't race a machine.", 'pt': "Ele faz isso o dia inteiro. Não aposte corrida com máquina."}],
+    # The Namesakes: the line-up
+    'twin_open': [{'p': [[0, 8], [.5, 5]], 'en': "They all swear they are the real one. Don't look at the name, look at the address.", 'pt': "Todos juram que são o verdadeiro. Não olhe o nome, olhe o endereço."}],
+    'twin_miss': [
+        {'p': [[0, 4]], 'en': "Same name, another address. A copy.", 'pt': "Mesmo nome, outro endereço. É cópia."},
+        {'p': [[0, 8]], 'en': "Another impostor. Read the end of the address.", 'pt': "Mais um impostor. Leia o fim do endereço."}],
+    'twin_found': [{'p': [[0, 7]], 'en': "That's the one. The address never lies.", 'pt': "É esse. O endereço nunca mente."}],
+    'twin_all': [{'p': [[0, 2]], 'en': "And here is everyone who used those names.", 'pt': "E aqui estão todos que usaram esses nomes."}],
 }
 
 

@@ -106,7 +106,7 @@
       .catch(function () { return null; })
       .then(function (d) {
         if (d && d.enabled === false) { NXTV.data = null; off(); NXTV.timer = setTimeout(poll, 10 * 60000); return; }
-        if (d && d.enabled) { NXTV.data = d; NXTV.at = Date.now(); NXTV.fails = 0; render(); }
+        if (d && d.enabled) { NXTV.data = d; NXTV.at = Date.now(); NXTV.fails = 0; render(); try { self.nxP2 && nxP2.seen(d.recent); } catch (e) {} }
         else NXTV.fails++;
         var idle = NXTV.data ? NXTV.data.idle : true;
         NXTV.timer = setTimeout(poll, NXTV.fails ? Math.min(120000, 20000 * NXTV.fails) : idle ? IDLE_MS : BUSY_MS);

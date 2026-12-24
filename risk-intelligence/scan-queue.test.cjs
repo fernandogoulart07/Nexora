@@ -760,3 +760,41 @@ test('drawdown: a price history that did not load is asked again and never passe
     }
   } finally { globalThis.fetch = real; }
 });
+
+test('auto: the 12-hour round puts the next five in as soon as the last five end, and only then', async () => { await withQueue(async (q, redis) => {
+  const AUTO = require(path.join(API, '_scan_auto.cjs'));
+  let n = 0;
+  const pick = async () => ({ items: [0, 1, 2, 3, 4].map(i => ({ kind: i % 2 ? 'wallet' : 'token', address: '0x' + String(++n).padStart(40, '0') })), state: {} });
+  assert.equal(await q.refill(pick), 5);                     // empty: the round starts by itself
+  assert.equal(await q.refill(pick), 0);                     // five are waiting
+  assert.ok(redis.data.get(q.k('auto:due')).exp - Date.now() <= AUTO.ROUND_GAP_S * 1000);
+  await q.cmd('DEL', q.k('q')); await q.cmd('DEL', q.k('auto:due'));
+  assert.equal(await q.refill(pick), 5);
+  await q.cmd('DEL', q.k('q')); await q.cmd('DEL', q.k('auto:due'));
+  await q.cmd('SET', q.k('auto:round:' + AUTO.ROUND), String(Date.now() - AUTO.ROUND_MS - 1));
+  assert.equal(await q.refill(pick), 0);                     // twelve hours later the round is over...
+  assert.equal(await q.auto(pick), 5);                       // ...and the TVs go back to one batch an hour
+  assert.ok(redis.data.get(q.k('auto:due')).exp - Date.now() > 3000 * 1000);
+}, {}); });
+
+test('auto: the wallets of the batch are one from outside and one of the map, in turns', async () => {
+  const AUTO = require(path.join(API, '_scan_auto.cjs'));
+  const W = n => '0x' + String(n).padStart(40, '0'), src = { freshTokens: async () => [], tokenRows: async () => [] };
+  const data = { auto: { tokens: [], wallets: [1, 2, 3, 4, 5].map(W), review: [91, 92, 93].map(W), skip: [] } };
+  const a = await AUTO.pick({}, Date.now(), src, data);
+  assert.deepEqual(a.items.map(x => x.address), [1, 91, 2, 92, 3].map(W));
+  const b = await AUTO.pick(a.state, Date.now(), src, data);
+  assert.deepEqual(b.items.map(x => x.address), [93, 4, 5].map(W));       // the ones read a moment ago rest
+});
+
+test('rotation: the readings of the map and the approved wallets are kept apart', async () => { await withQueue(async (q, redis) => {
+  const now = Math.floor(Date.now() / 1000);
+  const W = n => '0x' + String(n).padStart(40, '0');
+  const put = (n, v) => q.cmd('HSET', q.k('wr'), W(n), JSON.stringify(v));
+  await put(1, { map: 1, ok: 0, s: 40, at: now }); await put(2, { map: 0, ok: 1, s: 60, at: now, ps: [] });
+  await put(3, { map: 0, ok: 1, s: 70, at: now }); await put(4, { map: 0, ok: 1, s: 90, at: now - 20 * 86400 });
+  const d = await q.wallets();
+  assert.deepEqual(d.cand.map(x => x.a), [W(3), W(2)]);
+  assert.deepEqual(d.rev.map(x => x.a), [W(1)]);
+  assert.equal(((await q.cmd('HGETALL', q.k('wr'))) || []).length, 6);          // the old reading is gone
+}, {}); });

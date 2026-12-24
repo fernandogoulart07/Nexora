@@ -299,7 +299,7 @@ def apply(html, snapshot, v3=None):
         if v3.get('devmap'):   # CARTEIRA DO DEV (key mapa_dev): bubble map of the dev wallet, opened on top of the page
             if v3.get('mf'):   # MANDY FILES (key mandy_files): before dev_wallet.js, its Escape handler has to run first
                 mf_file = SCRIPT.with_name('mandy_files.js')
-                for part in ('_sound', '_win', '', '_more', '_film'):
+                for part in ('_sound', '_win', '', '_more', '_new', '_book', '_film'):
                     js += '\n' + SCRIPT.with_name(f'mandy_files{part}.js').read_text(encoding='utf-8')
                 import mandy_files
                 css += mandy_files.fonts() + mf_file.with_suffix('.css').read_text(encoding='utf-8')
@@ -378,6 +378,10 @@ def apply(html, snapshot, v3=None):
              '<stop offset=".45" stop-color="#d8243a"/><stop offset="1" stop-color="#3a0710"/></radialGradient>'
              '<radialGradient id="gRjG"><stop offset="0" stop-color="#ff3b52" stop-opacity=".5"/><stop offset=".4" stop-color="#ff3b52" stop-opacity=".16"/>'
              '<stop offset="1" stop-color="#ff3b52" stop-opacity="0"/></radialGradient>'
+             '<radialGradient id="gAc" cx="50%" cy="50%" r="50%" fx="32%" fy="30%"><stop offset="0" stop-color="#e6fff1"/>'
+             '<stop offset=".45" stop-color="#1f9b5e"/><stop offset="1" stop-color="#042a18"/></radialGradient>'
+             '<radialGradient id="gAcG"><stop offset="0" stop-color="#3dff9a" stop-opacity=".45"/><stop offset=".4" stop-color="#3dff9a" stop-opacity=".14"/>'
+             '<stop offset="1" stop-color="#3dff9a" stop-opacity="0"/></radialGradient>'
              '<radialGradient id="gOb" cx="50%" cy="50%" r="50%" fx="32%" fy="30%"><stop offset="0" stop-color="#fff3d6"/>'
              '<stop offset=".45" stop-color="#b9781a"/><stop offset="1" stop-color="#2e1c04"/></radialGradient>'
              '<radialGradient id="gObG"><stop offset="0" stop-color="#ffb43b" stop-opacity=".45"/><stop offset=".4" stop-color="#ffb43b" stop-opacity=".14"/>'
@@ -387,7 +391,7 @@ def apply(html, snapshot, v3=None):
     if not v3:
         html = html.replace("SIZE = NEXORA SCORE", "SIZE = VERIFIED BUYS")
     html = html.replace("SIZE = INTELLIGENCE SCORE", "SIZE = LINKED WALLETS" if v3 else "SIZE = HISTORICAL BUYERS")
-    html = html.replace("RING SEGMENTS = QUALIFIED WALLETS", "AMBER = UNDER OBSERVATION" if v3 else "RING = HISTORICAL TOKEN")
+    html = html.replace("RING SEGMENTS = QUALIFIED WALLETS", "GREEN = JUST PASSED THE SCAN · AMBER = UNDER OBSERVATION" if v3 else "RING = HISTORICAL TOKEN")
     html = html.replace("GLOW = CONFIDENCE", "GOLD RING = TOKEN")
     if not v3:
         html = html.replace("TAMANHO = NEXORA SCORE", "TAMANHO = COMPRAS VERIFICADAS")

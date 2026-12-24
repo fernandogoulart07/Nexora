@@ -11,6 +11,7 @@ cases came out of red_flags.py (every Pons launch of 36 h). Everything here is r
   spread  a dev that never sold, but passed the token to other wallets, and one of them sold.
   wheel   fake volume: a few wallets that buy and sell among themselves, always in the same order.
   burn    a dev that emptied the wallet in one move, and where the tokens went (the case that ends cleared).
+  suitcase, robot, twins: case_more.py (24/12/2026).
 
   NEXORA_CACHE=FOLDER python3 scripts/radar/case_files.py [hub|clones|serial|spread|second|wheel|burn]   (hub: ~5 min the first time)
 Output: data/nexora_mandy_files.json (not public); scripts/mandy_files.py puts it on the site (assets/mf.<hash>.json).
@@ -24,6 +25,7 @@ import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
+import case_more  # noqa: E402
 import deep_dev  # noqa: E402
 import dev_map  # noqa: E402
 import rpc  # noqa: E402
@@ -49,6 +51,9 @@ CASES = [
     {'id': '005', 'kind': 'second', 'wallet': '0xfa02d07b17e9e6fea8bf116d27645f76b4a412dd', 'of': '001', 'days': 8, 'day': '2026-12-22', 'next': 1},
     {'id': '006', 'kind': 'wheel', 'token': '0x656532550a4dd078572aa1923147d8b85576bf6b', 'pool': '0x6a339a8e84576f66960fad7cd223d94b74b47aace948fb9831c7a2219697ce5c', 'from': 143861718, 'day': '2026-12-23'},
     {'id': '007', 'kind': 'burn', 'token': '0xe3dc40f3951b4a4079ec689e6e59e57be2707fd6', 'day': '2026-12-23', 'free': 1},
+    {'id': '009', 'kind': 'suitcase', 'wallet': '0x015810204645a126c9a928c61d3384d6efe6d22b', 'born': 68896818, 'bornTs': 1796969739, 'sizes': [7.513421, 3.248413, 3.513421, 3.211342], 'aside': 2.511342, 'show': 48, 'day': '2026-12-24', 'next': 1},
+    {'id': '010', 'kind': 'robot', 'wallet': '0xd79f7ca93c152381dcfe57edad98e4edf7ab4eda', 'show': 48, 'day': '2026-12-24', 'next': 1},
+    {'id': '011', 'kind': 'twins', 'token': '0x42e4c3f264f6c75c07df2e0cc816eb4feeb69da1', 'names': ['SHAREHOLDER', 'TENEV', 'PONTE'], 'alive': 10_000, 'day': '2026-12-24', 'free': 1},
 ]
 
 
@@ -360,7 +365,7 @@ def burn(c, head):
 
 def keep_log(c, was):
     """The log of a case that goes on: one entry per day, only when the number of launches (or of wallets that sold) changed."""
-    n = sum(r['sold'] > 0 for r in c['rows']) if c['kind'] == 'spread' else len(c['rows'])
+    n = sum(r['sold'] > 0 for r in c['rows']) if c['kind'] == 'spread' else c['n'] if c['kind'] == 'suitcase' else len(c['rows']) + len(c.get('rest') or [])
     d = time.strftime('%Y-%m-%d', time.gmtime(c['at'] - 3 * 3600))          # Brasília
     out = list((was or {}).get('log') or [])
     if not out or n != out[-1]['n']:
@@ -385,7 +390,7 @@ def run(only):
             c = {**c, 'farm': old[c['of']]['rows'], 'hub': old[c['of']]['wallet']}
         log('case', c['id'], c['kind'])
         head = rpc.head(C) - 20
-        old[c['id']] = {'log': (old.get(c['id']) or {}).get('log'), 'id': c['id'], 'kind': c['kind'], **{'hub': hub, 'clones': clones, 'serial': serial, 'spread': spread, 'second': second, 'wheel': wheel, 'burn': burn}[c['kind']](c, head)}
+        old[c['id']] = {'log': (old.get(c['id']) or {}).get('log'), 'id': c['id'], 'kind': c['kind'], **{'hub': hub, 'clones': clones, 'serial': serial, 'spread': spread, 'second': second, 'wheel': wheel, 'burn': burn, 'suitcase': case_more.suitcase, 'robot': case_more.robot, 'twins': case_more.twins}[c['kind']](c, head)}
         save()
     save()                                       # "none" as argument: only day / next / log
     for c in old.values():

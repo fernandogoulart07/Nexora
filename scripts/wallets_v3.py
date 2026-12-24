@@ -96,6 +96,14 @@ def kept_wallets(scores):
     return out[:MAX_WALLETS]
 
 
+def last_rotation(data_dir):
+    """What the last full reading of the wallets changed on the map (scripts/radar/export_watchlist.py), for the page's rotation
+    board. Always an object: the board also follows the live rotation (scripts/radar/wallet_rotation.py)."""
+    src = Path(data_dir) / 'nexora_wallet_rotation.json'
+    d = json.loads(src.read_text()) if src.exists() else {}
+    return {'at': d.get('at'), 'in': d.get('in', [])[:40], 'out': d.get('out', [])[:40], 'read': d.get('read')}
+
+
 def position_weight(p, now):
     """Order of a wallet's tokens: what it holds now, then recent trades, then size."""
     open_usd = p.get('openUsd') or 0

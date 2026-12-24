@@ -4,7 +4,9 @@ when the page opens. Page: mandy_files.js / .css, put in the wallets_v3 block by
 import glob
 import hashlib
 import json
+import math
 import re
+import subprocess
 from pathlib import Path
 
 import features
@@ -12,20 +14,55 @@ import mandy_case_008
 
 ROOT = Path(__file__).resolve().parents[1]
 HEX40, HEX64 = re.compile(r'0x[0-9a-f]{40}'), re.compile(r'0x[0-9a-f]{64}')
-KINDS = {'hub', 'clones', 'serial', 'spread', 'second', 'wheel', 'burn'}
+KINDS = {'hub', 'clones', 'serial', 'spread', 'second', 'wheel', 'burn', 'suitcase', 'robot', 'twins'}
 
 
 def _check(c):
     """The dossier accuses a wallet in public: every row needs its address and its transactions."""
     assert c['kind'] in KINDS and c['rows'], c['id']
     assert HEX40.fullmatch(c.get('wallet') or c.get('dev') or ''), c['id']
-    for r in c['rows']:
+    for r in c['rows'] + (c.get('rest') or []):
         assert HEX40.fullmatch(r.get('t') or r.get('a') or '') and HEX64.fullmatch(r.get('tx') or r.get('htx') or ''), (c['id'], r)
         sold = r['ss'] is not None if c['kind'] in ('hub', 'second') else r['sold'] > 0
         assert not sold or HEX64.fullmatch(r.get('stx') or ''), (c['id'], r)
         assert c['kind'] != 'hub' or sold, ('hub row without a sale', r)
+        assert c['kind'] != 'robot' or HEX64.fullmatch(r.get('htx') or ''), (c['id'], r)
+        assert c['kind'] != 'suitcase' or not r.get('hop') or HEX64.fullmatch(r['hop'][2]), (c['id'], r)
+    if c['kind'] == 'suitcase':                                  # the text says that every amount goes through the same contract
+        assert all(a == n for a, n in (b['via'] for b in c['bags'])), c['id']
     if c['kind'] == 'burn':                                      # the page says CLEARED: it has to stay true
         assert c['devNow'] < .01 and not any(r['sold'] for r in c['rows']) and any(r['k'] == 'burn' for r in c['rows']), ('the dev sold or did not burn it all', c['id'])
+
+
+# ---- the case in evidence (owner, 24/12/2026: "padronize isso e sempre deixe o caso mais relevante em evidência")
+PIN = None                     # the owner wants one on top whatever happens: its id ('009'); None = the most relevant
+
+
+def relevance(open_, film, moved, size, free):
+    """The weight of a case: still open, has a film, new facts at the last reading, how many tokens or sales it is about, open to
+    everybody. The page takes half a point off for each day without news (nxMfAds)."""
+    return round(3 * open_ + 3 * film + 2 * moved + min(4, math.log10(max(1, size))) + .5 * free, 2)
+
+
+def art(cid):
+    f = {k: glob.glob(str(ROOT / f'assets/mfc/{cid}{k}.*.webp')) for k in ('', '-s')}
+    assert all(len(v) == 1 for v in f.values()), f'mandy_files: falta a arte do caso {cid} (python3 scripts/mandy_case_art.py {cid})'
+    return {'c': 'assets/mfc/' + Path(f[''][0]).name, 'e': 'assets/mfc/' + Path(f['-s'][0]).name}
+
+
+def ads(d, src, x):
+    """nxV3.mf.b: what each case needs to be announced on the home page and in the office, the most relevant first."""
+    say = json.loads(subprocess.run(['node', str(ROOT / 'scripts/mandy_case_text.cjs'), str(src)], capture_output=True, text=True, check=True).stdout)
+    out = []
+    for c in d['cases']:
+        last, size = c['log'][-1], c['n'] if c['kind'] == 'suitcase' else len(c['rows']) + len(c.get('rest') or [])
+        out.append({'id': c['id'], **say[c['id']], **art(c['id']), 'o': int(bool(c.get('next'))), 'free': int(bool(c.get('free'))), 'day': c['day'], 'd': last['d'],
+                    'w': relevance(bool(c.get('next')), 0, last['d'] == d['day'], size, bool(c.get('free')))})
+    if x:
+        out.append({'id': x['id'], 'n': x['n'], 't': x['t'], 'h': x['h'], 'c': x['c'], 'e': x['e'], 'o': 1, 'free': 1, 'film': 1, 'day': x['day'], 'd': x['day'], 'w': relevance(1, 1, 0, x['size'], 1)})
+    for b in out:
+        b['w'] += 100 * (b['id'] == PIN)
+    return sorted(out, key=lambda b: -b['w'])
 
 
 def lines():
@@ -101,4 +138,6 @@ def write(data_dir, enabled=True):
     out.write_bytes(raw)
     print(f"mandy_files: {len(d['cases'])} casos fechados, {len(raw) / 1024:.0f} KB")
     x = mandy_case_008.write(data_dir, features.on('caso_008'))    # the case with a film, on top of the office and of the home page
-    return {'u': 'assets/' + out.name, 'n': len(d['cases']), **({'x': x} if x else {})}
+    b = ads(d, src, x)
+    print('mandy_files: em evidência: ' + ' > '.join(f"{i['id']} ({i['w']})" for i in b[:4]))
+    return {'u': 'assets/' + out.name, 'n': len(d['cases']), 'b': b, **({'x': {'id': x['id'], 'u': x['u'], 'h': x['h']}} if x else {})}

@@ -114,6 +114,7 @@ function nxV3BuyButton(token) {
   if ((nxV3Rej(token) || {}).k === "obs") return `<span class="nx-v3-shop nx-v3-off">${nxV3T("UNDER OBSERVATION · NO BUY", "EM OBSERVAÇÃO · SEM COMPRA")}</span>`;
   if (nxV3Rej(token)) return `<span class="nx-v3-shop nx-v3-off nx-v3-rejbuy">${nxV3T("REJECTED · NO BUY", "REJEITADO · SEM COMPRA")}</span>`;
   if (nxV3LiveFail(token)) return `<span class="nx-v3-shop nx-v3-off" title="${_(nxV3T(...nxV3LiveText(token, nxV3LiveFail(token))))}">${nxV3T("OUT OF THE FILTER NOW", "FORA DO FILTRO AGORA")}</span>`;
+  if (token.acc) return `<span class="nx-v3-shop nx-v3-off">${nxV3T("FULL ANALYSIS RUNNING · NO BUY YET", "ANÁLISE COMPLETA RODANDO · AINDA SEM COMPRA")}</span>`;
   return `<button class="nx-v3-shop" type="button" data-shop="${token.id}" data-tr="${token.id}" aria-haspopup="dialog">${nxV3T("BUY TOKEN ▾", "COMPRAR TOKEN ▾")}</button>`;
 }
 
@@ -331,7 +332,7 @@ function nxV3Node(t, base) {
 // the server scans it in full and gives it a place (scripts/radar/top10.py). Here: its real links, and the board that says
 // where each accepted token is in the process.
 function nxV3Link(t, links) {
-  if (!nxV3.p2) return;
+  if (!nxV3.p2 && !nxV3.rot) return;
   let n = 0;
   for (const l of links) {
     const w = nxV3WalletOf(l.a);
@@ -351,15 +352,42 @@ function nxV3WalletOf(address) {
   if (!nxV3WalletOf.by) nxV3WalletOf.by = Object.fromEntries(ee.map(w => [w.full, w]));
   return nxV3WalletOf.by[address] || null;
 }
-const nxV3P2 = {data: null, at: 0, busy: 0};
+const nxV3P2 = {data: null, at: 0, busy: 0, ask: new Set()};
 // The queue's own list (GET /api/scan?passed=1, a CDN copy of 1 min): a token accepted a moment ago is there before the
 // server's next look. Asked only while the TOP TOKENS page is open.
-function nxV3P2Load() {
-  if (!nxV3.p2 || nxV3P2.busy || document.hidden || Date.now() - nxV3P2.at < 60000) return;
+// `id`: the queue has just accepted this analysis, so the CDN copy is asked for again now.
+function nxV3P2Load(id) {
+  if (!nxV3.p2 || nxV3P2.busy || document.hidden || !id && Date.now() - nxV3P2.at < 60000) return;
   nxV3P2.busy = 1; nxV3P2.at = Date.now();
-  fetch("/api/scan?passed=1", {headers: {Accept: "application/json"}, signal: AbortSignal.timeout(8000)}).then(r => r.ok ? r.json() : null).then(d => {
+  fetch("/api/scan?passed=1" + (id ? "&j=" + encodeURIComponent(id) : ""), {headers: {Accept: "application/json"}, signal: AbortSignal.timeout(8000)}).then(r => r.ok ? r.json() : null).then(d => {
     if (d && Array.isArray(d.tokens)) nxV3P2.data = d.tokens.filter(x => x && /^0x[0-9a-f]{40}$/.test(x.token) && Number.isFinite(x.at)).slice(0, 30);
-  }).catch(() => {}).then(() => { nxV3P2.busy = 0; nxV3P2Draw(); });
+  }).catch(() => {}).then(() => { nxV3P2.busy = 0; nxV3AccSync(); nxV3P2Draw(); });
+}
+// An accepted token is on both bubble maps at once (owner, 24/12/2026: "tokens bons entram no mapa de bolhas imediatamente, tanto
+// no mapa das wallets quanto no mapa de tokens, deixando o sistema de revisar sempre ativo"): on TOP TOKENS, in green, outside the
+// numbered ones, and in the galaxy of each wallet of the site that traded it. It is not on the list yet: the server's full
+// analysis goes on, and then it gets a number, turns amber, or leaves. No buy button until then.
+const nxV3Acc = {ids: null};
+function nxV3AccSync() {
+  if (!nxV3.p2 || !nxV3P2.data && !nxV3Top()) return;
+  const on = [], now = Date.now() / 1000;
+  for (const x of nxV3P2List()) {
+    if (x.st !== "wait" && x.st !== "scan" || now - x.at > 24 * 3600) continue;
+    const t = x.t || nxV3Inject({token: x.token, sym: x.sym});
+    if (!t || t.kl === 1 || nxV3Rej(t)) continue;
+    if (t.kx && !nxV3Quote(t) && Number.isFinite(x.fdv)) t.fdv = x.fdv;
+    nxV3Link(t, x.lk || []);
+    on.push(t);
+  }
+  const ids = on.map(t => t.id).join(), was = nxV3Acc.ids;
+  if (ids === was) return;
+  nxV3Acc.ids = ids;
+  te.forEach(t => { t.acc = on.includes(t) ? 1 : 0; });
+  nxV3Map.at = 0;
+  nxV3Paint();
+  if (ut.view === "tokens") nxV3MapDraw();
+  const fresh = was == null ? [] : on.filter(t => !was.split(",").includes(t.id));
+  if (fresh.length && typeof nxToast === "function") nxToast(nxV3T(`${fresh[0].sym} PASSED THE SCAN · ON THE MAP NOW`, `${fresh[0].sym} PASSOU NO SCAN · JÁ ESTÁ NO MAPA`));
 }
 function nxV3P2Sym(s) { return "$" + String(s || "TOKEN").replace(/^\$/, "").replace(/[^\w .$#·-]/g, "").slice(0, 20); }
 // Every accepted token with its state now. The page's own live list has the last word on the place.
@@ -416,6 +444,8 @@ function nxV3P2Draw() {
 }
 if (nxV3 && nxV3.p2) self.nxP2 = {     // for the queue's screens (scripts/scan_queue.js)
   of: address => nxV3P2List().find(x => x.token === address && !(x.st === "wait" && !nxV3Top())) || null,
+  // the TVs saw an analysis end well: the token goes on the map without waiting for the next look
+  seen: list => { const x = (list || []).find(j => j && j.kind === "token" && j.v === "ok" && !(nxV3P2.data || []).some(o => o.id === j.id || o.token === j.address) && !nxV3P2.ask.has(j.id) && Date.now() - j.doneAt < 6e5); if (x && nxV3P2.data) { nxV3P2.ask.add(x.id); nxV3P2Load(x.id); } },
   wallet: address => { const w = nxV3WalletOf(address); return w ? {id: w.id, rank: w.rank} : null; },
   open: id => P("w", id),
   top: () => { B("tokens"); setTimeout(() => { const s = document.querySelector("[data-nx-v3-p2]"); s && s.closest(".sec").scrollIntoView({block: "start"}); }, 350); },
@@ -583,6 +613,7 @@ function nxV3Checks(token) {
 }
 
 function nxV3Status(token) {
+  if (token.acc && !nxV3LiveFail(token)) return nxV3T("PASSED THE SCAN · FULL ANALYSIS RUNNING", "PASSOU NO SCAN · ANÁLISE COMPLETA RODANDO");
   const live = nxV3LiveFail(token);
   if (token.chain !== "base" && nxV3QuietCodes.has(live)) return nxV3ObsWord(live === "vol" || live === "vol6");
   if (token.status === "REJECTED" || nxV3LiveFail(token)) return nxV3T("REJECTED", "REPROVADO");
@@ -636,9 +667,110 @@ function nxV3LoadPositions(id) {
   if (!nxV3 || nxV3Pos.data[id] || nxV3Pos.pending[id] || nxV3Pos.failed[id]) return;
   nxV3Pos.pending[id] = fetch(nxV3.detail + id + ".json", {headers: {Accept: "application/json"}})
     .then(r => r.ok ? r.json() : Promise.reject(Error("positions unavailable")))
-    .then(d => { nxV3Pos.data[id] = d; })
+    .then(d => { if (!ae[id].swapAt) nxV3Pos.data[id] = d; })
     .catch(() => { nxV3Pos.failed[id] = true; })
     .finally(() => { delete nxV3Pos.pending[id]; if (ut.view === "wallet" && ut.id === id) nxResearchSections(); });
+}
+
+// ---- rotation of the map's wallets (owner, 24/12/2026: "Wallets aprovadas entram para a analise para substituir wallets que nao
+// sao mais interessantes"). scripts/radar/wallet_rotation.py decides the changes, once a day at 00:00 in Brasília; here the
+// approved wallet takes the bubble, the place and the row of the one that left, with its own numbers, trades and token links.
+const nxV3Rot = {done: new Set(), sig: ""};
+function nxV3RotData() {
+  const d = nxV3.rot && nxV3Act.data && nxV3Act.data.wallets;
+  return d && d.scoresAt === nxV3.scoresAt ? d : null;           // a change counts from the build it was made for
+}
+function nxV3ApplyWallets() {
+  const d = nxV3RotData();
+  if (!d) return;
+  let n = 0;
+  for (const x of d.swaps || []) {
+    const key = x.out.a + x.in.a;
+    if (nxV3Rot.done.has(key)) continue;
+    const w = nxV3WalletOf(x.out.a);
+    if (!w || nxV3WalletOf(x.in.a)) { nxV3Rot.done.add(key); continue; }
+    if (ut.view === "wallet" && ut.id === w.id) continue;         // somebody is reading it: it changes when they leave
+    nxV3Rot.done.add(key);
+    nxV3Swap(w, x);
+    n++;
+  }
+  if (n) {
+    ee.sort((a, b) => b.s - a.s).forEach((w, i) => { w.rank = i + 1; });
+    for (const w of ee) {                                         // names and places on the bubbles
+      const b = je[w.id], label = nxV3WalletLabel(w);
+      if (!b) continue;
+      const a1 = b.g.querySelector(".addr"), a2 = b.g.querySelector(".sc");
+      if (a1) a1.textContent = w.a;
+      if (a2) a2.textContent = label;
+      if (b.lb) { b.lb.a.textContent = w.a; if (b.lb.b) b.lb.b.textContent = label; b.lb.w1 = b.lb.w2 = 0; b.lb.s = ""; }
+    }
+    if (typeof nxTMdata === "function") nxTMdata.d = null;
+    setTimeout(() => { R(); nxV3Sections(); if (ut.view !== "wallet") X("#side").innerHTML = q(); typeof nxLbGo === "function" && nxLbGo(); }, 0);
+  }
+  const sig = d.at + ":" + nxV3Rot.done.size;
+  if (sig === nxV3Rot.sig) return;
+  nxV3Rot.sig = sig;
+  document.querySelectorAll("[data-nx-v3-rot]").forEach(el => { el.innerHTML = nxV3RotBoard(); });
+}
+function nxV3Swap(w, x) {
+  const i = x.in, short = i.a.slice(0, 6) + "..." + i.a.slice(-4), by = nxV3WalletOf.by;
+  for (const e of w.e) {                                          // the links of the one that left
+    const t = se[e.t], k = ne.indexOf(e), m = Xe.findIndex(o => o.e === e);
+    if (t) { t.e = t.e.filter(o => o !== e); t.nw = t.e.length; t.e.forEach(o => { o.tw = 100 / t.e.length; }); }
+    if (k >= 0) ne.splice(k, 1);
+    if (m >= 0) { [Xe[m].g, Xe[m].b, Xe[m].f].forEach(el => el && el.remove && el.remove()); Xe.splice(m, 1); }
+  }
+  delete by[w.full];
+  const mult = (i.ps || []).map(p => p[6]).filter(Number.isFinite);
+  Object.assign(w, {a: short, full: i.a, s: Math.round(10 * i.s) / 10, closed: i.n || 0, wr: i.n ? (i.w || 0) / i.n : null, x2: i.x2 || 0, rpnl: i.pnl || 0, pnl: i.pnl || 0,
+    openUsd: i.open || 0, paid: i.paid || 0, delay: i.delay, lastAt: i.last, t24: i.t24 || 0, t7: i.t7 || 0, npos: i.np || (i.ps || []).length, sync: 0, meets: 0, src: ["queue"],
+    win: mult.length ? Math.round(10 * Math.max(...mult)) / 10 : 0, performanceScore: Math.round(i.s), pairedTrades: i.n || 0, age: (i.t7 || 0) + " TRADES 7D",
+    explorer: "https://robinhoodchain.blockscout.com/address/" + i.a, evidence: [], e: [], swapAt: x.at, swapFrom: x.out.a});
+  delete w.ein; delete w.xb;
+  by[i.a] = w;
+  const on = Object.fromEntries(te.map(t => [t.full, t]));
+  nxV3Pos.data[w.id] = (i.ps || []).map(p => [on[p[0]] && !nxV3Rej(on[p[0]]) ? on[p[0]].id : "", p[0], on[p[0]] ? on[p[0]].sym : "$" + p[1], p[2] || 0, p[3] || 0, p[4] || 0, p[5] || 0, p[6], null, p[7], p[8] || p[9], p[9],
+    null, null, p[10] ? 1 : 0, p[6] != null ? 1 : 0, ""]);
+  for (const p of i.ps || []) if (on[p[0]] && p[4] >= 20) nxV3Link(on[p[0]], [{a: i.a, u: p[4], s: p[5] || 0, h: p[7] >= 20 ? p[7] : 0, at: p[8] || p[9]}]);
+  w.early = w.e.length;
+}
+const nxV3RotWhy = {
+  FAILED_REVIEW: ["the new reading no longer reaches what the map asks", "a leitura nova não alcança mais o que o mapa pede"],
+  SHARED_FUNDER: ["its first money came from the same wallet as another one of the map", "o primeiro dinheiro dela veio da mesma carteira que outra do mapa"],
+  IDLE: ["it signed nothing in 7 days", "não assinou nada em 7 dias"],
+  NO_TOKENS: ["no token in the filter now", "sem token no filtro agora"],
+  SYNCHRONIZED_ENTRIES: ["it buys in the same instant as other wallets", "compra no mesmo instante que outras carteiras"],
+  COORDINATED_GROUP: ["it belongs to a coordinated group", "faz parte de um grupo coordenado"],
+  SHARED_FUNDING_GROUP: ["it belongs to a group with one funder", "faz parte de um grupo com um só financiador"],
+  BOT_HIGH_FREQUENCY: ["it trades like a robot", "opera como robô"],
+  NET_LOSS_LOW_WIN_RATE: ["it is losing money", "está no prejuízo"],
+  HEAVY_LOSSES: ["heavy losses", "perdas pesadas"],
+  NO_DATA: ["no trades to read in 30 days", "sem operações para ler em 30 dias"],
+};
+function nxV3RotChip(a, s, extra) {
+  const w = nxV3WalletOf(a), short = a.slice(0, 6) + "..." + a.slice(-4);
+  const inner = `<b>${short}</b>${Number.isFinite(s) ? `<i>${s.toFixed(1)}</i>` : ""}${extra ? `<small>${extra}</small>` : ""}`;
+  return w ? `<button type="button" data-open="w:${w.id}" data-nav>${inner}</button>` : `<a href="https://robinhoodchain.blockscout.com/address/${a}" target="_blank" rel="noopener noreferrer">${inner}</a>`;
+}
+function nxV3RotBoard() {
+  const d = nxV3RotData(), b = nxV3.rot, why = c => nxV3RotWhy[c] ? nxV3T(...nxV3RotWhy[c]) : "";
+  const swaps = d ? d.swaps.slice().reverse() : [], col = (css, title, sub, body) => `<div class="${css}"><h4>${title}</h4>${sub ? `<p>${sub}</p>` : ""}${body}</div>`;
+  const none = t => `<p class="note">${t}</p>`;
+  let out = `<p class="note">${nxV3T("The review never stops: the side TVs read wallets five by five, some from the map (are they still good?) and some from outside. The ones that pass wait in line, and at midnight in Brasília up to 5 of them take the place of wallets that are no longer interesting. Only with a higher score. Under observation, never a buy signal.",
+    "A revisão não para: as mini TVs leem carteiras de 5 em 5, umas do mapa (ainda são boas?) e outras de fora. As que passam ficam na fila e, à meia-noite de Brasília, até 5 delas entram no lugar das que não são mais interessantes. Só com nota maior. Em observação, nunca é sinal de compra.")}</p>`;
+  if (swaps.length) out += `<div class="nx-v3-swaps">${swaps.slice(0, 10).map(x => `<div><time>${nxV3Mins(x.at)}</time><span class="in">↑ ${nxV3RotChip(x.in.a, x.in.s, nxV3T("entered", "entrou"))}</span><span class="out">↓ ${nxV3RotChip(x.out.a, x.out.s, nxV3T("left", "saiu") + (why(x.out.why) ? ": " + why(x.out.why) : ""))}</span></div>`).join("")}</div>`;
+  if (d) {
+    const left = Math.max(0, (d.nextTurn || 0) - Date.now() / 1000), hm = left > 3600 ? `~${Math.round(left / 3600)} h` : `~${Math.max(1, Math.round(left / 60))} min`;
+    out += `<div class="nx-v3-rot">` +
+      col("line", nxV3T("WAITING TO ENTER", "NA FILA PARA ENTRAR"), nxV3T(`next change in ${hm}`, `próxima troca em ${hm}`), d.line.length ? d.line.slice(0, 8).map(x => nxV3RotChip(x.a, x.s, x.st !== "ready" ? nxV3T("checking who funded it", "conferindo quem financiou") : x.live ? nxV3T("ready", "pronta") : nxV3T("ready · waits for a token of its own that passes the filter", "pronta · espera um token dela que passe no filtro"))).join("") : none(nxV3T("Nobody in line right now.", "Ninguém na fila agora."))) +
+      col("weak", nxV3T("MAY LEAVE", "PODEM SAIR"), nxV3T(`${d.weak.length} of ${d.map}`, `${d.weak.length} de ${d.map}`), d.weak.length ? d.weak.slice(0, 8).map(x => nxV3RotChip(x.a, x.s, why(x.why))).join("") : none(nxV3T("Nobody flagged.", "Nenhuma marcada."))) +
+      col("no", nxV3T("PASSED IN THE QUEUE, STOPPED HERE", "PASSARAM NA FILA, PARARAM AQUI"), nxV3T("independence check", "checagem de independência"), d.refused.length ? d.refused.slice(0, 6).map(x => nxV3RotChip(x.a, x.s, why(x.why))).join("") : none(nxV3T("None.", "Nenhuma."))) + `</div>`;
+  }
+  if (b && b.at && (b.in.length || b.out.length)) out += `<details class="nx-v3-rotb"${d && swaps.length ? "" : " open"}><summary>${nxV3T(`LAST FULL READING · ${nxResearchTime(Date.parse(b.at) / 1000)} · ${b.in.length} entered, ${b.out.length} left`,
+    `ÚLTIMA LEITURA COMPLETA · ${nxResearchTime(Date.parse(b.at) / 1000)} · ${b.in.length} entraram, ${b.out.length} saíram`)}</summary><div class="nx-v3-rot two">` +
+    col("line", nxV3T("ENTERED", "ENTRARAM"), "", b.in.map(x => nxV3RotChip(x.a, x.s)).join("") || none("—")) +
+    col("weak", nxV3T("LEFT", "SAÍRAM"), "", b.out.map(x => nxV3RotChip(x.a, null, why(x.why))).join("") || none("—")) + `</div></details>`;
+  return out;
 }
 
 function nxV3WalletLabel(wallet) {
@@ -811,11 +943,12 @@ function nxV3MapList() {
   if (nxV3Map.at && now - nxV3Map.at < 300) return nxV3Map.list;
   const top = nxV3RadarList(100), on = new Set(top);
   const obs = nxV3.rejOn ? nxV3RejList().filter(t => !on.has(t) && nxV3Rej(t).k === "obs").sort((a, b) => (a.ko ?? a.rel ?? 1e9) - (b.ko ?? b.rel ?? 1e9)) : [];
+  const acc = te.filter(t => t.acc && !on.has(t) && !obs.includes(t));      // accepted a moment ago
   nxV3Map.at = now;
-  return nxV3Map.list = top.concat(obs);
+  return nxV3Map.list = top.concat(acc, obs);
 }
 function nxV3MapDraw() {
-  const n = nxV3RadarList(100).length, sig = nxV3MapList().map((t, i) => t.id + (i < n ? "" : "o")).join();
+  const n = nxV3RadarList(100).length, sig = nxV3MapList().map((t, i) => t.id + (i < n ? "" : t.acc ? "a" : "o")).join();
   if (sig === nxV3Map.sig) return;
   nxV3Map.sig = sig;
   R();
@@ -897,6 +1030,7 @@ function nxV3RejKind(r) {
 }
 // red bubbles: the wallet galaxies and the token view
 function nxV3Paint() {
+  for (const t of te) { const n = je[t.id]; if (n && n.g) n.g.classList.toggle("nx-acc", !!t.acc && !nxV3Rej(t)); }
   if (!nxV3.rejOn) return;
   for (const t of te) { const n = je[t.id]; if (n && n.g) { const r = nxV3Rej(t); n.g.classList.toggle("nx-rej", !!r && r.k !== "obs"); n.g.classList.toggle("nx-obs", !!r && r.k === "obs"); } }
 }
@@ -1036,7 +1170,8 @@ function nxV3Sections() {
       `${ee.length} de ${nxV3Num(nxV3.universe)} carteiras da Robinhood analisadas em 30 dias. Robôs, contratos, grupos coordenados e carteiras no prejuízo ficaram de fora.`)}</p>` +
     ot([[nxV3T("WALLET", "CARTEIRA")], [nxV3T("CLOSED", "FECHADAS"), "n"], [nxV3T("IN PROFIT", "NO LUCRO"), "n"], [nxV3T("REALIZED", "REALIZADO"), "n"],
       [nxV3T("LAST TRADE", "ÚLTIMA OPERAÇÃO")], ["NEXORA SCORE", "n"]], body));
-  sections.innerHTML = radar.replace('class="sec in half r"', 'class="sec in"') + feed + sections.innerHTML;
+  const rot = nxV3.rot ? it(nxV3T("ROTATION OF THE WALLETS", "ROTAÇÃO DAS CARTEIRAS"), `<div data-nx-v3-rot>${nxV3RotBoard()}</div>`, "rot") : "";
+  sections.innerHTML = radar.replace('class="sec in half r"', 'class="sec in"') + feed + rot + sections.innerHTML;
   nxV3Tags();
   nxV3Poll();
   nxV3Paint();
@@ -1131,9 +1266,12 @@ async function nxV3Poll() {
   } catch {} finally {
     nxV3Act.attempted = true; nxV3Act.pending = false;
     nxV3ApplyTop();
+    nxV3ApplyWallets();
     nxV3RenderFeed();
     nxV3OnMarket();
-    if (ut.view === "tokens") { nxV3P2Load(); nxV3P2Draw(); }
+    nxV3P2Load();
+    nxV3AccSync();
+    if (ut.view === "tokens") nxV3P2Draw();
     nxV3Tags();
     if (!document.hidden) nxV3Act.timer = setTimeout(nxV3Poll, 30000);
   }
