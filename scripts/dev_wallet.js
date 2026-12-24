@@ -893,6 +893,7 @@ function nxDvShell(t) {
   el.classList.add("on");
   document.documentElement.classList.add("nxdv-lock");
   nxDv.on = true;
+  self.nxAdScan && nxAdScan();               // its address: /$name/dev (scripts/addresses.js)
   requestAnimationFrame(() => el.querySelector(".nxdv-x").focus({preventScroll: true}));
   return el;
 }
@@ -1059,6 +1060,7 @@ function nxDvClose() {
   const el = document.getElementById("nxdv");
   if (!el || !nxDv.on) return;
   nxDv.on = false;
+  self.nxAdScan && nxAdScan();
   nxDvMStop();
   el.classList.remove("on");
   document.documentElement.classList.remove("nxdv-lock");

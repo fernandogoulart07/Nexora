@@ -191,7 +191,7 @@ if research:
             v3_meta['rot'] = wallets_v3.last_rotation(DATA)
         if features.on('enderecos'):   # /$ovrd: o nome de cada token no endereço; só o build do site registra os novos
             import addresses
-            v3_meta['ad'] = addresses.pack(te, os.path.abspath(OUT) == os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'index.html'))
+            v3_meta['ad'] = addresses.pack(te, os.path.abspath(OUT) == os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'index.html'), v3_meta.get('dvc') or [])
         v3_meta['gate'].setdefault('rapidDrop', json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'risk-intelligence', 'policy.json')))['thresholds']['rapid_drop_15m_pct'])
         print(f"carteiras_v3: {len(ee)} carteiras, {len(te)} tokens, {len(ne)} ligações, posições {v3_size/1024:.0f} KB")
         CHAIN_LABEL = 'Robinhood Chain'

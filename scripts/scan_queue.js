@@ -659,6 +659,12 @@
   // What is on the screen, for the address: the job, the contract, or null while it is not known yet.
   NXSC.now = function () { var id = NXSC.sel, j = pick(id) || NXSC.old[id]; return j && j.address ? { id: j.id || null, kind: j.kind || "token", address: j.address, symbol: j.symbol, sl: j.sl } : null; };
   NXSC.back = function () { NXSC.sel = null; render(); };
+  // the dev's map of an analysis, by its address (/$name/dev); no() when it has none
+  NXSC.map = function (id, no) {
+    var go = function (j) { if (j && j.result && j.result.map && j.result.dev) { openMap(j); return 1; } };
+    if (go(NXSC.full[id])) return;
+    api("?id=" + encodeURIComponent(id)).then(function (r) { if (!NXSC.open || NXSC.sel !== id || !go(r && r.job)) no && no(); });
+  };
   function look(a) {
     NXSC.by(a).then(function (r) {
       if (!NXSC.open || NXSC.sel !== a) return;
@@ -942,13 +948,15 @@
     var v = END[g.v], out = '<div class="nxsc-body">' + back;
     if (g.address) {
       out += '<div class="nxsc-dh">' + kindTag(g.kind || "token") + "<b>" + label(Object.assign({ kind: "token" }, g)) + '</b><button type="button" class="nxsc-cp" data-a="copy" data-v="' + esc(g.address) + '">' + esc(short(g.address)) + " ⧉</button>" +
-        '<span class="nxsc-sp"></span><a href="https://dexscreener.com/search?q=' + esc(g.address) + '" target="_blank" rel="noopener noreferrer">DEXSCREENER ↗</a></div>';
+        '<span class="nxsc-sp"></span>' + (g.kind === "wallet" ? '<a href="https://debank.com/profile/' + esc(g.address) + '" target="_blank" rel="noopener noreferrer">DEBANK ↗</a></div>'
+          : '<a href="https://dexscreener.com/search?q=' + esc(g.address) + '" target="_blank" rel="noopener noreferrer">DEXSCREENER ↗</a></div>');
     }
     if (g.at) {
       out += '<div class="nxsc-big ' + (v ? v[2] : "q") + '">' + (v ? T("ERA: ", "IT WAS: ") + T(v[0], v[1]) : T("RESULTADO ANTIGO", "OLD RESULT")) + "<small>" + T("escaneado ", "scanned ") + ago(1000 * g.at) + "</small></div>";
     }
-    out += '<p class="nxsc-note">' + (g.at || g.over ? T("O resultado completo fica no ar por 3 dias, e o desta análise já saiu. O mercado e o dev podem ter mudado: escaneie de novo para ver como está agora.",
-      "The full result stays up for 3 days, and this one is gone. The market and the dev may have changed: scan it again to see how it is now.")
+    out += '<p class="nxsc-note">' + (g.at || g.over ? T("O resultado completo fica no ar por 3 dias, e o desta análise já saiu. Muita coisa pode ter mudado: escaneie de novo para ver como está agora.",
+      "The full result stays up for 3 days, and this one is gone. A lot may have changed: scan it again to see how it is now.")
+      : g.kind === "wallet" ? T("Essa carteira não está no mapa da NEXORA agora e não tem uma análise recente. Você pode escanear.", "This wallet is not on the NEXORA map right now and has no recent analysis. You can scan it.")
       : g.symbol ? T("Esse token não está na NEXORA agora e não tem uma análise recente. Você pode escanear.", "This token is not on NEXORA right now and has no recent analysis. You can scan it.")
       : T("Esse contrato ainda não foi escaneado na NEXORA. Você pode escanear agora.", "Nobody scanned this contract on NEXORA yet. You can scan it now.")) + "</p>";
     if (g.address) {

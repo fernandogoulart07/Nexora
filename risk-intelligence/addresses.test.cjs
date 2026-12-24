@@ -35,4 +35,7 @@ test('the server opens the site at an address of one word, after everything else
   const r = JSON.parse(read('vercel.json')).rewrites;
   assert.equal(r.at(-1).source, '/:name([^/.]+){/}?');
   assert.equal(r.at(-1).destination, '/index.html');
+  // part 3: the wallets and the map of the dev
+  for (const x of ['/:w(wallet|Wallet|WALLET)/:a([^/.]+){/}?', '/:name([^/.]+)/:d(dev|Dev|DEV){/}?']) assert.equal(r.find(o => o.source === x).destination, '/index.html');
+  assert.ok(r.findIndex(o => o.source === '/mandyfiles/:id') < r.findIndex(o => /:d\(dev/.test(o.source)));
 });

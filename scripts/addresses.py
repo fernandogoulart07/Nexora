@@ -1,6 +1,7 @@
 """O endereço de cada página (24/12/2026, o dono: "tudo está com nexorapons.app, está faltando /... o ideal seria mostrar
 nexorapons.app/$name, nome do token, e isso vale pra tudo no site"). Parte 1: os tokens do site, em /$ovrd. Parte 2: os tokens
-escaneados na fila, em /$nome também (no servidor, api/_scan_names.cjs).
+escaneados na fila, em /$nome também (no servidor, api/_scan_names.cjs). Parte 3: as carteiras, em /wallet/0x…, e o mapa da
+carteira do dev, em /$nome/dev.
 
 O nome nunca muda de token: data/nexora_names.json guarda a quem cada nome pertence (o primeiro que usou), também depois que o
 token sai do site. Outro token com o mesmo nome fica com o fim do contrato: /$nodal-3f9a. Sem isso, um clone tomaria o
@@ -47,9 +48,10 @@ def assign(tokens, names):
     return names
 
 
-def pack(tokens, write):
+def pack(tokens, write, cases=()):
     """For the page: the names that belong to a token that is not on it (they are never given to another one)."""
     names = assign(tokens, load())
+    assign([{'sym': '$' + c['s'].lstrip('$'), 'full': c['t']} for c in cases], names)        # the real cases of the dev maps, /$nyse/dev
     if write:
         save(names)
     here = {t['sl'] for t in tokens}
@@ -62,7 +64,7 @@ CSS = ('#nxadn{position:fixed;left:50%;bottom:22px;z-index:9480;transform:transl
        'box-shadow:0 12px 40px rgba(0,0,0,.6)}#nxadn b{overflow-wrap:anywhere}#nxadn span{padding-right:7px}#nxadn button{flex:none;min-height:36px;padding:0 12px;border:1px solid rgba(120,150,255,.55);'
        'border-radius:3px;background:none;color:inherit;font:inherit;cursor:pointer}#nxadn [data-l]{background:#2c49f0;border-color:#5f7bff}')
 # who comes by the link of a token never sees the logo of the site first (nxAdStart); if the page fails, the logo comes back
-GO = ('<script>/^\\/(?!mandyfiles\\b)[^\\/.]+\\/?$/i.test(location.pathname)&&(document.documentElement.classList.add("nxad-go"),'
+GO = ('<script>/^\\/(?!mandyfiles\\b)(wallet\\/)?[^\\/.]+(\\/dev)?\\/?$/i.test(location.pathname)&&(document.documentElement.classList.add("nxad-go"),'
       'setTimeout(()=>document.documentElement.classList.remove("nxad-go"),8e3))</script><style>html.nxad-go #intro{visibility:hidden}</style></head>')
 
 
@@ -104,7 +106,7 @@ if __name__ == '__main__':
     req = urllib.request.Request('https://nexorapons.app/api/activity', headers={'User-Agent': 'nexora-build', 'Accept': 'application/json'})
     data = json.load(urllib.request.urlopen(req, timeout=30))
     n = len(names)
-    live = [{'sym': x['sym'], 'full': x['token'].lower()} for k in ('top', 'base') for q in ('list', 'rejected')
+    live = [{'sym': x['sym'], 'full': x['token'].lower()} for k in ('top', 'base') for q in ('list', 'rejected', 'cases')
             for x in (data.get(k) or {}).get(q) or [] if x['token'].lower() not in names.values()]
     assign([t for t in {t['full']: t for t in live}.values()], names)
     save(names)

@@ -58,6 +58,8 @@
       "source": "/mandyfiles/:id",
       "destination": "/mandyfiles/index.html"
     },
+    { "source": "/:w(wallet|Wallet|WALLET)/:a([^/.]+){/}?", "destination": "/index.html" },
+    { "source": "/:name([^/.]+)/:d(dev|Dev|DEV){/}?", "destination": "/index.html" },
     {
       "source": "/:name([^/.]+){/}?",
       "destination": "/index.html"
