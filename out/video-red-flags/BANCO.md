@@ -14,6 +14,8 @@ No filme MANDY FILES de 23/12 (`out/mandy-files-film/`): o Reincidente 0xdf22…
 O 004 ganhou filme próprio no mesmo dia: `out/clean-hands/`. O 003 (`out/repeat-offender/`) e o 005 (`out/the-partner/`) foram montados, mas o dono mandou parar antes da gravação:
 não saíram em vídeo. Fatos de 23/12 no `case.json` de cada pasta.
 
+No filme de Natal THE NAUGHTY LIST de 24/12 (`out/the-naughty-list/`): cinco tokens da lista, o do duende e o dev da rena. Os nomes estão no `case.json` da pasta, que só entra no repositório depois de o dono postar o filme.
+
 Fatos do $NODAL, para uma continuação: o dev pagou 1,5 ETH, saiu do lançamento com 47,03% e vendeu tudo numa transação aos 19 s por
 1,5 ETH (não lucrou). (O filme diz 17,9 s: a conta era pelo número de blocos, 0,1 s cada; pelo relógio da blockchain são 19 s.) O nome foi lançado 40 vezes em 75 min por 37 carteiras: em 32 o dev vendeu, em 27 a primeira venda veio em até 3 min.
 
