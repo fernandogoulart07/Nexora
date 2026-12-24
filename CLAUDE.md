@@ -2501,6 +2501,15 @@ Pedido do dono: "Wallets aprovadas entram para a analise para substituir wallets
   valem para o build em que foram feitas (`scoresAt`); carteira do mapa lida de novo troca os números na hora (`now`, LIDA DE NOVO na ficha); uma leitura completa nova refaz a lista e grava a diferença em `data/nexora_wallet_rotation.json`.
 - Testes: `python3 -m unittest scripts/radar/test_rotation.py`.
 
+### Leitura completa de 24/12/2026 e robô de lançamento
+- **Carteiras (até 07:09 UTC):** 1.659 da Robinhood lidas, 150 no mapa (60 entraram, 45 saíram, 26 delas por entradas sincronizadas); 14 da Base. **Tokens:** Robinhood 752 candidatos, 44 no
+  filtro, 10 limpos na lista + $OVRD; Base 312 candidatos, 8 no filtro. Mapa: 164 carteiras, 52 tokens, 293 ligações.
+- **Robô de lançamento conta todos os lançamentos (`token_gate.launches`, `launched` no `_scan_map.cjs`):** a regra dos 4 tokens só contava os candidatos da rodada. Quem lançou o $CURL já tinha
+  267 tokens na Pons e passava. Agora vale a conta inteira da carteira na Pons, no radar, no top 10 e na fila.
+- **`wallet_history.py` continua de onde parou:** a janela (`window.json`) e o horário dos blocos (`blocktimes.json`, pelos dois RPCs, ~2.500 blocos/s) ficam no cache. Para uma leitura
+  nova, usar um `NEXORA_CACHE` vazio. A tarefa em segundo plano do ambiente para em 2 h.
+- `$OVRD` (`KEEP`) sempre passa pela análise profunda, fora da conta dos 10.
+
 ### Rodada de 12 horas nas mini TVs e site de testes ao vivo (24/12/2026)
 Pedido do dono: "de 5 em 5 wallets e tokens para ser escaneados nas mini tvs durante 12 horas".
 - **`ROUND` no `api/_scan_auto.cjs`:** por 12 h, contadas da primeira vez que a fila fica vazia depois de publicado, os próximos 5 entram assim que os 5 terminam. Depois volta a 5

@@ -49,9 +49,7 @@ KNOWN = {token_gate.WETH: 'WETH', token_gate.USDG: 'USDG', token_gate.POOL_MANAG
 # Pons launches: the factory logs every new token with its creator in topic 2 (read on the chain on 21/12/2026: 6 532
 # launches by 5 551 creators, the first one after block 120 000 000). Only Pons is counted (the other launchpads do not
 # say who created the token).
-PONS_FACTORY = '0x134216de473810945cd63d6c874e7a5c42e64ced'
-PONS_CREATED = '0x842c5bda411a0e2bd89d5c6ff6127908991b5ace838b8ffea29341800846f331'
-PONS_START = 120_000_000
+PONS_FACTORY, PONS_CREATED, PONS_START = token_gate.PONS_FACTORY, token_gate.PONS_CREATED, token_gate.PONS_START
 MAX_LAUNCH_LOOKUPS = 40       # the dev + who sent him money + his funder's wallets (not the wallets he only passed token to)
 
 

@@ -277,6 +277,19 @@ class Spread(unittest.TestCase):
         self.assertEqual((r['spread'], reads, len(r['moved'])), (False, 1, 40))
 
 
+class LaunchRobot(unittest.TestCase):
+    """A signer that launched many tokens is out even when only one of them is a candidate of this run."""
+
+    def test_counts_every_launch_and_reads_only_new_blocks(self):
+        G, cache = top10.token_gate, {'tokens': {tok(9): {'mint': {'signer': tok(1), 'block': 5, 'tx': '0x1', 'to': None}}}}
+        with mock.patch.object(G.rpc, 'logs', return_value=[{}] * 3) as logs:
+            self.assertEqual(G.launches(tok(1), G.PONS_START + 10, cache), 3)
+            self.assertEqual(G.launches(tok(1), G.PONS_START + 10, cache), 3)
+            self.assertEqual(logs.call_count, 1)
+            self.assertEqual(G.dev_check(tok(9), {}, G.PONS_START + 20, cache, {tok(1): 1})[0], ['DEV_SHARED_DEPLOYER'])      # 3 + 3
+            self.assertEqual(logs.call_args[0][1], G.PONS_START + 11)
+
+
 class Rejected(unittest.TestCase):
     """TOKENS REJEITADOS: only tokens that were on the list; perm (out for good) and mkt (weak market, comes back)."""
 

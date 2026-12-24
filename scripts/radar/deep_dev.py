@@ -440,7 +440,8 @@ def run(rows, head, target=TARGET_CLEAN, max_tries=MAX_TRIES, budget_s=BUDGET_S)
         if r.get('gateReasons'):
             continue
         r['deep'] = None
-        if clean >= target or tries >= max_tries or time.time() - t0 > budget_s:
+        keep = r['token'] in token_gate.KEEP       # the owner's fixed token: always checked, outside the count of ten
+        if not keep and (clean >= target or tries >= max_tries or time.time() - t0 > budget_s):
             continue
         entry = cache['tokens'].get(r['token']) or {}
         prev = entry.get('deep')
@@ -455,7 +456,7 @@ def run(rows, head, target=TARGET_CLEAN, max_tries=MAX_TRIES, budget_s=BUDGET_S)
         why = reason(d)
         if why:
             r['gateReasons'] = sorted(set(r['gateReasons']) | {why})
-        elif d['status'] == 'CLEAN':
+        elif d['status'] == 'CLEAN' and not keep:
             clean += 1
         log(f"  deep {r['symbol']:<12} {d['status']:<8} linked {d.get('linked', '—')} sold {len(d.get('sold') or [])} "
             f"hold {d.get('holdPct')}% {d.get('why') or ''}")

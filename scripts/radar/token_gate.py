@@ -440,6 +440,23 @@ def save_cache(cache):
     CACHE_FILE.write_text(json.dumps(cache, separators=(',', ':')) + '\n')
 
 
+PONS_FACTORY = '0x134216de473810945cd63d6c874e7a5c42e64ced'      # its "token created" event has the creator in topic 2
+PONS_CREATED = '0x842c5bda411a0e2bd89d5c6ff6127908991b5ace838b8ffea29341800846f331'
+PONS_START = 120_000_000
+
+
+def launches(signer, head, cache):
+    """How many tokens a wallet already launched on Pons. The candidates of one run show only a part of them: on 24/12/2026
+    the signer of $CURL had launched 266 tokens and a single one was a candidate."""
+    if CHAIN != 'robinhood':
+        return 0
+    to, n = cache.setdefault('launches', {}).get(signer) or (PONS_START - 1, 0)
+    if to < head:
+        n += len(rpc.logs(CHAIN, to + 1, head, [PONS_CREATED, None, rpc.pad(signer)], address=PONS_FACTORY, span=10_000_000, workers=3))
+        cache['launches'][signer] = [head, n]
+    return n
+
+
 def dev_check(token, gp, head, cache, deployers):
     """Returns (reasons, summary). Fills the cache entry of the token."""
     entry = cache['tokens'].get(token) or {}
@@ -452,7 +469,7 @@ def dev_check(token, gp, head, cache, deployers):
             return ['DEV_UNKNOWN'], entry
         entry['mint'] = mint
     signer = mint['signer']
-    if deployers.get(signer, 0) >= SHARED_DEPLOYER:
+    if max(deployers.get(signer, 0), launches(signer, head, cache)) >= SHARED_DEPLOYER:
         entry['devStatus'] = 'SHARED_DEPLOYER'
         cache['tokens'][token] = entry
         return ['DEV_SHARED_DEPLOYER'], entry

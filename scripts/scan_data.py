@@ -143,7 +143,8 @@ def main():
                                                     'min_realized_2x_tokens', 'min_closed_win_rate',
                                                     'min_net_realized_pnl_usd_exclusive', 'min_history_days')},
         },
-        'sharedDeployers': sorted(s for s, n in deployers.items() if n >= token_gate.SHARED_DEPLOYER),
+        'sharedDeployers': sorted({s for s, n in deployers.items() if n >= token_gate.SHARED_DEPLOYER} |
+                                  {s for s, (_, n) in cache.get('launches', {}).items() if n >= token_gate.SHARED_DEPLOYER}),
         'honeypotHolds': sorted({h['token_address'].lower() for h in policy.get('honeypot_holds', [])}),
         'groups': {m.lower(): g['id'] for g in report.get('groups', []) for m in g.get('members', [])},
         'knownTokens': known_tokens(cache),
