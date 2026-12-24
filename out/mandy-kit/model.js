@@ -16,5 +16,6 @@ const V = [
   ['T', () => { lit(1.0, [-8, 6, 13]); rim(.9, .5); return {...near(3.0, 1.2, 2.3, .05, -.03), ap: .03}; }],                    // hat and fringe
   ['T', () => { lit(1.0, [-9, 5, 12]); rim(1.2, .7); return {...near(3.0, -1.9, -.1), ap: .03}; }],                            // the hair at the side
   ['T', () => { lit(1.0, [-1.5, -8.6, 11.5], {soft: 13}); rim(.25, .15, {hk: 0, pc: [0, 0, 0]}); return near(5.2, 0, .1); }],
-  ['T', hands(0, 1, {rb: PI})], ['T', hands(2, 3, {ra: .5, rb: -.6})], ['T', hands(1, 2, {ra: PI, rb: PI, rx: -.35, h: 3.4, y: 2.0, x: 1.6})]];                       // the gloves: white, black, red; back and palm      // the light under her chin
+  ['T', hands(0, 1, {rb: PI})], ['T', hands(2, 3, {ra: .5, rb: -.6})], ['T', hands(1, 2, {ra: PI, rb: PI, rx: -.35, h: 3.4, y: 2.0, x: 1.6})],
+  ['N', () => { lit(.95, [-7, 3.5, 13]); rim(.6, .3); return {...near(1.15, -1.22, .33), ap: .015}; }]];                  // one eye                       // the gloves: white, black, red; back and palm      // the light under her chin
 let v, cur = -1; window.__frame = async (t, n) => { const i = Math.floor(t); if (cur !== i) { const [s, f] = V[i], [name, at] = SHOT[s]; await M.load(name, at); M.set(name, at); M.U.lg.value = .6; M.U.pu.value = .42; M.U.eg.value = 0; L.tm.value = t; M.g.visible = true; Hs.forEach(h => h.visible = false); v = f(); cur = i; } await render(SHOT[V[i][0]][1], () => v, n || 6, .5); R.getContext().finish(); return 1; }; window.__ready = 1;

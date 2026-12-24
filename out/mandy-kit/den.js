@@ -26,7 +26,7 @@ export const strike = (t, t0, a = 1) => { const u = t - t0; if (u < 0 || u > 1.1
 // ---- the chair, and in it the partner: both arms on the table in front of him
 export function den() {
   const g = G(), ch = chair(), S = 2.5; ch.scale.setScalar(S); ch.position.set(0, -11.75, .6); g.add(ch);
-  const him = G(), w = wolf(), cl_ = [.030, .027, .028], m = H.suit(cl_, '', 1), P = []; him.add(w); g.add(him);
+  const him = G(), w = wolf({si: 1}), cl_ = [.030, .027, .028], m = H.suit(cl_, '', 1), P = []; him.add(w); g.add(him);
   for (const q of [-1, 1]) { const p = G(), h = paw(q < 0 ? 'rest' : 'tense'), c = H.cuff(); p.add(h, c); p.rotation.order = 'YXZ'; p.rotation.set(PI / 2, -q * .42, 0); p.position.set(q * 4.3, .95, 13.2); if (q < 0) h.scale.x = -1; h.scale.multiplyScalar(1.18); him.add(p); const d = [-q * Math.sin(.42), Math.cos(.42)]; him.add(H.arm([q * 6.3, 10.4, .2], [q * 9.0, 3.1, 5.4], [q * 4.3 - d[0] * 2.2, 1.0, 13.2 - d[1] * 2.2], m, undefined, .30)); P.push(p); }
   g.userData = {ch, him, w, P, set: w.userData.set}; return g;
 }
@@ -47,6 +47,6 @@ export function card(sym, pct, sec) {
 
 // the same one, on his feet: arms down, long legs. Only ever seen against the light
 export function standing() {
-  const g = G(), c = [.013, .012, .0125], w = wolf({st: 2, cloth: c}), m = H.suit(c, '', 1); g.add(w); for (const q of [-1, 1]) { g.add(H.arm([q * 6.3, 10.6, 0], [q * 7.9, 3.6, .6], [q * 7.4, -3.4, 1.4], m, [2.1, 1.7, 1.25], .30)); const l = M3(new T.CylinderGeometry(2.5, 1.7, 11, 24), m, g); l.position.set(q * 2.5, -6.6, -.2); const h = M3(new T.SphereGeometry(1.5, 20, 14), m, g); h.scale.set(.8, 1.5, .8); h.position.set(q * 7.3, -5.0, 1.5); }
+  const g = G(), c = [.013, .012, .0125], w = wolf({st: 2, si: 1, cloth: c}), m = H.suit(c, '', 1); g.add(w); for (const q of [-1, 1]) { g.add(H.arm([q * 6.3, 10.6, 0], [q * 7.9, 3.6, .6], [q * 7.4, -3.4, 1.4], m, [2.1, 1.7, 1.25], .30)); const l = M3(new T.CylinderGeometry(2.5, 1.7, 11, 24), m, g); l.position.set(q * 2.5, -6.6, -.2); const h = M3(new T.SphereGeometry(1.5, 20, 14), m, g); h.scale.set(.8, 1.5, .8); h.position.set(q * 7.3, -5.0, 1.5); }
   g.userData = {w, set: w.userData.set}; return g;
 }

@@ -1,6 +1,7 @@
 // NXV_WORK=… node rec.js preview 1.2,4.5 [samples]   → $NXV_WORK/prev/<t>.jpg
 // NXV_WORK=… node rec.js part 3,4,5   → those pieces of CUT (60 frames per second) · node rec.js join → the film with mix.wav
 const {chromium} = require('playwright'), http = require('http'), fs = require('fs'), path = require('path'), {spawn, execFileSync} = require('child_process');
+for (const n of ['trench', 'suit', 'wolf']) if (!fs.existsSync(`${__dirname}/${n}.bin`)) execFileSync('python3', [`${__dirname}/${n}.py`], {stdio: 'inherit'});            // the heavy meshes are not kept in git
 const D = __dirname, W = process.env.NXV_WORK, [, , mode, A, B] = process.argv, FPS = 60, MIME = {'.js': 'text/javascript', '.html': 'text/html', '.json': 'application/json', '.jpg': 'image/jpeg', '.woff2': 'font/woff2', '.bin': 'application/octet-stream'};
 // the film in pieces that end where a scene ends
 const CUT = [0, 160, 320, 480, 600, 720, 840, 960, 1080, 1200, 1360, 1520, 1680, 1800, 1920, 2040, 2184, 2328, 2472, 2616, 2760, 2910, 3060, 3210, 3360, 3480, 3600, 3720, 3840, 3960, 4080, 4240, 4400, 4560].map(f => f / 60), SEG = CUT.slice(1).map((b, i) => [CUT[i], b]);
