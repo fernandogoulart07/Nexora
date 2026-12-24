@@ -1,14 +1,14 @@
 {
  "version": 1,
- "reviewedAt": "2026-12-24T04:09:52.626Z",
+ "reviewedAt": "2026-12-24T07:16:33.262Z",
  "source": "NEXORA radar engine (backend scheduler); security approval requires every policy gate",
  "engine": {
   "name": "nexora-radar",
   "policyVersion": "0.1.1",
-  "trigger": "push",
-  "hour": "2026-12-24T04",
+  "trigger": "schedule",
+  "hour": "2026-12-24T07",
   "status": "ok",
-  "lastCollectionAt": "2026-12-24T04:09:53.224Z"
+  "lastCollectionAt": "2026-12-24T07:16:33.500Z"
  },
  "tokens": {
   "base:0x549008c39ffb3b1772211d9ddc55dc398bec1447": {
@@ -31,17 +31,17 @@
    "lastValidQuote": null,
    "excluded": false,
    "revokedAt": null,
-   "hour": "2026-12-24T04",
+   "hour": "2026-12-24T07",
    "previous": {
     "decision": "EM_OBSERVACAO",
     "marketScore": null,
-    "at": "2026-12-24T03:22:27.062Z"
+    "at": "2026-12-24T04:09:52.626Z"
    },
-   "lastReviewAt": "2026-12-24T04:09:52.626Z",
+   "lastReviewAt": "2026-12-24T07:16:33.262Z",
    "security": "UNVERIFIED",
    "hourlyMarketPoints": null,
    "hourlyScoredAt": null,
-   "hourlyReviewedAt": "2026-12-24T04:09:52.626Z"
+   "hourlyReviewedAt": "2026-12-24T07:16:33.262Z"
   },
   "base:0x4d9980676f9aa891d897394fbbcf47c025c88172": {
    "pool": "0xef73e5124ffb467a4790450ca246447e96150bc2",
@@ -63,17 +63,17 @@
    "lastValidQuote": null,
    "excluded": false,
    "revokedAt": null,
-   "hour": "2026-12-24T04",
+   "hour": "2026-12-24T07",
    "previous": {
     "decision": "EM_OBSERVACAO",
     "marketScore": null,
-    "at": "2026-12-24T03:22:27.062Z"
+    "at": "2026-12-24T04:09:52.626Z"
    },
-   "lastReviewAt": "2026-12-24T04:09:52.626Z",
+   "lastReviewAt": "2026-12-24T07:16:33.262Z",
    "security": "UNVERIFIED",
    "hourlyMarketPoints": null,
    "hourlyScoredAt": null,
-   "hourlyReviewedAt": "2026-12-24T04:09:52.626Z"
+   "hourlyReviewedAt": "2026-12-24T07:16:33.262Z"
   },
   "base:0xdcdd3a0425770fea7f4d90fd8810e08fde6b2ca9": {
    "pool": "0x4760b87bd7d5babeab498987b94541f00ce8f04d",
@@ -82,6 +82,7 @@
    "reason": "POLICY_MARKET_SCORE_WEIGHTS_UNDEFINED",
    "gaps": [
     "POLICY_MARKET_SCORE_WEIGHTS_UNDEFINED",
+    "LIQUIDITY_TO_VALUATION_LOW",
     "R02_HONEYPOT_THREE_CHECKS_REQUIRED",
     "SELL_IMPACT_UNVERIFIED",
     "INDEPENDENT_BUYERS_UNVERIFIED"
@@ -90,21 +91,21 @@
    "scoreGap": "POLICY_MARKET_SCORE_WEIGHTS_UNDEFINED",
    "scoreVersion": null,
    "peakPrice": 0.0351,
-   "drawdownPct": 21.65242165242165,
+   "drawdownPct": 20.284900284900274,
    "quote": {
     "status": "available",
-    "quotedAt": "2026-12-24T04:09:53.216Z",
+    "quotedAt": "2026-12-24T07:16:33.500Z",
     "source": "dexscreener",
     "pool": "0x4760b87bd7d5babeab498987b94541f00ce8f04d",
-    "priceUsd": 0.0275,
-    "liquidityUsd": 929153.48,
-    "marketCap": 18516005,
-    "fdv": 16808141,
-    "volume24h": 41896571.72,
-    "volume1h": 1695603.56,
-    "change1h": 1.1,
-    "change6h": -9.09,
-    "change24h": -18.42,
+    "priceUsd": 0.02798,
+    "liquidityUsd": 934821.21,
+    "marketCap": 18839344,
+    "fdv": 17101656,
+    "volume24h": 42533971.37,
+    "volume1h": 1687277.1,
+    "change1h": -0.12,
+    "change6h": -7.42,
+    "change24h": -9.35,
     "pairCreatedAt": null,
     "poolAgeDays": null
    },
@@ -140,17 +141,17 @@
    },
    "excluded": false,
    "revokedAt": null,
-   "hour": "2026-12-24T04",
+   "hour": "2026-12-24T07",
    "previous": {
     "decision": "EM_OBSERVACAO",
     "marketScore": null,
-    "at": "2026-12-24T03:22:27.062Z"
+    "at": "2026-12-24T04:09:52.626Z"
    },
-   "lastReviewAt": "2026-12-24T04:09:52.626Z",
+   "lastReviewAt": "2026-12-24T07:16:33.262Z",
    "security": "UNVERIFIED",
    "hourlyMarketPoints": null,
    "hourlyScoredAt": null,
-   "hourlyReviewedAt": "2026-12-24T04:09:52.626Z"
+   "hourlyReviewedAt": "2026-12-24T07:16:33.262Z"
   },
   "base:0x3ec2156d4c0a9cbdab4a016633b7bcf6a8d68ea2": {
    "pool": "0x5116773e18a9c7bb03ebb961b38678e45e238923",
@@ -166,24 +167,24 @@
    "marketScore": null,
    "scoreGap": "POLICY_MARKET_SCORE_WEIGHTS_UNDEFINED",
    "scoreVersion": null,
-   "peakPrice": 0.0001033,
-   "drawdownPct": 0.1936108422071703,
+   "peakPrice": 0.0001048,
+   "drawdownPct": 0,
    "quote": {
     "status": "available",
-    "quotedAt": "2026-12-24T04:09:53.216Z",
+    "quotedAt": "2026-12-24T07:16:33.500Z",
     "source": "dexscreener",
     "pool": "0x5116773e18a9c7bb03ebb961b38678e45e238923",
-    "priceUsd": 0.0001031,
-    "liquidityUsd": 863942.5,
-    "marketCap": 10176827,
-    "fdv": 10176827,
-    "volume24h": 104807.56,
-    "volume1h": 13201.96,
-    "change1h": 4.09,
-    "change6h": 0.82,
-    "change24h": 9.11,
+    "priceUsd": 0.0001048,
+    "liquidityUsd": 875188.34,
+    "marketCap": 10349897,
+    "fdv": 10349897,
+    "volume24h": 106826.35,
+    "volume1h": 943.87,
+    "change1h": 0.43,
+    "change6h": 5.7,
+    "change24h": 10.58,
     "pairCreatedAt": 1741341537000,
-    "poolAgeDays": 656.7575950925926
+    "poolAgeDays": 656.8872280092593
    },
    "lastValidQuote": {
     "status": "available",
@@ -218,17 +219,17 @@
    },
    "excluded": false,
    "revokedAt": null,
-   "hour": "2026-12-24T04",
+   "hour": "2026-12-24T07",
    "previous": {
     "decision": "EM_OBSERVACAO",
     "marketScore": null,
-    "at": "2026-12-24T03:22:27.062Z"
+    "at": "2026-12-24T04:09:52.626Z"
    },
-   "lastReviewAt": "2026-12-24T04:09:52.626Z",
+   "lastReviewAt": "2026-12-24T07:16:33.262Z",
    "security": "UNVERIFIED",
    "hourlyMarketPoints": null,
    "hourlyScoredAt": null,
-   "hourlyReviewedAt": "2026-12-24T04:09:52.626Z"
+   "hourlyReviewedAt": "2026-12-24T07:16:33.262Z"
   },
   "base:0xb20000000000000000000078ee7ce2fe4908108c": {
    "pool": "0xf668e21993f0acd7ab00bb1cfbaed0df28a3c8ec",
@@ -245,21 +246,21 @@
    "scoreGap": "POLICY_MARKET_SCORE_WEIGHTS_UNDEFINED",
    "scoreVersion": null,
    "peakPrice": 145.18,
-   "drawdownPct": 3.430224548835936,
+   "drawdownPct": 3.258024521283931,
    "quote": {
     "status": "available",
-    "quotedAt": "2026-12-24T04:09:53.216Z",
+    "quotedAt": "2026-12-24T07:16:33.500Z",
     "source": "dexscreener",
     "pool": "0xf668e21993f0acd7ab00bb1cfbaed0df28a3c8ec",
-    "priceUsd": 140.2,
-    "liquidityUsd": 4502584.55,
-    "marketCap": 16101066,
-    "fdv": 16101066,
-    "volume24h": 25107926.15,
-    "volume1h": 802780.49,
-    "change1h": -0.05,
-    "change6h": -0.7,
-    "change24h": 4.92,
+    "priceUsd": 140.45,
+    "liquidityUsd": 4560204.53,
+    "marketCap": 16129423,
+    "fdv": 16129423,
+    "volume24h": 25212461.7,
+    "volume1h": 887575.56,
+    "change1h": 0.07,
+    "change6h": 0.37,
+    "change24h": 4.52,
     "pairCreatedAt": null,
     "poolAgeDays": null
    },
@@ -295,17 +296,17 @@
    },
    "excluded": false,
    "revokedAt": null,
-   "hour": "2026-12-24T04",
+   "hour": "2026-12-24T07",
    "previous": {
     "decision": "EM_OBSERVACAO",
     "marketScore": null,
-    "at": "2026-12-24T03:22:27.062Z"
+    "at": "2026-12-24T04:09:52.626Z"
    },
-   "lastReviewAt": "2026-12-24T04:09:52.626Z",
+   "lastReviewAt": "2026-12-24T07:16:33.262Z",
    "security": "UNVERIFIED",
    "hourlyMarketPoints": null,
    "hourlyScoredAt": null,
-   "hourlyReviewedAt": "2026-12-24T04:09:52.626Z"
+   "hourlyReviewedAt": "2026-12-24T07:16:33.262Z"
   },
   "base:0x311935cd80b76769bf2ecc9d8ab7635b2139cf82": {
    "pool": "0xc01c2800186207270ba5386532a8173c5b7dd194",
@@ -356,17 +357,17 @@
    },
    "excluded": false,
    "revokedAt": null,
-   "hour": "2026-12-24T04",
+   "hour": "2026-12-24T07",
    "previous": {
     "decision": "EM_OBSERVACAO",
     "marketScore": null,
-    "at": "2026-12-24T03:22:27.062Z"
+    "at": "2026-12-24T04:09:52.626Z"
    },
-   "lastReviewAt": "2026-12-24T04:09:52.626Z",
+   "lastReviewAt": "2026-12-24T07:16:33.262Z",
    "security": "UNVERIFIED",
    "hourlyMarketPoints": null,
    "hourlyScoredAt": null,
-   "hourlyReviewedAt": "2026-12-24T04:09:52.626Z"
+   "hourlyReviewedAt": "2026-12-24T07:16:33.262Z"
   },
   "base:0xacfe6019ed1a7dc6f7b508c02d1b04ec88cc21bf": {
    "pool": "0xdebaebe5b2729f7d62072b2ea40472d78d2c1626",
@@ -404,17 +405,17 @@
    },
    "excluded": false,
    "revokedAt": null,
-   "hour": "2026-12-24T04",
+   "hour": "2026-12-24T07",
    "previous": {
     "decision": "EM_OBSERVACAO",
     "marketScore": null,
-    "at": "2026-12-24T03:22:27.062Z"
+    "at": "2026-12-24T04:09:52.626Z"
    },
-   "lastReviewAt": "2026-12-24T04:09:52.626Z",
+   "lastReviewAt": "2026-12-24T07:16:33.262Z",
    "security": "UNVERIFIED",
    "hourlyMarketPoints": null,
    "hourlyScoredAt": null,
-   "hourlyReviewedAt": "2026-12-24T04:09:52.626Z"
+   "hourlyReviewedAt": "2026-12-24T07:16:33.262Z"
   },
   "base:0x07b3d902783c3c12b077508c3b5c00113d1291d0": {
    "pool": "0x2df380544b88adb3ad0a94100dcc45fd705aae2d",
@@ -431,23 +432,23 @@
    "scoreGap": "POLICY_MARKET_SCORE_WEIGHTS_UNDEFINED",
    "scoreVersion": null,
    "peakPrice": 0.01305,
-   "drawdownPct": 7.662835249042155,
+   "drawdownPct": 5.517241379310345,
    "quote": {
     "status": "available",
-    "quotedAt": "2026-12-24T04:09:53.216Z",
+    "quotedAt": "2026-12-24T07:16:33.500Z",
     "source": "dexscreener",
     "pool": "0x2df380544b88adb3ad0a94100dcc45fd705aae2d",
-    "priceUsd": 0.01205,
-    "liquidityUsd": 656496.7,
-    "marketCap": 12052358,
-    "fdv": 120523576,
-    "volume24h": 1584936.17,
-    "volume1h": 55749.03,
-    "change1h": -0.2,
-    "change6h": -1.61,
-    "change24h": -5.46,
+    "priceUsd": 0.01233,
+    "liquidityUsd": 664369.48,
+    "marketCap": 12330903,
+    "fdv": 123309033,
+    "volume24h": 1551192.55,
+    "volume1h": 61092.01,
+    "change1h": 0.4,
+    "change6h": 1.76,
+    "change24h": -3.77,
     "pairCreatedAt": 1790599925000,
-    "poolAgeDays": 86.63736361111111
+    "poolAgeDays": 86.76699652777778
    },
    "lastValidQuote": {
     "status": "available",
@@ -482,17 +483,17 @@
    },
    "excluded": false,
    "revokedAt": null,
-   "hour": "2026-12-24T04",
+   "hour": "2026-12-24T07",
    "previous": {
     "decision": "EM_OBSERVACAO",
     "marketScore": null,
-    "at": "2026-12-24T03:22:27.062Z"
+    "at": "2026-12-24T04:09:52.626Z"
    },
-   "lastReviewAt": "2026-12-24T04:09:52.626Z",
+   "lastReviewAt": "2026-12-24T07:16:33.262Z",
    "security": "UNVERIFIED",
    "hourlyMarketPoints": null,
    "hourlyScoredAt": null,
-   "hourlyReviewedAt": "2026-12-24T04:09:52.626Z"
+   "hourlyReviewedAt": "2026-12-24T07:16:33.262Z"
   },
   "base:0xb2000000000000000000007b9fcbd005511acbd5": {
    "pool": "0x880db7dda4407d99508574e680d067d1164b3cfe",
@@ -509,21 +510,21 @@
    "scoreGap": "POLICY_MARKET_SCORE_WEIGHTS_UNDEFINED",
    "scoreVersion": null,
    "peakPrice": 157.36,
-   "drawdownPct": 1.073970513472311,
+   "drawdownPct": 0.8458312150483094,
    "quote": {
     "status": "available",
-    "quotedAt": "2026-12-24T04:09:53.216Z",
+    "quotedAt": "2026-12-24T07:16:33.500Z",
     "source": "dexscreener",
     "pool": "0x880db7dda4407d99508574e680d067d1164b3cfe",
-    "priceUsd": 155.67,
-    "liquidityUsd": 1452292.95,
-    "marketCap": 5220226,
-    "fdv": 5220226,
-    "volume24h": 9352954.49,
-    "volume1h": 493466.45,
-    "change1h": -0.26,
-    "change6h": 0.17,
-    "change24h": 2.88,
+    "priceUsd": 156.029,
+    "liquidityUsd": 1467720.31,
+    "marketCap": 5234957,
+    "fdv": 5234957,
+    "volume24h": 9203074.52,
+    "volume1h": 264663.14,
+    "change1h": 0.06,
+    "change6h": 0.38,
+    "change24h": 2.67,
     "pairCreatedAt": null,
     "poolAgeDays": null
    },
@@ -559,17 +560,17 @@
    },
    "excluded": false,
    "revokedAt": null,
-   "hour": "2026-12-24T04",
+   "hour": "2026-12-24T07",
    "previous": {
     "decision": "EM_OBSERVACAO",
     "marketScore": null,
-    "at": "2026-12-24T03:22:27.062Z"
+    "at": "2026-12-24T04:09:52.626Z"
    },
-   "lastReviewAt": "2026-12-24T04:09:52.626Z",
+   "lastReviewAt": "2026-12-24T07:16:33.262Z",
    "security": "UNVERIFIED",
    "hourlyMarketPoints": null,
    "hourlyScoredAt": null,
-   "hourlyReviewedAt": "2026-12-24T04:09:52.626Z"
+   "hourlyReviewedAt": "2026-12-24T07:16:33.262Z"
   },
   "base:0x3f5bf3edac59d650d8fdf9657a71f2f904a3a4ee": {
    "pool": "0xc85d5cb72d1aad6f152a8decad228ae4a59ac9b3",
@@ -620,17 +621,17 @@
    },
    "excluded": false,
    "revokedAt": null,
-   "hour": "2026-12-24T04",
+   "hour": "2026-12-24T07",
    "previous": {
     "decision": "EM_OBSERVACAO",
     "marketScore": null,
-    "at": "2026-12-24T03:22:27.062Z"
+    "at": "2026-12-24T04:09:52.626Z"
    },
-   "lastReviewAt": "2026-12-24T04:09:52.626Z",
+   "lastReviewAt": "2026-12-24T07:16:33.262Z",
    "security": "UNVERIFIED",
    "hourlyMarketPoints": null,
    "hourlyScoredAt": null,
-   "hourlyReviewedAt": "2026-12-24T04:09:52.626Z"
+   "hourlyReviewedAt": "2026-12-24T07:16:33.262Z"
   },
   "base:0x22af33fe49fd1fa80c7149773dde5890d3c76f3b": {
    "pool": "0xaec085e5a5ce8d96a7bdd3eb3a62445d4f6ce703",
@@ -647,23 +648,23 @@
    "scoreGap": "POLICY_MARKET_SCORE_WEIGHTS_UNDEFINED",
    "scoreVersion": null,
    "peakPrice": 0.0001761,
-   "drawdownPct": 1.930721181147077,
+   "drawdownPct": 1.4196479273140272,
    "quote": {
     "status": "available",
-    "quotedAt": "2026-12-24T04:09:53.216Z",
+    "quotedAt": "2026-12-24T07:16:33.500Z",
     "source": "dexscreener",
     "pool": "0xaec085e5a5ce8d96a7bdd3eb3a62445d4f6ce703",
-    "priceUsd": 0.0001727,
-    "liquidityUsd": 1023594.38,
-    "marketCap": 16672848,
-    "fdv": 16672848,
-    "volume24h": 18737.82,
-    "volume1h": 156.44,
-    "change1h": -0.24,
-    "change6h": 1.5,
-    "change24h": 3.6,
+    "priceUsd": 0.0001736,
+    "liquidityUsd": 1029968.71,
+    "marketCap": 16762501,
+    "fdv": 16762501,
+    "volume24h": 21411.52,
+    "volume1h": 506.67,
+    "change1h": 0.12,
+    "change6h": 0.5,
+    "change24h": 4.22,
     "pairCreatedAt": 1733201093000,
-    "poolAgeDays": 750.9756969444444
+    "poolAgeDays": 751.1053298611112
    },
    "lastValidQuote": {
     "status": "available",
@@ -698,17 +699,17 @@
    },
    "excluded": false,
    "revokedAt": null,
-   "hour": "2026-12-24T04",
+   "hour": "2026-12-24T07",
    "previous": {
     "decision": "EM_OBSERVACAO",
     "marketScore": null,
-    "at": "2026-12-24T03:22:27.062Z"
+    "at": "2026-12-24T04:09:52.626Z"
    },
-   "lastReviewAt": "2026-12-24T04:09:52.626Z",
+   "lastReviewAt": "2026-12-24T07:16:33.262Z",
    "security": "UNVERIFIED",
    "hourlyMarketPoints": null,
    "hourlyScoredAt": null,
-   "hourlyReviewedAt": "2026-12-24T04:09:52.626Z"
+   "hourlyReviewedAt": "2026-12-24T07:16:33.262Z"
   },
   "base:0xc0634090f2fe6c6d75e61be2b949464abb498973": {
    "pool": "0xd9edc75a3a797ec92ca370f19051babebfb2edee",
@@ -725,23 +726,23 @@
    "scoreGap": "POLICY_MARKET_SCORE_WEIGHTS_UNDEFINED",
    "scoreVersion": null,
    "peakPrice": 0.03716,
-   "drawdownPct": 8.96124865446717,
+   "drawdownPct": 8.853606027987082,
    "quote": {
     "status": "available",
-    "quotedAt": "2026-12-24T04:09:53.216Z",
+    "quotedAt": "2026-12-24T07:16:33.500Z",
     "source": "dexscreener",
     "pool": "0xd9edc75a3a797ec92ca370f19051babebfb2edee",
-    "priceUsd": 0.03383,
-    "liquidityUsd": 2199812.38,
-    "marketCap": 22163014,
-    "fdv": 33839879,
-    "volume24h": 153819.06,
-    "volume1h": 174.55,
-    "change1h": -0.29,
-    "change6h": -1.06,
-    "change24h": 0.21,
+    "priceUsd": 0.03387,
+    "liquidityUsd": 2211996.76,
+    "marketCap": 22187441,
+    "fdv": 33877176,
+    "volume24h": 162155.4,
+    "volume1h": 2437.74,
+    "change1h": 0.2,
+    "change6h": 0.3,
+    "change24h": -0.31,
     "pairCreatedAt": 1741199553000,
-    "poolAgeDays": 658.4009284259259
+    "poolAgeDays": 658.5305613425926
    },
    "lastValidQuote": {
     "status": "available",
@@ -776,17 +777,17 @@
    },
    "excluded": false,
    "revokedAt": null,
-   "hour": "2026-12-24T04",
+   "hour": "2026-12-24T07",
    "previous": {
     "decision": "EM_OBSERVACAO",
     "marketScore": null,
-    "at": "2026-12-24T03:22:27.062Z"
+    "at": "2026-12-24T04:09:52.626Z"
    },
-   "lastReviewAt": "2026-12-24T04:09:52.626Z",
+   "lastReviewAt": "2026-12-24T07:16:33.262Z",
    "security": "UNVERIFIED",
    "hourlyMarketPoints": null,
    "hourlyScoredAt": null,
-   "hourlyReviewedAt": "2026-12-24T04:09:52.626Z"
+   "hourlyReviewedAt": "2026-12-24T07:16:33.262Z"
   },
   "base:0x3e12b9d6a4d12cd9b4a6d613872d0eb32f68b380": {
    "pool": "0xafe30319a948f322585fafc1cab1671a47eb3786",
@@ -802,24 +803,24 @@
    "marketScore": null,
    "scoreGap": "POLICY_MARKET_SCORE_WEIGHTS_UNDEFINED",
    "scoreVersion": null,
-   "peakPrice": 0.0874,
-   "drawdownPct": 1.258581235697942,
+   "peakPrice": 0.08836,
+   "drawdownPct": 0,
    "quote": {
     "status": "available",
-    "quotedAt": "2026-12-24T04:09:53.216Z",
+    "quotedAt": "2026-12-24T07:16:33.500Z",
     "source": "dexscreener",
     "pool": "0xafe30319a948f322585fafc1cab1671a47eb3786",
-    "priceUsd": 0.0863,
-    "liquidityUsd": 177741.53,
-    "marketCap": 1849635,
-    "fdv": 1849635,
-    "volume24h": 14593.03,
-    "volume1h": 1130.73,
-    "change1h": 1.52,
-    "change6h": 0.86,
-    "change24h": 1.88,
+    "priceUsd": 0.08836,
+    "liquidityUsd": 179902.02,
+    "marketCap": 1893728,
+    "fdv": 1893728,
+    "volume24h": 16785.43,
+    "volume1h": 402.01,
+    "change1h": 0.14,
+    "change6h": 3.97,
+    "change24h": 4.56,
     "pairCreatedAt": 1746673785000,
-    "poolAgeDays": 595.0417617592593
+    "poolAgeDays": 595.171394675926
    },
    "lastValidQuote": {
     "status": "available",
@@ -854,17 +855,17 @@
    },
    "excluded": false,
    "revokedAt": null,
-   "hour": "2026-12-24T04",
+   "hour": "2026-12-24T07",
    "previous": {
     "decision": "EM_OBSERVACAO",
     "marketScore": null,
-    "at": "2026-12-24T03:22:27.062Z"
+    "at": "2026-12-24T04:09:52.626Z"
    },
-   "lastReviewAt": "2026-12-24T04:09:52.626Z",
+   "lastReviewAt": "2026-12-24T07:16:33.262Z",
    "security": "UNVERIFIED",
    "hourlyMarketPoints": null,
    "hourlyScoredAt": null,
-   "hourlyReviewedAt": "2026-12-24T04:09:52.626Z"
+   "hourlyReviewedAt": "2026-12-24T07:16:33.262Z"
   },
   "base:0x9b5e262cf9bb04869ab40b19af91d2dc85761722": {
    "pool": "0x85f1aa3a70fedd1c52705c15baed143e675cd626",
@@ -882,23 +883,23 @@
    "scoreGap": "POLICY_MARKET_SCORE_WEIGHTS_UNDEFINED",
    "scoreVersion": null,
    "peakPrice": 0.01162,
-   "drawdownPct": 14.39759036144579,
+   "drawdownPct": 12.048192771084343,
    "quote": {
     "status": "available",
-    "quotedAt": "2026-12-24T04:09:53.216Z",
+    "quotedAt": "2026-12-24T07:16:33.500Z",
     "source": "dexscreener",
     "pool": "0x85f1aa3a70fedd1c52705c15baed143e675cd626",
-    "priceUsd": 0.009947,
-    "liquidityUsd": 588824.83,
-    "marketCap": 24068419,
-    "fdv": 15890017,
-    "volume24h": 80749.94,
-    "volume1h": 398.88,
-    "change1h": 0.04,
-    "change6h": -0.06,
-    "change24h": -7.21,
+    "priceUsd": 0.01022,
+    "liquidityUsd": 596854.79,
+    "marketCap": 24729351,
+    "fdv": 16326365,
+    "volume24h": 78034.64,
+    "volume1h": 266.21,
+    "change1h": 0.17,
+    "change6h": 0.29,
+    "change24h": -3.75,
     "pairCreatedAt": 1766440359000,
-    "poolAgeDays": 366.2619700925926
+    "poolAgeDays": 366.39160300925926
    },
    "lastValidQuote": {
     "status": "available",
@@ -933,17 +934,17 @@
    },
    "excluded": false,
    "revokedAt": null,
-   "hour": "2026-12-24T04",
+   "hour": "2026-12-24T07",
    "previous": {
     "decision": "EM_OBSERVACAO",
     "marketScore": null,
-    "at": "2026-12-24T03:22:27.062Z"
+    "at": "2026-12-24T04:09:52.626Z"
    },
-   "lastReviewAt": "2026-12-24T04:09:52.626Z",
+   "lastReviewAt": "2026-12-24T07:16:33.262Z",
    "security": "UNVERIFIED",
    "hourlyMarketPoints": null,
    "hourlyScoredAt": null,
-   "hourlyReviewedAt": "2026-12-24T04:09:52.626Z"
+   "hourlyReviewedAt": "2026-12-24T07:16:33.262Z"
   },
   "base:0x9d0e8f5b25384c7310cb8c6ae32c8fbeb645d083": {
    "pool": "0xa75f386c129f0478d61d1692ee7cc71beb468d92",
@@ -961,21 +962,21 @@
    "scoreGap": "POLICY_MARKET_SCORE_WEIGHTS_UNDEFINED",
    "scoreVersion": null,
    "peakPrice": 0.358,
-   "drawdownPct": 7.625698324022345,
+   "drawdownPct": 7.988826815642447,
    "quote": {
     "status": "available",
-    "quotedAt": "2026-12-24T04:09:53.216Z",
+    "quotedAt": "2026-12-24T07:16:33.500Z",
     "source": "dexscreener",
     "pool": "0xa75f386c129f0478d61d1692ee7cc71beb468d92",
-    "priceUsd": 0.3307,
-    "liquidityUsd": 1378616.36,
-    "marketCap": 351717233,
-    "fdv": 65307381,
-    "volume24h": 956175.78,
-    "volume1h": 61432.69,
-    "change1h": -1.38,
-    "change6h": -2.28,
-    "change24h": 6.89,
+    "priceUsd": 0.3294,
+    "liquidityUsd": 1375710.92,
+    "marketCap": 350254217,
+    "fdv": 65186837,
+    "volume24h": 1069361.66,
+    "volume1h": 19202.91,
+    "change1h": 0.85,
+    "change6h": -1.55,
+    "change24h": 7.37,
     "pairCreatedAt": null,
     "poolAgeDays": null
    },
@@ -1011,17 +1012,17 @@
    },
    "excluded": false,
    "revokedAt": null,
-   "hour": "2026-12-24T04",
+   "hour": "2026-12-24T07",
    "previous": {
     "decision": "EM_OBSERVACAO",
     "marketScore": null,
-    "at": "2026-12-24T03:22:27.062Z"
+    "at": "2026-12-24T04:09:52.626Z"
    },
-   "lastReviewAt": "2026-12-24T04:09:52.626Z",
+   "lastReviewAt": "2026-12-24T07:16:33.262Z",
    "security": "UNVERIFIED",
    "hourlyMarketPoints": null,
    "hourlyScoredAt": null,
-   "hourlyReviewedAt": "2026-12-24T04:09:52.626Z"
+   "hourlyReviewedAt": "2026-12-24T07:16:33.262Z"
   },
   "robinhood:0x4065bc57cc92e47380433e0e5055b94e578b8cbd": {
    "pool": "0x826d473341b675b7d21bdcd0147c42d171cc9c9a",
@@ -1043,17 +1044,17 @@
    "lastValidQuote": null,
    "excluded": false,
    "revokedAt": null,
-   "hour": "2026-12-24T04",
+   "hour": "2026-12-24T07",
    "previous": {
     "decision": "EM_OBSERVACAO",
     "marketScore": null,
-    "at": "2026-12-24T03:22:27.062Z"
+    "at": "2026-12-24T04:09:52.626Z"
    },
-   "lastReviewAt": "2026-12-24T04:09:52.626Z",
+   "lastReviewAt": "2026-12-24T07:16:33.262Z",
    "security": "UNVERIFIED",
    "hourlyMarketPoints": null,
    "hourlyScoredAt": null,
-   "hourlyReviewedAt": "2026-12-24T04:09:52.626Z"
+   "hourlyReviewedAt": "2026-12-24T07:16:33.262Z"
   },
   "robinhood:0xe80e1fc7e6ecb748c9bddec2b14cef2f64fc85a0": {
    "pool": "0xc00baefba6893f64c2f3114e8a34d6a87ad62932",
@@ -1075,17 +1076,17 @@
    "lastValidQuote": null,
    "excluded": false,
    "revokedAt": null,
-   "hour": "2026-12-24T04",
+   "hour": "2026-12-24T07",
    "previous": {
     "decision": "EM_OBSERVACAO",
     "marketScore": null,
-    "at": "2026-12-24T03:22:27.062Z"
+    "at": "2026-12-24T04:09:52.626Z"
    },
-   "lastReviewAt": "2026-12-24T04:09:52.626Z",
+   "lastReviewAt": "2026-12-24T07:16:33.262Z",
    "security": "UNVERIFIED",
    "hourlyMarketPoints": null,
    "hourlyScoredAt": null,
-   "hourlyReviewedAt": "2026-12-24T04:09:52.626Z"
+   "hourlyReviewedAt": "2026-12-24T07:16:33.262Z"
   },
   "robinhood:0xb2075e5ce1f2953613a4750f0464d69f14840e95": {
    "pool": "0xee430b7595708f7fa167a5f8efdb981db760d338",
@@ -1107,17 +1108,17 @@
    "lastValidQuote": null,
    "excluded": false,
    "revokedAt": null,
-   "hour": "2026-12-24T04",
+   "hour": "2026-12-24T07",
    "previous": {
     "decision": "EM_OBSERVACAO",
     "marketScore": null,
-    "at": "2026-12-24T03:22:27.062Z"
+    "at": "2026-12-24T04:09:52.626Z"
    },
-   "lastReviewAt": "2026-12-24T04:09:52.626Z",
+   "lastReviewAt": "2026-12-24T07:16:33.262Z",
    "security": "UNVERIFIED",
    "hourlyMarketPoints": null,
    "hourlyScoredAt": null,
-   "hourlyReviewedAt": "2026-12-24T04:09:52.626Z"
+   "hourlyReviewedAt": "2026-12-24T07:16:33.262Z"
   },
   "robinhood:0x809c19207b7c1c161b04abb64d70164214568515": {
    "pool": "0x608cd0537ebb6710511fc830188be4950bab4e67",
@@ -1139,17 +1140,17 @@
    "lastValidQuote": null,
    "excluded": false,
    "revokedAt": null,
-   "hour": "2026-12-24T04",
+   "hour": "2026-12-24T07",
    "previous": {
     "decision": "EM_OBSERVACAO",
     "marketScore": null,
-    "at": "2026-12-24T03:22:27.062Z"
+    "at": "2026-12-24T04:09:52.626Z"
    },
-   "lastReviewAt": "2026-12-24T04:09:52.626Z",
+   "lastReviewAt": "2026-12-24T07:16:33.262Z",
    "security": "UNVERIFIED",
    "hourlyMarketPoints": null,
    "hourlyScoredAt": null,
-   "hourlyReviewedAt": "2026-12-24T04:09:52.626Z"
+   "hourlyReviewedAt": "2026-12-24T07:16:33.262Z"
   },
   "robinhood:0x5c12e01e0701989acb241cd8ae31ed9ce2815607": {
    "pool": "0x1e96036bb0cbccd90027dfc7a9628e72c69b15ac",
@@ -1171,17 +1172,17 @@
    "lastValidQuote": null,
    "excluded": false,
    "revokedAt": null,
-   "hour": "2026-12-24T04",
+   "hour": "2026-12-24T07",
    "previous": {
     "decision": "EM_OBSERVACAO",
     "marketScore": null,
-    "at": "2026-12-24T03:22:27.062Z"
+    "at": "2026-12-24T04:09:52.626Z"
    },
-   "lastReviewAt": "2026-12-24T04:09:52.626Z",
+   "lastReviewAt": "2026-12-24T07:16:33.262Z",
    "security": "UNVERIFIED",
    "hourlyMarketPoints": null,
    "hourlyScoredAt": null,
-   "hourlyReviewedAt": "2026-12-24T04:09:52.626Z"
+   "hourlyReviewedAt": "2026-12-24T07:16:33.262Z"
   },
   "robinhood:0x8514d076def64dde58fd80a39bf4e46d0251c8ad": {
    "pool": "0x285b75a8520d1d7a8648722bb93a9a5abc5c184b",
@@ -1203,17 +1204,17 @@
    "lastValidQuote": null,
    "excluded": false,
    "revokedAt": null,
-   "hour": "2026-12-24T04",
+   "hour": "2026-12-24T07",
    "previous": {
     "decision": "EM_OBSERVACAO",
     "marketScore": null,
-    "at": "2026-12-24T03:22:27.062Z"
+    "at": "2026-12-24T04:09:52.626Z"
    },
-   "lastReviewAt": "2026-12-24T04:09:52.626Z",
+   "lastReviewAt": "2026-12-24T07:16:33.262Z",
    "security": "UNVERIFIED",
    "hourlyMarketPoints": null,
    "hourlyScoredAt": null,
-   "hourlyReviewedAt": "2026-12-24T04:09:52.626Z"
+   "hourlyReviewedAt": "2026-12-24T07:16:33.262Z"
   },
   "robinhood:0x020bfc650a365f8bb26819deaabf3e21291018b4": {
    "pool": "0xd42a491087a15e5afd51feb3606066cc152d2b09",
@@ -1265,17 +1266,17 @@
    },
    "excluded": false,
    "revokedAt": null,
-   "hour": "2026-12-24T04",
+   "hour": "2026-12-24T07",
    "previous": {
     "decision": "EM_OBSERVACAO",
     "marketScore": null,
-    "at": "2026-12-24T03:22:27.062Z"
+    "at": "2026-12-24T04:09:52.626Z"
    },
-   "lastReviewAt": "2026-12-24T04:09:52.626Z",
+   "lastReviewAt": "2026-12-24T07:16:33.262Z",
    "security": "UNVERIFIED",
    "hourlyMarketPoints": null,
    "hourlyScoredAt": null,
-   "hourlyReviewedAt": "2026-12-24T04:09:52.626Z"
+   "hourlyReviewedAt": "2026-12-24T07:16:33.262Z"
   },
   "robinhood:0x0e0d2c89a5a019fe1cf762e5e33187631dacc21b": {
    "pool": "0x714442e9a611f8561a7df108d6d925132937cfb8",
@@ -1322,17 +1323,17 @@
    },
    "excluded": true,
    "revokedAt": null,
-   "hour": "2026-12-24T04",
+   "hour": "2026-12-24T07",
    "previous": {
     "decision": "DESCARTADO",
     "marketScore": null,
-    "at": "2026-12-24T03:22:27.062Z"
+    "at": "2026-12-24T04:09:52.626Z"
    },
-   "lastReviewAt": "2026-12-24T04:09:52.626Z",
+   "lastReviewAt": "2026-12-24T07:16:33.262Z",
    "security": "UNVERIFIED",
    "hourlyMarketPoints": null,
    "hourlyScoredAt": null,
-   "hourlyReviewedAt": "2026-12-24T04:09:52.626Z"
+   "hourlyReviewedAt": "2026-12-24T07:16:33.262Z"
   },
   "robinhood:0x39dbed3a2bd333467115de45665cc57f813c4571": {
    "pool": "0x51b6ca77deae9f17c1d89edfb301ae50053c57a5",
@@ -1384,17 +1385,17 @@
    },
    "excluded": false,
    "revokedAt": null,
-   "hour": "2026-12-24T04",
+   "hour": "2026-12-24T07",
    "previous": {
     "decision": "EM_OBSERVACAO",
     "marketScore": null,
-    "at": "2026-12-24T03:22:27.062Z"
+    "at": "2026-12-24T04:09:52.626Z"
    },
-   "lastReviewAt": "2026-12-24T04:09:52.626Z",
+   "lastReviewAt": "2026-12-24T07:16:33.262Z",
    "security": "UNVERIFIED",
    "hourlyMarketPoints": null,
    "hourlyScoredAt": null,
-   "hourlyReviewedAt": "2026-12-24T04:09:52.626Z"
+   "hourlyReviewedAt": "2026-12-24T07:16:33.262Z"
   },
   "robinhood:0x0339f5459fc690ac85f1782e15782a151b4a9e1b": {
    "pool": "0x9501a20bedb8bea0798fe5d4c411f5e270965d49",
@@ -1411,23 +1412,23 @@
    "scoreGap": "POLICY_MARKET_SCORE_WEIGHTS_UNDEFINED",
    "scoreVersion": null,
    "peakPrice": 0.01853,
-   "drawdownPct": 1.1872638963842497,
+   "drawdownPct": 0.9713977334052881,
    "quote": {
     "status": "available",
-    "quotedAt": "2026-12-24T04:09:53.224Z",
+    "quotedAt": "2026-12-24T07:16:33.497Z",
     "source": "dexscreener",
     "pool": "0x9501a20bedb8bea0798fe5d4c411f5e270965d49",
-    "priceUsd": 0.01831,
-    "liquidityUsd": 1614287.35,
-    "marketCap": 17307942,
-    "fdv": 17307942,
-    "volume24h": 278923.11,
-    "volume1h": 2426.34,
-    "change1h": -1.11,
-    "change6h": 5.1,
-    "change24h": 20.04,
+    "priceUsd": 0.01835,
+    "liquidityUsd": 1622124.67,
+    "marketCap": 17352995,
+    "fdv": 17352995,
+    "volume24h": 254472.47,
+    "volume1h": 2384.31,
+    "change1h": 0.31,
+    "change6h": -4.57,
+    "change24h": 27.84,
     "pairCreatedAt": 1783645324000,
-    "poolAgeDays": 167.13043083333332
+    "poolAgeDays": 167.26006362268518
    },
    "lastValidQuote": {
     "status": "available",
@@ -1462,17 +1463,17 @@
    },
    "excluded": false,
    "revokedAt": null,
-   "hour": "2026-12-24T04",
+   "hour": "2026-12-24T07",
    "previous": {
     "decision": "EM_OBSERVACAO",
     "marketScore": null,
-    "at": "2026-12-24T03:22:27.062Z"
+    "at": "2026-12-24T04:09:52.626Z"
    },
-   "lastReviewAt": "2026-12-24T04:09:52.626Z",
+   "lastReviewAt": "2026-12-24T07:16:33.262Z",
    "security": "UNVERIFIED",
    "hourlyMarketPoints": null,
    "hourlyScoredAt": null,
-   "hourlyReviewedAt": "2026-12-24T04:09:52.626Z"
+   "hourlyReviewedAt": "2026-12-24T07:16:33.262Z"
   },
   "robinhood:0xbbb6c29bcc3a1028a2b54310df73f4f7a3bcb373": {
    "pool": "0x75ae79fd767a7cc410ab4eed13f8d3498e878d6a",
@@ -1488,24 +1489,24 @@
    "marketScore": null,
    "scoreGap": "POLICY_MARKET_SCORE_WEIGHTS_UNDEFINED",
    "scoreVersion": null,
-   "peakPrice": 154.82,
-   "drawdownPct": 0.8848985919131969,
+   "peakPrice": 154.83,
+   "drawdownPct": 0,
    "quote": {
     "status": "available",
-    "quotedAt": "2026-12-24T04:09:53.224Z",
+    "quotedAt": "2026-12-24T07:16:33.497Z",
     "source": "dexscreener",
     "pool": "0x75ae79fd767a7cc410ab4eed13f8d3498e878d6a",
-    "priceUsd": 153.45,
-    "liquidityUsd": 955244.1,
-    "marketCap": 3470605,
-    "fdv": 3470605,
-    "volume24h": 6046003.7,
-    "volume1h": 51635.74,
-    "change1h": 0.17,
-    "change6h": -0.48,
-    "change24h": 11.17,
+    "priceUsd": 154.83,
+    "liquidityUsd": 947618.91,
+    "marketCap": 3507909,
+    "fdv": 3507909,
+    "volume24h": 5851437.57,
+    "volume1h": 102783.65,
+    "change1h": -0.04,
+    "change6h": 0.3,
+    "change24h": 12.03,
     "pairCreatedAt": 1794932034000,
-    "poolAgeDays": 36.49721324074074
+    "poolAgeDays": 36.626846030092594
    },
    "lastValidQuote": {
     "status": "available",
@@ -1540,17 +1541,17 @@
    },
    "excluded": false,
    "revokedAt": null,
-   "hour": "2026-12-24T04",
+   "hour": "2026-12-24T07",
    "previous": {
     "decision": "EM_OBSERVACAO",
     "marketScore": null,
-    "at": "2026-12-24T03:22:27.062Z"
+    "at": "2026-12-24T04:09:52.626Z"
    },
-   "lastReviewAt": "2026-12-24T04:09:52.626Z",
+   "lastReviewAt": "2026-12-24T07:16:33.262Z",
    "security": "UNVERIFIED",
    "hourlyMarketPoints": null,
    "hourlyScoredAt": null,
-   "hourlyReviewedAt": "2026-12-24T04:09:52.626Z"
+   "hourlyReviewedAt": "2026-12-24T07:16:33.262Z"
   },
   "robinhood:0xe8ffd7e24187f72afb08d75b1bb13088a989a791": {
    "pool": "0xd64fbda67e1015df43fa5e49f02ca844729e5f94",
@@ -1597,17 +1598,17 @@
    },
    "excluded": true,
    "revokedAt": null,
-   "hour": "2026-12-24T04",
+   "hour": "2026-12-24T07",
    "previous": {
     "decision": "DESCARTADO",
     "marketScore": null,
-    "at": "2026-12-24T03:22:27.062Z"
+    "at": "2026-12-24T04:09:52.626Z"
    },
-   "lastReviewAt": "2026-12-24T04:09:52.626Z",
+   "lastReviewAt": "2026-12-24T07:16:33.262Z",
    "security": "UNVERIFIED",
    "hourlyMarketPoints": null,
    "hourlyScoredAt": null,
-   "hourlyReviewedAt": "2026-12-24T04:09:52.626Z"
+   "hourlyReviewedAt": "2026-12-24T07:16:33.262Z"
   },
   "robinhood:0x9fae5c14252275bea63cb5bcaac9793cd87c1e18": {
    "pool": "0x49b920781c52eebf9c614a5f2f31eaa16db0765d",
@@ -1659,17 +1660,17 @@
    },
    "excluded": false,
    "revokedAt": null,
-   "hour": "2026-12-24T04",
+   "hour": "2026-12-24T07",
    "previous": {
     "decision": "EM_OBSERVACAO",
     "marketScore": null,
-    "at": "2026-12-24T03:22:27.062Z"
+    "at": "2026-12-24T04:09:52.626Z"
    },
-   "lastReviewAt": "2026-12-24T04:09:52.626Z",
+   "lastReviewAt": "2026-12-24T07:16:33.262Z",
    "security": "UNVERIFIED",
    "hourlyMarketPoints": null,
    "hourlyScoredAt": null,
-   "hourlyReviewedAt": "2026-12-24T04:09:52.626Z"
+   "hourlyReviewedAt": "2026-12-24T07:16:33.262Z"
   },
   "robinhood:0xebcf298afefe06d3966ecd3eba442cdb5ff49134": {
    "pool": "0x27f0308dce75f267188700465b8d2b81c50b9e31",
@@ -1691,17 +1692,17 @@
    "lastValidQuote": null,
    "excluded": false,
    "revokedAt": null,
-   "hour": "2026-12-24T04",
+   "hour": "2026-12-24T07",
    "previous": {
     "decision": "EM_OBSERVACAO",
     "marketScore": null,
-    "at": "2026-12-24T03:22:27.062Z"
+    "at": "2026-12-24T04:09:52.626Z"
    },
-   "lastReviewAt": "2026-12-24T04:09:52.626Z",
+   "lastReviewAt": "2026-12-24T07:16:33.262Z",
    "security": "UNVERIFIED",
    "hourlyMarketPoints": null,
    "hourlyScoredAt": null,
-   "hourlyReviewedAt": "2026-12-24T04:09:52.626Z"
+   "hourlyReviewedAt": "2026-12-24T07:16:33.262Z"
   },
   "robinhood:0x2cf388ae29a440a0974273c95a7a40a67c421ccd": {
    "pool": "0x0fbdb3e5ca5bf31c14b3602ada49514ce9554b09",
@@ -1723,17 +1724,17 @@
    "lastValidQuote": null,
    "excluded": false,
    "revokedAt": null,
-   "hour": "2026-12-24T04",
+   "hour": "2026-12-24T07",
    "previous": {
     "decision": "EM_OBSERVACAO",
     "marketScore": null,
-    "at": "2026-12-24T03:22:27.062Z"
+    "at": "2026-12-24T04:09:52.626Z"
    },
-   "lastReviewAt": "2026-12-24T04:09:52.626Z",
+   "lastReviewAt": "2026-12-24T07:16:33.262Z",
    "security": "UNVERIFIED",
    "hourlyMarketPoints": null,
    "hourlyScoredAt": null,
-   "hourlyReviewedAt": "2026-12-24T04:09:52.626Z"
+   "hourlyReviewedAt": "2026-12-24T07:16:33.262Z"
   },
   "robinhood:0x8d8f2c3f64fd900a63cb5622146885bbe79b7b99": {
    "pool": "0x26142a580bb40122756f5abfe3f74c35d5dcc043",
@@ -1755,576 +1756,576 @@
    "lastValidQuote": null,
    "excluded": false,
    "revokedAt": null,
-   "hour": "2026-12-24T04",
+   "hour": "2026-12-24T07",
    "previous": {
     "decision": "EM_OBSERVACAO",
     "marketScore": null,
-    "at": "2026-12-24T03:22:27.062Z"
+    "at": "2026-12-24T04:09:52.626Z"
    },
-   "lastReviewAt": "2026-12-24T04:09:52.626Z",
+   "lastReviewAt": "2026-12-24T07:16:33.262Z",
    "security": "UNVERIFIED",
    "hourlyMarketPoints": null,
    "hourlyScoredAt": null,
-   "hourlyReviewedAt": "2026-12-24T04:09:52.626Z"
+   "hourlyReviewedAt": "2026-12-24T07:16:33.262Z"
   }
  },
  "wallets": {
   "robinhood:0x1338a67b37aeaf796357d78501a0c3695c51c48e": {
    "status": "EM_OBSERVACAO",
    "category": "historical_fomo_lead",
-   "reviewedAt": "2026-12-24T04:09:52.626Z"
+   "reviewedAt": "2026-12-24T07:16:33.262Z"
   },
   "base:0x75fc514a256ba78f3369ed37070b269ad0c854e0": {
    "status": "EM_OBSERVACAO",
    "category": "historical_fomo_lead",
-   "reviewedAt": "2026-12-24T04:09:52.626Z"
+   "reviewedAt": "2026-12-24T07:16:33.262Z"
   },
   "robinhood:0x0f30f41a5dd7e14fbcddad5c345eefdd7418a7ff": {
    "status": "EM_OBSERVACAO",
    "category": "historical_fomo_lead",
-   "reviewedAt": "2026-12-24T04:09:52.626Z"
+   "reviewedAt": "2026-12-24T07:16:33.262Z"
   },
   "robinhood:0x8b1d384748b787efc3915ca02b8e7015b30fae3c": {
    "status": "EM_OBSERVACAO",
    "category": "historical_fomo_lead",
-   "reviewedAt": "2026-12-24T04:09:52.626Z"
+   "reviewedAt": "2026-12-24T07:16:33.262Z"
   },
   "robinhood:0x6802190b213325612bc709b4972f7e6f408456a9": {
    "status": "EM_OBSERVACAO",
    "category": "historical_fomo_lead",
-   "reviewedAt": "2026-12-24T04:09:52.626Z"
+   "reviewedAt": "2026-12-24T07:16:33.262Z"
   },
   "robinhood:0x6150b917c11443d5c885ea6751db92a38fd4f5a4": {
    "status": "EM_OBSERVACAO",
    "category": "historical_fomo_lead",
-   "reviewedAt": "2026-12-24T04:09:52.626Z"
+   "reviewedAt": "2026-12-24T07:16:33.262Z"
   },
   "robinhood:0x7e852343bfb6fae0fde911db16c8fcdca3b43bfd": {
    "status": "EM_OBSERVACAO",
    "category": "historical_fomo_lead",
-   "reviewedAt": "2026-12-24T04:09:52.626Z"
+   "reviewedAt": "2026-12-24T07:16:33.262Z"
   },
   "robinhood:0x84eb542f6db5ae14d7b478644f7a02200bf428f3": {
    "status": "EM_OBSERVACAO",
    "category": "historical_fomo_lead",
-   "reviewedAt": "2026-12-24T04:09:52.626Z"
+   "reviewedAt": "2026-12-24T07:16:33.262Z"
   },
   "base:0xeb0f432beecf10dcc828fc1e36a3386caf634637": {
    "status": "EM_OBSERVACAO",
    "category": "historical_fomo_lead",
-   "reviewedAt": "2026-12-24T04:09:52.626Z"
+   "reviewedAt": "2026-12-24T07:16:33.262Z"
   },
   "robinhood:0x785f963bf553f49af3932884078f41ab96df8533": {
    "status": "EM_OBSERVACAO",
    "category": "historical_fomo_lead",
-   "reviewedAt": "2026-12-24T04:09:52.626Z"
+   "reviewedAt": "2026-12-24T07:16:33.262Z"
   },
   "base:0xd410fe3ef7fd8652fd7ba1f82500acff0768a64c": {
    "status": "EM_OBSERVACAO",
    "category": "dex_trade_sender",
-   "reviewedAt": "2026-12-24T04:09:52.626Z"
+   "reviewedAt": "2026-12-24T07:16:33.262Z"
   },
   "base:0x57ac4e3def252c7a11dfd4ca8728a13b7d5ea584": {
    "status": "EM_OBSERVACAO",
    "category": "dex_trade_sender",
-   "reviewedAt": "2026-12-24T04:09:52.626Z"
+   "reviewedAt": "2026-12-24T07:16:33.262Z"
   },
   "base:0x5cd3de276e131aad5ab33d89f8bcf0346d29cf09": {
    "status": "EM_OBSERVACAO",
    "category": "dex_trade_sender",
-   "reviewedAt": "2026-12-24T04:09:52.626Z"
+   "reviewedAt": "2026-12-24T07:16:33.262Z"
   },
   "base:0xb19a48009d79e67b3cfd5a71c12ed40440c0d968": {
    "status": "EM_OBSERVACAO",
    "category": "dex_trade_sender",
-   "reviewedAt": "2026-12-24T04:09:52.626Z"
+   "reviewedAt": "2026-12-24T07:16:33.262Z"
   },
   "base:0x26dc8e937d495c0dfd7ba9baf70d957e992db77a": {
    "status": "EM_OBSERVACAO",
    "category": "dex_trade_sender",
-   "reviewedAt": "2026-12-24T04:09:52.626Z"
+   "reviewedAt": "2026-12-24T07:16:33.262Z"
   },
   "base:0x6c3f60a41cd9bd58f8deb4402c385073013124cc": {
    "status": "EM_OBSERVACAO",
    "category": "dex_trade_sender",
-   "reviewedAt": "2026-12-24T04:09:52.626Z"
+   "reviewedAt": "2026-12-24T07:16:33.262Z"
   },
   "base:0x5ca8d94832f2f0581e6700f3ed7772e310cfe55b": {
    "status": "EM_OBSERVACAO",
    "category": "dex_trade_sender",
-   "reviewedAt": "2026-12-24T04:09:52.626Z"
+   "reviewedAt": "2026-12-24T07:16:33.262Z"
   },
   "base:0x90fd21642e5597d45a58609ef3c808742f0e39d0": {
    "status": "EM_OBSERVACAO",
    "category": "dex_trade_sender",
-   "reviewedAt": "2026-12-24T04:09:52.626Z"
+   "reviewedAt": "2026-12-24T07:16:33.262Z"
   },
   "base:0xd693c8bcd348625b24e9484f73dbf7df08771666": {
    "status": "EM_OBSERVACAO",
    "category": "dex_trade_sender",
-   "reviewedAt": "2026-12-24T04:09:52.626Z"
+   "reviewedAt": "2026-12-24T07:16:33.262Z"
   },
   "base:0x5ad4f8fdfb7e2305f435ba237544f2480c397d09": {
    "status": "EM_OBSERVACAO",
    "category": "dex_trade_sender",
-   "reviewedAt": "2026-12-24T04:09:52.626Z"
+   "reviewedAt": "2026-12-24T07:16:33.262Z"
   },
   "base:0xea3d87e4f592e2420abe011582068aa31f2dcf35": {
    "status": "EM_OBSERVACAO",
    "category": "dex_trade_sender",
-   "reviewedAt": "2026-12-24T04:09:52.626Z"
+   "reviewedAt": "2026-12-24T07:16:33.262Z"
   },
   "base:0xf2ad7369cb75b219fd247e38bf71ef4e91a23af2": {
    "status": "EM_OBSERVACAO",
    "category": "dex_trade_sender",
-   "reviewedAt": "2026-12-24T04:09:52.626Z"
+   "reviewedAt": "2026-12-24T07:16:33.262Z"
   },
   "base:0x1250b3e9c289e16edad7864fa11b1a99601033b1": {
    "status": "EM_OBSERVACAO",
    "category": "dex_trade_sender",
-   "reviewedAt": "2026-12-24T04:09:52.626Z"
+   "reviewedAt": "2026-12-24T07:16:33.262Z"
   },
   "base:0x3f6e99d6d9ccc2bd9d36aa32d79cd8544ac03672": {
    "status": "EM_OBSERVACAO",
    "category": "dex_trade_sender",
-   "reviewedAt": "2026-12-24T04:09:52.626Z"
+   "reviewedAt": "2026-12-24T07:16:33.262Z"
   },
   "base:0x6a2e59383f9bcb9578527fc22c1f9dd9b71febfa": {
    "status": "EM_OBSERVACAO",
    "category": "dex_trade_sender",
-   "reviewedAt": "2026-12-24T04:09:52.626Z"
+   "reviewedAt": "2026-12-24T07:16:33.262Z"
   },
   "base:0xcbc55fa9c487bd485c1b251f7028aa0a90511b89": {
    "status": "EM_OBSERVACAO",
    "category": "dex_trade_sender",
-   "reviewedAt": "2026-12-24T04:09:52.626Z"
+   "reviewedAt": "2026-12-24T07:16:33.262Z"
   },
   "base:0x7ab8c91075bf2bd08579c9872b821216a1fb9225": {
    "status": "EM_OBSERVACAO",
    "category": "dex_trade_sender",
-   "reviewedAt": "2026-12-24T04:09:52.626Z"
+   "reviewedAt": "2026-12-24T07:16:33.262Z"
   },
   "base:0x797227111d5b2fd4b54e3c0d849781fa2746a050": {
    "status": "EM_OBSERVACAO",
    "category": "dex_trade_sender",
-   "reviewedAt": "2026-12-24T04:09:52.626Z"
+   "reviewedAt": "2026-12-24T07:16:33.262Z"
   },
   "base:0x57b027938afc58fa14d343d3d45fb954cd44fa2c": {
    "status": "EM_OBSERVACAO",
    "category": "dex_trade_sender",
-   "reviewedAt": "2026-12-24T04:09:52.626Z"
+   "reviewedAt": "2026-12-24T07:16:33.262Z"
   },
   "base:0x4ddcc9b745cfb64b195e0d1a0c8d8b9a221bb3d9": {
    "status": "EM_OBSERVACAO",
    "category": "dex_trade_sender",
-   "reviewedAt": "2026-12-24T04:09:52.626Z"
+   "reviewedAt": "2026-12-24T07:16:33.262Z"
   },
   "base:0x04e6c860c9842a0db155c38e252bdf97bfdec9f6": {
    "status": "EM_OBSERVACAO",
    "category": "dex_trade_sender",
-   "reviewedAt": "2026-12-24T04:09:52.626Z"
+   "reviewedAt": "2026-12-24T07:16:33.262Z"
   },
   "base:0xb9e646b8eb4601c39fd64aedd5f67f7768ff8a12": {
    "status": "EM_OBSERVACAO",
    "category": "dex_trade_sender",
-   "reviewedAt": "2026-12-24T04:09:52.626Z"
+   "reviewedAt": "2026-12-24T07:16:33.262Z"
   },
   "base:0xcd925bd5a8c8f0cfe510769cedee6fbf30d5baba": {
    "status": "EM_OBSERVACAO",
    "category": "dex_trade_sender",
-   "reviewedAt": "2026-12-24T04:09:52.626Z"
+   "reviewedAt": "2026-12-24T07:16:33.262Z"
   },
   "base:0x848a7b2f37f8fb5102aefc7a7edbc9f3f5fddf73": {
    "status": "EM_OBSERVACAO",
    "category": "dex_trade_sender",
-   "reviewedAt": "2026-12-24T04:09:52.626Z"
+   "reviewedAt": "2026-12-24T07:16:33.262Z"
   },
   "base:0x6d28addccabff5a4ca601c7518a3a08ab5be387d": {
    "status": "EM_OBSERVACAO",
    "category": "dex_trade_sender",
-   "reviewedAt": "2026-12-24T04:09:52.626Z"
+   "reviewedAt": "2026-12-24T07:16:33.262Z"
   },
   "base:0xf435a17bc3ed4130cb8b5f4cd8f4eb6a3f984d58": {
    "status": "EM_OBSERVACAO",
    "category": "dex_trade_sender",
-   "reviewedAt": "2026-12-24T04:09:52.626Z"
+   "reviewedAt": "2026-12-24T07:16:33.262Z"
   },
   "base:0xebb0dabba13c7985172eef80e4cde8669e4d8d55": {
    "status": "EM_OBSERVACAO",
    "category": "dex_trade_sender",
-   "reviewedAt": "2026-12-24T04:09:52.626Z"
+   "reviewedAt": "2026-12-24T07:16:33.262Z"
   },
   "base:0xa0f35412d7a8d3667411574b98b64b48b7584eb1": {
    "status": "EM_OBSERVACAO",
    "category": "dex_trade_sender",
-   "reviewedAt": "2026-12-24T04:09:52.626Z"
+   "reviewedAt": "2026-12-24T07:16:33.262Z"
   },
   "base:0x2174e0a59e8bb49a584f7dc5245a2c82d1f7cef5": {
    "status": "EM_OBSERVACAO",
    "category": "dex_trade_sender",
-   "reviewedAt": "2026-12-24T04:09:52.626Z"
+   "reviewedAt": "2026-12-24T07:16:33.262Z"
   },
   "base:0xaabd2aa43c25c4a191d7a9ed8f875622f1636dfd": {
    "status": "EM_OBSERVACAO",
    "category": "dex_trade_sender",
-   "reviewedAt": "2026-12-24T04:09:52.626Z"
+   "reviewedAt": "2026-12-24T07:16:33.262Z"
   },
   "robinhood:0x3d8f0c85b118a1238c54df859a8968039ae6be43": {
    "status": "DESCARTADO",
    "reason": "BOT_EXECUTOR_TOKENS_TO_CONTRACT",
    "category": "dex_trade_sender",
-   "reviewedAt": "2026-12-24T04:09:52.626Z"
+   "reviewedAt": "2026-12-24T07:16:33.262Z"
   },
   "robinhood:0xe6fcd23aadf17190d933fd1c4ebe176e42092d85": {
    "status": "DESCARTADO",
    "reason": "BOT_EXECUTOR_TOKENS_TO_CONTRACT",
    "category": "dex_trade_sender",
-   "reviewedAt": "2026-12-24T04:09:52.626Z"
+   "reviewedAt": "2026-12-24T07:16:33.262Z"
   },
   "robinhood:0xb544d956800283114e2a51bbe949e9a5603929e5": {
    "status": "DESCARTADO",
    "reason": "BOT_EXECUTOR_TOKENS_TO_CONTRACT",
    "category": "dex_trade_sender",
-   "reviewedAt": "2026-12-24T04:09:52.626Z"
+   "reviewedAt": "2026-12-24T07:16:33.262Z"
   },
   "robinhood:0xfe3a00c24e7fccb4ce4d91149bc9ddcf6e23444e": {
    "status": "DESCARTADO",
    "reason": "BOT_EXECUTOR_TOKENS_TO_CONTRACT",
    "category": "dex_trade_sender",
-   "reviewedAt": "2026-12-24T04:09:52.626Z"
+   "reviewedAt": "2026-12-24T07:16:33.262Z"
   },
   "robinhood:0x725d73094a11c83a11f3cf53f3783441f585b296": {
    "status": "DESCARTADO",
    "reason": "BOT_EXECUTOR_TOKENS_TO_CONTRACT",
    "category": "dex_trade_sender",
-   "reviewedAt": "2026-12-24T04:09:52.626Z"
+   "reviewedAt": "2026-12-24T07:16:33.262Z"
   },
   "robinhood:0xbc4984f8dacb34022da47fe8e43285ca4ed000af": {
    "status": "DESCARTADO",
    "reason": "BOT_EXECUTOR_TOKENS_TO_CONTRACT",
    "category": "dex_trade_sender",
-   "reviewedAt": "2026-12-24T04:09:52.626Z"
+   "reviewedAt": "2026-12-24T07:16:33.262Z"
   },
   "robinhood:0xe0cf3e32882a7b2caa7ca10e206128937fa94678": {
    "status": "DESCARTADO",
    "reason": "BOT_EXECUTOR_TOKENS_TO_CONTRACT",
    "category": "dex_trade_sender",
-   "reviewedAt": "2026-12-24T04:09:52.626Z"
+   "reviewedAt": "2026-12-24T07:16:33.262Z"
   },
   "robinhood:0x9434a993f5f917937de3d0ac81fcf5599936273e": {
    "status": "DESCARTADO",
    "reason": "BOT_EXECUTOR_TOKENS_TO_CONTRACT",
    "category": "dex_trade_sender",
-   "reviewedAt": "2026-12-24T04:09:52.626Z"
+   "reviewedAt": "2026-12-24T07:16:33.262Z"
   },
   "robinhood:0xe429478fccbb68e9d1640c061ebfc6afdf01226c": {
    "status": "DESCARTADO",
    "reason": "BOT_EXECUTOR_TOKENS_TO_CONTRACT",
    "category": "dex_trade_sender",
-   "reviewedAt": "2026-12-24T04:09:52.626Z"
+   "reviewedAt": "2026-12-24T07:16:33.262Z"
   },
   "robinhood:0x390777a566ced4d41b27d2e475d773d645a54848": {
    "status": "DESCARTADO",
    "reason": "BOT_EXECUTOR_TOKENS_TO_CONTRACT",
    "category": "dex_trade_sender",
-   "reviewedAt": "2026-12-24T04:09:52.626Z"
+   "reviewedAt": "2026-12-24T07:16:33.262Z"
   },
   "robinhood:0xd5daba7f64150bdbe4707cafdb16ac5d28bb3997": {
    "status": "DESCARTADO",
    "reason": "BOT_EXECUTOR_TOKENS_TO_CONTRACT",
    "category": "dex_trade_sender",
-   "reviewedAt": "2026-12-24T04:09:52.626Z"
+   "reviewedAt": "2026-12-24T07:16:33.262Z"
   },
   "robinhood:0x330af12276d8ee69151507d4ae2e248aea944819": {
    "status": "DESCARTADO",
    "reason": "BOT_EXECUTOR_TOKENS_TO_CONTRACT",
    "category": "dex_trade_sender",
-   "reviewedAt": "2026-12-24T04:09:52.626Z"
+   "reviewedAt": "2026-12-24T07:16:33.262Z"
   },
   "robinhood:0x8c383bcdcb32191fb262c8194197c14437e2ecdd": {
    "status": "DESCARTADO",
    "reason": "BOT_EXECUTOR_TOKENS_TO_CONTRACT",
    "category": "dex_trade_sender",
-   "reviewedAt": "2026-12-24T04:09:52.626Z"
+   "reviewedAt": "2026-12-24T07:16:33.262Z"
   },
   "robinhood:0xba50b043a0b6968442f888f34f0c9f95dd0a8333": {
    "status": "DESCARTADO",
    "reason": "BOT_EXECUTOR_TOKENS_TO_CONTRACT",
    "category": "dex_trade_sender",
-   "reviewedAt": "2026-12-24T04:09:52.626Z"
+   "reviewedAt": "2026-12-24T07:16:33.262Z"
   },
   "robinhood:0x26518093c74f6a4f49900d267acb8db04c409614": {
    "status": "DESCARTADO",
    "reason": "BOT_EXECUTOR_TOKENS_TO_CONTRACT",
    "category": "dex_trade_sender",
-   "reviewedAt": "2026-12-24T04:09:52.626Z"
+   "reviewedAt": "2026-12-24T07:16:33.262Z"
   },
   "robinhood:0xaa0e507cc6c3478f9e857fac9979caa9f6ccf7c0": {
    "status": "DESCARTADO",
    "reason": "BOT_EXECUTOR_TOKENS_TO_CONTRACT",
    "category": "dex_trade_sender",
-   "reviewedAt": "2026-12-24T04:09:52.626Z"
+   "reviewedAt": "2026-12-24T07:16:33.262Z"
   },
   "robinhood:0x78c0b5ea5fc109ed4d57ede36e2cf0de663896fc": {
    "status": "DESCARTADO",
    "reason": "BOT_EXECUTOR_TOKENS_TO_CONTRACT",
    "category": "dex_trade_sender",
-   "reviewedAt": "2026-12-24T04:09:52.626Z"
+   "reviewedAt": "2026-12-24T07:16:33.262Z"
   },
   "robinhood:0x570056a241aa083f138c202da7840752b6bc63cf": {
    "status": "DESCARTADO",
    "reason": "BOT_EXECUTOR_TOKENS_TO_CONTRACT",
    "category": "dex_trade_sender",
-   "reviewedAt": "2026-12-24T04:09:52.626Z"
+   "reviewedAt": "2026-12-24T07:16:33.262Z"
   },
   "robinhood:0x73eb6ecccda9cb7ca639091ab2bcbbfc915d0491": {
    "status": "DESCARTADO",
    "reason": "BOT_EXECUTOR_TOKENS_TO_CONTRACT",
    "category": "dex_trade_sender",
-   "reviewedAt": "2026-12-24T04:09:52.626Z"
+   "reviewedAt": "2026-12-24T07:16:33.262Z"
   },
   "robinhood:0xe23137d1d94ac01773a8e2f4281780fdcdb70e59": {
    "status": "DESCARTADO",
    "reason": "BOT_EXECUTOR_TOKENS_TO_CONTRACT",
    "category": "dex_trade_sender",
-   "reviewedAt": "2026-12-24T04:09:52.626Z"
+   "reviewedAt": "2026-12-24T07:16:33.262Z"
   },
   "robinhood:0xac206e38a74432235458c8b7cd6ee386f9cb2c21": {
    "status": "DESCARTADO",
    "reason": "BOT_EXECUTOR_TOKENS_TO_CONTRACT",
    "category": "dex_trade_sender",
-   "reviewedAt": "2026-12-24T04:09:52.626Z"
+   "reviewedAt": "2026-12-24T07:16:33.262Z"
   },
   "robinhood:0x9e6441c6d930f2e98bfb6cae6dc46729c862055f": {
    "status": "DESCARTADO",
    "reason": "BOT_EXECUTOR_TOKENS_TO_CONTRACT",
    "category": "dex_trade_sender",
-   "reviewedAt": "2026-12-24T04:09:52.626Z"
+   "reviewedAt": "2026-12-24T07:16:33.262Z"
   },
   "robinhood:0x6c9406172b366d20cbe688ee7076e5aa3645d51e": {
    "status": "DESCARTADO",
    "reason": "BOT_EXECUTOR_TOKENS_TO_CONTRACT",
    "category": "dex_trade_sender",
-   "reviewedAt": "2026-12-24T04:09:52.626Z"
+   "reviewedAt": "2026-12-24T07:16:33.262Z"
   },
   "robinhood:0x1dbc26258ca23d95714a30df73f808e2c2ddf56c": {
    "status": "DESCARTADO",
    "reason": "BOT_EXECUTOR_TOKENS_TO_CONTRACT",
    "category": "dex_trade_sender",
-   "reviewedAt": "2026-12-24T04:09:52.626Z"
+   "reviewedAt": "2026-12-24T07:16:33.262Z"
   },
   "robinhood:0x85e63294285f1c49012871170254601c3c3c2685": {
    "status": "DESCARTADO",
    "reason": "BOT_EXECUTOR_TOKENS_TO_CONTRACT",
    "category": "dex_trade_sender",
-   "reviewedAt": "2026-12-24T04:09:52.626Z"
+   "reviewedAt": "2026-12-24T07:16:33.262Z"
   },
   "robinhood:0x06a05494302d4ffeb31e008a7f3a828697dd6b50": {
    "status": "DESCARTADO",
    "reason": "BOT_EXECUTOR_TOKENS_TO_CONTRACT",
    "category": "dex_trade_sender",
-   "reviewedAt": "2026-12-24T04:09:52.626Z"
+   "reviewedAt": "2026-12-24T07:16:33.262Z"
   },
   "robinhood:0x00ea08869f2c3e5aad4bcebf6d66dc4e0ea59b45": {
    "status": "DESCARTADO",
    "reason": "BOT_EXECUTOR_TOKENS_TO_CONTRACT",
    "category": "dex_trade_sender",
-   "reviewedAt": "2026-12-24T04:09:52.626Z"
+   "reviewedAt": "2026-12-24T07:16:33.262Z"
   },
   "robinhood:0xb8d70514595903426e957a2d803cb88bfa99c19f": {
    "status": "DESCARTADO",
    "reason": "BOT_EXECUTOR_TOKENS_TO_CONTRACT",
    "category": "dex_trade_sender",
-   "reviewedAt": "2026-12-24T04:09:52.626Z"
+   "reviewedAt": "2026-12-24T07:16:33.262Z"
   },
   "robinhood:0x647939b3cb1b933298369f658c47231c8b8459af": {
    "status": "DESCARTADO",
    "reason": "BOT_EXECUTOR_TOKENS_TO_CONTRACT",
    "category": "dex_trade_sender",
-   "reviewedAt": "2026-12-24T04:09:52.626Z"
+   "reviewedAt": "2026-12-24T07:16:33.262Z"
   },
   "robinhood:0x3fdada27c6663a423388a18339b11b8cd94c9476": {
    "status": "DESCARTADO",
    "reason": "BOT_EXECUTOR_TOKENS_TO_CONTRACT",
    "category": "dex_trade_sender",
-   "reviewedAt": "2026-12-24T04:09:52.626Z"
+   "reviewedAt": "2026-12-24T07:16:33.262Z"
   },
   "robinhood:0xad90a5ce3f7c790b6d33b4fd33efac85285fefde": {
    "status": "DESCARTADO",
    "reason": "BOT_EXECUTOR_TOKENS_TO_CONTRACT",
    "category": "dex_trade_sender",
-   "reviewedAt": "2026-12-24T04:09:52.626Z"
+   "reviewedAt": "2026-12-24T07:16:33.262Z"
   },
   "robinhood:0xbb26959097986cdae8585c8a9fd5c99fc0a8356b": {
    "status": "DESCARTADO",
    "reason": "BOT_EXECUTOR_TOKENS_TO_CONTRACT",
    "category": "dex_trade_sender",
-   "reviewedAt": "2026-12-24T04:09:52.626Z"
+   "reviewedAt": "2026-12-24T07:16:33.262Z"
   },
   "robinhood:0x470220728d27f4ce0a7b8878ec5028b0f6e61379": {
    "status": "DESCARTADO",
    "reason": "BOT_EXECUTOR_TOKENS_TO_CONTRACT",
    "category": "dex_trade_sender",
-   "reviewedAt": "2026-12-24T04:09:52.626Z"
+   "reviewedAt": "2026-12-24T07:16:33.262Z"
   },
   "robinhood:0xa7f7c556b2ec74c0436626cdb9071a34f9d98add": {
    "status": "DESCARTADO",
    "reason": "BOT_EXECUTOR_TOKENS_TO_CONTRACT",
    "category": "dex_trade_sender",
-   "reviewedAt": "2026-12-24T04:09:52.626Z"
+   "reviewedAt": "2026-12-24T07:16:33.262Z"
   },
   "robinhood:0x49123cad9e3ed5f042cf9822efd07f2c965f5759": {
    "status": "DESCARTADO",
    "reason": "BOT_EXECUTOR_TOKENS_TO_CONTRACT",
    "category": "dex_trade_sender",
-   "reviewedAt": "2026-12-24T04:09:52.626Z"
+   "reviewedAt": "2026-12-24T07:16:33.262Z"
   },
   "robinhood:0x926a32067b2addbd8b88626d9ab1ca220e080131": {
    "status": "DESCARTADO",
    "reason": "BOT_EXECUTOR_TOKENS_TO_CONTRACT",
    "category": "dex_trade_sender",
-   "reviewedAt": "2026-12-24T04:09:52.626Z"
+   "reviewedAt": "2026-12-24T07:16:33.262Z"
   },
   "robinhood:0x020c648c49b85034b742aaf4193faaa3a8483248": {
    "status": "DESCARTADO",
    "reason": "BOT_EXECUTOR_TOKENS_TO_CONTRACT",
    "category": "dex_trade_sender",
-   "reviewedAt": "2026-12-24T04:09:52.626Z"
+   "reviewedAt": "2026-12-24T07:16:33.262Z"
   },
   "robinhood:0x0dc4e1fa1a5ca856c3bbbf9bd4aac30dc99b905f": {
    "status": "DESCARTADO",
    "reason": "BOT_EXECUTOR_TOKENS_TO_CONTRACT",
    "category": "dex_trade_sender",
-   "reviewedAt": "2026-12-24T04:09:52.626Z"
+   "reviewedAt": "2026-12-24T07:16:33.262Z"
   },
   "robinhood:0x00d656c41d7d3895dcc545968d1be02ca41a9841": {
    "status": "DESCARTADO",
    "reason": "BOT_EXECUTOR_TOKENS_TO_CONTRACT",
    "category": "dex_trade_sender",
-   "reviewedAt": "2026-12-24T04:09:52.626Z"
+   "reviewedAt": "2026-12-24T07:16:33.262Z"
   },
   "robinhood:0x9eb1681dddff339cee11127c571941cb697195db": {
    "status": "DESCARTADO",
    "reason": "BOT_EXECUTOR_TOKENS_TO_CONTRACT",
    "category": "dex_trade_sender",
-   "reviewedAt": "2026-12-24T04:09:52.626Z"
+   "reviewedAt": "2026-12-24T07:16:33.262Z"
   },
   "robinhood:0xa533c7062ce55c43dc8607a99388018b34af6d45": {
    "status": "DESCARTADO",
    "reason": "BOT_EXECUTOR_TOKENS_TO_CONTRACT",
    "category": "dex_trade_sender",
-   "reviewedAt": "2026-12-24T04:09:52.626Z"
+   "reviewedAt": "2026-12-24T07:16:33.262Z"
   },
   "robinhood:0x9d50006fe0bd757cd402e12121d03d527ae97cfa": {
    "status": "DESCARTADO",
    "reason": "BOT_EXECUTOR_TOKENS_TO_CONTRACT",
    "category": "dex_trade_sender",
-   "reviewedAt": "2026-12-24T04:09:52.626Z"
+   "reviewedAt": "2026-12-24T07:16:33.262Z"
   },
   "robinhood:0x8c11085f7403efb485f4915b35640ca11389f19f": {
    "status": "DESCARTADO",
    "reason": "BOT_EXECUTOR_TOKENS_TO_CONTRACT",
    "category": "dex_trade_sender",
-   "reviewedAt": "2026-12-24T04:09:52.626Z"
+   "reviewedAt": "2026-12-24T07:16:33.262Z"
   },
   "robinhood:0xfcaaf47fc57b550f9d5f49181ba59900d3ab6f5c": {
    "status": "DESCARTADO",
    "reason": "BOT_EXECUTOR_TOKENS_TO_CONTRACT",
    "category": "dex_trade_sender",
-   "reviewedAt": "2026-12-24T04:09:52.626Z"
+   "reviewedAt": "2026-12-24T07:16:33.262Z"
   },
   "robinhood:0xacdb2d4c3d048e32fa21b35d5edf339a554aef3a": {
    "status": "DESCARTADO",
    "reason": "BOT_EXECUTOR_TOKENS_TO_CONTRACT",
    "category": "dex_trade_sender",
-   "reviewedAt": "2026-12-24T04:09:52.626Z"
+   "reviewedAt": "2026-12-24T07:16:33.262Z"
   },
   "robinhood:0x6d1b9e61c1914a0ea2b36c6904453f8d4e9d19db": {
    "status": "DESCARTADO",
    "reason": "BOT_EXECUTOR_TOKENS_TO_CONTRACT",
    "category": "dex_trade_sender",
-   "reviewedAt": "2026-12-24T04:09:52.626Z"
+   "reviewedAt": "2026-12-24T07:16:33.262Z"
   },
   "robinhood:0x0cd4e23cc1b3d0b788263b785ddd6abd3d79fa15": {
    "status": "DESCARTADO",
    "reason": "BOT_EXECUTOR_TOKENS_TO_CONTRACT",
    "category": "dex_trade_sender",
-   "reviewedAt": "2026-12-24T04:09:52.626Z"
+   "reviewedAt": "2026-12-24T07:16:33.262Z"
   },
   "robinhood:0xab5deb06ad59e68fc936f1770e47b2a5d1983195": {
    "status": "DESCARTADO",
    "reason": "BOT_EXECUTOR_TOKENS_TO_CONTRACT",
    "category": "dex_trade_sender",
-   "reviewedAt": "2026-12-24T04:09:52.626Z"
+   "reviewedAt": "2026-12-24T07:16:33.262Z"
   },
   "robinhood:0xc63079944c0d6f02dd2cab389fa15411e5270e16": {
    "status": "EM_OBSERVACAO",
    "category": "dex_trade_sender",
-   "reviewedAt": "2026-12-24T04:09:52.626Z"
+   "reviewedAt": "2026-12-24T07:16:33.262Z"
   },
   "robinhood:0xf518200b0af79c3592a0bb2a2952d0b30c9c9bd7": {
    "status": "DESCARTADO",
    "reason": "BOT_EXECUTOR_TOKENS_TO_CONTRACT",
    "category": "dex_trade_sender",
-   "reviewedAt": "2026-12-24T04:09:52.626Z"
+   "reviewedAt": "2026-12-24T07:16:33.262Z"
   },
   "robinhood:0xea018e30c1dffb072b5c6b255acebfc3c83e3b4c": {
    "status": "DESCARTADO",
    "reason": "BOT_EXECUTOR_TOKENS_TO_CONTRACT",
    "category": "dex_trade_sender",
-   "reviewedAt": "2026-12-24T04:09:52.626Z"
+   "reviewedAt": "2026-12-24T07:16:33.262Z"
   },
   "robinhood:0x3e4a3e5b684d099f455d462ba8cacf75510d0a79": {
    "status": "DESCARTADO",
    "reason": "BOT_EXECUTOR_TOKENS_TO_CONTRACT",
    "category": "dex_trade_sender",
-   "reviewedAt": "2026-12-24T04:09:52.626Z"
+   "reviewedAt": "2026-12-24T07:16:33.262Z"
   },
   "robinhood:0x18ff1e6d78a3a362e389beaf094637728560193f": {
    "status": "DESCARTADO",
    "reason": "BOT_EXECUTOR_TOKENS_TO_CONTRACT",
    "category": "dex_trade_sender",
-   "reviewedAt": "2026-12-24T04:09:52.626Z"
+   "reviewedAt": "2026-12-24T07:16:33.262Z"
   },
   "robinhood:0x500c71a50aee5a134058779075508f94c6f772c7": {
    "status": "DESCARTADO",
    "reason": "BOT_EXECUTOR_TOKENS_TO_CONTRACT",
    "category": "dex_trade_sender",
-   "reviewedAt": "2026-12-24T04:09:52.626Z"
+   "reviewedAt": "2026-12-24T07:16:33.262Z"
   },
   "robinhood:0xebff444b4e83f40190a84c60c216bac97ef0f1b4": {
    "status": "DESCARTADO",
    "reason": "BOT_EXECUTOR_TOKENS_TO_CONTRACT",
    "category": "dex_trade_sender",
-   "reviewedAt": "2026-12-24T04:09:52.626Z"
+   "reviewedAt": "2026-12-24T07:16:33.262Z"
   },
   "robinhood:0xf120a06ba37d0847c167342addf3057eb0de85ad": {
    "status": "EM_OBSERVACAO",
    "category": "dex_trade_sender",
-   "reviewedAt": "2026-12-24T04:09:52.626Z"
+   "reviewedAt": "2026-12-24T07:16:33.262Z"
   },
   "robinhood:0x814de89edc0def58687574480b8ee1e3408a16c8": {
    "status": "DESCARTADO",
    "reason": "BOT_EXECUTOR_TOKENS_TO_CONTRACT",
    "category": "dex_trade_sender",
-   "reviewedAt": "2026-12-24T04:09:52.626Z"
+   "reviewedAt": "2026-12-24T07:16:33.262Z"
   },
   "robinhood:0x225ebe0218a8d442924597242bf6e21c163c7e89": {
    "status": "DESCARTADO",
    "reason": "BOT_EXECUTOR_TOKENS_TO_CONTRACT",
    "category": "dex_trade_sender",
-   "reviewedAt": "2026-12-24T04:09:52.626Z"
+   "reviewedAt": "2026-12-24T07:16:33.262Z"
   },
   "robinhood:0x6b13a1f83b3603e8f60c37cbeeef2cf7c6211c46": {
    "status": "EM_OBSERVACAO",
    "category": "dex_trade_sender",
-   "reviewedAt": "2026-12-24T04:09:52.626Z"
+   "reviewedAt": "2026-12-24T07:16:33.262Z"
   },
   "robinhood:0x32353d96e64b0ed6a4de2ccab5935e6f4f464f77": {
    "status": "DESCARTADO",
    "reason": "BOT_EXECUTOR_TOKENS_TO_CONTRACT",
    "category": "dex_trade_sender",
-   "reviewedAt": "2026-12-24T04:09:52.626Z"
+   "reviewedAt": "2026-12-24T07:16:33.262Z"
   }
  },
  "walletReviews": {
