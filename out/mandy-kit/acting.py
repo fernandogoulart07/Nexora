@@ -10,6 +10,8 @@ VO = {'secret': ('313e41af', "I do. Every chord feels like it's telling a secret
 # said while she is not in the picture
 OFF = {'behind': ('dec13456', "This is the token ranking. Ring size is the Intelligence Score and ring segments are qualified wallets. Pick a token to see who stands behind it.", 39.46, (6.74, 8.84))}
 F_ = b_(6, 1); WINK = b_(33, 1) - .155
+# the screen test of the kit has its own clock: the magnifying glass (gestures.js, loupe) is in place at KL and stays KH seconds
+VO['found'] = ('9af218b9', "Here's what I found. The details are on the screen.", 3.34, (0, 1.10)); KL, KH, KW = 1.15, 4.0, 4.78; HU, HH = 1.50, 1.50
 SHOTS = {
     # she listens to the waltz with her eyes shut, and tells; then the sky lights up, and there was something at the window
     'r1': dict(rig='W', a=b_(4), b=b_(7), seed=3, say=[('secret', 'happy:.45,contempt:.55', 1, .92)], idle=('neutral', 1), breath=[8.72, F_ + .08],
@@ -22,7 +24,17 @@ SHOTS = {
     # she knows very well who is behind her
     'r3': dict(rig='T', a=b_(31), b=b_(34), seed=5, say=[('danger', 'happy:.5,contempt:.5', 2, .90)], idle=('neutral', 3), breath=[62.22, 65.98],
                head=[(62.0, 4, -7, -4), (62.9, 0, -2, 2), (63.7, -2, 4, -5), (64.6, 2, 6, -4), (65.35, 0, -3, 3), (WINK + .12, 5, 3, 8), (67.05, 2, 1, 6), (67.5, 1, -6, 4), (68.0, 2, -8, 3)], nod=[(63.10, 2.2), (63.86, 3.4), (65.32, 3.0)], look=[(62.0, 0, 0), (64.35, -13, -5), (64.98, 0, 0), (67.22, 27, 2)],
-               feel=[(61, dict(smirk=.25, lid=.06), .2), (63.62, dict(browR=1.0, lid=.20), .24), (64.3, dict(browR=.2, smirk=.8, squint=.5, lid=.10), .4), (65.0, dict(smirk=.5), .3), (WINK - .12, dict(smirk=1.15, squint=.35, browR=.7, smile=.36, lid=.02), .28), (67.2, dict(browR=1.1, smirk=.8, squint=.6, smile=.22), .3)], blink=[62.62], wink=(WINK, .26))}
+               feel=[(61, dict(smirk=.25, lid=.06), .2), (63.62, dict(browR=1.0, lid=.20), .24), (64.3, dict(browR=.2, smirk=.8, squint=.5, lid=.10), .4), (65.0, dict(smirk=.5), .3), (WINK - .12, dict(smirk=1.15, squint=.35, browR=.7, smile=.36, lid=.02), .28), (67.2, dict(browR=1.1, smirk=.8, squint=.6, smile=.22), .3)], blink=[62.62], wink=(WINK, .26)),
+    # through the glass: she looks for it at her side, lifts it, one huge eye goes over the room, comes back to you, and winks
+    'k1': dict(rig='T', a=0., b=6.6, seed=11, say=[('found', 'neutral:.6,contempt:.4', 2, .88)], idle=('neutral', 1), breath=[2.92, 5.55],
+               head=[(0., 3, -4, -3), (.62, 7, -11, -4), (1.40, -2, 2, 4), (2.12, 1, 8, 3), (2.78, 1, -6, 1), (3.30, -1, 1, 3), (3.95, 3, -2, 1), (KW + .12, 5, 3, 8), (5.35, 2, 0, 5), (5.95, 1, -4, 3), (6.6, 2, -6, 2)], nod=[(3.58, 2.6), (4.06, 3.0)],
+               look=[(0., 0, 0), (.28, 17, -17), (1.02, 0, 0), (1.80, -18, 3), (2.42, 17, -2), (3.02, 0, 0), (5.42, 15, -15), (5.98, 0, 0)],
+               feel=[(-1., dict(smirk=.20, lid=.04), .2), (1.18, dict(browR=1.0, open=.55), .30), (2.95, dict(browR=.25, open=.10, squint=.45, smirk=.55), .35), (KW - .12, dict(smirk=1.15, squint=.35, browR=.7, smile=.36, lid=.02), .28), (5.45, dict(smile=.12, smirk=.75, browR=.35, squint=.2), .5)], blink=[.92, 5.86], wink=(KW, .28)),
+    # nobody is listening? then a gloved finger on her lips (gestures.js, hush: it is there at HU and stays HH seconds)
+    'k2': dict(rig='T', a=0., b=5.4, seed=17, still=.3, idle=('neutral', 2), breath=[.55, 3.55],
+               head=[(0., 2, -9, -2), (.60, 1, -10, -2), (1.16, 3, 1, 3), (1.90, 4, 2, 4), (2.70, 5, 1, 5), (3.25, 3, 4, 7), (4.1, 1, -2, 4), (5.4, 1, -4, 3)], nod=[(2.30, 1.6)],
+               look=[(0., 21, -1), (.70, 0, 0), (2.10, -9, 1), (2.42, 0, 0)],
+               feel=[(-1., dict(squint=.35, frown=.35), .2), (.68, dict(squint=.15, frown=0, browR=.35), .4), (HU - .06, dict(browR=1.0, press=.35, squint=.35), .30), (3.05, dict(browR=.45, press=0, smirk=1.0, squint=.6, smile=.22), .45)], blink=[.68, 4.05])}
 
 
 def main(a):

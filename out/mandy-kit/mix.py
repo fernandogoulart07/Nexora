@@ -40,11 +40,14 @@ b = lambda n, q=0: n * 2 + q * 2 / 3
 hall = ramp((0, .9), (b(4) - .1, .8), (b(4) + .1, .35), (b(7), .6), (b(10), .8), (b(14), .7), (b(17), .35), (b(21), .5), (b(23), 1.0), (b(27), .9), (b(28), .45), (b(31), .35), (b(34), .8), (DUR, .8))[:, None]
 music = dry + .75 * wet(send, R) + .55 * wet(send, Hl) * hall
 # her voice
+def deess(x, r=.36):
+    """her s: between 5.5 and 14 kHz never louder than r times what her vowels are. Only that band goes down, and only then"""
+    h = sosfiltfilt(butter(2, [5500, 14000], 'band', fs=SR, output='sos'), x); q = lambda y, n: np.sqrt(np.convolve(y ** 2, np.ones(n) / n, 'same')); e = q(h, 192); v = q(x - h, 960); L = r * np.sqrt((v[v > v.max() * .15] ** 2).mean()); g = np.minimum(1, L / np.maximum(e, 1e-9)); g = sosfiltfilt(butter(1, 90, fs=SR, output='sos'), g); return x - h * (1 - np.clip(g, 0, 1))
 vo = np.zeros(N); duck = np.zeros(N); spans = []
 for n, (h, _, shift, (p0, p1)) in VO.items():
     x = np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-i', f'{D}/../../assets/vo/en/{h}.bt1.mp3', '-f', 'f32le', '-ac', '1', '-ar', str(SR), '-'], capture_output=True, check=True).stdout, np.float32).astype(np.float64); p1 += .06; t0, d = shift + p0 - .015, p1 - p0 + .015
     x = np.concatenate([np.zeros(SR), x])[int((1 + p0 - .015) * SR):int((1 + p1) * SR)].copy(); f = int(.012 * SR); x[:f] *= np.linspace(0, 1, f); x[-f * 3:] *= np.linspace(1, 0, f * 3)
-    x = bq(x, 'highpass', 85); x += .22 * bq(x, 'highpass', 3000) + .16 * bq(bq(x, 'lowpass', 260), 'highpass', 110); e = np.sqrt(np.convolve(x ** 2, np.ones(960) / 960, 'same')) + 1e-6; x *= (np.maximum(e, .012) / .08) ** -.38
+    x = bq(x, 'highpass', 85); x += .22 * bq(x, 'highpass', 3000) + .16 * bq(bq(x, 'lowpass', 260), 'highpass', 110); e = np.sqrt(np.convolve(x ** 2, np.ones(960) / 960, 'same')) + 1e-6; x *= (np.maximum(e, .012) / .08) ** -.38; x = deess(x)
     r = np.sqrt((x[e > e.max() * .15] ** 2).mean()); x *= db(-15.6 + {'behind': 1.2, 'danger': .8}.get(n, 0)) / r; i = int(t0 * SR); vo[i:i + len(x)] += x; spans.append((t0, t0 + d)); duck[max(0, i - int(.10 * SR)):i + len(x)] = {'behind': .9}.get(n, 1.0)
 g = sosfiltfilt(butter(1, 3.2, fs=SR, output='sos'), duck); music *= db(-6.5 * np.clip(g, 0, 2.4))[:, None]
 vs = np.stack([vo, vo], 1); vs += .10 * wet(vs, room(.7, 4200, 5))

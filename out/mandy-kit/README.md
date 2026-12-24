@@ -11,15 +11,31 @@ o exemplo do último filme montado (THE PARTNER). Fotos de como ela deve ficar: 
 |---|---|---|
 | Atuação | `acting.py` (a partitura de cada tomada), `perform.py` (quem toca), `move.py`, `align.py` | Em `acting.py` se escreve só o que ela olha, sente e diz, com o segundo de cada coisa. `perform.py` faz o corpo: o olho salta primeiro e a cabeça vem atrás, a fala mexe o rosto todo, ela respira |
 | Rosto vivo | `face.py`, `eyes.py`, `lids.py` | A pose séria do terminal (`assets/mt/b05`) ampliada, movida quadro a quadro (LivePortrait) e nítida (GFPGAN), com olhos que giram de verdade, batom e cílios pintados pelos 203 pontos do rosto |
-| Gestos | `gestures.js` | `const S = salute(M, {side, kind})` e, por quadro, `S.set(t, instante)`: dois dedos na aba do chapéu e um estalo do pulso. A luz tem de vir do lado oposto à mão, senão a sombra cobre o rosto |
+| Gestos | `gestures.js` | `const S = salute(M, {side, kind})` e, por quadro, `S.set(t, instante)`: dois dedos na aba do chapéu e um estalo do pulso. `loupe(M, {hold})`: a lupa sobe até um olho. `hush(M, {hold})`: o dedo de luva nos lábios. Os dois seguem o rosto, onde a cabeça for (o `set` recebe também a posição da câmera). A luz tem de vir do lado oposto à mão, senão a sombra cobre o rosto |
 | Olhos que refletem | `mandy.js` | A íris leva a janela, a lanterna, o fogo: o que ela vê aparece pequeno e curvo no olho |
 | Cabelo, chapéu, casaco | `mandy.js` | `const M = mandy()`; por quadro: `await M.load(tomada, t)` e `M.set(tomada, t)`; `M.U` são os ajustes (`pu` pupila, `lg` brilho do batom, `tk` lanterna no olho, `rl`/`rs` janela no olho, `eg` brilho da piscadela) |
 | Mãos | `hand.py` → `hand.bin`, `hands.js` | `hand('white' \| 'black' \| 'red' \| 'brass', 'fine' \| 'far')`; `POSE`, `blend`, `alive`; manga, punho, fichas, lanterna |
 | Gente de terno | `bust.py` → `bust.bin`, `hands.js` | `sitter(i)`, `arm(…)` |
 | Lobo e patas | `wolf.py` → `wolf.bin`, `wolf.js` | silhueta com pelo e dois olhos acesos |
 | Lugares e objetos | `sets.js`, `den.js`, `props.js`, `boss_props.js` | mesa redonda, janela com persiana e raio, poltrona, neon MANDY FILES, rua molhada, chuva, moedas, carimbo, taça, velas |
-| Motor | `gfx.js` | luz com sombra, persiana, espelho no preto laqueado, foco, desfoque de movimento, sépia que só guarda o vermelho |
-| Música e ruídos | `band.py`, `score.py`, `fx.js`, `mix.py` | instrumentos de verdade (CC0), ruídos do site e do MANDY FILES, −14 LUFS |
+| Motor | `gfx.js` | luz com sombra, sombra de contato e de canto, persiana, vidro que aumenta (`GLASS`), espelho no preto laqueado, foco, desfoque de movimento, sépia que só guarda o vermelho |
+| Música e ruídos | `band.py`, `stage.py`, `score.py`, `fx.js`, `mix.py` | instrumentos de verdade (CC0), ruídos do site e do MANDY FILES, −14 LUFS. Melodia de sopro ou de arco: `Part.line([(t, nota, segundos, acento)…])`; cada músico no seu lugar: `stage.place(som, 'sax')` e `stage.tail(…)`. Exemplo inteiro: `test-score.py` |
+| Conferência | `textcheck.js` | `node textcheck.js PASTA SEGUNDOS`: legendas que se encostam, saem da tela ou somem depressa demais. Rodar antes de gravar |
+
+## O que melhorou agora (décima primeira versão, 24/12/2026)
+Pedido do dono: "ja faca a aprimoracao novamente, sempre aprimorando". Antes e depois: `ref/antes-depois-11.mp4`.
+- **Luz que encosta:** onde duas coisas se aproximam a luz some um pouco (dobra, canto, embaixo da aba, dedo no lábio), e tudo que fica entre a lâmpada e uma superfície deixa sombra nela. É o que tira a cara de
+  boneco. O vermelho ganhou lado escuro: dá para ler as dobras da fita e do forro.
+- **Rosto com volume:** o nariz faz sombra na bochecha e o queixo no pescoço; a linha do queixo é dela, não a borda da foto; o pescoço foi esculpido, com tendões, e aparece em qualquer enquadramento.
+- **Cabelo em mechas:** cada lado são umas 20 mechas redondas, com pontas desiguais, que vêm para a frente perto do rosto. O brilho é uma faixa que dá a volta na cabeça e anda com a lâmpada; a luz vermelha pega no contorno.
+- **Chapéu:** laço de gorgorão com duas alças de cada lado e nó, fita assentada na aba; a aba não faz mais sombra em si mesma.
+- **Casaco:** pregas que descem dos ombros, lapela com espessura, costura da manga.
+- **Lupa:** o vidro aumenta e entorta de verdade o que está atrás, com a janela refletida nele.
+- **Dedo nos lábios:** segue a boca. O "shh" é a voz dela: o som de "sh" de quatro falas gravadas, segurado por mais tempo.
+- **Música:** os sopros tocam a frase num fôlego só (uma nota derrete na outra, a força é um arco, mais forte é mais brilhante, o vibrato chega tarde, ouve-se a respiração) e a banda está num clube pequeno: cada um no
+  seu lugar, com os ecos das paredes calculados para aquele lugar. A banda respira junta e cada músico tem o seu atraso.
+- **Voz:** o "s" não sai mais estridente (`deess` em `mix.py`).
+- **Ver:** `PAGE='test.html?ord=k1&lupe=1.15&hold=4.0' node rec.js preview 1.5,2,4.9 4` e `PAGE='test.html?ord=k2&hush=1.5' node rec.js preview 2 4`; o vídeo inteiro: `test-rec.js` com `FULL=1`, `test-score.py`, `test-film.py`.
 
 ## O que melhorou na atuação (décima versão, 23/12/2026)
 Pedido do dono: "aprimore as animacoes da mandy ao maximo". Antes e depois: `ref/antes-depois-atuacao.mp4`.

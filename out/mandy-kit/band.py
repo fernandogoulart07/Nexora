@@ -1,7 +1,7 @@
 """The band of THE PARTNER (new here: a strumstick from VCSL, plucked fast on two strings like a mandolin; and before: clarinet, bassoon and flute from VSCO 2 CE, concert harp, bongos and two hands that clap from VCSL): a small sampler over real recordings (all CC0): upright bass and brushes by Karoryfer (meatbass, swirly-drums), muted trumpet,
 trombones, horn, tuba, strings, glockenspiel, timpani and cymbals from VSCO 2 CE, vibraphone, Steinway, chromatic harmonica (two of them and
 its accents, in octaves, make the bandoneon) and rubbed wine glasses from VCSL (both Versilian Studios).
-Every note is the nearest recording, moved to the right pitch by what is measured in it (file names are not trusted), with its own attack, bend,
+A melody is best played with line(): one breath, notes that melt into each other. Every note is the nearest recording, moved to the right pitch by what is measured in it (file names are not trusted), with its own attack, bend,
 vibrato and swell. Instruments live outside the project: NXV_BAND (default /home/user)."""
 import glob, json, os, re, random
 import numpy as np, soundfile as sf
@@ -104,6 +104,29 @@ class Part:
         s.add(t + rnd.gauss(0, hum), y.astype(np.float32))
     def chord(s, t, ns, d, v=.6, roll=0, **o):
         for i, n in enumerate(ns): s.note(t + i * roll, n, d - i * roll, v * rnd.uniform(.94, 1.06), **o)
+    def line(s, N, v=.6, k=None, slur=.055, late=.0, vib=24, vr=5.2, breath=.5, scoop=.5, bright=1.0, arch=.38, fall=0, rel=.16):
+        """A phrase in one breath: N = [(t, midi, seconds, accent)…]. A wind player does not start again at every note: the air goes on, the finger moves. So from the second note of a slur on,
+        the attack of the recording is skipped, the two notes melt over `slur` seconds and the pitch slides a little through the change. Loudness is one arch over the whole phrase, and louder is
+        also brighter; the vibrato comes late and grows; the pitch is never quite still; and one hears the breath that is taken before."""
+        k = k or s.n; N = [(*q, 0)[:4] for q in N]; t0, t1 = N[0][0], N[-1][0] + N[-1][2]; top = max(range(len(N)), key=lambda i: N[i][1] + 2.5 * min(N[i][2], 1.6)); pk = np.clip((N[top][0] + .4 * N[top][2] - t0) / (t1 - t0), .25, .8); r = np.random.default_rng(int(t0 * 1000) % 99991)
+        A = lambda T: (1 - arch) + arch * np.sin(np.clip(np.where((T - t0) / (t1 - t0) < pk, .5 * (T - t0) / (t1 - t0) / pk, .5 + .5 * ((T - t0) / (t1 - t0) - pk) / (1 - pk)), 0, 1) * np.pi) ** .8
+        if breath: n = int(.20 * SR); q = sosfilt(butter(2, [1300, 5200], 'band', fs=SR, output='sos'), r.standard_normal((n, 2)), 0) * (np.linspace(0, 1, n) ** 2.2 * np.minimum(1, np.linspace(9, 0, n)))[:, None]; s.add(t0 - .23, (q * .0042 * breath * (.5 + v)).astype(np.float32))
+        for i, (t, n, d, ac) in enumerate(N):
+            t = t + late + (r.normal(0, .005) if i else 0); pr = i > 0 and N[i - 1][0] + N[i - 1][2] > N[i][0] - .035; nx = i + 1 < len(N) and t + d > N[i + 1][0] - .035; same = pr and N[i - 1][1] == n; join = pr and not same; vv = min(1, v * (1 + .16 * ac) * float(A(np.array(t + .4 * d))) * (1.04 if d > .5 else .97)); e = s.pick(k, n, vv); x, sr = raw(e[0]); hold = slur if nx else rel; M = int((d + hold) * SR); T = np.arange(M) / SR
+            c = (n - e[1]) + 0 * T; g1 = r.standard_normal(M // 960 + 3); g1 = np.convolve(g1, np.ones(3) / 3, 'same'); c += .045 * np.interp(T * 50, np.arange(len(g1)), g1)                       # five cents of life
+            if join: iv = np.clip(N[i - 1][1] - n, -4, 4); c += iv * .42 * np.maximum(0, 1 - T / (slur * 1.15)) ** 2
+            elif not pr and scoop: c -= scoop * np.maximum(0, 1 - T / .10) ** 1.7
+            if nx: iv = np.clip(N[i + 1][1] - n, -4, 4); c += iv * .30 * np.clip((T - d + .012) / (slur + .012), 0, 1) ** 2
+            if vib and d > .42: gr = np.clip((T - .24 - .12 * r.random()) / max(.35, d * .5), 0, 1); c += vib / 100 * gr * np.sin(2 * np.pi * np.cumsum(vr * (1 + .05 * gr) * (1 + .03 * np.sin(T * 2.3 + i))) / SR)
+            if fall and i == len(N) - 1: c -= fall * np.clip((T - (d - .20)) / (.20 + rel), 0, 1) ** 1.6
+            off = .11 if join else 0; pos = off * sr + np.concatenate([[0], np.cumsum(2 ** (c[:-1] / 12))]) * sr / SR; L = len(x)
+            if pos[-1] > L - 8:
+                a, b = int(L * .35), int(L * .80); f = int(.25 * sr); y = x[:b].copy(); seg = x[a:b].copy(); w = np.linspace(0, 1, f)[:, None]
+                while len(y) < pos[-1] + 9: y[-f:] = y[-f:] * np.cos(w * np.pi / 2) + seg[:f] * np.sin(w * np.pi / 2); y = np.concatenate([y, seg[f:]])
+                x = y
+            j = np.minimum(pos.astype(int), len(x) - 3); f = (pos - j)[:, None].astype(np.float32); p0, p1, p2, p3 = x[np.maximum(j - 1, 0)], x[j], x[j + 1], x[j + 2]; y = p1 + .5 * f * (p2 - p0 + f * (2 * p0 - 5 * p1 + 4 * p2 - p3 + f * (3 * (p1 - p2) + p3 - p0)))
+            up = np.sin(np.minimum(1, T / (slur if join else .018)) * np.pi / 2) ** (1 if join else 1.4); dn = np.where(T < d, 1, np.cos(np.clip((T - d) / hold, 0, 1) * np.pi / 2) ** (1 if nx else 1.6)); a = A(t + T); inner = 1 + (.10 * np.sin(np.pi * np.clip(T / d, 0, 1)) if d > .5 else 0) - .10 * np.clip((T - .6 * d) / d, 0, 1); lv = .10 / e[3] * (.18 + .82 * (v * (1 + .16 * ac)) ** 1.5)
+            lo = sosfilt(butter(1, 1500, 'low', fs=SR, output='sos'), y, 0); h = 1 + bright * np.clip(1.5 * (a * (.6 + .6 * v) - .78), -.55, .5); y = (lo + (y - lo) * h[:, None]) * (up * dn * a * inner * lv)[:, None]; s.add(t, y.astype(np.float32))
     def hit(s, t, pat, v=.7, g=1.0, d=None, rate=1.0, off=0, at=.002, rel=.12, cut=None, hum=.003):
         """a drum: the recording whose number is nearest to the loudness asked for"""
         F = CACHE.setdefault('?' + pat, sorted(glob.glob(pat))); vs = sorted({int(q.group(1)) for q in (re.search(r'_(?:vl|v|dl)(\d+)', f) for f in F) if q}); sel = [f for f in F if not vs or int(re.search(r'_(?:vl|v|dl)(\d+)', f).group(1)) == vs[min(len(vs) - 1, int(v * len(vs)))]]; sel2 = [f for f in sel if f != s.last] or sel; p = rnd.choice(sel2); s.last = p; x, sr = raw(p); x = x[int(off * sr):]; N = min(int((len(x) - 3) / rate * SR / sr), int((d + rel) * SR) if d else 10 ** 9); q = np.arange(N) * rate * sr / SR; i = q.astype(int); f = (q - i)[:, None]; y = x[i] * (1 - f) + x[i + 1] * f; T = np.arange(N) / SR; e = np.minimum(1, T / at) * (np.clip(1 - (T - d) / rel, 0, 1) if d else np.clip((N / SR - T) / .05, 0, 1)); pk = CACHE.setdefault('!' + p, float(np.abs(x).max()) or 1); y = y * (e * g * (.12 + .88 * v ** 1.4) * .5 / pk)[:, None]
