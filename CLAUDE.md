@@ -2478,6 +2478,7 @@ tem **filme** (3:28, em inglês) e **dossiê** no lugar da cena, está ABERTO, �
 - **O texto completo (24/12, o dono: "no arquivo no final coloque o texto maior com os links de referência dividido em cada parte com os hash no final"):** seção 12, numa folha
   datilografada: o dossiê inteiro, os links [n] no fim de cada parte e, no fim de tudo, os hashes (28 retiradas, 6 pagamentos da taxa, 8 chaves), com COPIAR O TEXTO. Fonte:
   `data/nexora_case_008_en.txt` e `_pt.txt` (o começo do `_text` no `mandy_case_008.py` explica o formato; o build para se as duas línguas não baterem).
+- **O post do caso no X** (24/12): `POST` no `mandy_case_008.py`; aparece no fim do texto completo, no índice e ao lado do botão de postar. Vazio = some.
 - **REGRAS (valem para qualquer mudança neste caso):** endereço não é pessoa: nunca escrever que alguém vendeu, assinou ou controla uma carteira; acusação leva aspas e o @ de
   quem disse; da Coinbase, da Base e das pessoas de lá só o apoio público, com data, e a pergunta; nada de vida pessoal; o fundador é tratado como suspeito, e a página diz
   que nada liga ele a uma chave. Se vier uma resposta pública, ela entra no arquivo.

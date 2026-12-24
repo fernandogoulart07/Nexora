@@ -214,6 +214,10 @@ def _one(pattern):
     return 'assets/mf8/' + Path(f[0]).name
 
 
+# our own post of this case on X, linked at the end of the page ('' = no link)
+POST = 'https://x.com/nexora_Pons/status/2135958682332504552'
+
+
 def write(data_dir, enabled=True):
     """assets/mf8/case.<hash>.json + what the office and the home page need to announce the case (nxV3.mf.x)."""
     src, old = Path(data_dir) / 'nexora_case_008.json', glob.glob(str(ROOT / 'assets/mf8/case.*.json'))
@@ -225,7 +229,7 @@ def write(data_dir, enabled=True):
     p['text'] = [_text(Path(data_dir) / f'nexora_case_008_{lang}.txt') for lang in ('en', 'pt')]
     p['gas'] = [[ts, to, h] for (ts, h), to in zip(GAS, GAS_TO)]
     _check(p)
-    d = dict(id=ID, day=DAY, name=NAME, title=TITLE, hook=HOOK, lead=LEAD, stats=STATS, film=FILM, file=FILE, unk=UNK, favor=FAVOR, ask=ASK, reply=REPLY, thanks=THANKS, last=LAST, p=p,
+    d = dict(id=ID, day=DAY, name=NAME, title=TITLE, hook=HOOK, lead=LEAD, stats=STATS, film=FILM, file=FILE, unk=UNK, favor=FAVOR, ask=ASK, reply=REPLY, thanks=THANKS, last=LAST, post=POST, p=p,
              v=[[_one('film.*.av1.mp4'), 'video/mp4; codecs="av01.0.09M.10"'], [_one('film.*.avc.mp4'), 'video/mp4; codecs="avc1.640020"']], cover=_one('cover.*.webp'))
     raw = json.dumps(d, ensure_ascii=False, separators=(',', ':')).encode()
     out = ROOT / f'assets/mf8/case.{hashlib.sha1(raw).hexdigest()[:8]}.json'

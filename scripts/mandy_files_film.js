@@ -84,7 +84,7 @@ function nxMfEv(e, i, all) {
   return `<li class="k-${k}"><span class="d">${_(nxMfP(d))}</span><div><p>${nxMfRich(nxV3T(en, pt))}</p>${lab || n ? `<span class="w">${lab ? `<i>${nxMfP(nxMfWho[k])}</i>` : ""}${L.map((u, j) => `<a href="${_(u)}" target="_blank" rel="noopener noreferrer nofollow">${one}${n > 1 ? " " + (j + 1) : ""} ↗</a>`).join("")}</span>` : ""}</div></li>`;
 }
 function nxMfFilmHtml(d) {
-  const T = nxV3T, F = d.film, toc = [...d.file.map(c => [c.id, nxMfP(c.name)]), ["unk", T("What we do not know", "O que não sabemos")], ["ask", T("The questions", "As perguntas")], ["text", T("The full text", "O texto completo")], ["hash", T("The hashes", "Os hashes")]];
+  const T = nxV3T, F = d.film, toc = [...d.file.map(c => [c.id, nxMfP(c.name)]), ["unk", T("What we do not know", "O que não sabemos")], ["ask", T("The questions", "As perguntas")], ["text", T("The full text", "O texto completo")], ["hash", T("The hashes", "Os hashes")], ...(d.post ? [["post", T("Our post on X", "Nosso post no X")]] : [])];
   const jump = (t, big) => `<button class="nxmf-at" data-mfat="${t}" type="button">▶ ${nxMfClk(t)}${big ? ` <span>${T("IN THE FILM", "NO FILME")}</span>` : ""}</button>`;
   const chap = (c, i) => `<section class="nxmf-chp" id="nxmf-c-${c.id}"><header><span class="n">${i + 1}</span><h3>${_(nxMfP(c.name))}</h3>${jump(c.t, 1)}</header>
     ${c.intro ? `<p class="in">${nxMfRich(nxMfP(c.intro))}</p>` : ""}${c.board === "coins" ? nxMfCoins(d.p) : c.board === "sales" ? nxMfSales(d.p) : c.board === "keys" ? nxMfKeys(d.p) : ""}
@@ -106,7 +106,7 @@ function nxMfFilmHtml(d) {
         <section class="nxmf-chp nxmf-ask" id="nxmf-c-ask"><header><span class="n">${d.file.length + 2}</span><h3>${T("The questions", "As perguntas")}</h3>${jump(180, 1)}</header>
           ${d.ask.map(([w, q]) => `<p class="to">${w.map(a => nxMfRich("@" + a)).join(" ")}</p><ul>${q.map(x => `<li>${_(nxMfP(x))}</li>`).join("")}</ul>`).join("")}
           <p class="rp">${_(nxMfP(d.reply))}</p><p class="rp">${nxMfRich(nxMfP(d.thanks))}</p><p class="fin">${_(nxMfP(d.last))}</p>
-          <p class="nxmf-sh2"><button data-mfsh8="x" type="button">${T("POST THIS CASE ON X", "POSTAR ESTE CASO NO X")} ↗</button><button data-mfsh8="cp" type="button">${T("COPY THE LINK", "COPIAR O LINK")}</button></p></section>${nxMfText(d)}</div></div>
+          <p class="nxmf-sh2"><button data-mfsh8="x" type="button">${T("POST THIS CASE ON X", "POSTAR ESTE CASO NO X")} ↗</button><button data-mfsh8="cp" type="button">${T("COPY THE LINK", "COPIAR O LINK")}</button>${d.post ? nxMfLk(d.post, T("SEE OUR POST", "VER O NOSSO POST") + " ↗") : ""}</p></section>${nxMfText(d)}</div></div>
     <p class="nxmf-foot">${T("Read on Base and on Robinhood Chain on December 23 and 24, 2026. All times are UTC. An address is not a person: no signature, sale or key here is tied to a name. What other people said carries their name and the link. Not a recommendation.",
       "Lido na Base e na Robinhood Chain em 23 e 24 de dezembro de 2026. Horários em UTC. Endereço não é pessoa: nenhuma assinatura, venda ou chave aqui está ligada a um nome. O que outras pessoas disseram leva o nome delas e o link. Não é recomendação.")}</p>
     <div class="nxmf-nav"><button data-mfhome type="button">‹ ${T("ALL CASES", "TODOS OS CASOS")}</button><button data-mfc="${nxMf.d.cases[0].id}" type="button">${T("NEXT CASE", "PRÓXIMO CASO")}: ${_(nxMfCase(nxMf.d.cases[0]).name)} ›${nxMfSeal(nxMf.d.cases[0])}</button></div></article>`;
@@ -128,7 +128,8 @@ function nxMfText(d) {
   return `<section class="nxmf-chp" id="nxmf-c-text"><header><span class="n">${d.file.length + 3}</span><h3>${T("The full text", "O texto completo")}</h3><button class="nxmf-at" data-mfsh8="tx" type="button">${T("COPY THE TEXT", "COPIAR O TEXTO")}</button></header>
     <div class="nxmf-tx"><p class="hd">MANDY FILES · ${T("CASE", "CASO")} ${d.id}</p><h3>${_(x.t)}</h3>${x.s.map(part).join("")}
       <section class="hs" id="nxmf-c-hash"><h4>${T("THE HASHES", "OS HASHES")}</h4><p>${T("Every transaction and every key, in full. Tap one to open it on the explorer.", "Cada transação e cada chave, por inteiro. Toque em uma para abrir no explorador.")}</p>
-        ${nxMfHashes(d.p).map(([h, L]) => `<div class="rs"><b>${h}</b><ol>${L.map(([w, u, k]) => `<li><p>${w}<br>${nxMfLk(u, k)}</p></li>`).join("")}</ol></div>`).join("")}</section></div></section>`;
+        ${nxMfHashes(d.p).map(([h, L]) => `<div class="rs"><b>${h}</b><ol>${L.map(([w, u, k]) => `<li><p>${w}<br>${nxMfLk(u, k)}</p></li>`).join("")}</ol></div>`).join("")}</section>
+      ${d.post ? `<section class="ps" id="nxmf-c-post"><h4>${T("OUR POST ON X", "O NOSSO POST NO X")}</h4><p>${T("The film and the case, posted on December 24, 2026.", "O filme e o caso, publicados em 24 de dezembro de 2026.")}</p><p>${nxMfLk(d.post, _(d.post.replace("https://", "")))}</p></section>` : ""}</div></section>`;
 }
 function nxMfPlain(d) {       // the same, to paste anywhere
   const T = nxV3T, x = d.p.text[T(0, 1)], R = x.r, L = [`MANDY FILES · ${T("CASE", "CASO")} ${d.id}`, x.t];
@@ -139,6 +140,7 @@ function nxMfPlain(d) {       // the same, to paste anywhere
   });
   L.push("", "", T("THE HASHES", "OS HASHES"));
   nxMfHashes(d.p).forEach(([h, A]) => L.push("", h, ...A.map(([w, u]) => w + "\n" + u)));
+  d.post && L.push("", "", T("OUR POST ON X", "O NOSSO POST NO X"), "", d.post);
   return L.join("\n") + "\n";
 }
 
