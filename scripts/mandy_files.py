@@ -21,6 +21,7 @@ def _check(c):
     """The dossier accuses a wallet in public: every row needs its address and its transactions."""
     assert c['kind'] in KINDS and c['rows'], c['id']
     assert c['day'] < '2026-12-24' or re.fullmatch(r'\d{4}-\d\d-\d\dT\d\d:\d\dZ', c.get('up') or ''), f"mandy_files: falta 'up' (quando entrou no site, UTC) no caso {c['id']}"
+    assert re.fullmatch(r'\d{4}-\d\d-\d\dT\d\d:\d\dZ', c.get('shut') or '2026-01-01T00:00Z'), f"mandy_files: 'shut' do caso {c['id']} é a hora em que fechou, UTC"
     assert not (c.get('next') and c.get('filed')), f"mandy_files: caso {c['id']} aberto e arquivado"
     assert HEX40.fullmatch(c.get('wallet') or c.get('dev') or ''), c['id']
     for r in c['rows'] + (c.get('rest') or []):

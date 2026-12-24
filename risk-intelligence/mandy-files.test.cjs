@@ -36,16 +36,13 @@ test('the references of a text are numbered in reading order', () => {
   }
 });
 
-test('a new case stays 12 hours in the strip, then goes to the folders; a closed one goes to the archive at the end of the week', () => {
+test('a new case stays 12 hours in the strip, then goes to the folders; a closed one goes to the archive after 3 days', () => {
   const cases = [{ id: 'a', day: '2026-12-24', up: '2026-12-24T13:07Z', next: 1 }, { id: 'b', day: '2026-12-24', up: '2026-12-24T13:07Z' }, { id: 'c', day: '2026-12-22', filed: 1 },
-    { id: 'd', day: '2026-12-22', next: 1 }, { id: 'e', day: '2026-12-01', shut: '2026-12-27' }, { id: 'f', day: '2026-12-28', up: '2026-12-28T15:00Z' }];
-  const at = t => JSON.parse(load(DATA, `Date.now = () => ${Date.parse(t)}; self.OUT = JSON.stringify(${JSON.stringify(cases)}.map(c => [c.id, nxMfFresh(c) ? 'new' : nxMfOpenC(c) ? 'open' : nxMfFiled(c) ? 'archive' : 'closed'].join(':')));`).OUT);
-  const see = t => at(t).slice(0, 5).join(' ');
-  assert.equal(see('2026-12-24T14:00Z'), 'a:new b:new c:archive d:open e:closed');
+    { id: 'd', day: '2026-12-22', next: 1 }, { id: 'e', day: '2026-12-20', up: '2026-12-20T10:00Z', shut: '2026-12-26T20:00Z' }];
+  const see = t => load(DATA, `Date.now = () => ${Date.parse(t)}; self.OUT = ${JSON.stringify(cases)}.map(c => [c.id, nxMfFresh(c) ? 'new' : nxMfOpenC(c) ? 'open' : nxMfFiled(c) ? 'archive' : 'closed'].join(':')).join(' ');`).OUT;
   assert.equal(see('2026-12-25T01:06Z'), 'a:new b:new c:archive d:open e:closed');
   assert.equal(see('2026-12-25T01:07Z'), 'a:open b:closed c:archive d:open e:closed');
-  assert.equal(see('2026-12-28T02:59Z'), 'a:open b:closed c:archive d:open e:closed');       // still Sunday in Brasília
-  assert.equal(see('2026-12-28T03:00Z'), 'a:open b:archive c:archive d:open e:archive');
-  assert.equal(at('2027-01-04T02:59Z')[5], 'f:closed');                                      // published on a Monday: the whole week on the desk
-  assert.equal(at('2027-01-04T03:00Z')[5], 'f:archive');
+  assert.equal(see('2026-12-27T13:06Z'), 'a:open b:closed c:archive d:open e:closed');
+  assert.equal(see('2026-12-27T13:07Z'), 'a:open b:archive c:archive d:open e:closed');       // came out closed: 3 days from the hour it went live
+  assert.equal(see('2026-12-29T20:00Z'), 'a:open b:archive c:archive d:open e:archive');      // came out open and closed later: 3 days from then
 });

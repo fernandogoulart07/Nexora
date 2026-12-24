@@ -43,8 +43,8 @@ V4_LIQ = tg.topic('ModifyLiquidity(bytes32,address,int24,int24,int256,bytes32)')
 DEAD = '0x000000000000000000000000000000000000dead'
 # day = the daily file the case came out in; next = the work goes on (each run adds to the log when something changed)
 # up = when the case went live on the official site (UTC): for 12 hours it is announced in the strip of the office, then it goes to the
-# folders by itself. A closed case (no next) stays on the desk until the end of the week, Sunday midnight in Brasília, and then goes to
-# ARQUIVADOS (owner's rule, 24/12/2026); shut = the day it was closed, when that is not `day`; filed = already in the archive
+# folders by itself. A closed case (no next) stays on the desk for 3 days and then goes to ARQUIVADOS (owner's rule, 24/12/2026); shut = when
+# it was closed (UTC, like up), for a case that came out open; filed = already in the archive
 # free = opens for everybody; the others ask for the premium balance (owner's rule, 23/12/2026: some files are free, most are not)
 CASES = [
     {'id': '001', 'kind': 'hub', 'wallet': '0xe0e22a70c23260421ff87c931fd6258b909eb81b', 'days': 8, 'day': '2026-12-22', 'next': 1},
