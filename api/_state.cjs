@@ -1,7 +1,9 @@
 // Files of the radar state branch (written by the GitHub Actions jobs of scripts/radar/), read from raw GitHub with a
 // short cache. Main reads nexora-radar-state; Vercel previews read nexora-radar-state-preview.
 const STATE_BRANCH = process.env.VERCEL_ENV === 'preview' ? 'nexora-radar-state-preview' : 'nexora-radar-state';
-const BASE = 'https://raw.githubusercontent.com/fernandogoulart07/Nexora/' + STATE_BRANCH + '/radar/';
+// The GitHub repository, in one place: it was renamed on 24/12/2026, and an old name must not stay in use (whoever registers it could serve other data).
+const REPO = 'nexoraMandy/Nexora';
+const BASE = 'https://raw.githubusercontent.com/' + REPO + '/' + STATE_BRANCH + '/radar/';
 const FILE = /^[a-z0-9_]+\.json$|^dvb?\/0x[0-9a-f]{40}\.json$/;
 
 function createStateReader(ttl = 30000, fetcher = (...a) => fetch(...a), now = Date.now) {
@@ -35,4 +37,4 @@ function createStateReader(ttl = 30000, fetcher = (...a) => fetch(...a), now = D
   };
 }
 
-module.exports = {createStateReader, STATE_BRANCH};
+module.exports = {createStateReader, STATE_BRANCH, REPO, BASE};

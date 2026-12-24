@@ -20,7 +20,7 @@
 |---|---|
 | Site | Raiz do repositório (`index.html`, `assets/`, `og.jpg`): v0.5.2 com **50 wallets reais da Elysium** (snapshot de 01/12/2026), os tokens que elas negociaram e os botões da Mandy. Estático, sem servidor. Os dados ficam embutidos no `index.html` (listas `ee`, `te`, `ne`), gerados por `scripts/build_site.py`. |
 | Wallets reais | `data/nexora_wallets.json`: 50 wallets da **Elysium**, sem cabala, a partir de 24.000 trades públicos (80 pools). `data/nexora_cabals.json`: 92 grupos (1.246 wallets). `data/nexora_reserve.json`: reserva para a rotação. Robinhood e Base foram coletadas mas ainda não entraram. |
-| Repositório GitHub | `fernandogoulart07/nexora`, branch `main`. A **Vercel está conectada**: cada push no `main` publica sozinho em segundos. |
+| Repositório GitHub | `nexoraMandy/Nexora` (era `fernandogoulart07/nexora` até 24/12/2026, o dono mudou o nome), branch `main`. O endereço usado pelas funções `api/` fica num lugar só: `REPO` no `api/_state.cjs`; não voltar a usar o nome antigo. A **Vercel está conectada**: cada push no `main` publica sozinho em segundos. |
 | Site público | **Vercel (desde 16/12/2026, decisão do dono: "não estamos mais usando o Cloudflare, estamos usando o Vercel agora").** Cada push no `main` publica sozinho; outros branches viram prévia da Vercel. A Cloudflare foi tirada do repositório (`wrangler.jsonc`, `.assetsignore` e `_headers` apagados); o cache continua no `vercel.json` e o que não é público, no `.vercelignore`. As funções `api/` (`/api/mandy`, `/api/tts`) voltam a existir no site (precisam das chaves nas variáveis da Vercel). |
 | Próximo passo | Ligar o servidor (seção 2) para atualizar em tempo real; tokens do Top 50 por saldo atual (Fase G). |
 
