@@ -30,7 +30,9 @@ Veio dos clipes da página MANDY FILES (`../mandy-site/`).
 - **Chapéu (`mandy.js`):** o vinco dos lados é mais raso e mais largo; antes virava dois riscos pretos na copa. O vinco fundo de antes está no histórico (`git log -p mandy.js`).
 - **Pose em comum (`../mandy-site/acting.py`, `score`):** amarra o começo e o fim de uma atuação na mesma pose, sem velocidade. Serve para qualquer clipe que precise emendar em outro.
 - **Meia taxa de quadros:** `gen` pode fazer só os quadros ímpares (30 por segundo); `lash.py` e as íris completam o meio do caminho. Pasta de saída: `SITE_OV`.
-- **Luz da persiana no casaco com o rosto limpo:** a máscara `gob` do `../mandy-site/loops.js`.
+- **Luz de abajur (`LT` e `gob` no `../mandy-site/loops.js`):** poça dourada no rosto, casaco na sombra, persiana só na camisa, contorno dourado e vermelho. O dono achou o casaco claro feio: usar esta luz como ponto de partida, com o casaco
+  escuro (`COAT`) e `F.sp` em .5, que deixa o âmbar aparecer (em .92 a luz quente virava bege).
+- **Brilho sem corte (`gfx.js`, `spot`):** o reflexo agora some aos poucos na virada da luz; antes deixava linhas duras no chapéu e manchas no casaco.
 
 ## Antes (décima terceira versão, 24/12/2026: Natal)
 Veio do filme THE NAUGHTY LIST (`../the-naughty-list/`).

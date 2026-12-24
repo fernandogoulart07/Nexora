@@ -34,7 +34,7 @@ float brim(vec3 P,vec3 l){vec3 p=(hM*vec4(P,1.)).xyz,d=mat3(hM)*l;if(d.y<.02)ret
 float sb(vec3 r,vec3 d,vec2 s,float b){vec3 u=normalize(cross(vec3(0,1,0),d)),v=cross(d,u);float z=dot(r,d);vec2 q=vec2(dot(r,u),dot(r,v))/max(z,.02);vec2 k=smoothstep(s+b,s-b,abs(q));return z>0.?k.x*k.y:0.;}
 vec3 env(vec3 r,float ro){float a=eR,b=.02+ro*.7;r.xz=mat2(cos(a),-sin(a),sin(a),cos(a))*r.xz;vec3 d=normalize(vec3(-.75,.45,.6));float w=sb(r,d,vec2(.45,.6),b);float ln=mix(smoothstep(-.2,.35,sin(r.y*42.)),.55,clamp(ro*3.,0.,1.));
  float s2=sb(r,normalize(vec3(.95,.1,.2)),vec2(.10,1.1),b),s3=sb(r,normalize(vec3(.1,.95,-.2)),vec2(.7,.25),b);return eC*(w*ln*1.7+s2*1.1+s3*.7+.012+.045*smoothstep(-.3,1.,r.y))*eK;}
-vec3 spot(vec3 l,vec3 N,vec3 V,vec3 A,float Ro,float M,float S,float wr){float nl=max((dot(N,l)+wr)/(1.+wr),0.);vec3 h=normalize(l+V);float e=exp2(10.*(1.-Ro)+1.);return A*(1.-M)*nl+S*pow(max(dot(N,h),0.),e)*(e+8.)/26.*mix(vec3(1),A,M)*step(0.,dot(N,l));}
+vec3 spot(vec3 l,vec3 N,vec3 V,vec3 A,float Ro,float M,float S,float wr){float nl=max((dot(N,l)+wr)/(1.+wr),0.);vec3 h=normalize(l+V);float e=exp2(10.*(1.-Ro)+1.);return A*(1.-M)*nl+S*pow(max(dot(N,h),0.),e)*(e+8.)/26.*mix(vec3(1),A,M)*smoothstep(.0,.30,dot(N,l));}
 vec3 shade(vec3 P,vec3 N,vec3 V,vec3 A,float Ro,float M,float S,float F,float wr){
  vec3 c=A*(1.-M)*mix(aB,aT,N.y*.5+.5),l=kP-P;l=normalize(l);float w=smoothstep(c0,c1,dot(-l,kD))*gobo(P)*(1.-hK*brim(P,l))*shadow(P+N*.05)*hS;
  c+=kC*w*spot(l,N,V,A,Ro,M,S,wr)+rC*spot(rD,N,V,A,Ro,M,S,wr*.3)+sC*spot(sD,N,V,A,Ro,M,S,wr*.3);

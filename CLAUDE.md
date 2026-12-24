@@ -2490,6 +2490,8 @@ Pedido do dono: "agora voce vai aprimorar as animacoes da mandy de dentro do man
 o modelo 3D do MANDY KIT, gravado sem fundo em `out/mandy-site/` (atuação, luz, gravador e como refazer no `README.md` de lá).
 - **18 clipes de 2 a 4,6 s que saem de uma pose e voltam para a mesma pose:** qualquer um emenda no outro sem corte. Espera (3), olhar o jogo à direita e à esquerda, dois dedos no chapéu com
   piscadela, lupa, dedo nos lábios, não, sim, pensar e 7 falas. **Regra:** clipe novo começa e termina na pose comum (`HEAD` e `BASE` no `acting.py`).
+- **Luz (regra do dono: "o terno esta muito feio, a tematica escura com luzes quentas ajuda a disfarcar isso"):** abajur dourado só no rosto, casaco quase preto (`COAT` no `loop.js`), contorno dourado de um lado e
+  vermelho do outro. A 1ª gravação, clara, foi refeita. Não voltar a iluminar o casaco inteiro, nem nos próximos filmes.
 - **Quando ela faz cada coisa** (`nxMnKey` em `scripts/mandy_files_act.js`, prefixo `nxMn`): chapéu ao receber e no caso resolvido; "shh" na prévia dos arquivos PREMIUM; lupa ao abrir uma cena; não e
   sim conforme a jogada. Enquanto espera, olha para onde o mouse está ou para o quadro.
 - **A boca:** as gravações em inglês que a página usa (`V.s`: 7 falas do mapa do dev) têm clipe próprio, com a boca certa. As outras falas, só escritas, usam um clipe de fala qualquer. Quando as 41 falas
