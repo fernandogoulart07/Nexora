@@ -838,7 +838,7 @@ addEventListener("resize", () => {
 addEventListener("nx-premium", () => { if (nxMf.on && nxMf.d && !nxMf.id && document.querySelector("#nxmf .nxmf-ix")) { const b = document.querySelector("#nxmf .nxmf-desk"), t = document.createElement("div"); t.innerHTML = nxMfIndex(); b && b.replaceWith(t.querySelector(".nxmf-desk")); } });
 // direct link: #files or #files/001 (and the old #cabals)
 (() => {
-  const go = () => { const h = location.hash.match(/^#(?:files|cabals)(?:\/(\d+))?/); if (!h || !nxV3.mf) return; let k = 0; const w = () => { document.documentElement.classList.contains("intro-on") && k++ < 200 ? setTimeout(w, 300) : nxMfOpen(h[1]); }; w(); };
+  const go = () => { const h = location.hash.match(/^#(?:files|cabals)(?:\/(\d+))?/); if (!h || !nxV3.mf) return; /^#cabals/.test(location.hash) && history.replaceState(null, "", location.hash.replace("cabals", "files")); let k = 0; const w = () => { document.documentElement.classList.contains("intro-on") && k++ < 200 ? setTimeout(w, 300) : nxMfOpen(h[1]); }; w(); };
   addEventListener("hashchange", go);
   setTimeout(go, 0);
 })();

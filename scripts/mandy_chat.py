@@ -57,7 +57,7 @@ GROUPS = [
               'onde vc mora'], False,
      [INTRO]),
     ('cabal', ['cabal', 'cabals', 'cabala', 'cabalas', 'sybil', 'bundle', 'bundles'], False,
-     ["A cabal is a group of wallets that move together. I keep cases like that in Mandy Files, right in the menu."]),
+     ["When a group of wallets moves together, I open a case. They are all in Mandy Files, right in the menu."]),
     ('files', ['mandy files', 'mandy file', 'arquivo do dia', 'dossie', 'dossies', 'dossier', 'detective', 'detetive', 'farmer', 'farmers'], False,
      ["Mandy Files is my detective office. Every case is a real one from the chain, and you play the scene. It's in the menu."]),
     ('love', ['i love you', 'love you', 'te amo', 'linda', 'bonita', 'gata', 'cute', 'pretty', 'beautiful',
