@@ -253,11 +253,17 @@ function nxMfBook(c) {
   S.forEach(s => { s.N = [...new Set(s.B.filter(q => q[0] !== "f").flatMap(q => [...q[1].matchAll(/\[(\d+)\]/g)].map(m => +m[1])))]; });
   return {x, S, R: N.map(i => R[i - 1]), H: nxMfHashRows(c)};
 }
-const nxMfOpenC = c => !!c.next;          // the work goes on: OPEN; everything else is in the archive
+const nxMfOpenC = c => !!c.next;          // the work goes on: OPEN
+// Owner, 24/12/2026: "dentro de 12 horas sempre que colocar um caso novo, dessa forma, passe os para as pastas, para ficar padrao; no final
+// da semana a gente arquiva os que forem fechados para a pagina ficar limpa". The clock does both, with no new publication.
+const nxMfUp = c => Date.parse(c.up || c.day + "T03:00Z");                       // when it went live (up), or the first minute of its day in Brasília
+const nxMfFresh = c => Date.now() < nxMfUp(c) + 12 * 36e5;                       // in the strip of the new ones
+const nxMfWeek = c => { const t = Date.parse(c.shut || c.day); return t + ((8 - new Date(t).getUTCDay()) % 7 || 7) * 864e5 + 108e5; };      // Sunday to Monday, midnight in Brasília
+const nxMfFiled = c => !nxMfOpenC(c) && (!!c.filed || Date.now() >= nxMfWeek(c));  // in the archive; a closed one waits on the desk until then
 function nxMfLogRows(c, x) {
   const T = nxV3T, u = v => c.kind === "spread" ? T(`${v} of the wallets sold`, `${v} das carteiras ${v === 1 ? "vendeu" : "venderam"}`) : c.kind === "wheel" ? v + " " + T("wallets", "carteiras") : c.kind === "burn" ? v + " " + T("moves", "movimentos") : nxMfN(v) + " tokens", L = c.log, last = L[L.length - 1], day = new Date((c.at - 10800) * 1000).toISOString().slice(0, 10);
   return [...L.map((l, i) => `${nxMfDay(l.d)}: ${i ? T("updated", "atualizado") : T("file opened", "arquivo aberto")}, ${u(l.n)}${i && l.n !== L[i - 1].n ? ` (${l.n > L[i - 1].n ? "+" : ""}${nxMfN(l.n - L[i - 1].n)})` : ""}.`),
-    ...(day > last.d ? [`${nxMfDay(day)}: ${T("read again, nothing new", "lido de novo, nada mudou")}.`] : []), nxMfOpenC(c) ? T("Open. ", "Em aberto. ") + (x.next || "") : T("Closed. The file is in the archive.", "Fechado. O arquivo está nos arquivados.")];
+    ...(day > last.d ? [`${nxMfDay(day)}: ${T("read again, nothing new", "lido de novo, nada mudou")}.`] : []), nxMfOpenC(c) ? T("Open. ", "Em aberto. ") + (x.next || "") : nxMfFiled(c) ? T("Closed. The file is in the archive.", "Fechado. O arquivo está nos arquivados.") : T("Closed. At the end of the week the file goes to the archive.", "Fechado. No fim da semana o arquivo vai para os arquivados.")];
 }
 function nxMfBookHtml(c, table = "") {
   const T = nxV3T, b = nxMfBook(c), rf = n => nxMfLk(b.R[n - 1][1], `[${n}]`, "rf"), say = t => _(t).replace(/0x[0-9a-fA-F]{40}/g, "<code>$&</code>").replace(/\[(\d+)\]/g, (_m, n) => rf(+n)), n = b.S.length;
@@ -308,22 +314,22 @@ function nxMfTipWire(el) {
   el.addEventListener("toggle", e => e.target.open && nxMfHashMore(e.target), true);
 }
 
-// ---- THE ARCHIVE: every closed case, in drawers. #files/arquivados
+// ---- THE ARCHIVE: the closed cases of the weeks before, in drawers. #files/arquivados
 const nxMfArcRx = /^#files\/(?:arquivad\w*|archive)/;
 function nxMfLive() {                    // closed by the live scan (top10.py): the ones with a file, and the ones that only left the list
   const files = nxDvCaseList().filter(c => c.live);
   return {files, perm: nxV3.rejOn ? nxV3RejList().filter(t => nxV3Rej(t).k === "perm" && !files.some(f => f.t === t.full)) : []};
 }
-function nxMfArcN() { const l = nxMfLive(); return nxMf.d.cases.filter(c => !nxMfOpenC(c)).length + l.files.length + l.perm.length; }
+function nxMfArcN() { const l = nxMfLive(); return nxMf.d.cases.filter(nxMfFiled).length + l.files.length + l.perm.length; }
 function nxMfArcBtn() {                  // on the desk: the cabinet
-  const T = nxV3T, n = nxMfArcN(), C = nxMf.d.cases.filter(c => !nxMfOpenC(c));
+  const T = nxV3T, n = nxMfArcN(), C = nxMf.d.cases.filter(nxMfFiled);
   return `<button class="nxmf-cab" data-mfarc type="button"><span class="dw" aria-hidden="true"><i></i><i></i><i></i></span><span class="tx"><small>${T("THE CABINET", "O ARMÁRIO")}</small><strong>${T("Archive", "Arquivados")}</strong><span>${T(`${n} closed cases. ${C.slice(-3).map(c => nxMfCase(c).name).join(", ")} and more.`, `${n} casos fechados. ${C.slice(-3).map(c => nxMfCase(c).name).join(", ")} e outros.`)}</span></span><em>${T("OPEN THE DRAWERS ›", "ABRIR AS GAVETAS ›")}</em></button>`;
 }
 function nxMfArchive() {
-  const T = nxV3T, l = nxMfLive(), C = nxMf.d.cases.filter(c => !nxMfOpenC(c)).reverse(), n = l.files.length + l.perm.length;
+  const T = nxV3T, l = nxMfLive(), C = nxMf.d.cases.filter(nxMfFiled).reverse(), n = l.files.length + l.perm.length;
   const drawer = (t, k, sub, body, open) => `<details class="nxmf-drw"${open ? " open" : ""}><summary><span class="pt"><b>${t}</b><i>${k}</i></span><span class="hn" aria-hidden="true"></span></summary><div class="in"><p class="nt">${sub}</p>${body}</div></details>`;
   return `<div class="nxmf-ix nxmf-arc">${nxMfMandy()}<div class="nxmf-desk"><p class="nxmf-day">MANDY FILES</p><h2 id="nxmf-h">${T("Archive", "Arquivados")}</h2>
-    <p class="nt">${T("A case comes here when it is closed: the proof is complete and there is nothing left to follow. The scene and the whole file stay open to read.", "Um caso vem para cá quando fecha: a prova está completa e não sobrou nada para seguir. A cena e o dossiê inteiro continuam aqui para ler.")}</p>
+    <p class="nt">${T("At the end of every week the closed cases come here: the proof is complete and there is nothing left to follow. The scene and the whole file stay open to read.", "No fim de cada semana os casos fechados vêm para cá: a prova está completa e não sobrou nada para seguir. A cena e o dossiê inteiro continuam aqui para ler.")}</p>
     <label class="nxmf-find"><span>${T("FIND A CASE", "PROCURAR UM CASO")}</span><input type="search" data-mffind placeholder="${T("name, $token or 0x…", "nome, $token ou 0x…")}" autocomplete="off" spellcheck="false"></label>
     ${drawer(T("INVESTIGATED BY MANDY", "INVESTIGADOS PELA MANDY"), C.length, T("Full cases, each one with a scene to play and the whole file.", "Casos completos, cada um com uma cena para jogar e o dossiê inteiro."), C.length ? `<div class="nxmf-fds">${C.map(nxMfFolder).join("")}</div>` : "", 1)}
     ${drawer(T("CLOSED BY THE LIVE SCAN", "FECHADOS PELO SCAN AO VIVO"), n, T("Tokens that were on our list until the proof showed up: the dev or a wallet of his sold, or the contract had a problem. They come in here by themselves.", "Tokens que estavam na nossa lista até a prova aparecer: o dev ou uma carteira dele vendeu, ou o contrato tinha problema. Eles entram aqui sozinhos."),

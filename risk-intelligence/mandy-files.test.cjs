@@ -35,3 +35,17 @@ test('the references of a text are numbered in reading order', () => {
     assert.deepEqual(seen, seen.map((_, i) => i + 1), k);
   }
 });
+
+test('a new case stays 12 hours in the strip, then goes to the folders; a closed one goes to the archive at the end of the week', () => {
+  const cases = [{ id: 'a', day: '2026-12-24', up: '2026-12-24T13:07Z', next: 1 }, { id: 'b', day: '2026-12-24', up: '2026-12-24T13:07Z' }, { id: 'c', day: '2026-12-22', filed: 1 },
+    { id: 'd', day: '2026-12-22', next: 1 }, { id: 'e', day: '2026-12-01', shut: '2026-12-27' }, { id: 'f', day: '2026-12-28', up: '2026-12-28T15:00Z' }];
+  const at = t => JSON.parse(load(DATA, `Date.now = () => ${Date.parse(t)}; self.OUT = JSON.stringify(${JSON.stringify(cases)}.map(c => [c.id, nxMfFresh(c) ? 'new' : nxMfOpenC(c) ? 'open' : nxMfFiled(c) ? 'archive' : 'closed'].join(':')));`).OUT);
+  const see = t => at(t).slice(0, 5).join(' ');
+  assert.equal(see('2026-12-24T14:00Z'), 'a:new b:new c:archive d:open e:closed');
+  assert.equal(see('2026-12-25T01:06Z'), 'a:new b:new c:archive d:open e:closed');
+  assert.equal(see('2026-12-25T01:07Z'), 'a:open b:closed c:archive d:open e:closed');
+  assert.equal(see('2026-12-28T02:59Z'), 'a:open b:closed c:archive d:open e:closed');       // still Sunday in Brasília
+  assert.equal(see('2026-12-28T03:00Z'), 'a:open b:archive c:archive d:open e:archive');
+  assert.equal(at('2027-01-04T02:59Z')[5], 'f:closed');                                      // published on a Monday: the whole week on the desk
+  assert.equal(at('2027-01-04T03:00Z')[5], 'f:archive');
+});

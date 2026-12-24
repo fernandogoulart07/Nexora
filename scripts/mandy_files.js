@@ -630,8 +630,13 @@ function nxMfAsideSet() {
 const nxMfClr = c => (nxMfKinds[c.kind] || {}).cleared;
 function nxMfFolder(c) {
   const T = nxV3T, x = nxMfCase(c), ok = nxMfOk(c.id), saw = nxMf.done[c.id] === 2, op = nxMfOpenC(c), key = `${c.id} ${x.name} ${x.title} ${c.wallet || ""} ${c.dev || ""} ${c.token || ""} ${[...new Set(nxMfAll(c).map(r => (r.s || r.g || "") + " " + (r.t || r.a || "")))].join(" ")}`.toLowerCase();
-  return `<button class="nxmf-fd k-${c.kind}${nxMfLocked(c) ? " lk" : ""}" data-mfc="${c.id}" data-find="${_(key)}" type="button"><span class="tab">${T("CASE", "CASO")} ${c.id}${op && c.log.length > 1 ? " · " + T("UPDATED ", "ATUALIZADO ") + nxMfDay(c.log[c.log.length - 1].d).slice(0, 5) : ""}</span><strong>${_(x.name)}</strong><span class="ln">${_(x.title)}</span>
-      <span class="go">${nxMfLocked(c) ? T("SEE THE PREVIEW", "VER A PRÉVIA") : _(x.act)} ›</span><span class="nxmf-stamp sm${nxMfClr(c) ? " clr" : op ? " opn" : ""}" aria-hidden="true"><b>${nxMfClr(c) ? T("CLEARED", "INOCENTE") : op ? T("OPEN", "ABERTO") : T("CLOSED", "FECHADO")}</b></span>${nxMfSeal(c)}${ok ? `<span class="ok">✓ ${T("YOU SOLVED IT", "VOCÊ RESOLVEU")}</span>` : saw ? `<span class="ok w">${T("WATCHED", "ASSISTIDO")}</span>` : ""}</button>`;
+  return `<button class="nxmf-fd k-${c.kind}${nxMfLocked(c) ? " lk" : ""}" data-mfc="${c.id}" data-find="${_(key)}" type="button"><span class="tab">${T("CASE", "CASO")} ${c.id}</span><strong>${_(x.name)}</strong><span class="ln">${_(x.title)}${op && c.log.length > 1 ? `<small>${T("Updated ", "Atualizado ")}${nxMfDay(c.log[c.log.length - 1].d).slice(0, 5)}</small>` : ""}</span>
+      ${ok ? `<span class="ok">✓ ${T("YOU SOLVED IT", "VOCÊ RESOLVEU")}</span>` : saw ? `<span class="ok w">${T("WATCHED", "ASSISTIDO")}</span>` : ""}<span class="go">${nxMfLocked(c) ? T("SEE THE PREVIEW", "VER A PRÉVIA") : _(x.act)} ›</span><span class="nxmf-stamp sm${nxMfClr(c) ? " clr" : op ? " opn" : ""}" aria-hidden="true"><b>${nxMfClr(c) ? T("CLEARED", "INOCENTE") : op ? T("OPEN", "ABERTO") : T("CLOSED", "FECHADO")}</b></span>${nxMfSeal(c)}</button>`;
+}
+function nxMfFilmFd(b) {        // the case with a film, when it is not the one in evidence: a folder like the others
+  const T = nxV3T;
+  return `<button class="nxmf-fd k-film" data-mfc="${b.id}" type="button"><span class="tab">${T("CASE", "CASO")} ${b.id}</span><strong>${_(T(...b.n))}</strong><span class="ln">${_(T(...b.t))}</span>
+      <span class="go">${T("WATCH THE FILM", "VER O FILME")} ›</span><span class="nxmf-stamp sm${b.o ? " opn" : ""}" aria-hidden="true"><b>${b.o ? T("OPEN", "ABERTO") : T("CLOSED", "FECHADO")}</b></span>${nxMfSeal(b)}</button>`;
 }
 function nxMfSmall(t, closed) {
   const T = nxV3T, ok = nxDvOk(t), r = closed && nxV3Rej(t);
@@ -645,13 +650,14 @@ function nxMfAutoFile(c) {
 }
 function nxMfIndex() {
   if (nxMf.arc) return nxMfArchive();
-  const T = nxV3T, watch = nxV3RadarList(10), C = nxMf.d.cases, last = nxMf.d.day, B = nxMfAds(), top = B[0], fresh = B.filter(b => b !== top && b.day === last), film = B.filter(b => b.film && b !== top && !fresh.includes(b)),
-    open = C.filter(c => nxMfOpenC(c) && c.id !== (top || {}).id && !fresh.some(b => b.id === c.id)).sort((a, b) => a.id < b.id ? -1 : 1);
+  const T = nxV3T, watch = nxV3RadarList(10), C = nxMf.d.cases, last = nxMf.d.day, B = nxMfAds(), top = B[0], fresh = B.filter(b => b !== top && nxMfFresh(b)), film = B.filter(b => b.film && b !== top && !fresh.includes(b)),
+    desk = C.filter(c => c.id !== (top || {}).id && !fresh.some(b => b.id === c.id)).sort((a, b) => a.id < b.id ? -1 : 1), open = desk.filter(nxMfOpenC), shut = desk.filter(c => !nxMfOpenC(c) && !nxMfFiled(c));      // 12 hours in the strip, then the folders; the closed ones leave at the end of the week
   return `<div class="nxmf-ix">${nxMfMandy()}<div class="nxmf-desk"><p class="nxmf-day">${T("FILE OF THE DAY", "ARQUIVO DO DIA")} · ${nxMfDay(last)}${last === nxMfToday() ? ` · <b>${T("TODAY", "HOJE")}</b>` : ""}</p><h2 id="nxmf-h">Mandy Files</h2>
     <p class="nt">${T("Pick a case and play the scene. Everything in it happened on the chain.", "Escolha um caso e jogue a cena. Tudo o que está nela aconteceu na blockchain.")}</p>${nxMfBill()}${nxMfAccess()}${nxMfBadge()}
     ${fresh.length ? `<h4>${T("NEW ON THE DESK", "NOVOS NA MESA")} · ${fresh.length}</h4><div class="nxmf-ads">${fresh.map(b => nxMfAdBar(b, "data-mfc")).join("")}</div>` : ""}
-    <h4>${T("OPEN CASES", "CASOS ABERTOS")} · ${open.length + film.length}</h4><p class="nt">${T("The wallets of these cases are still moving. I read them again and the file grows.", "As carteiras destes casos continuam se mexendo. Eu leio de novo e o arquivo cresce.")}</p>${film.length ? `<div class="nxmf-ads">${film.map(b => nxMfAdBar(b, "data-mfc")).join("")}</div>` : ""}
-    <div class="nxmf-fds">${open.map(nxMfFolder).join("")}<div class="nxmf-fd nxt"><span class="tab">${T("NEXT", "PRÓXIMO")}</span><strong>?</strong><span class="ln">${T("Mandy is on the street. New files every day.", "A Mandy está na rua. Arquivo novo todo dia.")}</span></div></div>
+    <h4>${T("OPEN CASES", "CASOS ABERTOS")} · ${open.length + film.length}</h4><p class="nt">${T("The wallets of these cases are still moving. I read them again and the file grows.", "As carteiras destes casos continuam se mexendo. Eu leio de novo e o arquivo cresce.")}</p>
+    <div class="nxmf-fds">${open.map(nxMfFolder).join("")}${film.map(nxMfFilmFd).join("")}<div class="nxmf-fd nxt"><span class="tab">${T("NEXT", "PRÓXIMO")}</span><strong>?</strong><span class="ln">${T("Mandy is on the street. New files every day.", "A Mandy está na rua. Arquivo novo todo dia.")}</span></div></div>
+    ${shut.length ? `<h4>${T("CLOSED THIS WEEK", "FECHADOS NESTA SEMANA")} · ${shut.length}</h4><p class="nt">${T("The proof is complete. On Sunday night they go to the archive.", "A prova está completa. No domingo à noite eles vão para os arquivados.")}</p><div class="nxmf-fds">${shut.map(nxMfFolder).join("")}</div>` : ""}
     <h4>${T("ARCHIVE", "ARQUIVADOS")} · ${nxMfArcN()}</h4>${nxMfArcBtn()}
     <h4>${T("TOKENS ON WATCH", "TOKENS SOB VIGIA")} · ${watch.length}</h4><p class="nt">${T("The tokens of our list right now. If the dev or a wallet of his sells, a case is opened and closed by itself.", "Os tokens da nossa lista agora. Se o dev ou uma carteira dele vender, o caso abre e fecha sozinho.")}</p>
     ${watch.length ? `<div class="nxmf-ops">${watch.map(t => nxMfSmall(t)).join("")}</div>` : `<p class="nt">${T("No token passes the filter right now.", "Nenhum token passa no filtro agora.")}</p>`}</div></div>`;

@@ -42,18 +42,21 @@ V4_SWAP = tg.topic('Swap(bytes32,address,int128,int128,uint160,uint128,int24,uin
 V4_LIQ = tg.topic('ModifyLiquidity(bytes32,address,int24,int24,int256,bytes32)')
 DEAD = '0x000000000000000000000000000000000000dead'
 # day = the daily file the case came out in; next = the work goes on (each run adds to the log when something changed)
+# up = when the case went live on the official site (UTC): for 12 hours it is announced in the strip of the office, then it goes to the
+# folders by itself. A closed case (no next) stays on the desk until the end of the week, Sunday midnight in Brasília, and then goes to
+# ARQUIVADOS (owner's rule, 24/12/2026); shut = the day it was closed, when that is not `day`; filed = already in the archive
 # free = opens for everybody; the others ask for the premium balance (owner's rule, 23/12/2026: some files are free, most are not)
 CASES = [
     {'id': '001', 'kind': 'hub', 'wallet': '0xe0e22a70c23260421ff87c931fd6258b909eb81b', 'days': 8, 'day': '2026-12-22', 'next': 1},
-    {'id': '002', 'kind': 'clones', 'token': '0xe49dd7c4bfbcc0a76290fed98b1dc3ca36997ec4', 'symbol': 'NODAL', 'hours': 4, 'day': '2026-12-22', 'free': 1},
+    {'id': '002', 'kind': 'clones', 'token': '0xe49dd7c4bfbcc0a76290fed98b1dc3ca36997ec4', 'symbol': 'NODAL', 'hours': 4, 'day': '2026-12-22', 'free': 1, 'filed': 1},
     {'id': '003', 'kind': 'serial', 'wallet': '0xdf2237114d595e0bf4d35cbcdebcdf43c55c4669', 'day': '2026-12-22', 'next': 1},
     {'id': '004', 'kind': 'spread', 'token': '0x42e4c3f264f6c75c07df2e0cc816eb4feeb69da1', 'day': '2026-12-22', 'next': 1},
     {'id': '005', 'kind': 'second', 'wallet': '0xfa02d07b17e9e6fea8bf116d27645f76b4a412dd', 'of': '001', 'days': 8, 'day': '2026-12-22', 'next': 1},
-    {'id': '006', 'kind': 'wheel', 'token': '0x656532550a4dd078572aa1923147d8b85576bf6b', 'pool': '0x6a339a8e84576f66960fad7cd223d94b74b47aace948fb9831c7a2219697ce5c', 'from': 143861718, 'day': '2026-12-23'},
-    {'id': '007', 'kind': 'burn', 'token': '0xe3dc40f3951b4a4079ec689e6e59e57be2707fd6', 'day': '2026-12-23', 'free': 1},
-    {'id': '009', 'kind': 'suitcase', 'wallet': '0x015810204645a126c9a928c61d3384d6efe6d22b', 'born': 68896818, 'bornTs': 1796969739, 'sizes': [7.513421, 3.248413, 3.513421, 3.211342], 'aside': 2.511342, 'show': 48, 'day': '2026-12-24', 'next': 1},
-    {'id': '010', 'kind': 'robot', 'wallet': '0xd79f7ca93c152381dcfe57edad98e4edf7ab4eda', 'show': 48, 'day': '2026-12-24', 'next': 1},
-    {'id': '011', 'kind': 'twins', 'token': '0x42e4c3f264f6c75c07df2e0cc816eb4feeb69da1', 'names': ['SHAREHOLDER', 'TENEV', 'PONTE'], 'alive': 10_000, 'day': '2026-12-24', 'free': 1},
+    {'id': '006', 'kind': 'wheel', 'token': '0x656532550a4dd078572aa1923147d8b85576bf6b', 'pool': '0x6a339a8e84576f66960fad7cd223d94b74b47aace948fb9831c7a2219697ce5c', 'from': 143861718, 'day': '2026-12-23', 'filed': 1},
+    {'id': '007', 'kind': 'burn', 'token': '0xe3dc40f3951b4a4079ec689e6e59e57be2707fd6', 'day': '2026-12-23', 'free': 1, 'filed': 1},
+    {'id': '009', 'kind': 'suitcase', 'wallet': '0x015810204645a126c9a928c61d3384d6efe6d22b', 'born': 68896818, 'bornTs': 1796969739, 'sizes': [7.513421, 3.248413, 3.513421, 3.211342], 'aside': 2.511342, 'show': 48, 'day': '2026-12-24', 'up': '2026-12-24T13:07Z', 'next': 1},
+    {'id': '010', 'kind': 'robot', 'wallet': '0xd79f7ca93c152381dcfe57edad98e4edf7ab4eda', 'show': 48, 'day': '2026-12-24', 'up': '2026-12-24T13:07Z', 'next': 1},
+    {'id': '011', 'kind': 'twins', 'token': '0x42e4c3f264f6c75c07df2e0cc816eb4feeb69da1', 'names': ['SHAREHOLDER', 'TENEV', 'PONTE'], 'alive': 10_000, 'day': '2026-12-24', 'up': '2026-12-24T13:07Z', 'free': 1},
 ]
 
 
@@ -380,6 +383,10 @@ def run(only):
         meta = {c['id']: c for c in CASES}
         for k, v in old.items():
             v.update({'day': meta[k]['day'], 'next': meta[k].get('next', 0), 'free': meta[k].get('free', 0), 'log': keep_log(v, v)})
+            for f in ('up', 'shut', 'filed'):
+                v.pop(f, None)
+                if meta[k].get(f):
+                    v[f] = meta[k][f]
         days = [d for v in old.values() for d in [v['day'], *(x['d'] for x in v['log'])]]
         OUT.write_text(json.dumps({'version': 1, 'chain': C, 'day': max(days), 'cases': [old[k] for k in sorted(old)]}, ensure_ascii=False, separators=(',', ':')) + '\n')
 
@@ -392,7 +399,7 @@ def run(only):
         head = rpc.head(C) - 20
         old[c['id']] = {'log': (old.get(c['id']) or {}).get('log'), 'id': c['id'], 'kind': c['kind'], **{'hub': hub, 'clones': clones, 'serial': serial, 'spread': spread, 'second': second, 'wheel': wheel, 'burn': burn, 'suitcase': case_more.suitcase, 'robot': case_more.robot, 'twins': case_more.twins}[c['kind']](c, head)}
         save()
-    save()                                       # "none" as argument: only day / next / log
+    save()                                       # "none" as argument: only day / next / free / up / shut / filed / log
     for c in old.values():
         print(c['id'], c['kind'], len(c['rows']), 'rows', c.get('money') or '')
 
