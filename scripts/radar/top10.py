@@ -6,8 +6,8 @@ watch.py. The radar itself (token_radar.py) is still run by hand; this keeps its
 
   1. Market, every step: DEX Screener quotes of the tokens of the last radar (up to CANDIDATES, relevance order, the
      order the site uses) and of every token already scanned clean. A token fails the market part of the gate when the
-     rule of token_gate.market_reasons breaks now (liquidity, value from US$ 5 thousand to US$ 1 million, volume, buys in
-     the last hour, activity, price collapse).
+     rule of token_gate.market_reasons breaks now (liquidity, value from US$ 5 thousand to US$ 1 million, volume, a buy in
+     the last 24 h, activity, price collapse).
   2. Who should be in the top 10: walking the candidates in relevance order, every token that passes the market now
      and was not rejected for good. The first TOP + RESERVE of them must have a complete scan.
   3. The scan of a token that enters (or of one that comes back after a pause): the whole radar pipeline for that
@@ -21,17 +21,19 @@ watch.py. The radar itself (token_radar.py) is still run by hand; this keeps its
   5. TOKENS REJEITADOS (owner, 21/12/2026): a token that was on the list (clean, shown on the site) and fails later does
      not vanish: it goes to `rejected` in top10.json with the reason. Two kinds (owner: "mercado fraco volta pro top"):
      `perm` = out for good (the dev or a wallet linked to the dev sold, honeypot, a contract problem), kept REJ_PERM_S;
-     `mkt` = a weak market now (no buy in the last hour, volume, liquidity…) or a check that can change: it goes back to
+     `mkt` = a weak market now (liquidity, value…) or a check that can change: it goes back to
      the top by itself when the market passes again, and leaves the rejected list after REJ_MKT_S. A token that was
      never clean is never shown, rejected or not. Every rejected token keeps its dev map (rebuilt after a sale, so the
      sale shows in red).
 
   6. EM OBSERVACAO (owner, 23/12/2026: "tokens sem volume nao podem ser rejeitados de uma vez... checagem por 48 horas, a
      cada 12 horas mais ou menos, se ele estiver bom pode voltar para o top, caso nao de volume pode ser descartado"): a
-     token that left only for lack of trades (token_gate.QUIET) is kind `obs` for OBS_S since it went quiet (`ob`), with a
-     check of the contract, the dev and the side wallets every OBS_EVERY_S. The market is read on every step, so it goes back
-     to the top as soon as the volume is back. After OBS_S without it: discarded (off the site; only a new full scan, as for
-     a token never seen, brings it back). token_gate.KEEP never leaves the top for being quiet.
+     token of the site that goes a whole day without a buy (owner, 24/12/2026: "somente tokens com mais de 24 horas sem
+     compras entram pra observacao"; token_gate.excused) is kind `obs` for OBS_S since then (`ob`), with a check
+     of the contract, the dev and the side wallets every OBS_EVERY_S. The market is read on every step, so it goes back to the
+     list as soon as somebody buys. After OBS_S without it: discarded (off the site; only a new full scan, as for a token
+     never seen, brings it back). With buys but little trading (token_gate.thin) a token of the site stays on the list, after
+     the ones that have it. One that passes and has no seat in the top 10 stays below it, like the ones of FASE 2.
 
   7. FASE 2 (owner, 24/12/2026: "se o token passar no filtro, de uma atencao a ele, veja se ele esta ligado a wallets do site,
      e acrescente o na lista, fazendo todo o processo de antes colocar ele fora do top 10, analisar e etc, nesse processo gere
@@ -93,7 +95,7 @@ FAIL_S = 2 * 60                # a refresh that failed waits this long, so it ne
 RETRY_S = 60 * 60              # a token that failed for a reason that can change is scanned again after this
 DROP_S = 6 * 3600              # a clean token out of the top for this long leaves the list (a new scan brings it back)
 PAID_S = 12 * 3600             # the paid DEX Screener profile is read again after this
-MAX_LIST = 40
+MAX_LIST = 60                  # every clean token of the site that still has buys
 # FASE 2: the tokens the scan queue accepted
 SITE = os.environ.get('NEXORA_SITE', 'https://nexorapons.app')
 ACC_KEEP_S = 7 * 86400         # an accepted token is followed as one for this long; after that, as any other of the list
@@ -233,6 +235,12 @@ def market_rows(tokens, base):
     return out
 
 
+def mark_on(market, work):
+    """The tokens already shown on the site (`on`): lack of trades alone never takes them out while somebody buys."""
+    for t, m in market.items():
+        m['on'] = 1 if (work['tokens'].get(t) or {}).get('was') else 0
+
+
 # ------------------------------------------------------------------ FASE 2: tokens accepted by the scan queue
 def site_wallets():
     """The wallets of the site's map (address -> score), the same list the queue uses (scripts/scan_data.py)."""
@@ -369,6 +377,12 @@ def phase2_board(work, market, live, listed, top_now, scanning, policy, veto, no
     return sorted(out, key=lambda x: -x['at'])[:ACC_MAX]
 
 
+def thin(tok, work, market):
+    """On the site with too little trading today: after the tokens that have it (token_gate.thin)."""
+    m = market.get(tok) or {}
+    return bool(m.get('on')) and token_gate.thin(m, (work['tokens'].get(tok) or {}).get('g'))
+
+
 # ------------------------------------------------------------------ plan
 def plan(rows, work, market, veto, policy, now):
     """What the list should be now, and the work left: [(kind, token, slot)], kind = 'scan' (enters) or 'refresh'."""
@@ -377,13 +391,13 @@ def plan(rows, work, market, veto, policy, now):
     cands = [r['token'] for r in rows[:CANDIDATES]]
     seen = set(cands)
     cands += [t for t, w in work['tokens'].items() if (w.get('st') == 'CLEAN' or w.get('cm')) and t not in seen]
-    cands.sort(key=lambda t: place_of(t, order, work))
+    cands.sort(key=lambda t: (thin(t, work, market), place_of(t, order, work)))
     live, todo, top = [], [], []
     for tok in cands:
         w = work['tokens'].get(tok) or {}
         full = len(top) >= TOP + RESERVE
-        if tok in veto or full and not w.get('cm'):         # below the reserve only the accepted ones are looked at (FASE 2)
-            continue
+        if tok in veto or full and not (w.get('cm') or w.get('was')):      # below the reserve: the accepted ones (FASE 2) and the
+            continue                                                       # ones already shown on the site, never a new one
         m = market.get(tok)
         if not m or token_gate.market_reasons(m, policy):
             continue
@@ -540,7 +554,7 @@ def case_files(work, now, old_cases=()):
 
 def rej_kind(why):
     s = set(why or [])
-    return 'perm' if s & PERMANENT else 'obs' if s and s <= token_gate.QUIET else 'mkt'
+    return 'perm' if s & PERMANENT else 'obs' if s & token_gate.NO_BUYS and s <= token_gate.QUIET else 'mkt'
 
 
 def remap_token(tok, w, head, veto):
@@ -630,7 +644,7 @@ def public_token(tok, w, m, launchpads):
         'px': m.get('priceUsd'), 'fdv': m.get('fdv'), 'mcap': m.get('marketCap'), 'liq': m.get('liquidity'),
         'vol1': vol.get('h1'), 'vol24': vol.get('h24'), 'chg1': chg.get('h1'), 'chg24': chg.get('h24'),
         'buys1': tx1.get('buys'), 'sells1': tx1.get('sells'), 'born': m.get('createdAt'), 'cats': m.get('categories') or [],
-        'band': m.get('band'), 'mk': 1 if m.get('_ok') else 0, 'vl': m.get('vl'),
+        'band': m.get('band'), 'mk': 1 if m.get('_ok') else 0, 'vl': m.get('vl'), 'th': 1 if m.get('on') and token_gate.thin(m, g) else 0,
         'g': {'dev': g.get('devStatus') or e.get('devStatus'), 'sl': g.get('sellers24h'), 'tr': g.get('traders24h'),
               'lt': g.get('lastTradeAt'), 'hc': g.get('holders'), 'bn': g.get('burns'), 'ck': g.get('checkedAt'),
               'dl': deep.get('linked'), 'dh': deep.get('holdPct')},
@@ -659,7 +673,7 @@ def write_outputs(state_dir, radar, rows, work, market, live, todo, now, head, s
     for tok, w in work['tokens'].items():
         if tok in order or w.get('cm'):
             w['o'] = place_of(tok, order, work)
-    clean = sorted((t for t, w in work['tokens'].items() if w.get('st') == 'CLEAN'), key=lambda t: work['tokens'][t].get('o', 1e9))
+    clean = sorted((t for t, w in work['tokens'].items() if w.get('st') == 'CLEAN'), key=lambda t: (thin(t, work, market), work['tokens'][t].get('o', 1e9)))
     for t in clean:
         if t in market:
             market[t]['_ok'] = t in live
@@ -717,7 +731,9 @@ def write_outputs(state_dir, radar, rows, work, market, live, todo, now, head, s
     keep = [t for t in keep if t not in dropped]
     prev = load_json(state / 'top10.json', {})
     prev_top = [x['token'] for x in prev.get('list', []) if x.get('mk')][:TOP] if prev.get('list') else None
-    events = list(work.get('events') or [])
+    # an exit for lack of buys is no longer true for a token that somebody bought in the last 24 h
+    bought = {t for t, m in market.items() if m.get('on') and ((m.get('txns') or {}).get('h24') or {}).get('buys')}
+    events = [e for e in work.get('events') or [] if not (e['k'] == 'out' and e['token'] in bought and token_gate.NO_BUYS & set(e.get('why') or []))]
     if prev_top is not None:
         for t in top_now:
             if t not in prev_top:
@@ -764,7 +780,7 @@ def write_outputs(state_dir, radar, rows, work, market, live, todo, now, head, s
                           **({'ob': work['tokens'][t]['ob'], 'fn': work['tokens'][t].get('fn') or 0,
                               'nx': int(follow_due(work['tokens'][t]))} if kind == 'obs' else {})) for t, why, kind in rejected],
         'cases': cases,
-        'slow': any(m.get('slow') for m in market.values()),   # the whole market is slow: 24 h without a buy, not 1 h
+        'slow': True,                                          # pages opened before 24/12/2026: a day without a buy, not an hour
         'std': token_gate.use_standard(),                      # volume asked today: read by the servers, never sent to the page
         'scanning': scanning, 'queue': queue, 'events': work['events'],
         'stats': {'candidates': min(CANDIDATES, len(rows)), 'live': len(live), 'clean': len(clean),
@@ -894,7 +910,7 @@ def main(mode, state_dir, done_file=None):
     merge_accepted(work, fetch_accepted(), site, now)
     want = [r['token'] for r in rows[:CANDIDATES]] + [t for t, w in work['tokens'].items() if w.get('st') == 'CLEAN' or w.get('was') or w.get('cm')]
     market = market_rows(list(dict.fromkeys(want)), base)
-    token_gate.mark_slow(market.values())
+    mark_on(market, work)
     token_gate.use_standard((load_json(Path(state_dir) / 'radar/top10.json', None) or {}).get('std'))
     token_gate.mark_market(market.values(), policy)
     place_accepted(work, market, radar, site, policy, now)
@@ -926,7 +942,7 @@ def main(mode, state_dir, done_file=None):
     shutil.rmtree(tmp, ignore_errors=True)
     now = time.time()
     market = market_rows(list(dict.fromkeys(want + [t for t, w in work['tokens'].items() if w.get('st') == 'CLEAN'])), base)
-    token_gate.mark_slow(market.values())
+    mark_on(market, work)
     token_gate.mark_market(market.values(), policy)
     place_accepted(work, market, radar, site, policy, now)
     todo, live = plan(rows, work, market, veto, policy, now)

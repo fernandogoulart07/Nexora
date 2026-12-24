@@ -107,8 +107,8 @@
     VALUATION_BELOW_MIN: ["valor de mercado baixo demais", "market value too low"],
     VALUATION_ABOVE_MAX: ["valor de mercado acima do teto da NEXORA", "market value above the NEXORA ceiling"],
     VOLUME_24H_LOW: ["sem volume", "no volume"], VOLUME_6H_LOW: ["sem volume nas últimas 6 horas", "no volume in the last 6 hours"],
-    NO_BUYS_LAST_60_MIN: ["nenhuma compra na última hora", "no buys in the last hour"],
-    LOW_ACTIVITY_6H: ["pouca atividade em 6h", "little activity in 6h"], WASH_TRADING: ["robô de volume", "volume bot"],
+    NO_BUYS_LAST_60_MIN: ["nenhuma compra em 24 horas", "no buys in 24 hours"],
+    LOW_ACTIVITY_6H: ["pouca atividade em 24h", "little activity in 24h"], WASH_TRADING: ["robô de volume", "volume bot"],
     PRICE_COLLAPSE: ["queda forte de preço", "sharp price drop"], DRAWDOWN_ABOVE_MAX: ["longe demais do topo", "too far below its high"],
     DRAWDOWN_UNREAD: ["o histórico de preço não carregou", "the price history did not load"],
     HONEYPOT_HOLD_OPEN: ["suspeita de honeypot em revisão", "honeypot suspicion under review"],
@@ -122,7 +122,7 @@
     CREATOR_MADE_HONEYPOTS: ["criador já fez honeypots", "creator made honeypots before"],
     BUY_TAX_HIGH: ["taxa de compra alta", "high buy tax"], SELL_TAX_HIGH: ["taxa de venda alta", "high sell tax"], TRANSFER_TAX_HIGH: ["taxa de transferência alta", "high transfer tax"],
     MINTABLE_BY_OWNER: ["dono pode criar mais tokens", "owner can mint more tokens"],
-    TRADES_UNAVAILABLE: ["a lista de negociações não carregou", "the trade list did not load"], NO_TRADES_LAST_60_MIN: ["nenhuma negociação na última hora", "no trades in the last hour"],
+    TRADES_UNAVAILABLE: ["a lista de negociações não carregou", "the trade list did not load"], NO_TRADES_LAST_60_MIN: ["nenhuma negociação em 24 horas", "no trades in 24 hours"],
     FEW_INDEPENDENT_SELLERS: ["poucos vendedores de verdade", "few real sellers"], FEW_TRADERS: ["poucas carteiras negociando", "few wallets trading"],
     DEV_SOLD: ["o dev vendeu", "the dev sold"], DEV_UNKNOWN: ["não deu para achar o dev", "the dev could not be found"],
     DEV_SHARED_DEPLOYER: ["lançado por robô de lançamento (dev desconhecido)", "launched by a launch bot (dev unknown)"],
@@ -932,13 +932,13 @@
         checks(T("Mercado", "Market"), c.market, T("liquidez, volume, compras e preço dentro do filtro", "liquidity, volume, buys and price inside the filter")) +
         checks(T("Contrato", "Contract"), c.contract, T("sem honeypot, taxa alta ou poder do dono", "no honeypot, high tax or owner powers")) +
         (r.checks && c.trades === null ? '<li class="skip"><b>– ' + T("Negociação", "Trading") + "</b><span>" + T("não precisou: o token já falhou antes", "not needed: the token already failed") + "</span></li>"
-          : checks(T("Negociação", "Trading"), c.trades, T("vendedores de verdade e negociação na última hora", "real sellers and trades in the last hour"))) +
+          : checks(T("Negociação", "Trading"), c.trades, T("vendedores de verdade e negociação nas últimas 24 horas", "real sellers and trades in the last 24 hours"))) +
         checks("Dev", c.dev, T("o dev nunca vendeu", "the dev never sold")) +
         (dp ? checks(T("Carteiras laterais do dev", "Dev side wallets"), c.deep, T((dp.linked || 0) + " carteiras ligadas ao dev, nenhuma vendeu", (dp.linked || 0) + " wallets linked to the dev, none sold"))
           : '<li class="skip"><b>– ' + T("Carteiras laterais do dev", "Dev side wallets") + "</b><span>" + (SKIP[c.deepSkipped] ? T(SKIP[c.deepSkipped][0], SKIP[c.deepSkipped][1]) : r.unchecked ? T("não checadas: faltou uma checagem antes", "not checked: an earlier check is missing") : T("não checadas: o token já falhou antes", "not checked: the token failed earlier")) + "</span></li>") +
         "</ul>";
       out += '<div class="nxsc-grid">' + stat("FDV", usd(m.fdv)) + stat(T("Liquidez", "Liquidity"), usd(m.liquidity)) + (m.realUsd != null ? stat(T("Dinheiro real no pool", "Real money in the pool"), usd(m.realUsd)) : "") + stat(T("Volume 24h", "24h volume"), m.volumeLevel === 0 ? T("SEM VOLUME", "NO VOLUME") : usd(m.volume24h)) +
-        stat(T("Compras / vendas 1h", "Buys / sells 1h"), num(m.buys1h) + " / " + num(m.sells1h)) + stat(T("Queda desde o topo", "Below the high"), m.drawdownPct != null ? num(m.drawdownPct, 1) + "%" : "—") +
+        (m.buys24h != null ? stat(T("Compras / vendas 24h", "Buys / sells 24h"), num(m.buys24h) + " / " + num(m.sells24h)) : stat(T("Compras / vendas 1h", "Buys / sells 1h"), num(m.buys1h) + " / " + num(m.sells1h))) + stat(T("Queda desde o topo", "Below the high"), m.drawdownPct != null ? num(m.drawdownPct, 1) + "%" : "—") +
         stat(T("Vendedores reais 24h", "Real sellers 24h"), num(r.sellers24h)) + stat("Holders", num(r.contract && r.contract.holders)) +
         stat(T("Taxa compra / venda", "Buy / sell tax"), r.contract && r.contract.tax ? r.contract.tax.map(function (t) { return t == null ? "—" : num(100 * t, 1) + "%"; }).join(" / ") : "—") + "</div>";
       if (d.address) {

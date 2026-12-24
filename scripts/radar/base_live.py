@@ -8,8 +8,9 @@ One call = one short turn (.github/workflows/radar-base.yml calls it again and a
   * the search, every FULL_S: what the active Base wallets bought (base_active.py) goes through the same analysis, so new
     tokens enter. On the GitHub runner this does not fit in one turn (23/12/2026: a whole round was cut at 25 min and lost
     everything): each turn stops after TURN_S, keeps what it read, and the next search goes on from there.
-A token of the list that fails goes to TOKENS REJEITADOS at once, with no observation time on Base: for good when it is the
-dev, his side wallets, the pool or the contract; `mkt` when only the market failed (it comes back when it passes again). A
+A token of the list that fails goes to TOKENS REJEITADOS at once: for good when it is the
+dev, his side wallets, the pool or the contract; `mkt` when only the market failed (it comes back when it passes again);
+`obs` = under observation, only after a day without a single buy (owner, 24/12/2026), up to 48 h, then it is dropped. A
 source that did not answer is not a defect: the last full reading stays, and after STALE_S without one the page hides it.
 
   NEXORA_CACHE=PASTA python3 scripts/radar/base_live.py STATE_DIR OUT_DIR
@@ -40,12 +41,12 @@ UNREAD = top10.UNREAD | {'DEEP_CHECK_ERROR', 'GOPLUS_NO_DATA', 'DEV_UNKNOWN', bt
 PERMANENT = top10.PERMANENT | {'DEEP_CHECK_TOO_WIDE'}
 GATE = bw.CACHE / 'gate.json'
 ROW = ('token', 'symbol', 'pool', 'dex', 'url', 'priceUsd', 'fdv', 'marketCap', 'liquidity', 'volume', 'change', 'txns', 'createdAt',
-       'categories', 'band', 'info', 'dexPaid', 'slow', 'vl')
+       'categories', 'band', 'info', 'dexPaid', 'vl')
 log = bt.deep_dev.log
 
 
 def kind(why):
-    return 'perm' if set(why) & PERMANENT else 'mkt'
+    return 'perm' if set(why) & PERMANENT else top10.rej_kind(why)
 
 
 def event(work, k, tok, w, now, why=()):
@@ -105,7 +106,7 @@ def veto(work, vetoes, now):
 
 def prune(work, now):
     for tok, w in list(work['tokens'].items()):
-        if w['st'] == 'REJECTED' and now - w['rj'] > (top10.REJ_PERM_S if kind(w['why']) == 'perm' else top10.REJ_MKT_S):
+        if w['st'] == 'REJECTED' and now - w['rj'] > {'perm': top10.REJ_PERM_S, 'obs': top10.OBS_S}.get(kind(w['why']), top10.REJ_MKT_S):
             del work['tokens'][tok]
     out = sorted((t for t, w in work['tokens'].items() if w['st'] == 'REJECTED'), key=lambda t: -work['tokens'][t]['rj'])
     for tok in out[MAX_REJ:]:
@@ -140,7 +141,7 @@ def update_maps(work, head):
 
 def public(tok, w):
     x = dict(w, rf=w.get('ok'), sc=w.get('ok'), paid=[0, bool(w['row'].get('dexPaid'))], info=w['row'].get('info') or {})
-    out = top10.public_token(tok, x, dict(w['row'], _ok=w['st'] == 'CLEAN'), {})
+    out = top10.public_token(tok, x, dict(w['row'], _ok=w['st'] == 'CLEAN', on=1), {})
     out['mc'] = w.get('mc')
     return out
 
@@ -151,13 +152,15 @@ def write(work, out_dir, now, head):
         shutil.rmtree(out / 'dvb')
     (out / 'dvb').mkdir(parents=True)
     ts = work['tokens']
-    clean = sorted((t for t, w in ts.items() if w['st'] == 'CLEAN'), key=lambda t: ts[t].get('o') if ts[t].get('o') is not None else 1e9)[:MAX_LIST]
+    clean = sorted((t for t, w in ts.items() if w['st'] == 'CLEAN'),
+                   key=lambda t: (bt.token_gate.thin(ts[t]['row'], ts[t].get('g')), ts[t].get('o') if ts[t].get('o') is not None else 1e9))[:MAX_LIST]
     rej = sorted((t for t, w in ts.items() if w['st'] == 'REJECTED'), key=lambda t: -ts[t]['rj'])
     top10.write_json(out / 'base.json', {
         'version': 1, 'chain': 'base', 'at': int(now), 'updatedAt': datetime.fromtimestamp(now, timezone.utc).isoformat(timespec='seconds'),
-        'slow': any(w['row'].get('slow') for w in ts.values()), 'fullAt': work.get('full'), 'read': work.get('read'),
+        'slow': True, 'fullAt': work.get('full'), 'read': work.get('read'),
         'std': bt.token_gate.use_standard(),                # volume asked today (servers only)
-        'list': [public(t, ts[t]) for t in clean], 'rejected': [dict(public(t, ts[t]), rk=kind(ts[t]['why']), why=ts[t]['why'][:4], rj=ts[t]['rj']) for t in rej],
+        'list': [public(t, ts[t]) for t in clean], 'rejected': [dict(public(t, ts[t]), rk=kind(ts[t]['why']), why=ts[t]['why'][:4], rj=ts[t]['rj'],
+                                                           **({'ob': ts[t]['rj']} if kind(ts[t]['why']) == 'obs' else {})) for t in rej],
         'events': work['events'], 'note': 'Observation only. Not approved, not a buy signal.'})
     for t, w in ts.items():
         if w.get('map'):

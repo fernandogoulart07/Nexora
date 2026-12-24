@@ -48,7 +48,7 @@ class DevFirst(unittest.TestCase):
         cache = {'tokens': {A: {'mint': {'signer': '0xd'}}}}
         rows = [{'at': now - 60, 'kind': 'sell', 'from': f'0x{i}', 'usd': 9, 'tx': str(i)} for i in range(20)]
         reads = mock.Mock(return_value=trades or {'last': now - 60, 'rows': rows})
-        with mock.patch.multiple(bt.token_gate, load_cache=lambda: cache, save_cache=lambda c: None, mark_slow=lambda r: False,
+        with mock.patch.multiple(bt.token_gate, load_cache=lambda: cache, save_cache=lambda c: None,
                                  market_reasons=lambda r, p: [], goplus=lambda t: gp, trades=reads,
                                  dev_check=lambda *a: (list(dev), cache['tokens'][A])), \
              mock.patch.object(bt.pool_lp, 'gate_check', lambda *a: []), \
@@ -161,15 +161,23 @@ class Turns(unittest.TestCase):
         self.assertEqual((w['st'], w['ok'], list(work['tokens'])), ('CLEAN', 5, ['0xa']))
 
     def test_a_day_without_a_buy_is_fine_on_base(self):
-        from unittest import mock
         tg = bt.token_gate
         r = {'token': A, 'priceUsd': 1, 'fdv': 5e4, 'liquidity': 1.5e4, 'quoteUsd': 5000, 'volume': {'h24': 61000},
              'txns': {'h1': {'buys': 0}, 'h6': {'buys': 0, 'sells': 1}, 'h24': {'buys': 40, 'sells': 30}}}
-        with mock.patch.object(tg, '_get', side_effect=AssertionError('no request needed')):
-            self.assertTrue(tg.mark_slow([r]))
         self.assertEqual(tg.market_reasons(r, POLICY), [])
         self.assertIn('NO_BUYS_LAST_60_MIN', tg.market_reasons(dict(r, txns={'h24': {'buys': 0, 'sells': 70}}), POLICY))
-        self.assertIn('VOLUME_24H_LOW', tg.market_reasons(dict(r, volume={'h24': 500}), POLICY))
+        low = dict(r, volume={'h24': 500})
+        self.assertIn('VOLUME_24H_LOW', tg.market_reasons(low, POLICY))                 # a new token still needs the volume
+        self.assertEqual(tg.market_reasons(dict(low, on=True), POLICY), [])             # one of the site stays while somebody buys
+
+    def test_only_a_day_without_a_buy_is_observation(self):
+        import base_live as L
+        w = lambda why, rj=0: {'st': 'REJECTED', 'why': why, 'row': {'symbol': 'A'}, 'e': {}, 'rj': rj}
+        self.assertEqual([L.kind(x) for x in (['NO_BUYS_LAST_60_MIN', 'VOLUME_24H_LOW'], ['VOLUME_24H_LOW'], ['POOL_MONEY_LOW', 'NO_BUYS_LAST_60_MIN'], ['DEV_SOLD'])],
+                         ['obs', 'mkt', 'mkt', 'perm'])
+        work = {'tokens': {'0xa': w(['NO_BUYS_LAST_60_MIN']), '0xb': w(['POOL_MONEY_LOW'])}, 'events': []}
+        L.prune(work, 49 * 3600)                                        # 48 h of observation, 72 h for a weak market
+        self.assertEqual(list(work['tokens']), ['0xb'])
 
     def test_no_token_starts_after_the_deadline(self):
         import base_live as L
@@ -177,7 +185,7 @@ class Turns(unittest.TestCase):
         bt, tg = L.bt, L.bt.token_gate
         row = {'token': '0xa', 'symbol': 'A', 'pool': '0xp', 'priceUsd': 1}
         with mock.patch.object(tg, 'load_cache', lambda: {'tokens': {}}), mock.patch.object(tg, 'save_cache', lambda c: None), \
-                mock.patch.object(tg, 'mark_slow', lambda r: None), mock.patch.object(tg, 'market_reasons', lambda r, p: []), \
+                mock.patch.object(tg, 'market_reasons', lambda r, p: []), \
                 mock.patch.object(tg, 'summary', lambda *a: {}), mock.patch.object(tg, 'goplus') as gp, mock.patch.object(bt, 'first_mint') as mint, \
                 mock.patch.object(tg, 'dev_check') as dev:
             bt.dev_first([row], {}, 0, 0, deadline=1)

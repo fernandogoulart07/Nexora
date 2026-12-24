@@ -1,5 +1,5 @@
 const tokens = require('./_market_tokens.json');
-const {createMarketFeed, marketRule, volumeLevel, noVolume6h} = require('./_market_data.cjs');
+const {createMarketFeed, marketRule, volumeLevel} = require('./_market_data.cjs');
 const {createStateReader} = require('./_state.cjs');
 const getMarket = createMarketFeed(tokens);
 
@@ -29,7 +29,7 @@ async function withStandard(data) {
   const rule = async file => marketRule(await readState(file).catch(() => null));
   const [robinhood, base] = await Promise.all([rule('top10.json'), rule('base.json')]);
   const by = {robinhood, base};
-  return {...data, quotes: Object.fromEntries(Object.entries(data.quotes).map(([k, q]) => [k, {...q, volumeLevel: volumeLevel(q.volume24h, by[q.chain]), noVolume6h: noVolume6h(q.volume6h, by[q.chain])}]))};
+  return {...data, quotes: Object.fromEntries(Object.entries(data.quotes).map(([k, q]) => [k, {...q, volumeLevel: volumeLevel(q.volume24h, by[q.chain])}]))};
 }
 
 // Same-origin, fixed allowlist; no arbitrary queries or exposed upstream proxy.

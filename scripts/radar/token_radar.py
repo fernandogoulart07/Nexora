@@ -12,7 +12,7 @@ Categories (descriptive, several can apply):
   SUPPORT     15–45 % below the robust 72 h high (V3.1 timing hypothesis), liquidity kept, buys in the last hour
   VOLUME      high volume: only the busiest fifth of the live tokens trades as much (token_gate.market_standard)
 
-Gate (scripts/radar/token_gate.py, owner's rule of 19/12/2026): liquidity, volume, activity in the last hour,
+Gate (scripts/radar/token_gate.py, owner's rule of 19/12/2026): liquidity, volume, a buy in the last 24 h,
 GoPlus contract checks, real sellers and "the dev never sold". A token that fails any check, or whose check could
 not run, is REJECTED and never reaches the site. The ones that pass are QUARANTINE: still observation, because
 APPROVED needs the three honeypot checks of METHODOLOGY_V3 section 3 (no on-chain sale simulation here).
@@ -248,7 +248,6 @@ def main():
     token_gate.mark_market(rows, policy)
     rows.sort(key=relevance, reverse=True)
     # GeckoTerminal calls only for the tokens that pass the market part of the gate (the others are out anyway).
-    token_gate.mark_slow(rows)
     alive = [r for r in rows if not token_gate.market_reasons(r, policy)]
     print('market gate', len(alive), 'of', len(rows), flush=True)
     # Launchpad venue from GeckoTerminal (DexScreener calls almost every Robinhood pair "uniswap").
@@ -302,7 +301,7 @@ def main():
         'policy': policy['version'], 'note': 'Observation only. Nothing is approved without the three honeypot checks.',
         'walletScoresAt': scores['observedAt'], 'keptWallets': len(kept),
         'gate': {'std': token_gate.use_standard(),
-                 'minTxns6h': token_gate.MIN_TXNS_6H, 'minFdv': token_gate.MIN_FDV, 'maxFdv': token_gate.MAX_FDV, 'minAvgTrade': token_gate.MIN_AVG_TRADE,
+                 'minTxns6h': token_gate.MIN_TXNS_24H, 'minFdv': token_gate.MIN_FDV, 'maxFdv': token_gate.MAX_FDV, 'minAvgTrade': token_gate.MIN_AVG_TRADE,
                  'maxIdleMin': token_gate.MAX_IDLE_MIN, 'minSellers': token_gate.MIN_SELLERS, 'minTraders': token_gate.MIN_TRADERS,
                  'minLiquidity': th['min_liquidity_usd'], 'minLiqToFdv': th['min_liquidity_to_valuation_ratio'],
                  'deepHours': [deep_dev.PRE_HOURS, deep_dev.POST_HOURS], 'deepTarget': deep_dev.TARGET_CLEAN},

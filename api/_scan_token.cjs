@@ -10,7 +10,7 @@ const POOL = require('./_scan_pool.cjs');
 const SENDS = require('./_scan_sends.cjs');
 const LINKS = require('./_scan_links.cjs');
 const { createStateReader } = require('./_state.cjs');
-const { marketRule, volumeLevel, noVolume6h } = require('./_market_data.cjs');
+const { marketRule, volumeLevel } = require('./_market_data.cjs');
 
 const G = DATA.gate;          // token_gate.py constants (exported at build time, same numbers as the radar)
 const P = DATA.policy;        // risk-intelligence/policy.json thresholds
@@ -113,24 +113,6 @@ async function drawdown(pool) {
   return high ? Math.round(1000 * (1 - close / high)) / 10 : null;
 }
 
-// Owner, 22/12/2026: up to a day without a buy does not reject a token while the whole market is slow. Slow = the last hour
-// of the 20 biggest pools of the chain is below their 24 h hourly average (same rule as token_gate.market_slow); read at most
-// every 10 minutes, no answer = the strict rule.
-const SLOW = { at: 0, v: false };
-function slowVolume(pools) {
-  const v = (pools || []).map(p => ((p && p.attributes) || {}).volume_usd || {});
-  const sum = k => v.reduce((a, x) => a + (L.num(x[k]) || 0), 0);
-  return v.length >= 10 && sum('h24') > 0 && sum('h1') < sum('h24') / 24;
-}
-async function marketSlow() {
-  if (Date.now() - SLOW.at > 600000) {
-    const d = await L.fetchJson(`https://api.geckoterminal.com/api/v2/networks/${L.CHAIN}/pools?page=1&sort=h24_volume_usd_desc`,
-      { timeout: 5000, tries: 2 }).catch(() => null);
-    SLOW.at = Date.now(); SLOW.v = slowVolume(((d && d.data) || []).slice(0, 20));
-  }
-  return SLOW.v;
-}
-
 // The volume a token needs today: measured on the whole market by the top 10 job
 // (token_gate.market_standard), read from its state file; not measured = the floor.
 const readState = createStateReader(300000);
@@ -149,12 +131,11 @@ function marketReasons(r) {
     if (liq / value < P.min_liquidity_to_valuation_ratio) out.push('LIQUIDITY_TO_VALUATION_LOW');
   }
   if (!volumeLevel(vol.h24 || 0, r.std)) out.push('VOLUME_24H_LOW');
-  const span = r.slow ? 'h24' : 'h6';                       // slow market: the 6 h rules look at the whole day
-  if (!r.slow && noVolume6h(vol.h6 || 0, r.std)) out.push('VOLUME_6H_LOW');
-  if (((tx[r.slow ? 'h24' : 'h1'] || {}).buys || 0) < G.MIN_BUYS_1H) out.push('NO_BUYS_LAST_60_MIN');
-  const n6 = ((tx[span] || {}).buys || 0) + ((tx[span] || {}).sells || 0);
-  if (n6 < G.MIN_TXNS_6H) out.push('LOW_ACTIVITY_6H');
-  else if ((vol[span] || 0) / n6 < G.MIN_AVG_TRADE) out.push('WASH_TRADING');
+  // the trading of the last 24 h (owner, 24/12/2026: only a day without a buy counts against a token; token_gate.market_reasons)
+  const day = tx.h24 || {}, n = (day.buys || 0) + (day.sells || 0);
+  if ((day.buys || 0) < G.MIN_BUYS_24H) out.push('NO_BUYS_LAST_60_MIN');
+  if (n < G.MIN_TXNS_24H) out.push('LOW_ACTIVITY_6H');
+  else if ((vol.h24 || 0) / n < G.MIN_AVG_TRADE) out.push('WASH_TRADING');
   if ((chg.m5 || 0) <= -P.rapid_drop_15m_pct || (chg.h1 || 0) <= -40 || (chg.h6 || 0) <= -50 || (chg.h24 || 0) <= -70) out.push('PRICE_COLLAPSE');
   if (r.ddUnread) out.push('DRAWDOWN_UNREAD');
   if (r.drawdownPct != null && r.drawdownPct >= P.max_drawdown_pct) out.push('DRAWDOWN_ABOVE_MAX');
@@ -168,7 +149,7 @@ function setDrawdown(m, v) {
 }
 
 async function market(job) {
-  const slow = marketSlow(), std = marketStandard();
+  const std = marketStandard();
   const m = await marketData(job.address);
   if (!m) {
     job.s.market = null;
@@ -177,7 +158,6 @@ async function market(job) {
     return;
   }
   m.token = job.address;
-  m.slow = await slow;
   m.std = await std;
   // Nine in ten of the tokens that fail, fail here: one that already did does not spend the few requests a minute of
   // GeckoTerminal (price history, trades) that the others wait for.
@@ -246,10 +226,10 @@ async function tradesAgain(job, ctx, wait) {
   }
 }
 
-function tradeReasons(tr, cluster, slow, at) {
+function tradeReasons(tr, cluster, at) {
   if (!tr) return ['TRADES_UNAVAILABLE'];
   const out = [], nowS = at || Date.now() / 1000;
-  if (!tr.last || nowS - tr.last > (slow ? G.SLOW_IDLE_MIN || 1440 : G.MAX_IDLE_MIN) * 60) out.push('NO_TRADES_LAST_60_MIN');
+  if (!tr.last || nowS - tr.last > G.MAX_IDLE_MIN * 60) out.push('NO_TRADES_LAST_60_MIN');
   const sellers = new Set(tr.rows.filter(t => t.kind === 'sell' && !cluster.has(t.from)).map(t => t.from));
   if (sellers.size < G.MIN_SELLERS) out.push('FEW_INDEPENDENT_SELLERS');
   if (new Set(tr.rows.filter(t => !cluster.has(t.from)).map(t => t.from)).size < G.MIN_TRADERS) out.push('FEW_TRADERS');
@@ -700,7 +680,7 @@ async function tokenFlow(job, dp, infra, deadline) {
 const mapWanted = job => !job.auto;
 // What is already against the token, leaving out what could not be read.
 const failed = s => [...new Set(Object.values(s.reasons).flat())].filter(r => !UNREAD.has(r));
-const tradesOf = (s, cluster) => (s.skipTrades ? [] : tradeReasons(s.trades, cluster, s.market && s.market.slow, s.p2));
+const tradesOf = (s, cluster) => (s.skipTrades ? [] : tradeReasons(s.trades, cluster, s.p2));
 
 // The answer as soon as it is known (23/12/2026, owner: "comece aonde os problemas sao mais comuns para eliminar logo"): a token
 // that failed one check cannot pass any more, so the page says so and why at once; the dev and the map go on after it.
@@ -913,7 +893,7 @@ function finish(job) {
     },
     market: s.market ? {
       pool: m.pool, dex: m.dex, url: m.url, source: m.source, priceUsd: m.priceUsd, fdv: m.fdv, marketCap: m.marketCap,
-      liquidity: m.liquidity, realUsd: m.realUsd ?? null, volume24h: m.volume.h24, volumeLevel: volumeLevel(m.volume.h24 || 0, m.std), volume6h: m.volume.h6, buys1h: m.txns.h1.buys, sells1h: m.txns.h1.sells,
+      liquidity: m.liquidity, realUsd: m.realUsd ?? null, volume24h: m.volume.h24, volumeLevel: volumeLevel(m.volume.h24 || 0, m.std), volume6h: m.volume.h6, buys1h: m.txns.h1.buys, sells1h: m.txns.h1.sells, buys24h: (m.txns.h24 || {}).buys, sells24h: (m.txns.h24 || {}).sells,
       change1h: m.change.h1, change24h: m.change.h24, drawdownPct: m.drawdownPct, createdAt: m.createdAt,
     } : null,
     contract: s.gp ? { holders: s.gp.holders, tax: s.gp.tax } : null,
@@ -1033,7 +1013,7 @@ function live(job) {
   const s = job.s;
   if (!s) return null;
   const at = s.stage || 0, R = s.reasons || {}, d = s.dev || {}, dp = s.deep || {}, ts = job.ts || {};
-  const cluster = new Set(Object.keys(d.cluster || {})), m0 = s.market || {};
+  const cluster = new Set(Object.keys(d.cluster || {}));
   const ph = PHASES.map((k, i) => {
     const o = { k, st: 'wait' };
     if (ts[k]) o.t = ts[k];
@@ -1047,7 +1027,7 @@ function live(job) {
     let r = [];
     if (k === 'market') r = R.market || [];
     else if (k === 'contract') r = R.contract || [];
-    else if (k === 'trades') r = tradeReasons(s.trades, cluster, m0.slow, s.p2).filter(c => c !== 'DEV_SOLD');
+    else if (k === 'trades') r = tradeReasons(s.trades, cluster, s.p2).filter(c => c !== 'DEV_SOLD');
     else if (k === 'dev') r = R.dev || [];
     else if (k === 'deep') {
       if (dp.status === 'SOLD') r = [deepWhy(dp)];
@@ -1095,4 +1075,4 @@ function live(job) {
   return { ph, f, ...(s.p2 ? { p2: 1 } : {}) };
 }
 
-module.exports = { say, links, place, deepScan, groupTransfers, firstMint, step, abort, progress, STAGES, PHASES, live, VETO, UNREAD, tradesAgain, splitSales, pairRow, marketSlow, marketStandard, slowVolume, marketReasons, tradeReasons, soldIn, ethCluster, eat, track };
+module.exports = { say, links, place, deepScan, groupTransfers, firstMint, step, abort, progress, STAGES, PHASES, live, VETO, UNREAD, tradesAgain, splitSales, pairRow, marketStandard, marketReasons, tradeReasons, soldIn, ethCluster, eat, track };

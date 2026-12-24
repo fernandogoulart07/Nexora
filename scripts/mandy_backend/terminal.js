@@ -144,10 +144,10 @@ function nxLookupOffMap(result) {
   const why = [];
   if (Number.isFinite(result.liquidity) && result.liquidity < minLiq) why.push(nxLookupText("liquidez abaixo do mínimo", "liquidity below the minimum"));
   if (noVol) why.push(nxLookupText("sem volume", "no volume"));
-  if (result.buys1h === 0) why.push(nxLookupText("nenhuma compra na última hora", "no buys in the last hour"));
+  if (result.buys24h === 0) why.push(nxLookupText("nenhuma compra em 24 horas", "no buys in 24 hours"));
   const facts = nxLookupText(`Liquidez ${money(result.liquidity)}`, `Liquidity ${money(result.liquidity)}`) +
     (noVol ? "" : nxLookupText(` · volume 24h ${money(result.volume24)}`, ` · 24h volume ${money(result.volume24)}`)) +
-    (Number.isFinite(result.buys1h) ? nxLookupText(` · compras na última hora ${result.buys1h}`, ` · buys in the last hour ${result.buys1h}`) : "");
+    (Number.isFinite(result.buys24h) ? nxLookupText(` · compras em 24h ${result.buys24h}`, ` · buys in 24h ${result.buys24h}`) : "");
   return nxLookupText(`$${result.symbol || "TOKEN"} não está no mapa: está fora do filtro da NEXORA`, `$${result.symbol || "TOKEN"} is not on the map: it is outside the NEXORA filter`) +
     (why.length ? " (" + why.join(", ") + ")" : nxLookupText(" (não passou nas checagens ou ainda não foi checado)", " (it failed the checks or was not checked yet)")) + ". " +
     facts + ". " + nxLookupText("Não abro compra para token fora do filtro. O botão do par, abaixo, serve só para conferir.",
