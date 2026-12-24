@@ -1119,6 +1119,7 @@
    "wallet": "0xb7b0b498182fcf520d4c3c1c6b444b3f58f758b9",
    "firstMoneyUTC": "2026-12-23 16:44",
    "sentTo": "0x0a6ebed0155edb4b21d92ad02897a626cd90119e",
+   "pct": [4.65, 1.17],
    "note": "the second wallet also received 2% of SHAREHOLDER from the wallet that launched it (case 004) and tokens of 14 other projects from other wallets; no link to this launcher found"
   },
   "launcherOtherTokens": {
