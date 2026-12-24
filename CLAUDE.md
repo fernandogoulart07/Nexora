@@ -2501,7 +2501,7 @@ Pedido do dono: "use a estetica tambem para gerar 3 videos no estilo after efect
 `README.md` da pasta): figuras 3D do kit recortadas em cima de papel vermelho, creme e preto, letras que caem na batida, jazz novo em cada um, cartão final com o neon e nexorapons.app.
 - **1 THE PACK** (os três lobos e os números dos casos 001, 005 e 003), **2 YOU ARE THE DETECTIVE** (as sete cenas da página, uma por compasso; 2 arquivos grátis, os outros com 250.000 $NEXORA), **3 LOOK CLOSER** (três manchetes e o que a lupa acha embaixo: casos 003, 004 e 006).
 - Nenhum nome de token aparece. Números lidos em 24/12 em `data/nexora_mandy_files.json`: ao reaproveitar, conferir de novo (001 e 005 crescem todo dia).
-- **O endereço dos vídeos só mostra o MANDY FILES depois que a página for para o `main`.**
+- **O MANDY FILES já está no `main`** (publicado por outra sessão em 24/12, com o caso 008): a versão do `main` é a que vale; este branch está 31 commits atrás e só traz a mais o arquivo do dia 24/12 (001 com 52, 005 com 20; no ar, 48 e 19).
 
 ### Red flags novos em cada vídeo (22/12/2026)
 Regra do dono: "A partir dos próximos vídeos os tokens red flag devem ser outros… Tokens bons ainda permanecem nos vídeos. Nem que você
