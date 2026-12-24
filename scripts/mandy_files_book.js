@@ -20,6 +20,7 @@ const nxMfInk = {
   tok: (x, y, r, t = "$", f = 0) => `<g transform="translate(${x} ${y})"><circle r="${r}" fill="#f6ebcf" stroke="#21170d" stroke-width="2.6"/>${f ? `<path d="M0 0 V${-r + 2} A${r - 2} ${r - 2} 0 ${f > .5 ? 1 : 0} 1 ${((r - 2) * Math.sin(f * 6.2832)).toFixed(1)} ${(-(r - 2) * Math.cos(f * 6.2832)).toFixed(1)} Z" fill="#a3121f"/>` : ""}<text y="${r * .3}" text-anchor="middle" font-size="${Math.min(r * .95, 40 / Math.max(2, t.length) * 1.5)}" fill="#21170d">${t}</text></g>`,
   fire: (x, y, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M0 -40 C14 -22 28 -12 24 10 C22 26 10 32 0 32 C-10 32 -22 26 -24 10 C-26 -4 -12 -8 -12 -24 C-4 -20 0 -28 0 -40 Z" fill="#c8431b"/><path d="M2 -14 C10 -2 16 4 13 16 C11 26 5 30 0 30 C-6 30 -13 25 -13 14 C-13 4 -4 4 2 -14 Z" fill="#f0a531"/></g>`,
   glass: (x, y, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})"><circle r="19" fill="rgba(255,250,232,.55)" stroke="#21170d" stroke-width="5"/><path d="M14 14 L33 33" stroke="#21170d" stroke-width="9" stroke-linecap="round"/></g>`,
+  loaf: (x, y, s = 1, cut = 0) => `<g transform="translate(${x} ${y}) scale(${s})"><ellipse rx="46" ry="33" fill="#a8672b" stroke="#21170d" stroke-width="2.6"/><ellipse cy="-4" rx="37" ry="24" fill="#cf9148"/><path d="M-22 -14 Q-14 -4 -20 8 M-2 -18 Q6 -6 -1 10 M18 -14 Q26 -4 19 8" fill="none" stroke="#6d3d12" stroke-width="3" stroke-linecap="round"/>${cut ? '<path d="M0 -2 L30 -29 A46 33 0 0 1 46 2 Z" fill="#f3dfb2" stroke="#21170d" stroke-width="2"/>' : ""}</g>`,
   crowd: (x, y, s = 1) => [[-26, 5], [26, 5], [0, 0]].map(([a, b]) => nxMfInk.man(x + a * s, y + b * s, .62 * s, "#7a6a48", "#4a3b25")).join(""),
   doc: (x, y, w, h) => `<g transform="translate(${x - w / 2} ${y - h / 2})"><rect width="${w}" height="${h}" fill="#f6ebcf" stroke="#21170d" stroke-width="2"/>${Array.from({length: Math.floor((h - 14) / 9)}, (_v, i) => `<path d="M8 ${12 + i * 9} H${w - (i % 3 ? 10 : 22)}" stroke="#8a7650" stroke-width="2"/>`).join("")}</g>`,
   bars: (x, y, V, c = "#a3121f") => V.map((v, i) => `<rect x="${x + i * 11}" y="${y - v}" width="8" height="${v}" fill="${c}"/>`).join(""),
@@ -220,13 +221,39 @@ const nxMfBooks = {
         T("Paste the address in the NEXORA terminal: the scan reads the token, not the name.", "Cole o endereço no terminal da NEXORA: o scan lê o token, não o nome.")],
     };
   },
+  bread(c, x, k) {
+    const T = nxV3T, A = nxMfAll(c), n = A.length, I = nxMfInk, m = A.find(r => r.t === c.token), i = A.indexOf(m) + 1, S = nxMfSym(c.s), usd = v => "US$ " + nxMfN(v), w = c.money, same = A.filter(r => Math.abs(r.ts - m.ts) < 7200 && r !== m), vt = A.filter(r => /vlad|tenev/i.test(r.s)).length;
+    const out = nxMfSlots(A.map(r => r.se), [[10, T("up to 10 s", "até 10 s")], [20, "11–20 s"], [60, "21–60 s"], [180, "1–3 min"], [1e9, T("over 3 min", "mais de 3 min")]]);
+    const wk = new Map(); A.forEach(r => { const d = Math.floor((r.ts - 10800 - A[0].ts) / 604800); wk.set(d, (wk.get(d) || 0) + 1); });
+    const W = Array.from({length: Math.max(...wk.keys()) + 1}, (_v, j) => { const t = A[0].ts + j * 604800, l = nxMfDd(t); return {v: wk.get(j) || 0, l, tip: `${T("week of", "semana de")} ${l}: ${nxMfN(wk.get(j) || 0)}`}; });
+    const px = c.px.filter((_v, j) => j % Math.ceil(c.px.length / 32) === 0);
+    return {
+      intro: [T(`In Bulgaria there is a coin inside the Christmas Eve bread, and whoever finds it is lucky all year. On December 24, 2026 a public post told that story ${k.u(c.post[0], "the post about the bread")}. It names no token. Minutes later there were dozens of tokens with the names in it.`, `Na Bulgária, o pão da véspera de Natal leva uma moeda dentro, e quem acha tem sorte o ano todo. Em 24 de dezembro de 2026 um post público contou essa história ${k.u(c.post[0], "o post sobre o pão")}. Ele não cita nenhum token. Minutos depois já havia dezenas de tokens com os nomes dela.`),
+        T(`The one that went up the most is ${S}, “little coin” in Bulgarian ${k.ad(c.token, "the token")}. This file is about the wallet that launched it ${k.ad(c.wallet, "the wallet that launched it")}.`, `O que mais subiu foi o ${S}, “moedinha” em búlgaro ${k.ad(c.token, "o token")}. Este arquivo é sobre a carteira que lançou ele ${k.ad(c.wallet, "a carteira que lançou")}.`)],
+      strip: [[I.man(52, 86, 1) + I.arr(82, 74, 124, 74) + I.loaf(166, 78, 1), T("Somebody bakes a token with the name everybody is talking about.", "Alguém assa um token com o nome de que todo mundo está falando.")],
+        [I.loaf(70, 84, 1, 1) + I.arr(112, 62, 146, 52, "#a3121f", -.1) + I.coin(172, 48, 17, "$") + I.tag(168, 100, nxMfN(m.got) + "%", "r"), T("Before it is served, the baker takes a fifth of it.", "Antes de servir, o padeiro tira um quinto dele.")],
+        [I.clock(52, 72, 31, m.se / 60) + I.tag(52, 126, nxMfN(m.se) + " s", "d") + I.sack(122, 72, 1.05, "$") + I.arr(142, 76, 200, 94, "#a3121f", .1), T(`In ${nxMfSec(m.se)} that slice is sold to the first people who arrive.`, `Em ${nxMfSec(m.se)} essa fatia é vendida para quem chega primeiro.`)],
+        [I.crowd(62, 92) + I.arr(106, 80, 134, 76) + I.loaf(176, 80, .9) + I.tag(176, 34, T("NO COIN", "SEM MOEDA"), "r"), T("People keep cutting, and the baker is already lighting the next oven.", "As pessoas continuam cortando, e o padeiro já acende o próximo forno.")]],
+      figs: {1: nxMfCols(T(`The ${c.sales.length} sales of ${S}`, `As ${c.sales.length} vendas do ${S}`), T("share of the supply, by the second after the launch", "fatia da oferta, pelo segundo depois do lançamento"), c.sales.map(s => ({v: s[1], l: s[0] + " s", s: nxMfN(s[1], 1) + "%", tip: `${s[0]} s: ${nxMfN(s[1], 2)}%, US$ ${nxMfN(s[3])}`, hi: 1}))),
+        2: nxMfCols(T("How long until the wallet had nothing left", "Quanto tempo até a carteira não ter mais nada"), T(`${n} launches`, `${n} lançamentos`), out.map((s, j) => ({...s, hi: j < 2}))),
+        3: nxMfCols(T(`What ${S} was worth, minute by minute`, `Quanto o ${S} valia, minuto a minuto`), T("whole supply, in dollars; the launcher sold everything before the first bar", "oferta inteira, em dólares; quem lançou vendeu tudo antes da primeira barra"), px.map(p => ({v: p[1], l: nxMfWhen(p[0]).slice(0, 5), s: usd(p[1]), tip: `${nxMfWhen(p[0]).slice(0, 5)} UTC: ${usd(p[1])}`})))},
+      more: [[T("The oven", "O forno"), [["p", T(`${S} was launch number ${i} of this wallet. The first one is from ${nxDvDate(A[0].ts)} ${k.tx(A[0].tx, "first launch")}. The names change with the news: ${vt} of them carry the name of the author of the post, from before he wrote it.`, `O ${S} foi o lançamento número ${i} desta carteira. O primeiro é de ${nxDvDate(A[0].ts)} ${k.tx(A[0].tx, "primeiro lançamento")}. Os nomes mudam com o assunto do dia: ${vt} deles levam o nome do autor do post, de antes de ele escrever.`)],
+          ["f", nxMfCols(T("Launches per week", "Lançamentos por semana"), T("each bar starts on the date below it", "cada barra começa na data embaixo dela"), W)]]],
+        [T("Does it pay?", "Compensa?"), [["p", T(`In ${w.n} of the ${n} launches the wallet paid and was paid in dollars, so the result can be read: ${usd(w.in)} went in and ${usd(w.out)} came out, before network fees. ${w.loss} of them lost money. The other launches used other currencies and are not in this sum.`, `Em ${w.n} dos ${n} lançamentos a carteira pagou e recebeu em dólar, então dá para ler o resultado: entraram ${usd(w.in)} e saíram ${usd(w.out)}, antes das taxas da rede. ${w.loss} deles deram prejuízo. Os outros lançamentos usaram outras moedas e não entram nessa conta.`)]]],
+        [T("The same night", "Na mesma noite"), [["p", T("Other tokens of the same wallet around that hour:", "Outros tokens da mesma carteira perto daquela hora:")], ...same.map(r => ["li", T(`${nxMfWhen(r.ts)} UTC · ${nxMfSym(r.s)}: took ${nxMfN(r.got, 2)}% ${k.tx(r.tx, r.s + ": launch")}, nothing left ${nxMfSec(r.se)} later ${k.tx(r.stx, r.s + ": sale")}.`, `${nxMfWhen(r.ts)} UTC · ${nxMfSym(r.s)}: pegou ${nxMfN(r.got, 2)}% ${k.tx(r.tx, r.s + ": lançamento")}, zerou ${nxMfSec(r.se)} depois ${k.tx(r.stx, r.s + ": venda")}.`)])]],
+        [T("If the launcher is out, why is that bad?", "Se quem lançou já saiu, por que é ruim?"), [["p", T("Because nobody who made the token has any reason to look after it. There is no team, no plan and nobody to ask. What is left is people selling to each other, and the last ones pay for the first ones.", "Porque ninguém que fez o token tem motivo para cuidar dele. Não tem equipe, nem plano, nem a quem perguntar. Sobra gente vendendo uma para a outra, e os últimos pagam os primeiros.")],
+          ["p", T(`When this was read (${nxDvDate(c.mkt.at)}), ${S} was at ${usd(c.mkt.fdv)}, with ${usd(c.mkt.liq)} of liquidity in its main pool.`, `Na leitura (${nxDvDate(c.mkt.at)}), o ${S} estava em ${usd(c.mkt.fdv)}, com ${usd(c.mkt.liq)} de liquidez no pool principal.`)]]]],
+      check: [T("Open the first transaction of the token and see who signed it.", "Abra a primeira transação do token e veja quem assinou."), T("In the same transaction, see how much of the supply that wallet took.", "Na mesma transação, veja quanto da oferta essa carteira pegou."), T(`Open that wallet and look at the minute after. Try with this one: ${k.ad(c.wallet, "the wallet that launched it")}`, `Abra essa carteira e olhe o minuto seguinte. Teste com esta: ${k.ad(c.wallet, "a carteira que lançou")}`),
+        T("Compare the contract address: other tokens use the same name.", "Compare o endereço do contrato: outros tokens usam o mesmo nome.")],
+    };
+  },
 };
 
 // ---- every hash of the case: [[title of the row, [[what, hash]…]]…]
 function nxMfHashRows(c) {
   const T = nxV3T, W = {l: T("launch", "lançamento"), h: T("hand-over", "entrega"), s: T("sale", "venda"), b: T("buy", "compra"), c: T("change back", "troco"), o: T("opened", "abriu"), e: T("emptied", "esvaziou"), n: T("handed on", "entregou a mala"), m: T("move", "movimento"), g: T("got tokens", "recebeu tokens")};
   const f = {hub: r => [[W.l, r.tx], ...r.path.map((p, i) => ["ETH " + (i + 1), p[3]]), [W.h, r.htx], [W.s, r.stx], ...(r.back ? [[W.c, r.back[1]]] : [])], second: r => [[W.l, r.tx], ...r.path.map((p, i) => ["ETH " + (i + 1), p[3]]), ...(r.buy ? [[W.b, r.buy[2]]] : []), [W.h, r.htx], [W.s, r.stx]], clones: r => [[W.l, r.tx], [W.s, r.stx]], serial: r => [[W.l, r.tx], [W.s, r.stx]],
-    spread: r => [[W.g, r.htx], [W.s, r.stx]], wheel: r => [[W.b, r.htx], [W.s, r.stx]], burn: r => [[W.m, r.htx]], suitcase: r => [[W.o, r.tx], [W.e, r.stx], [W.n, r.hop && r.hop[2]]], robot: r => [[W.l, r.tx], [W.b, r.htx], [W.s, r.stx]], twins: r => [[W.l, r.tx], [W.s, r.stx]]}[c.kind];
+    spread: r => [[W.g, r.htx], [W.s, r.stx]], wheel: r => [[W.b, r.htx], [W.s, r.stx]], burn: r => [[W.m, r.htx]], suitcase: r => [[W.o, r.tx], [W.e, r.stx], [W.n, r.hop && r.hop[2]]], robot: r => [[W.l, r.tx], [W.b, r.htx], [W.s, r.stx]], twins: r => [[W.l, r.tx], [W.s, r.stx]], bread: r => [[W.l, r.tx], [W.s, r.stx]]}[c.kind];
   return nxMfAll(c).map(r => [c.kind === "burn" ? `${nxMfKinds.burn.node(r).lab} · ${nxDvDate(r.ts)}` : r.s ? `${nxMfSym(r.s)}${r.ts ? " · " + nxDvDate(r.ts) : ""}` : nxDvShort(r.a), r.t || r.a, f(r).filter(h => h[1])]);
 }
 
@@ -253,11 +280,18 @@ function nxMfBook(c) {
   S.forEach(s => { s.N = [...new Set(s.B.filter(q => q[0] !== "f").flatMap(q => [...q[1].matchAll(/\[(\d+)\]/g)].map(m => +m[1])))]; });
   return {x, S, R: N.map(i => R[i - 1]), H: nxMfHashRows(c)};
 }
-const nxMfOpenC = c => !!c.next;          // the work goes on: OPEN; everything else is in the archive
+const nxMfOpenC = c => !!c.next;          // the work goes on: OPEN
+// Owner, 24/12/2026: "dentro de 12 horas sempre que colocar um caso novo, dessa forma, passe os para as pastas, para ficar padrao; no final
+// da semana a gente arquiva os que forem fechados para a pagina ficar limpa"; then: "casos fechados ficam na pagina inicial por 3 dias antes
+// de ir para arquivados". The clock does both, with no new publication.
+const nxMfUp = c => Date.parse(c.up || c.day + "T03:00Z");                       // when it went live (up), or the first minute of its day in Brasília
+const nxMfFresh = c => Date.now() < nxMfUp(c) + 12 * 36e5;                       // in the strip of the new ones
+const nxMfLeave = c => (c.shut ? Date.parse(c.shut) : nxMfUp(c)) + 3 * 864e5;     // a closed case stays 3 days on the desk, from the hour it was closed
+const nxMfFiled = c => !nxMfOpenC(c) && (!!c.filed || Date.now() >= nxMfLeave(c));  // in the archive
 function nxMfLogRows(c, x) {
   const T = nxV3T, u = v => c.kind === "spread" ? T(`${v} of the wallets sold`, `${v} das carteiras ${v === 1 ? "vendeu" : "venderam"}`) : c.kind === "wheel" ? v + " " + T("wallets", "carteiras") : c.kind === "burn" ? v + " " + T("moves", "movimentos") : nxMfN(v) + " tokens", L = c.log, last = L[L.length - 1], day = new Date((c.at - 10800) * 1000).toISOString().slice(0, 10);
   return [...L.map((l, i) => `${nxMfDay(l.d)}: ${i ? T("updated", "atualizado") : T("file opened", "arquivo aberto")}, ${u(l.n)}${i && l.n !== L[i - 1].n ? ` (${l.n > L[i - 1].n ? "+" : ""}${nxMfN(l.n - L[i - 1].n)})` : ""}.`),
-    ...(day > last.d ? [`${nxMfDay(day)}: ${T("read again, nothing new", "lido de novo, nada mudou")}.`] : []), nxMfOpenC(c) ? T("Open. ", "Em aberto. ") + (x.next || "") : T("Closed. The file is in the archive.", "Fechado. O arquivo está nos arquivados.")];
+    ...(day > last.d ? [`${nxMfDay(day)}: ${T("read again, nothing new", "lido de novo, nada mudou")}.`] : []), nxMfOpenC(c) ? T("Open. ", "Em aberto. ") + (x.next || "") : nxMfFiled(c) ? T("Closed. The file is in the archive.", "Fechado. O arquivo está nos arquivados.") : T("Closed. After 3 days on the desk the file goes to the archive.", "Fechado. Depois de 3 dias na mesa o arquivo vai para os arquivados.")];
 }
 function nxMfBookHtml(c, table = "") {
   const T = nxV3T, b = nxMfBook(c), rf = n => nxMfLk(b.R[n - 1][1], `[${n}]`, "rf"), say = t => _(t).replace(/0x[0-9a-fA-F]{40}/g, "<code>$&</code>").replace(/\[(\d+)\]/g, (_m, n) => rf(+n)), n = b.S.length;
@@ -308,22 +342,22 @@ function nxMfTipWire(el) {
   el.addEventListener("toggle", e => e.target.open && nxMfHashMore(e.target), true);
 }
 
-// ---- THE ARCHIVE: every closed case, in drawers. #files/arquivados
-const nxMfArcRx = /^#files\/(?:arquivad\w*|archive)/;
+// ---- THE ARCHIVE: the closed cases after their 3 days on the desk, in drawers. /mandyfiles/archive
+const nxMfArcRx = /^(?:arquivad\w*|archive)$/i;
 function nxMfLive() {                    // closed by the live scan (top10.py): the ones with a file, and the ones that only left the list
   const files = nxDvCaseList().filter(c => c.live);
   return {files, perm: nxV3.rejOn ? nxV3RejList().filter(t => nxV3Rej(t).k === "perm" && !files.some(f => f.t === t.full)) : []};
 }
-function nxMfArcN() { const l = nxMfLive(); return nxMf.d.cases.filter(c => !nxMfOpenC(c)).length + l.files.length + l.perm.length; }
+function nxMfArcN() { const l = nxMfLive(); return nxMf.d.cases.filter(nxMfFiled).length + l.files.length + l.perm.length; }
 function nxMfArcBtn() {                  // on the desk: the cabinet
-  const T = nxV3T, n = nxMfArcN(), C = nxMf.d.cases.filter(c => !nxMfOpenC(c));
+  const T = nxV3T, n = nxMfArcN(), C = nxMf.d.cases.filter(nxMfFiled);
   return `<button class="nxmf-cab" data-mfarc type="button"><span class="dw" aria-hidden="true"><i></i><i></i><i></i></span><span class="tx"><small>${T("THE CABINET", "O ARMÁRIO")}</small><strong>${T("Archive", "Arquivados")}</strong><span>${T(`${n} closed cases. ${C.slice(-3).map(c => nxMfCase(c).name).join(", ")} and more.`, `${n} casos fechados. ${C.slice(-3).map(c => nxMfCase(c).name).join(", ")} e outros.`)}</span></span><em>${T("OPEN THE DRAWERS ›", "ABRIR AS GAVETAS ›")}</em></button>`;
 }
 function nxMfArchive() {
-  const T = nxV3T, l = nxMfLive(), C = nxMf.d.cases.filter(c => !nxMfOpenC(c)).reverse(), n = l.files.length + l.perm.length;
+  const T = nxV3T, l = nxMfLive(), C = nxMf.d.cases.filter(nxMfFiled).reverse(), n = l.files.length + l.perm.length;
   const drawer = (t, k, sub, body, open) => `<details class="nxmf-drw"${open ? " open" : ""}><summary><span class="pt"><b>${t}</b><i>${k}</i></span><span class="hn" aria-hidden="true"></span></summary><div class="in"><p class="nt">${sub}</p>${body}</div></details>`;
   return `<div class="nxmf-ix nxmf-arc">${nxMfMandy()}<div class="nxmf-desk"><p class="nxmf-day">MANDY FILES</p><h2 id="nxmf-h">${T("Archive", "Arquivados")}</h2>
-    <p class="nt">${T("A case comes here when it is closed: the proof is complete and there is nothing left to follow. The scene and the whole file stay open to read.", "Um caso vem para cá quando fecha: a prova está completa e não sobrou nada para seguir. A cena e o dossiê inteiro continuam aqui para ler.")}</p>
+    <p class="nt">${T("A closed case stays 3 days on the desk and then comes here: the proof is complete and there is nothing left to follow. The scene and the whole file stay open to read.", "Um caso fechado fica 3 dias na mesa e depois vem para cá: a prova está completa e não sobrou nada para seguir. A cena e o dossiê inteiro continuam aqui para ler.")}</p>
     <label class="nxmf-find"><span>${T("FIND A CASE", "PROCURAR UM CASO")}</span><input type="search" data-mffind placeholder="${T("name, $token or 0x…", "nome, $token ou 0x…")}" autocomplete="off" spellcheck="false"></label>
     ${drawer(T("INVESTIGATED BY MANDY", "INVESTIGADOS PELA MANDY"), C.length, T("Full cases, each one with a scene to play and the whole file.", "Casos completos, cada um com uma cena para jogar e o dossiê inteiro."), C.length ? `<div class="nxmf-fds">${C.map(nxMfFolder).join("")}</div>` : "", 1)}
     ${drawer(T("CLOSED BY THE LIVE SCAN", "FECHADOS PELO SCAN AO VIVO"), n, T("Tokens that were on our list until the proof showed up: the dev or a wallet of his sold, or the contract had a problem. They come in here by themselves.", "Tokens que estavam na nossa lista até a prova aparecer: o dev ou uma carteira dele vendeu, ou o contrato tinha problema. Eles entram aqui sozinhos."),

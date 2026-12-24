@@ -2,7 +2,7 @@
 // detetive; enquanto não tiver red flags o caso fica aberto"; "pode ser diário, os casos em destaque; no outro dia mais casos ou
 // continuar um deles"; "vamos substituir o NEXORA CABALS pelo Mandy Files … vários casos, todos com nomes diferentes, interações
 // únicas, simples de entender … a Mandy como detetive … a estética de máfia dos filmes antigos".
-// Full screen (menu 03, #files, #cabals, the dev map and the radar list): the office = the file of the day + the open cases
+// Full screen (menu 03, nexorapons.app/mandyfiles, the dev map and the radar list): the office = the file of the day + the open cases
 // (tokens of the live list, no red flag so far); a case = a scene to play (nxMfScenes, one of its own per case), then the
 // board with every launch, the stamp, the conclusion, the evidence and the whole file with every transaction.
 // Data: scripts/radar/case_files.py → assets/mf.<hash>.json (scripts/mandy_files.py), downloaded when the page opens. Only
@@ -201,7 +201,7 @@ function nxMfBoard(box) {
   const curve = (p, bend) => { const mx = (p.x + cx) / 2 + (p.y - cy) * bend, my = (p.y + cy) / 2 - (p.x - cx) * bend; return `M${p.x.toFixed(1)},${p.y.toFixed(1)} Q${mx.toFixed(1)},${my.toFixed(1)} ${cx},${cy}`; };
   const lines = c.kind === "clones" ? "" : pts.map((p, i) => `<g class="ln" data-i="${i}"><path class="${p.cls}" pathLength="1" d="${curve(p, .1)}"/>${c.kind === "hub" && (p.r.path.length || p.r.back) ? `<path class="eth" pathLength="1" d="${curve(p, -.1)}"/>` : ""}</g>`).join("");
   const center = c.kind === "clones" ? "" : `<g class="hub"><circle class="ha" cx="${cx}" cy="${cy}" r="${hubR * 1.75}"/><circle class="sp" cx="${cx}" cy="${cy}" r="${hubR}"/>
-    <text class="h1" x="${cx}" y="${cy + 3}" text-anchor="middle">0</text><text class="h2" x="${cx}" y="${cy + 18}" text-anchor="middle">${nxMfKinds[c.kind] ? nxMfKinds[c.kind].hub === "ETH" ? nxV3T("WALLETS", "CARTEIRAS") : nxV3T("MOVES", "MOVIMENTOS") : c.kind === "hub" ? "DEVS" : c.kind === "spread" ? nxV3T("SENT", "ENVIOS") : "TOKENS"}</text></g>`;
+    <text class="h1" x="${cx}" y="${cy + 3}" text-anchor="middle">0</text><text class="h2" x="${cx}" y="${cy + 18}" text-anchor="middle">${nxMfKinds[c.kind] ? nxMfKinds[c.kind].hub === "TOKENS" ? "TOKENS" : nxMfKinds[c.kind].hub === "ETH" ? nxV3T("WALLETS", "CARTEIRAS") : nxV3T("MOVES", "MOVIMENTOS") : c.kind === "hub" ? "DEVS" : c.kind === "spread" ? nxV3T("SENT", "ENVIOS") : "TOKENS"}</text></g>`;
   const nodes = pts.map((p, i) => `<g class="nd ${p.cls}${p.big ? " big" : ""}" data-i="${i}" data-mfn="${i}" tabindex="0" role="button" aria-label="${p.lab} ${p.sub}">
     <circle class="hit" cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${(p.rr + 9).toFixed(1)}"/><circle class="sp" cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${p.rr.toFixed(1)}"/>
     ${c.kind === "clones" ? (p.big ? `<text class="l1" x="${p.x.toFixed(1)}" y="${(p.y - p.rr - 18).toFixed(1)}" text-anchor="middle">${nxMfN(p.v, 1)}%</text><text class="l2" x="${p.x.toFixed(1)}" y="${(p.y - p.rr - 6).toFixed(1)}" text-anchor="middle">${p.sub}</text>` : "")
@@ -630,8 +630,13 @@ function nxMfAsideSet() {
 const nxMfClr = c => (nxMfKinds[c.kind] || {}).cleared;
 function nxMfFolder(c) {
   const T = nxV3T, x = nxMfCase(c), ok = nxMfOk(c.id), saw = nxMf.done[c.id] === 2, op = nxMfOpenC(c), key = `${c.id} ${x.name} ${x.title} ${c.wallet || ""} ${c.dev || ""} ${c.token || ""} ${[...new Set(nxMfAll(c).map(r => (r.s || r.g || "") + " " + (r.t || r.a || "")))].join(" ")}`.toLowerCase();
-  return `<button class="nxmf-fd k-${c.kind}${nxMfLocked(c) ? " lk" : ""}" data-mfc="${c.id}" data-find="${_(key)}" type="button"><span class="tab">${T("CASE", "CASO")} ${c.id}${op && c.log.length > 1 ? " · " + T("UPDATED ", "ATUALIZADO ") + nxMfDay(c.log[c.log.length - 1].d).slice(0, 5) : ""}</span><strong>${_(x.name)}</strong><span class="ln">${_(x.title)}</span>
-      <span class="go">${nxMfLocked(c) ? T("SEE THE PREVIEW", "VER A PRÉVIA") : _(x.act)} ›</span><span class="nxmf-stamp sm${nxMfClr(c) ? " clr" : op ? " opn" : ""}" aria-hidden="true"><b>${nxMfClr(c) ? T("CLEARED", "INOCENTE") : op ? T("OPEN", "ABERTO") : T("CLOSED", "FECHADO")}</b></span>${nxMfSeal(c)}${ok ? `<span class="ok">✓ ${T("YOU SOLVED IT", "VOCÊ RESOLVEU")}</span>` : saw ? `<span class="ok w">${T("WATCHED", "ASSISTIDO")}</span>` : ""}</button>`;
+  return `<button class="nxmf-fd k-${c.kind}${nxMfLocked(c) ? " lk" : ""}" data-mfc="${c.id}" data-find="${_(key)}" type="button"><span class="tab">${T("CASE", "CASO")} ${c.id}</span><strong>${_(x.name)}</strong><span class="ln">${_(x.title)}${op && c.log.length > 1 ? `<small>${T("Updated ", "Atualizado ")}${nxMfDay(c.log[c.log.length - 1].d).slice(0, 5)}</small>` : !op && !nxMfFiled(c) ? `<small>${T("Here until ", "Fica aqui até ")}${nxMfDay(new Date(nxMfLeave(c) - 108e5).toISOString().slice(0, 10)).slice(0, 5)}</small>` : ""}</span>
+      ${ok ? `<span class="ok">✓ ${T("YOU SOLVED IT", "VOCÊ RESOLVEU")}</span>` : saw ? `<span class="ok w">${T("WATCHED", "ASSISTIDO")}</span>` : ""}<span class="go">${nxMfLocked(c) ? T("SEE THE PREVIEW", "VER A PRÉVIA") : _(x.act)} ›</span><span class="nxmf-stamp sm${nxMfClr(c) ? " clr" : op ? " opn" : ""}" aria-hidden="true"><b>${nxMfClr(c) ? T("CLEARED", "INOCENTE") : op ? T("OPEN", "ABERTO") : T("CLOSED", "FECHADO")}</b></span>${nxMfSeal(c)}</button>`;
+}
+function nxMfFilmFd(b) {        // the case with a film, when it is not the one in evidence: a folder like the others
+  const T = nxV3T;
+  return `<button class="nxmf-fd k-film" data-mfc="${b.id}" type="button"><span class="tab">${T("CASE", "CASO")} ${b.id}</span><strong>${_(T(...b.n))}</strong><span class="ln">${_(T(...b.t))}</span>
+      <span class="go">${T("WATCH THE FILM", "VER O FILME")} ›</span><span class="nxmf-stamp sm${b.o ? " opn" : ""}" aria-hidden="true"><b>${b.o ? T("OPEN", "ABERTO") : T("CLOSED", "FECHADO")}</b></span>${nxMfSeal(b)}</button>`;
 }
 function nxMfSmall(t, closed) {
   const T = nxV3T, ok = nxDvOk(t), r = closed && nxV3Rej(t);
@@ -645,13 +650,14 @@ function nxMfAutoFile(c) {
 }
 function nxMfIndex() {
   if (nxMf.arc) return nxMfArchive();
-  const T = nxV3T, watch = nxV3RadarList(10), C = nxMf.d.cases, last = nxMf.d.day, B = nxMfAds(), top = B[0], fresh = B.filter(b => b !== top && b.day === last), film = B.filter(b => b.film && b !== top && !fresh.includes(b)),
-    open = C.filter(c => nxMfOpenC(c) && c.id !== (top || {}).id && !fresh.some(b => b.id === c.id)).sort((a, b) => a.id < b.id ? -1 : 1);
+  const T = nxV3T, watch = nxV3RadarList(10), C = nxMf.d.cases, last = nxMf.d.day, B = nxMfAds(), top = B[0], fresh = B.filter(b => b !== top && nxMfFresh(b)), film = B.filter(b => b.film && b !== top && !fresh.includes(b)),
+    desk = C.filter(c => c.id !== (top || {}).id && !fresh.some(b => b.id === c.id)).sort((a, b) => a.id < b.id ? -1 : 1), open = desk.filter(nxMfOpenC), shut = desk.filter(c => !nxMfOpenC(c) && !nxMfFiled(c));      // 12 hours in the strip, then the folders; the closed ones leave after 3 days
   return `<div class="nxmf-ix">${nxMfMandy()}<div class="nxmf-desk"><p class="nxmf-day">${T("FILE OF THE DAY", "ARQUIVO DO DIA")} · ${nxMfDay(last)}${last === nxMfToday() ? ` · <b>${T("TODAY", "HOJE")}</b>` : ""}</p><h2 id="nxmf-h">Mandy Files</h2>
     <p class="nt">${T("Pick a case and play the scene. Everything in it happened on the chain.", "Escolha um caso e jogue a cena. Tudo o que está nela aconteceu na blockchain.")}</p>${nxMfBill()}${nxMfAccess()}${nxMfBadge()}
     ${fresh.length ? `<h4>${T("NEW ON THE DESK", "NOVOS NA MESA")} · ${fresh.length}</h4><div class="nxmf-ads">${fresh.map(b => nxMfAdBar(b, "data-mfc")).join("")}</div>` : ""}
-    <h4>${T("OPEN CASES", "CASOS ABERTOS")} · ${open.length + film.length}</h4><p class="nt">${T("The wallets of these cases are still moving. I read them again and the file grows.", "As carteiras destes casos continuam se mexendo. Eu leio de novo e o arquivo cresce.")}</p>${film.length ? `<div class="nxmf-ads">${film.map(b => nxMfAdBar(b, "data-mfc")).join("")}</div>` : ""}
-    <div class="nxmf-fds">${open.map(nxMfFolder).join("")}<div class="nxmf-fd nxt"><span class="tab">${T("NEXT", "PRÓXIMO")}</span><strong>?</strong><span class="ln">${T("Mandy is on the street. New files every day.", "A Mandy está na rua. Arquivo novo todo dia.")}</span></div></div>
+    <h4>${T("OPEN CASES", "CASOS ABERTOS")} · ${open.length + film.length}</h4><p class="nt">${T("The wallets of these cases are still moving. I read them again and the file grows.", "As carteiras destes casos continuam se mexendo. Eu leio de novo e o arquivo cresce.")}</p>
+    <div class="nxmf-fds">${open.map(nxMfFolder).join("")}${film.map(nxMfFilmFd).join("")}<div class="nxmf-fd nxt"><span class="tab">${T("NEXT", "PRÓXIMO")}</span><strong>?</strong><span class="ln">${T("Mandy is on the street. New files every day.", "A Mandy está na rua. Arquivo novo todo dia.")}</span></div></div>
+    ${shut.length ? `<h4>${T("CLOSED CASES", "CASOS FECHADOS")} · ${shut.length}</h4><p class="nt">${T("The proof is complete. Each one stays here for 3 days and then goes to the archive.", "A prova está completa. Cada um fica aqui por 3 dias e depois vai para os arquivados.")}</p><div class="nxmf-fds">${shut.map(nxMfFolder).join("")}</div>` : ""}
     <h4>${T("ARCHIVE", "ARQUIVADOS")} · ${nxMfArcN()}</h4>${nxMfArcBtn()}
     <h4>${T("TOKENS ON WATCH", "TOKENS SOB VIGIA")} · ${watch.length}</h4><p class="nt">${T("The tokens of our list right now. If the dev or a wallet of his sells, a case is opened and closed by itself.", "Os tokens da nossa lista agora. Se o dev ou uma carteira dele vender, o caso abre e fecha sozinho.")}</p>
     ${watch.length ? `<div class="nxmf-ops">${watch.map(t => nxMfSmall(t)).join("")}</div>` : `<p class="nt">${T("No token passes the filter right now.", "Nenhum token passa no filtro agora.")}</p>`}</div></div>`;
@@ -693,6 +699,7 @@ function nxMfRender() {
   el.classList.remove("reel");
   el.querySelector("header [data-mfhome]").hidden = !nxMf.id && !nxMf.arc;
   nxMfBack();
+  nxMfUrl();
   if (nxMfX(nxMf.id)) return void nxMfFilm();
   const c = nxMf.id && nxMfC(), body = el.querySelector(".nxmf-body"), peek = nxMf.peek = !!c && nxMfLocked(c);
   body.innerHTML = peek ? nxMfPeek(c) : c ? nxMfDossier(c) : nxMfIndex();
@@ -705,6 +712,36 @@ function nxMfRender() {
 }
 const nxMfBack = () => { const b = document.querySelector("#nxmf header [data-mfhome]"); b.textContent = "‹ " + (nxMf.id && nxMf.arc ? nxV3T("ARCHIVE", "ARQUIVADOS") : nxV3T("ALL CASES", "TODOS OS CASOS")); };
 const nxMfHome = () => { if (nxMf.id) nxMf.id = null; else nxMf.arc = 0; nxMfRender(); };      // a case goes back to where it was opened: the desk or the archive
+// The address follows the page (24/12/2026, the owner: "o mandy files não abre em uma barra, exemplo nexorapons.app/mandyfiles,
+// posteriormente o número do caso /001"): /mandyfiles = the office, /mandyfiles/001 = a case, /mandyfiles/archive = the closed ones.
+// The server gives the site at all of them (vercel.json, wallet-rainbow/deploy.mjs) and the page opens by itself, without the logo
+// of the site before it. Every step is a step of the browser: back and forward work. #files, #files/001, #files/arquivados and
+// #cabals still open it and become the new address.
+const NXMF_AT = "/mandyfiles";
+function nxMfAt() {            // undefined = another page, "" = the office, "archive", "001" = a case
+  const m = location.hash.match(/^#(?:files|cabals)(?:\/([\w-]+))?/) || location.pathname.match(/^\/mandyfiles(?:\/([\w-]+))?(?=\/|$)/i), x = m && m[1] || "";
+  return !m ? undefined : nxMfArcRx.test(x) ? "archive" : /^\d{1,4}$/.test(x) ? x.padStart(3, "0") : "";
+}
+function nxMfUrl(off) {
+  const c = !off && nxMf.id, arc = !off && !c && nxMf.arc, to = off ? nxMf.home || "/" : NXMF_AT + (c ? "/" + c : arc ? "/archive" : "") + location.search, at = nxMfAt();
+  if (at === undefined && !off) nxMf.home = location.pathname + location.search + location.hash;
+  nxMf.ttl = nxMf.ttl || (/^Mandy Files/.test(document.title) ? document.querySelector('meta[name="nx-t"]')?.content || "NEXORA" : document.title);      // the page at /mandyfiles comes with its own name
+  const x = c && nxMfX(c) ? nxMfP((nxV3.mf.b.find(b => b.id === c) || {}).n) : c ? nxMfCase(nxMfC()).name : arc ? nxV3T("Archive", "Arquivados") : "";
+  document.title = off ? nxMf.ttl : x ? `${x} · Mandy Files${c ? " " + c : ""}` : "Mandy Files · NEXORA";
+  if (off) nxMf.ttl = "";
+  if (location.pathname + location.search + location.hash !== to && !(off && at === undefined)) try { history[nxMf.rep ? "replaceState" : "pushState"](null, "", to); } catch (e) {}
+  nxMf.rep = 0;
+}
+// COPY LINK, on top of every page of the files (24/12/2026, the owner: "como vou compartilhar isso"); on a phone, the share menu of the phone
+const nxMfLinkIc = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13.5a4.5 4.5 0 0 0 6.6.4l3-3a4.5 4.5 0 0 0-6.4-6.4l-1.4 1.4"/><path d="M14 10.5a4.5 4.5 0 0 0-6.6-.4l-3 3a4.5 4.5 0 0 0 6.4 6.4l1.4-1.4"/></svg>';
+const nxMfLinkT = () => nxV3T("<i>COPY </i>LINK", "<i>COPIAR </i>LINK");
+function nxMfLink(b) {
+  const u = nxMfSite + (nxMf.id ? "/" + nxMf.id : nxMf.arc ? "/archive" : ""), T = nxV3T, t = b.querySelector("span"), ask = () => prompt(T("Copy the link:", "Copie o link:"), u);
+  const ok = () => { b.classList.add("ok"); t.textContent = "✓ " + T("LINK COPIED", "LINK COPIADO"); clearTimeout(nxMf.lt); nxMf.lt = setTimeout(() => { b.classList.remove("ok"); t.innerHTML = nxMfLinkT(); }, 1800); };
+  const copy = () => navigator.clipboard ? navigator.clipboard.writeText(u).then(ok, ask) : ask();
+  if (navigator.share && matchMedia("(pointer:coarse)").matches) navigator.share({title: document.title, url: u}).catch(e => { e.name !== "AbortError" && copy(); });
+  else copy();
+}
 async function nxMfOpen(id, opener, arc = 0) {
   if (!nxV3.mf) return;
   let el = document.getElementById("nxmf");
@@ -726,7 +763,7 @@ async function nxMfOpen(id, opener, arc = 0) {
   NXDVM.root = "#nxmf";
   NXDVM.pic = p => (nxMfVid(p), nxMfPic(p));
   el.innerHTML = `<div class="nxmf-room" aria-hidden="true"><i class="lamp"></i><i class="blinds"></i><i class="smoke"></i></div>
-    <header><button data-mfhome type="button" hidden>‹ ${nxV3T("ALL CASES", "TODOS OS CASOS")}</button><button class="mu" data-mfmus type="button"></button><button class="x" data-mfx type="button">${nxV3T("LEAVE", "SAIR")} ✕</button></header>
+    <header><button data-mfhome type="button" hidden>‹ ${nxV3T("ALL CASES", "TODOS OS CASOS")}</button><button class="lk" data-mfln type="button" aria-label="${nxV3T("Copy the link", "Copiar o link")}">${nxMfLinkIc}<span>${nxMfLinkT()}</span></button><button class="mu" data-mfmus type="button"></button><button class="x" data-mfx type="button">${nxV3T("LEAVE", "SAIR")} ✕</button></header>
     <div class="nxmf-body"></div><div class="nxmf-grain" aria-hidden="true"><i></i></div>${first && !nxMfStill() ? `<div class="nxmf-intro" aria-hidden="true"><span>Mandy Files</span></div>` : ""}`;
   el.classList.add("on");
   document.documentElement.classList.add("nxdv-lock", "nxmf-on");
@@ -764,7 +801,7 @@ function nxMfClose() {
   el.innerHTML = "";
   document.documentElement.classList.remove("nxmf-on");
   if (!nxDv.on) document.documentElement.classList.remove("nxdv-lock");
-  try { if (/^#(files|cabals)/.test(location.hash)) history.replaceState(null, "", location.pathname + location.search); } catch (e) {}
+  nxMfUrl(1);
   const b = nxMf.opener;
   nxMf.opener = null;
   b && b.isConnected && b.focus && b.focus({preventScroll: true});
@@ -787,6 +824,7 @@ function nxMfClick(e) {
   if (e.defaultPrevented) return;
   if (q("a")) return;
   if (q("[data-mfmus]")) return nxMfMusic(1);
+  if (q("[data-mfln]")) return nxMfLink(q("[data-mfln]"));
   if (q("[data-mfposx]") || e.target.classList.contains("nxmf-pos")) return void nxMfPosterClose();
   if (q("[data-mfsh]")) return nxMfShare();
   const xp = q("[data-mfx1]"), po = q("[data-mfpos]");
@@ -852,9 +890,25 @@ addEventListener("resize", () => {
 });
 // the balance was read, or the wallet left: the seals of the office follow it (premium.js)
 addEventListener("nx-premium", () => { if (nxMf.on && nxMf.d && !nxMf.id && document.querySelector("#nxmf .nxmf-ix")) { const b = document.querySelector("#nxmf .nxmf-desk"), t = document.createElement("div"); t.innerHTML = nxMfIndex(); b && b.replaceWith(t.querySelector(".nxmf-desk")); } });
-// direct link: #files, #files/001 or #files/arquivados (and the old #cabals)
+// direct link, back and forward
 (() => {
-  const go = () => { const h = location.hash.match(/^#(?:files|cabals)(?:\/(\d+))?/); if (!h || !nxV3.mf) return; /^#cabals/.test(location.hash) && history.replaceState(null, "", location.hash.replace("cabals", "files")); let k = 0; const w = () => { document.documentElement.classList.contains("intro-on") && k++ < 200 ? setTimeout(w, 300) : nxMfOpen(h[1], null, nxMfArcRx.test(location.hash) ? 1 : 0); }; w(); };
-  addEventListener("hashchange", go);
-  setTimeout(go, 0);
+  const go = () => {
+    const at = nxMfAt(), arc = at === "archive" ? 1 : 0, id = arc ? "" : at;
+    if (at === undefined) { if (nxMf.on) { nxMf.rep = 1; nxMfClose(); } return; }
+    if (!nxV3.mf) return;
+    nxMf.rep = 1;                 // the address is already in the history
+    // a link to the file opens the file: the logo of the site (click, letters, 5.6 s) stays for who comes in by the front door
+    if (Tt) { n(); K(); X("#intro").style.display = "none"; }
+    document.documentElement.classList.remove("nxmf-go");
+    if (!nxMf.on || !nxMf.d) return void nxMfOpen(id, null, arc);
+    nxMf.id = id && (nxMfX(id) || nxMf.d.cases.some(c => c.id === id)) ? id : null;
+    if (!nxMf.id) nxMf.arc = arc;
+    nxMfRender();
+  };
+  addEventListener("popstate", go);      // also fires when only the # changes
+  // the pack of the visitor's language comes a moment later than the page: wait for it, or the first texts stay in English
+  let k = 0;
+  const late = () => { try { return localStorage.getItem("nx_lang") === "pt" && !/^pt/.test(document.documentElement.lang); } catch (e) { return false; } };
+  const w = () => { nxMfAt() !== undefined && (late() && k++ < 60 ? setTimeout(w, 50) : go()); };
+  setTimeout(w, 0);
 })();

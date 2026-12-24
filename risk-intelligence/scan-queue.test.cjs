@@ -403,13 +403,13 @@ test('queue: preview and production never share a queue', async () => {
 
 test('token rules: the same market cuts as the radar (token_gate.market_reasons)', () => {
   const good = { token: A(1), priceUsd: 0.0001, fdv: 200000, marketCap: 200000, liquidity: 30000,
-    volume: { h24: 40000, h6: 9000 }, txns: { h1: { buys: 3, sells: 1 }, h6: { buys: 40, sells: 30 } }, change: { m5: 1, h1: -5, h6: 3, h24: 10 },
+    volume: { h24: 40000, h6: 9000 }, txns: { h1: { buys: 3, sells: 1 }, h24: { buys: 90, sells: 60 } }, change: { m5: 1, h1: -5, h6: 3, h24: 10 },
     drawdownPct: 20 };
   assert.deepEqual(TOKEN.marketReasons(good), []);
   assert.ok(TOKEN.marketReasons({ ...good, fdv: 20e6, marketCap: 20e6 }).includes('VALUATION_ABOVE_MAX'));
   assert.ok(TOKEN.marketReasons({ ...good, liquidity: 3 }).includes('LIQUIDITY_BELOW_MIN'));
-  assert.ok(TOKEN.marketReasons({ ...good, txns: { h1: { buys: 0 }, h6: { buys: 40, sells: 30 } } }).includes('NO_BUYS_LAST_60_MIN'));
-  assert.ok(TOKEN.marketReasons({ ...good, volume: { h24: 40000, h6: 1200 }, txns: { h1: { buys: 3 }, h6: { buys: 300, sells: 30 } } }).includes('WASH_TRADING'));
+  assert.ok(TOKEN.marketReasons({ ...good, txns: { h24: { buys: 0, sells: 30 } } }).includes('NO_BUYS_LAST_60_MIN'));
+  assert.ok(TOKEN.marketReasons({ ...good, volume: { h24: 1200 }, txns: { h24: { buys: 300, sells: 30 } } }).includes('WASH_TRADING'));
   assert.ok(TOKEN.marketReasons({ ...good, change: { h1: -45 } }).includes('PRICE_COLLAPSE'));
   assert.ok(TOKEN.marketReasons({ ...good, drawdownPct: 85 }).includes('DRAWDOWN_ABOVE_MAX'));
   for (const r of ['LIQUIDITY_BELOW_MIN', 'PRICE_COLLAPSE', 'DEV_SIDE_WALLET_SOLD', 'HONEYPOT']) assert.ok(TOKEN.VETO.has(r));
@@ -429,7 +429,7 @@ test('token rules: real sellers outside the dev group', () => {
   const rows = [];
   for (let i = 0; i < 20; i++) rows.push({ at: now - 60, kind: i % 2 ? 'sell' : 'buy', from: A(1000 + i), usd: 10 });
   assert.deepEqual(TOKEN.tradeReasons({ last: now - 60, rows }, new Set()), []);
-  assert.ok(TOKEN.tradeReasons({ last: now - 7200, rows }, new Set()).includes('NO_TRADES_LAST_60_MIN'));
+  assert.ok(TOKEN.tradeReasons({ last: now - 90000, rows }, new Set()).includes('NO_TRADES_LAST_60_MIN'));
   const dev = new Set([A(1001)]);
   assert.ok(TOKEN.tradeReasons({ last: now - 60, rows }, dev).includes('DEV_SOLD'));
   assert.deepEqual(TOKEN.tradeReasons(null, new Set()), ['TRADES_UNAVAILABLE']);
@@ -600,7 +600,7 @@ test('auto: sources that do not answer are tried again in 5 minutes', async () =
 test('auto: mixed batch of 5, tokens by asymmetry with a live market, nothing twice in a row', async () => {
   const AUTO = require(path.join(API, '_scan_auto.cjs'));
   const row = (n, fdv, extra) => ({ token: A(n), symbol: 'T' + n, priceUsd: 1, fdv, liquidity: fdv * 0.3, volume: { h6: 5000, h24: 20000 },
-    change: {}, txns: { h1: { buys: 5, sells: 1 }, h6: { buys: 40, sells: 20 } }, ...extra });
+    change: {}, txns: { h1: { buys: 5, sells: 1 }, h24: { buys: 40, sells: 20 } }, ...extra });
   const rows = [row(1, 900000), row(2, 30000), row(3, 30000), row(4, 50000), row(5, 5e6), row(6, 20000, { txns: {} })];
   const src = { freshTokens: async () => [A(1), A(9)], tokenRows: async l => rows.filter(r => l.includes(r.token)) };
   const data = { auto: { tokens: [[A(2), 1], [A(3), 20], [A(4), 0], [A(5), 50], [A(6), 50]], wallets: [51, 52, 53, 54, 55, 56].map(A), skip: [A(9)] } };
@@ -612,27 +612,19 @@ test('auto: mixed batch of 5, tokens by asymmetry with a live market, nothing tw
   assert.ok(b.items.every(x => !a.items.some(y => y.address === x.address)));
 });
 
-test('slow market: a few hours without a buy do not reject, liquidity and volume still do', () => {
-  const pools = (h1, n = 20) => Array.from({ length: n }, () => ({ attributes: { volume_usd: { h1: String(h1), h24: '2400' } } }));
-  assert.equal(TOKEN.slowVolume(pools(60)), true);
-  assert.equal(TOKEN.slowVolume(pools(150)), false);
-  assert.equal(TOKEN.slowVolume(pools(0, 3)), false);       // too little to tell: strict rule
-  const r = { priceUsd: 1, fdv: 50000, liquidity: 15000, volume: { h6: 3000, h24: 9000 }, change: {}, txns: { h1: { buys: 0, sells: 0 }, h6: { buys: 12, sells: 9 }, h24: { buys: 30, sells: 20 } } };
+test('only a whole day without a buy counts against a token (owner, 24/12/2026)', () => {
   // nothing in the last 6 hours, trades earlier in the day
-  const still = { ...r, slow: true, volume: { h6: 0, h24: 9000 }, txns: { h1: {}, h6: {}, h24: { buys: 30, sells: 20 } } };
-  assert.deepEqual(TOKEN.marketReasons(still), []);
-  assert.deepEqual(TOKEN.marketReasons({ ...still, slow: false }), ['VOLUME_6H_LOW', 'NO_BUYS_LAST_60_MIN', 'LOW_ACTIVITY_6H']);
-  assert.deepEqual(TOKEN.marketReasons(r), ['NO_BUYS_LAST_60_MIN']);
-  assert.deepEqual(TOKEN.marketReasons({ ...r, slow: true }), []);
+  const r = { priceUsd: 1, fdv: 50000, liquidity: 15000, volume: { h6: 0, h24: 9000 }, change: {}, txns: { h1: { buys: 0, sells: 0 }, h6: {}, h24: { buys: 30, sells: 20 } } };
+  const why = extra => TOKEN.marketReasons({ ...r, ...extra });
+  assert.deepEqual(why({}), []);
+  assert.deepEqual(why({ txns: { h24: { buys: 0, sells: 12 } } }), ['NO_BUYS_LAST_60_MIN']);
   // the daily volume follows the market (token_gate.market_standard): not measured = the floor
-  assert.deepEqual(TOKEN.marketReasons({ ...r, slow: true, std: { low: 9100, high: 20000 } }), ['VOLUME_24H_LOW']);
-  assert.deepEqual(TOKEN.marketReasons({ ...r, slow: true, volume: { h6: 3000, h24: 900 } }), ['VOLUME_24H_LOW']);
-  assert.deepEqual(TOKEN.marketReasons({ ...r, slow: true, liquidity: 500 }), ['LIQUIDITY_BELOW_MIN', 'LIQUIDITY_TO_VALUATION_LOW']);
-  assert.ok(TOKEN.marketReasons({ ...r, slow: true, txns: { h1: {}, h6: {}, h24: { buys: 0, sells: 12 } } }).includes('NO_BUYS_LAST_60_MIN'));
-  const rows = [], at = h => ({ last: Date.now() / 1000 - h * 3600, rows });
-  assert.ok(!TOKEN.tradeReasons(at(20), new Set(), true).includes('NO_TRADES_LAST_60_MIN'));
-  assert.ok(TOKEN.tradeReasons(at(3), new Set(), false).includes('NO_TRADES_LAST_60_MIN'));
-  assert.ok(TOKEN.tradeReasons(at(25), new Set(), true).includes('NO_TRADES_LAST_60_MIN'));
+  assert.deepEqual(why({ std: { low: 9100, high: 20000 } }), ['VOLUME_24H_LOW']);
+  assert.deepEqual(why({ volume: { h24: 900 } }), ['VOLUME_24H_LOW']);
+  assert.deepEqual(why({ liquidity: 500 }), ['LIQUIDITY_BELOW_MIN', 'LIQUIDITY_TO_VALUATION_LOW']);
+  const at = h => TOKEN.tradeReasons({ last: Date.now() / 1000 - h * 3600, rows: [] }, new Set());
+  assert.ok(!at(20).includes('NO_TRADES_LAST_60_MIN'));
+  assert.ok(at(25).includes('NO_TRADES_LAST_60_MIN'));
 });
 
 // ---------------------------------------------------------------- the dev's bubble map of a token that did not pass

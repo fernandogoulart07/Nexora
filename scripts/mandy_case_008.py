@@ -16,6 +16,8 @@ import json
 import re
 from pathlib import Path
 
+import paths
+
 ROOT = Path(__file__).resolve().parents[1]
 X, BASE, HOOD = 'https://x.com/', 'https://basescan.org/', 'https://robinhoodchain.blockscout.com/'
 DOCS = 'https://docs.o1.exchange/token/'
@@ -231,7 +233,7 @@ def write(data_dir, enabled=True):
     _check(p)
     d = dict(id=ID, day=DAY, name=NAME, title=TITLE, hook=HOOK, lead=LEAD, stats=STATS, film=FILM, file=FILE, unk=UNK, favor=FAVOR, ask=ASK, reply=REPLY, thanks=THANKS, last=LAST, post=POST, p=p,
              v=[[_one('film.*.av1.mp4'), 'video/mp4; codecs="av01.0.09M.10"'], [_one('film.*.avc.mp4'), 'video/mp4; codecs="avc1.640020"']], cover=_one('cover.*.webp'))
-    raw = json.dumps(d, ensure_ascii=False, separators=(',', ':')).encode()
+    raw = paths.pack(json.dumps(d, ensure_ascii=False, separators=(',', ':')).encode())
     out = ROOT / f'assets/mf8/case.{hashlib.sha1(raw).hexdigest()[:8]}.json'
     for f in old:
         if Path(f) != out:

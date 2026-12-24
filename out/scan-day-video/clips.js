@@ -1,0 +1,8 @@
+// The two pieces of the real site in this video: the five side TVs during a real run of the queue (data/run.json, sequence shortened) and the card of $WALV, the answer that is on the site (data/walv.json).
+const js = (f, a) => X => X.p.evaluate(f, a), WALV = 'aad2de6e695fc';
+// the LIVE ACTIVITY row of the panel stays out of the picture: on 24/12 the wallet robot was being restarted
+const hide = js(() => { for (const e of document.querySelectorAll('#app *')) if (e.children.length === 0 && /^LIVE ACTIVITY$/i.test(e.textContent.trim())) { const r = e.closest('tr,li') || e.parentElement; r.style.visibility = 'hidden'; } });
+module.exports = {
+  tvs: {dur: 6.12, css: '.nxtv-st{filter:blur(3.2px);opacity:.75}#crt .tv{transform:none!important}', info: js(() => [...document.querySelectorAll('#crt .tv')].map(e => { const r = e.getBoundingClientRect(); return [r.x, r.y, r.width, r.height].map(v => Math.round(v * 10) / 10); })), hold: 412500, run: 1, runAt: -1, setup: async X => { await X.adv(500); }, each: async (X, t) => { await X.warp(+process.env.WARP || 640); await hide(X); if (Math.round(t * 60) % 5 === 0) await js(() => NXTV.poll())(X); }},
+  why: {dur: 1, css: '.nxsc-tl,.nxsc-ck,.nxsc-grid,.nxsc-h small{filter:blur(4px);opacity:.6}', hold: 412500, run: 1, runAt: -1, setup: async X => { await js(() => { location.hash = '#fila'; })(X); await X.adv(1500); }, steps: [{t: 0, w: 60, f: js(id => NXSC.openQ(id), WALV)}, {t: .3, w: 60, f: js(() => __vc.fire(4000))}], info: js(() => ['.nxsc-box', '.nxsc-why', '.nxsc-big', '.nxsc-dh', '.nxsc-lvh', '.nxsc-tl'].map(q => { const e = document.querySelector(q), r = e && e.getBoundingClientRect(); return [q, ...(r ? [r.x, r.y, r.width, r.height].map(Math.round) : [])]; }))},
+};

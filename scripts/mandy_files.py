@@ -1,4 +1,5 @@
-"""MANDY FILES (22/12/2026, key 'mandy_files'): the case archive opened from the dev map, the radar list and #files.
+"""MANDY FILES (22/12/2026, key 'mandy_files'): the case archive opened from the dev map, the radar list and its own address,
+nexorapons.app/mandyfiles (/mandyfiles/001 = a case).
 Data: scripts/radar/case_files.py -> data/nexora_mandy_files.json; here it becomes assets/mf.<hash>.json, downloaded only
 when the page opens. Page: mandy_files.js / .css, put in the wallets_v3 block by research_snapshot.apply (before dev_wallet.js)."""
 import glob
@@ -11,15 +12,19 @@ from pathlib import Path
 
 import features
 import mandy_case_008
+import paths
 
 ROOT = Path(__file__).resolve().parents[1]
 HEX40, HEX64 = re.compile(r'0x[0-9a-f]{40}'), re.compile(r'0x[0-9a-f]{64}')
-KINDS = {'hub', 'clones', 'serial', 'spread', 'second', 'wheel', 'burn', 'suitcase', 'robot', 'twins'}
+KINDS = {'hub', 'clones', 'serial', 'spread', 'second', 'wheel', 'burn', 'suitcase', 'robot', 'twins', 'bread'}
 
 
 def _check(c):
     """The dossier accuses a wallet in public: every row needs its address and its transactions."""
     assert c['kind'] in KINDS and c['rows'], c['id']
+    assert c['day'] < '2026-12-24' or re.fullmatch(r'\d{4}-\d\d-\d\dT\d\d:\d\dZ', c.get('up') or ''), f"mandy_files: falta 'up' (quando entrou no site, UTC) no caso {c['id']}"
+    assert re.fullmatch(r'\d{4}-\d\d-\d\dT\d\d:\d\dZ', c.get('shut') or '2026-01-01T00:00Z'), f"mandy_files: 'shut' do caso {c['id']} é a hora em que fechou, UTC"
+    assert not (c.get('next') and c.get('filed')), f"mandy_files: caso {c['id']} aberto e arquivado"
     assert HEX40.fullmatch(c.get('wallet') or c.get('dev') or ''), c['id']
     for r in c['rows'] + (c.get('rest') or []):
         assert HEX40.fullmatch(r.get('t') or r.get('a') or '') and HEX64.fullmatch(r.get('tx') or r.get('htx') or ''), (c['id'], r)
@@ -56,13 +61,42 @@ def ads(d, src, x):
     out = []
     for c in d['cases']:
         last, size = c['log'][-1], c['n'] if c['kind'] == 'suitcase' else len(c['rows']) + len(c.get('rest') or [])
-        out.append({'id': c['id'], **say[c['id']], **art(c['id']), 'o': int(bool(c.get('next'))), 'free': int(bool(c.get('free'))), 'day': c['day'], 'd': last['d'],
+        out.append({'id': c['id'], **say[c['id']], **art(c['id']), 'o': int(bool(c.get('next'))), 'free': int(bool(c.get('free'))), 'day': c['day'], 'd': last['d'], **({'up': c['up']} if c.get('up') else {}),
                     'w': relevance(bool(c.get('next')), 0, last['d'] == d['day'], size, bool(c.get('free')))})
     if x:
         out.append({'id': x['id'], 'n': x['n'], 't': x['t'], 'h': x['h'], 'c': x['c'], 'e': x['e'], 'o': 1, 'free': 1, 'film': 1, 'day': x['day'], 'd': x['day'], 'w': relevance(1, 1, 0, x['size'], 1)})
     for b in out:
         b['w'] += 100 * (b['id'] == PIN)
     return sorted(out, key=lambda b: -b['w'])
+
+
+# ---- the link of each case (24/12/2026; owner: "como vou compartilhar isso"): /mandyfiles/<id> is a page with its own card; the office has og-mandyfiles.jpg
+SITE = 'https://nexorapons.app'
+
+
+def share_texts():
+    """Name and first line of every case, in English (the posts are in English)."""
+    src = ROOT / 'data/nexora_mandy_files.json'
+    d = json.loads(src.read_text())
+    x = mandy_case_008.write(ROOT / 'data', True) if features.on('caso_008') else None
+    return [{'id': b['id'], 'name': b['n'][0], 'line': b['h'][0], 'pic': b['c'], 'film': b.get('film', 0)} for b in sorted(ads(d, src, x), key=lambda b: b['id'])]
+
+
+def card_key(i, name, line):
+    return hashlib.sha1(json.dumps([i, name, line, (ROOT / 'scripts/mandy_share_cards.js').read_text(), (ROOT / 'scripts/mandy_share_cards.py').read_text()]).encode()).hexdigest()[:8]
+
+
+def share(b):
+    """wallet-rainbow/files.json: read by the deploy (the scripts and the data do not go to Vercel)."""
+    out = []
+    for x in sorted(b, key=lambda x: x['id']):
+        i = x['id']
+        f = glob.glob(str(ROOT / f'assets/mfc/og-{i}.*.jpg'))
+        assert len(f) == 1, f'mandy_files: falta a imagem do link {i} (python3 scripts/mandy_share_cards.py {i})'
+        if Path(f[0]).name != f"og-{i}.{card_key(i, x['n'][0], x['h'][0])}.jpg":
+            print(f'mandy_files: a imagem do link do caso {i} é de um texto antigo (python3 scripts/mandy_share_cards.py {i})')
+        out.append({'id': i, 'title': f"Mandy Files · Case {i}: {x['n'][0]}", 'text': x['h'][0], 'image': f'{SITE}/assets/mfc/{Path(f[0]).name}'})
+    (ROOT / 'wallet-rainbow/files.json').write_text(json.dumps(out, ensure_ascii=False, indent=1) + '\n')
 
 
 def lines():
@@ -88,6 +122,9 @@ LOCK = '<li><button class="mi lock" data-nav data-menu="lock"><span class="bul">
 ITEM = ('<li><button class="mi nxmfm" type="button" data-nav data-mf aria-haspopup="dialog" title="MANDY FILES"><span class="bul"></span>{n:02d}  MANDY FILES'
         '<span class="nw">NEW</span></button></li>')
 MENU_END = '</ul></nav></header>'
+# who comes by the address of the page never sees the logo of the site first (mandy_files.js, direct link)
+GO = ('<script>/^\\/mandyfiles(\\/|$)/i.test(location.pathname)||/^#(files|cabals)/.test(location.hash)?document.documentElement.classList.add("nxmf-go"):0</script>'
+      '<style>html.nxmf-go #intro{visibility:hidden}</style></head>')
 
 
 def menu(html):
@@ -96,6 +133,11 @@ def menu(html):
     i = k if k >= 0 else html.index(MENU_END)
     n = html[html.rfind('<nav', 0, i):i].count('<li>') + 1
     return html[:i] + ITEM.format(n=n) + html[i + (len(LOCK) if k >= 0 else 0):]
+
+
+def head(html):
+    assert html.count('</head>') == 1, 'mandy_files: </head>'
+    return html.replace('</head>', GO)
 
 
 def fonts():
@@ -117,6 +159,7 @@ def write(data_dir, enabled=True):
     if not enabled or not src.exists():
         for f in old:
             Path(f).unlink()
+        (ROOT / 'wallet-rainbow/files.json').write_text('[]\n')
         mandy_case_008.write(data_dir, False)
         return None
     d = json.loads(src.read_text())
@@ -130,7 +173,7 @@ def write(data_dir, enabled=True):
         for e in d['V'].values():
             if 'still' in e:                                     # poses that only exist as a loop bring their own picture
                 d['M'][str(e.pop('pose'))] = e.pop('still')
-    raw = json.dumps(d, ensure_ascii=False, separators=(',', ':')).encode()
+    raw = paths.pack(json.dumps(d, ensure_ascii=False, separators=(',', ':')).encode())
     out = ROOT / f'assets/mf.{hashlib.sha1(raw).hexdigest()[:8]}.json'
     for f in old:
         if Path(f) != out:
@@ -139,5 +182,6 @@ def write(data_dir, enabled=True):
     print(f"mandy_files: {len(d['cases'])} casos fechados, {len(raw) / 1024:.0f} KB")
     x = mandy_case_008.write(data_dir, features.on('caso_008'))    # the case with a film, on top of the office and of the home page
     b = ads(d, src, x)
+    share(b)
     print('mandy_files: em evidência: ' + ' > '.join(f"{i['id']} ({i['w']})" for i in b[:4]))
     return {'u': 'assets/' + out.name, 'n': len(d['cases']), 'b': b, **({'x': {'id': x['id'], 'u': x['u'], 'h': x['h']}} if x else {})}

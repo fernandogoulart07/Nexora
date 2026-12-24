@@ -14,6 +14,8 @@ test('every case has its whole file, in both languages, with no hole in the text
     const [text, html] = OUT[c.id + g];
     assert.ok(text.length > 3000, `${c.id} ${g}: the text is too short (${text.length})`);
     for (const s of [text, html]) assert.doesNotMatch(s, /undefined|NaN|\[object|\bnull\b/, `${c.id} ${g}`);
+    for (const s of [text, html]) assert.doesNotMatch(s, /&lt;\/?[a-z]|&amp;[a-z#]+;/, `${c.id} ${g}: code on the page`);      // 24/12/2026: a chart of case 012 came out as its own code
+    assert.doesNotMatch(text, /<\/?[a-z]/, `${c.id} ${g}: code in the text`);
   }
 });
 
@@ -34,4 +36,27 @@ test('the references of a text are numbered in reading order', () => {
     for (const m of text.matchAll(/\[(\d+)\]/g)) if (!seen.includes(+m[1])) seen.push(+m[1]);
     assert.deepEqual(seen, seen.map((_, i) => i + 1), k);
   }
+});
+
+test('a new case stays 12 hours in the strip, then goes to the folders; a closed one goes to the archive after 3 days', () => {
+  const cases = [{ id: 'a', day: '2026-12-24', up: '2026-12-24T13:07Z', next: 1 }, { id: 'b', day: '2026-12-24', up: '2026-12-24T13:07Z' }, { id: 'c', day: '2026-12-22', filed: 1 },
+    { id: 'd', day: '2026-12-22', next: 1 }, { id: 'e', day: '2026-12-20', up: '2026-12-20T10:00Z', shut: '2026-12-26T20:00Z' }];
+  const see = t => load(DATA, `Date.now = () => ${Date.parse(t)}; self.OUT = ${JSON.stringify(cases)}.map(c => [c.id, nxMfFresh(c) ? 'new' : nxMfOpenC(c) ? 'open' : nxMfFiled(c) ? 'archive' : 'closed'].join(':')).join(' ');`).OUT;
+  assert.equal(see('2026-12-25T01:06Z'), 'a:new b:new c:archive d:open e:closed');
+  assert.equal(see('2026-12-25T01:07Z'), 'a:open b:closed c:archive d:open e:closed');
+  assert.equal(see('2026-12-27T13:06Z'), 'a:open b:closed c:archive d:open e:closed');
+  assert.equal(see('2026-12-27T13:07Z'), 'a:open b:archive c:archive d:open e:closed');       // came out closed: 3 days from the hour it went live
+  assert.equal(see('2026-12-29T20:00Z'), 'a:open b:archive c:archive d:open e:archive');      // came out open and closed later: 3 days from then
+});
+
+test('no function of the files hides another one with the same name', () => {        // 24/12/2026: the second nxMfBar moved the address of the home page
+  const dir = path.join(ROOT, 'scripts'), seen = {};
+  for (const f of fs.readdirSync(dir).filter(f => /^mandy_files.*\.js$/.test(f)))
+    for (const m of fs.readFileSync(path.join(dir, f), 'utf8').matchAll(/^(?:async )?(?:function ([\w$]+)\(|(?:const|let) ([\w$]+) =)/gm)) { const n = m[1] || m[2]; assert.ok(!seen[n], `${n}: ${seen[n]} and ${f}`); seen[n] = f; }
+});
+
+test('every case has a link of its own, with a picture that exists', () => {        // wallet-rainbow/deploy.mjs makes /mandyfiles/<id> from this list
+  const list = JSON.parse(fs.readFileSync(path.join(ROOT, 'wallet-rainbow/files.json'), 'utf8')), ids = list.map(x => x.id);
+  for (const id of ['008', ...DATA.cases.map(c => c.id)]) assert.ok(ids.includes(id), id);
+  for (const x of list) { assert.ok(x.title.length <= 70 && x.text.length <= 200, x.id); assert.ok(fs.existsSync(path.join(ROOT, new URL(x.image).pathname)), x.image); }
 });

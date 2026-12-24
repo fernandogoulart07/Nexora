@@ -57,7 +57,7 @@ def export_v3(ee, te, ne, top_tokens=60):
     # Radar = only the deep-checked tokens (deep_dev.py), as on the site's radar list (owner: "o top 5 deve ser 100% limpo").
     radar = sorted((t for t in te if (t.get('rel') and t.get('dp')) or t.get('dpb')), key=lambda t: t['br'] if t.get('dpb') else t['rel'])[:top_tokens]
     rows.append(f'TOKEN RADAR ({len(radar)} tokens; only tokens that passed the NEXORA filter: '
-                'minimum value and liquidity, volume by today\'s market (that standard is internal: say only no volume or high volume), recent buys (last hour; up to 24 h on Base or in a slow market), no price collapse, contract checked, real sellers, '
+                'minimum value and liquidity, volume by today\'s market (that standard is internal: say only no volume or high volume), buys in the last 24 h, no price collapse, contract checked, real sellers, '
                 'no volume bot and a dev who never sold, not even through a wallet he funded. Still watch-only, never approved, '
                 'not a buy signal. A token that is '
                 'not in this list is OUT of the filter: never call it good, never send the user to buy it. # = position at the '

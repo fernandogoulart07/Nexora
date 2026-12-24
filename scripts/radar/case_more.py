@@ -4,6 +4,8 @@
             minutes later and hands it to the next new wallet. Every pool with no hook opened in ETH since `born` is counted.
   robot     a contract that buys Pons launches in the first seconds: every buy, every sale, what went in and what came out.
   twins     tokens that share one name: how many there are, who launched each, and what is left of them in the market.
+  bread     24/12/2026, case 012: one wallet that launches a token about whatever people are talking about, buys a slice inside the
+            launch and is out in seconds. Both factories of Pons are read (the new one has its own events and its own curve).
 
 Launches of the last 48 h come from red_flags.py (its red_flags.json; pass the folder in NEXORA_FLAGS).
 """
@@ -250,3 +252,78 @@ def twins(c, head_, log=print):
     assert groups[c['names'][0]]['n'] and c['token'] in {r['t'] for r in out}
     real = next(r for r in out if r['t'] == c['token'])
     return {'token': c['token'], 'dev': real['dev'], 'rows': out, 'at': tm[head], 'mktAt': at, 'hours': hours, 'launches': len(launches), 'groups': groups, 'alive': c['alive']}
+
+
+# ---- bread: the launches of one wallet, with the money of every sale
+PONS2, PONS2_CREATED = '0x7ed598bcef8bd9edd8c97a195c6d13f40801ec7e', '0x8d4aad4953d0ca700d468f3753aa14432d1b35b43ec6409f051fb6aa43a89607'      # token, pool, creator in the topics
+CURVE_SELL = '0x8113d738'                # the sale event of the curve of the new Pons (a curve paid in ETH leaves no other mark in the receipt)
+ZERO = '0x' + '0' * 40
+RUDE = ('nigg', 'penis', 'dickshit', 'pussy')      # names that are a slur or a dirty word: the launch counts, the word is not published
+
+
+def _paid(receipt, token, wallet):
+    """(is it a sale, ETH that came out, USDG that came out of the pool) of a transaction where the wallet let go of the token. On the new curve of
+    Pons the pool has its own event and pays a router, not the wallet: a sale is the token reaching an address that, in the same
+    transaction, pays out USDG or WETH (or a Uniswap v4 swap, as everywhere else)."""
+    import case_files as F
+    mv = [(lg['address'].lower(), rpc.unpad(lg['topics'][1]), rpc.unpad(lg['topics'][2]), int(lg['data'], 16)) for lg in receipt['logs'] if lg['topics'] and lg['topics'][0] == rpc.TRANSFER and len(lg['topics']) == 3]
+    ends = {b for t, a, b, v in mv if t == token} - {wallet}
+    usd = sum(v for t, a, b, v in mv if t == tg.USDG and a in ends and b not in ends | {tg.POOL_MANAGER}) / 1e6
+    if not usd:
+        usd = max([v for t, a, b, v in mv if t == tg.USDG and a in ends] or [0]) / 1e6
+    eth = sum(v for t, a, b, v in mv if t == tg.WETH and b == ZERO) / 1e18 or max(0, F.swap_eth(receipt))
+    curve = any(lg['topics'] and lg['topics'][0].startswith(CURVE_SELL) and lg['address'].lower() in ends for lg in receipt['logs'])
+    return bool(usd or eth) or curve or tg._sold_in(receipt, wallet), eth, usd
+
+
+def bread(c, head, log=print):
+    import case_files as F
+    w, t0 = c['wallet'], 1
+    made = {}
+    for f, tp in ((tg.PONS_FACTORY, [tg.PONS_CREATED, None, rpc.pad(w)]), (PONS2, [PONS2_CREATED, None, None, rpc.pad(w)])):
+        for lg in rpc.logs(F.C, t0, head, tp, address=f, span=9_500_000, workers=3):
+            made.setdefault(rpc.unpad(lg['topics'][1]), (F.block(lg), lg['transactionHash']))
+    L = sorted((b, t, tx) for t, (b, tx) in made.items())
+    with cf.ThreadPoolExecutor(5) as ex:
+        out = dict(ex.map(lambda x: (x[1], F.transfers(w, x[0], min(head, x[0] + 9_000_000), token=x[1])), L))
+        inn = dict(ex.map(lambda x: (x[1], F.transfers(w, x[0], min(head, x[0] + 9_000_000), token=x[1], side='in')), L))
+    ltx, sym = F.txs([x[2] for x in L]), F.symbols([x[1] for x in L])
+    rc = F.receipts([x[2] for x in L] + [lg['transactionHash'] for v in out.values() for lg in v])
+    tm = F.times([x[0] for x in L] + [head] + [F.block(lg) for v in out.values() for lg in v])
+    rows, sales = [], []
+    for b, t, tx in L:
+        go = [lg for lg in out[t] if lg['transactionHash'] != tx]
+        pay = [(lg, *_paid(rc[lg['transactionHash']], t, w)) for lg in go]
+        s = [x for x in pay if x[1]]
+        spent = sum(int(lg['data'], 16) for lg in rc[tx]['logs'] if lg['address'].lower() == tg.USDG and lg['topics'][0] == rpc.TRANSFER and rpc.unpad(lg['topics'][1]) == w) / 1e6
+        r = {'t': t, 's': sym[t], 'dev': w, 'ts': tm[b], 'tx': tx, 'eth': round(int(ltx[tx]['value'], 16) / 1e18, 4), 'usd': round(spent, 2), 'got': F.pct(sum(map(F.raw, inn[t]))),
+             'sold': F.pct(sum(F.raw(x[0]) for x in s)), 'gone': F.pct(sum(map(F.raw, go))), 'ss': tm[F.block(s[0][0])] - tm[b] if s else None, 'se': tm[F.block(s[-1][0])] - tm[b] if s else None,
+             'stx': s[0][0]['transactionHash'] if s else None, 'n': len(s), 'back': round(sum(x[2] for x in s), 4), 'backUsd': round(sum(x[3] for x in s), 2)}
+        rows.append(r)
+        if t == c['token']:
+            usd = 0
+            for lg, _, e, u in s:
+                usd += u
+                sales.append([tm[F.block(lg)] - tm[b], F.pct(F.raw(lg)), round(e, 4), round(u, 2), lg['transactionHash']])
+        log(f"  {r['s']:<14} got {r['got']} sold {r['sold']} gone {r['gone']} in {r['ss']}-{r['se']} s, {r['n']} sales, paid {r['eth']} ETH + {r['usd']} USDG, back {r['back']} ETH / {r['backUsd']} USDG")
+    b0 = next(b for b, t, _ in L if t == c['token'])
+    bal = collections.Counter()
+    for lg in rpc.logs(F.C, b0, head, [rpc.TRANSFER], address=c['token'], span=1500, workers=4):
+        bal[rpc.unpad(lg['topics'][1])] -= F.raw(lg)
+        bal[rpc.unpad(lg['topics'][2])] += F.raw(lg)
+    assert bal[w] == 0, 'the dev has the token again: write it differently'
+    req = lambda u: json.load(urllib.request.urlopen(urllib.request.Request(u, headers=rpc.UA), timeout=30))      # noqa: E731
+    pair = max(req('https://api.dexscreener.com/token-pairs/v1/robinhood/' + c['token']), key=lambda p: (p.get('volume') or {}).get('h24') or 0)
+    supply = pair['fdv'] / float(pair['priceUsd'])
+    px = sorted(req(f"https://api.geckoterminal.com/api/v2/networks/robinhood/pools/{pair['pairAddress']}/ohlcv/minute?aggregate=1&limit=1000&currency=usd")['data']['attributes']['ohlcv_list'])
+    assert all(r['gone'] >= r['got'] - .01 for r in rows if r['n'] or r['gone']), 'a launch where something was left: write it differently'
+    for r in rows:
+        if any(k in r['s'].lower() for k in RUDE):
+            r['s'] = '█████'
+    known = [r for r in rows if r['usd'] > 10 and r['backUsd']]              # launches paid in dollars and sold for dollars: the only ones whose result can be read
+    step = max(1, len(px) // 48)
+    cut = lambda r: {k: v for k, v in r.items() if k not in ('dev', 'gone', 'back', 'eth')}      # noqa: E731
+    return {'token': c['token'], 's': sym[c['token']], 'wallet': w, 'post': c['post'], 'rows': rows[-c['show']:], 'rest': [cut(r) for r in rows[:-c['show']]], 'money': {'n': len(known), 'in': round(sum(r['usd'] for r in known)), 'out': round(sum(r['backUsd'] for r in known)),
+            'loss': sum(r['backUsd'] < r['usd'] for r in known)}, 'at': tm[head], 'sales': sales, 'spent': next(r['usd'] for r in rows if r['t'] == c['token']), 'made': round(usd, 2),
+            'holders': sum(v > 0 for v in bal.values()), 'mkt': {'at': int(time.time()), 'fdv': round(pair['fdv']), 'liq': round((pair.get('liquidity') or {}).get('usd') or 0), 'v24': round(pair['volume']['h24']), 'pool': pair['pairAddress']},
+            'peak': [max(px, key=lambda x: x[2])[0], round(max(x[2] for x in px) * supply)], 'px': [[x[0], round(x[4] * supply)] for x in px[::step]]}

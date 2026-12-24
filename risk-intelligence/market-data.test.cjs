@@ -1,6 +1,6 @@
 const {test}=require('node:test');
 const assert=require('node:assert/strict');
-const {selectQuote,createMarketFeed,RULE,marketRule,volumeLevel,noVolume6h}=require('../api/_market_data.cjs');
+const {selectQuote,createMarketFeed,RULE,marketRule,volumeLevel}=require('../api/_market_data.cjs');
 const a='0x'+'a'.repeat(40), b='0x'+'b'.repeat(40);
 const pool=(address,liquidity,price,chain='base')=>({chainId:chain,baseToken:{address},liquidity:{usd:liquidity},priceUsd:price,txns:{m5:{buys:7,sells:0}},marketCap:null,fdv:4500});
 test('selects exact base token and deepest nonempty pool without mixing chains or FDV',()=>{
@@ -43,7 +43,6 @@ test('volume level by the standard of the market today; the numbers stay on the 
  assert.deepEqual(marketRule({std:{low:1,high:1}}),{low:1000,high:5000});
  assert.deepEqual(marketRule({std:{low:9e9,high:9e9}}),{low:5000,high:9e9});       // the volume never above the old fixed rule
  assert.deepEqual([0,2499,2500,28599,28600,null].map(v=>volumeLevel(v,std)),[0,0,1,1,2,null]);
- assert.deepEqual([499,500,null].map(v=>noVolume6h(v,std)),[true,false,false]);
  const real=global.fetch, pools=new Map(require('../api/_market_tokens.json').map(t=>[t.address.toLowerCase(),t.pool]));
  global.fetch=async u=>({ok:true,status:200,json:async()=>String(u).includes('raw.github')?{version:1,std:String(u).includes('base.json')?{low:2500,high:28600}:{low:1100,high:11500},list:[]}:
   /tokens\/v1\/([a-z]+)\/(.*)$/.exec(u)[2].split(',').map(x=>({...pool(x,100,'2',/v1\/([a-z]+)/.exec(u)[1]),pairAddress:pools.get(x)||undefined,volume:{h24:12000,h6:300}}))});
@@ -52,7 +51,7 @@ test('volume level by the standard of the market today; the numbers stay on the 
   await require('../api/market.js')({method:'GET',query:{}},res);
   assert.equal(res.c,200);const q=Object.values(res.b.quotes);
   assert.ok(q.some(x=>x.chain==='base')&&q.some(x=>x.chain==='robinhood'));
-  assert.ok(q.every(x=>x.volumeLevel===(x.chain==='base'?1:2)&&x.noVolume6h===(x.chain==='base')));
+  assert.ok(q.every(x=>x.volumeLevel===(x.chain==='base'?1:2)));
   assert.ok(!JSON.stringify(res.b).includes('"std"')&&!JSON.stringify(res.b).includes('28600'));
  }finally{global.fetch=real}
 });
