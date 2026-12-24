@@ -61,6 +61,8 @@ function createMockRedis() {
         data.set(a[0], e);
         return 1;
       }
+      case 'HSETNX': { const e = live(a[0]) || { v: {}, exp: 0 }; data.set(a[0], e); if (a[1] in e.v) return 0; e.v[a[1]] = String(a[2]); return 1; }
+      case 'HGET': { const e = live(a[0]); return e && a[1] in e.v ? e.v[a[1]] : null; }
       case 'HDEL': { const e = live(a[0]); let n = 0; for (const f of a.slice(1)) if (e && f in e.v) { delete e.v[f]; n++; } return n; }
       case 'HGETALL': { const e = live(a[0]); return e ? Object.entries(e.v).flat() : []; }
       default: throw new Error('ERR unknown command ' + c);

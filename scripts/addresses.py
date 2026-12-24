@@ -1,5 +1,6 @@
 """O endereço de cada página (24/12/2026, o dono: "tudo está com nexorapons.app, está faltando /... o ideal seria mostrar
-nexorapons.app/$name, nome do token, e isso vale pra tudo no site"). Parte 1: os tokens do site, em /$ovrd.
+nexorapons.app/$name, nome do token, e isso vale pra tudo no site"). Parte 1: os tokens do site, em /$ovrd. Parte 2: os tokens
+escaneados na fila, em /$nome também (no servidor, api/_scan_names.cjs).
 
 O nome nunca muda de token: data/nexora_names.json guarda a quem cada nome pertence (o primeiro que usou), também depois que o
 token sai do site. Outro token com o mesmo nome fica com o fim do contrato: /$nodal-3f9a. Sem isso, um clone tomaria o
@@ -89,6 +90,9 @@ def apply(html):
     once('function z(e){if(dt(ut.view))return void(e&&m(e));', 'function z(e){if(dt(ut.view))return void(e&&m(e));if(nxAdBack(e))return;')
     # without the logo first, the page may move before the background is drawn: the parallax stopped there, with an error
     once('xt&&xt[0].isConnected||(', 'xt&&xt[0]&&xt[0].isConnected||(')
+    # part 2: the token Mandy is talking about in the terminal, and the end of it
+    once('R=me(),wt(n),gt(),setTimeout(It,60)}', 'R=me(),wt(n),gt(),setTimeout(It,60),nxAdTurn(n)}')
+    once('E.hide=function(){if(E.open){E.open=!1,', 'E.hide=function(){if(E.open){E.open=!1,nxAd.term=null,nxAdScan(),')
     once('function P(e,t,n=!0,a){', (HERE / 'addresses.js').read_text(encoding='utf-8') + 'function P(e,t,n=!0,a){')
     once('</head>', f'<style id="nxad-css">{CSS}</style>' + GO)
     return html

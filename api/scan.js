@@ -7,6 +7,7 @@
 //   GET  /api/scan?tv=1                                    -> a small copy of the queue for the side TVs (cheap: cached)
 //   GET  /api/scan?live=<job>                              -> a running job as the live screen follows it: phases and what was
 //                                                              read so far (one command; CDN copy of a few seconds)
+//   GET  /api/scan?name=<name or contract>                  -> the analysis behind an address of the site, /$name (api/_scan_names.cjs)
 //   GET  /api/scan?map=<token>                             -> the dev's bubble map of a token that did not pass
 //   GET  /api/scan?passed=1                                -> FASE 2: the tokens that passed, with the wallets of the site in them
 //   GET  /api/scan?wallets=1                               -> the wallets read again and the approved ones, for the rotation of the map
@@ -17,10 +18,11 @@
 const L = require('./_scan_lib.cjs');
 const { Queue } = require('./_scan_queue.cjs');
 const Premium = require('./_premium.cjs');
+const Names = require('./_scan_names.cjs');
 
 const TICK_MS = Number(process.env.SCAN_TICK_MS || 50000);
 const ADDRESS = /^0x[0-9a-fA-F]{40}$/;
-const ERC20_SUPPLY = '0x18160ddd';
+const ERC20_SUPPLY = '0x18160ddd', ERC20_SYMBOL = '0x95d89b41';
 const started = Symbol.for('nx.scan.started');
 const TVMEM = { tv: null, at: 0 };
 const PASSMEM = { v: null, at: 0 };
@@ -34,9 +36,24 @@ async function mirror(q) {
   if (process.env.VERCEL_ENV !== 'preview' || process.env.SCAN_MIRROR === '0' || q.kick) return null;
   const p = new URLSearchParams();
   for (const k of ['id', 'map', 'passed', 'live', 'tv', 'wallets']) if (typeof q[k] === 'string' && /^[0-9a-zA-Z]{1,64}$/.test(q[k])) p.set(k, q[k]);
+  if (typeof q.name === 'string' && q.name.length <= 80) p.set('name', q.name);
   const r = await fetch(MIRROR + (p.size ? '?' + p : ''), { headers: { accept: 'application/json', 'user-agent': 'nexora-preview' }, signal: AbortSignal.timeout(9000) }).catch(() => null);
   const body = r && await r.json().catch(() => null);
+  if (q.name && body && Array.isArray(body.recent)) {          // the site does not know the names yet: it answered with its whole queue
+    const job = Names.among([...(body.runs || []), ...(body.waiting || []), ...body.recent], q.name);
+    return job ? { code: 200, body: { ok: true, job } } : { code: 404, body: { error: 'not_found' } };
+  }
   return body ? { code: r.status, body } : null;
+}
+// Sending there: an address the site already analysed (or is analysing) opens; a new one goes in by the site itself.
+async function mirrorSend(req) {
+  if (process.env.VERCEL_ENV !== 'preview' || process.env.SCAN_MIRROR === '0') return null;
+  let b = req.body;
+  if (typeof b === 'string') { try { b = JSON.parse(b); } catch { b = {}; } }
+  const a = String((b && b.address) || '').trim();
+  if (!ADDRESS.test(a)) return { code: 400, body: { error: 'bad_address' } };
+  const m = await mirror({ name: a.toLowerCase() });
+  return { code: 200, body: m && m.body && m.body.job ? { ok: true, reused: true, asked: null, job: m.body.job } : { error: 'read_only' } };
 }
 
 function send(res, code, body, cache = 'no-store') {
@@ -89,9 +106,10 @@ async function kick(req) {
 
 // Token (ERC-20 contract), wallet (no code or an EIP-7702 delegation) or neither, on Robinhood Chain.
 async function classify(address) {
-  const [code, supply, nonce, balance] = await L.batch([
+  const [code, supply, nonce, balance, symbol] = await L.batch([
     ['eth_getCode', [address, 'latest']], ['eth_call', [{ to: address, data: ERC20_SUPPLY }, 'latest']],
     ['eth_getTransactionCount', [address, 'latest']], ['eth_getBalance', [address, 'latest']],
+    ['eth_call', [{ to: address, data: ERC20_SYMBOL }, 'latest']],          // its address on the site is its name, from the first second
   ], { workers: 1, tries: 4 });
   if (code == null) return { error: 'unavailable' };
   const isWallet = code === '0x' || code === '0x0' || code.startsWith('0xef0100');
@@ -99,7 +117,7 @@ async function classify(address) {
     const active = L.int(nonce) > 0 || L.big(balance) > 0n;
     return active ? { kind: 'wallet' } : { kind: 'wallet', empty: true };
   }
-  if (supply && supply.length >= 66) return { kind: 'token' };
+  if (supply && supply.length >= 66) return { kind: 'token', symbol: L.cleanSymbol(L.decodeString(symbol)) };
   return { kind: 'contract' };
 }
 
@@ -107,8 +125,8 @@ module.exports = async function handler(req, res) {
   const t0 = Date.now();
   const store = L.storeFromEnv();
   if (!store) {
-    const m = req.method === 'GET' ? await mirror(req.query || {}) : null;
-    return m ? send(res, m.code, m.body, 'public, s-maxage=10') : send(res, 200, { enabled: false, reason: 'storage_not_configured' });
+    const get = req.method === 'GET', m = get ? await mirror(req.query || {}) : req.method === 'POST' ? await mirrorSend(req) : null;
+    return m ? send(res, m.code, m.body, get ? 'public, s-maxage=10' : 'no-store') : send(res, 200, { enabled: false, reason: 'storage_not_configured' });
   }
   const queue = new Queue(store);
   const q = req.query || {};
@@ -133,7 +151,7 @@ module.exports = async function handler(req, res) {
       if (want && want !== c.kind) {
         // Asked for a token but it is a wallet (or the other way round): the chain decides, the page says so.
       }
-      const r = await queue.submit({ address: a, kind: c.kind, symbol: null, ip: clientIp(req) });
+      const r = await queue.submit({ address: a, kind: c.kind, symbol: c.symbol || null, ip: clientIp(req) });
       if (r.error) return send(res, 429, { error: r.error });
       if (!r.reused) TVMEM.tv = null;          // this instance's copy of the TV data is old now
       const status = await queue.status(r.job.id);
@@ -146,6 +164,11 @@ module.exports = async function handler(req, res) {
       const w = await queue.hasWork();
       if (w.work && !w.locked) later(work(queue, req, t0));
       return send(res, 200, { ok: true, job: status });
+    }
+    if (q.name) {
+      const r = await queue.byName(String(q.name).slice(0, 80));
+      if (!r) return send(res, 404, { error: 'not_found' }, 'public, s-maxage=20');
+      return send(res, 200, { ok: true, ...r }, 'public, s-maxage=5, stale-while-revalidate=10');
     }
     if (q.map) {
       // The bubble map of the dev's wallet of a token the queue analysed and did not pass (api/_scan_map.cjs).

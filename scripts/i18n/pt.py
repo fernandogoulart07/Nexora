@@ -406,6 +406,7 @@ UI = {
     "session.open": "sessão.aberta", "link": "conexão", "encrypted · channel 01": "criptografada · canal 01", "online": "online",
     "NEXORA v0.5 · CINEMATIC BUILD": "NEXORA v0.5 · VERSÃO CINEMATOGRÁFICA", "NEXORA · BETA 1.1": "NEXORA · BETA 1.1",
     "@placeholder:Ask Mandy or paste a CA / wallet…": "Pergunte à Mandy ou cole um CA / carteira…",
+    "@placeholder:Ask or paste a CA…": "Pergunte ou cole um CA…",
     "@placeholder:Ask or paste a CA / wallet  ( / )": "Pergunte ou cole um CA / carteira  ( / )",
     "@title:Turn Mandy on or off": "Ligar ou desligar a Mandy", "@title:Replay intro": "Ver a intro de novo", "@title:Background music": "Música de fundo",
     "@title:Sound (M)": "Som (M)", "@title:Mandy's voice": "Voz da Mandy", "@title:Talk to Mandy (T)": "Falar com a Mandy (T)",

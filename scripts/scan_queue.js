@@ -475,6 +475,7 @@
         return show(T("Você já mandou várias análises nesta última hora. Espere um pouco e mande de novo; as que você mandou continuam na fila.",
           "You sent several analyses in the last hour. Wait a little and send it again; the ones you sent are still in the queue."), { k: "scan", job: null });
       }
+      if (r.error === "read_only") return show(T(TEST[0], TEST[1]), { k: "scan", job: null });
       if (r.error === "queue_full") {
         return show(T("A fila está cheia agora. Tente de novo em alguns minutos.", "The queue is full right now. Try again in a few minutes."), { k: "scan", job: null });
       }
@@ -547,6 +548,35 @@
     if (NXSC.open) render();
   }
 
+  // Puts an address in the queue and opens its own screen (its address on the site is /$name from here on).
+  var TEST = ["Este é o site de teste: ele mostra a fila do site oficial, mas não manda endereços novos para ela. Mande lá e cole aqui de novo.",
+    "This is the test site: it shows the queue of the official one but does not send new addresses to it. Send it there and paste it here again."];
+  function send(v, msg, inp) {
+    var say = function (p, e) { if (msg) msg.textContent = T(p, e); };
+    var again = function () { send(v, msg && msg.isConnected ? msg : document.querySelector("#nxsc .nxsc-msg, #nxsc .nxsc-say"), inp); };
+    var premium = function () { say("Colocar na fila é premium: conecte uma carteira com 250 mil $NEXORA.", "Putting it in the queue is premium: connect a wallet with 250,000 $NEXORA."); };
+    if (self.nxPrGate && nxPrGate("queue", null, again)) return premium();
+    say("Mandando para a fila…", "Sending to the queue…");
+    submit(v, null).then(function (r) {
+      if (r && r.error === "premium_required") { premium(); self.nxPrDenied && nxPrDenied("queue", again); }
+      else if (r && r.ok && r.job) {
+        remember(r.job); watch();
+        if (inp) inp.value = "";
+        if (window.NXTV && NXTV.fresh) NXTV.fresh(r.job.id);
+        if (!NXSC.open) return;
+        var list = !NXSC.sel;
+        NXSC.show({ job: r.job });
+        NXSC.list = list ? 1 : 0;
+      } else if (r && r.enabled === false) say("A fila do scan ainda não está ligada neste site.", "The scan queue is not switched on for this site yet.");
+      else if (r && r.error === "read_only") say(TEST[0], TEST[1]);
+      else if (r && r.error === "not_a_token") say("É um contrato, mas não é um token nem uma carteira.", "It is a contract, but neither a token nor a wallet.");
+      else if (r && r.error === "no_activity") say("Esse endereço não tem nenhuma atividade na Robinhood Chain.", "That address has no activity on Robinhood Chain.");
+      else if (r && r.error === "rate_limited") say("Você já mandou várias análises nesta hora. Espere um pouco.", "You sent several analyses this hour. Wait a little.");
+      else if (r && r.error === "queue_full") say("A fila está cheia agora. Tente de novo em alguns minutos.", "The queue is full right now. Try again in a few minutes.");
+      else say("A fila não respondeu agora. Tente de novo em instantes.", "The queue did not answer. Try again in a moment.");
+    });
+  }
+
   // ------------------------------------------------------------- the overlay
   function el() {
     var o = document.getElementById("nxsc");
@@ -565,8 +595,9 @@
       if (!b) return;
       var a = b.getAttribute("data-a");
       if (a === "x") closeQ();
-      else if (a === "back") { NXSC.sel = null; render(); }
-      else if (a === "open") { NXSC.focus = null; NXSC.sel = b.getAttribute("data-id"); render(); loadFull(NXSC.sel); livePoll(); }
+      else if (a === "back") NXSC.back();
+      else if (a === "again") send(b.getAttribute("data-v"), o.querySelector(".nxsc-say"));
+      else if (a === "open") { NXSC.list = 1; NXSC.focus = null; NXSC.sel = b.getAttribute("data-id"); render(); loadFull(NXSC.sel); livePoll(); }
       else if (a === "map") openMap(NXSC.full[NXSC.sel], b);
       else if (a === "top" || a === "wallet") { closeQ(); try { a === "top" ? nxP2.top() : nxP2.open(b.getAttribute("data-v")); } catch (x) {} }
       else if (a === "copy") { try { navigator.clipboard.writeText(b.getAttribute("data-v")); b.textContent = T("COPIADO", "COPIED"); } catch (x) {} }
@@ -576,24 +607,7 @@
       var inp = o.querySelector(".nxsc-in input"), v = (inp.value || "").trim();
       var msg = o.querySelector(".nxsc-msg");
       if (!ADDR.test(v)) { msg.textContent = T("Cole um endereço 0x… de 42 caracteres (token ou carteira da Robinhood Chain).", "Paste a 42-character 0x… address (a Robinhood Chain token or wallet)."); return; }
-      var resend = function () { var f = o.querySelector(".nxsc-in"); if (f) { o.querySelector(".nxsc-in input").value = v; f.requestSubmit ? f.requestSubmit() : f.dispatchEvent(new Event("submit", { cancelable: true })); } };
-      var premiumMsg = T("Colocar na fila é premium: conecte uma carteira com 250 mil $NEXORA.", "Putting it in the queue is premium: connect a wallet with 250,000 $NEXORA.");
-      if (self.nxPrGate && nxPrGate("queue", null, resend)) { msg.textContent = premiumMsg; return; }
-      msg.textContent = T("Mandando para a fila…", "Sending to the queue…");
-      submit(v.toLowerCase(), null).then(function (r) {
-        if (r && r.error === "premium_required") { msg.textContent = premiumMsg; self.nxPrDenied && nxPrDenied("queue", resend); }
-        else if (r && r.ok && r.job) {
-          remember(r.job); watch(); inp.value = "";
-          var m = message(r.job, null, r.reused);
-          msg.textContent = typeof m === "string" ? m : m.text;
-          refresh();
-        } else if (r && r.enabled === false) msg.textContent = T("A fila do scan ainda não está ligada neste site.", "The scan queue is not switched on for this site yet.");
-        else if (r && r.error === "not_a_token") msg.textContent = T("É um contrato, mas não é um token nem uma carteira.", "It is a contract, but neither a token nor a wallet.");
-        else if (r && r.error === "no_activity") msg.textContent = T("Esse endereço não tem nenhuma atividade na Robinhood Chain.", "That address has no activity on Robinhood Chain.");
-        else if (r && r.error === "rate_limited") msg.textContent = T("Você já mandou várias análises nesta hora. Espere um pouco.", "You sent several analyses this hour. Wait a little.");
-        else if (r && r.error === "queue_full") msg.textContent = T("A fila está cheia agora. Tente de novo em alguns minutos.", "The queue is full right now. Try again in a few minutes.");
-        else msg.textContent = T("A fila não respondeu agora. Tente de novo em instantes.", "The queue did not answer. Try again in a moment.");
-      });
+      send(v.toLowerCase(), msg, inp);
     });
     return o;
   }
@@ -605,13 +619,14 @@
     if (!NXSC.open) NXSC.opener = document.activeElement;
     NXSC.open = true;
     NXSC.sel = id || null;
+    NXSC.list = 0;
     NXSC.focus = null;
     NXSC.scrolled = false;
     o.hidden = false;
     requestAnimationFrame(function () { o.classList.add("on"); });
     render();
     refresh();
-    if (NXSC.sel) { loadFull(NXSC.sel); livePoll(); }
+    if (NXSC.sel) { loadFull(NXSC.sel); livePoll(); if (ADDR.test(NXSC.sel) && !NXSC.old[NXSC.sel]) look(NXSC.sel); }
     var first = o.querySelector(NXSC.sel ? "[data-a=back]" : ".nxsc-x");
     first && setTimeout(function () { first.focus({ preventScroll: true }); }, 60);
   }
@@ -625,9 +640,33 @@
     setTimeout(function () { if (!NXSC.open) o.hidden = true; }, 220);
     try { if (location.hash === "#fila" || location.hash === "#queue") history.replaceState(null, "", location.pathname + location.search); } catch (e) {}
     if (NXSC.opener && NXSC.opener.focus) try { NXSC.opener.focus(); } catch (e) {}
+    sync();
   }
   NXSC.openQ = openQ;
   NXSC.closeQ = closeQ;
+
+  // The address of a scanned token, /$name (24/12/2026, scripts/addresses.js and api/_scan_names.cjs).
+  // NXSC.old: contracts without an analysis to show: contract -> {address, symbol, at, v} (at = when it was analysed, if it was).
+  NXSC.old = {};
+  NXSC.list = 0;                                             // the analysis on the screen was opened from the list
+  function sync() { if (self.nxAdScan) self.nxAdScan(); }
+  NXSC.by = function (name) { return api("?name=" + encodeURIComponent(name), { cache: "default" }); };
+  NXSC.show = function (r) {
+    if (r.job) { NXSC.live[r.job.id] = Object.assign(r.job, { _at: Date.now() }); return openQ(r.job.id); }
+    NXSC.old[r.gone.address] = r.gone;
+    openQ(r.gone.address);
+  };
+  // What is on the screen, for the address: the job, the contract, or null while it is not known yet.
+  NXSC.now = function () { var id = NXSC.sel, j = pick(id) || NXSC.old[id]; return j && j.address ? { id: j.id || null, kind: j.kind || "token", address: j.address, symbol: j.symbol, sl: j.sl } : null; };
+  NXSC.back = function () { NXSC.sel = null; render(); };
+  function look(a) {
+    NXSC.by(a).then(function (r) {
+      if (!NXSC.open || NXSC.sel !== a) return;
+      if (r && r.job) { NXSC.live[r.job.id] = Object.assign(r.job, { _at: Date.now() }); NXSC.sel = r.job.id; render(); loadFull(r.job.id); return livePoll(); }
+      NXSC.old[a] = r && r.gone || { address: a };
+      render();
+    });
+  }
 
   function refresh() {
     clearTimeout(NXSC.timer);
@@ -642,8 +681,12 @@
   }
   function loadFull(id) {
     var f = NXSC.full[id];
-    if (f && f.status === "done") return;
+    if (f && f.status === "done" || ADDR.test(id)) return;
     api("?id=" + encodeURIComponent(id)).then(function (r) {
+      if (r && r.error === "not_found" && !pick(id)) {       // the 3 days are over: what this browser still knows of it
+        NXSC.old[id] = NXSC.old[id] || Object.assign({ over: 1 }, mine().filter(function (j) { return j.id === id; })[0]);
+        if (NXSC.open && NXSC.sel === id) render();
+      }
       if (r && r.job) { r.job._at = Date.now(); NXSC.full[id] = r.job; if (NXSC.open && NXSC.sel === id) render(); }
     });
   }
@@ -653,7 +696,7 @@
   function livePoll() {
     clearTimeout(NXSC.ltimer);
     var id = NXSC.sel;
-    if (!NXSC.open || !id) return;
+    if (!NXSC.open || !id || ADDR.test(id) || NXSC.old[id]) return;
     var j = pick(id);
     if (j && j.status === "done" && NXSC.full[id] && NXSC.full[id].status === "done") return;
     if (document.hidden) { NXSC.ltimer = setTimeout(livePoll, 8000); return; }
@@ -748,6 +791,7 @@
   }
 
   function render() {
+    sync();
     var o = el();
     var s = NXSC.snap;
     var n = (s && s.slots) || 5;
@@ -892,9 +936,31 @@
     if (!r || !r.map || !r.dev) return;
     nxDvOpenScan({ t: j.address, s: j.symbol || short(j.address), dv: r.dev.address, at: r.map.at, no: r.verdict === "REJECTED", ok: !!r.passed, lp: (r.reasons || []).indexOf("DEV_REMOVED_LIQUIDITY") >= 0, why: (r.reasons || []).map(reason), seen: j.doneAt }, btn);
   }
+  // An address without an analysis to show: it is older than 3 days, or nobody scanned that contract yet.
+  function gone(g, back) {
+    var END = { no: ["REPROVADO", "REJECTED", "no"], ok: ["PASSOU NO FILTRO", "PASSED THE FILTER", "ok"], watch: ["FORA DO FILTRO", "OUTSIDE THE FILTER", "watch"], nc: ["NÃO DEU PARA CHECAR", "COULD NOT BE CHECKED", "q"] };
+    var v = END[g.v], out = '<div class="nxsc-body">' + back;
+    if (g.address) {
+      out += '<div class="nxsc-dh">' + kindTag(g.kind || "token") + "<b>" + label(Object.assign({ kind: "token" }, g)) + '</b><button type="button" class="nxsc-cp" data-a="copy" data-v="' + esc(g.address) + '">' + esc(short(g.address)) + " ⧉</button>" +
+        '<span class="nxsc-sp"></span><a href="https://dexscreener.com/search?q=' + esc(g.address) + '" target="_blank" rel="noopener noreferrer">DEXSCREENER ↗</a></div>';
+    }
+    if (g.at) {
+      out += '<div class="nxsc-big ' + (v ? v[2] : "q") + '">' + (v ? T("ERA: ", "IT WAS: ") + T(v[0], v[1]) : T("RESULTADO ANTIGO", "OLD RESULT")) + "<small>" + T("escaneado ", "scanned ") + ago(1000 * g.at) + "</small></div>";
+    }
+    out += '<p class="nxsc-note">' + (g.at || g.over ? T("O resultado completo fica no ar por 3 dias, e o desta análise já saiu. O mercado e o dev podem ter mudado: escaneie de novo para ver como está agora.",
+      "The full result stays up for 3 days, and this one is gone. The market and the dev may have changed: scan it again to see how it is now.")
+      : g.symbol ? T("Esse token não está na NEXORA agora e não tem uma análise recente. Você pode escanear.", "This token is not on NEXORA right now and has no recent analysis. You can scan it.")
+      : T("Esse contrato ainda não foi escaneado na NEXORA. Você pode escanear agora.", "Nobody scanned this contract on NEXORA yet. You can scan it now.")) + "</p>";
+    if (g.address) {
+      out += '<button type="button" class="nxsc-map" data-a="again" data-v="' + esc(g.address) + '"><b>' + (g.at || g.over ? T("ESCANEAR DE NOVO", "SCAN IT AGAIN") : T("ESCANEAR", "SCAN IT")) + "</b><small>" +
+        T("Robinhood Chain · cerca de 10 min", "Robinhood Chain · about 10 min") + '</small><i>›</i></button><p class="nxsc-note nxsc-say" aria-live="polite"></p>';
+    }
+    return out + "</div>";
+  }
   function detail(id) {
     var j = pick(id);
     var back = '<button type="button" class="nxsc-back" data-a="back">‹ ' + T("VOLTAR À FILA", "BACK TO THE QUEUE") + "</button>";
+    if (!j && NXSC.old[id]) return gone(NXSC.old[id], back);
     if (!j) return '<div class="nxsc-body">' + back + '<p class="nxsc-empty">' + T("Carregando…", "Loading…") + "</p></div>";
     var top = '<div class="nxsc-dh">' + kindTag(j.kind) + "<b>" + label(j) + '</b><button type="button" class="nxsc-cp" data-a="copy" data-v="' + esc(j.address) + '">' + esc(short(j.address)) + " ⧉</button>" +
       '<span class="nxsc-sp"></span>' + (j.kind === "token" ? '<a href="https://dexscreener.com/robinhood/' + esc(j.address) + '" target="_blank" rel="noopener noreferrer">DEXSCREENER ↗</a>'
@@ -981,7 +1047,7 @@
     if (e.key === "Escape") {
       e.preventDefault();
       e.stopPropagation();
-      if (NXSC.sel) { NXSC.sel = null; render(); } else closeQ();
+      if (NXSC.sel) NXSC.back(); else closeQ();
     } else if (e.key === "Tab") {
       var f = Array.prototype.filter.call(document.querySelectorAll("#nxsc button, #nxsc input, #nxsc a"), function (x) { return x.offsetParent !== null; });
       if (!f.length) return;

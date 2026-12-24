@@ -4,11 +4,12 @@ const { execFileSync } = require('node:child_process');
 const root = path.join(__dirname, '..'), read = f => fs.readFileSync(path.join(root, f), 'utf8');
 const py = (code, arg) => JSON.parse(execFileSync('python3', ['-c', `import sys,json;sys.path.insert(0,${JSON.stringify(path.join(root, 'scripts'))});import addresses as a;x=json.loads(sys.argv[1]);${code}`, JSON.stringify(arg)], { encoding: 'utf8' }));
 const src = read('scripts/addresses.js');
-const page = (te, ad) => new Function('te', 'nxV3', 'nxAd', src.slice(src.indexOf('const nxAdBase'), src.indexOf('const nxAdKey')) + ';return {base:nxAdBase,map:nxAdMap};')(te, { ad }, { of: null, n: 0 });
+const page = (te, ad) => new Function('te', 'nxV3', 'nxAd', src.slice(src.indexOf('const nxAdClean'), src.indexOf('const nxAdKey')) + ';return {base:nxAdBase,map:nxAdMap};')(te, { ad }, { of: null, n: 0 });
 
 test('the same name in the build and on the page', () => {
   const syms = ['$OVRD', '$HRGL·F086', '$THÖNK', '$Ξ', '$基地牛', '$e/opt', '$HI-001', '$A.I', '$$$', '$C++', '$<b>x</b>', '$' + 'LONG'.repeat(12), '$a_b_'];
   assert.deepEqual(syms.map(page([], {}).base), py('print(json.dumps([a.base(s) for s in x]))', syms));
+  assert.deepEqual(syms.map(require('../api/_scan_names.cjs').base), syms.map(page([], {}).base));      // and on the server, for the scanned ones
   for (const s of syms) assert.match(page([], {}).base(s), /^[\p{L}\p{N}_-]{1,24}$/u);
 });
 test('a clone never takes the name, and a name stays with the token that left the site', () => {

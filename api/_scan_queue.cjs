@@ -11,6 +11,7 @@ const TOKEN = require('./_scan_token.cjs');
 const WALLET = require('./_scan_wallet.cjs');
 const AUTO = require('./_scan_auto.cjs');
 const LINKS = require('./_scan_links.cjs');
+const NAMES = require('./_scan_names.cjs');
 
 const MOD = { token: TOKEN, wallet: WALLET };
 const MAX_WAITING = Number(process.env.SCAN_MAX_WAITING || 40);
@@ -37,6 +38,15 @@ const AUTO_ID = /^a[0-9a-f]{12}$/;
 const isAuto = id => AUTO_ID.test(id || '');
 
 const envName = env => (env.VERCEL_ENV === 'production' ? 'prod' : env.VERCEL_ENV === 'preview' ? 'preview' : 'dev');
+
+// How an analysis ended, in one word: the side TVs, and the address of a token whose result is gone.
+function short(j) {
+  const r = j.result;
+  if (!r) return 'q';
+  if (r.verdict === 'REJECTED') return 'no';
+  if (j.kind === 'wallet') return r.status === 'WATCHLIST' ? 'watch' : 'q';
+  return r.passed ? 'ok' : r.unchecked ? 'nc' : 'watch';
+}
 
 class Queue {
   constructor(store, env = process.env) {
@@ -86,6 +96,7 @@ class Queue {
       id: crypto.randomBytes(6).toString('hex'), kind, address, symbol: symbol || null, status: 'queued',
       createdAt: Date.now(), startedAt: null, doneAt: null, stage: null, progress: 0, by: who.slice(0, 6),
     };
+    await this.nameIt(job);
     await this.pipe([
       ['SET', this.k('job:' + job.id), JSON.stringify(job), 'EX', RESULT_TTL],
       ['SET', dedupe, job.id, 'EX', RESULT_TTL],
@@ -93,6 +104,20 @@ class Queue {
       ['DEL', this.k('tv')],               // the side TVs and the terminal panel show the new job on the next look
     ]);
     return { job, reused: false };
+  }
+
+  // Its address on the site, /$name (api/_scan_names.cjs), as soon as the symbol is known. Without one the page uses the contract.
+  async nameIt(job) {
+    if (job.kind === 'token' && job.symbol && !job.sl) job.sl = await NAMES.claim(this.store, this.k('names'), job.address, job.symbol).catch(() => null);
+  }
+
+  // GET /api/scan?name=: the last analysis of the token (or wallet) of an address, or what is left of it after 3 days.
+  async byName(name) {
+    const n = await NAMES.find(this.store, this.k('names'), name);
+    if (!n) return null;
+    const [t, w] = (await this.cmd('MGET', this.k('addr:token:' + n.address), this.k('addr:wallet:' + n.address))) || [];
+    const job = (t || w) ? await this.status(t || w) : null;
+    return job ? { job } : n.symbol ? { gone: n } : null;
   }
 
   // Is the 12-hour round on? It starts by itself the first time the queue is found empty after this code goes live (one key per round).
@@ -240,7 +265,7 @@ class Queue {
   }
 
   pub(j, full) {
-    const o = { id: j.id, kind: j.kind, address: j.address, symbol: j.symbol, status: j.status, stage: j.stage, progress: j.progress,
+    const o = { id: j.id, kind: j.kind, address: j.address, symbol: j.symbol, ...(j.sl ? { sl: j.sl } : {}), status: j.status, stage: j.stage, progress: j.progress,
       detail: j.detail || null, createdAt: j.createdAt, startedAt: j.startedAt, doneAt: j.doneAt };
     if (j.slot != null) o.slot = j.slot;
     if (j.earlyAt) o.earlyAt = j.earlyAt;
@@ -307,6 +332,7 @@ class Queue {
         delete job.pausedAt;
       }
       job.slot = slot;
+      await this.nameIt(job);
       // The time limit counts work, not the time a job stood still with nobody moving the queue (at most 6 such gaps).
       const still = job.workedAt ? Date.now() - job.workedAt : 0;
       if (still > IDLE_MS && (job.gaps || 0) < 6) {
@@ -373,6 +399,7 @@ class Queue {
       job.workedAt = Date.now();
       try { job.live = mod.live ? closeLive(mod.live(job), r.done) : null; } catch (e) { job.live = null; }
       if (!job.symbol && job.s && job.s.meta && job.s.meta.symbol) job.symbol = job.s.meta.symbol;
+      await this.nameIt(job);
       const state = job.s;
       delete job.s;
       if (r.done) {
@@ -390,6 +417,7 @@ class Queue {
           ['SET', this.k('job:' + id), JSON.stringify(job), 'EX', RESULT_TTL],
           ['DEL', this.k('st:' + id)], ['DEL', curKey],
           ['LPUSH', this.k('recent'), id], ['LTRIM', this.k('recent'), 0, RECENT - 1],
+          ...(job.sl ? [['HSET', this.k('names'), job.sl, NAMES.row(job, short(job))]] : []),
           ['DEL', this.k('tv')],             // the result shows on the next look, not after the idle copy expires
         ];
         // The waiting time follows full analyses only (a token that fails the first checks ends in seconds).
@@ -434,14 +462,7 @@ class Queue {
     const old = raw ? JSON.parse(raw) : null;
     if (old && Date.now() - old.at < (old.idle ? TV_IDLE_MS : TV_BUSY_MS)) return { tv: old, busy: null };
     const snap = await this.snapshot();
-    const v = j => {
-      const r = j.result;
-      if (!r) return 'q';
-      if (r.verdict === 'REJECTED') return 'no';
-      if (j.kind === 'wallet') return r.status === 'WATCHLIST' ? 'watch' : 'q';
-      return r.passed ? 'ok' : r.unchecked ? 'nc' : 'watch';
-    };
-    const brief = j => ({ id: j.id, kind: j.kind, address: j.address, symbol: j.symbol || null });
+    const brief = j => ({ id: j.id, kind: j.kind, address: j.address, symbol: j.symbol || null, ...(j.sl ? { sl: j.sl } : {}) });
     const run = r => Object.assign(brief(r), { slot: r.slot, stage: r.stage, progress: r.progress || 0, etaSec: r.etaSec, startedAt: r.startedAt,
       detail: r.detail || null, live: r.live || null, ...(r.log ? { log: r.log.slice(-2) } : {}), ...(r.early ? { early: r.early } : {}) });
     const runs = snap.runs.map(run);
@@ -451,7 +472,7 @@ class Queue {
       running: r ? run(r) : null, runs,                        // `running` = the oldest run (pages from before the 5 TVs)
       waiting: snap.waiting.length,
       next: snap.waiting.slice(0, 4).map(j => Object.assign(brief(j), { startsInSec: j.startsInSec })),
-      recent: snap.recent.slice(0, 8).map(j => Object.assign(brief(j), { v: v(j), doneAt: j.doneAt }, j.p ? { p: j.p } : {})),
+      recent: snap.recent.slice(0, 8).map(j => Object.assign(brief(j), { v: short(j), doneAt: j.doneAt }, j.p ? { p: j.p } : {})),
     };
     await this.cmd('SET', this.k('tv'), JSON.stringify(tv), 'EX', 900);
     return { tv, busy: snap.busy, empty: tv.idle };

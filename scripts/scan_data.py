@@ -18,6 +18,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'scripts' / 'radar'))
 sys.path.insert(0, str(ROOT / 'scripts'))
 
+import addresses  # noqa: E402
 import pool_lp  # noqa: E402
 import features  # noqa: E402
 import token_gate  # noqa: E402
@@ -156,6 +157,7 @@ def main():
         'rel': radar_scale(),
         'bands': [policy['market_cap'][k] for k in ('early_upper_usd', 'alpha_upper_usd')] if policy.get('market_cap') else [],
         'scoresAt': scores.get('observedAt'),
+        'names': addresses.load() if features.on('enderecos') else {},       # the addresses of the tokens of the site, /$ovrd (api/_scan_names.cjs)
     }
     OUT.write_text(json.dumps(data, separators=(',', ':')) + '\n')
     print('api/_scan_data.json', f'{OUT.stat().st_size / 1024:.0f} KB', 'tokens', len(data['knownTokens']),
