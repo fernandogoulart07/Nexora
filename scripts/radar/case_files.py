@@ -59,7 +59,7 @@ CASES = [
     {'id': '011', 'kind': 'twins', 'token': '0x42e4c3f264f6c75c07df2e0cc816eb4feeb69da1', 'names': ['SHAREHOLDER', 'TENEV', 'PONTE'], 'alive': 10_000, 'day': '2026-12-24', 'up': '2026-12-24T13:07Z', 'free': 1},
     # post = the public post the names of that night came from, and when it went out (UTC): it names no token
     {'id': '012', 'kind': 'bread', 'wallet': '0xea1a19ed166097b3574a68f363292ef006700c90', 'token': '0x402c2a9d5a97b89381c5159006113735c9b7e9b3', 'post': ['https://x.com/vladtenev/status/2136160980409459071', 1798135440], 'show': 42,
-     'day': '2026-12-24', 'up': '2026-12-24T20:30Z', 'next': 1},
+     'day': '2026-12-24', 'up': '2026-12-24T20:58Z', 'next': 1},
 ]
 
 
