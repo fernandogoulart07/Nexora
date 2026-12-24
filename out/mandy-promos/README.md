@@ -17,6 +17,7 @@ Sócio é a mesma pessoa que o Chefão, nem quanto alguém ganhou. As carteiras 
 1. **Tomadas** (`clips.js`, `clip.js`): a Mandy e os lobos do `../mandy-kit/` gravados sem fundo (`F.mt`), uma imagem com transparência por quadro.
 2. **Montagem** (`lib.js`, `film.js`, `v1.js`, `v2.js`, `v3.js`): tela 2D em função do segundo; papel cortado, letras Limelight e Special Elite que caem na batida, carimbo gasto, persianas que trocam a cena. Quatro instantes por quadro (desfoque de movimento).
 3. **Música** (`band3.py`): um jazz novo para cada um, tocado pelos instrumentos gravados do kit (CC0): 1 tambores e trombones, sol menor, meio tom acima a cada lobo; 2 swing rápido, dó menor, a banda cai nas duas palavras de cada arquivo; 3 na ponta dos pés, ré menor.
+   - **Tempo de leitura:** a frase que explica o caso fica inteira na tela por 0,5 s ou mais antes da troca de cena; digitação rápida (`cps` 80 a 110) e, sobre a roupa dela, numa tarja. Conferir no vídeo pronto, não só nas fotos.
 4. **Ruídos** (`noises.js`): só os que o kit já tinha, no segundo da imagem. **Mistura** (`mix3.py`): −14 LUFS.
 
 ```
