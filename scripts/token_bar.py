@@ -5,7 +5,7 @@
 - X, Pons, Telegram e DEX Screener abrem em nova aba, cada um num quadrado só com a logo (18/12/2026, pedido do dono:
   "ao lado do botão do X, o link da Pons onde tem meu projeto, meu Telegram e o link para ir na Dex do meu projeto").
 - Item "ROADMAP" com o selo "SOON" no menu (a seção detalhada vem depois). Ocupa o 1º "..." bloqueado que sobrar; com
-  03 CABALAS e 04 MANDY FOMO ligadas, entra como 05 no fim do menu.
+  03 MANDY FILES e 04 MANDY FOMO ligadas, entra como 05 no fim do menu.
 - Campo vazio = item escondido. Com os três vazios, a faixa não aparece (o ROADMAP aparece sempre).
 - Textos em inglês; o português está em scripts/i18n/pt.py.
 Aplicado pelo scripts/build_site.py. Idempotente.
@@ -127,7 +127,7 @@ def apply(html: str) -> str:
     if bar:
         once('<p>AI WALLET INTELLIGENCE</p></div>', '<p>AI WALLET INTELLIGENCE</p>' + bar + '</div>')
     i = html.find(LOCK)
-    if i < 0:  # sem item bloqueado sobrando (03 CABALAS e 04 MANDY FOMO ligadas): entra no fim do menu
+    if i < 0:  # sem item bloqueado sobrando (03 MANDY FILES e 04 MANDY FOMO ligadas): entra no fim do menu
         i = html.find(MENU_END)
         if i < 0 or html.count(MENU_END) != 1:
             raise SystemExit('token_bar: fim do menu não encontrado/ambíguo')

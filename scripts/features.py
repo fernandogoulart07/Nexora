@@ -8,7 +8,6 @@ e publicar (commit + push no main; a Vercel publica sozinha).
 Desligada, a parte some do site e ele volta a ser como era antes dela (o menu volta a mostrar LOCKED, os botões voltam ao
 que eram). As outras continuam funcionando sozinhas, com estas exceções:
   - 'sintonizador', 'perguntas_radio' e 'danca_pagina' só existem com a 'radio_fm' ligada (usam o pacote e as danças dela).
-  - 'cabalas_mandy' só existe com a 'cabalas' ligada; desligada, volta o quadro MODO DETETIVE na 1ª visita.
   - 'fomo_mandy' só existe com a 'fomo' ligada; desligada, volta o cartão antigo do FOMO (com os 3 tokens e "em breve").
   - Sem o 'trade', a página do FOMO e a Mandy não mostram TRADE (a Mandy também não explica como negociar).
 
@@ -22,8 +21,6 @@ import os
 
 FEATURES = {
     'bolhas_novas': True,     # Fase D7: visual novo das bolhas da página inicial (esferas, nomes em todas, zoom inicial)
-    'cabalas': False,         # Fase F: NEXORA CABALS. DESLIGADA em 22/12/2026: o MANDY FILES (mandy_files) ficou no lugar dela, a pedido do dono
-    'cabalas_mandy': False,   # Fase F2: na NEXORA CABALS, a Mandy avisa que é um teste (precisa da cabalas; desligada junto com ela)
     'mapa_terminal': True,    # Fase D6: mapa de bolhas dentro do terminal da Mandy
     'trade': True,            # Fase D8: botão TRADE ▾ (copia o contrato e abre o Altcoinist no Telegram)
     'fomo': True,             # Fase D8: página "Mandy no FOMO" (menu 04, #fomo)
@@ -87,7 +84,7 @@ FEATURES = {
     'analytics': True,        # 20/12/2026: Vercel Web Analytics (conta visitas e pessoas diferentes; precisa estar ativado no painel da Vercel)
 }
 
-NEEDS = {'sintonizador': 'radio_fm', 'perguntas_radio': 'radio_fm', 'danca_pagina': 'radio_fm', 'cabalas_mandy': 'cabalas', 'fomo_mandy': 'fomo', 'carteiras_v3': 'wallets_retrospectiva', 'mapa_dev': 'carteiras_v3', 'mandy_files': 'mapa_dev', 'top10_vivo': 'carteiras_v3', 'tokens_rejeitados': 'carteiras_v3', 'premium': 'wallet_icon', 'fila_tvs': 'scan_real', 'fila_terminal': 'fila_tvs', 'fase2': 'scan_real'}
+NEEDS = {'sintonizador': 'radio_fm', 'perguntas_radio': 'radio_fm', 'danca_pagina': 'radio_fm', 'fomo_mandy': 'fomo', 'carteiras_v3': 'wallets_retrospectiva', 'mapa_dev': 'carteiras_v3', 'mandy_files': 'mapa_dev', 'top10_vivo': 'carteiras_v3', 'tokens_rejeitados': 'carteiras_v3', 'premium': 'wallet_icon', 'fila_tvs': 'scan_real', 'fila_terminal': 'fila_tvs', 'fase2': 'scan_real'}
 # 'bolhas_vidro' troca a mesma parte que a 'bolhas_novas': só funciona com a 'bolhas_novas' desligada (o build avisa).
 
 _OFF = {x.strip() for x in os.environ.get('NEXORA_OFF', '').split(',') if x.strip()}

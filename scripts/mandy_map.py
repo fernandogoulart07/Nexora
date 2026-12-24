@@ -13,7 +13,7 @@ das bolhas, as bolhas fossem redesenhadas no terminal, para uma experiência mai
 - Trilha (TOP CARTEIRAS › 0x… › $GM), VOLTAR, ✕ e Esc (fecha só o mapa). Textos em inglês e português.
 - Desenho em canvas, ligado só com o mapa aberto (no modo lite: metade dos quadros, sem brilho nem partículas).
 
-Código JS legível em scripts/mandy_map.js. Aplicado pelo scripts/build_site.py (depois da NEXORA CABALS). Idempotente.
+Código JS legível em scripts/mandy_map.js. Aplicado pelo scripts/build_site.py. Idempotente.
 """
 import os
 import re

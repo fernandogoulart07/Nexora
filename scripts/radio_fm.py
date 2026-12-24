@@ -4,7 +4,7 @@ Pedido do dono (12/12/2026): dentro do menu de estações (o que abre ao tocar n
 o terminal da rádio, com o mesmo visual do vídeo da NEXORA RADIO FM. A pessoa troca de estação e a Mandy conversa, narra as
 músicas como uma locutora (anuncia, explica o gênero, diz se gosta e dança).
 
-- Entrada: botão "▶ NEXORA FM · AO VIVO COM A MANDY" no menu de estações, ou o link #fm. Carregamento como o da NEXORA CABALS.
+- Entrada: botão "▶ NEXORA FM · AO VIVO COM A MANDY" no menu de estações, ou o link #fm.
   Sai com "‹ NEXORA" ou Esc; ← → trocam de estação.
 - Tela: barra (NO AR, relógio, voz liga/desliga), Mandy grande dançando (loops em alfa empilhado, WebGL), terço inferior com a
   fala, botões O QUE É? / VOCÊ GOSTA? / DANÇA! / ALEATÓRIO, TOCANDO AGORA (estação, set, BPM, compasso de verdade), visualizador
@@ -95,7 +95,7 @@ CSS = r'''
 @property --g{syntax:'<color>';inherits:true;initial-value:#2445ff}
 @property --bg{syntax:'<color>';inherits:true;initial-value:#030409}
 html.fm-on,.fm-on body{overflow:hidden}
-.fm-on #app,.fm-on #crt,.fm-on #hud,.fm-on #plinth,.fm-on #mandy,.fm-on footer.ver,.fm-on #scene,.fm-on #dust,.fm-on #vig,.fm-on #grade,.fm-on #intro,.fm-on #nxcab{visibility:hidden}
+.fm-on #app,.fm-on #crt,.fm-on #hud,.fm-on #plinth,.fm-on #mandy,.fm-on footer.ver,.fm-on #scene,.fm-on #dust,.fm-on #vig,.fm-on #grade,.fm-on #intro{visibility:hidden}
 #nxrm .nxrm-fm{display:flex;align-items:center;gap:10px;width:100%;margin:0 0 10px;padding:10px 12px;border-radius:3px;cursor:pointer;text-align:left;color:#fff;
  font:inherit;background:linear-gradient(90deg,rgba(79,109,255,.28),rgba(255,216,172,.08));border:1px solid rgba(143,163,255,.45);box-shadow:0 0 18px rgba(79,109,255,.25),inset 0 1px 0 rgba(255,255,255,.08)}
 #nxrm .nxrm-fm:hover,#nxrm .nxrm-fm:focus-visible{border-color:#cfd8ff;box-shadow:0 0 22px rgba(79,109,255,.55);outline:none}
@@ -468,11 +468,10 @@ def apply(html: str) -> str:
          'NXR.i=i;try{localStorage.setItem("nx_radio",NXR.i)}catch(e){}nxRName();nxfmSt(i);' + ('nxrdSt(i);' if page else ''))
     if page:   # hora da última fala da Mandy na página (o comentário volta depois de 10 minutos calada)
         once('function h(e){Ht.spk=!!e;', 'function h(e){Ht.spk=!!e;e&&(self.nxrdLs=performance.now());')
-    # animações do site paradas com a NEXORA FM aberta (os mesmos 3 laços que a NEXORA CABALS para; sem as cabalas, não há NXC)
+    # animações do site paradas com a NEXORA FM aberta (os 3 laços da página)
     for pre, post, plus in (('!a.matches&&!Ht.open', '){', '&&!'), ('!document.hidden&&!Tt&&!Ht.open', '){t.clearRect', '&&!'),
                             ('||document.hidden||Ht.open', ')return void requestAnimationFrame(e)', '||')):
-        html = features.once_any(html, [(pre + plus + 'NXC.on' + post, pre + plus + 'NXC.on' + plus + 'NXFM.on' + post),
-                                        (pre + post, pre + plus + 'NXFM.on' + post)], 'radio_fm')
+        once(pre + post, pre + plus + 'NXFM.on' + post)
     # com a NEXORA FM por cima, o terminal da Mandy não captura as teclas
     html = features.once_any(html, [('function nxOvl(){', 'function nxOvl(){if(NXFM.on)return!0;'),   # sem trade e sem fomo, não há nxOvl
                                     ('if(E.open){if(t.stopImmediatePropagation(),"Escape"===t.key)', 'if(E.open&&!NXFM.on){if(t.stopImmediatePropagation(),"Escape"===t.key)')], 'radio_fm')

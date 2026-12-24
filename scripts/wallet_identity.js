@@ -1,6 +1,6 @@
 // NEXORA wallet identity (V0.2): one metadata source (NXID, built by scripts/wallet_identity.py from
 // risk-intelligence/wallet-labels.mjs + convergence.mjs) and one set of helpers used by every surface:
-// ranking, filters, Bubble Map, wallet and token panels, terminal map, Mandy cards and cabals.
+// ranking, filters, Bubble Map, wallet and token panels, terminal map and Mandy cards.
 // Labels are cumulative: SMART MONEY (lime), WHALE (cobalt), INFLUENCER (violet) + FOMO (verified profile).
 // Nothing here guesses: no entry in NXID.ix => no label, no photo, no profile button.
 // Prefix nxId / NXID. This file is stripped of comments and indentation by the build (wallet_identity.py).
@@ -119,7 +119,7 @@ function nxIdMini(addr) {
 }
 function nxIdTip(addr) { const d = nxIdGet(addr); return d ? `<span class="nxid-tip">${nxIdE(nxIdName(d))} ${nxIdChips(d, 1)}</span>` : ""; }
 
-// ---- compact card (Mandy answers, convergence buyers, cabals)
+// ---- compact card (Mandy answers, convergence buyers)
 function nxIdCard(addr, o) {
   const d = nxIdGet(addr);
   if (!d) return "";
@@ -481,9 +481,6 @@ function nxIdFxWant() { const w = NXIDX.want && Date.now() - NXIDX.want < 8e3; N
 // labels: the public @handle replaces the short address wherever a verified identity exists
 function nxIdHandle(addr) { const d = nxIdGet(addr); return d && d.h ? d.h : ""; }
 function nxIdLab(n) { if (!n || n.k !== "w" || !n.lab) return n && n.lab; try { const w = nxTMdata().W[n.id]; return w && nxIdHandle(w.full) || n.lab; } catch (e) { return n.lab; } }
-
-// ---- cabals: identity strip in the wallet record (only when that member has a verified identity)
-function nxIdStrip(addr) { const d = nxIdGet(addr); return d ? `<div class="nxid-strip" data-noi18n>${nxIdMini(addr)}${nxIdFoBtn(d, "sm")}</div>` : ""; }
 
 // ---- Mandy: questions about identities. t = normalized question (lowercase, no accents); a = tokens named;
 // s = wallet named; i = token open on the page; o = wallet open on the page. Returns {text, act} or null.

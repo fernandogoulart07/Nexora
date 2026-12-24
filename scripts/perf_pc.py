@@ -3,7 +3,7 @@
 Pedido do dono: "o site está extremamente pesado no computador, comece a otimizar o site".
 Medido (Chromium sem placa de vídeo, 1440×900, página parada): o código do site gastava ~0,4 s de CPU a cada 5 s, mas o
 navegador inteiro ~6,5 s (mais de um núcleo), quase tudo recompondo a tela a cada quadro. Duas causas:
-  1. as telas de carregamento do idioma (#nxlhud), da NEXORA FM (#nxfmhud) e da NEXORA CABALS (#nxchud) ficam na página
+  1. as telas de carregamento do idioma (#nxlhud) e da NEXORA FM (#nxfmhud) ficam na página
      com opacidade 0 e um desfoque de fundo (backdrop-filter) do tamanho da tela; invisíveis, o navegador refazia o
      desfoque da tela inteira em todo quadro (~88% do custo de cada quadro). Agora ficam escondidas (visibility) quando
      não estão abertas, e o grão do fundo (1% de opacidade com o fundo PALCO, uma camada da tela inteira) sai;
@@ -38,8 +38,8 @@ HERE = Path(__file__).resolve().parent
 MARK = '/*nx-pc*/'
 
 # the loading screens: hidden (not only transparent) while closed; the fade-out still plays (visibility waits for it)
-CSS = ('#nxlhud:not(.on),#nxfmhud:not(.on),#nxchud:not(.on){visibility:hidden;transition:opacity .2s,visibility 0s .2s}'
-       '#nxlhud.on,#nxfmhud.on,#nxchud.on{visibility:visible}'
+CSS = ('#nxlhud:not(.on),#nxfmhud:not(.on){visibility:hidden;transition:opacity .2s,visibility 0s .2s}'
+       '#nxlhud.on,#nxfmhud.on{visibility:visible}'
        # the grain is 1% opaque with the PALCO background: a full-screen layer nobody sees
        'html.nxbg #grain{display:none!important}'
        # the terminal is 97.5% opaque: its blur of the page behind does not show, and the page behind it is hidden
@@ -99,13 +99,13 @@ FLAT = ('html.lite .tv,html.lite .tv:nth-child(2n){transform:none}'
         # the names on the map have a visibility of their own and were still drawn, faintly, behind the terminal
         'html.mt-on #app .fig *{visibility:hidden!important}')
 
-HUDS = ('#nxlhud{', '#nxfmhud{', '#nxchud{')
+HUDS = ('#nxlhud{', '#nxfmhud{')
 
 
 def apply(html: str) -> str:
     if MARK in html:
         raise SystemExit('perf_pc: o módulo já foi aplicado nesta página')
-    # the FM and CABALS screens only exist with their switches on; the language one always does
+    # the FM screen only exists with its switch on; the language one always does
     if HUDS[0] not in html:
         raise SystemExit('perf_pc: tela de carregamento do idioma (#nxlhud) não encontrada (conferir o nome e a classe .on)')
     if html.count('</head>') != 1:

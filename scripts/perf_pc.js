@@ -7,7 +7,7 @@
   // (a dança já desenha a 30 qps e os fundos dela seguem o ritmo da música).
   // Descanso: sem mouse, teclado, toque ou rolagem por 20 s, ou com a janela fora de foco, as TVs, o balanço das bolhas e
   // essas animações descem para ~5 quadros por segundo (nxAmb), e voltam no primeiro movimento. Nunca com a Mandy falando
-  // nem com o terminal, a rádio, as cabalas, o roadmap, o mapa do dev ou outra janela aberta.
+  // nem com o terminal, a rádio, o mandy files, o roadmap, o mapa do dev ou outra janela aberta.
   // BETA 1.1: com a página em uso mas parada, os laços dela também só pedem quadro a cada 66 ms (antes, um quadro vazio a
   // cada atualização da tela), e embaixo da intro ou de uma janela, a cada ~200 ms. Mouse, toque, rolagem ou bolha andando
   // (self.nxSt = 0, escrito pelo laço das bolhas) devolvem o ritmo cheio na hora.
@@ -64,7 +64,7 @@
   addEventListener("focus", wake);
   function resting() {
     const c = document.documentElement.classList;
-    if (c.contains("mt-on") || c.contains("fm-on") || c.contains("cab-on") || c.contains("nxdv-lock") || c.contains("nx-wm")) return 0;
+    if (c.contains("mt-on") || c.contains("fm-on") || c.contains("nxmf-on") || c.contains("nxdv-lock") || c.contains("nx-wm")) return 0;
     if ((self.nxOvl && nxOvl()) || (self.NXRT && NXRT.mode) || document.querySelector(".talk")) return 0;
     return performance.now() - lastIn > (c.contains("lite") ? IDLE_LITE : IDLE) || !document.hasFocus() ? 1 : 0;
   }

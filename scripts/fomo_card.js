@@ -14,7 +14,7 @@ function nxFoPic(p) {
   const B = NXFO.B;
   return `<picture><source type="image/avif" srcset="${B.avif[p] || ""}"><img alt="" src="${B.webp[p] || ""}" decoding="async" draggable="false"></picture>`;
 }
-// sorteio "de saquinho" (como na NEXORA FM e na CABALS): passa por todas as falas antes de repetir; a rodada nova não começa pela última
+// sorteio "de saquinho" (como na NEXORA FM): passa por todas as falas antes de repetir; a rodada nova não começa pela última
 function nxFoBag(n) {
   let b = null; try { b = JSON.parse(localStorage.getItem("nx_fob") || "null") } catch (e) {}
   if (!b || !Array.isArray(b.o) || b.o.length !== n || b.p >= n) {
@@ -75,7 +75,7 @@ function nxFoSay(tx, item, cue) {
   const play = buf => {
     if (NXFOS.sp !== sp) return;
     if (!NXFOS.vg) {
-      // voz → limitador → saída (como na NEXORA FM e na CABALS): somada à música, a voz nunca estoura
+      // voz → limitador → saída (como na NEXORA FM): somada à música, a voz nunca estoura
       NXFOS.vg = ctx.createGain(); const L = ctx.createDynamicsCompressor(), pre = ctx.createGain(); pre.gain.value = .565;
       L.threshold.value = -9; L.knee.value = 3; L.ratio.value = 12; L.attack.value = .003; L.release.value = .15;
       NXFOS.vg.connect(pre); pre.connect(L); L.connect(ctx.destination);

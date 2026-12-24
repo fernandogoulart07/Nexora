@@ -345,7 +345,7 @@ UI = {
     "MUSIC : ON": "MÚSICA : LIGADA", "MUSIC : OFF": "MÚSICA : DESLIGADA", "SOUND : ON": "SOM : LIGADO", "SOUND : OFF": "SOM : DESLIGADO",
     "MANDY : ON": "MANDY : LIGADA", "MANDY : OFF": "MANDY : DESLIGADA", "VOICE : ON": "VOZ : LIGADA", "VOICE : OFF": "VOZ : DESLIGADA",
     "TALK": "FALAR", "CLICK TO TALK": "CLIQUE PARA FALAR", "TURN ON MANDY": "LIGAR A MANDY",
-    "01 TOP WALLETS": "01 MELHORES CARTEIRAS", "03 CABALS": "03 CABALAS", "NEW": "NOVO", "IN TEST": "EM TESTE", "02 TOP TOKENS": "02 MELHORES TOKENS", "TOP WALLETS": "MELHORES CARTEIRAS", "TOP TOKENS": "MELHORES TOKENS", "REJECTED TOKENS": "TOKENS REJEITADOS",
+    "01 TOP WALLETS": "01 MELHORES CARTEIRAS", "NEW": "NOVO", "IN TEST": "EM TESTE", "02 TOP TOKENS": "02 MELHORES TOKENS", "TOP WALLETS": "MELHORES CARTEIRAS", "TOP TOKENS": "MELHORES TOKENS", "REJECTED TOKENS": "TOKENS REJEITADOS",
     "SMART WALLETS RANKED BY NEXORA SCORE": "CARTEIRAS INTELIGENTES ORDENADAS PELO NEXORA SCORE",
     "SNAPSHOT DATA": "DADOS FIXOS", "· SNAPSHOT DATA": "· DADOS FIXOS", "CLICK TO OPEN · SNAPSHOT DATA": "CLIQUE PARA ABRIR · DADOS FIXOS",
     "LIVE": "AO VIVO", "NETWORK STATUS": "STATUS DA REDE", "// NETWORK STATUS": "// STATUS DA REDE",
@@ -392,9 +392,9 @@ UI = {
     "Realized PnL": "Lucro realizado", "Risk control": "Controle de risco", "Market influence": "Influência no mercado",
     "Quality of connected wallets": "Qualidade das carteiras conectadas", "Number of qualified wallets": "Número de carteiras qualificadas",
     "Net accumulation": "Acumulação líquida", "Synchronization between entries": "Sincronia entre as entradas", "Risk and liquidity": "Risco e liquidez",
-    "Wallet count never sets a token's rank on its own. One excellent wallet can outweigh several with no proven history. Wallets flagged as cabals (coordinated groups, bundles and sybil farms) are kept off this ranking.":
-        "A quantidade de carteiras sozinha nunca define a posição de um token. Uma carteira excelente pode pesar mais que várias sem histórico. Carteiras marcadas como cabala (grupos coordenados, bundles e fazendas de carteiras) ficam fora deste ranking.",
-    "1,280 wallets flagged as cabals (coordinated groups) were kept off this ranking": "1.280 carteiras marcadas como cabala (grupos coordenados) ficaram fora deste ranking",
+    "Wallet count never sets a token's rank on its own. One excellent wallet can outweigh several with no proven history. Wallets in coordinated groups (bundles and sybil farms) are kept off this ranking.":
+        "A quantidade de carteiras sozinha nunca define a posição de um token. Uma carteira excelente pode pesar mais que várias sem histórico. Carteiras de grupos coordenados (bundles e fazendas de carteiras) ficam fora deste ranking.",
+    "1,280 wallets in coordinated groups were kept off this ranking": "1.280 carteiras de grupos coordenados ficaram fora deste ranking",
     "NEXORA GUIDE": "GUIA NEXORA", "NEXORA GUIDE ·": "GUIA NEXORA ·", "ONLINE": "ONLINE", "OFFLINE": "INATIVA", "SPEAKING": "FALANDO",
     "Best wallet?": "Melhor carteira?", "Top token?": "Melhor token?",    "What's a smart wallet?": "O que é uma carteira inteligente?", "Latest signal": "Último sinal", "Bubble map": "Mapa de bolhas", "BUBBLE MAP ›": "MAPA DE BOLHAS ›", "What can you do?": "O que você sabe fazer?",
     "Is this real data?": "Os dados são reais?", "Explain this signal": "Explique este sinal", "Explain this wallet": "Explique esta carteira",

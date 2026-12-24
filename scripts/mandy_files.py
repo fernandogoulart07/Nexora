@@ -51,8 +51,7 @@ MENU_END = '</ul></nav></header>'
 
 
 def menu(html):
-    """Menu item 03 MANDY FILES in the place of NEXORA CABALS (owner, 22/12/2026: "vamos substituir o nexora cabals pelo mandy
-    files"). With CABALS on again (key cabalas) it goes to the end of the menu."""
+    """Menu item 03 MANDY FILES, in the first free place of the menu."""
     k = html.find(LOCK)
     i = k if k >= 0 else html.index(MENU_END)
     n = html[html.rfind('<nav', 0, i):i].count('<li>') + 1

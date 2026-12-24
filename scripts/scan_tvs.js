@@ -8,7 +8,7 @@
    Celular e tablet (≤ 1240 px, sem TVs): uma faixa fina embaixo do rádio com o que está sendo analisado.
    Dados: GET /api/scan?tv=1, uma cópia pequena da fila guardada numa chave só do Redis e no cache da Vercel (a Upstash cobra por
    comando: olhar a TV custa 1 comando). Pede a cada 12 s com a fila andando e a cada 75 s parada; nada com a aba escondida ou
-   com a NEXORA CABALS ou a NEXORA FM abertas. Com o terminal da Mandy aberto, os mesmos dados vão para o painel da fila dentro
+   com o MANDY FILES ou a NEXORA FM abertos. Com o terminal da Mandy aberto, os mesmos dados vão para o painel da fila dentro
    dele (NXTV.term, scripts/scan_term.js) e as TVs ficam paradas. Com a tela da fila aberta, usa os dados dela. NXTV.fresh(id)
    pede de novo logo depois de um envio, com um parâmetro que passa pelo cache da Vercel. Entre duas leituras só os números que
    andam (tempo, barra, minutos) mudam, uma vez por segundo, sem redesenhar a TV. Prefixo nxtv / NXTV. */
@@ -88,7 +88,7 @@
   function busyPage() {
     var c = document.documentElement.className + " " + (document.body ? document.body.className : "");
     if (NXTV.term && /\bmt-on\b/.test(c)) return false;     // the terminal shows the queue too (scripts/scan_term.js)
-    return /\b(mt-on|cab-on|fm-on)\b/.test(c);
+    return /\b(mt-on|nxmf-on|fm-on)\b/.test(c);
   }
   function termPage() { return /\bmt-on\b/.test(document.documentElement.className); }
 

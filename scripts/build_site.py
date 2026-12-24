@@ -164,7 +164,7 @@ SY={t['id']:t['sym'] for t in te}
 ev=sorted(ne,key=lambda x:-x[7])[:6]
 ge=[[ago(x[7]),"ENTRY",f"{ee[x[8]]['a']} entered {SY[x[1]]} {x[6]:.1f}H after launch · now {x[5]/100+1:.1f}x",f"w:{ee[x[8]]['id']}"] for x in ev]
 ge.insert(0,["SCAN","SCORE",f"{ee[0]['a']} ranks #1 with a Nexora Score of {ee[0]['s']} · best trade {ee[0]['win']}x","w:w1"])
-ge.insert(1,["SCAN","FILTER",f"{N_CABAL:,} wallets flagged as cabals (coordinated groups) were kept off this ranking",f"t:{te[0]['id']}"])
+ge.insert(1,["SCAN","FILTER",f"{N_CABAL:,} wallets in coordinated groups were kept off this ranking",f"t:{te[0]['id']}"])
 ge=ge[:8]
 research = research_snapshot.load(DATA) if features.on('wallets_retrospectiva') else None
 v3_meta = None
@@ -246,7 +246,7 @@ rep('"Compare $NXR and $COVE"','"Compare "+te[0].sym+" and "+te[1].sym')
 rep('const s="nxr"===e.t.id?"$COVE":"$NXR";','const s=e.t.id===te[0].id?te[1].sym:te[0].sym;')
 rep('Ask me about a token like $NXR, a wallet like wallet 3','Ask me about a token, a wallet like wallet 3')
 rep('Try a token like $COVE, a wallet like wallet 2','Try a token name, a wallet like wallet 2')
-rep(r'Example: <strong>\$FUSE</strong>.*?ranks last at \$\{se\.fuse\.s\}\.',lambda m:'Wallets flagged as cabals (coordinated groups, bundles and sybil farms) are kept off this ranking.',regex=True)
+rep(r'Example: <strong>\$FUSE</strong>.*?ranks last at \$\{se\.fuse\.s\}\.',lambda m:'Wallets in coordinated groups (bundles and sybil farms) are kept off this ranking.',regex=True)
 # honesty texts
 rep('Everything here is fictional demo data, marked DEMO DATA on every panel. No real wallets, prices or partners.','Wallets here are real '+CHAIN_LABEL+' addresses from the Nexora scan of public DEX trades. Scores, PnL and risk are estimates, and this is a static snapshot, not live data yet.')
 rep('This preview runs on fictional demo data, so it is not reading a live chain yet. Everything you see shows how the analysis will look.','This preview shows a static snapshot of real '+CHAIN_LABEL+' wallets. It is not reading the chain live yet.')
@@ -277,10 +277,6 @@ s=mandy_chat.apply(s)  # respostas padrão (conversa casual, teste de voz), grav
 import mandy_ai
 mandy_ai.export(ee,te,ne,research=research)  # dados compactos para o cérebro da Mandy no servidor (api/_mandy_data.json)
 s=mandy_ai.apply(s)  # Mandy conversa: motor local primeiro, IA (/api/mandy) só no que ele não entender
-import cabals
-if features.on('cabalas'): s=cabals.apply(s)  # NEXORA CABALS: 3º item do menu, página de cabalas em modo detetive (Fase F)
-import cabals_mandy
-if features.on('cabalas_mandy'): s=cabals_mandy.apply(s)  # na NEXORA CABALS, a Mandy avisa que é um teste e mostra o tutorial completo
 import mandy_map
 if features.on('mapa_terminal'): s=mandy_map.apply(s)  # mapa de bolhas dentro do terminal da Mandy (o mapa acompanha a conversa)
 import trade
@@ -307,7 +303,7 @@ if features.on('bolhas_vidro'):  # bolhas de vidro do Bubble Lab (Fase R); confl
     if features.on('bolhas_novas'): raise SystemExit("features: 'bolhas_vidro' precisa da 'bolhas_novas' desligada")
     s=bubble_skin.apply(s)
 import token_bar
-if v3_meta and v3_meta.get('mf'): s=mandy_files.menu(s)  # 03 MANDY FILES no lugar da NEXORA CABALS (antes do ROADMAP, que usa o próximo item livre)
+if v3_meta and v3_meta.get('mf'): s=mandy_files.menu(s)  # 03 MANDY FILES (antes do ROADMAP, que usa o próximo item livre)
 if features.on('faixa_token'): s=token_bar.apply(s)  # faixa do token (X, Pons, CA) embaixo do logo e item ROADMAP no menu (Fase S)
 import roadmap
 if features.on('roadmap_mandy'): s=roadmap.apply(s)  # ROADMAP: visita guiada com a Mandy pelas telas reais (terminal de tela cheia + painel)

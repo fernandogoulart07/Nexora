@@ -13,7 +13,7 @@ O que faz (chave 'identidade_wallets' em scripts/features.py; DESLIGADA até o d
   da carteira (perfil completo, ABRIR PERFIL NO FOMO em destaque, links verificados), painel e seção do token
   (convergência de influencers com os 6 indicadores e a trava de segurança), tabela de carteiras do token, terminal da
   Mandy (cartões embaixo das respostas + 7 perguntas novas em inglês e português), mapa do terminal (anéis e foto),
-  NEXORA CABALS (faixa no registro da carteira) e dica do mapa do terminal;
+  dica do mapa do terminal;
 - modo demonstração (NEXORA_IDENTITY_DEMO=1, só para prévia): identidades fictícias, avatares abstratos gerados aqui,
   marcadas DEMO em todo lugar, sem nenhum link inventado (os botões mostram um aviso). Nunca publicar um build de demo.
 
@@ -161,7 +161,7 @@ CSS = (MARK +
        '.nxid-ban{margin-top:7px;font:500 8.5px/1.4 var(--f2);letter-spacing:.14em;color:#ffd8ac;border:1px dashed rgba(255,214,166,.55);padding:6px 8px}'
        '#nxiddemo{position:fixed;left:12px;top:8px;z-index:9400;pointer-events:none;font:500 9.5px/1 var(--f2);letter-spacing:.16em;'
        'color:#1a1206;background:#ffd8ac;padding:6px 10px;border-radius:2px;box-shadow:0 6px 20px rgba(0,0,0,.5);white-space:nowrap}'
-       '.mt-on #nxiddemo,.fm-on #nxiddemo,.cab-on #nxiddemo{left:50%;transform:translateX(-50%)}'
+       '.mt-on #nxiddemo,.fm-on #nxiddemo{left:50%;transform:translateX(-50%)}'
        '#nxidtoast{position:fixed;left:50%;bottom:40px;transform:translate(-50%,10px);z-index:9450;max-width:min(92vw,420px);font:11px/1.5 var(--f2);letter-spacing:.04em;'
        'color:#eaedff;background:var(--nxfobg);border:1px solid rgba(234,237,255,.45);padding:10px 14px;border-radius:3px;opacity:0;visibility:hidden;'
        'transition:opacity .2s,transform .2s,visibility 0s linear .2s}#nxidtoast.on{opacity:1;visibility:visible;transform:translate(-50%,0);transition-delay:0s}'
@@ -614,6 +614,4 @@ def apply(html, ee, te, ne, out_path):
         once('const nxl=e.n.k==="t"?e.n.d.sym:e.n.d.a', 'const nxl=e.n.k==="t"?e.n.d.sym:nxIdHandle(e.n.d.full)||e.n.d.a')
         # os nomes das bolhas do FOMO entram na mesma arrumação dos nomes (ninguém cobre ninguém)
         once('C.push([p[0]*P,p[1]*P,n.r*n.ts*P,n])});C.forEach(', 'C.push([p[0]*P,p[1]*P,n.r*n.ts*P,n])});v==="wallets"&&nxIdFxC(C,P);C.forEach(')
-    if features.on('cabalas'):
-        once('<span>${nxcbA(w[0])}</span></h4>', '<span>${nxcbA(w[0])}</span></h4>${nxIdStrip("0x"+w[0])}')
     return html
