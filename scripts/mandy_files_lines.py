@@ -91,6 +91,14 @@ LINES = {
         {'p': [[0, 8]], 'en': "Another impostor. Read the end of the address.", 'pt': "Mais um impostor. Leia o fim do endereço."}],
     'twin_found': [{'p': [[0, 7]], 'en': "That's the one. The address never lies.", 'pt': "É esse. O endereço nunca mente."}],
     'twin_all': [{'p': [[0, 2]], 'en': "And here is everyone who used those names.", 'pt': "E aqui estão todos que usaram esses nomes."}],
+    # The Coin in the Bread
+    'bread_open': [{'p': [[0, 8], [.5, 5]], 'en': "There is a coin in this bread. Whoever finds it is lucky all year. Go on, cut a slice.", 'pt': "Tem uma moeda neste pão. Quem acha tem sorte o ano todo. Vai, corta uma fatia."}],
+    'bread_miss': [
+        {'p': [[0, 4]], 'en': "Just bread. Look at the clock while you cut.", 'pt': "Só pão. Olha o relógio enquanto corta."},
+        {'p': [[0, 8]], 'en': "Empty. Somebody was here before you.", 'pt': "Vazia. Alguém passou aqui antes de você."}],
+    'bread_left': [{'p': [[0, 7]], 'en': "Good call. Never sit at a table where the baker already ate.", 'pt': "Boa. Nunca se sente à mesa em que o padeiro já comeu."}],
+    'bread_none': [{'p': [[0, 16]], 'en': "No coin. The baker took it out before opening the door.", 'pt': "Sem moeda. O padeiro tirou antes de abrir a porta."}],
+    'bread_all': [{'p': [[0, 2], [.55, 5]], 'en': "And the next one is already in the oven.", 'pt': "E o próximo já está no forno."}],
 }
 
 
