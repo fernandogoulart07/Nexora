@@ -2658,8 +2658,9 @@ Pedido do dono: "aprimorar os modelos da mandy e deixar salvo". Tudo em `out/man
 ### 3 vídeos curtos de divulgação do MANDY FILES (24/12/2026)
 Pedido do dono: "use a estetica tambem para gerar 3 videos no estilo after efects para divulgar o mandy files, esses serao usados para fazer divulgacoes mais simples durante a semana". `out/mandy-promos/` (inglês, 1920×1080, 60 qps, ~15 s cada; como refazer no
 `README.md` da pasta): figuras 3D do kit recortadas em cima de papel vermelho, creme e preto, letras que caem na batida, jazz novo em cada um, cartão final com o neon e nexorapons.app.
-- **1 THE PACK** (os três lobos e os números dos casos 001, 005 e 003), **2 YOU ARE THE DETECTIVE** (as sete cenas da página, uma por compasso; 2 arquivos grátis, os outros com 250.000 $NEXORA), **3 LOOK CLOSER** (três manchetes e o que a lupa acha embaixo: casos 003, 004 e 006).
+- **1 THE PACK** (os três lobos e os números dos casos 001, 005 e 003), **2 YOU ARE THE DETECTIVE** (sete cenas da página, uma por compasso; alguns arquivos grátis, os outros com 250.000 $NEXORA), **3 LOOK CLOSER** (três manchetes e o que a lupa acha embaixo: casos 003, 004 e 006).
 - Nenhum nome de token aparece. Números lidos em 24/12 em `data/nexora_mandy_files.json`: ao reaproveitar, conferir de novo (001 e 005 crescem todo dia).
+- **Não dizer nos vídeos quantos casos ou arquivos grátis existem:** muda no mesmo dia (o vídeo 2 dizia "seven cases" e foi refeito).
 - **Encerramento (padrão do dono, 24/12):** `nexorapons.app/mandyfiles`, nunca só o endereço do site. Os três e o filme do MANDY FILES foram regravados no fim.
 
 ### Red flags novos em cada vídeo (22/12/2026)

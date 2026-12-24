@@ -6,7 +6,7 @@ levar pessoas ao site para verem os arquivos". 59,2 s, 1920×1080, 60 quadros po
 
 **O que o filme mostra:** a televisão do escritório roda a página de verdade; o que acontece nela acontece na sala. As sete pastas saem da tela e caem na mesa; virar as cartas do caso 003 vira as 25
 cartas no ar; a lanterna do caso 004 ilumina o quadro de cortiça; os dois recibos do caso 005 se juntam; o cartaz de caso resolvido sai da tela. Depois: duas gavetas GRÁTIS (002 e 007), 250.000
-$NEXORA em cinco pilhas de moedas, cinco cadeados abrindo ("no payment: she only reads the balance"), o calendário virando a folha com arquivos novos, a piscadela e o letreiro com nexorapons.app.
+$NEXORA em cinco pilhas de moedas, cinco cadeados abrindo ("no payment: she only reads the balance"), o calendário virando a folha com arquivos novos, a piscadela e o letreiro com nexorapons.app/mandyfiles.
 
 **Verdade na tela:** a página é a do branch (gravada por `site.js`, sem montagem), os números são os dos casos (`case.json`, tirado de `data/nexora_mandy_files.json`): 25 tokens e nenhum guardado; 5 de
 11 carteiras venderam; 0,03243 + 0,02126 = 0,05369 ETH. A carteira que aparece conectada é inventada (`0x1234…5678`): **nunca usar a do dev, que queimou tudo e não tem 250 mil**. A coisa que não é da

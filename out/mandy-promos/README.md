@@ -5,7 +5,7 @@ Pedido do dono: 3 vídeos no estilo After Effects, com a estética do MANDY FILE
 | Vídeo | Dura | O que conta |
 |---|---|---|
 | `MANDY-FILES-1-The-Pack-en.mp4` | 15 s | NEW TOKEN. NEW DEV. SAME WOLVES. O Chefão (52 lançamentos), o Sócio (20) e o Reincidente (25 numa semana, saída mais rápida em 5 s). Ela tem a ficha dos três |
-| `MANDY-FILES-2-You-Are-The-Detective-en.mp4` | 16,8 s | As sete cenas da página, uma por compasso, com o dedo dela tocando; CASE SOLVED; 2 arquivos grátis, os outros com 250.000 $NEXORA na carteira |
+| `MANDY-FILES-2-You-Are-The-Detective-en.mp4` | 16,8 s | Sete cenas da página (casos 001 a 007), uma por compasso, com o dedo dela tocando; CASE SOLVED; alguns arquivos grátis, os outros com 250.000 $NEXORA na carteira |
 | `MANDY-FILES-3-Look-Closer-en.mp4` | 15,6 s | Três manchetes e o que a lupa acha na letra miúda: NEW DEV → 25º lançamento na semana; DEV SOLD: 0 → deu a 11 carteiras, 5 venderam; $1M VOLUME → 24 carteiras em círculo. "Here's what I found." |
 
 **Fatos:** lidos na blockchain em 24/12/2026 (`data/nexora_mandy_files.json`): casos 001, 003, 004, 005 e 006. O 001 e o 005 crescem todo dia: conferir antes de reaproveitar. Endereço não é pessoa: nunca dizer quem está por trás, nem que o
@@ -13,7 +13,7 @@ Sócio é a mesma pessoa que o Chefão, nem quanto alguém ganhou. As carteiras 
 
 **Cartão final:** `nexorapons.app/mandyfiles` (o dono, 24/12: "ao invés de só o endereço do site tenha junto o /mandyfiles").
 
-**A página já está no nexorapons.app** (publicada por outra sessão em 24/12, 03:29 UTC, com o caso 008 em destaque). Os "7 casos" e os "2 grátis" batem com ela; os números de 24/12 (001 com 52, 005 com 20) só estão neste branch: no ar ela ainda mostra 48 e 19.
+**Números que mudam:** nenhum vídeo diz quantos casos ou quantos arquivos grátis existem (o vídeo 2 dizia "seven cases" e "2 files free" e ficou velho no mesmo dia, quando saíram os casos 009 a 011). Os 52 e 20 do vídeo 1 são os mesmos da página em 24/12.
 
 ## Como é feito
 1. **Tomadas** (`clips.js`, `clip.js`): a Mandy e os lobos do `../mandy-kit/` gravados sem fundo (`F.mt`), uma imagem com transparência por quadro.
