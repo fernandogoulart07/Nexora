@@ -11,6 +11,8 @@ Pedido do dono: 3 vídeos no estilo After Effects, com a estética do MANDY FILE
 **Fatos:** lidos na blockchain em 24/12/2026 (`data/nexora_mandy_files.json`): casos 001, 003, 004, 005 e 006. O 001 e o 005 crescem todo dia: conferir antes de reaproveitar. Endereço não é pessoa: nunca dizer quem está por trás, nem que o
 Sócio é a mesma pessoa que o Chefão, nem quanto alguém ganhou. As carteiras do vídeo 2 são as dos casos 001 e 004 de verdade (a que leva o carimbo SOLD vendeu).
 
+**Cartão final:** `nexorapons.app/mandyfiles` (o dono, 24/12: "ao invés de só o endereço do site tenha junto o /mandyfiles").
+
 **A página já está no nexorapons.app** (publicada por outra sessão em 24/12, 03:29 UTC, com o caso 008 em destaque). Os "7 casos" e os "2 grátis" batem com ela; os números de 24/12 (001 com 52, 005 com 20) só estão neste branch: no ar ela ainda mostra 48 e 19.
 
 ## Como é feito

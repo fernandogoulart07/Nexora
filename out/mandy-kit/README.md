@@ -22,6 +22,7 @@ o exemplo do último filme montado (THE PARTNER). Fotos de como ela deve ficar: 
 | Motor | `gfx.js` | luz com sombra, sombra de contato e de canto, persiana, vidro que aumenta (`GLASS`), espelho no preto laqueado, foco, desfoque de movimento, sépia que só guarda o vermelho |
 | Música e ruídos | `band.py`, `stage.py`, `score.py`, `fx.js`, `mix.py` | instrumentos de verdade (CC0), ruídos do site e do MANDY FILES, −14 LUFS. Melodia de sopro ou de arco: `Part.line([(t, nota, segundos, acento)…])`; cada músico no seu lugar: `stage.place(som, 'sax')` e `stage.tail(…)`. Exemplo inteiro: `test-score.py` |
 | Recortada, sem fundo | `F.mt` no `gfx.js` | `F.mt.value = 1` grava a figura com transparência, para pôr em cima de papel, letra ou outro vídeo (`../mandy-promos/clip.js`) |
+| **Encerramento (padrão do dono, 24/12/2026)** | `sets.js` (neon), `../mandy-promos/lib.js` (`endCard`) | Letreiro MANDY FILES e, quando o vídeo mostra o endereço do site, **`nexorapons.app/mandyfiles`**, nunca só `nexorapons.app`. O endereço fica inteiro na tela por mais de 1 s |
 | Conferência | `textcheck.js` | `node textcheck.js PASTA SEGUNDOS`: legendas que se encostam, saem da tela ou somem depressa demais. Rodar antes de gravar |
 
 ## O que melhorou agora (décima segunda versão, 24/12/2026)
