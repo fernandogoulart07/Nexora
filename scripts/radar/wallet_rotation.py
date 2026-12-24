@@ -67,6 +67,9 @@ class Unread(RuntimeError):
     pass
 
 
+END = [float('inf')]                # the run's deadline: these nodes can hold a request for minutes on a busy cloud address
+
+
 def old_state(calls, tries=8):
     """Results of eth_* calls that need old state, in order. These nodes limit the pace: small batches, waits between tries."""
     out = []
@@ -82,15 +85,17 @@ def old_state(calls, tries=8):
                 out += [by[k] for k in range(len(part))]
                 break
             except Exception as e:  # noqa: BLE001  (429, timeouts, holes: all the same here)
-                if t == tries - 1:
+                wait = 1.5 * (t + 1) + random.random()
+                if t == tries - 1 or time.time() + wait > END[0]:
                     raise Unread(str(e)[:80]) from None
-                time.sleep(1.5 * (t + 1) + random.random())
+                time.sleep(wait)
     return out
 
 
-def first_funder(address, head):
-    """Who sent the first ETH: {'f': address, 'svc': bool} or {'f': None, 'why': …}. A wallet once touched (balance or nonce) stays touched."""
-    lo, hi = 0, head                    # not touched at lo, touched at hi
+def first_funder(address, head, search):
+    """Who sent the first ETH: {'f': address, 'svc': bool} or {'f': None, 'why': …}. A wallet once touched (balance or nonce) stays touched.
+    `search` keeps how far each wallet got, so a run that is cut goes on from there in the next one."""
+    lo, hi = search.get(address) or (0, head)      # not touched at lo, touched at hi
     while hi - lo > 1:
         cuts = sorted({lo + (hi - lo) * i // 8 for i in range(1, 8)} - {lo, hi})
         got = old_state([c for b in cuts for c in (('eth_getTransactionCount', [address, hex(b)]), ('eth_getBalance', [address, hex(b)]))])
@@ -99,6 +104,7 @@ def first_funder(address, head):
             return {'f': None, 'why': 'STATE_UNCLEAR'}
         n = touched.index(True) if True in touched else len(cuts)
         lo, hi = (cuts[n - 1] if n else lo), (cuts[n] if n < len(cuts) else hi)
+        search[address] = (lo, hi)
     block = rpc.call(CHAIN, 'eth_getBlockByNumber', [hex(hi), True])
     tx = next((t for t in block['transactions'] if (t.get('to') or '').lower() == address and int(t['value'], 16) > 0), None)
     if not tx:
@@ -208,6 +214,7 @@ def coordinated():
 
 def main(state_dir):
     t0, now = time.time(), int(time.time())
+    END[0] = t0 + BUDGET_S
     radar = Path(state_dir) / 'radar'
     scores = load(ROOT / 'data/nexora_wallet_scores.json')
     prev, work = load(radar / 'wallets.json', {}) or {}, load(radar / 'wallets_work.json', {}) or {}
@@ -221,7 +228,7 @@ def main(state_dir):
         current[x['in']['a']] = {'s': x['in']['s'], 'tokens': [p[0] for p in x['in'].get('ps', [])]}
         entries[x['in']['a']] = {p[0]: p[8] for p in x['in'].get('ps', [])}
     gone = {a: t for a, t in (work.get('gone') or {}).items() if now - t < BACK_S}
-    funders, checks = work.setdefault('funders', {}), work.setdefault('checks', {})
+    funders, checks, search = work.setdefault('funders', {}), work.setdefault('checks', {}), work.setdefault('search', {})
 
     q = feed(work)
     scored_at = time.mktime(time.strptime(scores['observedAt'][:19], '%Y-%m-%dT%H:%M:%S')) - time.timezone
@@ -260,7 +267,7 @@ def main(state_dir):
                 k['why'], k['with'] = 'SYNCHRONIZED_ENTRIES', pals[:5]
             elif a not in funders and time.time() - t0 < BUDGET_S:
                 try:
-                    funders[a] = first_funder(a, rpc.head(CHAIN))
+                    funders[a] = first_funder(a, rpc.head(CHAIN), search)
                 except Exception as e:  # noqa: BLE001
                     log('funder unread', a, str(e)[:80])
             if not k.get('why') and a not in funders:
@@ -279,7 +286,7 @@ def main(state_dir):
         if time.time() - t0 > BUDGET_S:
             break
         try:
-            funders[a] = first_funder(a, rpc.head(CHAIN))
+            funders[a] = first_funder(a, rpc.head(CHAIN), search)
         except Exception as e:  # noqa: BLE001
             log('funder unread', a, str(e)[:80])
 
@@ -296,6 +303,9 @@ def main(state_dir):
             log('in', c['a'], c['s'], 'out', w['a'], w['s'], w['why'])
         work['turnDay'] = day
     work['gone'] = gone
+    for a in list(search):
+        if a in funders:
+            search.pop(a)
     slim = ('a', 's', 'n', 'w', 'pnl', 'at', 'st', 'live')
     out = {'version': 1, 'at': int(time.time()), 'scoresAt': scores['observedAt'], 'nextTurn': next_turn(now), 'perDay': MAX_DAY,
            'map': len(current), 'read': len(reviews), 'funders': sum(1 for a in current if a in funders), 'swaps': swaps[-40:],

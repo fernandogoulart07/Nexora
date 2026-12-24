@@ -253,3 +253,5 @@
 .nx-v3-rotb { margin-top: 16px; } .nx-v3-rotb summary { cursor: pointer; font: 11px var(--f2); letter-spacing: .06em; color: #b9c7f2; padding: 8px 0; }
 .nx-v3-rotb .two { max-height: 420px; overflow: auto; }
 @media (max-width: 860px) { .nx-v3-rot, .nx-v3-rot.two { grid-template-columns: 1fr; } .nx-v3-swaps > div { grid-template-columns: 1fr; gap: 4px; } }
+/* the live activity line ran out of the side panel in Portuguese */
+#side .kv:has([data-nx-v3-feed-status]) > * { min-width: 0; } #side [data-nx-v3-feed-status] { white-space: normal; text-align: right; }
