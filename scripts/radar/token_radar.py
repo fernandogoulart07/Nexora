@@ -188,8 +188,11 @@ def main():
                 holders.setdefault(p['token'], []).append({'wallet': w['address'], 'qty': p['openQty']})
     seeds = {t['token']: t['symbol'] for t in report['tokens']}
     gk = gecko_candidates()
-    own = set()           # the tokens each kept wallet brings to the map (wallets_v3.PER_WALLET per wallet)
-    for w in kept:
+    own = set()           # the tokens each wallet brings (wallets_v3.PER_WALLET per wallet)
+    # Tokens are looked for with more wallets than the map shows (the bar of the map went up on 25/12/2026): finding a token there says
+    # nothing in its favour, it goes through the same filter, and only the wallets of the map count in its place on the list.
+    for w in wallets_v3.kept_wallets(scores, wide=True):
+        own |= {p['token'] for p in w.get('positions', []) if p['buys'] and p.get('firstBuyAt') and now - p['firstBuyAt'] <= 7 * 86400}
         ps = [p for p in w.get('positions', []) if wallets_v3.ADDRESS.fullmatch(p['token'])
               and (p['buyUsd'] >= wallets_v3.MIN_POSITION_USD or (p.get('openUsd') or 0) >= wallets_v3.MIN_POSITION_USD)]
         ps.sort(key=lambda p: -wallets_v3.position_weight(p, now))

@@ -156,6 +156,16 @@ def weak_list(current, reviews, idle, funders, live_tokens):
     return out
 
 
+def reaches(r):
+    """Does a reading of the queue reach the bar of the map? The queue answered with the bar of its day, and the bar can go up
+    (25/12/2026): the reading is measured again here, with its result without the best trade when it was kept (or from its positions)."""
+    without = r.get('xb')
+    if without is None and r.get('ps'):
+        made = sorted(((p[5] or 0) - (p[4] or 0) for p in r['ps'] if p[6] is not None), reverse=True)
+        without = sum(made[1:])
+    return bool(r.get('ok', 1)) and wallets_v3.fits(r.get('s'), r.get('n'), without)
+
+
 def turn(ready, weak, limit=MAX_DAY):
     """The changes of one turn: the best approved wallet takes the first weak place where its score is higher. The place of a wallet
     without a token that passes the filter goes only to one that has a token there (`live`): else the map would gain nothing."""
@@ -222,7 +232,7 @@ def main(state_dir):
     entries = {w['address']: {p['token']: p.get('firstBuyAt') for p in w.get('positions', [])} for w in scores['wallets']}
     current = {w['address']: {'s': w['score'], 'tokens': [p['token'] for p in w.get('positions', [])]} for w in kept}
     # the changes since the last build of the map; a new build starts from its own list
-    swaps = [x for x in prev.get('swaps', []) if prev.get('scoresAt') == scores['observedAt']]
+    swaps = [x for x in prev.get('swaps', []) if prev.get('scoresAt') == scores['observedAt'] and prev.get('rule', 1) == wallets_v3.RULE]
     for x in swaps:
         current.pop(x['out']['a'], None)
         current[x['in']['a']] = {'s': x['in']['s'], 'tokens': [p[0] for p in x['in'].get('ps', [])]}
@@ -232,7 +242,7 @@ def main(state_dir):
 
     q = feed(work)
     scored_at = time.mktime(time.strptime(scores['observedAt'][:19], '%Y-%m-%dT%H:%M:%S')) - time.timezone
-    reviews = {r['a']: r for r in q['rev'] if r['a'] in current and r['at'] > scored_at}
+    reviews = {r['a']: {**r, 'ok': 1 if reaches(r) else 0} for r in q['rev'] if r['a'] in current and r['at'] > scored_at}
     for a, r in reviews.items():
         current[a]['s'] = r['s'] if r['ok'] else current[a]['s']
 
@@ -254,7 +264,7 @@ def main(state_dir):
 
     # the approved ones: independence, best score first
     cabal, line, refused = coordinated(), [], []
-    for c in sorted((c for c in q['cand'] if c['a'] not in current and c['a'] not in gone), key=lambda c: -c['s']):
+    for c in sorted((c for c in q['cand'] if c['a'] not in current and c['a'] not in gone and reaches(c)), key=lambda c: -c['s']):
         a = c['a']
         k = checks.get(a)
         if not k or now - k['at'] > CHECK_S or k.get('wait'):
@@ -295,7 +305,7 @@ def main(state_dir):
     day, done = turn_day(now), work.get('turnDay')
     if done != day and (done or ready):                       # the first turn ever waits for somebody to enter
         for c, w in turn(ready, weak):
-            swaps.append({'at': now, 'in': {k: c.get(k) for k in ('a', 's', 'n', 'w', 'x2', 'pnl', 'open', 'last', 't24', 't7', 'paid', 'np', 'delay', 'ps', 'fund')},
+            swaps.append({'at': now, 'in': {k: c.get(k) for k in ('a', 's', 'n', 'w', 'x2', 'pnl', 'open', 'last', 't24', 't7', 'paid', 'np', 'delay', 'hd', 'ps', 'fund')},
                           'out': {k: w[k] for k in ('a', 's', 'was', 'why', 'r') if k in w}})
             gone[w['a']] = now
             line = [x for x in line if x['a'] != c['a']]
@@ -307,9 +317,9 @@ def main(state_dir):
         if a in funders:
             search.pop(a)
     slim = ('a', 's', 'n', 'w', 'pnl', 'at', 'st', 'live')
-    out = {'version': 1, 'at': int(time.time()), 'scoresAt': scores['observedAt'], 'nextTurn': next_turn(now), 'perDay': MAX_DAY,
+    out = {'version': 1, 'at': int(time.time()), 'scoresAt': scores['observedAt'], 'rule': wallets_v3.RULE, 'nextTurn': next_turn(now), 'perDay': MAX_DAY,
            'map': len(current), 'read': len(reviews), 'funders': sum(1 for a in current if a in funders), 'swaps': swaps[-40:],
-           'now': [{k: r.get(k) for k in ('a', 's', 'n', 'w', 'x2', 'pnl', 'open', 'last', 't24', 't7', 'np', 'at')} for r in reviews.values() if r['ok']],
+           'now': [{k: r.get(k) for k in ('a', 's', 'n', 'w', 'x2', 'pnl', 'open', 'last', 't24', 't7', 'np', 'hd', 'at')} for r in reviews.values() if r['ok']],
            'line': [{k: c[k] for k in slim if k in c} for c in line[:20]], 'refused': refused[:20], 'weak': weak[:30]}
     radar.mkdir(parents=True, exist_ok=True)
     (radar / 'wallets.json').write_text(json.dumps(out, separators=(',', ':')) + '\n')

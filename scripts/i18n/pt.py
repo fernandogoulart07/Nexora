@@ -396,7 +396,7 @@ UI = {
         "A quantidade de carteiras sozinha nunca define a posição de um token. Uma carteira excelente pode pesar mais que várias sem histórico. Carteiras de grupos coordenados (bundles e fazendas de carteiras) ficam fora deste ranking.",
     "1,280 wallets in coordinated groups were kept off this ranking": "1.280 carteiras de grupos coordenados ficaram fora deste ranking",
     "NEXORA GUIDE": "GUIA NEXORA", "NEXORA GUIDE ·": "GUIA NEXORA ·", "ONLINE": "ONLINE", "OFFLINE": "INATIVA", "SPEAKING": "FALANDO",
-    "Best wallet?": "Melhor carteira?", "Top token?": "Melhor token?",    "What's a smart wallet?": "O que é uma carteira inteligente?", "Latest signal": "Último sinal", "Bubble map": "Mapa de bolhas", "BUBBLE MAP ›": "MAPA DE BOLHAS ›", "What can you do?": "O que você sabe fazer?",
+    "Best wallet?": "Melhor carteira?", "Patient wallets?": "Carteiras pacientes?", "Top token?": "Melhor token?",    "What's a smart wallet?": "O que é uma carteira inteligente?", "Latest signal": "Último sinal", "Bubble map": "Mapa de bolhas", "BUBBLE MAP ›": "MAPA DE BOLHAS ›", "What can you do?": "O que você sabe fazer?",
     "Is this real data?": "Os dados são reais?", "Explain this signal": "Explique este sinal", "Explain this wallet": "Explique esta carteira",
     "Why are memes paired with stocks?": "Por que memes são pareadas com ações?",
     "Positioning, not financial advice": "Posicionamento, não conselho financeiro", "Scores shown on demo data until live": "Scores com dados de demonstração até ficar ao vivo",

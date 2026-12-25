@@ -22,11 +22,13 @@ import math
 import os
 import re
 import shutil
+import statistics
 import sys
 from datetime import datetime
 from pathlib import Path
 
 import brand_links
+import features
 
 ROOT = Path(__file__).resolve().parent.parent
 ADDRESS = re.compile(r'0x[0-9a-f]{40}')
@@ -36,9 +38,15 @@ EXPLORER = 'https://robinhoodchain.blockscout.com'
 EXPLORERS = {'robinhood': EXPLORER, 'base': 'https://basescan.org'}
 MAX_BASE_WALLETS = 60         # Base wallets on the map (scripts/radar/base_wallets.py), next to the Robinhood ones
 
-MIN_SCORE = float(os.environ.get('NEXORA_V3_MIN_SCORE', 55))  # map cut, set after looking at the distribution
+# The bar of the map. Raised on 25/12/2026 ("O mapa pode cair") after a test of the list of 19/12 against what the same wallets did
+# until 24/12: a short record and a profit made by a single trade were luck. Stays on the server: the page never says the numbers.
+STRICT = features.on('regua_carteiras')
+RULE = 2 if STRICT else 1     # which bar made the map: the live rotation counts only for the map it was made for
+WIDE_SCORE, WIDE_CLOSED = 55, 3                     # the bar before, still used to look for tokens (token_radar.py)
+MIN_SCORE = float(os.environ.get('NEXORA_V3_MIN_SCORE', 65 if STRICT else WIDE_SCORE))
+MIN_CLOSED = 5 if STRICT else WIDE_CLOSED           # closed positions in the 30 days
 MAX_WALLETS = 150
-MIN_CLOSED = 3                # closed positions in the 30 days
+STYLES = (5, 60)              # minutes: up to 5 = in and out in moments, up to 60 = within the hour, more = patient
 EDGES_PER_WALLET = 30         # the wallet galaxy shows 12, then up to 30
 RADAR_TOKENS = 150            # radar tokens nobody on the map traded yet (the linked ones always enter)
 PER_WALLET = 16               # each wallet brings its own top tokens, even outside the radar
@@ -81,15 +89,46 @@ def symbol(value):
     return '$' + (clean or 'TOKEN').upper()
 
 
-def kept_wallets(scores):
+def closed_trades(w):
+    """The positions that opened and closed, with everything read. The file keeps the 60 biggest of each wallet."""
+    return [p for p in w.get('positions') or [] if p.get('closed') and p.get('complete') and p['buyUsd'] >= MIN_POSITION_USD]
+
+
+def without_best(w):
+    """What the wallet made without its best trade, in US$: one lucky hit is not a record."""
+    st = w.get('stats') or {}
+    if num(st.get('without_best_usd')) is not None:
+        return st['without_best_usd']
+    made = sorted((p.get('realizedUsd') or 0 for p in closed_trades(w)), reverse=True)
+    return round(sum(made[1:]), 2)
+
+
+def hold_minutes(w):
+    """How long it usually stays in a token: the middle one of its closed positions, from the first buy to the last sale."""
+    st = w.get('stats') or {}
+    if num(st.get('hold_min')) is not None:
+        return st['hold_min']
+    took = [(p['lastAt'] - p['firstBuyAt']) / 60 for p in closed_trades(w) if p.get('firstBuyAt') and p.get('lastAt')]
+    return round(statistics.median(took), 1) if took else None
+
+
+def fits(score, closed, without, wide=False):
+    """Does the record reach the bar of the map? The other rules (coordinated groups, losses) are in kept_wallets."""
+    if wide:
+        return (score or 0) >= WIDE_SCORE and (closed or 0) >= WIDE_CLOSED
+    return (score or 0) >= MIN_SCORE and (closed or 0) >= MIN_CLOSED and (not STRICT or without is None or without > 0)
+
+
+def kept_wallets(scores, wide=False):
+    """The wallets of the map, best score first. wide = the bar before 25/12/2026, only to look for tokens."""
     out = []
     for w in scores['wallets']:
-        if w['status'] != 'WATCHLIST' or (w.get('score') or 0) < MIN_SCORE or not ADDRESS.fullmatch(w['address']):
+        if w['status'] != 'WATCHLIST' or not ADDRESS.fullmatch(w['address']):
             continue
         if any(r.startswith('SHARED_FUNDING_GROUP') for r in w.get('reasons', [])) or w.get('syncWith'):
             continue      # cabal rule: coordinated wallets never go on the main map
         st = w.get('stats') or {}
-        if (st.get('closed') or 0) < MIN_CLOSED or (st.get('realized_pnl_usd') or 0) <= 0:
+        if not fits(w.get('score'), st.get('closed'), None if wide else without_best(w), wide) or (st.get('realized_pnl_usd') or 0) <= 0:
             continue      # losing or untested wallets stay out
         out.append(w)
     out.sort(key=lambda w: -w['score'])
@@ -101,7 +140,7 @@ def last_rotation(data_dir):
     board. Always an object: the board also follows the live rotation (scripts/radar/wallet_rotation.py)."""
     src = Path(data_dir) / 'nexora_wallet_rotation.json'
     d = json.loads(src.read_text()) if src.exists() else {}
-    return {'at': d.get('at'), 'in': d.get('in', [])[:200], 'out': d.get('out', [])[:200], 'read': d.get('read')}
+    return {'at': d.get('at'), 'in': d.get('in', [])[:200], 'out': d.get('out', [])[:200], 'read': d.get('read'), 'bar': d.get('bar', 0)}
 
 
 def position_weight(p, now):
@@ -329,7 +368,7 @@ def graph(v3, ring_layout, short):
             status='WATCHLIST', v3=1, rank=i + 1, evidence=evidence, performanceScore=round(w['score']), pairedTrades=st.get('closed') or 0,
             closed=st.get('closed') or 0, wr=st.get('win_rate'), x2=st.get('x2') or 0, rpnl=round(st.get('realized_pnl_usd') or 0),
             openUsd=round(total_open), paid=st.get('positions_paid') or 0, delay=st.get('entry_delay_min'),
-            lastAt=w.get('lastTradeAt'), t24=w.get('trades24h') or 0, t7=w.get('trades7d') or 0,
+            hd=hold_minutes(w), lastAt=w.get('lastTradeAt'), t24=w.get('trades24h') or 0, t7=w.get('trades7d') or 0,
             sync=1 if w.get('syncWith') else 0, meets=1 if w.get('meetsNumericCriteria') else 0,
             src=sorted({s.split(':')[0] for s in w.get('sources', [])}), npos=w.get('positionsTotal') or len(ps),
             explorer=f"{EXPLORERS[w['_chain']]}/address/{w['address']}",
@@ -377,7 +416,7 @@ def graph(v3, ring_layout, short):
     meta_out = {'gate': dict(gate_cfg, passed=len(passed), checked=len(radar['tokens']),
                              deep=sum(1 for t in tokens if t.get('dp') and not t.get('fl'))),
                 'lp': brand_links.js_config(), 'scoresAt': scores['observedAt'], 'radarAt': radar['observedAt'], 'days': scores['window']['days'],
-                'universe': len(scores['wallets']), 'kept': len(ee),
+                'universe': len(scores['wallets']), 'kept': len(ee), 'rule': RULE, 'styles': STYLES,
                 'rejected': sum(1 for w in scores['wallets'] if w['status'] == 'REJECTED'),
                 'noData': sum(1 for w in scores['wallets'] if w['status'] == 'NO_DATA'),
                 'watch': sum(1 for w in scores['wallets'] if w['status'] == 'WATCHLIST')}

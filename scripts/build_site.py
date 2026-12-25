@@ -317,6 +317,8 @@ if research:
     s = research_snapshot.apply(s, research, v3_meta)
 import galaxy_physics
 if features.on('fisica_bolhas'): s=galaxy_physics.apply(s)  # física e espaçamento das bolhas, roda do mouse dá zoom (19/12/2026)
+import wallet_inside
+if v3_meta and features.on('carteiras_por_dentro'): s=wallet_inside.apply(s)  # estilo de cada carteira e quem ainda está dentro de cada token (25/12/2026)
 import intro_beta
 if features.on('intro_beta'): s=intro_beta.apply(s)  # tela inicial: logo NEXORA + BETA 1.0, clique entra no site (16/12/2026)
 import wallet_icon

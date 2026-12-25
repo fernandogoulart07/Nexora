@@ -44,16 +44,21 @@ def _date(ts):
     return datetime.datetime.fromtimestamp(ts, datetime.timezone.utc).strftime('%Y-%m-%d') if ts else '?'
 
 
+def _stays(m):
+    return '' if not isinstance(m, (int, float)) else f"usually stays {'under 1 minute' if m < 1 else f'{round(m)} minutes' if m < 90 else f'{round(m / 60)} hours' if m < 2880 else f'{round(m / 1440)} days'} in a token, "
+
+
 def export_v3(ee, te, ne, top_tokens=60):
     """carteiras_v3 (Fase Y): carteiras pontuadas e radar de tokens no prompt da Mandy (fatos on-chain, nunca o método)."""
     cats = {'NEW': 'just launched or new ticker', 'CURVE': 'on launchpad', 'GRADUATED': 'graduated', 'VOLUME': 'high volume',
             'SUPPORT': 'at support'}
     rows = [V3_ACTIONS,
+            'Most of these wallets leave a token fast. That a watched wallet bought a token does not mean it is still in: the live balances are on the page of the token.',
             'SCORED WALLETS (Robinhood Chain and Base; # = position on the site; WATCHLIST, not approved):']
     for w in sorted(ee, key=lambda x: x.get('rank') or 999):
         wr = f"{round(100 * w['wr'])}% in profit" if isinstance(w.get('wr'), (int, float)) else 'win rate unknown'
         rows.append(f"[{w['id']}] #{w.get('rank')} {w['a']} on {'Base' if w.get('net') == 'base' else 'Robinhood Chain'}, NEXORA Score {w['s']}, {w.get('closed', 0)} closed positions, {wr}, "
-                    f"realized {money(w.get('rpnl'))}, holding {money(w.get('openUsd'))}, last trade {_date(w.get('lastAt'))}")
+                    f"realized {money(w.get('rpnl'))}, holding {money(w.get('openUsd'))}, {_stays(w.get('hd'))}last trade {_date(w.get('lastAt'))}")
     # Radar = only the deep-checked tokens (deep_dev.py), as on the site's radar list (owner: "o top 5 deve ser 100% limpo").
     radar = sorted((t for t in te if not t.get('fl') and ((t.get('rel') and t.get('dp')) or t.get('dpb'))), key=lambda t: t['br'] if t.get('dpb') else t['rel'])[:top_tokens]
     rows.append(f'TOKEN RADAR ({len(radar)} tokens; only tokens that passed the NEXORA filter: '
@@ -68,7 +73,7 @@ def export_v3(ee, te, ne, top_tokens=60):
         val = t.get('fdv') if isinstance(t.get('fdv'), (int, float)) else t.get('mcap')
         mom = ', '.join(cats[c] for c in t.get('cats', []) if c in cats) or 'no moment tag'
         rows.append(f"[{t['id']}] #{rank} {t['sym']} on {'Base' if t['chain'] == 'base' else 'Robinhood Chain'}, FDV {money(val)}, liquidity {money(t.get('liq'))}, 24h volume "
-                    f"{money(t.get('vol24'))}, launched {_date(t.get('born'))}, {mom}, {n} watched wallets"
+                    f"{money(t.get('vol24'))}, launched {_date(t.get('born'))}, {mom}, bought by {n} watched wallets"
                     f"{', launchpad ' + t['lp'].capitalize() if t.get('lp') else ''}, status {t.get('status', 'QUARANTINE')}")
     for t in te:
         if t.get('fl'):                                    # taken out by hand (token_gate.FLAGGED)

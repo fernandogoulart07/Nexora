@@ -64,6 +64,35 @@ def call(chain, method, params, tries=5):
             time.sleep(2 + 4 * i)
 
 
+MULTICALL = '0xca11bde05977b3631167028862be2a173976ca11'       # Multicall3: the same address on both chains (read 25/12/2026)
+
+
+def multicall(chain, calls, size=300):
+    """calls = [(contract, calldata)]: many reads in one eth_call. Returns the answers in order (hex, None where that contract refused)."""
+    out = []
+    for i in range(0, len(calls), size):
+        part = calls[i:i + size]
+        w = lambda n: f'{n:064x}'                                     # noqa: E731
+        items = []
+        for to, data in part:
+            data = data[2:]
+            items.append(w(int(to, 16)) + w(1) + w(0x60) + w(len(data) // 2) + data.ljust(-(-len(data) // 64) * 64, '0'))
+        heads, at = [], 32 * len(part)
+        for x in items:
+            heads.append(w(at))
+            at += len(x) // 2
+        res = call(chain, 'eth_call', [{'to': MULTICALL, 'data': '0x82ad56cb' + w(0x20) + w(len(part)) + ''.join(heads) + ''.join(items)}, 'latest'])[2:]
+        num = lambda pos: int(res[2 * pos:2 * pos + 64], 16)          # noqa: E731   (a word at a byte position)
+        base = num(0) + 32
+        if num(base - 32) != len(part):
+            raise RuntimeError('multicall: short answer')
+        for k in range(len(part)):
+            p = base + num(base + 32 * k)
+            q = p + num(p + 32)
+            out.append('0x' + res[2 * (q + 32):2 * (q + 32 + num(q))] if num(p) else None)
+    return out
+
+
 def batch(chain, calls, size=50, workers=4, tries=5, fast=False):
     """calls = [(method, params)]; returns the results in order (None where the node failed).
     fast=True: blocks, receipts, code and calls from FAST[chain] first (never eth_getLogs)."""

@@ -78,7 +78,7 @@ def auto_pool(cache, scores):
     radar = load('data/nexora_token_radar.json', {'tokens': []})
     wallets = scores.get('wallets', [])
     kept = {w['address'] for w in wallets_v3.kept_wallets(scores)}
-    smart = Counter(t for w in wallets if w.get('status') == 'WATCHLIST' and (w.get('score') or 0) >= wallets_v3.MIN_SCORE
+    smart = Counter(t for w in wallets if w.get('status') == 'WATCHLIST' and (w.get('score') or 0) >= wallets_v3.WIDE_SCORE
                     for t in {(p.get('token') or '').lower() for p in w.get('positions') or []} if t)
     tokens = {t['token'].lower() for t in radar['tokens']} | {t for t, n in smart.items() if n >= 3}
     skip = {t['token'].lower() for t in radar['tokens'] if t.get('gate') and not t.get('gateReasons')}
@@ -139,7 +139,8 @@ def main():
         'wallet': {
             'BOT_TXS': wallet_history.BOT_TXS, 'BOT_SWAPS_ONE_TOKEN': wallet_history.BOT_SWAPS_ONE_TOKEN,
             'MIN_PAID_USD': wallet_history.MIN_PAID_USD, 'STABLE_SYMBOLS': sorted(wallet_history.STABLE_SYMBOLS),
-            'MAP_MIN_SCORE': wallets_v3.MIN_SCORE, 'MAP_MIN_CLOSED': wallets_v3.MIN_CLOSED, 'DAYS': 30,
+            'MAP_MIN_SCORE': wallets_v3.MIN_SCORE, 'MAP_MIN_CLOSED': wallets_v3.MIN_CLOSED,
+            'MAP_WITHOUT_BEST': 1 if wallets_v3.STRICT else 0, 'DAYS': 30,
             'policy': {k: wpolicy.get(k) for k in ('version', 'min_distinct_tokens', 'min_verified_closed_positions',
                                                     'min_realized_2x_tokens', 'min_closed_win_rate',
                                                     'min_net_realized_pnl_usd_exclusive', 'min_history_days')},

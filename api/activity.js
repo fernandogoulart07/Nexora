@@ -81,10 +81,10 @@ function cleanWallets(d) {
   const row = p => Array.isArray(p) && ADDR.test(p[0]) ? [p[0], typeof p[1] === 'string' ? p[1].replace(/[^\w .$#-]/g, '').slice(0, 21) : '?', ...[2, 3, 4, 5, 6, 7, 8, 9].map(i => num(p[i])), p[10] === 1 ? 1 : 0] : null;
   const swaps = (Array.isArray(d.swaps) ? d.swaps : []).filter(x => x && num(x.at) && x.in && x.out && ADDR.test(x.in.a) && ADDR.test(x.out.a) && num(x.in.s)).slice(-40).map(x => ({
     at: x.at, out: {a: x.out.a, s: num(x.out.s), why: code(x.out.why)},
-    in: {a: x.in.a, ...Object.fromEntries(['s', 'n', 'w', 'x2', 'pnl', 'open', 'last', 't24', 't7', 'paid', 'np', 'delay'].map(k => [k, num(x.in[k])])),
+    in: {a: x.in.a, ...Object.fromEntries(['s', 'n', 'w', 'x2', 'pnl', 'open', 'last', 't24', 't7', 'paid', 'np', 'delay', 'hd'].map(k => [k, num(x.in[k])])),
       ps: (Array.isArray(x.in.ps) ? x.in.ps : []).map(row).filter(Boolean).slice(0, 40)}}));
-  return {version: 1, at: d.at, scoresAt: d.scoresAt.slice(0, 32), nextTurn: num(d.nextTurn), perDay: num(d.perDay), map: num(d.map), read: num(d.read), swaps,
-    now: list(d.now, 200).filter(x => num(x.s) !== null && num(x.at)).map(x => ({a: x.a, ...Object.fromEntries(['s', 'n', 'w', 'x2', 'pnl', 'open', 'last', 't24', 't7', 'np', 'at'].map(k => [k, num(x[k])]))})),
+  return {version: 1, at: d.at, scoresAt: d.scoresAt.slice(0, 32), rule: num(d.rule) || 1, nextTurn: num(d.nextTurn), perDay: num(d.perDay), map: num(d.map), read: num(d.read), swaps,
+    now: list(d.now, 200).filter(x => num(x.s) !== null && num(x.at)).map(x => ({a: x.a, ...Object.fromEntries(['s', 'n', 'w', 'x2', 'pnl', 'open', 'last', 't24', 't7', 'np', 'hd', 'at'].map(k => [k, num(x[k])]))})),
     line: list(d.line, 20).map(x => ({a: x.a, s: num(x.s), n: num(x.n), w: num(x.w), pnl: num(x.pnl), at: num(x.at), st: x.st === 'ready' ? 'ready' : 'checking', live: x.live === 1 ? 1 : 0})),
     refused: list(d.refused, 20).map(x => ({a: x.a, s: num(x.s), why: code(x.why)})), weak: list(d.weak, 30).map(x => ({a: x.a, s: num(x.s), why: code(x.why)}))};
 }
@@ -93,6 +93,18 @@ function cleanWallets(d) {
 function cleanMap(m, token) {
   if (!m || m.token !== token || !ADDR.test(m.dev || '') || !Array.isArray(m.events) || !Array.isArray(m.side) || !m.nodes) return null;
   return m;
+}
+
+// Who is still in (scripts/radar/watch.py): for each token of the site, the wallets that bought it and still hold (i, with US$) and the
+// ones that left (o), by balance on the chain. The first 10 characters of the address are enough to tell the wallets of the map apart.
+function cleanHolds(h) {
+  if (!h || !num(h.at) || !h.t) return null;
+  const t = {}, key = a => a.slice(0, 10);
+  for (const [tok, x] of Object.entries(h.t).slice(0, 150)) {
+    if (!ADDR.test(tok) || !x || !Array.isArray(x.i) || !Array.isArray(x.o)) continue;
+    t[tok] = {i: x.i.filter(r => Array.isArray(r) && ADDR.test(r[0])).slice(0, 80).map(r => [key(r[0]), num(r[1])]), o: x.o.filter(a => ADDR.test(a)).slice(0, 80).map(key)};
+  }
+  return {at: h.at, t};
 }
 
 function clean(d) {
@@ -105,7 +117,7 @@ function clean(d) {
   }));
   const convergence = (Array.isArray(d.convergence) ? d.convergence : []).filter(c => c && ADDR.test(c.token)).slice(0, 20).map(c => ({
     token: c.token, symbol: sym(c.symbol), buyers: num(c.buyers), sellers: num(c.sellers), usd: num(c.usd), lastAt: num(c.lastAt),
-    status: 'QUARANTINE',
+    ...(num(c.still) !== null ? {still: c.still} : {}), status: 'QUARANTINE',
   }));
   const market = {};
   for (const [k, m] of Object.entries(d.market || {})) {
@@ -118,7 +130,7 @@ function clean(d) {
     .slice(0, 200).map(v => ({token: v.token, symbol: sym(v.symbol), wallet: v.wallet, tx: v.tx, at: num(v.at)}));
   const updated = Date.parse(d.updatedAt);
   return {version: 1, chain: 'robinhood', updatedAt: Number.isFinite(updated) ? d.updatedAt : null, lastBlock: num(d.lastBlock),
-    watched: num(d.watched), stale: !Number.isFinite(updated) || Date.now() - updated > 20 * 60e3, events, convergence, market, veto,
+    watched: num(d.watched), stale: !Number.isFinite(updated) || Date.now() - updated > 20 * 60e3, events, convergence, market, veto, holds: cleanHolds(d.holds),
     note: 'Observation only. Not approved, not a buy signal.'};
 }
 
@@ -176,3 +188,4 @@ module.exports = async (req, res) => {
 
 module.exports.cleanTop = cleanTop;
 module.exports.cleanWallets = cleanWallets;
+module.exports.clean = clean;

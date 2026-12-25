@@ -1,0 +1,50 @@
+/* style of each wallet and who is still in a token (wallet_inside.js) */
+.nx-wi-i { width: 14px; height: 14px; flex: none; vertical-align: -2px; overflow: visible; }
+.nx-wi-i :is(path, circle), #g .nx-wi-b :is(path, circle):not(.d) { fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.nx-wi-i .nx-wi-f, #g .nx-wi-b .nx-wi-f { fill: currentColor; stroke-width: .8; }
+.nx-wi-i[data-k="f"], #g .nx-wi-b[data-k="f"] { color: #ffcf6b; }
+.nx-wi-i[data-k="q"], #g .nx-wi-b[data-k="q"] { color: #cfe0ff; }
+.nx-wi-i[data-k="p"] { color: #ffd6a6; }
+#g .nx-wi-b { pointer-events: none; }
+#g .nx-wi-b .d { fill: #0a1030; stroke: rgba(200, 214, 255, .55); stroke-width: 1; }
+#g .nx-wi-b[data-k="p"] { color: #1a1206; }
+#g .nx-wi-b[data-k="p"] .d { fill: #ffd6a6; stroke: #fff1dc; }
+#g[data-v="wallets"]:not(.nxlbl) .nx-wi-b { display: none; }
+.nx-wi-t { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; letter-spacing: .06em; color: #dfe7ff; }
+.nx-wi-t small { font-size: .9em; color: #9fb0dd; letter-spacing: 0; }
+
+/* the strip over the map */
+.nx-wi-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; min-height: 48px; padding: 8px 20px; border-bottom: 1px solid rgba(143, 163, 255, .16); font: 400 11px/1.4 var(--f2); color: #aab9e0; }
+.nx-wi-bar[hidden] { display: none; }
+.nx-wi-bar b { font: 500 13px/1.2 var(--f1); letter-spacing: .12em; color: #eef2ff; }
+.nx-wi-bar b.in { color: #ffd6a6; } .nx-wi-bar b.none, .nx-wi-bar b.out { color: #93a0c6; }
+.nx-wi-bar .nx-wi-t { font: 500 14px/1.2 var(--f1); letter-spacing: .12em; }
+.nx-wi-n { color: #93a4d2; }
+.nx-wi-ch { display: flex; flex-wrap: wrap; gap: 8px; }
+.nx-wi-ch button { display: inline-flex; align-items: center; gap: 8px; min-height: 32px; padding: 5px 11px; border: 1px solid rgba(143, 163, 255, .3); border-radius: 3px; background: rgba(79, 109, 255, .07); color: #dfe7ff; font: 500 13px/1 var(--f1); letter-spacing: .1em; cursor: pointer; transition: background .2s, border-color .2s; }
+.nx-wi-ch button:is(:hover, :focus-visible) { border-color: rgba(255, 214, 166, .7); outline: none; background: rgba(255, 214, 166, .08); }
+.nx-wi-ch button[aria-pressed="true"] { border-color: #ffd6a6; background: rgba(255, 214, 166, .16); color: #fff; }
+.nx-wi-ch strong { font-weight: 600; color: #fff; }
+.nx-wi-ch small { font: 400 10px/1 var(--f2); letter-spacing: 0; color: #93a4d2; }
+.nx-wi-d { display: inline-flex; flex-wrap: wrap; gap: 4px; max-width: 220px; }
+.nx-wi-d i { width: 9px; height: 9px; border-radius: 50%; border: 1px solid rgba(160, 176, 220, .6); }
+.nx-wi-d i.in { background: #ffd6a6; border-color: #ffd6a6; box-shadow: 0 0 8px rgba(255, 200, 130, .6); }
+.nx-wi-d i.un { border-style: dotted; }
+
+/* still in / left */
+.nx-wi-c { font-style: normal; color: #93a0c6; } .nx-wi-c.in { color: #ffd6a6; }
+.nx-v3-rs .nx-wi-c::before { content: "· "; }
+.nx-wi-s { white-space: nowrap; letter-spacing: .04em; } .nx-wi-s.in { color: #ffd6a6; } .nx-wi-s.out { color: #93a0c6; }
+td .nx-wi-s { font-size: .95em; }
+/* in the galaxy of a token, the wallets that left turn into outlines */
+#g .node.wallet .body { transition: fill-opacity .5s, stroke .3s, transform .3s; }
+#g[data-v="token"] .node.wallet.nx-left .body { fill-opacity: .13; stroke: rgba(190, 206, 250, .5); stroke-dasharray: 3 3; }
+#g[data-v="token"] .node.wallet.nx-left .nx-wi-b { opacity: .45; }
+@media (max-width: 860px) {
+  .nx-wi-bar { padding: 10px 14px; gap: 8px 12px; }
+  .nx-wi-bar > b:first-child { flex-basis: 100%; }
+  .nx-wi-ch { width: 100%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  .nx-wi-ch button { min-height: 44px; justify-content: center; padding: 6px 4px; gap: 6px; font-size: 12px; letter-spacing: .05em; }
+  .nx-wi-ch small { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { #g .node.wallet .body, .nx-wi-ch button { transition: none; } }

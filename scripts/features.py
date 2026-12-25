@@ -71,6 +71,12 @@ FEATURES = {
     # interessantes"): todo dia à meia-noite de Brasília, até 5 aprovadas entram no lugar das que perderam o interesse
     # (scripts/radar/wallet_rotation.py → radar/wallets.json), com o quadro ROTAÇÃO DAS CARTEIRAS embaixo da tabela.
     'rotacao_carteiras': True,
+    # 25/12/2026, o dono: "O mapa pode cair": régua mais alta para uma carteira estar no mapa (mais histórico, e lucro que não vem de
+    # uma tacada só). Desligada, volta a régua de antes. A regra fica no servidor (wallets_v3.py) e nunca é dita no site.
+    'regua_carteiras': True,
+    # 25/12/2026: o estilo de cada carteira (quanto tempo ela costuma ficar num token) e quem ainda está dentro de cada token,
+    # com o saldo lido na blockchain (watch.py → radar/activity.json, `holds`).
+    'carteiras_por_dentro': True,
     # 21/12/2026: TOP 10 AO VIVO (Fase AH): o servidor (GitHub Actions, scripts/radar/top10.py) refaz o scan completo dos tokens do
     # top 10 a cada ~10 min e, quando um token sai, analisa o que entra antes de mostrar; o site segue essa lista (radar/top10.json).
     'top10_vivo': True,

@@ -396,7 +396,7 @@ function finish(job) {
   let gasUsd = 0, lastTrade = null, trades24h = 0, trades7d = 0;
   for (const [ts, , h, tok, qty, k, usd, gas] of events) {
     const p = pos[tok] || (pos[tok] = { qty: 0, cost: 0, bq: 0, busd: 0, sq: 0, susd: 0, tin: 0, tout: 0, realized: 0, unknown_sold: 0,
-      first: null, last: null, buys: 0, sells: 0, sold_before_buy: false });
+      first: null, last: null, lastSell: null, buys: 0, sells: 0, sold_before_buy: false });
     if (k === 'buy' || k === 'sell') {
       gasUsd += gas; lastTrade = Math.max(lastTrade || 0, ts);
       trades24h += nowS - ts <= 86400; trades7d += nowS - ts <= 7 * 86400;
@@ -405,7 +405,7 @@ function finish(job) {
     else if (k === 'tin') { p.qty += qty; p.tin += qty; }
     else if (k === 'sell') {
       const q = -qty;
-      p.sq += q; p.susd += usd; p.sells++;
+      p.sq += q; p.susd += usd; p.sells++; p.lastSell = ts;
       if (p.bq === 0) p.sold_before_buy = true;
       const held = p.qty > 0 ? Math.min(q, p.qty) : 0;
       if (held > 0) { const basis = p.cost * held / p.qty; p.realized += usd * held / q - basis; p.cost -= basis; p.qty -= held; }
@@ -419,7 +419,7 @@ function finish(job) {
   }
   const st = { closed: 0, wins: 0, x2: 0, closed_cost: 0, closed_proceeds: 0, realized_pnl_usd: 0, positions_paid: 0, positions_sold: 0,
     profit_exits: 0, heavy_losses: 0, delays: [], tokens_2x: [], open_value_usd: 0 };
-  const positions = [];
+  const positions = [], made = [], took = [];      // of the closed ones: what each made (US$) and how long it lasted (minutes)
   for (const [tok, p] of Object.entries(pos)) {
     const mk = s.market[tok] || {};
     const paid = p.bq > 0 && p.busd >= W.MIN_PAID_USD;
@@ -438,6 +438,7 @@ function finish(job) {
       if (complete && p.realized > 0 && p.susd >= 1.5 * p.busd * Math.min(1, p.sq / Math.max(p.bq, 1e-18))) st.profit_exits++;
     }
     if (multiple != null) {
+      made.push(p.realized); took.push((p.lastSell - p.first) / 60);
       st.closed++; st.closed_cost += p.busd; st.closed_proceeds += p.susd;
       st.wins += multiple > 1;
       if (multiple >= 2) { st.x2++; st.tokens_2x.push(tok); }
@@ -454,6 +455,9 @@ function finish(job) {
     });
   }
   st.realized_pnl_usd -= gasUsd;
+  // same as wallet_history.py: the result without the best trade, and how long it usually stays in a token
+  st.without_best_usd = made.length ? Math.round(100 * (made.reduce((a, b) => a + b, 0) - Math.max(...made))) / 100 : 0;
+  st.hold_min = took.length ? Math.round(10 * median(took)) / 10 : null;
   st.closed_multiple = st.closed_cost ? st.closed_proceeds / st.closed_cost : null;
   st.entry_delay_min = st.delays.length ? Math.round(10 * median(st.delays)) / 10 : null;
   st.win_rate = st.closed ? Math.round(1000 * st.wins / st.closed) / 1000 : null;
@@ -469,14 +473,15 @@ function finish(job) {
   const status = reasons.some(r => hard.includes(r)) ? 'REJECTED' : score == null ? 'NO_DATA' : 'WATCHLIST';
   const days = Math.round(10 * (s.end - s.from) / Math.max(1, (s.end - s.start)) * W.DAYS) / 10;
   // Would it pass the map cut? (secret: only the yes / no leaves the server)
-  const cut = !s.cut && status === 'WATCHLIST' && score >= W.MAP_MIN_SCORE && st.closed >= W.MAP_MIN_CLOSED && st.realized_pnl_usd > 0 && !reasons.length;
+  const cut = !s.cut && status === 'WATCHLIST' && score >= W.MAP_MIN_SCORE && st.closed >= W.MAP_MIN_CLOSED && st.realized_pnl_usd > 0 &&
+    (!W.MAP_WITHOUT_BEST || st.without_best_usd > 0) && !reasons.length;
   positions.sort((a, b) => (b.buyUsd + (b.openUsd || 0)) - (a.buyUsd + (a.openUsd || 0)) || (b.lastAt || 0) - (a.lastAt || 0));
   // For the rotation of the map's wallets (scripts/radar/wallet_rotation.py): the numbers of this reading and, in a wallet that may
   // enter, its positions (the independence check compares its entries with those of the map). Never part of the page's result.
   const onMap = !!(known && known.rank);
   if (!s.cut && (cut || onMap)) {
     job.keep = { map: onMap ? 1 : 0, ok: cut ? 1 : 0, s: score, st: status, r: reasons, n: st.closed, w: st.wins, x2: st.x2, pnl: Math.round(st.realized_pnl_usd),
-      open: Math.round(st.open_value_usd), last: lastTrade, t24: trades24h, t7: trades7d, paid: st.positions_paid, np: positions.length, delay: st.entry_delay_min,
+      open: Math.round(st.open_value_usd), last: lastTrade, t24: trades24h, t7: trades7d, paid: st.positions_paid, np: positions.length, delay: st.entry_delay_min, xb: st.without_best_usd, hd: st.hold_min,
       ...(onMap ? {} : { ps: positions.slice(0, 40).map(p => [p.token, p.sym, p.buys, p.sells, p.buyUsd, p.sellUsd, p.multiple, p.openUsd, p.firstAt, p.lastAt, p.closed ? 1 : 0]) }) };
   }
   return {
@@ -484,7 +489,7 @@ function finish(job) {
     stats: {
       closed: st.closed, wins: st.wins, winRate: st.win_rate, x2: st.x2, realizedPnlUsd: Math.round(st.realized_pnl_usd * 100) / 100,
       openValueUsd: Math.round(st.open_value_usd * 100) / 100, positionsPaid: st.positions_paid, tokens: positions.length,
-      trades24h, trades7d, lastTradeAt: lastTrade, unpriced,
+      trades24h, trades7d, lastTradeAt: lastTrade, unpriced, holdMin: st.hold_min,
     },
     positions: positions.slice(0, 10).map(({ firstAt, ...p }) => p),
     coverage: { days: Math.min(W.DAYS, days), fullDays: W.DAYS, complete: !s.cut, fromBlock: s.from, toBlock: s.end, txs: (s.txs || []).length },

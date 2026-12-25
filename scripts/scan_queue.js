@@ -829,6 +829,8 @@
     return '<li class="' + (nc ? "skip" : bad.length ? "no" : "ok") + '"><b>' + (nc ? "–" : bad.length ? "✕" : "✓") + " " + esc(title) + "</b><span>" +
       (bad.length ? bad.map(reason).map(esc).join(" · ") : esc(okText)) + "</span></li>";
   }
+  // minutes in words: how long a wallet usually stays in a token
+  function took(m) { return m < 1 ? T("menos de 1 min", "under 1 min") : m < 90 ? "~" + num(m) + " min" : m < 2880 ? "~" + num(m / 60) + " h" : "~" + num(m / 1440) + T(" dias", " days"); }
   function stat(k, v) { return "<div><small>" + esc(k) + "</small><b>" + v + "</b></div>"; }
 
   // Why a token is out, in a full sentence (22/12/2026, owner: a finished analysis must say why). Facts only, no cuts or weights.
@@ -954,7 +956,7 @@
       out += '<div class="nxsc-grid">' + stat("NEXORA SCORE", r.score != null ? num(r.score, 1) : "—") + stat(T("Posições fechadas", "Closed positions"), num(st.closed)) +
         stat(T("Acerto", "Hit rate"), st.winRate != null ? num(100 * st.winRate) + "%" : "—") + stat(T("2× ou mais", "2× or more"), num(st.x2)) +
         stat(T("Resultado realizado", "Realized result"), usd(st.realizedPnlUsd)) + stat(T("Em carteira", "Holding"), usd(st.openValueUsd)) +
-        stat(T("Operações 7 dias", "Trades 7 days"), num(st.trades7d)) + stat(T("Dias lidos", "Days read"), num(cov.days, 1) + " / " + (cov.fullDays || 30)) + "</div>";
+        stat(T("Operações 7 dias", "Trades 7 days"), num(st.trades7d)) + (st.holdMin != null ? stat(T("Fica num token", "Stays in a token"), took(st.holdMin)) : "") + stat(T("Dias lidos", "Days read"), num(cov.days, 1) + " / " + (cov.fullDays || 30)) + "</div>";
       if ((r.reasons || []).length) out += '<ul class="nxsc-ck">' + checks(T("Filtros da carteira", "Wallet filters"), r.reasons, "") + "</ul>";
       if (r.onMap) out += '<p class="nxsc-note">' + T("Essa carteira já está no mapa da NEXORA (#" + r.onMap + ").", "This wallet is already on the NEXORA map (#" + r.onMap + ").") + "</p>";
       else if (r.candidate) out += '<p class="nxsc-note">' + T("Pode entrar no mapa numa próxima atualização: ainda precisa da checagem de independência.", "It may join the map in a future update: it still needs the independence check.") + "</p>";

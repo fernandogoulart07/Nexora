@@ -353,7 +353,7 @@ def wallet_positions(evs, market, meta, now):
     for ts, b, h, tok, qty, kind, usd, gas in evs:
         p = pos.setdefault(tok, {'qty': 0.0, 'cost': 0.0, 'bq': 0.0, 'busd': 0.0, 'sq': 0.0, 'susd': 0.0, 'tin': 0.0, 'tout': 0.0,
                                  'realized': 0.0, 'unknown_sold': 0.0, 'first': None, 'last': None, 'buys': 0, 'sells': 0,
-                                 'peak': 0.0, 'first_tx': None, 'last_tx': None, 'sold_before_buy': False})
+                                 'peak': 0.0, 'first_tx': None, 'last_tx': None, 'last_sell': None, 'sold_before_buy': False})
         if kind in ('buy', 'sell'):
             gas_usd += gas
             last_trade = max(last_trade or 0, ts)
@@ -375,6 +375,7 @@ def wallet_positions(evs, market, meta, now):
             p['sq'] += q
             p['susd'] += usd
             p['sells'] += 1
+            p['last_sell'] = ts
             if p['bq'] == 0:
                 p['sold_before_buy'] = True
             held = min(q, p['qty']) if p['qty'] > 0 else 0
@@ -398,6 +399,7 @@ def wallet_positions(evs, market, meta, now):
     st = {'closed': 0, 'wins': 0, 'x2': 0, 'closed_cost': 0.0, 'closed_proceeds': 0.0, 'realized_pnl_usd': 0.0,
           'positions_paid': 0, 'positions_sold': 0, 'profit_exits': 0, 'heavy_losses': 0, 'delays': [], 'tokens_2x': [],
           'open_value_usd': 0.0}
+    made, took = [], []               # of the closed positions: what each one made (US$) and how long it lasted (minutes)
     for tok, p in pos.items():
         mk = market.get(tok) or {}
         m = meta.get(tok, {'sym': '?'})
@@ -419,6 +421,8 @@ def wallet_positions(evs, market, meta, now):
                 st['profit_exits'] += 1
         if multiple is not None:
             st['closed'] += 1
+            made.append(p['realized'])
+            took.append((p['last_sell'] - p['first']) / 60)
             st['closed_cost'] += p['busd']
             st['closed_proceeds'] += p['susd']
             st['wins'] += multiple > 1
@@ -440,6 +444,9 @@ def wallet_positions(evs, market, meta, now):
             'pool': mk.get('pool'), 'dex': mk.get('dex'),
         })
     st['realized_pnl_usd'] -= gas_usd
+    # for the map (wallets_v3.py, 25/12/2026): the result without the best trade, and how long it usually stays in a token
+    st['without_best_usd'] = round(sum(made) - max(made), 2) if made else 0.0
+    st['hold_min'] = round(median(took), 1) if took else None
     st['closed_multiple'] = st['closed_proceeds'] / st['closed_cost'] if st['closed_cost'] else None
     st['entry_delay_min'] = round(median(st['delays']), 1) if st['delays'] else None
     st['win_rate'] = round(st['wins'] / st['closed'], 3) if st['closed'] else None
