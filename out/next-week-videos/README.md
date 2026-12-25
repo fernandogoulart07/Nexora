@@ -1,4 +1,4 @@
-# Cinco vídeos da semana de 28 de dezembro (25/12/2026)
+# Os vídeos da semana de 28 de dezembro (25/12/2026)
 
 Pedido do dono: "3 vídeos estilo Apple com Natal e um com estilo Apple, Natal e Mandy Files com recortes, anunciando atualização para a semana que vem… mostre o site funcionando na prática junto às animações… após acabar os 4 vídeos você me dará um quinto vídeo que será você mesmo que fará".
 Todos 1920×1080, 60 qps, −15 LUFS. Texto em inglês; o 5 em português e em inglês.
@@ -10,14 +10,15 @@ Todos 1920×1080, 60 qps, −15 LUFS. Texto em inglês; o 5 em português e em i
 | `NEXORA-Next-Week-3-Mandy.mp4` (53 s) | Mais falas (as 4 que se ouvem são gravações dela), terminal, e o papel rasga: MANDY FILES em recortes, mais gestos, gestos ligados, o modelo 3D em linhas, argila e pronto | God Rest Ye Merry, banda de jazz |
 | `NEXORA-Next-Week-4-Community.mp4` (55 s) | O estudo da comunidade: 1, 9 e 90 em cada 100; usar, aprender, mostrar, construir; três perguntas. O texto está em `ESTUDO-COMUNIDADE.md` | Auld Lang Syne |
 | `NEXORA-If-It-Were-Up-To-Me-pt.mp4` / `-en.mp4` (58 s) | O vídeo do Claude: um fio de luz desenha o que ele daria à NEXORA depois dos olhos (memória, voz, mãos, um espelho, um rosto, um pulso) | valsa original |
+| `NEXORA-Next-Week-6-Six-More.mp4` (60 s) | As seis ideias do vídeo 5, agora como novidade da semana ("essas também serão atualizações… não se apresente como Claude e use a estética Apple"): a NEXORA já enxerga (três mapas de verdade dentro de um olho); agora lembra, fala, testa, lê a sua wallet, viaja e tem pulso | Deck the Halls: cada novidade dura uma frase da canção |
 
-**Regras seguidas:** números do site lidos em 25/12 (1.873 carteiras lidas, 164 no mapa, 38 clipes, 502 falas por idioma); o que ainda não existe está escrito como prévia ou conceito; "aceito não é aprovado, nem sinal de compra"; nada sobre como a nota é feita. A regra 90-9-1 é do Nielsen Norman Group.
+**Regras seguidas:** números do site lidos em 25/12 (1.873 carteiras lidas, 164 no mapa, 38 clipes, 502 falas por idioma); o que ainda não existe está escrito como prévia ou conceito; "aceito não é aprovado, nem sinal de compra"; nada sobre como a nota é feita. A regra 90-9-1 é do Nielsen Norman Group. No 6, o scan do $CSM é de verdade (24/12); o quadro do registro, os avisos, a wallet e os anéis são prévia, e a tela diz isso.
 
 ## Como é feito
-- `core.js` (letras, janelas do site, neve, luzes, bolas, Mandy) + `paper.js` (papel recortado, só no 3) + `v1.js` … `v5.js` (cada filme; `END` em batidas de meio segundo). `film.html?v=v1` desenha qualquer instante por `__frame(t)`.
+- `core.js` (letras, janelas do site, neve, luzes, bolas, Mandy) + `paper.js` (papel recortado, só no 3) + `v1.js` … `v6.js` (cada filme; `END` em batidas de meio segundo). `film.html?v=v1` desenha qualquer instante por `__frame(t)`.
 - **O site** foi gravado de verdade: `site.js` abre a página do repositório com as respostas reais da API (`stub.js`), relógio virtual (`vclock.js`) e os roteiros de `site_clips.js`.
 - **O gorro da Mandy do site:** `head.py` acha a posição da cabeça em cada quadro, `hat.js` desenha o gorro 3D nela, `mandy.py` junta tudo. **A Mandy detetive de gorro:** `her.js`. **Presentes e árvore:** `xp.js`. Os três usam o MANDY KIT, que está no branch `claude/stoic-ramanujan-l9nbma` (`KIT=…`).
-- `music.py v1` … `v5pt`: arranjos próprios de canções em domínio público (a do 5 é original), tocados pelo FluidSynth. Efeitos: só os do site, no volume dele (`render_sfx.js`).
+- `music.py v1` … `v4`, `v5pt`, `v6`: arranjos próprios de canções em domínio público (a do 5 é original), tocados pelo FluidSynth. Efeitos: só os do site, no volume dele (`render_sfx.js`).
 
 ```
 export NXV_WORK=/tmp/work KIT=…/mandy-kit CLIPS=$NXV_WORK/clips

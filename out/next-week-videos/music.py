@@ -195,6 +195,52 @@ def v5(o):
     o.n('piano', 104, ms('D3 A3'), 5, 52); o.line('piano', 104, 'A4:1 D5:1 E5:1 F#5:3', 60, d=1.5); o.n('piano', 110, ms('G2 D3 B3'), 3, 44); o.line('piano', 110, 'E5:1 D5:1.6', 54, d=1.6); o.n('piano', 112.6, ms('D3 A3 D4 F#4'), 5, 46); o.n('slow', 104, ms('F#3 A3 D4'), 8.6, 34); o.n('slow', 112.6, ms('F#3 A3 D4'), 5, 36); o.n('celesta', 113, m('A6'), 3, 40)
     o.mix(dict(piano=(.064, -.05, .35, 7000), slow=(.046, 0, .7, 3800), str=(.064, -.1, .6, 6000), cello=(.050, .3, .5, 3000), harp=(.044, .35, .4), pizz=(.050, -.35, .45), flute=(.044, -.25, .5), clar=(.050, .25, .45), celesta=(.042, .3, .4), glock=(.018, .3, .7), timp=(.044, .1, .6), horn=(.044, .35, .8, 3600), choir=(.032, 0, .9, 4200), bells=(.032, -.3, .8)), room=2.1, wet=.38)
 
+# ---- 6 · Deck the Halls (Welsh, before 1800), at 160: a bar is three beats of the film, so every one of the six things is one line of the song. It steps up a tone on the white page
+def v6():
+    o = Band('v6'); Q = .75
+    A = 'C5:1.5 Bb4:.5 A4:1 G4:1 F4:1 G4:1 A4:1 F4:1 G4:.5 A4:.5 Bb4:.5 G4:.5 A4:1.5 G4:.5 F4:1 E4:1 F4:2'; B = 'G4:1.5 A4:.5 Bb4:1 G4:1 A4:1.5 Bb4:.5 C5:1 G4:1 A4:.5 B4:.5 C5:1 D5:.5 E5:.5 F5:1 E5:1 D5:1 C5:2'; Z = 'C5:1.5 Bb4:.5 A4:1 G4:1 F4:1 G4:1 A4:1 F4:1 D5:.5 D5:.5 D5:.5 D5:.5 C5:1.5 Bb4:.5 A4:1 G4:1 F4:2'
+    H = dict(F=('F2', 'A3 C4 F4'), C7=('C3', 'G3 Bb3 E4'), Bb=('Bb2', 'F3 Bb3 D4'), C=('C3', 'G3 C4 E4'), Dm=('D3', 'A3 D4 F4'), Am=('A2', 'A3 C4 E4'), G7=('G2', 'G3 B3 F4'), Fa=('A2', 'A3 C4 F4'))
+    CA = 'F F Dm F C7 F C7 F'.split(); CB = 'C7 C7 F C Am Dm G7 C'.split(); CZ = 'F F Dm Fa Bb F C7 F'.split()
+    def bed(b0, cs, up, v, ins='pizz', st=0, bass=1):                                 # two quarters of the song to a chord
+        for i, c in enumerate(cs): b = b0 + 2 * Q * i; r = m(H[c][0]) + up; h = [q + up for q in ms(H[c][1])]; bass and o.n('bass', b, r, 1.3, v + 4); o.n(ins, b, r + 12, .6, v); o.n(ins, b + Q, h, .5, v - 6); st and o.n('str', b, h, 1.55, st); st and o.n('cello', b, r + (12 if r < 38 else 0), 1.5, st + 4)
+    def kit(b0, n, k=0, c=0, h=0, s=0):                                                # n bars: feet, hands, shaker, sleigh bells
+        for i in range(n):
+            b = b0 + 4 * Q * i
+            if k: [o.n('kit.25', b + q * Q, 36, .3, k + w) for q, w in ((0, 0), (1.5, -14), (2, -4))]
+            if c: [o.n('kit.25', b + q * Q, 39, .3, c) for q in (1, 3)]
+            if h: [o.n('kit.25', b + j * Q / 2, 70, .1, h + (8 if j % 2 else -4)) for j in range(8)]
+            if s: [o.n('kit', b + q * Q, 83, .3, s + (6 if q == 0 else -6)) for q in range(4)]
+    run = lambda b, p, ins='harp', d=.09, v=44: [o.n(ins, b + d * i, q, 1.6, v + 2 * i) for i, q in enumerate(ms(p))]
+    # 0 Mandy: the first bar, slowly, on a celesta
+    o.line('celesta', 0, 'C5:3 Bb4:1 A4:2 G4:2 F4:4', 58, Q, d=2.2); o.n('slow', 0, ms('F3 C4'), 9, 34); o.n('harp', 0, ms('F2 C3'), 5, 50); o.n('glock', 2.25, m('F6'), 2, 38); [o.n('pizz', b, m(p), .6, 40) for b, p in ((6, 'F3'), (6.75, 'A3'), (7.5, 'C4'), (8.25, 'E4'))]; o.sfx(0, 'swell', .8)
+    # 9 three blinks: dev, tokens, wallets
+    for i, (l, h) in enumerate((('D2', 'D3 A3 F4'), ('Bb2', 'F3 Bb3 D4'), ('C3', 'G3 Bb3 E4'))): b = 9 + 3 * i; o.n('cello', b, m(l), 2.9, 52); o.n('slow', b, ms(h), 3, 40 + 4 * i); [o.n('marimba', b + j * Q / 2, m(p) + 12, .4, 44 + (8 if j % 4 == 0 else 0)) for j, p in enumerate((h + ' ' + h.split()[1]).split() * 2)]; o.n('glock', b + .3, m(('A5', 'D6', 'E6')[i]), 2, 42); o.n('timp', b, m(l) + (12 if m(l) < 40 else 0), 1.2, 44); o.sfx(b, 'tick', .8)
+    kit(9, 3, h=26)
+    # 18 six balls fall into place, one note each; the hands say: go
+    for i, p in enumerate(ms('C5 D5 E5 F5 G5 A5')): b = 18.375 + i * .375; o.n('celesta', b + .28, p, 1.6, 62 + 3 * i); o.n('glock', b + .28, p + 12, 1.6, 42 + 3 * i); o.n('pizz', b + .28, p - 12, .5, 50)
+    o.n('slow', 18, ms('G3 Bb3 E4'), 6, 42); o.n('cello', 18, m('C3'), 5.8, 52); [o.n('timp', 21 + i * .375, m('C3'), .3, 34 + 7 * i) for i in range(8)]; [o.n('kit.25', 21 + q * Q, 39, .3, w) for q, w in ((1, 52), (3, 62), (3.5, 66))]; o.sfx(22.4, 'rise', .7)
+    # 24 it remembers
+    bed(24, CA, 0, 54); o.line('celesta', 24, A, 74, Q); o.line('glock', 24, A, 36, Q, up=12); kit(24, 4, k=74, h=30); [o.n('marimba', 28.875 + c * .375, m('F5') + (0, 4, 7, 12, 7, 4, 0, 4, 7, 12)[c], .4, 46) for c in range(10)]; o.n('timp', 33, m('C3'), 1.2, 56)
+    # 36 it speaks: the phone rings on the bars
+    bed(36, CA, 0, 56, 'marimba', 36); o.line('flute', 36, A, 70, Q, up=12); o.line('celesta', 36, A, 52, Q); kit(36, 4, k=80, c=54, h=34)
+    for b in (39, 42, 45): o.sfx(b, 'chime', .9); o.n('glock', b, ms('C6 F6'), 2, 60)
+    # 48 it tests: the way in is open, the way out is not
+    bed(48, CB[:6], 0, 62, 'pizz', 0); o.line('pizz', 48, B[:B.index(' E5:1 D5:1')], 84, Q); o.line('clar', 48, B[:B.index(' E5:1 D5:1')], 60, Q); kit(48, 3, k=82, c=58, h=36); o.n('glock', 49.5, m('G5'), 1.5, 50); o.n('glock', 51, ms('C6 E6'), 2, 58); o.n('glock', 55.5, m('G5'), 1.5, 50)
+    o.n('timp', 57, m('G2'), 2.4, 96); o.n('kit', 57, 36, 1, 78); o.n('cello', 57, ms('G2 Db3'), 2.2, 74); o.n('trem', 57, ms('G3 Bb3 Db4 E4'), 2.1, 56); o.line('celesta', 58.125, 'E5:.5 D5:.5 C5:1', 54, Q)
+    # 60 it reads: strings, and then yours
+    bed(60, CZ, 0, 58, 'pizz', 52); o.line('str', 60, Z, 72, Q); o.line('horn', 60, 'A4:4 F4:4 Bb4:2 A4:2 G4:2 F4:2', 54, Q, up=-12); kit(60, 4, k=82, c=58, h=36); run(65.4, 'F4 A4 C5 F5 A5 C6'); [o.n('glock', b, ms(p), 1.6, 50) for b, p in ((68, 'A5'), (68.4, 'C6'), (69, 'D6'))]; run(71.2, 'D4 F#4 A4 C5 D5 F#5 A5', v=48)
+    # 72 the white page, a tone higher: everything opens
+    bed(72, CA, 2, 62, 'marimba', 58); o.line('glock', 72, A, 58, Q, up=14); o.line('celesta', 72, A, 80, Q, up=2); o.line('pizz', 72, A, 60, Q, up=2); o.line('flute', 72, A, 58, Q, up=14); kit(72, 4, k=86, c=66, h=40, s=40); o.sfx(76.35, 'swoosh', .8); o.sfx(78, 'blip', 1.); o.sfx(81, 'blip', 1.)
+    # 84 it has a pulse: two beats of a heart in every bar
+    bed(84, CB, 2, 58, 'pizz', 56); o.line('str', 84, B, 74, Q, up=2); o.line('horn', 84, B, 56, Q, up=-10); kit(84, 4, c=54, h=34)
+    for i in range(4): b = 84 + 3 * i; [o.n('kit.25', b + q, 36, .3, w) for q, w in ((0, 96), (.75, 76))]; [o.n('timp', b + q, m('G2'), .5, w) for q, w in ((0, 64), (.75, 48))]
+    o.n('glock', 93, ms('G5 D6'), 2, 58); [o.n('timp', 94.5 + i * .1875, m('A2'), .2, 34 + 6 * i) for i in range(8)]; run(95.3, 'E4 A4 C#5 E5 A5 C#6 E6', v=52)
+    # 96 all six: everybody, one more step up
+    bed(96, CZ, 4, 70, 'pizz', 70); o.line('str', 96, Z, 88, Q, up=4); o.line('str', 96, Z, 74, Q, up=16); o.line('glock', 96, Z, 60, Q, up=16); o.line('celesta', 96, Z, 78, Q, up=4); o.line('horn', 96, Z, 74, Q, up=-8); o.line('flute', 96, Z, 56, Q, up=16); kit(96, 4, k=92, c=72, h=44, s=54); o.n('kit', 96, 49, 3, 54); [o.n('timp', 96 + 3 * i, m(p), 1.4, 74) for i, p in enumerate(('A2', 'F#2', 'D3', 'E2'))]; [o.n('choir', 96 + 1.5 * i, [q + 16 for q in ms(H[c][1])], 1.5, 48) for i, c in enumerate(CZ)]
+    # 108 the end: the last bar once more, slowly
+    o.n('timp', 108, m('A2'), 2, 72); o.n('bells', 108, m('A4'), 6, 64); o.n('str', 108, ms('C#4 E4 A4'), 10, 46); o.n('cello', 108, ms('A2 E3'), 10, 50); run(108.1, 'A3 C#4 E4 A4 C#5 E5 A5', d=.2, v=48); o.line('celesta', 111, 'E5:2 D5:1 C#5:1 B4:2 A4:4', 60, Q, d=2.); o.n('glock', 115.5, m('A6'), 3, 40); o.n('harp', 114, ms('A2 E3 C#4'), 4, 44)
+    o.mix({**dict(celesta=(.066, -.2, .35), harp=(.044, .35, .4), glock=(.022, .3, .55), slow=(.050, 0, .7, 3800), str=(.068, -.1, .55, 6500), cello=(.050, .3, .5, 3000), pizz=(.064, -.3, .4), marimba=(.056, .3, .35), bass=(.056, 0, .1), timp=(.056, .1, .6), horn=(.048, .35, .75, 3600), choir=(.034, 0, .9, 4200), bells=(.034, -.3, .8), flute=(.044, -.25, .5), clar=(.044, .25, .4), trem=(.050, .1, .6, 5000), kit=(.030, .15, .5)), 'kit.25': (.075, 0, .12)}, room=1.6, wet=.28)
+
 
 if __name__ == '__main__':
     for a in sys.argv[1:]: globals()[a]()
