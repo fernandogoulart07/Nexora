@@ -106,8 +106,8 @@ test('the opening: its films are there, light, in both shapes, and the three tak
   // the script in the head of the page, with a browser made of nothing
   const js = fs.readFileSync(path.join(ROOT, 'scripts/mandy_files.py'), 'utf8').match(/OPEN = r"""<script>([\s\S]*?)<\/script>"""/)[1].replace('/*OPEN*/', JSON.stringify(D)), mem = {};
   const visit = (at = '/', search = '') => {
-    const self = {}, video = () => ({ canPlayType: () => 'probably', setAttribute() {} });
-    new Function('self', 'localStorage', 'location', 'navigator', 'matchMedia', 'document', 'innerWidth', 'innerHeight', 'Image', js)(self, { getItem: k => mem[k] ?? null, setItem: (k, v) => { mem[k] = v; } }, { pathname: at, search, hash: '' }, {}, () => ({ matches: false }), { createElement: video, documentElement: { animate() {} } }, 1440, 900, class {});
+    const self = {}, video = () => ({ canPlayType: () => 'probably', setAttribute() {}, style: {}, classList: { toggle() {} }, appendChild() {} });
+    new Function('self', 'localStorage', 'location', 'navigator', 'matchMedia', 'document', 'innerWidth', 'innerHeight', 'Image', js)(self, { getItem: k => mem[k] ?? null, setItem: (k, v) => { mem[k] = v; } }, { pathname: at, search, hash: '' }, {}, () => ({ matches: false }), { createElement: video, querySelector: () => null, documentElement: { appendChild() { self.early = 1; }, animate() {} } }, 1440, 900, class {});
     return self.nxMiH;
   };
   const seen = [];
@@ -117,6 +117,7 @@ test('the opening: its films are there, light, in both shapes, and the three tak
   assert.ok(new Set(seen.map((x, i) => i % 3 ? '' : seen.slice(i, i + 3).join())).size > 3, 'the order changes');
   assert.ok(visit('/mandyfiles').v && !visit('/mandyfiles/002').v && !visit('/').v, 'the film is asked for in the head only by who comes straight to the office');
   assert.equal(visit('/mandyfiles', '?intro=four').n, 'four');
+  assert.ok(visit('/mandyfiles').z && !visit('/mandyfiles/002').z && !visit('/').z, 'the picture of the door is on the screen before the script of the page');
 });
 
 test('before the opening, only PRESS START, small: no word about "sound", no line while it loads', () => {        // 25/12/2026, the owner: "volte com o botão, mas nele tem que ter o press start, bem discreto"; "sem essa de tocar para ter som"; "nas outras tem só um risco feio"
@@ -124,12 +125,13 @@ test('before the opening, only PRESS START, small: no word about "sound", no lin
   assert.doesNotMatch(js, /FOR SOUND|LIGAR O SOM|OPEN THE FILES/i);
   assert.deepEqual([...js.matchAll(/<button[^>]*>[^<]*/g)].map(x => x[0])
     .map(x => x.replace(/\$\{T\("(\w+)".*/, '$1')), ['<button class="nxmi-en" type="button">PRESS START', '<button class="nxmi-sk" type="button">SKIP'], 'PRESS START and SKIP, nothing else');
-  assert.match(js, /if \(!we\.on \|\| nxMiCtx\(\)\) return start\(\);/, 'who already has the sound (from the menu, or with the sound of the site off) never sees it');
+  assert.match(js, /ask = we\.on && !nxMiCtx\(\);[\s\S]*if \(!ask\) return start\(\);/, 'who already has the sound (from the menu, or with the sound of the site off) never sees it');
   const en = css.match(/#nxmf \.nxmi-en \{[^}]*\}/)[0];
   assert.match(en, /border: 0; background: none;/);
   assert.match(en, /min-height: 44px/);
   for (const t of ['w', 't']) assert.ok(fs.statSync(path.join(ROOT, JSON.parse(fs.readFileSync(path.join(ROOT, 'data/mandy_open.json'), 'utf8')).wait[t])).size < 40e3, 'the picture of the wait is light');
   assert.doesNotMatch(css, /nxmf-intro/);
+  assert.ok(![...css.matchAll(/([^{}]*)\{[^{}]*display: none[^{}]*\}/g)].some(x => /\.door[^{]*video/.test(x[1])), 'the film stays in the page behind the picture of the door: shown and played in the same instant, it stays black in Safari');
   assert.doesNotMatch(css.match(/\.nxmi \.ld \{[^}]*\}/)[0], /height: ?[1-4]px/);
 });
 
@@ -139,8 +141,25 @@ test('the way out: the cover shuts, the site is made ready behind it, and only t
   assert.ok(D.s.shut.fall > .5 && D.s.shut.fall < D.s.shut.s, 'its two noises');
   const js = fs.readFileSync(path.join(ROOT, 'scripts/mandy_files_open.js'), 'utf8'), f = js.slice(js.indexOf('function nxMiBye('), js.indexOf('function nxMiKey('));
   assert.equal(f.match(/shut\(\);/g).length, 1);
-  assert.ok(f.indexOf('const flat') < f.indexOf('shut();') && f.indexOf('shut();') < f.indexOf('requestAnimationFrame(fall)'), 'the office is closed when the cover is flat, and the file falls after it');
-  const ms = [...f.matchAll(/\), (\d+)\)/g)].map(x => +x[1]).filter(x => x === 200 || x === 400);
-  assert.ok(ms.includes(200) && ms.includes(400), 'it lasts .6 s');
-  assert.match(f, /T\("CLOSED", "FECHADO"\)/);
+  assert.ok(f.indexOf('const flat') < f.indexOf('shut();') && f.indexOf('shut();') < f.indexOf('nxMiSeen(fall)'), 'the office is closed when the cover is flat, and the file falls after it');
+  const ms = [...f.matchAll(/\), (\d+)\)/g)].map(x => +x[1]);
+  assert.ok(ms.includes(240) && ms.includes(400) && Math.max(...ms.filter(x => x < 900)) === 400, 'it lasts .64 s');
+  // 25/12/2026, the owner, on an iPhone: "aperto o x e não aparece o arquivo sendo fechado"
+  assert.ok(f.indexOf('appendChild(w)') < f.indexOf('nxMiSeen(() => {'), 'it moves only once the browser has put it on the screen');
+  const mf = fs.readFileSync(path.join(ROOT, 'scripts/mandy_files.js'), 'utf8');
+  assert.match(mf, /nxMi\.H && !nxMfStill\(\) \? nxMiBye\(shut\) : shut\(\);/, 'LEAVE always has its way out, also while the opening is still landing');
+  assert.match(js.slice(js.indexOf('function nxMiPaint('), js.indexOf('function nxMiBye(')), /T\("CLOSED", "FECHADO"\)/);
+  for (const g of [f, js.slice(js.indexOf('function nxMiLand('), js.indexOf('// ---- the way out'))]) assert.doesNotMatch(g, /(backgroundColor|color|filter|width|height|left|top): [^}]*\}, ?\{/, 'only places and transparencies move: the graphics card does it alone');
+});
+
+test('the way in has its noises, in hand before the touch and loud enough for a telephone', () => {        // 25/12/2026, the owner: "quando entro na aba Mandy files através da página inicial não tem efeito sonoro"
+  const js = fs.readFileSync(path.join(ROOT, 'scripts/mandy_files_open.js'), 'utf8'), part = (a, b) => js.slice(js.indexOf(a), js.indexOf(b, js.indexOf(a)));
+  assert.match(part('const nxMiEars', '\n};'), /\["go", "land", "shut"\]/);
+  assert.match(js, /addEventListener\("load", \(\) => setTimeout\(nxMiEars/, 'they are asked for when the site has loaded, not in the touch');
+  assert.match(part('function nxMiDim(', '\n}'), /nxMiHit\("go"/, 'the lights of the site go out');
+  assert.match(part('function nxMiLit(', '\n}'), /nxMiHit\("go"/, 'the quick one: the switch of the lamp');
+  assert.match(part('function nxMiLamp(', '\n}'), /nxMiVoice\(\); nxMiHush\(\);/, 'the music makes room for it');
+  assert.match(part('function nxMiLand(', '\n}'), /nxMiHit\("land"/);
+  const L = JSON.parse(js.match(/nxMiLoud = (\{[^}]*\})/)[1].replace(/(\w+):/g, '"$1":'));
+  assert.ok(L.go > 3 && L.land > 3);
 });

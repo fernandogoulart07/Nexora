@@ -781,6 +781,8 @@ function nxMfLink(b) {
   if (navigator.share && matchMedia("(pointer:coarse)").matches) navigator.share({title: document.title, url: u}).catch(e => { e.name !== "AbortError" && copy(); });
   else copy();
 }
+// the words of the cases, asked for once
+const nxMfData = () => nxMf.d ? Promise.resolve(nxMf.d) : nxMf.dp = nxMf.dp || fetch(nxV3.mf.u).then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); }).then(d => nxMf.d = d).catch(e => { nxMf.dp = null; throw e; });
 async function nxMfOpen(id, opener, arc = 0) {
   if (!nxV3.mf) return;
   let el = document.getElementById("nxmf");
@@ -797,7 +799,8 @@ async function nxMfOpen(id, opener, arc = 0) {
     nxMfTipWire(el);
   }
   const first = !nxMf.on;
-  if (nxMi.dim || nxMi.bye) return;
+  if (nxMi.dim || nxMi.bye && nxMf.on) return;
+  nxMi.fin && nxMi.fin();                                                     // the file was still falling: it is wanted again
   if (first) nxMf.opener = opener || document.activeElement;
   // the first time after the site was loaded: the opening (mandy_files_open.js); from the site, its lights go out first
   const grand = first && nxMiWant(id, arc), lamp = first && !grand && !!nxMi.H && !nxMfStill();
@@ -813,11 +816,12 @@ async function nxMfOpen(id, opener, arc = 0) {
   el.classList.toggle("flat", nxMnHow() !== "gl");
   document.documentElement.classList.add("nxdv-lock", "nxmf-on");
   nxMf.on = true; nxMf.id = id || null; nxMf.arc = arc;
-  if (grand) { nxMiBegin(el); nxMi.undim && nxMi.undim(); } else lamp && nxMiLamp(el);
+  if (grand) { nxMiBegin(el); nxMi.undim && nxMi.undim(); } else { lamp && nxMiLamp(el); nxMi.H && nxMi.H.z && (nxMi.H.z.remove(), nxMi.H.z = null); }
+  lamp || grand || nxMiCover();
   nxMfMusic();
   if (!grand && !lamp) { first && nxMfFx("paper"); el.querySelector(".x").focus({preventScroll: true}); }
   try {
-    nxMf.d = nxMf.d || await fetch(nxV3.mf.u).then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); });
+    await nxMfData();
     if (!nxMfX(id) && !nxMf.d.cases.some(c => c.id === id)) nxMf.id = null;      // a link to a premium file opens its preview
     nxMf.pre = nxMf.pre || (nxMnHow() ? [nxMf.d.M[4]] : Object.values(nxMf.d.M)).map(u => { const m = new Image(); m.src = u; return m; });      // still pictures: the poses change in the middle of a line
     if (!nxMf.on) return;
@@ -831,7 +835,7 @@ async function nxMfOpen(id, opener, arc = 0) {
 function nxMfExit(rep) {
   const shut = () => { nxMf.rep = rep ? 1 : 0; nxMfClose(); };
   if (!nxMf.on || nxMi.bye) return;
-  nxMi.H && !nxMi.on && !nxMfStill() ? nxMiBye(shut) : shut();
+  nxMi.H && !nxMfStill() ? nxMiBye(shut) : shut();
 }
 function nxMfClose() {
   const el = document.getElementById("nxmf");
@@ -947,7 +951,7 @@ addEventListener("nx-premium", () => { if (nxMf.on && nxMf.d && !nxMf.id && docu
 (() => {
   const go = () => {
     const at = nxMfAt(), arc = at === "archive" ? 1 : 0, id = arc ? "" : at;
-    if (nxMi.bye) return;
+    if (nxMi.bye) { nxMi.again = go; return; }      // the file is still falling: right after it
     if (at === undefined) return void (nxMf.on && nxMfExit(1));
     if (!nxV3.mf) return;
     nxMf.rep = 1;                 // the address is already in the history
