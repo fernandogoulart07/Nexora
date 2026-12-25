@@ -74,11 +74,16 @@ MAX_IDLE_MIN = 1440            # last trade seen by GeckoTerminal
 NO_BUYS = {'NO_BUYS_LAST_60_MIN', 'NO_TRADES_LAST_60_MIN'}
 QUIET = {'VOLUME_24H_LOW', 'VOLUME_6H_LOW', 'NO_BUYS_LAST_60_MIN', 'LOW_ACTIVITY_6H', 'NO_TRADES_LAST_60_MIN',
          'FEW_INDEPENDENT_SELLERS', 'FEW_TRADERS'}
-# Tokens the owner asked to keep in the ranking (23/12/2026: "nao deixe o overdrive no rejeitado"): being quiet, and the
-# marks a quiet spell leaves (small trades, far below the recent high), do not take them out. Everything else does
-# (liquidity, pool money, price collapse, contract, dev).
-KEEP = {'0x0f49c62d6b594323f7e61a8578c48d41b5e889e2'}          # $OVRD
+# Tokens the owner asked to keep in the ranking: being quiet, and the marks a quiet spell leaves (small trades, far below
+# the recent high), do not take them out. Everything else does (liquidity, pool money, price collapse, contract, dev).
+# Empty since 24/12/2026: $OVRD, the only one, is in FLAGGED now.
+KEEP = set()
 KEEP_OK = QUIET | {'WASH_TRADING', 'DRAWDOWN_ABOVE_MAX'}
+# RED FLAG by hand: what the chain does not show. Out for good, whatever the market says, with the reason on the site.
+# (project_check.py reads the X and the website of every token once a day and rejects by itself with the same codes.)
+# $OVRD (owner, 24/12/2026: "overdrive desativou o x e sumiu, remova o agora e coloque em red flag"). Checked that day at
+# 22:30 UTC: X answers that @UseOverdrive does not exist and get-overdrive.com is offline. The dev did not sell (dev map).
+FLAGGED = {'0x0f49c62d6b594323f7e61a8578c48d41b5e889e2': {'why': ['X_GONE', 'SITE_GONE'], 'at': 1798151449}}
 MIN_SELLERS = 8                # distinct sellers outside the dev cluster in 24 h
 MIN_TRADERS = 15               # distinct wallets in the trades of the last 24 h
 MAX_TAX = 0.10
@@ -239,7 +244,8 @@ def market_reasons(r, policy):
     if (num(chg.get('m5')) or 0) <= -th['rapid_drop_15m_pct'] or (num(chg.get('h1')) or 0) <= -40 \
             or (num(chg.get('h6')) or 0) <= -50 or (num(chg.get('h24')) or 0) <= -70:
         out.append('PRICE_COLLAPSE')
-    return excused(r, out)
+    flag = FLAGGED.get(r.get('token'))
+    return (list(flag['why']) if flag else []) + excused(r, out)
 
 
 # 2. Contract (GoPlus) --------------------------------------------------------------------------------------

@@ -1,0 +1,186 @@
+{
+ "at": "5:54 PM ET",
+ "day": "December 24, 2026",
+ "top": [
+  {
+   "s": "$ORS",
+   "net": "Robinhood",
+   "fdv": 9003,
+   "chg": -31.8,
+   "vol": 6775.33,
+   "trades": 151,
+   "x": "orsakoRH",
+   "xs": 1,
+   "web": "https://orsako.com/",
+   "ws": 1
+  },
+  {
+   "s": "$NODAL",
+   "net": "Robinhood",
+   "fdv": 5953,
+   "chg": -28.86,
+   "vol": 3083.95,
+   "trades": 96,
+   "x": "Nodaltracesi",
+   "xs": 1,
+   "web": "https://nodaltrace.si",
+   "ws": 1
+  },
+  {
+   "s": "$FLIP",
+   "net": "Robinhood",
+   "fdv": 7082,
+   "chg": 62.09,
+   "vol": 8331.76,
+   "trades": 170,
+   "x": "fliplabink",
+   "xs": 1,
+   "web": "https://www.fliplab.ink/",
+   "ws": 1
+  },
+  {
+   "s": "$KERB",
+   "net": "Robinhood",
+   "fdv": 5461,
+   "chg": -29.99,
+   "vol": 4095.39,
+   "trades": 82,
+   "x": "KerbRH",
+   "xs": 1,
+   "web": "http://kerbfi.com",
+   "ws": 1
+  },
+  {
+   "s": "$CALLS",
+   "net": "Robinhood",
+   "fdv": 11099,
+   "chg": 3.81,
+   "vol": 3624.27,
+   "trades": 63,
+   "x": "callsidetrading",
+   "xs": 1,
+   "web": "https://callsidetrading.com/",
+   "ws": 1
+  },
+  {
+   "s": "$OLWEN",
+   "net": "Robinhood",
+   "fdv": 45053,
+   "chg": -47.13,
+   "vol": 81530.19,
+   "trades": 1446,
+   "x": "wakeupolwen",
+   "xs": 1,
+   "web": "https://olwen.si/",
+   "ws": 1
+  },
+  {
+   "s": "$JELLY",
+   "net": "Robinhood",
+   "fdv": 24313,
+   "chg": 50.05,
+   "vol": 16069.94,
+   "trades": 342,
+   "x": "spacejellycoin",
+   "xs": 1,
+   "web": "https://spacejellyfishcoin.com",
+   "ws": 1
+  },
+  {
+   "s": "$OMEGA",
+   "net": "Robinhood",
+   "fdv": 24104,
+   "chg": -1.14,
+   "vol": 6335.37,
+   "trades": 127,
+   "x": "OmegaVault_",
+   "xs": 1,
+   "web": "https://omegavault.tech/",
+   "ws": 1
+  },
+  {
+   "s": "$DOTS",
+   "net": "Robinhood",
+   "fdv": 15037,
+   "chg": 75.85,
+   "vol": 18957.48,
+   "trades": 230,
+   "x": "dots_labs",
+   "xs": 1,
+   "web": "https://dots.pm",
+   "ws": 1
+  },
+  {
+   "s": "$RATTLE",
+   "net": "Base",
+   "fdv": 59904,
+   "chg": -1.75,
+   "vol": 90084.62,
+   "trades": 1018,
+   "x": "openrattlebase",
+   "xs": 1,
+   "web": "https://openrattle.dev",
+   "ws": 1
+  }
+ ],
+ "nodes": [
+  [
+   676.3,
+   408.6,
+   22.1
+  ],
+  [
+   706,
+   375.3,
+   20.8
+  ],
+  [
+   740.5,
+   401.4,
+   20.1
+  ],
+  [
+   727.2,
+   433.9,
+   20.8
+  ],
+  [
+   674.3,
+   447.9,
+   20.1
+  ],
+  [
+   622.2,
+   432,
+   20.1
+  ],
+  [
+   608.4,
+   400.8,
+   17.1
+  ],
+  [
+   647.9,
+   376.1,
+   20.8
+  ],
+  [
+   780.1,
+   364.2,
+   17.9
+  ],
+  [
+   805.3,
+   391.6,
+   21.4
+  ]
+ ],
+ "ovrd": {
+  "x": "UseOverdrive",
+  "web": "get-overdrive.com",
+  "xs": 0,
+  "ws": 0,
+  "holders": 176
+ },
+ "control": true
+}

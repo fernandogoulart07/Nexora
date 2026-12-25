@@ -25,6 +25,14 @@ test('cleanTop keeps only well-formed fields', () => {
   assert.equal(t.events.length, 2); assert.deepEqual(t.events[1].why, ['NO_BUYS_LAST_60_MIN']); assert.equal(t.events[1].sym, 'b');
   assert.equal(t.scanning.token, B); assert.equal(t.stale, false);
 });
+test('cleanTop passes the RED FLAG tokens (X or website gone) and the daily reading of the project', () => {
+  const d = doc({gone: [{token: B, why: ['X_GONE', 'bad code!'], at: now}, {token: 'nope', why: [], at: now}, {token: A, why: ['SITE_GONE']}]});
+  d.list[0].pj = {at: now - 50, x: 1, w: 0, secret: 1};
+  const t = cleanTop(d);
+  assert.deepEqual(t.gone, [{token: B, why: ['X_GONE'], at: now}]);
+  assert.deepEqual(t.list[0].pj, {at: now - 50, x: 1, w: 0});
+  assert.deepEqual(cleanTop(doc()).gone, []); assert.equal(cleanTop(doc()).list[0].pj, undefined);
+});
 test('cleanTop refuses a bad document and marks an old one stale', () => {
   assert.equal(cleanTop(null), null); assert.equal(cleanTop({version: 2, list: [], at: now}), null); assert.equal(cleanTop({version: 1, at: now}), null);
   assert.equal(cleanTop(doc({at: now - 3600})).stale, true);

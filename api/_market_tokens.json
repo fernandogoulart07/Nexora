@@ -51,11 +51,6 @@
   },
   {
     "chain": "robinhood",
-    "address": "0x0f49c62d6b594323f7e61a8578c48d41b5e889e2",
-    "pool": "0x3753b86e98c6089145323984af7b262224d926848723facabcf1643d20623006"
-  },
-  {
-    "chain": "robinhood",
     "address": "0xb111fbee2ffd9b7f7641e10ca9b16c7d089166ca",
     "pool": "0xb05476005f0485207f1fc83346978100b1f1a2bd1e39a0d73986e9d3ba2509c6"
   },
@@ -88,6 +83,11 @@
     "chain": "robinhood",
     "address": "0xf2883cc7f288d249eb8d707592bf262bc823b67c",
     "pool": "0x5959f5265836bed3b3fb9105e785a00e8cf619e44f228e1f35392c149b3f13eb"
+  },
+  {
+    "chain": "robinhood",
+    "address": "0x0f49c62d6b594323f7e61a8578c48d41b5e889e2",
+    "pool": "0x3753b86e98c6089145323984af7b262224d926848723facabcf1643d20623006"
   },
   {
     "chain": "robinhood",

@@ -27,7 +27,7 @@ const GOPLUS_VETO = {
 // A confirmed veto: the token is REJECTED. Every other reason leaves it in QUARANTINE (outside the filter, or not proven).
 const VETO = new Set([...Object.values(GOPLUS_VETO), 'BUY_TAX_HIGH', 'SELL_TAX_HIGH', 'TRANSFER_TAX_HIGH', 'MINTABLE_BY_OWNER',
   'DEV_SOLD', 'DEV_SIDE_WALLET_SOLD', 'DEV_SIBLING_SOLD', 'DEV_CONTROLS_LIQUIDITY', 'DEV_REMOVED_LIQUIDITY', 'LINKED_TO_RUG', 'POOL_MONEY_LOW', 'PRICE_COLLAPSE', 'DRAWDOWN_ABOVE_MAX',
-  'LIQUIDITY_BELOW_MIN', 'LIQUIDITY_TO_VALUATION_LOW', 'VALUATION_BELOW_MIN', 'WASH_TRADING', 'HONEYPOT_HOLD_OPEN']);
+  'LIQUIDITY_BELOW_MIN', 'LIQUIDITY_TO_VALUATION_LOW', 'VALUATION_BELOW_MIN', 'WASH_TRADING', 'HONEYPOT_HOLD_OPEN', 'X_GONE', 'SITE_GONE']);
 // Checks that could not be read (the source did not answer). They still keep the token from passing, but they are not a fault
 // of the token: a result with nothing else against it is shown as "could not check", not as outside the filter.
 const UNREAD = new Set(['TRADES_UNAVAILABLE', 'DRAWDOWN_UNREAD', 'GOPLUS_NO_DATA', 'DEV_CHECK_FAILED', 'DEEP_INCOMPLETE', 'SCAN_TIMEOUT', 'POOL_UNREAD']);
@@ -140,6 +140,7 @@ function marketReasons(r) {
   if (r.ddUnread) out.push('DRAWDOWN_UNREAD');
   if (r.drawdownPct != null && r.drawdownPct >= P.max_drawdown_pct) out.push('DRAWDOWN_ABOVE_MAX');
   if ((DATA.honeypotHolds || []).includes(r.token)) out.push('HONEYPOT_HOLD_OPEN');
+  out.push(...((DATA.flagged || {})[r.token] || []));      // taken out by hand (token_gate.FLAGGED)
   return out;
 }
 

@@ -55,7 +55,7 @@ def export_v3(ee, te, ne, top_tokens=60):
         rows.append(f"[{w['id']}] #{w.get('rank')} {w['a']} on {'Base' if w.get('net') == 'base' else 'Robinhood Chain'}, NEXORA Score {w['s']}, {w.get('closed', 0)} closed positions, {wr}, "
                     f"realized {money(w.get('rpnl'))}, holding {money(w.get('openUsd'))}, last trade {_date(w.get('lastAt'))}")
     # Radar = only the deep-checked tokens (deep_dev.py), as on the site's radar list (owner: "o top 5 deve ser 100% limpo").
-    radar = sorted((t for t in te if (t.get('rel') and t.get('dp')) or t.get('dpb')), key=lambda t: t['br'] if t.get('dpb') else t['rel'])[:top_tokens]
+    radar = sorted((t for t in te if not t.get('fl') and ((t.get('rel') and t.get('dp')) or t.get('dpb'))), key=lambda t: t['br'] if t.get('dpb') else t['rel'])[:top_tokens]
     rows.append(f'TOKEN RADAR ({len(radar)} tokens; only tokens that passed the NEXORA filter: '
                 'minimum value and liquidity, volume by today\'s market (that standard is internal: say only no volume or high volume), buys in the last 24 h, no price collapse, contract checked, real sellers, '
                 'no volume bot and a dev who never sold, not even through a wallet he funded. Still watch-only, never approved, '
@@ -70,6 +70,10 @@ def export_v3(ee, te, ne, top_tokens=60):
         rows.append(f"[{t['id']}] #{rank} {t['sym']} on {'Base' if t['chain'] == 'base' else 'Robinhood Chain'}, FDV {money(val)}, liquidity {money(t.get('liq'))}, 24h volume "
                     f"{money(t.get('vol24'))}, launched {_date(t.get('born'))}, {mom}, {n} watched wallets"
                     f"{', launchpad ' + t['lp'].capitalize() if t.get('lp') else ''}, status {t.get('status', 'QUARANTINE')}")
+    for t in te:
+        if t.get('fl'):                                    # taken out by hand (token_gate.FLAGGED)
+            rows.append(f"RED FLAG, OUT FOR GOOD: {t['sym']} on Robinhood Chain. The project vanished: {' and '.join({'X_GONE': 'its X account no longer exists', 'SITE_GONE': 'its website is offline'}[c] for c in t['fl']['why'])} "
+                        f"(checked {_date(t['fl']['at'])}). No sale by the dev was found on the chain. Never call it good, never send the user to buy it.")
     with open(OUT, 'w') as f:
         json.dump({'about': V3_ABOUT, 'text': '\n'.join(rows)}, f, ensure_ascii=False)
         f.write('\n')

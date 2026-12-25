@@ -82,6 +82,7 @@ def auto_pool(cache, scores):
                     for t in {(p.get('token') or '').lower() for p in w.get('positions') or []} if t)
     tokens = {t['token'].lower() for t in radar['tokens']} | {t for t, n in smart.items() if n >= 3}
     skip = {t['token'].lower() for t in radar['tokens'] if t.get('gate') and not t.get('gateReasons')}
+    skip |= set(token_gate.FLAGGED)
     side = set()
     for tok, e in (cache.get('tokens') or {}).items():
         deep = e.get('deep') or {}
@@ -145,6 +146,7 @@ def main():
         },
         'sharedDeployers': sorted({s for s, n in deployers.items() if n >= token_gate.SHARED_DEPLOYER} |
                                   {s for s, (_, n) in cache.get('launches', {}).items() if n >= token_gate.SHARED_DEPLOYER}),
+        'flagged': {t: list(f['why']) for t, f in token_gate.FLAGGED.items()},       # taken out by hand: never passes
         'honeypotHolds': sorted({h['token_address'].lower() for h in policy.get('honeypot_holds', [])}),
         'groups': {m.lower(): g['id'] for g in report.get('groups', []) for m in g.get('members', [])},
         'knownTokens': known_tokens(cache),

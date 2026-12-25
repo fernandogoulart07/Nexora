@@ -75,3 +75,9 @@ test('Mandy at her desk: every gesture, clip and recording she is asked for exis
   for (const p of [0, 2, 3, 4, 5, 7, 8, 10, 16]) assert.ok(fs.existsSync(path.join(ROOT, V.m[p] || '-')), `no still picture ${p}`);
   assert.ok(size.av1 < 6e6 && size.avc < 9.5e6, `too heavy: ${JSON.stringify(size)}`);
 });
+
+// 25/12/2026: some graphics cards drop what is wholly transparent, light and all: the picture round her never has more colour than alpha
+test('the light round Mandy has a body of its own', () => {
+  const s = fs.readFileSync(path.join(__dirname, '../scripts/mandy_files_act.js'), 'utf8');
+  assert.match(s, /al=clamp\(max\(al,max\(c\.r,max\(c\.g,c\.b\)\)\),0\.,1\.\);gl_FragColor=vec4\(c,al\);\}`/);
+});
