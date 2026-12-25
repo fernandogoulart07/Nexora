@@ -59,7 +59,7 @@ CASES = [
     {'id': '011', 'kind': 'twins', 'token': '0x42e4c3f264f6c75c07df2e0cc816eb4feeb69da1', 'names': ['SHAREHOLDER', 'TENEV', 'PONTE'], 'alive': 10_000, 'day': '2026-12-24', 'up': '2026-12-24T13:07Z', 'free': 1},
     # post = the public post the names of that night came from, and when it went out (UTC): it names no token
     {'id': '012', 'kind': 'bread', 'wallet': '0xea1a19ed166097b3574a68f363292ef006700c90', 'token': '0x402c2a9d5a97b89381c5159006113735c9b7e9b3', 'post': ['https://x.com/vladtenev/status/2136160980409459071', 1798135440], 'show': 42,
-     'day': '2026-12-24', 'up': '2026-12-24T20:58Z', 'next': 1},
+     'day': '2026-12-24', 'up': '2026-12-24T20:58Z', 'next': 1, 'look': 'parichka-holders-2026-12-24.json'},      # look = the study of the holders (data/research/)
 ]
 
 
@@ -390,6 +390,9 @@ def run(only):
                 v.pop(f, None)
                 if meta[k].get(f):
                     v[f] = meta[k][f]
+            v.pop('look', None)
+            if meta[k].get('look'):
+                v['look'] = case_more.look(meta[k]['look'])
         days = [d for v in old.values() for d in [v['day'], *(x['d'] for x in v['log'])]]
         OUT.write_text(json.dumps({'version': 1, 'chain': C, 'day': max(days), 'cases': [old[k] for k in sorted(old)]}, ensure_ascii=False, separators=(',', ':')) + '\n')
 
