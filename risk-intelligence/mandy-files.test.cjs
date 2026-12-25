@@ -118,3 +118,22 @@ test('the opening: its films are there, light, in both shapes, and the three tak
   assert.ok(visit('/mandyfiles').v && !visit('/mandyfiles/002').v && !visit('/').v, 'the film is asked for in the head only by who comes straight to the office');
   assert.equal(visit('/mandyfiles', '?intro=four').n, 'four');
 });
+
+test('the opening never asks for a touch "for the sound", and draws no line while it loads', () => {        // 25/12/2026, the owner: "sem essa de tocar para ter som"; "nas outras tem só um risco feio"
+  const js = fs.readFileSync(path.join(ROOT, 'scripts/mandy_files_open.js'), 'utf8').replace(/^\/\/.*$/gm, ''), css = fs.readFileSync(path.join(ROOT, 'scripts/mandy_files.css'), 'utf8');
+  assert.doesNotMatch(js, /FOR SOUND|LIGAR O SOM/i);
+  assert.doesNotMatch(css, /nxmf-intro/);
+  assert.doesNotMatch(css.match(/\.nxmi \.ld \{[^}]*\}/)[0], /height: ?[1-4]px/);
+});
+
+test('the way out: the cover shuts, the site is made ready behind it, and only then it falls; quick and light', () => {        // 25/12/2026, the owner: "fixa, única e rápida. Coisa de 1 segundo ou meio segundo"; of the three in out/mandy-exit: "Use o 3"
+  const D = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/mandy_open.json'), 'utf8')), size = u => fs.statSync(path.join(ROOT, u)).size;
+  assert.ok(size(D.x.paper) + size(D.x.ink) + size(D.s.shut.u) < 1.5e5, 'too heavy for something seen for half a second');
+  assert.ok(D.s.shut.fall > .5 && D.s.shut.fall < D.s.shut.s, 'its two noises');
+  const js = fs.readFileSync(path.join(ROOT, 'scripts/mandy_files_open.js'), 'utf8'), f = js.slice(js.indexOf('function nxMiBye('), js.indexOf('function nxMiKey('));
+  assert.equal(f.match(/shut\(\);/g).length, 1);
+  assert.ok(f.indexOf('const flat') < f.indexOf('shut();') && f.indexOf('shut();') < f.indexOf('requestAnimationFrame(fall)'), 'the office is closed when the cover is flat, and the file falls after it');
+  const ms = [...f.matchAll(/\), (\d+)\)/g)].map(x => +x[1]).filter(x => x === 200 || x === 400);
+  assert.ok(ms.includes(200) && ms.includes(400), 'it lasts .6 s');
+  assert.match(f, /T\("CLOSED", "FECHADO"\)/);
+});

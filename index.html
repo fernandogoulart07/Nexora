@@ -846,7 +846,7 @@ button.nxmf-chip.open { border-color: rgba(217, 196, 154, .65); background: rgba
 #nxmf b { font-weight: 400; } #nxmf h4 { margin: 30px 0 10px; color: var(--mfk); font: 400 14px/1.2 nxElite, var(--f2); letter-spacing: .1em; }
 .nxmf-room, .nxmf-grain { position: absolute; inset: 0; pointer-events: none; }
 .nxmf-room { background: radial-gradient(ellipse 70% 62% at 52% 6%, rgba(196, 140, 72, .34), rgba(74, 45, 20, .2) 45%, transparent 72%), linear-gradient(180deg, #1a110a, #070504 78%); }
-.nxmf-room .lamp { position: absolute; left: 52%; top: 0; width: 150px; height: 30px; margin-left: -75px; background: linear-gradient(180deg, #120b06 0 78%, #ffdf9f 82%, #ffc566); clip-path: polygon(40% 0, 60% 0, 100% 100%, 0 100%); animation: nxmfFlk 7s steps(1) infinite; }
+.nxmf-room .lamp { position: absolute; left: 52%; top: 0; width: 150px; height: 30px; margin-left: -75px; background: linear-gradient(180deg, #120b06 0 78%, #ffdf9f 82%, #ffc566); clip-path: polygon(40% 0, 60% 0, 100% 100%, 0 100%); animation: nxmfFlk 7s steps(1) infinite; } @media (max-width: 860px) { .nxmf-room .lamp { display: none; } }      /* on a telephone it was a line of gold behind the buttons */
 .nxmf-room .blinds { position: absolute; left: -6%; top: 6%; width: 52%; height: 86%; opacity: .5; background: repeating-linear-gradient(180deg, transparent 0, rgba(240, 190, 120, .13) 7px 11px, transparent 20px 34px); transform: skewY(-11deg); -webkit-mask: linear-gradient(90deg, transparent, #000 30% 60%, transparent); mask: linear-gradient(90deg, transparent, #000 30% 60%, transparent); }
 .nxmf-room .smoke { position: absolute; left: -10%; bottom: -8%; width: 80%; height: 60%; background: radial-gradient(ellipse 40% 34% at 30% 70%, rgba(214, 190, 150, .13), transparent), radial-gradient(ellipse 34% 26% at 62% 56%, rgba(214, 190, 150, .09), transparent); animation: nxmfSmk 16s ease-in-out infinite alternate; }
 .nxmf-grain { z-index: 5; overflow: hidden; opacity: .13; } .nxmf-grain i { position: absolute; inset: -60px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 .92 0 0 0 0 .78 0 0 0 1.5 -.5'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E"); animation: nxmfGrn .8s steps(1) infinite; }
@@ -859,11 +859,6 @@ button.nxmf-chip.open { border-color: rgba(217, 196, 154, .65); background: rgba
 .nxmf-lens i:nth-child(2) { -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); -webkit-mask: linear-gradient(180deg, transparent 34%, #000 68% 86%, transparent); mask: linear-gradient(180deg, transparent 34%, #000 68% 86%, transparent); }
 .nxmf-lens i:nth-child(3) { -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); -webkit-mask: linear-gradient(180deg, transparent 62%, #000 94%); mask: linear-gradient(180deg, transparent 62%, #000 94%); }
 #nxmf.flat .nxmf-lens i, .lite .nxmf-lens i { display: none; } @media (max-width: 860px) { .nxmf-lens { height: 82px; } }
-/* the quick one (from the second time on, and for a link to one case): the name comes on like a lamp, a thread of brass runs under it, and the page is there */
-.nxmf-intro { position: absolute; inset: 0; z-index: 9; display: grid; place-items: center; background: #050302; cursor: pointer; transition: opacity .22s linear; } .nxmf-intro.out { opacity: 0; pointer-events: none; }
-.nxmf-intro span { position: relative; padding: 0 6px 12px; font: 400 clamp(34px, 5.4vw, 62px)/1 nxLime, Georgia, serif; color: var(--mfc); animation: nxmfTtl .30s steps(1) both; }
-.nxmf-intro span i { position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: var(--mfk); transform-origin: 0 50%; animation: nxmfRun .60s cubic-bezier(.4, 0, .2, 1) both; }
-@keyframes nxmfTtl { 0% { opacity: 0; } 20% { opacity: .8; } 38% { opacity: .15; } 55% { opacity: .7; } 72% { opacity: .35; } 100% { opacity: 1; } } @keyframes nxmfRun { from { transform: scaleX(0); } }
 /* the opening (mandy_files_open.js) */
 #nxmf.nxmi-on > :not(.nxmi) { visibility: hidden; } #nxmf.nxmi-go > header, #nxmf.nxmi-go .nxmf-desk > :not(h2) { animation: nxmiIn .5s ease-out .42s both; } #nxmf.nxmi-go .nxmf-desk h2 { visibility: hidden; } #nxmf.nxmi-go .nxdv-mav { opacity: 0; } #nxmf.nxmi-go .nxdv-mbub { animation: nxmiIn .4s ease-out .95s both; } @keyframes nxmiIn { from { opacity: 0; } }
 #nxmf.nxmi-go:has(.nxmi.out) :is(header, .nxmf-desk > *, .nxdv-mbub, .nxdv-mav) { animation: none; opacity: 1; visibility: visible; }
@@ -874,9 +869,23 @@ button.nxmf-chip.open { border-color: rgba(217, 196, 154, .65); background: rgba
 #nxmf .nxmi:focus, #nxmf .nxmf-body:focus { outline: none !important; } .nxmi .sh { left: 0; right: 0; bottom: 0; } .nxmi .lt { top: 0; font-family: nxLime, Georgia, serif; font-weight: 400; line-height: 1; white-space: pre; color: #fdefcd; text-shadow: 0 .045em .10em rgba(0, 0, 0, .75); transform-origin: 0 0; will-change: transform; }
 .nxmi .ex :is(video, .rm) { -webkit-mask: linear-gradient(90deg, transparent, #000 6% 94%, transparent); mask: linear-gradient(90deg, transparent, #000 6% 94%, transparent); } .nxmi .ey :is(video, .rm) { -webkit-mask: linear-gradient(180deg, transparent, #000 6% 94%, transparent); mask: linear-gradient(180deg, transparent, #000 6% 94%, transparent); }
 #nxmf .nxmi-sk { position: absolute; right: max(18px, env(safe-area-inset-right)); bottom: calc(18px + env(safe-area-inset-bottom)); min-width: 92px; min-height: 44px; padding: 13px 18px 9px; border: 1px solid #6d5432; border-radius: 2px; background: rgba(11, 8, 6, .72); color: #f6e8c6; font: 400 14px/1.2 nxElite, var(--f2); letter-spacing: .08em; } #nxmf .nxmi-sk:hover { border-color: #f6e8c6; color: #fff; }
-.nxmi-sn { position: absolute; left: max(18px, env(safe-area-inset-left)); bottom: calc(18px + env(safe-area-inset-bottom)); margin: 0; padding: 14px 4px 10px; color: #f0c98a; font: 400 14px/1.2 nxElite, var(--f2); letter-spacing: .06em; animation: nxmiBl 1.6s ease-in-out 6; } @keyframes nxmiBl { 50% { opacity: .45; } }
-.nxmi .ld { position: absolute; left: 50%; top: 50%; width: 120px; height: 2px; margin-left: -60px; background: #c79a4a; transform-origin: 0 50%; opacity: 0; animation: nxmiLd 1.2s ease-in-out .8s 4; } .nxmi:has(video.on) .ld { display: none; } @keyframes nxmiLd { 0% { opacity: 0; transform: scaleX(0); } 40% { opacity: .8; } 100% { opacity: 0; transform: scaleX(1); } }
-@media (max-width: 420px) { .nxmi-sn, #nxmf .nxmi-sk { font-size: 12.5px; } }
+/* the door, for who comes by a link: her shadow against the blinds, and the button that lets the sound in */
+#nxmf .nxmi-en { position: absolute; left: 50%; bottom: max(9%, calc(26px + env(safe-area-inset-bottom))); transform: translateX(-50%); min-height: 58px; padding: 20px 30px 15px; border: 1px solid #c79a4a; border-radius: 2px; background: rgba(11, 8, 6, .82); color: #f6e8c6; font: 400 17px/1.2 nxElite, var(--f2); letter-spacing: .10em; white-space: nowrap; box-shadow: 0 0 44px rgba(214, 158, 84, .28); opacity: 0; visibility: hidden; } #nxmf .nxmi-en:hover { border-color: #f6e8c6; color: #fff; background: #7d1620; }
+.nxmi.door .nxmi-sk, .nxmi.door .ld { display: none; } #nxmf .nxmi.door .nxmi-en { visibility: visible; animation: nxmiEn .5s ease-out .45s both; } @keyframes nxmiEn { from { opacity: 0; } to { opacity: 1; } }
+.nxmi.door .nxmi-st > :is(.rm, .hr) { visibility: visible; } .nxmi.door .nxmi-st { animation: nxmiEn .9s ease-out both; } .nxmi.door .rm { filter: brightness(.8); } .nxmi.door .hr img { filter: brightness(0); } .nxmi.door video { visibility: hidden; } .nxmi.door.in :is(.nxmi-st, .nxmi-en) { transition: opacity .22s linear; animation: none !important; opacity: 0 !important; }
+/* the way out: over everything, the site behind it */
+/* the way out (nxMiBye): the cover of the file, its label, its stamp */
+.nxmi-by { position: fixed; inset: 0; z-index: 9366; overflow: hidden; overflow: clip; } .nxmi-by > * { position: absolute; inset: 0; } .nxmi-by .dk { background: #000; opacity: 0; } .nxmi-by .sd { right: -28%; background: linear-gradient(90deg, rgba(0, 0, 0, .92), rgba(0, 0, 0, .75) 78%, transparent); }
+.nxmi-by .cv { transform-origin: 0 50%; will-change: transform; background: #c3a36c linear-gradient(150deg, #dcc391, #a98650); box-shadow: 0 24px 80px rgba(0, 0, 0, .8); } .nxmi-by .cv.off { transform-origin: 50% 50%; } .nxmi-by .cv > * { position: absolute; } .nxmi-by .cv > :is(img, .lo) { inset: 0; width: 100%; height: 100%; object-fit: cover; } .nxmi-by .lo { background: #000; opacity: 0; }
+.nxmi-by .fo { inset: 0; box-shadow: inset 0 0 9vmax rgba(76, 44, 10, .5), inset -3px 0 0 rgba(255, 240, 205, .35), inset 0 3px 0 rgba(255, 240, 205, .35); background: linear-gradient(90deg, rgba(60, 34, 8, .55), rgba(255, 240, 205, .25) 55%, rgba(70, 40, 10, .38) 88%, transparent) 0 0 / 4.2vmax 100% no-repeat; }
+.nxmi-by .lb { left: 50%; top: 41%; box-sizing: border-box; width: min(74vw, 860px, 125vh); padding: min(5vw, 46px, 6vh) 0 min(4.6vw, 42px, 5.5vh); transform: translate(-50%, -50%) rotate(-1.2deg); background: #f3e6c8; box-shadow: 0 3px 8px rgba(50, 28, 6, .45); text-align: center; color: #221508; } .nxmi-by .lb::before { content: ""; position: absolute; inset: min(1.6vw, 13px); border: 2px solid #8e2028; } .nxmi-by .lb :is(small, b, span) { display: block; }
+.nxmi-by .lb small { font: 400 min(3.6vw, 26px, 4vh)/1 nxElite, monospace; letter-spacing: .24em; text-indent: .24em; color: #8e2028; } .nxmi-by .lb b { margin: min(2.4vw, 20px, 3vh) 0 min(1.8vw, 14px, 2vh); font: 400 min(14vw, 126px, 18vh)/.95 nxLime, Georgia, serif; letter-spacing: 0; } .nxmi-by .lb span { font: 400 min(3.4vw, 24px, 3.8vh)/1 nxElite, monospace; color: #5b431d; }
+.nxmi-by .sp { left: 66%; top: 74%; padding: .16em .34em .04em; transform: translate(-50%, -50%) rotate(-11deg); border: .085em solid #a9121b; border-radius: .09em; font: 400 min(17vw, 132px, 20vh)/1 nxElite, monospace; letter-spacing: .05em; white-space: nowrap; color: #a9121b; -webkit-mask: 0 0 / 100% 100% no-repeat; mask: 0 0 / 100% 100% no-repeat; } .nxmi-by .sp.pt { font-size: min(15vw, 122px, 19vh); }
+@media (max-aspect-ratio: 1) { .nxmi-by .lb { top: 38%; width: 80vw; } .nxmi-by .sp { left: 54%; top: 72%; } }
+.nxmi .ld { position: absolute; left: 50%; top: 42%; width: min(120vw, 1100px); aspect-ratio: 1; margin-left: calc(min(120vw, 1100px) / -2); transform: translateY(-50%); border-radius: 50%; background: radial-gradient(closest-side, rgba(214, 158, 84, .20), rgba(150, 96, 44, .07) 55%, transparent); opacity: 0; animation: nxmiLd 1.6s ease-in-out .5s infinite; } .nxmi:is(.lay, :has(video.on)) .ld { display: none; } @keyframes nxmiLd { 50% { opacity: 1; } }
+/* the quick one: a lamp comes on, it is her, and the letters follow the light */
+.nxmi.lit .nxmi-st { animation: nxmiLamp .30s linear both; } .nxmi.lit .lt { animation: nxmiLt .20s ease-out calc(.07s + var(--i) * .020s) backwards; } .nxmi.fast video { display: none; } @keyframes nxmiLamp { 0% { opacity: 0; } 14% { opacity: .75; } 34% { opacity: .12; } 100% { opacity: 1; } } @keyframes nxmiLt { from { opacity: 0; } }
+@media (max-width: 420px) { #nxmf .nxmi-sk { font-size: 12.5px; } #nxmf .nxmi-en { font-size: 15.5px; } }
 /* the site before it: one light after the other */
 .nxmi-veil { position: fixed; inset: 0; z-index: 9365; background: #000; pointer-events: auto; animation: nxmiVl .22s ease-in .56s both; } @keyframes nxmiVl { from { opacity: 0; } }
 @keyframes nxmiOff { 0% { opacity: 1; } 34% { opacity: .1; } 60% { opacity: .65; } 100% { opacity: 0; } }
@@ -2245,7 +2254,7 @@ html.nxpr-on .nxpr-tag { display: none; }
   document.readyState === "loading" ? addEventListener("DOMContentLoaded", fxStart, { once: true }) : setTimeout(fxStart);
   self.nxPcDbg = () => ({ fx: self.nxIe && nxIe.tier, fxAuto: self.nxIe && nxIe.auto, fxWhy: self.nxFxWhy || "", gpu: gpu(), score: pcScore(), mon: { wins: MON.wins, bad: MON.bad }, rest, cov, focus: document.hasFocus(), managed: M.size, running: [...M].filter(a => a.__on).map(a => a.animationName), ticks, frames });
 })();
-</script><script id="nx-va">window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};</script><script defer src="/_vercel/insights/script.js"></script><script>(function(){var L=null;try{L=localStorage}catch(e){}var H=self.nxMiH={d:{"pre":0.3,"o":{"one":{"s":6.6,"her":"/assets/noir/o-one-her.c46064ae.webp","w":{"av1":"/assets/noir/o-one-w-1.1068cf05.mp4","avc":"/assets/noir/o-one-w-4.f7d35916.mp4","room":"/assets/noir/o-one-w.973c2f90.webp","box":[14.39,-83.77,1907.77,1438.65]},"t":{"av1":"/assets/noir/o-one-t-1.0ba08369.mp4","avc":"/assets/noir/o-one-t-4.18ebec04.mp4","room":"/assets/noir/o-one-t.d4e29ce5.webp","box":[-426.19,247.76,1948.95,1469.7]}},"two":{"s":8.167,"her":"/assets/noir/o-two-her.462fafda.webp","w":{"av1":"/assets/noir/o-two-w-1.74a7ad4f.mp4","avc":"/assets/noir/o-two-w-4.d3cd9766.mp4","room":"/assets/noir/o-two-w.8db9198b.webp","box":[14.39,-83.77,1907.77,1438.65]},"t":{"av1":"/assets/noir/o-two-t-1.dcd33b20.mp4","avc":"/assets/noir/o-two-t-4.17743d70.mp4","room":"/assets/noir/o-two-t.f968f975.webp","box":[-426.19,247.76,1948.95,1469.7]}},"four":{"s":7.4,"her":"/assets/noir/o-four-her.894a98ba.webp","w":{"av1":"/assets/noir/o-four-w-1.41f30748.mp4","avc":"/assets/noir/o-four-w-4.c1d35a94.mp4","room":"/assets/noir/o-four-w.e191f6c4.webp","box":[46.37,-62,1843.26,1390]},"t":{"av1":"/assets/noir/o-four-t-1.2879ef50.mp4","avc":"/assets/noir/o-four-t-4.c647c861.mp4","room":"/assets/noir/o-four-t.fc01844b.webp","box":[-393.52,270,1883.04,1420]}}},"l":{"w":{"w":1920,"h":1080,"size":250,"asc":0.91,"sh":[640,1080],"let":[["M",173.86,948],["a",408.97,948],["n",581.47,948],["d",764.59,948],["y",947.58,948],["F",1134.51,948],["i",1276.22,948],["l",1368.99,948],["e",1461.82,948],["s",1620.87,948]],"safe":[130,20,1660,1000]},"t":{"w":1080,"h":2160,"size":250,"asc":0.91,"sh":[1010,1560],"let":[["M",85.11,1345],["a",320.22,1345],["n",492.72,1345],["d",675.84,1345],["y",858.83,1345],["F",234.35,1582],["i",376.06,1582],["l",468.83,1582],["e",561.66,1582],["s",720.71,1582]],"safe":[50,330,980,1330]}},"s":{"go":{"u":"/assets/noir/o-go.ae5aae53.mp3","at":0.2,"g":0.288,"s":1.48},"one":{"u":"/assets/noir/o-one.8c09930d.mp3","at":0.55,"g":0.409,"s":7.41},"two":{"u":"/assets/noir/o-two.486982db.mp3","at":0.55,"g":0.468,"s":8.97},"four":{"u":"/assets/noir/o-four.2e2b3298.mp3","at":0.55,"g":0.505,"s":8.14},"land":{"u":"/assets/noir/o-land.49575d85.mp3","at":0.55,"g":0.165,"s":2.7}}},
+</script><script id="nx-va">window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};</script><script defer src="/_vercel/insights/script.js"></script><script>(function(){var L=null;try{L=localStorage}catch(e){}var H=self.nxMiH={d:{"pre":0.3,"o":{"one":{"s":6.6,"her":"/assets/noir/o-one-her.c46064ae.webp","w":{"av1":"/assets/noir/o-one-w-1.1068cf05.mp4","avc":"/assets/noir/o-one-w-4.f7d35916.mp4","room":"/assets/noir/o-one-w.973c2f90.webp","box":[14.39,-83.77,1907.77,1438.65]},"t":{"av1":"/assets/noir/o-one-t-1.0ba08369.mp4","avc":"/assets/noir/o-one-t-4.18ebec04.mp4","room":"/assets/noir/o-one-t.d4e29ce5.webp","box":[-426.19,247.76,1948.95,1469.7]}},"two":{"s":8.167,"her":"/assets/noir/o-two-her.462fafda.webp","w":{"av1":"/assets/noir/o-two-w-1.74a7ad4f.mp4","avc":"/assets/noir/o-two-w-4.d3cd9766.mp4","room":"/assets/noir/o-two-w.8db9198b.webp","box":[14.39,-83.77,1907.77,1438.65]},"t":{"av1":"/assets/noir/o-two-t-1.dcd33b20.mp4","avc":"/assets/noir/o-two-t-4.17743d70.mp4","room":"/assets/noir/o-two-t.f968f975.webp","box":[-426.19,247.76,1948.95,1469.7]}},"four":{"s":7.4,"her":"/assets/noir/o-four-her.894a98ba.webp","w":{"av1":"/assets/noir/o-four-w-1.41f30748.mp4","avc":"/assets/noir/o-four-w-4.c1d35a94.mp4","room":"/assets/noir/o-four-w.e191f6c4.webp","box":[46.37,-62,1843.26,1390]},"t":{"av1":"/assets/noir/o-four-t-1.2879ef50.mp4","avc":"/assets/noir/o-four-t-4.c647c861.mp4","room":"/assets/noir/o-four-t.fc01844b.webp","box":[-393.52,270,1883.04,1420]}}},"l":{"w":{"w":1920,"h":1080,"size":250,"asc":0.91,"sh":[640,1080],"let":[["M",173.86,948],["a",408.97,948],["n",581.47,948],["d",764.59,948],["y",947.58,948],["F",1134.51,948],["i",1276.22,948],["l",1368.99,948],["e",1461.82,948],["s",1620.87,948]],"safe":[130,20,1660,1000]},"t":{"w":1080,"h":2160,"size":250,"asc":0.91,"sh":[1010,1560],"let":[["M",85.11,1345],["a",320.22,1345],["n",492.72,1345],["d",675.84,1345],["y",858.83,1345],["F",234.35,1582],["i",376.06,1582],["l",468.83,1582],["e",561.66,1582],["s",720.71,1582]],"safe":[50,330,980,1330]}},"s":{"go":{"u":"/assets/noir/o-go.ae5aae53.mp3","at":0.2,"g":0.288,"s":1.48},"one":{"u":"/assets/noir/o-one.8c09930d.mp3","at":0.55,"g":0.409,"s":7.41},"two":{"u":"/assets/noir/o-two.486982db.mp3","at":0.55,"g":0.468,"s":8.97},"four":{"u":"/assets/noir/o-four.2e2b3298.mp3","at":0.55,"g":0.505,"s":8.14},"land":{"u":"/assets/noir/o-land.49575d85.mp3","at":0.55,"g":0.165,"s":2.7},"shut":{"u":"/assets/noir/o-shut.d731206c.mp3","at":0.2,"g":0.692,"s":2.12,"fall":1.2}},"x":{"paper":"/assets/noir/o-paper.231b2a92.webp","ink":"/assets/noir/o-ink.c4a2df12.webp"}},
 up:function(){return innerWidth/innerHeight<.95},
 can:function(){try{var c=navigator.connection||{};return !matchMedia("(prefers-reduced-motion: reduce)").matches&&!c.saveData&&!/2g/.test(c.effectiveType||"")&&!!document.createElement("video").canPlayType&&"animate" in document.documentElement}catch(e){return false}},
 bag:function(){try{return JSON.parse(L.getItem("nx_mib"))||{}}catch(e){return {}}},
@@ -5706,12 +5715,16 @@ const nxMnDbg = self.nxMnDbg = f => f ? f(nxMn) : ({how: nxMn.how, codec: nxMn.c
 // When it plays (his rule, the same day: "a animação só acontece uma vez, quando a pessoa entra no site pela primeira vez. Da segunda vez para frente, faça uma animação bem simples, só um
 // carregamento rápido… quando a pessoa reiniciar o site ou reabrir, aí ele faz a abertura novamente… sempre em ordem aleatória. Cada vez que a pessoa abrir vai ter uma entrada diferente"):
 //   the first time the office is opened after the site was loaded: one of the three, by chance, never the one of the last visit, and all three before one comes back (nxMiH.pick, in the head of the page);
-//   after that, and for a link to one case: the quick one (.nxmf-intro, .7 s).
+//   after that, and for a link to one case: the quick one, 1.2 s and no film (nxMiLamp): a lamp comes on and she is there with her name, very large, and they go to their places on the page. (The
+//   first quick one was the name over a thread of light. The owner, the same day: "nas outras tem só um risco feio". No lines here, not while a film is awaited either.)
+//   A page that comes back from the memory of the browser, or after 5 minutes away, counts as opened again (nxMiAgain): a telephone closes and opens a site without loading it.
 // How: the site goes dark, panel by panel, until only her shadow is left (nxMiDim). A film of 6 to 8 s with no sound of its own, lying down or standing up (telephones). Its music is the band of the
 // page, played live from the first beat, so it goes on in the office with no cut; its noises are one small file. The last picture of the film is here in layers too (the room, her, ten letters): the
-// film gives way to them and they fly to their places on the page, wherever these are. SKIP, a touch or Esc: straight to the office. If the browser holds the sound (who comes by a link has touched
-// nothing yet), the film goes on in silence and a touch brings the sound in where the film is. No film in 3.5 s, "reduce motion", saving data, an old telephone in low power: the quick one.
-const nxMi = {H: self.nxMiH, on: 0, st: "", seen: 0, run: 0, v: null, el: null, hi: 0, hold: 0, buf: {}, src: null, dim: 0, direct: 0};
+// film gives way to them and they fly to their places on the page, wherever these are. SKIP, a touch or Esc: straight to the office. It never plays in silence (the owner, the same day: "sem essa de tocar para ter som, tem que ter o som"): browsers give no
+// sound to who comes by a link and has touched nothing yet, so there she waits in the dark, a shadow, with a button to go in (the door, in nxMiBegin); the film begins after it, with its first note.
+// To leave ("da mesma forma que tem uma animação para entrar… uma para sair… fixa, única e rápida"): the file shuts and falls, .6 s, always the same (nxMiBye). (The first one was the quick one backwards; the owner: "ficou ruim": it looked like coming in again.) No film in 3.5 s, saving data, a telephone in low power: the quick one. "Reduce motion": nothing.
+// Safari on a telephone brings no film until somebody asks it to play (it says it is idle, with nothing in hand): it is asked at once then, and in the tap on the menu itself (nxMiDim).
+const nxMi = {H: self.nxMiH, on: 0, st: "", seen: 0, run: 0, v: null, el: null, hi: 0, hold: 0, buf: {}, src: null, dim: 0, direct: 0, q: null, qk: Math.random() * 3 | 0, bye: 0};
 const nxMiBand = {one: "i1", two: "i1", four: "i2"}, nxMiCtx = () => { try { return we.ctx && we.ctx.state === "running" ? we.ctx : null; } catch (e) { return null; } };
 const nxMiWant = (id, arc) => !!nxMi.H && !nxMi.seen && !id && !arc && nxMi.H.can() && !(typeof NXRT !== "undefined" && NXRT.mode);
 const nxMiEl = (s, all) => nxMi.el && (all ? [...nxMi.el.querySelectorAll(s)] : nxMi.el.querySelector(s));
@@ -5728,32 +5741,65 @@ function nxMiWarm() {
   document.fonts && document.fonts.load("80px nxLime", "Mandy Files").catch(() => {});
   nxMf.d || fetch(nxV3.mf.u).catch(() => {});
 }
+// the pictures of the next quick one: never those that were just there
+function nxMiNext() {
+  const m = nxMi, d = m.H && m.H.d.o;
+  if (!d) return null;
+  const n = Object.keys(d).filter(k => k !== (m.q || m.n)), k = m.nq = n[m.qk++ % n.length], w = m.H.up() ? "t" : "w";
+  m.qp = [d[k][w].room, d[k].her].map(u => { const i = new Image(); i.src = u; return i; });
+  return k;
+}
+const nxMiAgain = () => { if (!nxMi.on && !nxMi.dim && !nxMi.bye) { nxMi.seen = 0; nxMi.n = null; } };
+{ let gone = 0; document.addEventListener("visibilitychange", () => { if (document.hidden) gone = Date.now(); else if (gone && Date.now() - gone > 3e5) nxMiAgain(); }); addEventListener("pageshow", e => e.persisted && nxMiAgain()); }
 // the sounds: they need the engine of the site, which starts with the first touch
 function nxMiGet(k) {
   const c = we.ctx, e = nxMi.H.d.s[k];
   if (c && !nxMi.buf[k]) { const b = nxMi.buf[k] = {b: null}; fetch(e.u).then(r => r.arrayBuffer()).then(a => new Promise((ok, no) => c.decodeAudioData(a, ok, no))).then(a => { const x = a.getChannelData(0), n = a.sampleRate * .15 | 0; let v = 0, i = 0; for (let j = 0; j < n; j++) if (Math.abs(x[j]) > v) { v = Math.abs(x[j]); i = j; } b.at = i / a.sampleRate; b.b = a; }).catch(() => {}); }
   return nxMi.buf[k] || {};
 }
-// a file of noises from its second `off` (0 = its first beat), at the instant t of the engine: as loud next to the band as in the films
-function nxMiNoise(k, off = 0, t = 0) {
+// a file of noises from its second `off` (0 = its first beat), at the instant t of the engine, for len seconds (none = all): as loud next to the band as in the films
+function nxMiNoise(k, off = 0, t = 0, len) {
   const c = nxMiCtx(), p = nxMiGet(k), e = nxMi.H.d.s[k];
   if (!c || !we.on || !p.b) return null;
   const s = c.createBufferSource(), g = c.createGain();
   s.buffer = p.b; g.gain.value = e.g * .374;
   s.connect(g).connect(we.m);
-  s.start(t || c.currentTime + .01, Math.max(0, p.at + e.at + off));
+  const o = Math.max(0, p.at + e.at + off);
+  len ? s.start(t || c.currentTime + .01, o, len) : s.start(t || c.currentTime + .01, o);
   return {s, g};
 }
 addEventListener("pointerover", e => { const b = e.target.closest && e.target.closest("[data-mf]"); b && !b.dataset.mf && nxMiWarm(); }, {passive: true});
 addEventListener("focusin", e => { const b = e.target.closest && e.target.closest("[data-mf]"); b && !b.dataset.mf && nxMiWarm(); });
 addEventListener("touchstart", e => { const b = e.target.closest && e.target.closest("[data-mf]"); b && !b.dataset.mf && nxMiWarm(); }, {passive: true});
 
+// inside a tap: the film may play from here on, and it comes
+function nxMiPrime() {
+  const m = nxMi, v = m.v;
+  if (!v || v.readyState >= 4) return;
+  const p = v.play();
+  p && p.then(() => { if (m.v === v && m.st !== "film") { v.pause(); v.currentTime = 0; } }).catch(() => {});
+}
+// inside a tap: the engine of the sound wakes up. A telephone in silent mode mutes the sounds of a page but not its films: this one is a film
+function nxMiVoice() {
+  try { if (we.on && navigator.audioSession) navigator.audioSession.type = "playback"; } catch (e) {}
+  try { n(); nxUnlock(); } catch (e) {}
+}
+// the first note and the noises are in hand (asked for here) → true
+function nxMiEar() {
+  const m = nxMi;
+  if (!we.ctx || !we.on) return true;
+  nxMiGet("land");
+  const a = nxMiGet(m.n).b, tune = typeof nxBdGet === "function" && xe.on && nxMfSn.on && !nxBdSave(), p = tune && nxBdGet(nxMiBand[m.n]);
+  return !!a && (!tune || !!(p && p.b));
+}
+
 // ---- the site goes dark, one panel after the other; the last light is on her, and it comes nearer
 function nxMiDim() {
   const m = nxMi, c = we.ctx, R = document.documentElement, S = document.getElementById("scene"), M = document.getElementById("mandy"), r = M && M.getBoundingClientRect();
   m.dim = 1;
-  try { nxUnlock(); nxMiGet("go"); nxMiGet(m.n); nxMiGet("land"); typeof nxBdGet === "function" && xe.on && nxMfSn.on && !nxBdSave() && nxBdGet(nxMiBand[m.n]); } catch (e) {}
+  nxMiVoice(); nxMiGet("go"); nxMiEar();
   nxMiHush();
+  nxMiPrime();
   nxMiNoise("go") || nxMfFx("tock");
   const v = document.createElement("div");
   v.className = "nxmi-veil"; document.body.appendChild(v);
@@ -5778,13 +5824,13 @@ function nxMiHush() {
 }
 
 // ---- the screen of the film: everything in the measure of the film (1920×1080 or 1080×2160), placed on the screen as a whole
-function nxMiHtml() {
-  const m = nxMi, T = nxV3T, L = m.H.d.l[m.up = m.H.up() ? "t" : "w"], e = m.H.d.o[m.n], [x, y, w, h] = e[m.up].box;
+function nxMiHtml(q) {
+  const m = nxMi, T = nxV3T, L = m.H.d.l[m.up = m.H.up() ? "t" : "w"], e = m.H.d.o[(m.q = q || null) || m.n], [x, y, w, h] = e[m.up].box;
   m.L = L; m.e = e;
   return `<div class="nxmi" role="group" tabindex="-1" aria-label="${T("Opening of Mandy Files", "Abertura do Mandy Files")}"><div class="nxmi-st" style="width:${L.w}px;height:${L.h}px"><img class="rm" src="${e[m.up].room}" alt="">
     <div class="hr${m.up === "t" ? " up" : ""}" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px"><img class="b" src="${e.her}" alt=""><img class="a" src="${e.her}" alt=""></div>
-    <div class="sh" style="top:${L.sh[0]}px;background:linear-gradient(180deg,rgba(3,2,1,0),rgba(3,2,1,.8) ${L.sh[1] - L.sh[0]}px)"></div>${L.let.map(q => `<span class="lt" style="left:${q[1]}px;font-size:${L.size}px">${q[0]}</span>`).join("")}</div>
-    <i class="ld"></i><p class="nxmi-sn" hidden>♪ ${matchMedia("(pointer:coarse)").matches ? T("TOUCH FOR SOUND", "TOQUE PARA LIGAR O SOM") : T("CLICK FOR SOUND", "CLIQUE PARA LIGAR O SOM")}</p><button class="nxmi-sk" type="button">${T("SKIP", "PULAR")} ›</button></div>`;
+    <div class="sh" style="top:${L.sh[0]}px;background:linear-gradient(180deg,rgba(3,2,1,0),rgba(3,2,1,.8) ${L.sh[1] - L.sh[0]}px)"></div>${L.let.map((q, i) => `<span class="lt" style="--i:${i};left:${q[1]}px;font-size:${L.size}px">${q[0]}</span>`).join("")}</div>
+    <i class="ld"></i>${q ? "" : `<button class="nxmi-en" type="button">${T("OPEN THE FILES", "ABRIR OS ARQUIVOS")} ›</button><button class="nxmi-sk" type="button">${T("SKIP", "PULAR")} ›</button>`}</div>`;
 }
 // It fills the screen when the title and the hat still fit; if not (a very wide window, a square one), it is made smaller and its edges go into the dark
 function nxMiFit() {
@@ -5806,45 +5852,51 @@ function nxMiBegin(el) {
   const x = nxMiEl(".nxmi"), st = nxMiEl(".nxmi-st");
   st.appendChild(v);
   nxMiFit();
-  x.addEventListener("click", e => {
-    e.stopPropagation();
-    const c = we.ctx, quiet = we.on && (!c || c.state !== "running");
-    if (!e.target.closest(".nxmi-sk") && quiet && m.st !== "land") { n(); nxUnlock(); nxMiEl(".nxmi-sn").hidden = true; return; }          // the first touch: the sound
-    nxMiSkip();
-  });
+  x.addEventListener("click", e => { e.stopPropagation(); if (m.st === "door") return m.enter(); if (m.st === "ask") return; nxMiVoice(); nxMiSkip(); });
   x.focus({preventScroll: true});                                             // (the screen, not the button: who comes by a link would see the ring of the keyboard round it)
   const c = we.ctx;
   c && !m.wired && (m.wired = 1, c.addEventListener("statechange", () => m.on && c.state === "running" && nxMiSound()));
-  const t0 = performance.now(), fail = () => { if (run === m.run && m.st === "wait") nxMiQuick(); };
+  let t0 = performance.now(); const fail = () => { if (run === m.run && m.st === "wait") nxMiQuick(); };
   const go = () => {
     if (run !== m.run || m.st !== "wait") return;
     const t = performance.now() - t0;
     if (v.error || t > 3500) return fail();
-    if (v.readyState < (t > 1400 ? 3 : 4)) return void setTimeout(go, 40);
+    if (v.readyState < (t > 1400 ? 3 : 4) && !(t > 120 && v.networkState === 1) && t < 2200) return void setTimeout(go, 40);       // (1 = idle: it will bring no more by itself)
+    if (t < 2400 && !nxMiEar()) return void setTimeout(go, 40);                // the film waits for its first note
     m.st = "film";
     v.currentTime && (v.currentTime = 0);
-    const p = v.play(), first = () => { if (run !== m.run || m.st !== "film") return; v.classList.add("on"); nxMiSound(); const c = we.ctx; setTimeout(() => { const s = nxMiEl(".nxmi-sn"); if (run === m.run && m.st === "film" && s && we.on && (!we.ctx || we.ctx.state !== "running")) s.hidden = false; }, 700); };
+    const p = v.play(), first = () => { if (run !== m.run || m.st !== "film") return; v.classList.add("on"); nxMiSound(); };
     v.requestVideoFrameCallback ? v.requestVideoFrameCallback(first) : v.addEventListener("playing", first, {once: true});
-    p && p.catch(() => { if (run === m.run && m.st === "film") { m.st = "wait"; nxMiQuick(); } });
+    p && p.catch(() => { if (run === m.run && m.st === "film" && !v.classList.contains("on")) nxMiQuick(); });
     let last = -1, still = performance.now();
     const tick = () => {
       if (run !== m.run || m.st !== "film") return;
       const t = v.currentTime;
       if (t !== last) { last = t; still = performance.now(); }
       if (v.ended || t >= m.e.s - .05) return nxMiLand();
-      if (performance.now() - still > 1800) return nxMiSkip();                       // it stopped coming
+      if (t ? performance.now() - still > 1800 : performance.now() - t0 > 3500) return v.classList.contains("on") && t > .4 ? nxMiSkip() : nxMiQuick();       // it stopped coming, or never came
       requestAnimationFrame(tick);
     };
     requestAnimationFrame(tick);
   };
-  go();
+  const start = () => { t0 = performance.now(); m.st = "wait"; go(); }, live = () => run === m.run && m.on;
+  // the button of the door: a touch is all that browsers ask for
+  m.enter = () => {
+    m.st = "ask"; nxMiVoice(); nxMiPrime(); nxMiEar();
+    x.classList.add("in");
+    const t = performance.now(), w = () => { if (!live() || m.st !== "ask") return; if (performance.now() - t < 260 || !nxMiCtx() && performance.now() - t < 1500) return void setTimeout(w, 30); nxMfFx("tock", 1); x.classList.remove("door", "in"); start(); };
+    w();
+  };
+  if (!we.on || nxMiCtx()) return start();
+  m.st = "ask"; try { n(); we.ctx.resume().catch(() => {}); } catch (e) {}                  // some give it: a visitor who comes often, a page loaded again
+  nxMiEar();
+  setTimeout(() => { if (!live() || m.st !== "ask") return; if (nxMiCtx()) return start(); m.st = "door"; x.classList.add("door"); }, 240);
 }
 // the sound joins the film at the second where the film is (what is started now is heard a moment later: .05 s and the way to the loudspeaker)
 function nxMiSound() {
   const m = nxMi, c = nxMiCtx(), v = m.v;
   if (!c || !we.on || m.st !== "film" || v.paused) return;
-  const s = nxMiEl(".nxmi-sn"), t = c.currentTime + .05, off = v.currentTime + .05 + (c.outputLatency || c.baseLatency || 0) - m.H.d.pre;
-  if (s) s.hidden = true;
+  const t = c.currentTime + .05, off = v.currentTime + .05 + (c.outputLatency || c.baseLatency || 0) - m.H.d.pre;
   if (!m.src) m.src = nxMiNoise(m.n, off, t);
   if (!(m.snd & 2) && xe.on && nxMfSn.on) {
     xe.run || d();
@@ -5864,15 +5916,18 @@ function nxMiOver() {
   if (m.v) { m.v.pause(); m.v.removeAttribute("src"); m.v.load(); m.v = null; }
   x && x.remove();
   el && el.classList.remove("nxmi-on", "nxmi-go");
-  m.pics = null;
+  m.pics = null; m.q && (m.q = null);
+  setTimeout(() => nxMi.on || nxMiNext(), 1500);
 }
 // the office is there (its words come with the first file of the page) → true
 const nxMiReady = () => !!(nxMf.d && document.querySelector("#nxmf .nxmf-body > *"));
 function nxMiHello() {
   if (!nxMf.on) return;
+  nxMiCover();
+  nxMi.hold = 0;                                                             // no film, or skipped before its first note: the band begins here
   nxMfMusic();
   const x = document.querySelector(nxMi.direct ? "#nxmf .nxmf-body" : "#nxmf .x"); if (x) { nxMi.direct && (x.tabIndex = -1); x.focus({preventScroll: true}); }
-  if (nxMi.hi) { nxMi.hi = 0; nxMnAt(); nxMfSay(nxMfHi()); }
+  if (nxMi.hi) { nxMi.hi = 0; nxMfCurtain(); }
 }
 function nxMiSkip() {
   const m = nxMi, run = m.run, x = nxMiEl(".nxmi");
@@ -5886,38 +5941,73 @@ function nxMiSkip() {
   nxMiHello();
   setTimeout(() => run === m.run && nxMiOver(), 340);
 }
+// ---- the quick one. el: the office, already under construction behind it
+function nxMiLamp(el) {
+  const m = nxMi, x = el.querySelector(".nxmi"), run = ++m.run;
+  m.el = el; m.on = 1; m.st = "wait"; m.hi = 0; m.hold = 0;
+  el.classList.add("nxmi-on");
+  nxMiFit();
+  x.addEventListener("click", e => { e.stopPropagation(); nxMiSkip(); });
+  x.focus({preventScroll: true});
+  nxMiLit(run);
+}
 // the film did not come: the quick one takes its place
-function nxMiQuick() { const m = nxMi; if (!m.on) return; m.st = "wait"; nxMiSkip(); }
+function nxMiQuick() { const m = nxMi; if (!m.on || m.st === "lamp" || m.st === "land") return; m.v && m.v.pause(); nxMiQuiet(); nxMiLit(m.run); }
+function nxMiLit(run) {
+  const m = nxMi, x = nxMiEl(".nxmi"), t0 = performance.now(), here = () => run === m.run && m.on && nxMf.on && m.st === "lamp";
+  m.st = "lamp";
+  x.classList.add("fast");
+  const pics = nxMiEl("img", 1), font = document.fonts && document.fonts.load ? document.fonts.load("80px nxLime", "Mandy Files") : 0;
+  Promise.race([Promise.all([font, ...pics.map(i => i.decode ? i.decode() : 0)]).then(() => 1, () => 0), new Promise(ok => setTimeout(ok, 900, 0))]).then(ok => {
+    if (!here()) return;
+    if (!ok) return nxMiSkip();                                              // no pictures either: the page
+    nxMiSet();
+    x.classList.add("lay", "lit");
+    nxMfFx("tock", 1);
+    setTimeout(() => here() && nxMiLand(), 600);
+  });
+}
+// the letters of the title, each on its line, whatever the fonts of the system do → where each one is
+const nxMiIn = r => ({x: (r.left - nxMi.x) / nxMi.k, y: (r.top - nxMi.y) / nxMi.k, w: r.width / nxMi.k, h: r.height / nxMi.k});
+const nxMiBox = (node, i) => { const g = document.createRange(); g.setStart(node, i); g.setEnd(node, i + 1); return nxMiIn(g.getBoundingClientRect()); };
+function nxMiSet() {
+  const m = nxMi, L = nxMiEl(".lt", 1);
+  return m.L.let.map((q, i) => { const s = L[i], r = nxMiBox(s.firstChild, 0); s.style.top = `${(parseFloat(s.style.top) || 0) + q[2] - m.L.asc * m.L.size - r.y}px`; return nxMiBox(s.firstChild, 0); });
+}
+// where the page keeps the letters of its title and her, told as the way from the big ones (null: this page has none)
+function nxMiSeat(el) {
+  const m = nxMi, h2 = el.querySelector(".nxmf-desk h2"), mav = el.querySelector(".nxdv-mav"), tx = h2 && h2.firstChild, L = nxMiEl(".lt", 1), big = nxMiSet(), [bx, by, bw] = m.e[m.up].box, r = mav && nxMiIn(mav.getBoundingClientRect()), w = r && r.w * 1220 / 960;      // (her pictures are wider than her place at the desk: 1220 and 960)
+  return {h2, mav, L, h: r && r.w ? `translate(${r.x + r.w / 2 - w / 2 - bx}px,${r.y - by}px) scale(${w / bw})` : null,
+    t: tx ? L.map((s, i) => { const a = big[i], b = nxMiBox(tx, i < 5 ? i : i + 1), z = b.h / a.h, lx = parseFloat(s.style.left), ly = parseFloat(s.style.top); return `translate(${b.x - (a.x - lx) * z - lx}px,${b.y - (a.y - ly) * z - ly}px) scale(${z})`; }) : null};
+}
 function nxMiLand() {
   const m = nxMi, run = m.run, x = nxMiEl(".nxmi"), S = nxMiEl(".nxmi-st"), v = m.v;
   if (!nxMiReady()) return void setTimeout(() => run === m.run && nxMiLand(), 60);                       // she waits with her name
   m.st = "land";
   const still = nxMiEl("img", 1).some(i => !i.complete || !i.naturalWidth);
   if (still) { m.st = "film"; return nxMiSkip(); }
-  const el = m.el, body = el.querySelector(".nxmf-body"), h2 = el.querySelector(".nxmf-desk h2"), mav = el.querySelector(".nxdv-mav"), k = m.k, D = 920, E = "cubic-bezier(.62,0,.30,1)", inn = r => ({x: (r.left - m.x) / k, y: (r.top - m.y) / k, w: r.width / k, h: r.height / k});
+  const fast = x.classList.contains("fast"), F = fast ? .6 : 1;
+  x.style.pointerEvents = "none";                                           // from here on the page answers
+  const el = m.el, body = el.querySelector(".nxmf-body"), h2 = el.querySelector(".nxmf-desk h2"), mav = el.querySelector(".nxdv-mav"), D = 920, E = "cubic-bezier(.62,0,.30,1)";
   body.scrollTop = 0;
-  // where each letter is now and where it goes: the box of the letter itself, so the two always fit whatever the fonts of the system do
-  const at = (node, i) => { const g = document.createRange(); g.setStart(node, i); g.setEnd(node, i + 1); return inn(g.getBoundingClientRect()); };
-  const L = nxMiEl(".lt", 1), tx = h2 && h2.firstChild, big = m.L.let.map((q, i) => { const s = L[i], r = at(s.firstChild, 0); s.style.top = `${q[2] - m.L.asc * m.L.size - r.y}px`; return at(s.firstChild, 0); });
-  const to = tx && L.map((_, i) => at(tx, i < 5 ? i : i + 1));
+  const {L, t: to, h: seat} = nxMiSeat(el);
   x.classList.add("lay");                                                  // the layers are under the film; it goes, and they are the same picture
   if (v) v.style.opacity = 0;
   nxMiNoise("land", 0);
   el.classList.add("nxmi-go"); el.classList.remove("nxmi-on");
-  const go = (e, f, o) => e && e.animate(f, {duration: D, delay: 60, easing: E, fill: "both", ...o});
+  const go = (e, f, o) => { if (!e) return; o = {duration: D, delay: 60, easing: E, fill: "both", ...o}; e.animate(f, {...o, duration: o.duration * F, delay: o.delay * F}); };
   go(x, [{backgroundColor: "#000"}, {backgroundColor: "transparent"}], {duration: 620, delay: 160, easing: "ease-in-out"});
   go(nxMiEl(".rm"), [{opacity: 1}, {opacity: 0}], {duration: 700, delay: 120, easing: "ease-in-out"});
   go(nxMiEl(".sh"), [{opacity: 1}, {opacity: 0}], {duration: 420});
   go(nxMiEl(".nxmi-sk"), [{opacity: 1}, {opacity: 0}], {duration: 200, delay: 0});
-  const hr = nxMiEl(".hr"), [bx, by, bw] = m.e[m.up].box;
+  const hr = nxMiEl(".hr");
   if (mav) {
-    const r = inn(mav.getBoundingClientRect()), w = r.w * 1220 / 960, z = w / bw;                              // (her pictures are wider than her place at the desk: 1220 and 960)
-    go(hr, [{transform: "none"}, {transform: `translate(${r.x + r.w / 2 - w / 2 - bx}px,${r.y - by}px) scale(${z})`}]);
+    go(hr, [{transform: "none"}, {transform: seat}]);
     go(hr.querySelector(".a"), [{opacity: 1}, {opacity: 0}], {duration: 520, delay: 200});
   } else go(hr, [{opacity: 1}, {opacity: 0}], {duration: 420});
-  L.forEach((s, i) => { if (!to) return go(s, [{opacity: 1}, {opacity: 0}], {duration: 300}); const a = big[i], b = to[i], z = b.h / a.h, lx = parseFloat(s.style.left), ly = parseFloat(s.style.top); go(s, [{transform: "none"}, {transform: `translate(${b.x - (a.x - lx) * z - lx}px,${b.y - (a.y - ly) * z - ly}px) scale(${z})`}], {delay: 60 + i * 13}); });
+  L.forEach((s, i) => to ? go(s, [{transform: "none"}, {transform: to[i]}], {delay: 60 + i * 13}) : go(s, [{opacity: 1}, {opacity: 0}], {duration: 300}));
   h2 && L.forEach(s => go(s, [{}, {color: getComputedStyle(h2).color}], {duration: 500}));                       // from the cream of the film to the one of the page
-  setTimeout(() => { if (run === m.run && nxMf.on) { nxMnAt(); } }, 200);                                    // she sits down there already, unseen, so she is moving when the picture goes
+  mav && setTimeout(() => { if (run === m.run && nxMf.on) { nxMnAt(); } }, 200 * F);                                    // she sits down there already, unseen, so she is moving when the picture goes
   setTimeout(() => {
     if (run !== m.run) return;
     if (h2) h2.style.visibility = "visible";
@@ -5931,18 +6021,62 @@ function nxMiLand() {
       setTimeout(() => { if (run !== m.run) return; nxMiOver(); if (h2) h2.style.visibility = ""; if (mav) mav.style.opacity = ""; }, 520);
     };
     end();
-  }, D + 60 + 9 * 13 + 10);
+  }, (D + 60 + 9 * 13) * F + 10);
+}
+// ---- the way out (the owner chose it among three in out/mandy-exit: "Use o 3"): the cover of the file shuts on the office, and the closed file falls off the screen; the site is behind it.
+// shut: closes the office. It is called when the cover hides everything, and the file only falls when the site has been drawn: however slow the machine, no half-made page is ever seen
+const nxMiCover = () => {                                                     // its paper, the ink of its stamp and its noise are brought as soon as the office is there
+  const m = nxMi, x = m.H && m.H.can() && m.H.d.x;
+  if (!x) return;
+  m.cov = m.cov || [x.paper, x.ink].map(u => { const i = new Image(); i.src = u; return i; });
+  we.ctx && we.on && nxMiGet("shut");
+};
+const nxMiWay = (n, f) => Array.from({length: n + 1}, (_, i) => f(i / n)), nxMiSg = (t, a, b) => Math.max(0, Math.min(1, (t - a) / (b - a)));
+function nxMiBye(shut) {
+  const m = nxMi, T = nxV3T, x = m.H.d.x, was = document.getElementById("nxmf"), w = document.createElement("div"), snd = m.H.d.s.shut, ink = m.cov && m.cov[1].complete && m.cov[1].naturalWidth;
+  m.bye = 1;
+  nxDvMOn() && nxDvMStop();
+  was.querySelectorAll("video").forEach(v => v.pause());
+  w.className = "nxmi-by"; w.setAttribute("aria-hidden", "true"); w.style.perspective = 1.9 * Math.max(innerWidth, innerHeight) + "px";
+  w.innerHTML = `<i class="dk"></i><i class="sd"></i><div class="cv">${m.cov ? `<img src="${x.paper}" alt="" decoding="sync">` : ""}<i class="fo"></i><div class="lb"><small>${T("CASE FILE", "ARQUIVO")}</small><b>Mandy Files</b><span>${T("Everything in it happened on the chain", "Tudo nele aconteceu na blockchain")}</span></div>
+    <div class="sp${T("", " pt")}"${ink ? ` style="-webkit-mask-image:url(${x.ink});mask-image:url(${x.ink})"` : ""}>${T("CLOSED", "FECHADO")}</div><i class="lo"></i></div>`;
+  document.body.appendChild(w);
+  const el = c => w.querySelector("." + c), go = (e, f, ms) => e.animate(f, {duration: ms, easing: "linear", fill: "both"}), W = innerWidth, H = innerHeight, sg = nxMiSg;
+  // it shuts: .2 s, faster and faster
+  const a = k => k ** 1.5, last = go(el("cv"), nxMiWay(10, k => ({transform: `rotateY(${-90 * (1 - a(k))}deg)`})), 200);
+  go(el("sd"), nxMiWay(10, k => ({transform: `translateX(${100 * (a(k) - 1)}%)`})), 200);
+  go(el("lo"), nxMiWay(10, k => ({opacity: .58 * (1 - a(k))})), 200);
+  nxMiNoise("shut", 0, 0, snd.fall - .02) || nxMfFx("paper");
+  let gone = 0, off = 0;
+  const flat = () => {
+    if (gone++) return;
+    shut();
+    el("sd").remove();
+    requestAnimationFrame(() => requestAnimationFrame(fall)); setTimeout(fall, 500);
+  };
+  // it falls: .4 s
+  const fall = () => {
+    if (off++) return;
+    w.style.pointerEvents = "none"; w.style.perspective = "none"; el("cv").classList.add("off");
+    nxMiNoise("shut", snd.fall);
+    const end = () => { w.remove(); m.bye = 0; };
+    go(el("dk"), nxMiWay(8, k => { const q = sg(k * .4, .07, .35); return {opacity: .7 * (1 - q * q * (3 - 2 * q))}; }), 400);
+    go(el("cv"), nxMiWay(24, k => { const t = k * .4, h = sg(t, 0, .1), b = sg(t, .08, .4) ** 2; return {transform: `translate(${b * W * .1}px,${b * H * 1.35}px) rotate(${1.1 * h + 9 * b}deg) scale(${1 - .1 * (1 - (1 - h) ** 3) - .018 * Math.sin(h * Math.PI)})`}; }), 400).onfinish = end;
+    setTimeout(() => w.isConnected && end(), 1200);
+  };
+  last.onfinish = flat; setTimeout(flat, 700);
 }
 // a key while it plays: Esc, Enter or space = skip. true = it was for the opening
 function nxMiKey(e) {
+  if (nxMi.bye) { e.preventDefault(); e.stopImmediatePropagation(); return true; }
   if (!nxMi.on) return false;
-  if (["Escape", "Enter", " "].includes(e.key)) { e.preventDefault(); e.stopImmediatePropagation(); nxMiSkip(); }
+  if (["Escape", "Enter", " "].includes(e.key)) { e.preventDefault(); e.stopImmediatePropagation(); if (e.repeat || nxMi.st === "ask") return true; nxMi.st === "door" && e.key !== "Escape" ? nxMi.enter() : nxMiSkip(); }
   else if (e.key === "Tab") e.preventDefault();
   return true;
 }
 addEventListener("resize", () => nxMi.on && nxMi.st !== "land" && nxMiFit());
 document.addEventListener("visibilitychange", () => { if (document.hidden && nxMi.on && nxMi.st !== "land") { if (nxMi.st === "film") nxMiSkip(); } });
-self.nxMiDbg = () => ({on: nxMi.on, st: nxMi.st, n: nxMi.n, seen: nxMi.seen, snd: nxMi.snd, src: !!nxMi.src, hold: nxMi.hold, t: nxMi.v && nxMi.v.currentTime, rs: nxMi.v && nxMi.v.readyState, file: nxMi.v && nxMi.v.currentSrc, k: nxMi.k, bag: (() => { try { return localStorage.getItem("nx_mib"); } catch (e) {} })()});
+self.nxMiDbg = () => ({on: nxMi.on, bye: nxMi.bye, st: nxMi.st, n: nxMi.n, q: nxMi.q, nq: nxMi.nq, seen: nxMi.seen, snd: nxMi.snd, src: !!nxMi.src, hold: nxMi.hold, t: nxMi.v && nxMi.v.currentTime, rs: nxMi.v && nxMi.v.readyState, file: nxMi.v && nxMi.v.currentSrc, k: nxMi.k, bag: (() => { try { return localStorage.getItem("nx_mib"); } catch (e) {} })()});
 
 // ---- MANDY FILES (22/12/2026). Owner: "uma página que exponha o farmer, tipo um mandy files … como um caso fechado, no estilo
 // detetive; enquanto não tiver red flags o caso fica aberto"; "pode ser diário, os casos em destaque; no outro dia mais casos ou
@@ -6676,9 +6810,14 @@ function nxMfRender() {
   body.scrollTop = 0;
   nxMfLens();
   if (nxMi.on) return void (nxMi.hi = 1);      // behind the opening: she comes in, and speaks, when it is over (nxMiHello)
+  nxMfCurtain();
+}
+// the page is in sight: she comes in and speaks, and the scene of a case begins
+function nxMfCurtain() {
+  const c = nxMf.id && nxMfC();
   nxMnAt();
   if (!c) return void nxMfSay(nxMf.arc ? "arc" : nxMfHi());
-  if (peek) return void nxMfPeekRun(c);
+  if (nxMf.peek) return void nxMfPeekRun(c);
   nxMfParts();
   nxMf.sc = nxMfScenes[c.kind];
   nxMf.sc.start(c, nxMfBox());
@@ -6738,39 +6877,41 @@ async function nxMfOpen(id, opener, arc = 0) {
     nxMfTipWire(el);
   }
   const first = !nxMf.on;
-  if (nxMi.dim) return;
+  if (nxMi.dim || nxMi.bye) return;
   if (first) nxMf.opener = opener || document.activeElement;
   // the first time after the site was loaded: the opening (mandy_files_open.js); from the site, its lights go out first
-  const grand = first && nxMiWant(id, arc);
+  const grand = first && nxMiWant(id, arc), lamp = first && !grand && !!nxMi.H && !nxMfStill();
   if (grand) { nxMiWarm(); if (!nxMi.direct) await nxMiDim(); }
   nxDvMOn() && nxDvMStop();
   NXDVM.root = "#nxmf";
   NXDVM.pic = p => nxMfPic(nxMnHow() ? 4 : p); NXDVM.act = nxMnVoice;
   el.innerHTML = `<div class="nxmf-room" aria-hidden="true"><i class="lamp"></i><i class="blinds"></i><i class="smoke"></i></div>
     <header><button data-mfhome type="button" hidden>‹ ${nxV3T("ALL CASES", "TODOS OS CASOS")}</button><button class="lk" data-mfln type="button" aria-label="${nxV3T("Copy the link", "Copiar o link")}">${nxMfLinkIc}<span>${nxMfLinkT()}</span></button><button class="mu" data-mfmus type="button"></button><button class="x" data-mfx type="button">${nxV3T("LEAVE", "SAIR")} ✕</button></header>
-    <div class="nxmf-body"></div><div class="nxmf-lens" aria-hidden="true"><i></i><i></i><i></i></div><div class="nxmf-grain" aria-hidden="true"><i></i></div>${grand ? nxMiHtml() : first && !nxMfStill() ? `<div class="nxmf-intro" aria-hidden="true"><span>Mandy Files<i></i></span></div>` : ""}`;
+    <div class="nxmf-body"></div><div class="nxmf-lens" aria-hidden="true"><i></i><i></i><i></i></div><div class="nxmf-grain" aria-hidden="true"><i></i></div>${grand ? nxMiHtml() : lamp ? nxMiHtml(nxMi.nq || nxMiNext()) : ""}`;
   el.querySelector(".nxmf-body").addEventListener("scroll", nxMfLens, {passive: true});
   el.classList.add("on");
   el.classList.toggle("flat", nxMnHow() !== "gl");
   document.documentElement.classList.add("nxdv-lock", "nxmf-on");
   nxMf.on = true; nxMf.id = id || null; nxMf.arc = arc;
-  if (grand) { nxMiBegin(el); nxMi.undim && nxMi.undim(); }
+  if (grand) { nxMiBegin(el); nxMi.undim && nxMi.undim(); } else lamp && nxMiLamp(el);
   nxMfMusic();
-  if (!grand) { first && nxMfFx("paper"); el.querySelector(".x").focus({preventScroll: true}); }
-  const t0 = performance.now();
+  if (!grand && !lamp) { first && nxMfFx("paper"); el.querySelector(".x").focus({preventScroll: true}); }
   try {
     nxMf.d = nxMf.d || await fetch(nxV3.mf.u).then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); });
     if (!nxMfX(id) && !nxMf.d.cases.some(c => c.id === id)) nxMf.id = null;      // a link to a premium file opens its preview
     nxMf.pre = nxMf.pre || (nxMnHow() ? [nxMf.d.M[4]] : Object.values(nxMf.d.M)).map(u => { const m = new Image(); m.src = u; return m; });      // still pictures: the poses change in the middle of a line
     if (!nxMf.on) return;
-    const intro = el.querySelector(".nxmf-intro"), go = () => { if (!nxMf.on || intro && (!el.contains(intro) || intro.classList.contains("out"))) return; if (intro) { intro.classList.add("out"); setTimeout(() => intro.remove(), 240); } nxMfRender(); };
-    if (!intro) return void go();
-    intro.addEventListener("click", go);
-    setTimeout(go, Math.max(0, 620 - (performance.now() - t0)));
+    nxMfRender();
   } catch (err) {
     nxMi.on && nxMiOver();
     if (nxMf.on) el.querySelector(".nxmf-body").innerHTML = `<div class="nxdv-load err">${nxV3T("Could not open the files now.", "Não deu para abrir o arquivo agora.")}<button class="nx-v3-open" data-mf type="button">${nxV3T("TRY AGAIN", "TENTAR DE NOVO")}</button></div>`;
   }
+}
+// the visitor leaves: the way out (nxMiBye), and the site. rep: by the back button, the address has changed already. (nxMfClose alone: another page of the site takes this place at once)
+function nxMfExit(rep) {
+  const shut = () => { nxMf.rep = rep ? 1 : 0; nxMfClose(); };
+  if (!nxMf.on || nxMi.bye) return;
+  nxMi.H && !nxMi.on && !nxMfStill() ? nxMiBye(shut) : shut();
 }
 function nxMfClose() {
   const el = document.getElementById("nxmf");
@@ -6818,7 +6959,7 @@ function nxMfClick(e) {
   const xp = q("[data-mfx1]"), po = q("[data-mfpos]");
   if (xp) return void nxMfPostX(xp.dataset.mfx1);
   if (po) return nxMfPosterOpen(po.dataset.mfpos, po);
-  if (q("[data-mfx]")) return nxMfClose();
+  if (q("[data-mfx]")) return nxMfExit();
   if (nxMfX(nxMf.id) && nxMfFilmClick(q)) return;
   if (q("[data-mfhome]")) return nxMfHome();
   if (q("[data-mfarc]")) { nxMf.arc = 1; nxMfFx("paper"); return nxMfRender(); }
@@ -6864,7 +7005,7 @@ addEventListener("keydown", e => {
     if (nxMfPosterClose()) return;
     if (nxMf.sel != null) nxMfSelect(null);
     else if (nxMf.id || nxMf.arc) nxMfHome();
-    else nxMfClose();
+    else nxMfExit();
   } else if ((e.key === "Enter" || e.key === " ") && e.target.matches && e.target.matches("[data-mfn]")) {
     e.preventDefault();
     e.target.dispatchEvent(new MouseEvent("click", {bubbles: true, cancelable: true}));
@@ -6886,7 +7027,8 @@ addEventListener("nx-premium", () => { if (nxMf.on && nxMf.d && !nxMf.id && docu
 (() => {
   const go = () => {
     const at = nxMfAt(), arc = at === "archive" ? 1 : 0, id = arc ? "" : at;
-    if (at === undefined) { if (nxMf.on) { nxMf.rep = 1; nxMfClose(); } return; }
+    if (nxMi.bye) return;
+    if (at === undefined) return void (nxMf.on && nxMfExit(1));
     if (!nxV3.mf) return;
     nxMf.rep = 1;                 // the address is already in the history
     // a link to the file opens the file: the logo of the site (click, letters, 5.6 s) stays for who comes in by the front door
