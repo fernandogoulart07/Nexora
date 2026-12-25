@@ -2524,6 +2524,15 @@ reacoes sem fala, como surpresa ou tedio bocejo)".
   com cota na ElevenLabs, `python3 scripts/mandy_tts.py en` e `pt` e o build.
 - **Boca:** gesto com fala chama-se `NOME_v`; `NOME` é o mesmo gesto de boca fechada. Voz sem clipe próprio usa um clipe de fala geral. O teste reprova se um gesto de espera tiver fala.
 
+### No telefone a Mandy acompanha, e as falas da página inicial (25/12/2026)
+Pedidos do dono: "No telefone a Mandy não aparece enquanto está olhando os casos, como podemos resolver isso nesses ou talvez nos futuros casos" e "na pagina inicial crie variacoes de falas para varios contextos".
+- **Retrato no canto** (`scripts/mandy_files_near.js`, até 860 px): quando a página passa dela, a mesma caixa vira um retrato redondo embaixo à direita, com o balão ao lado enquanto ela fala; ao voltar ao topo, volta para o lugar. Vale para todo
+  caso, também os futuros, as prévias e o escritório: nada a fazer num caso novo.
+- **Nomes do quadro** (`nxMfNames`, no mesmo arquivo): nenhum nome fica mais em cima de outro nem de uma bolha; sem espaço, só o fim do endereço, ou o nome espera o toque na bolha.
+- **Falas por contexto** (`scripts/mandy_files_hi.js`; grupos `hi_*`, `from_*`, `wait`, `see_*`, `nofind`, `unlock` no `mandy_files_lines.py`): hora do dia, fim de semana, Natal, Ano-Novo, dias sem vir, caso novo, com ou sem a chave dos 250 mil, volta de um
+  caso resolvido, largado ou só espiado, espera de 26 s. Com a voz ligada, só entra o que já tem gravação.
+- **ElevenLabs:** faltam 203 falas por idioma (~45 mil créditos ao todo). O dono vai pagar; uma tarefa agendada confere o saldo de 8 em 8 horas e, quando houver crédito, grava primeiro as do MANDY FILES nos dois idiomas.
+
 ### MANDY FILES completo: dossiê, ARQUIVADOS e faixa padrão (24/12/2026; no `main` desde 24/12)
 Pedidos do dono: "gere 3 casos para o mandy files, nao é para gerar videos… depois crie algo intuitivo"; "revise os casos abertos… os casos que estiverem fechado
 jogue em uma pasta de arquivados"; "os casos tambem estao incompletos… logo a baixo tem textos com imagens didaticas, links, hashs"; e, da faixa do caso 008: "isso

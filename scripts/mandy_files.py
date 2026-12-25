@@ -113,6 +113,7 @@ def lines():
                 f = f if f and (ROOT / f).exists() else ''
                 miss += not f
                 out[lang][key].append([ln[lang], f, ln['p']])
+        out[lang]['names'] = out[lang]['clo_all'][:1]        # "Names can be faked. Addresses can't.": also at the evidence of a case whose own lines were not recorded yet
     if miss:
         print(f'mandy_files: {miss} falas da Mandy sem gravação (rode scripts/mandy_tts.py en|pt quando houver cota da ElevenLabs)')
     return out

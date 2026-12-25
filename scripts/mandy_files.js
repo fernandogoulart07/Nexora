@@ -181,7 +181,7 @@ function nxMfBoard(box) {
   if (c.kind === "clones") {
     const t0 = c.rows[0].ts, t1 = c.rows[n - 1].ts, L = 44, R = 20, B = 40, T0 = 62, y = v => H - B - Math.sqrt(v / 50) * (H - B - T0), x = t => L + (t - t0) / (t1 - t0) * (W - L - R - 14) + 8;
     back = [1, 5, 15, 30, 50].map(v => `<line class="gr" x1="${L}" x2="${W - R}" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}"/><text class="ax" x="${L - 7}" y="${(y(v) + 3).toFixed(1)}" text-anchor="end">${v}%</text>`).join("") +
-      [0, 1, 2, 3].map(i => `<text class="ax" x="${(x(t0 + (t1 - t0) * i / 3)).toFixed(1)}" y="${H - 14}" text-anchor="${i === 3 ? "end" : i ? "middle" : "start"}">${i ? "+" + Math.round((t1 - t0) * i / 180) + " min" : nxDvDate(t0)}</text>`).join("") +
+      [0, 1, 2, 3].filter(i => !narrow || i !== 1).map(i => `<text class="ax" x="${(x(t0 + (t1 - t0) * i / 3)).toFixed(1)}" y="${H - 14}" text-anchor="${i === 3 ? "end" : i ? "middle" : "start"}">${i ? "+" + Math.round((t1 - t0) * i / 180) + " min" : nxDvDate(t0)}</text>`).join("") +
       `<text class="ax t" x="${L}" y="20">${nxV3T("SHARE THE DEV GOT AT EACH LAUNCH", "FATIA QUE O DEV PEGOU EM CADA LANÇAMENTO")}</text>`;
     pts = N.map(p => ({...p, x: x(p.r.ts), y: y(Math.max(.2, p.v)), rr: 5 + Math.sqrt(p.v) * 2.6, big: p.r.t === c.token}));
   } else {
@@ -208,6 +208,7 @@ function nxMfBoard(box) {
       : `<text class="l1" x="${p.x.toFixed(1)}" y="${(p.y + p.rr + 11).toFixed(1)}" text-anchor="middle">${p.lab.length > 10 && c.kind !== "spread" && !nxMfKinds[c.kind] ? p.lab.slice(0, 9) + "…" : p.lab}</text><text class="l2" x="${p.x.toFixed(1)}" y="${(p.y + p.rr + 21).toFixed(1)}" text-anchor="middle">${p.sub}</text>`}</g>`).join("");
   box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="group" aria-label="${nxV3T("Evidence board", "Quadro de provas")}">
     <defs>${nxMfGrads()}</defs>${back}${lines}${center}${nodes}</svg>`;
+  c.kind !== "clones" && nxMfNames(box, pts, [cx, cy, hubR], W, H);
   nxMfStep(nxMf.k, 1);
 }
 function nxMfStep(k, still) {
@@ -360,12 +361,15 @@ function nxMfItem(key) {
 function nxMfParts() {
   nxMf.po && nxMf.po.disconnect();
   nxMf.po = null;
-  const P = [["how", "how"], ["proof", "proof"], ["dont", "unk"]].map(([p, id]) => [p, nxMfOwn(p) && document.getElementById("nxmf-b-" + id)]).filter(x => x[1]);
+  // (a case whose lines were not recorded yet: at the evidence, one that fits them all, once in a visit)
+  const any = nxMfHas("names") && !(nxMf.once || {}).names, P = [["how", "how"], ["proof", "proof"], ["dont", "unk"]].map(([p, id]) => [nxMfOwn(p) ? "part_" + p : p === "proof" && any ? "names" : "", document.getElementById("nxmf-b-" + id)]).filter(x => x[0] && x[1]);
   if (!P.length) return;
   nxMf.po = new IntersectionObserver(E => E.forEach(e => {
     if (!e.isIntersecting || NXDVM.sp || nxMf.due) return;
     nxMf.po.unobserve(e.target);
-    nxMfSay("part_" + P.find(x => x[1] === e.target)[0]);
+    const k = P.find(x => x[1] === e.target)[0];
+    (nxMf.once = nxMf.once || {})[k] = 1;
+    nxMfSay(k);
   }), {rootMargin: "-25% 0px -45% 0px"});
   P.forEach(x => nxMf.po.observe(x[1]));
 }
@@ -725,6 +729,7 @@ function nxMfRender() {
   const c = nxMf.id && nxMfC(), body = el.querySelector(".nxmf-body"), peek = nxMf.peek = !!c && nxMfLocked(c);
   body.innerHTML = peek ? nxMfPeek(c) : c ? nxMfDossier(c) : nxMfIndex();
   body.scrollTop = 0;
+  nxMfNear();
   nxMfLens();
   nxMnAt();
   if (!c) { nxMfSay(nxMf.arc ? "arc" : nxMfHi()); return void nxMfHiOn(); }      // mandy_files_hi.js: what she says at the first page
@@ -792,7 +797,7 @@ async function nxMfOpen(id, opener, arc = 0) {
   if (first) nxMf.opener = opener || document.activeElement;
   nxDvMOn() && nxDvMStop();
   NXDVM.root = "#nxmf";
-  NXDVM.pic = p => nxMfPic(nxMnHow() ? 4 : p); NXDVM.act = nxMnVoice;
+  NXDVM.pic = p => nxMfPic(nxMnHow() ? 4 : p); NXDVM.act = on => { nxMfNearSay(on); nxMnVoice(on); };
   el.innerHTML = `<div class="nxmf-room" aria-hidden="true"><i class="lamp"></i><i class="blinds"></i><i class="smoke"></i></div>
     <header><button data-mfhome type="button" hidden>‹ ${nxV3T("ALL CASES", "TODOS OS CASOS")}</button><button class="lk" data-mfln type="button" aria-label="${nxV3T("Copy the link", "Copiar o link")}">${nxMfLinkIc}<span>${nxMfLinkT()}</span></button><button class="mu" data-mfmus type="button"></button><button class="x" data-mfx type="button">${nxV3T("LEAVE", "SAIR")} ✕</button></header>
     <div class="nxmf-body"></div><div class="nxmf-lens" aria-hidden="true"><i></i><i></i><i></i></div><div class="nxmf-grain" aria-hidden="true"><i></i></div>${first && !nxMfStill() ? `<div class="nxmf-intro" aria-hidden="true"><span>Mandy Files</span></div>` : ""}`;
@@ -826,7 +831,7 @@ function nxMfClose() {
   nxMf.run++;
   nxDvMOn() && nxDvMStop();
   nxMf.on = false; nxMf.sc = null; nxMf.pos = null; nxMf.was = null;
-  clearTimeout(nxMf.wt); nxMf.hio && nxMf.hio.disconnect();
+  clearTimeout(nxMf.wt); nxMf.hio && nxMf.hio.disconnect(); nxMf.nr && nxMf.nr.disconnect();
   nxMfMusic();
   nxMnOff();
   NXDVM.root = "#nxdv"; NXDVM.pic = NXDVM.act = null; NXDVM.pose = -1;
@@ -927,7 +932,7 @@ addEventListener("resize", () => {
   nxMf.rs = setTimeout(() => { const b = nxMfBox(), c = b && nxMfC(); if (!b) return; if (nxMf.peek) nxMfPeekBoard(c, 1); else if (nxMf.seen) nxMfBoard(b); else if (c.kind === "hub") { const s = nxMf.st; nxMfScene(b); nxMfStage(s, 1); nxMf.sc.hint(); } else if (c.kind === "spread" || c.kind === "wheel") nxMf.sc.start(c, b); }, 180);
 });
 // the balance was read, or the wallet left: the seals of the office follow it (premium.js)
-addEventListener("nx-premium", () => { if (nxMf.on && nxMf.d && !nxMf.id && document.querySelector("#nxmf .nxmf-ix")) { const b = document.querySelector("#nxmf .nxmf-desk"), t = document.createElement("div"); t.innerHTML = nxMfIndex(); b && b.replaceWith(t.querySelector(".nxmf-desk")); nxMfHiOn(); self.nxPrOk && nxPrOk() && !(NXPR && NXPR.open) && nxMfOnce("unlock"); } });
+addEventListener("nx-premium", () => { if (nxMf.on && nxMf.d && !nxMf.id && document.querySelector("#nxmf .nxmf-ix")) { const b = document.querySelector("#nxmf .nxmf-desk"), t = document.createElement("div"); t.innerHTML = nxMfIndex(); b && b.replaceWith(t.querySelector(".nxmf-desk")); nxMfNear(); nxMfHiOn(); self.nxPrOk && nxPrOk() && !(NXPR && NXPR.open) && nxMfOnce("unlock"); } });
 // direct link, back and forward
 (() => {
   const go = () => {

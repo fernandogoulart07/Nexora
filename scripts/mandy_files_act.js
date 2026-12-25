@@ -307,7 +307,7 @@ function nxMnAt() {
   if (m.box.parentNode !== a) a.appendChild(m.box);
   nxMlLoad();
   if (m.how === "gl") {
-    const h0 = Math.min(V.h, document.querySelector(".lite") ? 380 : 1e4, Math.max(120, Math.ceil((a.clientHeight || V.h) * Math.min(devicePixelRatio || 1, 2)))), [l, t, r, b] = nxMnPad, h = Math.round(h0 * (1 + t + b)), w = Math.round(h0 * V.w / V.h * (1 + l + r));
+    const h0 = Math.min(V.h, document.querySelector(".lite") ? 380 : 1e4, Math.max(120, Math.ceil((m.box.clientHeight || V.h) * Math.min(devicePixelRatio || 1, 2)))), [l, t, r, b] = nxMnPad, h = Math.round(h0 * (1 + t + b)), w = Math.round(h0 * V.w / V.h * (1 + l + r));
     if (m.cv.height !== h) { m.cv.height = h; m.cv.width = w; m.name && nxMnUp(m.L[m.f]); }
   }
   m.on = true;
