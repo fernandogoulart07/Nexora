@@ -6,8 +6,11 @@ Antes, a página usava o busto do terminal pintado de sépia, com o chapéu dese
 
 - **`acting.py`**: a atuação de cada clipe (o que ela olha, sente e diz). **Todo clipe sai de uma pose e volta para a mesma pose, parado**: por isso qualquer um emenda no outro sem corte.
   - espera: `idle1`, `idle2`, `idle3` · olha o jogo: `look_r`, `look_l` (à direita e à esquerda da imagem) · gestos: `brim` (dois dedos no chapéu e piscadela), `loupe` (lupa), `hush` (dedo nos lábios), `no`, `yes`, `think`
+  - **com as mãos (25/12/2026; o dono: "ela tem poucas animacoes, precisamos deixar ela mais completa"):** `point_l`, `point_r` (aponta para o quadro), `coin` (moeda no ar), `tie` (arruma a gravata), `chin` (mão no queixo), `snap` (estalo), `wag` (dedo que nega), `clap` (três palmas), `coffee`, `watch` (relógio de bolso), `photo` (mostra uma prova), `whisper` (segredo ao pé da mão), `thumb` (joinha e piscadela), `hat` (puxa a aba sobre os olhos)
+  - **só o rosto:** `laugh`, `wow`, `sigh`, `read`, `groove` (no tempo do jazz da página, 76 BPM) e `doze` (cochila; a página para o clipe com ela dormindo e continua quando a pessoa volta)
   - falas: `clean1`, `clean2`, `clean3`, `funded`, `side`, `burnall`, `hint` = as gravações em inglês que a página já usa, com a boca certa; nas falas sem gravação servem de fala qualquer.
-- **`loops.js`** / `loops.html` / `loop.js`: a cena (uma luz, uma câmera) e o gravador, 30 quadros por segundo, com transparência. Os arquivos que não estão aqui vêm do kit. Roupa seca (no kit ela sai da chuva), casaco escuro (`COAT`) e luz de abajur: poça dourada no rosto, casaco na sombra, contorno dourado e vermelho (`LT`).
+- **`loops.js`** / `loops.html` / `loop.js`: a cena (uma luz, uma câmera) e o gravador, 30 quadros por segundo, com transparência. Os arquivos que não estão aqui vêm do kit. Roupa: terno de risca do kit (`tailor.js`), no lugar do casaco dos filmes (o dono: "o terno está estranho"); luvas de couro caramelo (preta, a mão sumia no terno). Luz de abajur: poça dourada no rosto, terno na sombra, contorno dourado e vermelho (`LT`). Quando ela abaixa a cabeça, o chapéu fica um pouco para trás (`BR`): os olhos nunca somem na aba.
+- **`office.js`**: os 14 gestos de mão e os objetos. Cada gesto é uma linha de instantes: onde fica um ponto da mão, para onde vai o antebraço, para onde olha a palma, como estão os dedos (`P`). Os instantes são os mesmos do `acting.py`. Provar um gesto sem gerar o rosto: `node loop.js idle1 x 0 5 "of=coffee&u=1.9"`.
 - **`../../scripts/mandy_noir.py`**: dos quadros aos arquivos do site (`assets/noir/`, `data/mandy_noir.json`). **`../../scripts/mandy_files_act.js`**: o tocador e quando ela faz cada coisa.
 
 ## Fazer de novo (ou um clipe novo)
@@ -23,4 +26,4 @@ for j in 0 1 2 3; do node loop.js CLIPE $j/4 & done         # node loop.js CLIPE
 python3 ../../scripts/mandy_noir.py CLIPE                   # e depois o build
 ```
 
-Clipe novo: item em `SHOTS` (começa e termina em `HEAD`/`BASE`, 2,5 a 4,5 s); gesto de mão em `GEST` no `loops.js`; quando usar em `nxMnKey` no `mandy_files_act.js`.
+Clipe novo: item em `SHOTS` (começa e termina em `HEAD`/`BASE`, 2,5 a 5 s); gesto de mão em `OFFICE` no `office.js`, com o nome do clipe; quando usar em `nxMnKey` (com uma fala), `nxMnAfter` (depois dela) ou `own` (na espera) no `mandy_files_act.js`; barulho em `nxMnFx`. Fala já gravada que tem gesto próprio: `VG` no `acting.py` e `SPOKEN` no `mandy_noir.py`.

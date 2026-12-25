@@ -4,12 +4,25 @@
 //   one canvas, two small videos (colour on top, transparency below), drawn only when there is a new picture; stopped when she is not on the screen, the tab is
 //   hidden or a film is on. Without a graphics card (WebGL drawn by the processor): the same clips as plain transparent video, smaller, 15 a second.
 //   "Reduce motion", saving data, or a browser that can do neither: the still picture, as always.
-// What she does: a line of hers is said with the mouth moving (with a recording that has its own clip, exactly those words); before it, sometimes, a gesture: two fingers
-// to the hat, the magnifying glass, a finger on the lips, no, yes, a thought. Between lines she waits, looks at what the visitor is doing, or at the board.
-const nxMn = {box: null, L: [], f: 0, mix: 1, name: "", q: [], pre: null, on: false, seen: true, bad: null, blob: new Map(), last: {loupe: -3e4}, bag: [], ptr: null, io: null, talk: 0};
-const nxMnKey = {hello: "brim", won: "brim", badge: "brim", closed: "brim", peek: "hush", boss_open: "loupe", spr_open: "loupe", twin_open: "loupe", hint: "think", still: "think", arc: "", seen: "no",
-  clk_late: "no", ser_mid: "no", ser_all: "no", spr_miss: "no", sec_wrong: "no", sus_no: "no", cup_miss: "no", duel_lose: "no", twin_miss: "no", bread_miss: "no", bread_none: "no",
-  clk_early: "yes", spr_found: "yes", sec_match: "yes", whl_ok: "yes", cleared: "yes", cup_ok: "yes", duel_win: "yes", twin_found: "yes", bread_left: "yes"};
+// What she does: a line of hers is said with the mouth moving (with a recording that has its own clip, exactly those words); before it, or with it, a gesture. Between
+// lines she waits, looks at what the visitor is doing, and has a life of her own: coffee, a coin, the time, her tie, a photograph (25/12/2026, the owner: "ela tem poucas
+// animacoes, precisamos deixar ela mais completa"). Nobody there for a while: she nods off, and wakes when the visitor comes back.
+const nxMn = {box: null, L: [], f: 0, mix: 1, name: "", q: [], pre: null, on: false, seen: true, bad: null, blob: new Map(), last: {loupe: -3e4}, bag: [], ptr: null, io: null, talk: 0, act: 0, biz: 0};
+// what goes with each line: one of these, the one she has not done for longest ("point" = to the side of the board; "groove" only with the music on)
+const nxMnNo = "no wag sigh", nxMnYes = "yes snap thumb";
+const nxMnKey = {hello: "brim hat groove", won: "clap laugh", badge: "clap brim", closed: "hat brim", peek: "hush whisper", hint: "point think chin", poke: "wow laugh wag", taste: "thumb",  still: "chin think", arc: "read", seen: "sigh", cleared: "thumb yes",
+  boss_open: "loupe photo", spr_open: "loupe", twin_open: "photo loupe", ser_open: "read", sec_open: "read", cup_open: "chin", sus_open: "tie", whl_open: "groove", ser_all: "sigh no", bread_none: "sigh no",
+  clk_early: nxMnYes, spr_found: nxMnYes, sec_match: nxMnYes, whl_ok: nxMnYes, cup_ok: nxMnYes, duel_win: nxMnYes, twin_found: nxMnYes, bread_left: nxMnYes};
+for (const k of ["clk_late", "ser_mid", "spr_miss", "sec_wrong", "sus_no", "cup_miss", "duel_lose", "twin_miss", "bread_miss"]) nxMnKey[k] = nxMnNo;
+const nxMnAfter = {clk_open: "watch", clk_run: "watch", bread_open: "coffee"};            // once the line is over
+// the small noises of her hands: [second of the clip, noise, how loud]
+const nxMnFx = {snap: [[.97, "snap", 1]], clap: [[1, "clap", .8], [1.5, "clap", .9], [2, "clap", 1]], coin: [[1, "coin", 1], [1.93, "catch", 1]], coffee: [[3.25, "cup", 1]], watch: [[1.1, "tick", 1], [1.6, "tick", .8], [2.1, "tick", 1]], photo: [[2.02, "flap", 1]]};
+const nxMnSide = () => { const a = nxMn.box.getBoundingClientRect(), g = document.querySelector("#nxmf .nxmf-board,#nxmf .nxmf-desk"), r = g && g.getBoundingClientRect(), p = nxMn.ptr && performance.now() - nxMn.ptr.t < 5000 && nxMn.ptr, c = a.left + a.width / 2;
+  return (p ? p.x : r ? r.left + r.width / 2 : c + 1) < c ? "l" : "r"; };
+function nxMnGes(key) {
+  const V = nxMnV().c, L = (nxMnKey[key] || "").split(" ").map(n => n === "point" ? "point_" + nxMnSide() : n).filter(n => V[n] && (n !== "groove" || nxMfPlays()) && !(n === "loupe" && nxMn.last.loupe > performance.now() - 2e4));
+  return L.length ? L.reduce((a, b) => (nxMn.last[b] ?? -1e9) < (nxMn.last[a] ?? -1e9) ? b : a) : "";
+}
 const nxMnV = () => nxMf.d && nxMf.d.V;
 // how she can be shown here: "gl", "plain" or "" (still)
 function nxMnHow() {
@@ -76,7 +89,7 @@ function nxMnMake() {
     if (nxMn.how === "gl") {
       if (v.requestVideoFrameCallback) { const f = () => { nxMnUp(l); v.requestVideoFrameCallback(f); }; v.requestVideoFrameCallback(f); }
       else { let t = -1; const f = () => { if (!v.paused && v.currentTime !== t) { t = v.currentTime; nxMnUp(l); } nxMf.on && requestAnimationFrame(f); }; l.loop = () => requestAnimationFrame(f); }
-    } else v.addEventListener("playing", () => l.want && nxMnIn(l));
+    } else { v.addEventListener("playing", () => l.want && nxMnIn(l)); v.addEventListener("timeupdate", () => l.i === nxMn.f && !l.want && nxMnBeat(l)); }
     nxMn.L.push(l);
     b.appendChild(v);
   }
@@ -84,12 +97,18 @@ function nxMnMake() {
   nxMn.io.observe(b);
   self.ResizeObserver && new ResizeObserver(() => nxMf.on && nxMn.on && nxMnAt()).observe(b);
   document.addEventListener("visibilitychange", nxMnSet);
-  document.getElementById("nxmf").addEventListener("pointermove", e => { nxMn.ptr = e.pointerType === "touch" ? null : {x: e.clientX, t: performance.now()}; }, {passive: true});
+  const el = document.getElementById("nxmf");
+  nxMn.act = performance.now();
+  el.addEventListener("pointermove", e => { nxMn.ptr = e.pointerType === "touch" ? null : {x: e.clientX, t: performance.now()}; nxMnTouch(); }, {passive: true});
+  for (const n of ["pointerdown", "wheel", "touchstart"]) el.addEventListener(n, nxMnTouch, {passive: true});
+  el.addEventListener("scroll", nxMnTouch, {passive: true, capture: true});
+  addEventListener("keydown", () => nxMf.on && nxMnTouch(), true);
 }
 // a new picture of one of the two videos
 function nxMnUp(l) {
   const {gl, T, k} = nxMn.g, m = nxMn;
   if (m.how !== "gl" || !l.name) return;
+  l.i === m.f && !l.want && nxMnBeat(l);
   if (l.want) { l.want = 0; m.f = l.i; m.mix = m.name ? l.cut ? 1 : 0 : 1; m.t = performance.now(); nxMnShow(l); }
   gl.activeTexture(gl.TEXTURE0 + l.i);
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, l.v);
@@ -102,6 +121,22 @@ function nxMnUp(l) {
   gl.uniform1f(k, m.f ? x : 1 - x);
   gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
 }
+// where the clip on the screen is: the noises of her hands, and the moment she is fast asleep (the clip waits there)
+function nxMnBeat(l) {
+  const m = nxMn, t = l.v.currentTime;
+  for (const [i, [at, k, v]] of (nxMnFx[l.name] || []).entries()) if (t >= at && l.fx <= i) { l.fx = i + 1; t < at + .3 && nxMnV().c[l.name] && nxMfFx(k, v); }
+  if (l.name === "doze" && !m.awake && t >= 3.45 && t < 4) { m.asleep = 1; l.v.pause(); m.box.classList.add("zz"); }
+}
+// the visitor did something: if she was asleep she wakes with a start, and says she never left
+function nxMnTouch() {
+  const m = nxMn;
+  m.act = performance.now();
+  if (m.name !== "doze" || m.awake) return;
+  m.awake = 1;
+  nxMnUpNow();
+  !NXDVM.sp && nxMfSay("back");
+}
+function nxMnUpNow() { const m = nxMn; if (!m.asleep) return; m.asleep = 0; m.box.classList.remove("zz"); const l = m.L[m.f]; l.name === "doze" && !l.want && nxMnWake(l); }
 // plain video: the one that comes in is laid over the other
 function nxMnIn(l) {
   l.want = 0;
@@ -118,6 +153,7 @@ function nxMnShow(l) {
   const a = nxMn.box.parentNode;
   nxMn.name = l.name;
   nxMn.last[l.name] = performance.now();
+  if (!/^(idle|look)/.test(l.name)) nxMn.biz = performance.now() + nxMnV().c[l.name].d * 1000;
   a && a.classList.add("live");
   nxMnPlan();
 }
@@ -140,7 +176,9 @@ function nxMnPlay(n, cut, at = 0) {
   m.pre = null;
   nxMnGet(n).then(u => {
     if (run !== m.run || !nxMf.on) return;
-    l.name = n; l.cut = cut; l.want = 1;
+    l.name = n; l.cut = cut; l.want = 1; l.fx = 0;
+    if (n === "doze") m.awake = 0;
+    if (m.asleep) { m.asleep = 0; m.box.classList.remove("zz"); }
     if (l.src !== u) { l.src = u; l.v.src = u; }
     if (at || l.v.currentTime) l.v.currentTime = at;
     l.go = 1;
@@ -159,7 +197,7 @@ function nxMnSet() {
   if (!m.L.length || !m.how) return;
   if (!go) return m.L.forEach(l => l.v.pause());
   const w = m.L.find(l => l.want), l = w || m.L[m.f];
-  if (!l.name) return;
+  if (!l.name || m.asleep) return;
   l.v.ended ? nxMnNext() : nxMnWake(l);
 }
 // what comes after this clip: what was asked for, her line, or the wait
@@ -167,14 +205,18 @@ function nxMnPick() {
   const m = nxMn, V = nxMnV().c, now = performance.now(), sp = NXDVM.sp, ago = n => now - (m.last[n] ?? -1e9);
   if (m.q.length) return m.q.shift();
   if (sp && !sp.done && sp.go && sp.dur - (now - sp.t0) / 1000 > 1.1) {
-    if (!m.bag.length) m.bag = Object.values(nxMnV().s).filter(n => n !== m.talkLast).sort(() => Math.random() - .5);
+    if (!m.bag.length) m.bag = nxMnV().t.filter(n => n !== m.talkLast).sort(() => Math.random() - .5);
     return m.talkLast = m.bag.pop();
   }
-  // the wait: she looks at what the visitor is touching, or at the board, and now and then takes the glass
-  const a = m.box.getBoundingClientRect(), cx = a.left + a.width / 2, game = document.querySelector("#nxmf .nxmf-board,#nxmf .nxmf-desk"), g = game && game.getBoundingClientRect(), p = m.ptr && now - m.ptr.t < 5000 && m.ptr;
-  const side = (p ? p.x : g ? g.left + g.width / 2 : cx + 1) < cx ? "look_l" : "look_r";
-  if (m.after) { m.after = 0; return side; }
-  const W = {idle1: 3, idle2: 2, idle3: 2, [side]: p ? 5 : nxMf.id ? 3 : 1.6, think: nxMf.id && ago("think") > 45e3 ? .8 : 0, loupe: ago("loupe") > 70e3 ? .7 : 0, brim: 0};
+  // the wait: she looks at what the visitor is touching, or at the board; every quarter of a minute or so, something of her own
+  const side = "look_" + nxMnSide(), p = m.ptr && now - m.ptr.t < 5000, a = m.after;
+  if (a) { m.after = 0; return V[a] ? a : side; }
+  if (V.doze && !sp && now - m.act > 8e4 && ago("doze") > 24e4) return "doze";
+  const c = nxMf.id, slow = /2g|3g/.test((navigator.connection || {}).effectiveType || ""), W = {idle1: 3, idle2: 2, idle3: 2, [side]: p ? 5 : c ? 3 : 1.6};
+  if (now - m.biz > 13e3 && !slow && !sp) {
+    const own = {coin: 1, coffee: 1, watch: 1, tie: .8, chin: c ? 1.4 : .8, think: c ? 1 : .5, loupe: 1, photo: .8, read: c ? 1.4 : .8, hat: .7, groove: nxMfPlays() ? 1.8 : 0};
+    for (const n in own) W[n] = own[n] * 2.4 * Math.max(0, Math.min(1, (ago(n) - 5e4) / 5e4));
+  }
   const k = Object.keys(W).filter(n => V[n] && n !== m.name && W[n]).map(n => [n, W[n] * Math.min(1, ago(n) / 9000)]);
   let r = Math.random() * k.reduce((s, x) => s + x[1], 0);
   for (const [n, w] of k) if ((r -= w) <= 0) return n;
@@ -204,19 +246,37 @@ function nxMnAt() {
   m.on = true;
   m.name ? (a.classList.add("live"), nxMnSet()) : m.run || nxMnPlay("idle1", 1);
   clearTimeout(m.pf);                                       // the answers of a scene have to be there at once
-  if (nxMf.id && !/2g|3g/.test((navigator.connection || {}).effectiveType || "")) m.pf = setTimeout(() => nxMf.on && ["no", "yes", ...Object.values(V.s).slice(0, 2)].reduce((p, n) => p.then(() => nxMnGet(n)).catch(() => {}), Promise.resolve()), 3000);
+  if (nxMf.id && !/2g|3g/.test((navigator.connection || {}).effectiveType || "")) m.pf = setTimeout(() => nxMf.on && [...new Set([nxMnGes("clk_late"), nxMnGes("clk_early"), ...V.t.slice(0, 2)])].filter(Boolean).reduce((p, n) => p.then(() => nxMnGet(n)).catch(() => {}), Promise.resolve()), 3000);
 }
 function nxMnOff() { nxMn.on = false; nxMn.q = []; nxMnSet(); }
-// she is about to say something (key of the line, its recording): the gesture that goes with it comes first; with a recording made for this mouth, only the clip of those words
-function nxMnSay(key, url) {
+// she is about to say something (key of the line, its recording, what says it). A recording that has its clip: only the clip of those words. When she does something with her hands
+// first, the clip starts now and the voice comes in at its instant: true = go() will be called then. Any other line: its gesture, and the words at once
+function nxMnSay(key, url, go) {
   const m = nxMn, V = nxMnV();
-  m.q = []; m.exact = ""; m.after = /_open$/.test(key);          // after the rules of a scene, her eyes go to it
+  m.q = []; m.exact = ""; clearInterval(m.cue); m.after = nxMnAfter[key] || /_open$/.test(key);          // after the rules of a scene, her eyes go to it
   if (!m.on || !m.how || !V) return;
-  const h = url && nxDvMVoiceOn() && (url.match(/([0-9a-f]{8})\./) || [])[1], e = h && /\/en\//.test(url) && V.s[h];
-  if (e) { m.exact = e; nxMnGet(e).catch(() => {}); return; }
-  const g = nxMnKey[key], go = g && V.c[g] && !(g === "loupe" && m.last.loupe > performance.now() - 2e4);
-  go && nxMnPlay(g, 0);
-  m.ges = go ? performance.now() : 0;
+  const h = url && nxDvMVoiceOn() && (url.match(/([0-9a-f]{8})\./) || [])[1], x = h && V.s[h] || (key === "back" ? "doze" : ""), e = x === "point" ? "point_" + nxMnSide() : x;
+  if (e && V.c[e]) {
+    m.exact = e;
+    const o = V.c[e].o, awake = e === "doze" && m.name === "doze";
+    if (o < .3) return void nxMnGet(e).catch(() => {});
+    url && fetch(url).catch(() => {});                              // (kept by the browser: the voice will be there in time)
+    const t0 = performance.now(), end = () => { clearInterval(m.cue); go(); };
+    if (e === "doze" && !awake) { m.exact = ""; return; }
+    awake || nxMnPlay(e, 0);
+    m.cue = setInterval(() => { const l = m.L[m.f], on = l.name === e && !l.want; if (on ? l.v.currentTime >= o - .05 : performance.now() - t0 > 1800) { if (!on) m.exact = ""; end(); } else if (performance.now() - t0 > 1800 + o * 1000) end(); }, 25);
+    return true;
+  }
+  const g = nxMnGes(key);
+  g && nxMnPlay(g, 0);
+  g && nxMf.id && setTimeout(() => { const n = nxMf.on && nxMnGes(key); n && nxMnGet(n).catch(() => {}); }, 2500);          // the next answer of this kind
+  m.ges = g ? performance.now() : 0;
+}
+// something she does without a word (the music goes on, a link was copied)
+function nxMnDo(n) {
+  const m = nxMn, V = nxMnV();
+  if (!m.on || !m.how || !V || !V.c[n]) return;
+  NXDVM.sp || nxMf.due ? m.q.push(n) : nxMnPlay(n, 0);
 }
 // her voice (or the words on the paper) begins and ends: NXDVM.on, called by nxDvMSay
 function nxMnVoice(on) {
@@ -224,13 +284,13 @@ function nxMnVoice(on) {
   if (!m.on || !m.how || !V || !m.name && !m.run) return;
   if (on) {
     sp.go = 1;
-    if (m.exact) return nxMnPlay(m.exact, 0, V.c[m.exact].o + .06);
+    if (m.exact) return V.c[m.exact].o >= .3 ? void 0 : nxMnPlay(m.exact, 0, V.c[m.exact].o + .06);
     if (!m.ges || performance.now() - m.ges > 4000) nxMnPlay(nxMnPick(), 0);
     m.ges = 0;
-  } else if (Object.values(V.s).includes(m.name) || m.L.some(l => l.want && Object.values(V.s).includes(l.name))) {
+  } else if (V.t.includes(m.name) || m.L.some(l => l.want && V.t.includes(l.name))) {
     const c = m.L[m.f].v;
     if (m.exact && c.duration - c.currentTime < .9) return;          // her own words: the clip ends by itself
     nxMnPlay(nxMnPick(), 0);
   }
 }
-const nxMnDbg = self.nxMnDbg = () => ({how: nxMn.how, codec: nxMn.codec, name: nxMn.name, on: nxMn.on, seen: nxMn.seen, mix: nxMn.mix, q: nxMn.q, pre: nxMn.pre, got: [...nxMn.blob.keys()], t: nxMn.L.map(l => [l.name, +l.v.currentTime.toFixed(2), l.v.paused])});
+const nxMnDbg = self.nxMnDbg = f => f ? f(nxMn) : ({how: nxMn.how, codec: nxMn.codec, name: nxMn.name, asleep: nxMn.asleep, exact: nxMn.exact, on: nxMn.on, seen: nxMn.seen, mix: nxMn.mix, q: nxMn.q, pre: nxMn.pre, got: [...nxMn.blob.keys()], t: nxMn.L.map(l => [l.name, +l.v.currentTime.toFixed(2), l.v.paused])});

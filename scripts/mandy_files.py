@@ -105,7 +105,7 @@ def lines():
     from mandy_tts import vk
     man, out, miss = json.loads((ROOT / 'data/voice_lines.json').read_text()), {}, 0
     for lang in ml.LANGS:
-        files, out[lang] = man.get(lang, {}).get('mf', {}), {}
+        files, out[lang] = {**man.get(lang, {}).get('files', {}), **man.get(lang, {}).get('mf', {})}, {}
         for key, group in ml.LINES.items():
             out[lang][key] = []
             for ln in group:

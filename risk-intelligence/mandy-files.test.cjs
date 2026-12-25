@@ -63,11 +63,15 @@ test('every case has a link of its own, with a picture that exists', () => {    
 
 test('Mandy at her desk: every gesture, clip and recording she is asked for exists', () => {        // 24/12/2026: data/mandy_noir.json (scripts/mandy_noir.py), played by scripts/mandy_files_act.js
   const V = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/mandy_noir.json'), 'utf8')), src = fs.readFileSync(path.join(ROOT, 'scripts/mandy_files_act.js'), 'utf8'), size = {av1: 0, avc: 0, webm: 0};
-  const keys = new Function('return ' + src.match(/const nxMnKey = (\{[\s\S]*?\});/)[1])(), lines = fs.readFileSync(path.join(ROOT, 'scripts/mandy_files_lines.py'), 'utf8') + fs.readFileSync(path.join(ROOT, 'scripts/dev_lines.py'), 'utf8');
-  for (const [k, c] of Object.entries(keys)) { assert.ok(lines.includes(`'${k}': [`), `no line '${k}'`); assert.ok(!c || V.c[c], `${k}: no clip '${c}'`); }
-  for (const c of ['idle1', 'idle2', 'idle3', 'look_l', 'look_r', 'think', 'loupe']) assert.ok(V.c[c], c);
-  for (const [n, c] of Object.entries(V.c)) { assert.ok(c.d > 1.5 && c.d < 6, n); for (const q of Object.keys(size)) size[q] += fs.statSync(path.join(ROOT, c[q])).size; }
-  for (const [h, c] of Object.entries(V.s)) { assert.ok(V.c[c], c); assert.ok(fs.readdirSync(path.join(ROOT, 'assets/vo/en')).some(f => f.startsWith(h + '.')), `${c}: no recording ${h}`); }
+  const cut = (a, b) => src.slice(src.indexOf(a), src.indexOf(b)), {nxMnKey: keys, nxMnAfter, nxMnFx} = new Function(cut('const nxMnNo =', 'const nxMnSide =') + ';return {nxMnKey, nxMnAfter, nxMnFx}')(), lines = fs.readFileSync(path.join(ROOT, 'scripts/mandy_files_lines.py'), 'utf8') + fs.readFileSync(path.join(ROOT, 'scripts/dev_lines.py'), 'utf8');
+  for (const [k, l] of Object.entries({...keys, ...nxMnAfter})) { assert.ok(lines.includes(`'${k}': [`), `no line '${k}'`); for (const c of l.split(' ')) assert.ok(V.c[c] || c === 'point' && V.c.point_l && V.c.point_r, `${k}: no clip '${c}'`); }
+  const snd = fs.readFileSync(path.join(ROOT, 'scripts/mandy_files_sound.js'), 'utf8');
+  for (const [c, l] of Object.entries(nxMnFx)) for (const [at, n] of l) { assert.ok(V.c[c].d > at, c); assert.ok(snd.includes(`  ${n}(t`), `no noise '${n}'`); }
+  for (const c of ['idle1', 'idle2', 'idle3', 'look_l', 'look_r', 'think', 'loupe', 'coin', 'coffee', 'watch', 'tie', 'chin', 'photo', 'read', 'hat', 'groove', 'doze', 'sigh', 'laugh']) assert.ok(V.c[c], c);
+  for (const [n, c] of Object.entries(V.c)) { assert.ok(c.d > 1.5 && c.d < 7.5, n); assert.ok(fs.statSync(path.join(ROOT, c.av1)).size < 2.6e5, `${n}: too heavy for one clip`); for (const q of Object.keys(size)) size[q] += fs.statSync(path.join(ROOT, c[q])).size; }
+  const vo = ['en', 'pt'].flatMap(l => fs.readdirSync(path.join(ROOT, 'assets/vo', l)));
+  for (const [h, c] of Object.entries(V.s)) { const q = V.c[c === 'point' ? 'point_l' : c]; assert.ok(q && q.o >= 0, c); assert.ok(vo.some(f => f.startsWith(h + '.')), `${c}: no recording ${h}`); }
+  for (const c of V.t) assert.ok(V.c[c] && V.c[c].o < .3, c);
   for (const p of [0, 2, 3, 4, 5, 7, 8, 10, 16]) assert.ok(fs.existsSync(path.join(ROOT, V.m[p] || '-')), `no still picture ${p}`);
-  assert.ok(size.av1 < 2.2e6 && size.avc < 3.4e6, `too heavy: ${JSON.stringify(size)}`);
+  assert.ok(size.av1 < 6e6 && size.avc < 9.5e6, `too heavy: ${JSON.stringify(size)}`);
 });

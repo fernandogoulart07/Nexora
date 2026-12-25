@@ -344,10 +344,21 @@ function nxMfItem(key) {
 }
 function nxMfSay(key, done) {
   nxDvMOn() && nxDvMStop();
-  const run = ++nxMf.run, it = nxMfItem(key), end = () => run === nxMf.run && nxMf.on && done && done();
+  const run = ++nxMf.run, it = nxMfItem(key), end = () => { if (run !== nxMf.run || !nxMf.on) return; nxMf.due = 0; done && done(); };
+  nxMf.due = done ? 1 : 0;
   if (!it || !nxDvMOn()) return void setTimeout(end, 1800);
-  nxMnSay(key, it[1]);
-  nxDvMSay(it, end);
+  const go = () => run === nxMf.run && nxMf.on && nxDvMSay(it, end);
+  nxMnSay(key, it[1], go) || go();
+}
+// a line that nobody is waiting for: never over one that a scene needs to go on (then only the gesture)
+function nxMfReact(key, clip) { nxMf.due || NXDVM.sp ? nxMnDo(clip) : nxMfSay(key); }
+// the visitor touches her: her line; again and again, she answers that
+function nxMfPoke() {
+  const now = performance.now();
+  nxMf.pk = now - (nxMf.pt || -1e9) < 9000 ? nxMf.pk + 1 : 0;
+  nxMf.pt = now;
+  if (nxMf.due) return nxMnDo(["wow", "wag", "laugh"][nxMf.pk % 3]);
+  nxMfSay(nxMf.pk % 2 ? "poke" : nxMf.peek ? "peek" : nxMf.id ? "hint" : "hello");
 }
 const nxMfC = () => nxMf.d.cases.find(x => x.id === nxMf.id);
 const nxMfBox = () => document.querySelector("#nxmf .nxmf-board");
@@ -720,7 +731,7 @@ const nxMfLinkIc = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" 
 const nxMfLinkT = () => nxV3T("<i>COPY </i>LINK", "<i>COPIAR </i>LINK");
 function nxMfLink(b) {
   const u = nxMfSite + (nxMf.id ? "/" + nxMf.id : nxMf.arc ? "/archive" : ""), T = nxV3T, t = b.querySelector("span"), ask = () => prompt(T("Copy the link:", "Copie o link:"), u);
-  const ok = () => { b.classList.add("ok"); t.textContent = "✓ " + T("LINK COPIED", "LINK COPIADO"); clearTimeout(nxMf.lt); nxMf.lt = setTimeout(() => { b.classList.remove("ok"); t.innerHTML = nxMfLinkT(); }, 1800); };
+  const ok = () => { nxMfReact("taste", "thumb"); b.classList.add("ok"); t.textContent = "✓ " + T("LINK COPIED", "LINK COPIADO"); clearTimeout(nxMf.lt); nxMf.lt = setTimeout(() => { b.classList.remove("ok"); t.innerHTML = nxMfLinkT(); }, 1800); };
   const copy = () => navigator.clipboard ? navigator.clipboard.writeText(u).then(ok, ask) : ask();
   if (navigator.share && matchMedia("(pointer:coarse)").matches) navigator.share({title: document.title, url: u}).catch(e => { e.name !== "AbortError" && copy(); });
   else copy();
@@ -835,7 +846,7 @@ function nxMfClick(e) {
   if (q("[data-mfauto]")) return nxMf.sc && nxMf.sc.auto && nxMf.sc.auto();
   if (q("[data-mfskip]")) { nxMf.how = "skip"; return nxMfSolved("", 1); }
   if (q("[data-dvmvo]")) return nxDvMVoice();
-  if (q("[data-dvmagain]")) return nxMfSay(nxMf.peek ? "peek" : nxMf.id ? "hint" : "hello");
+  if (q("[data-dvmagain]")) return nxMfPoke();
   if (q("[data-mfback]")) return nxMfSelect(null);
   const n = q("[data-mfn]");
   if (n) nxMfSelect(+n.dataset.mfn);

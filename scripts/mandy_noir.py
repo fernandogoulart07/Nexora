@@ -22,10 +22,14 @@ OUT, MAN = ROOT / 'assets/noir', ROOT / 'data/mandy_noir.json'
 W, H, SW, SH = 720, 690, 480, 460
 # the still pictures (premium screen, poster, "reduce motion"): pose of the lines → clip, second
 STILL = {0: ('brim', 1.05), 2: ('loupe', 1.9), 3: ('look_r', 1.3), 4: ('idle1', 0), 5: ('idle3', 1.7), 7: ('yes', 1.9), 8: ('think', 1.6), 10: ('hush', 1.55), 16: ('no', 1.5)}
+# lines already recorded for the terminal of the site that have a gesture of their own: clip → (words, in Portuguese). 'point' = to the side of the board (point_l, point_r)
+SPOKEN = {'snap': ("Good pick!", "Boa escolha!"), 'thumb': ("Great taste.", "Bom gosto, hein."), 'clap': ("Nice. Keep them coming.", "Boa. Pode mandar mais."), 'wow': ("Oh, that's a good one.", "Ah, essa é boa."),
+          'doze': ("I'm still here. What should we look at next?", "Continuo aqui. O que a gente olha agora?"), 'photo': ("Here's what I found. The details are on the screen.", "Aqui está o que eu encontrei. Os detalhes estão na tela."),
+          'point': ("Done. Take a look at the screen.", "Pronto. Dá uma olhada na tela.")}
 sm = lambda x, a, b: (lambda k: k * k * (3 - 2 * k))(np.clip((x - a) / (b - a), 0, 1))
 y, x = np.mgrid[0:H, 0:W].astype(np.float32)
 y, x = (y + .5) / H, (x + .5) / W
-FADE = ((1 - sm(y, .84, .995)) * (1 - (1 - sm(x, 0, .05)) * sm(y, .35, .6)) * (1 - (1 - sm(1 - x, 0, .05)) * sm(y, .35, .6)))[..., None]
+FADE = ((1 - sm(y, .86, .995)) * (1 - (1 - sm(x, 0, .05)) * sm(y, .35, .6)) * (1 - (1 - sm(1 - x, 0, .05)) * sm(y, .35, .6)))[..., None]
 
 
 def lift(c):
@@ -96,9 +100,19 @@ def still(a):
 
 def write(man, acting):
     man = {'w': W, 'h': H, 'lead': acting.LEAD, 'c': {k: man['c'][k] for k in acting.SHOTS if k in man['c']}, 's': {v[0]: k for k, v in acting.VO.items() if k in man['c']}, 'm': dict(sorted(man['m'].items(), key=lambda q: int(q[0])))}
-    for k in acting.VO:
-        if k in man['c']:
-            man['c'][k]['o'] = round(acting.VO_[k][2], 3)
+    man['t'] = [k for k in acting.VO if k in man['c']]                      # she talks: any line without a clip of its own
+    for k in man['t']:
+        man['c'][k]['o'] = round(acting.VO_[k][2], 3)
+    from mandy_tts import vk
+    for k, (en, pt) in SPOKEN.items():
+        cs = [c for c in ((k + '_l', k + '_r') if k == 'point' else (k,)) if c in man['c']]
+        q = acting.SHOTS.get(cs[0] if cs else '', {}).get('say')
+        if q:
+            v = acting.VG[q[0][0]]
+            assert vk(en) == v[0], (k, vk(en), v)
+            for c in cs:
+                man['c'][c]['o'] = round(v[2], 3)
+            man['s'][vk(en)] = man['s'][vk(pt)] = k
     MAN.write_text(json.dumps(man, indent=1) + '\n')
 
 

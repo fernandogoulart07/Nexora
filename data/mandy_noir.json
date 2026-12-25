@@ -138,5 +138,14 @@
   "8": "assets/noir/m8.9dd34612.webp",
   "10": "assets/noir/m10.a1873f4f.webp",
   "16": "assets/noir/m16.35c6219f.webp"
- }
+ },
+ "t": [
+  "clean1",
+  "clean2",
+  "clean3",
+  "funded",
+  "side",
+  "burnall",
+  "hint"
+ ]
 }
