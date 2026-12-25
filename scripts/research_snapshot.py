@@ -299,7 +299,7 @@ def apply(html, snapshot, v3=None):
         if v3.get('devmap'):   # CARTEIRA DO DEV (key mapa_dev): bubble map of the dev wallet, opened on top of the page
             if v3.get('mf'):   # MANDY FILES (key mandy_files): before dev_wallet.js, its Escape handler has to run first
                 mf_file = SCRIPT.with_name('mandy_files.js')
-                for part in ('_sound', '_win', '_act', '', '_more', '_new', '_book', '_film'):
+                for part in ('_sound', '_win', '_act', '', '_hi', '_more', '_new', '_book', '_film'):
                     js += '\n' + SCRIPT.with_name(f'mandy_files{part}.js').read_text(encoding='utf-8')
                 import mandy_files
                 css += mandy_files.fonts() + mf_file.with_suffix('.css').read_text(encoding='utf-8')

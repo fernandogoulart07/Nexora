@@ -387,13 +387,6 @@ function nxMfPoke() {
   if (nxMf.due) return nxMnDo(["wow", "wag", "laugh"][nxMf.pk % 3]);
   nxMfSay(nxMf.pk % 2 ? "poke" : nxMf.peek ? "peek" : nxMf.id ? "hint" : "hello");
 }
-// the first time here: a welcome; who was here before, or comes back from a case to the office: she remembers
-function nxMfHi() {
-  let been = nxMf.met;
-  try { been = been || localStorage.getItem("nx_mfv") && Math.random() < .6; localStorage.setItem("nx_mfv", "1"); } catch (e) {}
-  nxMf.met = 1;
-  return been ? "again" : "hello";
-}
 const nxMfC = () => nxMf.d.cases.find(x => x.id === nxMf.id);
 const nxMfBox = () => document.querySelector("#nxmf .nxmf-board");
 const nxMfStill = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -683,11 +676,11 @@ function nxMfIndex() {
   return `<div class="nxmf-ix">${nxMfMandy()}<div class="nxmf-desk"><p class="nxmf-day">${T("FILE OF THE DAY", "ARQUIVO DO DIA")} · ${nxMfDay(last)}${last === nxMfToday() ? ` · <b>${T("TODAY", "HOJE")}</b>` : ""}</p><h2 id="nxmf-h">Mandy Files</h2>
     <p class="nt">${T("Pick a case and play the scene. Everything in it happened on the chain.", "Escolha um caso e jogue a cena. Tudo o que está nela aconteceu na blockchain.")}</p>${nxMfBill()}${nxMfAccess()}${nxMfBadge()}
     ${fresh.length ? `<h4>${T("NEW ON THE DESK", "NOVOS NA MESA")} · ${fresh.length}</h4><div class="nxmf-ads">${fresh.map(b => nxMfAdBar(b, "data-mfc")).join("")}</div>` : ""}
-    <h4>${T("OPEN CASES", "CASOS ABERTOS")} · ${open.length + film.length}</h4><p class="nt">${T("The wallets of these cases are still moving. I read them again and the file grows.", "As carteiras destes casos continuam se mexendo. Eu leio de novo e o arquivo cresce.")}</p>
+    <h4 id="nxmf-h-open">${T("OPEN CASES", "CASOS ABERTOS")} · ${open.length + film.length}</h4><p class="nt">${T("The wallets of these cases are still moving. I read them again and the file grows.", "As carteiras destes casos continuam se mexendo. Eu leio de novo e o arquivo cresce.")}</p>
     <div class="nxmf-fds">${open.map(nxMfFolder).join("")}${film.map(nxMfFilmFd).join("")}<div class="nxmf-fd nxt"><span class="tab">${T("NEXT", "PRÓXIMO")}</span><strong>?</strong><span class="ln">${T("Mandy is on the street. New files every day.", "A Mandy está na rua. Arquivo novo todo dia.")}</span></div></div>
     ${shut.length ? `<h4>${T("CLOSED CASES", "CASOS FECHADOS")} · ${shut.length}</h4><p class="nt">${T("The proof is complete. Each one stays here for 3 days and then goes to the archive.", "A prova está completa. Cada um fica aqui por 3 dias e depois vai para os arquivados.")}</p><div class="nxmf-fds">${shut.map(nxMfFolder).join("")}</div>` : ""}
     <h4>${T("ARCHIVE", "ARQUIVADOS")} · ${nxMfArcN()}</h4>${nxMfArcBtn()}
-    <h4>${T("TOKENS ON WATCH", "TOKENS SOB VIGIA")} · ${watch.length}</h4><p class="nt">${T("The tokens of our list right now. If the dev or a wallet of his sells, a case is opened and closed by itself.", "Os tokens da nossa lista agora. Se o dev ou uma carteira dele vender, o caso abre e fecha sozinho.")}</p>
+    <h4 id="nxmf-h-watch">${T("TOKENS ON WATCH", "TOKENS SOB VIGIA")} · ${watch.length}</h4><p class="nt">${T("The tokens of our list right now. If the dev or a wallet of his sells, a case is opened and closed by itself.", "Os tokens da nossa lista agora. Se o dev ou uma carteira dele vender, o caso abre e fecha sozinho.")}</p>
     ${watch.length ? `<div class="nxmf-ops">${watch.map(t => nxMfSmall(t)).join("")}</div>` : `<p class="nt">${T("No token passes the filter right now.", "Nenhum token passa no filtro agora.")}</p>`}</div></div>`;
 }
 function nxMfDossier(c) {
@@ -734,7 +727,8 @@ function nxMfRender() {
   body.scrollTop = 0;
   nxMfLens();
   nxMnAt();
-  if (!c) return void nxMfSay(nxMf.arc ? "arc" : nxMfHi());
+  if (!c) { nxMfSay(nxMf.arc ? "arc" : nxMfHi()); return void nxMfHiOn(); }      // mandy_files_hi.js: what she says at the first page
+  nxMfWas(c);
   if (peek) return void nxMfPeekRun(c);
   nxMfParts();
   nxMf.sc = nxMfScenes[c.kind];
@@ -831,7 +825,8 @@ function nxMfClose() {
   cancelAnimationFrame(nxMf.raf);
   nxMf.run++;
   nxDvMOn() && nxDvMStop();
-  nxMf.on = false; nxMf.sc = null; nxMf.pos = null;
+  nxMf.on = false; nxMf.sc = null; nxMf.pos = null; nxMf.was = null;
+  clearTimeout(nxMf.wt); nxMf.hio && nxMf.hio.disconnect();
   nxMfMusic();
   nxMnOff();
   NXDVM.root = "#nxdv"; NXDVM.pic = NXDVM.act = null; NXDVM.pose = -1;
@@ -932,7 +927,7 @@ addEventListener("resize", () => {
   nxMf.rs = setTimeout(() => { const b = nxMfBox(), c = b && nxMfC(); if (!b) return; if (nxMf.peek) nxMfPeekBoard(c, 1); else if (nxMf.seen) nxMfBoard(b); else if (c.kind === "hub") { const s = nxMf.st; nxMfScene(b); nxMfStage(s, 1); nxMf.sc.hint(); } else if (c.kind === "spread" || c.kind === "wheel") nxMf.sc.start(c, b); }, 180);
 });
 // the balance was read, or the wallet left: the seals of the office follow it (premium.js)
-addEventListener("nx-premium", () => { if (nxMf.on && nxMf.d && !nxMf.id && document.querySelector("#nxmf .nxmf-ix")) { const b = document.querySelector("#nxmf .nxmf-desk"), t = document.createElement("div"); t.innerHTML = nxMfIndex(); b && b.replaceWith(t.querySelector(".nxmf-desk")); } });
+addEventListener("nx-premium", () => { if (nxMf.on && nxMf.d && !nxMf.id && document.querySelector("#nxmf .nxmf-ix")) { const b = document.querySelector("#nxmf .nxmf-desk"), t = document.createElement("div"); t.innerHTML = nxMfIndex(); b && b.replaceWith(t.querySelector(".nxmf-desk")); nxMfHiOn(); self.nxPrOk && nxPrOk() && !(NXPR && NXPR.open) && nxMfOnce("unlock"); } });
 // direct link, back and forward
 (() => {
   const go = () => {

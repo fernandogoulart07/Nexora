@@ -26,6 +26,81 @@ LINES = {
         {'old': 1, 'p': [[0, 0], [.5, 4]], 'en': "Welcome back. Where were we?", 'pt': "Que bom que você voltou. Onde a gente parou?"},
         {'p': [[0, 7], [.6, 3]], 'en': "This city never sleeps, and neither do the launches. Pick a case.", 'pt': "Esta cidade não dorme, e os lançamentos também não. Escolha um caso."},
         {'p': [[0, 5], [.5, 4]], 'en': "No red flag, the case stays open. With proof, I close it.", 'pt': "Sem red flag, o caso fica aberto. Com prova, eu fecho."}],
+    # ---- the first page of MANDY FILES, by context (25/12/2026, the owner: "na pagina inicial crie variacoes de falas para varios contextos"): scripts/mandy_files_hi.js says which one
+    # the office, by the clock of the visitor
+    'hi_dawn': [
+        {'p': [[0, 4], [.4, 7]], 'en': "It's late. Good. That's when the wallets move.", 'pt': "Já é tarde. Ótimo. É nessa hora que as carteiras se mexem."},
+        {'p': [[0, 8], [.5, 0]], 'en': "Can't sleep either? Sit down, the lamp is on.", 'pt': "Também não consegue dormir? Senta, o abajur está aceso."},
+        {'p': [[0, 4], [.5, 8]], 'en': "Everybody is asleep. Everybody but me, you, and a few wallets.", 'pt': "Todo mundo está dormindo. Menos eu, você e algumas carteiras."}],
+    'hi_morn': [
+        {'p': [[0, 0], [.5, 4]], 'en': "Good morning. I never left. Coffee first, then the files.", 'pt': "Bom dia. Eu nem saí daqui. Primeiro o café, depois os arquivos."},
+        {'p': [[0, 7], [.4, 3]], 'en': "Up early. The night left something on my desk.", 'pt': "Madrugou. A noite deixou uma coisa na minha mesa."},
+        {'p': [[0, 0], [.5, 8]], 'en': "Good morning, detective. Let's see who ran away overnight.", 'pt': "Bom dia, detetive. Vamos ver quem fugiu durante a noite."}],
+    'hi_noon': [
+        {'p': [[0, 0], [.5, 4]], 'en': "Good afternoon. The market is loud. Let's listen to the quiet wallets.", 'pt': "Boa tarde. O mercado está barulhento. Vamos ouvir as carteiras quietas."},
+        {'p': [[0, 7], [.5, 3]], 'en': "Afternoon, detective. Pull up a chair.", 'pt': "Boa tarde, detetive. Puxa uma cadeira."},
+        {'p': [[0, 5], [.5, 3]], 'en': "You're just in time. I was about to open a drawer.", 'pt': "Chegou na hora certa. Eu ia abrir uma gaveta agora."}],
+    'hi_eve': [
+        {'p': [[0, 0], [.5, 7]], 'en': "Good evening, detective. The city turned its lights on, and so did I.", 'pt': "Boa noite, detetive. A cidade acendeu as luzes, e eu também."},
+        {'p': [[0, 8], [.4, 7]], 'en': "Long day? Mine is just beginning.", 'pt': "Dia longo? O meu está só começando."},
+        {'p': [[0, 3], [.5, 4]], 'en': "Take off your coat. Tonight we have work.", 'pt': "Tira o casaco. Hoje à noite tem trabalho."}],
+    # back after some days
+    'hi_long': [
+        {'p': [[0, 8], [.45, 4]], 'en': "It's been a while. The files grew without you.", 'pt': "Faz tempo. Os arquivos cresceram sem você."},
+        {'p': [[0, 0], [.4, 3]], 'en': "I kept your chair. Look what happened while you were out.", 'pt': "Guardei a sua cadeira. Olha o que aconteceu enquanto você esteve fora."}],
+    # there is a new case on the desk that the visitor has not opened
+    'hi_fresh': [
+        {'p': [[0, 3], [.5, 5]], 'en': "This one just came in. The ink is still wet.", 'pt': "Este acabou de chegar. A tinta ainda está fresca."},
+        {'p': [[0, 3], [.6, 7]], 'en': "New folder on the desk. Nobody has opened it yet. Well, almost nobody.", 'pt': "Pasta nova na mesa. Ninguém abriu ainda. Bom, quase ninguém."},
+        {'p': [[0, 8], [.6, 3]], 'en': "Something new came in, and I don't like it. Take a look.", 'pt': "Chegou coisa nova, e eu não gostei. Dá uma olhada."}],
+    # the wallet of the visitor opens the premium files
+    'hi_key': [
+        {'p': [[0, 0]], 'en': "For you, every drawer is open.", 'pt': "Para você, todas as gavetas estão abertas."},
+        {'p': [[0, 7], [.4, 3]], 'en': "You have the key. Take any file you want.", 'pt': "Você tem a chave. Pega o arquivo que quiser."}],
+    # it does not: the free ones
+    'hi_free': [
+        {'p': [[0, 4], [.5, 7]], 'en': "The folders with the lock can wait. The free ones are already good trouble.", 'pt': "As pastas com cadeado podem esperar. As grátis já dão um bom trabalho."}],
+    # saturday and sunday
+    'hi_week': [
+        {'p': [[0, 8], [.4, 7]], 'en': "It's the weekend. Nobody told the scammers.", 'pt': "É fim de semana. Ninguém avisou os golpistas."}],
+    # 24 to 26 december; 31 december to 2 january
+    'hi_xmas': [
+        {'p': [[0, 0], [.4, 4]], 'en': "Merry Christmas. The wallets didn't take the day off, so neither did I.", 'pt': "Feliz Natal. As carteiras não tiraram folga, então eu também não."}],
+    'hi_year': [
+        {'p': [[0, 0], [.55, 8]], 'en': "Happy new year, detective. New calendar, same wallets.", 'pt': "Feliz ano novo, detetive. Calendário novo, as mesmas carteiras."}],
+    # back to the office: the case was solved, was left in the middle, was only seen in the preview
+    'from_won': [
+        {'p': [[0, 7], [.55, 3]], 'en': "One less on my conscience. Which one is next?", 'pt': "Um a menos na minha consciência. Qual é o próximo?"},
+        {'p': [[0, 5], [.55, 8]], 'en': "You're getting the hang of this. Should I be worried?", 'pt': "Você está pegando o jeito. Devo me preocupar?"},
+        {'p': [[0, 7], [.4, 3]], 'en': "That one is yours. Pick another before the trail gets cold.", 'pt': "Esse é seu. Escolhe outro antes que a pista esfrie."}],
+    'from_half': [
+        {'p': [[0, 8], [.5, 4]], 'en': "Leaving in the middle? The wallets won't wait.", 'pt': "Saindo no meio? As carteiras não esperam."},
+        {'p': [[0, 4], [.55, 7]], 'en': "That folder stays on the desk. You'll be back.", 'pt': "Essa pasta fica na mesa. Você vai voltar."}],
+    'from_peek': [
+        {'p': [[0, 7], [.55, 4]], 'en': "The first page does that to people. The rest is in the drawer.", 'pt': "A primeira página faz isso com as pessoas. O resto está na gaveta."},
+        {'p': [[0, 8], [.4, 3]], 'en': "Not today? There are free files on the desk. Start there.", 'pt': "Hoje não? Tem arquivos grátis na mesa. Começa por eles."}],
+    # one case is left; none is left
+    'from_last': [
+        {'p': [[0, 5], [.5, 7]], 'en': "Only one folder left. Don't leave me hanging.", 'pt': "Só falta uma pasta. Não me deixa na mão."}],
+    'from_all': [
+        {'p': [[0, 0], [.4, 7]], 'en': "You closed them all. Now you sit on my side of the desk.", 'pt': "Você fechou todos. Agora você senta do meu lado da mesa."},
+        {'p': [[0, 7], [.4, 4]], 'en': "Nothing left on your side. I'll call you when the next one falls.", 'pt': "Não sobrou nada do seu lado. Eu te chamo quando cair o próximo."}],
+    # the visitor looks at the desk and does nothing
+    'wait': [
+        {'p': [[0, 4]], 'en': "Take your time. The chain doesn't forget.", 'pt': "Sem pressa. A blockchain não esquece."},
+        {'p': [[0, 7], [.55, 5]], 'en': "Close your eyes and point at one. I've started cases with less.", 'pt': "Fecha os olhos e aponta para uma. Já comecei casos com menos."},
+        {'p': [[0, 8], [.35, 3]], 'en': "Not sure? Take the one on top. It's on top for a reason.", 'pt': "Na dúvida, pega a de cima. Ela está em cima por um motivo."},
+        {'p': [[0, 3], [.5, 5]], 'en': "Every folder here has a scene. You play it, and the chain tells you if you were right.", 'pt': "Cada pasta aqui tem uma cena. Você joga, e a blockchain diz se você acertou."}],
+    # the visitor gets to: the open cases, the tokens on watch; looks for a case and finds nothing
+    'see_open': [
+        {'p': [[0, 4], [.4, 8]], 'en': "These are still moving. That's why the folder is still open.", 'pt': "Estas ainda se mexem. Por isso a pasta continua aberta."}],
+    'see_watch': [
+        {'p': [[0, 4], [.55, 5]], 'en': "No red flag in these, so far. So far is the important part.", 'pt': "Nenhum red flag nestes, até agora. Até agora é a parte importante."}],
+    'nofind': [
+        {'p': [[0, 8], [.6, 7]], 'en': "Nothing under that name. Yet.", 'pt': "Nada com esse nome. Ainda."}],
+    # the lock of the premium files just opened
+    'unlock': [
+        {'p': [[0, 5], [.4, 3]], 'en': "Hear that? That was the lock. Go on, open any of them.", 'pt': "Ouviu? Foi a fechadura. Vai, abre qualquer uma."}],
     # the preview of a premium file
     'peek': [
         {'old': 1, 'cut': 1, 'p': [[0, 8]], 'en': "It's a good story.", 'pt': "É uma boa história."},

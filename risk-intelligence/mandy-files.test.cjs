@@ -104,3 +104,21 @@ test('Mandy says the lines of the open case once they are recorded, and none twi
   assert.equal(see[3], 'mine');
   assert.notEqual(see[4], 'mine', 'a preview says nothing of the rest of the case');
 });
+test('the first page of MANDY FILES: what she says goes with the hour, the visit and what the visitor did', () => {        // scripts/mandy_files_hi.js
+  const box = load(DATA, `self.HAS = nxMfHas; self.PICK = o => nxMfHiPick({now: new Date(2026, 5, 10, 15), last: 0, from: "", fresh: 0, key: 0, met: 0, ...o}).map(x => x[0]);`), P = o => [...box.PICK(o)], at = (m, d, h) => new Date(2026, m, d, h), ago = (n, h) => +n - h * 36e5;
+  assert.deepEqual(P({}), ['hello'], 'the first time: the welcome');
+  assert.deepEqual(P({from: 'from_won'}), ['from_won']);
+  assert.deepEqual(P({met: 1, last: 5}), ['again']);
+  for (const [h, k] of [[3, 'hi_dawn'], [9, 'hi_morn'], [14, 'hi_noon'], [21, 'hi_eve']]) { const now = at(5, 10, h), x = P({now, last: ago(now, 20)}); assert.ok(x.includes(k) && x.includes('again') && !x.includes('hi_long'), h + ' h'); }
+  let now = at(5, 10, 9);
+  assert.ok(P({now, last: ago(now, 100)}).includes('hi_long') && P({now, last: ago(now, 5), fresh: 1}).includes('hi_fresh') && !P({now, last: 1}).includes('hi_long'), 'days away, a new case, and a visit of before the hour was kept');
+  assert.equal(P({now: now = at(11, 25, 9), last: ago(now, 20)})[0], 'hi_xmas');
+  assert.ok(!P({now, last: ago(now, 2)}).includes('hi_xmas'), 'once in a while, not on every page of the same day');
+  assert.equal(P({now: now = at(0, 1, 9), last: ago(now, 20)})[0], 'hi_year');
+  assert.ok(P({now: now = at(5, 13, 9), last: ago(now, 20)}).includes('hi_week'), 'a saturday');
+  // every group exists in both languages, and every one is asked for by the page
+  const src = ['', '_hi', '_book', '_more', '_win', '_new', '_film', '_act'].map(p => fs.readFileSync(path.join(ROOT, `scripts/mandy_files${p}.js`), 'utf8')).join('\n'), py = fs.readFileSync(path.join(ROOT, 'scripts/mandy_files_lines.py'), 'utf8');
+  const G = [...py.matchAll(/^    '((?:hi|from|see)_\w+|wait|nofind|unlock)': \[/gm)].map(m => m[1]);
+  assert.ok(G.length > 18);
+  for (const k of G) assert.ok(src.includes(`"${k}"`) || k.startsWith('see_') && src.includes('"see_" + '), 'nobody asks for ' + k);
+});
