@@ -28,6 +28,7 @@ const LEATHER = {
   brass: {c: col(.86, .60, .30), ro: .26, sp: .9, me: 1, fz: 0, wr: 0, steel: 1},
   white: {c: col(.160, .147, .121), ro: .92, sp: .045, fz: .42, wr: .20, line: 'vec3(.085,.066,.045)', dk: .36, b: 1.55, knit: 1},
   black: {c: col(.030, .024, .021), ro: .54, sp: .105, grain: 1, fz: .32, wr: .08, line: 'vec3(.10,.075,.05)', dk: .5},
+  tan: {c: col(.135, .066, .029), ro: .52, sp: .15, grain: 1, fz: .30, wr: .14, line: 'vec3(.30,.17,.085)', dk: .42},
   red: {c: col(.050, .0110, .0105), ro: .46, sp: .13, grain: 1, fz: .30, wr: .08, line: 'vec3(.16,.05,.04)', dk: .5}};
 export function hand(kind = 'white', size = 'fine', o = {}) {
   const h = J[size], n = h.n, f = (a, k) => new Float32Array(BIN, a, k), P = f(h.at, n * 3).slice(), Q = f(h.at + n * 12, n * 3), W = f(h.at + n * 24, n * 4), I = new Uint8Array(BIN, h.at + n * 40, n * 4), fat = o.fat ?? (kind === 'white' ? .15 : 0), pos = new Float32Array(P.map((x, i) => P[i] = x + Q[i] * fat * (P[i - i % 3 + 1] > -4 ? 1 : .3))), nor = new Float32Array(Q), g = new T.BufferGeometry();
@@ -52,12 +53,13 @@ export function hand(kind = 'white', size = 'fine', o = {}) {
   w.userData = {o: o_, u, set, tip: {}, mat: m}; set('rest'); return w;
 }
 // ---- a sleeve: dark cloth with its folds, a white cuff and a link; it covers the arm from the wrist back
+export const SLEEVE = {mat: null};                                               // the cloth she wears (tailor.js)
 export function sleeve(o = {}) {
-  const g = G(), len = o.len ?? 17, wool = mat({c: o.c || col(.046, .038, .033), ro: .82, sp: .10, fz: .45, k: 'twill', wr: .14, many: o.many || 1}), linen = mat({c: col(.60, .555, .475), ro: .72, sp: .07, wr: .25, many: o.many || 1, fs: 'A*=.92+.08*sin(oP.y*70.)*smoothstep(3.,1.,fwidth(oP.y*70.));A*=1.-.35*smoothstep(.05,.0,abs(oP.y+1.62));'});
+  const g = G(), len = o.len ?? 17, wool = (o.c && SLEEVE.mat) || mat({c: o.c || col(.046, .038, .033), ro: .82, sp: .10, fz: .45, k: 'twill', wr: .14, many: o.many || 1}), linen = mat({c: col(.60, .555, .475), ro: .72, sp: .07, wr: .25, many: o.many || 1, fs: 'A*=.92+.08*sin(oP.y*70.)*smoothstep(3.,1.,fwidth(oP.y*70.));A*=1.-.35*smoothstep(.05,.0,abs(oP.y+1.62));'});
   M3(surf((u, v) => { const a = u * TAU, y = -1.30 - v * 2.6, r = mix(1.03, 1.12, v) + (v < .06 ? -.05 * (1 - v / .06) : 0); return [Math.cos(a) * r, y, Math.sin(a) * r * .82]; }, 60, 16, 1), linen, g); M3(surf((u, r) => { const a = u * TAU, q = mix(.86, 1.0, r); return [Math.cos(a) * q, -1.30 + .02 * Math.sin(r * PI), Math.sin(a) * q * .82]; }, 60, 3, 1), linen, g);
   M3(surf((u, v) => { const a = u * TAU, y = -2.05 - v * len, w = Math.exp(-v * 9) * .0, f = .10 * Math.sin(v * 21 + 1.7 * Math.sin(a + 1)) * sm(v, .02, .2) + .07 * Math.sin(v * 47 + 2.2 * Math.sin(a * 2)) * sm(v, .1, .4), r = (o.r1 ? mix(1.22, o.r1, v) : mix(1.22, 2.35, v ** .8) + f) + w - (v < .012 ? .09 * (1 - v / .012) : 0); return [Math.cos(a) * r, y, Math.sin(a) * r * .84]; }, 90, 120, 1), wool, g);
   M3(surf((u, w) => { const a = u * TAU, q = w * TAU, r = 1.17 + .06 * Math.cos(q); return [Math.cos(a) * r, -2.07 + .06 * Math.sin(q), Math.sin(a) * r * .84]; }, 60, 10, 1), wool, g);
-  for (let i = 0; i < 3; i++) { const b = M3(new T.SphereGeometry(.15, 18, 12), mat({c: col(.05, .036, .026), ro: .2, sp: .9}), g); b.scale.set(1, 1, .45); b.position.set(-1.12 - .035 * i, -2.55 - i * .55, -.42); b.rotation.y = -1.2; }
+  for (let i = 0; i < 3; i++) { const b = M3(new T.SphereGeometry(.15, 18, 12), mat({c: col(.05, .036, .026), ro: .5, sp: .35}), g); b.scale.set(1, 1, .45); b.position.set(-1.12 - .035 * i, -2.55 - i * .55, -.42); b.rotation.y = -1.2; }
   const k = M3(new T.SphereGeometry(.17, 20, 14), brass({ro: .18}), g); k.scale.set(.5, 1, 1); k.position.set(1.06, -1.72, .1); return g;
 }
 // only the end of the sleeve: cuff, link, three buttons
