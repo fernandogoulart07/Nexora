@@ -2,6 +2,7 @@
  "b": [
   {
    "k": "names",
+   "prio": 1,
    "en": "Names can be faked. Addresses can't.",
    "pt": "Nomes podem ser falsificados. Endereços, não.",
    "p": [
@@ -18,8 +19,8 @@
    "vezes": [
     "Eighteen Seconds",
     "The Music Box",
-    "The Naughty List",
-    "Four Signatures"
+    "Four Signatures",
+    "The Naughty List"
    ],
    "som": {
     "en": [
@@ -34,6 +35,7 @@
   },
   {
    "k": "flag",
+   "prio": 1,
    "en": "Red flag: the dev sold.",
    "pt": "Alerta: o dev vendeu.",
    "p": [
@@ -66,15 +68,30 @@
   },
   {
    "k": "found",
-   "en": "Here's what I found. The details are on the screen.",
-   "pt": "Aqui está o que eu encontrei. Os detalhes estão na tela.",
+   "prio": 1,
+   "en": "Here's what I found.",
+   "pt": "Aqui está o que eu encontrei.",
+   "grava": {
+    "en": "Here's what I found. The details are on the screen.",
+    "pt": "Aqui está o que eu encontrei. Os detalhes estão na tela."
+   },
+   "corte": {
+    "en": [
+     0,
+     1.3
+    ],
+    "pt": [
+     0,
+     1.65
+    ]
+   },
    "p": [
     [
      0,
      4
     ]
    ],
-   "quando": "abrir ou fechar a investigação (nos filmes, só \"Here's what I found.\")",
+   "quando": "abrir ou fechar a investigação; sem \"the details are on the screen\"",
    "onde": [
     "closed",
     "still"
@@ -96,16 +113,28 @@
    }
   },
   {
-   "k": "cent",
-   "en": "The dev never sold. Not one cent.",
-   "pt": "O dev nunca vendeu. Nem um centavo.",
+   "k": "sold",
+   "prio": 1,
+   "en": "The dev never sold.",
+   "pt": "O dev nunca vendeu.",
+   "mais": "Not one cent.",
+   "grava": {
+    "en": "The dev never sold. Not one cent.",
+    "pt": "O dev nunca vendeu. Nem um centavo."
+   },
+   "corte": {
+    "en": [
+     0,
+     1.15
+    ]
+   },
    "p": [
     [
      0,
      7
     ]
    ],
-   "quando": "dev inocentado",
+   "quando": "dev inocentado; \"Not one cent.\" é opcional",
    "onde": [
     "cleared",
     "mapa"
@@ -127,39 +156,8 @@
    }
   },
   {
-   "k": "list",
-   "en": "Only clean devs make the NEXORA list.",
-   "pt": "Só dev limpo entra na lista da NEXORA.",
-   "p": [
-    [
-     0,
-     7
-    ]
-   ],
-   "quando": "fechar com a regra da casa",
-   "onde": [
-    "cleared",
-    "see_watch",
-    "mapa"
-   ],
-   "vezes": [
-    "Dev Wallet Map",
-    "Scan Queue",
-    "The Naughty List"
-   ],
-   "som": {
-    "en": [
-     "assets/vo/en/23b540f6.bt1.mp3",
-     "f8f663346731ed6071f8211bb32c4e5e901db523e0d07a11cff6b4919036464a"
-    ],
-    "pt": [
-     "assets/vo/pt/e09fb74f.js3.mp3",
-     "9a48c34918c6e628e2fe50f8b6708f585484beaf7cd08dc3f50c98e87bc938e0"
-    ]
-   }
-  },
-  {
    "k": "check",
+   "prio": 2,
    "en": "Let me check this dev's wallet.",
    "pt": "Deixa eu ver a carteira desse dev.",
    "p": [
@@ -190,6 +188,7 @@
   },
   {
    "k": "side",
+   "prio": 2,
    "en": "The dev sold through a side wallet. Out.",
    "pt": "O dev vendeu por uma carteira lateral. Tá fora.",
    "p": [
@@ -218,66 +217,8 @@
    }
   },
   {
-   "k": "good",
-   "en": "Good news: the dev never sold.",
-   "pt": "Boa notícia: o dev nunca vendeu.",
-   "p": [
-    [
-     0,
-     7
-    ]
-   ],
-   "quando": "dev limpo; ou a isca antes da virada, como em Clean Hands",
-   "onde": [
-    "mapa"
-   ],
-   "vezes": [
-    "Dev Wallet Map",
-    "Clean Hands"
-   ],
-   "som": {
-    "en": [
-     "assets/vo/en/8443ffe5.bt1.mp3",
-     "5dacc67cf05c40be47bc6ab16f494d58280ffd3103083e5bca5a718f4ba38810"
-    ],
-    "pt": [
-     "assets/vo/pt/2a1949ce.js3.mp3",
-     "c88e9f2e514b321e21248ea5a37438c1fa1953309a13311ffbe344656c4ead46"
-    ]
-   }
-  },
-  {
-   "k": "spread",
-   "en": "He spread tokens to other wallets, and they sold.",
-   "pt": "Ele espalhou tokens em outras carteiras, e elas venderam.",
-   "p": [
-    [
-     0,
-     8
-    ]
-   ],
-   "quando": "o dev distribuiu e os outros venderam",
-   "onde": [
-    "spr_all",
-    "mapa"
-   ],
-   "vezes": [
-    "Dev Wallet Map",
-    "Clean Hands"
-   ],
-   "som": {
-    "en": [
-     "assets/vo/en/68fbb173.bt1.mp3",
-     "eab190c665ccc21d947625881e6c9dff590c2d843ef7ad470e6894a825dc051e"
-    ],
-    "pt": [
-     "assets/vo/pt/c5e11f1a.js3.mp3",
-     "ab017bd4f72a34027a45d96edd11ae8ee18acdf043367d35121239393b793004"
-    ]
-   }
-  },
-  {
    "k": "burned",
+   "prio": 2,
    "en": "He burned everything he kept.",
    "pt": "Ele queimou tudo o que tinha.",
    "p": [
@@ -306,40 +247,8 @@
    }
   },
   {
-   "k": "back",
-   "en": "Back already? Let's find something interesting.",
-   "pt": "Voltou rápido! Bora achar alguma coisa interessante.",
-   "p": [
-    [
-     0,
-     0
-    ],
-    [
-     0.5,
-     7
-    ]
-   ],
-   "quando": "receber de volta (nos filmes, também uma metade só)",
-   "onde": [
-    "again"
-   ],
-   "vezes": [
-    "The Repeat Offender",
-    "Mandy Files"
-   ],
-   "som": {
-    "en": [
-     "assets/vo/en/9b9db65d.bt1.mp3",
-     "a6201d2a9a06a916cf268edfc8eae4ae2d502d69849c3c9b7badb8e8d9c61321"
-    ],
-    "pt": [
-     "assets/vo/pt/85d82286.js3.mp3",
-     "b494037fed8e78cffdf56cd8c0133cb3b3980606469d3c85b7d120967f6a4c95"
-    ]
-   }
-  },
-  {
    "k": "low",
+   "prio": 2,
    "en": "Low lights, slow bass, nothing to worry about.",
    "pt": "Luz baixa, baixo lento e nada pra se preocupar.",
    "p": [
@@ -352,7 +261,7 @@
      7
     ]
    ],
-   "quando": "abertura calma, antes de tudo dar errado; a música da página",
+   "quando": "abertura calma, antes de tudo dar errado",
    "onde": [
     "mus"
    ],
@@ -372,65 +281,8 @@
    }
   },
   {
-   "k": "there",
-   "en": "There you are.",
-   "pt": "Olha você aí.",
-   "p": [
-    [
-     0,
-     8
-    ]
-   ],
-   "quando": "achou quem procurava; ou a pessoa voltou",
-   "onde": [
-    "back",
-    "hi_long"
-   ],
-   "vezes": [
-    "Clean Hands",
-    "The Naughty List"
-   ],
-   "som": {
-    "en": [
-     "assets/vo/en/d27fdb2e.bt1.mp3",
-     "250c7f91d7717df9956ec41813fd1a7e83ffba24aaa125f8025241ddd92ce007"
-    ],
-    "pt": [
-     "assets/vo/pt/ab5bde95.js3.mp3",
-     "e454f244cf59740cf16b7f58de126d963eb5a5e046cd7f863ecda3ec249205bf"
-    ]
-   }
-  },
-  {
-   "k": "scan",
-   "en": "Scanning the dev's moves.",
-   "pt": "Vasculhando os movimentos do dev.",
-   "p": [
-    [
-     0,
-     8
-    ]
-   ],
-   "quando": "começar a leitura",
-   "onde": [
-    "mapa"
-   ],
-   "vezes": [
-    "Scan Queue"
-   ],
-   "som": {
-    "en": [
-     "assets/vo/en/bbb4d2a8.bt1.mp3",
-     "90959e4fe411d7ef8f617ec982a5c582fee97d577ced4543680cce21c3bbe4c6"
-    ],
-    "pt": [
-     "assets/vo/pt/e4795512.js3.mp3",
-     "ca31741c7e7fea29a5816d35d9c6ca96b75c82804b0449cc1dc8482106f5467e"
-    ]
-   }
-  },
-  {
    "k": "hunt",
+   "prio": 3,
    "en": "Happy hunting, detective.",
    "pt": "Boa investigação, detetive.",
    "p": [
@@ -439,7 +291,7 @@
      7
     ]
    ],
-   "quando": "despedida; mandar a pessoa para o próximo caso",
+   "quando": "despedida, no fim do filme",
    "onde": [
     "from_won",
     "unlock"
@@ -460,6 +312,7 @@
   },
   {
    "k": "again",
+   "prio": 3,
    "en": "Good to see you again, detective.",
    "pt": "Que bom te ver de novo, detetive.",
    "p": [
@@ -468,7 +321,7 @@
      0
     ]
    ],
-   "quando": "receber quem já esteve aqui",
+   "quando": "abertura, falando com quem assiste",
    "onde": [
     "again",
     "hi_long"
@@ -488,7 +341,8 @@
    }
   },
   {
-   "k": "money",
+   "k": "open",
+   "prio": 3,
    "en": "Open one and follow the money.",
    "pt": "Abra uma e siga o dinheiro.",
    "p": [
@@ -497,10 +351,45 @@
      3
     ]
    ],
-   "quando": "convite para abrir um caso (em The Boss, só \"Follow the money.\")",
+   "quando": "convite para abrir um caso",
    "onde": [
     "wait"
    ],
+   "vezes": [],
+   "som": {
+    "en": [
+     "assets/vo/en/eb57328c.bt1.mp3",
+     "a1aee27845971653ceea221ae6e2e1c103361d234f3255718990000f242bc5db"
+    ],
+    "pt": [
+     "assets/vo/pt/6c4c4404.js3.mp3",
+     "f1ebf504752ad64cad3e47620cc9319c6ec42090ee0803542938b4ff12028249"
+    ]
+   }
+  },
+  {
+   "k": "money",
+   "prio": 3,
+   "en": "Follow the money.",
+   "pt": "Siga o dinheiro.",
+   "grava": {
+    "en": "Open one and follow the money.",
+    "pt": "Abra uma e siga o dinheiro."
+   },
+   "corte": {
+    "en": [
+     0.775,
+     1.8
+    ]
+   },
+   "p": [
+    [
+     0,
+     3
+    ]
+   ],
+   "quando": "o rastro do dinheiro começa",
+   "onde": [],
    "vezes": [
     "The Boss"
    ],
@@ -512,6 +401,80 @@
     "pt": [
      "assets/vo/pt/6c4c4404.js3.mp3",
      "f1ebf504752ad64cad3e47620cc9319c6ec42090ee0803542938b4ff12028249"
+    ]
+   }
+  },
+  {
+   "k": "back",
+   "prio": 3,
+   "en": "Back already?",
+   "pt": "Já voltou?",
+   "grava": {
+    "en": "Back already? Let's find something interesting.",
+    "pt": "Voltou rápido! Bora achar alguma coisa interessante."
+   },
+   "corte": {
+    "en": [
+     0,
+     0.88
+    ]
+   },
+   "p": [
+    [
+     0,
+     0
+    ]
+   ],
+   "quando": "alguém que volta: a pessoa, ou o culpado",
+   "onde": [],
+   "vezes": [
+    "The Repeat Offender"
+   ],
+   "som": {
+    "en": [
+     "assets/vo/en/9b9db65d.bt1.mp3",
+     "a6201d2a9a06a916cf268edfc8eae4ae2d502d69849c3c9b7badb8e8d9c61321"
+    ],
+    "pt": [
+     "assets/vo/pt/85d82286.js3.mp3",
+     "b494037fed8e78cffdf56cd8c0133cb3b3980606469d3c85b7d120967f6a4c95"
+    ]
+   }
+  },
+  {
+   "k": "find",
+   "prio": 3,
+   "en": "Let's find something interesting.",
+   "pt": "Bora achar alguma coisa interessante.",
+   "grava": {
+    "en": "Back already? Let's find something interesting.",
+    "pt": "Voltou rápido! Bora achar alguma coisa interessante."
+   },
+   "corte": {
+    "en": [
+     0.88,
+     2.6
+    ]
+   },
+   "p": [
+    [
+     0,
+     7
+    ]
+   ],
+   "quando": "antes de mexer nos arquivos",
+   "onde": [],
+   "vezes": [
+    "Mandy Files"
+   ],
+   "som": {
+    "en": [
+     "assets/vo/en/9b9db65d.bt1.mp3",
+     "a6201d2a9a06a916cf268edfc8eae4ae2d502d69849c3c9b7badb8e8d9c61321"
+    ],
+    "pt": [
+     "assets/vo/pt/85d82286.js3.mp3",
+     "b494037fed8e78cffdf56cd8c0133cb3b3980606469d3c85b7d120967f6a4c95"
     ]
    }
   }

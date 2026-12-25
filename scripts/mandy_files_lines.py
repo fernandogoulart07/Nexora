@@ -193,7 +193,9 @@ LINES = {
         {'old': 1, 'p': [[0, 7]], 'en': "This one's my vibe.", 'pt': "Essa é a minha vibe."},
         {'old': 1, 'p': [[0, 7]], 'en': "Turn it up!", 'pt': "Aumenta aí!"}],
     'taste': [{'old': 1, 'p': [[0, 7]], 'en': "Great taste.", 'pt': "Bom gosto, hein."}],
-    'back': [{'old': 1, 'p': [[0, 8], [.3, 7]], 'en': "I'm still here. What should we look at next?", 'pt': "Continuo aqui. O que a gente olha agora?"}],
+    'back': [
+        {'old': 1, 'p': [[0, 8], [.3, 7]], 'en': "I'm still here. What should we look at next?", 'pt': "Continuo aqui. O que a gente olha agora?"},
+        {'old': 1, 'cut': 1, 'p': [[0, 8]], 'en': "There you are.", 'pt': "Olha você aí."}],
     # the archive (24/12/2026)
     'arc': [
         {'old': 1, 'cut': 1, 'p': [[0, 4]], 'en': "It's old school, and old school never really gets old.", 'pt': "É das antigas, e o que é das antigas nunca envelhece de verdade."},

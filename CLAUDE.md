@@ -2525,34 +2525,32 @@ reacoes sem fala, como surpresa ou tedio bocejo)".
 - **Boca:** gesto com fala chama-se `NOME_v`; `NOME` é o mesmo gesto de boca fechada. Voz sem clipe próprio usa um clipe de fala geral. O teste reprova se um gesto de espera tiver fala.
 
 ### BORDÕES DA MANDY: SAGRADOS (25/12/2026)
-**REGRA DO DONO:** "Mesmo com as falas novas após novos créditos, mantenha os bordões da Mandy, percebi que em vários vídeos ela solta bordões que são padrões, isso deve ser sagrado, tabelado e anotado". A fonte é `scripts/mandy_bordoes.py`
-(`python3 scripts/mandy_bordoes.py` mostra a tabela); `data/mandy_bordoes.json` tranca o texto e a gravação de cada um.
+**REGRA DO DONO:** "Mesmo com as falas novas após novos créditos, mantenha os bordões da Mandy, percebi que em vários vídeos ela solta bordões que são padrões, isso deve ser sagrado, tabelado e anotado"; "são importantes nos vídeos, no
+site nem tanto"; e, escolhendo um a um: "Alguns são mais usados nos vídeos, mais prioridades pra esses, não precisa repetir todos pra não ficar chato". Fonte: `scripts/mandy_bordoes.py`; `data/mandy_bordoes.json` tranca o texto e a gravação.
 1. **Texto e gravação não mudam.** Não gravar de novo, nem com crédito novo, nem com outra voz: o `mandy_tts.py` pula e nunca apaga. Se um sumir, trazer do histórico do git.
-2. **O lugar deles são os vídeos** (o dono: "são importantes nos vídeos, no site nem tanto"): todo filme novo da Mandy usa pelo menos dois e entra na coluna dos vídeos. Os áudios, com nome, estão em `out/mandy-kit/bordoes/` (inglês e português).
-3. **No site** eles ficam entre as outras falas, sem prioridade; fala nova não tira nenhum da lista.
-4. Bordão novo entra no fim da tabela (depois, `python3 scripts/mandy_bordoes.py trancar`); nenhum sai sem o dono pedir. O build para se um faltar.
+2. **Nos vídeos:** cada filme novo da Mandy usa dois, no máximo três: pelo menos um da prioridade 1, e só onde a história pede. Os do último filme descansam no seguinte. Antes de escolher: `python3 scripts/mandy_bordoes.py escolher`.
+3. **Depois do filme:** pôr o nome dele em `FILMES` e em `vezes`, e rodar `trancar`. Os áudios prontos estão em `out/mandy-kit/bordoes/`.
+4. **No site** eles ficam entre as outras falas, sem prioridade.
+5. Bordão novo, só com o dono escolhendo; nenhum sai sem ele pedir. O build para se um faltar.
 
-| Bordão | Em português | Quando | Vídeos em que já foi ouvido |
-|---|---|---|---|
-| Names can be faked. Addresses can't. | Nomes podem ser falsificados. Endereços, não. | nome copiado, token clonado, qualquer prova de endereço | Eighteen Seconds, The Music Box, The Naughty List, Four Signatures |
-| Red flag: the dev sold. | Alerta: o dev vendeu. | a prova da venda aparece | Dev Wallet Map, Eighteen Seconds, Mandy Files, Case Still Open |
-| Here's what I found. The details are on the screen. | Aqui está o que eu encontrei. Os detalhes estão na tela. | abrir ou fechar a investigação (nos filmes, só "Here's what I found.") | The Repeat Offender, The Coin in the Bread, Case Still Open |
-| The dev never sold. Not one cent. | O dev nunca vendeu. Nem um centavo. | dev inocentado | Dev Wallet Map, Scan Queue, The Suspect |
-| Only clean devs make the NEXORA list. | Só dev limpo entra na lista da NEXORA. | fechar com a regra da casa | Dev Wallet Map, Scan Queue, The Naughty List |
-| Let me check this dev's wallet. | Deixa eu ver a carteira desse dev. | começar a olhar uma carteira | Eighteen Seconds, The Suspect |
-| The dev sold through a side wallet. Out. | O dev vendeu por uma carteira lateral. Tá fora. | carteira abastecida pelo dev vendeu | Dev Wallet Map, Scan Queue |
-| Good news: the dev never sold. | Boa notícia: o dev nunca vendeu. | dev limpo; ou a isca antes da virada, como em Clean Hands | Dev Wallet Map, Clean Hands |
-| He spread tokens to other wallets, and they sold. | Ele espalhou tokens em outras carteiras, e elas venderam. | o dev distribuiu e os outros venderam | Dev Wallet Map, Clean Hands |
-| He burned everything he kept. | Ele queimou tudo o que tinha. | queima de tudo | Dev Wallet Map, The Suspect |
-| Back already? Let's find something interesting. | Voltou rápido! Bora achar alguma coisa interessante. | receber de volta (nos filmes, também uma metade só) | The Repeat Offender, Mandy Files |
-| Low lights, slow bass, nothing to worry about. | Luz baixa, baixo lento e nada pra se preocupar. | abertura calma, antes de tudo dar errado; a música da página | Eighteen Seconds, Clean Hands |
-| There you are. | Olha você aí. | achou quem procurava; ou a pessoa voltou | Clean Hands, The Naughty List |
-| Scanning the dev's moves. | Vasculhando os movimentos do dev. | começar a leitura | Scan Queue |
-| Happy hunting, detective. | Boa investigação, detetive. | despedida; mandar a pessoa para o próximo caso | Eighteen Seconds |
-| Good to see you again, detective. | Que bom te ver de novo, detetive. | receber quem já esteve aqui | Mandy Files |
-| Open one and follow the money. | Abra uma e siga o dinheiro. | convite para abrir um caso (em The Boss, só "Follow the money.") | The Boss |
+| Prioridade | Bordão | Em português | Quando | Vídeos |
+|---|---|---|---|---|
+| 1 | Names can be faked. Addresses can't. | Nomes podem ser falsificados. Endereços, não. | nome copiado, token clonado, qualquer prova de endereço | Eighteen Seconds, The Music Box, Four Signatures, The Naughty List |
+| 1 | Red flag: the dev sold. | Alerta: o dev vendeu. | a prova da venda aparece | Dev Wallet Map, Eighteen Seconds, Mandy Files, Case Still Open |
+| 1 | Here's what I found. | Aqui está o que eu encontrei. | abrir ou fechar a investigação; sem "the details are on the screen" | The Repeat Offender, The Coin in the Bread, Case Still Open |
+| 1 | The dev never sold. (+ Not one cent., opcional) | O dev nunca vendeu. | dev inocentado; "Not one cent." é opcional | Dev Wallet Map, Scan Queue, The Suspect |
+| 2 | Let me check this dev's wallet. | Deixa eu ver a carteira desse dev. | começar a olhar uma carteira | Eighteen Seconds, The Suspect |
+| 2 | The dev sold through a side wallet. Out. | O dev vendeu por uma carteira lateral. Tá fora. | carteira abastecida pelo dev vendeu | Dev Wallet Map, Scan Queue |
+| 2 | He burned everything he kept. | Ele queimou tudo o que tinha. | queima de tudo | Dev Wallet Map, The Suspect |
+| 2 | Low lights, slow bass, nothing to worry about. | Luz baixa, baixo lento e nada pra se preocupar. | abertura calma, antes de tudo dar errado | Eighteen Seconds, Clean Hands |
+| 3 | Happy hunting, detective. | Boa investigação, detetive. | despedida, no fim do filme | Eighteen Seconds |
+| 3 | Good to see you again, detective. | Que bom te ver de novo, detetive. | abertura, falando com quem assiste | Mandy Files |
+| 3 | Open one and follow the money. | Abra uma e siga o dinheiro. | convite para abrir um caso | — |
+| 3 | Follow the money. | Siga o dinheiro. | o rastro do dinheiro começa | The Boss |
+| 3 | Back already? | Já voltou? | alguém que volta: a pessoa, ou o culpado | The Repeat Offender |
+| 3 | Let's find something interesting. | Bora achar alguma coisa interessante. | antes de mexer nos arquivos | Mandy Files |
 
-- Os quatro últimos foram ouvidos em um vídeo só; entraram por serem a assinatura dela. A contagem veio do som dos próprios vídeos, comparado com cada gravação. Dois tinham sumido com a NEXORA CABALS e voltaram do histórico (`mandy_voice_cuts.py`).
+- A contagem veio do som dos próprios vídeos, comparado com cada gravação. As que o dono tirou da lista ("Only clean devs…", "Good news…", "He spread tokens…", "There you are.", "Scanning the dev's moves.") continuam no site como falas normais.
 - As outras gravações usadas nos filmes (`FILMS`, no mesmo arquivo) também nunca são apagadas.
 
 ### No telefone a Mandy acompanha, e as falas da página inicial (25/12/2026)

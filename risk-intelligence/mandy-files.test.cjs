@@ -135,12 +135,12 @@ test('the first page of MANDY FILES: what she says goes with the hour, the visit
 
 test('her catchphrases are sacred: same words, same recordings, still among the lines of the page', () => {        // scripts/mandy_bordoes.py; the owner, 25/12/2026
   const B = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/mandy_bordoes.json'), 'utf8')).b, sha = p => require('node:crypto').createHash('sha256').update(fs.readFileSync(path.join(ROOT, p))).digest('hex');
-  assert.ok(B.length >= 17, 'one is gone');
+  assert.ok(B.length >= 14, 'one is gone');
   const K = B.map(b => b.k);
-  for (const k of 'names flag found check cent list side good spread burned back low there scan hunt again money'.split(' ')) assert.ok(K.includes(k), k);
+  for (const k of 'names flag found sold check side burned low hunt again open money back find'.split(' ')) assert.ok(K.includes(k), k);
   const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8'), L = JSON.parse(fs.readFileSync(path.join(ROOT, html.match(/assets\/mf\.[0-9a-f]+\.json/)[0]), 'utf8')).L;
   for (const b of B) for (const g of ['en', 'pt']) {
     assert.equal(sha(b.som[g][0]), b.som[g][1], `${b.k} ${g}: the recording changed`);
-    for (const o of b.onde.filter(x => x !== 'mapa')) assert.ok(L[g][o].some(x => x[0] === b[g] && x[1].replace(/^\//, '') === b.som[g][0]), `${b.k} ${g}: not in ${o}`);
+    for (const o of b.onde.filter(x => x !== 'mapa')) assert.ok(L[g][o].some(x => x[0] === (b.grava || b)[g] && x[1].replace(/^\//, '') === b.som[g][0]), `${b.k} ${g}: not in ${o}`);
   }
 });
