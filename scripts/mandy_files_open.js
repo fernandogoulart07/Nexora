@@ -78,7 +78,7 @@ function nxMiHush() {
 function nxMiHtml() {
   const m = nxMi, T = nxV3T, L = m.H.d.l[m.up = m.H.up() ? "t" : "w"], e = m.H.d.o[m.n], [x, y, w, h] = e[m.up].box;
   m.L = L; m.e = e;
-  return `<div class="nxmi" role="group" aria-label="${T("Opening of Mandy Files", "Abertura do Mandy Files")}"><div class="nxmi-st" style="width:${L.w}px;height:${L.h}px"><img class="rm" src="${e[m.up].room}" alt="">
+  return `<div class="nxmi" role="group" tabindex="-1" aria-label="${T("Opening of Mandy Files", "Abertura do Mandy Files")}"><div class="nxmi-st" style="width:${L.w}px;height:${L.h}px"><img class="rm" src="${e[m.up].room}" alt="">
     <div class="hr${m.up === "t" ? " up" : ""}" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px"><img class="b" src="${e.her}" alt=""><img class="a" src="${e.her}" alt=""></div>
     <div class="sh" style="top:${L.sh[0]}px;background:linear-gradient(180deg,rgba(3,2,1,0),rgba(3,2,1,.8) ${L.sh[1] - L.sh[0]}px)"></div>${L.let.map(q => `<span class="lt" style="left:${q[1]}px;font-size:${L.size}px">${q[0]}</span>`).join("")}</div>
     <i class="ld"></i><p class="nxmi-sn" hidden>♪ ${matchMedia("(pointer:coarse)").matches ? T("TOUCH FOR SOUND", "TOQUE PARA LIGAR O SOM") : T("CLICK FOR SOUND", "CLIQUE PARA LIGAR O SOM")}</p><button class="nxmi-sk" type="button">${T("SKIP", "PULAR")} ›</button></div>`;
@@ -109,7 +109,7 @@ function nxMiBegin(el) {
     if (!e.target.closest(".nxmi-sk") && quiet && m.st !== "land") { n(); nxUnlock(); nxMiEl(".nxmi-sn").hidden = true; return; }          // the first touch: the sound
     nxMiSkip();
   });
-  nxMiEl(".nxmi-sk").focus({preventScroll: true});
+  x.focus({preventScroll: true});                                             // (the screen, not the button: who comes by a link would see the ring of the keyboard round it)
   const c = we.ctx;
   c && !m.wired && (m.wired = 1, c.addEventListener("statechange", () => m.on && c.state === "running" && nxMiSound()));
   const t0 = performance.now(), fail = () => { if (run === m.run && m.st === "wait") nxMiQuick(); };
@@ -168,7 +168,7 @@ const nxMiReady = () => !!(nxMf.d && document.querySelector("#nxmf .nxmf-body > 
 function nxMiHello() {
   if (!nxMf.on) return;
   nxMfMusic();
-  const x = document.querySelector("#nxmf .x"); x && x.focus({preventScroll: true});
+  const x = document.querySelector(nxMi.direct ? "#nxmf .nxmf-body" : "#nxmf .x"); if (x) { nxMi.direct && (x.tabIndex = -1); x.focus({preventScroll: true}); }
   if (nxMi.hi) { nxMi.hi = 0; nxMnAt(); nxMfSay(nxMfHi()); }
 }
 function nxMiSkip() {

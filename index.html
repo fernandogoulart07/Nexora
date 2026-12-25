@@ -871,7 +871,7 @@ button.nxmf-chip.open { border-color: rgba(217, 196, 154, .65); background: rgba
 .nxmi-st { position: absolute; left: 0; top: 0; transform-origin: 0 0; } .nxmi-st > * { position: absolute; } .nxmi video, .nxmi .rm { left: 0; top: 0; width: 100%; height: 100%; object-fit: fill; } .nxmi video { opacity: 0; transition: opacity .09s linear; background: #000; } .nxmi video.on { opacity: 1; transition: none; } .nxmi.lay video.on { transition: opacity .09s linear; }
 .nxmi-st > :is(.rm, .hr, .sh, .lt) { visibility: hidden; } .nxmi.lay .nxmi-st > :is(.rm, .hr, .sh, .lt) { visibility: visible; }
 .nxmi .hr { transform-origin: 0 0; will-change: transform; } .nxmi .hr img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; } .nxmi .hr .b { -webkit-mask: linear-gradient(180deg, #000 62%, transparent 99%); mask: linear-gradient(180deg, #000 62%, transparent 99%); } .nxmi .hr.up .a { -webkit-mask: linear-gradient(180deg, #000 80%, transparent); mask: linear-gradient(180deg, #000 80%, transparent); }
-.nxmi .sh { left: 0; right: 0; bottom: 0; } .nxmi .lt { top: 0; font-family: nxLime, Georgia, serif; font-weight: 400; line-height: 1; white-space: pre; color: #fdefcd; text-shadow: 0 .045em .10em rgba(0, 0, 0, .75); transform-origin: 0 0; will-change: transform; }
+#nxmf .nxmi:focus, #nxmf .nxmf-body:focus { outline: none !important; } .nxmi .sh { left: 0; right: 0; bottom: 0; } .nxmi .lt { top: 0; font-family: nxLime, Georgia, serif; font-weight: 400; line-height: 1; white-space: pre; color: #fdefcd; text-shadow: 0 .045em .10em rgba(0, 0, 0, .75); transform-origin: 0 0; will-change: transform; }
 .nxmi .ex :is(video, .rm) { -webkit-mask: linear-gradient(90deg, transparent, #000 6% 94%, transparent); mask: linear-gradient(90deg, transparent, #000 6% 94%, transparent); } .nxmi .ey :is(video, .rm) { -webkit-mask: linear-gradient(180deg, transparent, #000 6% 94%, transparent); mask: linear-gradient(180deg, transparent, #000 6% 94%, transparent); }
 #nxmf .nxmi-sk { position: absolute; right: max(18px, env(safe-area-inset-right)); bottom: calc(18px + env(safe-area-inset-bottom)); min-width: 92px; min-height: 44px; padding: 13px 18px 9px; border: 1px solid #6d5432; border-radius: 2px; background: rgba(11, 8, 6, .72); color: #f6e8c6; font: 400 14px/1.2 nxElite, var(--f2); letter-spacing: .08em; } #nxmf .nxmi-sk:hover { border-color: #f6e8c6; color: #fff; }
 .nxmi-sn { position: absolute; left: max(18px, env(safe-area-inset-left)); bottom: calc(18px + env(safe-area-inset-bottom)); margin: 0; padding: 14px 4px 10px; color: #f0c98a; font: 400 14px/1.2 nxElite, var(--f2); letter-spacing: .06em; animation: nxmiBl 1.6s ease-in-out 6; } @keyframes nxmiBl { 50% { opacity: .45; } }
@@ -5781,7 +5781,7 @@ function nxMiHush() {
 function nxMiHtml() {
   const m = nxMi, T = nxV3T, L = m.H.d.l[m.up = m.H.up() ? "t" : "w"], e = m.H.d.o[m.n], [x, y, w, h] = e[m.up].box;
   m.L = L; m.e = e;
-  return `<div class="nxmi" role="group" aria-label="${T("Opening of Mandy Files", "Abertura do Mandy Files")}"><div class="nxmi-st" style="width:${L.w}px;height:${L.h}px"><img class="rm" src="${e[m.up].room}" alt="">
+  return `<div class="nxmi" role="group" tabindex="-1" aria-label="${T("Opening of Mandy Files", "Abertura do Mandy Files")}"><div class="nxmi-st" style="width:${L.w}px;height:${L.h}px"><img class="rm" src="${e[m.up].room}" alt="">
     <div class="hr${m.up === "t" ? " up" : ""}" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px"><img class="b" src="${e.her}" alt=""><img class="a" src="${e.her}" alt=""></div>
     <div class="sh" style="top:${L.sh[0]}px;background:linear-gradient(180deg,rgba(3,2,1,0),rgba(3,2,1,.8) ${L.sh[1] - L.sh[0]}px)"></div>${L.let.map(q => `<span class="lt" style="left:${q[1]}px;font-size:${L.size}px">${q[0]}</span>`).join("")}</div>
     <i class="ld"></i><p class="nxmi-sn" hidden>♪ ${matchMedia("(pointer:coarse)").matches ? T("TOUCH FOR SOUND", "TOQUE PARA LIGAR O SOM") : T("CLICK FOR SOUND", "CLIQUE PARA LIGAR O SOM")}</p><button class="nxmi-sk" type="button">${T("SKIP", "PULAR")} ›</button></div>`;
@@ -5812,7 +5812,7 @@ function nxMiBegin(el) {
     if (!e.target.closest(".nxmi-sk") && quiet && m.st !== "land") { n(); nxUnlock(); nxMiEl(".nxmi-sn").hidden = true; return; }          // the first touch: the sound
     nxMiSkip();
   });
-  nxMiEl(".nxmi-sk").focus({preventScroll: true});
+  x.focus({preventScroll: true});                                             // (the screen, not the button: who comes by a link would see the ring of the keyboard round it)
   const c = we.ctx;
   c && !m.wired && (m.wired = 1, c.addEventListener("statechange", () => m.on && c.state === "running" && nxMiSound()));
   const t0 = performance.now(), fail = () => { if (run === m.run && m.st === "wait") nxMiQuick(); };
@@ -5871,7 +5871,7 @@ const nxMiReady = () => !!(nxMf.d && document.querySelector("#nxmf .nxmf-body > 
 function nxMiHello() {
   if (!nxMf.on) return;
   nxMfMusic();
-  const x = document.querySelector("#nxmf .x"); x && x.focus({preventScroll: true});
+  const x = document.querySelector(nxMi.direct ? "#nxmf .nxmf-body" : "#nxmf .x"); if (x) { nxMi.direct && (x.tabIndex = -1); x.focus({preventScroll: true}); }
   if (nxMi.hi) { nxMi.hi = 0; nxMnAt(); nxMfSay(nxMfHi()); }
 }
 function nxMiSkip() {
