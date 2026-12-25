@@ -101,8 +101,10 @@ def share(b):
 
 def lines():
     """Mandy's lines (mandy_files_lines.py) with the recording of each one when it exists (key 'mf' of the voice manifest)."""
+    import mandy_bordoes
     import mandy_files_lines as ml
     from mandy_tts import vk
+    mandy_bordoes.verify()
     man, out, miss = json.loads((ROOT / 'data/voice_lines.json').read_text()), {}, 0
     for lang in ml.LANGS:
         files, out[lang] = {k: v for g in ('files', 'dv', 'mf') for k, v in man.get(lang, {}).get(g, {}).items()}, {}
@@ -113,7 +115,7 @@ def lines():
                 f = f if f and (ROOT / f).exists() else ''
                 miss += not f
                 out[lang][key].append([ln[lang], f, ln['p']])
-        out[lang]['names'] = out[lang]['clo_all'][:1]        # "Names can be faked. Addresses can't.": also at the evidence of a case whose own lines were not recorded yet
+        mandy_bordoes.pack(out[lang], lang)                  # her catchphrases, first in their groups ('names' = at the evidence of a case)
     if miss:
         print(f'mandy_files: {miss} falas da Mandy sem gravação (rode scripts/mandy_tts.py en|pt quando houver cota da ElevenLabs)')
     return out

@@ -6,6 +6,8 @@ the site (same words, same voice), so she says them aloud today; the clip of eac
 25/12/2026: "algumas falas ja estao no site podem ser colocadas nela": more of them; the ones with 'cut' are one sentence of a longer
 recording (scripts/mandy_voice_cuts.py). With the voice on, she begins with the lines that can be heard (nxMfItem, scripts/mandy_files.js).
 
+HER CATCHPHRASES are not here: scripts/mandy_bordoes.py (sacred, the owner said; they come first in the groups named there, and new lines go next to them, never instead).
+
 THE LINES OF A CASE (the owner, the same day: "logo ela tera falas, algumas pre progamadas e algumas adicionadas sempre que tiver um novo
 caso, com as falas cobrindo todo o caso"): the groups below are the fixed ones. CASES holds what she says of each case, part by part of its
 page, and a new case brings its own: 'start' (when the case opens), 'how' (how it works), 'proof' (the evidence), 'dont' (what we do not
@@ -19,6 +21,7 @@ LINES = {
     'hello': [
         {'old': 1, 'cut': 1, 'p': [[0, 0]], 'en': "Good evening, and welcome.", 'pt': "Boa noite, e seja bem-vindo."},
         {'old': 1, 'cut': 1, 'p': [[0, 3]], 'en': "Open one and follow the money.", 'pt': "Abra uma e siga o dinheiro."},
+        {'old': 1, 'cut': 1, 'p': [[0, 3]], 'en': "These are the case files.", 'pt': "Estes são os arquivos dos casos."},
         {'p': [[0, 0], [.55, 3]], 'en': "The cases of the day are on my desk. Pick one.", 'pt': "Os casos do dia estão na minha mesa. Escolha um."}],
     # who was here before, or comes back from a case to the office
     'again': [

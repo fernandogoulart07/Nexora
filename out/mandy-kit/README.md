@@ -1,5 +1,7 @@
 # MANDY KIT: a Mandy detetive em 3D, pronta para o próximo filme
 
+**Falas:** antes de escolher as de um filme novo, ver `python3 scripts/mandy_bordoes.py`: os bordões dela são sagrados (o dono, 25/12/2026) e todo filme usa pelo menos dois.
+
 Pasta única para começar um filme do MANDY FILES. Copie a pasta inteira para `out/<nome-do-filme>/` e troque só a história (cenas, atuação, música). Aqui não há nenhum caso: os arquivos de cena são
 o exemplo do último filme montado (THE PARTNER). Fotos de como ela deve ficar: `ref/`.
 

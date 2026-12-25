@@ -345,10 +345,17 @@ const nxMfOwn = part => {
   const M = nxMf.d && nxMf.d.L && (nxMf.d.L[nxV3T("en", "pt")] || nxMf.d.L.en), k = `c${nxMf.id}_${part}`, l = M && nxMf.id && !nxMf.peek && M[k];
   return l && (l.said = l.said || l.filter(x => x[1])).length ? l.said : null;
 };
+// Her catchphrases (scripts/mandy_bordoes.py, x[3]) are sacred: in a group that has one it is the first that is said, and then at least one time in two. New lines go in between, never instead
+function nxMfTurn(a) {
+  const s = a.filter(x => x[3]), e = a.filter(x => !x[3]), o = [];
+  if (!s.length || !e.length) return a;
+  for (let i = 0; i < Math.max(s.length, e.length); i++) o.push(s[i % s.length], ...e.slice(i, i + 1));
+  return o;
+}
 function nxMfItem(key) {
-  const L = nxMf.d && nxMf.d.L, own = nxMfOwn(/_open$/.test(key) ? "start" : /^(closed|still|cleared)$/.test(key) ? "end" : key.replace("part_", "")), l = own || L && (L[nxV3T("en", "pt")] || L.en)[key];
+  const L = nxMf.d && nxMf.d.L, own = nxMfOwn(/_open$/.test(key) ? "start" : key.replace("part_", "")), l = own || L && (L[nxV3T("en", "pt")] || L.en)[key];
   if (!l) return nxDvMOn() ? nxDvMPick(key) : null;
-  const B = nxMf.bag = nxMf.bag || new Map(), b = B.get(l) || {q: [], last: null}, v = nxDvMVoiceOn(), mix = a => own ? a : a.map(x => [Math.random(), x]).sort((p, q) => p[0] - q[0]).map(x => x[1]);
+  const B = nxMf.bag = nxMf.bag || new Map(), b = B.get(l) || {q: [], last: null}, v = nxDvMVoiceOn(), mix = a => own ? a : nxMfTurn(a.map(x => [Math.random(), x]).sort((p, q) => p[0] - q[0]).map(x => x[1]));
   if (!b.q.length || b.v !== v) {
     b.q = v ? [...mix(l.filter(x => x[1])), ...mix(l.filter(x => !x[1]))] : mix(l.slice());
     b.v = v;
@@ -369,7 +376,7 @@ function nxMfParts() {
     nxMf.po.unobserve(e.target);
     const k = P.find(x => x[1] === e.target)[0];
     (nxMf.once = nxMf.once || {})[k] = 1;
-    nxMfSay(k);
+    nxMfSay(k, k === "part_proof" && any && /^(clones|twins)$/.test((nxMfC() || {}).kind) ? () => nxMfSay("names") : null);
   }), {rootMargin: "-25% 0px -45% 0px"});
   P.forEach(x => nxMf.po.observe(x[1]));
 }
@@ -629,7 +636,8 @@ function nxMfShut() {
   const p = d.querySelector(".nxmf-paper p");
   if (p && nxMf.sel == null && nxMf.how !== "skip" && !nxMfStill()) { const s = p.textContent; p.textContent = ""; p.style.minHeight = "3em"; setTimeout(() => { if (!p.isConnected) return; p.style.minHeight = ""; p.textContent = s; nxMfType(p); }, 620); }
   const key = won && !had ? (nxMfRank().full ? "badge" : "won") : nxMf.how === "auto" && !had ? "seen" : c.next ? "still" : (nxMfKinds[c.kind] || {}).cleared ? "cleared" : "closed";
-  const say = () => { if (!nxMf.on || nxMf.id !== c.id) return; NXDVM.sp ? setTimeout(say, 300) : nxMfSay(key); };
+  // the last word of a case: her catchphrase first, then what she has to say of this one
+  const say = () => { if (!nxMf.on || nxMf.id !== c.id) return; NXDVM.sp ? setTimeout(say, 300) : nxMfSay(key, /^(closed|still|cleared)$/.test(key) && nxMfOwn("end") ? () => nxMf.id === c.id && nxMfSay("end") : null); };
   setTimeout(say, 500);
 }
 function nxMfPlay(on) {
