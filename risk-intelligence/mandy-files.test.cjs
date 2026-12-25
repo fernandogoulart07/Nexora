@@ -176,6 +176,10 @@ test('the opening: its films are there, light, in both shapes, and the three tak
   assert.equal(visit('/mandyfiles', '?intro=four').n, 'four');
 });
 
+test('the letters of the opening only look for their places in a title that says Mandy Files', () => {        // 25/12/2026: /mandyfiles/archive stopped at the big name, and LEAVE there did nothing
+  assert.match(fs.readFileSync(path.join(ROOT, 'scripts/mandy_files_open.js'), 'utf8'), /tx = h2 && \/\^Mandy Files\/\.test\(h2\.textContent\) && h2\.firstChild/);
+});
+
 test('the opening never asks for a touch "for the sound", and draws no line while it loads', () => {        // 25/12/2026, the owner: "sem essa de tocar para ter som"; "nas outras tem só um risco feio"
   const js = fs.readFileSync(path.join(ROOT, 'scripts/mandy_files_open.js'), 'utf8').replace(/^\/\/.*$/gm, ''), css = fs.readFileSync(path.join(ROOT, 'scripts/mandy_files.css'), 'utf8');
   assert.doesNotMatch(js, /FOR SOUND|LIGAR O SOM/i);

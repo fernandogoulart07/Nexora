@@ -6079,9 +6079,9 @@ function nxMiSet() {
   const m = nxMi, L = nxMiEl(".lt", 1);
   return m.L.let.map((q, i) => { const s = L[i], r = nxMiBox(s.firstChild, 0); s.style.top = `${(parseFloat(s.style.top) || 0) + q[2] - m.L.asc * m.L.size - r.y}px`; return nxMiBox(s.firstChild, 0); });
 }
-// where the page keeps the letters of its title and her, told as the way from the big ones (null: this page has none)
+// where the page keeps the letters of its title and her, told as the way from the big ones (null: this page has none; the archive has another title)
 function nxMiSeat(el) {
-  const m = nxMi, h2 = el.querySelector(".nxmf-desk h2"), mav = el.querySelector(".nxdv-mav"), tx = h2 && h2.firstChild, L = nxMiEl(".lt", 1), big = nxMiSet(), [bx, by, bw] = m.e[m.up].box, r = mav && nxMiIn(mav.getBoundingClientRect()), w = r && r.w * 1220 / 960;      // (her pictures are wider than her place at the desk: 1220 and 960)
+  const m = nxMi, h2 = el.querySelector(".nxmf-desk h2"), mav = el.querySelector(".nxdv-mav"), tx = h2 && /^Mandy Files/.test(h2.textContent) && h2.firstChild, L = nxMiEl(".lt", 1), big = nxMiSet(), [bx, by, bw] = m.e[m.up].box, r = mav && nxMiIn(mav.getBoundingClientRect()), w = r && r.w * 1220 / 960;      // (her pictures are wider than her place at the desk: 1220 and 960)
   return {h2, mav, L, h: r && r.w ? `translate(${r.x + r.w / 2 - w / 2 - bx}px,${r.y - by}px) scale(${w / bw})` : null,
     t: tx ? L.map((s, i) => { const a = big[i], b = nxMiBox(tx, i < 5 ? i : i + 1), z = b.h / a.h, lx = parseFloat(s.style.left), ly = parseFloat(s.style.top); return `translate(${b.x - (a.x - lx) * z - lx}px,${b.y - (a.y - ly) * z - ly}px) scale(${z})`; }) : null};
 }
