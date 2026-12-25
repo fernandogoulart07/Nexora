@@ -242,5 +242,57 @@ def v6():
     o.mix({**dict(celesta=(.066, -.2, .35), harp=(.044, .35, .4), glock=(.022, .3, .55), slow=(.050, 0, .7, 3800), str=(.068, -.1, .55, 6500), cello=(.050, .3, .5, 3000), pizz=(.064, -.3, .4), marimba=(.056, .3, .35), bass=(.056, 0, .1), timp=(.056, .1, .6), horn=(.048, .35, .75, 3600), choir=(.034, 0, .9, 4200), bells=(.034, -.3, .8), flute=(.044, -.25, .5), clar=(.044, .25, .4), trem=(.050, .1, .6, 5000), kit=(.030, .15, .5)), 'kit.25': (.075, 0, .12)}, room=1.6, wet=.28)
 
 
+# ---- 7 · Jingle Bells (Pierpont, 1857), at 120: a beat of the song is a beat of the film. The three equal notes of the refrain are the three lights of "we are working on it", every time that it is said
+def v7():
+    o = Band('v7')
+    H = dict(G=('G2', 'B3 D4 G4'), C=('C3', 'C4 E4 G4'), Am=('A2', 'A3 C4 E4'), A7=('A2', 'A3 C#4 G4'), D7=('D3', 'A3 C4 F#4'), Em=('E3', 'G3 B3 E4'), Bm=('B2', 'F#3 B3 D4'), Cm=('C3', 'C4 Eb4 G4'), B7=('B2', 'A3 B3 D#4'))
+    R1 = 'B4:1 B4:1 B4:2 B4:1 B4:1 B4:2 B4:1 D5:1 G4:1.5 A4:.5 B4:4'; R2 = 'C5:1 C5:1 C5:1.5 C5:.5 C5:1 B4:1 B4:1 B4:.5 B4:.5 B4:1 A4:1 A4:1 B4:1 A4:2 D5:2'; R4 = 'C5:1 C5:1 C5:1.5 C5:.5 C5:1 B4:1 B4:1 B4:.5 B4:.5 D5:1 D5:1 C5:1 A4:1 G4:4'
+    V1 = 'D4:1 B4:1 A4:1 G4:1 D4:3 D4:.5 D4:.5'; V2 = 'E4:1 C5:1 B4:1 A4:1 F#4:4 D5:1 D5:1 C5:1 A4:1 B4:4'
+    def bed(b0, cs, v, ins='pizz', st=0, bass=1, step=4):                            # oom-pah: the bass on one, the chord on two, bass on three, chord on four
+        for i, c in enumerate(cs):
+            b = b0 + step * i; r = m(H[c][0]); h = ms(H[c][1]); f = r + 7 if r < 43 else r - 5
+            for q in range(0, step, 2): bass and o.n('bass', b + q, r if q % 4 == 0 else f, .9, v + 4); o.n(ins, b + q, (r if q % 4 == 0 else f) + 12, .5, v - 4); o.n(ins, b + q + 1, h, .4, v - 8)
+            st and o.n('str', b, h, step - .1, st); st and o.n('cello', b, r + (12 if r < 40 else 0), step - .1, st + 4)
+    def bells(b0, n, v): [o.n('kit', b0 + i * .5, 83, .2, v + (10 if i % 2 == 0 else -8)) for i in range(n * 2)]
+    def kit(b0, n, k=0, c=0, h=0):
+        for b in range(b0, b0 + n):
+            if k and (b - b0) % 2 == 0: o.n('kit.25', b, 36, .3, k)
+            if c and (b - b0) % 2 == 1: o.n('kit.25', b, 39, .3, c)
+            if h: [o.n('kit.25', b + j * .25, 70, .1, h + (8 if j % 2 else -4)) for j in range(4)]
+    run = lambda b, p, ins='harp', d=.09, v=44: [o.n(ins, b + d * i, q, 1.6, v + 2 * i) for i, q in enumerate(ms(p))]
+    def three(b, p='B5', v=76, low='B4'): [(o.n('glock', b + i, m(p), 1.4, v), o.n('celesta', b + i, ms(low + ' ' + p), 1.2, v + 4)) for i in range(3)]; o.sfx(b, 'tick', .7); o.sfx(b + 1, 'tick', .7); o.sfx(b + 2, 'tick', .7)
+    # 0 what comes next? A music box looks for the song
+    o.sfx(0, 'swell', .8); o.n('slow', 0, ms('G3 D4'), 8, 32); o.n('harp', 0, ms('G2 D3'), 5, 48); o.line('box', 0, 'D5:1 B5:1 A5:1 G5:1 D5:2', 60, d=1.8); [o.n('celesta', 5.2 + i * .8, m('D6'), .8, 34 + 4 * i) for i in range(3)]
+    # 8 who made this token? in minor; then the three lights
+    o.n('slow', 8, ms('E3 G3 B3'), 8, 42); o.n('cello', 8, m('E3') - 12 + 12, 7.8, 50); o.n('timp', 8, m('E3') - 0, 1.6, 48); [o.n('marimba', 8 + .5 * i, ms('E4 B4 G4 B4')[i % 4], .4, 40 + (8 if i % 4 == 0 else 0)) for i in range(8)]; three(12); o.n('pizz', 12, ms('E3 G3 B3'), .5, 52); o.n('pizz', 13, ms('G3 B3 E4'), .5, 54); o.n('pizz', 14, ms('A3 C4 F#4'), .5, 58); run(14.9, 'D4 F#4 A4 C5 D5 F#5 A5', v=50)
+    # 16 the dev, verified: the refrain, everybody
+    o.sfx(16, 'chime', 1.); o.n('timp', 16, m('G2'), 2, 76); o.n('bells', 16, m('G4'), 5, 58); bed(16, ['G'] * 4, 62, st=58); o.line('celesta', 16, R1, 76); o.line('glock', 16, R1, 54, up=12); o.line('str', 16, R1, 74, up=0); o.line('horn', 20, 'D4:4 G4:2 F#4:2 G4:4', 52); kit(16, 16, k=84, c=60, h=34); bells(16, 16, 44)
+    for i in range(3): o.sfx(24 + i * .7, 'blip', .8)
+    # 32 no public dev: the same song in the dark, and the mark falls on 36
+    for i, (l, h) in enumerate((('E3', 'G3 B3 E4'), ('C3', 'G3 C4 Eb4'), ('B2', 'F#3 B3 D4'), ('D3', 'F#3 A3 C4'))): o.n('slow', 32 + 4 * i, ms(h), 4, 46); o.n('cello', 32 + 4 * i, m(l), 3.9, 56)
+    o.line('clar', 32, 'B4:1 B4:1 B4:2', 66); o.n('timp', 36, m('C3'), 2.6, 92); o.n('kit', 36, 36, 1, 74); o.n('trem', 36, ms('G3 C4 Eb4'), 3, 50); o.sfx(36, 'pulse', 1.); [o.n('marimba', 37.5 + .5 * i, ms('G4 Eb4 C4 G4 Eb4')[i], .4, 40) for i in range(5)]; o.line('clar', 40, 'B4:1 D5:1 G4:1.5 A4:.5 B4:3', 58); o.line('celesta', 40, 'B4:1 D5:1 G4:1.5 A4:.5 B4:3', 46, up=12)
+    # 48 which wallets are really good?
+    o.n('slow', 48, ms('E3 G3 B3'), 4, 44); o.n('slow', 52, ms('D3 F#3 C4'), 4, 46); o.n('cello', 48, m('E3'), 3.9, 50); o.n('cello', 52, m('D3'), 3.9, 50); [o.n('marimba', 48 + .5 * i, ms('E4 B4 G4 B4')[i % 4], .4, 42 + (8 if i % 4 == 0 else 0)) for i in range(8)]; three(52); [o.n('pizz', 52 + i, ms(p), .5, 54 + 3 * i) for i, p in enumerate(('E3 G3 B3', 'G3 B3 E4', 'A3 C4 F#4'))]; [o.n('kit.25', 55 + .25 * i, 39, .2, 40 + 7 * i) for i in range(4)]
+    # 56 the dev, the tokens, the wallets: the verse walks, one voice more at every step
+    bed(56, ('G', 'G'), 58); o.line('clar', 56, V1, 74); o.line('pizz', 56, V1, 66, up=12); kit(56, 8, k=78, h=30); [o.n('timp', 56 + 2 * i, m('G2') + (0, 5, 7)[i], 1.2, 54 + 5 * i) for i in range(3)]; [o.sfx(56 + 2 * i, 'token', .8) for i in range(3)]
+    # 64 the map: fewer (the weak ones fall, a harp runs down), and better
+    bed(64, ('Am', 'D7', 'D7', 'G'), 60, 'pizz', 54); o.line('clar', 64, V2, 62); o.line('str', 64, V2, 72); o.line('flute', 64, V2, 52, up=12); kit(64, 15, k=82, c=54, h=34)
+    [o.n('harp', 68.1 + .11 * i, p, 1.4, 56 - i) for i, p in enumerate(ms('F#6 D6 C6 A5 F#5 D5 C5 A4 F#4 D4 C4 A3'))]; o.sfx(68, 'rev', .7); run(72, 'D4 F#4 A4 C5 D5 F#5 A5 C6', v=52); o.sfx(72, 'rise', .8); [o.n('glock', 73 + .5 * i, p, 1.4, 48 + 2 * i) for i, p in enumerate(ms('A5 D6 F#6 A6'))]; o.n('bells', 76, m('G4'), 4, 54)
+    # 80 can it open faster? The question is the song itself
+    three(80, v=82); [o.n('pizz', 80 + i, ms('G3 B3 D4'), .5, 58) for i in range(3)]; o.n('slow', 78.6, ms('G3 D4'), 5, 36); bells(80, 4, 40); run(83.2, 'G4 A4 B4 D5 G5 B5', v=50)
+    bed(84, ('G', 'G', 'G'), 66, st=54); o.line('celesta', 84, 'B4:1 B4:1 B4:2 B4:1 D5:1 G4:1.5 A4:.5 B4:2', 80); o.line('glock', 84, 'B4:1 B4:1 B4:2 B4:1 D5:1 G4:1.5 A4:.5 B4:2', 56, up=12); o.line('pizz', 84, 'B4:1 B4:1 B4:2 B4:1 D5:1 G4:1.5 A4:.5 B4:2', 70); kit(84, 11, k=88, c=66, h=44); bells(84, 11, 46); [o.n('harp', 84 + .25 * i, ms('G4 B4 D5 G5')[i % 4], .5, 44) for i in range(40)]; o.sfx(84, 'swoosh', .8); o.sfx(90, 'swoosh', .7)
+    # 96 can Mandy do more?
+    three(96, 'C6', 82, 'C5'); [o.n('pizz', 96 + i, ms('C4 E4 G4'), .5, 58) for i in range(3)]; o.n('slow', 94.6, ms('G3 C4'), 5, 36); bells(96, 4, 40); run(99.2, 'C5 E5 G5 C6 E6', v=50)
+    bed(100, ('G', 'D7', 'G'), 68, st=62); o.line('str', 100, 'C5:1 B4:1 B4:1 B4:.5 B4:.5 D5:1 D5:1 C5:1 A4:1 G4:4', 82); o.line('str', 100, 'C5:1 B4:1 B4:1 B4:.5 B4:.5 D5:1 D5:1 C5:1 A4:1 G4:4', 62, up=12); o.line('celesta', 100, 'C5:1 B4:1 B4:1 B4:.5 B4:.5 D5:1 D5:1 C5:1 A4:1 G4:4', 76); o.line('horn', 100, 'G4:4 F#4:4 D4:4', 58); o.line('glock', 100, 'C5:1 B4:1 B4:1 B4:.5 B4:.5 D5:1 D5:1 C5:1 A4:1 G4:4', 54, up=12); kit(100, 11, k=90, c=70, h=44); bells(100, 11, 50); [o.sfx(q, 'tick', .8) for q in (100, 104, 108)]; o.n('timp', 108, m('G2'), 2, 76); o.n('kit', 108, 49, 2, 44)
+    # 112 the white page: it is quiet, and it asks
+    o.n('slow', 112, ms('C4 E4 G4'), 4, 40); o.n('slow', 116, ms('B3 D4 G4'), 4, 36); o.line('piano', 112, 'E5:1 E5:1 E5:2 D5:1 D5:1 D5:2', 58, d=1.6); o.n('piano', 112, ms('C3 G3'), 4, 46); o.n('piano', 116, ms('G2 D3'), 4, 44); [o.n('box', 116 + i, m('B5'), 1.2, 40) for i in range(3)]
+    # 120 a day off? Everybody waits; the three lights; the last little step of the song
+    o.line('bassoon', 120, 'D3:1 B3:1 A3:1 G3:1', 74) if 'bassoon' in PROG else o.line('clar', 120, 'D4:1 B4:1 A4:1 G4:1', 76, up=-12); [o.n('pizz', 120 + i, m(p), .4, 58) for i, p in enumerate(('G2', 'D3', 'G2', 'D3'))]
+    three(124, v=86); [o.n('pizz', 124 + i, ms('G3 B3 D4'), .5, 62) for i in range(3)]; o.n('pizz', 127, m('D4'), .4, 64); o.n('pizz', 127.5, m('D4') + 2, .4, 60)
+    # 128 the end
+    o.n('timp', 128, m('G2'), 2, 74); o.n('bells', 128, m('G4'), 6, 62); bed(128, ('D7',), 58, st=56); o.line('str', 128, 'D5:1 D5:1 C5:1 A4:1 G4:6', 76, d=1.); o.line('celesta', 128, 'D5:1 D5:1 C5:1 A4:1 G4:6', 74, d=1.6); o.line('glock', 128, 'D5:1 D5:1 C5:1 A4:1 G4:6', 48, up=12); bells(128, 5, 44); o.n('str', 132, ms('G3 B3 D4'), 5.5, 54); o.n('cello', 132, m('G2') + 0, 5.5, 58); run(132, 'G3 B3 D4 G4 B4 D5 G5 B5', d=.14, v=50); [o.n('glock', 134.4 + i * .8, m('B6'), 1.6, 40 - 4 * i) for i in range(3)]
+    o.mix({**dict(celesta=(.064, -.2, .35), box=(.050, -.1, .45), harp=(.044, .35, .4), glock=(.024, .3, .55), slow=(.048, 0, .7, 3800), str=(.066, -.1, .55, 6500), cello=(.050, .3, .5, 3000), pizz=(.062, -.3, .4), marimba=(.050, .3, .35), bass=(.054, 0, .1), timp=(.056, .1, .6), horn=(.046, .35, .75, 3600), bells=(.034, -.3, .8), flute=(.040, -.25, .5), clar=(.054, .25, .4), trem=(.046, .1, .6, 5000), piano=(.058, -.05, .4, 7000), kit=(.032, .15, .5)), 'kit.25': (.070, 0, .12)}, room=1.6, wet=.28)
+
+
 if __name__ == '__main__':
     for a in sys.argv[1:]: globals()[a]()

@@ -11,6 +11,7 @@ Todos 1920×1080, 60 qps, −15 LUFS. Texto em inglês; o 5 em português e em i
 | `NEXORA-Next-Week-4-Community.mp4` (55 s) | O estudo da comunidade: 1, 9 e 90 em cada 100; usar, aprender, mostrar, construir; três perguntas. O texto está em `ESTUDO-COMUNIDADE.md` | Auld Lang Syne |
 | `NEXORA-If-It-Were-Up-To-Me-pt.mp4` / `-en.mp4` (58 s) | O vídeo do Claude: um fio de luz desenha o que ele daria à NEXORA depois dos olhos (memória, voz, mãos, um espelho, um rosto, um pulso) | valsa original |
 | `NEXORA-Next-Week-6-Six-More.mp4` (60 s) | As seis ideias do vídeo 5, agora como novidade da semana ("essas também serão atualizações… não se apresente como Claude e use a estética Apple"): a NEXORA já enxerga (três mapas de verdade dentro de um olho); agora lembra, fala, testa, lê a sua wallet, viaja e tem pulso | Deck the Halls: cada novidade dura uma frase da canção |
+| `NEXORA-Working-On-It.mp4` (69 s) | O próximo vídeo, um só, com o que ainda não foi anunciado (o dono: "diga o estamos trabalhando nisso", sem data): cinco perguntas e a mesma resposta, *We are working on it*. O dev verificado, as wallets (a pirâmide e o mapa de verdade ficando com menos bolhas), o site mais leve, a Mandy, e a pergunta para a comunidade | Jingle Bells (Pierpont, 1857): as três luzes acendem nas três notas iguais |
 
 **Regras seguidas:** números do site lidos em 25/12 (1.873 carteiras lidas, 164 no mapa, 38 clipes, 502 falas por idioma); o que ainda não existe está escrito como prévia ou conceito; "aceito não é aprovado, nem sinal de compra"; nada sobre como a nota é feita. A regra 90-9-1 é do Nielsen Norman Group. No 6, o scan do $CSM é de verdade (24/12); o quadro do registro, os avisos, a wallet e os anéis são prévia, e a tela diz isso.
 
@@ -18,7 +19,8 @@ Todos 1920×1080, 60 qps, −15 LUFS. Texto em inglês; o 5 em português e em i
 - `core.js` (letras, janelas do site, neve, luzes, bolas, Mandy) + `paper.js` (papel recortado, só no 3) + `v1.js` … `v6.js` (cada filme; `END` em batidas de meio segundo). `film.html?v=v1` desenha qualquer instante por `__frame(t)`.
 - **O site** foi gravado de verdade: `site.js` abre a página do repositório com as respostas reais da API (`stub.js`), relógio virtual (`vclock.js`) e os roteiros de `site_clips.js`.
 - **O gorro da Mandy do site:** `head.py` acha a posição da cabeça em cada quadro, `hat.js` desenha o gorro 3D nela, `mandy.py` junta tudo. **A Mandy detetive de gorro:** `her.js`. **Presentes e árvore:** `xp.js`. Os três usam o MANDY KIT, que está no branch `claude/stoic-ramanujan-l9nbma` (`KIT=…`).
-- `music.py v1` … `v4`, `v5pt`, `v6`: arranjos próprios de canções em domínio público (a do 5 é original), tocados pelo FluidSynth. Efeitos: só os do site, no volume dele (`render_sfx.js`).
+- **O mapa do vídeo 7:** `map7.py` lê o `index.html` e as notas e grava `data/v7.json` (as bolhas de 25/12 e as que ficam com a régua nova).
+- `music.py v1` … `v4`, `v5pt`, `v6`, `v7`: arranjos próprios de canções em domínio público (a do 5 é original), tocados pelo FluidSynth. Efeitos: só os do site, no volume dele (`render_sfx.js`).
 
 ```
 export NXV_WORK=/tmp/work KIT=…/mandy-kit CLIPS=$NXV_WORK/clips
