@@ -2667,6 +2667,13 @@ Pedido do dono: "um video curto mostrando o top 10 do dia, mas antes revise eles
 comunidade, estilo apple com musica calma". `out/top10-video/` (`NEXORA-Top-10-Reviewed-en.mp4`, 40 s, inglês, sem voz, música calma a 60 BPM). O `README.md` de lá diz como refazer
 com o top 10 de outro dia: as fotos do site, os preços e a leitura do X e do site saem sozinhos.
 
+### Vídeo "The Full Tour" (25/12/2026)
+Pedido do dono: "Faz um vídeo tour mostrando todo o site… mostre que eu queimei suply (e quanto gastei recomprando)… apesar do mcap ter caído vou continuar construindo… live on pons".
+`out/tour-video/` (`NEXORA-The-Tour-en.mp4`, 100 s, inglês, com falas da Mandy já gravadas). O `README.md` de lá diz como refazer.
+- **Números do dev, lidos na blockchain em 25/12** (só a carteira que lançou, `0xc7cc…20c5`): lançamento 0,032 ETH (US$ 47), 7 recompras 0,0794 ETH (US$ 118), 41.546.707 $NEXORA queimados
+  em 22/12 (4,15%, tudo o que ela tinha comprado), nenhuma venda, mais 252.350 comprados em 23/12. `python3 out/tour-video/data.py read` lê de novo.
+- O vídeo mostra as 164 carteiras do site de 25/12: se o mapa mudar antes de postar, essa cena precisa ser refeita.
+
 ### Rodada de 12 horas nas mini TVs e site de testes ao vivo (24/12/2026)
 Pedido do dono: "de 5 em 5 wallets e tokens para ser escaneados nas mini tvs durante 12 horas".
 - **`ROUND` no `api/_scan_auto.cjs`:** por 12 h, contadas da primeira vez que a fila fica vazia depois de publicado, os próximos 5 entram assim que os 5 terminam. Depois volta a 5
