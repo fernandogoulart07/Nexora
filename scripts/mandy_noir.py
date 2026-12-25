@@ -68,19 +68,35 @@ def ff(raw, size, args, ext, pix='rgb24', fps=30):
     return b
 
 
+def quiet(A):
+    """the grain of the render, different in every frame, is weight for nothing: each point is averaged with the frames next to it where they say the same"""
+    out = []
+    for i, a in enumerate(A):
+        c = a.astype(np.float32)
+        s, w = c.copy(), np.ones((*c.shape[:2], 1), np.float32)
+        for j in (i - 2, i - 1, i + 1, i + 2):
+            if 0 <= j < len(A):
+                b = A[j].astype(np.float32)
+                q = np.clip(1.6 - cv2.GaussianBlur(np.abs(b - c).max(-1), (5, 5), 0) / 5, 0, 1)[..., None] * (.9 if abs(i - j) == 1 else .6)
+                s += b * q
+                w += q
+        out.append((s / w + .5).astype(np.uint8))
+    return out
+
+
 def clip(k, base):
-    A = [frame(p) for p in frames(k)]
+    A = quiet([frame(p) for p in frames(k)])
     n = len(A)
     gap = [float(cv2.absdiff(A[i], base).mean()) for i in (0, -1)]
     for i, w in [*enumerate((1, .7, .35)), *((-1 - i, w) for i, w in enumerate((1, .85, .6, .35, .15)))]:
         A[i] = cv2.addWeighted(A[i], 1 - w, base, w, 0)
     raw = b''.join(np.vstack([a[..., :3], np.repeat(a[..., 3:], 3, 2)]).tobytes() for a in A)
     fast = ['-movflags', '+faststart', '-pix_fmt', 'yuv420p', '-g', str(n)]
-    r = {'d': round(n / 30, 3), 'av1': save(ff(raw, f'{W}x{H * 2}', ['-c:v', 'libsvtav1', '-preset', '4', '-crf', '42', *fast], 'mp4'), f'c-{k}.av1', 'mp4'),
-         'avc': save(ff(raw, f'{W}x{H * 2}', ['-c:v', 'libx264', '-preset', 'veryslow', '-crf', '27', '-profile:v', 'high', *fast], 'mp4'), f'c-{k}.avc', 'mp4')}
+    r = {'d': round(n / 30, 3), 'av1': save(ff(raw, f'{W}x{H * 2}', ['-c:v', 'libsvtav1', '-preset', '4', '-crf', '46', *fast], 'mp4'), f'c-{k}.av1', 'mp4'),
+         'avc': save(ff(raw, f'{W}x{H * 2}', ['-c:v', 'libx264', '-preset', 'veryslow', '-crf', '29', '-profile:v', 'high', *fast], 'mp4'), f'c-{k}.avc', 'mp4')}
     del raw
     small = b''.join(straight(cv2.resize(a, (SW, SH), interpolation=cv2.INTER_AREA)).tobytes() for a in A[::2])
-    r['webm'] = save(ff(small, f'{SW}x{SH}', ['-c:v', 'libvpx-vp9', '-pix_fmt', 'yuva420p', '-crf', '37', '-b:v', '0', '-auto-alt-ref', '0', '-g', str(n), '-row-mt', '1', '-deadline', 'good', '-cpu-used', '1'], 'webm', 'rgba', 15), f'c-{k}', 'webm')
+    r['webm'] = save(ff(small, f'{SW}x{SH}', ['-c:v', 'libvpx-vp9', '-pix_fmt', 'yuva420p', '-crf', '40', '-b:v', '0', '-auto-alt-ref', '0', '-g', str(n), '-row-mt', '1', '-deadline', 'good', '-cpu-used', '1'], 'webm', 'rgba', 15), f'c-{k}', 'webm')
     print(k, n, 'frames, ends', [round(g, 2) for g in gap], {q: (ROOT / r[q]).stat().st_size // 1024 for q in ('av1', 'avc', 'webm')}, 'KB', flush=True)
     return r
 
