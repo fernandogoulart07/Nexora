@@ -1,7 +1,7 @@
 // Mandy in the office of MANDY FILES: one figure, one lamp, one camera, so that any loop can follow any other.
 import * as X from '/gfx.js'; const {T, F, PI, mix, sm, col, scene, lamp, lights, render, R} = X; const {mandy, POSES} = await import('/mandy.js'), GE = await import('/gestures.js'), {OFFICE: O_} = await import('/office.js');
 const q = new URLSearchParams(location.search), C = q.get('c'), M = mandy(); scene.add(M.g);
-(await import('/tailor.js')).dress(M);                                                                                                                                 // in the office she has taken the coat off: her own suit
+if (q.get('w')) (await import('/wardrobe.js')).wear(M, q.get('w')); else (await import('/tailor.js')).dress(M);  // in the office she has taken the coat off: her own suit
 const H0 = +(q.get('h') || 16.4), Y0 = +(q.get('y') || -1.3), X0 = +(q.get('x') || 0);
 const cam = () => { const fov = 24, z = H0 / 2 / Math.tan(fov * PI / 360); return {p: [X0, Y0, z], to: [X0, Y0, 0], fov, foc: z - .3, ap: .02, vol: 0}; };
 // a desk lamp in a dark room: a warm pool on the face, the coat goes under in the shadow; gold on one shoulder, red on the other

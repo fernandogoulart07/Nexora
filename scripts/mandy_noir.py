@@ -23,7 +23,7 @@ W, H, SW, SH = 720, 690, 480, 460
 # the still pictures (premium screen, poster, "reduce motion"): pose of the lines → clip, second
 STILL = {0: ('brim', 1.05), 2: ('loupe', 1.9), 3: ('look_r', 1.3), 4: ('idle1', 0), 5: ('idle3', 1.7), 7: ('yes', 1.9), 8: ('think', 1.6), 10: ('hush', 1.55), 16: ('no', 1.5)}
 # lines already recorded for the terminal of the site that have a gesture of their own: clip → (words, in Portuguese). 'point' = to the side of the board (point_l, point_r)
-SPOKEN = {'snap': ("Good pick!", "Boa escolha!"), 'thumb': ("Great taste.", "Bom gosto, hein."), 'clap': ("Nice. Keep them coming.", "Boa. Pode mandar mais."), 'wow': ("Oh, that's a good one.", "Ah, essa é boa."),
+SPOKEN = {'snap': ("Good pick!", "Boa escolha!"), 'wink': ("Great taste.", "Bom gosto, hein."), 'clap': ("Nice. Keep them coming.", "Boa. Pode mandar mais."), 'wow': ("Oh, that's a good one.", "Ah, essa é boa."),
           'doze': ("I'm still here. What should we look at next?", "Continuo aqui. O que a gente olha agora?"), 'photo': ("Here's what I found. The details are on the screen.", "Aqui está o que eu encontrei. Os detalhes estão na tela."),
           'point': ("Done. Take a look at the screen.", "Pronto. Dá uma olhada na tela.")}
 sm = lambda x, a, b: (lambda k: k * k * (3 - 2 * k))(np.clip((x - a) / (b - a), 0, 1))
