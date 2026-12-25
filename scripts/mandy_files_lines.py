@@ -6,7 +6,7 @@ the site (same words, same voice), so she says them aloud today; the clip of eac
 25/12/2026: "algumas falas ja estao no site podem ser colocadas nela": more of them; the ones with 'cut' are one sentence of a longer
 recording (scripts/mandy_voice_cuts.py). With the voice on, she begins with the lines that can be heard (nxMfItem, scripts/mandy_files.js).
 
-HER CATCHPHRASES are not here: scripts/mandy_bordoes.py (sacred, the owner said; they come first in the groups named there, and new lines go next to them, never instead).
+HER CATCHPHRASES are not here: scripts/mandy_bordoes.py (sacred in the videos, the owner said; mandy_files.py puts them in the groups named there, next to these lines).
 
 THE LINES OF A CASE (the owner, the same day: "logo ela tera falas, algumas pre progamadas e algumas adicionadas sempre que tiver um novo
 caso, com as falas cobrindo todo o caso"): the groups below are the fixed ones. CASES holds what she says of each case, part by part of its

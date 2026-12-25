@@ -1,18 +1,20 @@
 #!/usr/bin/env python3
 """OS BORDÕES DA MANDY (25/12/2026). O dono: "Mesmo com as falas novas após novos créditos, mantenha os bordões da Mandy, percebi que em vários vídeos ela solta bordões
-que são padrões, isso deve ser sagrado, tabelado e anotado".
+que são padrões, isso deve ser sagrado, tabelado e anotado"; e depois: "são importantes nos vídeos, no site nem tanto".
 
 São as frases que ela repete de um vídeo para o outro. Esta é a tabela. O que vale para cada uma:
   1. o texto e a gravação não mudam: não se grava de novo, nem com crédito novo na ElevenLabs, nem com outra voz (scripts/mandy_tts.py pula, e nunca apaga);
-  2. fala nova entra AO LADO do bordão, nunca no lugar dele: na página, onde há um bordão, ele é o primeiro da visita e volta pelo menos uma vez sim, outra não (nxMfItem);
-  3. todo filme novo da Mandy usa pelo menos dois ('vezes' diz em quais já foi ouvido: acrescentar o filme novo);
+  2. o lugar deles são os VÍDEOS: todo filme novo da Mandy usa pelo menos dois ('vezes' diz em quais já foi ouvido: acrescentar o filme novo). Prontos para o filme, com nome, em
+     out/mandy-kit/bordoes/ (en e pt; os pedaços que os filmes usam sozinhos também);
+  3. no site eles continuam entre as outras falas, sem prioridade; fala nova não tira nenhum da lista;
   4. bordão novo entra no fim da tabela; nenhum sai sem o dono pedir.
 O build para (mandy_files.py → verify) se um deles sumir, mudar de texto ou de som: data/mandy_bordoes.json guarda a tabela e a impressão digital de cada gravação.
 
     python3 scripts/mandy_bordoes.py             a tabela
     python3 scripts/mandy_bordoes.py trancar     depois de acrescentar um bordão ou um filme (o que já está trancado não muda)
+    python3 scripts/mandy_bordoes.py audios      refaz a pasta out/mandy-kit/bordoes/
 
-'onde' = grupos de mandy_files_lines.py em que ele abre a conversa na página ('mapa' = scripts/dev_lines.py, o mapa da CARTEIRA DO DEV). 'p' = poses, como em mandy_files_lines.py."""
+'onde' = grupos de mandy_files_lines.py em que ele entra na página ('mapa' = scripts/dev_lines.py, o mapa da CARTEIRA DO DEV). 'p' = poses, como em mandy_files_lines.py."""
 import hashlib
 import json
 import sys
@@ -104,17 +106,51 @@ def verify():
 
 
 def pack(L, lang):
-    """puts the catchphrases in the groups of the page, first and marked (4th field = 1): nxMfItem says them first and keeps coming back to them"""
+    """puts the catchphrases in the groups of the page, next to the other lines"""
     F = files(lang)
     from mandy_tts import vk
     for b in reversed(BORDOES):
         for g in b['onde']:
             if g != 'mapa':
-                L[g] = [[b[lang], F[vk(b[lang])], b['p'], 1]] + [x for x in L.get(g, []) if x[0] != b[lang]]
+                L[g] = [[b[lang], F[vk(b[lang])], b['p']]] + [x for x in L.get(g, []) if x[0] != b[lang]]
     return L
 
 
+# pieces that the films use alone: the words, the catchphrase they come from and where (seconds)
+PIECES = [("Here's what I found.", 'found', 0, 1.30), ("Back already?", 'back', 0, .88), ("Let's find something interesting.", 'back', .88, 2.60), ("Follow the money.", 'money', .775, 1.80)]
+
+
+def audios():
+    import re
+    import shutil
+    import subprocess
+    import numpy as np
+    from mandy_voice_cuts import SR, read
+    O = ROOT / 'out/mandy-kit/bordoes'
+    name = lambda t: re.sub(r'[^A-Za-z0-9À-ÿ]+', '-', t.replace("'", '')).strip('-')
+    for lang in TAG:
+        d = O / lang
+        d.mkdir(parents=True, exist_ok=True)
+        for f in d.glob('*.mp3'):
+            f.unlink()
+        for i, b in enumerate(BORDOES, 1):
+            shutil.copy(ROOT / table()[i - 1]['som'][lang][0], d / f'{i:02d}-{name(b[lang])}.mp3')
+    for w, k, a, z in PIECES:
+        i = [b['k'] for b in BORDOES].index(k)
+        x = read(ROOT / table()[i]['som']['en'][0])
+        e = np.sqrt(np.convolve(x ** 2, np.ones(240) / 240, 'same'))[int(a * SR):int(z * SR)]
+        on = np.where(e > max(e.max() * .035, .0025))[0]
+        y = x[max(0, int(a * SR) + on[0] - int(.03 * SR)):min(len(x), int(a * SR) + on[-1] + int(.09 * SR))].copy()
+        f, g = int(.02 * SR), int(.07 * SR)
+        y[:f] *= np.linspace(0, 1, f) ** 2
+        y[-g:] *= np.linspace(1, 0, g) ** 1.5
+        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ac', '1', '-ar', str(SR), '-i', '-', '-c:a', 'libmp3lame', '-b:a', '64k', str(O / 'en' / f'{i + 1:02d}b-{name(w)}.mp3')], input=y.astype(np.float32).tobytes(), check=True)
+        print(w, round(len(y) / SR, 2), 's')
+
+
 def main():
+    if 'audios' in sys.argv:
+        return audios()
     T = table()
     if 'trancar' in sys.argv:
         old = {b['k']: b for b in json.loads(LOCK.read_text())['b']} if LOCK.exists() else {}

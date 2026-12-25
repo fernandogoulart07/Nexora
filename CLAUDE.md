@@ -2528,8 +2528,8 @@ reacoes sem fala, como surpresa ou tedio bocejo)".
 **REGRA DO DONO:** "Mesmo com as falas novas após novos créditos, mantenha os bordões da Mandy, percebi que em vários vídeos ela solta bordões que são padrões, isso deve ser sagrado, tabelado e anotado". A fonte é `scripts/mandy_bordoes.py`
 (`python3 scripts/mandy_bordoes.py` mostra a tabela); `data/mandy_bordoes.json` tranca o texto e a gravação de cada um.
 1. **Texto e gravação não mudam.** Não gravar de novo, nem com crédito novo, nem com outra voz: o `mandy_tts.py` pula e nunca apaga. Se um sumir, trazer do histórico do git.
-2. **Fala nova entra ao lado, nunca no lugar.** Na página, onde há bordão ele é o primeiro da visita e volta pelo menos uma vez sim, outra não (`nxMfTurn`). No fim de um caso: o bordão, depois a fala do caso.
-3. **Todo filme novo da Mandy usa pelo menos dois** e entra na coluna dos vídeos.
+2. **O lugar deles são os vídeos** (o dono: "são importantes nos vídeos, no site nem tanto"): todo filme novo da Mandy usa pelo menos dois e entra na coluna dos vídeos. Os áudios, com nome, estão em `out/mandy-kit/bordoes/` (inglês e português).
+3. **No site** eles ficam entre as outras falas, sem prioridade; fala nova não tira nenhum da lista.
 4. Bordão novo entra no fim da tabela (depois, `python3 scripts/mandy_bordoes.py trancar`); nenhum sai sem o dono pedir. O build para se um faltar.
 
 | Bordão | Em português | Quando | Vídeos em que já foi ouvido |
