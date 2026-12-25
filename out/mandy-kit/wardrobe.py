@@ -15,8 +15,8 @@ A = np.array; ss = lambda x, a, b: (lambda k: k * k * (3 - 2 * k))(np.clip((np.a
 def dummy(P, arm=1):
     q = P.copy(); q[:, 0] = np.abs(q[:, 0])
     d = cap(P, A([0, -6.2, -2.95]), A([0, -1.6, -2.40]), 1.38, 1.30)                                                                     # the neck, leaning forward
-    d = smin(d, cap(q, A([.55, -4.75, -3.15]), A([4.1, -6.30, -2.85]), .72, .74), 1.5)                                                   # from the neck down to the shoulder, one long slope
-    d = smin(d, ell(q, A([4.35, -6.75, -2.75]), A([1.05, 1.02, 1.05])), .8); d = smin(d, ell(P, A([0, -9.9, -2.65]), A([3.75, 5.0, 2.05])), 1.5)
+    d = smin(d, cap(q, A([.55, -4.75, -3.15]), A([4.1, -6.42, -2.85]), .72, .74), 1.5)                                                   # from the neck down to the shoulder, one long slope
+    d = smin(d, ell(q, A([4.35, -6.92, -2.75]), A([1.05, 1.02, 1.05])), .8); d = smin(d, ell(P, A([0, -9.9, -2.65]), A([3.75, 5.0, 2.05])), 1.5)
     d = smin(d, ell(q, A([1.62, -10.35, -1.15]), A([1.55, 1.55, 1.35])), .8); d = smin(d, ell(P, A([0, -15.6, -2.7]), A([2.75, 4.4, 1.8])), 1.4); d = smin(d, ell(P, A([0, -21.2, -2.8]), A([3.9, 4.6, 2.4])), 1.8)
     if arm: d = smin(d, armf(q), .45)
     return d
@@ -123,9 +123,9 @@ def stand(base, top, th=.11, bow=.22, wav=.05, n=120, m=36, seed=0.):           
 
 
 @part
-def overcoat():                                                                  # heavy black wool, double breasted
-    v, F, h = cut(.44, 15000, (.15, -8.5), (1.80, -5.4), pad=1); x, y, z = v.T; ax = np.abs(x)
-    pin = np.maximum(ss(y, -5.9, -5.2), ss(ax - h(y), 2.6, 1.2) * (z > -1.9) * ss(y, -9.0, -8.5)); o = fall(v, F, [(*body(), 12)], pin, 'coat', 50, .018); V, f = soft(o, F, 6, 1); save('overcoat_sim', V, f)
+def overcoat():                                                                  # heavy black melton, double breasted: stiff, a light pad in the shoulder, folds only where an arm makes them
+    v, F, h = cut(.42, 15000, (.15, -8.5), (1.80, -5.4), pad=1); x, y, z = v.T; ax = np.abs(x)
+    pin = np.maximum(ss(y, -5.9, -5.2), ss(ax - h(y), 2.6, 1.2) * (z > -1.9) * ss(y, -9.0, -8.5)); o = fall(v, F, [(*body(), 12)], pin, 'coat', 50, .010); V, f = soft(o, F, 6, 1); save('overcoat_sim', V, f)
 @part
 def leather():
     v, F, h = cut(.42, 15000, (.15, -9.5), (1.95, -5.4), pad=1); x, y, z = v.T; ax = np.abs(x)
@@ -148,8 +148,8 @@ def relax(V, T, k, m=1., mu=.50):                                               
     from scipy.sparse import coo_matrix; n = len(V); i = np.r_[T[:, 0], T[:, 1], T[:, 2], T[:, 1], T[:, 2], T[:, 0]]; j = np.r_[T[:, 1], T[:, 2], T[:, 0], T[:, 0], T[:, 1], T[:, 2]]; M = coo_matrix((np.ones(len(i)), (i, j)), (n, n)).tocsr(); M.data[:] = 1; d = np.asarray(M.sum(1)); m = np.broadcast_to(m, n)[:, None]
     for q in range(2 * k): V = V + (.52 if q % 2 == 0 else -mu) * m * (M @ V / d - V)
     return V
-def sewn(n, btn, ne, k=0, gap=.62, iron=0, off=.40):                                              # what has fallen, ironed, its front edge taken back under the fold of the lapel
-    V, T = got(n + '_sim'); V = relax(relax(V.astype(float), T, iron, 1., 0.), T, k); U = V, T; x, y, z = V.T; ax = np.abs(x); h = lerp(btn[0], ne[0], np.clip((y - btn[1]) / (ne[1] - btn[1]), 0, 1.6)); m = ~((z > -2.3) & (ax < h + gap * ss(y, btn[1] + .05, btn[1] + .9)) & (y > btn[1])); m &= y < -4.95 - .30 * (z + 2.8) * (z > -2.8); m &= (np.hypot(x, z + 2.75) > 2.42) | (y < -6.4)
+def sewn(n, btn, ne, k=0, gap=.62, iron=0, off=.40, press=0, neck=2.42):                                              # what has fallen, ironed, its front edge taken back under the fold of the lapel
+    V, T = got(n + '_sim'); V = relax(relax(V.astype(float), T, iron, 1., 0.), T, k); V = relax(V, T, press, np.clip(ss(V[:, 1], -9.6, -7.4) + .55 * ss(np.abs(V[:, 0]), 4.2, 3.2) + .12, 0, 1)) if press else V; V = relax(V, T, 170, ss(np.abs(V[:, 0]), 2.5, 3.5) * ss(V[:, 1], -10.5, -8.6), 0.) if press else V; U = V, T; x, y, z = V.T; ax = np.abs(x); h = lerp(btn[0], ne[0], np.clip((y - btn[1]) / (ne[1] - btn[1]), 0, 1.6)); m = ~((z > -2.3) & (ax < h + gap * ss(y, btn[1] + .05, btn[1] + .9)) & (y > btn[1])); m &= y < -4.95 - .30 * (z + 2.8) * (z > -2.8); m &= (np.hypot(x, z + 2.75) > neck) | (y < -6.4)
     i = np.full(len(V), -1); i[m] = np.arange(m.sum()); T = i[T]; T = T[(T >= 0).all(1)]; save(n, V[m], T); return Over((U[0], U[1].astype(np.int64)), (lambda b: (b[0], b[1].astype(np.int64)))(body(off)))
 def hug(P, f, off, w, it=8):                                                     # as drape, over a shape that is known: moved until it is `off` above it
     h = P.shape; P = P.reshape(-1, 3).copy(); off, w = np.broadcast_to(off, h[:-1]).reshape(-1), np.broadcast_to(w, h[:-1]).reshape(-1)
@@ -157,15 +157,15 @@ def hug(P, f, off, w, it=8):                                                    
     return P.reshape(h)
 @part
 def overcoat_front():
-    O = sewn('overcoat', (.12, -8.55), (1.80, -5.35), 4); (P, U), _ = lapel(O, (.12, -8.55), (1.80, -5.35), (4.05, -6.20), (2.98, -6.66), ((2.1, -8.55), (3.3, -7.8))); s = solid(P, U); z = O.z
-    S, Q = stand([(2.62, -6.25, z(2.62, -6.25, .10)), (2.42, -5.45, -1.05), (2.32, -4.95, -2.3), (1.85, -4.55, -3.7), (.9, -4.40, -4.45), (0, -4.36, -4.62)], [(3.55, -4.30, -.55), (3.42, -3.55, -1.35), (3.25, -2.95, -2.6), (2.55, -2.35, -4.2), (1.2, -2.0, -5.15), (0, -1.95, -5.40)])
+    O = sewn('overcoat', (.12, -8.55), (1.80, -5.35), 4, press=160, neck=2.05); (P, U), _ = lapel(O, (.12, -8.55), (1.80, -5.35), (4.00, -6.42), (2.95, -6.72), ((2.1, -8.6), (3.3, -7.9))); s = solid(P, U); z = O.z
+    S, Q = stand([(2.30, -6.22, z(2.30, -6.22, .10)), (2.36, -5.70, -.90), (2.34, -5.12, -2.2), (1.85, -4.72, -3.65), (.9, -4.52, -4.45), (0, -4.48, -4.62)], [(3.40, -5.02, -.10), (3.34, -4.05, -1.05), (3.12, -3.40, -2.5), (2.45, -2.85, -4.1), (1.18, -2.55, -4.98), (0, -2.50, -5.22)], bow=.13, wav=.035)
     L = [s, *S]; put('overcoat_front', L + [mirror(q) for q in L]); json.dump({'btn': [[a * 1.45, b, round(z(a * 1.45, b), 3)] for a in (-1, 1) for b in (-8.95, -11.1)]}, open(W + '/overcoat.json', 'w'))
 @part
 def roll():                                                                      # the roll of a turtleneck, in soft knit, and the jersey below it
-    a = np.linspace(0, 2 * np.pi, 241); K = A([(1.62, -5.9), (1.50, -5.2), (1.40, -4.5), (1.345, -3.95), (1.345, -3.68), (1.40, -3.50), (1.50, -3.44), (1.62, -3.50), (1.70, -3.72), (1.735, -4.05), (1.76, -4.40), (1.80, -4.70), (1.80, -4.84), (1.74, -4.90), (1.66, -4.84)]); k = spline(K, 90); r, y = k.T; c, sn = np.cos(a)[:, None], np.sin(a)[:, None]
+    a = np.linspace(0, 2 * np.pi, 241); K = A([(1.62, -5.9), (1.50, -5.2), (1.40, -4.5), (1.33, -3.75), (1.32, -3.42), (1.36, -3.22), (1.45, -3.14), (1.57, -3.19), (1.65, -3.40), (1.69, -3.78), (1.73, -4.20), (1.79, -4.62), (1.80, -4.80), (1.74, -4.88), (1.66, -4.82)]); k = spline(K, 90); r, y = k.T; c, sn = np.cos(a)[:, None], np.sin(a)[:, None]
     f = ss(np.arange(90), 30, 60)[None]; w = .030 * np.sin(y[None] * 7.5 + 1.1 * np.sin(a * 2 + .7)[:, None] + .5 * np.sin(a * 5)[:, None]) + .028 * np.sin(a * 3 + 1)[:, None] + .015 * np.sin(a * 7 + 2)[:, None]; R = r[None] + f * w; tilt = .30 * c + .10 * c * c
     P = np.stack([sn * R, y[None] - tilt * ss(y, -6.3, -4.8)[None] + f * .05 * np.sin(a * 2 + 2)[:, None], -2.70 + .16 * (y[None] + 4.6) + c * R * .97], -1); uv = np.stack(np.broadcast_arrays(a[:, None] / (2 * np.pi), np.linspace(0, 1, 90)[None]), -1); put('roll', [solid(P, uv)])
-    v, t = body(.13, 0, .12, -14); m = v[:, 1] < -5.0 + .2 * (v[:, 2] < -2.5); v, f = keep(v, t.tolist(), m); save('jersey', v, f)
+    v, t = body(.13, 0, .12, -14); m = (v[:, 1] < -4.25) & (np.abs(v[:, 0]) < 3.15); v, f = keep(v, t.tolist(), m); save('jersey', v, f)
 def bead(L, r, k=10):                                                            # a rolled edge along a line
     L = A(L, float); d = np.gradient(L, axis=0); d /= np.linalg.norm(d, axis=1, keepdims=True) + 1e-9; u = np.cross(d, [0, 0, 1.]); u /= np.linalg.norm(u, axis=1, keepdims=True) + 1e-9; w = np.cross(d, u); q = np.linspace(0, 2 * np.pi, k + 1); P = L[:, None] + r * (u[:, None] * np.cos(q)[None, :, None] + w[:, None] * np.sin(q)[None, :, None]); return solid(P, np.zeros((*P.shape[:2], 2)))
 def lie(O, ne, nc, ct, out, th=.11, lift=.18, ro_=None, base=.50):                          # a collar turned down: from the notch over the shoulder to the middle of the back

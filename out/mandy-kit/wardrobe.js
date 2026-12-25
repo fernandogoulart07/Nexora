@@ -15,7 +15,7 @@ const stitch = (d, k = .9, w = 'smoothstep(.5,1.1,vU.y)') => `{float q=smoothste
 const BLACK = [.021, .0185, .0165], RED = [.27, .0085, .012];
 const LOOK = {
   // 1: everything black. Double breasted, the collar up, a turtleneck
-  overcoat(add, c, M) { const f = o => wool(BLACK, {fz: .62, ...o}); add('overcoat', f({fs: seam(5.15)})); add('overcoat_front', f({c: col(.0165, .0145, .0130), fz: .44, wr: .12, fs: stitch('.16', .35)})); add('roll', knit([.017, .015, .0135])); add('jersey', knit([.015, .013, .012])); for (const s of [-1, 1]) button(c, s * 1.45, -8.95, .30); return {hat: [.026, .022, .019], sleeve: f({many: 1}), skin: 4.6}; },
+  overcoat(add, c, M) { const f = o => wool(BLACK, {fz: .54, sp: .045, ro: .92, ...o}); add('overcoat', f({c: col(.0225, .0212, .0208), fs: seam(5.15, .7)})); add('overcoat_front', f({c: col(.0265, .0248, .0242), fz: .40, wr: .10, fs: stitch('.16', .30)})); add('roll', knit([.017, .015, .0135])); add('jersey', knit([.015, .013, .012])); for (const s of [-1, 1]) button(c, s * 1.45, -8.95, .30); return {hat: [.026, .022, .019], sleeve: f({many: 1}), wide: 1.30, skin: 4.6}; },
   // 2: black leather, a black shirt, a red tie
   leather(add, c, M) { const K = [.0165, .0135, .0115]; add('leather', hide(K, {fs: seam(5.10, 1.2)})); add('leather_front', hide(K, {ro: .46, fs: stitch('.15', .8)})); const s = linen([.026, .0225, .020]); add('blouse', s); add('blouse_collar', s); add('blouse_tie', silk(RED)); for (const k of [-1, 1]) knob(c, k, J.leather_.strap); return {hat: [.026, .022, .019], sleeve: hide(K, {many: 1}), skin: 4.9}; },
   // 3: a cape
@@ -38,6 +38,10 @@ let NOW = '';
 const button = (c, x, y, r) => { const o = new T.Group(), m = horn(), pt = [[0, .10], [.55, .10], [.78, .15], [.93, .13], [1, .05], [.96, -.03]].map(p => new T.Vector2(p[0] * r, p[1] * r * 2)); const b = M3(new T.LatheGeometry(pt, 48), m, o); b.rotation.x = PI / 2; for (const [i, j] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { const q = M3(new T.SphereGeometry(r * .10, 12, 8), mat({c: col(.004), ro: .9, sp: .02}), o); q.position.set(i * r * .22, j * r * .22, r * .20); } o.position.set(x, y, zAt(NOW, x, y) + .02); o.rotation.y = x * .09; c.add(o); };
 // a neck of her own: slender, its two tendons running down to the hollow between the collar bones
 export function neck(M) { return M.neck; }
+// Her measures (25/12/2026, the owner: "corrigindo as proporcoes"). The clothes were cut on a body a quarter too small for her head: 34 cm from sleeve to sleeve, a neck of 24 cm round. Laid out from the
+// hollow at the foot of the neck they are now 44 cm and 31 cm, as on a slim woman whose head is 21 cm high (one unit = 2.9 cm).
+export const BODY = {k: 1.26, at: [0, -4.05, -2.72], neck: 1.20};
+function body(M) { const b = new T.Group(), {k, at, neck} = BODY; b.scale.setScalar(k); b.position.set(...at.map(x => x * (1 - k))); M.coat.add(b); const n = M.neck, z = -1.60; n.scale.set(neck, 1, neck); n.position.z = -1.02 + z * (1 - neck); return b; }
 export function wear(M, n) {
-  const c = M.coat; for (const x of [...c.children]) c.remove(x); NOW = n; const r = LOOK[n]((k, m) => M3(geo(k), m, c), c, M); { const g = M.neck.geometry, rows = Math.round(90 * (r.skin - .9) / 5.5); g.setDrawRange(0, 150 * 6 * rows); } if (r.sleeve) H.SLEEVE.mat = r.sleeve; H.SLEEVE.cuff = col(.030, .026, .023); if (r.hat) M.hat.traverse(o => { const a = o.isMesh && o.material.uniforms && o.material.uniforms.alb; if (a && a.value.x > a.value.y * .95 && a.value.x < a.value.y * 1.6) a.value = col(...r.hat); }); return M;
+  for (const x of [...M.coat.children]) M.coat.remove(x); const c = body(M); NOW = n; const r = LOOK[n]((k, m) => M3(geo(k), m, c), c, M); { const g = M.neck.geometry, rows = Math.round(90 * (r.skin - .9) / 5.5); g.setDrawRange(0, 150 * 6 * rows); } if (r.sleeve) H.SLEEVE.mat = r.sleeve; H.SLEEVE.cuff = col(.030, .026, .023); H.SLEEVE.k = r.wide || 1.12; H.SIZE.s = .90; if (r.hat) M.hat.traverse(o => { const a = o.isMesh && o.material.uniforms && o.material.uniforms.alb; if (a && a.value.x > a.value.y * .95 && a.value.x < a.value.y * 1.6) a.value = col(...r.hat); }); return M;
 }

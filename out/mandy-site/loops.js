@@ -2,11 +2,11 @@
 import * as X from '/gfx.js'; const {T, F, PI, mix, sm, col, scene, lamp, lights, render, R} = X; const {mandy, POSES} = await import('/mandy.js'), GE = await import('/gestures.js'), {OFFICE: O_} = await import('/office.js');
 const q = new URLSearchParams(location.search), C = q.get('c'), M = mandy(); scene.add(M.g);
 if (q.get('w')) (await import('/wardrobe.js')).wear(M, q.get('w')); else (await import('/tailor.js')).dress(M);  // in the office she has taken the coat off: her own suit
-const H0 = +(q.get('h') || 16.4), Y0 = +(q.get('y') || -1.3), X0 = +(q.get('x') || 0);
+const H0 = +(q.get('h') || 17.8), Y0 = +(q.get('y') || -1.75), X0 = +(q.get('x') || 0);
 const cam = () => { const fov = 24, z = H0 / 2 / Math.tan(fov * PI / 360); return {p: [X0, Y0, z], to: [X0, Y0, 0], fov, foc: z - .3, ap: .02, vol: 0}; };
 // a desk lamp in a dark room: a warm pool on the face, the coat goes under in the shadow; gold on one shoulder, red on the other
 const LIT_ = q.get('lit');
-const LT = {p: [.34, .36, .27], k: [2.42, 1.63, .82], g: [2.7, 1.62, .46], sd: [-.86, .42, -.95], r: .60, f: 2.2, pp: [-4, -5, 9.5], a: 2, e: .18, ...JSON.parse(q.get('lt') || '{}')};
+const LT = {p: [.36, .52, .46], k: [2.42, 1.63, .82], g: [2.7, 1.62, .46], sd: [-.86, .42, -.95], r: .60, f: 2.2, pp: [-4, -5, 9.5], a: 3, e: .30, ...JSON.parse(q.get('lt') || '{}')};
 const gob = (() => { const c = document.createElement('canvas'); c.width = c.height = 512; const x = c.getContext('2d'), g = (v, a = 1) => `rgba(${v},${v},${v},${a})`, G = x.createLinearGradient(0, 60, 0, 512), V = o => Math.round(o * 255);
   G.addColorStop(0, g(V(LT.p[0]))); G.addColorStop(.30, g(V(LT.p[0]))); G.addColorStop(.56, g(V(LT.p[1]))); G.addColorStop(.80, g(V(LT.p[2]))); G.addColorStop(1, g(V(LT.e))); x.fillStyle = G; x.fillRect(0, 0, 512, 512);
   x.filter = 'blur(24px)'; x.fillStyle = '#fff'; x.beginPath(); x.ellipse(262, 196, 74, 84, 0, 0, 7); x.fill(); x.filter = 'none'; return new X.T.CanvasTexture(c); })();
