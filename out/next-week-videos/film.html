@@ -1,0 +1,12 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>NEXORA · next week</title><style>
+@font-face{font-family:Inter;src:url(fonts/InterVariable.woff2) format('woff2');font-weight:100 900}
+@font-face{font-family:News;src:url(fonts/Newsreader.woff2) format('woff2');font-weight:200 800}
+@font-face{font-family:News;font-style:italic;src:url(fonts/Newsreader-Italic.woff2) format('woff2');font-weight:200 800}
+@font-face{font-family:Lime;src:url(/assets/noir/lime.b5672956.woff2) format('woff2')}
+@font-face{font-family:Elite;src:url(/assets/noir/elite.f6a504bc.woff2) format('woff2')}
+*{box-sizing:border-box;margin:0;padding:0}html,body{width:1920px;height:1080px;overflow:hidden;background:#000}
+#st{position:absolute;inset:0;overflow:hidden;font-family:Inter,sans-serif;font-optical-sizing:auto;color:#f5f5f7;-webkit-font-smoothing:antialiased;text-rendering:geometricPrecision}
+#st *{position:absolute}#st .t,#st .t *{position:static}#st .t{position:absolute;left:0;width:1920px;text-align:center;white-space:pre;line-height:1.06;will-change:transform}
+#st .t .w{display:inline-block;will-change:transform,filter}#st .t .w.g{background:linear-gradient(100deg,#ff6a5c,#ffc46a);-webkit-background-clip:text;background-clip:text;color:transparent;padding:0 .06em .12em 0;margin:0 -.06em -.12em 0}
+.win{overflow:hidden;background:#04060f}.win canvas{left:0;top:0;width:100%;height:100%}svg,svg *{position:static!important}
+</style></head><body><div id="st"></div><script src="core.js"></script><script src="paper.js"></script><script>const V = new URLSearchParams(location.search).get('v') || 'v1'; (V === 'v3' ? fetch('data/v3.json').then(r => r.json()) : Promise.resolve(null)).then(j => { window.VO3 = j; const e = document.createElement('script'); e.src = V + '.js'; document.body.appendChild(e); });</script></body></html>
