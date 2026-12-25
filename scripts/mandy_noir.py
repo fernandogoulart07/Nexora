@@ -40,9 +40,23 @@ def lift(c):
     return (1 + .55 * np.clip((v - .035) / .10, 0, 1) * (1 - np.clip(v / .62, 0, 1)) ** 1.5 * (1 - red))[..., None]
 
 
+FLAP = np.clip(1.5 - np.hypot((x - .690) / .098, (y - .635) / .135), 0, .5) * 2
+
+
+def wool(c):
+    """the side of the raised collar that faces the lamp came out as brown suede: the same cloth as the rest of the coat, black, with the light still on it (only that hue, only that corner: a glove or the watch passing there stay as they are)"""
+    g = np.maximum(c[..., 1], .004)
+    r, v = c[..., 0] / g, c[..., :3].max(-1)
+    k = (FL := cv2.resize(FLAP, (c.shape[1], c.shape[0]))) * sm(r, 1.45, 1.62) * (1 - sm(r, 2.05, 2.45)) * (1 - sm(v, .42, .58))
+    k = cv2.GaussianBlur(np.where(FL > 0, k, 0).astype(np.float32), (0, 0), 2.2)[..., None]
+    grey = c @ np.array([.42, .42, .16], np.float32)
+    return c * (1 - k) + (c * .70 + grey[..., None] * np.array([1.22, .95, .74], np.float32) * .30) * (1 - .46) * k
+
+
 def frame(p):
     """premultiplied, at the size of the page, 0…255"""
     a = np.asarray(Image.open(p).convert('RGBA')).astype(np.float32) / 255
+    a[..., :3] = wool(a[..., :3])
     a[..., :3] = np.minimum(a[..., :3] * lift(a[..., :3]), 1) * a[..., 3:]
     return (np.clip(soft(cv2.resize(a, (W, H), interpolation=cv2.INTER_AREA)), 0, 1) * FADE * 255 + .5).astype(np.uint8)
 
