@@ -2504,8 +2504,9 @@ o modelo 3D do MANDY KIT, gravado sem fundo em `out/mandy-site/` (atuação, luz
 - **Tocador:** um canvas só e dois vídeos pequenos; reação no meio de outro clipe entra em 0,2 s, misturada no shader. Cada clipe é baixado uma vez, quando vai ser usado. Para fora da tela, com a aba
   escondida ou com um filme aberto. **Computador sem placa de vídeo** (antes: imagem parada): os mesmos clipes em WebM transparente, menores e a 15 quadros. "Reduzir movimento" e economia de dados:
   imagem parada. Testes: `?mvforce` (WebGL sem placa), `?mvplain` (WebM) e `nxMnDbg()`.
-- **Peso medido (25/12, sem contar o texto dos casos):** 20 s na página baixavam ~770 KB e agora ~520; o processador ficou igual. Os 18 juntos têm 2,1 MB (AV1) e o teste `mandy-files.test.cjs` reprova se passar de 2,2. Sem placa
-  de vídeo: +310 KB e +9% de processador, porque antes ela ficava parada.
+- **Peso medido (25/12):** ~630 a 740 KB nos primeiros 12 s na página (com o texto dos casos), depois ~70 KB por gesto novo, uma vez só. Os 38 juntos têm 2,8 MB (AV1) ou 3,9 MB (H.264); o teste `mandy-files.test.cjs` reprova
+  acima de 6 e 9,5. Sem placa de vídeo: WebM, ~320 a 350 ms de processador por segundo. No LITE a sala é desenhada menor e sem o desfoque do pé da página. **Ainda não medido numa placa de vídeo nem num celular de verdade.**
+- **Ritmo:** esperando, ela faz um gesto de mão a cada ~12 s (`gap`), sem repetir o mesmo por ~1 min; sem ninguém mexer por 80 s, cochila, e acorda quando a pessoa volta.
 - **Arquivos:** `python3 scripts/mandy_noir.py` → `assets/noir/c-*`, `m*` e `data/mandy_noir.json`. As bordas somem no escuro dentro do próprio vídeo (sem máscara de CSS).
   O visual antigo (e o pacote `out/mandy-detetive-grok/`, feito dele) não é mais usado.
 

@@ -7,7 +7,7 @@
 // What she does: a line of hers is said with the mouth moving (with a recording that has its own clip, exactly those words); before it, or with it, a gesture. Between
 // lines she waits, looks at what the visitor is doing, and has a life of her own: coffee, a coin, the time, the collar of her coat, a photograph (25/12/2026, the owner: "ela tem poucas
 // animacoes, precisamos deixar ela mais completa"). Nobody there for a while: she nods off, and wakes when the visitor comes back.
-const nxMn = {box: null, L: [], f: 0, mix: 1, name: "", q: [], pre: null, on: false, seen: true, bad: null, blob: new Map(), last: {loupe: -3e4}, bag: [], ptr: null, io: null, talk: 0, act: 0, biz: 0};
+const nxMn = {box: null, L: [], f: 0, mix: 1, name: "", q: [], pre: null, on: false, seen: true, bad: null, blob: new Map(), last: {loupe: -3e4}, bag: [], ptr: null, io: null, talk: 0, act: 0, biz: 0, gap: 6e3};
 // what goes with each line: one of these, the one she has not done for longest ("point" = to the side of the board; "groove" only with the music on)
 const nxMnNo = "no wag sigh", nxMnYes = "yes snap wink";
 const nxMnKey = {hello: "brim hat groove", won: "clap laugh", badge: "clap brim", closed: "hat brim", peek: "hush whisper", hint: "point think chin", poke: "wow laugh wag", taste: "wink",  still: "chin think", arc: "read", seen: "sigh", cleared: "wink yes",
@@ -21,7 +21,8 @@ const nxMnSide = () => { const a = nxMn.box.getBoundingClientRect(), g = documen
   return (p ? p.x : r ? r.left + r.width / 2 : c + 1) < c ? "l" : "r"; };
 function nxMnGes(key) {
   const V = nxMnV().c, L = (nxMnKey[key] || "").split(" ").map(n => n === "point" ? "point_" + nxMnSide() : n).filter(n => V[n] && (n !== "groove" || nxMfPlays()) && !(n === "loupe" && nxMn.last.loupe > performance.now() - 2e4));
-  return L.length ? L.reduce((a, b) => (nxMn.last[b] ?? -1e9) < (nxMn.last[a] ?? -1e9) ? b : a) : "";
+  const old = n => nxMn.last[n] ??= -1e9 - Math.random() * 1e6;      // never done yet: in an order of its own at each visit
+  return L.length ? L.reduce((a, b) => old(b) < old(a) ? b : a) : "";
 }
 const nxMnV = () => nxMf.d && nxMf.d.V;
 // how she can be shown here: "gl", "plain" or "" (still)
@@ -203,7 +204,7 @@ function nxMnShow(l) {
   const a = nxMn.box.parentNode;
   nxMn.name = l.name;
   nxMn.last[l.name] = performance.now();
-  if (!/^(idle|look)/.test(l.name)) nxMn.biz = performance.now() + nxMnV().c[l.name].d * 1000;
+  if (!/^(idle|look)/.test(l.name)) { nxMn.biz = performance.now() + nxMnV().c[l.name].d * 1000; nxMn.gap = 3500 + Math.random() * 5500; }
   a && a.classList.add("live");
   nxMnPlan();
 }
@@ -252,20 +253,20 @@ function nxMnSet() {
 }
 // what comes after this clip: what was asked for, her line, or the wait
 function nxMnPick() {
-  const m = nxMn, V = nxMnV().c, now = performance.now(), sp = NXDVM.sp, ago = n => now - (m.last[n] ?? -1e9);
+  const m = nxMn, V = nxMnV().c, now = performance.now(), sp = NXDVM.sp, ago = n => now - (m.last[n] ?? -1e9), l = m.L[m.f], left = V[l.name] ? Math.max(0, V[l.name].d - l.v.currentTime) * 1000 : 0;      // left: until what is chosen here begins
   if (m.q.length) return m.q.shift();
   if (sp && !sp.done && sp.go && sp.dur - (now - sp.t0) / 1000 > 1.1) {
     if (!m.bag.length) m.bag = nxMnV().t.filter(n => n !== m.talkLast).sort(() => Math.random() - .5);
     return m.talkLast = m.bag.pop();
   }
-  // the wait: she looks at what the visitor is touching, or at the board; every quarter of a minute or so, something of her own
+  // the wait: she looks at what the visitor is touching, or at the board; every ten seconds or so, something of her own
   const side = "look_" + nxMnSide(), p = m.ptr && now - m.ptr.t < 5000, a = m.after;
   if (a) { m.after = 0; return V[a] ? a : side; }
   if (V.doze && !sp && now - m.act > 8e4 && ago("doze") > 24e4) return "doze";
   const c = nxMf.id, slow = /2g|3g/.test((navigator.connection || {}).effectiveType || ""), W = {idle1: 3, idle2: 2, idle3: 2, [side]: p ? 5 : c ? 3 : 1.6};
-  if (now - m.biz > 13e3 && !slow && !sp) {
+  if (now + left - m.biz > m.gap && !slow && !sp) {
     const own = {coin: 1, coffee: 1, watch: 1, tie: .8, chin: c ? 1.4 : .8, think: c ? 1 : .5, loupe: 1, photo: .8, read: c ? 1.4 : .8, hat: .7, groove: nxMfPlays() ? 1.8 : 0};
-    for (const n in own) W[n] = own[n] * 2.4 * Math.max(0, Math.min(1, (ago(n) - 5e4) / 5e4));
+    for (const n in own) W[n] = own[n] * 4 * Math.max(0, Math.min(1, (ago(n) - 5e4) / 5e4));
   }
   const k = Object.keys(W).filter(n => V[n] && n !== m.name && W[n]).map(n => [n, W[n] * Math.min(1, ago(n) / 9000)]);
   let r = Math.random() * k.reduce((s, x) => s + x[1], 0);
@@ -290,7 +291,7 @@ function nxMnAt() {
   nxMnMake();
   if (m.box.parentNode !== a) a.appendChild(m.box);
   if (m.how === "gl") {
-    const h0 = Math.min(V.h, Math.max(120, Math.ceil((a.clientHeight || V.h) * Math.min(devicePixelRatio || 1, 2)))), [l, t, r, b] = nxMnPad, h = Math.round(h0 * (1 + t + b)), w = Math.round(h0 * V.w / V.h * (1 + l + r));
+    const h0 = Math.min(V.h, document.querySelector(".lite") ? 380 : 1e4, Math.max(120, Math.ceil((a.clientHeight || V.h) * Math.min(devicePixelRatio || 1, 2)))), [l, t, r, b] = nxMnPad, h = Math.round(h0 * (1 + t + b)), w = Math.round(h0 * V.w / V.h * (1 + l + r));
     if (m.cv.height !== h) { m.cv.height = h; m.cv.width = w; m.name && nxMnUp(m.L[m.f]); }
   }
   m.on = true;
