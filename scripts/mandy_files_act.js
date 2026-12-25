@@ -10,11 +10,12 @@
 const nxMn = {box: null, L: [], f: 0, mix: 1, name: "", q: [], pre: null, on: false, seen: true, bad: null, blob: new Map(), last: {loupe: -3e4}, bag: [], ptr: null, io: null, talk: 0, act: 0, biz: 0, gap: 6e3};
 // what goes with each line: one of these, the one she has not done for longest ("point" = to the side of the board; "groove" only with the music on)
 const nxMnNo = "no wag sigh", nxMnYes = "yes snap wink";
-const nxMnKey = {hello: "brim hat groove", again: "brim hat", sus_look: "loupe", show: "point", mus: "groove", won: "clap laugh", badge: "clap brim", closed: "hat brim", peek: "hush whisper", hint: "point think chin", poke: "wow laugh wag", taste: "wink",  still: "chin think", arc: "read", seen: "sigh", cleared: "wink yes",
-  boss_open: "loupe photo", spr_open: "loupe", twin_open: "photo loupe", ser_open: "read", sec_open: "read", cup_open: "chin", sus_open: "tie", whl_open: "groove", ser_all: "sigh no", bread_none: "sigh no",
+const nxMnKey = {hello: "brim hat groove", again: "brim hat", sus_look: "loupe", show: "point", mus: "groove", won: "clap laugh", badge: "clap brim", closed: "hat brim", peek: "hush whisper", hint: "point think", poke: "wow laugh wag", taste: "wink",  still: "think", arc: "read", seen: "sigh", cleared: "wink yes",
+  boss_open: "loupe photo", spr_open: "loupe", twin_open: "photo loupe", ser_open: "read", sec_open: "read", cup_open: "think", sus_open: "tie", whl_open: "groove", ser_all: "sigh no", bread_none: "sigh no",
   clk_early: nxMnYes, spr_found: nxMnYes, sec_match: nxMnYes, whl_ok: nxMnYes, cup_ok: nxMnYes, duel_win: nxMnYes, twin_found: nxMnYes, bread_left: nxMnYes};
 for (const k of ["clk_late", "ser_mid", "spr_miss", "sec_wrong", "sus_no", "cup_miss", "duel_lose", "twin_miss", "bread_miss"]) nxMnKey[k] = nxMnNo;
 const nxMnAfter = {clk_open: "watch", clk_run: "watch", bread_open: "coffee"};            // once the line is over
+// (chin: the hand is before her mouth for almost three seconds, so it is only for when she says nothing)
 // the small noises of her hands: [second of the clip, noise, how loud]
 const nxMnFx = {snap: [[.97, "snap", 1]], clap: [[1, "clap", .8], [1.5, "clap", .9], [2, "clap", 1]], coin: [[1, "coin", 1], [1.93, "catch", 1]], coffee: [[3.25, "cup", 1]], watch: [[1.1, "tick", 1], [1.6, "tick", .8], [2.1, "tick", 1]], photo: [[2.02, "flap", 1]], tie: [[1.34, "flap", .5], [1.90, "flap", .35]]};
 const nxMnSide = () => { const a = nxMn.box.getBoundingClientRect(), g = document.querySelector("#nxmf .nxmf-board,#nxmf .nxmf-desk"), r = g && g.getBoundingClientRect(), p = nxMn.ptr && performance.now() - nxMn.ptr.t < 5000 && nxMn.ptr, c = a.left + a.width / 2;

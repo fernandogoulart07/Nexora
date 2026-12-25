@@ -70,7 +70,8 @@ def points(A):
 
 MASK = (.50, .54, .39, .44)                              # the soft oval inside the piece: centre and radii (parts of its width and height)
 Q = (1 / 1000, 1 / 1000, 1 / 10, 1 / 1000, 1 / 1000, 1 / 10, 1 / 100, 1 / 100, 1 / 100, 1 / 100, 1 / 100); STEP = 2     # the numbers of a picture are kept small and whole; one picture in two
-BUSY = {'doze': [[.2, 4.55]]}                              # asleep: nothing is said
+BUSY = {'doze': [[.2, 4.55]], 'laugh': [[.27, 2.63]]}     # asleep: nothing is said; the laugh has a mouth of its own
+COVER = .11                                               # above this difference a hand or the cup is before the mouth (they give .15 and more; a turned head at most .10, and the mouth still sits well)
 def oval():
     y, x = np.mgrid[0:BOX[3], 0:BOX[2]] + .5; r = (np.abs((x / BOX[2] - MASK[0]) / MASK[2]) ** 2.4 + np.abs((y / BOX[3] - MASK[1]) / MASK[3]) ** 2.4) ** (1 / 2.4); k = np.clip((r - .78) / .22, 0, 1); return (1 - k * k * (3 - 2 * k)).astype(np.float32)
 
@@ -117,7 +118,7 @@ if __name__ == '__main__':
         import acting, mandy_noir as N; from multiprocessing import Pool; os.environ['TH'] = '1'; ks = a or [k for k in acting.SHOTS if k != 'mouths']; J = f'{L}/track.json'; o = json.load(open(J)) if os.path.exists(J) else {}
         with Pool(int(os.environ.get('NP', 4))) as p:
             for k, M, G, E in p.imap_unordered(track, ks):
-                bad = E > .055; b = [list(x) for x in BUSY.get(k, [])]; f = 0
+                bad = E > COVER; b = [list(x) for x in BUSY.get(k, [])]; f = 0
                 while f < len(bad):
                     if bad[f]:
                         e = f

@@ -43,6 +43,7 @@ function nxMlNow(now) {
   const w = m.w || L.any, x = Math.max(0, m.w ? m.t * 30 : (m.from + Math.max(0, m.t)) * 30 % (w.length - 1)), i = Math.min(w.length - 1, Math.floor(x)), j = Math.min(w.length - 1, i + 1);
   return {i: nxMlShape(w[i]), j: nxMlShape(w[j]), f: x - Math.floor(x), k: m.on ? Math.min(1, (now - m.t0) / 90) : 1 - (now - m.end) / 140};
 }
+function nxMlDbg() { return {t: +(nxMl.t || 0).toFixed(2), on: nxMl.on, ok: !!nxMl.ok, letters: nxMl.w.length, now: nxMlNow(performance.now()), voice: !!(NXDVM.sp && NXDVM.sp.talking)}; }      // tests
 // for the canvas: the way from a point of the picture to the piece of the sheet, and the light there
 function nxMlUni(n, t, k) {
   const L = nxMlD(), V = nxMnV(), A = nxMlAt(n, t);

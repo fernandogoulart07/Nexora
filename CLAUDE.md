@@ -2463,7 +2463,7 @@ diferentes, interações únicas… simples de entender… a Mandy como detetive
   continuar um caso com `next: 1`; 2) item em `CASES` com o dia e o `up` (hora da publicação no `main`, UTC); 3) `NEXORA_CACHE=PASTA python3 scripts/radar/case_files.py TIPO`
   (`none` = só o dia, o `up`, o `next` e o diário); 4) nome e textos em `nxMfCase` do `scripts/mandy_files.js`; 5) build. Um tipo novo precisa de cena nova em
   `nxMfScenes` (`start`, `auto`). O diário guarda o que mudou de um dia para o outro. Hoje é manual.
-- **Mandy detetive:** a mesma dos filmes, em 38 clipes curtos (ver "A Mandy dos filmes na mesa do MANDY FILES", abaixo).
+- **Mandy detetive:** a mesma dos filmes, em 37 clipes curtos (ver "A Mandy dos filmes na mesa do MANDY FILES", abaixo).
 - **Som (`scripts/mandy_files_sound.js`):** desde 25/12 a banda dos filmes (seção própria, abaixo); antes, um jazz em Ré menor gerado no navegador, hoje só reserva. Toca
   no lugar da estação enquanto a página está aberta (`NXR.alt` no agendador do `radio.py`) e a devolve ao sair; botão ♪ MÚSICA (`nx_mfm`). Efeitos
   próprios por cena (máquina de escrever, carimbo, ficha, lanterna, relógio, sino), só com o som do site ligado. A conclusão aparece datilografada.
@@ -2488,7 +2488,7 @@ diferentes, interações únicas… simples de entender… a Mandy como detetive
 ### A Mandy dos filmes na mesa do MANDY FILES (24/12/2026)
 Pedido do dono: "agora voce vai aprimorar as animacoes da mandy de dentro do mandy files no site, otimize melhore e etc". Saiu o busto do terminal pintado de sépia; no lugar dele está
 o modelo 3D do MANDY KIT, gravado sem fundo em `out/mandy-site/` (atuação, luz, gravador e como refazer no `README.md` de lá).
-- **38 clipes de 2 a 7 s que saem de uma pose e voltam para a mesma pose:** qualquer um emenda no outro sem corte. Eram 18; em 25/12 o dono pediu ("ela tem poucas animacoes, precisamos deixar ela mais completa"): moeda, café,
+- **37 clipes de 2 a 7 s que saem de uma pose e voltam para a mesma pose:** qualquer um emenda no outro sem corte. Eram 18; em 25/12 o dono pediu ("ela tem poucas animacoes, precisamos deixar ela mais completa"): moeda, café,
   relógio de bolso, foto de prova, gola, estalar os dedos, "não" com o dedo, apontar para o quadro, cochichar, rir, palmas, cochilar e acordar… **Regra:** clipe novo começa e termina na pose comum (`HEAD` e `BASE` no `acting.py`).
 - **Roupa e corpo (25/12, o dono: "na iamgem 4 ela ficou com 6 dedos… o joinha, remova… o pescoco e a roupa da mandy esta estranho… talvez um sobretudo todo preto fique melhor"; depois "corrigindo as proporcoes"):** sobretudo de lã
   preta com a gola levantada, gola alta até o queixo e luvas (`out/mandy-kit/wardrobe.js`; `?w=suit` = o terno antigo). Medidas de gente: ombros de 44 cm (eram 34), pescoço de 31 (eram 24), mão de 17 (eram 15). Cinco dedos em toda mão:
@@ -2499,12 +2499,11 @@ o modelo 3D do MANDY KIT, gravado sem fundo em `out/mandy-site/` (atuação, luz
   vermelho do outro. A 1ª gravação, clara, foi refeita. Não voltar a iluminar o casaco inteiro, nem nos próximos filmes.
 - **Quando ela faz cada coisa** (`nxMnKey` em `scripts/mandy_files_act.js`, prefixo `nxMn`): chapéu ao receber e no caso resolvido; "shh" na prévia dos arquivos PREMIUM; lupa ao abrir uma cena; não e
   sim conforme a jogada. Enquanto espera, olha para onde o mouse está ou para o quadro.
-- **A boca:** as gravações em inglês que a página usa (`V.s`: 7 falas do mapa do dev) têm clipe próprio, com a boca certa. As outras falas, só escritas, usam um clipe de fala qualquer. Quando as 41 falas
-  forem gravadas na ElevenLabs, fazer os clipes delas (`VO` no `acting.py`).
+- **A boca:** ver "A boca da Mandy acompanha a voz", abaixo.
 - **Tocador:** um canvas só e dois vídeos pequenos; reação no meio de outro clipe entra em 0,2 s, misturada no shader. Cada clipe é baixado uma vez, quando vai ser usado. Para fora da tela, com a aba
   escondida ou com um filme aberto. **Computador sem placa de vídeo** (antes: imagem parada): os mesmos clipes em WebM transparente, menores e a 15 quadros. "Reduzir movimento" e economia de dados:
   imagem parada. Testes: `?mvforce` (WebGL sem placa), `?mvplain` (WebM) e `nxMnDbg()`.
-- **Peso medido (25/12):** ~630 a 740 KB nos primeiros 12 s na página (com o texto dos casos), depois ~70 KB por gesto novo, uma vez só. Os 38 juntos têm 2,8 MB (AV1) ou 3,9 MB (H.264); o teste `mandy-files.test.cjs` reprova
+- **Peso medido (25/12):** ~630 a 740 KB nos primeiros 12 s na página (com o texto dos casos), depois ~70 KB por gesto novo, uma vez só. Os 37 juntos têm 2,8 MB (AV1) ou 3,9 MB (H.264); o teste `mandy-files.test.cjs` reprova
   acima de 6 e 9,5. Sem placa de vídeo: WebM, ~320 a 350 ms de processador por segundo. No LITE a sala é desenhada menor e sem o desfoque do pé da página. **Ainda não medido numa placa de vídeo nem num celular de verdade.**
 - **Ritmo:** esperando, ela faz um gesto de mão a cada ~12 s (`gap`), sem repetir o mesmo por ~1 min; sem ninguém mexer por 80 s, cochila, e acorda quando a pessoa volta.
 - **Arquivos:** `python3 scripts/mandy_noir.py` → `assets/noir/c-*`, `m*` e `data/mandy_noir.json`. As bordas somem no escuro dentro do próprio vídeo (sem máscara de CSS).
@@ -2522,7 +2521,7 @@ reacoes sem fala, como surpresa ou tedio bocejo)".
 - **REGRA PARA CASO NOVO:** escrever também as falas dela em `CASES` no `scripts/mandy_files_lines.py`, por parte da página: `start` (ao abrir), `how`, `proof`, `dont` (ditas quando a pessoa chega na parte) e `end`. Só o que o arquivo
   prova, sem números. A página só usa cada uma depois de gravada (`nxMfOwn`), para a boca não se mexer sem voz. Os 11 casos de hoje já têm as deles escritas. Falta gravar 162 falas por idioma (~23 mil caracteres ao todo):
   com cota na ElevenLabs, `python3 scripts/mandy_tts.py en` e `pt` e o build.
-- **Boca:** gesto com fala chama-se `NOME_v`; `NOME` é o mesmo gesto de boca fechada. Voz sem clipe próprio usa um clipe de fala geral. O teste reprova se um gesto de espera tiver fala.
+- **Boca:** todo gesto é gravado de boca fechada; o teste reprova se um gesto de espera tiver fala. A boca que fala é outra peça (ver "A boca da Mandy acompanha a voz", abaixo).
 
 ### BORDÕES DA MANDY: SAGRADOS (25/12/2026)
 **REGRA DO DONO:** "Mesmo com as falas novas após novos créditos, mantenha os bordões da Mandy, percebi que em vários vídeos ela solta bordões que são padrões, isso deve ser sagrado, tabelado e anotado"; "são importantes nos vídeos, no
@@ -2552,6 +2551,14 @@ site nem tanto"; e, escolhendo um a um: "Alguns são mais usados nos vídeos, ma
 
 - A contagem veio do som dos próprios vídeos, comparado com cada gravação. As que o dono tirou da lista ("Only clean devs…", "Good news…", "He spread tokens…", "There you are.", "Scanning the dev's moves.") continuam no site como falas normais.
 - As outras gravações usadas nos filmes (`FILMS`, no mesmo arquivo) também nunca são apagadas.
+
+### A boca da Mandy acompanha a voz, em inglês e em português (25/12/2026)
+Pedido do dono: "voce tambem fara um trabalho de sincronizar as falas com a boca da mandy para nao ficar estranho". Antes, só 7 falas tinham clipe com a boca certa, e só em inglês.
+- **Como é:** nenhum clipe tem boca falando. Uma folha pequena (`assets/noir/lips.*.webp`, 90 formas da boca, tiradas do mesmo modelo e da mesma luz) é posta no rosto dela, onde a cabeça estiver, no relógio do som (`scripts/mandy_files_lips.js`).
+  `data/mandy_lips.json` diz qual forma vai em cada trinta avos de segundo de cada gravação. Com a mão ou a xícara na frente da boca, a forma some.
+- **Fala nova, depois de gravar:** `python3 out/mandy-site/lips.py words` (precisa dos modelos do rosto, `out/mandy-kit/setup.sh`) e o build. Alguns segundos por fala, nos dois idiomas; nenhum clipe novo. O build avisa se alguma gravação ficou sem boca.
+- **Gesto novo:** gravar de boca fechada (`acting.py`), depois `lips.py track NOME` e `lips.py write`. O gesto `chin` cobre a boca quase 3 s: só quando ela não fala.
+- São 37 clipes (2,8 MB em AV1). Clipe por fala não existe mais.
 
 ### No telefone a Mandy acompanha, e as falas da página inicial (25/12/2026)
 Pedidos do dono: "No telefone a Mandy não aparece enquanto está olhando os casos, como podemos resolver isso nesses ou talvez nos futuros casos" e "na pagina inicial crie variacoes de falas para varios contextos".
