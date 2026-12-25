@@ -66,6 +66,8 @@ const nxMfJazz = (() => {
     Math.random() < .3 && nxMfNz(t0 + Math.random() * E, .008, .012, "highpass", 2600, .6, .001, xe.bus);      // the old record
   }};
 })();
+// 25/12/2026: the band of the films plays here (scripts/band.js); the jazz above is for when it cannot come
+const nxMfBand = () => nxMfSn.band = nxMfSn.band || (typeof nxBdStation === "function" ? nxBdStation({n: "MANDY FILES"}, nxMfJazz) : nxMfJazz);
 const nxMfHush = {n: "", e: .5, sw: 1, f() {}};
 const nxMfPlays = () => !!(we.on && xe.on && nxMfSn.on);
 // what the engine plays: the jazz, nothing, or (null) the station the visitor had
@@ -87,9 +89,9 @@ function nxMfMusic(tap) {
       s && s.click(); m && m.click();
     }
     try { localStorage.setItem("nx_mfm", nxMfSn.on ? "1" : "0"); } catch (e) {}
-    nxMnDo(nxMfSn.on ? "groove" : "sigh");
+    nxMfSn.on ? nxMfReact("mus", "groove") : nxMnDo("sigh");
   }
-  nxMfTune(nxMf.on ? (nxMfSn.on ? nxMfJazz : nxMfHush) : null);
+  nxMfTune(nxMf.on ? (nxMfSn.on ? nxMfBand() : nxMfHush) : null);
   const b = document.querySelector("#nxmf [data-mfmus]"), on = nxMfPlays();
   if (b) { b.innerHTML = `♪ <span>${nxV3T("MUSIC", "MÚSICA")}: ${on ? nxV3T("ON", "SIM") : nxV3T("OFF", "NÃO")}</span>`; b.setAttribute("aria-pressed", String(on)); }
 }

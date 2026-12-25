@@ -1,0 +1,76 @@
+{
+ "e": 0.197368421,
+ "steps": 128,
+ "pre": 0.35,
+ "g": 0.68,
+ "f": {
+  "i1": {
+   "webm": "assets/band/i1.f3153724.webm",
+   "mp3": "assets/band/i1.eede48d0.mp3"
+  },
+  "i2": {
+   "webm": "assets/band/i2.d178f7de.webm",
+   "mp3": "assets/band/i2.c349431d.mp3"
+  },
+  "a1": {
+   "webm": "assets/band/a1.f8fc1206.webm",
+   "mp3": "assets/band/a1.e447b9a4.mp3"
+  },
+  "a2": {
+   "webm": "assets/band/a2.2fa4b3ae.webm",
+   "mp3": "assets/band/a2.5151963f.mp3"
+  },
+  "a3": {
+   "webm": "assets/band/a3.5e07886d.webm",
+   "mp3": "assets/band/a3.7c42e7c0.mp3"
+  },
+  "a4": {
+   "webm": "assets/band/a4.f1b1ca2e.webm",
+   "mp3": "assets/band/a4.8db16d0f.mp3"
+  },
+  "b1": {
+   "webm": "assets/band/b1.779c07b7.webm",
+   "mp3": "assets/band/b1.d7a393d6.mp3"
+  },
+  "b2": {
+   "webm": "assets/band/b2.39ee3cb1.webm",
+   "mp3": "assets/band/b2.20428199.mp3"
+  },
+  "s1": {
+   "webm": "assets/band/s1.67993e56.webm",
+   "mp3": "assets/band/s1.85036bb1.mp3"
+  },
+  "s2": {
+   "webm": "assets/band/s2.8c4d99fe.webm",
+   "mp3": "assets/band/s2.cd05b366.mp3"
+  },
+  "t1": {
+   "webm": "assets/band/t1.ebfd1a92.webm",
+   "mp3": "assets/band/t1.8e9f0cf9.mp3"
+  },
+  "v1": {
+   "webm": "assets/band/v1.8570f5fd.webm",
+   "mp3": "assets/band/v1.5c101e40.mp3"
+  },
+  "p1": {
+   "webm": "assets/band/p1.8ad81fe9.webm",
+   "mp3": "assets/band/p1.eb3ae11f.mp3"
+  },
+  "p2": {
+   "webm": "assets/band/p2.f97de7ef.webm",
+   "mp3": "assets/band/p2.7ab5d88e.mp3"
+  },
+  "c1": {
+   "webm": "assets/band/c1.399a6fee.webm",
+   "mp3": "assets/band/c1.0eb8b026.mp3"
+  },
+  "d1": {
+   "webm": "assets/band/d1.588f97cb.webm",
+   "mp3": "assets/band/d1.67cab4e9.mp3"
+  },
+  "k1": {
+   "webm": "assets/band/k1.0aa1ad6b.webm",
+   "mp3": "assets/band/k1.37697b8e.mp3"
+  }
+ }
+}

@@ -87,6 +87,7 @@ FEATURES = {
     # todo quadro) e animações infinitas a ~15 quadros por segundo (perf_pc.py)
     'computador_leve': True,
     'analytics': True,        # 20/12/2026: Vercel Web Analytics (conta visitas e pessoas diferentes; precisa estar ativado no painel da Vercel)
+    'banda': True,            # 25/12/2026: a banda dos filmes (instrumentos gravados) na estação JAZZ LOUNGE e no MANDY FILES; desligada, volta a música gerada no navegador (scripts/band.py)
     'pagina_nova': True,      # 24/12/2026: a aba com o site antigo percebe a versão nova e se atualiza (scripts/fresh.js)
 }
 

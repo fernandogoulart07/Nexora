@@ -337,10 +337,33 @@ function nxMfMandy() {
     <div class="nxdv-mbub"><small>MANDY</small><p class="nxdv-mtx" aria-live="polite"></p>
       <button class="nxdv-mvo${NXDVM.mute ? " off" : ""}" data-dvmvo type="button" aria-pressed="${NXDVM.mute}" aria-label="${_(nxDvMU(NXDVM.mute ? "voff" : "von"))}">${nxDvMIcon(NXDVM.mute)}</button></div></div>`;
 }
+// What she says for a key: the lines go by in an order of chance and none comes back before the others were said; with the voice on, first the ones that can be heard (25/12/2026).
+// A case with lines of its own (CASES in mandy_files_lines.py) speaks with them: they take the place of the fixed ones when it opens and when it ends (the other parts: nxMfParts)
+const nxMfOwn = part => { const L = nxMf.d && nxMf.d.L; return L && nxMf.id && !nxMf.peek && (L[nxV3T("en", "pt")] || L.en)[`c${nxMf.id}_${part}`]; };
 function nxMfItem(key) {
-  const L = nxMf.d && nxMf.d.L, l = L && (L[nxV3T("en", "pt")] || L.en)[key];
-  if (l) { nxMf.bag = nxMf.bag || {}; const i = nxMf.bag[key] = ((nxMf.bag[key] ?? (Math.random() * l.length | 0) - 1) + 1) % l.length; return l[i]; }
-  return nxDvMOn() ? nxDvMPick(key) : null;
+  const L = nxMf.d && nxMf.d.L, own = nxMfOwn(/_open$/.test(key) ? "start" : /^(closed|still|cleared)$/.test(key) ? "end" : key.replace("part_", "")), l = own || L && (L[nxV3T("en", "pt")] || L.en)[key];
+  if (!l) return nxDvMOn() ? nxDvMPick(key) : null;
+  const B = nxMf.bag = nxMf.bag || new Map(), b = B.get(l) || {q: [], last: null}, v = nxDvMVoiceOn(), mix = a => own ? a : a.map(x => [Math.random(), x]).sort((p, q) => p[0] - q[0]).map(x => x[1]);
+  if (!b.q.length || b.v !== v) {
+    b.q = v ? [...mix(l.filter(x => x[1])), ...mix(l.filter(x => !x[1]))] : mix(l.slice());
+    b.v = v;
+    b.q.length > 1 && b.q[0] === b.last && b.q.push(b.q.shift());
+  }
+  B.set(l, b);
+  return b.last = b.q.shift();
+}
+// the other parts of a case that has lines of its own: each one is said once, when the visitor gets to it and she is not saying something else
+function nxMfParts() {
+  nxMf.po && nxMf.po.disconnect();
+  nxMf.po = null;
+  const P = [["how", "how"], ["proof", "proof"], ["dont", "unk"]].map(([p, id]) => [p, nxMfOwn(p) && document.getElementById("nxmf-b-" + id)]).filter(x => x[1]);
+  if (!P.length) return;
+  nxMf.po = new IntersectionObserver(E => E.forEach(e => {
+    if (!e.isIntersecting || NXDVM.sp || nxMf.due) return;
+    nxMf.po.unobserve(e.target);
+    nxMfSay("part_" + P.find(x => x[1] === e.target)[0]);
+  }), {rootMargin: "-25% 0px -45% 0px"});
+  P.forEach(x => nxMf.po.observe(x[1]));
 }
 function nxMfSay(key, done) {
   nxDvMOn() && nxDvMStop();
@@ -359,6 +382,13 @@ function nxMfPoke() {
   nxMf.pt = now;
   if (nxMf.due) return nxMnDo(["wow", "wag", "laugh"][nxMf.pk % 3]);
   nxMfSay(nxMf.pk % 2 ? "poke" : nxMf.peek ? "peek" : nxMf.id ? "hint" : "hello");
+}
+// the first time here: a welcome; who was here before, or comes back from a case to the office: she remembers
+function nxMfHi() {
+  let been = nxMf.met;
+  try { been = been || localStorage.getItem("nx_mfv") && Math.random() < .6; localStorage.setItem("nx_mfv", "1"); } catch (e) {}
+  nxMf.met = 1;
+  return been ? "again" : "hello";
 }
 const nxMfC = () => nxMf.d.cases.find(x => x.id === nxMf.id);
 const nxMfBox = () => document.querySelector("#nxmf .nxmf-board");
@@ -700,8 +730,9 @@ function nxMfRender() {
   body.scrollTop = 0;
   nxMfLens();
   nxMnAt();
-  if (!c) return void nxMfSay(nxMf.arc ? "arc" : "hello");
+  if (!c) return void nxMfSay(nxMf.arc ? "arc" : nxMfHi());
   if (peek) return void nxMfPeekRun(c);
+  nxMfParts();
   nxMf.sc = nxMfScenes[c.kind];
   nxMf.sc.start(c, nxMfBox());
 }
@@ -852,7 +883,11 @@ function nxMfClick(e) {
   if (dv) { const o = nxMf.opener, id = dv.dataset.mfdv; nxMfClose(); return nxDvOpen(id, o); }
   if (q("[data-mfplay]")) return nxMfPlay(!nxMf.tm);
   if (q("[data-mfnext]")) return nxMf.sc.next && nxMf.sc.next();
-  if (q("[data-mfauto2]")) { nxMf.how = "auto"; return nxMf.sc && nxMf.sc.auto && nxMf.sc.auto(); }
+  if (q("[data-mfauto2]")) {                       // "show me": she says so, and does it
+    const sc = nxMf.sc, go = () => nxMf.on && nxMf.sc === sc && !nxMf.seen && sc.auto();
+    nxMf.how = "auto";
+    return sc && sc.auto && (nxDvMVoiceOn() ? nxMfSay("show", go) : go());
+  }
   if (q("[data-mfauto]")) return nxMf.sc && nxMf.sc.auto && nxMf.sc.auto();
   if (q("[data-mfskip]")) { nxMf.how = "skip"; return nxMfSolved("", 1); }
   if (q("[data-dvmvo]")) return nxDvMVoice();

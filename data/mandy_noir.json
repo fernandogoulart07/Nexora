@@ -33,55 +33,17 @@
    "avc": "assets/noir/c-look_l.avc.edae3e7c.mp4",
    "webm": "assets/noir/c-look_l.ea64a151.webm"
   },
-  "brim": {
-   "d": 3.0,
-   "av1": "assets/noir/c-brim.av1.f2ca0648.mp4",
-   "avc": "assets/noir/c-brim.avc.5867e426.mp4",
-   "webm": "assets/noir/c-brim.058bc274.webm"
-  },
-  "loupe": {
-   "d": 4.4,
-   "av1": "assets/noir/c-loupe.av1.1100f4f5.mp4",
-   "avc": "assets/noir/c-loupe.avc.f0127c24.mp4",
-   "webm": "assets/noir/c-loupe.05085167.webm"
-  },
   "hush": {
    "d": 3.3,
    "av1": "assets/noir/c-hush.av1.878254f1.mp4",
    "avc": "assets/noir/c-hush.avc.cae98c3c.mp4",
    "webm": "assets/noir/c-hush.113c82e1.webm"
   },
-  "no": {
-   "d": 2.7,
-   "av1": "assets/noir/c-no.av1.cba918be.mp4",
-   "avc": "assets/noir/c-no.avc.e739562a.mp4",
-   "webm": "assets/noir/c-no.eecd0046.webm"
-  },
-  "yes": {
-   "d": 2.6,
-   "av1": "assets/noir/c-yes.av1.2af91104.mp4",
-   "avc": "assets/noir/c-yes.avc.ee3fd24e.mp4",
-   "webm": "assets/noir/c-yes.f81f8da2.webm"
-  },
   "think": {
    "d": 4.0,
    "av1": "assets/noir/c-think.av1.1602045a.mp4",
    "avc": "assets/noir/c-think.avc.cae8d872.mp4",
    "webm": "assets/noir/c-think.04aa2acb.webm"
-  },
-  "point_r": {
-   "d": 3.4,
-   "av1": "assets/noir/c-point_r.av1.28c49795.mp4",
-   "avc": "assets/noir/c-point_r.avc.fcd56dc0.mp4",
-   "webm": "assets/noir/c-point_r.bded58dd.webm",
-   "o": 0.32
-  },
-  "point_l": {
-   "d": 3.4,
-   "av1": "assets/noir/c-point_l.av1.5d258ade.mp4",
-   "avc": "assets/noir/c-point_l.avc.ff500d12.mp4",
-   "webm": "assets/noir/c-point_l.83a4305a.webm",
-   "o": 0.32
   },
   "coin": {
    "d": 4.0,
@@ -101,25 +63,11 @@
    "avc": "assets/noir/c-chin.avc.97737d10.mp4",
    "webm": "assets/noir/c-chin.1eda6662.webm"
   },
-  "snap": {
-   "d": 2.9,
-   "av1": "assets/noir/c-snap.av1.89a6bf29.mp4",
-   "avc": "assets/noir/c-snap.avc.3c351020.mp4",
-   "webm": "assets/noir/c-snap.a9da6b80.webm",
-   "o": 0.92
-  },
   "wag": {
    "d": 3.1,
    "av1": "assets/noir/c-wag.av1.d00d65c9.mp4",
    "avc": "assets/noir/c-wag.avc.a2751d11.mp4",
    "webm": "assets/noir/c-wag.1c1a4696.webm"
-  },
-  "clap": {
-   "d": 3.6,
-   "av1": "assets/noir/c-clap.av1.5e9f0b6f.mp4",
-   "avc": "assets/noir/c-clap.avc.e34d438b.mp4",
-   "webm": "assets/noir/c-clap.dd852251.webm",
-   "o": 0.95
   },
   "coffee": {
    "d": 5.0,
@@ -133,26 +81,6 @@
    "avc": "assets/noir/c-watch.avc.11c26764.mp4",
    "webm": "assets/noir/c-watch.1ee6450e.webm"
   },
-  "photo": {
-   "d": 4.7,
-   "av1": "assets/noir/c-photo.av1.d503f3a4.mp4",
-   "avc": "assets/noir/c-photo.avc.13a16029.mp4",
-   "webm": "assets/noir/c-photo.054b7a04.webm",
-   "o": 2.22
-  },
-  "whisper": {
-   "d": 3.9,
-   "av1": "assets/noir/c-whisper.av1.aeb00e5e.mp4",
-   "avc": "assets/noir/c-whisper.avc.5cb8b600.mp4",
-   "webm": "assets/noir/c-whisper.5f863e16.webm"
-  },
-  "wink": {
-   "d": 2.9,
-   "av1": "assets/noir/c-wink.av1.49929f39.mp4",
-   "avc": "assets/noir/c-wink.avc.4c1c1b5a.mp4",
-   "webm": "assets/noir/c-wink.324429b3.webm",
-   "o": 0.92
-  },
   "hat": {
    "d": 4.2,
    "av1": "assets/noir/c-hat.av1.2c617558.mp4",
@@ -164,13 +92,6 @@
    "av1": "assets/noir/c-laugh.av1.273b0f60.mp4",
    "avc": "assets/noir/c-laugh.avc.b7359033.mp4",
    "webm": "assets/noir/c-laugh.5f12c840.webm"
-  },
-  "wow": {
-   "d": 2.9,
-   "av1": "assets/noir/c-wow.av1.74573320.mp4",
-   "avc": "assets/noir/c-wow.avc.9edef5ec.mp4",
-   "webm": "assets/noir/c-wow.c9747f70.webm",
-   "o": 0.72
   },
   "sigh": {
    "d": 3.6,
@@ -202,14 +123,14 @@
    "av1": "assets/noir/c-clean1.av1.04c66a51.mp4",
    "avc": "assets/noir/c-clean1.avc.58d5e93d.mp4",
    "webm": "assets/noir/c-clean1.70413831.webm",
-   "o": 0.25
+   "o": 0.251
   },
   "clean2": {
    "d": 3.133,
    "av1": "assets/noir/c-clean2.av1.5f8100de.mp4",
    "avc": "assets/noir/c-clean2.avc.9a2fe7a7.mp4",
    "webm": "assets/noir/c-clean2.5ce1c121.webm",
-   "o": 0.28
+   "o": 0.274
   },
   "clean3": {
    "d": 2.733,
@@ -223,52 +144,141 @@
    "av1": "assets/noir/c-funded.av1.e43d039f.mp4",
    "avc": "assets/noir/c-funded.avc.94a5ade4.mp4",
    "webm": "assets/noir/c-funded.7fbeb150.webm",
-   "o": 0.26
+   "o": 0.258
   },
   "side": {
    "d": 3.5,
    "av1": "assets/noir/c-side.av1.470900cf.mp4",
    "avc": "assets/noir/c-side.avc.d5d2e5ec.mp4",
    "webm": "assets/noir/c-side.cf58cd37.webm",
-   "o": 0.24
+   "o": 0.242
   },
   "burnall": {
    "d": 2.0,
    "av1": "assets/noir/c-burnall.av1.5fc833f0.mp4",
    "avc": "assets/noir/c-burnall.avc.9a7a6043.mp4",
    "webm": "assets/noir/c-burnall.8fdc49ed.webm",
-   "o": 0.24
+   "o": 0.236
   },
   "hint": {
    "d": 2.433,
    "av1": "assets/noir/c-hint.av1.cc659cc7.mp4",
    "avc": "assets/noir/c-hint.avc.ad0aff17.mp4",
    "webm": "assets/noir/c-hint.9987a075.webm",
-   "o": 0.27
+   "o": 0.265
+  },
+  "brim_v": {
+   "d": 3.0,
+   "av1": "assets/noir/c-brim.av1.f2ca0648.mp4",
+   "avc": "assets/noir/c-brim.avc.5867e426.mp4",
+   "webm": "assets/noir/c-brim.058bc274.webm",
+   "o": 0.464
+  },
+  "loupe_v": {
+   "d": 4.4,
+   "av1": "assets/noir/c-loupe.av1.1100f4f5.mp4",
+   "avc": "assets/noir/c-loupe.avc.f0127c24.mp4",
+   "webm": "assets/noir/c-loupe.05085167.webm",
+   "o": 1.289
+  },
+  "no_v": {
+   "d": 2.7,
+   "av1": "assets/noir/c-no.av1.cba918be.mp4",
+   "avc": "assets/noir/c-no.avc.e739562a.mp4",
+   "webm": "assets/noir/c-no.eecd0046.webm",
+   "o": 0.28
+  },
+  "yes_v": {
+   "d": 2.6,
+   "av1": "assets/noir/c-yes.av1.2af91104.mp4",
+   "avc": "assets/noir/c-yes.avc.ee3fd24e.mp4",
+   "webm": "assets/noir/c-yes.f81f8da2.webm",
+   "o": 0.25
+  },
+  "point_r_v": {
+   "d": 3.4,
+   "av1": "assets/noir/c-point_r.av1.28c49795.mp4",
+   "avc": "assets/noir/c-point_r.avc.fcd56dc0.mp4",
+   "webm": "assets/noir/c-point_r.bded58dd.webm",
+   "o": 0.32
+  },
+  "point_l_v": {
+   "d": 3.4,
+   "av1": "assets/noir/c-point_l.av1.5d258ade.mp4",
+   "avc": "assets/noir/c-point_l.avc.ff500d12.mp4",
+   "webm": "assets/noir/c-point_l.83a4305a.webm",
+   "o": 0.32
+  },
+  "snap_v": {
+   "d": 2.9,
+   "av1": "assets/noir/c-snap.av1.89a6bf29.mp4",
+   "avc": "assets/noir/c-snap.avc.3c351020.mp4",
+   "webm": "assets/noir/c-snap.a9da6b80.webm",
+   "o": 0.92
+  },
+  "clap_v": {
+   "d": 3.6,
+   "av1": "assets/noir/c-clap.av1.5e9f0b6f.mp4",
+   "avc": "assets/noir/c-clap.avc.e34d438b.mp4",
+   "webm": "assets/noir/c-clap.dd852251.webm",
+   "o": 0.95
+  },
+  "photo_v": {
+   "d": 4.7,
+   "av1": "assets/noir/c-photo.av1.d503f3a4.mp4",
+   "avc": "assets/noir/c-photo.avc.13a16029.mp4",
+   "webm": "assets/noir/c-photo.054b7a04.webm",
+   "o": 2.22
+  },
+  "whisper_v": {
+   "d": 3.9,
+   "av1": "assets/noir/c-whisper.av1.aeb00e5e.mp4",
+   "avc": "assets/noir/c-whisper.avc.5cb8b600.mp4",
+   "webm": "assets/noir/c-whisper.5f863e16.webm"
+  },
+  "wink_v": {
+   "d": 2.9,
+   "av1": "assets/noir/c-wink.av1.49929f39.mp4",
+   "avc": "assets/noir/c-wink.avc.4c1c1b5a.mp4",
+   "webm": "assets/noir/c-wink.324429b3.webm",
+   "o": 0.92
+  },
+  "wow_v": {
+   "d": 2.9,
+   "av1": "assets/noir/c-wow.av1.74573320.mp4",
+   "avc": "assets/noir/c-wow.avc.9edef5ec.mp4",
+   "webm": "assets/noir/c-wow.c9747f70.webm",
+   "o": 0.72
   }
  },
  "s": {
   "d54c0ecc": "clean1",
+  "763cd80f": "clean1",
   "a2739a13": "clean2",
+  "e19e16ab": "clean2",
   "8443ffe5": "clean3",
+  "2a1949ce": "clean3",
   "f846e52c": "funded",
   "d7793761": "side",
+  "0a1a76e1": "side",
   "9e722b90": "burnall",
   "a6473e0a": "hint",
-  "6ac6b840": "snap",
-  "e902387f": "snap",
-  "e6b42f35": "wink",
-  "89d3d183": "wink",
-  "bc963ec8": "clap",
-  "c1c88668": "clap",
-  "42b4a5f7": "wow",
-  "8ed61ed9": "wow",
+  "6ac6b840": "snap_v",
+  "e6b42f35": "wink_v",
+  "bc963ec8": "clap_v",
+  "c1c88668": "clap_v",
+  "42b4a5f7": "wow_v",
+  "8ed61ed9": "wow_v",
   "edd1a98f": "doze",
   "e8ff7b07": "doze",
-  "9af218b9": "photo",
-  "6a5d1812": "photo",
-  "9f886e7a": "point",
-  "f17f20d1": "point"
+  "9af218b9": "photo_v",
+  "9f886e7a": "point_v",
+  "f17f20d1": "point_v",
+  "472e38cd": "brim_v",
+  "6bddd8aa": "loupe_v",
+  "c02397ae": "loupe_v",
+  "23b540f6": "yes_v",
+  "42301682": "no_v"
  },
  "m": {
   "0": "assets/noir/m0.cfa1915b.webp",
