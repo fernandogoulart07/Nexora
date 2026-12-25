@@ -3,7 +3,7 @@
 // back, and then the order is another one. A piece is one small file (~170 KB), brought while the one before it plays; nothing is downloaded until somebody listens.
 // It is a station like the others (a bar of the engine of radio.py = a bar of the band): JAZZ LOUNGE in the radio, and the music of MANDY FILES. Until the first piece is here, or if
 // it cannot come (saving data, no network), the music made in the browser plays, as before.
-const nxBd = {D: /*BAND*/, buf: new Map(), src: [], q: [], n: 0, base: null, last: -1, st: null, w: 0, fmt: "", gain: null};
+const nxBd = {D: /*BAND*/, buf: new Map(), src: [], q: [], n: 0, base: null, last: -1, st: null, w: 0, fmt: "", gain: null, no: 0};
 // the order of one round: a way in, the tune, a chorus for each player, the dark bridge in the middle, the tune again
 function nxBdRound() {
   const n = nxBd.n++, two = (a, b) => n % 2 ? [b, a] : [a, b], [i, i2] = two("i1", "i2"), [a, z] = two("a1", "a4"), [b, b2] = two("b1", "b2"), S = [["s1", "s2"], ["p1", "p2"], ["t1"], ["v1"], ["c1"], ["d1"]];
@@ -26,7 +26,7 @@ function nxBdGet(k) {
     for (let j = 0; j < n; j++) { const v = Math.abs(x[j]); if (v > m) { m = v; i = j; } }
     p.at = i / b.sampleRate + nxBd.D.pre;
     p.b = b;
-  }).catch(() => { p.bad = 1; setTimeout(() => nxBd.buf.delete(k), 2e4); });
+  }).catch(() => { nxBd.buf.delete(k); nxBd.no = performance.now() + 3e4; });      // no network: not again for half a minute
   return p;
 }
 function nxBdStop() {
@@ -57,16 +57,15 @@ function nxBdStation(o, old) {
     if (nxBdSave()) return old.f(s, t);
     const k = m.base === null ? 0 : (s - m.base) % N;
     if (k === 0) {
-      const n = nxBdNext(), p = nxBdGet(n);
+      const n = nxBdNext(), p = performance.now() < m.no ? {} : nxBdGet(n);
       if (p.b && (m.old === null || (s - m.old) % 16 === 0)) { m.base = s; m.old = null; m.q.shift(); m.now = n; nxBdPlay(p, t); }
       else {                                                              // not here yet: a moment of silence at the beginning, then the other music, for whole bars
         if (m.base !== null) { m.base = null; m.t0 = t - 9; }
-        if (p.bad) m.q.push(m.q.shift());
         if (m.old === null && t - m.t0 > 2.6) m.old = s;
         if (m.old !== null) return old.f(s - m.old, t);
       }
     } else if (k === 2) {
-      nxBdGet(nxBdNext());                                                 // the next one, while this one plays; two are kept
+      performance.now() < m.no || nxBdGet(nxBdNext());                                                 // the next one, while this one plays; two are kept
       for (const n of m.buf.keys()) if (m.buf.size > 3 && n !== m.now && n !== m.q[0]) m.buf.delete(n);
     }
   }};

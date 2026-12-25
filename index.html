@@ -9064,7 +9064,7 @@ function nxRMenu(open){let m=X("#nxrm");const w=X("#nxradio");if(!m){m=document.
 // back, and then the order is another one. A piece is one small file (~170 KB), brought while the one before it plays; nothing is downloaded until somebody listens.
 // It is a station like the others (a bar of the engine of radio.py = a bar of the band): JAZZ LOUNGE in the radio, and the music of MANDY FILES. Until the first piece is here, or if
 // it cannot come (saving data, no network), the music made in the browser plays, as before.
-const nxBd = {D: {"e":0.197368421,"steps":128,"pre":0.35,"g":0.68,"f":{"i1":{"webm":"/assets/band/i1.f3153724.webm","mp3":"/assets/band/i1.eede48d0.mp3"},"i2":{"webm":"/assets/band/i2.d178f7de.webm","mp3":"/assets/band/i2.c349431d.mp3"},"a1":{"webm":"/assets/band/a1.f8fc1206.webm","mp3":"/assets/band/a1.e447b9a4.mp3"},"a2":{"webm":"/assets/band/a2.2fa4b3ae.webm","mp3":"/assets/band/a2.5151963f.mp3"},"a3":{"webm":"/assets/band/a3.5e07886d.webm","mp3":"/assets/band/a3.7c42e7c0.mp3"},"a4":{"webm":"/assets/band/a4.f1b1ca2e.webm","mp3":"/assets/band/a4.8db16d0f.mp3"},"b1":{"webm":"/assets/band/b1.779c07b7.webm","mp3":"/assets/band/b1.d7a393d6.mp3"},"b2":{"webm":"/assets/band/b2.39ee3cb1.webm","mp3":"/assets/band/b2.20428199.mp3"},"s1":{"webm":"/assets/band/s1.67993e56.webm","mp3":"/assets/band/s1.85036bb1.mp3"},"s2":{"webm":"/assets/band/s2.8c4d99fe.webm","mp3":"/assets/band/s2.cd05b366.mp3"},"t1":{"webm":"/assets/band/t1.ebfd1a92.webm","mp3":"/assets/band/t1.8e9f0cf9.mp3"},"v1":{"webm":"/assets/band/v1.8570f5fd.webm","mp3":"/assets/band/v1.5c101e40.mp3"},"p1":{"webm":"/assets/band/p1.8ad81fe9.webm","mp3":"/assets/band/p1.eb3ae11f.mp3"},"p2":{"webm":"/assets/band/p2.f97de7ef.webm","mp3":"/assets/band/p2.7ab5d88e.mp3"},"c1":{"webm":"/assets/band/c1.399a6fee.webm","mp3":"/assets/band/c1.0eb8b026.mp3"},"d1":{"webm":"/assets/band/d1.588f97cb.webm","mp3":"/assets/band/d1.67cab4e9.mp3"},"k1":{"webm":"/assets/band/k1.0aa1ad6b.webm","mp3":"/assets/band/k1.37697b8e.mp3"}}}, buf: new Map(), src: [], q: [], n: 0, base: null, last: -1, st: null, w: 0, fmt: "", gain: null};
+const nxBd = {D: {"e":0.197368421,"steps":128,"pre":0.35,"g":0.68,"f":{"i1":{"webm":"/assets/band/i1.f3153724.webm","mp3":"/assets/band/i1.eede48d0.mp3"},"i2":{"webm":"/assets/band/i2.d178f7de.webm","mp3":"/assets/band/i2.c349431d.mp3"},"a1":{"webm":"/assets/band/a1.f8fc1206.webm","mp3":"/assets/band/a1.e447b9a4.mp3"},"a2":{"webm":"/assets/band/a2.2fa4b3ae.webm","mp3":"/assets/band/a2.5151963f.mp3"},"a3":{"webm":"/assets/band/a3.5e07886d.webm","mp3":"/assets/band/a3.7c42e7c0.mp3"},"a4":{"webm":"/assets/band/a4.f1b1ca2e.webm","mp3":"/assets/band/a4.8db16d0f.mp3"},"b1":{"webm":"/assets/band/b1.779c07b7.webm","mp3":"/assets/band/b1.d7a393d6.mp3"},"b2":{"webm":"/assets/band/b2.39ee3cb1.webm","mp3":"/assets/band/b2.20428199.mp3"},"s1":{"webm":"/assets/band/s1.67993e56.webm","mp3":"/assets/band/s1.85036bb1.mp3"},"s2":{"webm":"/assets/band/s2.8c4d99fe.webm","mp3":"/assets/band/s2.cd05b366.mp3"},"t1":{"webm":"/assets/band/t1.ebfd1a92.webm","mp3":"/assets/band/t1.8e9f0cf9.mp3"},"v1":{"webm":"/assets/band/v1.8570f5fd.webm","mp3":"/assets/band/v1.5c101e40.mp3"},"p1":{"webm":"/assets/band/p1.8ad81fe9.webm","mp3":"/assets/band/p1.eb3ae11f.mp3"},"p2":{"webm":"/assets/band/p2.f97de7ef.webm","mp3":"/assets/band/p2.7ab5d88e.mp3"},"c1":{"webm":"/assets/band/c1.399a6fee.webm","mp3":"/assets/band/c1.0eb8b026.mp3"},"d1":{"webm":"/assets/band/d1.588f97cb.webm","mp3":"/assets/band/d1.67cab4e9.mp3"},"k1":{"webm":"/assets/band/k1.0aa1ad6b.webm","mp3":"/assets/band/k1.37697b8e.mp3"}}}, buf: new Map(), src: [], q: [], n: 0, base: null, last: -1, st: null, w: 0, fmt: "", gain: null, no: 0};
 // the order of one round: a way in, the tune, a chorus for each player, the dark bridge in the middle, the tune again
 function nxBdRound() {
   const n = nxBd.n++, two = (a, b) => n % 2 ? [b, a] : [a, b], [i, i2] = two("i1", "i2"), [a, z] = two("a1", "a4"), [b, b2] = two("b1", "b2"), S = [["s1", "s2"], ["p1", "p2"], ["t1"], ["v1"], ["c1"], ["d1"]];
@@ -9087,7 +9087,7 @@ function nxBdGet(k) {
     for (let j = 0; j < n; j++) { const v = Math.abs(x[j]); if (v > m) { m = v; i = j; } }
     p.at = i / b.sampleRate + nxBd.D.pre;
     p.b = b;
-  }).catch(() => { p.bad = 1; setTimeout(() => nxBd.buf.delete(k), 2e4); });
+  }).catch(() => { nxBd.buf.delete(k); nxBd.no = performance.now() + 3e4; });      // no network: not again for half a minute
   return p;
 }
 function nxBdStop() {
@@ -9118,16 +9118,15 @@ function nxBdStation(o, old) {
     if (nxBdSave()) return old.f(s, t);
     const k = m.base === null ? 0 : (s - m.base) % N;
     if (k === 0) {
-      const n = nxBdNext(), p = nxBdGet(n);
+      const n = nxBdNext(), p = performance.now() < m.no ? {} : nxBdGet(n);
       if (p.b && (m.old === null || (s - m.old) % 16 === 0)) { m.base = s; m.old = null; m.q.shift(); m.now = n; nxBdPlay(p, t); }
       else {                                                              // not here yet: a moment of silence at the beginning, then the other music, for whole bars
         if (m.base !== null) { m.base = null; m.t0 = t - 9; }
-        if (p.bad) m.q.push(m.q.shift());
         if (m.old === null && t - m.t0 > 2.6) m.old = s;
         if (m.old !== null) return old.f(s - m.old, t);
       }
     } else if (k === 2) {
-      nxBdGet(nxBdNext());                                                 // the next one, while this one plays; two are kept
+      performance.now() < m.no || nxBdGet(nxBdNext());                                                 // the next one, while this one plays; two are kept
       for (const n of m.buf.keys()) if (m.buf.size > 3 && n !== m.now && n !== m.q[0]) m.buf.delete(n);
     }
   }};
