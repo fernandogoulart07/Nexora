@@ -822,6 +822,16 @@ O dono escolheu o RainbowKit após remover o AppKit antigo. O Project ID públic
   (21/12/2026: o dono pediu a trava de saldo do PREMIUM, Fase AI: 250 mil $NEXORA; assinatura, pagamento e transação continuam fora.)
 - Testes locais Chromium: modal em desktop e viewport iPhone 13; carteira injetada simulada conectou/desconectou, mostrou endereço e não solicitou assinatura ou transferência. A validação do redirecionamento e autorização no iPhone real é necessária. Não confundir emulação de navegador com conexão real.
 
+### Abertura nova do site: quatro demonstrações para o dono escolher (25/12/2026; NADA no site ainda)
+Pedidos do dono: "Vamos trabalhar em uma intro bem bonita para o Nexora, me dê ideias (com a identidade do site)" e "Você vai me dar vídeos demonstrativo de todas e vou escolher a melhor".
+- **Os quatro vídeos** (`out/nexora-intro/`, 1920×1080, 60 qps, com som, de 7,3 a 9,8 s; todos começam no CLICK TO START e terminam na página de verdade, com cada bolha no lugar dela no mapa):
+  1. `NEXORA-Intro-1-The-Sieve.mp4`, A PENEIRA: o nome vira as 1.873 carteiras lidas, o radar passa três vezes, ficam as 164 do mapa;
+  2. `NEXORA-Intro-2-The-Spotlight.mp4`, O HOLOFOTE: tudo apaga, um refletor acha a Mandy de costas para a luz, o nome acende atrás dela e ela apresenta o site;
+  3. `NEXORA-Intro-3-Follow-the-Money.mp4`, SIGA O DINHEIRO: uma luz corre de carteira em carteira; vista de cima, o caminho dela é o nome;
+  4. `NEXORA-Intro-4-Inside-the-O.mp4`, DENTRO DO O: o O vira uma gota de vidro com o site dentro e a câmera atravessa.
+- **Depois da escolha, no site:** roda ao vivo no navegador (o desenho é um WebGL só, função do tempo, sem baixar vídeo); botão de pular; som desde o primeiro instante (o clique do START libera); inteira na primeira visita e uma versão de 1 a 2 s para quem volta; versão própria para o celular em pé. A que está no ar continua sendo a do `scripts/intro_beta.py`.
+- Como refazer: `out/nexora-intro/README.md`.
+
 ### Tela inicial BETA 1.0 (16/12/2026)
 Pedido do dono: "na primeira página a logo NEXORA, tira tudo que está escrito embaixo, coloca bem grande BETA 1.0; assim que a
 pessoa clicar, o menu se inicia normalmente". A logo já aparece na abertura; saíram "CLICK TO INITIALIZE", "NEXORA //

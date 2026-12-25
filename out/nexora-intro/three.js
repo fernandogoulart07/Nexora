@@ -20,11 +20,15 @@ const FILM = {len: 9.6, load() { const r = rnd(23); L3 = place(380, 960, 590); c
     for (let i = -16; i <= 16; i++) for (let j = -9; j < 9; j++) { GRID.push([[i * 130, j * 130, 16], [i * 130, (j + 1) * 130, 16]]); if (Math.abs(i) < 16) GRID.push([[i * 130, j * 130, 16], [(i + 1) * 130, j * 130, 16]]); } },
   post(t) { const site = ss(GO + .1, LAND, t); return {n: t < CLICK ? 1 : t > LAND + .3 ? 1 : t > TOP && t < GO ? 3 : t > UP + .15 && t < TOP ? 16 : t > GO + .35 ? 14 : t > CLICK + .1 && t < 1.95 ? 12 : 8, sh: .6, bl: mix(.66, 0, site), ca: mix(.0018, 0, site), vg: mix(.55, 0, site), gr: mix(.045, 0, site), th: .62, tk: 1 - site}; },
   head(t) { return MAIN.L * lin(RUN, END_, t + .10 * ss(RUN + .5, RUN, t)); },
-  draw(t) {
+  // where the camera is
+  eye(t) {
     const d = this.head(t), hx = q => { let s = 0, w = 0; for (let i = -6; i <= 6; i++) { const k = Math.exp(-((i / 3) ** 2)); s += at(MAIN, q + i * 95)[0] * k; w += k; } return s / w; }, X = hx(d), down = io(CLICK - .02, 1.92, t), up = io(UP, TOP, t), low = down * (1 - up);
     // high above the ground, then low behind the light, then high again
     const lp = [X - 330 - 40 * Math.sin(t), 130 * Math.sin(t * 1.25 + .5), -170 - 40 * Math.sin(t * 1.7)], la = [X + 210, 30 * Math.sin(t * 1.25 + 1.4), -8], hp = [0, 0, -D0], ha = [0, 0, 0], k = low, arcz = -420 * Math.sin(PI * k) * .35, p = hp.map((v, i) => mix(v, lp[i], k) + (i === 2 ? arcz : 0)), a = ha.map((v, i) => mix(v, la[i], k)), uv = nrm([mix(0, .0, k) + (t < 3 ? 0 : 0), -Math.cos(k * PI / 2), -Math.sin(k * PI / 2) - 1e-4]);
     const f = mix(D0, 1120, k), dist = Math.hypot(...sub(p, a)); setCam({p, R: k > .0005 ? lk(p, a, uv) : [1, 0, 0, 0, 1, 0, 0, 0, 1], f, foc: mix(D0, dist * .9, k), ap: 15 * k * (1 - .5 * k)});
+    return {d, up, low}; },
+  draw(t) {
+    const {d, up, low} = this.eye(t);
     const vis = ss(CLICK, 1.5, t) * (1 - ss(GO, GO + .5, t));
     glow(960, 505, 1250, 700, [.16, .23, .85], mix(.15, .24, vis) * (1 - ss(GO, GO + .7, t)), 1.7);
     // the start screen
@@ -44,7 +48,7 @@ const FILM = {len: 9.6, load() { const r = rnd(23); L3 = place(380, 960, 590); c
     const hp3 = at(MAIN, d); if (t > CLICK + .3 && t < END_ + .5) { const a = ss(CLICK + .3, RUN - .1, t) * (1 - ss(END_, END_ + .4, t)); sp.push({x: hp3[0], y: hp3[1], z: -3, r: 4.6, c: [.8, .88, 1], lit: 1.4, a, fl: 1.0, fc: [1, 1, 1], halo: 5}); BR.forEach(P => { const e = d - P.d0; if (e > 0 && e < P.L + 40) { const q = at(P, e); sp.push({x: q[0], y: q[1], z: -3, r: 3.4, c: [.8, .88, 1], lit: 1.2, a: a * (1 - ss(P.L, P.L + 40, e)), fl: 1, fc: [1, 1, 1], halo: 4}); } }); const s = proj([hp3[0], hp3[1], -3]); if (s[2] > 30) glow(s[0], s[1], 300 * mix(.4, 1, low), 300 * mix(.4, 1, low), [.45, .6, 1], .34 * a, 3); }
     spheres(sp);
     // the addresses
-    STOPS.forEach(q => { const e = t - this.sp(q.hit); if (e < -.02 || e > 1.3 || up > .8) return; const s = proj([q.x, q.y, -16]); if (s[2] < 60) return; const z = cl(17 * s[3] * .55, 15, 46), a = ss(0, .07, e) * (1 - ss(.85, 1.25, e)) * (1 - ss(.3, .8, up)) * cl((s[2] - 60) / 80); text('pm', q.m.ad, s[0] + 14 * s[3], s[1] - 9 * s[3], z, {al: 0, a: a * .95, c: [.80, .88, 1], ls: .04, add: .6, each: i => ({a: ss(i * .012, i * .012 + .05, e)})}); });
+    this.eye(t - 1 / 60); const was = STOPS.map(q => proj([q.x, q.y, -16])); this.eye(t); STOPS.forEach((q, j) => { const e = t - this.sp(q.hit); if (e < -.02 || e > 1.3 || up > .8) return; const s = proj([q.x, q.y, -16]); if (s[2] < 60) return; const v = Math.hypot(s[0] - was[j][0], s[1] - was[j][1]); const z = cl(17 * s[3] * .55, 15, 46), a = ss(0, .07, e) * (1 - ss(.85, 1.25, e)) * (1 - ss(.3, .8, up)) * cl((s[2] - 60) / 80); text('pm', q.m.ad, s[0] + 14 * s[3], s[1] - 9 * s[3], z, {al: 0, b: cl(v * .05 - .3, 0, 5), a: a * .95 * (1 - ss(10, 23, v)), c: [.80, .88, 1], ls: .04, add: .6, each: i => ({a: ss(i * .012, i * .012 + .05, e)})}); });
     if (t > TOP - .5 && t < LAND + .7) name(i => { const k = io5(GO + .10 + i * .035, GO + 1.12 + i * .035, t), a = L3[i], b = HUD[i]; return {x: mix(a.x, b.x, k), y: mix(a.y, b.y, k), s: mix(a.s, b.s, k), a: mix(0, 1, ss(TOP - .25 + i * .05, TOP + .2 + i * .05, t)) * (1 - ss(LAND + .42, LAND + .66, t)), g: mix(.75, .5, k) + .8 * hump(TOP - .1 + i * .05, TOP + .12 + i * .05, TOP + .5 + i * .05, t)}; });
     if (t < CLICK + .8) hand(t); },
   under(t) { if (t > GO) siteUnder(t, GO + .34); },
