@@ -1696,6 +1696,21 @@ html.nx-wm #cur{visibility:hidden}
 #nxsc .nxsc-w:hover, #nxsc .nxsc-w:focus-visible, #nxsc .nxsc-top:hover, #nxsc .nxsc-top:focus-visible { border-color: #8fa3ff; background: rgba(79, 109, 255, .18); }
 #nxsc .nxsc-top { min-height: 36px; padding: 0 14px; border: 1px solid rgba(143, 163, 255, .4); border-radius: 4px; background: rgba(79, 109, 255, .1); color: #dbe3ff; font: inherit; font-size: 11.5px; letter-spacing: .1em; cursor: pointer; }
 @media (prefers-reduced-motion: reduce) { #nxsc .nxsc-feed.on li:first-child span::before { animation: none; } }
+
+/* the free scans, until 3 January 2027 (25/12/2026) */
+#nxsc .nxsc-free { margin: 9px 16px 0; padding: 8px 10px; border: 1px solid rgba(152, 217, 106, .4); border-radius: 4px; background: rgba(152, 217, 106, .08); color: #e6f3dc; font-size: 11.5px; line-height: 1.5; }
+#nxsc .nxsc-free b { margin-right: 5px; padding: 1px 7px; border-radius: 3px; background: #a9e67c; color: #12210a; font-weight: 600; font-size: 10px; letter-spacing: .1em; }
+#nxsc .nxsc-free.end { border-color: rgba(143, 163, 255, .25); background: rgba(143, 163, 255, .06); color: #c9d4ff; }
+
+/* the card of a result (scripts/scan_card.js) */
+#nxsc .nxcd { display: grid; gap: 9px; margin: 0 0 12px; }
+#nxsc .nxcd-im { display: grid; place-items: center; aspect-ratio: 16 / 9; border: 1px solid rgba(143, 163, 255, .3); border-radius: 5px; background: #050818; overflow: hidden; color: #7f8bb2; font-size: 11px; }
+#nxsc .nxcd-im img { display: block; width: 100%; height: auto; }
+#nxsc .nxcd-bt { display: flex; gap: 8px; }
+#nxsc .nxcd-bt button { flex: 1; min-height: 40px; padding: 0 12px; border: 1px solid rgba(143, 163, 255, .4); border-radius: 4px; background: rgba(79, 109, 255, .12); color: #dce5ff; font-size: 11.5px; letter-spacing: .1em; cursor: pointer; }
+#nxsc .nxcd-bt button.go { border-color: rgba(255, 214, 166, .7); background: linear-gradient(135deg, #ffe3a8, #ffc65c); color: #1a1205; font-weight: 500; }
+#nxsc .nxcd-bt button:is(:hover, :focus-visible) { background: rgba(79, 109, 255, .3); color: #fff; outline: none; }
+#nxsc .nxcd-bt button.go:is(:hover, :focus-visible) { background: linear-gradient(135deg, #fff0cc, #ffd47e); color: #1a1205; }
 </style><style id="nxtv-css">/* NEXORA · FILA DO SCAN nas 5 TVs laterais (computador) e faixa embaixo do rádio (celular / tablet). Prefixo nxtv.
    22/12/2026: uma análise por TV, com as fases (quadradinhos), a fase atual com o que foi lido, a barra e o tempo. */
 html.nxtv-on #crt { bottom: 46px; }   /* the FX · HIGH button sits under the last TV */
@@ -2008,7 +2023,27 @@ html.nxpr-on .nxpr-tag { display: none; }
 .noir :is(.nxpr-b.main, .nxpr-b.main:hover, .nxpr-b.main:focus-visible) { border-color: #ff6a78; background: #8d1320; color: #fff; font-size: 16px; box-shadow: none; } .noir .nxpr-b.main:is(:hover, :focus-visible) { background: #b01828; } .noir .nxpr-b.ghost { color: #a8966f; border-color: #4d3b23; }
 .noir .nxpr-ca { border-color: #3a2b18; color: #a8966f; font-size: 12px; letter-spacing: .03em; } .noir .nxpr-ca code { color: #e6d3aa; } .noir .nxpr-ca :is(button, a) { border-color: #6d5432; border-radius: 2px; color: #e6d3aa; } .noir :is(.nxpr-x, .nxpr-vo) { border-color: #6d5432; border-radius: 2px; background: #0b0806; color: #e6d3aa; }
 @media (max-width: 640px) { .noir .nxpr-av { width: 104px; height: 99px; } .noir .nxpr-tx { font-size: 14.5px; } }
-</style><script id="nxpr-cfg">self.NXPRC={"token":"0xe3dc40f3951b4a4079ec689e6e59e57be2707fd6","sym":"NEXORA","dec":18,"chain":4663,"min":250000,"free":3,"rpc":["https://rpc.mainnet.chain.robinhood.com","https://robinhood-rpc.publicnode.com"],"buy":"https://ponsfamily.com/launchpad/0xe3dc40f3951b4a4079ec689e6e59e57be2707fd6","dex":"https://dexscreener.com/robinhood/0x8623e14a9d86672d15deaf246cde7b35c43bb5db395f926c6d363935213d6e43","B":{"avif":["/assets/mt/b00.1c37bcd1.avif","/assets/mt/b01.859b2de0.avif","/assets/mt/b02.3588a604.avif","/assets/mt/b03.6acd55c5.avif","/assets/mt/b04.e713836c.avif","/assets/mt/b05.26faf0b8.avif","/assets/mt/b06.16751a99.avif","/assets/mt/b07.8c33b937.avif","/assets/mt/b08.f39b0e31.avif","/assets/mt/b09.35d67fa7.avif","/assets/mt/b10.75723e10.avif","/assets/mt/b11.5504e00f.avif","/assets/mt/b12.6956ff7a.avif","/assets/mt/b13.1dfc0544.avif","/assets/mt/b14.9a750b5a.avif","/assets/mt/b15.1893d58a.avif","/assets/mt/b16.73135127.avif","/assets/mt/b17.3e4c8a65.avif"],"webp":["/assets/mt/b00.3000980f.webp","/assets/mt/b01.17b8f764.webp","/assets/mt/b02.a0af5b7f.webp","/assets/mt/b03.e0a14678.webp","/assets/mt/b04.c5533206.webp","/assets/mt/b05.30c7a527.webp","/assets/mt/b06.7dc2c437.webp","/assets/mt/b07.e66a0a93.webp","/assets/mt/b08.c05fef89.webp","/assets/mt/b09.596a03a6.webp","/assets/mt/b10.bed9d7b9.webp","/assets/mt/b11.be254a48.webp","/assets/mt/b12.42ead9b6.webp","/assets/mt/b13.fa966c8d.webp","/assets/mt/b14.2ae3a2c8.webp","/assets/mt/b15.9e448b39.webp","/assets/mt/b16.5bd98563.webp","/assets/mt/b17.100e23a7.webp"]},"L":{"en":{"type":[["To type in the terminal, you need to hold 250,000 NEXORA. Then I'll give you full token support.","",[[0,5],[0.5,12]]]],"dev":[["Three dev maps are free. To open all the others, hold 250,000 NEXORA in your wallet.","",[[0,12],[0.45,5]]]],"queue":[["Putting a token in the scan queue is premium. Hold 250,000 NEXORA and I'll analyse it for you.","",[[0,10],[0.5,5]]]],"files":[["That was the preview. The whole case opens when you hold 250,000 NEXORA in your wallet.","",[[0,12],[0.45,5]]]],"low":[["Your wallet doesn't have enough NEXORA yet. You can buy it on Pons.","",[[0,8],[0.5,12]]]],"ok":[["Premium unlocked. Let's go!","",[[0,13],[0.4,14]]]]},"pt":{"type":[["Para digitar no terminal, você precisa ter duzentos e cinquenta mil NEXORA. Aí eu já te dou o suporte dos tokens.","",[[0,5],[0.5,12]]]],"dev":[["Três mapas do dev são grátis. Para abrir todos os outros, tenha duzentos e cinquenta mil NEXORA na carteira.","",[[0,12],[0.45,5]]]],"queue":[["Colocar token na fila do scan é premium. Tenha duzentos e cinquenta mil NEXORA e eu analiso para você.","",[[0,10],[0.5,5]]]],"files":[["Essa foi a prévia. O caso completo abre com duzentos e cinquenta mil NEXORA na sua carteira.","",[[0,12],[0.45,5]]]],"low":[["Sua carteira ainda não tem NEXORA suficiente. Dá para comprar na Pons.","",[[0,8],[0.5,12]]]],"ok":[["Premium liberado. Bora!","",[[0,13],[0.4,14]]]]}},"U":{"en":{"who":"MANDY","role":"PREMIUM ACCESS","title":"NEXORA PREMIUM","need":"Hold at least {min} ${sym} in your wallet","needS":"No payment and no signature: I only read the balance.","perks":"WHAT PREMIUM UNLOCKS","p_type":"Type in the terminal: questions, token and wallet addresses","p_dev":"Every DEV WALLET map ({free} are free)","p_queue":"Put tokens and wallets in the SCAN QUEUE","p_files":"All the MANDY FILES, new ones every day","st_none":"No wallet connected.","st_check":"Reading the ${sym} balance of {a}…","st_low":"{a} holds {bal} ${sym}. {miss} more to unlock.","st_ok":"{a} holds {bal} ${sym}.","st_err":"Could not read the balance now. Try again in a moment.","connect":"CONNECT WALLET","change":"CHANGE WALLET","retry":"CHECK AGAIN","buy":"BUY ${sym} ON PONS ↗","later":"NOT NOW","go":"CONTINUE ›","unlocked":"PREMIUM UNLOCKED","copy":"COPY CA","copied":"COPIED","von":"Mute Mandy","voff":"Turn Mandy's voice on","again":"Hear Mandy again","close":"Close","ph_term":"Premium: hold {min} ${sym} to type · tap to unlock","ph_box":"Premium: {min} ${sym} to type · tap here","free":"FREE","lock":"PREMIUM","badge":"PREMIUM ✓","toast_ok":"✓ PREMIUM UNLOCKED · {bal} ${sym}","opening":"Opening the wallet window…"},"pt":{"who":"MANDY","role":"ACESSO PREMIUM","title":"NEXORA PREMIUM","need":"Tenha pelo menos {min} ${sym} na carteira","needS":"Sem pagamento e sem assinatura: eu só leio o saldo.","perks":"O QUE O PREMIUM LIBERA","p_type":"Digitar no terminal: perguntas, endereços de token e de carteira","p_dev":"Todos os mapas da CARTEIRA DO DEV ({free} são grátis)","p_queue":"Colocar tokens e carteiras na FILA DO SCAN","p_files":"Todos os MANDY FILES, com casos novos todo dia","st_none":"Nenhuma carteira conectada.","st_check":"Lendo o saldo de ${sym} de {a}…","st_low":"{a} tem {bal} ${sym}. Faltam {miss} para liberar.","st_ok":"{a} tem {bal} ${sym}.","st_err":"Não deu para ler o saldo agora. Tente de novo em instantes.","connect":"CONECTAR CARTEIRA","change":"TROCAR CARTEIRA","retry":"CONFERIR DE NOVO","buy":"COMPRAR ${sym} NA PONS ↗","later":"AGORA NÃO","go":"CONTINUAR ›","unlocked":"PREMIUM LIBERADO","copy":"COPIAR CA","copied":"COPIADO","von":"Silenciar a Mandy","voff":"Ligar a voz da Mandy","again":"Ouvir a Mandy de novo","close":"Fechar","ph_term":"Premium: tenha {min} ${sym} para digitar · toque para liberar","ph_box":"Premium: {min} ${sym} para digitar · toque aqui","free":"GRÁTIS","lock":"PREMIUM","badge":"PREMIUM ✓","toast_ok":"✓ PREMIUM LIBERADO · {bal} ${sym}","opening":"Abrindo a janela da carteira…"}}};addEventListener("keydown",function(e){self.nxPrKey&&nxPrKey(e)},!0)</script><style>/*nx-pc*/#nxlhud:not(.on),#nxfmhud:not(.on){visibility:hidden;transition:opacity .2s,visibility 0s .2s}#nxlhud.on,#nxfmhud.on{visibility:visible}html.nxbg #grain{display:none!important}html.mt-on #mt{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}html.mt-on #app{visibility:hidden}html.intro-on #app{visibility:hidden}html.lite .nxdv-bg,html.lite .nxpr-bg,html.lite #nxsc,html.lite #nxfo{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}html.lite .nxdv-bg{background:radial-gradient(ellipse at 50% 40%,rgba(20,30,90,.72),rgba(2,3,10,.93))}html.lite .nxpr-bg{background:radial-gradient(ellipse at 50% 38%,rgba(60,44,10,.62),rgba(2,3,10,.94))}html.lite #nxsc{background:radial-gradient(ellipse at 50% 35%,rgba(20,30,90,.72),rgba(2,3,10,.94))}html.lite #nxfo{background:rgba(2,3,10,.86)}.tbtn,.tv,button.z,#tip,#nxgal button,#nxgal a,#nxtm .tm-b{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}html .frame{-webkit-backdrop-filter:none;backdrop-filter:none;background:linear-gradient(90deg,transparent,rgba(150,170,255,.34) 50%,transparent) top/100% 1px no-repeat,linear-gradient(180deg,rgba(15,20,45,.82),rgba(9,12,28,.8) 36%,rgba(6,9,22,.84))}html.lite #mandy .m-in{animation-play-state:paused}#nxfxn{position:fixed;right:18px;bottom:46px;z-index:9400;max-width:300px;padding:9px 12px;font:500 11px/1.45 var(--f2,monospace);letter-spacing:.04em;color:#dfe6ff;background:rgba(8,11,24,.95);border:1px solid rgba(143,163,255,.38);border-radius:2px;box-shadow:0 10px 30px rgba(0,0,0,.5);opacity:0;transform:translateY(6px);transition:opacity .4s,transform .4s;pointer-events:none}#nxfxn.on{opacity:1;transform:none}@media (max-width:860px){#nxfxn{left:12px;right:12px;bottom:12px;max-width:none}}#cur{display:none!important}body.cc,body.cc *{cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20'%3E%3Ccircle cx='10' cy='10' r='8.5' fill='none' stroke='%23060a18' stroke-opacity='.45' stroke-width='2.5'/%3E%3Ccircle cx='10' cy='10' r='8.5' fill='none' stroke='rgb(230,236,255)' stroke-width='1.2'/%3E%3Ccircle cx='10' cy='10' r='3.6' fill='%234f6dff' fill-opacity='.45'/%3E%3Ccircle cx='10' cy='10' r='1.6' fill='white'/%3E%3C/svg%3E") 10 10,auto!important}body.cc :where(button,input,[data-open],.node,[data-nav],[data-mt],a[href]),body.cc :where(button,input,[data-open],.node,[data-nav],[data-mt],a[href]) *{cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32'%3E%3Ccircle cx='16' cy='16' r='14.5' fill='none' stroke='%23060a18' stroke-opacity='.45' stroke-width='2.5'/%3E%3Ccircle cx='16' cy='16' r='14.5' fill='none' stroke='white' stroke-width='1.2'/%3E%3Ccircle cx='16' cy='16' r='9' fill='%234f6dff' fill-opacity='.45'/%3E%3Ccircle cx='16' cy='16' r='7' fill='white'/%3E%3C/svg%3E") 16 16,pointer!important}html.lite .tv,html.lite .tv:nth-child(2n){transform:none}html.lite #P1,html.lite #P2,html.lite #P3{transform:none!important;will-change:auto!important}html.mt-on #app .fig *{visibility:hidden!important}</style><script>/*nx-pc*/(()=>{
+
+/* the free scans, until 3 January 2027 (25/12/2026): the block on Mandy's screen and the strip on top of the radar list */
+.nxpr-fr { display: grid; gap: 4px; margin-bottom: 12px; padding: 12px 13px; border: 1px solid rgba(152, 217, 106, .5); border-radius: 6px; background: rgba(152, 217, 106, .09); }
+.nxpr-fr b { font: 600 19px/1.15 var(--f2); letter-spacing: .03em; color: #c9f7ab; }
+.nxpr-fr span { color: #e6f3dc; font-size: 13px; line-height: 1.4; }
+.nxpr-fr .nxpr-b { margin-top: 7px; border-color: rgba(152, 217, 106, .8); background: linear-gradient(135deg, #d8ffc4, #98d96a); color: #12210a; }
+.nxpr-fr .nxpr-b:is(:hover, :focus-visible) { background: linear-gradient(135deg, #ebffe0, #b2ea8c); color: #12210a; }
+.nxpr-fr.end { border-color: rgba(143, 163, 255, .25); background: rgba(143, 163, 255, .06); }
+.nxpr-fr.end b { color: #dce5ff; font-size: 15px; } .nxpr-fr.end span { color: #aab6d6; }
+.nxpr-strip { display: flex; align-items: center; gap: 14px; width: 100%; margin: 0 0 10px; padding: 11px 14px; border: 1px solid rgba(152, 217, 106, .45); border-radius: 4px;
+  background: linear-gradient(90deg, rgba(152, 217, 106, .15), rgba(79, 109, 255, .06)); color: #e6f3dc; font: 400 12.5px/1.45 var(--f2); text-align: left; cursor: pointer; transition: border-color .15s, background .15s; }
+.nxpr-strip:is(:hover, :focus-visible) { border-color: #b2ea8c; background: linear-gradient(90deg, rgba(152, 217, 106, .24), rgba(79, 109, 255, .1)); outline: none; }
+.nxpr-strip b { flex: none; padding: 3px 9px; border-radius: 3px; background: #a9e67c; color: #12210a; font: 600 11.5px/1.4 var(--f2); letter-spacing: .1em; white-space: nowrap; }
+.nxpr-strip span { flex: 1; min-width: 0; }
+.nxpr-strip em { flex: none; color: #c9f7ab; font: 500 11.5px/1.3 var(--f2); letter-spacing: .1em; white-space: nowrap; }
+@media (max-width: 640px) {
+  .nxpr-strip { flex-wrap: wrap; gap: 8px; padding: 11px 12px; }
+  .nxpr-strip span { flex: 1 0 100%; order: 2; } .nxpr-strip em { order: 3; }
+  .nxpr-fr b { font-size: 17px; }
+}
+</style><script id="nxpr-cfg">self.NXPRC={"token":"0xe3dc40f3951b4a4079ec689e6e59e57be2707fd6","sym":"NEXORA","dec":18,"chain":4663,"min":250000,"free":3,"promo":{"id":"jan3","max":3,"until":1799031600000,"day":300},"rpc":["https://rpc.mainnet.chain.robinhood.com","https://robinhood-rpc.publicnode.com"],"buy":"https://ponsfamily.com/launchpad/0xe3dc40f3951b4a4079ec689e6e59e57be2707fd6","dex":"https://dexscreener.com/robinhood/0x8623e14a9d86672d15deaf246cde7b35c43bb5db395f926c6d363935213d6e43","B":{"avif":["/assets/mt/b00.1c37bcd1.avif","/assets/mt/b01.859b2de0.avif","/assets/mt/b02.3588a604.avif","/assets/mt/b03.6acd55c5.avif","/assets/mt/b04.e713836c.avif","/assets/mt/b05.26faf0b8.avif","/assets/mt/b06.16751a99.avif","/assets/mt/b07.8c33b937.avif","/assets/mt/b08.f39b0e31.avif","/assets/mt/b09.35d67fa7.avif","/assets/mt/b10.75723e10.avif","/assets/mt/b11.5504e00f.avif","/assets/mt/b12.6956ff7a.avif","/assets/mt/b13.1dfc0544.avif","/assets/mt/b14.9a750b5a.avif","/assets/mt/b15.1893d58a.avif","/assets/mt/b16.73135127.avif","/assets/mt/b17.3e4c8a65.avif"],"webp":["/assets/mt/b00.3000980f.webp","/assets/mt/b01.17b8f764.webp","/assets/mt/b02.a0af5b7f.webp","/assets/mt/b03.e0a14678.webp","/assets/mt/b04.c5533206.webp","/assets/mt/b05.30c7a527.webp","/assets/mt/b06.7dc2c437.webp","/assets/mt/b07.e66a0a93.webp","/assets/mt/b08.c05fef89.webp","/assets/mt/b09.596a03a6.webp","/assets/mt/b10.bed9d7b9.webp","/assets/mt/b11.be254a48.webp","/assets/mt/b12.42ead9b6.webp","/assets/mt/b13.fa966c8d.webp","/assets/mt/b14.2ae3a2c8.webp","/assets/mt/b15.9e448b39.webp","/assets/mt/b16.5bd98563.webp","/assets/mt/b17.100e23a7.webp"]},"L":{"en":{"type":[["To type in the terminal, you need to hold 250,000 NEXORA. Then I'll give you full token support.","",[[0,5],[0.5,12]]]],"dev":[["Three dev maps are free. To open all the others, hold 250,000 NEXORA in your wallet.","",[[0,12],[0.45,5]]]],"queue":[["Putting a token in the scan queue is premium. Hold 250,000 NEXORA and I'll analyse it for you.","",[[0,10],[0.5,5]]]],"free":[["Until January third the scan is free. Connect your wallet, paste a token and I'll look into it.","",[[0,13],[0.5,12]]]],"used":[["You used your free scans. To keep scanning, hold 250,000 NEXORA in your wallet.","",[[0,10],[0.5,5]]]],"freew":[["The free scan is for tokens. To scan a wallet, hold 250,000 NEXORA.","",[[0,10],[0.5,5]]]],"freed":[["Today's free scans ran out. Come back tomorrow, yours are still here.","",[[0,8],[0.5,12]]]],"files":[["That was the preview. The whole case opens when you hold 250,000 NEXORA in your wallet.","",[[0,12],[0.45,5]]]],"low":[["Your wallet doesn't have enough NEXORA yet. You can buy it on Pons.","",[[0,8],[0.5,12]]]],"ok":[["Premium unlocked. Let's go!","",[[0,13],[0.4,14]]]]},"pt":{"type":[["Para digitar no terminal, você precisa ter duzentos e cinquenta mil NEXORA. Aí eu já te dou o suporte dos tokens.","",[[0,5],[0.5,12]]]],"dev":[["Três mapas do dev são grátis. Para abrir todos os outros, tenha duzentos e cinquenta mil NEXORA na carteira.","",[[0,12],[0.45,5]]]],"queue":[["Colocar token na fila do scan é premium. Tenha duzentos e cinquenta mil NEXORA e eu analiso para você.","",[[0,10],[0.5,5]]]],"free":[["Até três de janeiro o scan é grátis. Conecte a carteira, cole um token e eu investigo.","",[[0,13],[0.5,12]]]],"used":[["Você já usou os seus scans grátis. Para continuar, tenha duzentos e cinquenta mil NEXORA na carteira.","",[[0,10],[0.5,5]]]],"freew":[["O scan grátis é só para token. Para analisar uma carteira, tenha duzentos e cinquenta mil NEXORA.","",[[0,10],[0.5,5]]]],"freed":[["Os scans grátis de hoje acabaram. Volte amanhã, os seus continuam aqui.","",[[0,8],[0.5,12]]]],"files":[["Essa foi a prévia. O caso completo abre com duzentos e cinquenta mil NEXORA na sua carteira.","",[[0,12],[0.45,5]]]],"low":[["Sua carteira ainda não tem NEXORA suficiente. Dá para comprar na Pons.","",[[0,8],[0.5,12]]]],"ok":[["Premium liberado. Bora!","",[[0,13],[0.4,14]]]]}},"U":{"en":{"who":"MANDY","role":"PREMIUM ACCESS","title":"NEXORA PREMIUM","need":"Hold at least {min} ${sym} in your wallet","needS":"No payment and no signature: I only read the balance.","perks":"WHAT PREMIUM UNLOCKS","p_type":"Type in the terminal: questions, token and wallet addresses","p_dev":"Every DEV WALLET map ({free} are free)","p_queue":"Put tokens and wallets in the SCAN QUEUE","p_files":"All the MANDY FILES, new ones every day","st_none":"No wallet connected.","st_check":"Reading the ${sym} balance of {a}…","st_low":"{a} holds {bal} ${sym}. {miss} more to unlock.","st_ok":"{a} holds {bal} ${sym}.","st_err":"Could not read the balance now. Try again in a moment.","connect":"CONNECT WALLET","change":"CHANGE WALLET","retry":"CHECK AGAIN","buy":"BUY ${sym} ON PONS ↗","later":"NOT NOW","go":"CONTINUE ›","unlocked":"PREMIUM UNLOCKED","copy":"COPY CA","copied":"COPIED","von":"Mute Mandy","voff":"Turn Mandy's voice on","again":"Hear Mandy again","close":"Close","ph_term":"Premium: hold {min} ${sym} to type · tap to unlock","ph_box":"Premium: {min} ${sym} to type · tap here","free":"FREE","lock":"PREMIUM","badge":"PREMIUM ✓","fr_h":"FREE SCAN","fr_t":"{n} FREE TOKEN SCANS","fr_left":"{n} FREE SCANS LEFT","fr_s":"Until January 3. Just connect your wallet: you do not need any ${sym}.","fr_go":"Until January 3, with your wallet connected.","fr_b":"SCAN A TOKEN ›","fr_end":"YOUR {n} FREE SCANS ARE USED","fr_ends":"With the minimum below, the scan has no such limit.","strip":"Paste the address of your token and see if the dev sold. Connect a wallet and get {n} scans, until January 3.","strip_on":"Paste the address of your token and see if the dev sold. Scans left: {n}, until January 3.","toast_free":"✓ FREE SCAN · {n} LEFT","toast_ok":"✓ PREMIUM UNLOCKED · {bal} ${sym}","opening":"Opening the wallet window…"},"pt":{"who":"MANDY","role":"ACESSO PREMIUM","title":"NEXORA PREMIUM","need":"Tenha pelo menos {min} ${sym} na carteira","needS":"Sem pagamento e sem assinatura: eu só leio o saldo.","perks":"O QUE O PREMIUM LIBERA","p_type":"Digitar no terminal: perguntas, endereços de token e de carteira","p_dev":"Todos os mapas da CARTEIRA DO DEV ({free} são grátis)","p_queue":"Colocar tokens e carteiras na FILA DO SCAN","p_files":"Todos os MANDY FILES, com casos novos todo dia","st_none":"Nenhuma carteira conectada.","st_check":"Lendo o saldo de ${sym} de {a}…","st_low":"{a} tem {bal} ${sym}. Faltam {miss} para liberar.","st_ok":"{a} tem {bal} ${sym}.","st_err":"Não deu para ler o saldo agora. Tente de novo em instantes.","connect":"CONECTAR CARTEIRA","change":"TROCAR CARTEIRA","retry":"CONFERIR DE NOVO","buy":"COMPRAR ${sym} NA PONS ↗","later":"AGORA NÃO","go":"CONTINUAR ›","unlocked":"PREMIUM LIBERADO","copy":"COPIAR CA","copied":"COPIADO","von":"Silenciar a Mandy","voff":"Ligar a voz da Mandy","again":"Ouvir a Mandy de novo","close":"Fechar","ph_term":"Premium: tenha {min} ${sym} para digitar · toque para liberar","ph_box":"Premium: {min} ${sym} para digitar · toque aqui","free":"GRÁTIS","lock":"PREMIUM","badge":"PREMIUM ✓","fr_h":"SCAN GRÁTIS","fr_t":"{n} SCANS DE TOKEN GRÁTIS","fr_left":"SCANS GRÁTIS QUE RESTAM: {n}","fr_s":"Até 3 de janeiro. É só conectar a carteira: não precisa ter ${sym}.","fr_go":"Até 3 de janeiro, com a carteira conectada.","fr_b":"ANALISAR UM TOKEN ›","fr_end":"VOCÊ JÁ USOU OS {n} SCANS GRÁTIS","fr_ends":"Com o mínimo abaixo, o scan não tem esse limite.","strip":"Cole o endereço do seu token e veja se o dev vendeu. Conecte a carteira e ganhe {n} scans, até 3 de janeiro.","strip_on":"Cole o endereço do seu token e veja se o dev vendeu. Scans que restam: {n}, até 3 de janeiro.","toast_free":"✓ SCAN GRÁTIS · RESTAM {n}","toast_ok":"✓ PREMIUM LIBERADO · {bal} ${sym}","opening":"Abrindo a janela da carteira…"}}};addEventListener("keydown",function(e){self.nxPrKey&&nxPrKey(e)},!0)</script><style>/*nx-pc*/#nxlhud:not(.on),#nxfmhud:not(.on){visibility:hidden;transition:opacity .2s,visibility 0s .2s}#nxlhud.on,#nxfmhud.on{visibility:visible}html.nxbg #grain{display:none!important}html.mt-on #mt{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}html.mt-on #app{visibility:hidden}html.intro-on #app{visibility:hidden}html.lite .nxdv-bg,html.lite .nxpr-bg,html.lite #nxsc,html.lite #nxfo{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}html.lite .nxdv-bg{background:radial-gradient(ellipse at 50% 40%,rgba(20,30,90,.72),rgba(2,3,10,.93))}html.lite .nxpr-bg{background:radial-gradient(ellipse at 50% 38%,rgba(60,44,10,.62),rgba(2,3,10,.94))}html.lite #nxsc{background:radial-gradient(ellipse at 50% 35%,rgba(20,30,90,.72),rgba(2,3,10,.94))}html.lite #nxfo{background:rgba(2,3,10,.86)}.tbtn,.tv,button.z,#tip,#nxgal button,#nxgal a,#nxtm .tm-b{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}html .frame{-webkit-backdrop-filter:none;backdrop-filter:none;background:linear-gradient(90deg,transparent,rgba(150,170,255,.34) 50%,transparent) top/100% 1px no-repeat,linear-gradient(180deg,rgba(15,20,45,.82),rgba(9,12,28,.8) 36%,rgba(6,9,22,.84))}html.lite #mandy .m-in{animation-play-state:paused}#nxfxn{position:fixed;right:18px;bottom:46px;z-index:9400;max-width:300px;padding:9px 12px;font:500 11px/1.45 var(--f2,monospace);letter-spacing:.04em;color:#dfe6ff;background:rgba(8,11,24,.95);border:1px solid rgba(143,163,255,.38);border-radius:2px;box-shadow:0 10px 30px rgba(0,0,0,.5);opacity:0;transform:translateY(6px);transition:opacity .4s,transform .4s;pointer-events:none}#nxfxn.on{opacity:1;transform:none}@media (max-width:860px){#nxfxn{left:12px;right:12px;bottom:12px;max-width:none}}#cur{display:none!important}body.cc,body.cc *{cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20'%3E%3Ccircle cx='10' cy='10' r='8.5' fill='none' stroke='%23060a18' stroke-opacity='.45' stroke-width='2.5'/%3E%3Ccircle cx='10' cy='10' r='8.5' fill='none' stroke='rgb(230,236,255)' stroke-width='1.2'/%3E%3Ccircle cx='10' cy='10' r='3.6' fill='%234f6dff' fill-opacity='.45'/%3E%3Ccircle cx='10' cy='10' r='1.6' fill='white'/%3E%3C/svg%3E") 10 10,auto!important}body.cc :where(button,input,[data-open],.node,[data-nav],[data-mt],a[href]),body.cc :where(button,input,[data-open],.node,[data-nav],[data-mt],a[href]) *{cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32'%3E%3Ccircle cx='16' cy='16' r='14.5' fill='none' stroke='%23060a18' stroke-opacity='.45' stroke-width='2.5'/%3E%3Ccircle cx='16' cy='16' r='14.5' fill='none' stroke='white' stroke-width='1.2'/%3E%3Ccircle cx='16' cy='16' r='9' fill='%234f6dff' fill-opacity='.45'/%3E%3Ccircle cx='16' cy='16' r='7' fill='white'/%3E%3C/svg%3E") 16 16,pointer!important}html.lite .tv,html.lite .tv:nth-child(2n){transform:none}html.lite #P1,html.lite #P2,html.lite #P3{transform:none!important;will-change:auto!important}html.mt-on #app .fig *{visibility:hidden!important}</style><script>/*nx-pc*/(()=>{
   // Computador leve (21/12/2026). Uma animação CSS infinita (a Mandy respirando, os anéis do palco, os pulsos, o fluxo das
   // ligações) obriga o navegador a montar um quadro novo a cada atualização da tela (60 a 144 vezes por segundo), e cada
   // quadro recompõe a tela. Aqui elas param de andar sozinhas e são avançadas a ~15 quadros por segundo, nos mesmos quadros
@@ -4600,8 +4635,9 @@ function nxV3TopTable() {
 
 function nxV3RadarTable(limit) {
   const list = nxV3RadarList(limit);
-  if (!list.length) return nxV3TopBar() + (typeof nxMfBar === "function" ? nxMfBar() : "") + `<p class="note">${nxV3T("No token on the radar right now.", "Nenhum token no radar agora.")}</p>`;
-  return nxV3TopBar() + (typeof nxMfBar === "function" ? nxMfBar() : "") + `<div class="nx-v3-radar">${list.map((t, i) => `<div class="nx-v3-rt" data-hl="${t.id}">
+  const free = self.nxPrStrip ? nxPrStrip() : "";        // the free scans, until 3 January 2027 (premium.js)
+  if (!list.length) return nxV3TopBar() + free + (typeof nxMfBar === "function" ? nxMfBar() : "") + `<p class="note">${nxV3T("No token on the radar right now.", "Nenhum token no radar agora.")}</p>`;
+  return nxV3TopBar() + free + (typeof nxMfBar === "function" ? nxMfBar() : "") + `<div class="nx-v3-radar">${list.map((t, i) => `<div class="nx-v3-rt" data-hl="${t.id}">
       <div class="nx-v3-rh"><b>#${i + 1} ${_(t.sym)}</b>${nxV3Net(t)}${nxV3QuietChip(t)}${nxV3ScanChip(t)}<span>${nxV3CatTags(t)}</span></div>
       <div class="nx-v3-rs"><span>FDV <b>${nxV3Usd(nxV3Value(t))}</b></span><span>${nxV3T("LIQ.", "LIQ.")} <b>${nxV3Usd(t.liq || null)}</b></span>
         <span>${nxV3T("VOL 24H", "VOL 24H")} <b>${nxV3Vol(t)}</b></span><span>${nxV3T("WALLETS", "CARTEIRAS")} <b>${t.e.length}</b></span>
@@ -12569,6 +12605,9 @@ document.getElementById("nxrtb")?.addEventListener("click",e=>{e.preventDefault(
    The wallet comes from RainbowKit (wallet-rainbow/entry.jsx: window.nxWallet + the "nx-wallet" event); the balance is read
    with eth_call balanceOf on the Robinhood Chain RPC. No payment, no signature, no transaction (the owner removed the
    signature on 16/12/2026: "rápido e prático"). Blocked → Mandy's premium screen (#nxpr), which reruns the action once unlocked.
+   FREE SCANS (25/12/2026, the owner: "pessoas com a wallet recém conectada têm direito a scan grátis até o dia 3 de janeiro"):
+   until C.promo.until, any connected wallet sends C.promo.max tokens to the queue without the minimum. The server counts
+   (api/_premium.cjs); here only the texts, the counter (S.free) and the way in. After the date all of it goes away by itself.
    Runs inside the site's main block (inserted before function P), so it can use Ht, Oe, we, xe, n() and i() at call time.
    Config self.NXPRC (scripts/premium.py): token, sym, dec, min, free, rpc, buy, dex, B (bust poses), L (lines), U (texts).
    Prefix nxpr / NXPR. Tests: nxPrDbg(). */
@@ -12600,6 +12639,28 @@ document.getElementById("nxrtb")?.addEventListener("click",e=>{e.preventDefault(
     });
   };
   var sfx = function (k) { try { i(k); } catch (e) {} };
+
+  // ------------------------------------------------------------- the free scans of the promotion
+  function promo() { return C.promo && Date.now() < C.promo.until ? C.promo : null; }
+  function left() { var p = promo(); return !p || S.ok ? 0 : S.free && S.free.a === S.addr ? S.free.left : p.max; }   // not read yet = all of them
+  function setFree(f) { if (f && S.addr && isFinite(f.left)) { S.free = { a: S.addr, left: f.left }; paint(); window.dispatchEvent(new Event("nx-free")); } }
+  function readFree(a) {
+    var opt = { cache: "no-store" };
+    if (self.AbortSignal && AbortSignal.timeout) opt.signal = AbortSignal.timeout(4000);
+    return fetch("/api/scan?free=" + a, opt).then(function (r) { return r.json(); })
+      .then(function (r) { if (r && r.free && a === S.addr) S.free = { a: a, left: r.free.left }; }).catch(function () {});
+  }
+  // what Mandy says for the reason the screen opened
+  function key(why) {
+    if (S.ok) return "ok";
+    if (why === "queue" && promo()) {
+      if (S.no === "free_token_only") return "freew";
+      if (S.no === "free_day") return "freed";
+      if (!left()) return "used";
+      return "free";
+    }
+    return S.st === "low" ? "low" : why;
+  }
 
   // ------------------------------------------------------------- balance
   function rpcBalance(a) {
@@ -12644,12 +12705,17 @@ document.getElementById("nxrtb")?.addEventListener("click",e=>{e.preventDefault(
     paint();
     rpcBalance(a).then(function (raw) {
       if (seq !== S.seq || a !== S.addr) return;
-      S.raw = raw;
-      S.bal = tokens(raw);
-      S.at = Date.now();
-      S.st = raw >= MIN ? "ok" : "low";
-      save();
-      setOk(S.st === "ok");
+      var low = raw < MIN;
+      return (low && promo() ? readFree(a) : Promise.resolve()).then(function () {
+        if (seq !== S.seq || a !== S.addr) return;
+        S.raw = raw;
+        S.bal = tokens(raw);
+        S.at = Date.now();
+        S.st = low ? "low" : "ok";
+        save();
+        setOk(!low);
+        window.dispatchEvent(new Event("nx-free"));
+      });
     }, function () {
       if (seq !== S.seq) return;
       S.st = "err";               // a failing RPC keeps what was known (a holder is not locked out by a hiccup)
@@ -12658,14 +12724,26 @@ document.getElementById("nxrtb")?.addEventListener("click",e=>{e.preventDefault(
   }
   function setAddr(a) {
     if (a === S.addr && Date.now() - S.at < 30000 && S.st !== "err") return;
-    if (a !== S.addr) { S.addr = a; S.bal = null; S.raw = null; S.at = 0; setOk(false); }
+    if (a !== S.addr) { S.addr = a; S.bal = null; S.raw = null; S.at = 0; S.free = null; S.no = null; setOk(false); }
     check();
   }
   function clearAddr() {
     S.seq++;
-    S.addr = null; S.bal = null; S.raw = null; S.at = 0; S.st = "none";
+    S.addr = null; S.bal = null; S.raw = null; S.at = 0; S.st = "none"; S.free = null; S.no = null;
     save();
     setOk(false);
+    window.dispatchEvent(new Event("nx-free"));
+  }
+  // connected with what the person asked for already allowed: a moment on the screen, then it closes and the action runs
+  function pass(text) {
+    var r = S.retry, k = ++S.goSeq;
+    S.retry = null; stop();
+    setTimeout(function () {
+      if (k !== S.goSeq || !S.open) return;
+      try { typeof nxToast === "function" && nxToast(text); } catch (e) {}
+      close();
+      setTimeout(r, 80);
+    }, 650);
   }
   function setOk(ok) {
     var was = S.ok;
@@ -12679,20 +12757,12 @@ document.getElementById("nxrtb")?.addEventListener("click",e=>{e.preventDefault(
       sfx("blip");
       // the person came for something (typing, a dev map, the queue): with the wallet connected and the balance there, it just
       // happens (a moment on PREMIUM UNLOCKED, then the screen closes and the action runs)
-      if (S.retry) {
-        var r = S.retry, k = ++S.goSeq;
-        S.retry = null; stop();
-        setTimeout(function () {
-          if (k !== S.goSeq || !S.open || !S.ok) return;
-          try { typeof nxToast === "function" && nxToast(U("toast_ok", { bal: fmt(S.bal) })); } catch (e) {}
-          close();
-          setTimeout(r, 80);
-        }, 650);
-        return;
-      }
+      if (S.retry) return pass(U("toast_ok", { bal: fmt(S.bal) }));
       talk("ok");
     }
-    else if (S.open && !S.ok && S.st === "low") talk("low");
+    // the free scans: the wallet is connected, that is all it takes
+    else if (S.open && !S.ok && S.st === "low" && S.why === "queue" && S.retry && !S.no && left() > 0) { sfx("blip"); pass(U("toast_free", { n: left() })); }
+    else if (S.open && !S.ok && S.st === "low") talk(key(S.why));
   }
 
   // ------------------------------------------------------------- the connected wallet (RainbowKit bridge)
@@ -12709,7 +12779,7 @@ document.getElementById("nxrtb")?.addEventListener("click",e=>{e.preventDefault(
     if (!S.open || (!open && !was)) return;   // only a window that opened and then closed counts
     if (open) { if (S.sp) { stop(); S.quiet = true; } return; }
     // closed: with no wallet (or a balance too low) Mandy says why; while the balance is being read, setOk() decides
-    if (S.quiet && !S.ok && S.st !== "check") { S.quiet = false; talk(S.st === "low" ? "low" : S.why, 1); }
+    if (S.quiet && !S.ok && S.st !== "check") { S.quiet = false; talk(key(S.why), 1); }
     else if (S.quiet && S.st === "check") S.quiet = false;
   });
   self.nxPrConnect = function () {
@@ -12759,7 +12829,7 @@ document.getElementById("nxrtb")?.addEventListener("click",e=>{e.preventDefault(
         var el = document.getElementById(id);
         el && phObs.observe(el, { attributes: true, attributeFilter: ["placeholder"] });
       });
-      new MutationObserver(function () { lockInputs(); paint(); if (S.open) talk(S.ok ? "ok" : S.st === "low" ? "low" : S.why, 1); })
+      new MutationObserver(function () { lockInputs(); paint(); if (S.open) talk(key(S.why), 1); })
         .observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
     }
   }
@@ -12787,6 +12857,9 @@ document.getElementById("nxrtb")?.addEventListener("click",e=>{e.preventDefault(
     var inp = lockedInput(e.target);
     if (!inp) return;
     e.preventDefault();
+    // a token address pasted while the scans are free goes straight to the scan
+    var v = ((e.clipboardData && e.clipboardData.getData("text")) || "").trim();
+    if (promo() && left() > 0 && /^0x[0-9a-fA-F]{40}$/.test(v)) return NXSC.free(v);
     gate("type", null, focusLater(inp));
   }, true);
   // keys: called first of all (the listener is registered in the <head>, scripts/premium.py)
@@ -12865,7 +12938,8 @@ document.getElementById("nxrtb")?.addEventListener("click",e=>{e.preventDefault(
       if (a === "x") close();
       else if (a === "connect") self.nxPrConnect();
       else if (a === "retry") { sfx("tick"); check(); }
-      else if (a === "again") talk(S.ok ? "ok" : S.st === "low" ? "low" : S.why, 1);
+      else if (a === "again") talk(key(S.why), 1);
+      else if (a === "free") { close(); setTimeout(function () { NXSC.free(); }, 80); }
       else if (a === "vo") voice();
       else if (a === "go") { var r = S.retry; S.retry = null; close(); r && setTimeout(r, 80); }
       else if (a === "copy") {
@@ -12896,21 +12970,25 @@ document.getElementById("nxrtb")?.addEventListener("click",e=>{e.preventDefault(
       : S.st === "low" ? esc(U("st_low", { a: a, bal: fmt(S.bal), miss: fmt(Math.max(0, C.min - S.bal)) }))
       : S.st === "err" ? esc(U("st_err")) : esc(U("st_none"));
     var perk = function (k, txt) { return '<li class="' + (S.why === k ? "hl" : "") + '"><b>✓</b><span>' + esc(txt) + "</span></li>"; };
-    var head = '<h2 id="nxpr-h" class="nxpr-h"><span class="nxpr-gem" aria-hidden="true">' + LOCK + "</span>" + esc(S.ok ? U("unlocked") : U("title")) + "</h2>";
+    var head = '<h2 id="nxpr-h" class="nxpr-h"><span class="nxpr-gem" aria-hidden="true">' + LOCK + "</span>" + esc(S.ok ? U("unlocked") : S.why === "queue" && promo() && left() > 0 && !S.no ? U("fr_h") : U("title")) + "</h2>";
     var need = '<div class="nxpr-need"><b>' + esc(fmt(C.min)) + " $" + esc(C.sym) + "</b><span>" + esc(U("need")) + "</span><small>" + esc(U("needS")) + "</small></div>";
+    var fr = S.ok ? null : promo(), n = left(), only = fr && S.why === "queue" && n > 0 && !S.no;
+    var free = !fr ? "" : '<div class="nxpr-fr' + (n > 0 ? "" : " end") + '"><b>' + esc(n > 0 ? U(S.addr ? "fr_left" : "fr_t", { n: n }) : U("fr_end", { n: fr.max })) + "</b><span>" + esc(n > 0 ? U(S.addr ? "fr_go" : "fr_s") : U("fr_ends")) + "</span>" +
+      (n > 0 && (S.why !== "queue" || S.no) ? '<button class="nxpr-b" data-pra="free" type="button">' + esc(U("fr_b")) + "</button>" : "") + "</div>";
     var perks = '<div class="nxpr-pk"><small>' + esc(U("perks")) + "</small><ul>" + perk("type", U("p_type")) + perk("dev", U("p_dev")) + perk("queue", U("p_queue")) + (typeof nxMfOpen === "function" ? perk("files", U("p_files")) : "") + "</ul></div>";
     var status = '<div class="nxpr-st ' + S.st + '" aria-live="polite"><p>' + st + "</p>" +
       (S.bal != null ? '<div class="nxpr-bar"><i style="width:' + pct.toFixed(1) + '%"></i></div>' : "") + "</div>";
-    var buy = '<a class="nxpr-b buy" href="' + esc(C.buy) + '" target="_blank" rel="noopener noreferrer">' + esc(U("buy")) + "</a>";
+    var over = fr && S.addr && !n;          // the free scans are used: from here on the way is to hold the minimum
+    var buy = '<a class="nxpr-b ' + (over ? "main" : "buy") + '" href="' + esc(C.buy) + '" target="_blank" rel="noopener noreferrer">' + esc(U("buy")) + "</a>";
     var acts = S.ok
       ? '<button class="nxpr-b go" data-pra="go" type="button">' + esc(U("go")) + "</button>"
-      : '<button class="nxpr-b main" data-pra="connect" type="button">' + esc(S.addr ? U("change") : U("connect")) + "</button>" +
-        (S.addr && S.st !== "check" ? '<button class="nxpr-b" data-pra="retry" type="button">' + esc(U("retry")) + "</button>" : "") + buy +
+      : (over ? buy : "") + '<button class="nxpr-b' + (over ? "" : " main") + '" data-pra="connect" type="button">' + esc(S.addr ? U("change") : U("connect")) + "</button>" +
+        (S.addr && S.st !== "check" ? '<button class="nxpr-b" data-pra="retry" type="button">' + esc(U("retry")) + "</button>" : "") + (over ? "" : buy) +
         '<button class="nxpr-b ghost" data-pra="x" type="button">' + esc(U("later")) + "</button>";
     var ca = '<div class="nxpr-ca"><span>CA</span><code>' + esc(short(C.token)) + '</code><button type="button" data-pra="copy">' + esc(U("copy")) + "</button>" +
       '<a href="' + esc(C.dex) + '" target="_blank" rel="noopener noreferrer">DEX SCREENER ↗</a></div>';
     var keep = document.activeElement && o.contains(document.activeElement) ? document.activeElement.getAttribute("data-pra") : null;
-    main.innerHTML = head + (S.ok ? status : need + perks + status) + '<div class="nxpr-acts">' + acts + "</div>" + ca;
+    main.innerHTML = head + free + (S.ok ? status : only ? status : need + perks + status) + '<div class="nxpr-acts">' + acts + "</div>" + ca;
     if (keep) { var k = main.querySelector('[data-pra="' + keep + '"]') || main.querySelector(".nxpr-b"); k && k.focus({ preventScroll: true }); }
   }
   function show(why, info, retry, quiet) {
@@ -12929,8 +13007,8 @@ document.getElementById("nxrtb")?.addEventListener("click",e=>{e.preventDefault(
     requestAnimationFrame(function () { o.classList.add("on"); });
     sfx("tick");
     S.quiet = !!quiet;
-    if (quiet) write(why);                    // the wallet window opens on top: the line is there, Mandy talks when it closes
-    else talk(S.ok ? "ok" : S.st === "low" ? "low" : why);
+    if (quiet) write(key(why));               // the wallet window opens on top: the line is there, Mandy talks when it closes
+    else talk(key(why));
     if (S.addr && S.st !== "check" && Date.now() - S.at > 30000) check();
     setTimeout(function () { var b = o.querySelector(".nxpr-b"); b && b.focus({ preventScroll: true }); }, 60);
   }
@@ -12940,6 +13018,7 @@ document.getElementById("nxrtb")?.addEventListener("click",e=>{e.preventDefault(
     S.open = false;
     S.goSeq++;
     S.quiet = false;
+    S.no = null;
     stop();
     o.classList.remove("on");
     document.documentElement.classList.remove("nxpr-lock");
@@ -12962,17 +13041,37 @@ document.getElementById("nxrtb")?.addEventListener("click",e=>{e.preventDefault(
   // Gate: true = blocked (the premium screen opened; retry() runs once unlocked).
   self.nxPrGate = function (why, info, retry) {
     if (S.ok) return false;
+    if (why === "queue" && S.addr && left() > 0) return false;      // a free scan: the server counts it
     gate(why, info, retry);
     return true;
   };
   self.nxPrOk = function () { return !!S.ok; };
   self.nxPrHolder = function () { return S.addr || null; };
   // the server said the balance is not enough (stale cache in this browser): check again and show the screen
-  self.nxPrDenied = function (why, retry) {
+  self.nxPrDenied = function (why, retry, r) {
     S.at = 0;
+    if (r && r.reason === "low_balance") C.promo = null;              // the server has no promotion (any more)
+    if (r && r.free) setFree(r.free);
+    S.no = r && /^free_/.test(r.reason || "") ? r.reason : null;
     setOk(false);
-    gate(why, null, retry);
+    gate(why, null, S.no ? null : retry);
   };
+  // the free scans, for the scan screen and the strip of the home page: null when there is no promotion (or the visitor is premium)
+  self.nxPrFree = function () { var p = S.ok ? null : promo(); return p ? { left: left(), max: p.max, until: p.until, on: !!S.addr } : null; };
+  self.nxPrFreeSet = setFree;
+  // the strip on top of the radar list (home page), only while the scans are free
+  self.nxPrStrip = function () {
+    var f = self.nxPrFree();
+    if (!f || (f.on && !f.left)) return "";
+    return '<button class="nxpr-strip" data-nxfree type="button" aria-haspopup="dialog" data-noi18n><b>' + esc(U("fr_h")) + "</b><span>" + esc(U(f.on ? "strip_on" : "strip", { n: f.left })) + "</span><em>" + esc(U("fr_b")) + "</em></button>";
+  };
+  addEventListener("nx-free", function () {
+    var h = self.nxPrStrip();
+    document.querySelectorAll(".nxpr-strip").forEach(function (b) { h ? b.outerHTML !== h && (b.outerHTML = h) : b.remove(); });
+  });
+  document.addEventListener("click", function (e) {
+    if (e.target.closest && e.target.closest("[data-nxfree]")) { e.preventDefault(); sfx("tick"); self.NXSC && NXSC.free(); }
+  });
 
   // ------------------------------------------------------------- Mandy talks (recorded voice when it exists; text only otherwise)
   function voice() {
@@ -13101,7 +13200,7 @@ document.getElementById("nxrtb")?.addEventListener("click",e=>{e.preventDefault(
   }
 
   self.nxPrDbg = function () {
-    return { addr: S.addr, bal: S.bal, ok: S.ok, st: S.st, open: S.open, why: S.why, at: S.at,
+    return { free: self.nxPrFree(), no: S.no, addr: S.addr, bal: S.bal, ok: S.ok, st: S.st, open: S.open, why: S.why, at: S.at,
       locked: Object.keys(INPUTS).map(function (id) { var e = document.getElementById(id); return e ? id + ":" + (e.readOnly ? "ro" : "rw") : id + ":-"; }) };
   };
 
@@ -13826,14 +13925,12 @@ const mm=document.getElementById("mandy"),pl=document.getElementById("plinth");i
     if (NXSC.enabled === false) return false;
     var asked = query.kind === "token" || query.kind === "wallet" ? query.kind : null;
     var again = function () { window.nxScanLookup(query, show, fallback); };
-    var premium = function () {
-      show(T("Colocar na fila do scan é premium: precisa de 250 mil $NEXORA na carteira conectada.",
-        "Putting it in the scan queue is premium: you need 250,000 $NEXORA in the connected wallet."), { k: "scan", job: null });
-    };
+    var premium = function (r) { show(noWay(r), { k: "scan", job: null }); };
     // PREMIUM (21/12/2026): putting a token or a wallet in the queue needs the $NEXORA balance (scripts/premium.js)
     if (self.nxPrGate && nxPrGate("queue", null, again)) { premium(); return true; }
     submit(query.reference.toLowerCase(), asked).then(function (r) {
-      if (r && r.error === "premium_required") { premium(); return self.nxPrDenied && nxPrDenied("queue", again); }
+      if (r && r.error === "premium_required") { self.nxPrDenied && nxPrDenied("queue", again, r); return premium(r); }
+      if (r && r.free && self.nxPrFreeSet) nxPrFreeSet(r.free);
       if (!r || r.enabled === false) { NXSC.enabled = false; return fallback(); }
       if (r.error === "network" || r.error === "unavailable" || r.error === "no_activity" || r.error === "bad_address") return fallback();
       NXSC.enabled = true;
@@ -13860,6 +13957,28 @@ const mm=document.getElementById("mandy"),pl=document.getElementById("plinth");i
     });
     return true;
   };
+
+  // what the visitor is told when the queue did not take the address for lack of premium (or of a free scan)
+  function noWay(r) {
+    var f = self.nxPrFree ? nxPrFree() : null, why = r && r.reason;
+    if (why === "free_token_only") return T("O scan grátis é só para token. Para analisar uma carteira, precisa de 250 mil $NEXORA.", "The free scan is for tokens only. To scan a wallet you need 250,000 $NEXORA.");
+    if (why === "free_day") return T("Os scans grátis de hoje acabaram. Volte amanhã: os seus continuam aqui.", "Today's free scans ran out. Come back tomorrow: yours are still here.");
+    if (f && !f.on) return T("Conecte a carteira para usar os scans grátis.", "Connect your wallet to use the free scans.");
+    if (f && !f.left) return T("Você já usou os scans grátis. Para continuar, precisa de 250 mil $NEXORA na carteira conectada.", "You used your free scans. To keep going you need 250,000 $NEXORA in the connected wallet.");
+    return T("Colocar na fila do scan é premium: precisa de 250 mil $NEXORA na carteira conectada.", "Putting it in the scan queue is premium: you need 250,000 $NEXORA in the connected wallet.");
+  }
+  // the scan screen, with the field ready (or an address already on its way): the way in of the free scans
+  NXSC.free = function (address) {
+    openQ();
+    setTimeout(function () {
+      var f = document.querySelector("#nxsc .nxsc-in"), i = f && f.querySelector("input");
+      if (!i) return;
+      if (!address) return i.focus({ preventScroll: true });
+      i.value = address;
+      f.requestSubmit ? f.requestSubmit() : f.dispatchEvent(new Event("submit", { cancelable: true }));
+    }, 90);
+  };
+  addEventListener("nx-free", function () { if (NXSC.open && !NXSC.sel) render(); });
 
   NXSC.verdict = verdict; NXSC.stage = stageText; NXSC.label = label; NXSC.mine = isMine;
   NXSC.phases = phaseList; NXSC.phaseFact = phaseFact; NXSC.phaseWhy = phaseWhy; NXSC.phaseNow = phaseNow; NXSC.reason = reason; NXSC.clock = clock; NXSC.early = early;
@@ -13948,11 +14067,12 @@ const mm=document.getElementById("mandy"),pl=document.getElementById("plinth");i
       var msg = o.querySelector(".nxsc-msg");
       if (!ADDR.test(v)) { msg.textContent = T("Cole um endereço 0x… de 42 caracteres (token ou carteira da Robinhood Chain).", "Paste a 42-character 0x… address (a Robinhood Chain token or wallet)."); return; }
       var resend = function () { var f = o.querySelector(".nxsc-in"); if (f) { o.querySelector(".nxsc-in input").value = v; f.requestSubmit ? f.requestSubmit() : f.dispatchEvent(new Event("submit", { cancelable: true })); } };
-      var premiumMsg = T("Colocar na fila é premium: conecte uma carteira com 250 mil $NEXORA.", "Putting it in the queue is premium: connect a wallet with 250,000 $NEXORA.");
-      if (self.nxPrGate && nxPrGate("queue", null, resend)) { msg.textContent = premiumMsg; return; }
+      if (self.nxPrGate && nxPrGate("queue", null, resend)) { msg.textContent = noWay(); return; }
       msg.textContent = T("Mandando para a fila…", "Sending to the queue…");
       submit(v.toLowerCase(), null).then(function (r) {
-        if (r && r.error === "premium_required") { msg.textContent = premiumMsg; self.nxPrDenied && nxPrDenied("queue", resend); }
+        if (r && r.free && self.nxPrFreeSet && !r.error) nxPrFreeSet(r.free);
+        msg = o.querySelector(".nxsc-msg") || msg; inp = o.querySelector(".nxsc-in input") || inp;      // the screen may have been redrawn meanwhile
+        if (r && r.error === "premium_required") { self.nxPrDenied && nxPrDenied("queue", resend, r); (o.querySelector(".nxsc-msg") || msg).textContent = noWay(r); }
         else if (r && r.ok && r.job) {
           remember(r.job); watch(); inp.value = "";
           var m = message(r.job, null, r.reused);
@@ -14139,12 +14259,13 @@ const mm=document.getElementById("mandy"),pl=document.getElementById("plinth");i
       box = o.firstChild; box._h = html; box._sel = NXSC.sel;
       body = box.querySelector(".nxsc-body");
       if (same && body) body.scrollTop = top;
+      if (self.NXCD) NXCD.fill(o, pick(NXSC.sel));
       if (key) { var f2 = o.querySelector('[data-a="' + key + '"]'); if (f2) f2.focus({ preventScroll: true }); }
       return;
     }
     var form = '<form class="nxsc-in"><input type="text" inputmode="text" autocomplete="off" spellcheck="false" maxlength="42" aria-label="' +
       T("Endereço do token ou da carteira", "Token or wallet address") + '" placeholder="' + T("Cole o contrato do token ou a carteira (Robinhood)", "Paste a token contract or a wallet (Robinhood)") +
-      '"><button type="submit">' + T("ANALISAR", "ANALYSE") + '</button></form><p class="nxsc-msg" aria-live="polite"></p>';
+      '"><button type="submit">' + T("ANALISAR", "ANALYSE") + '</button></form>' + freeLine() + '<p class="nxsc-msg" aria-live="polite"></p>';
     var body = "";
     if (NXSC.enabled === false) {
       body = '<p class="nxsc-empty">' + T("A fila do scan ainda não está ligada neste site (falta o armazenamento da fila na Vercel).", "The scan queue is not switched on for this site yet (the queue storage on Vercel is missing).") + "</p>";
@@ -14187,6 +14308,14 @@ const mm=document.getElementById("mandy"),pl=document.getElementById("plinth");i
     if (m) m.textContent = msg;
     var hl = o.querySelector(".hl");
     if (hl && !NXSC.scrolled) { NXSC.scrolled = true; try { hl.scrollIntoView({ block: "center" }); } catch (e) {} }
+  }
+  function freeLine() {
+    var f = self.nxPrFree ? nxPrFree() : null;
+    if (!f) return "";
+    var tag = '<b>' + T("GRÁTIS", "FREE") + "</b> ";
+    return '<p class="nxsc-free' + (f.on && !f.left ? " end" : "") + '">' + (!f.on ? tag + T("Conecte a carteira e analise " + f.max + " tokens, até 3 de janeiro. Não precisa ter $NEXORA.", "Connect your wallet and scan " + f.max + " tokens, until January 3. You do not need any $NEXORA.")
+      : f.left ? tag + T("Scans de token que restam: " + f.left + " de " + f.max + ", até 3 de janeiro.", "Token scans left: " + f.left + " of " + f.max + ", until January 3.")
+        : T("Você já usou os " + f.max + " scans grátis. Com 250 mil $NEXORA na carteira, não tem esse limite.", "You used your " + f.max + " free scans. With 250,000 $NEXORA in your wallet there is no such limit.")) + "</p>";
   }
   function foot() {
     return '<footer class="nxsc-f">' + T("Não é recomendação de compra. Nenhum token ou carteira é aprovado automaticamente: o melhor resultado possível é QUARENTENA.",
@@ -14241,6 +14370,11 @@ const mm=document.getElementById("mandy"),pl=document.getElementById("plinth");i
   };
   // "no volume" says it all: the 6 hours do not need a line of their own
   function oneVol(a) { return a.indexOf("VOLUME_24H_LOW") < 0 ? a : a.filter(function (c) { return c !== "VOLUME_6H_LOW"; }); }
+  // the reasons in full sentences, for the card of the result (scripts/scan_card.js)
+  NXSC.why = function (r) {
+    return oneVol((r && r.reasons) || []).filter(function (c) { return !UNREAD[c]; }).map(function (c) { var w = WHY[c], t = w ? T(w[0], w[1]) : reason(c); return [c, t.charAt(0).toUpperCase() + t.slice(1)]; });
+  };
+  NXSC.unread = function (c) { return !!UNREAD[c]; };
   function whyBox(r) {
     var all = oneVol(r.reasons || []), bad = all.filter(function (c) { return !UNREAD[c]; });
     var open = all.filter(function (c) { return UNREAD[c] && (c !== "SCAN_TIMEOUT" || all.every(function (x) { return UNREAD[x] && x === c; })); });
@@ -14295,6 +14429,7 @@ const mm=document.getElementById("mandy"),pl=document.getElementById("plinth");i
     var v = verdict(j.kind, r);
     var out = '<div class="nxsc-body">' + back + top + '<div class="nxsc-big ' + v[0] + '">' + esc(v[1]) + "<small>" + ago(j.doneAt) + "</small></div>";
     if (r.unchecked) out += '<p class="nxsc-note">' + T("Nada contra o token foi achado: uma das fontes não respondeu. Sem essa checagem ele não passa no filtro. Você pode mandar de novo para a fila.", "Nothing was found against the token: one of the sources did not answer. Without that check it does not pass the filter. You can send it to the queue again.") + "</p>";
+    if (j.kind === "token" && self.NXCD) out += NXCD.box(j);
     if (j.kind === "token") out += whyBox(r) + (r.phase2 ? phase2Box(j, r) : mapBtn(j, r));
     if (j.live && j.live.ph) {
       out += '<details class="nxsc-how"><summary>' + T("COMO FOI A ANÁLISE", "HOW THE ANALYSIS WENT") + (j.startedAt && j.doneAt ? " · " + clock(j.doneAt - j.startedAt) : "") + "</summary>" + feed(j) + timeline(j) + "</details>";
@@ -14366,6 +14501,167 @@ const mm=document.getElementById("mandy"),pl=document.getElementById("plinth");i
   window.addEventListener("hashchange", fromHash);
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function () { fromHash(); watch(); });
   else { fromHash(); watch(); }
+})();
+</script><script id="nxcd-js">/* NEXORA · the card of a scan (25/12/2026, the owner said ok to "um cartão com o nome do token, o resultado e o motivo, com botão para
+   postar no X e o link do site"). Drawn in a canvas in the browser from the finished analysis of a token: nothing is sent anywhere.
+   It says only what the analysis found (NXSC.verdict and NXSC.why of scan_queue.js). An analysis that could not be checked has no
+   card. Prefix nxcd / NXCD. */
+(function () {
+  "use strict";
+  var W = 1200, H = 675, done = {};
+  var pt = function () { return !!(window.NXI && NXI.lang === "pt"); };
+  var T = function (p, e) { return pt() ? p : e; };
+  var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
+  var LINK = "https://nexorapons.app/scan";
+  var COL = { no: "#ff5a6e", watch: "#ffbe6e", ok: "#4fd99a" }, POSE = { no: 11, watch: 8, ok: 12 };
+  // the heaviest reason first: what a buyer has to know before anything else
+  var HEAVY = ["HONEYPOT", "CANNOT_SELL_ALL", "CANNOT_BUY", "LINKED_TO_RUG", "DEV_REMOVED_LIQUIDITY", "DEV_SOLD", "DEV_SIDE_WALLET_SOLD", "DEV_SIBLING_SOLD", "DEV_CONTROLS_LIQUIDITY", "POOL_MONEY_LOW",
+    "TRANSFER_PAUSABLE", "BLACKLIST", "MINTABLE_BY_OWNER", "OWNER_CAN_CHANGE_BALANCE", "CREATOR_MADE_HONEYPOTS"];
+
+  // only from the full result (the lists carry a short one, without the checks)
+  function able(j) { return !!(j && j.kind === "token" && j.status === "done" && j.result && j.result.checks && !j.result.unchecked && !(j.result.passed !== true && !window.NXSC.why(j.result).length)); }
+  function name(j) { return j.symbol ? "$" + String(j.symbol).replace(/^\$/, "").slice(0, 24) : j.address.slice(0, 6) + "…" + j.address.slice(-4); }
+  function lines(j) {
+    var r = j.result;
+    if (!r.passed) {
+      return NXSC.why(r).sort(function (a, b) { var x = HEAVY.indexOf(a[0]), y = HEAVY.indexOf(b[0]); return (x < 0 ? 99 : x) - (y < 0 ? 99 : y); }).map(function (x) { return x[1]; });
+    }
+    var out = [];
+    if (r.dev && r.dev.status === "CLEAN") out.push(T("O dev nunca vendeu.", "The dev never sold."));
+    if (r.deep) out.push(r.deep.linked ? T("Das " + r.deep.linked + " carteiras ligadas ao dev, nenhuma vendeu.", "Of the " + r.deep.linked + " wallets linked to the dev, none sold.") : T("Nenhuma carteira ligada ao dev foi achada.", "No wallet linked to the dev was found."));
+    out.push(T("Passar no filtro não é sinal de compra.", "Passing the filter is not a buy signal."));
+    return out;
+  }
+  function checks(j) {       // [name, ok | no | skip]
+    var c = (j.result && j.result.checks) || {}, st = function (a) { return !Array.isArray(a) ? "skip" : !a.length ? "ok" : a.every(NXSC.unread) ? "skip" : "no"; };
+    return [[T("MERCADO", "MARKET"), st(c.market)], [T("CONTRATO", "CONTRACT"), st(c.contract)], [T("NEGOCIAÇÃO", "TRADING"), st(c.trades)], ["DEV", st(c.dev)], [T("LATERAIS", "SIDE WALLETS"), j.result.deep ? st(c.deep) : "skip"]];
+  }
+  function post(j) {
+    var free = self.nxPrFree && nxPrFree() || (self.NXPRC && NXPRC.promo && Date.now() < NXPRC.promo.until);
+    var v = NXSC.verdict("token", j.result)[1].split(" · ")[0], L = lines(j), why = j.result.passed ? L[0] + (L.length > 1 ? " " + L[L.length - 1] : "") : L[0];
+    return T("Passei " + name(j) + " no scan da @nexora_Pons: " + v + ".\n\n" + why + "\n\n" + (free ? "Analise o seu token de graça até 3 de janeiro:" : "Analise o seu token:"),
+      "I ran " + name(j) + " through the @nexora_Pons scan: " + v + ".\n\n" + why + "\n\n" + (free ? "Scan your token for free until January 3:" : "Scan your token:"));
+  }
+
+  var img = function (src) { return new Promise(function (ok, no) { var m = new Image(); m.onload = function () { ok(m); }; m.onerror = no; m.src = src; }); };
+  function wrap(g, s, w) {
+    var L = [], l = "";
+    s.split(/\s+/).forEach(function (x) { var n = l ? l + " " + x : x; if (l && g.measureText(n).width > w) { L.push(l); l = x; } else l = n; });
+    if (l) L.push(l);
+    return L;
+  }
+  function draw(j) {
+    var key = [j.id, T("p", "e"), NXSC.verdict("token", j.result)[1]].join("|");
+    if (done[key]) return done[key];
+    var css = NXSC.verdict("token", j.result)[0], col = COL[css] || "#8fa3ff";
+    var A = function (s, w) { return (w || 500) + " " + s + "px 'Barlow Condensed', 'Arial Narrow', sans-serif"; }, B = function (s, w) { return (w || 400) + " " + s + "px 'IBM Plex Mono', Menlo, monospace"; };
+    var bust = self.NXPRC && NXPRC.B && NXPRC.B.webp[POSE[css]];
+    return done[key] = Promise.all([bust ? img(bust).catch(function () { return null; }) : null, document.fonts.load(A(60)), document.fonts.load(B(20))]).then(function (x) {
+      var cv = document.createElement("canvas"), g = cv.getContext("2d"), m = x[0], q, i;
+      cv.width = W; cv.height = H;
+      g.fillStyle = "#050818"; g.fillRect(0, 0, W, H);
+      q = g.createRadialGradient(930, 250, 20, 930, 300, 620); q.addColorStop(0, "rgba(62,92,255,.55)"); q.addColorStop(.5, "rgba(30,44,140,.25)"); q.addColorStop(1, "rgba(5,8,24,0)");
+      g.fillStyle = q; g.fillRect(0, 0, W, H);
+      g.strokeStyle = "rgba(143,163,255,.07)"; g.lineWidth = 1;
+      for (i = 0; i < W; i += 48) { g.beginPath(); g.moveTo(i + .5, 0); g.lineTo(i + .5, H); g.stroke(); }
+      for (i = 0; i < H; i += 48) { g.beginPath(); g.moveTo(0, i + .5); g.lineTo(W, i + .5); g.stroke(); }
+      if (m) {
+        // Mandy on the right, going into the dark at the bottom; her pointing hand reaches the text column
+        var s = document.createElement("canvas"), k = s.getContext("2d"), mw = css === "no" ? 1010 : 1060, mh = mw * m.naturalHeight / m.naturalWidth;
+        s.width = W; s.height = H;
+        k.drawImage(m, (css === "no" ? 985 : 975) - mw * (css === "no" ? .5 : .5), 60, mw, mh);
+        k.globalCompositeOperation = "destination-in";
+        q = k.createLinearGradient(0, 400, 0, 590); q.addColorStop(0, "#000"); q.addColorStop(1, "rgba(0,0,0,0)");
+        k.fillStyle = q; k.fillRect(0, 0, W, H);
+        g.drawImage(s, 0, 0);
+      }
+      g.fillStyle = col; g.fillRect(0, 0, 10, H);
+      g.textBaseline = "alphabetic"; g.textAlign = "left";
+      var X = 58, CW = 640, TW = 590;       // TW: the sentences stop before her sleeve
+      g.fillStyle = "#f2f5ff"; g.font = A(34, 500); if ("letterSpacing" in g) g.letterSpacing = "9px"; g.fillText("NEXORA SCAN", X, 74); if ("letterSpacing" in g) g.letterSpacing = "0px";
+      g.fillStyle = "#93a1cc"; g.font = B(17);
+      g.fillText("Robinhood Chain · " + j.address.slice(0, 8) + "…" + j.address.slice(-6) + " · " + new Date(j.doneAt).toISOString().slice(0, 16).replace("T", " ") + " UTC", X, 106);
+      // the token, as big as it fits
+      var n = name(j), f = 128;
+      do { f -= 4; g.font = A(f, 500); } while (f > 44 && g.measureText(n).width > CW);
+      g.fillStyle = "#fff"; g.fillText(n, X - 3, 128 + f * .86);
+      var y = 128 + f * .86 + 34;
+      // the verdict
+      var v = NXSC.verdict("token", j.result)[1]; g.font = A(38, 600); f = 38;
+      while (f > 24 && g.measureText(v).width > CW - 44) { f -= 2; g.font = A(f, 600); }
+      var vw = g.measureText(v).width + 44;
+      g.fillStyle = col; g.fillRect(X, y, vw, 58); g.fillStyle = "#0a0d1c"; g.textBaseline = "middle"; g.fillText(v, X + 22, y + 31); g.textBaseline = "alphabetic";
+      y += 58 + 42;
+      // why, in full sentences: what fits above the checks
+      var L = lines(j), end = 520, shown = 0;
+      g.font = B(24);
+      L.some(function (t) {
+        var w = wrap(g, t, TW).slice(0, 4);
+        if (shown && y + (w.length - 1) * 33 > end) return true;
+        g.fillStyle = col; g.fillRect(X, y - 13, 9, 9);
+        g.fillStyle = shown ? "#c4cfef" : "#fff";
+        w.forEach(function (l, a) { g.fillText(l, X + 28, y + a * 33); });
+        y += w.length * 33 + 12; shown++;
+        return shown >= 3;
+      });
+      if (L.length > shown && y < end + 14) { g.fillStyle = "#93a1cc"; g.font = B(18); g.fillText(T("e mais " + (L.length - shown), "and " + (L.length - shown) + " more"), X + 28, y); }
+      // the five checks
+      var C = checks(j), cw = 1084 / 5;
+      C.forEach(function (c, a) {
+        var cx = X + a * cw, cc = c[1] === "ok" ? "#4fd99a" : c[1] === "no" ? "#ff5a6e" : "#5b678f";
+        g.fillStyle = "rgba(8,12,34,.88)"; g.fillRect(cx, 556, cw - 10, 46); g.fillStyle = cc; g.fillRect(cx, 556, cw - 10, 3);
+        g.font = B(20, 500); g.fillText(c[1] === "ok" ? "✓" : c[1] === "no" ? "✕" : "–", cx + 13, 586);
+        g.fillStyle = c[1] === "skip" ? "#7f8bb2" : "#e8eeff"; g.font = A(22, 500); g.fillText(c[0], cx + 40, 587);
+      });
+      g.fillStyle = "#ffd6a6"; g.font = B(20, 500); g.fillText("nexorapons.app/scan", X, 644);
+      g.fillStyle = "#93a1cc"; g.font = B(15); g.textAlign = "right"; g.fillText(T("Análise automática da blockchain. Não é recomendação de investimento.", "Automatic on-chain check. Not financial advice."), W - 58, 643); g.textAlign = "left";
+      var blob = function (t) { return new Promise(function (ok, no) { cv.toBlob(function (b) { b ? ok(b) : no(new Error("card")); }, t, .92); }); };
+      return Promise.all([blob("image/png"), blob("image/jpeg")]).then(function (b) {
+        return { png: b[0], jpg: b[1], url: URL.createObjectURL(b[1]), name: "nexora-scan-" + (j.symbol || j.address.slice(0, 8)).replace(/[^\w-]+/g, "").slice(0, 24) + ".jpg" };
+      });
+    }).catch(function (e) { delete done[key]; throw e; });
+  }
+
+  var NXCD = window.NXCD = { draw: draw, post: post, lines: lines, able: able };
+  var phone = function (c) {
+    try { var f = new File([c.jpg], c.name, { type: "image/jpeg" }); return navigator.canShare && navigator.canShare({ files: [f] }) && matchMedia("(pointer:coarse)").matches ? f : null; } catch (e) { return null; }
+  };
+  NXCD.box = function (j) {
+    if (!able(j)) return "";
+    return '<section class="nxcd" data-cd="' + esc(j.id) + '"><div class="nxcd-im"><span>' + T("Montando o cartão…", "Drawing the card…") + '</span></div><div class="nxcd-bt"><button type="button" class="go" data-cda="x">' + T("POSTAR NO X ›", "POST ON X ›") +
+      '</button><button type="button" data-cda="save">' + T("SALVAR A IMAGEM", "SAVE THE IMAGE") + "</button></div></section>";
+  };
+  // the screen of the result was drawn: put the card in it
+  NXCD.fill = function (root, j) {
+    var s = root.querySelector(".nxcd"), b = s && s.querySelector(".nxcd-im");
+    if (!s || !able(j)) return;
+    s._j = j;
+    draw(j).then(function (c) {
+      if (!b.isConnected) return;
+      s._c = c;
+      b.innerHTML = '<img alt="' + esc(name(j) + ": " + NXSC.verdict("token", j.result)[1] + ". " + lines(j)[0]) + '" src="' + c.url + '" width="' + W + '" height="' + H + '">';
+      if (phone(c)) s.querySelector('[data-cda="save"]').textContent = T("COMPARTILHAR", "SHARE");
+    }, function () { b.remove(); });
+  };
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest && e.target.closest("[data-cda]"), s = b && b.closest(".nxcd"), j = s && s._j, c = s && s._c;
+    if (!j) return;
+    if (b.getAttribute("data-cda") === "save") {
+      if (!c) return;
+      var f = phone(c);
+      if (f) return void navigator.share({ files: [f], text: post(j) + " " + LINK }).catch(function () {});
+      var a = document.createElement("a"); a.href = c.url; a.download = c.name; a.click();
+      return;
+    }
+    // X does not take an image by link: on a computer the card goes to the clipboard, ready to paste in the post
+    var go = "https://x.com/intent/post?text=" + encodeURIComponent(post(j)) + "&url=" + encodeURIComponent(LINK);
+    var copy = c && matchMedia("(pointer:fine)").matches && typeof ClipboardItem !== "undefined" && navigator.clipboard && navigator.clipboard.write
+      ? navigator.clipboard.write([new ClipboardItem({ "image/png": c.png })]).then(function () { return true; }, function () { return false; }) : Promise.resolve(false);
+    copy.then(function (ok) {
+      window.open(go, "_blank", "noopener");
+      if (ok && typeof nxToast === "function") nxToast(T("CARTÃO COPIADO · COLE NO POST (CTRL+V)", "CARD COPIED · PASTE IT IN THE POST (CTRL+V)"));
+    });
+  });
 })();
 </script><script id="nxtv-js">/* NEXORA · FILA DO SCAN nas TVs (21/12/2026; 5 TVs em 22/12/2026). Pedidos do dono: "coloque a fila nas tvs, no telefone não
    precisa, arrume outra solução" e depois "existem 5 tvs, 1 sendo pesquisado em cada tv, mostrando várias fases do processo, e

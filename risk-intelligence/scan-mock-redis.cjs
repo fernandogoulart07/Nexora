@@ -34,6 +34,7 @@ function createMockRedis() {
       }
       case 'DEL': { let n = 0; for (const k of a) if (data.delete(k)) n++; return n; }
       case 'INCR': { const e = live(a[0]); const n = (e ? Number(e.v) : 0) + 1; data.set(a[0], { v: String(n), exp: e ? e.exp : 0 }); return n; }
+      case 'DECR': { const e = live(a[0]); const n = (e ? Number(e.v) : 0) - 1; data.set(a[0], { v: String(n), exp: e ? e.exp : 0 }); return n; }
       case 'EXPIRE': { const e = live(a[0]); if (!e) return 0; e.exp = Date.now() + 1000 * Number(a[1]); return 1; }
       case 'RPUSH': case 'LPUSH': {
         const e = live(a[0]) || { v: [], exp: 0 };

@@ -5,6 +5,9 @@
    The wallet comes from RainbowKit (wallet-rainbow/entry.jsx: window.nxWallet + the "nx-wallet" event); the balance is read
    with eth_call balanceOf on the Robinhood Chain RPC. No payment, no signature, no transaction (the owner removed the
    signature on 16/12/2026: "rápido e prático"). Blocked → Mandy's premium screen (#nxpr), which reruns the action once unlocked.
+   FREE SCANS (25/12/2026, the owner: "pessoas com a wallet recém conectada têm direito a scan grátis até o dia 3 de janeiro"):
+   until C.promo.until, any connected wallet sends C.promo.max tokens to the queue without the minimum. The server counts
+   (api/_premium.cjs); here only the texts, the counter (S.free) and the way in. After the date all of it goes away by itself.
    Runs inside the site's main block (inserted before function P), so it can use Ht, Oe, we, xe, n() and i() at call time.
    Config self.NXPRC (scripts/premium.py): token, sym, dec, min, free, rpc, buy, dex, B (bust poses), L (lines), U (texts).
    Prefix nxpr / NXPR. Tests: nxPrDbg(). */
@@ -36,6 +39,28 @@
     });
   };
   var sfx = function (k) { try { i(k); } catch (e) {} };
+
+  // ------------------------------------------------------------- the free scans of the promotion
+  function promo() { return C.promo && Date.now() < C.promo.until ? C.promo : null; }
+  function left() { var p = promo(); return !p || S.ok ? 0 : S.free && S.free.a === S.addr ? S.free.left : p.max; }   // not read yet = all of them
+  function setFree(f) { if (f && S.addr && isFinite(f.left)) { S.free = { a: S.addr, left: f.left }; paint(); window.dispatchEvent(new Event("nx-free")); } }
+  function readFree(a) {
+    var opt = { cache: "no-store" };
+    if (self.AbortSignal && AbortSignal.timeout) opt.signal = AbortSignal.timeout(4000);
+    return fetch("/api/scan?free=" + a, opt).then(function (r) { return r.json(); })
+      .then(function (r) { if (r && r.free && a === S.addr) S.free = { a: a, left: r.free.left }; }).catch(function () {});
+  }
+  // what Mandy says for the reason the screen opened
+  function key(why) {
+    if (S.ok) return "ok";
+    if (why === "queue" && promo()) {
+      if (S.no === "free_token_only") return "freew";
+      if (S.no === "free_day") return "freed";
+      if (!left()) return "used";
+      return "free";
+    }
+    return S.st === "low" ? "low" : why;
+  }
 
   // ------------------------------------------------------------- balance
   function rpcBalance(a) {
@@ -80,12 +105,17 @@
     paint();
     rpcBalance(a).then(function (raw) {
       if (seq !== S.seq || a !== S.addr) return;
-      S.raw = raw;
-      S.bal = tokens(raw);
-      S.at = Date.now();
-      S.st = raw >= MIN ? "ok" : "low";
-      save();
-      setOk(S.st === "ok");
+      var low = raw < MIN;
+      return (low && promo() ? readFree(a) : Promise.resolve()).then(function () {
+        if (seq !== S.seq || a !== S.addr) return;
+        S.raw = raw;
+        S.bal = tokens(raw);
+        S.at = Date.now();
+        S.st = low ? "low" : "ok";
+        save();
+        setOk(!low);
+        window.dispatchEvent(new Event("nx-free"));
+      });
     }, function () {
       if (seq !== S.seq) return;
       S.st = "err";               // a failing RPC keeps what was known (a holder is not locked out by a hiccup)
@@ -94,14 +124,26 @@
   }
   function setAddr(a) {
     if (a === S.addr && Date.now() - S.at < 30000 && S.st !== "err") return;
-    if (a !== S.addr) { S.addr = a; S.bal = null; S.raw = null; S.at = 0; setOk(false); }
+    if (a !== S.addr) { S.addr = a; S.bal = null; S.raw = null; S.at = 0; S.free = null; S.no = null; setOk(false); }
     check();
   }
   function clearAddr() {
     S.seq++;
-    S.addr = null; S.bal = null; S.raw = null; S.at = 0; S.st = "none";
+    S.addr = null; S.bal = null; S.raw = null; S.at = 0; S.st = "none"; S.free = null; S.no = null;
     save();
     setOk(false);
+    window.dispatchEvent(new Event("nx-free"));
+  }
+  // connected with what the person asked for already allowed: a moment on the screen, then it closes and the action runs
+  function pass(text) {
+    var r = S.retry, k = ++S.goSeq;
+    S.retry = null; stop();
+    setTimeout(function () {
+      if (k !== S.goSeq || !S.open) return;
+      try { typeof nxToast === "function" && nxToast(text); } catch (e) {}
+      close();
+      setTimeout(r, 80);
+    }, 650);
   }
   function setOk(ok) {
     var was = S.ok;
@@ -115,20 +157,12 @@
       sfx("blip");
       // the person came for something (typing, a dev map, the queue): with the wallet connected and the balance there, it just
       // happens (a moment on PREMIUM UNLOCKED, then the screen closes and the action runs)
-      if (S.retry) {
-        var r = S.retry, k = ++S.goSeq;
-        S.retry = null; stop();
-        setTimeout(function () {
-          if (k !== S.goSeq || !S.open || !S.ok) return;
-          try { typeof nxToast === "function" && nxToast(U("toast_ok", { bal: fmt(S.bal) })); } catch (e) {}
-          close();
-          setTimeout(r, 80);
-        }, 650);
-        return;
-      }
+      if (S.retry) return pass(U("toast_ok", { bal: fmt(S.bal) }));
       talk("ok");
     }
-    else if (S.open && !S.ok && S.st === "low") talk("low");
+    // the free scans: the wallet is connected, that is all it takes
+    else if (S.open && !S.ok && S.st === "low" && S.why === "queue" && S.retry && !S.no && left() > 0) { sfx("blip"); pass(U("toast_free", { n: left() })); }
+    else if (S.open && !S.ok && S.st === "low") talk(key(S.why));
   }
 
   // ------------------------------------------------------------- the connected wallet (RainbowKit bridge)
@@ -145,7 +179,7 @@
     if (!S.open || (!open && !was)) return;   // only a window that opened and then closed counts
     if (open) { if (S.sp) { stop(); S.quiet = true; } return; }
     // closed: with no wallet (or a balance too low) Mandy says why; while the balance is being read, setOk() decides
-    if (S.quiet && !S.ok && S.st !== "check") { S.quiet = false; talk(S.st === "low" ? "low" : S.why, 1); }
+    if (S.quiet && !S.ok && S.st !== "check") { S.quiet = false; talk(key(S.why), 1); }
     else if (S.quiet && S.st === "check") S.quiet = false;
   });
   self.nxPrConnect = function () {
@@ -195,7 +229,7 @@
         var el = document.getElementById(id);
         el && phObs.observe(el, { attributes: true, attributeFilter: ["placeholder"] });
       });
-      new MutationObserver(function () { lockInputs(); paint(); if (S.open) talk(S.ok ? "ok" : S.st === "low" ? "low" : S.why, 1); })
+      new MutationObserver(function () { lockInputs(); paint(); if (S.open) talk(key(S.why), 1); })
         .observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
     }
   }
@@ -223,6 +257,9 @@
     var inp = lockedInput(e.target);
     if (!inp) return;
     e.preventDefault();
+    // a token address pasted while the scans are free goes straight to the scan
+    var v = ((e.clipboardData && e.clipboardData.getData("text")) || "").trim();
+    if (promo() && left() > 0 && /^0x[0-9a-fA-F]{40}$/.test(v)) return NXSC.free(v);
     gate("type", null, focusLater(inp));
   }, true);
   // keys: called first of all (the listener is registered in the <head>, scripts/premium.py)
@@ -301,7 +338,8 @@
       if (a === "x") close();
       else if (a === "connect") self.nxPrConnect();
       else if (a === "retry") { sfx("tick"); check(); }
-      else if (a === "again") talk(S.ok ? "ok" : S.st === "low" ? "low" : S.why, 1);
+      else if (a === "again") talk(key(S.why), 1);
+      else if (a === "free") { close(); setTimeout(function () { NXSC.free(); }, 80); }
       else if (a === "vo") voice();
       else if (a === "go") { var r = S.retry; S.retry = null; close(); r && setTimeout(r, 80); }
       else if (a === "copy") {
@@ -332,21 +370,25 @@
       : S.st === "low" ? esc(U("st_low", { a: a, bal: fmt(S.bal), miss: fmt(Math.max(0, C.min - S.bal)) }))
       : S.st === "err" ? esc(U("st_err")) : esc(U("st_none"));
     var perk = function (k, txt) { return '<li class="' + (S.why === k ? "hl" : "") + '"><b>✓</b><span>' + esc(txt) + "</span></li>"; };
-    var head = '<h2 id="nxpr-h" class="nxpr-h"><span class="nxpr-gem" aria-hidden="true">' + LOCK + "</span>" + esc(S.ok ? U("unlocked") : U("title")) + "</h2>";
+    var head = '<h2 id="nxpr-h" class="nxpr-h"><span class="nxpr-gem" aria-hidden="true">' + LOCK + "</span>" + esc(S.ok ? U("unlocked") : S.why === "queue" && promo() && left() > 0 && !S.no ? U("fr_h") : U("title")) + "</h2>";
     var need = '<div class="nxpr-need"><b>' + esc(fmt(C.min)) + " $" + esc(C.sym) + "</b><span>" + esc(U("need")) + "</span><small>" + esc(U("needS")) + "</small></div>";
+    var fr = S.ok ? null : promo(), n = left(), only = fr && S.why === "queue" && n > 0 && !S.no;
+    var free = !fr ? "" : '<div class="nxpr-fr' + (n > 0 ? "" : " end") + '"><b>' + esc(n > 0 ? U(S.addr ? "fr_left" : "fr_t", { n: n }) : U("fr_end", { n: fr.max })) + "</b><span>" + esc(n > 0 ? U(S.addr ? "fr_go" : "fr_s") : U("fr_ends")) + "</span>" +
+      (n > 0 && (S.why !== "queue" || S.no) ? '<button class="nxpr-b" data-pra="free" type="button">' + esc(U("fr_b")) + "</button>" : "") + "</div>";
     var perks = '<div class="nxpr-pk"><small>' + esc(U("perks")) + "</small><ul>" + perk("type", U("p_type")) + perk("dev", U("p_dev")) + perk("queue", U("p_queue")) + (typeof nxMfOpen === "function" ? perk("files", U("p_files")) : "") + "</ul></div>";
     var status = '<div class="nxpr-st ' + S.st + '" aria-live="polite"><p>' + st + "</p>" +
       (S.bal != null ? '<div class="nxpr-bar"><i style="width:' + pct.toFixed(1) + '%"></i></div>' : "") + "</div>";
-    var buy = '<a class="nxpr-b buy" href="' + esc(C.buy) + '" target="_blank" rel="noopener noreferrer">' + esc(U("buy")) + "</a>";
+    var over = fr && S.addr && !n;          // the free scans are used: from here on the way is to hold the minimum
+    var buy = '<a class="nxpr-b ' + (over ? "main" : "buy") + '" href="' + esc(C.buy) + '" target="_blank" rel="noopener noreferrer">' + esc(U("buy")) + "</a>";
     var acts = S.ok
       ? '<button class="nxpr-b go" data-pra="go" type="button">' + esc(U("go")) + "</button>"
-      : '<button class="nxpr-b main" data-pra="connect" type="button">' + esc(S.addr ? U("change") : U("connect")) + "</button>" +
-        (S.addr && S.st !== "check" ? '<button class="nxpr-b" data-pra="retry" type="button">' + esc(U("retry")) + "</button>" : "") + buy +
+      : (over ? buy : "") + '<button class="nxpr-b' + (over ? "" : " main") + '" data-pra="connect" type="button">' + esc(S.addr ? U("change") : U("connect")) + "</button>" +
+        (S.addr && S.st !== "check" ? '<button class="nxpr-b" data-pra="retry" type="button">' + esc(U("retry")) + "</button>" : "") + (over ? "" : buy) +
         '<button class="nxpr-b ghost" data-pra="x" type="button">' + esc(U("later")) + "</button>";
     var ca = '<div class="nxpr-ca"><span>CA</span><code>' + esc(short(C.token)) + '</code><button type="button" data-pra="copy">' + esc(U("copy")) + "</button>" +
       '<a href="' + esc(C.dex) + '" target="_blank" rel="noopener noreferrer">DEX SCREENER ↗</a></div>';
     var keep = document.activeElement && o.contains(document.activeElement) ? document.activeElement.getAttribute("data-pra") : null;
-    main.innerHTML = head + (S.ok ? status : need + perks + status) + '<div class="nxpr-acts">' + acts + "</div>" + ca;
+    main.innerHTML = head + free + (S.ok ? status : only ? status : need + perks + status) + '<div class="nxpr-acts">' + acts + "</div>" + ca;
     if (keep) { var k = main.querySelector('[data-pra="' + keep + '"]') || main.querySelector(".nxpr-b"); k && k.focus({ preventScroll: true }); }
   }
   function show(why, info, retry, quiet) {
@@ -365,8 +407,8 @@
     requestAnimationFrame(function () { o.classList.add("on"); });
     sfx("tick");
     S.quiet = !!quiet;
-    if (quiet) write(why);                    // the wallet window opens on top: the line is there, Mandy talks when it closes
-    else talk(S.ok ? "ok" : S.st === "low" ? "low" : why);
+    if (quiet) write(key(why));               // the wallet window opens on top: the line is there, Mandy talks when it closes
+    else talk(key(why));
     if (S.addr && S.st !== "check" && Date.now() - S.at > 30000) check();
     setTimeout(function () { var b = o.querySelector(".nxpr-b"); b && b.focus({ preventScroll: true }); }, 60);
   }
@@ -376,6 +418,7 @@
     S.open = false;
     S.goSeq++;
     S.quiet = false;
+    S.no = null;
     stop();
     o.classList.remove("on");
     document.documentElement.classList.remove("nxpr-lock");
@@ -398,17 +441,37 @@
   // Gate: true = blocked (the premium screen opened; retry() runs once unlocked).
   self.nxPrGate = function (why, info, retry) {
     if (S.ok) return false;
+    if (why === "queue" && S.addr && left() > 0) return false;      // a free scan: the server counts it
     gate(why, info, retry);
     return true;
   };
   self.nxPrOk = function () { return !!S.ok; };
   self.nxPrHolder = function () { return S.addr || null; };
   // the server said the balance is not enough (stale cache in this browser): check again and show the screen
-  self.nxPrDenied = function (why, retry) {
+  self.nxPrDenied = function (why, retry, r) {
     S.at = 0;
+    if (r && r.reason === "low_balance") C.promo = null;              // the server has no promotion (any more)
+    if (r && r.free) setFree(r.free);
+    S.no = r && /^free_/.test(r.reason || "") ? r.reason : null;
     setOk(false);
-    gate(why, null, retry);
+    gate(why, null, S.no ? null : retry);
   };
+  // the free scans, for the scan screen and the strip of the home page: null when there is no promotion (or the visitor is premium)
+  self.nxPrFree = function () { var p = S.ok ? null : promo(); return p ? { left: left(), max: p.max, until: p.until, on: !!S.addr } : null; };
+  self.nxPrFreeSet = setFree;
+  // the strip on top of the radar list (home page), only while the scans are free
+  self.nxPrStrip = function () {
+    var f = self.nxPrFree();
+    if (!f || (f.on && !f.left)) return "";
+    return '<button class="nxpr-strip" data-nxfree type="button" aria-haspopup="dialog" data-noi18n><b>' + esc(U("fr_h")) + "</b><span>" + esc(U(f.on ? "strip_on" : "strip", { n: f.left })) + "</span><em>" + esc(U("fr_b")) + "</em></button>";
+  };
+  addEventListener("nx-free", function () {
+    var h = self.nxPrStrip();
+    document.querySelectorAll(".nxpr-strip").forEach(function (b) { h ? b.outerHTML !== h && (b.outerHTML = h) : b.remove(); });
+  });
+  document.addEventListener("click", function (e) {
+    if (e.target.closest && e.target.closest("[data-nxfree]")) { e.preventDefault(); sfx("tick"); self.NXSC && NXSC.free(); }
+  });
 
   // ------------------------------------------------------------- Mandy talks (recorded voice when it exists; text only otherwise)
   function voice() {
@@ -537,7 +600,7 @@
   }
 
   self.nxPrDbg = function () {
-    return { addr: S.addr, bal: S.bal, ok: S.ok, st: S.st, open: S.open, why: S.why, at: S.at,
+    return { free: self.nxPrFree(), no: S.no, addr: S.addr, bal: S.bal, ok: S.ok, st: S.st, open: S.open, why: S.why, at: S.at,
       locked: Object.keys(INPUTS).map(function (id) { var e = document.getElementById(id); return e ? id + ":" + (e.readOnly ? "ro" : "rw") : id + ":-"; }) };
   };
 

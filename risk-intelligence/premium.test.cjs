@@ -83,10 +83,19 @@ test('turned off in the build = no check', async () => {
   } finally { P.CFG.on = saved; }
 });
 
-// The handler of /api/scan, with the queue on an in-memory Redis.
-async function post(body) {
-  const redis = createMockRedis();
-  const url = await redis.listen();
+// The free scans have a date: the tests set it themselves, so they mean the same before and after 3 January 2027.
+async function withPromo(promo, fn) {
+  const saved = P.CFG.promo;
+  P.CFG.promo = promo;
+  try { await fn(); } finally { P.CFG.promo = saved; }
+}
+const PROMO = { id: 't', max: 3, until: Date.now() + 3600e3, day: 300 };
+const TOKEN = '0x4e25ae79a1bba3a3aed68e9aa0ee2437ba70f086', OTHER = i => '0x' + String(i).padStart(40, '1');
+
+// The handler of /api/scan, with the queue on an in-memory Redis (its own one, or a shared one to send several times).
+async function post(body, shared) {
+  const redis = shared || createMockRedis();
+  const url = shared ? shared.url : await redis.listen();
   const env = { ...process.env };
   process.env.KV_REST_API_URL = url;
   process.env.KV_REST_API_TOKEN = 'test-token';
@@ -99,12 +108,12 @@ async function post(body) {
     json(b) { out.body = b; return this; },
   };
   try {
-    await handler({ method: 'POST', body, query: {}, headers: {}, socket: {} }, res);
+    await handler(Object.assign({ method: 'POST', body, query: {}, headers: {}, socket: {} }, body && body.get ? { method: 'GET', query: body.get } : {}), res);
   } finally {
     for (const k of ['KV_REST_API_URL', 'KV_REST_API_TOKEN', 'VERCEL_ENV']) {
       if (env[k] == null) delete process.env[k]; else process.env[k] = env[k];
     }
-    await redis.close();
+    if (!shared) await redis.close();
   }
   return out;
 }
@@ -118,12 +127,12 @@ test('/api/scan: no holder = 403 premium_required, nothing queued', async () => 
   });
 });
 
-test('/api/scan: holder below the minimum = 403 with the balance', async () => {
-  await withBalance(1000n * UNIT, async () => {
+test('/api/scan: holder below the minimum, no promotion = 403 with the balance', async () => {
+  await withPromo(null, () => withBalance(1000n * UNIT, async () => {
     const r = await post({ address: '0x4e25ae79a1bba3a3aed68e9aa0ee2437ba70f086', holder: HOLDER });
     assert.equal(r.code, 403);
     assert.deepEqual(r.body, { error: 'premium_required', reason: 'low_balance', min: 250000, have: 1000 });
-  });
+  }));
 });
 
 test('/api/scan: balance cannot be read = 503, not queued', async () => {
@@ -139,5 +148,79 @@ test('/api/scan: a bad address is refused before the balance is read', async () 
     const r = await post({ address: 'hello', holder: HOLDER });
     assert.equal(r.code, 400);
     assert.equal(seen.length, 0);
+  });
+});
+
+// ---- free scans until 3 January 2027 (25/12/2026). The chain is replaced too: 'token' or 'wallet' is what classify() finds.
+async function withChain(tokens, fn, kind = () => 'token') {
+  const saved = L.batch;
+  L.batch = async calls => calls.map(([m, [x]]) => m === 'eth_call' && x.data.startsWith('0x70a08231') ? hex(tokens)
+    : m === 'eth_getCode' ? (kind(x) === 'token' ? '0x6080' : '0x') : m === 'eth_call' ? hex(10n ** 27n) : '0x5');
+  const redis = createMockRedis();
+  redis.url = await redis.listen();
+  try { await withPromo(PROMO, () => fn(redis)); } finally { L.batch = saved; await redis.close(); }
+}
+
+test('free scans: the date in the build is the end of 3 January 2027 in Brasilia', () => {
+  const c = require(path.join(API, '_premium.json')).promo;
+  assert.equal(c.max, 3);
+  assert.equal(new Date(c.until).toISOString(), '2027-01-04T03:00:00.000Z');
+  assert.ok(P.promo(c.until - 1));
+  assert.equal(P.promo(c.until), null);
+});
+
+test('free scans: a connected wallet with no $NEXORA sends 3 tokens, the 4th asks for premium', async () => {
+  await withChain(0n, async redis => {
+    for (const left of [2, 1, 0]) {
+      const r = await post({ address: OTHER(left), holder: HOLDER }, redis);
+      assert.equal(r.code, 200, JSON.stringify(r.body));
+      assert.equal(r.body.ok, true);
+      assert.deepEqual(r.body.free, { max: 3, left, until: PROMO.until });
+    }
+    const r = await post({ address: OTHER(9), holder: HOLDER }, redis);
+    assert.equal(r.code, 403);
+    assert.equal(r.body.reason, 'free_used');
+    assert.equal(r.body.free.left, 0);
+    assert.equal((await post({ get: { free: HOLDER } }, redis)).body.free.left, 0);
+    assert.equal((await post({ get: { free: OTHER(5) } }, redis)).body.free.left, 3);
+  });
+});
+
+test('free scans: a result that already existed is not charged', async () => {
+  await withChain(0n, async redis => {
+    assert.equal((await post({ address: TOKEN, holder: HOLDER }, redis)).body.free.left, 2);
+    const r = await post({ address: TOKEN, holder: HOLDER }, redis);
+    assert.equal(r.body.reused, true);
+    assert.equal(r.body.free.left, 2);
+  });
+});
+
+test('free scans: only tokens, and only with a wallet', async () => {
+  await withChain(0n, async redis => {
+    const r = await post({ address: OTHER(1), holder: HOLDER }, redis);
+    assert.equal(r.code, 403);
+    assert.equal(r.body.reason, 'free_token_only');
+    assert.equal(r.body.free.left, 3);
+    assert.equal((await post({ address: OTHER(1) }, redis)).body.reason, 'no_wallet');
+  }, () => 'wallet');
+});
+
+test('free scans: a premium wallet is never counted', async () => {
+  await withChain(250000n * UNIT, async redis => {
+    const r = await post({ address: OTHER(1), holder: HOLDER }, redis);
+    assert.equal(r.body.ok, true);
+    assert.equal(r.body.free, undefined);
+    assert.equal([...redis.data.keys()].some(k => k.includes('free:')), false);
+  });
+});
+
+test('free scans: the ceiling of the day stops new ones and gives the scan back', async () => {
+  await withChain(0n, async redis => {
+    P.CFG.promo = { ...PROMO, day: 1 };
+    assert.equal((await post({ address: OTHER(1), holder: HOLDER }, redis)).body.ok, true);
+    const r = await post({ address: OTHER(2), holder: OTHER(7) }, redis);
+    assert.equal(r.code, 403);
+    assert.equal(r.body.reason, 'free_day');
+    assert.equal(r.body.free.left, 3);
   });
 });

@@ -67,6 +67,19 @@ def _outside(html: str, *ids: str) -> str:
     return html
 
 
+def apply_card(html: str) -> str:
+    """O cartão do resultado (25/12/2026, chave 'cartao_scan'): a análise pronta de um token vira uma imagem de 1200 x 675, feita no
+    navegador, com POSTAR NO X e SALVAR. O link do post é nexorapons.app/scan (vercel.json leva para a tela da fila)."""
+    if re.search(r"\bnxcd|\bNXCD\b", _outside(html, "nxsc-js", "nxsc-css")):
+        raise SystemExit("scan_queue: o prefixo nxcd / NXCD já existe na página")
+    js = (HERE / "scan_card.js").read_text()
+    if "</script>" in js:
+        raise SystemExit("scan_queue: fonte do cartão com fechamento de tag")
+    if html.count("</body>") != 1:
+        raise SystemExit("scan_queue: ponto de inserção inválido: </body>")
+    return html.replace("</body>", '<script id="nxcd-js">' + js + "</script></body>")
+
+
 def apply_tvs(html: str) -> str:
     """FILA DO SCAN nas TVs laterais (21/12/2026, chave 'fila_tvs'): as 3 primeiras TVs mostram a fila ao vivo no computador; no
     celular e no tablet (sem TVs) uma faixa embaixo do rádio. Dados de /api/scan?tv=1 (cópia pequena e barata da fila)."""

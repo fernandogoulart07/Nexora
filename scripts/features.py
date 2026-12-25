@@ -81,6 +81,10 @@ FEATURES = {
     # 21/12/2026: NEXORA PREMIUM: com pelo menos 250 mil $NEXORA na carteira conectada (RainbowKit) a pessoa digita no terminal
     # da Mandy, abre todos os mapas do dev (3 grátis) e coloca endereços na fila do scan (o servidor confere o saldo de novo).
     'premium': True,
+    # 25/12/2026: até 3 de janeiro de 2027, quem conecta a carteira ganha 3 scans de token sem ter os 250 mil $NEXORA (números em
+    # premium.py, 'promo'; some sozinho na data). O cartão do resultado para postar no X continua depois.
+    'scan_gratis': True,
+    'cartao_scan': True,
     # 21/12/2026: o som volta depois de sair do site (iPhone: o som ficava "interrupted" e o site não acordava; audio_wake.py)
     'audio_volta': True,
     # 21/12/2026: computador leve: telas de carregamento invisíveis escondidas de verdade (o desfoque delas era refeito em
@@ -92,7 +96,7 @@ FEATURES = {
     'pagina_nova': True,      # 24/12/2026: a aba com o site antigo percebe a versão nova e se atualiza (scripts/fresh.js)
 }
 
-NEEDS = {'sintonizador': 'radio_fm', 'perguntas_radio': 'radio_fm', 'danca_pagina': 'radio_fm', 'fomo_mandy': 'fomo', 'carteiras_v3': 'wallets_retrospectiva', 'mapa_dev': 'carteiras_v3', 'mandy_files': 'mapa_dev', 'caso_008': 'mandy_files', 'abertura_files': 'mandy_files', 'top10_vivo': 'carteiras_v3', 'rotacao_carteiras': 'carteiras_v3', 'tokens_rejeitados': 'carteiras_v3', 'premium': 'wallet_icon', 'fila_tvs': 'scan_real', 'fila_terminal': 'fila_tvs', 'fase2': 'scan_real'}
+NEEDS = {'sintonizador': 'radio_fm', 'perguntas_radio': 'radio_fm', 'danca_pagina': 'radio_fm', 'fomo_mandy': 'fomo', 'carteiras_v3': 'wallets_retrospectiva', 'mapa_dev': 'carteiras_v3', 'mandy_files': 'mapa_dev', 'caso_008': 'mandy_files', 'abertura_files': 'mandy_files', 'top10_vivo': 'carteiras_v3', 'rotacao_carteiras': 'carteiras_v3', 'tokens_rejeitados': 'carteiras_v3', 'premium': 'wallet_icon', 'fila_tvs': 'scan_real', 'fila_terminal': 'fila_tvs', 'fase2': 'scan_real', 'scan_gratis': 'premium', 'cartao_scan': 'scan_real'}
 # 'bolhas_vidro' troca a mesma parte que a 'bolhas_novas': só funciona com a 'bolhas_novas' desligada (o build avisa).
 
 _OFF = {x.strip() for x in os.environ.get('NEXORA_OFF', '').split(',') if x.strip()}

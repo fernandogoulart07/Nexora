@@ -326,12 +326,14 @@ s = mandy_backend.apply(s)
 import scan_queue
 if features.on('scan_real'):  # FILA DO SCAN: análise real do token / carteira colado no terminal, um por vez (Fase AG)
     s=scan_queue.apply(s)
+    if features.on('cartao_scan'): s=scan_queue.apply_card(s)  # o cartão do resultado, pronto para postar no X (25/12/2026)
     import scan_data; scan_data.main()  # api/_scan_data.json: os números do radar (filtro, dev, carteiras) para o servidor
     if features.on('fila_tvs'): s=scan_queue.apply_tvs(s)  # a fila ao vivo nas TVs laterais (computador) e numa faixa (celular)
     if features.on('fila_terminal'): s=scan_queue.apply_term(s)  # a fila no terminal da Mandy + falas prontas para gravar
 import premium
-premium.write_server(features.on('premium'))  # api/_premium.json: o servidor da fila confere o saldo só com a chave ligada
-if features.on('premium'): s=premium.apply(s)  # PREMIUM: 250 mil $NEXORA para digitar no terminal, abrir os mapas do dev e usar a fila
+free_scan = features.on('scan_gratis') and features.on('scan_real')  # scans grátis com a carteira conectada, até 3/1/2027 (25/12/2026)
+premium.write_server(features.on('premium'), free_scan)  # api/_premium.json: o servidor da fila confere o saldo só com a chave ligada
+if features.on('premium'): s=premium.apply(s, free_scan)  # PREMIUM: 250 mil $NEXORA para digitar no terminal, abrir os mapas do dev e usar a fila
 import audio_wake
 if features.on('audio_volta'): s=audio_wake.apply(s)  # o som volta depois de sair do site (o iPhone deixava o som "interrupted")
 import perf_pc

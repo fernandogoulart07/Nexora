@@ -147,3 +147,23 @@ html.nxpr-on .nxpr-tag { display: none; }
 .noir :is(.nxpr-b.main, .nxpr-b.main:hover, .nxpr-b.main:focus-visible) { border-color: #ff6a78; background: #8d1320; color: #fff; font-size: 16px; box-shadow: none; } .noir .nxpr-b.main:is(:hover, :focus-visible) { background: #b01828; } .noir .nxpr-b.ghost { color: #a8966f; border-color: #4d3b23; }
 .noir .nxpr-ca { border-color: #3a2b18; color: #a8966f; font-size: 12px; letter-spacing: .03em; } .noir .nxpr-ca code { color: #e6d3aa; } .noir .nxpr-ca :is(button, a) { border-color: #6d5432; border-radius: 2px; color: #e6d3aa; } .noir :is(.nxpr-x, .nxpr-vo) { border-color: #6d5432; border-radius: 2px; background: #0b0806; color: #e6d3aa; }
 @media (max-width: 640px) { .noir .nxpr-av { width: 104px; height: 99px; } .noir .nxpr-tx { font-size: 14.5px; } }
+
+/* the free scans, until 3 January 2027 (25/12/2026): the block on Mandy's screen and the strip on top of the radar list */
+.nxpr-fr { display: grid; gap: 4px; margin-bottom: 12px; padding: 12px 13px; border: 1px solid rgba(152, 217, 106, .5); border-radius: 6px; background: rgba(152, 217, 106, .09); }
+.nxpr-fr b { font: 600 19px/1.15 var(--f2); letter-spacing: .03em; color: #c9f7ab; }
+.nxpr-fr span { color: #e6f3dc; font-size: 13px; line-height: 1.4; }
+.nxpr-fr .nxpr-b { margin-top: 7px; border-color: rgba(152, 217, 106, .8); background: linear-gradient(135deg, #d8ffc4, #98d96a); color: #12210a; }
+.nxpr-fr .nxpr-b:is(:hover, :focus-visible) { background: linear-gradient(135deg, #ebffe0, #b2ea8c); color: #12210a; }
+.nxpr-fr.end { border-color: rgba(143, 163, 255, .25); background: rgba(143, 163, 255, .06); }
+.nxpr-fr.end b { color: #dce5ff; font-size: 15px; } .nxpr-fr.end span { color: #aab6d6; }
+.nxpr-strip { display: flex; align-items: center; gap: 14px; width: 100%; margin: 0 0 10px; padding: 11px 14px; border: 1px solid rgba(152, 217, 106, .45); border-radius: 4px;
+  background: linear-gradient(90deg, rgba(152, 217, 106, .15), rgba(79, 109, 255, .06)); color: #e6f3dc; font: 400 12.5px/1.45 var(--f2); text-align: left; cursor: pointer; transition: border-color .15s, background .15s; }
+.nxpr-strip:is(:hover, :focus-visible) { border-color: #b2ea8c; background: linear-gradient(90deg, rgba(152, 217, 106, .24), rgba(79, 109, 255, .1)); outline: none; }
+.nxpr-strip b { flex: none; padding: 3px 9px; border-radius: 3px; background: #a9e67c; color: #12210a; font: 600 11.5px/1.4 var(--f2); letter-spacing: .1em; white-space: nowrap; }
+.nxpr-strip span { flex: 1; min-width: 0; }
+.nxpr-strip em { flex: none; color: #c9f7ab; font: 500 11.5px/1.3 var(--f2); letter-spacing: .1em; white-space: nowrap; }
+@media (max-width: 640px) {
+  .nxpr-strip { flex-wrap: wrap; gap: 8px; padding: 11px 12px; }
+  .nxpr-strip span { flex: 1 0 100%; order: 2; } .nxpr-strip em { order: 3; }
+  .nxpr-fr b { font-size: 17px; }
+}

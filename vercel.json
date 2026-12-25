@@ -34,6 +34,11 @@
   },
   "redirects": [
     {
+      "source": "/scan",
+      "destination": "/#fila",
+      "permanent": false
+    },
+    {
       "source": "/radar.html",
       "destination": "/",
       "permanent": false

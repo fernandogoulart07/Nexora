@@ -6,7 +6,7 @@ pessoa clicar, vai aparecer uma tela da Mandy falando que ele precisa ser premiu
 colocar token na fila também. […] exigir que a pessoa tenha pelo menos 250 mil tokens."
 
 Cada fala é escolhida pelo motivo da tela (scripts/premium.js): TYPE (digitar no terminal ou na caixinha), DEV (mapa do dev
-fora dos 3 grátis, ou um caso real), QUEUE (fila do scan), LOW (carteira conectada com saldo menor), OK (liberado).
+fora dos 3 grátis, ou um caso real), QUEUE (fila do scan), FREE / USED / FREEW / FREED (scans grátis até 3 de janeiro), LOW (carteira conectada com saldo menor), OK (liberado).
 O número sai por extenso no português (a voz lê melhor); na tela, o mínimo aparece com algarismos no bloco do requisito.
 
 Voz: chave 'pr' de data/voice_lines.json. Em 21/12/2026 a cota da ElevenLabs acabou (sobravam 21 caracteres até
@@ -29,6 +29,19 @@ LINES = {
     'queue': [{'p': [[0, 10], [.5, 5]],
                'en': "Putting a token in the scan queue is premium. Hold 250,000 NEXORA and I'll analyse it for you.",
                'pt': "Colocar token na fila do scan é premium. Tenha duzentos e cinquenta mil NEXORA e eu analiso para você."}],
+    # scans grátis até 3 de janeiro (25/12/2026): sem gravação, só texto, até haver crédito na ElevenLabs
+    'free': [{'p': [[0, 13], [.5, 12]],
+              'en': "Until January third the scan is free. Connect your wallet, paste a token and I'll look into it.",
+              'pt': "Até três de janeiro o scan é grátis. Conecte a carteira, cole um token e eu investigo."}],
+    'used': [{'p': [[0, 10], [.5, 5]],
+              'en': "You used your free scans. To keep scanning, hold 250,000 NEXORA in your wallet.",
+              'pt': "Você já usou os seus scans grátis. Para continuar, tenha duzentos e cinquenta mil NEXORA na carteira."}],
+    'freew': [{'p': [[0, 10], [.5, 5]],
+               'en': "The free scan is for tokens. To scan a wallet, hold 250,000 NEXORA.",
+               'pt': "O scan grátis é só para token. Para analisar uma carteira, tenha duzentos e cinquenta mil NEXORA."}],
+    'freed': [{'p': [[0, 8], [.5, 12]],
+               'en': "Today's free scans ran out. Come back tomorrow, yours are still here.",
+               'pt': "Os scans grátis de hoje acabaram. Volte amanhã, os seus continuam aqui."}],
     'files': [{'p': [[0, 12], [.45, 5]],
                'en': "That was the preview. The whole case opens when you hold 250,000 NEXORA in your wallet.",
                'pt': "Essa foi a prévia. O caso completo abre com duzentos e cinquenta mil NEXORA na sua carteira."}],
@@ -56,7 +69,10 @@ UI = {
         'ph_term': 'Premium: hold {min} ${sym} to type · tap to unlock',
         'ph_box': 'Premium: {min} ${sym} to type · tap here',
         'free': 'FREE', 'lock': 'PREMIUM', 'badge': 'PREMIUM ✓',
-        'toast_ok': '✓ PREMIUM UNLOCKED · {bal} ${sym}', 'opening': 'Opening the wallet window…',
+        'fr_h': 'FREE SCAN', 'fr_t': '{n} FREE TOKEN SCANS', 'fr_left': '{n} FREE SCANS LEFT', 'fr_s': 'Until January 3. Just connect your wallet: you do not need any ${sym}.',
+        'fr_go': 'Until January 3, with your wallet connected.', 'fr_b': 'SCAN A TOKEN ›', 'fr_end': 'YOUR {n} FREE SCANS ARE USED', 'fr_ends': 'With the minimum below, the scan has no such limit.',
+        'strip': 'Paste the address of your token and see if the dev sold. Connect a wallet and get {n} scans, until January 3.', 'strip_on': 'Paste the address of your token and see if the dev sold. Scans left: {n}, until January 3.',
+        'toast_free': '✓ FREE SCAN · {n} LEFT', 'toast_ok': '✓ PREMIUM UNLOCKED · {bal} ${sym}', 'opening': 'Opening the wallet window…',
     },
     'pt': {
         'who': 'MANDY', 'role': 'ACESSO PREMIUM', 'title': 'NEXORA PREMIUM',
@@ -73,19 +89,26 @@ UI = {
         'ph_term': 'Premium: tenha {min} ${sym} para digitar · toque para liberar',
         'ph_box': 'Premium: {min} ${sym} para digitar · toque aqui',
         'free': 'GRÁTIS', 'lock': 'PREMIUM', 'badge': 'PREMIUM ✓',
-        'toast_ok': '✓ PREMIUM LIBERADO · {bal} ${sym}', 'opening': 'Abrindo a janela da carteira…',
+        'fr_h': 'SCAN GRÁTIS', 'fr_t': '{n} SCANS DE TOKEN GRÁTIS', 'fr_left': 'SCANS GRÁTIS QUE RESTAM: {n}', 'fr_s': 'Até 3 de janeiro. É só conectar a carteira: não precisa ter ${sym}.',
+        'fr_go': 'Até 3 de janeiro, com a carteira conectada.', 'fr_b': 'ANALISAR UM TOKEN ›', 'fr_end': 'VOCÊ JÁ USOU OS {n} SCANS GRÁTIS', 'fr_ends': 'Com o mínimo abaixo, o scan não tem esse limite.',
+        'strip': 'Cole o endereço do seu token e veja se o dev vendeu. Conecte a carteira e ganhe {n} scans, até 3 de janeiro.', 'strip_on': 'Cole o endereço do seu token e veja se o dev vendeu. Scans que restam: {n}, até 3 de janeiro.',
+        'toast_free': '✓ SCAN GRÁTIS · RESTAM {n}', 'toast_ok': '✓ PREMIUM LIBERADO · {bal} ${sym}', 'opening': 'Abrindo a janela da carteira…',
     },
 }
 
 
-def texts(lang):
-    """Todas as falas de um idioma (para o scripts/mandy_tts.py gravar)."""
-    return [ln[lang] for group in LINES.values() for ln in group]
+# a promoção acaba em 3 de janeiro: estas falas ficam só em texto e não gastam a cota da ElevenLabs
+PROMO = ('free', 'used', 'freew', 'freed')
+
+
+def texts(lang, every=False):
+    """Todas as falas de um idioma (para o scripts/mandy_tts.py gravar), menos as da promoção."""
+    return [ln[lang] for k, group in LINES.items() if every or k not in PROMO for ln in group]
 
 
 def _check():
     for lang in LANGS:
-        t = texts(lang)
+        t = texts(lang, True)
         assert len(set(t)) == len(t), f'fala repetida em {lang}'
         assert set(UI[lang]) == set(UI['en']), f'UI incompleta em {lang}'
     for group in LINES.values():

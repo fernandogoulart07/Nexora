@@ -1,5 +1,11 @@
 {
  "on": true,
+ "promo": {
+  "id": "jan3",
+  "max": 3,
+  "until": 1799031600000,
+  "day": 300
+ },
  "token": "0xe3dc40f3951b4a4079ec689e6e59e57be2707fd6",
  "sym": "NEXORA",
  "dec": 18,

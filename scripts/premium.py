@@ -34,6 +34,10 @@ CFG = {
     'chain': 4663,
     'min': 250_000,                     # mínimo de tokens para o premium (pedido do dono, 21/12/2026)
     'free': 3,                          # mapas do dev grátis: os 3 primeiros da lista do radar ao vivo
+    # 25/12/2026, o dono: "pessoas com a wallet recém conectada têm direito a scan grátis até o dia 3 de janeiro". max = scans de
+    # token por carteira conectada (sem os 250 mil); until = 3/1/2027 às 23:59 de Brasília; day = teto do site inteiro por dia (cada
+    # análise gasta comandos do Upstash grátis). Quem conta é o servidor (api/_premium.cjs). Outra promoção = outro id. Chave 'scan_gratis'.
+    'promo': {'id': 'jan3', 'max': 3, 'until': 1799031600000, 'day': 300},
     'rpc': ['https://rpc.mainnet.chain.robinhood.com', 'https://robinhood-rpc.publicnode.com'],
     'buy': token_bar.TOKEN['pons'],
     'dex': token_bar.TOKEN['dex'],
@@ -72,6 +76,9 @@ def lines():
             items = []
             for ln in group:
                 f = files.get(vk(ln[lang]), '')
+                if key in premium_lines.PROMO:
+                    items.append([ln[lang], '', ln['p']])
+                    continue
                 if not (f and (ROOT / f).exists()):
                     f, miss = '', miss + 1
                 items.append([ln[lang], f, ln['p']])
@@ -81,14 +88,16 @@ def lines():
     return L
 
 
-def write_server(on):
+def write_server(on, free=False):
     data = {'on': bool(on)}
+    if on and free:
+        data['promo'] = CFG['promo']
     if on:
         data.update({k: CFG[k] for k in ('token', 'sym', 'dec', 'min', 'chain')})
     SERVER_CFG.write_text(json.dumps(data, indent=1) + '\n')
 
 
-def apply(html: str) -> str:
+def apply(html: str, free=False) -> str:
     def once(old, new):
         nonlocal html
         if html.count(old) != 1:
@@ -100,6 +109,8 @@ def apply(html: str) -> str:
     if not re.fullmatch(r'0x[0-9a-f]{40}', CFG['token']):
         raise SystemExit('premium: CA do token inválido')
     cfg = dict(CFG, B=busts(), L=lines(), U=premium_lines.UI)
+    if not free:
+        cfg.pop('promo')
     data = json.dumps(cfg, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')
     css = (HERE / 'premium.css').read_text()
     js = (HERE / 'premium.js').read_text()

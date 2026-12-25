@@ -10,6 +10,7 @@
 //   GET  /api/scan?map=<token>                             -> the dev's bubble map of a token that did not pass
 //   GET  /api/scan?passed=1                                -> FASE 2: the tokens that passed, with the wallets of the site in them
 //   GET  /api/scan?wallets=1                               -> the wallets read again and the approved ones, for the rotation of the map
+//   GET  /api/scan?free=<wallet>                           -> how many free scans that wallet still has (until 3 January 2027)
 //   GET  /api/scan?kick=1                                  -> runs one tick of the worker (the page, the worker itself and the
 //                                                              GitHub watchdog call it)
 // Robinhood Chain only. Needs Upstash Redis (KV_REST_API_URL / KV_REST_API_TOKEN from Vercel's Upstash integration); without
@@ -106,7 +107,9 @@ async function classify(address) {
 module.exports = async function handler(req, res) {
   const t0 = Date.now();
   const store = L.storeFromEnv();
+  const freeOf = (req.query || {}).free;
   if (!store) {
+    if (req.method === 'GET' && freeOf) return send(res, 200, { ok: true, free: await Premium.freeLeft(null, freeOf) });
     const m = req.method === 'GET' ? await mirror(req.query || {}) : null;
     return m ? send(res, m.code, m.body, 'public, s-maxage=10') : send(res, 200, { enabled: false, reason: 'storage_not_configured' });
   }
@@ -122,9 +125,11 @@ module.exports = async function handler(req, res) {
       const want = body.kind === 'token' || body.kind === 'wallet' ? body.kind : null;
       // PREMIUM (21/12/2026): only a wallet with the $NEXORA minimum puts addresses in the queue (api/_premium.cjs)
       const p = await Premium.check(body.holder);
-      if (!p.ok) {
+      const refuse = (reason, free) => send(res, 403, Object.assign({ error: 'premium_required', reason, min: Premium.CFG.min, have: p.tokens == null ? null : p.tokens }, free ? { free } : {}));
+      const trial = !p.ok && p.reason === 'low_balance' && Premium.promo();     // free scans until 3 January 2027 (api/_premium.cjs)
+      if (!p.ok && !trial) {
         if (p.reason === 'unavailable') return send(res, 503, { error: 'unavailable' });
-        return send(res, 403, { error: 'premium_required', reason: p.reason, min: Premium.CFG.min, have: p.tokens == null ? null : p.tokens });
+        return refuse(p.reason);
       }
       const c = await classify(a);
       if (c.error) return send(res, 503, { error: 'unavailable' });
@@ -133,12 +138,20 @@ module.exports = async function handler(req, res) {
       if (want && want !== c.kind) {
         // Asked for a token but it is a wallet (or the other way round): the chain decides, the page says so.
       }
+      let took = null;
+      if (trial) {
+        if (c.kind !== 'token') return refuse('free_token_only', await Premium.freeLeft(queue, body.holder));
+        took = await Premium.freeTake(queue, body.holder);
+        if (!took.ok) return refuse(took.reason, took.free);
+      }
       const r = await queue.submit({ address: a, kind: c.kind, symbol: null, ip: clientIp(req) });
+      // nothing new went into the queue: the free scan is given back
+      const free = took ? (r.error || r.reused ? await took.back() : took.free) : null;
       if (r.error) return send(res, 429, { error: r.error });
       if (!r.reused) TVMEM.tv = null;          // this instance's copy of the TV data is old now
       const status = await queue.status(r.job.id);
       later(work(queue, req, t0));
-      return send(res, 200, { ok: true, reused: r.reused, asked: want, job: status });
+      return send(res, 200, Object.assign({ ok: true, reused: r.reused, asked: want, job: status }, free ? { free } : {}));
     }
     if (q.id) {
       const status = await queue.status(String(q.id).replace(/[^0-9a-f]/g, '').slice(0, 24));
@@ -147,6 +160,7 @@ module.exports = async function handler(req, res) {
       if (w.work && !w.locked) later(work(queue, req, t0));
       return send(res, 200, { ok: true, job: status });
     }
+    if (freeOf) return send(res, 200, { ok: true, free: await Premium.freeLeft(queue, freeOf) });
     if (q.map) {
       // The bubble map of the dev's wallet of a token the queue analysed and did not pass (api/_scan_map.cjs).
       const token = String(q.map).toLowerCase();

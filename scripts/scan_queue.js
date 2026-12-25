@@ -456,14 +456,12 @@
     if (NXSC.enabled === false) return false;
     var asked = query.kind === "token" || query.kind === "wallet" ? query.kind : null;
     var again = function () { window.nxScanLookup(query, show, fallback); };
-    var premium = function () {
-      show(T("Colocar na fila do scan é premium: precisa de 250 mil $NEXORA na carteira conectada.",
-        "Putting it in the scan queue is premium: you need 250,000 $NEXORA in the connected wallet."), { k: "scan", job: null });
-    };
+    var premium = function (r) { show(noWay(r), { k: "scan", job: null }); };
     // PREMIUM (21/12/2026): putting a token or a wallet in the queue needs the $NEXORA balance (scripts/premium.js)
     if (self.nxPrGate && nxPrGate("queue", null, again)) { premium(); return true; }
     submit(query.reference.toLowerCase(), asked).then(function (r) {
-      if (r && r.error === "premium_required") { premium(); return self.nxPrDenied && nxPrDenied("queue", again); }
+      if (r && r.error === "premium_required") { self.nxPrDenied && nxPrDenied("queue", again, r); return premium(r); }
+      if (r && r.free && self.nxPrFreeSet) nxPrFreeSet(r.free);
       if (!r || r.enabled === false) { NXSC.enabled = false; return fallback(); }
       if (r.error === "network" || r.error === "unavailable" || r.error === "no_activity" || r.error === "bad_address") return fallback();
       NXSC.enabled = true;
@@ -490,6 +488,28 @@
     });
     return true;
   };
+
+  // what the visitor is told when the queue did not take the address for lack of premium (or of a free scan)
+  function noWay(r) {
+    var f = self.nxPrFree ? nxPrFree() : null, why = r && r.reason;
+    if (why === "free_token_only") return T("O scan grátis é só para token. Para analisar uma carteira, precisa de 250 mil $NEXORA.", "The free scan is for tokens only. To scan a wallet you need 250,000 $NEXORA.");
+    if (why === "free_day") return T("Os scans grátis de hoje acabaram. Volte amanhã: os seus continuam aqui.", "Today's free scans ran out. Come back tomorrow: yours are still here.");
+    if (f && !f.on) return T("Conecte a carteira para usar os scans grátis.", "Connect your wallet to use the free scans.");
+    if (f && !f.left) return T("Você já usou os scans grátis. Para continuar, precisa de 250 mil $NEXORA na carteira conectada.", "You used your free scans. To keep going you need 250,000 $NEXORA in the connected wallet.");
+    return T("Colocar na fila do scan é premium: precisa de 250 mil $NEXORA na carteira conectada.", "Putting it in the scan queue is premium: you need 250,000 $NEXORA in the connected wallet.");
+  }
+  // the scan screen, with the field ready (or an address already on its way): the way in of the free scans
+  NXSC.free = function (address) {
+    openQ();
+    setTimeout(function () {
+      var f = document.querySelector("#nxsc .nxsc-in"), i = f && f.querySelector("input");
+      if (!i) return;
+      if (!address) return i.focus({ preventScroll: true });
+      i.value = address;
+      f.requestSubmit ? f.requestSubmit() : f.dispatchEvent(new Event("submit", { cancelable: true }));
+    }, 90);
+  };
+  addEventListener("nx-free", function () { if (NXSC.open && !NXSC.sel) render(); });
 
   NXSC.verdict = verdict; NXSC.stage = stageText; NXSC.label = label; NXSC.mine = isMine;
   NXSC.phases = phaseList; NXSC.phaseFact = phaseFact; NXSC.phaseWhy = phaseWhy; NXSC.phaseNow = phaseNow; NXSC.reason = reason; NXSC.clock = clock; NXSC.early = early;
@@ -578,11 +598,12 @@
       var msg = o.querySelector(".nxsc-msg");
       if (!ADDR.test(v)) { msg.textContent = T("Cole um endereço 0x… de 42 caracteres (token ou carteira da Robinhood Chain).", "Paste a 42-character 0x… address (a Robinhood Chain token or wallet)."); return; }
       var resend = function () { var f = o.querySelector(".nxsc-in"); if (f) { o.querySelector(".nxsc-in input").value = v; f.requestSubmit ? f.requestSubmit() : f.dispatchEvent(new Event("submit", { cancelable: true })); } };
-      var premiumMsg = T("Colocar na fila é premium: conecte uma carteira com 250 mil $NEXORA.", "Putting it in the queue is premium: connect a wallet with 250,000 $NEXORA.");
-      if (self.nxPrGate && nxPrGate("queue", null, resend)) { msg.textContent = premiumMsg; return; }
+      if (self.nxPrGate && nxPrGate("queue", null, resend)) { msg.textContent = noWay(); return; }
       msg.textContent = T("Mandando para a fila…", "Sending to the queue…");
       submit(v.toLowerCase(), null).then(function (r) {
-        if (r && r.error === "premium_required") { msg.textContent = premiumMsg; self.nxPrDenied && nxPrDenied("queue", resend); }
+        if (r && r.free && self.nxPrFreeSet && !r.error) nxPrFreeSet(r.free);
+        msg = o.querySelector(".nxsc-msg") || msg; inp = o.querySelector(".nxsc-in input") || inp;      // the screen may have been redrawn meanwhile
+        if (r && r.error === "premium_required") { self.nxPrDenied && nxPrDenied("queue", resend, r); (o.querySelector(".nxsc-msg") || msg).textContent = noWay(r); }
         else if (r && r.ok && r.job) {
           remember(r.job); watch(); inp.value = "";
           var m = message(r.job, null, r.reused);
@@ -769,12 +790,13 @@
       box = o.firstChild; box._h = html; box._sel = NXSC.sel;
       body = box.querySelector(".nxsc-body");
       if (same && body) body.scrollTop = top;
+      if (self.NXCD) NXCD.fill(o, pick(NXSC.sel));
       if (key) { var f2 = o.querySelector('[data-a="' + key + '"]'); if (f2) f2.focus({ preventScroll: true }); }
       return;
     }
     var form = '<form class="nxsc-in"><input type="text" inputmode="text" autocomplete="off" spellcheck="false" maxlength="42" aria-label="' +
       T("Endereço do token ou da carteira", "Token or wallet address") + '" placeholder="' + T("Cole o contrato do token ou a carteira (Robinhood)", "Paste a token contract or a wallet (Robinhood)") +
-      '"><button type="submit">' + T("ANALISAR", "ANALYSE") + '</button></form><p class="nxsc-msg" aria-live="polite"></p>';
+      '"><button type="submit">' + T("ANALISAR", "ANALYSE") + '</button></form>' + freeLine() + '<p class="nxsc-msg" aria-live="polite"></p>';
     var body = "";
     if (NXSC.enabled === false) {
       body = '<p class="nxsc-empty">' + T("A fila do scan ainda não está ligada neste site (falta o armazenamento da fila na Vercel).", "The scan queue is not switched on for this site yet (the queue storage on Vercel is missing).") + "</p>";
@@ -817,6 +839,14 @@
     if (m) m.textContent = msg;
     var hl = o.querySelector(".hl");
     if (hl && !NXSC.scrolled) { NXSC.scrolled = true; try { hl.scrollIntoView({ block: "center" }); } catch (e) {} }
+  }
+  function freeLine() {
+    var f = self.nxPrFree ? nxPrFree() : null;
+    if (!f) return "";
+    var tag = '<b>' + T("GRÁTIS", "FREE") + "</b> ";
+    return '<p class="nxsc-free' + (f.on && !f.left ? " end" : "") + '">' + (!f.on ? tag + T("Conecte a carteira e analise " + f.max + " tokens, até 3 de janeiro. Não precisa ter $NEXORA.", "Connect your wallet and scan " + f.max + " tokens, until January 3. You do not need any $NEXORA.")
+      : f.left ? tag + T("Scans de token que restam: " + f.left + " de " + f.max + ", até 3 de janeiro.", "Token scans left: " + f.left + " of " + f.max + ", until January 3.")
+        : T("Você já usou os " + f.max + " scans grátis. Com 250 mil $NEXORA na carteira, não tem esse limite.", "You used your " + f.max + " free scans. With 250,000 $NEXORA in your wallet there is no such limit.")) + "</p>";
   }
   function foot() {
     return '<footer class="nxsc-f">' + T("Não é recomendação de compra. Nenhum token ou carteira é aprovado automaticamente: o melhor resultado possível é QUARENTENA.",
@@ -871,6 +901,11 @@
   };
   // "no volume" says it all: the 6 hours do not need a line of their own
   function oneVol(a) { return a.indexOf("VOLUME_24H_LOW") < 0 ? a : a.filter(function (c) { return c !== "VOLUME_6H_LOW"; }); }
+  // the reasons in full sentences, for the card of the result (scripts/scan_card.js)
+  NXSC.why = function (r) {
+    return oneVol((r && r.reasons) || []).filter(function (c) { return !UNREAD[c]; }).map(function (c) { var w = WHY[c], t = w ? T(w[0], w[1]) : reason(c); return [c, t.charAt(0).toUpperCase() + t.slice(1)]; });
+  };
+  NXSC.unread = function (c) { return !!UNREAD[c]; };
   function whyBox(r) {
     var all = oneVol(r.reasons || []), bad = all.filter(function (c) { return !UNREAD[c]; });
     var open = all.filter(function (c) { return UNREAD[c] && (c !== "SCAN_TIMEOUT" || all.every(function (x) { return UNREAD[x] && x === c; })); });
@@ -925,6 +960,7 @@
     var v = verdict(j.kind, r);
     var out = '<div class="nxsc-body">' + back + top + '<div class="nxsc-big ' + v[0] + '">' + esc(v[1]) + "<small>" + ago(j.doneAt) + "</small></div>";
     if (r.unchecked) out += '<p class="nxsc-note">' + T("Nada contra o token foi achado: uma das fontes não respondeu. Sem essa checagem ele não passa no filtro. Você pode mandar de novo para a fila.", "Nothing was found against the token: one of the sources did not answer. Without that check it does not pass the filter. You can send it to the queue again.") + "</p>";
+    if (j.kind === "token" && self.NXCD) out += NXCD.box(j);
     if (j.kind === "token") out += whyBox(r) + (r.phase2 ? phase2Box(j, r) : mapBtn(j, r));
     if (j.live && j.live.ph) {
       out += '<details class="nxsc-how"><summary>' + T("COMO FOI A ANÁLISE", "HOW THE ANALYSIS WENT") + (j.startedAt && j.doneAt ? " · " + clock(j.doneAt - j.startedAt) : "") + "</summary>" + feed(j) + timeline(j) + "</details>";
