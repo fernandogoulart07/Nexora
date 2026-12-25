@@ -2519,8 +2519,9 @@ reacoes sem fala, como surpresa ou tedio bocejo)".
   rede, volta a música gerada no navegador.
 - **Falas gravadas:** 29 por idioma, sem gastar ElevenLabs: as que já existiam no site e 6 cortadas do meio de gravações maiores (`scripts/mandy_voice_cuts.py`). Com a voz ligada, ela começa pelas que dá para ouvir e não repete
   nenhuma antes de passar por todas (`nxMfItem`). Quem volta ouve "Welcome back. Where were we?".
-- **REGRA PARA CASO NOVO:** escrever também as falas dela em `CASES` no `scripts/mandy_files_lines.py`, por parte da página: `start` (ao abrir), `how`, `proof`, `dont` (ditas quando a pessoa chega na parte) e `end`. Sem gravação, elas
-  aparecem escritas; com cota na ElevenLabs, `python3 scripts/mandy_tts.py en` e `pt` e o build. Nenhum caso tem ainda.
+- **REGRA PARA CASO NOVO:** escrever também as falas dela em `CASES` no `scripts/mandy_files_lines.py`, por parte da página: `start` (ao abrir), `how`, `proof`, `dont` (ditas quando a pessoa chega na parte) e `end`. Só o que o arquivo
+  prova, sem números. A página só usa cada uma depois de gravada (`nxMfOwn`), para a boca não se mexer sem voz. Os 11 casos de hoje já têm as deles escritas. Falta gravar 162 falas por idioma (~23 mil caracteres ao todo):
+  com cota na ElevenLabs, `python3 scripts/mandy_tts.py en` e `pt` e o build.
 - **Boca:** gesto com fala chama-se `NOME_v`; `NOME` é o mesmo gesto de boca fechada. Voz sem clipe próprio usa um clipe de fala geral. O teste reprova se um gesto de espera tiver fala.
 
 ### MANDY FILES completo: dossiê, ARQUIVADOS e faixa padrão (24/12/2026; no `main` desde 24/12)

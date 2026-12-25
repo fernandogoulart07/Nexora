@@ -93,3 +93,14 @@ test('the band: every piece is there, in both formats, light, and every one is p
   for (let i = 0; i < 20; i++) assert.deepEqual(round().sort(), names.slice().sort());
   assert.ok(names.length * D.steps * D.e > 420, 'seven minutes before a piece comes back');
 });
+
+test('Mandy says the lines of the open case once they are recorded, and none twice before the others', () => {        // scripts/mandy_files_lines.py (LINES, CASES), nxMfItem
+  const see = load(DATA, `self.OUT = []; LG = "en"; nxDvMVoiceOn = () => 1; nxMf.id = "001"; nxMf.peek = false;
+    const g = (n, u) => [n, u, [[0, 4]]]; nxMf.d = {L: {en: {closed: [g("a", ""), g("b", "/b.mp3"), g("c", "/c.mp3")], c001_end: [g("mine", "")], c002_end: [g("other", "/o.mp3")]}}};
+    for (let i = 0; i < 3; i++) OUT.push(nxMfItem("closed")[0]);
+    nxMf.d.L.en.c001_end = [g("mine", "/m.mp3")]; OUT.push(nxMfItem("closed")[0]); nxMf.peek = true; OUT.push(nxMfItem("closed")[0]);`).OUT;
+  assert.deepEqual([...see].slice(0, 2).sort(), ['b', 'c'], 'with the voice on, first what can be heard');
+  assert.equal(see[2], 'a');
+  assert.equal(see[3], 'mine');
+  assert.notEqual(see[4], 'mine', 'a preview says nothing of the rest of the case');
+});

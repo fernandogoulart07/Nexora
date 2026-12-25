@@ -9,7 +9,8 @@ recording (scripts/mandy_voice_cuts.py). With the voice on, she begins with the 
 THE LINES OF A CASE (the owner, the same day: "logo ela tera falas, algumas pre progamadas e algumas adicionadas sempre que tiver um novo
 caso, com as falas cobrindo todo o caso"): the groups below are the fixed ones. CASES holds what she says of each case, part by part of its
 page, and a new case brings its own: 'start' (when the case opens), 'how' (how it works), 'proof' (the evidence), 'dont' (what we do not
-know), 'end' (the last word). A part without lines is silent. They go to the recording queue like the others."""
+know), 'end' (the last word). They go to the recording queue like the others, and the page begins to say each one when its recording exists
+(until then the fixed lines go on: her mouth never moves for a part that has no voice). Say only what the file proves, and no numbers."""
 import re
 
 LANGS = ('en', 'pt')
@@ -154,7 +155,63 @@ LINES = {
 
 # what she says of each case: {'012': {'start': [line, …], 'how': […], 'proof': […], 'dont': […], 'end': […]}}. A line is written like the ones above
 PARTS = ('start', 'how', 'proof', 'dont', 'end')
-CASES = {}
+# (25/12/2026: the eleven that exist, ready to be recorded; the opening line and the scene of each one are already in LINES)
+CASES = {
+    '001': {
+        'how': [{'p': [[0, 8], [.5, 5]], 'en': "Everybody watches the dev. I watched the bag. It always walks to the same address.", 'pt': "Todo mundo olha o dev. Eu olhei o pacote. Ele sempre vai parar no mesmo endereço."}],
+        'proof': [{'p': [[0, 5], [.5, 2]], 'en': "It pays for the launch, it collects the bag, and it takes back the change. Every step has its transaction.", 'pt': "Ela paga o lançamento, recebe o pacote e pega o troco de volta. Cada passo tem a sua transação."}],
+        'dont': [{'p': [[0, 4], [.5, 8]], 'en': "I know the wallet. I don't know who holds it, and I won't pretend I do.", 'pt': "Eu conheço a carteira. Não sei de quem ela é, e não vou fingir que sei."}],
+        'end': [{'p': [[0, 4], [.55, 7]], 'en': "Many names, many throwaway wallets, one cash register. They are still planting, so the file stays open.", 'pt': "Muitos nomes, muitas carteiras descartáveis, um caixa só. Eles continuam plantando, então o arquivo fica aberto."}]},
+    '002': {
+        'how': [{'p': [[0, 8], [.5, 5]], 'en': "Almost half of the token was gone before anybody could read the name.", 'pt': "Quase metade do token já tinha dono antes de alguém conseguir ler o nome."}],
+        'proof': [{'p': [[0, 5], [.5, 2]], 'en': "One purchase inside the launch. One sale, seconds later. In between, you.", 'pt': "Uma compra dentro do lançamento. Uma venda, segundos depois. No meio, você."}],
+        'dont': [{'p': [[0, 4], [.5, 8]], 'en': "Same name, many wallets. I found no link between them, so I don't claim one.", 'pt': "Mesmo nome, muitas carteiras. Não achei ligação entre elas, então não afirmo nenhuma."}],
+        'end': [{'p': [[0, 4], [.55, 7]], 'en': "The name was a copy and the dev was already leaving. Read the address before the chart.", 'pt': "O nome era cópia e o dev já estava de saída. Leia o endereço antes do gráfico."}]},
+    '003': {
+        'how': [{'p': [[0, 8], [.5, 5]], 'en': "New name, new picture, new promise. Same wallet, same ending.", 'pt': "Nome novo, imagem nova, promessa nova. Mesma carteira, mesmo final."}],
+        'proof': [{'p': [[0, 5], [.5, 2]], 'en': "I went through every launch. Not one of them was left with a single token in that wallet.", 'pt': "Eu passei por todos os lançamentos. Em nenhum sobrou um único token naquela carteira."}],
+        'dont': [{'p': [[0, 4], [.5, 8]], 'en': "I didn't add up what came back from the sales. Until I do, I won't talk about profit.", 'pt': "Eu não somei o que voltou das vendas. Enquanto não somar, não falo em lucro."}],
+        'end': [{'p': [[0, 4], [.55, 7]], 'en': "If you want to know how this story ends, look at how the others did. The wallet still launches, so I still watch.", 'pt': "Se você quer saber como essa história termina, veja como terminaram as outras. A carteira continua lançando, então eu continuo olhando."}]},
+    '004': {
+        'how': [{'p': [[0, 8], [.5, 5]], 'en': "The dev never sold, and that is true. Now ask where the tokens went.", 'pt': "O dev nunca vendeu, e isso é verdade. Agora pergunte para onde foram os tokens."}],
+        'proof': [{'p': [[0, 5], [.5, 2]], 'en': "The bag was cut in slices and handed out. Then some of those hands started to sell.", 'pt': "O pacote foi cortado em fatias e distribuído. Depois, algumas dessas mãos começaram a vender."}],
+        'dont': [{'p': [[0, 4], [.5, 8]], 'en': "Friends, a giveaway, or the same person. The chain shows where the tokens came from, not why.", 'pt': "Amigos, um sorteio ou a mesma pessoa. A blockchain mostra de onde vieram os tokens, não o motivo."}],
+        'end': [{'p': [[0, 4], [.55, 7]], 'en': "Clean hands, dirty gloves. Some of those wallets still hold their slice, and I still count them.", 'pt': "Mãos limpas, luvas sujas. Algumas dessas carteiras ainda seguram a fatia, e eu continuo contando."}]},
+    '005': {
+        'how': [{'p': [[0, 8], [.5, 5]], 'en': "The same stranger kept showing up in the Boss's launches. So I opened a file for them too.", 'pt': "O mesmo desconhecido sempre aparecia nos lançamentos do Chefão. Então abri um arquivo para essa carteira também."}],
+        'proof': [{'p': [[0, 5], [.5, 2]], 'en': "Two payments, one sum. That is not a coincidence, that is arithmetic.", 'pt': "Dois pagamentos, uma soma só. Isso não é coincidência, é conta."}],
+        'dont': [{'p': [[0, 4], [.5, 8]], 'en': "One person with two wallets, or two people with one plan. I can prove the plan, not the person.", 'pt': "Uma pessoa com duas carteiras, ou duas pessoas com um plano. Eu provo o plano, não a pessoa."}],
+        'end': [{'p': [[0, 4], [.55, 7]], 'en': "One pays, the other collects. When a wallet pays a launch and another one takes the bag, read both.", 'pt': "Uma paga, a outra recebe. Quando uma carteira paga o lançamento e outra leva o pacote, leia as duas."}]},
+    '006': {
+        'how': [{'p': [[0, 8], [.5, 5]], 'en': "Forget how much was traded. Look at who was trading, and in what order.", 'pt': "Esqueça quanto foi negociado. Olhe quem negociava, e em que ordem."}],
+        'proof': [{'p': [[0, 5], [.5, 2]], 'en': "They take turns like dancers on a music box. When the music stopped, the liquidity left.", 'pt': "Elas se revezam como bailarinas de caixinha de música. Quando a música parou, a liquidez foi embora."}],
+        'dont': [{'p': [[0, 4], [.5, 8]], 'en': "I can't tell who wound it up, or whether anybody danced along and lost money.", 'pt': "Não sei dizer quem deu corda, nem se alguém entrou na dança e perdeu dinheiro."}],
+        'end': [{'p': [[0, 4], [.55, 7]], 'en': "Volume is not people. Count the wallets, not the dollars.", 'pt': "Volume não é gente. Conte as carteiras, não os dólares."}]},
+    '007': {
+        'how': [{'p': [[0, 8], [.5, 5]], 'en': "A whole bag leaves the dev's wallet in one move. From outside, it looks exactly like a dump.", 'pt': "Um pacote inteiro sai da carteira do dev de uma vez. De fora, parece exatamente um despejo."}],
+        'proof': [{'p': [[0, 5], [.5, 2]], 'en': "Nobody holds the key to that address. What goes in never comes out.", 'pt': "Ninguém tem a chave desse endereço. O que entra nunca mais sai."}],
+        'dont': [{'p': [[0, 4], [.5, 8]], 'en': "This shows what was done. It says nothing about tomorrow, and neither do I.", 'pt': "Isso mostra o que foi feito. Não diz nada sobre amanhã, e eu também não digo."}],
+        'end': [{'p': [[0, 4], [.55, 7]], 'en': "I investigated my own house, with the same rules. Not a sale. A fire.", 'pt': "Eu investiguei a minha própria casa, com as mesmas regras. Não foi venda. Foi fogo."}]},
+    '009': {
+        'how': [{'p': [[0, 8], [.5, 5]], 'en': "The money you see in the pool is real. Wait a few minutes and look again.", 'pt': "O dinheiro que você vê no pool é real. Espere alguns minutos e olhe de novo."}],
+        'proof': [{'p': [[0, 5], [.5, 2]], 'en': "Always the same amount, down to the last decimal. That is how I recognized the suitcase.", 'pt': "Sempre o mesmo valor, até a última casa. Foi assim que reconheci a mala."}],
+        'dont': [{'p': [[0, 4], [.5, 8]], 'en': "I know the suitcase and the rooms it visits. I don't know who carries it.", 'pt': "Eu conheço a mala e os quartos por onde ela passa. Não sei quem carrega."}],
+        'end': [{'p': [[0, 4], [.55, 7]], 'en': "Liquidity is only worth something if it stays. Ask who put it there, and whether it can leave.", 'pt': "Liquidez só vale alguma coisa se fica. Pergunte quem colocou, e se ela pode ir embora."}]},
+    '010': {
+        'how': [{'p': [[0, 8], [.5, 5]], 'en': "It doesn't read the name, it doesn't look at the picture. It buys because something was born.", 'pt': "Ele não lê o nome, não olha a imagem. Ele compra porque alguma coisa nasceu."}],
+        'proof': [{'p': [[0, 5], [.5, 2]], 'en': "Always among the first to enter, and it never stays. Whoever comes after pays the bill.", 'pt': "Sempre entre os primeiros a entrar, e nunca fica. Quem chega depois paga a conta."}],
+        'dont': [{'p': [[0, 4], [.5, 8]], 'en': "I found no link between the robot and the devs. I looked, and I would tell you.", 'pt': "Não achei ligação entre o robô e os devs. Eu procurei, e contaria para você."}],
+        'end': [{'p': [[0, 4], [.55, 7]], 'en': "It loses most of the time and keeps going, because it never gets tired. You don't have to run.", 'pt': "Ele perde na maioria das vezes e continua, porque nunca cansa. Você não precisa correr."}]},
+    '011': {
+        'how': [{'p': [[0, 8], [.5, 5]], 'en': "A name is free. Anybody can use it, seconds after you.", 'pt': "Nome é de graça. Qualquer um pode usar, segundos depois de você."}],
+        'proof': [{'p': [[0, 5], [.5, 2]], 'en': "Same name, same day, different owners. Only one of them had real buyers.", 'pt': "Mesmo nome, mesmo dia, donos diferentes. Só um deles tinha compradores de verdade."}],
+        'dont': [{'p': [[0, 4], [.5, 8]], 'en': "Some copies want to fool you, some only chase the news. On the chain, both look the same.", 'pt': "Algumas cópias querem enganar, outras só correm atrás da notícia. Na blockchain, as duas são iguais."}],
+        'end': [{'p': [[0, 4], [.55, 7]], 'en': "Being the real one is not a certificate. But the address is the only thing nobody can copy.", 'pt': "Ser o verdadeiro não é um certificado. Mas o endereço é a única coisa que ninguém copia."}]},
+    '012': {
+        'how': [{'p': [[0, 8], [.5, 5]], 'en': "The bread was cut before the guests sat down. Look at who was already at the table.", 'pt': "O pão foi cortado antes de os convidados sentarem. Veja quem já estava na mesa."}],
+        'proof': [{'p': [[0, 5], [.5, 2]], 'en': "They came in together and they left together, in seconds. After that, the token went on without them.", 'pt': "Entraram juntas e saíram juntas, em segundos. Depois disso, o token seguiu sem elas."}],
+        'dont': [{'p': [[0, 4], [.5, 8]], 'en': "I found no link between the launcher and the biggest holders of today. No link found is not the same as no link.", 'pt': "Não achei ligação entre quem lançou e os maiores donos de hoje. Não achar não é o mesmo que não existir."}],
+        'end': [{'p': [[0, 4], [.55, 7]], 'en': "The launch is a red flag. The token of today is not a closed case. No panic, eyes open.", 'pt': "O lançamento é um red flag. O token de hoje não é um caso fechado. Sem pânico, de olhos abertos."}]}}
 
 
 def groups():

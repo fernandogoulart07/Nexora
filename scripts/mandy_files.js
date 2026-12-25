@@ -339,7 +339,11 @@ function nxMfMandy() {
 }
 // What she says for a key: the lines go by in an order of chance and none comes back before the others were said; with the voice on, first the ones that can be heard (25/12/2026).
 // A case with lines of its own (CASES in mandy_files_lines.py) speaks with them: they take the place of the fixed ones when it opens and when it ends (the other parts: nxMfParts)
-const nxMfOwn = part => { const L = nxMf.d && nxMf.d.L; return L && nxMf.id && !nxMf.peek && (L[nxV3T("en", "pt")] || L.en)[`c${nxMf.id}_${part}`]; };
+// (only the ones that were recorded: until then the fixed ones go on)
+const nxMfOwn = part => {
+  const M = nxMf.d && nxMf.d.L && (nxMf.d.L[nxV3T("en", "pt")] || nxMf.d.L.en), k = `c${nxMf.id}_${part}`, l = M && nxMf.id && !nxMf.peek && M[k];
+  return l && (l.said = l.said || l.filter(x => x[1])).length ? l.said : null;
+};
 function nxMfItem(key) {
   const L = nxMf.d && nxMf.d.L, own = nxMfOwn(/_open$/.test(key) ? "start" : /^(closed|still|cleared)$/.test(key) ? "end" : key.replace("part_", "")), l = own || L && (L[nxV3T("en", "pt")] || L.en)[key];
   if (!l) return nxDvMOn() ? nxDvMPick(key) : null;
