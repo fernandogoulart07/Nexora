@@ -771,7 +771,7 @@ function nxV3RotBoard() {
   if (b && b.at && (b.in.length || b.out.length)) {
     const day = nxResearchTime(Date.parse(b.at) / 1000), left = b.out.map(x => nxV3RotChip(x.a, null, b.bar ? "" : why(x.why))).join("");
     out += b.bar      // the bar went up (wallets_v3.RULE): one line, and the list for whoever wants it
-      ? `<p class="nx-v3-bar"><b>${nxV3T("THE MAP ASKS FOR MORE NOW", "O MAPA AGORA PEDE MAIS")}</b> ${nxV3T("Fewer wallets, with a longer record and a profit that did not come from one single trade. The ones that left can come back when their own record grows.", "Menos carteiras, com mais histórico e um lucro que não veio de uma operação só. As que saíram podem voltar quando o histórico delas crescer.")}</p>
+      ? `<p class="nx-v3-bar"><b>${nxV3T("THE MAP ASKS FOR MORE NOW", "O MAPA AGORA PEDE MAIS")}</b> ${nxV3T("Fewer wallets, each with a stronger record. The ones that left can come back when their own record grows.", "Menos carteiras, cada uma com um histórico mais forte. As que saíram podem voltar quando o histórico delas crescer.")}</p>
         <details class="nx-v3-rotb"><summary>${nxV3T(`${b.out.length} wallets left`, `${b.out.length} carteiras saíram`)}${b.in.length ? nxV3T(` · ${b.in.length} entered`, ` · ${b.in.length} entraram`) : ""} · ${day}</summary><div class="nx-v3-rot all"><div class="weak">${left}</div></div></details>`
       : `<details class="nx-v3-rotb"${d && swaps.length ? "" : " open"}><summary>${nxV3T(`LAST FULL READING · ${day} · ${b.in.length} entered, ${b.out.length} left`,
         `ÚLTIMA LEITURA COMPLETA · ${day} · ${b.in.length} entraram, ${b.out.length} saíram`)}</summary><div class="nx-v3-rot two">` +
@@ -1182,8 +1182,8 @@ function nxV3Sections() {
     <td>#${w.rank} · ${w.a}</td><td class="n">${w.closed}</td><td class="n">${nxV3Pct(w.wr)}</td><td class="n">${nxV3Pnl(w.rpnl)}</td>
     ${wi ? `<td>${nxWiTag(w, 1)}</td>` : ""}<td>${nxV3Ago(w.lastAt)}</td><td class="n">${w.s.toFixed(1)}</td></tr>`).join("");
   sections.innerHTML = it(nxV3T("WALLETS UNDER WATCH", "CARTEIRAS VIGIADAS"),
-    `<p class="note">${nxV3T(`${ee.length} of ${nxV3Num(nxV3.universe + (nxV3.base ? nxV3.base.checked : 0))} wallets checked over 30 days. Bots, contracts, coordinated groups, losing wallets${nxV3.rule > 1 ? " and short records" : ""} were taken out.`,
-      `${ee.length} de ${nxV3Num(nxV3.universe + (nxV3.base ? nxV3.base.checked : 0))} carteiras analisadas em 30 dias. Robôs, contratos, grupos coordenados, carteiras no prejuízo${nxV3.rule > 1 ? " e históricos curtos" : ""} ficaram de fora.`)}</p>` +
+    `<p class="note">${nxV3T(`${ee.length} of ${nxV3Num(nxV3.universe + (nxV3.base ? nxV3.base.checked : 0))} wallets checked over 30 days. Bots, contracts, coordinated groups and losing wallets were taken out.`,
+      `${ee.length} de ${nxV3Num(nxV3.universe + (nxV3.base ? nxV3.base.checked : 0))} carteiras analisadas em 30 dias. Robôs, contratos, grupos coordenados e carteiras no prejuízo ficaram de fora.`)}</p>` +
     ot([[nxV3T("WALLET", "CARTEIRA")], [nxV3T("CLOSED", "FECHADAS"), "n"], [nxV3T("IN PROFIT", "NO LUCRO"), "n"], [nxV3T("REALIZED", "REALIZADO"), "n"],
       ...(wi ? [[nxV3T("USUALLY STAYS", "COSTUMA FICAR")]] : []), [nxV3T("LAST TRADE", "ÚLTIMA OPERAÇÃO")], ["NEXORA SCORE", "n"]], body));
   const rot = nxV3.rot ? it(nxV3T("ROTATION OF THE WALLETS", "ROTAÇÃO DAS CARTEIRAS"), `<div data-nx-v3-rot>${nxV3RotBoard()}</div>`, "rot") : "";
