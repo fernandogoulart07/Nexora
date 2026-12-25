@@ -698,11 +698,19 @@ function nxMfRender() {
   const c = nxMf.id && nxMfC(), body = el.querySelector(".nxmf-body"), peek = nxMf.peek = !!c && nxMfLocked(c);
   body.innerHTML = peek ? nxMfPeek(c) : c ? nxMfDossier(c) : nxMfIndex();
   body.scrollTop = 0;
+  nxMfLens();
   nxMnAt();
   if (!c) return void nxMfSay(nxMf.arc ? "arc" : "hello");
   if (peek) return void nxMfPeekRun(c);
   nxMf.sc = nxMfScenes[c.kind];
   nxMf.sc.start(c, nxMfBox());
+}
+// the blur at the foot of the office: not in a case (the buttons of the scenes are down there), and gone when there is nothing more below.
+// On a phone it comes with the first scroll: before that the button of the case of the day is there
+function nxMfLens() {
+  const b = document.querySelector("#nxmf .nxmf-body"), l = document.querySelector("#nxmf .nxmf-lens");
+  b && document.querySelector("#nxmf > header").classList.toggle("sc", b.scrollTop > 8);
+  l && b && l.classList.toggle("end", !!nxMf.id || b.scrollHeight - b.scrollTop - b.clientHeight < 70 || b.clientWidth <= 860 && b.scrollTop < 24);
 }
 const nxMfBack = () => { const b = document.querySelector("#nxmf header [data-mfhome]"); b.textContent = "‹ " + (nxMf.id && nxMf.arc ? nxV3T("ARCHIVE", "ARQUIVADOS") : nxV3T("ALL CASES", "TODOS OS CASOS")); };
 const nxMfHome = () => { if (nxMf.id) nxMf.id = null; else nxMf.arc = 0; nxMfRender(); };      // a case goes back to where it was opened: the desk or the archive
@@ -758,8 +766,10 @@ async function nxMfOpen(id, opener, arc = 0) {
   NXDVM.pic = p => nxMfPic(nxMnHow() ? 4 : p); NXDVM.act = nxMnVoice;
   el.innerHTML = `<div class="nxmf-room" aria-hidden="true"><i class="lamp"></i><i class="blinds"></i><i class="smoke"></i></div>
     <header><button data-mfhome type="button" hidden>‹ ${nxV3T("ALL CASES", "TODOS OS CASOS")}</button><button class="lk" data-mfln type="button" aria-label="${nxV3T("Copy the link", "Copiar o link")}">${nxMfLinkIc}<span>${nxMfLinkT()}</span></button><button class="mu" data-mfmus type="button"></button><button class="x" data-mfx type="button">${nxV3T("LEAVE", "SAIR")} ✕</button></header>
-    <div class="nxmf-body"></div><div class="nxmf-grain" aria-hidden="true"><i></i></div>${first && !nxMfStill() ? `<div class="nxmf-intro" aria-hidden="true"><span>Mandy Files</span></div>` : ""}`;
+    <div class="nxmf-body"></div><div class="nxmf-lens" aria-hidden="true"><i></i><i></i><i></i></div><div class="nxmf-grain" aria-hidden="true"><i></i></div>${first && !nxMfStill() ? `<div class="nxmf-intro" aria-hidden="true"><span>Mandy Files</span></div>` : ""}`;
+  el.querySelector(".nxmf-body").addEventListener("scroll", nxMfLens, {passive: true});
   el.classList.add("on");
+  el.classList.toggle("flat", nxMnHow() !== "gl");
   document.documentElement.classList.add("nxdv-lock", "nxmf-on");
   nxMf.on = true; nxMf.id = id || null; nxMf.arc = arc;
   nxMfMusic();

@@ -10,7 +10,7 @@
 const nxMn = {box: null, L: [], f: 0, mix: 1, name: "", q: [], pre: null, on: false, seen: true, bad: null, blob: new Map(), last: {loupe: -3e4}, bag: [], ptr: null, io: null, talk: 0, act: 0, biz: 0};
 // what goes with each line: one of these, the one she has not done for longest ("point" = to the side of the board; "groove" only with the music on)
 const nxMnNo = "no wag sigh", nxMnYes = "yes snap wink";
-const nxMnKey = {hello: "brim hat groove", won: "clap laugh", badge: "clap brim", closed: "hat brim", peek: "hush whisper", hint: "point think chin", poke: "wow laugh wag", taste: "wink",  still: "chin think", arc: "read", seen: "sigh", cleared: "thumb yes",
+const nxMnKey = {hello: "brim hat groove", won: "clap laugh", badge: "clap brim", closed: "hat brim", peek: "hush whisper", hint: "point think chin", poke: "wow laugh wag", taste: "wink",  still: "chin think", arc: "read", seen: "sigh", cleared: "wink yes",
   boss_open: "loupe photo", spr_open: "loupe", twin_open: "photo loupe", ser_open: "read", sec_open: "read", cup_open: "chin", sus_open: "tie", whl_open: "groove", ser_all: "sigh no", bread_none: "sigh no",
   clk_early: nxMnYes, spr_found: nxMnYes, sec_match: nxMnYes, whl_ok: nxMnYes, cup_ok: nxMnYes, duel_win: nxMnYes, twin_found: nxMnYes, bread_left: nxMnYes};
 for (const k of ["clk_late", "ser_mid", "spr_miss", "sec_wrong", "sus_no", "cup_miss", "duel_lose", "twin_miss", "bread_miss"]) nxMnKey[k] = nxMnNo;
@@ -41,6 +41,36 @@ function nxMnHow() {
   cv.addEventListener("webglcontextlost", e => { e.preventDefault(); nxMnOut(); });
   return nxMn.how = "gl";
 }
+// The room round her (25/12/2026, the owner: "coloque efeitos visuais para ficar menos artificial"): the canvas is wider than she is, and what makes her belong to the room is drawn in the
+// same pass, with no layer more on the page: the light of the blinds hanging in the air, smoke behind and in front of her, dust in the beam, her shadow on the wall, a haze behind the hat
+// that eats into her outline, the soft glow of the bright parts, and the lamp that is never quite still.
+const nxMnPad = [.36, .22, .34, .30];                         // room at her left, top, right, below (parts of her own box): the same numbers are in mandy_files.css
+const nxMnFig = "uniform sampler2D a,b;uniform float k;vec4 one(sampler2D x,vec2 p){float al=clamp((texture2D(x,vec2(p.x,.5+clamp(p.y,.002,.998)*.5)).r-.012)/.976,0.,1.);" +
+  "return vec4(min(texture2D(x,vec2(p.x,clamp(p.y,.002,.998)*.5)).rgb,vec3(al)),al);}vec4 fig(vec2 p){return k<=0.?one(a,p):k>=1.?one(b,p):mix(one(a,p),one(b,p),k);}";
+const nxMnAir = `uniform sampler2D s,n;uniform float t,fl;uniform vec4 pd;
+float hs(vec2 p){return fract(sin(dot(p,vec2(41.3,289.1)))*4375.85);}
+vec4 sf(vec2 p){return texture2D(s,vec2(p.x,1.-p.y));}
+float fog(vec2 p){float q=texture2D(n,p*vec2(.23,.31)+vec2(t*.0045,t*.0085)).r,r=texture2D(n,p*vec2(.41,.56)+vec2(q*.16-t*.007,t*.014)).r;return smoothstep(.62,1.42,q+r);}
+float mote(vec2 p,float z,float v){vec2 g=p*z+vec2(sin(t*.13*v)*.5+t*.03*v,-t*.055*v),i=floor(g);float h=hs(i);vec2 f=fract(g)-.5-(vec2(hs(i+3.7),hs(i+9.1))-.5)*.7;return step(.66,h)*smoothstep(.075,0.,length(f))*(.45+.55*sin(t*(.5+h)+h*44.));}
+void main(){
+  vec2 p=u*(1.+pd.xy+pd.zw)-pd.xy,q=vec2(p.x*1.043,p.y);
+  vec4 f=p.x<0.||p.x>1.||p.y<0.||p.y>1.?vec4(0.):fig(p),g=sf(p);
+  float w=smoothstep(0.,.20,u.x)*smoothstep(0.,.24,1.-u.x)*smoothstep(0.,.16,u.y)*smoothstep(0.,.22,1.-u.y),m=fog(q),m2=fog(q*1.35+vec2(3.1,1.7));
+  vec2 d=q-vec2(-.95,-.62);float an=atan(d.y,d.x),r=length(d),st=smoothstep(-.55,.95,sin(an*74.+sin(an*19.)*.7)),be=st*smoothstep(.26,.56,an)*smoothstep(1.14,.80,an)*exp(-r*.70);
+  vec3 warm=vec3(1.,.63,.28),sm=vec3(.86,.62,.38);
+  float ha=exp(-dot(q-vec2(.50,.36),(q-vec2(.50,.36))*vec2(5.2,4.6)));
+  vec3 bk=warm*(ha*(.085+.10*m)+be*(.035+.33*m*m))+sm*m*.075;
+  float sh=.62*sf(p-vec2(.075,.035)).a;
+  vec3 c=bk*(1.-.55*sh)*w;float al=sh*w*.8;
+  float ed=f.a*(1.-smoothstep(.30,.92,g.a));
+  vec3 fc=f.rgb*fl+ed*(bk*.9+warm*.05);
+  c=c*(1.-f.a)+fc;al=al*(1.-f.a)+f.a;
+  float lo=smoothstep(.56,1.04,p.y),fr=(m2*.75+.30)*lo;
+  c=c*(1.-.50*fr*w)+(sm*(.17*fr)+warm*be*(.03+.10*m2)*(.35+.65*lo))*w;al=al*(1.-.12*fr*w);
+  c+=max(g.rgb-.05,0.)*vec3(.17,.12,.08)*w;
+  float du=mote(q,7.,1.)*.50+mote(q+5.3,13.,1.6)*.30;c+=warm*du*(.10+2.2*be+.30*ha)*w;
+  c+=(hs(u*917.+fract(t*7.3))-.5)*.020*al;
+  gl_FragColor=vec4(max(c,0.),clamp(al,0.,1.));}`;
 function nxMnGl(cv, force) {
   const gl = cv.getContext("webgl", {alpha: true, premultipliedAlpha: true, antialias: false, depth: false, stencil: false, powerPreference: "low-power"});
   if (!gl) return null;
@@ -48,27 +78,48 @@ function nxMnGl(cv, force) {
   const x = gl.getExtension("WEBGL_debug_renderer_info");
   if (x) n = gl.getParameter(x.UNMASKED_RENDERER_WEBGL) || n;
   if (!force && /swiftshader|llvmpipe|softpipe|software|basic render/i.test(n)) return null;
-  const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); return o; }, p = gl.createProgram();
-  gl.attachShader(p, sh(gl.VERTEX_SHADER, "attribute vec2 p;varying vec2 u;void main(){u=vec2(p.x*.5+.5,.5-p.y*.5);gl_Position=vec4(p,0.,1.);}"));
-  gl.attachShader(p, sh(gl.FRAGMENT_SHADER, "precision mediump float;varying vec2 u;uniform sampler2D a,b;uniform float k;vec4 one(sampler2D t){float al=clamp((texture2D(t,vec2(u.x,.5+u.y*.5)).r-.012)/.976,0.,1.);" +
-    "return vec4(min(texture2D(t,vec2(u.x,min(u.y*.5,.4993))).rgb,vec3(al)),al);}void main(){gl_FragColor=k<=0.?one(a):k>=1.?one(b):mix(one(a),one(b),k);}"));
-  gl.linkProgram(p);
-  if (!gl.getProgramParameter(p, gl.LINK_STATUS)) return null;
-  gl.useProgram(p);
+  const hi = gl.getShaderPrecisionFormat(gl.FRAGMENT_SHADER, gl.HIGH_FLOAT), pre = `precision ${hi && hi.precision ? "highp" : "mediump"} float;varying vec2 u;`;
+  const make = f => { const p = gl.createProgram();
+    for (const [t, s] of [[gl.VERTEX_SHADER, "attribute vec2 p;varying vec2 u;void main(){u=vec2(p.x*.5+.5,.5-p.y*.5);gl_Position=vec4(p,0.,1.);}"], [gl.FRAGMENT_SHADER, pre + f]]) { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); gl.attachShader(p, o); }
+    gl.bindAttribLocation(p, 0, "p"); gl.linkProgram(p);
+    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) return null;
+    gl.useProgram(p); for (const [n, i] of Object.entries({a: 0, b: 1, s: 2, n: 3})) { const l = gl.getUniformLocation(p, n); l && gl.uniform1i(l, i); }
+    return {p, u: n => gl.getUniformLocation(p, n)}; };
+  // her in small, twice softened: for the shadow, the glow and the light that comes round her outline
+  const P1 = make(nxMnFig + "void main(){vec4 c=vec4(0.);for(int i=0;i<4;i++)c+=fig(u+(vec2(mod(float(i),2.),floor(float(i)*.5))-.5)*vec2(.004,.0042));gl_FragColor=c*.25;}"),
+    P2 = make("uniform sampler2D s;uniform vec2 d;void main(){vec2 q=vec2(u.x,1.-u.y);vec4 c=texture2D(s,q)*.16;c+=(texture2D(s,q+d)+texture2D(s,q-d))*.15;c+=(texture2D(s,q+d*2.)+texture2D(s,q-d*2.))*.12;c+=(texture2D(s,q+d*3.)+texture2D(s,q-d*3.))*.085;c+=(texture2D(s,q+d*4.)+texture2D(s,q-d*4.))*.065;gl_FragColor=c;}"),
+    P3 = make(nxMnFig + nxMnAir);
+  if (!P1 || !P2 || !P3) return null;
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
-  const l = gl.getAttribLocation(p, "p");
-  gl.enableVertexAttribArray(l);
-  gl.vertexAttribPointer(l, 2, gl.FLOAT, false, 0, 0);
-  const T = [0, 1].map(i => { const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, t);
-    [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR]].forEach(([a, b]) => gl.texParameteri(gl.TEXTURE_2D, a, b)); return t; });
-  gl.uniform1i(gl.getUniformLocation(p, "a"), 0);
-  gl.uniform1i(gl.getUniformLocation(p, "b"), 1);
-  return {gl, T, k: gl.getUniformLocation(p, "k")};
+  gl.enableVertexAttribArray(0);
+  gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+  const tex = (i, w) => { const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, t);
+    [[gl.TEXTURE_WRAP_S, w], [gl.TEXTURE_WRAP_T, w], [gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR]].forEach(([a, b]) => gl.texParameteri(gl.TEXTURE_2D, a, b)); return t; }, E = gl.CLAMP_TO_EDGE;
+  const T = [tex(0, E), tex(1, E)], SW = 120, SH = 116, S = [0, 1].map(() => { const t = tex(2, E), f = gl.createFramebuffer(); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, SW, SH, 0, gl.RGBA, gl.UNSIGNED_BYTE, null); gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0); return {t, f}; });
+  T.forEach((t, i) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, 1, 1, 0, gl.RGB, gl.UNSIGNED_BYTE, new Uint8Array(3)); });
+  // the smoke: one small cloud whose sides meet, made here
+  const N = 256, C = new Uint8Array(N * N), G = [4, 8, 16, 32, 64].map(q => { let z = q * 7919; const g = new Float32Array(q * q); for (let i = 0; i < g.length; i++) { z = z * 16807 % 2147483647; g[i] = z / 2147483647; } return [q, g]; });
+  for (let y = 0, o = 0; y < N; y++) for (let x = 0; x < N; x++, o++) { let v = 0, a = .5; for (const [q, g] of G) { const X = x * q / N, Y = y * q / N, i = X | 0, j = Y | 0, e = X - i, f = Y - j, h = e * e * (3 - 2 * e), l = f * f * (3 - 2 * f), i1 = (i + 1) % q, j1 = (j + 1) % q * q, j0 = j * q; v += a * ((g[j0 + i] * (1 - h) + g[j0 + i1] * h) * (1 - l) + (g[j1 + i] * (1 - h) + g[j1 + i1] * h) * l); a *= .52; } C[o] = Math.max(0, Math.min(255, (v - .22) / .56 * 255)); }
+  tex(3, gl.REPEAT); gl.texImage2D(gl.TEXTURE_2D, 0, gl.LUMINANCE, N, N, 0, gl.LUMINANCE, gl.UNSIGNED_BYTE, C);
+  const k1 = P1.u("k"), d2 = P2.u("d"), U = {k: P3.u("k"), t: P3.u("t"), fl: P3.u("fl")}, pass = (P, F, w, h) => { gl.useProgram(P.p); gl.bindFramebuffer(gl.FRAMEBUFFER, F); gl.viewport(0, 0, w, h); };
+  gl.useProgram(P3.p); gl.uniform4f(P3.u("pd"), ...nxMnPad);
+  const put = () => gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4), of = (i, t) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, t); };
+  // mix: 0 = the first video, 1 = the second; s: seconds
+  const draw = (mix, s) => {
+    pass(P1, S[0].f, SW, SH); of(2, null); gl.uniform1f(k1, mix); put();
+    pass(P2, S[1].f, SW, SH); of(2, S[0].t); gl.uniform2f(d2, 1.25 / SW, 0); put();
+    pass(P2, S[0].f, SW, SH); of(2, S[1].t); gl.uniform2f(d2, 0, 1.25 / SH); put();
+    pass(P3, null, cv.width, cv.height); of(2, S[0].t);
+    gl.uniform1f(U.k, mix); gl.uniform1f(U.t, s % 3600); gl.uniform1f(U.fl, 1 + .012 * Math.sin(s * 7.1) + .010 * Math.sin(s * 2.3 + 1.7 * Math.sin(s * .9)));
+    put();
+  };
+  return {gl, T, draw};
 }
 // it cannot be shown after all (the browser refused to play, the card was lost): the still picture comes back
 function nxMnOut() {
   nxMn.how = "";
+  document.getElementById("nxmf").classList.add("flat");
   nxMn.L.forEach(l => l.v.pause());
   nxMn.box && nxMn.box.remove();
   const a = document.querySelector("#nxmf .nxdv-mav.live");
@@ -106,20 +157,19 @@ function nxMnMake() {
 }
 // a new picture of one of the two videos
 function nxMnUp(l) {
-  const {gl, T, k} = nxMn.g, m = nxMn;
+  const m = nxMn, {gl, T} = m.g;
   if (m.how !== "gl" || !l.name) return;
   l.i === m.f && !l.want && nxMnBeat(l);
   if (l.want) { l.want = 0; m.f = l.i; m.mix = m.name ? l.cut ? 1 : 0 : 1; m.t = performance.now(); nxMnShow(l); }
   gl.activeTexture(gl.TEXTURE0 + l.i);
+  gl.bindTexture(gl.TEXTURE_2D, T[l.i]);
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, l.v);
   if (m.mix < 1) {
     m.mix = Math.min(1, (performance.now() - m.t) / 200);
     if (m.mix >= 1) m.L[1 - m.f].v.pause();
   } else if (l.i !== m.f) return;
   const x = m.mix * m.mix * (3 - 2 * m.mix);
-  gl.viewport(0, 0, m.cv.width, m.cv.height);
-  gl.uniform1f(k, m.f ? x : 1 - x);
-  gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+  m.g.draw(m.f ? x : 1 - x, performance.now() / 1000);
 }
 // where the clip on the screen is: the noises of her hands, and the moment she is fast asleep (the clip waits there)
 function nxMnBeat(l) {
@@ -240,7 +290,7 @@ function nxMnAt() {
   nxMnMake();
   if (m.box.parentNode !== a) a.appendChild(m.box);
   if (m.how === "gl") {
-    const h = Math.min(V.h, Math.max(120, Math.ceil((a.clientHeight || V.h) * Math.min(devicePixelRatio || 1, 2.5)))), w = Math.round(h * V.w / V.h);
+    const h0 = Math.min(V.h, Math.max(120, Math.ceil((a.clientHeight || V.h) * Math.min(devicePixelRatio || 1, 2)))), [l, t, r, b] = nxMnPad, h = Math.round(h0 * (1 + t + b)), w = Math.round(h0 * V.w / V.h * (1 + l + r));
     if (m.cv.height !== h) { m.cv.height = h; m.cv.width = w; m.name && nxMnUp(m.L[m.f]); }
   }
   m.on = true;

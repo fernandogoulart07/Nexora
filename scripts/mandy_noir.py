@@ -29,6 +29,7 @@ SPOKEN = {'snap': ("Good pick!", "Boa escolha!"), 'wink': ("Great taste.", "Bom 
 sm = lambda x, a, b: (lambda k: k * k * (3 - 2 * k))(np.clip((x - a) / (b - a), 0, 1))
 y, x = np.mgrid[0:H, 0:W].astype(np.float32)
 y, x = (y + .5) / H, (x + .5) / W
+LENS = (0, 1.6, 4, 8, 14)
 FADE = ((1 - sm(y, .86, .995)) * (1 - (1 - sm(x, 0, .05)) * sm(y, .35, .6)) * (1 - (1 - sm(1 - x, 0, .05)) * sm(y, .35, .6)))[..., None]
 
 
@@ -43,7 +44,17 @@ def frame(p):
     """premultiplied, at the size of the page, 0…255"""
     a = np.asarray(Image.open(p).convert('RGBA')).astype(np.float32) / 255
     a[..., :3] = np.minimum(a[..., :3] * lift(a[..., :3]), 1) * a[..., 3:]
-    return (np.clip(cv2.resize(a, (W, H), interpolation=cv2.INTER_AREA), 0, 1) * FADE * 255 + .5).astype(np.uint8)
+    return (np.clip(soft(cv2.resize(a, (W, H), interpolation=cv2.INTER_AREA)), 0, 1) * FADE * 255 + .5).astype(np.uint8)
+
+
+def soft(a):
+    """as a lens would: her face is in focus, the coat goes out of it little by little towards the bottom of the picture"""
+    out, k = a, np.clip((y - .60) / .36, 0, 1)[..., None] ** 1.25 * (len(LENS) - 1)
+    for i in range(1, len(LENS)):
+        w = np.clip(k - i + 1, 0, 1)
+        if w.max() > 0:
+            out = out * (1 - w) + cv2.GaussianBlur(a, (0, 0), LENS[i], borderType=cv2.BORDER_REPLICATE) * w
+    return out
 
 
 def frames(k):
