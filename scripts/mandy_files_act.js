@@ -45,6 +45,8 @@ function nxMnHow() {
 // The room round her (25/12/2026, the owner: "coloque efeitos visuais para ficar menos artificial"): the canvas is wider than she is, and what makes her belong to the room is drawn in the
 // same pass, with no layer more on the page: the light of the blinds hanging in the air, smoke behind and in front of her, dust in the beam, her shadow on the wall, a haze behind the hat
 // that eats into her outline, the soft glow of the bright parts, and the lamp that is never quite still.
+// The light has a body of its own (the last line: never more colour than alpha). Some graphics cards throw away what is wholly transparent, light and all: the beam was left only where
+// her shadow gave it a little alpha, and the visitor saw a pale, jagged cut-out behind her (25/12/2026, the owner: "ela esta com a sombra bugada e pixelada").
 const nxMnPad = [.36, .22, .34, .30];                         // room at her left, top, right, below (parts of her own box): the same numbers are in mandy_files.css
 const nxMnFig = "uniform sampler2D a,b;uniform float k;vec4 one(sampler2D x,vec2 p){float al=clamp((texture2D(x,vec2(p.x,.5+clamp(p.y,.002,.998)*.5)).r-.012)/.976,0.,1.);" +
   "return vec4(min(texture2D(x,vec2(p.x,clamp(p.y,.002,.998)*.5)).rgb,vec3(al)),al);}vec4 fig(vec2 p){return k<=0.?one(a,p):k>=1.?one(b,p):mix(one(a,p),one(b,p),k);}";
@@ -71,7 +73,7 @@ void main(){
   c+=max(g.rgb-.05,0.)*vec3(.17,.12,.08)*w;
   float du=mote(q,7.,1.)*.50+mote(q+5.3,13.,1.6)*.30;c+=warm*du*(.10+2.2*be+.30*ha)*w;
   c+=(hs(u*917.+fract(t*7.3))-.5)*.020*al;
-  gl_FragColor=vec4(max(c,0.),clamp(al,0.,1.));}`;
+  c=max(c,0.);al=clamp(max(al,max(c.r,max(c.g,c.b))),0.,1.);gl_FragColor=vec4(c,al);}`;
 function nxMnGl(cv, force) {
   const gl = cv.getContext("webgl", {alpha: true, premultipliedAlpha: true, antialias: false, depth: false, stencil: false, powerPreference: "low-power"});
   if (!gl) return null;
@@ -265,7 +267,7 @@ function nxMnPick() {
   if (V.doze && !sp && now - m.act > 8e4 && ago("doze") > 24e4) return "doze";
   const c = nxMf.id, slow = /2g|3g/.test((navigator.connection || {}).effectiveType || ""), W = {idle1: 3, idle2: 2, idle3: 2, [side]: p ? 5 : c ? 3 : 1.6};
   if (now + left - m.biz > m.gap && !slow && !sp) {
-    const own = {coin: 1, coffee: 1, watch: 1, tie: .8, chin: c ? 1.4 : .8, think: c ? 1 : .5, loupe: 1, photo: .8, read: c ? 1.4 : .8, hat: .7, groove: nxMfPlays() ? 1.8 : 0};
+    const own = {coin: 1, coffee: 1, watch: 1, tie: .8, chin: c ? 1.4 : .8, think: c ? 1 : .5, read: c ? 1.4 : .8, hat: .7};      // only clips in which her mouth is shut: it moves when there is a line
     for (const n in own) W[n] = own[n] * 4 * Math.max(0, Math.min(1, (ago(n) - 5e4) / 5e4));
   }
   const k = Object.keys(W).filter(n => V[n] && n !== m.name && W[n]).map(n => [n, W[n] * Math.min(1, ago(n) / 9000)]);
