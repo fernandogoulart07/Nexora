@@ -25,3 +25,6 @@ máquina faz é ferro (bigorna, tambor de freio, catraca). Instrumentos gravados
 | `score.py`, `fx.js`, `mix.py` | partitura, ruídos (novos: `brass`, dedo de latão na mesa, e `servo`, os motores do pulso) e mixagem (−14 LUFS) |
 
 Gravar de novo: igual ao 009, com as tomadas h1 a h4 e 38 pedaços de 120 quadros.
+
+## Revisão de 25/12/2026
+Trechos refeitos: 0, 1, 28, 29 e 35 a 37. Legendas fora da boca da Mandy, a piscadela sem a sombra da mão e o cartão final com `nexorapons.app/mandyfiles/010`. Legenda do post: `../legendas-x.md`.

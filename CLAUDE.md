@@ -2597,6 +2597,7 @@ Os três em inglês, 1080p a 60 quadros, com a Mandy desde o primeiro quadro, ho
 - Cada pasta tem o `README.md` com o passo a passo. Regravar pede as peças pesadas do MANDY KIT, que ficam no branch `claude/stoic-ramanujan-l9nbma` e, desde 25/12, também em `out/mandy-kit/`.
 - **MANDY KIT, décima quinta versão (`out/mandy-kit/`, 25/12/2026):** a Mandy 3D com cabelo de corte limpo, pele sem grão na sombra, brilho contínuo no batom e luvas de couro com costura; antes e depois em `ref/modelo-15-*.jpg`. Feita em cima da
   décima quarta (branch `claude/stoic-ramanujan-l9nbma`): ao juntar os dois branches, ficam os `gfx.js`, `mandy.js` e `hands.js` daqui e o `blue.js` vai junto. Os três filmes acima foram gravados com o modelo anterior.
+- **Revisão de 25/12/2026:** 009 e 010 com as legendas fora da boca da Mandy, a piscadela visível e o endereço do caso no final. Legendas dos posts no X: `out/legendas-x.md`.
 - Vozes: só trechos já gravados, porque a ElevenLabs está sem cota até ~03/01/2027. **Um endereço não é uma pessoa:** nenhum dos três acusa alguém.
 
 ### Caso 008 em destaque no MANDY FILES: "Four Signatures" / "Quatro Assinaturas" (24/12/2026)
