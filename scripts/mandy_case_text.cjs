@@ -11,7 +11,7 @@ function load(data, extra = '') {
   box.self = box; box.window = box; box.globalThis = box;
   vm.createContext(box);
   vm.runInContext(`function nxV3T(a, b) { return LG === "pt" ? b : a; }\nfunction nxV3Num(v, d = 0) { return new Intl.NumberFormat(LG === "pt" ? "pt-BR" : "en-US", {maximumFractionDigits: d}).format(v); }\n${fn(dv, 'nxDvShort')}\nfunction nxDvDate(ts) { return new Intl.DateTimeFormat(LG === "pt" ? "pt-BR" : "en-US", {timeZone: "UTC", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit", hourCycle: "h23"}).format(ts * 1000); }\n`
-    + ['mandy_files_sound.js', 'mandy_files_win.js', 'mandy_files_act.js', 'mandy_files_open.js', 'mandy_files.js', 'mandy_files_more.js', 'mandy_files_new.js', 'mandy_files_book.js', 'mandy_files_film.js'].map(src).join('\n') + `\nnxMf.d = IN;\n` + extra, box);
+    + ['mandy_files_sound.js', 'mandy_files_win.js', 'mandy_files_lips.js', 'mandy_files_act.js', 'mandy_files_open.js', 'mandy_files.js', 'mandy_files_hi.js', 'mandy_files_near.js', 'mandy_files_more.js', 'mandy_files_new.js', 'mandy_files_book.js', 'mandy_files_film.js'].map(src).join('\n') + `\nnxMf.d = IN;\n` + extra, box);
   return box;
 }
 module.exports = {load};

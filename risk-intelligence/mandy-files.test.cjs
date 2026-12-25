@@ -61,22 +61,32 @@ test('every case has a link of its own, with a picture that exists', () => {    
   for (const x of list) { assert.ok(x.title.length <= 70 && x.text.length <= 200, x.id); assert.ok(fs.existsSync(path.join(ROOT, new URL(x.image).pathname)), x.image); }
 });
 
-const NEXT = new Set('brim loupe no yes point snap clap photo whisper wink wow'.split(' '));      // 25/12/2026: being recorded again with the mouth shut (until then: only NAME_v, with her voice)
 test('Mandy at her desk: every gesture, clip and recording she is asked for exists', () => {        // 24/12/2026: data/mandy_noir.json (scripts/mandy_noir.py), played by scripts/mandy_files_act.js
   const V = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/mandy_noir.json'), 'utf8')), src = fs.readFileSync(path.join(ROOT, 'scripts/mandy_files_act.js'), 'utf8'), size = {av1: 0, avc: 0, webm: 0};
   const cut = (a, b) => src.slice(src.indexOf(a), src.indexOf(b)), {nxMnKey: keys, nxMnAfter, nxMnFx} = new Function(cut('const nxMnNo =', 'const nxMnSide =') + ';return {nxMnKey, nxMnAfter, nxMnFx}')(), lines = fs.readFileSync(path.join(ROOT, 'scripts/mandy_files_lines.py'), 'utf8') + fs.readFileSync(path.join(ROOT, 'scripts/dev_lines.py'), 'utf8');
-  for (const [k, l] of Object.entries({...keys, ...nxMnAfter})) { assert.ok(lines.includes(`'${k}': [`), `no line '${k}'`); for (const c of l.split(' ')) assert.ok(V.c[c] || NEXT.has(c) || c === 'point' && V.c.point_l && V.c.point_r, `${k}: no clip '${c}'`); }
+  for (const [k, l] of Object.entries({...keys, ...nxMnAfter})) { assert.ok(lines.includes(`'${k}': [`), `no line '${k}'`); for (const c of l.split(' ')) assert.ok(V.c[c] || c === 'point' && V.c.point_l && V.c.point_r, `${k}: no clip '${c}'`); }
   const snd = fs.readFileSync(path.join(ROOT, 'scripts/mandy_files_sound.js'), 'utf8');
-  for (const [c, l] of Object.entries(nxMnFx)) for (const [at, n] of l) { assert.ok((V.c[c] || V.c[c + '_v']).d > at, c); assert.ok(snd.includes(`  ${n}(t`), `no noise '${n}'`); }
-  for (const c of ['idle1', 'idle2', 'idle3', 'look_l', 'look_r', 'think', 'loupe', 'coin', 'coffee', 'watch', 'tie', 'chin', 'photo', 'read', 'hat', 'groove', 'doze', 'sigh', 'laugh']) assert.ok(V.c[c] || NEXT.has(c), c);
-  // her mouth moves only when there is a line: a clip in which she says something is never one of the gestures
-  for (const l of Object.values({...keys, ...nxMnAfter})) for (const c of l.split(' ')) assert.ok(!V.t.includes(c) && !Object.values(V.s).includes(c) && !c.endsWith('_v'), `${c} says something`);
+  for (const [c, l] of Object.entries(nxMnFx)) for (const [at, n] of l) { assert.ok(V.c[c].d > at, c); assert.ok(snd.includes(`  ${n}(t`), `no noise '${n}'`); }
+  for (const c of ['idle1', 'idle2', 'idle3', 'look_l', 'look_r', 'think', 'loupe', 'coin', 'coffee', 'watch', 'tie', 'chin', 'photo', 'read', 'hat', 'groove', 'doze', 'sigh', 'laugh']) assert.ok(V.c[c], c);
+  // no clip has a mouth that talks (25/12/2026, the owner: "ela so deve mecher a boca quando tiver linhas de dialogo"): its shapes are laid on it when there is a line (next test)
+  for (const n of Object.keys(V.c)) assert.ok(!n.endsWith('_v'), n);
+  for (const l of Object.values({...keys, ...nxMnAfter})) for (const c of l.split(' ')) assert.ok(!V.t.includes(c), `${c} is a way of talking, not a gesture`);
   for (const [n, c] of Object.entries(V.c)) { assert.ok(c.d > 1.5 && c.d < 7.5, n); assert.ok(fs.statSync(path.join(ROOT, c.av1)).size < 2.6e5, `${n}: too heavy for one clip`); for (const q of Object.keys(size)) size[q] += fs.statSync(path.join(ROOT, c[q])).size; }
-  const vo = ['en', 'pt'].flatMap(l => fs.readdirSync(path.join(ROOT, 'assets/vo', l)));
-  for (const [h, c] of Object.entries(V.s)) { const q = V.c[c === 'point_v' ? 'point_l_v' : c]; assert.ok(q && q.o >= 0, c); assert.ok(vo.some(f => f.startsWith(h + '.')), `${c}: no recording ${h}`); }
-  for (const c of V.t) assert.ok(V.c[c] && V.c[c].o < .3, c);
+  assert.ok(V.t.length > 4 && V.t.every(c => V.c[c]), 'the clips in which she talks');
   for (const p of [0, 2, 3, 4, 5, 7, 8, 10, 16]) assert.ok(fs.existsSync(path.join(ROOT, V.m[p] || '-')), `no still picture ${p}`);
   assert.ok(size.av1 < 6e6 && size.avc < 9.5e6, `too heavy: ${JSON.stringify(size)}`);
+});
+
+test('her mouth: a shape for every instant of every recording of the page, in both languages, and its place in every clip', () => {        // 25/12/2026: data/mandy_lips.json (out/mandy-site/lips.py), scripts/mandy_files_lips.js
+  const L = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/mandy_lips.json'), 'utf8')), V = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/mandy_noir.json'), 'utf8')), src = fs.readFileSync(path.join(ROOT, 'scripts/mandy_files_lips.js'), 'utf8');
+  const shape = new Function(src.match(/const nxMlShape = .*/)[0] + ';return nxMlShape')(), pack = JSON.parse(fs.readFileSync(path.join(ROOT, 'assets', fs.readdirSync(path.join(ROOT, 'assets')).find(f => /^mf\.\w+\.json$/.test(f))), 'utf8'));
+  assert.ok(fs.statSync(path.join(ROOT, L.u)).size < 3e5 && L.q.length === 11);
+  for (const [h, w] of Object.entries({...L.s, any: L.any})) for (const c of w) assert.ok(shape(c) >= 0 && shape(c) < L.n, h);
+  for (const [n, c] of Object.entries(V.c)) { const T = L.t[n]; assert.ok(T, `${n}: the mouth was not followed (lips.py track, write)`); assert.ok(Math.abs(T.m.length / 11 * L.k - c.d * 30) <= 2 * L.k + 1, n); for (const [a, b] of T.b || []) assert.ok(a < b && b <= c.d + .1, n); }
+  for (const n of V.t) assert.ok(!(L.t[n].b || []).length, `${n}: nothing may pass before her mouth when she talks`);
+  const said = Object.values(pack.L).flatMap(g => Object.values(g).flat()).filter(x => x[1]);
+  assert.ok(said.length > 50);
+  for (const [t, u] of said) assert.ok(L.s[u.split('/').pop().split('.')[0]], `no mouth for "${t}" (lips.py words)`);
 });
 
 // 25/12/2026: some graphics cards drop what is wholly transparent, light and all: the picture round her never has more colour than alpha
@@ -92,6 +102,53 @@ test('the band: every piece is there, in both formats, light, and every one is p
   const round = new Function('const nxBd = {n: 0};' + src.slice(src.indexOf('function nxBdRound'), src.indexOf('const nxBdNext')) + ';return nxBdRound')();
   for (let i = 0; i < 20; i++) assert.deepEqual(round().sort(), names.slice().sort());
   assert.ok(names.length * D.steps * D.e > 420, 'seven minutes before a piece comes back');
+});
+
+test('Mandy says the lines of the open case once they are recorded, and none twice before the others', () => {        // scripts/mandy_files_lines.py (LINES, CASES), nxMfItem
+  const see = load(DATA, `self.OUT = []; LG = "en"; nxDvMVoiceOn = () => 1; nxMf.id = "001"; nxMf.peek = false;
+    const g = (n, u) => [n, u, [[0, 4]]]; nxMf.d = {L: {en: {closed: [g("a", ""), g("b", "/b.mp3"), g("c", "/c.mp3")], c001_end: [g("mine", "")], c002_end: [g("other", "/o.mp3")]}}};
+    for (let i = 0; i < 3; i++) OUT.push(nxMfItem("closed")[0]);
+    nxMf.d.L.en.c001_end = [g("mine", "/m.mp3")]; OUT.push(nxMfItem("closed")[0]); nxMf.peek = true; OUT.push(nxMfItem("closed")[0]);`).OUT;
+  assert.deepEqual([...see].slice(0, 2).sort(), ['b', 'c'], 'with the voice on, first what can be heard');
+  assert.equal(see[2], 'a');
+  assert.equal(see[3], 'mine');
+  assert.notEqual(see[4], 'mine', 'a preview says nothing of the rest of the case');
+});
+test('no "good evening" in the middle of the day', () => {
+  const at = h => load(DATA, `self.OUT = []; LG = "en"; nxDvMVoiceOn = () => 0; const D0 = Date; Date = class extends D0 { getHours() { return ${h}; } }; nxMf.d = {L: {en: {hello: [["Good evening, and welcome.", ""], ["These are the case files.", ""]]}}};
+    for (let i = 0; i < 6; i++) OUT.push(nxMfItem("hello")[0]);`).OUT;
+  assert.ok([...at(13)].every(x => !/evening/.test(x)));
+  assert.ok([...at(21)].some(x => /evening/.test(x)));
+});
+test('the first page of MANDY FILES: what she says goes with the hour, the visit and what the visitor did', () => {        // scripts/mandy_files_hi.js
+  const box = load(DATA, `self.HAS = nxMfHas; self.PICK = o => nxMfHiPick({now: new Date(2026, 5, 10, 15), last: 0, from: "", fresh: 0, key: 0, met: 0, ...o}).map(x => x[0]);`), P = o => [...box.PICK(o)], at = (m, d, h) => new Date(2026, m, d, h), ago = (n, h) => +n - h * 36e5;
+  assert.deepEqual(P({}), ['hello'], 'the first time: the welcome');
+  assert.deepEqual(P({from: 'from_won'}), ['from_won']);
+  assert.deepEqual(P({met: 1, last: 5}), ['again']);
+  for (const [h, k] of [[3, 'hi_dawn'], [9, 'hi_morn'], [14, 'hi_noon'], [21, 'hi_eve']]) { const now = at(5, 10, h), x = P({now, last: ago(now, 20)}); assert.ok(x.includes(k) && x.includes('again') && !x.includes('hi_long'), h + ' h'); }
+  let now = at(5, 10, 9);
+  assert.ok(P({now, last: ago(now, 100)}).includes('hi_long') && P({now, last: ago(now, 5), fresh: 1}).includes('hi_fresh') && !P({now, last: 1}).includes('hi_long'), 'days away, a new case, and a visit of before the hour was kept');
+  assert.equal(P({now: now = at(11, 25, 9), last: ago(now, 20)})[0], 'hi_xmas');
+  assert.ok(!P({now, last: ago(now, 2)}).includes('hi_xmas'), 'once in a while, not on every page of the same day');
+  assert.equal(P({now: now = at(0, 1, 9), last: ago(now, 20)})[0], 'hi_year');
+  assert.ok(P({now: now = at(5, 13, 9), last: ago(now, 20)}).includes('hi_week'), 'a saturday');
+  // every group exists in both languages, and every one is asked for by the page
+  const src = ['', '_hi', '_book', '_more', '_win', '_new', '_film', '_act'].map(p => fs.readFileSync(path.join(ROOT, `scripts/mandy_files${p}.js`), 'utf8')).join('\n'), py = fs.readFileSync(path.join(ROOT, 'scripts/mandy_files_lines.py'), 'utf8');
+  const G = [...py.matchAll(/^    '((?:hi|from|see)_\w+|wait|nofind|unlock)': \[/gm)].map(m => m[1]);
+  assert.ok(G.length > 18);
+  for (const k of G) assert.ok(src.includes(`"${k}"`) || k.startsWith('see_') && src.includes('"see_" + '), 'nobody asks for ' + k);
+});
+
+test('her catchphrases are sacred: same words, same recordings, still among the lines of the page', () => {        // scripts/mandy_bordoes.py; the owner, 25/12/2026
+  const B = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/mandy_bordoes.json'), 'utf8')).b, sha = p => require('node:crypto').createHash('sha256').update(fs.readFileSync(path.join(ROOT, p))).digest('hex');
+  assert.ok(B.length >= 14, 'one is gone');
+  const K = B.map(b => b.k);
+  for (const k of 'names flag found sold check side burned low hunt again open money back find'.split(' ')) assert.ok(K.includes(k), k);
+  const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8'), L = JSON.parse(fs.readFileSync(path.join(ROOT, html.match(/assets\/mf\.[0-9a-f]+\.json/)[0]), 'utf8')).L;
+  for (const b of B) for (const g of ['en', 'pt']) {
+    assert.equal(sha(b.som[g][0]), b.som[g][1], `${b.k} ${g}: the recording changed`);
+    for (const o of b.onde.filter(x => x !== 'mapa')) assert.ok(L[g][o].some(x => x[0] === (b.grava || b)[g] && x[1].replace(/^\//, '') === b.som[g][0]), `${b.k} ${g}: not in ${o}`);
+  }
 });
 
 test('the opening: its films are there, light, in both shapes, and the three take turns by chance, never the same twice in a row', () => {        // 25/12/2026: data/mandy_open.json (out/mandy-intro/site_pack.py)
@@ -118,6 +175,10 @@ test('the opening: its films are there, light, in both shapes, and the three tak
   assert.ok(visit('/mandyfiles').v && !visit('/mandyfiles/002').v && !visit('/').v, 'the film is asked for in the head only by who comes straight to the office');
   assert.equal(visit('/mandyfiles', '?intro=four').n, 'four');
   assert.ok(visit('/mandyfiles').z && !visit('/mandyfiles/002').z && !visit('/').z, 'the picture of the door is on the screen before the script of the page');
+});
+
+test('the letters of the opening only look for their places in a title that says Mandy Files', () => {        // 25/12/2026: /mandyfiles/archive stopped at the big name, and LEAVE there did nothing
+  assert.match(fs.readFileSync(path.join(ROOT, 'scripts/mandy_files_open.js'), 'utf8'), /tx = h2 && \/\^Mandy Files\/\.test\(h2\.textContent\) && h2\.firstChild/);
 });
 
 test('before the opening, only PRESS START, small: no word about "sound", no line while it loads', () => {        // 25/12/2026, the owner: "volte com o botão, mas nele tem que ter o press start, bem discreto"; "sem essa de tocar para ter som"; "nas outras tem só um risco feio"

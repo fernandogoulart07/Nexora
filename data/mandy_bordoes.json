@@ -1,0 +1,482 @@
+{
+ "b": [
+  {
+   "k": "names",
+   "prio": 1,
+   "en": "Names can be faked. Addresses can't.",
+   "pt": "Nomes podem ser falsificados. Endereços, não.",
+   "p": [
+    [
+     0,
+     5
+    ]
+   ],
+   "quando": "nome copiado, token clonado, qualquer prova de endereço",
+   "onde": [
+    "clo_all",
+    "names"
+   ],
+   "vezes": [
+    "Eighteen Seconds",
+    "The Music Box",
+    "Four Signatures",
+    "The Naughty List"
+   ],
+   "som": {
+    "en": [
+     "assets/vo/en/42301682.bt1.mp3",
+     "fb46da1200d8bf0c549ee4d6ea9637fa2bb3a321548da83448b642d0961eacb7"
+    ],
+    "pt": [
+     "assets/vo/pt/b930ba52.js3.mp3",
+     "e80d61d0a15f3d8d4483de1686a09a6e4f8289c2f902653fe62a1636b9584eac"
+    ]
+   }
+  },
+  {
+   "k": "flag",
+   "prio": 1,
+   "en": "Red flag: the dev sold.",
+   "pt": "Alerta: o dev vendeu.",
+   "p": [
+    [
+     0,
+     16
+    ]
+   ],
+   "quando": "a prova da venda aparece",
+   "onde": [
+    "ser_mid",
+    "mapa"
+   ],
+   "vezes": [
+    "Dev Wallet Map",
+    "Eighteen Seconds",
+    "Mandy Files",
+    "Case Still Open"
+   ],
+   "som": {
+    "en": [
+     "assets/vo/en/c2b78348.bt1.mp3",
+     "40b1f3dbf15e5561c8677a4de83076439e32084854115a2e1dfe246231522238"
+    ],
+    "pt": [
+     "assets/vo/pt/dfce6d01.js3.mp3",
+     "b51f26d2afaa90ed7b1dee5fb823b2fecb7d1a64bb2ee7addb9959762ebe8cf5"
+    ]
+   }
+  },
+  {
+   "k": "found",
+   "prio": 1,
+   "en": "Here's what I found.",
+   "pt": "Aqui está o que eu encontrei.",
+   "grava": {
+    "en": "Here's what I found. The details are on the screen.",
+    "pt": "Aqui está o que eu encontrei. Os detalhes estão na tela."
+   },
+   "corte": {
+    "en": [
+     0,
+     1.3
+    ],
+    "pt": [
+     0,
+     1.65
+    ]
+   },
+   "p": [
+    [
+     0,
+     4
+    ]
+   ],
+   "quando": "abrir ou fechar a investigação; sem \"the details are on the screen\"",
+   "onde": [
+    "closed",
+    "still"
+   ],
+   "vezes": [
+    "The Repeat Offender",
+    "The Coin in the Bread",
+    "Case Still Open"
+   ],
+   "som": {
+    "en": [
+     "assets/vo/en/9af218b9.bt1.mp3",
+     "0aad727f068313a6eabb0fd821b28212d79e4a661e7217687c55a0f257104b4d"
+    ],
+    "pt": [
+     "assets/vo/pt/6a5d1812.js3.mp3",
+     "74a4f20829e91448c834b6c8666745aca5cbfee561456aacf1898a4ddcf1b404"
+    ]
+   }
+  },
+  {
+   "k": "sold",
+   "prio": 1,
+   "en": "The dev never sold.",
+   "pt": "O dev nunca vendeu.",
+   "mais": "Not one cent.",
+   "grava": {
+    "en": "The dev never sold. Not one cent.",
+    "pt": "O dev nunca vendeu. Nem um centavo."
+   },
+   "corte": {
+    "en": [
+     0,
+     1.15
+    ]
+   },
+   "p": [
+    [
+     0,
+     7
+    ]
+   ],
+   "quando": "dev inocentado; \"Not one cent.\" é opcional",
+   "onde": [
+    "cleared",
+    "mapa"
+   ],
+   "vezes": [
+    "Dev Wallet Map",
+    "Scan Queue",
+    "The Suspect"
+   ],
+   "som": {
+    "en": [
+     "assets/vo/en/d54c0ecc.bt1.mp3",
+     "401ee002a655b5bdf74130c8b81718e6514b618f24be211785073580d4873fe0"
+    ],
+    "pt": [
+     "assets/vo/pt/763cd80f.js3.mp3",
+     "85045644fc4918d93491541bd0b3783d74035cdd930092354072d358fcd36dd8"
+    ]
+   }
+  },
+  {
+   "k": "check",
+   "prio": 2,
+   "en": "Let me check this dev's wallet.",
+   "pt": "Deixa eu ver a carteira desse dev.",
+   "p": [
+    [
+     0,
+     8
+    ]
+   ],
+   "quando": "começar a olhar uma carteira",
+   "onde": [
+    "sus_look",
+    "mapa"
+   ],
+   "vezes": [
+    "Eighteen Seconds",
+    "The Suspect"
+   ],
+   "som": {
+    "en": [
+     "assets/vo/en/0e5ae4b8.bt1.mp3",
+     "ae59673c5c570e1dc3f7fcf0118a5cd16aca31536ceafb7417dc4d7ff5a0ef5a"
+    ],
+    "pt": [
+     "assets/vo/pt/2c02e7b6.js3.mp3",
+     "b6de999580d1311665e03cf8aa0fb21508a05a1fa9f148ac5c40b74f2d8538ba"
+    ]
+   }
+  },
+  {
+   "k": "side",
+   "prio": 2,
+   "en": "The dev sold through a side wallet. Out.",
+   "pt": "O dev vendeu por uma carteira lateral. Tá fora.",
+   "p": [
+    [
+     0,
+     16
+    ]
+   ],
+   "quando": "carteira abastecida pelo dev vendeu",
+   "onde": [
+    "mapa"
+   ],
+   "vezes": [
+    "Dev Wallet Map",
+    "Scan Queue"
+   ],
+   "som": {
+    "en": [
+     "assets/vo/en/d7793761.bt1.mp3",
+     "0b2e200e171d7b2f88035c884a0fb275703b09a0b619c5c2ae80bb0fa38eee4e"
+    ],
+    "pt": [
+     "assets/vo/pt/0a1a76e1.js3.mp3",
+     "cd1ad50fc58c69e0745052a9aed6e44b4fac570c2d1b59b8707782e950b1020d"
+    ]
+   }
+  },
+  {
+   "k": "burned",
+   "prio": 2,
+   "en": "He burned everything he kept.",
+   "pt": "Ele queimou tudo o que tinha.",
+   "p": [
+    [
+     0,
+     7
+    ]
+   ],
+   "quando": "queima de tudo",
+   "onde": [
+    "mapa"
+   ],
+   "vezes": [
+    "Dev Wallet Map",
+    "The Suspect"
+   ],
+   "som": {
+    "en": [
+     "assets/vo/en/9e722b90.bt1.mp3",
+     "39d45c9b41666cf4ae73b080753bb388cdf59bbeac5c8e08362f870c5af56688"
+    ],
+    "pt": [
+     "assets/vo/pt/dd14fb88.js3.mp3",
+     "8fa330a6bbd3309a82e1cc29ab1fd773cb29adafa692e6f04fbdc480f617913e"
+    ]
+   }
+  },
+  {
+   "k": "low",
+   "prio": 2,
+   "en": "Low lights, slow bass, nothing to worry about.",
+   "pt": "Luz baixa, baixo lento e nada pra se preocupar.",
+   "p": [
+    [
+     0,
+     4
+    ],
+    [
+     0.5,
+     7
+    ]
+   ],
+   "quando": "abertura calma, antes de tudo dar errado",
+   "onde": [
+    "mus"
+   ],
+   "vezes": [
+    "Eighteen Seconds",
+    "Clean Hands"
+   ],
+   "som": {
+    "en": [
+     "assets/vo/en/6a3a9466.bt1.mp3",
+     "04e4760f637bf6e10b0de950cdece276fd7ff7fea778954f456b6e46782ec84d"
+    ],
+    "pt": [
+     "assets/vo/pt/ff53c865.js3.mp3",
+     "81736c094faa186b779020a9b51d012d2ad1b072bc2597f5703de64d516ea173"
+    ]
+   }
+  },
+  {
+   "k": "hunt",
+   "prio": 3,
+   "en": "Happy hunting, detective.",
+   "pt": "Boa investigação, detetive.",
+   "p": [
+    [
+     0,
+     7
+    ]
+   ],
+   "quando": "despedida, no fim do filme",
+   "onde": [
+    "from_won",
+    "unlock"
+   ],
+   "vezes": [
+    "Eighteen Seconds"
+   ],
+   "som": {
+    "en": [
+     "assets/vo/en/d6749a09.bt1.mp3",
+     "73ea4eb4fedb33807e3d093d5721942555bf85b376a295f7eb35da55535495eb"
+    ],
+    "pt": [
+     "assets/vo/pt/81491270.js3.mp3",
+     "56ea98c19660c2beb29e2b468762a9d2517e2e45c60995180c53c55ac8ee8500"
+    ]
+   }
+  },
+  {
+   "k": "again",
+   "prio": 3,
+   "en": "Good to see you again, detective.",
+   "pt": "Que bom te ver de novo, detetive.",
+   "p": [
+    [
+     0,
+     0
+    ]
+   ],
+   "quando": "abertura, falando com quem assiste",
+   "onde": [
+    "again",
+    "hi_long"
+   ],
+   "vezes": [
+    "Mandy Files"
+   ],
+   "som": {
+    "en": [
+     "assets/vo/en/45002cee.bt1.mp3",
+     "eaae19fcab85d2b6d89f3a4e0adfc9c61c01160622ba3b2fe04563e11edb77ac"
+    ],
+    "pt": [
+     "assets/vo/pt/e34c911d.js3.mp3",
+     "c8ce2f1f2623f475f22b891c79399ac9500a67af084bc582445098bb47f92be2"
+    ]
+   }
+  },
+  {
+   "k": "open",
+   "prio": 3,
+   "en": "Open one and follow the money.",
+   "pt": "Abra uma e siga o dinheiro.",
+   "p": [
+    [
+     0,
+     3
+    ]
+   ],
+   "quando": "convite para abrir um caso",
+   "onde": [
+    "wait"
+   ],
+   "vezes": [],
+   "som": {
+    "en": [
+     "assets/vo/en/eb57328c.bt1.mp3",
+     "a1aee27845971653ceea221ae6e2e1c103361d234f3255718990000f242bc5db"
+    ],
+    "pt": [
+     "assets/vo/pt/6c4c4404.js3.mp3",
+     "f1ebf504752ad64cad3e47620cc9319c6ec42090ee0803542938b4ff12028249"
+    ]
+   }
+  },
+  {
+   "k": "money",
+   "prio": 3,
+   "en": "Follow the money.",
+   "pt": "Siga o dinheiro.",
+   "grava": {
+    "en": "Open one and follow the money.",
+    "pt": "Abra uma e siga o dinheiro."
+   },
+   "corte": {
+    "en": [
+     0.775,
+     1.8
+    ]
+   },
+   "p": [
+    [
+     0,
+     3
+    ]
+   ],
+   "quando": "o rastro do dinheiro começa",
+   "onde": [],
+   "vezes": [
+    "The Boss"
+   ],
+   "som": {
+    "en": [
+     "assets/vo/en/eb57328c.bt1.mp3",
+     "a1aee27845971653ceea221ae6e2e1c103361d234f3255718990000f242bc5db"
+    ],
+    "pt": [
+     "assets/vo/pt/6c4c4404.js3.mp3",
+     "f1ebf504752ad64cad3e47620cc9319c6ec42090ee0803542938b4ff12028249"
+    ]
+   }
+  },
+  {
+   "k": "back",
+   "prio": 3,
+   "en": "Back already?",
+   "pt": "Já voltou?",
+   "grava": {
+    "en": "Back already? Let's find something interesting.",
+    "pt": "Voltou rápido! Bora achar alguma coisa interessante."
+   },
+   "corte": {
+    "en": [
+     0,
+     0.88
+    ]
+   },
+   "p": [
+    [
+     0,
+     0
+    ]
+   ],
+   "quando": "alguém que volta: a pessoa, ou o culpado",
+   "onde": [],
+   "vezes": [
+    "The Repeat Offender"
+   ],
+   "som": {
+    "en": [
+     "assets/vo/en/9b9db65d.bt1.mp3",
+     "a6201d2a9a06a916cf268edfc8eae4ae2d502d69849c3c9b7badb8e8d9c61321"
+    ],
+    "pt": [
+     "assets/vo/pt/85d82286.js3.mp3",
+     "b494037fed8e78cffdf56cd8c0133cb3b3980606469d3c85b7d120967f6a4c95"
+    ]
+   }
+  },
+  {
+   "k": "find",
+   "prio": 3,
+   "en": "Let's find something interesting.",
+   "pt": "Bora achar alguma coisa interessante.",
+   "grava": {
+    "en": "Back already? Let's find something interesting.",
+    "pt": "Voltou rápido! Bora achar alguma coisa interessante."
+   },
+   "corte": {
+    "en": [
+     0.88,
+     2.6
+    ]
+   },
+   "p": [
+    [
+     0,
+     7
+    ]
+   ],
+   "quando": "antes de mexer nos arquivos",
+   "onde": [],
+   "vezes": [
+    "Mandy Files"
+   ],
+   "som": {
+    "en": [
+     "assets/vo/en/9b9db65d.bt1.mp3",
+     "a6201d2a9a06a916cf268edfc8eae4ae2d502d69849c3c9b7badb8e8d9c61321"
+    ],
+    "pt": [
+     "assets/vo/pt/85d82286.js3.mp3",
+     "b494037fed8e78cffdf56cd8c0133cb3b3980606469d3c85b7d120967f6a4c95"
+    ]
+   }
+  }
+ ]
+}

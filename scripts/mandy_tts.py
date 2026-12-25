@@ -28,6 +28,7 @@ import fomo_lines  # noqa: E402
 import roadmap_lines  # noqa: E402
 import dev_lines  # noqa: E402
 import premium_lines  # noqa: E402
+import mandy_bordoes  # noqa: E402
 import mandy_files_lines  # noqa: E402
 import scan_lines  # noqa: E402
 import voice_post  # noqa: E402
@@ -129,6 +130,10 @@ def main():
     os.makedirs(out_dir, exist_ok=True)
     man = json.load(open(MANIFEST)) if os.path.exists(MANIFEST) else {}
     files, fm, fo, rm, dv, pr, sq, mf = {}, {}, {}, {}, {}, {}, {}, {}
+    bd = mandy_bordoes.files(lang)                               # her catchphrases: never recorded again, never deleted (the owner, 25/12/2026)
+    lost = [rel for rel in bd.values() if not os.path.exists(os.path.join(ROOT, rel))]
+    if lost:
+        raise SystemExit(f'bordão sem gravação (scripts/mandy_bordoes.py): {lost}. Traga de volta do histórico do git; não grave de novo.')
     todo = []
     for group, src in ((files, lines(lang)), (fm, fm_lines(lang)), (fo, fo_lines(lang)), (rm, rm_lines(lang)), (dv, dv_lines(lang)), (pr, pr_lines(lang)), (sq, sq_lines(lang)), (mf, mf_lines(lang))):
         for text in src:
@@ -165,8 +170,9 @@ def main():
             subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', '-', '-ac', '1', '-ar', '24000', '-b:a', '48k', dst],
                            input=raw, check=True)
         print(f'  [{i}/{len(todo)}] {rel}')
-    # remove gravações velhas desta língua (voz antiga ou frase que saiu)
-    keep = set(files.values()) | set(fm.values()) | set(fo.values()) | set(rm.values()) | set(dv.values()) | set(pr.values()) | set(sq.values()) | set(mf.values())
+    mf.update(bd)
+    # remove gravações velhas desta língua (voz antiga ou frase que saiu); nunca um bordão, nem o que se ouve nos filmes
+    keep = set(files.values()) | set(fm.values()) | set(fo.values()) | set(rm.values()) | set(dv.values()) | set(pr.values()) | set(sq.values()) | set(mf.values()) | mandy_bordoes.keep(lang)
     for fn in os.listdir(out_dir):
         if f'assets/vo/{lang}/{fn}' not in keep:
             os.remove(os.path.join(out_dir, fn))

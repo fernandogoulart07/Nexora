@@ -388,4 +388,6 @@ function nxMfFind(v) {
   let any = 0;
   D.forEach(d => { let k = 0; d.querySelectorAll("[data-find]").forEach(b => { const ok = !q || b.dataset.find.includes(q); b.hidden = !ok; k += ok; }); d.hidden = !!q && !k; any += k; });
   document.querySelector("#nxmf .nxmf-none").hidden = !!any || !q;
+  clearTimeout(nxMf.nf);
+  if (!any && q.length > 1) nxMf.nf = setTimeout(() => nxMfOnce("nofind"), 900);
 }
