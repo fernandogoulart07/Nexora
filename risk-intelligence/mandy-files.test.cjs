@@ -93,3 +93,28 @@ test('the band: every piece is there, in both formats, light, and every one is p
   for (let i = 0; i < 20; i++) assert.deepEqual(round().sort(), names.slice().sort());
   assert.ok(names.length * D.steps * D.e > 420, 'seven minutes before a piece comes back');
 });
+
+test('the opening: its films are there, light, in both shapes, and the three take turns by chance, never the same twice in a row', () => {        // 25/12/2026: data/mandy_open.json (out/mandy-intro/site_pack.py)
+  const D = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/mandy_open.json'), 'utf8')), size = u => fs.statSync(path.join(ROOT, u)).size, names = Object.keys(D.o);
+  assert.deepEqual(names, ['one', 'two', 'four']);                      // the third trial (the door) was turned down
+  for (const n of names) {
+    assert.ok(D.o[n].s > 5 && D.o[n].s < 9, `${n}: ${D.o[n].s} s`);
+    for (const t of ['w', 't']) { assert.ok(size(D.o[n][t].av1) < 1.3e6 && size(D.o[n][t].avc) < 2.6e6, `${n} ${t}: too heavy`); assert.ok(size(D.o[n][t].room) + size(D.o[n].her) < 9e4, `${n} ${t}: pictures`); }
+  }
+  for (const k of ['go', 'land', ...names]) assert.ok(size(D.s[k].u) < 2e5, k);
+  for (const t of ['w', 't']) assert.equal(D.l[t].let.map(x => x[0]).join(''), 'MandyFiles');
+  // the script in the head of the page, with a browser made of nothing
+  const js = fs.readFileSync(path.join(ROOT, 'scripts/mandy_files.py'), 'utf8').match(/OPEN = r"""<script>([\s\S]*?)<\/script>"""/)[1].replace('/*OPEN*/', JSON.stringify(D)), mem = {};
+  const visit = (at = '/', search = '') => {
+    const self = {}, video = () => ({ canPlayType: () => 'probably', setAttribute() {} });
+    new Function('self', 'localStorage', 'location', 'navigator', 'matchMedia', 'document', 'innerWidth', 'innerHeight', js)(self, { getItem: k => mem[k] ?? null, setItem: (k, v) => { mem[k] = v; } }, { pathname: at, search, hash: '' }, {}, () => ({ matches: false }), { createElement: video, documentElement: { animate() {} } }, 1440, 900);
+    return self.nxMiH;
+  };
+  const seen = [];
+  for (let i = 0; i < 300; i++) { const H = visit(), n = H.pick(); assert.equal(H.pick(), n, 'asking twice gives the same one'); H.took(n); seen.push(n); }
+  for (let i = 1; i < seen.length; i++) assert.notEqual(seen[i], seen[i - 1], 'the same twice in a row');
+  for (let i = 0; i < seen.length; i += 3) assert.equal(new Set(seen.slice(i, i + 3)).size, 3, 'the three before one comes back');
+  assert.ok(new Set(seen.map((x, i) => i % 3 ? '' : seen.slice(i, i + 3).join())).size > 3, 'the order changes');
+  assert.ok(visit('/mandyfiles').v && !visit('/mandyfiles/002').v && !visit('/').v, 'the film is asked for in the head only by who comes straight to the office');
+  assert.equal(visit('/mandyfiles', '?intro=four').n, 'four');
+});
