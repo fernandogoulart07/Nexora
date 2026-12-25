@@ -35,3 +35,7 @@ node rec.js preview 15,24.9 4       # quadros soltos em $NXV_WORK/prev
 node rec.js part 0,1,2 …            # 31 pedaços; vários processos ao mesmo tempo pegam cada um o próximo livre
 node rec.js join
 ```
+
+## Revisão de 25/12/2026
+Trechos refeitos: 20, 24, 25 e 27 a 30. Legendas que cobriam a boca da Mandy (a câmera desce quando elas entram), a piscadela vista de baixo e sem a sombra da mão em cima do olho, o homem de fora como silhueta sólida (antes
+parecia transparente) e o cartão final com o caso e o endereço `nexorapons.app/mandyfiles/009`. Legenda do post: `../legendas-x.md`.
