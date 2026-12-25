@@ -797,7 +797,7 @@ async function nxMfOpen(id, opener, arc = 0) {
     nxMfTipWire(el);
   }
   const first = !nxMf.on;
-  if (nxMi.dim) return;
+  if (nxMi.dim || nxMi.bye) return;
   if (first) nxMf.opener = opener || document.activeElement;
   // the first time after the site was loaded: the opening (mandy_files_open.js); from the site, its lights go out first
   const grand = first && nxMiWant(id, arc), lamp = first && !grand && !!nxMi.H && !nxMfStill();
@@ -826,6 +826,12 @@ async function nxMfOpen(id, opener, arc = 0) {
     nxMi.on && nxMiOver();
     if (nxMf.on) el.querySelector(".nxmf-body").innerHTML = `<div class="nxdv-load err">${nxV3T("Could not open the files now.", "Não deu para abrir o arquivo agora.")}<button class="nx-v3-open" data-mf type="button">${nxV3T("TRY AGAIN", "TENTAR DE NOVO")}</button></div>`;
   }
+}
+// the visitor leaves: the way out (nxMiBye), and the site. rep: by the back button, the address has changed already. (nxMfClose alone: another page of the site takes this place at once)
+function nxMfExit(rep) {
+  const shut = () => { nxMf.rep = rep ? 1 : 0; nxMfClose(); };
+  if (!nxMf.on || nxMi.bye) return;
+  nxMi.H && !nxMi.on && !nxMfStill() ? nxMiBye(shut) : shut();
 }
 function nxMfClose() {
   const el = document.getElementById("nxmf");
@@ -873,7 +879,7 @@ function nxMfClick(e) {
   const xp = q("[data-mfx1]"), po = q("[data-mfpos]");
   if (xp) return void nxMfPostX(xp.dataset.mfx1);
   if (po) return nxMfPosterOpen(po.dataset.mfpos, po);
-  if (q("[data-mfx]")) return nxMfClose();
+  if (q("[data-mfx]")) return nxMfExit();
   if (nxMfX(nxMf.id) && nxMfFilmClick(q)) return;
   if (q("[data-mfhome]")) return nxMfHome();
   if (q("[data-mfarc]")) { nxMf.arc = 1; nxMfFx("paper"); return nxMfRender(); }
@@ -919,7 +925,7 @@ addEventListener("keydown", e => {
     if (nxMfPosterClose()) return;
     if (nxMf.sel != null) nxMfSelect(null);
     else if (nxMf.id || nxMf.arc) nxMfHome();
-    else nxMfClose();
+    else nxMfExit();
   } else if ((e.key === "Enter" || e.key === " ") && e.target.matches && e.target.matches("[data-mfn]")) {
     e.preventDefault();
     e.target.dispatchEvent(new MouseEvent("click", {bubbles: true, cancelable: true}));
@@ -941,7 +947,8 @@ addEventListener("nx-premium", () => { if (nxMf.on && nxMf.d && !nxMf.id && docu
 (() => {
   const go = () => {
     const at = nxMfAt(), arc = at === "archive" ? 1 : 0, id = arc ? "" : at;
-    if (at === undefined) { if (nxMf.on) { nxMf.rep = 1; nxMfClose(); } return; }
+    if (nxMi.bye) return;
+    if (at === undefined) return void (nxMf.on && nxMfExit(1));
     if (!nxV3.mf) return;
     nxMf.rep = 1;                 // the address is already in the history
     // a link to the file opens the file: the logo of the site (click, letters, 5.6 s) stays for who comes in by the front door

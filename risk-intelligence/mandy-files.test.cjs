@@ -118,3 +118,10 @@ test('the opening: its films are there, light, in both shapes, and the three tak
   assert.ok(visit('/mandyfiles').v && !visit('/mandyfiles/002').v && !visit('/').v, 'the film is asked for in the head only by who comes straight to the office');
   assert.equal(visit('/mandyfiles', '?intro=four').n, 'four');
 });
+
+test('the opening never asks for a touch "for the sound", and draws no line while it loads', () => {        // 25/12/2026, the owner: "sem essa de tocar para ter som"; "nas outras tem só um risco feio"
+  const js = fs.readFileSync(path.join(ROOT, 'scripts/mandy_files_open.js'), 'utf8').replace(/^\/\/.*$/gm, ''), css = fs.readFileSync(path.join(ROOT, 'scripts/mandy_files.css'), 'utf8');
+  assert.doesNotMatch(js, /FOR SOUND|LIGAR O SOM/i);
+  assert.doesNotMatch(css, /nxmf-intro/);
+  assert.doesNotMatch(css.match(/\.nxmi \.ld \{[^}]*\}/)[0], /height: ?[1-4]px/);
+});
