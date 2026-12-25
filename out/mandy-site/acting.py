@@ -14,9 +14,12 @@ VG = {'evening': ('5c793f73', 'Good evening, and welcome.', .42, (.04, 1.32)), '
       'pick': ('6ac6b840', 'Good pick!', .92, (.04, .68)), 'taste': ('e6b42f35', 'Great taste.', .92, (0, .74)), 'nice': ('bc963ec8', 'Nice. Keep them coming.', .95, (.02, 1.08)), 'goodone': ('42b4a5f7', "Oh, that's a good one.", .72, (0, 1.05)),
       'still': ('edd1a98f', "I'm still here. What should we look at next?", 4.62, (.02, 1.95)), 'screen': ('9f886e7a', 'Done. Take a look at the screen.', .32, (.60, 1.60)), 'found': ('9af218b9', "Here's what I found. The details are on the screen.", 2.22, (.06, 1.02)),
       'secret': ('313e41af', "I do. Every chord feels like it's telling a secret.", -.62, (1.90, 2.82)), 'laughed': ('2ea80a59', 'Glad I made you laugh. Want another joke, or a look at the wallets?', 1.62, (.05, .95))}
+TALK = list(VO)                                          # lines of the map of the dev: also what she does with her face when she says anything else
+import said; VO.update(said.VO)
+CUT = {'Good evening, and welcome.': .074, 'Worth watching, not following yet.': 1.169}      # first sound of these words inside the longer recording that the gesture was made for
 N3 = lambda t: (t, *HEAD)
 HA = dict(smile=.62, smirk=1.0, squint=.85, lid=.30, browR=.55)          # laughing
-def clip(d, seed, head=(), look=(), feel=(), **o): return dict(rig='W', a=0., b=d, seed=seed, still=o.pop('still', .25), idle=o.pop('idle', ('neutral', seed % 4)), head=[N3(0), *head, N3(d - .55), N3(d)], look=[(0, 0, 0), *look], feel=[(-5, BASE, .1), *[(f[0], {**BASE, **f[1]}, *f[2:]) for f in feel], (d - .95, {**{k: 0 for f in feel for k in f[1]}, **BASE}, .42)], **o)
+def clip(d, seed, head=(), look=(), feel=(), **o): return dict(rig='W', mum=1, a=0., b=d, seed=seed, still=o.pop('still', .25), idle=o.pop('idle', ('neutral', seed % 4)), head=[N3(0), *head, N3(d - .55), N3(d)], look=[(0, 0, 0), *look], feel=[(-5, BASE, .1), *[(f[0], {**BASE, **f[1]}, *f[2:]) for f in feel], (d - .95, {**{k: 0 for f in feel for k in f[1]}, **BASE}, .42)], **o)
 def line(n, seed, mood, take, head=(), feel=(), **o): h, _, x, y = VO[n]; return clip(LEAD + y - x + TAIL, seed, head, o.pop('look', ()), feel, say=[(n, mood, take, .95)], breath=[-.35], **o)
 SHOTS = {
     # she waits, and is never still
@@ -79,6 +82,11 @@ SHOTS = {
     'side': line('side', 59, 'neutral:.5,contempt:.5', 2, [(.5, 4, -1, -4), (1.3, 1, -7, -1), (2.35, 5, -2, 2)], [(.2, dict(frown=.15, squint=.4, browR=.1), .3), (2.0, dict(browR=.8, frown=0, squint=.5, smirk=.5), .3)], nod=[(.75, 3.0), (1.6, 2.4), (2.55, 5.0)]),
     'burnall': line('burnall', 61, 'neutral:.7,contempt:.3', 0, [(.5, -1, -2, 3), (1.1, 4, -4, 5)], [(.2, dict(browR=.75, squint=.2), .3)], nod=[(.65, 3.0), (1.2, 2.8)]),
     'hint': line('hint', 67, 'happy:.5,contempt:.5', 3, [(.5, 4, -10, -4), (1.2, 1, -2, 2)], [(.15, dict(smirk=.7, browR=.55, smile=.12), .3)], look=[(.45, 26, -10), (1.05, 0, 0)], nod=[(1.3, 2.8)])}
+SHOTS.update(said.shots(line))
+# her mouth moves only when there is a line (25/12/2026, the owner: "ela so deve mecher a boca quando tiver linhas de dialogo (exeto reacoes sem fala)"): a gesture that was made while she said something is kept with its voice as NAME_v,
+# and NAME is the same gesture without a word
+for k in 'brim loupe no yes point_r point_l snap clap photo whisper wink wow'.split(): SHOTS[k + '_v'] = SHOTS[k]; SHOTS[k] = {q: v for q, v in SHOTS[k].items() if q != 'say'}
+SHOTS['laugh'].pop('say')
 LEN = {k: S['b'] for k, S in SHOTS.items()}
 VO_ = {**VG, **{n: (h, w, LEAD - x, (x, y)) for n, (h, w, x, y) in VO.items()}}
 

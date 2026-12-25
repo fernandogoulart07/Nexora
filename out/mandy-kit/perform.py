@@ -8,7 +8,7 @@ way a body does:
     S = play(shot)  →  S['dp'][f] … one value per frame, 60 per second; frame(S, f) → what face.Face.frame wants
 A shot is a dict: rig 'W'|'T', a, b (seconds of the film), and
   head [(t, down, left, tilt)]  look [(t, right, up)] degrees from the lens  feel [(t, {name: amount}, seconds)]  say [(name, mood, take, gain)]  idle (mood, take)
-  blink [t]  wink (t, hold)  nod [(t, degrees)]  breath [t]  still 0…1 (how little she moves)"""
+  blink [t]  wink (t, hold)  nod [(t, degrees)]  breath [t]  still 0…1 (how little she moves)  mum: the mouth stays shut between lines"""
 import json, math, os
 import numpy as np
 W = os.environ['NXV_WORK']; HZ = 240; sm = lambda t, a, b: (lambda k: k * k * k * (k * (6 * k - 15) + 10))(np.clip((t - a) / (b - a), 0, 1))
@@ -72,6 +72,7 @@ def play(S, VO):
         h, _, sh, (x, y) = VO[name]; e, a = take(h, mood, n); e = e - rest(h, e); u = (t - sh + .03) * 25; k = sm(t, x + sh - .20, x + sh - .02) * (1 - sm(t, y + sh + .03, y + sh + .26)); g = np.full((21, 1), .6 * gain); g[LIP] = 1.22 * gain; g[[1, 2]] = .9 * gain; v = cubic(e, u); w = (t > x + sh - .5) & (t < y + sh + .5); a = cubic(a, u); a = a - a[w].mean(0)
         E += v * g * k[:, None, None]; R += a * k[:, None] * gain; talk = np.maximum(talk, k)
     q_ = np.maximum(E[:, 19, 1] - E[:, 20, 1], 1e-6); E[:, LIP, 1] *= (np.where(q_ < .038, q_, .038 + .026 * np.tanh((q_ - .038) / .026)) / q_)[:, None]                    # a detective does not shout: the jaw stops softly
+    if S.get('mum'): I[:, LIP] *= .15                          # 'mum': no line, no movement of the lips (the owner, 25/12/2026); what she feels still moves them
     E += I * (.75 * (1 - talk))[:, None, None]; R += IR * (.8 * (1 - talk))[:, None]; E[:, EYE] = 0
     # ---- what she feels
     V = {}
@@ -109,7 +110,7 @@ def play(S, VO):
     F = np.zeros((len(t), 21, 3))
     for n, hs in FACE.items():
         if n in V or n == 'open':
-            x = g(n) + (.22 * br * (1 - talk) * np.clip(1 - sum((t > k) * 1. for k in [t1 + 9]), 0, 1) if n == 'open' else 0)
+            x = g(n) + ((0 if S.get('mum') else .22) * br * (1 - talk) * np.clip(1 - sum((t > k) * 1. for k in [t1 + 9]), 0, 1) if n == 'open' else 0)
             for i, j, a in hs: F[:, i, j] += a * x
     F += np.zeros(1); sq = np.maximum(wk, 0); F[:, 7, 1] -= .008 * wk; F[:, 17, 0] -= .006 * wk; F[:, 18, 1] += .008 * wk; F[:, 13, 1] -= .003 * wk; E = E + F * (1 - .30 * talk)[:, None, None]
     i = HZ + np.arange(N) * 4; c = lambda x: np.asarray(x)[i]

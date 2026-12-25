@@ -265,6 +265,8 @@ import mandy_voice
 s=mandy_voice.apply(s)
 import radio
 s=radio.apply(s)
+import band
+if features.on('banda'): s=band.apply(s)  # a banda dos filmes: a estação JAZZ LOUNGE e a música do MANDY FILES (25/12/2026)
 import perf
 s=perf.apply(s)
 import polish

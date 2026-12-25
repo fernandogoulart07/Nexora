@@ -216,7 +216,7 @@ nxMfScenes.burn = {
       <div class="ds">${D.map(([k, l]) => `<button class="nxmf-dr k-${k}" data-mfdoor="${k}" type="button"><span class="in">${k === "burn" ? "<i></i><i></i><i></i><i></i><i></i><b></b>" : `<em>${k === "sold" ? T("No swap in this transaction.", "Não há swap nesta transação.") : T("Nobody holds a key to this address.", "Ninguém tem a chave deste endereço.")}</em>`}</span><span class="lf"><u></u></span><span class="nm">${l}</span></button>`).join("")}</div></div>`;
     box.onclick = e => { const b = e.target.closest("[data-mfdoor]"); b && this.open(b); };
     nxMfCtl(`<span class="nxmf-stn w">${T("Read the address. Open one door.", "Leia o endereço. Abra uma porta.")}</span>`);
-    nxMfSay("sus_open");
+    nxMfSay("sus_look", () => nxMfLater(() => this.end || nxMfSay("sus_open"), 250));
   },
   open(b) {
     if (this.end || b.classList.contains("op")) return;
