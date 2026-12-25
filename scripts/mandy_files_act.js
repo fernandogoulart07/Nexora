@@ -224,7 +224,7 @@ function nxMnVoice(on) {
   if (!m.on || !m.how || !V || !m.name && !m.run) return;
   if (on) {
     sp.go = 1;
-    if (m.exact) return nxMnPlay(m.exact, 0, V.lead - .1);
+    if (m.exact) return nxMnPlay(m.exact, 0, V.c[m.exact].o + .06);
     if (!m.ges || performance.now() - m.ges > 4000) nxMnPlay(nxMnPick(), 0);
     m.ges = 0;
   } else if (Object.values(V.s).includes(m.name) || m.L.some(l => l.want && Object.values(V.s).includes(l.name))) {

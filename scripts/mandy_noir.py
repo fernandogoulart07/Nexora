@@ -2,7 +2,7 @@
     NXV_WORK=… python3 scripts/mandy_noir.py [idle1 no …] [--test DIR]        (needs numpy, Pillow, opencv, ffmpeg with libsvtav1, libx264 and libvpx-vp9; ~10 s a clip)
 Every clip begins and ends on the same picture (the first of idle1): the first frames come out of it and the last ones go into it, so one follows the other without a cut.
 The edges fade into the dark here, not in the page (no mask to compose at every picture). Output: assets/noir/ + data/mandy_noir.json:
-  w, h, lead (second of the first sound in the clips of a line)   c: {clip: {d, av1, avc, webm}}   s: {hash of the recording: its clip}   m: {pose: still picture}
+  w, h, lead (second of the first sound in the clips of a line)   c: {clip: {d, av1, avc, webm}} (o: second of the clip where its recording begins)   s: {hash of the recording: its clip}   m: {pose: still picture}
 av1 / avc = colour on top, transparency below, 30 a second (mandy_files_act.js puts them together on a canvas); webm = VP9 with its own transparency, smaller, 15 a second, for machines without a graphics card."""
 import hashlib
 import io
@@ -96,6 +96,9 @@ def still(a):
 
 def write(man, acting):
     man = {'w': W, 'h': H, 'lead': acting.LEAD, 'c': {k: man['c'][k] for k in acting.SHOTS if k in man['c']}, 's': {v[0]: k for k, v in acting.VO.items() if k in man['c']}, 'm': dict(sorted(man['m'].items(), key=lambda q: int(q[0])))}
+    for k in acting.VO:
+        if k in man['c']:
+            man['c'][k]['o'] = round(acting.VO_[k][2], 3)
     MAN.write_text(json.dumps(man, indent=1) + '\n')
 
 
