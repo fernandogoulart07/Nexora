@@ -1,7 +1,8 @@
 """What Mandy says in MANDY FILES (22/12/2026). As in the dev map she never says a number: a line is recorded once and the
 numbers are on the screen. A line without a recording (ElevenLabs quota back ~03/01/2027) is text only.
 Recording: python3 scripts/mandy_tts.py en | pt (key 'mf' of data/voice_lines.json). Lines of dev_lines.py are reused where they
-say exactly what the step shows (funded, side, clean, hint)."""
+say exactly what the step shows (funded, side, clean, hint). 25/12/2026: the ones marked 'old' were already recorded for the terminal of
+the site (same words, same voice), so she says them aloud today; the clip of each one is in scripts/mandy_noir.py (SPOKEN)."""
 import re
 
 LANGS = ('en', 'pt')
@@ -50,7 +51,9 @@ LINES = {
     'sec_all': [{'p': [[0, 10]], 'en': "And the partner has devs of his own too.", 'pt': "E o sócio também tem os próprios devs."}],
     # The Music Box
     'whl_open': [{'p': [[0, 4], [.5, 5]], 'en': "Watch the order. Then you tell me who buys next.", 'pt': "Olhe a ordem. Depois você me diz quem compra."}],
-    'whl_ok': [{'p': [[0, 7]], 'en': "Right. Now do it again.", 'pt': "Certo. Agora faz de novo."}],
+    'whl_ok': [
+        {'old': 1, 'p': [[0, 7]], 'en': "Good pick!", 'pt': "Boa escolha!"},
+        {'p': [[0, 7]], 'en': "Right. Now do it again.", 'pt': "Certo. Agora faz de novo."}],
     'whl_all': [{'p': [[0, 2], [.55, 5]], 'en': "You just guessed the market, again and again. Nobody can do that, unless it's a machine.", 'pt': "Você acabou de adivinhar o mercado, várias vezes. Ninguém consegue isso, a não ser que seja uma máquina."}],
     # The Suspect
     'sus_open': [{'p': [[0, 8], [.5, 5]], 'en': "Somebody emptied this wallet in one move. Where did it go?", 'pt': "Alguém esvaziou essa carteira de uma vez. Para onde foi?"}],
@@ -58,14 +61,24 @@ LINES = {
         {'p': [[0, 8]], 'en': "Empty room. Look at the address again.", 'pt': "Sala vazia. Olha o endereço de novo."},
         {'p': [[0, 4]], 'en': "Not here. Try another door.", 'pt': "Não é aqui. Tenta outra porta."}],
     'cleared': [{'p': [[0, 7]], 'en': "Cleared. The same rules for everyone, even for us.", 'pt': "Inocente. As mesmas regras para todo mundo, até para nós."}],
-    'closed': [{'p': [[0, 4]], 'en': "Case closed.", 'pt': "Caso fechado."}],
+    'closed': [
+        {'old': 1, 'p': [[0, 4]], 'en': "Here's what I found. The details are on the screen.", 'pt': "Aqui está o que eu encontrei. Os detalhes estão na tela."},
+        {'old': 1, 'p': [[0, 4]], 'en': "Done. Take a look at the screen.", 'pt': "Pronto. Dá uma olhada na tela."},
+        {'p': [[0, 4]], 'en': "Case closed.", 'pt': "Caso fechado."}],
     # the prize: the case goes on the visitor's record and there is a poster to share
     'won': [
         {'p': [[0, 7], [.5, 0]], 'en': "This one goes on your record. Take the poster.", 'pt': "Esse entra na sua ficha. Leva o cartaz."},
-        {'p': [[0, 4], [.5, 7]], 'en': "Good work, detective. The poster is yours.", 'pt': "Bom trabalho, detetive. O cartaz é seu."}],
+        {'p': [[0, 4], [.5, 7]], 'en': "Good work, detective. The poster is yours.", 'pt': "Bom trabalho, detetive. O cartaz é seu."},
+        {'old': 1, 'p': [[0, 7]], 'en': "Nice. Keep them coming.", 'pt': "Boa. Pode mandar mais."}],
     'seen': [{'p': [[0, 8]], 'en': "You only watched. Play the scene and the case is yours.", 'pt': "Você só assistiu. Jogue a cena e o caso é seu."}],
     'badge': [{'p': [[0, 0], [.6, 7]], 'en': "Every file on my desk is closed. You are my right hand now.", 'pt': "Todos os arquivos da minha mesa estão fechados. Agora você é meu braço direito."}],
     'still': [{'p': [[0, 4], [.4, 8]], 'en': "This one stays open. They are still moving, and so am I.", 'pt': "Esse continua aberto. Eles ainda se mexem, e eu também."}],
+    # the visitor touches her, copies the link, or comes back after a while (she had fallen asleep)
+    'poke': [
+        {'old': 1, 'p': [[0, 5]], 'en': "Oh, that's a good one.", 'pt': "Ah, essa é boa."},
+        {'old': 1, 'p': [[0, 7]], 'en': "Anytime. I'm right here.", 'pt': "Imagina! Estou bem aqui."}],
+    'taste': [{'old': 1, 'p': [[0, 7]], 'en': "Great taste.", 'pt': "Bom gosto, hein."}],
+    'back': [{'old': 1, 'p': [[0, 8], [.3, 7]], 'en': "I'm still here. What should we look at next?", 'pt': "Continuo aqui. O que a gente olha agora?"}],
     # the archive (24/12/2026)
     'arc': [
         {'p': [[0, 3], [.55, 4]], 'en': "Everything in these drawers is closed. The proof stays here.", 'pt': "Tudo nessas gavetas está fechado. A prova fica aqui."},

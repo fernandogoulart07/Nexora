@@ -87,6 +87,7 @@ function nxMfMusic(tap) {
       s && s.click(); m && m.click();
     }
     try { localStorage.setItem("nx_mfm", nxMfSn.on ? "1" : "0"); } catch (e) {}
+    nxMnDo(nxMfSn.on ? "groove" : "sigh");
   }
   nxMfTune(nxMf.on ? (nxMfSn.on ? nxMfJazz : nxMfHush) : null);
   const b = document.querySelector("#nxmf [data-mfmus]"), on = nxMfPlays();
@@ -103,6 +104,14 @@ const nxMfNoises = {
   torch(t) { nxMfNz(t, .014, .2, "bandpass", 2900, 1.4, .001); nxMfNz(t + .05, .016, .16, "bandpass", 1900, 1.4, .001); },
   tock(t, v) { nxMfNz(t, .022, .17, "bandpass", v ? 2100 : 1500, 3, .001); nxTone("sine", v ? 980 : 740, t, .04, .035, {out: we.m, a: .001}); },
   sting(t) { [26, 38, 41, 44].forEach((m, i) => nxTone("triangle", nxF(m), t + i * .008, 2.1, i ? .075 : .16, {out: we.m, a: .004, lp: 1400, lp2: 200})); nxMfNz(t, 1.3, .03, "highpass", 4200, .6, .003); },
+  // her hands (mandy_files_act.js)
+  snap(t, v = 1) { nxMfNz(t, .012, .30 * v, "bandpass", 2100, 1.6, .001); nxMfNz(t + .006, .05, .14 * v, "bandpass", 1250, 2.2, .001); },
+  clap(t, v = 1) { nxMfNz(t, .05, .20 * v, "bandpass", 1050, .8, .002); nxMfNz(t + .008, .10, .07 * v, "lowpass", 700, .7, .003); },
+  coin(t) { [[3150, .020, .55], [4720, .012, .40], [7050, .005, .25]].forEach(([f, g, d]) => nxTone("sine", f, t, d, g, {out: we.m, a: .001})); },
+  catch(t) { nxMfNz(t, .035, .09, "lowpass", 900, .8, .002); nxTone("sine", 2900, t, .06, .006, {out: we.m, a: .001}); },
+  cup(t) { [[1870, .010, .22], [3320, .006, .14]].forEach(([f, g, d]) => nxTone("sine", f, t, d, g, {out: we.m, a: .002})); },
+  tick(t, v = 1) { nxMfNz(t, .010, .05 * v, "bandpass", 3400, 4, .001); },
+  flap(t) { nxMfNz(t, .06, .045, "bandpass", 1700, .8, .010, null, 3600); },
   found(t) { [62, 65, 69, 73, 76].forEach((m, i) => nxTone("sine", nxF(m + 12), t + i * .085, 1.3, .03, {out: we.m, a: .003})); },
   note(t, k) { const m = [74, 77, 81, 76, 79, 84, 77, 81][(k || 0) % 8], f = nxF(m); nxTone("sine", f, t, 1.1, .05, {out: we.m, a: .002}); nxTone("sine", f * 2.76, t, .28, .014, {out: we.m, a: .001}); nxMfNz(t, .01, .03, "bandpass", 5200, 2, .001); },
   door(t) { nxMfNz(t, .03, .2, "bandpass", 1500, 1.4, .001); nxTone("sawtooth", 210, t + .06, .5, .02, {out: we.m, to: 330, tt: .45, lp: 900, a: .06}); nxMfNz(t + .5, .16, .12, "lowpass", 420, .8, .004); },

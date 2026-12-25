@@ -15,7 +15,7 @@ const nxMfUtc = (ts, day) => new Intl.DateTimeFormat(nxV3T("en-US", "pt-BR"), {t
 async function nxMfFilm() {
   const el = document.getElementById("nxmf"), x = nxV3.mf.x, body = el.querySelector(".nxmf-body");
   nxDvMOn() && nxDvMStop();
-  nxMf.vp && nxMf.vp.set(false);
+  nxMnOff();
   if (!nxMfFm.d) {
     body.innerHTML = `<div class="nxdv-load">${nxV3T("Opening the case…", "Abrindo o caso…")}</div>`;
     try { nxMfFm.d = await fetch(x.u).then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); }); }

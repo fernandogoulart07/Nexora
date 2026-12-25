@@ -1,12 +1,14 @@
-"""Mandy as the detective of MANDY FILES (22/12/2026, owner: "a Mandy como detetive … estética de máfia dos filmes antigos").
-The poses are the real ones of the terminal bust (assets/mt/bNN): the clothes turn into a dark coat with shirt and tie, a fedora is
-painted on the head (light from the upper left, felt grain, shadow on the hair) and everything gets the sepia of an old film,
-with the lips and the hat band kept red. Output: assets/noir/m<pose>.<hash>.webp + data/mandy_noir.json (mandy_files.py reads it).
-    python3 scripts/mandy_noir.py [--sheet FILE.png]      (needs Pillow, numpy and opencv-python-headless)
-To be replaced by the owner's animations when they come (out/mandy-detetive-grok/)."""
-import glob
+"""Mandy at her desk in MANDY FILES (24/12/2026): the pictures rendered in out/mandy-site (one folder of transparent frames per clip) become the small clips of the page.
+    NXV_WORK=… python3 scripts/mandy_noir.py [idle1 no …] [--test DIR]        (needs numpy, Pillow, opencv, ffmpeg with libsvtav1, libx264 and libvpx-vp9; ~10 s a clip)
+Every clip begins and ends on the same picture (the first of idle1): the first frames come out of it and the last ones go into it, so one follows the other without a cut.
+The edges fade into the dark here, not in the page (no mask to compose at every picture). Output: assets/noir/ + data/mandy_noir.json:
+  w, h, lead (second of the first sound in the clips of a line)   c: {clip: {d, av1, avc, webm}} (o: second of the clip where its recording begins)   s: {hash of the recording: its clip}   m: {pose: still picture}
+av1 / avc = colour on top, transparency below, 30 a second (mandy_files_act.js puts them together on a canvas); webm = VP9 with its own transparency, smaller, 15 a second, for machines without a graphics card."""
 import hashlib
+import io
 import json
+import os
+import subprocess
 import sys
 from pathlib import Path
 
@@ -15,175 +17,161 @@ import numpy as np
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
-PAD = 150                                   # room above the head for the hat
-# pose: (head centre x, y of the hat band line, tilt in degrees, width factor, neck x, neck y)
-HEAD = {4: (641, 74, -5, 1.0, 641, 214), 5: (640, 74, 5, .97, 641, 212), 7: (641, 58, -5, .98, 641, 208), 8: (636, 52, -17, .98, 668, 214),
-        10: (641, 60, -5, .98, 641, 208), 16: (640, 60, 5, .98, 641, 209)}
-LIPS = {4: (648, 192), 5: (642, 189), 7: (646, 166), 8: (690, 158), 10: (648, 171), 16: (643, 175)}
-W, H = 1280, 893 + PAD
-FILL = 1.0
+SITE = ROOT / 'out/mandy-site'
+OUT, MAN = ROOT / 'assets/noir', ROOT / 'data/mandy_noir.json'
+W, H, SW, SH = 720, 690, 480, 460
+# the still pictures (premium screen, poster, "reduce motion"): pose of the lines → clip, second
+STILL = {0: ('brim', 1.05), 2: ('loupe', 1.9), 3: ('look_r', 1.3), 4: ('idle1', 0), 5: ('idle3', 1.7), 7: ('yes', 1.9), 8: ('think', 1.6), 10: ('hush', 1.55), 16: ('no', 1.5)}
+# lines already recorded for the terminal of the site that have a gesture of their own: clip → (words, in Portuguese). 'point' = to the side of the board (point_l, point_r)
+SPOKEN = {'snap': ("Good pick!", "Boa escolha!"), 'wink': ("Great taste.", "Bom gosto, hein."), 'clap': ("Nice. Keep them coming.", "Boa. Pode mandar mais."), 'wow': ("Oh, that's a good one.", "Ah, essa é boa."),
+          'doze': ("I'm still here. What should we look at next?", "Continuo aqui. O que a gente olha agora?"), 'photo': ("Here's what I found. The details are on the screen.", "Aqui está o que eu encontrei. Os detalhes estão na tela."),
+          'point': ("Done. Take a look at the screen.", "Pronto. Dá uma olhada na tela.")}
+sm = lambda x, a, b: (lambda k: k * k * (3 - 2 * k))(np.clip((x - a) / (b - a), 0, 1))
+y, x = np.mgrid[0:H, 0:W].astype(np.float32)
+y, x = (y + .5) / H, (x + .5) / W
+LENS = (0, 1.6, 4, 8, 14)
+FADE = ((1 - sm(y, .86, .995)) * (1 - (1 - sm(x, 0, .05)) * sm(y, .35, .6)) * (1 - (1 - sm(1 - x, 0, .05)) * sm(y, .35, .6)))[..., None]
 
 
-def bez(pts, n=40):
-    """Smooth closed line through cubic segments: [(p0, c1, c2, p1), ...]"""
-    t = np.linspace(0, 1, n)[:, None]
-    return np.concatenate([(1 - t) ** 3 * np.array(a) + 3 * (1 - t) ** 2 * t * np.array(b) + 3 * (1 - t) * t ** 2 * np.array(c) + t ** 3 * np.array(d) for a, b, c, d in pts])
+def lift(c):
+    """at the size of the page her eyes are a few pixels: the middle tones go up a little, the black of the coat and the reds stay"""
+    v = c @ np.array([.3, .55, .15], np.float32)
+    red = np.clip(((c[..., 0] - c[..., 1:].max(-1)) / np.maximum(c[..., 0], .01) - .45) / .3, 0, 1)
+    return (1 + .55 * np.clip((v - .035) / .10, 0, 1) * (1 - np.clip(v / .62, 0, 1)) ** 1.5 * (1 - red))[..., None]
 
 
-def mask(poly, blur=0, s=2):
-    m = np.zeros((H * s, W * s), np.uint8)
-    cv2.fillPoly(m, [np.round(np.asarray(poly) * s).astype(np.int32)], 255, cv2.LINE_AA)
-    m = cv2.resize(m, (W, H), interpolation=cv2.INTER_AREA).astype(np.float32) / 255
-    return cv2.GaussianBlur(m, (0, 0), blur) if blur else m
+FLAP = np.clip(1.5 - np.hypot((x - .690) / .098, (y - .635) / .135), 0, .5) * 2
 
 
-def smooth(a, b, x):
-    t = np.clip((x - a) / (b - a), 0, 1)
-    return t * t * (3 - 2 * t)
+def wool(c):
+    """the side of the raised collar that faces the lamp came out as brown suede: the same cloth as the rest of the coat, black, with the light still on it (only that hue, only that corner: a glove or the watch passing there stay as they are)"""
+    g = np.maximum(c[..., 1], .004)
+    r, v = c[..., 0] / g, c[..., :3].max(-1)
+    k = (FL := cv2.resize(FLAP, (c.shape[1], c.shape[0]))) * sm(r, 1.45, 1.62) * (1 - sm(r, 2.05, 2.45)) * (1 - sm(v, .42, .58))
+    k = cv2.GaussianBlur(np.where(FL > 0, k, 0).astype(np.float32), (0, 0), 2.2)[..., None]
+    grey = c @ np.array([.42, .42, .16], np.float32)
+    return c * (1 - k) + (c * .70 + grey[..., None] * np.array([1.22, .95, .74], np.float32) * .30) * (1 - .46) * k
 
 
-def hat(cx, cy, deg, k):
-    """fedora seen from the front: returns (value 0..1, red mask, alpha, shadow mask)"""
-    a = np.deg2rad(deg)
-    R = np.array([[np.cos(a), -np.sin(a)], [np.sin(a), np.cos(a)]])
-    at = lambda p: (np.asarray(p, float) * k) @ R.T + (cx, cy)                    # noqa: E731
-    yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
-    q = (np.stack([xx - cx, yy - cy], -1) @ R) / k
-    u, v = q[..., 0], q[..., 1]                                                    # hat coordinates: u right, v down
-    crown = bez([((-99, 6), (-101, -32), (-94, -70), (-80, -94)), ((-80, -94), (-68, -114), (-32, -116), (-4, -101)),
-                 ((-4, -101), (28, -118), (70, -113), (81, -92)), ((81, -92), (95, -70), (101, -32), (99, 6)), ((99, 6), (50, 20), (-50, 20), (-99, 6))])
-    brim = bez([((-157, -6), (-136, -19), (-114, -16), (-96, -7)), ((-96, -7), (-50, 8), (50, 8), (96, -7)), ((96, -7), (114, -16), (136, -19), (157, -6)),
-                ((157, -6), (134, 20), (72, 35), (0, 36)), ((0, 36), (-72, 35), (-134, 20), (-157, -6))])
-    mc, mb = mask(at(crown)), mask(at(brim))
-    # crown: a cylinder lit from the upper left, pinched in front, darker towards the band
-    val = .30 + .34 * np.exp(-((u + 48) / 40) ** 2) - .16 * smooth(20, 100, u) + .05 * np.exp(-((u - 88) / 9) ** 2)
-    val *= .72 + .28 * smooth(-10, -90, v)
-    for s in (-1, 1):
-        val -= .15 * np.exp(-(((u - s * 33) / 15) ** 2 + ((v + 68) / 28) ** 2))
-        val += .06 * np.exp(-(((u - s * 33 + 15) / 9) ** 2 + ((v + 68) / 26) ** 2))
-    val -= .14 * np.exp(-((u / 26) ** 2 + ((v + 102) / 10) ** 2))
-    curve = v + 10 * (1 - (u / 101) ** 2)                                          # the band follows the roundness
-    band = mc * smooth(-29, -26.5, curve - 12) * (1 - smooth(6, 9, curve - 16))
-    bval = .20 + .34 * np.exp(-((u + 50) / 26) ** 2) - .18 * smooth(10, 100, u)
-    val = val * (1 - band) + bval * band
-    # brim: lit edge, dark near the crown
-    bv = .27 + .30 * np.exp(-((u + 74) / 58) ** 2) - .10 * smooth(40, 170, u)
-    low = 36 - 42 * (np.abs(u) / 157) ** 2.1
-    bv = bv * (.62 + .38 * smooth(-6, 24, v)) + .22 * np.exp(-((v - low + 3) / 2.6) ** 2) * (.4 + .6 * smooth(120, -120, u))
-    out = val * (1 - mb) + bv * mb
-    out *= 1 - .45 * np.exp(-((v - (-3 + 8 * (1 - (u / 98) ** 2))) / 5) ** 2) * (np.abs(u) < 104) * mb      # contact line crown / brim
-    al = np.maximum(mc, mb)
-    grain = cv2.GaussianBlur(np.random.default_rng(7).normal(0, 1, (H, W)).astype(np.float32), (0, 0), 1.1)
-    out = np.clip(out + grain * .045 * (1 - .7 * band), 0, 1)
-    sh = mask(at(np.array(brim) * [.92, 1] + [6, 26]), 11) * (1 - smooth(20, 90, v))
-    return out, band * (1 - mb), al, sh
+def frame(p):
+    """premultiplied, at the size of the page, 0…255"""
+    a = np.asarray(Image.open(p).convert('RGBA')).astype(np.float32) / 255
+    a[..., :3] = wool(a[..., :3])
+    a[..., :3] = np.minimum(a[..., :3] * lift(a[..., :3]), 1) * a[..., 3:]
+    return (np.clip(soft(cv2.resize(a, (W, H), interpolation=cv2.INTER_AREA)), 0, 1) * FADE * 255 + .5).astype(np.uint8)
 
 
-def still(pose):
-    """The bust of the terminal in this pose, with room above the head."""
-    src = np.zeros((H, W, 4), np.float32)
-    src[PAD:] = np.array(Image.open(glob.glob(str(ROOT / f'assets/mt/b{pose:02d}.*.webp'))[0]).convert('RGBA'), np.float32) / 255
-    return src
+def soft(a):
+    """as a lens would: her face is in focus, the coat goes out of it little by little towards the bottom of the picture"""
+    out, k = a, np.clip((y - .60) / .36, 0, 1)[..., None] ** 1.25 * (len(LENS) - 1)
+    for i in range(1, len(LENS)):
+        w = np.clip(k - i + 1, 0, 1)
+        if w.max() > 0:
+            out = out * (1 - w) + cv2.GaussianBlur(a, (0, 0), LENS[i], borderType=cv2.BORDER_REPLICATE) * w
+    return out
 
 
-def noir(pose, src=None, head=None, lip=None, hand=None):
-    """src: another picture of the same size (a video frame); head and lip: where the head, neck and mouth are in it;
-    hand: a hand may be in front of the tie (keep the skin there)."""
-    cx, cy, deg, k, nx, ny = head or HEAD[pose]
-    lip = lip or LIPS[pose]
-    iny = int(round(ny))
-    hand = pose == 8 if hand is None else hand
-    src = still(pose) if src is None else src
-    rgb, al = src[..., :3], src[..., 3]
-    yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
-    hsv = cv2.cvtColor(rgb, cv2.COLOR_RGB2HSV)
-    lum = rgb @ np.array([.35, .5, .15], np.float32)
-    blue = ((hsv[..., 0] > 205) & (hsv[..., 0] < 265) & (hsv[..., 1] > .42)).astype(np.float32)
-    body = (yy > ny + PAD - 4).astype(np.float32)
-    skin = ((hsv[..., 0] < 45) & (hsv[..., 1] > .16) & (rgb[..., 0] > .32)).astype(np.uint8)
-    skin = cv2.morphologyEx(cv2.morphologyEx(skin, cv2.MORPH_OPEN, np.ones((5, 5))), cv2.MORPH_CLOSE, np.ones((9, 9))).astype(np.float32)
-    skin = cv2.GaussianBlur(skin, (0, 0), 1.2)
-    # clothes: folds of the blue channel become a dark cloth; the silver band and the strings take the tone around them
-    cloth = np.clip(rgb.max(-1), 0, 1)
-    grey = cv2.dilate(((hsv[..., 1] < .42) & (lum > .2)).astype(np.uint8) * (body > 0).astype(np.uint8) * (skin < .3).astype(np.uint8), np.ones((9, 9)))
-    grey[: iny + PAD - 6] = 0
-    fold = cv2.GaussianBlur(cloth, (0, 0), 9)
-    fill = cv2.inpaint((np.clip(cloth, 0, 1) * 255).astype(np.uint8), (grey * 255).astype(np.uint8), 7, cv2.INPAINT_TELEA).astype(np.float32) / 255
-    band_l = cv2.GaussianBlur(lum, (0, 0), 6)
-    fill = fill * (FILL + .28 * (band_l - cv2.GaussianBlur(lum, (0, 0), 26)))
-    g = np.clip(cv2.GaussianBlur(grey.astype(np.float32), (0, 0), 7) * 1.5, 0, 1)      # soft edge: no trace of the band
-    cloth = cloth * (1 - g) + fill * g
-    cloth = .045 + .34 * np.clip((cloth - .18) / .82, 0, 1) ** 1.5 + .22 * (cloth - fold)
-    legs = (yy > PAD + 690).astype(np.float32)
-    face = np.clip(lum * 1.12, 0, 1) ** 1.05
-    hair = np.clip(rgb.min(-1) * 1.0 + .02, 0, 1)
-    head = 1 - body
-    isblue = cv2.GaussianBlur(blue, (0, 0), 1.0)
-    v = (face * skin + (hair * (1 - isblue) + hair * isblue) * (1 - skin)) * head + (face * skin + np.where(blue + g > .2, cloth, np.minimum(cloth, .10 + lum * .5)) * (1 - skin)) * body
-    v = v * (1 - .55 * legs * (1 - skin)) * (1 - .35 * smooth(PAD + 640, PAD + 880, yy))
-    red = np.zeros_like(v)
-    lips = (np.hypot((xx - lip[0]) / 34, (yy - (lip[1] + PAD)) / 17) < 1) & (hsv[..., 1] > .43) & ((hsv[..., 0] < 14) | (hsv[..., 0] > 340)) & (lum < .62)
-    red += cv2.GaussianBlur(lips.astype(np.float32), (0, 0), 1.6) * .75
-    # shirt, tie and lapels in the V of the coat
-    n = np.array([nx, ny + PAD], float)
-    chin = mask(n + np.array([[-60, -70], [60, -70], [60, 12], [-60, 12]]), 1)
-    vee = mask(n + bez([((-46, -6), (-30, 14), (-10, 22), (0, 24)), ((0, 24), (10, 22), (30, 14), (46, -6)), ((46, -6), (40, 40), (20, 92), (2, 132)), ((2, 132), (-20, 92), (-40, 40), (-46, -6))]), .7) * (1 - hand * (xx < nx + 5) * np.clip(skin, 0, 1) * (yy > ny + PAD + 40))
-    shirt = .70 + .12 * np.exp(-((xx - nx + 18) / 14) ** 2) - .22 * smooth(nx + 4, nx + 42, xx) - .16 * smooth(0, 120, yy - n[1])
-    v = v * (1 - vee) + shirt * vee
-    tie = mask(n + np.array([[-13, 17], [13, 17], [7, 42], [15, 104], [2, 126], [-12, 104], [-7, 42]], float), .6) * (1 - hand * (xx < nx + 5) * np.clip(skin, 0, 1) * (yy > ny + PAD + 44))
-    v = v * (1 - tie) + (.10 + .16 * np.exp(-((xx - nx + 4) / 4) ** 2)) * tie
-    for s in (-1, 1):
-        lap = mask(n + np.array([[s * 40, -16], [s * 74, 2], [s * 96, 52], [s * 70, 60], [s * 78, 74], [s * 3, 142], [s * 26, 70], [s * 44, 20]], float), .7) * (1 - hand * (xx < nx + 5) * np.clip(skin, 0, 1) * (yy > ny + PAD + 40)) * al
-        edge = np.clip(cv2.GaussianBlur(lap, (0, 0), 1.2) * 4 * (1 - cv2.GaussianBlur(lap, (0, 0), 1.2)), 0, 1)
-        lv = .13 + (.10 if s < 0 else .02) + .05 * smooth(120, 0, yy - n[1])
-        v = v * (1 - lap) + lv * lap
-        v += edge * (.16 if s < 0 else .07) * lap
-        v *= 1 - .4 * mask(n + np.array([[s * 78, 6], [s * 104, 54], [s * 84, 84], [s * 8, 156], [s * 3, 142], [s * 78, 74], [s * 96, 52]], float), 4) * (1 - lap) * (1 - skin)
-    v += chin * 0
-    # one lamp on the upper left, dark on the right: the light of the old films
-    light = 1.16 - .50 * smooth(cx - 60, cx + 190, xx)
-    v = np.clip(v * light, 0, 1)
-    hv, hr, ha, hs = hat(cx, cy + PAD, deg, k)
-    v = v * (1 - .72 * hs)
-    v = v * (1 - ha) + hv * ha
-    red = red * (1 - .35 * hs) * (1 - ha) + hr * ha
-    A = np.maximum(al, ha)
-    rim = np.clip(A - cv2.GaussianBlur(np.roll(A, 7, 1), (0, 0), 4), 0, 1) * A      # thin light on the left edge
-    v = np.clip(v + rim * .34, 0, 1)
-    v = np.clip((v - .02) * 1.06, 0, 1) ** .94
-    stops = np.array([[0, 7, 5, 4], [.18, 38, 27, 20], [.45, 118, 90, 64], [.72, 205, 174, 130], [1, 252, 238, 208]], float)
-    col = np.stack([np.interp(v, stops[:, 0], stops[:, c]) for c in (1, 2, 3)], -1) / 255
-    rc = np.stack([np.interp(v, [0, .3, .7, 1], c) for c in ([.10, .52, .86, 1], [.01, .04, .22, .6], [.02, .06, .20, .5])], -1)
-    red = np.clip(red, 0, 1)[..., None]
-    col = col * (1 - red) + rc * red
-    return np.dstack([np.clip(col, 0, 1), A])
+def frames(k):
+    d = Path(os.environ['NXV_WORK']) / 'clips' / k
+    return sorted(d.glob('*.webp'))
+
+
+def save(data, name, ext):
+    n = f'{name}.{hashlib.sha1(data).hexdigest()[:8]}.{ext}'
+    for old in OUT.glob(f'{name}.*.{ext}'):
+        old.unlink()
+    (OUT / n).write_bytes(data)
+    return 'assets/noir/' + n
+
+
+def ff(raw, size, args, ext, pix='rgb24', fps=30):
+    tmp = OUT / f'tmp-{os.getpid()}.{ext}'
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', pix, '-s', size, '-r', str(fps), '-i', '-', '-an', '-vf', 'scale=out_color_matrix=bt709:out_range=tv', '-colorspace', 'bt709', '-color_primaries', 'bt709',
+                    '-color_trc', 'bt709', '-color_range', 'tv', *args, str(tmp)], input=raw, check=True, stderr=subprocess.DEVNULL if 'libsvtav1' in args else None)
+    b = tmp.read_bytes()
+    tmp.unlink()
+    return b
+
+
+def quiet(A):
+    """the grain of the render, different in every frame, is weight for nothing: each point is averaged with the frames next to it where they say the same"""
+    out = []
+    for i, a in enumerate(A):
+        c = a.astype(np.float32)
+        s, w = c.copy(), np.ones((*c.shape[:2], 1), np.float32)
+        for j in (i - 2, i - 1, i + 1, i + 2):
+            if 0 <= j < len(A):
+                b = A[j].astype(np.float32)
+                q = np.clip(1.6 - cv2.GaussianBlur(np.abs(b - c).max(-1), (5, 5), 0) / 5, 0, 1)[..., None] * (.9 if abs(i - j) == 1 else .6)
+                s += b * q
+                w += q
+        out.append((s / w + .5).astype(np.uint8))
+    return out
+
+
+def clip(k, base):
+    A = quiet([frame(p) for p in frames(k)])
+    n = len(A)
+    gap = [float(cv2.absdiff(A[i], base).mean()) for i in (0, -1)]
+    for i, w in [*enumerate((1, .7, .35)), *((-1 - i, w) for i, w in enumerate((1, .85, .6, .35, .15)))]:
+        A[i] = cv2.addWeighted(A[i], 1 - w, base, w, 0)
+    raw = b''.join(np.vstack([a[..., :3], np.repeat(a[..., 3:], 3, 2)]).tobytes() for a in A)
+    fast = ['-movflags', '+faststart', '-pix_fmt', 'yuv420p', '-g', str(n)]
+    r = {'d': round(n / 30, 3), 'av1': save(ff(raw, f'{W}x{H * 2}', ['-c:v', 'libsvtav1', '-preset', '4', '-crf', '46', *fast], 'mp4'), f'c-{k}.av1', 'mp4'),
+         'avc': save(ff(raw, f'{W}x{H * 2}', ['-c:v', 'libx264', '-preset', 'veryslow', '-crf', '29', '-profile:v', 'high', *fast], 'mp4'), f'c-{k}.avc', 'mp4')}
+    del raw
+    small = b''.join(straight(cv2.resize(a, (SW, SH), interpolation=cv2.INTER_AREA)).tobytes() for a in A[::2])
+    r['webm'] = save(ff(small, f'{SW}x{SH}', ['-c:v', 'libvpx-vp9', '-pix_fmt', 'yuva420p', '-crf', '40', '-b:v', '0', '-auto-alt-ref', '0', '-g', str(n), '-row-mt', '1', '-deadline', 'good', '-cpu-used', '1'], 'webm', 'rgba', 15), f'c-{k}', 'webm')
+    print(k, n, 'frames, ends', [round(g, 2) for g in gap], {q: (ROOT / r[q]).stat().st_size // 1024 for q in ('av1', 'avc', 'webm')}, 'KB', flush=True)
+    return r
+
+
+def straight(a):
+    """without the premultiplication: for the codecs and pictures that keep their own transparency"""
+    f = a.astype(np.float32)
+    f[..., :3] = np.where(f[..., 3:] > 1, f[..., :3] / np.maximum(f[..., 3:], 1) * 255, 0)
+    return np.clip(f + .5, 0, 255).astype(np.uint8)
+
+
+def still(a):
+    b = io.BytesIO()
+    Image.fromarray(straight(a), 'RGBA').save(b, 'WEBP', quality=86, method=6)
+    return b.getvalue()
+
+
+def write(man, acting):
+    man = {'w': W, 'h': H, 'lead': acting.LEAD, 'c': {k: man['c'][k] for k in acting.SHOTS if k in man['c']}, 's': {v[0]: k for k, v in acting.VO.items() if k in man['c']}, 'm': dict(sorted(man['m'].items(), key=lambda q: int(q[0])))}
+    man['t'] = [k for k in acting.VO if k in man['c']]                      # she talks: any line without a clip of its own
+    for k in man['t']:
+        man['c'][k]['o'] = round(acting.VO_[k][2], 3)
+    from mandy_tts import vk
+    for k, (en, pt) in SPOKEN.items():
+        cs = [c for c in ((k + '_l', k + '_r') if k == 'point' else (k,)) if c in man['c']]
+        q = acting.SHOTS.get(cs[0] if cs else '', {}).get('say')
+        if q:
+            v = acting.VG[q[0][0]]
+            assert vk(en) == v[0], (k, vk(en), v)
+            for c in cs:
+                man['c'][c]['o'] = round(v[2], 3)
+            man['s'][vk(en)] = man['s'][vk(pt)] = k
+    MAN.write_text(json.dumps(man, indent=1) + '\n')
 
 
 def main():
-    out, man, sheet = ROOT / 'assets/noir', {}, []
-    out.mkdir(exist_ok=True)
-    keep = set()
-    for p in HEAD:
-        im = Image.fromarray((noir(p) * 255 + .5).astype(np.uint8), 'RGBA').crop((250, 40, 1030, PAD + 640))
-        sheet.append(im)
-        im = im.resize((round(im.width * .86), round(im.height * .86)), Image.LANCZOS)
-        tmp = out / 'tmp.webp'
-        im.save(tmp, quality=84, method=6)
-        name = f'm{p}.{hashlib.sha1(tmp.read_bytes()).hexdigest()[:8]}.webp'
-        tmp.rename(out / name)
-        man[str(p)] = 'assets/noir/' + name
-        keep.add(name)
-    for f in out.glob('m*.webp'):
-        if f.name not in keep:
-            f.unlink()
-    (ROOT / 'data/mandy_noir.json').write_text(json.dumps(man, indent=1) + '\n')
-    print({k: (ROOT / v).stat().st_size // 1024 for k, v in man.items()}, 'KB')
-    if '--sheet' in sys.argv:
-        h = sheet[0].height
-        s = Image.new('RGB', (sheet[0].width * 3, h * 2), (46, 36, 28))
-        for i, im in enumerate(sheet):
-            s.paste(im, ((i % 3) * im.width, (i // 3) * h), im)
-        s.resize((s.width * 2 // 3, s.height * 2 // 3), Image.LANCZOS).save(sys.argv[sys.argv.index('--sheet') + 1])
+    sys.path.insert(0, str(SITE))
+    import acting
+    ks = [k for k in sys.argv[1:] if k in acting.SHOTS] or list(acting.SHOTS)
+    man = json.loads(MAN.read_text()) if MAN.exists() else {}
+    man = man if 'c' in man else {'c': {}, 'm': {}}
+    base = frame(frames('idle1')[0])
+    for k in ks:
+        want = int(round(acting.LEN[k] * 30))
+        assert abs(len(frames(k)) - want) < 2, (k, len(frames(k)), want)
+        man['c'][k] = clip(k, base)
+        for p, (q, t) in STILL.items():
+            if q == k:
+                man['m'][str(p)] = save(still(base if t == 0 else frame(frames(k)[int(t * 30)])), f'm{p}', 'webp')
+        write(man, acting)
 
 
 if __name__ == '__main__':

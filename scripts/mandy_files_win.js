@@ -50,7 +50,7 @@ async function nxMfPoster(id) {
   const T = nxV3T, all = id === "all", c = all ? null : nxMf.d.cases.find(x => x.id === id), x = c && nxMfCase(c), rk = nxMfRank(), won = all || nxMfOk(id), did = all ? T("Every file on her desk is closed.", "Todos os arquivos da mesa dela estão fechados.") : nxMfDid(c);
   const key = [id, T("en", "pt"), did, rk.k].join("|");
   if (nxMfPp[key]) return nxMfPp[key];
-  const pose = all ? 10 : {hub: 5, clones: 16, serial: 2, spread: 8, second: 7}[c.kind] ?? nxMfKinds[c.kind].pose, src = nxMf.d.M[pose] || nxMf.d.M[4];
+  const pose = all ? 0 : {hub: 5, clones: 16, serial: 2, spread: 8, second: 7}[c.kind] ?? nxMfKinds[c.kind].pose, src = nxMf.d.M[pose] || nxMf.d.M[4];
   const F = (s, f = "nxElite") => `400 ${s}px ${f}, Georgia, serif`;
   const [im] = await Promise.all([nxMfImg(src), document.fonts.load(F(60, "nxLime")), document.fonts.load(F(40))]);
   const W = 1080, H = 1350, cv = document.createElement("canvas"), g = cv.getContext("2d");

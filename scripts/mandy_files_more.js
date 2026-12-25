@@ -11,8 +11,8 @@ function nxMfSeal(c) {
   const U = NXPRC.U[nxV3T("en", "pt")] || NXPRC.U.en, k = Math.round(NXPRC.min / 1000);
   return c.free ? `<span class="nxmf-seal free">${U.free}</span>` : self.nxPrOk && nxPrOk() ? "" : `<span class="nxmf-seal lock">${self.nxPrLock ? nxPrLock() : ""}${k}K $${_(NXPRC.sym)}</span>`;
 }
-const nxMfPremPic = {0: 4, 2: 7, 5: 5, 7: 7, 8: 8, 10: 10, 12: 8, 13: 10, 16: 16};
-function nxMfSepia(p) { return nxMf.on && nxMf.d ? nxMf.d.M[nxMfPremPic[p] || 4] || nxMf.d.M[4] : ""; }      // for premium.js
+const nxMfPremPic = {0: 0, 2: 2, 3: 3, 5: 5, 7: 7, 8: 8, 10: 10, 12: 10, 13: 10, 16: 16};
+function nxMfSepia(p) { return nxMf.on && nxMf.d ? nxMf.d.M[nxMfPremPic[p] ?? 4] || nxMf.d.M[4] : ""; }      // for premium.js
 // open a case: the whole file, or its preview when it is locked (nxMfRender decides)
 function nxMfGo(id) {
   if (!nxMfX(id) && !nxMf.d.cases.some(x => x.id === id)) return;

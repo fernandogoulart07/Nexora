@@ -847,28 +847,42 @@ button.nxmf-chip.open { border-color: rgba(217, 196, 154, .65); background: rgba
 .nxmf-room, .nxmf-grain { position: absolute; inset: 0; pointer-events: none; }
 .nxmf-room { background: radial-gradient(ellipse 70% 62% at 52% 6%, rgba(196, 140, 72, .34), rgba(74, 45, 20, .2) 45%, transparent 72%), linear-gradient(180deg, #1a110a, #070504 78%); }
 .nxmf-room .lamp { position: absolute; left: 52%; top: 0; width: 150px; height: 30px; margin-left: -75px; background: linear-gradient(180deg, #120b06 0 78%, #ffdf9f 82%, #ffc566); clip-path: polygon(40% 0, 60% 0, 100% 100%, 0 100%); animation: nxmfFlk 7s steps(1) infinite; }
-.nxmf-room .blinds { position: absolute; left: -6%; top: 6%; width: 52%; height: 86%; opacity: .5; background: repeating-linear-gradient(180deg, rgba(240, 190, 120, .13) 0 13px, transparent 13px 34px); transform: skewY(-11deg); -webkit-mask: linear-gradient(90deg, transparent, #000 30% 60%, transparent); mask: linear-gradient(90deg, transparent, #000 30% 60%, transparent); }
+.nxmf-room .blinds { position: absolute; left: -6%; top: 6%; width: 52%; height: 86%; opacity: .5; background: repeating-linear-gradient(180deg, transparent 0, rgba(240, 190, 120, .13) 7px 11px, transparent 20px 34px); transform: skewY(-11deg); -webkit-mask: linear-gradient(90deg, transparent, #000 30% 60%, transparent); mask: linear-gradient(90deg, transparent, #000 30% 60%, transparent); }
 .nxmf-room .smoke { position: absolute; left: -10%; bottom: -8%; width: 80%; height: 60%; background: radial-gradient(ellipse 40% 34% at 30% 70%, rgba(214, 190, 150, .13), transparent), radial-gradient(ellipse 34% 26% at 62% 56%, rgba(214, 190, 150, .09), transparent); animation: nxmfSmk 16s ease-in-out infinite alternate; }
 .nxmf-grain { z-index: 5; overflow: hidden; opacity: .13; } .nxmf-grain i { position: absolute; inset: -60px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 .92 0 0 0 0 .78 0 0 0 1.5 -.5'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E"); animation: nxmfGrn .8s steps(1) infinite; }
 @keyframes nxmfFlk { 0%, 100% { opacity: 1; } 46% { opacity: .82; } 47% { opacity: 1; } 49% { opacity: .7; } 50% { opacity: 1; } }
 @keyframes nxmfSmk { to { transform: translate(7%, -9%) scale(1.12); } }
 @keyframes nxmfGrn { 0% { transform: none; } 25% { transform: translate(-31px, 17px); } 50% { transform: translate(23px, -39px); } 75% { transform: translate(-13px, -23px); } }
+/* the foot of the page goes out of focus, more and more towards the edge, while there is something below (the owner, 25/12/2026: "um blur no site de baixo pra cima") */
+.nxmf-lens { position: absolute; left: 0; right: 0; bottom: 0; height: clamp(76px, 16.5vh, 150px); z-index: 5; pointer-events: none; transition: opacity .35s; background: linear-gradient(180deg, transparent, rgba(9, 6, 4, .62)); } .nxmf-lens i { position: absolute; inset: 0; } .nxmf-lens.end { opacity: 0; visibility: hidden; transition: opacity .35s, visibility 0s .35s; }
+.nxmf-lens i:nth-child(1) { -webkit-backdrop-filter: blur(1.5px); backdrop-filter: blur(1.5px); -webkit-mask: linear-gradient(180deg, transparent, #000 34% 62%, transparent 88%); mask: linear-gradient(180deg, transparent, #000 34% 62%, transparent 88%); }
+.nxmf-lens i:nth-child(2) { -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); -webkit-mask: linear-gradient(180deg, transparent 34%, #000 68% 86%, transparent); mask: linear-gradient(180deg, transparent 34%, #000 68% 86%, transparent); }
+.nxmf-lens i:nth-child(3) { -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); -webkit-mask: linear-gradient(180deg, transparent 62%, #000 94%); mask: linear-gradient(180deg, transparent 62%, #000 94%); }
+#nxmf.flat .nxmf-lens i, .lite .nxmf-lens i { display: none; } @media (max-width: 860px) { .nxmf-lens { height: 82px; } }
 .nxmf-intro { position: absolute; inset: 0; z-index: 9; display: grid; place-items: center; background: #050302; cursor: pointer; animation: nxmfInt 1.9s ease-in forwards; }
 .nxmf-intro::before { content: ""; position: absolute; left: 50%; top: 50%; width: max(100vw, 1100px); aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle, rgba(236, 196, 128, .62), rgba(120, 74, 30, .3) 34%, transparent 62%); transform: translate(-50%, -50%) scale(.2); animation: nxmfSpt 1.1s cubic-bezier(.2, .8, .3, 1) .15s forwards; }
 .nxmf-intro span { position: relative; font: 400 clamp(46px, 11vw, 150px)/1 nxLime, Georgia, serif; color: #120a05; opacity: 0; animation: nxmfTtl .35s steps(3) .5s forwards; }
 @keyframes nxmfInt { 0%, 84% { opacity: 1; } 100% { opacity: 0; } } @keyframes nxmfSpt { to { transform: translate(-50%, -50%) scale(1); } } @keyframes nxmfTtl { to { opacity: 1; } }
-#nxmf > header { position: relative; z-index: 6; display: flex; justify-content: space-between; gap: 12px; flex: none; padding: 14px 22px 0; }
+#nxmf > header { position: relative; z-index: 6; display: flex; justify-content: space-between; gap: 12px; flex: none; padding: 14px 22px 0; pointer-events: none; } #nxmf > header button { pointer-events: auto; }
+/* the page goes on behind the buttons (the light over Mandy comes from up there); once it moves, they get a dark of their own */
+#nxmf > header::before { content: ""; position: absolute; z-index: -1; left: 0; right: 0; top: 0; height: 92px; background: linear-gradient(180deg, #0d0906 34%, transparent); opacity: 0; transition: opacity .3s; } #nxmf > header.sc::before { opacity: 1; }
 #nxmf > header button { padding: 9px 13px 7px; border: 1px solid #6d5432; border-radius: 2px; background: rgba(11, 8, 6, .8); font-size: 13px; } #nxmf > header button:hover { border-color: var(--mfc); color: #fff; } #nxmf > header .x { margin-left: auto; } #nxmf button[hidden], #nxmf [hidden] { display: none; }
-.nxmf-body { position: relative; z-index: 4; flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; padding: 6px 22px 30px; scrollbar-color: #6d5432 transparent; }
+.nxmf-body { position: relative; z-index: 4; flex: 1; min-height: 0; overflow: hidden auto; overscroll-behavior: contain; margin-top: -52px; padding: 58px 22px 30px; scroll-padding-top: 52px; scrollbar-color: #6d5432 transparent; }
 
 /* Mandy the detective */
-#nxmf .nxmf-m { display: block; width: auto; min-height: 0; } #nxmf .nxdv-mav { display: block; position: relative; width: 100%; height: auto; aspect-ratio: 671 / 645; border-radius: 0; overflow: visible; }
+#nxmf .nxmf-m { display: block; width: auto; min-height: 0; } #nxmf .nxdv-mav { display: block; position: relative; width: 100%; height: auto; aspect-ratio: 720 / 690; border-radius: 0; overflow: visible; }
 #nxmf .nxdv-mav::before, #nxmf .nxdv-mav::after { display: none; }
-#nxmf .nxdv-mfig { inset: 0; border-radius: 0; background: none; box-shadow: none; overflow: visible; -webkit-mask: linear-gradient(#000 80%, transparent 99%); mask: linear-gradient(#000 80%, transparent 99%); transform-origin: 50% 100%; animation: nxmfBre 5s ease-in-out infinite; } #nxmf .nxdv-mav:is(:hover, :focus-visible) .nxdv-mfig { box-shadow: none; }
-.nxmf-vid { position: absolute; inset: 0; pointer-events: none; -webkit-mask: linear-gradient(#000 80%, transparent 99%); mask: linear-gradient(#000 80%, transparent 99%); } #nxmf .nxmf-vid .mvc { width: 100%; height: 100%; } #nxmf .nxdv-mav:has(.mv-on) .nxdv-mfig { opacity: 0; transition: opacity 0s .4s; animation: none; }
+/* without the canvas (no graphics card, less motion): the same light and mist, standing still */
+#nxmf.flat .nxdv-mav::before, #nxmf.flat .nxdv-mav::after { content: ""; display: block; opacity: 1; position: absolute; inset: -20% -30% -24%; margin: 0; width: auto; height: auto; border: 0; border-radius: 0; box-shadow: none; transform: none; animation: none; pointer-events: none; }
+#nxmf.flat .nxdv-mav::before { background: radial-gradient(ellipse 34% 40% at 50% 42%, rgba(196, 128, 62, .30), transparent), repeating-linear-gradient(34deg, transparent 0, rgba(240, 176, 96, .075) 12px 20px, transparent 34px 52px); -webkit-mask: radial-gradient(ellipse 50% 50% at 42% 40%, #000 30%, transparent); mask: radial-gradient(ellipse 50% 50% at 42% 40%, #000 30%, transparent); }
+#nxmf.flat .nxdv-mav::after { background: radial-gradient(ellipse 44% 16% at 46% 80%, rgba(70, 48, 28, .60), transparent); }
+#nxmf .nxdv-mfig { inset: 0; border-radius: 0; background: none; box-shadow: none; overflow: visible; transform-origin: 50% 100%; animation: nxmfBre 5s ease-in-out infinite; } #nxmf .nxdv-mav:is(:hover, :focus-visible) .nxdv-mfig { box-shadow: none; }
 #nxmf .nxdv-mfig img { position: absolute; left: 0; top: 0; width: 100%; } @keyframes nxmfBre { 50% { transform: scale(1.012, 1.018); } }
+/* in motion (mandy_files_act.js): the picture under her goes out when the first one of the video is there */
+.nxmn, .nxmn > * { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; } /* wider than she is: the light, the smoke (nxMnPad) */ .nxmn > .nxmn-cv { left: -36%; top: -22%; width: 170%; height: 152%; } .nxmn { z-index: 0; } .nxmn.gl video { width: 2px; height: 2px; opacity: 0; } .nxmn.plain video { opacity: 0; transition: opacity .2s linear; } .nxmn.plain video.on { opacity: 1; } #nxmf .nxdv-mav.live .nxdv-mfig { visibility: hidden; animation: none; } .nxmn.zz { transform-origin: 50% 100%; animation: nxmfZz 4.2s ease-in-out infinite; } @keyframes nxmfZz { 50% { transform: scale(1.006, 1.014); } }
 #nxmf .nxdv-mbub { position: relative; margin: -34px 0 0; padding: 12px 44px 11px 15px; border: 0; border-radius: 2px; background: var(--mfp); color: #20140a; box-shadow: 0 10px 26px rgba(0, 0, 0, .6); transform: rotate(-.7deg); animation: none; }
 #nxmf .nxdv-mbub::before { left: 50%; top: -5px; margin: 0; border: 0; background: var(--mfp); } #nxmf .nxdv-mbub small { color: #8d1320; font: 400 11px/1.2 nxElite, var(--f2); letter-spacing: .1em; }
+@media (min-width: 1100px) and (min-height: 690px) { .nxmf-ix > .nxmf-m .nxdv-mav { width: 126% !important; margin: 0 -13%; } .nxmf-ix > .nxmf-m .nxdv-mbub { margin-top: -52px !important; } }  /* at her desk she has the whole column: life size next to the poster */
 #nxmf .nxdv-mtx { color: #20140a; font-size: 16px; line-height: 1.38; min-height: 2.76em; } #nxmf .nxdv-mvo { position: absolute; right: 8px; top: 9px; width: 28px; height: 28px; border-color: rgba(60, 36, 12, .5); background: none; color: #4a2f12; }
 
 /* the office */
@@ -927,7 +941,7 @@ button.nxmf-chip.open { border-color: rgba(217, 196, 154, .65); background: rgba
 .nxmf-slips { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; width: 100%; max-width: 680px; } .nxmf-sl { padding: 15px 8px 20px; border: 0; background: #cdb685; clip-path: polygon(0 0, 100% 0, 100% 92%, 92% 100%, 83% 92%, 75% 100%, 67% 92%, 58% 100%, 50% 92%, 42% 100%, 33% 92%, 25% 100%, 17% 92%, 8% 100%, 0 92%); transition: transform .18s, background .18s; } #nxmf .nxmf-sl { color: #20140a; } .nxmf-sl:hover { background: #e0cb9d; } .nxmf-sl small { display: block; min-height: 2.5em; font-size: 12px; line-height: 1.25; } .nxmf-sl b { display: block; font-size: 21px; } .nxmf-sl i { font-style: normal; font-size: 12px; } .nxmf-sl.on { transform: translateY(-12px); background: #f6e8c6; } .nxmf-sl.hit small { color: #8d1320; }
 .nxmf-add { display: flex; align-items: baseline; gap: 14px; padding: 10px 22px 6px; border: 1px solid #6d5432; background: #0b0806; font-size: 22px; } .nxmf-add em { color: #8d7f63; font-style: normal; } .nxmf-add .sum { color: var(--mfc); font: 400 32px/1 nxLime, serif; } .nxmf-add.bad { border-color: #a3121f; animation: nxmfShk .3s linear; } .nxmf-add.bad .sum { color: #ff8a94; } .nxmf-add.hit { border-color: #9fbf83; } .nxmf-add.hit .sum { color: #cfe8b5; }
 @media (max-width: 860px) {
-  .nxmf-body { padding: 4px 14px 26px; } #nxmf > header { padding: 10px 14px 0; } .nxmf-ix, .nxmf-main { grid-template-columns: minmax(0, 1fr); } .nxmf-ix > .nxmf-m { position: static; } #nxmf .nxmf-m { display: grid; grid-template-columns: 148px minmax(0, 1fr); align-items: end; } #nxmf .nxdv-mbub { margin: 0 0 14px -12px; } #nxmf .nxdv-mbub::before { left: -5px; top: 50%; } #nxmf .nxdv-mtx { font-size: 14.5px; }
+  .nxmf-body { padding: 56px 14px 26px; } #nxmf > header { padding: 10px 14px 0; } .nxmf-ix, .nxmf-main { grid-template-columns: minmax(0, 1fr); } .nxmf-ix > .nxmf-m { position: static; } #nxmf .nxmf-m { display: grid; grid-template-columns: 148px minmax(0, 1fr); align-items: end; } #nxmf .nxdv-mbub { margin: 0 0 14px -12px; } #nxmf .nxdv-mbub::before { left: -5px; top: 50%; } #nxmf .nxdv-mtx { font-size: 14.5px; }
   .nxmf-side { display: contents; } .nxmf-main { gap: 12px; } .nxmf-side > .nxmf-m { order: -1; } .nxmf-paper { margin: 0; } .nxmf-stats { grid-template-columns: 1fr 1fr; } .nxmf-stats div:nth-child(3) { border-left: 0; } .nxmf-stats div:nth-child(n + 3) { border-top: 1px solid #3a2b18; } .nxmf-hd { position: relative; } .nxmf-hd .nxmf-stamp { position: absolute; right: 0; top: calc(100% + 7px); z-index: 2; padding: 6px 8px 3px; } .nxmf-sh .lg { display: none; } .nxmf-hd .nxmf-stamp b { font-size: 14px; } .nxmf-hd .st { font-size: 15px; } .nxmf-now { width: 100%; }
   .nxmf-clk { grid-template-columns: minmax(0, 1fr); justify-items: center; text-align: center; padding: 6px 14px; } .nxmf-clk svg { max-width: 168px; } .nxmf-ci { width: 100%; } .nxmf-ci .sec { font-size: 60px; } .nxmf-ci .ms { min-height: 2.9em; font-size: 14px; } .nxmf-bags { justify-content: center; } #nxmf .nxmf-big { width: 100%; } .nxmf-cards { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 9px; padding: 8px 10px; } .nxmf-cd { height: 96px; } .nxmf-cd .f { font-size: 21px; border-width: 4px; } .nxmf-cd .b b { max-width: 70px; font-size: 12px; } .nxmf-cd .b i { padding: 3px 3px 1px; font-size: 10px; } .nxmf-cd .b small { font-size: 11px; }
   .nxmf-slips { grid-template-columns: 1fr 1fr; gap: 12px; } .nxmf-add { gap: 9px; padding: 9px 12px 5px; font-size: 16px; } .nxmf-add .sum { font-size: 23px; } .nxmf-nav { flex-direction: column; } .nxmf-bar em { margin-left: 0; } .nxmf-dark { background: radial-gradient(circle 86px at var(--lx) var(--ly), rgba(255, 220, 150, .1) 0, rgba(255, 210, 130, .05) 55%, rgba(4, 3, 2, .985) 100%); }
@@ -2564,7 +2578,7 @@ function nxWheel(e,g){if(e.ctrlKey||e.metaKey||e.shiftKey||!e.deltaY||Math.abs(e
 const out=e.deltaY>0;if(out&&NXvb[2]>=999)return 1;if(!out&&NXvb[2]<=200.5)return 1;e.preventDefault();typeof NXusr!=="undefined"&&(NXusr=1);
 const k=e.deltaMode===1?16:e.deltaMode===2?400:1;nxZoom(Math.exp(Math.max(-90,Math.min(90,e.deltaY*k))*.0035),e.clientX,e.clientY);return 1}
 function R(){const e=ut.view,t=ut.id,n=500,a=280;X("#g").setAttribute("data-v",e),nxGR(e);X("#elabs").innerHTML="",Qe=[];const s=new Set;if(dt(e)){const t="wallets"===e?"w":"t";Object.values(je).forEach(e=>{if(e.k===t&&("t"!==t||nxV3MapPos(e.d))){const n="t"===t?nxV3MapPos(e.d):_e[e.id];e.tx=n[0],e.ty=n[1],e.ts=("w"===t?(10+.5*(e.d.s-40)):(15+Math.min(9,Math.sqrt(e.d.e.length)*1.8)+.18*e.d.s))/e.r,e.to=1,s.add(e.id)}else e.tx=n+1.4*(e.d.x-n),e.ty=a+1.4*(e.d.y-a),e.ts=.4,e.to=0}),Xe.forEach(e=>{e.top=0}),nxRelax(),nxLbGo()}else{const i=je[t];i.tx=n,i.ty=a,i.ts=("wallet"===e?70:62)/i.r,i.to=1,s.add(t);const NXL=nxLim(e,t,i.d.e.length),o="wallet"===e?i.d.e.slice(0,NXL).map(e=>({n:je[e.t],e:e,lab:e.rc<1?"TRADED":"ALLOC "+e.al.toFixed(1)+"%",sz:e.rc<1?15:20+.42*e.al})):i.d.e.slice(0,NXL).map(e=>({n:je[e.w],e:e,lab:"SCORE "+ae[e.w].s.toFixed(1),sz:Math.max(13,14+.9*(ae[e.w].s-60))})),l=o.length,r="wallet"===e?300:335,c="wallet"===e?195:192,d="wallet"===e?-2.45:-Math.PI/2;o.forEach((e,t)=>{const K=nxRing(t,l),i=d+K[0]*Math.PI*2;e.n.tx=n+Math.cos(i)*r*K[1],e.n.ty=a+Math.sin(i)*c*K[1],e.n.ts=e.sz*K[2]/e.n.r,e.n.to=1,s.add(e.n.id);const nxl=e.n.k==="t"?e.n.d.sym:e.n.d.a,o=N("g",{class:"elab ov"+(/TRADED| 0\.0%/.test(e.lab)?"":" al")},X("#elabs")),u=Math.max(8.4*nxl.length,6.6*e.lab.length)+14;N("text",{x:7,y:-3,class:"l1"},o).textContent=nxl,N("text",{x:7,y:12,class:"l2"},o).textContent=e.lab,o.style.opacity=0,Qe.push({g:o,n:e.n,a:i,w:u,o:0})}),Object.values(je).forEach(e=>{s.has(e.id)||(e.tx=n+1.5*(e.d.x-n),e.ty=a+1.5*(e.d.y-a),e.ts=.5,e.to=0)}),nxRelax(),Xe.forEach(n=>{const a="wallet"===e?n.e.w===t:n.e.t===t;if(a)nxEdge(n);else if(!n.g)return void(n.top=0);n.top=a?1:0,n.b.style.strokeWidth=a?("wallet"===e?1.2+Math.min(3.4,.06*n.e.al):1.2+Math.min(3.4,.09*n.e.tw)).toFixed(2):1,n.f.style.strokeWidth=a?2:1})}nxCtl(e,t),Object.values(je).forEach(e=>{e.g.style.pointerEvents=e.to>0?"auto":"none",e.g.classList.toggle("ctr",e.id===t),e.g.classList.toggle("selw","w"===e.k&&e.id===ut.sel)})}let Ze=performance.now(),Je=!0,et=[],tt=!1,nt=!1,at=0;function C(e){nxHov(e);nxPhyHov(e);const t=X("#g");if(Q("#g .hl").forEach(e=>e.classList.remove("hl")),!e)return void t.classList.remove("dim");const n=je[e];n&&0!==n.to&&(t.classList.add("dim"),n.g.classList.add("hl"),Xe.forEach(t=>{t.e.w!==e&&t.e.t!==e||!t.top||(t.g.classList.add("hl"),je[t.e.w===e?t.e.t:t.e.w].g.classList.add("hl"))}))}function F(e,t){const n=X("#tip");if(!e)return void n.classList.remove("on");const s=nxResearchTooltip(je[e]);n.innerHTML=s,n.classList.add("on"),D(t)}function D(e){if(!e)return;const t=X("#tip"),n=Math.min(innerWidth-t.offsetWidth-10,e.clientX+18),a=Math.min(innerHeight-t.offsetHeight-10,e.clientY+16);t.style.left=n+"px",t.style.top=a+"px"}const st=(e,t,n,a)=>`<div class="kv${a?" st":""}"><b>${e}</b><span${n?' class="big"':""}>${t}</span></div>`;const nxResearchAt = "2026-12-24T07:09:44+00:00";
-const nxV3 = {"gate": {"minTxns6h": 10, "minFdv": 5000, "maxFdv": 1000000, "minAvgTrade": 5, "maxIdleMin": 60, "minSellers": 8, "minTraders": 15, "minLiquidity": 2000, "minLiqToFdv": 0.05, "deepHours": [3.0, 1.0], "deepTarget": 10, "keep": [], "passed": 44, "checked": 752, "deep": 10, "rapidDrop": 50}, "lp": {"pons": {"n": "Pons", "u": "https://ponsfamily.com/launchpad/{ca}", "s": "https://ponsfamily.com", "lg": "/assets/lp/pons.09565ffc.webp"}, "bankr": {"n": "Bankr", "u": "https://bankr.bot/launches/{ca}", "s": "https://bankr.bot", "lg": "/assets/lp/bankr.02d5ebf3.webp"}, "long": {"n": "Long", "u": null, "s": "https://app.long.xyz", "lg": "/assets/lp/long.117c03a3.webp"}, "dex": {"n": "DEX Screener", "u": "https://dexscreener.com/robinhood/{id}", "lg": "/assets/lp/dex.e6993e21.webp"}}, "scoresAt": "2026-12-24T07:09:44+00:00", "radarAt": "2026-12-24T09:14:34+00:00", "days": 30, "universe": 1755, "kept": 164, "rejected": 520, "noData": 392, "watch": 843, "base": {"at": "2026-12-24T08:17:31+00:00", "radarAt": "2026-12-24T08:18:08+00:00", "checked": 118, "kept": 14, "tokens": 8, "passed": 8, "gateChecked": 312, "cross": 9, "winners": 15}, "detail": "/assets/wv3-e728531f/", "devmap": "/assets/dv-bf609b0f/", "dvc": [{"t": "0x2e3af3c78dde94b51a703108eec05abb31064a52", "s": "NYSE", "dv": "0xcfb917f007c217b659baf4f3fae7e44b3607e865", "k": "sold"}, {"t": "0x4e25fc4ca42f79d59c5076d5c944ef69a111f086", "s": "HRGL", "dv": "0xf35960e72d6f4e457702540b63ebab5c81191702", "k": "side"}, {"t": "0x5fe4175522f4826cf873881c69b583a7ce32b863", "s": "Mike", "dv": "0x75fc0a79e653a827cedd31c9cc389727780a07bb", "k": "serial"}, {"t": "0xfecdd53a8078182a4af0634b969f706f4423d935", "s": "HARAMBE", "dv": "0xe491d12804094447b8287f3db620c071005f5cab", "k": "serial"}], "dvm": {"B": {"avif": ["/assets/mt/b00.1c37bcd1.avif", "/assets/mt/b01.859b2de0.avif", "/assets/mt/b02.3588a604.avif", "/assets/mt/b03.6acd55c5.avif", "/assets/mt/b04.e713836c.avif", "/assets/mt/b05.26faf0b8.avif", "/assets/mt/b06.16751a99.avif", "/assets/mt/b07.8c33b937.avif", "/assets/mt/b08.f39b0e31.avif", "/assets/mt/b09.35d67fa7.avif", "/assets/mt/b10.75723e10.avif", "/assets/mt/b11.5504e00f.avif", "/assets/mt/b12.6956ff7a.avif", "/assets/mt/b13.1dfc0544.avif", "/assets/mt/b14.9a750b5a.avif", "/assets/mt/b15.1893d58a.avif", "/assets/mt/b16.73135127.avif", "/assets/mt/b17.3e4c8a65.avif"], "webp": ["/assets/mt/b00.3000980f.webp", "/assets/mt/b01.17b8f764.webp", "/assets/mt/b02.a0af5b7f.webp", "/assets/mt/b03.e0a14678.webp", "/assets/mt/b04.c5533206.webp", "/assets/mt/b05.30c7a527.webp", "/assets/mt/b06.7dc2c437.webp", "/assets/mt/b07.e66a0a93.webp", "/assets/mt/b08.c05fef89.webp", "/assets/mt/b09.596a03a6.webp", "/assets/mt/b10.bed9d7b9.webp", "/assets/mt/b11.be254a48.webp", "/assets/mt/b12.42ead9b6.webp", "/assets/mt/b13.fa966c8d.webp", "/assets/mt/b14.2ae3a2c8.webp", "/assets/mt/b15.9e448b39.webp", "/assets/mt/b16.5bd98563.webp", "/assets/mt/b17.100e23a7.webp"]}, "L": {"en": {"open": [["New on NEXORA: the dev wallet map.", "/assets/vo/en/de3c2bec.bt1.mp3", [[0, 0], [0.5, 12]]]], "intro": [["Let me check this dev's wallet.", "/assets/vo/en/0e5ae4b8.bt1.mp3", [[0, 8]]], ["Scanning the dev's moves.", "/assets/vo/en/bbb4d2a8.bt1.mp3", [[0, 10]]]], "clean": [["The dev never sold. Not one cent.", "/assets/vo/en/d54c0ecc.bt1.mp3", [[0, 14]]], ["Clean: this dev never sold a single token.", "/assets/vo/en/a2739a13.bt1.mp3", [[0, 13], [0.5, 14]]], ["Good news: the dev never sold.", "/assets/vo/en/8443ffe5.bt1.mp3", [[0, 13]]]], "sold": [["The dev sold. This token is out.", "/assets/vo/en/8bc9d1f6.bt1.mp3", [[0, 5]]], ["Red flag: the dev sold.", "/assets/vo/en/c2b78348.bt1.mp3", [[0, 8], [0.45, 5]]]], "side": [["The dev sold through a side wallet. Out.", "/assets/vo/en/d7793761.bt1.mp3", [[0, 8], [0.45, 5]]]], "spread": [["He spread tokens to other wallets, and they sold.", "/assets/vo/en/68fbb173.bt1.mp3", [[0, 10], [0.6, 5]]]], "serial": [["His money came from a wallet that launched other tokens.", "/assets/vo/en/75ad4b8c.bt1.mp3", [[0, 5], [0.5, 10]]]], "funded": [["Before launching, he got funds from another wallet.", "/assets/vo/en/f846e52c.bt1.mp3", [[0, 10]]]], "burn": [["He burned part of his tokens.", "/assets/vo/en/d2e6521c.bt1.mp3", [[0, 12]]]], "burnall": [["He burned everything he kept.", "/assets/vo/en/9e722b90.bt1.mp3", [[0, 13]]]], "lock": [["He locked tokens in a contract. That's not a sale.", "/assets/vo/en/70ee0c74.bt1.mp3", [[0, 10], [0.55, 14]]]], "buy": [["And he kept buying after the launch.", "/assets/vo/en/01caa17f.bt1.mp3", [[0, 12]]]], "big": [["Heads up: he still holds a big share.", "/assets/vo/en/579ddd04.bt1.mp3", [[0, 5]]]], "sideok": [["His side wallets didn't sell either.", "/assets/vo/en/40f0e53b.bt1.mp3", [[0, 14]]]], "nobuy": [["He launched without buying any.", "/assets/vo/en/7d186384.bt1.mp3", [[0, 10]]]], "list": [["Only clean devs make the NEXORA list.", "/assets/vo/en/23b540f6.bt1.mp3", [[0, 17]]]], "hint": [["Tap any bubble for the details.", "/assets/vo/en/a6473e0a.bt1.mp3", [[0, 12]]]]}, "pt": {"open": [["Novidade na NEXORA: o mapa da carteira do dev.", "/assets/vo/pt/91a2e335.js3.mp3", [[0, 0], [0.5, 12]]]], "intro": [["Deixa eu ver a carteira desse dev.", "/assets/vo/pt/2c02e7b6.js3.mp3", [[0, 8]]], ["Vasculhando os movimentos do dev.", "/assets/vo/pt/e4795512.js3.mp3", [[0, 10]]]], "clean": [["O dev nunca vendeu. Nem um centavo.", "/assets/vo/pt/763cd80f.js3.mp3", [[0, 14]]], ["Limpo: esse dev nunca vendeu nenhum token.", "/assets/vo/pt/e19e16ab.js3.mp3", [[0, 13], [0.5, 14]]], ["Boa not\u00edcia: o dev nunca vendeu.", "/assets/vo/pt/2a1949ce.js3.mp3", [[0, 13]]]], "sold": [["O dev vendeu. Esse token t\u00e1 fora.", "/assets/vo/pt/059d77c8.js3.mp3", [[0, 5]]], ["Alerta: o dev vendeu.", "/assets/vo/pt/dfce6d01.js3.mp3", [[0, 8], [0.45, 5]]]], "side": [["O dev vendeu por uma carteira lateral. T\u00e1 fora.", "/assets/vo/pt/0a1a76e1.js3.mp3", [[0, 8], [0.45, 5]]]], "spread": [["Ele espalhou tokens em outras carteiras, e elas venderam.", "/assets/vo/pt/c5e11f1a.js3.mp3", [[0, 10], [0.6, 5]]]], "serial": [["O dinheiro dele veio de uma carteira que j\u00e1 lan\u00e7ou outros tokens.", "/assets/vo/pt/7d343b7a.js3.mp3", [[0, 5], [0.5, 10]]]], "funded": [["Antes de lan\u00e7ar, ele recebeu dinheiro de outra carteira.", "/assets/vo/pt/5c91a3d0.js3.mp3", [[0, 10]]]], "burn": [["Ele queimou parte dos tokens.", "/assets/vo/pt/cf23e7d6.js3.mp3", [[0, 12]]]], "burnall": [["Ele queimou tudo o que tinha.", "/assets/vo/pt/dd14fb88.js3.mp3", [[0, 13]]]], "lock": [["Ele travou tokens num contrato. Isso n\u00e3o \u00e9 venda.", "/assets/vo/pt/2d7f2c77.js3.mp3", [[0, 10], [0.55, 14]]]], "buy": [["E ele continuou comprando depois do lan\u00e7amento.", "/assets/vo/pt/aa756212.js3.mp3", [[0, 12]]]], "big": [["Aten\u00e7\u00e3o: ele ainda segura uma fatia grande.", "/assets/vo/pt/0bee11a1.js3.mp3", [[0, 5]]]], "sideok": [["As carteiras laterais tamb\u00e9m n\u00e3o venderam.", "/assets/vo/pt/9ef94452.js3.mp3", [[0, 14]]]], "nobuy": [["Ele lan\u00e7ou sem comprar nada.", "/assets/vo/pt/e61aef06.js3.mp3", [[0, 10]]]], "list": [["S\u00f3 dev limpo entra na lista da NEXORA.", "/assets/vo/pt/e09fb74f.js3.mp3", [[0, 17]]]], "hint": [["Toque numa bolha para ver os detalhes.", "/assets/vo/pt/df178a67.js3.mp3", [[0, 12]]]]}}, "U": {"en": {"who": "MANDY", "role": "DEV CHECK", "von": "Mute Mandy", "voff": "Turn Mandy's voice on", "again": "Hear Mandy again", "scan": "CHECKING", "cases": "REAL CASES", "casesT": "Real cases from the chain: why a token is out (or in)", "back": "BACK TO"}, "pt": {"who": "MANDY", "role": "CHECAGEM DO DEV", "von": "Silenciar a Mandy", "voff": "Ligar a voz da Mandy", "again": "Ouvir a Mandy de novo", "scan": "CHECANDO", "cases": "CASOS REAIS", "casesT": "Casos reais da blockchain: por que um token fica fora (ou entra)", "back": "VOLTAR PARA"}}}, "mf": {"u": "/assets/mf.7db2509a.json", "n": 11, "b": [{"id": "008", "n": ["Four Signatures", "Quatro Assinaturas"], "t": ["The o1 case", "O caso o1"], "h": ["98 million $O tokens left three vaults. Every door needed four signatures.", "98 milh\u00f5es de tokens $O sa\u00edram de tr\u00eas cofres. Cada porta exigia quatro assinaturas."], "c": "/assets/mf8/cover.e130fa0c.webp", "e": "/assets/mf8/eyes.b3a69aff.webp", "o": 1, "free": 1, "film": 1, "day": "2026-12-24", "d": "2026-12-24", "w": 10.5}, {"id": "009", "n": ["The Suitcase", "A Mala"], "t": ["One suitcase of cash, 11,112 tokens", "Uma mala de dinheiro, 11.112 tokens"], "h": ["The same amounts of ETH opened 11,112 tokens on Base in 13 days. The money stays about 3 min in each one.", "Os mesmos valores em ETH abriram 11.112 tokens na Base em 13 dias. O dinheiro fica cerca de 3 min em cada um."], "c": "/assets/mfc/009.edf53bc7.webp", "e": "/assets/mfc/009-s.73a66cd6.webp", "o": 1, "free": 0, "day": "2026-12-24", "d": "2026-12-24", "up": "2026-12-24T13:07Z", "w": 9.0}, {"id": "012", "n": ["The Coin in the Bread", "A Moeda no P\u00e3o"], "t": ["408 tokens baked, and no coin left in any", "408 tokens no forno, e nenhuma moeda sobrou"], "h": ["30 wallets tied to one account held 52.8% of $PARICHKA within 11 seconds and sold it all. The launch is a red flag. The token today is not 100% proven a scam.", "30 carteiras ligadas a uma mesma conta tiveram 52,8% do $PARICHKA em 11 segundos e venderam tudo. O lan\u00e7amento \u00e9 um red flag. O token hoje n\u00e3o est\u00e1 100% provado como scam."], "c": "/assets/mfc/012.c1702f35.webp", "e": "/assets/mfc/012-s.891beceb.webp", "o": 1, "free": 0, "day": "2026-12-24", "d": "2026-12-24", "up": "2026-12-24T20:58Z", "w": 7.61}, {"id": "010", "n": ["The Fastest Hand", "A M\u00e3o Mais R\u00e1pida"], "t": ["127 tokens in two days, and it kept none", "127 tokens em dois dias, e n\u00e3o guardou nenhum"], "h": ["A robot bought 127 launches about 1.5 s after they opened, and sold every one of them.", "Um rob\u00f4 comprou 127 lan\u00e7amentos cerca de 1,5 s depois de abrirem, e vendeu todos."], "c": "/assets/mfc/010.75d6e7e5.webp", "e": "/assets/mfc/010-s.90fb44dc.webp", "o": 1, "free": 0, "day": "2026-12-24", "d": "2026-12-24", "up": "2026-12-24T13:07Z", "w": 7.1}, {"id": "001", "n": ["The Boss", "O Chef\u00e3o"], "t": ["52 devs, one pocket", "52 devs, um bolso s\u00f3"], "h": ["52 devs launched one token each and handed the bag to the same wallet. It sold in seconds.", "52 devs lan\u00e7aram um token cada e entregaram tudo \u00e0 mesma carteira. Ela vendeu em segundos."], "c": "/assets/mfc/001.004a5246.webp", "e": "/assets/mfc/001-s.f8be3419.webp", "o": 1, "free": 0, "day": "2026-12-22", "d": "2026-12-24", "w": 6.72}, {"id": "005", "n": ["The Partner", "O S\u00f3cio"], "t": ["The Boss does not work alone", "O Chef\u00e3o n\u00e3o trabalha sozinho"], "h": ["It paid 2 of the Boss's devs, bought 16 of his tokens and has 3 devs of its own.", "Ela pagou 2 devs do Chef\u00e3o, comprou 16 tokens dele e tem 3 devs pr\u00f3prios."], "c": "/assets/mfc/005.4a3f998a.webp", "e": "/assets/mfc/005-s.d1cc8cb7.webp", "o": 1, "free": 0, "day": "2026-12-22", "d": "2026-12-24", "w": 6.3}, {"id": "003", "n": ["The Repeat Offender", "O Reincidente"], "t": ["25 tokens, and he kept none", "25 tokens, e ele n\u00e3o guardou nenhum"], "h": ["One wallet launched 25 tokens in 8 days and sold everything in 25 of them.", "Uma carteira lan\u00e7ou 25 tokens em 8 dias e vendeu tudo em 25 deles."], "c": "/assets/mfc/003.2efb2877.webp", "e": "/assets/mfc/003-s.80e9f1ab.webp", "o": 1, "free": 0, "day": "2026-12-22", "d": "2026-12-23", "w": 4.4}, {"id": "011", "n": ["The Namesakes", "Os Xar\u00e1s"], "t": ["52 tokens, three names", "52 tokens, tr\u00eas nomes"], "h": ["In two days, 52 tokens came out with only three names. One of them still has real trading.", "Em dois dias sa\u00edram 52 tokens com s\u00f3 tr\u00eas nomes. Um deles ainda tem negocia\u00e7\u00e3o de verdade."], "c": "/assets/mfc/011.123727f7.webp", "e": "/assets/mfc/011-s.dee578ef.webp", "o": 0, "free": 1, "day": "2026-12-24", "d": "2026-12-24", "up": "2026-12-24T13:07Z", "w": 4.22}, {"id": "004", "n": ["Clean Hands", "M\u00e3os Limpas"], "t": ["The dev never sold. 5 other wallets did", "O dev nunca vendeu. Outras 5 carteiras venderam"], "h": ["He sold nothing. He passed 13% of the supply to 11 addresses, and 5 of them already sold.", "Ele n\u00e3o vendeu nada. Passou 13% da oferta para 11 endere\u00e7os, e 5 deles j\u00e1 venderam."], "c": "/assets/mfc/004.25199c28.webp", "e": "/assets/mfc/004-s.b0178ece.webp", "o": 1, "free": 0, "day": "2026-12-22", "d": "2026-12-22", "w": 4.04}, {"id": "002", "n": ["Nineteen Seconds", "Dezenove Segundos"], "t": ["The dev sold 47% before anyone noticed", "O dev vendeu 47% antes de algu\u00e9m notar"], "h": ["$NODAL was launched 40 times in 75 minutes. In 32 of them the dev sold.", "$NODAL foi lan\u00e7ado 40 vezes em 75 minutos. Em 32 deles o dev vendeu."], "c": "/assets/mfc/002.af681607.webp", "e": "/assets/mfc/002-s.2a89426d.webp", "o": 0, "free": 1, "day": "2026-12-22", "d": "2026-12-22", "w": 2.1}, {"id": "007", "n": ["The Suspect", "A Suspeita"], "t": ["The dev emptied the wallet in one move", "O dev esvaziou a carteira de uma vez"], "h": ["4.15% of $NEXORA left the dev's wallet in one transaction. It was not a sale: it was burned.", "4,15% de $NEXORA sa\u00edram da carteira do dev numa transa\u00e7\u00e3o. N\u00e3o foi venda: foi queima."], "c": "/assets/mfc/007.c80023f3.webp", "e": "/assets/mfc/007-s.88fc77f4.webp", "o": 0, "free": 1, "day": "2026-12-23", "d": "2026-12-23", "w": 1.45}, {"id": "006", "n": ["The Music Box", "A Caixa de M\u00fasica"], "t": ["24 wallets, always in the same order", "24 carteiras, sempre na mesma ordem"], "h": ["$TA showed 843.93 ETH of trades. 24 wallets made 99.9% of it, taking turns.", "$TA mostrava 843,93 ETH em trocas. 24 carteiras fizeram 99,9% disso, uma de cada vez."], "c": "/assets/mfc/006.a7515a7f.webp", "e": "/assets/mfc/006-s.6c3221a8.webp", "o": 0, "free": 0, "day": "2026-12-23", "d": "2026-12-23", "w": 1.38}], "x": {"id": "008", "u": "/assets/mf8/case.4f263f93.json", "h": ["98 million $O tokens left three vaults. Every door needed four signatures.", "98 milh\u00f5es de tokens $O sa\u00edram de tr\u00eas cofres. Cada porta exigia quatro assinaturas."]}}, "top10": 1, "rejOn": 1, "p2": 1, "rot": {"at": "2026-12-24T07:09:44+00:00", "in": [{"a": "0xf119e6fce509e612fb93cd718c338b09ac7c56ac", "s": 78.3}, {"a": "0xa0a64efa03d6d4a96c7171ffd664b6c11c0e1167", "s": 77.6}, {"a": "0x2aac312747dc57461f1d2afcfe7031e58105a8c7", "s": 77.5}, {"a": "0x8e5be88bc7b89db9b50722e04c459c78f83ee3eb", "s": 76.5}, {"a": "0xb45a1d586ed2d2eb2882bff805df2d66bafd8af5", "s": 76.0}, {"a": "0xb6f56e23cf250dc0ad3887b75383902c8e0600b0", "s": 75.7}, {"a": "0x1d46429bd72cefff90842103437ed414859f76b1", "s": 73.8}, {"a": "0xc08a47f5111ae27100fb18106e929537ea97f838", "s": 73.2}, {"a": "0x3dc9733d8bc921b251de8998259c85b1d6baf4c5", "s": 72.4}, {"a": "0xb8771501b848d2958199594a2597a02ae38b4fe9", "s": 72.4}, {"a": "0x33567ea69df46a7a34fcd8c8e4395956231f79fb", "s": 72.1}, {"a": "0xb66f06b80607d0f951321baf6127ecc529d24c54", "s": 72.1}, {"a": "0x6b95db456b3a0a138835617c12590ddf4d4dfaca", "s": 70.9}, {"a": "0x46eba4115c3bcda4ba332f5ba5245491896b665b", "s": 70.5}, {"a": "0x7ef65c852169a82f2c2cbdb3555e2e1c914c9f7c", "s": 70.2}, {"a": "0x5c93431e250eb975279f54255453d2c0e8312904", "s": 69.4}, {"a": "0x1af256a2f5d91f66556efc1d8f993e9f81077dc0", "s": 69.0}, {"a": "0xf092c5c2bb5a48430033e19dd387d01b23694eb4", "s": 69.0}, {"a": "0x56bd4844f88e32d2c11544ad1772942e4657f5b3", "s": 68.6}, {"a": "0x734ceefdb6f3a7768ab79d8b3580be10549b6d02", "s": 68.5}, {"a": "0x3d774fd2ba4b114548fa9dcfea42a05d4e4dfb23", "s": 68.0}, {"a": "0xb118765e956869be6b58155e43a7c3acfb55432b", "s": 68.0}, {"a": "0x97de4e59cbdffc56dff178caf029cfacd3f32e7c", "s": 67.9}, {"a": "0xc7ae87b75c6f7656c07ba0317eba91ff53ebd936", "s": 67.8}, {"a": "0xb1ff3892d83427a79b064298aa7377dd622f95d8", "s": 67.7}, {"a": "0xd5a26983a771978dc394c281f95c05be16d089bd", "s": 67.5}, {"a": "0x91c7e43df64543249433ea5a2f74392d05ed7a11", "s": 67.4}, {"a": "0x03437b626247bf1884b930a503b301bc464477b9", "s": 66.9}, {"a": "0x1418a606f1fe333d94eb9c7532d54aef56d92dff", "s": 66.7}, {"a": "0xda4abaf92b8f718d62a59eb3deab8e8c4effe2b2", "s": 66.5}, {"a": "0x0f10c8d1f648fea73aea2768b4f1672f721108a3", "s": 66.2}, {"a": "0xaaa2a4f97f8e06b6903ed9a223dd527c55c28cec", "s": 66.1}, {"a": "0xeaa53d7213b1bb2e9d65d3619daad420ecdbcc00", "s": 65.6}, {"a": "0xba01006bc9d0428fd2634cf15ff765db77f6fbbe", "s": 65.1}, {"a": "0xff6b24566c1204bdf89b463c1855a89d78d2f2dc", "s": 64.0}, {"a": "0xc20e16d5c73dc3566cb6859c01a9d39592b67d72", "s": 63.9}, {"a": "0x6fe91fe680af45c89c73eb5a0f3ff94da2c3daee", "s": 63.8}, {"a": "0x0f5b29d9e8f9f0d0f458ab3c81040c926270c2a5", "s": 63.5}, {"a": "0x2a56293a7b90860f0ebbd50f2bba2143c7490c9d", "s": 63.5}, {"a": "0xed49c09369c05fe99395b1e68758c51fe16bc269", "s": 63.5}, {"a": "0x54310cc6ae8163ebbe7fe9796f4ac331fbd80897", "s": 63.3}, {"a": "0xf62beca0ae75d84ed87fb04b7c08a33944a77637", "s": 63.0}, {"a": "0x0554b9724bff7cc93dc1c92671f73c90cb4ca8b6", "s": 62.9}, {"a": "0x71ba2e5ae1b02cfd0f6ca12078696e5f65d5386e", "s": 62.9}, {"a": "0xa7ea2881b58d78d53864666305eaccf3d51ec3cd", "s": 62.9}, {"a": "0x35adc3132b049f65a259e9bb6c08a67e83270dc2", "s": 62.6}, {"a": "0x44808a175efa2a76ffb29141a9e8404e570df1fb", "s": 62.6}, {"a": "0x2e27296db73efa090c33823b0b637f031d1a1f97", "s": 62.4}, {"a": "0xae4f5c8d1cd7bf5d40963659ca6ced35089dc46e", "s": 62.4}, {"a": "0xe9b8eba68c7f5f2cbc209491a0af04771721e421", "s": 62.4}, {"a": "0x054d45a9d16a3dfdd4171348cf68ae40c52161d0", "s": 62.3}, {"a": "0xdd9fdcc1d33feff4885516995e819853a15d23e3", "s": 61.7}, {"a": "0x90924c7d483cb1e1060c8de34acdf72aa54c738b", "s": 61.3}, {"a": "0x14a88cc98236252f25aa15e1c40a2b62982ca0f7", "s": 61.0}, {"a": "0x68dc629350717bb10ffd37582edcaedb8b233aff", "s": 60.5}, {"a": "0xcd0184c7cc2ada9361493c3e02be5a12e0ba167a", "s": 60.4}, {"a": "0x4d286924a4e2398d6f2926dc6e098f37e69b435e", "s": 60.3}, {"a": "0x67d5296280bf448e6bb8cb8fe0707f491fd995a4", "s": 60.3}, {"a": "0xe91ba0227c76187d9e8d858250fb4c6aad96fd2f", "s": 60.3}, {"a": "0x3bb25cfb276c163edab7b4b96e093f9f17440750", "s": 60.2}], "out": [{"a": "0xa61e642b34473c82b0ef77c6ff9ca5d8f1435da9", "was": 86.3, "s": 84.9, "why": "SYNCHRONIZED_ENTRIES"}, {"a": "0xdba430f09eaad803bfd365446c1e6ba0f75d4a16", "was": 85.8, "s": 80.0, "why": "SYNCHRONIZED_ENTRIES"}, {"a": "0x089962a4779374443cc8906eb1df9348bdced996", "was": 80.1, "s": 82.7, "why": "SYNCHRONIZED_ENTRIES"}, {"a": "0xdd70249e6104afe2b639a2882c445605db0c6b95", "was": 79.9, "s": 75.9, "why": "SYNCHRONIZED_ENTRIES"}, {"a": "0xdbc8ff6a532288a8c56d3b71f0eb3d1d696c8bd6", "was": 78.7, "s": 83.1, "why": "SYNCHRONIZED_ENTRIES"}, {"a": "0xd2a3e90c872c611204a3ac1e3a65fcfcf00fd105", "was": 77.1, "s": 76.2, "why": "SYNCHRONIZED_ENTRIES"}, {"a": "0x1e4dc409c962c2c670024baf93513e794e01c3ab", "was": 76.1, "s": 76.9, "why": "SYNCHRONIZED_ENTRIES"}, {"a": "0x0d9cb78ce6282e98e269e52ce7ada9885a5ef41a", "was": 72.9, "s": 74.4, "why": "SYNCHRONIZED_ENTRIES"}, {"a": "0x52c2b30cfc9a03159a331e997b91719b53b2fcac", "was": 72.6, "s": 73.4, "why": "SYNCHRONIZED_ENTRIES"}, {"a": "0xcfc1937471025f19755cdb7a1879fb657490cf9c", "was": 72.1, "s": 76.1, "why": "SYNCHRONIZED_ENTRIES"}, {"a": "0x948544a17e22e0688ec53f936f80301c241988ae", "was": 71.7, "s": 88.1, "why": "SYNCHRONIZED_ENTRIES"}, {"a": "0x17e1e2e78c585e4d4b48140f88c032b4e96e2ef0", "was": 70.9, "s": 72.2, "why": "SYNCHRONIZED_ENTRIES"}, {"a": "0xbf186fa234f2ebc4f7732ce1a80bf0c836a27eca", "was": 69.8, "s": 71.6, "why": "SYNCHRONIZED_ENTRIES"}, {"a": "0x9eeea8c1c00c0e624dcbb56a23d1a06a94f6998a", "was": 69.5, "s": 66.8, "why": "FAILED_REVIEW"}, {"a": "0xb5abc2c12fb9b20a4bc471caf0d49446143bfde1", "was": 69.5, "s": 70.6, "why": "SYNCHRONIZED_ENTRIES"}, {"a": "0x990dbca46a8bd54856ad55031139522d9a0813d2", "was": 69.2, "s": 67.5, "why": "SYNCHRONIZED_ENTRIES"}, {"a": "0xf89ae150bb765794f4124f061fef5c3575853be6", "was": 68.5, "s": 65.5, "why": "SYNCHRONIZED_ENTRIES"}, {"a": "0x6bbb0dea53049475f7b6c85878d459da369593c9", "was": 67.3, "s": 65.1, "why": "SYNCHRONIZED_ENTRIES"}, {"a": "0x7e538db0a5bd01cc3e91f0a0fb02d2daa839b419", "was": 67.3, "s": 84.0, "why": "SYNCHRONIZED_ENTRIES"}, {"a": "0x49bd5df81cd852687286935b5cba184871fb3897", "was": 65.2, "s": 73.3, "why": "SYNCHRONIZED_ENTRIES"}, {"a": "0x4ce4718166171ffed44c6d52dcfda4514fdef618", "was": 65.0, "s": 63.6, "why": "SYNCHRONIZED_ENTRIES"}, {"a": "0xacee7e7b11ea85aba3f29f2f450102131646048a", "was": 64.7, "s": 58.4, "why": "FAILED_REVIEW"}, {"a": "0x24790eb7012337f9963d06dc3629c2f6b3efb348", "was": 64.4, "s": 55.6, "why": "SYNCHRONIZED_ENTRIES"}, {"a": "0xb00eba5243fa3f9049d8a8d92c34d236f0dba2ae", "was": 64.1, "s": 66.5, "why": "HEAVY_LOSSES"}, {"a": "0x4228f568689c07f7a8a22fae05c23b1402adcd64", "was": 64.0, "s": 66.6, "why": "SYNCHRONIZED_ENTRIES"}, {"a": "0x1252e24d80b1f9c6e6d657048675a4659b20a751", "was": 63.7, "s": 58.4, "why": "FAILED_REVIEW"}, {"a": "0x67a0b6e2e934d2c52e21f820a42ffcd5bf3eda22", "was": 62.9, "s": 68.1, "why": "SYNCHRONIZED_ENTRIES"}, {"a": "0x51926ea59e3b07d83cdf00a0fcb70d04d71a4614", "was": 62.7, "s": 60.4, "why": "FAILED_REVIEW"}, {"a": "0x1399b3af616d86d0d1c4f50380ecbec629836552", "was": 61.9, "s": 58.0, "why": "SYNCHRONIZED_ENTRIES"}, {"a": "0x1e03fa0a2d55da323b2a84fa5e311e401065d2aa", "was": 61.5, "s": 57.1, "why": "NET_LOSS_LOW_WIN_RATE"}, {"a": "0xcff82dc8b63648a64e2d0ada760661327fbe192a", "was": 61.5, "s": 54.4, "why": "SYNCHRONIZED_ENTRIES"}, {"a": "0x888fce769539b4a5d6843367c63c27a6e3ad64f0", "was": 61.2, "s": 59.2, "why": "SYNCHRONIZED_ENTRIES"}, {"a": "0x56bff5f9b43e2d92e2a41e68ffc0eebb92b21b29", "was": 60.7, "s": 59.8, "why": "FAILED_REVIEW"}, {"a": "0x21f0c07a7b75b3e6837294e19fd2b44d6c4746b9", "was": 60.6, "s": 58.8, "why": "FAILED_REVIEW"}, {"a": "0xa03e8f318cb2dcd23550b0dfbc0a760b33c92734", "was": 60.3, "s": 54.2, "why": "FAILED_REVIEW"}, {"a": "0x6e633cc218dd9324448a14d1f8a6d8db534a85a2", "was": 59.0, "s": 59.9, "why": "FAILED_REVIEW"}, {"a": "0x951737fc6aa200dfc5d34ee065846bd0f7176a1e", "was": 58.9, "s": 59.7, "why": "FAILED_REVIEW"}, {"a": "0x702229808a75eb8b06dff4a0c2930e2fec7258c4", "was": 58.8, "s": 56.5, "why": "FAILED_REVIEW"}, {"a": "0x63ab862fbc586d0f5049ab06278f0f9a272c8dd8", "was": 58.3, "s": 58.9, "why": "FAILED_REVIEW"}, {"a": "0x12d49ea47848f3e4920c3eafd592a6b43e855fc9", "was": 57.9, "s": 51.0, "why": "HEAVY_LOSSES"}, {"a": "0xf06334a9534070c5897957c41f1e3cffb5dc2516", "was": 57.9, "s": 55.2, "why": "FAILED_REVIEW"}, {"a": "0x008684907ae547d321d11828b50d9db9a560263c", "was": 57.8, "s": 58.1, "why": "FAILED_REVIEW"}, {"a": "0x1ba7b55a0ac0273da0f8579e1a995ca117000f5f", "was": 57.6, "s": 53.5, "why": "FAILED_REVIEW"}, {"a": "0xb75a1bd4d8459acb0cba457825ed748086b470c1", "was": 57.3, "s": 41.4, "why": "HEAVY_LOSSES"}, {"a": "0xc5be8ea309782957109cce4abfa744031a549c6b", "was": 56.5, "s": 53.3, "why": "FAILED_REVIEW"}], "read": 1363}};
+const nxV3 = {"gate": {"minTxns6h": 10, "minFdv": 5000, "maxFdv": 1000000, "minAvgTrade": 5, "maxIdleMin": 60, "minSellers": 8, "minTraders": 15, "minLiquidity": 2000, "minLiqToFdv": 0.05, "deepHours": [3.0, 1.0], "deepTarget": 10, "keep": [], "passed": 44, "checked": 752, "deep": 10, "rapidDrop": 50}, "lp": {"pons": {"n": "Pons", "u": "https://ponsfamily.com/launchpad/{ca}", "s": "https://ponsfamily.com", "lg": "/assets/lp/pons.09565ffc.webp"}, "bankr": {"n": "Bankr", "u": "https://bankr.bot/launches/{ca}", "s": "https://bankr.bot", "lg": "/assets/lp/bankr.02d5ebf3.webp"}, "long": {"n": "Long", "u": null, "s": "https://app.long.xyz", "lg": "/assets/lp/long.117c03a3.webp"}, "dex": {"n": "DEX Screener", "u": "https://dexscreener.com/robinhood/{id}", "lg": "/assets/lp/dex.e6993e21.webp"}}, "scoresAt": "2026-12-24T07:09:44+00:00", "radarAt": "2026-12-24T09:14:34+00:00", "days": 30, "universe": 1755, "kept": 164, "rejected": 520, "noData": 392, "watch": 843, "base": {"at": "2026-12-24T08:17:31+00:00", "radarAt": "2026-12-24T08:18:08+00:00", "checked": 118, "kept": 14, "tokens": 8, "passed": 8, "gateChecked": 312, "cross": 9, "winners": 15}, "detail": "/assets/wv3-e728531f/", "devmap": "/assets/dv-bf609b0f/", "dvc": [{"t": "0x2e3af3c78dde94b51a703108eec05abb31064a52", "s": "NYSE", "dv": "0xcfb917f007c217b659baf4f3fae7e44b3607e865", "k": "sold"}, {"t": "0x4e25fc4ca42f79d59c5076d5c944ef69a111f086", "s": "HRGL", "dv": "0xf35960e72d6f4e457702540b63ebab5c81191702", "k": "side"}, {"t": "0x5fe4175522f4826cf873881c69b583a7ce32b863", "s": "Mike", "dv": "0x75fc0a79e653a827cedd31c9cc389727780a07bb", "k": "serial"}, {"t": "0xfecdd53a8078182a4af0634b969f706f4423d935", "s": "HARAMBE", "dv": "0xe491d12804094447b8287f3db620c071005f5cab", "k": "serial"}], "dvm": {"B": {"avif": ["/assets/mt/b00.1c37bcd1.avif", "/assets/mt/b01.859b2de0.avif", "/assets/mt/b02.3588a604.avif", "/assets/mt/b03.6acd55c5.avif", "/assets/mt/b04.e713836c.avif", "/assets/mt/b05.26faf0b8.avif", "/assets/mt/b06.16751a99.avif", "/assets/mt/b07.8c33b937.avif", "/assets/mt/b08.f39b0e31.avif", "/assets/mt/b09.35d67fa7.avif", "/assets/mt/b10.75723e10.avif", "/assets/mt/b11.5504e00f.avif", "/assets/mt/b12.6956ff7a.avif", "/assets/mt/b13.1dfc0544.avif", "/assets/mt/b14.9a750b5a.avif", "/assets/mt/b15.1893d58a.avif", "/assets/mt/b16.73135127.avif", "/assets/mt/b17.3e4c8a65.avif"], "webp": ["/assets/mt/b00.3000980f.webp", "/assets/mt/b01.17b8f764.webp", "/assets/mt/b02.a0af5b7f.webp", "/assets/mt/b03.e0a14678.webp", "/assets/mt/b04.c5533206.webp", "/assets/mt/b05.30c7a527.webp", "/assets/mt/b06.7dc2c437.webp", "/assets/mt/b07.e66a0a93.webp", "/assets/mt/b08.c05fef89.webp", "/assets/mt/b09.596a03a6.webp", "/assets/mt/b10.bed9d7b9.webp", "/assets/mt/b11.be254a48.webp", "/assets/mt/b12.42ead9b6.webp", "/assets/mt/b13.fa966c8d.webp", "/assets/mt/b14.2ae3a2c8.webp", "/assets/mt/b15.9e448b39.webp", "/assets/mt/b16.5bd98563.webp", "/assets/mt/b17.100e23a7.webp"]}, "L": {"en": {"open": [["New on NEXORA: the dev wallet map.", "/assets/vo/en/de3c2bec.bt1.mp3", [[0, 0], [0.5, 12]]]], "intro": [["Let me check this dev's wallet.", "/assets/vo/en/0e5ae4b8.bt1.mp3", [[0, 8]]], ["Scanning the dev's moves.", "/assets/vo/en/bbb4d2a8.bt1.mp3", [[0, 10]]]], "clean": [["The dev never sold. Not one cent.", "/assets/vo/en/d54c0ecc.bt1.mp3", [[0, 14]]], ["Clean: this dev never sold a single token.", "/assets/vo/en/a2739a13.bt1.mp3", [[0, 13], [0.5, 14]]], ["Good news: the dev never sold.", "/assets/vo/en/8443ffe5.bt1.mp3", [[0, 13]]]], "sold": [["The dev sold. This token is out.", "/assets/vo/en/8bc9d1f6.bt1.mp3", [[0, 5]]], ["Red flag: the dev sold.", "/assets/vo/en/c2b78348.bt1.mp3", [[0, 8], [0.45, 5]]]], "side": [["The dev sold through a side wallet. Out.", "/assets/vo/en/d7793761.bt1.mp3", [[0, 8], [0.45, 5]]]], "spread": [["He spread tokens to other wallets, and they sold.", "/assets/vo/en/68fbb173.bt1.mp3", [[0, 10], [0.6, 5]]]], "serial": [["His money came from a wallet that launched other tokens.", "/assets/vo/en/75ad4b8c.bt1.mp3", [[0, 5], [0.5, 10]]]], "funded": [["Before launching, he got funds from another wallet.", "/assets/vo/en/f846e52c.bt1.mp3", [[0, 10]]]], "burn": [["He burned part of his tokens.", "/assets/vo/en/d2e6521c.bt1.mp3", [[0, 12]]]], "burnall": [["He burned everything he kept.", "/assets/vo/en/9e722b90.bt1.mp3", [[0, 13]]]], "lock": [["He locked tokens in a contract. That's not a sale.", "/assets/vo/en/70ee0c74.bt1.mp3", [[0, 10], [0.55, 14]]]], "buy": [["And he kept buying after the launch.", "/assets/vo/en/01caa17f.bt1.mp3", [[0, 12]]]], "big": [["Heads up: he still holds a big share.", "/assets/vo/en/579ddd04.bt1.mp3", [[0, 5]]]], "sideok": [["His side wallets didn't sell either.", "/assets/vo/en/40f0e53b.bt1.mp3", [[0, 14]]]], "nobuy": [["He launched without buying any.", "/assets/vo/en/7d186384.bt1.mp3", [[0, 10]]]], "list": [["Only clean devs make the NEXORA list.", "/assets/vo/en/23b540f6.bt1.mp3", [[0, 17]]]], "hint": [["Tap any bubble for the details.", "/assets/vo/en/a6473e0a.bt1.mp3", [[0, 12]]]]}, "pt": {"open": [["Novidade na NEXORA: o mapa da carteira do dev.", "/assets/vo/pt/91a2e335.js3.mp3", [[0, 0], [0.5, 12]]]], "intro": [["Deixa eu ver a carteira desse dev.", "/assets/vo/pt/2c02e7b6.js3.mp3", [[0, 8]]], ["Vasculhando os movimentos do dev.", "/assets/vo/pt/e4795512.js3.mp3", [[0, 10]]]], "clean": [["O dev nunca vendeu. Nem um centavo.", "/assets/vo/pt/763cd80f.js3.mp3", [[0, 14]]], ["Limpo: esse dev nunca vendeu nenhum token.", "/assets/vo/pt/e19e16ab.js3.mp3", [[0, 13], [0.5, 14]]], ["Boa not\u00edcia: o dev nunca vendeu.", "/assets/vo/pt/2a1949ce.js3.mp3", [[0, 13]]]], "sold": [["O dev vendeu. Esse token t\u00e1 fora.", "/assets/vo/pt/059d77c8.js3.mp3", [[0, 5]]], ["Alerta: o dev vendeu.", "/assets/vo/pt/dfce6d01.js3.mp3", [[0, 8], [0.45, 5]]]], "side": [["O dev vendeu por uma carteira lateral. T\u00e1 fora.", "/assets/vo/pt/0a1a76e1.js3.mp3", [[0, 8], [0.45, 5]]]], "spread": [["Ele espalhou tokens em outras carteiras, e elas venderam.", "/assets/vo/pt/c5e11f1a.js3.mp3", [[0, 10], [0.6, 5]]]], "serial": [["O dinheiro dele veio de uma carteira que j\u00e1 lan\u00e7ou outros tokens.", "/assets/vo/pt/7d343b7a.js3.mp3", [[0, 5], [0.5, 10]]]], "funded": [["Antes de lan\u00e7ar, ele recebeu dinheiro de outra carteira.", "/assets/vo/pt/5c91a3d0.js3.mp3", [[0, 10]]]], "burn": [["Ele queimou parte dos tokens.", "/assets/vo/pt/cf23e7d6.js3.mp3", [[0, 12]]]], "burnall": [["Ele queimou tudo o que tinha.", "/assets/vo/pt/dd14fb88.js3.mp3", [[0, 13]]]], "lock": [["Ele travou tokens num contrato. Isso n\u00e3o \u00e9 venda.", "/assets/vo/pt/2d7f2c77.js3.mp3", [[0, 10], [0.55, 14]]]], "buy": [["E ele continuou comprando depois do lan\u00e7amento.", "/assets/vo/pt/aa756212.js3.mp3", [[0, 12]]]], "big": [["Aten\u00e7\u00e3o: ele ainda segura uma fatia grande.", "/assets/vo/pt/0bee11a1.js3.mp3", [[0, 5]]]], "sideok": [["As carteiras laterais tamb\u00e9m n\u00e3o venderam.", "/assets/vo/pt/9ef94452.js3.mp3", [[0, 14]]]], "nobuy": [["Ele lan\u00e7ou sem comprar nada.", "/assets/vo/pt/e61aef06.js3.mp3", [[0, 10]]]], "list": [["S\u00f3 dev limpo entra na lista da NEXORA.", "/assets/vo/pt/e09fb74f.js3.mp3", [[0, 17]]]], "hint": [["Toque numa bolha para ver os detalhes.", "/assets/vo/pt/df178a67.js3.mp3", [[0, 12]]]]}}, "U": {"en": {"who": "MANDY", "role": "DEV CHECK", "von": "Mute Mandy", "voff": "Turn Mandy's voice on", "again": "Hear Mandy again", "scan": "CHECKING", "cases": "REAL CASES", "casesT": "Real cases from the chain: why a token is out (or in)", "back": "BACK TO"}, "pt": {"who": "MANDY", "role": "CHECAGEM DO DEV", "von": "Silenciar a Mandy", "voff": "Ligar a voz da Mandy", "again": "Ouvir a Mandy de novo", "scan": "CHECANDO", "cases": "CASOS REAIS", "casesT": "Casos reais da blockchain: por que um token fica fora (ou entra)", "back": "VOLTAR PARA"}}}, "mf": {"u": "/assets/mf.88c56014.json", "n": 11, "b": [{"id": "008", "n": ["Four Signatures", "Quatro Assinaturas"], "t": ["The o1 case", "O caso o1"], "h": ["98 million $O tokens left three vaults. Every door needed four signatures.", "98 milh\u00f5es de tokens $O sa\u00edram de tr\u00eas cofres. Cada porta exigia quatro assinaturas."], "c": "/assets/mf8/cover.e130fa0c.webp", "e": "/assets/mf8/eyes.b3a69aff.webp", "o": 1, "free": 1, "film": 1, "day": "2026-12-24", "d": "2026-12-24", "w": 10.5}, {"id": "009", "n": ["The Suitcase", "A Mala"], "t": ["One suitcase of cash, 11,112 tokens", "Uma mala de dinheiro, 11.112 tokens"], "h": ["The same amounts of ETH opened 11,112 tokens on Base in 13 days. The money stays about 3 min in each one.", "Os mesmos valores em ETH abriram 11.112 tokens na Base em 13 dias. O dinheiro fica cerca de 3 min em cada um."], "c": "/assets/mfc/009.edf53bc7.webp", "e": "/assets/mfc/009-s.73a66cd6.webp", "o": 1, "free": 0, "day": "2026-12-24", "d": "2026-12-24", "up": "2026-12-24T13:07Z", "w": 9.0}, {"id": "012", "n": ["The Coin in the Bread", "A Moeda no P\u00e3o"], "t": ["408 tokens baked, and no coin left in any", "408 tokens no forno, e nenhuma moeda sobrou"], "h": ["30 wallets tied to one account held 52.8% of $PARICHKA within 11 seconds and sold it all. The launch is a red flag. The token today is not 100% proven a scam.", "30 carteiras ligadas a uma mesma conta tiveram 52,8% do $PARICHKA em 11 segundos e venderam tudo. O lan\u00e7amento \u00e9 um red flag. O token hoje n\u00e3o est\u00e1 100% provado como scam."], "c": "/assets/mfc/012.c1702f35.webp", "e": "/assets/mfc/012-s.891beceb.webp", "o": 1, "free": 0, "day": "2026-12-24", "d": "2026-12-24", "up": "2026-12-24T20:58Z", "w": 7.61}, {"id": "010", "n": ["The Fastest Hand", "A M\u00e3o Mais R\u00e1pida"], "t": ["127 tokens in two days, and it kept none", "127 tokens em dois dias, e n\u00e3o guardou nenhum"], "h": ["A robot bought 127 launches about 1.5 s after they opened, and sold every one of them.", "Um rob\u00f4 comprou 127 lan\u00e7amentos cerca de 1,5 s depois de abrirem, e vendeu todos."], "c": "/assets/mfc/010.75d6e7e5.webp", "e": "/assets/mfc/010-s.90fb44dc.webp", "o": 1, "free": 0, "day": "2026-12-24", "d": "2026-12-24", "up": "2026-12-24T13:07Z", "w": 7.1}, {"id": "001", "n": ["The Boss", "O Chef\u00e3o"], "t": ["52 devs, one pocket", "52 devs, um bolso s\u00f3"], "h": ["52 devs launched one token each and handed the bag to the same wallet. It sold in seconds.", "52 devs lan\u00e7aram um token cada e entregaram tudo \u00e0 mesma carteira. Ela vendeu em segundos."], "c": "/assets/mfc/001.004a5246.webp", "e": "/assets/mfc/001-s.f8be3419.webp", "o": 1, "free": 0, "day": "2026-12-22", "d": "2026-12-24", "w": 6.72}, {"id": "005", "n": ["The Partner", "O S\u00f3cio"], "t": ["The Boss does not work alone", "O Chef\u00e3o n\u00e3o trabalha sozinho"], "h": ["It paid 2 of the Boss's devs, bought 16 of his tokens and has 3 devs of its own.", "Ela pagou 2 devs do Chef\u00e3o, comprou 16 tokens dele e tem 3 devs pr\u00f3prios."], "c": "/assets/mfc/005.4a3f998a.webp", "e": "/assets/mfc/005-s.d1cc8cb7.webp", "o": 1, "free": 0, "day": "2026-12-22", "d": "2026-12-24", "w": 6.3}, {"id": "003", "n": ["The Repeat Offender", "O Reincidente"], "t": ["25 tokens, and he kept none", "25 tokens, e ele n\u00e3o guardou nenhum"], "h": ["One wallet launched 25 tokens in 8 days and sold everything in 25 of them.", "Uma carteira lan\u00e7ou 25 tokens em 8 dias e vendeu tudo em 25 deles."], "c": "/assets/mfc/003.2efb2877.webp", "e": "/assets/mfc/003-s.80e9f1ab.webp", "o": 1, "free": 0, "day": "2026-12-22", "d": "2026-12-23", "w": 4.4}, {"id": "011", "n": ["The Namesakes", "Os Xar\u00e1s"], "t": ["52 tokens, three names", "52 tokens, tr\u00eas nomes"], "h": ["In two days, 52 tokens came out with only three names. One of them still has real trading.", "Em dois dias sa\u00edram 52 tokens com s\u00f3 tr\u00eas nomes. Um deles ainda tem negocia\u00e7\u00e3o de verdade."], "c": "/assets/mfc/011.123727f7.webp", "e": "/assets/mfc/011-s.dee578ef.webp", "o": 0, "free": 1, "day": "2026-12-24", "d": "2026-12-24", "up": "2026-12-24T13:07Z", "w": 4.22}, {"id": "004", "n": ["Clean Hands", "M\u00e3os Limpas"], "t": ["The dev never sold. 5 other wallets did", "O dev nunca vendeu. Outras 5 carteiras venderam"], "h": ["He sold nothing. He passed 13% of the supply to 11 addresses, and 5 of them already sold.", "Ele n\u00e3o vendeu nada. Passou 13% da oferta para 11 endere\u00e7os, e 5 deles j\u00e1 venderam."], "c": "/assets/mfc/004.25199c28.webp", "e": "/assets/mfc/004-s.b0178ece.webp", "o": 1, "free": 0, "day": "2026-12-22", "d": "2026-12-22", "w": 4.04}, {"id": "002", "n": ["Nineteen Seconds", "Dezenove Segundos"], "t": ["The dev sold 47% before anyone noticed", "O dev vendeu 47% antes de algu\u00e9m notar"], "h": ["$NODAL was launched 40 times in 75 minutes. In 32 of them the dev sold.", "$NODAL foi lan\u00e7ado 40 vezes em 75 minutos. Em 32 deles o dev vendeu."], "c": "/assets/mfc/002.af681607.webp", "e": "/assets/mfc/002-s.2a89426d.webp", "o": 0, "free": 1, "day": "2026-12-22", "d": "2026-12-22", "w": 2.1}, {"id": "007", "n": ["The Suspect", "A Suspeita"], "t": ["The dev emptied the wallet in one move", "O dev esvaziou a carteira de uma vez"], "h": ["4.15% of $NEXORA left the dev's wallet in one transaction. It was not a sale: it was burned.", "4,15% de $NEXORA sa\u00edram da carteira do dev numa transa\u00e7\u00e3o. N\u00e3o foi venda: foi queima."], "c": "/assets/mfc/007.c80023f3.webp", "e": "/assets/mfc/007-s.88fc77f4.webp", "o": 0, "free": 1, "day": "2026-12-23", "d": "2026-12-23", "w": 1.45}, {"id": "006", "n": ["The Music Box", "A Caixa de M\u00fasica"], "t": ["24 wallets, always in the same order", "24 carteiras, sempre na mesma ordem"], "h": ["$TA showed 843.93 ETH of trades. 24 wallets made 99.9% of it, taking turns.", "$TA mostrava 843,93 ETH em trocas. 24 carteiras fizeram 99,9% disso, uma de cada vez."], "c": "/assets/mfc/006.a7515a7f.webp", "e": "/assets/mfc/006-s.6c3221a8.webp", "o": 0, "free": 0, "day": "2026-12-23", "d": "2026-12-23", "w": 1.38}], "x": {"id": "008", "u": "/assets/mf8/case.4f263f93.json", "h": ["98 million $O tokens left three vaults. Every door needed four signatures.", "98 milh\u00f5es de tokens $O sa\u00edram de tr\u00eas cofres. Cada porta exigia quatro assinaturas."]}}, "top10": 1, "rejOn": 1, "p2": 1, "rot": {"at": "2026-12-24T07:09:44+00:00", "in": [{"a": "0xf119e6fce509e612fb93cd718c338b09ac7c56ac", "s": 78.3}, {"a": "0xa0a64efa03d6d4a96c7171ffd664b6c11c0e1167", "s": 77.6}, {"a": "0x2aac312747dc57461f1d2afcfe7031e58105a8c7", "s": 77.5}, {"a": "0x8e5be88bc7b89db9b50722e04c459c78f83ee3eb", "s": 76.5}, {"a": "0xb45a1d586ed2d2eb2882bff805df2d66bafd8af5", "s": 76.0}, {"a": "0xb6f56e23cf250dc0ad3887b75383902c8e0600b0", "s": 75.7}, {"a": "0x1d46429bd72cefff90842103437ed414859f76b1", "s": 73.8}, {"a": "0xc08a47f5111ae27100fb18106e929537ea97f838", "s": 73.2}, {"a": "0x3dc9733d8bc921b251de8998259c85b1d6baf4c5", "s": 72.4}, {"a": "0xb8771501b848d2958199594a2597a02ae38b4fe9", "s": 72.4}, {"a": "0x33567ea69df46a7a34fcd8c8e4395956231f79fb", "s": 72.1}, {"a": "0xb66f06b80607d0f951321baf6127ecc529d24c54", "s": 72.1}, {"a": "0x6b95db456b3a0a138835617c12590ddf4d4dfaca", "s": 70.9}, {"a": "0x46eba4115c3bcda4ba332f5ba5245491896b665b", "s": 70.5}, {"a": "0x7ef65c852169a82f2c2cbdb3555e2e1c914c9f7c", "s": 70.2}, {"a": "0x5c93431e250eb975279f54255453d2c0e8312904", "s": 69.4}, {"a": "0x1af256a2f5d91f66556efc1d8f993e9f81077dc0", "s": 69.0}, {"a": "0xf092c5c2bb5a48430033e19dd387d01b23694eb4", "s": 69.0}, {"a": "0x56bd4844f88e32d2c11544ad1772942e4657f5b3", "s": 68.6}, {"a": "0x734ceefdb6f3a7768ab79d8b3580be10549b6d02", "s": 68.5}, {"a": "0x3d774fd2ba4b114548fa9dcfea42a05d4e4dfb23", "s": 68.0}, {"a": "0xb118765e956869be6b58155e43a7c3acfb55432b", "s": 68.0}, {"a": "0x97de4e59cbdffc56dff178caf029cfacd3f32e7c", "s": 67.9}, {"a": "0xc7ae87b75c6f7656c07ba0317eba91ff53ebd936", "s": 67.8}, {"a": "0xb1ff3892d83427a79b064298aa7377dd622f95d8", "s": 67.7}, {"a": "0xd5a26983a771978dc394c281f95c05be16d089bd", "s": 67.5}, {"a": "0x91c7e43df64543249433ea5a2f74392d05ed7a11", "s": 67.4}, {"a": "0x03437b626247bf1884b930a503b301bc464477b9", "s": 66.9}, {"a": "0x1418a606f1fe333d94eb9c7532d54aef56d92dff", "s": 66.7}, {"a": "0xda4abaf92b8f718d62a59eb3deab8e8c4effe2b2", "s": 66.5}, {"a": "0x0f10c8d1f648fea73aea2768b4f1672f721108a3", "s": 66.2}, {"a": "0xaaa2a4f97f8e06b6903ed9a223dd527c55c28cec", "s": 66.1}, {"a": "0xeaa53d7213b1bb2e9d65d3619daad420ecdbcc00", "s": 65.6}, {"a": "0xba01006bc9d0428fd2634cf15ff765db77f6fbbe", "s": 65.1}, {"a": "0xff6b24566c1204bdf89b463c1855a89d78d2f2dc", "s": 64.0}, {"a": "0xc20e16d5c73dc3566cb6859c01a9d39592b67d72", "s": 63.9}, {"a": "0x6fe91fe680af45c89c73eb5a0f3ff94da2c3daee", "s": 63.8}, {"a": "0x0f5b29d9e8f9f0d0f458ab3c81040c926270c2a5", "s": 63.5}, {"a": "0x2a56293a7b90860f0ebbd50f2bba2143c7490c9d", "s": 63.5}, {"a": "0xed49c09369c05fe99395b1e68758c51fe16bc269", "s": 63.5}, {"a": "0x54310cc6ae8163ebbe7fe9796f4ac331fbd80897", "s": 63.3}, {"a": "0xf62beca0ae75d84ed87fb04b7c08a33944a77637", "s": 63.0}, {"a": "0x0554b9724bff7cc93dc1c92671f73c90cb4ca8b6", "s": 62.9}, {"a": "0x71ba2e5ae1b02cfd0f6ca12078696e5f65d5386e", "s": 62.9}, {"a": "0xa7ea2881b58d78d53864666305eaccf3d51ec3cd", "s": 62.9}, {"a": "0x35adc3132b049f65a259e9bb6c08a67e83270dc2", "s": 62.6}, {"a": "0x44808a175efa2a76ffb29141a9e8404e570df1fb", "s": 62.6}, {"a": "0x2e27296db73efa090c33823b0b637f031d1a1f97", "s": 62.4}, {"a": "0xae4f5c8d1cd7bf5d40963659ca6ced35089dc46e", "s": 62.4}, {"a": "0xe9b8eba68c7f5f2cbc209491a0af04771721e421", "s": 62.4}, {"a": "0x054d45a9d16a3dfdd4171348cf68ae40c52161d0", "s": 62.3}, {"a": "0xdd9fdcc1d33feff4885516995e819853a15d23e3", "s": 61.7}, {"a": "0x90924c7d483cb1e1060c8de34acdf72aa54c738b", "s": 61.3}, {"a": "0x14a88cc98236252f25aa15e1c40a2b62982ca0f7", "s": 61.0}, {"a": "0x68dc629350717bb10ffd37582edcaedb8b233aff", "s": 60.5}, {"a": "0xcd0184c7cc2ada9361493c3e02be5a12e0ba167a", "s": 60.4}, {"a": "0x4d286924a4e2398d6f2926dc6e098f37e69b435e", "s": 60.3}, {"a": "0x67d5296280bf448e6bb8cb8fe0707f491fd995a4", "s": 60.3}, {"a": "0xe91ba0227c76187d9e8d858250fb4c6aad96fd2f", "s": 60.3}, {"a": "0x3bb25cfb276c163edab7b4b96e093f9f17440750", "s": 60.2}], "out": [{"a": "0xa61e642b34473c82b0ef77c6ff9ca5d8f1435da9", "was": 86.3, "s": 84.9, "why": "SYNCHRONIZED_ENTRIES"}, {"a": "0xdba430f09eaad803bfd365446c1e6ba0f75d4a16", "was": 85.8, "s": 80.0, "why": "SYNCHRONIZED_ENTRIES"}, {"a": "0x089962a4779374443cc8906eb1df9348bdced996", "was": 80.1, "s": 82.7, "why": "SYNCHRONIZED_ENTRIES"}, {"a": "0xdd70249e6104afe2b639a2882c445605db0c6b95", "was": 79.9, "s": 75.9, "why": "SYNCHRONIZED_ENTRIES"}, {"a": "0xdbc8ff6a532288a8c56d3b71f0eb3d1d696c8bd6", "was": 78.7, "s": 83.1, "why": "SYNCHRONIZED_ENTRIES"}, {"a": "0xd2a3e90c872c611204a3ac1e3a65fcfcf00fd105", "was": 77.1, "s": 76.2, "why": "SYNCHRONIZED_ENTRIES"}, {"a": "0x1e4dc409c962c2c670024baf93513e794e01c3ab", "was": 76.1, "s": 76.9, "why": "SYNCHRONIZED_ENTRIES"}, {"a": "0x0d9cb78ce6282e98e269e52ce7ada9885a5ef41a", "was": 72.9, "s": 74.4, "why": "SYNCHRONIZED_ENTRIES"}, {"a": "0x52c2b30cfc9a03159a331e997b91719b53b2fcac", "was": 72.6, "s": 73.4, "why": "SYNCHRONIZED_ENTRIES"}, {"a": "0xcfc1937471025f19755cdb7a1879fb657490cf9c", "was": 72.1, "s": 76.1, "why": "SYNCHRONIZED_ENTRIES"}, {"a": "0x948544a17e22e0688ec53f936f80301c241988ae", "was": 71.7, "s": 88.1, "why": "SYNCHRONIZED_ENTRIES"}, {"a": "0x17e1e2e78c585e4d4b48140f88c032b4e96e2ef0", "was": 70.9, "s": 72.2, "why": "SYNCHRONIZED_ENTRIES"}, {"a": "0xbf186fa234f2ebc4f7732ce1a80bf0c836a27eca", "was": 69.8, "s": 71.6, "why": "SYNCHRONIZED_ENTRIES"}, {"a": "0x9eeea8c1c00c0e624dcbb56a23d1a06a94f6998a", "was": 69.5, "s": 66.8, "why": "FAILED_REVIEW"}, {"a": "0xb5abc2c12fb9b20a4bc471caf0d49446143bfde1", "was": 69.5, "s": 70.6, "why": "SYNCHRONIZED_ENTRIES"}, {"a": "0x990dbca46a8bd54856ad55031139522d9a0813d2", "was": 69.2, "s": 67.5, "why": "SYNCHRONIZED_ENTRIES"}, {"a": "0xf89ae150bb765794f4124f061fef5c3575853be6", "was": 68.5, "s": 65.5, "why": "SYNCHRONIZED_ENTRIES"}, {"a": "0x6bbb0dea53049475f7b6c85878d459da369593c9", "was": 67.3, "s": 65.1, "why": "SYNCHRONIZED_ENTRIES"}, {"a": "0x7e538db0a5bd01cc3e91f0a0fb02d2daa839b419", "was": 67.3, "s": 84.0, "why": "SYNCHRONIZED_ENTRIES"}, {"a": "0x49bd5df81cd852687286935b5cba184871fb3897", "was": 65.2, "s": 73.3, "why": "SYNCHRONIZED_ENTRIES"}, {"a": "0x4ce4718166171ffed44c6d52dcfda4514fdef618", "was": 65.0, "s": 63.6, "why": "SYNCHRONIZED_ENTRIES"}, {"a": "0xacee7e7b11ea85aba3f29f2f450102131646048a", "was": 64.7, "s": 58.4, "why": "FAILED_REVIEW"}, {"a": "0x24790eb7012337f9963d06dc3629c2f6b3efb348", "was": 64.4, "s": 55.6, "why": "SYNCHRONIZED_ENTRIES"}, {"a": "0xb00eba5243fa3f9049d8a8d92c34d236f0dba2ae", "was": 64.1, "s": 66.5, "why": "HEAVY_LOSSES"}, {"a": "0x4228f568689c07f7a8a22fae05c23b1402adcd64", "was": 64.0, "s": 66.6, "why": "SYNCHRONIZED_ENTRIES"}, {"a": "0x1252e24d80b1f9c6e6d657048675a4659b20a751", "was": 63.7, "s": 58.4, "why": "FAILED_REVIEW"}, {"a": "0x67a0b6e2e934d2c52e21f820a42ffcd5bf3eda22", "was": 62.9, "s": 68.1, "why": "SYNCHRONIZED_ENTRIES"}, {"a": "0x51926ea59e3b07d83cdf00a0fcb70d04d71a4614", "was": 62.7, "s": 60.4, "why": "FAILED_REVIEW"}, {"a": "0x1399b3af616d86d0d1c4f50380ecbec629836552", "was": 61.9, "s": 58.0, "why": "SYNCHRONIZED_ENTRIES"}, {"a": "0x1e03fa0a2d55da323b2a84fa5e311e401065d2aa", "was": 61.5, "s": 57.1, "why": "NET_LOSS_LOW_WIN_RATE"}, {"a": "0xcff82dc8b63648a64e2d0ada760661327fbe192a", "was": 61.5, "s": 54.4, "why": "SYNCHRONIZED_ENTRIES"}, {"a": "0x888fce769539b4a5d6843367c63c27a6e3ad64f0", "was": 61.2, "s": 59.2, "why": "SYNCHRONIZED_ENTRIES"}, {"a": "0x56bff5f9b43e2d92e2a41e68ffc0eebb92b21b29", "was": 60.7, "s": 59.8, "why": "FAILED_REVIEW"}, {"a": "0x21f0c07a7b75b3e6837294e19fd2b44d6c4746b9", "was": 60.6, "s": 58.8, "why": "FAILED_REVIEW"}, {"a": "0xa03e8f318cb2dcd23550b0dfbc0a760b33c92734", "was": 60.3, "s": 54.2, "why": "FAILED_REVIEW"}, {"a": "0x6e633cc218dd9324448a14d1f8a6d8db534a85a2", "was": 59.0, "s": 59.9, "why": "FAILED_REVIEW"}, {"a": "0x951737fc6aa200dfc5d34ee065846bd0f7176a1e", "was": 58.9, "s": 59.7, "why": "FAILED_REVIEW"}, {"a": "0x702229808a75eb8b06dff4a0c2930e2fec7258c4", "was": 58.8, "s": 56.5, "why": "FAILED_REVIEW"}, {"a": "0x63ab862fbc586d0f5049ab06278f0f9a272c8dd8", "was": 58.3, "s": 58.9, "why": "FAILED_REVIEW"}, {"a": "0x12d49ea47848f3e4920c3eafd592a6b43e855fc9", "was": 57.9, "s": 51.0, "why": "HEAVY_LOSSES"}, {"a": "0xf06334a9534070c5897957c41f1e3cffb5dc2516", "was": 57.9, "s": 55.2, "why": "FAILED_REVIEW"}, {"a": "0x008684907ae547d321d11828b50d9db9a560263c", "was": 57.8, "s": 58.1, "why": "FAILED_REVIEW"}, {"a": "0x1ba7b55a0ac0273da0f8579e1a995ca117000f5f", "was": 57.6, "s": 53.5, "why": "FAILED_REVIEW"}, {"a": "0xb75a1bd4d8459acb0cba457825ed748086b470c1", "was": 57.3, "s": 41.4, "why": "HEAVY_LOSSES"}, {"a": "0xc5be8ea309782957109cce4abfa744031a549c6b", "was": 56.5, "s": 53.3, "why": "FAILED_REVIEW"}], "read": 1363}};
 
 function nxResearchText(en, pt) {
   return document.documentElement.lang.toLowerCase().startsWith("pt") ? pt : en;
@@ -5059,6 +5073,7 @@ function nxMfMusic(tap) {
       s && s.click(); m && m.click();
     }
     try { localStorage.setItem("nx_mfm", nxMfSn.on ? "1" : "0"); } catch (e) {}
+    nxMnDo(nxMfSn.on ? "groove" : "sigh");
   }
   nxMfTune(nxMf.on ? (nxMfSn.on ? nxMfJazz : nxMfHush) : null);
   const b = document.querySelector("#nxmf [data-mfmus]"), on = nxMfPlays();
@@ -5075,6 +5090,14 @@ const nxMfNoises = {
   torch(t) { nxMfNz(t, .014, .2, "bandpass", 2900, 1.4, .001); nxMfNz(t + .05, .016, .16, "bandpass", 1900, 1.4, .001); },
   tock(t, v) { nxMfNz(t, .022, .17, "bandpass", v ? 2100 : 1500, 3, .001); nxTone("sine", v ? 980 : 740, t, .04, .035, {out: we.m, a: .001}); },
   sting(t) { [26, 38, 41, 44].forEach((m, i) => nxTone("triangle", nxF(m), t + i * .008, 2.1, i ? .075 : .16, {out: we.m, a: .004, lp: 1400, lp2: 200})); nxMfNz(t, 1.3, .03, "highpass", 4200, .6, .003); },
+  // her hands (mandy_files_act.js)
+  snap(t, v = 1) { nxMfNz(t, .012, .30 * v, "bandpass", 2100, 1.6, .001); nxMfNz(t + .006, .05, .14 * v, "bandpass", 1250, 2.2, .001); },
+  clap(t, v = 1) { nxMfNz(t, .05, .20 * v, "bandpass", 1050, .8, .002); nxMfNz(t + .008, .10, .07 * v, "lowpass", 700, .7, .003); },
+  coin(t) { [[3150, .020, .55], [4720, .012, .40], [7050, .005, .25]].forEach(([f, g, d]) => nxTone("sine", f, t, d, g, {out: we.m, a: .001})); },
+  catch(t) { nxMfNz(t, .035, .09, "lowpass", 900, .8, .002); nxTone("sine", 2900, t, .06, .006, {out: we.m, a: .001}); },
+  cup(t) { [[1870, .010, .22], [3320, .006, .14]].forEach(([f, g, d]) => nxTone("sine", f, t, d, g, {out: we.m, a: .002})); },
+  tick(t, v = 1) { nxMfNz(t, .010, .05 * v, "bandpass", 3400, 4, .001); },
+  flap(t) { nxMfNz(t, .06, .045, "bandpass", 1700, .8, .010, null, 3600); },
   found(t) { [62, 65, 69, 73, 76].forEach((m, i) => nxTone("sine", nxF(m + 12), t + i * .085, 1.3, .03, {out: we.m, a: .003})); },
   note(t, k) { const m = [74, 77, 81, 76, 79, 84, 77, 81][(k || 0) % 8], f = nxF(m); nxTone("sine", f, t, 1.1, .05, {out: we.m, a: .002}); nxTone("sine", f * 2.76, t, .28, .014, {out: we.m, a: .001}); nxMfNz(t, .01, .03, "bandpass", 5200, 2, .001); },
   door(t) { nxMfNz(t, .03, .2, "bandpass", 1500, 1.4, .001); nxTone("sawtooth", 210, t + .06, .5, .02, {out: we.m, to: 330, tt: .45, lp: 900, a: .06}); nxMfNz(t + .5, .16, .12, "lowpass", 420, .8, .004); },
@@ -5161,7 +5184,7 @@ async function nxMfPoster(id) {
   const T = nxV3T, all = id === "all", c = all ? null : nxMf.d.cases.find(x => x.id === id), x = c && nxMfCase(c), rk = nxMfRank(), won = all || nxMfOk(id), did = all ? T("Every file on her desk is closed.", "Todos os arquivos da mesa dela estão fechados.") : nxMfDid(c);
   const key = [id, T("en", "pt"), did, rk.k].join("|");
   if (nxMfPp[key]) return nxMfPp[key];
-  const pose = all ? 10 : {hub: 5, clones: 16, serial: 2, spread: 8, second: 7}[c.kind] ?? nxMfKinds[c.kind].pose, src = nxMf.d.M[pose] || nxMf.d.M[4];
+  const pose = all ? 0 : {hub: 5, clones: 16, serial: 2, spread: 8, second: 7}[c.kind] ?? nxMfKinds[c.kind].pose, src = nxMf.d.M[pose] || nxMf.d.M[4];
   const F = (s, f = "nxElite") => `400 ${s}px ${f}, Georgia, serif`;
   const [im] = await Promise.all([nxMfImg(src), document.fonts.load(F(60, "nxLime")), document.fonts.load(F(40))]);
   const W = 1080, H = 1350, cv = document.createElement("canvas"), g = cv.getContext("2d");
@@ -5289,6 +5312,356 @@ function nxMfShare() {
   const {t, u} = nxMfPost(p.id);
   navigator.share({files: [p.file], text: t + "\n" + u}).catch(() => {});
 }
+
+// ---- Mandy at her desk (24/12/2026, the owner: "agora voce vai aprimorar as animacoes da mandy de dentro do mandy files no site, otimize melhore e etc"):
+// the Mandy of the films, in short clips made in out/mandy-site. Every clip leaves from one and the same pose and comes back to it without speed, so one follows the
+// other with no cut and nothing between them. When the visitor does something she does not finish what she was doing: the answer comes in over .2 s, inside the shader.
+//   one canvas, two small videos (colour on top, transparency below), drawn only when there is a new picture; stopped when she is not on the screen, the tab is
+//   hidden or a film is on. Without a graphics card (WebGL drawn by the processor): the same clips as plain transparent video, smaller, 15 a second.
+//   "Reduce motion", saving data, or a browser that can do neither: the still picture, as always.
+// What she does: a line of hers is said with the mouth moving (with a recording that has its own clip, exactly those words); before it, or with it, a gesture. Between
+// lines she waits, looks at what the visitor is doing, and has a life of her own: coffee, a coin, the time, the collar of her coat, a photograph (25/12/2026, the owner: "ela tem poucas
+// animacoes, precisamos deixar ela mais completa"). Nobody there for a while: she nods off, and wakes when the visitor comes back.
+const nxMn = {box: null, L: [], f: 0, mix: 1, name: "", q: [], pre: null, on: false, seen: true, bad: null, blob: new Map(), last: {loupe: -3e4}, bag: [], ptr: null, io: null, talk: 0, act: 0, biz: 0, gap: 6e3};
+// what goes with each line: one of these, the one she has not done for longest ("point" = to the side of the board; "groove" only with the music on)
+const nxMnNo = "no wag sigh", nxMnYes = "yes snap wink";
+const nxMnKey = {hello: "brim hat groove", won: "clap laugh", badge: "clap brim", closed: "hat brim", peek: "hush whisper", hint: "point think chin", poke: "wow laugh wag", taste: "wink",  still: "chin think", arc: "read", seen: "sigh", cleared: "wink yes",
+  boss_open: "loupe photo", spr_open: "loupe", twin_open: "photo loupe", ser_open: "read", sec_open: "read", cup_open: "chin", sus_open: "tie", whl_open: "groove", ser_all: "sigh no", bread_none: "sigh no",
+  clk_early: nxMnYes, spr_found: nxMnYes, sec_match: nxMnYes, whl_ok: nxMnYes, cup_ok: nxMnYes, duel_win: nxMnYes, twin_found: nxMnYes, bread_left: nxMnYes};
+for (const k of ["clk_late", "ser_mid", "spr_miss", "sec_wrong", "sus_no", "cup_miss", "duel_lose", "twin_miss", "bread_miss"]) nxMnKey[k] = nxMnNo;
+const nxMnAfter = {clk_open: "watch", clk_run: "watch", bread_open: "coffee"};            // once the line is over
+// the small noises of her hands: [second of the clip, noise, how loud]
+const nxMnFx = {snap: [[.97, "snap", 1]], clap: [[1, "clap", .8], [1.5, "clap", .9], [2, "clap", 1]], coin: [[1, "coin", 1], [1.93, "catch", 1]], coffee: [[3.25, "cup", 1]], watch: [[1.1, "tick", 1], [1.6, "tick", .8], [2.1, "tick", 1]], photo: [[2.02, "flap", 1]], tie: [[1.34, "flap", .5], [1.90, "flap", .35]]};
+const nxMnSide = () => { const a = nxMn.box.getBoundingClientRect(), g = document.querySelector("#nxmf .nxmf-board,#nxmf .nxmf-desk"), r = g && g.getBoundingClientRect(), p = nxMn.ptr && performance.now() - nxMn.ptr.t < 5000 && nxMn.ptr, c = a.left + a.width / 2;
+  return (p ? p.x : r ? r.left + r.width / 2 : c + 1) < c ? "l" : "r"; };
+function nxMnGes(key) {
+  const V = nxMnV().c, L = (nxMnKey[key] || "").split(" ").map(n => n === "point" ? "point_" + nxMnSide() : n).filter(n => V[n] && (n !== "groove" || nxMfPlays()) && !(n === "loupe" && nxMn.last.loupe > performance.now() - 2e4));
+  const old = n => nxMn.last[n] ??= -1e9 - Math.random() * 1e6;      // never done yet: in an order of its own at each visit
+  return L.length ? L.reduce((a, b) => old(b) < old(a) ? b : a) : "";
+}
+const nxMnV = () => nxMf.d && nxMf.d.V;
+// how she can be shown here: "gl", "plain" or "" (still)
+function nxMnHow() {
+  if (nxMn.how !== undefined) return nxMn.how;
+  const v = document.createElement("video"), ok = c => v.canPlayType(c), force = /[?&]mvforce\b/.test(location.search), plain = /[?&]mvplain\b/.test(location.search);
+  try { if (nxMfStill() || navigator.connection && navigator.connection.saveData) return nxMn.how = ""; } catch (e) {}
+  const a = 'video/mp4; codecs="av01.0.08M.08"', h = 'video/mp4; codecs="avc1.640028"', web = !/^((?!chrom|android).)*safari/i.test(navigator.userAgent) && ok('video/webm; codecs="vp9"') ? "plain" : "";
+  nxMn.codec = ok(a) ? "av1" : ok(h) ? "avc" : "";
+  if (nxMn.codec === "av1" && ok(h) && navigator.mediaCapabilities) Promise.all([a, h].map(c => navigator.mediaCapabilities.decodingInfo({type: "file", video: {contentType: c, width: 720, height: 1380, bitrate: 4e5, framerate: 30}})))
+    .then(([x, y]) => { if (!x.supported || !x.powerEfficient && y.powerEfficient) nxMn.codec = "avc"; }).catch(() => {});
+  if (plain || !nxMn.codec) return nxMn.how = web;
+  const cv = document.createElement("canvas"), g = nxMnGl(cv, force);
+  if (!g) return nxMn.how = web;
+  nxMn.cv = cv; nxMn.g = g;
+  cv.className = "nxmn-cv";
+  cv.addEventListener("webglcontextlost", e => { e.preventDefault(); nxMnOut(); });
+  return nxMn.how = "gl";
+}
+// The room round her (25/12/2026, the owner: "coloque efeitos visuais para ficar menos artificial"): the canvas is wider than she is, and what makes her belong to the room is drawn in the
+// same pass, with no layer more on the page: the light of the blinds hanging in the air, smoke behind and in front of her, dust in the beam, her shadow on the wall, a haze behind the hat
+// that eats into her outline, the soft glow of the bright parts, and the lamp that is never quite still.
+// The light has a body of its own (the last line: never more colour than alpha). Some graphics cards throw away what is wholly transparent, light and all: the beam was left only where
+// her shadow gave it a little alpha, and the visitor saw a pale, jagged cut-out behind her (25/12/2026, the owner: "ela esta com a sombra bugada e pixelada").
+const nxMnPad = [.36, .22, .34, .30];                         // room at her left, top, right, below (parts of her own box): the same numbers are in mandy_files.css
+const nxMnFig = "uniform sampler2D a,b;uniform float k;vec4 one(sampler2D x,vec2 p){float al=clamp((texture2D(x,vec2(p.x,.5+clamp(p.y,.002,.998)*.5)).r-.012)/.976,0.,1.);" +
+  "return vec4(min(texture2D(x,vec2(p.x,clamp(p.y,.002,.998)*.5)).rgb,vec3(al)),al);}vec4 fig(vec2 p){return k<=0.?one(a,p):k>=1.?one(b,p):mix(one(a,p),one(b,p),k);}";
+const nxMnAir = `uniform sampler2D s,n;uniform float t,fl;uniform vec4 pd;
+float hs(vec2 p){return fract(sin(dot(p,vec2(41.3,289.1)))*4375.85);}
+vec4 sf(vec2 p){return texture2D(s,vec2(p.x,1.-p.y));}
+float fog(vec2 p){float q=texture2D(n,p*vec2(.23,.31)+vec2(t*.0045,t*.0085)).r,r=texture2D(n,p*vec2(.41,.56)+vec2(q*.16-t*.007,t*.014)).r;return smoothstep(.62,1.42,q+r);}
+float mote(vec2 p,float z,float v){vec2 g=p*z+vec2(sin(t*.13*v)*.5+t*.03*v,-t*.055*v),i=floor(g);float h=hs(i);vec2 f=fract(g)-.5-(vec2(hs(i+3.7),hs(i+9.1))-.5)*.7;return step(.66,h)*smoothstep(.075,0.,length(f))*(.45+.55*sin(t*(.5+h)+h*44.));}
+void main(){
+  vec2 p=u*(1.+pd.xy+pd.zw)-pd.xy,q=vec2(p.x*1.043,p.y);
+  vec4 f=p.x<0.||p.x>1.||p.y<0.||p.y>1.?vec4(0.):fig(p),g=sf(p);
+  float w=smoothstep(0.,.20,u.x)*smoothstep(0.,.24,1.-u.x)*smoothstep(0.,.16,u.y)*smoothstep(0.,.22,1.-u.y),m=fog(q),m2=fog(q*1.35+vec2(3.1,1.7));
+  vec2 d=q-vec2(-.95,-.62);float an=atan(d.y,d.x),r=length(d),st=smoothstep(-.55,.95,sin(an*74.+sin(an*19.)*.7)),be=st*smoothstep(.26,.56,an)*smoothstep(1.14,.80,an)*exp(-r*.70);
+  vec3 warm=vec3(1.,.63,.28),sm=vec3(.86,.62,.38);
+  float ha=exp(-dot(q-vec2(.50,.36),(q-vec2(.50,.36))*vec2(5.2,4.6)));
+  vec3 bk=warm*(ha*(.085+.10*m)+be*(.035+.33*m*m))+sm*m*.075;
+  float sh=.62*sf(p-vec2(.075,.035)).a;
+  vec3 c=bk*(1.-.55*sh)*w;float al=sh*w*.8;
+  float ed=f.a*(1.-smoothstep(.30,.92,g.a));
+  vec3 fc=f.rgb*fl+ed*(bk*.9+warm*.05);
+  c=c*(1.-f.a)+fc;al=al*(1.-f.a)+f.a;
+  float lo=smoothstep(.56,1.04,p.y),fr=(m2*.75+.30)*lo;
+  c=c*(1.-.50*fr*w)+(sm*(.17*fr)+warm*be*(.03+.10*m2)*(.35+.65*lo))*w;al=al*(1.-.12*fr*w);
+  c+=max(g.rgb-.05,0.)*vec3(.17,.12,.08)*w;
+  float du=mote(q,7.,1.)*.50+mote(q+5.3,13.,1.6)*.30;c+=warm*du*(.10+2.2*be+.30*ha)*w;
+  c+=(hs(u*917.+fract(t*7.3))-.5)*.020*al;
+  c=max(c,0.);al=clamp(max(al,max(c.r,max(c.g,c.b))),0.,1.);gl_FragColor=vec4(c,al);}`;
+function nxMnGl(cv, force) {
+  const gl = cv.getContext("webgl", {alpha: true, premultipliedAlpha: true, antialias: false, depth: false, stencil: false, powerPreference: "low-power"});
+  if (!gl) return null;
+  let n = gl.getParameter(gl.RENDERER) || "";
+  const x = gl.getExtension("WEBGL_debug_renderer_info");
+  if (x) n = gl.getParameter(x.UNMASKED_RENDERER_WEBGL) || n;
+  if (!force && /swiftshader|llvmpipe|softpipe|software|basic render/i.test(n)) return null;
+  const hi = gl.getShaderPrecisionFormat(gl.FRAGMENT_SHADER, gl.HIGH_FLOAT), pre = `precision ${hi && hi.precision ? "highp" : "mediump"} float;varying vec2 u;`;
+  const make = f => { const p = gl.createProgram();
+    for (const [t, s] of [[gl.VERTEX_SHADER, "attribute vec2 p;varying vec2 u;void main(){u=vec2(p.x*.5+.5,.5-p.y*.5);gl_Position=vec4(p,0.,1.);}"], [gl.FRAGMENT_SHADER, pre + f]]) { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); gl.attachShader(p, o); }
+    gl.bindAttribLocation(p, 0, "p"); gl.linkProgram(p);
+    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) return null;
+    gl.useProgram(p); for (const [n, i] of Object.entries({a: 0, b: 1, s: 2, n: 3})) { const l = gl.getUniformLocation(p, n); l && gl.uniform1i(l, i); }
+    return {p, u: n => gl.getUniformLocation(p, n)}; };
+  // her in small, twice softened: for the shadow, the glow and the light that comes round her outline
+  const P1 = make(nxMnFig + "void main(){vec4 c=vec4(0.);for(int i=0;i<4;i++)c+=fig(u+(vec2(mod(float(i),2.),floor(float(i)*.5))-.5)*vec2(.004,.0042));gl_FragColor=c*.25;}"),
+    P2 = make("uniform sampler2D s;uniform vec2 d;void main(){vec2 q=vec2(u.x,1.-u.y);vec4 c=texture2D(s,q)*.16;c+=(texture2D(s,q+d)+texture2D(s,q-d))*.15;c+=(texture2D(s,q+d*2.)+texture2D(s,q-d*2.))*.12;c+=(texture2D(s,q+d*3.)+texture2D(s,q-d*3.))*.085;c+=(texture2D(s,q+d*4.)+texture2D(s,q-d*4.))*.065;gl_FragColor=c;}"),
+    P3 = make(nxMnFig + nxMnAir);
+  if (!P1 || !P2 || !P3) return null;
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0);
+  gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+  const tex = (i, w) => { const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, t);
+    [[gl.TEXTURE_WRAP_S, w], [gl.TEXTURE_WRAP_T, w], [gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR]].forEach(([a, b]) => gl.texParameteri(gl.TEXTURE_2D, a, b)); return t; }, E = gl.CLAMP_TO_EDGE;
+  const T = [tex(0, E), tex(1, E)], SW = 120, SH = 116, S = [0, 1].map(() => { const t = tex(2, E), f = gl.createFramebuffer(); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, SW, SH, 0, gl.RGBA, gl.UNSIGNED_BYTE, null); gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0); return {t, f}; });
+  T.forEach((t, i) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, 1, 1, 0, gl.RGB, gl.UNSIGNED_BYTE, new Uint8Array(3)); });
+  // the smoke: one small cloud whose sides meet, made here
+  const N = 256, C = new Uint8Array(N * N), G = [4, 8, 16, 32, 64].map(q => { let z = q * 7919; const g = new Float32Array(q * q); for (let i = 0; i < g.length; i++) { z = z * 16807 % 2147483647; g[i] = z / 2147483647; } return [q, g]; });
+  for (let y = 0, o = 0; y < N; y++) for (let x = 0; x < N; x++, o++) { let v = 0, a = .5; for (const [q, g] of G) { const X = x * q / N, Y = y * q / N, i = X | 0, j = Y | 0, e = X - i, f = Y - j, h = e * e * (3 - 2 * e), l = f * f * (3 - 2 * f), i1 = (i + 1) % q, j1 = (j + 1) % q * q, j0 = j * q; v += a * ((g[j0 + i] * (1 - h) + g[j0 + i1] * h) * (1 - l) + (g[j1 + i] * (1 - h) + g[j1 + i1] * h) * l); a *= .52; } C[o] = Math.max(0, Math.min(255, (v - .22) / .56 * 255)); }
+  tex(3, gl.REPEAT); gl.texImage2D(gl.TEXTURE_2D, 0, gl.LUMINANCE, N, N, 0, gl.LUMINANCE, gl.UNSIGNED_BYTE, C);
+  const k1 = P1.u("k"), d2 = P2.u("d"), U = {k: P3.u("k"), t: P3.u("t"), fl: P3.u("fl")}, pass = (P, F, w, h) => { gl.useProgram(P.p); gl.bindFramebuffer(gl.FRAMEBUFFER, F); gl.viewport(0, 0, w, h); };
+  gl.useProgram(P3.p); gl.uniform4f(P3.u("pd"), ...nxMnPad);
+  const put = () => gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4), of = (i, t) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, t); };
+  // mix: 0 = the first video, 1 = the second; s: seconds
+  const draw = (mix, s) => {
+    pass(P1, S[0].f, SW, SH); of(2, null); gl.uniform1f(k1, mix); put();
+    pass(P2, S[1].f, SW, SH); of(2, S[0].t); gl.uniform2f(d2, 1.25 / SW, 0); put();
+    pass(P2, S[0].f, SW, SH); of(2, S[1].t); gl.uniform2f(d2, 0, 1.25 / SH); put();
+    pass(P3, null, cv.width, cv.height); of(2, S[0].t);
+    gl.uniform1f(U.k, mix); gl.uniform1f(U.t, s % 3600); gl.uniform1f(U.fl, 1 + .012 * Math.sin(s * 7.1) + .010 * Math.sin(s * 2.3 + 1.7 * Math.sin(s * .9)));
+    put();
+  };
+  return {gl, T, draw};
+}
+// it cannot be shown after all (the browser refused to play, the card was lost): the still picture comes back
+function nxMnOut() {
+  nxMn.how = "";
+  document.getElementById("nxmf").classList.add("flat");
+  nxMn.L.forEach(l => l.v.pause());
+  nxMn.box && nxMn.box.remove();
+  const a = document.querySelector("#nxmf .nxdv-mav.live");
+  a && a.classList.remove("live");
+}
+function nxMnMake() {
+  if (nxMn.box) return;
+  const b = nxMn.box = document.createElement("span");
+  b.className = "nxmn " + nxMn.how;
+  b.setAttribute("aria-hidden", "true");
+  nxMn.how === "gl" && b.appendChild(nxMn.cv);
+  for (let i = 0; i < 2; i++) {
+    const v = document.createElement("video"), l = {v, i, name: "", ready: 0, want: 0};
+    v.muted = v.defaultMuted = true; v.playsInline = true; v.preload = "auto"; v.disablePictureInPicture = true;
+    v.setAttribute("muted", ""); v.setAttribute("playsinline", ""); v.setAttribute("tabindex", "-1");
+    v.addEventListener("ended", () => l === nxMn.L[nxMn.f] && nxMnNext());
+    v.addEventListener("error", () => { if (l.src && nxMn.how === "gl" && nxMn.codec === "av1") { nxMn.codec = "avc"; nxMn.blob.clear(); nxMnNext(); } else if (l.src) nxMnOut(); });
+    if (nxMn.how === "gl") {
+      if (v.requestVideoFrameCallback) { const f = () => { nxMnUp(l); v.requestVideoFrameCallback(f); }; v.requestVideoFrameCallback(f); }
+      else { let t = -1; const f = () => { if (!v.paused && v.currentTime !== t) { t = v.currentTime; nxMnUp(l); } nxMf.on && requestAnimationFrame(f); }; l.loop = () => requestAnimationFrame(f); }
+    } else { v.addEventListener("playing", () => l.want && nxMnIn(l)); v.addEventListener("timeupdate", () => l.i === nxMn.f && !l.want && nxMnBeat(l)); }
+    nxMn.L.push(l);
+    b.appendChild(v);
+  }
+  nxMn.io = new IntersectionObserver(e => { nxMn.seen = e[e.length - 1].isIntersecting; nxMnSet(); }, {root: null});
+  nxMn.io.observe(b);
+  self.ResizeObserver && new ResizeObserver(() => nxMf.on && nxMn.on && nxMnAt()).observe(b);
+  document.addEventListener("visibilitychange", nxMnSet);
+  const el = document.getElementById("nxmf");
+  nxMn.act = performance.now();
+  el.addEventListener("pointermove", e => { nxMn.ptr = e.pointerType === "touch" ? null : {x: e.clientX, t: performance.now()}; nxMnTouch(); }, {passive: true});
+  for (const n of ["pointerdown", "wheel", "touchstart"]) el.addEventListener(n, nxMnTouch, {passive: true});
+  el.addEventListener("scroll", nxMnTouch, {passive: true, capture: true});
+  addEventListener("keydown", () => nxMf.on && nxMnTouch(), true);
+}
+// a new picture of one of the two videos
+function nxMnUp(l) {
+  const m = nxMn, {gl, T} = m.g;
+  if (m.how !== "gl" || !l.name) return;
+  l.i === m.f && !l.want && nxMnBeat(l);
+  if (l.want) { l.want = 0; m.f = l.i; m.mix = m.name ? l.cut ? 1 : 0 : 1; m.t = performance.now(); nxMnShow(l); }
+  gl.activeTexture(gl.TEXTURE0 + l.i);
+  gl.bindTexture(gl.TEXTURE_2D, T[l.i]);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, l.v);
+  if (m.mix < 1) {
+    m.mix = Math.min(1, (performance.now() - m.t) / 200);
+    if (m.mix >= 1) m.L[1 - m.f].v.pause();
+  } else if (l.i !== m.f) return;
+  const x = m.mix * m.mix * (3 - 2 * m.mix);
+  m.g.draw(m.f ? x : 1 - x, performance.now() / 1000);
+}
+// where the clip on the screen is: the noises of her hands, and the moment she is fast asleep (the clip waits there)
+function nxMnBeat(l) {
+  const m = nxMn, t = l.v.currentTime;
+  for (const [i, [at, k, v]] of (nxMnFx[l.name] || []).entries()) if (t >= at && l.fx <= i) { l.fx = i + 1; t < at + .3 && nxMnV().c[l.name] && nxMfFx(k, v); }
+  if (l.name === "doze" && !m.awake && t >= 3.45 && t < 4) { m.asleep = 1; l.v.pause(); m.box.classList.add("zz"); }
+}
+// the visitor did something: if she was asleep she wakes with a start, and says she never left
+function nxMnTouch() {
+  const m = nxMn;
+  m.act = performance.now();
+  if (m.name !== "doze" || m.awake) return;
+  m.awake = 1;
+  nxMnUpNow();
+  !NXDVM.sp && nxMfSay("back");
+}
+function nxMnUpNow() { const m = nxMn; if (!m.asleep) return; m.asleep = 0; m.box.classList.remove("zz"); const l = m.L[m.f]; l.name === "doze" && !l.want && nxMnWake(l); }
+// plain video: the one that comes in is laid over the other
+function nxMnIn(l) {
+  l.want = 0;
+  const m = nxMn, o = m.L[1 - l.i], first = !m.name;
+  m.f = l.i; m.mix = 1;
+  l.v.style.transitionDuration = first || l.cut ? "0s" : ".2s";
+  l.v.style.zIndex = 2; o.v.style.zIndex = 1;
+  l.v.classList.add("on");
+  clearTimeout(m.to);
+  m.to = setTimeout(() => { if (m.f !== l.i) return; o.v.pause(); o.v.style.transitionDuration = "0s"; o.v.classList.remove("on"); }, l.cut ? 60 : 240);
+  nxMnShow(l);
+}
+function nxMnShow(l) {
+  const a = nxMn.box.parentNode;
+  nxMn.name = l.name;
+  nxMn.last[l.name] = performance.now();
+  if (!/^(idle|look)/.test(l.name)) { nxMn.biz = performance.now() + nxMnV().c[l.name].d * 1000; nxMn.gap = 3500 + Math.random() * 5500; }
+  a && a.classList.add("live");
+  nxMnPlan();
+}
+// a clip is small: it is downloaded once, whole, and kept
+function nxMnGet(n) {
+  const V = nxMnV(), e = V && V.c[n];
+  if (!e) return Promise.reject();
+  let p = nxMn.blob.get(n);
+  if (!p) {
+    p = fetch(nxMn.how === "plain" ? e.webm : e[nxMn.codec]).then(r => { if (!r.ok) throw 0; return r.blob(); }).then(b => URL.createObjectURL(b));
+    nxMn.blob.set(n, p);
+    p.catch(() => nxMn.blob.delete(n));
+  }
+  return p;
+}
+// n on the screen: at the end of a clip (cut: the pose is the same) or in the middle of one (over .2 s). at: from which second
+function nxMnPlay(n, cut, at = 0) {
+  const m = nxMn, run = m.run = (m.run || 0) + 1, l = m.L[m.name ? 1 - m.f : 0];
+  if (!l) return;
+  m.pre = null;
+  nxMnGet(n).then(u => {
+    if (run !== m.run || !nxMf.on) return;
+    l.name = n; l.cut = cut; l.want = 1; l.fx = 0;
+    if (n === "doze") m.awake = 0;
+    if (m.asleep) { m.asleep = 0; m.box.classList.remove("zz"); }
+    if (l.src !== u) { l.src = u; l.v.src = u; }
+    if (at || l.v.currentTime) l.v.currentTime = at;
+    l.go = 1;
+    nxMnWake(l);
+  }).catch(() => { if (run === m.run && nxMf.on && m.name) setTimeout(() => run === m.run && nxMnPlay("idle1", cut), 1500); });
+}
+function nxMnWake(l) {
+  if (!nxMn.on || !nxMn.seen || document.hidden || !nxMf.on || nxMn.how === "") return;
+  l.loop && l.loop();
+  const p = l.v.play();
+  p && p.catch(e => { if (e && e.name === "NotAllowedError") nxMnOut(); });
+}
+// play or stop, as she is or is not on the screen
+function nxMnSet() {
+  const m = nxMn, go = m.on && m.seen && !document.hidden && nxMf.on;
+  if (!m.L.length || !m.how) return;
+  if (!go) return m.L.forEach(l => l.v.pause());
+  const w = m.L.find(l => l.want), l = w || m.L[m.f];
+  if (!l.name || m.asleep) return;
+  l.v.ended ? nxMnNext() : nxMnWake(l);
+}
+// what comes after this clip: what was asked for, her line, or the wait
+function nxMnPick() {
+  const m = nxMn, V = nxMnV().c, now = performance.now(), sp = NXDVM.sp, ago = n => now - (m.last[n] ?? -1e9), l = m.L[m.f], left = V[l.name] ? Math.max(0, V[l.name].d - l.v.currentTime) * 1000 : 0;      // left: until what is chosen here begins
+  if (m.q.length) return m.q.shift();
+  if (sp && !sp.done && sp.go && sp.dur - (now - sp.t0) / 1000 > 1.1) {
+    if (!m.bag.length) m.bag = nxMnV().t.filter(n => n !== m.talkLast).sort(() => Math.random() - .5);
+    return m.talkLast = m.bag.pop();
+  }
+  // the wait: she looks at what the visitor is touching, or at the board; every ten seconds or so, something of her own
+  const side = "look_" + nxMnSide(), p = m.ptr && now - m.ptr.t < 5000, a = m.after;
+  if (a) { m.after = 0; return V[a] ? a : side; }
+  if (V.doze && !sp && now - m.act > 8e4 && ago("doze") > 24e4) return "doze";
+  const c = nxMf.id, slow = /2g|3g/.test((navigator.connection || {}).effectiveType || ""), W = {idle1: 3, idle2: 2, idle3: 2, [side]: p ? 5 : c ? 3 : 1.6};
+  if (now + left - m.biz > m.gap && !slow && !sp) {
+    const own = {coin: 1, coffee: 1, watch: 1, tie: .8, chin: c ? 1.4 : .8, think: c ? 1 : .5, read: c ? 1.4 : .8, hat: .7};      // only clips in which her mouth is shut: it moves when there is a line
+    for (const n in own) W[n] = own[n] * 4 * Math.max(0, Math.min(1, (ago(n) - 5e4) / 5e4));
+  }
+  const k = Object.keys(W).filter(n => V[n] && n !== m.name && W[n]).map(n => [n, W[n] * Math.min(1, ago(n) / 9000)]);
+  let r = Math.random() * k.reduce((s, x) => s + x[1], 0);
+  for (const [n, w] of k) if ((r -= w) <= 0) return n;
+  return "idle1";
+}
+// the next clip of the wait is brought before this one ends
+function nxMnPlan() {
+  const m = nxMn, sp = NXDVM.sp;
+  m.pre = m.q.length || sp && !sp.done ? null : nxMnPick();
+  m.pre && nxMnGet(m.pre).catch(() => {});
+}
+function nxMnNext() {
+  const m = nxMn, sp = NXDVM.sp;
+  if (!m.on || !m.seen || document.hidden || !nxMf.on) return;
+  nxMnPlay(m.q.length || sp && !sp.done || !m.pre ? nxMnPick() : m.pre, 1);
+}
+// the screen changed: she goes to the desk of this one, and goes on with what she was doing
+function nxMnAt() {
+  const a = document.querySelector("#nxmf .nxdv-mav"), m = nxMn, V = nxMnV();
+  if (!a || !V || !nxMnHow()) return;
+  nxMnMake();
+  if (m.box.parentNode !== a) a.appendChild(m.box);
+  if (m.how === "gl") {
+    const h0 = Math.min(V.h, document.querySelector(".lite") ? 380 : 1e4, Math.max(120, Math.ceil((a.clientHeight || V.h) * Math.min(devicePixelRatio || 1, 2)))), [l, t, r, b] = nxMnPad, h = Math.round(h0 * (1 + t + b)), w = Math.round(h0 * V.w / V.h * (1 + l + r));
+    if (m.cv.height !== h) { m.cv.height = h; m.cv.width = w; m.name && nxMnUp(m.L[m.f]); }
+  }
+  m.on = true;
+  m.name ? (a.classList.add("live"), nxMnSet()) : m.run || nxMnPlay("idle1", 1);
+  clearTimeout(m.pf);                                       // the answers of a scene have to be there at once
+  if (nxMf.id && !/2g|3g/.test((navigator.connection || {}).effectiveType || "")) m.pf = setTimeout(() => nxMf.on && [...new Set([nxMnGes("clk_late"), nxMnGes("clk_early"), ...V.t.slice(0, 2)])].filter(Boolean).reduce((p, n) => p.then(() => nxMnGet(n)).catch(() => {}), Promise.resolve()), 3000);
+}
+function nxMnOff() { nxMn.on = false; nxMn.q = []; nxMnSet(); }
+// she is about to say something (key of the line, its recording, what says it). A recording that has its clip: only the clip of those words. When she does something with her hands
+// first, the clip starts now and the voice comes in at its instant: true = go() will be called then. Any other line: its gesture, and the words at once
+function nxMnSay(key, url, go) {
+  const m = nxMn, V = nxMnV();
+  m.q = []; m.exact = ""; clearInterval(m.cue); m.after = nxMnAfter[key] || /_open$/.test(key);          // after the rules of a scene, her eyes go to it
+  if (!m.on || !m.how || !V) return;
+  const h = url && nxDvMVoiceOn() && (url.match(/([0-9a-f]{8})\./) || [])[1], x = h && V.s[h] || (key === "back" ? "doze" : ""), e = x === "point" ? "point_" + nxMnSide() : x;
+  if (e && V.c[e]) {
+    m.exact = e;
+    const o = V.c[e].o, awake = e === "doze" && m.name === "doze";
+    if (o < .3) return void nxMnGet(e).catch(() => {});
+    url && fetch(url).catch(() => {});                              // (kept by the browser: the voice will be there in time)
+    const t0 = performance.now(), end = () => { clearInterval(m.cue); go(); };
+    if (e === "doze" && !awake) { m.exact = ""; return; }
+    awake || nxMnPlay(e, 0);
+    m.cue = setInterval(() => { const l = m.L[m.f], on = l.name === e && !l.want; if (on ? l.v.currentTime >= o - .05 : performance.now() - t0 > 1800) { if (!on) m.exact = ""; end(); } else if (performance.now() - t0 > 1800 + o * 1000) end(); }, 25);
+    return true;
+  }
+  const g = nxMnGes(key);
+  g && nxMnPlay(g, 0);
+  g && nxMf.id && setTimeout(() => { const n = nxMf.on && nxMnGes(key); n && nxMnGet(n).catch(() => {}); }, 2500);          // the next answer of this kind
+  m.ges = g ? performance.now() : 0;
+}
+// something she does without a word (the music goes on, a link was copied)
+function nxMnDo(n) {
+  const m = nxMn, V = nxMnV();
+  if (!m.on || !m.how || !V || !V.c[n]) return;
+  NXDVM.sp || nxMf.due ? m.q.push(n) : nxMnPlay(n, 0);
+}
+// her voice (or the words on the paper) begins and ends: NXDVM.on, called by nxDvMSay
+function nxMnVoice(on) {
+  const m = nxMn, sp = NXDVM.sp, V = nxMnV();
+  if (!m.on || !m.how || !V || !m.name && !m.run) return;
+  if (on) {
+    sp.go = 1;
+    if (m.exact) return V.c[m.exact].o >= .3 ? void 0 : nxMnPlay(m.exact, 0, V.c[m.exact].o + .06);
+    if (!m.ges || performance.now() - m.ges > 4000) nxMnPlay(nxMnPick(), 0);
+    m.ges = 0;
+  } else if (V.t.includes(m.name) || m.L.some(l => l.want && V.t.includes(l.name))) {
+    const c = m.L[m.f].v;
+    if (m.exact && c.duration - c.currentTime < .9) return;          // her own words: the clip ends by itself
+    nxMnPlay(nxMnPick(), 0);
+  }
+}
+const nxMnDbg = self.nxMnDbg = f => f ? f(nxMn) : ({how: nxMn.how, codec: nxMn.codec, name: nxMn.name, asleep: nxMn.asleep, exact: nxMn.exact, on: nxMn.on, seen: nxMn.seen, mix: nxMn.mix, q: nxMn.q, pre: nxMn.pre, got: [...nxMn.blob.keys()], t: nxMn.L.map(l => [l.name, +l.v.currentTime.toFixed(2), l.v.paused])});
 
 // ---- MANDY FILES (22/12/2026). Owner: "uma página que exponha o farmer, tipo um mandy files … como um caso fechado, no estilo
 // detetive; enquanto não tiver red flags o caso fica aberto"; "pode ser diário, os casos em destaque; no outro dia mais casos ou
@@ -5620,28 +5993,9 @@ function nxMfStage(i, still) {
   return (M.length - 1) * each + dur + 350;
 }
 
-// ---- Mandy the detective: the noir poses (scripts/mandy_noir.py) in place of the terminal busts
-const nxMfPose = {4: 4, 5: 5, 7: 7, 8: 8, 10: 10, 16: 16, 0: 0, 2: 2, 3: 3, 9: 7, 12: 10, 13: 7, 14: 7, 15: 10, 17: 8};
+// ---- Mandy the detective: data/mandy_noir.json (M: still pictures by pose, V: her clips, played by mandy_files_act.js)
+const nxMfPose = {0: 0, 2: 2, 3: 3, 4: 4, 5: 5, 7: 7, 8: 8, 10: 10, 16: 16, 9: 7, 12: 10, 13: 7, 14: 7, 15: 10, 17: 8};
 const nxMfPic = p => `<picture><img alt="" src="${nxMf.d && (nxMf.d.M[nxMfPose[p] ?? 4] || nxMf.d.M[4]) || ""}" decoding="async" draggable="false"></picture>`;
-// Mandy in video (data/mandy_noir_loops.json, player of mandy_video.py); without it, the picture of the pose stays
-const nxMfLoop = {0: "wave", 2: "count", 3: "point", 4: "listening", 5: "finger_up", 7: "idle", 8: "thinking", 10: "idle", 16: "finger_up"};
-function nxMfVid(p) {
-  const V = nxMf.d && nxMf.d.V, mv = self.nxMV, av = document.querySelector("#nxmf .nxdv-mav");
-  if (!V || !mv || !mv.place || mv.dead || !av) return;
-  if (!nxMf.vp) {
-    const h = nxMf.vh = document.createElement("span");
-    h.className = "nxmf-vid";
-    h.setAttribute("aria-hidden", "true");
-    mv.add(Object.fromEntries(Object.entries(V).map(([k, e]) => ["noir:" + k, {noir: e}])));
-    nxMf.vp = mv.place(h, "noir", "face");
-    document.addEventListener("visibilitychange", () => nxMf.on && nxMf.vp.set(!document.hidden));
-  }
-  if (nxMf.vh.parentNode !== av) av.appendChild(nxMf.vh);      // one player for the whole visit, moved from screen to screen
-  nxMf.vp.fit();
-  nxMf.vp.set(!document.hidden);
-  const l = nxMfLoop[nxMfPose[p] ?? 4];
-  nxMf.vp.show("noir:" + (V[l] ? l : "listening"));
-}
 function nxMfMandy() {
   if (!nxDvMOn()) return "";
   return `<div class="nxdv-mandy nxmf-m"><button class="nxdv-mav" data-dvmagain type="button" aria-label="${_(nxDvMU("again"))}"><span class="nxdv-mfig">${nxMfPic(4)}</span></button>
@@ -5655,8 +6009,21 @@ function nxMfItem(key) {
 }
 function nxMfSay(key, done) {
   nxDvMOn() && nxDvMStop();
-  const run = ++nxMf.run, it = nxMfItem(key), end = () => run === nxMf.run && nxMf.on && done && done();
-  it && nxDvMOn() ? nxDvMSay(it, end) : setTimeout(end, 1800);
+  const run = ++nxMf.run, it = nxMfItem(key), end = () => { if (run !== nxMf.run || !nxMf.on) return; nxMf.due = 0; done && done(); };
+  nxMf.due = done ? 1 : 0;
+  if (!it || !nxDvMOn()) return void setTimeout(end, 1800);
+  const go = () => run === nxMf.run && nxMf.on && nxDvMSay(it, end);
+  nxMnSay(key, it[1], go) || go();
+}
+// a line that nobody is waiting for: never over one that a scene needs to go on (then only the gesture)
+function nxMfReact(key, clip) { nxMf.due || NXDVM.sp ? nxMnDo(clip) : nxMfSay(key); }
+// the visitor touches her: her line; again and again, she answers that
+function nxMfPoke() {
+  const now = performance.now();
+  nxMf.pk = now - (nxMf.pt || -1e9) < 9000 ? nxMf.pk + 1 : 0;
+  nxMf.pt = now;
+  if (nxMf.due) return nxMnDo(["wow", "wag", "laugh"][nxMf.pk % 3]);
+  nxMfSay(nxMf.pk % 2 ? "poke" : nxMf.peek ? "peek" : nxMf.id ? "hint" : "hello");
 }
 const nxMfC = () => nxMf.d.cases.find(x => x.id === nxMf.id);
 const nxMfBox = () => document.querySelector("#nxmf .nxmf-board");
@@ -5996,11 +6363,19 @@ function nxMfRender() {
   const c = nxMf.id && nxMfC(), body = el.querySelector(".nxmf-body"), peek = nxMf.peek = !!c && nxMfLocked(c);
   body.innerHTML = peek ? nxMfPeek(c) : c ? nxMfDossier(c) : nxMfIndex();
   body.scrollTop = 0;
-  nxMfVid(4);
+  nxMfLens();
+  nxMnAt();
   if (!c) return void nxMfSay(nxMf.arc ? "arc" : "hello");
   if (peek) return void nxMfPeekRun(c);
   nxMf.sc = nxMfScenes[c.kind];
   nxMf.sc.start(c, nxMfBox());
+}
+// the blur at the foot of the office: not in a case (the buttons of the scenes are down there), and gone when there is nothing more below.
+// On a phone it comes with the first scroll: before that the button of the case of the day is there
+function nxMfLens() {
+  const b = document.querySelector("#nxmf .nxmf-body"), l = document.querySelector("#nxmf .nxmf-lens");
+  b && document.querySelector("#nxmf > header").classList.toggle("sc", b.scrollTop > 8);
+  l && b && l.classList.toggle("end", !!nxMf.id || b.scrollHeight - b.scrollTop - b.clientHeight < 70 || b.clientWidth <= 860 && b.scrollTop < 24);
 }
 const nxMfBack = () => { const b = document.querySelector("#nxmf header [data-mfhome]"); b.textContent = "‹ " + (nxMf.id && nxMf.arc ? nxV3T("ARCHIVE", "ARQUIVADOS") : nxV3T("ALL CASES", "TODOS OS CASOS")); };
 const nxMfHome = () => { if (nxMf.id) nxMf.id = null; else nxMf.arc = 0; nxMfRender(); };      // a case goes back to where it was opened: the desk or the archive
@@ -6029,7 +6404,7 @@ const nxMfLinkIc = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" 
 const nxMfLinkT = () => nxV3T("<i>COPY </i>LINK", "<i>COPIAR </i>LINK");
 function nxMfLink(b) {
   const u = nxMfSite + (nxMf.id ? "/" + nxMf.id : nxMf.arc ? "/archive" : ""), T = nxV3T, t = b.querySelector("span"), ask = () => prompt(T("Copy the link:", "Copie o link:"), u);
-  const ok = () => { b.classList.add("ok"); t.textContent = "✓ " + T("LINK COPIED", "LINK COPIADO"); clearTimeout(nxMf.lt); nxMf.lt = setTimeout(() => { b.classList.remove("ok"); t.innerHTML = nxMfLinkT(); }, 1800); };
+  const ok = () => { nxMfReact("taste", "wink"); b.classList.add("ok"); t.textContent = "✓ " + T("LINK COPIED", "LINK COPIADO"); clearTimeout(nxMf.lt); nxMf.lt = setTimeout(() => { b.classList.remove("ok"); t.innerHTML = nxMfLinkT(); }, 1800); };
   const copy = () => navigator.clipboard ? navigator.clipboard.writeText(u).then(ok, ask) : ask();
   if (navigator.share && matchMedia("(pointer:coarse)").matches) navigator.share({title: document.title, url: u}).catch(e => { e.name !== "AbortError" && copy(); });
   else copy();
@@ -6053,11 +6428,13 @@ async function nxMfOpen(id, opener, arc = 0) {
   if (first) nxMf.opener = opener || document.activeElement;
   nxDvMOn() && nxDvMStop();
   NXDVM.root = "#nxmf";
-  NXDVM.pic = p => (nxMfVid(p), nxMfPic(p));
+  NXDVM.pic = p => nxMfPic(nxMnHow() ? 4 : p); NXDVM.act = nxMnVoice;
   el.innerHTML = `<div class="nxmf-room" aria-hidden="true"><i class="lamp"></i><i class="blinds"></i><i class="smoke"></i></div>
     <header><button data-mfhome type="button" hidden>‹ ${nxV3T("ALL CASES", "TODOS OS CASOS")}</button><button class="lk" data-mfln type="button" aria-label="${nxV3T("Copy the link", "Copiar o link")}">${nxMfLinkIc}<span>${nxMfLinkT()}</span></button><button class="mu" data-mfmus type="button"></button><button class="x" data-mfx type="button">${nxV3T("LEAVE", "SAIR")} ✕</button></header>
-    <div class="nxmf-body"></div><div class="nxmf-grain" aria-hidden="true"><i></i></div>${first && !nxMfStill() ? `<div class="nxmf-intro" aria-hidden="true"><span>Mandy Files</span></div>` : ""}`;
+    <div class="nxmf-body"></div><div class="nxmf-lens" aria-hidden="true"><i></i><i></i><i></i></div><div class="nxmf-grain" aria-hidden="true"><i></i></div>${first && !nxMfStill() ? `<div class="nxmf-intro" aria-hidden="true"><span>Mandy Files</span></div>` : ""}`;
+  el.querySelector(".nxmf-body").addEventListener("scroll", nxMfLens, {passive: true});
   el.classList.add("on");
+  el.classList.toggle("flat", nxMnHow() !== "gl");
   document.documentElement.classList.add("nxdv-lock", "nxmf-on");
   nxMf.on = true; nxMf.id = id || null; nxMf.arc = arc;
   nxMfMusic();
@@ -6067,7 +6444,7 @@ async function nxMfOpen(id, opener, arc = 0) {
   try {
     nxMf.d = nxMf.d || await fetch(nxV3.mf.u).then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); });
     if (!nxMfX(id) && !nxMf.d.cases.some(c => c.id === id)) nxMf.id = null;      // a link to a premium file opens its preview
-    nxMf.pre = nxMf.pre || Object.values(nxMf.d.M).map(u => { const m = new Image(); m.src = u; return m; });      // the poses change in the middle of a line
+    nxMf.pre = nxMf.pre || (nxMnHow() ? [nxMf.d.M[4]] : Object.values(nxMf.d.M)).map(u => { const m = new Image(); m.src = u; return m; });      // still pictures: the poses change in the middle of a line
     if (!nxMf.on) return;
     const intro = el.querySelector(".nxmf-intro"), go = () => { if (!nxMf.on || !el.contains(intro) && intro) return; intro && intro.remove(); nxMfRender(); };
     if (!intro) return void go();
@@ -6086,8 +6463,8 @@ function nxMfClose() {
   nxDvMOn() && nxDvMStop();
   nxMf.on = false; nxMf.sc = null; nxMf.pos = null;
   nxMfMusic();
-  nxMf.vp && nxMf.vp.set(false);
-  NXDVM.root = "#nxdv"; NXDVM.pic = null; NXDVM.pose = -1;
+  nxMnOff();
+  NXDVM.root = "#nxdv"; NXDVM.pic = NXDVM.act = null; NXDVM.pose = -1;
   el.classList.remove("on", "reel");
   el.querySelectorAll("video").forEach(v => v.pause());
   el.innerHTML = "";
@@ -6144,7 +6521,7 @@ function nxMfClick(e) {
   if (q("[data-mfauto]")) return nxMf.sc && nxMf.sc.auto && nxMf.sc.auto();
   if (q("[data-mfskip]")) { nxMf.how = "skip"; return nxMfSolved("", 1); }
   if (q("[data-dvmvo]")) return nxDvMVoice();
-  if (q("[data-dvmagain]")) return nxMfSay(nxMf.peek ? "peek" : nxMf.id ? "hint" : "hello");
+  if (q("[data-dvmagain]")) return nxMfPoke();
   if (q("[data-mfback]")) return nxMfSelect(null);
   const n = q("[data-mfn]");
   if (n) nxMfSelect(+n.dataset.mfn);
@@ -6218,8 +6595,8 @@ function nxMfSeal(c) {
   const U = NXPRC.U[nxV3T("en", "pt")] || NXPRC.U.en, k = Math.round(NXPRC.min / 1000);
   return c.free ? `<span class="nxmf-seal free">${U.free}</span>` : self.nxPrOk && nxPrOk() ? "" : `<span class="nxmf-seal lock">${self.nxPrLock ? nxPrLock() : ""}${k}K $${_(NXPRC.sym)}</span>`;
 }
-const nxMfPremPic = {0: 4, 2: 7, 5: 5, 7: 7, 8: 8, 10: 10, 12: 8, 13: 10, 16: 16};
-function nxMfSepia(p) { return nxMf.on && nxMf.d ? nxMf.d.M[nxMfPremPic[p] || 4] || nxMf.d.M[4] : ""; }      // for premium.js
+const nxMfPremPic = {0: 0, 2: 2, 3: 3, 5: 5, 7: 7, 8: 8, 10: 10, 12: 10, 13: 10, 16: 16};
+function nxMfSepia(p) { return nxMf.on && nxMf.d ? nxMf.d.M[nxMfPremPic[p] ?? 4] || nxMf.d.M[4] : ""; }      // for premium.js
 // open a case: the whole file, or its preview when it is locked (nxMfRender decides)
 function nxMfGo(id) {
   if (!nxMfX(id) && !nxMf.d.cases.some(x => x.id === id)) return;
@@ -7278,7 +7655,7 @@ const nxMfUtc = (ts, day) => new Intl.DateTimeFormat(nxV3T("en-US", "pt-BR"), {t
 async function nxMfFilm() {
   const el = document.getElementById("nxmf"), x = nxV3.mf.x, body = el.querySelector(".nxmf-body");
   nxDvMOn() && nxDvMStop();
-  nxMf.vp && nxMf.vp.set(false);
+  nxMnOff();
   if (!nxMfFm.d) {
     body.innerHTML = `<div class="nxdv-load">${nxV3T("Opening the case…", "Abrindo o caso…")}</div>`;
     try { nxMfFm.d = await fetch(x.u).then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); }); }
@@ -8211,6 +8588,7 @@ function nxDvMFig(p) {
   const f = document.querySelector(NXDVM.root + " .nxdv-mfig");
   if (!f || NXDVM.pose === p) return;
   NXDVM.pose = p;
+  if (f.parentNode.classList.contains("live")) return;        // MANDY FILES: she is moving, the picture under her is not seen
   const w = document.createElement("div");
   w.innerHTML = nxDvMPic(p);
   const pic = w.firstChild, img = pic.querySelector("img");
@@ -8257,6 +8635,7 @@ function nxDvMSay(item, done) {
     cancelAnimationFrame(NXDVM.raf);
     if (sp.talking) nxDvMDuck(0);
     row.classList.remove("talk");
+    NXDVM.act && NXDVM.act(0);                             // MANDY FILES: her mouth stops
     S.forEach(x => x.classList.add("v"));
     if (!cut) done();
   };
@@ -8266,7 +8645,7 @@ function nxDvMSay(item, done) {
     show(f);
     f < 1 ? NXDVM.raf = requestAnimationFrame(loop) : sp.fin(0);
   };
-  const silent = () => { if (NXDVM.sp !== sp) return; sp.t0 = performance.now(); row.classList.add("talk"); NXDVM.raf = requestAnimationFrame(loop); };
+  const silent = () => { if (NXDVM.sp !== sp) return; sp.t0 = performance.now(); row.classList.add("talk"); NXDVM.act && NXDVM.act(1); NXDVM.raf = requestAnimationFrame(loop); };
   show(0);
   if (!talk) return silent();
   try { if (!we.ctx) n(); } catch (e) {}
@@ -8289,6 +8668,7 @@ function nxDvMSay(item, done) {
     nxDvMDuck(1);
     row.classList.add("talk");
     src.start();
+    NXDVM.act && NXDVM.act(1);
     cancelAnimationFrame(NXDVM.raf);
     NXDVM.raf = requestAnimationFrame(loop);
   };
