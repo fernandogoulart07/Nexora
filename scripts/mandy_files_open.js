@@ -8,11 +8,12 @@
 //   A page that comes back from the memory of the browser, or after 5 minutes away, counts as opened again (nxMiAgain): a telephone closes and opens a site without loading it.
 // How: the site goes dark, panel by panel, until only her shadow is left (nxMiDim). A film of 6 to 8 s with no sound of its own, lying down or standing up (telephones). Its music is the band of the
 // page, played live from the first beat, so it goes on in the office with no cut; its noises are one small file. The last picture of the film is here in layers too (the room, her, ten letters): the
-// film gives way to them and they fly to their places on the page, wherever these are. SKIP, a touch or Esc: straight to the office. It begins at once, for who comes by a link too, with nothing to press first (the owner, the same day: "Tire isso, a pessoa já deve entrar de uma vez", of the button that
-// used to wait there for a touch). Browsers give no sound to a page nobody has touched yet: there the film begins without it, the first touch anywhere brings the music in at the second where the film is (nxMiTap), and only the next one skips. Nothing on the screen speaks of it.
+// film gives way to them and they fly to their places on the page, wherever these are. SKIP, a touch or Esc: straight to the office. It never plays in silence (the owner, the same day: "sem essa de tocar para ter som, tem que ter o som"): browsers give no
+// sound to who comes by a link and has touched nothing yet, so there she waits, dark against the blinds, over a small PRESS START (the door, in nxMiBegin); a touch anywhere and the film begins, with its first note. (He had the first button, large and framed, taken away, and
+// an hour later, when the film began by itself but with no sound: "Já que o site só deixa música se interagir volte com o botão, mas nele tem que ter o press start, bem discreto".)
 // To leave ("da mesma forma que tem uma animação para entrar… uma para sair… fixa, única e rápida"): the file shuts and falls, .6 s, always the same (nxMiBye). (The first one was the quick one backwards; the owner: "ficou ruim": it looked like coming in again.) No film in 3.5 s, saving data, a telephone in low power: the quick one. "Reduce motion": nothing.
 // Safari on a telephone brings no film until somebody asks it to play (it says it is idle, with nothing in hand): it is asked at once then, and in the tap on the menu itself (nxMiDim).
-const nxMi = {H: self.nxMiH, on: 0, st: "", seen: 0, run: 0, v: null, el: null, hi: 0, hold: 0, buf: {}, src: null, dim: 0, direct: 0, deaf: 0, q: null, qk: Math.random() * 3 | 0, bye: 0};
+const nxMi = {H: self.nxMiH, on: 0, st: "", seen: 0, run: 0, v: null, el: null, hi: 0, hold: 0, buf: {}, src: null, dim: 0, direct: 0, q: null, qk: Math.random() * 3 | 0, bye: 0};
 const nxMiBand = {one: "i1", two: "i1", four: "i2"}, nxMiCtx = () => { try { return we.ctx && we.ctx.state === "running" ? we.ctx : null; } catch (e) { return null; } };
 const nxMiWant = (id, arc) => !!nxMi.H && !nxMi.seen && !id && !arc && nxMi.H.can() && !(typeof NXRT !== "undefined" && NXRT.mode);
 const nxMiEl = (s, all) => nxMi.el && (all ? [...nxMi.el.querySelectorAll(s)] : nxMi.el.querySelector(s));
@@ -118,7 +119,7 @@ function nxMiHtml(q) {
   return `<div class="nxmi" role="group" tabindex="-1" aria-label="${T("Opening of Mandy Files", "Abertura do Mandy Files")}"><div class="nxmi-st" style="width:${L.w}px;height:${L.h}px"><img class="rm" src="${e[m.up].room}" alt="">
     <div class="hr${m.up === "t" ? " up" : ""}" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px"><img class="b" src="${e.her}" alt=""><img class="a" src="${e.her}" alt=""></div>
     <div class="sh" style="top:${L.sh[0]}px;background:linear-gradient(180deg,rgba(3,2,1,0),rgba(3,2,1,.8) ${L.sh[1] - L.sh[0]}px)"></div>${L.let.map((q, i) => `<span class="lt" style="--i:${i};left:${q[1]}px;font-size:${L.size}px">${q[0]}</span>`).join("")}</div>
-    <i class="ld"></i>${q ? "" : `<button class="nxmi-sk" type="button">${T("SKIP", "PULAR")} ›</button>`}</div>`;
+    <i class="ld"></i>${q ? "" : `<button class="nxmi-en" type="button">PRESS START</button><button class="nxmi-sk" type="button">${T("SKIP", "PULAR")} ›</button>`}</div>`;
 }
 // It fills the screen when the title and the hat still fit; if not (a very wide window, a square one), it is made smaller and its edges go into the dark
 function nxMiFit() {
@@ -137,13 +138,12 @@ function nxMiBegin(el) {
   m.H.took(m.n);
   el.classList.add("nxmi-on");
   nxMiHush();
-  m.deaf = we.on && !nxMiCtx() ? 1 : 0;                                       // a page nobody has touched yet: some browsers give the sound all the same (a visitor who comes often, a page loaded again)
-  if (m.deaf) try { n(); we.ctx.resume().catch(() => {}); } catch (e) {}
+  if (we.on && !nxMiCtx()) try { n(); we.ctx.resume().catch(() => {}); } catch (e) {}                  // some give it: a visitor who comes often, a page loaded again
   nxMiEar();
   const x = nxMiEl(".nxmi"), st = nxMiEl(".nxmi-st");
   st.appendChild(v);
   nxMiFit();
-  x.addEventListener("click", e => { e.stopPropagation(); nxMiTap(e.target.closest(".nxmi-sk")); });
+  x.addEventListener("click", e => { e.stopPropagation(); nxMiTap(); });
   x.focus({preventScroll: true});                                             // (the screen, not the button: who comes by a link would see the ring of the keyboard round it)
   const c = we.ctx;
   c && !m.wired && (m.wired = 1, c.addEventListener("statechange", () => m.on && c.state === "running" && nxMiSound()));
@@ -157,7 +157,7 @@ function nxMiBegin(el) {
     if (t < 2400 && nxMiCtx() && !nxMiEar()) return void setTimeout(go, 40);                // the film waits for its first note
     m.st = "film";
     v.currentTime && (v.currentTime = 0);
-    const p = v.play(), first = () => { if (run !== m.run || m.st !== "film") return; v.classList.add("on"); if (m.deaf && !nxMiCtx() && v.currentTime < .9) v.currentTime = .9; nxMiSound(); };        // (.9: the films open with a second in the dark, made for the first note. With no note to wait for, straight to the first light)
+    const p = v.play(), first = () => { if (run !== m.run || m.st !== "film") return; v.classList.add("on"); nxMiSound(); };
     v.requestVideoFrameCallback ? v.requestVideoFrameCallback(first) : v.addEventListener("playing", first, {once: true});
     p && p.catch(() => { if (run === m.run && m.st === "film" && !v.classList.contains("on")) nxMiQuick(); });
     let last = -1, still = performance.now();
@@ -171,21 +171,31 @@ function nxMiBegin(el) {
     };
     requestAnimationFrame(tick);
   };
-  go();
+  const start = () => { t0 = performance.now(); m.st = "wait"; go(); }, live = () => run === m.run && m.on;
+  // PRESS START: a touch is all that browsers ask for
+  m.enter = () => {
+    m.st = "ask"; nxMiVoice(); nxMiPrime(); nxMiEar();
+    x.classList.add("in");
+    const t = performance.now(), w = () => { if (!live() || m.st !== "ask") return; if (performance.now() - t < 260 || !nxMiCtx() && performance.now() - t < 1500) return void setTimeout(w, 30); nxMfFx("tock", 1); x.classList.remove("door", "in"); m.pic && m.pic.remove(); m.pic = null; start(); };
+    w();
+  };
+  if (!we.on || nxMiCtx()) return start();
+  m.st = "ask";
+  const i = m.pic = new Image(), door = () => { if (!live() || m.st !== "ask") return; if (nxMiCtx()) return start(); m.st = "door"; st.appendChild(i); x.classList.add("door"); };
+  i.className = "wt"; i.alt = ""; i.src = m.H.d.wait[m.up];
+  setTimeout(() => Promise.race([i.decode ? i.decode().catch(() => {}) : 0, new Promise(ok => setTimeout(ok, 1500))]).then(door), 240);
 }
-// a touch on the film: the first one on a page that had no sound yet brings the sound, any other one skips. skip: it was the button
-function nxMiTap(skip) {
-  const deaf = nxMi.deaf;
-  nxMi.deaf = 0;
-  nxMiVoice();
-  if (skip || !deaf) return nxMiSkip();
-  setTimeout(() => nxMi.on && nxMiSound(), 400);                              // (it joins when the engine says it runs; this is for one that does not say)
+// a touch, or Enter: at the door it lets her begin; on the film it skips
+function nxMiTap() {
+  const m = nxMi;
+  if (m.st === "door") return m.enter();
+  if (m.st === "ask") return;
+  nxMiVoice(); nxMiSkip();
 }
 // the sound joins the film at the second where the film is (what is started now is heard a moment later: .05 s and the way to the loudspeaker)
 function nxMiSound() {
   const m = nxMi, c = nxMiCtx(), v = m.v;
   if (!c || !we.on || m.st !== "film" || v.paused) return;
-  if (v.seeking) { const run = m.run; return void setTimeout(() => run === m.run && nxMiSound(), 40); }
   const t = c.currentTime + .05, off = v.currentTime + .05 + (c.outputLatency || c.baseLatency || 0) - m.H.d.pre;
   if (!m.src) m.src = nxMiNoise(m.n, off, t);
   if (!(m.snd & 2) && xe.on && nxMfSn.on) {
@@ -360,10 +370,10 @@ function nxMiBye(shut) {
 function nxMiKey(e) {
   if (nxMi.bye) { e.preventDefault(); e.stopImmediatePropagation(); return true; }
   if (!nxMi.on) return false;
-  if (["Escape", "Enter", " "].includes(e.key)) { e.preventDefault(); e.stopImmediatePropagation(); if (!e.repeat) nxMiTap(e.key === "Escape"); }
+  if (["Escape", "Enter", " "].includes(e.key)) { e.preventDefault(); e.stopImmediatePropagation(); if (!e.repeat && nxMi.st !== "ask") e.key === "Escape" ? nxMiSkip() : nxMiTap(); }
   else if (e.key === "Tab") e.preventDefault();
   return true;
 }
 addEventListener("resize", () => nxMi.on && nxMi.st !== "land" && nxMiFit());
 document.addEventListener("visibilitychange", () => { if (document.hidden && nxMi.on && nxMi.st !== "land") { if (nxMi.st === "film") nxMiSkip(); } });
-self.nxMiDbg = () => ({on: nxMi.on, bye: nxMi.bye, st: nxMi.st, n: nxMi.n, q: nxMi.q, nq: nxMi.nq, seen: nxMi.seen, snd: nxMi.snd, deaf: nxMi.deaf, src: !!nxMi.src, hold: nxMi.hold, t: nxMi.v && nxMi.v.currentTime, rs: nxMi.v && nxMi.v.readyState, file: nxMi.v && nxMi.v.currentSrc, k: nxMi.k, bag: (() => { try { return localStorage.getItem("nx_mib"); } catch (e) {} })()});
+self.nxMiDbg = () => ({on: nxMi.on, bye: nxMi.bye, st: nxMi.st, n: nxMi.n, q: nxMi.q, nq: nxMi.nq, seen: nxMi.seen, snd: nxMi.snd, src: !!nxMi.src, hold: nxMi.hold, t: nxMi.v && nxMi.v.currentTime, rs: nxMi.v && nxMi.v.readyState, file: nxMi.v && nxMi.v.currentSrc, k: nxMi.k, bag: (() => { try { return localStorage.getItem("nx_mib"); } catch (e) {} })()});

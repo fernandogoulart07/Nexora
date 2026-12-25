@@ -148,7 +148,7 @@ film:function(n){var v=document.createElement("video"),e=H.d.o[n][H.up()?"t":"w"
 v.muted=v.defaultMuted=true;v.playsInline=true;v.preload="auto";v.disablePictureInPicture=true;v.setAttribute("muted","");v.setAttribute("playsinline","");v.setAttribute("tabindex","-1");v.setAttribute("aria-hidden","true");
 if(!v.canPlayType(a))go("avc");else if(!v.canPlayType(h)||!M)go("av1");else{var f=function(c){return M.decodingInfo({type:"file",video:{contentType:c,width:w[0],height:w[1],bitrate:15e5,framerate:30}})};Promise.all([f(a),f(h)]).then(function(r){go(!r[0].supported||!r[0].smooth||!r[0].powerEfficient&&r[1].powerEfficient?"avc":"av1")}).catch(function(){go("avc")})}
 return v}};
-if(/^\/mandyfiles\/?$/i.test(location.pathname)&&!/^#(files|cabals)\/./.test(location.hash)&&H.can()){H.n=H.pick();H.v=H.film(H.n)}})()</script>"""
+if(/^\/mandyfiles\/?$/i.test(location.pathname)&&!/^#(files|cabals)\/./.test(location.hash)&&H.can()){H.n=H.pick();H.v=H.film(H.n);(H.w=new Image()).src=H.d.wait[H.up()?"t":"w"]}})()</script>"""
 
 
 def opening():

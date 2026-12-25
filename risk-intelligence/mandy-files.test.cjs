@@ -107,7 +107,7 @@ test('the opening: its films are there, light, in both shapes, and the three tak
   const js = fs.readFileSync(path.join(ROOT, 'scripts/mandy_files.py'), 'utf8').match(/OPEN = r"""<script>([\s\S]*?)<\/script>"""/)[1].replace('/*OPEN*/', JSON.stringify(D)), mem = {};
   const visit = (at = '/', search = '') => {
     const self = {}, video = () => ({ canPlayType: () => 'probably', setAttribute() {} });
-    new Function('self', 'localStorage', 'location', 'navigator', 'matchMedia', 'document', 'innerWidth', 'innerHeight', js)(self, { getItem: k => mem[k] ?? null, setItem: (k, v) => { mem[k] = v; } }, { pathname: at, search, hash: '' }, {}, () => ({ matches: false }), { createElement: video, documentElement: { animate() {} } }, 1440, 900);
+    new Function('self', 'localStorage', 'location', 'navigator', 'matchMedia', 'document', 'innerWidth', 'innerHeight', 'Image', js)(self, { getItem: k => mem[k] ?? null, setItem: (k, v) => { mem[k] = v; } }, { pathname: at, search, hash: '' }, {}, () => ({ matches: false }), { createElement: video, documentElement: { animate() {} } }, 1440, 900, class {});
     return self.nxMiH;
   };
   const seen = [];
@@ -119,12 +119,16 @@ test('the opening: its films are there, light, in both shapes, and the three tak
   assert.equal(visit('/mandyfiles', '?intro=four').n, 'four');
 });
 
-test('the opening begins by itself: no button before it, no word about a touch "for the sound", no line while it loads', () => {        // 25/12/2026, the owner: "Tire isso, a pessoa já deve entrar de uma vez"; "sem essa de tocar para ter som"; "nas outras tem só um risco feio"
+test('before the opening, only PRESS START, small: no word about "sound", no line while it loads', () => {        // 25/12/2026, the owner: "volte com o botão, mas nele tem que ter o press start, bem discreto"; "sem essa de tocar para ter som"; "nas outras tem só um risco feio"
   const js = fs.readFileSync(path.join(ROOT, 'scripts/mandy_files_open.js'), 'utf8').replace(/^\/\/.*$/gm, ''), css = fs.readFileSync(path.join(ROOT, 'scripts/mandy_files.css'), 'utf8');
-  assert.doesNotMatch(js, /FOR SOUND|LIGAR O SOM/i);
-  assert.deepEqual([...js.matchAll(/<button[^>]*>/g)].map(x => x[0]), ['<button class="nxmi-sk" type="button">'], 'SKIP is the only button');
-  assert.doesNotMatch(js + css, /nxmi-en|OPEN THE FILES|"door"/);
-  assert.match(js, /if \(skip \|\| !deaf\) return nxMiSkip\(\);/, 'the touch that brings the sound does not skip the film');
+  assert.doesNotMatch(js, /FOR SOUND|LIGAR O SOM|OPEN THE FILES/i);
+  assert.deepEqual([...js.matchAll(/<button[^>]*>[^<]*/g)].map(x => x[0])
+    .map(x => x.replace(/\$\{T\("(\w+)".*/, '$1')), ['<button class="nxmi-en" type="button">PRESS START', '<button class="nxmi-sk" type="button">SKIP'], 'PRESS START and SKIP, nothing else');
+  assert.match(js, /if \(!we\.on \|\| nxMiCtx\(\)\) return start\(\);/, 'who already has the sound (from the menu, or with the sound of the site off) never sees it');
+  const en = css.match(/#nxmf \.nxmi-en \{[^}]*\}/)[0];
+  assert.match(en, /border: 0; background: none;/);
+  assert.match(en, /min-height: 44px/);
+  for (const t of ['w', 't']) assert.ok(fs.statSync(path.join(ROOT, JSON.parse(fs.readFileSync(path.join(ROOT, 'data/mandy_open.json'), 'utf8')).wait[t])).size < 40e3, 'the picture of the wait is light');
   assert.doesNotMatch(css, /nxmf-intro/);
   assert.doesNotMatch(css.match(/\.nxmi \.ld \{[^}]*\}/)[0], /height: ?[1-4]px/);
 });

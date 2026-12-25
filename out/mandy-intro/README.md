@@ -25,3 +25,5 @@ The same pictures, without the site at the beginning and the office at the end (
 2. `node site.js plate one 0` and `node site.js part one 0 0/4` … `3/4` (`one`, `two`, `four` × `0` lying down, `1` standing up; three at a time are enough for 4 cores). The plate is the last picture without her and without the title, and where everything is in it.
 3. `node noises.js one site` (also `two`, `four`, `go`, `land`; needs the kit) and `python3 site_sound.py`. The music is not in the files: the page plays its band from the first beat.
 4. `python3 site_pack.py film one 0` … and `python3 site_pack.py data` → `assets/noir/o-*` and `data/mandy_open.json`. Then the build of the site.
+
+`wait.py`: the picture behind PRESS START (who comes to the office by a link waits there for a touch, because browsers give no sound before it). Run it after `site_pack.py`.
