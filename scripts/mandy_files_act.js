@@ -128,6 +128,7 @@ function nxMnGl(cv, force) {
     gl.uniform1f(U.k, mix); gl.uniform1f(U.t, s % 3600); gl.uniform1f(U.fl, 1 + .012 * Math.sin(s * 7.1) + .010 * Math.sin(s * 2.3 + 1.7 * Math.sin(s * .9)));
     put();
   };
+  draw(0, 0);                                               // the first drawing is the slow one (the card builds its programs): here, before anything moves
   return {gl, T, draw};
 }
 // it cannot be shown after all (the browser refused to play, the card was lost): the still picture comes back

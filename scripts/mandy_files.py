@@ -138,10 +138,12 @@ def menu(html):
     return html[:i] + ITEM.format(n=n) + html[i + (len(LOCK) if k >= 0 else 0):]
 
 
-# the opening of the office (mandy_files_open.js): which one, and its film, asked for here when somebody comes straight to /mandyfiles, before the script of the page has even arrived.
+# the opening of the office (mandy_files_open.js): which one, and, when somebody comes straight to /mandyfiles, the picture of the door on the screen before the script of the page has even arrived
+#   (#nxmi0; nxMiBegin takes it over). The film is asked for once that script is here: before, it took half of the line from it.
 #   nx_mib in the browser: what is left of the round (b) and the last one shown (l). ?intro=one (two, four): that one, for tests
 OPEN = r"""<script>(function(){var L=null;try{L=localStorage}catch(e){}var H=self.nxMiH={d:/*OPEN*/,
 up:function(){return innerWidth/innerHeight<.95},
+fit:function(s,W,H,L){var S=L.safe,k=Math.min(Math.max(W/L.w,H/L.h),W/S[2],H/S[3]),at=function(z,c,f){z*=k;c*=k;return z>=f-1?Math.min(0,Math.max(f-z,f/2-c)):(f-z)/2},x=at(L.w,S[0]+S[2]/2,W),y=at(L.h,S[1]+S[3]/2,H);s.style.width=L.w+"px";s.style.height=L.h+"px";s.style.transform="translate("+x+"px,"+y+"px) scale("+k+")";s.classList.toggle("ex",L.w*k<W-1);s.classList.toggle("ey",L.h*k<H-1);return{k:k,x:x,y:y}},
 can:function(){try{var c=navigator.connection||{};return !matchMedia("(prefers-reduced-motion: reduce)").matches&&!c.saveData&&!/2g/.test(c.effectiveType||"")&&!!document.createElement("video").canPlayType&&"animate" in document.documentElement}catch(e){return false}},
 bag:function(){try{return JSON.parse(L.getItem("nx_mib"))||{}}catch(e){return {}}},
 pick:function(){var q=/[?&]intro=(one|two|four)\b/.exec(location.search),s=H.bag(),b=(s.b||[]).filter(function(x){return H.d.o[x]});if(q)return q[1];
@@ -151,7 +153,9 @@ film:function(n){var v=document.createElement("video"),e=H.d.o[n][H.up()?"t":"w"
 v.muted=v.defaultMuted=true;v.playsInline=true;v.preload="auto";v.disablePictureInPicture=true;v.setAttribute("muted","");v.setAttribute("playsinline","");v.setAttribute("tabindex","-1");v.setAttribute("aria-hidden","true");
 if(!v.canPlayType(a))go("avc");else if(!v.canPlayType(h)||!M)go("av1");else{var f=function(c){return M.decodingInfo({type:"file",video:{contentType:c,width:w[0],height:w[1],bitrate:15e5,framerate:30}})};Promise.all([f(a),f(h)]).then(function(r){go(!r[0].supported||!r[0].smooth||!r[0].powerEfficient&&r[1].powerEfficient?"avc":"av1")}).catch(function(){go("avc")})}
 return v}};
-if(/^\/mandyfiles\/?$/i.test(location.pathname)&&!/^#(files|cabals)\/./.test(location.hash)&&H.can()){H.n=H.pick();H.v=H.film(H.n)}})()</script>"""
+if(/^\/mandyfiles\/?$/i.test(location.pathname)&&!/^#(files|cabals)\/./.test(location.hash)&&H.can()){H.n=H.pick();
+var u=H.up()?"t":"w",i=H.w=new Image(),z=H.z=document.createElement("div"),s=document.createElement("div"),l=document.querySelector('link[rel="preload"][as="script"]'),f=function(){H.v||!H.n||(H.v=H.film(H.n))};z.id="nxmi0";z.className="nxmi";s.className="nxmi-st";i.className="wt";i.alt="";i.onload=function(){H.wt=performance.now()};i.src=H.d.wait[u];s.appendChild(i);z.appendChild(s);H.fit(s,innerWidth,innerHeight,H.d.l[u]);document.documentElement.appendChild(z);
+try{document.fonts.load("16px nxElite","PRESS START")}catch(e){}l?l.addEventListener("load",f):f()}})()</script>"""
 
 
 def opening():

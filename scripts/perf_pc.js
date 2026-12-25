@@ -64,7 +64,7 @@
   addEventListener("focus", wake);
   function resting() {
     const c = document.documentElement.classList;
-    if (c.contains("mt-on") || c.contains("fm-on") || c.contains("nxmf-on") || c.contains("nxdv-lock") || c.contains("nx-wm")) return 0;
+    if (c.contains("mt-on") || c.contains("fm-on") || c.contains("nxmf-on") || c.contains("nxmi-out") || c.contains("nxdv-lock") || c.contains("nx-wm")) return 0;
     if ((self.nxOvl && nxOvl()) || (self.NXRT && NXRT.mode) || document.querySelector(".talk")) return 0;
     return performance.now() - lastIn > (c.contains("lite") ? IDLE_LITE : IDLE) || !document.hasFocus() ? 1 : 0;
   }
@@ -75,7 +75,7 @@
   const BASE = "#app,#scene,#hud,#mandy,#plinth,#crt,#topr,#vig,#grade,#grain,footer";
   function covered() {
     const c = document.documentElement.classList;
-    if (c.contains("intro-on") || c.contains("mt-on") || c.contains("nxdv-lock") || c.contains("nx-wm")) return 1;
+    if (c.contains("intro-on") || c.contains("mt-on") || c.contains("nxdv-lock") || c.contains("nxmi-out") || c.contains("nx-wm")) return 1;
     if ((self.NXSC && NXSC.open) || (self.NXPR && NXPR.open)) return 1;
     const f = document.getElementById("nxfo");
     return f && f.classList.contains("on") ? 1 : 0;
