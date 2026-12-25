@@ -2,7 +2,7 @@
     NXV_WORK=… python3 scripts/mandy_noir.py [idle1 no …] [--test DIR]        (needs numpy, Pillow, opencv, ffmpeg with libsvtav1, libx264 and libvpx-vp9; ~10 s a clip)
 Every clip begins and ends on the same picture (the first of idle1): the first frames come out of it and the last ones go into it, so one follows the other without a cut.
 The edges fade into the dark here, not in the page (no mask to compose at every picture). Output: assets/noir/ + data/mandy_noir.json:
-  w, h, lead (second of the first sound in the clips of a line)   c: {clip: {d, av1, avc, webm}} (o: second of the clip where its recording begins)   s: {hash of the recording: its clip}   m: {pose: still picture}
+  w, h   c: {clip: {d, av1, avc, webm}}   t: the clips in which she talks   m: {pose: still picture}
 av1 / avc = colour on top, transparency below, 30 a second (mandy_files_act.js puts them together on a canvas); webm = VP9 with its own transparency, smaller, 15 a second, for machines without a graphics card."""
 import hashlib
 import io
@@ -22,9 +22,6 @@ OUT, MAN = ROOT / 'assets/noir', ROOT / 'data/mandy_noir.json'
 W, H, SW, SH = 720, 690, 480, 460
 # the still pictures (premium screen, poster, "reduce motion"): pose of the lines → clip, second
 STILL = {0: ('brim', 1.05), 2: ('loupe', 1.9), 3: ('look_r', 1.3), 4: ('idle1', 0), 5: ('idle3', 1.7), 7: ('yes', 1.9), 8: ('think', 1.6), 10: ('hush', 1.55), 16: ('no', 1.5)}
-# recordings of the site that have a gesture of their own: clip → the words. A gesture that says something is NAME_v: NAME is the same one with the mouth shut. 'point_v' = to the side of the board (point_l_v, point_r_v)
-SPOKEN = {'snap_v': "Good pick!", 'wink_v': "Great taste.", 'clap_v': "Nice. Keep them coming.", 'wow_v': "Oh, that's a good one.", 'doze': "I'm still here. What should we look at next?", 'photo_v': "Here's what I found. The details are on the screen.",
-          'point_v': "Done. Take a look at the screen.", 'brim_v': "Good evening, and welcome.", 'loupe_v': "Worth watching, not following yet.", 'yes_v': "Only clean devs make the NEXORA list.", 'no_v': "Names can be faked. Addresses can't."}
 sm = lambda x, a, b: (lambda k: k * k * (3 - 2 * k))(np.clip((x - a) / (b - a), 0, 1))
 y, x = np.mgrid[0:H, 0:W].astype(np.float32)
 y, x = (y + .5) / H, (x + .5) / W
@@ -138,44 +135,17 @@ def still(a):
     return b.getvalue()
 
 
-def sound(rel):
-    """first and last sound of a recording (seconds)"""
-    x = np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-i', str(ROOT / rel), '-f', 'f32le', '-ac', '1', '-ar', '16000', '-'], capture_output=True, check=True).stdout, np.float32)
-    e = np.sqrt(np.convolve(x.astype(np.float64) ** 2, np.ones(160) / 160, 'same'))
-    on = np.where(e > max(e.max() * .035, .0025))[0]
-    return on[0] / 16000, on[-1] / 16000
-
-
 def write(man, acting):
-    """o: the second of the clip at which the recording begins. s: recording → clip. In Portuguese the clip of the same words in English is used when the two last about the same (her lips follow the English ones);
-    if they do not, she says it with one of the general clips (t)"""
-    from mandy_tts import vk
-    import dev_lines, mandy_files_lines
-    man = {'w': W, 'h': H, 'lead': acting.LEAD, 'c': {k: man['c'][k] for k in acting.SHOTS if k in man['c']}, 's': {}, 'm': dict(sorted(man['m'].items(), key=lambda q: int(q[0])))}
-    man['t'] = [k for k in acting.TALK if k in man['c']]                    # she talks: any line without a clip of its own
-    voice = {lang: {k: v for g in ('files', 'dv', 'mf') for k, v in d.get(g, {}).items()} for lang, d in json.loads((ROOT / 'data/voice_lines.json').read_text()).items()}
-    pt = {ln['en']: ln['pt'] for M in (dev_lines.LINES, mandy_files_lines.groups()) for g in M.values() for ln in g}
-    for k, words, (_h, _w, off, (x0, _x1)) in [(k, acting.VO[k][1], acting.VO_[k]) for k in acting.VO] + [(k, w, acting.VO_[acting.SHOTS['point_l_v' if k == 'point_v' else k]['say'][0][0]]) for k, w in SPOKEN.items()]:
-        cs = [c for c in (('point_l_v', 'point_r_v') if k == 'point_v' else (k,)) if c in man['c']]
-        if not cs or vk(words) not in voice['en']:
-            continue
-        a, b = sound(voice['en'][vk(words)])
-        at = off + (x0 if k in acting.VO else acting.CUT.get(words, a))      # the instant of the clip at which her lips begin
-        for c in cs:
-            man['c'][c]['o'] = round(at - a, 3)
-        man['s'][vk(words)] = k
-        q = voice['pt'].get(vk(pt.get(words, '')))
-        if q:
-            c, d = sound(q)
-            if .72 < (d - c) / (b - a) < 1.22 and at - a + d + .15 < man['c'][cs[0]]['d']:
-                man['s'][vk(pt[words])] = k
+    """t: the ways she has of talking (no clip has a mouth that talks: its shapes come from out/mandy-site/lips.py)"""
+    man = {'w': W, 'h': H, 'c': {k: {q: v for q, v in man['c'][k].items() if q != 'o'} for k in acting.SHOTS if k in man['c'] and k != 'mouths'}, 'm': dict(sorted(man['m'].items(), key=lambda q: int(q[0])))}
+    man['t'] = [k for k in acting.TALK if k in man['c']]
     MAN.write_text(json.dumps(man, indent=1) + '\n')
 
 
 def main():
     sys.path.insert(0, str(SITE))
     import acting
-    ks = [k for k in sys.argv[1:] if k in acting.SHOTS] or list(acting.SHOTS)
+    ks = [k for k in sys.argv[1:] if k in acting.SHOTS] or [k for k in acting.SHOTS if k != 'mouths']
     man = json.loads(MAN.read_text()) if MAN.exists() else {}
     man = man if 'c' in man else {'c': {}, 'm': {}}
     base = frame(frames('idle1')[0])

@@ -8,7 +8,8 @@ way a body does:
     S = play(shot)  →  S['dp'][f] … one value per frame, 60 per second; frame(S, f) → what face.Face.frame wants
 A shot is a dict: rig 'W'|'T', a, b (seconds of the film), and
   head [(t, down, left, tilt)]  look [(t, right, up)] degrees from the lens  feel [(t, {name: amount}, seconds)]  say [(name, mood, take, gain)]  idle (mood, take)
-  blink [t]  wink (t, hold)  nod [(t, degrees)]  breath [t]  still 0…1 (how little she moves)  mum: the mouth stays shut between lines"""
+  blink [t]  wink (t, hold)  nod [(t, degrees)]  breath [t]  still 0…1 (how little she moves)  mum: the mouth stays shut between lines
+  mime: she says it with her head and brows only (the lips come from the sheet of ../mandy-site/lips.py)"""
 import json, math, os
 import numpy as np
 W = os.environ['NXV_WORK']; HZ = 240; sm = lambda t, a, b: (lambda k: k * k * k * (k * (6 * k - 15) + 10))(np.clip((t - a) / (b - a), 0, 1))
@@ -69,9 +70,10 @@ def play(S, VO):
     # ---- what is heard moves the face
     e, a = take('silence', *S.get('idle', ('neutral', 0))); e, a = level(e), level(a); u = (t - t0 + 1.) * 25 % (2 * len(e) - 2); u = np.where(u > len(e) - 1, 2 * len(e) - 2 - u, u); I, IR = cubic(e, u), cubic(a, u)
     for name, mood, n, gain in S.get('say', []):
-        h, _, sh, (x, y) = VO[name]; e, a = take(h, mood, n); e = e - rest(h, e); u = (t - sh + .03) * 25; k = sm(t, x + sh - .20, x + sh - .02) * (1 - sm(t, y + sh + .03, y + sh + .26)); g = np.full((21, 1), .6 * gain); g[LIP] = 1.22 * gain; g[[1, 2]] = .9 * gain; v = cubic(e, u); w = (t > x + sh - .5) & (t < y + sh + .5); a = cubic(a, u); a = a - a[w].mean(0)
+        h, _, sh, (x, y) = VO[name]; e, a = take(h, mood, n); e = e - rest(h, e); u = (t - sh + .03) * 25; k = sm(t, x + sh - .20, x + sh - .02) * (1 - sm(t, y + sh + .03, y + sh + .26)); g = np.full((21, 1), .6 * gain); g[LIP] = 1.22 * gain; g[[1, 2]] = .9 * gain; g[LIP] *= not S.get('mime'); v = cubic(e, u); w = (t > x + sh - .5) & (t < y + sh + .5); a = cubic(a, u); a = a - a[w].mean(0)
         E += v * g * k[:, None, None]; R += a * k[:, None] * gain; talk = np.maximum(talk, k)
     q_ = np.maximum(E[:, 19, 1] - E[:, 20, 1], 1e-6); E[:, LIP, 1] *= (np.where(q_ < .038, q_, .038 + .026 * np.tanh((q_ - .038) / .026)) / q_)[:, None]                    # a detective does not shout: the jaw stops softly
+    talk *= not S.get('mime')
     if S.get('mum'): I[:, LIP] *= .15                          # 'mum': no line, no movement of the lips (the owner, 25/12/2026); what she feels still moves them
     E += I * (.75 * (1 - talk))[:, None, None]; R += IR * (.8 * (1 - talk))[:, None]; E[:, EYE] = 0
     # ---- what she feels

@@ -167,6 +167,14 @@ def write(data_dir, enabled=True):
         _check(c)
     assert 0 < sum(bool(c.get('free')) for c in d['cases']) < len(d['cases']) / 2, 'mandy_files: alguns arquivos grátis, a maioria no premium (regra do dono, 23/12/2026)'
     d['L'], d['V'] = lines(), json.loads((ROOT / 'data/mandy_noir.json').read_text())      # V: the clips of Mandy the detective (mandy_noir.py)
+    lp = json.loads((ROOT / 'data/mandy_lips.json').read_text())                           # her mouth, for every recording (out/mandy-site/lips.py): where it is in each clip, and the shapes
+    for k, v in lp.pop('t').items():
+        d['V']['c'].get(k, {}).update(v)
+    heard = {Path(i[1]).name.split('.')[0] for g in d['L'].values() for v in g.values() for i in v if i[1]}
+    miss = sorted(heard - set(lp['s']))
+    if miss:
+        print(f'mandy_files: {len(miss)} gravações sem a boca da Mandy (out/mandy-site/lips.py hear, write): {miss[:4]}')
+    d['V']['l'] = lp
     d['M'] = d['V'].pop('m')                                      # M: her still pictures, by pose
     raw = paths.pack(json.dumps(d, ensure_ascii=False, separators=(',', ':')).encode())
     out = ROOT / f'assets/mf.{hashlib.sha1(raw).hexdigest()[:8]}.json'
