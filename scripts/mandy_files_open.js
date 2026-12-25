@@ -10,7 +10,7 @@
 // page, played live from the first beat, so it goes on in the office with no cut; its noises are one small file. The last picture of the film is here in layers too (the room, her, ten letters): the
 // film gives way to them and they fly to their places on the page, wherever these are. SKIP, a touch or Esc: straight to the office. It never plays in silence (the owner, the same day: "sem essa de tocar para ter som, tem que ter o som"): browsers give no
 // sound to who comes by a link and has touched nothing yet, so there she waits in the dark, a shadow, with a button to go in (the door, in nxMiBegin); the film begins after it, with its first note.
-// To leave ("da mesma forma que tem uma animação para entrar… uma para sair… fixa, única e rápida"): the quick one backwards, .8 s, always the same (nxMiBye). No film in 3.5 s, saving data, a telephone in low power: the quick one. "Reduce motion": nothing.
+// To leave ("da mesma forma que tem uma animação para entrar… uma para sair… fixa, única e rápida"): the file shuts and falls, .6 s, always the same (nxMiBye). (The first one was the quick one backwards; the owner: "ficou ruim": it looked like coming in again.) No film in 3.5 s, saving data, a telephone in low power: the quick one. "Reduce motion": nothing.
 // Safari on a telephone brings no film until somebody asks it to play (it says it is idle, with nothing in hand): it is asked at once then, and in the tap on the menu itself (nxMiDim).
 const nxMi = {H: self.nxMiH, on: 0, st: "", seen: 0, run: 0, v: null, el: null, hi: 0, hold: 0, buf: {}, src: null, dim: 0, direct: 0, q: null, qk: Math.random() * 3 | 0, bye: 0};
 const nxMiBand = {one: "i1", two: "i1", four: "i2"}, nxMiCtx = () => { try { return we.ctx && we.ctx.state === "running" ? we.ctx : null; } catch (e) { return null; } };
@@ -35,7 +35,6 @@ function nxMiNext() {
   if (!d) return null;
   const n = Object.keys(d).filter(k => k !== (m.q || m.n)), k = m.nq = n[m.qk++ % n.length], w = m.H.up() ? "t" : "w";
   m.qp = [d[k][w].room, d[k].her].map(u => { const i = new Image(); i.src = u; return i; });
-  if (m.bp !== w) { m.bp = w; m.bi = [d.one[w].room, d.one.her].map(u => { const i = new Image(); i.src = u; return i; }); }          // and of the way out
   return k;
 }
 const nxMiAgain = () => { if (!nxMi.on && !nxMi.dim && !nxMi.bye) { nxMi.seen = 0; nxMi.n = null; } };
@@ -46,14 +45,15 @@ function nxMiGet(k) {
   if (c && !nxMi.buf[k]) { const b = nxMi.buf[k] = {b: null}; fetch(e.u).then(r => r.arrayBuffer()).then(a => new Promise((ok, no) => c.decodeAudioData(a, ok, no))).then(a => { const x = a.getChannelData(0), n = a.sampleRate * .15 | 0; let v = 0, i = 0; for (let j = 0; j < n; j++) if (Math.abs(x[j]) > v) { v = Math.abs(x[j]); i = j; } b.at = i / a.sampleRate; b.b = a; }).catch(() => {}); }
   return nxMi.buf[k] || {};
 }
-// a file of noises from its second `off` (0 = its first beat), at the instant t of the engine: as loud next to the band as in the films
-function nxMiNoise(k, off = 0, t = 0) {
+// a file of noises from its second `off` (0 = its first beat), at the instant t of the engine, for len seconds (none = all): as loud next to the band as in the films
+function nxMiNoise(k, off = 0, t = 0, len) {
   const c = nxMiCtx(), p = nxMiGet(k), e = nxMi.H.d.s[k];
   if (!c || !we.on || !p.b) return null;
   const s = c.createBufferSource(), g = c.createGain();
   s.buffer = p.b; g.gain.value = e.g * .374;
   s.connect(g).connect(we.m);
-  s.start(t || c.currentTime + .01, Math.max(0, p.at + e.at + off));
+  const o = Math.max(0, p.at + e.at + off);
+  len ? s.start(t || c.currentTime + .01, o, len) : s.start(t || c.currentTime + .01, o);
   return {s, g};
 }
 addEventListener("pointerover", e => { const b = e.target.closest && e.target.closest("[data-mf]"); b && !b.dataset.mf && nxMiWarm(); }, {passive: true});
@@ -211,6 +211,7 @@ function nxMiOver() {
 const nxMiReady = () => !!(nxMf.d && document.querySelector("#nxmf .nxmf-body > *"));
 function nxMiHello() {
   if (!nxMf.on) return;
+  nxMiCover();
   nxMi.hold = 0;                                                             // no film, or skipped before its first note: the band begins here
   nxMfMusic();
   const x = document.querySelector(nxMi.direct ? "#nxmf .nxmf-body" : "#nxmf .x"); if (x) { nxMi.direct && (x.tabIndex = -1); x.focus({preventScroll: true}); }
@@ -310,40 +311,48 @@ function nxMiLand() {
     end();
   }, (D + 60 + 9 * 13) * F + 10);
 }
-// ---- the way out: the letters and she leave the page, large again; the lamp goes off, and the site is there. shut: closes the office (the site is ready behind the picture)
+// ---- the way out (the owner chose it among three in out/mandy-exit: "Use o 3"): the cover of the file shuts on the office, and the closed file falls off the screen; the site is behind it.
+// shut: closes the office. It is called when the cover hides everything, and the file only falls when the site has been drawn: however slow the machine, no half-made page is ever seen
+const nxMiCover = () => {                                                     // its paper, the ink of its stamp and its noise are brought as soon as the office is there
+  const m = nxMi, x = m.H && m.H.can() && m.H.d.x;
+  if (!x) return;
+  m.cov = m.cov || [x.paper, x.ink].map(u => { const i = new Image(); i.src = u; return i; });
+  we.ctx && we.on && nxMiGet("shut");
+};
+const nxMiWay = (n, f) => Array.from({length: n + 1}, (_, i) => f(i / n)), nxMiSg = (t, a, b) => Math.max(0, Math.min(1, (t - a) / (b - a)));
 function nxMiBye(shut) {
-  const m = nxMi, was = document.getElementById("nxmf"), w = document.createElement("div");
+  const m = nxMi, T = nxV3T, x = m.H.d.x, was = document.getElementById("nxmf"), w = document.createElement("div"), snd = m.H.d.s.shut, ink = m.cov && m.cov[1].complete && m.cov[1].naturalWidth;
   m.bye = 1;
   nxDvMOn() && nxDvMStop();
   was.querySelectorAll("video").forEach(v => v.pause());
-  w.className = "nxmi-by"; w.setAttribute("aria-hidden", "true"); w.innerHTML = nxMiHtml("one");
+  w.className = "nxmi-by"; w.setAttribute("aria-hidden", "true"); w.style.perspective = 1.9 * Math.max(innerWidth, innerHeight) + "px";
+  w.innerHTML = `<i class="dk"></i><i class="sd"></i><div class="cv">${m.cov ? `<img src="${x.paper}" alt="" decoding="sync">` : ""}<i class="fo"></i><div class="lb"><small>${T("CASE FILE", "ARQUIVO")}</small><b>Mandy Files</b><span>${T("Everything in it happened on the chain", "Tudo nele aconteceu na blockchain")}</span></div>
+    <div class="sp${T("", " pt")}"${ink ? ` style="-webkit-mask-image:url(${x.ink});mask-image:url(${x.ink})"` : ""}>${T("CLOSED", "FECHADO")}</div><i class="lo"></i></div>`;
   document.body.appendChild(w);
-  m.el = w;
-  nxMiFit();
-  const x = nxMiEl(".nxmi"), {h2, mav, L, t, h} = nxMiSeat(was), pics = nxMiEl("img", 1).every(i => i.complete && i.naturalWidth), hr = nxMiEl(".hr"), rm = nxMiEl(".rm");
-  const go = (e, f, o) => e.animate(f, {duration: 380, easing: "cubic-bezier(.45,0,.15,1)", fill: "both", ...o}), col = h2 && getComputedStyle(h2).color;
-  if (!pics) hr.style.display = rm.style.display = "none";
-  x.classList.add("lay");
-  if (h2) h2.style.visibility = "hidden";
-  if (mav && pics) go(mav, [{opacity: 1}, {opacity: 0}], {duration: 110, delay: 50, easing: "linear"});
-  go(x, [{backgroundColor: "transparent"}, {backgroundColor: "#000"}], {duration: 300, easing: "ease-in-out"});
-  go(rm, [{opacity: 0}, {opacity: 1}], {duration: 310, delay: 30, easing: "ease-in-out"});
-  go(nxMiEl(".sh"), [{opacity: 0}, {opacity: 1}], {duration: 200, delay: 200});
-  const last = go(hr, h ? [{transform: h}, {transform: "none"}] : [{opacity: 0}, {opacity: 1}]); h && go(hr, [{opacity: 0}, {opacity: 1}], {duration: 90, easing: "linear"});
-  L.forEach((s, i) => t ? (go(s, [{transform: t[i]}, {transform: "none"}], {duration: 340, delay: i * 4}), go(s, [{color: col}, {}], {duration: 300})) : go(s, [{opacity: 0}, {opacity: 1}], {duration: 160, delay: 100 + i * 12}));
-  let gone = 0;
-  const dark = () => {                                                        // only when the picture covers everything, however slow the machine
+  const el = c => w.querySelector("." + c), go = (e, f, ms) => e.animate(f, {duration: ms, easing: "linear", fill: "both"}), W = innerWidth, H = innerHeight, sg = nxMiSg;
+  // it shuts: .2 s, faster and faster
+  const a = k => k ** 1.5, last = go(el("cv"), nxMiWay(10, k => ({transform: `rotateY(${-90 * (1 - a(k))}deg)`})), 200);
+  go(el("sd"), nxMiWay(10, k => ({transform: `translateX(${100 * (a(k) - 1)}%)`})), 200);
+  go(el("lo"), nxMiWay(10, k => ({opacity: .58 * (1 - a(k))})), 200);
+  nxMiNoise("shut", 0, 0, snd.fall - .02) || nxMfFx("paper");
+  let gone = 0, off = 0;
+  const flat = () => {
     if (gone++) return;
     shut();
-    setTimeout(() => {
-      nxMfFx("tock");
-      const off = go(nxMiEl(".nxmi-st"), [{opacity: 1}, {opacity: .15, offset: .3}, {opacity: .55, offset: .55}, {opacity: 0}], {duration: 140, easing: "linear"}), end = () => { w.remove(); m.bye = 0; m.q = null; if (m.el === w) m.el = null; };
-      w.style.pointerEvents = "none";
-      off.onfinish = () => { go(x, [{opacity: 1}, {opacity: 0}], {duration: 180, easing: "ease-out"}).onfinish = end; };
-      setTimeout(() => w.isConnected && end(), 1200);
-    }, 100);
+    el("sd").remove();
+    requestAnimationFrame(() => requestAnimationFrame(fall)); setTimeout(fall, 500);
   };
-  last.onfinish = dark; setTimeout(dark, 1100);
+  // it falls: .4 s
+  const fall = () => {
+    if (off++) return;
+    w.style.pointerEvents = "none"; w.style.perspective = "none"; el("cv").classList.add("off");
+    nxMiNoise("shut", snd.fall);
+    const end = () => { w.remove(); m.bye = 0; };
+    go(el("dk"), nxMiWay(8, k => { const q = sg(k * .4, .07, .35); return {opacity: .7 * (1 - q * q * (3 - 2 * q))}; }), 400);
+    go(el("cv"), nxMiWay(24, k => { const t = k * .4, h = sg(t, 0, .1), b = sg(t, .08, .4) ** 2; return {transform: `translate(${b * W * .1}px,${b * H * 1.35}px) rotate(${1.1 * h + 9 * b}deg) scale(${1 - .1 * (1 - (1 - h) ** 3) - .018 * Math.sin(h * Math.PI)})`}; }), 400).onfinish = end;
+    setTimeout(() => w.isConnected && end(), 1200);
+  };
+  last.onfinish = flat; setTimeout(flat, 700);
 }
 // a key while it plays: Esc, Enter or space = skip. true = it was for the opening
 function nxMiKey(e) {

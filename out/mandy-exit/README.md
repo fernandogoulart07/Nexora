@@ -1,6 +1,6 @@
 # Three ways out of MANDY FILES (25/12/2026)
 
-The owner did not like the exit that is on the site ("A animação de saída ficou ruim me dê 3 ideias boas, todas extremamente rápidas como essa"). That one is the entrance backwards: she grows, the title flies, the blinds come back, so leaving looked like coming in again. These three are one gesture each, which takes the office away and leaves the site. **None is on the site yet; he picks one.**
+The owner did not like the exit that is on the site ("A animação de saída ficou ruim me dê 3 ideias boas, todas extremamente rápidas como essa"). That one is the entrance backwards: she grows, the title flies, the blinds come back, so leaving looked like coming in again. These three are one gesture each, which takes the office away and leaves the site. **He took number 3 ("Use o 3"): it is on the site** (`nxMiBye` in `scripts/mandy_files_open.js`; the rules are in CLAUDE.md). `node site.js`, `node noises.js folder site` and `python3 site.py` make its paper, its ink and its two noises for the page.
 
 | File | Idea | Time |
 |---|---|---|
