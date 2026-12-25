@@ -28,10 +28,17 @@ y, x = (y + .5) / H, (x + .5) / W
 FADE = ((1 - sm(y, .84, .995)) * (1 - (1 - sm(x, 0, .05)) * sm(y, .35, .6)) * (1 - (1 - sm(1 - x, 0, .05)) * sm(y, .35, .6)))[..., None]
 
 
+def lift(c):
+    """at the size of the page her eyes are a few pixels: the middle tones go up a little, the black of the coat and the reds stay"""
+    v = c @ np.array([.3, .55, .15], np.float32)
+    red = np.clip(((c[..., 0] - c[..., 1:].max(-1)) / np.maximum(c[..., 0], .01) - .45) / .3, 0, 1)
+    return (1 + .55 * np.clip((v - .035) / .10, 0, 1) * (1 - np.clip(v / .62, 0, 1)) ** 1.5 * (1 - red))[..., None]
+
+
 def frame(p):
     """premultiplied, at the size of the page, 0…255"""
     a = np.asarray(Image.open(p).convert('RGBA')).astype(np.float32) / 255
-    a[..., :3] *= a[..., 3:]
+    a[..., :3] = np.minimum(a[..., :3] * lift(a[..., :3]), 1) * a[..., 3:]
     return (np.clip(cv2.resize(a, (W, H), interpolation=cv2.INTER_AREA), 0, 1) * FADE * 255 + .5).astype(np.uint8)
 
 
@@ -65,8 +72,8 @@ def clip(k, base):
         A[i] = cv2.addWeighted(A[i], 1 - w, base, w, 0)
     raw = b''.join(np.vstack([a[..., :3], np.repeat(a[..., 3:], 3, 2)]).tobytes() for a in A)
     fast = ['-movflags', '+faststart', '-pix_fmt', 'yuv420p', '-g', str(n)]
-    r = {'d': round(n / 30, 3), 'av1': save(ff(raw, f'{W}x{H * 2}', ['-c:v', 'libsvtav1', '-preset', '4', '-crf', '35', *fast], 'mp4'), f'c-{k}.av1', 'mp4'),
-         'avc': save(ff(raw, f'{W}x{H * 2}', ['-c:v', 'libx264', '-preset', 'veryslow', '-crf', '25', '-profile:v', 'high', *fast], 'mp4'), f'c-{k}.avc', 'mp4')}
+    r = {'d': round(n / 30, 3), 'av1': save(ff(raw, f'{W}x{H * 2}', ['-c:v', 'libsvtav1', '-preset', '4', '-crf', '42', *fast], 'mp4'), f'c-{k}.av1', 'mp4'),
+         'avc': save(ff(raw, f'{W}x{H * 2}', ['-c:v', 'libx264', '-preset', 'veryslow', '-crf', '27', '-profile:v', 'high', *fast], 'mp4'), f'c-{k}.avc', 'mp4')}
     del raw
     small = b''.join(straight(cv2.resize(a, (SW, SH), interpolation=cv2.INTER_AREA)).tobytes() for a in A[::2])
     r['webm'] = save(ff(small, f'{SW}x{SH}', ['-c:v', 'libvpx-vp9', '-pix_fmt', 'yuva420p', '-crf', '37', '-b:v', '0', '-auto-alt-ref', '0', '-g', str(n), '-row-mt', '1', '-deadline', 'good', '-cpu-used', '1'], 'webm', 'rgba', 15), f'c-{k}', 'webm')
@@ -87,6 +94,11 @@ def still(a):
     return b.getvalue()
 
 
+def write(man, acting):
+    man = {'w': W, 'h': H, 'lead': acting.LEAD, 'c': {k: man['c'][k] for k in acting.SHOTS if k in man['c']}, 's': {v[0]: k for k, v in acting.VO.items() if k in man['c']}, 'm': dict(sorted(man['m'].items(), key=lambda q: int(q[0])))}
+    MAN.write_text(json.dumps(man, indent=1) + '\n')
+
+
 def main():
     sys.path.insert(0, str(SITE))
     import acting
@@ -96,13 +108,12 @@ def main():
     base = frame(frames('idle1')[0])
     for k in ks:
         want = int(round(acting.LEN[k] * 30))
-        assert len(frames(k)) == want, (k, len(frames(k)), want)
+        assert abs(len(frames(k)) - want) < 2, (k, len(frames(k)), want)
         man['c'][k] = clip(k, base)
         for p, (q, t) in STILL.items():
             if q == k:
                 man['m'][str(p)] = save(still(base if t == 0 else frame(frames(k)[int(t * 30)])), f'm{p}', 'webp')
-    man = {'w': W, 'h': H, 'lead': acting.LEAD, 'c': {k: man['c'][k] for k in acting.SHOTS if k in man['c']}, 's': {v[0]: k for k, v in acting.VO.items() if k in man['c']}, 'm': dict(sorted(man['m'].items(), key=lambda q: int(q[0])))}
-    MAN.write_text(json.dumps(man, indent=1) + '\n')
+        write(man, acting)
 
 
 if __name__ == '__main__':

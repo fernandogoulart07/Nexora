@@ -6,7 +6,7 @@
 //   "Reduce motion", saving data, or a browser that can do neither: the still picture, as always.
 // What she does: a line of hers is said with the mouth moving (with a recording that has its own clip, exactly those words); before it, sometimes, a gesture: two fingers
 // to the hat, the magnifying glass, a finger on the lips, no, yes, a thought. Between lines she waits, looks at what the visitor is doing, or at the board.
-const nxMn = {box: null, L: [], f: 0, mix: 1, name: "", q: [], pre: null, on: false, seen: true, bad: null, blob: new Map(), last: {}, bag: [], ptr: null, io: null, talk: 0};
+const nxMn = {box: null, L: [], f: 0, mix: 1, name: "", q: [], pre: null, on: false, seen: true, bad: null, blob: new Map(), last: {loupe: -3e4}, bag: [], ptr: null, io: null, talk: 0};
 const nxMnKey = {hello: "brim", won: "brim", badge: "brim", closed: "brim", peek: "hush", boss_open: "loupe", spr_open: "loupe", twin_open: "loupe", hint: "think", still: "think", arc: "", seen: "no",
   clk_late: "no", ser_mid: "no", ser_all: "no", spr_miss: "no", sec_wrong: "no", sus_no: "no", cup_miss: "no", duel_lose: "no", twin_miss: "no", bread_miss: "no", bread_none: "no",
   clk_early: "yes", spr_found: "yes", sec_match: "yes", whl_ok: "yes", cleared: "yes", cup_ok: "yes", duel_win: "yes", twin_found: "yes", bread_left: "yes"};
