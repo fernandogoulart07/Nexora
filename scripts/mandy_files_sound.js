@@ -91,7 +91,7 @@ function nxMfMusic(tap) {
     try { localStorage.setItem("nx_mfm", nxMfSn.on ? "1" : "0"); } catch (e) {}
     nxMfSn.on ? nxMfReact("mus", "groove") : nxMnDo("sigh");
   }
-  nxMfTune(nxMf.on ? (nxMfSn.on ? nxMfBand() : nxMfHush) : null);
+  nxMf.on && nxMi.hold || nxMfTune(nxMf.on ? (nxMfSn.on ? nxMfBand() : nxMfHush) : null);      // (hold: the opening starts the band, on its first beat)
   const b = document.querySelector("#nxmf [data-mfmus]"), on = nxMfPlays();
   if (b) { b.innerHTML = `♪ <span>${nxV3T("MUSIC", "MÚSICA")}: ${on ? nxV3T("ON", "SIM") : nxV3T("OFF", "NÃO")}</span>`; b.setAttribute("aria-pressed", String(on)); }
 }

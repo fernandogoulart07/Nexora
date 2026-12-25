@@ -114,6 +114,12 @@ test('Mandy says the lines of the open case once they are recorded, and none twi
   assert.equal(see[3], 'mine');
   assert.notEqual(see[4], 'mine', 'a preview says nothing of the rest of the case');
 });
+test('no "good evening" in the middle of the day', () => {
+  const at = h => load(DATA, `self.OUT = []; LG = "en"; nxDvMVoiceOn = () => 0; const D0 = Date; Date = class extends D0 { getHours() { return ${h}; } }; nxMf.d = {L: {en: {hello: [["Good evening, and welcome.", ""], ["These are the case files.", ""]]}}};
+    for (let i = 0; i < 6; i++) OUT.push(nxMfItem("hello")[0]);`).OUT;
+  assert.ok([...at(13)].every(x => !/evening/.test(x)));
+  assert.ok([...at(21)].some(x => /evening/.test(x)));
+});
 test('the first page of MANDY FILES: what she says goes with the hour, the visit and what the visitor did', () => {        // scripts/mandy_files_hi.js
   const box = load(DATA, `self.HAS = nxMfHas; self.PICK = o => nxMfHiPick({now: new Date(2026, 5, 10, 15), last: 0, from: "", fresh: 0, key: 0, met: 0, ...o}).map(x => x[0]);`), P = o => [...box.PICK(o)], at = (m, d, h) => new Date(2026, m, d, h), ago = (n, h) => +n - h * 36e5;
   assert.deepEqual(P({}), ['hello'], 'the first time: the welcome');
@@ -143,4 +149,36 @@ test('her catchphrases are sacred: same words, same recordings, still among the 
     assert.equal(sha(b.som[g][0]), b.som[g][1], `${b.k} ${g}: the recording changed`);
     for (const o of b.onde.filter(x => x !== 'mapa')) assert.ok(L[g][o].some(x => x[0] === (b.grava || b)[g] && x[1].replace(/^\//, '') === b.som[g][0]), `${b.k} ${g}: not in ${o}`);
   }
+});
+
+test('the opening: its films are there, light, in both shapes, and the three take turns by chance, never the same twice in a row', () => {        // 25/12/2026: data/mandy_open.json (out/mandy-intro/site_pack.py)
+  const D = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/mandy_open.json'), 'utf8')), size = u => fs.statSync(path.join(ROOT, u)).size, names = Object.keys(D.o);
+  assert.deepEqual(names, ['one', 'two', 'four']);                      // the third trial (the door) was turned down
+  for (const n of names) {
+    assert.ok(D.o[n].s > 5 && D.o[n].s < 9, `${n}: ${D.o[n].s} s`);
+    for (const t of ['w', 't']) { assert.ok(size(D.o[n][t].av1) < 1.3e6 && size(D.o[n][t].avc) < 2.6e6, `${n} ${t}: too heavy`); assert.ok(size(D.o[n][t].room) + size(D.o[n].her) < 9e4, `${n} ${t}: pictures`); }
+  }
+  for (const k of ['go', 'land', ...names]) assert.ok(size(D.s[k].u) < 2e5, k);
+  for (const t of ['w', 't']) assert.equal(D.l[t].let.map(x => x[0]).join(''), 'MandyFiles');
+  // the script in the head of the page, with a browser made of nothing
+  const js = fs.readFileSync(path.join(ROOT, 'scripts/mandy_files.py'), 'utf8').match(/OPEN = r"""<script>([\s\S]*?)<\/script>"""/)[1].replace('/*OPEN*/', JSON.stringify(D)), mem = {};
+  const visit = (at = '/', search = '') => {
+    const self = {}, video = () => ({ canPlayType: () => 'probably', setAttribute() {} });
+    new Function('self', 'localStorage', 'location', 'navigator', 'matchMedia', 'document', 'innerWidth', 'innerHeight', js)(self, { getItem: k => mem[k] ?? null, setItem: (k, v) => { mem[k] = v; } }, { pathname: at, search, hash: '' }, {}, () => ({ matches: false }), { createElement: video, documentElement: { animate() {} } }, 1440, 900);
+    return self.nxMiH;
+  };
+  const seen = [];
+  for (let i = 0; i < 300; i++) { const H = visit(), n = H.pick(); assert.equal(H.pick(), n, 'asking twice gives the same one'); H.took(n); seen.push(n); }
+  for (let i = 1; i < seen.length; i++) assert.notEqual(seen[i], seen[i - 1], 'the same twice in a row');
+  for (let i = 0; i < seen.length; i += 3) assert.equal(new Set(seen.slice(i, i + 3)).size, 3, 'the three before one comes back');
+  assert.ok(new Set(seen.map((x, i) => i % 3 ? '' : seen.slice(i, i + 3).join())).size > 3, 'the order changes');
+  assert.ok(visit('/mandyfiles').v && !visit('/mandyfiles/002').v && !visit('/').v, 'the film is asked for in the head only by who comes straight to the office');
+  assert.equal(visit('/mandyfiles', '?intro=four').n, 'four');
+});
+
+test('the opening never asks for a touch "for the sound", and draws no line while it loads', () => {        // 25/12/2026, the owner: "sem essa de tocar para ter som"; "nas outras tem só um risco feio"
+  const js = fs.readFileSync(path.join(ROOT, 'scripts/mandy_files_open.js'), 'utf8').replace(/^\/\/.*$/gm, ''), css = fs.readFileSync(path.join(ROOT, 'scripts/mandy_files.css'), 'utf8');
+  assert.doesNotMatch(js, /FOR SOUND|LIGAR O SOM/i);
+  assert.doesNotMatch(css, /nxmf-intro/);
+  assert.doesNotMatch(css.match(/\.nxmi \.ld \{[^}]*\}/)[0], /height: ?[1-4]px/);
 });

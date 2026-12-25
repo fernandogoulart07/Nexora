@@ -127,7 +127,7 @@ ITEM = ('<li><button class="mi nxmfm" type="button" data-nav data-mf aria-haspop
 MENU_END = '</ul></nav></header>'
 # who comes by the address of the page never sees the logo of the site first (mandy_files.js, direct link)
 GO = ('<script>/^\\/mandyfiles(\\/|$)/i.test(location.pathname)||/^#(files|cabals)/.test(location.hash)?document.documentElement.classList.add("nxmf-go"):0</script>'
-      '<style>html.nxmf-go #intro{visibility:hidden}</style></head>')
+      '<style>html.nxmf-go #intro{visibility:hidden}html.nxmf-go body::before{content:"";position:fixed;inset:0;z-index:9355;background:#050302}</style></head>')
 
 
 def menu(html):
@@ -138,9 +138,36 @@ def menu(html):
     return html[:i] + ITEM.format(n=n) + html[i + (len(LOCK) if k >= 0 else 0):]
 
 
+# the opening of the office (mandy_files_open.js): which one, and its film, asked for here when somebody comes straight to /mandyfiles, before the script of the page has even arrived.
+#   nx_mib in the browser: what is left of the round (b) and the last one shown (l). ?intro=one (two, four): that one, for tests
+OPEN = r"""<script>(function(){var L=null;try{L=localStorage}catch(e){}var H=self.nxMiH={d:/*OPEN*/,
+up:function(){return innerWidth/innerHeight<.95},
+can:function(){try{var c=navigator.connection||{};return !matchMedia("(prefers-reduced-motion: reduce)").matches&&!c.saveData&&!/2g/.test(c.effectiveType||"")&&!!document.createElement("video").canPlayType&&"animate" in document.documentElement}catch(e){return false}},
+bag:function(){try{return JSON.parse(L.getItem("nx_mib"))||{}}catch(e){return {}}},
+pick:function(){var q=/[?&]intro=(one|two|four)\b/.exec(location.search),s=H.bag(),b=(s.b||[]).filter(function(x){return H.d.o[x]});if(q)return q[1];
+if(!b.length){b=Object.keys(H.d.o);for(var i=b.length-1;i>0;i--){var j=Math.random()*(i+1)|0,t=b[i];b[i]=b[j];b[j]=t}if(b[0]===s.l)b.push(b.shift());try{L.setItem("nx_mib",JSON.stringify({b:b,l:s.l}))}catch(e){}}return b[0]},
+took:function(n){var s=H.bag();try{L.setItem("nx_mib",JSON.stringify({b:(s.b||[]).filter(function(x){return x!==n}),l:n}))}catch(e){}},
+film:function(n){var v=document.createElement("video"),e=H.d.o[n][H.up()?"t":"w"],a='video/mp4; codecs="av01.0.08M.10"',h='video/mp4; codecs="avc1.640028"',M=navigator.mediaCapabilities,go=function(c){v.src=e[c]},w=H.up()?[900,1800]:[1920,1080];
+v.muted=v.defaultMuted=true;v.playsInline=true;v.preload="auto";v.disablePictureInPicture=true;v.setAttribute("muted","");v.setAttribute("playsinline","");v.setAttribute("tabindex","-1");v.setAttribute("aria-hidden","true");
+if(!v.canPlayType(a))go("avc");else if(!v.canPlayType(h)||!M)go("av1");else{var f=function(c){return M.decodingInfo({type:"file",video:{contentType:c,width:w[0],height:w[1],bitrate:15e5,framerate:30}})};Promise.all([f(a),f(h)]).then(function(r){go(!r[0].supported||!r[0].smooth||!r[0].powerEfficient&&r[1].powerEfficient?"avc":"av1")}).catch(function(){go("avc")})}
+return v}};
+if(/^\/mandyfiles\/?$/i.test(location.pathname)&&!/^#(files|cabals)\/./.test(location.hash)&&H.can()){H.n=H.pick();H.v=H.film(H.n)}})()</script>"""
+
+
+def opening():
+    """data/mandy_open.json (out/mandy-intro/site_pack.py): the films, the last picture in layers and the noises"""
+    f = ROOT / 'data/mandy_open.json'
+    if not (features.on('abertura_files') and f.exists()):
+        return ''
+    d = json.loads(f.read_text())
+    for u in re.findall(r'"(assets/[^"]+)"', json.dumps(d)):
+        assert (ROOT / u).exists(), f'mandy_files: falta {u} (out/mandy-intro/site_pack.py)'
+    return OPEN.replace('/*OPEN*/', json.dumps(d, separators=(',', ':')))
+
+
 def head(html):
     assert html.count('</head>') == 1, 'mandy_files: </head>'
-    return html.replace('</head>', GO)
+    return html.replace('</head>', opening() + GO)
 
 
 def fonts():

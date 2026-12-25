@@ -37,16 +37,31 @@ function nxBdStop() {
   nxBd.src.forEach(s => { try { s.stop(c.currentTime + .4); } catch (e) {} });
   nxBd.src = []; nxBd.gain = null;
 }
-function nxBdPlay(p, t) {
+// off: from which second after its first beat (below 0: the breath before it)
+function nxBdPlay(p, t, off = -.02) {
   const c = we.ctx, s = c.createBufferSource();
   if (!nxBd.gain) { nxBd.gain = c.createGain(); nxBd.gain.gain.value = nxBd.D.g; nxBd.gain.connect(xe.g); }
   s.buffer = p.b;
   s.connect(nxBd.gain);
-  s.start(Math.max(t - .02, c.currentTime), p.at - .02);
+  s.start(Math.max(t + (off === -.02 ? off : 0), c.currentTime), Math.max(0, p.at + off));
   s.onended = () => { nxBd.src = nxBd.src.filter(x => x !== s); };
   nxBd.src.push(s);
   nxBd.t1 = performance.now();
   if (!nxBd.w) nxBd.w = setInterval(() => (!xe.run || (NXR.alt || NXR.st[NXR.i]) !== nxBd.st) && nxBdStop(), 90);      // another station, or silence: the band stops with it
+}
+// a station of the band that begins with a given piece, at its second `off`, at the instant t (the opening of MANDY FILES: the music is already where the film is). false = the piece is not here yet
+function nxBdFrom(st, k, off, t) {
+  const m = nxBd, p = nxBdGet(k), E = m.D.e;
+  if (!p.b) return false;
+  nxBdStop();
+  const q = nxBdRound(), i = q.indexOf(k);
+  q[i] = q[0]; q.shift();
+  m.q = q; m.st = st; m.now = k; m.base = 0; m.old = null;
+  const s = Math.max(1, Math.ceil(off / E));
+  xe.step = s; xe.t = t + s * E - off; m.last = s - 1;
+  nxBdPlay(p, t, off);
+  nxBdGet(nxBdNext());
+  return true;
 }
 // a station that is played by the band; old: the one made in the browser, for when the band is not here
 function nxBdStation(o, old) {
