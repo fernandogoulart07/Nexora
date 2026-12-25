@@ -1,7 +1,7 @@
 // Mandy in the office of MANDY FILES: one figure, one lamp, one camera, so that any loop can follow any other.
 import * as X from '/gfx.js'; const {T, F, PI, mix, sm, col, scene, lamp, lights, render, R} = X; const {mandy, POSES} = await import('/mandy.js'), GE = await import('/gestures.js'), {OFFICE: O_} = await import('/office.js');
 const q = new URLSearchParams(location.search), C = q.get('c'), M = mandy(); scene.add(M.g);
-if (q.get('w')) (await import('/wardrobe.js')).wear(M, q.get('w')); else (await import('/tailor.js')).dress(M);  // in the office she has taken the coat off: her own suit
+{ const w = q.get('w') || 'overcoat'; if (w === 'suit') (await import('/tailor.js')).dress(M); else (await import('/wardrobe.js')).wear(M, w); }                    // the black overcoat (25/12/2026); ?w=suit = the pinstripe suit of the day before
 const H0 = +(q.get('h') || 17.8), Y0 = +(q.get('y') || -1.75), X0 = +(q.get('x') || 0);
 const cam = () => { const fov = 24, z = H0 / 2 / Math.tan(fov * PI / 360); return {p: [X0, Y0, z], to: [X0, Y0, 0], fov, foc: z - .3, ap: .02, vol: 0}; };
 // a desk lamp in a dark room: a warm pool on the face, the coat goes under in the shadow; gold on one shoulder, red on the other
@@ -17,4 +17,4 @@ const EU = new T.Euler(), BR = () => { if (C === 'hat' || q.get('of') === 'hat')
 const GEST = {brim: [() => GE.salute(M, {side: 1, kind: 'tan'}), .98], loupe: [() => GE.loupe(M, {side: 1, kind: 'tan', eye: 1, hold: 2.0}), 1.10], hush: [() => GE.hush(M, {side: 1, kind: 'tan', hold: 1.05}), .98]}[C], S = GEST && GEST[0](), T0 = GEST && GEST[1], OF = q.get('of') || C, HN = O_[OF.replace(/_[lr]$/, '')] && O_[OF.replace(/_[lr]$/, '')](M, /_l$/.test(OF) ? -1 : 1), UU = +q.get('u') || 0;
 F.ex.value = +(q.get('ev') || 1.12); F.bl.value = .5; F.sp.value = +(q.get('sp') || .5); F.ab.value = 0; F.gr.value = 0; F.vg.value = 0; F.mt.value = 1;
 const PQ = POSES.q[C]; window.__n = Math.floor((PQ.f.length - 1) / 2);
-window.__frame = async (i, n) => { const s = PQ.t0 + (i + .5) / 30; await M.load(C, s); M.U.nk.value = .02; M.U.lg.value = .6; M.U.pu.value = .42; M.coat.visible = true; await render(s, u => { M.set(C, u); BR(); LIT(); const c = cam(); S && S.set(u, T0, c.p); HN && HN(u, UU ? UU + u - s : u - PQ.t0, c.p); return c; }, n || 5, .5); R.getContext().finish(); return 1; }; window.__ready = 1;
+window.__frame = async (i, n) => { const s = PQ.t0 + (i + .5) / 30; await M.load(C, s); M.U.nk.value = .02; M.U.lg.value = .6; M.U.pu.value = .42; M.coat.visible = true; await render(s, u => { M.set(C, u); BR(); LIT(); const c = cam(); S && S.set(u, T0, c.p); HN && HN(u, UU ? UU + u - s : u - PQ.t0, c.p); return c; }, n || 5, .5); R.getContext().finish(); return 1; }; window.__M = M; window.__ready = 1;

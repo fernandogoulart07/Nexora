@@ -5,7 +5,7 @@
 //   hidden or a film is on. Without a graphics card (WebGL drawn by the processor): the same clips as plain transparent video, smaller, 15 a second.
 //   "Reduce motion", saving data, or a browser that can do neither: the still picture, as always.
 // What she does: a line of hers is said with the mouth moving (with a recording that has its own clip, exactly those words); before it, or with it, a gesture. Between
-// lines she waits, looks at what the visitor is doing, and has a life of her own: coffee, a coin, the time, her tie, a photograph (25/12/2026, the owner: "ela tem poucas
+// lines she waits, looks at what the visitor is doing, and has a life of her own: coffee, a coin, the time, the collar of her coat, a photograph (25/12/2026, the owner: "ela tem poucas
 // animacoes, precisamos deixar ela mais completa"). Nobody there for a while: she nods off, and wakes when the visitor comes back.
 const nxMn = {box: null, L: [], f: 0, mix: 1, name: "", q: [], pre: null, on: false, seen: true, bad: null, blob: new Map(), last: {loupe: -3e4}, bag: [], ptr: null, io: null, talk: 0, act: 0, biz: 0};
 // what goes with each line: one of these, the one she has not done for longest ("point" = to the side of the board; "groove" only with the music on)
@@ -16,7 +16,7 @@ const nxMnKey = {hello: "brim hat groove", won: "clap laugh", badge: "clap brim"
 for (const k of ["clk_late", "ser_mid", "spr_miss", "sec_wrong", "sus_no", "cup_miss", "duel_lose", "twin_miss", "bread_miss"]) nxMnKey[k] = nxMnNo;
 const nxMnAfter = {clk_open: "watch", clk_run: "watch", bread_open: "coffee"};            // once the line is over
 // the small noises of her hands: [second of the clip, noise, how loud]
-const nxMnFx = {snap: [[.97, "snap", 1]], clap: [[1, "clap", .8], [1.5, "clap", .9], [2, "clap", 1]], coin: [[1, "coin", 1], [1.93, "catch", 1]], coffee: [[3.25, "cup", 1]], watch: [[1.1, "tick", 1], [1.6, "tick", .8], [2.1, "tick", 1]], photo: [[2.02, "flap", 1]]};
+const nxMnFx = {snap: [[.97, "snap", 1]], clap: [[1, "clap", .8], [1.5, "clap", .9], [2, "clap", 1]], coin: [[1, "coin", 1], [1.93, "catch", 1]], coffee: [[3.25, "cup", 1]], watch: [[1.1, "tick", 1], [1.6, "tick", .8], [2.1, "tick", 1]], photo: [[2.02, "flap", 1]], tie: [[1.34, "flap", .5], [1.90, "flap", .35]]};
 const nxMnSide = () => { const a = nxMn.box.getBoundingClientRect(), g = document.querySelector("#nxmf .nxmf-board,#nxmf .nxmf-desk"), r = g && g.getBoundingClientRect(), p = nxMn.ptr && performance.now() - nxMn.ptr.t < 5000 && nxMn.ptr, c = a.left + a.width / 2;
   return (p ? p.x : r ? r.left + r.width / 2 : c + 1) < c ? "l" : "r"; };
 function nxMnGes(key) {
