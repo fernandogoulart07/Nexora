@@ -2523,6 +2523,11 @@ reacoes sem fala, como surpresa ou tedio bocejo)".
   aparecem escritas; com cota na ElevenLabs, `python3 scripts/mandy_tts.py en` e `pt` e o build. Nenhum caso tem ainda.
 - **Boca:** gesto com fala chama-se `NOME_v`; `NOME` é o mesmo gesto de boca fechada. Voz sem clipe próprio usa um clipe de fala geral. O teste reprova se um gesto de espera tiver fala.
 
+### Abertura do MANDY FILES: quatro demonstrações, o dono escolhe (25/12/2026; NADA no site ainda)
+Pedidos do dono: "uma tela escura com a silhueta da mandy e as letras aparecendo com um som de jazz"; "deixa ela bem grande ocupando grande parte da tela"; "a abertura seria quando está no Nexorapons.app e vai para o /mandyfiles"; "me de uma demonstracao de todas as ideias".
+- `out/mandy-intro/` (vídeos, código e `README.md`): 1 A LUZ ACENDE, 2 O FÓSFORO, 3 A PORTA, 4 PAPEL RECORTADO. Todas começam no clique do menu do site (os painéis apagam e sobra a sombra dela no holofote) e terminam no escritório de verdade: o título voa para o título da página e ela vira a Mandy da mesa.
+- **Ao pôr no site a escolhida:** toque na tela sempre pula; inteira uma vez por dia e curta nas outras; link direto de caso não espera; "reduzir movimento" e computador sem placa de vídeo com versão parada; boca fechada. A abertura de hoje é o `.nxmf-intro` (1,9 s) em `nxMfOpen`. As imagens dela já renderizadas estão em `masters/`.
+
 ### MANDY FILES completo: dossiê, ARQUIVADOS e faixa padrão (24/12/2026; no `main` desde 24/12)
 Pedidos do dono: "gere 3 casos para o mandy files, nao é para gerar videos… depois crie algo intuitivo"; "revise os casos abertos… os casos que estiverem fechado
 jogue em uma pasta de arquivados"; "os casos tambem estao incompletos… logo a baixo tem textos com imagens didaticas, links, hashs"; e, da faixa do caso 008: "isso
