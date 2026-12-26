@@ -7,7 +7,7 @@ e publicar (commit + push no main; a Vercel publica sozinha).
 
 Desligada, a parte some do site e ele volta a ser como era antes dela (o menu volta a mostrar LOCKED, os botões voltam ao
 que eram). As outras continuam funcionando sozinhas, com estas exceções:
-  - 'sintonizador', 'perguntas_radio' e 'danca_pagina' só existem com a 'radio_fm' ligada (usam o pacote e as danças dela).
+  - 'sintonizador', 'perguntas_radio', 'danca_pagina' e 'fm_visuais' só existem com a 'radio_fm' ligada (usam o pacote e as danças dela).
   - 'fomo_mandy' só existe com a 'fomo' ligada; desligada, volta o cartão antigo do FOMO (com os 3 tokens e "em breve").
   - Sem o 'trade', a página do FOMO e a Mandy não mostram TRADE (a Mandy também não explica como negociar).
 
@@ -29,6 +29,7 @@ FEATURES = {
     'sintonizador': True,     # Fase D9: na NEXORA FM, frequências, botão giratório, chiado e mistura
     'perguntas_radio': True,  # Fase D9: na NEXORA FM, botão PERGUNTAR com perguntas prontas e respostas gravadas
     'danca_pagina': False,    # Fase D9: na página, a Mandy dança a cada troca de estação e comenta de vez em quando (DESLIGADA pelo dono em 12/12/2026)
+    'fm_visuais': True,       # 26/12/2026: NEXORA FM com as visualizações de música atrás da Mandy, tocar/pausar no disco, volume e o acabamento novo do design moderno (scripts/radio_fm_vis.js + .css); desligada, a tela de antes
     'clique_terminal': True,  # ao ser ligada, a Mandy diz "clique em mim para ser direcionado ao terminal" (12/12/2026)
     # feitas entre 04 e 07/12/2026 no branch mandy-video e trazidas para o main em 12/12/2026
     'fundo_palco': True,      # Fase O: fundo PALCO (holofote na Mandy, chão com grade; sem a poeira de tela cheia)
@@ -41,7 +42,7 @@ FEATURES = {
     # DESLIGADA até o dono aprovar a prévia e o FOMO autorizar por escrito o uso da marca (risk-intelligence/identity-config.json).
     'identidade_wallets': False,
     'intro_beta': True,       # 16/12/2026: tela inicial; desde 26/12/2026 só o nome NEXORA e um START pequeno
-    'abertura_site': True,    # 26/12/2026: quatro filmes de abertura, um por visita, sorteados (precisa da intro_beta)
+    'abertura_site': False,   # 26/12/2026: quatro filmes de abertura; DESLIGADA no mesmo dia pelo dono ("muito bizarro, cancele do site essa intro")
     'wallet_icon': True,      # conexão RainbowKit (o saldo de $NEXORA libera o PREMIUM, chave 'premium')
     'wallets_retrospectiva': True,  # recorte histórico Robinhood/Base e Top Tokens sem sinais pendentes de validação
     # 18/12/2026: carteiras da Robinhood pontuadas (30 dias on-chain, Score V3) + radar de tokens de baixo valor de mercado
@@ -93,7 +94,7 @@ FEATURES = {
     'pagina_nova': True,      # 24/12/2026: a aba com o site antigo percebe a versão nova e se atualiza (scripts/fresh.js)
 }
 
-NEEDS = {'sintonizador': 'radio_fm', 'perguntas_radio': 'radio_fm', 'danca_pagina': 'radio_fm', 'fomo_mandy': 'fomo', 'carteiras_v3': 'wallets_retrospectiva', 'mapa_dev': 'carteiras_v3', 'mandy_files': 'mapa_dev', 'caso_008': 'mandy_files', 'abertura_files': 'mandy_files', 'top10_vivo': 'carteiras_v3', 'rotacao_carteiras': 'carteiras_v3', 'tokens_rejeitados': 'carteiras_v3', 'premium': 'wallet_icon', 'fila_tvs': 'scan_real', 'fila_terminal': 'fila_tvs', 'fase2': 'scan_real'}
+NEEDS = {'sintonizador': 'radio_fm', 'perguntas_radio': 'radio_fm', 'danca_pagina': 'radio_fm', 'fm_visuais': 'radio_fm', 'fomo_mandy': 'fomo', 'carteiras_v3': 'wallets_retrospectiva', 'mapa_dev': 'carteiras_v3', 'mandy_files': 'mapa_dev', 'caso_008': 'mandy_files', 'abertura_files': 'mandy_files', 'top10_vivo': 'carteiras_v3', 'rotacao_carteiras': 'carteiras_v3', 'tokens_rejeitados': 'carteiras_v3', 'premium': 'wallet_icon', 'fila_tvs': 'scan_real', 'fila_terminal': 'fila_tvs', 'fase2': 'scan_real'}
 # 'bolhas_vidro' troca a mesma parte que a 'bolhas_novas': só funciona com a 'bolhas_novas' desligada (o build avisa).
 
 _OFF = {x.strip() for x in os.environ.get('NEXORA_OFF', '').split(',') if x.strip()}

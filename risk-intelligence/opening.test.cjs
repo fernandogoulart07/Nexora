@@ -1,5 +1,6 @@
 // The opening of the site (scripts/opening.py, 26/12/2026): the four films are whole, light enough, and the letters that fly to the name of the page start where the film left them.
 const test = require('node:test'), assert = require('node:assert'), fs = require('fs'), path = require('path');
+const ON = /'abertura_site': True/.test(fs.readFileSync(path.join(__dirname, '../scripts/features.py'), 'utf8'));
 const R = path.join(__dirname, '..'), D = JSON.parse(fs.readFileSync(path.join(R, 'data/site_open.json'), 'utf8')), H = fs.readFileSync(path.join(R, 'index.html'), 'utf8');
 
 test('four films, each one lying down and standing up, in AV1 and H.264, with sound', () => {
@@ -17,5 +18,5 @@ test('the name of the last picture is whole and inside what is never cut', () =>
   }
 });
 test('first screen: the name and START, nothing about beta', () => {
-  const b = /<button id="cti"[^>]*>(.*?)<\/button>/.exec(H); assert.ok(b); assert.ok(!/beta/i.test(b[0])); assert.match(b[1].replace(/<[^>]+>/g, ''), /^START$/); assert.ok(H.includes('nxOpH={d:{"o":{'));
+  const b = /<button id="cti"[^>]*>(.*?)<\/button>/.exec(H); assert.ok(b); assert.ok(!/beta/i.test(b[0])); assert.match(b[1].replace(/<[^>]+>/g, ''), /^START$/); assert.strictEqual(H.includes('nxOpH={d:{"o":{'), ON); assert.strictEqual(H.includes('assets/open/'), ON);          // the films are on the page only while the key abertura_site is on
 });

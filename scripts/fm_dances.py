@@ -20,6 +20,14 @@ Ligações, na ordem de preferência: (1) trechos do mesmo vídeo que se encosta
 (2) ponte direta por fluxo óptico quando as poses e as mãos batem; (3) pela pose neutra (hub_frames), entre os loops "porta"
 de vídeos diferentes do mesmo grupo. O site encadeia até 3 ligações (nxfmRoute) e, sem caminho, corta na batida.
 
+Batida (26/12/2026, pedido do dono: "as danças têm que ser condizentes com a música, com bons loopings e bons encaixes aonde
+troca o ciclo da animação"): cada loop com ritmo tem "batidas" no catálogo (quantas batidas cabem nele). O gerador de vídeo não
+dança num tempo certinho (uma batida com 12 quadros, a seguinte com 15), então aqui as batidas de verdade são achadas no
+movimento (sinal: "top" = a cabeça no ponto mais baixo; "fx", "cx", "cy", "mv"…) e o loop é reamostrado por fluxo óptico para
+que todas fiquem à mesma distância (grade: 0 desliga). O manifesto leva bt (batidas) e ph (quadro da 1ª batida): o site prende
+a dança na batida da música. E a tabela cuts["A>B"]: para cada batida de A, a batida de B com a pose mais parecida e o custo
+(é onde o site corta de uma animação para a outra quando não há ponte).
+
 Ponte direta entre dois loops do mesmo grupo: procura o quadro de saída do primeiro e o de entrada do segundo com a mesma pose
 E o mesmo movimento (janela de quadros) e as mãos nos mesmos lugares; a ponte anda as duas pontas ao mesmo tempo e mistura pelo
 fluxo óptico (não é fusão: nada de imagem dupla). Pose diferente demais = sem ponte (o sequenciador do site só anda por pontes).
@@ -101,6 +109,108 @@ def pingpong(src, de, ate, r=.14):
     return fwd + back
 
 
+# ---------- batida: onde ela cai em cada loop, e a grade certinha ----------
+def signals(fr, F=None):
+    """sinais quadro a quadro: top = y do topo da cabeça (cresce para baixo), cy/cx = centro do corpo, fy/fx = centro do rosto
+    (pele acima do peito), h1y/h1x e h2y/h2x = a mão da esquerda e a da direita da tela (pele abaixo do queixo), mv = quanto
+    a imagem mudou (com F = medidas de pose)"""
+    ys, xs = np.mgrid[0:OH, 0:OW]; out = {k: [] for k in ('top', 'cy', 'cx', 'fy', 'fx', 'h1y', 'h1x', 'h2y', 'h2x')}
+    def centre(m, y, x, ky, kx):
+        t = m.sum(); ok = t > 40
+        out[ky].append(float((m * y).sum() / t) if ok else np.nan); out[kx].append(float((m * x).sum() / t) if ok else np.nan)
+    for f in fr:
+        a = np.asarray(f[..., 3], np.float32) / 255; tot = a.sum() + 1e-6
+        out['cy'].append((a * ys).sum() / tot); out['cx'].append((a * xs).sum() / tot)
+        rows = a[:, 150:430].sum(1); out['top'].append(float(np.argmax(rows > 12)) if (rows > 12).any() else 0.)
+        _, sk, _ = B.masks(np.asarray(f, np.float32))
+        centre(sk[:300], ys[:300], xs[:300], 'fy', 'fx')
+        h = OW // 2
+        centre(sk[300:, :h], ys[300:, :h], xs[300:, :h], 'h1y', 'h1x'); centre(sk[300:, h:], ys[300:, h:], xs[300:, h:], 'h2y', 'h2x')
+    out = {k: np.array(v, np.float64) for k, v in out.items()}
+    for k, v in out.items():
+        bad = np.isnan(v)
+        if bad.any() and not bad.all(): v[bad] = np.interp(np.nonzero(bad)[0], np.nonzero(~bad)[0], v[~bad])
+        elif bad.all(): v[:] = 0
+    if F is not None:
+        n = len(F); out['mv'] = np.array([np.sqrt(((F[(i + 1) % n] - F[i]) ** 2).mean()) for i in range(n)])
+    return out
+
+
+def csmooth(x, w=1):
+    n = len(x); return np.mean([np.roll(x, k) for k in range(-w, w + 1)], 0) if n > 2 * w else x
+
+
+def beat_fit(x, bt, ciclo=1):
+    """x = sinal circular de um loop. Devolve (batidas refinadas em quadros, força 0–1 do ritmo). ciclo = batidas por volta do
+    sinal: 1 = o sinal tem um máximo por batida (a cabeça desce a cada batida); 2 = vai e volta em duas batidas (balanço de um
+    lado para o outro: batida no máximo e no mínimo). A fase vem do componente que se repete; cada batida é levada ao extremo de
+    verdade mais perto."""
+    n = len(x); x = np.asarray(x, np.float64) - np.mean(x); per = n / bt; cyc = bt // ciclo
+    if x.std() < 1e-9: return None, 0.
+    c = (x * np.exp(-2j * np.pi * cyc * np.arange(n) / n)).sum()
+    strength = float(2 * abs(c) / n / (x.std() * np.sqrt(2)))
+    p0 = (-np.angle(c) * (n / cyc) / (2 * np.pi)) % (n / cyc)
+    xs = csmooth(x, 1); out = []
+    for j in range(bt):
+        g = p0 + j * per; w = int(round(.34 * per)); y = xs * (-1 if ciclo == 2 and j % 2 else 1)
+        cand = [int(round(g)) + k for k in range(-w, w + 1)]
+        k = max(cand, key=lambda i: y[i % n] - .002 * abs(i - g) * x.std())
+        y0, y1, y2 = y[(k - 1) % n], y[k % n], y[(k + 1) % n]; den = y0 - 2 * y1 + y2
+        out.append(k + (float(np.clip(.5 * (y0 - y2) / den, -.5, .5)) if den < -1e-9 else 0.))
+    return out, strength
+
+
+def beat_grid(fr, bt, name='top', F=None, warp=True, ciclo=1, dmin=.035, dmax=.45, fmin=.5):
+    """(quadros do loop na grade, ph, relatório, posição de cada quadro no loop original). Sem batida clara (força < fmin),
+    batidas tortas demais (desvio > dmax de uma batida) ou já certas (< dmin): devolve None nos quadros (ficam como estão) e a
+    fase da grade que menos mexe nas batidas. O mapa de tempo é suave (PCHIP periódico pelas batidas): cada batida vai para o
+    seu lugar na grade e a velocidade muda aos poucos entre elas, sem degrau."""
+    inv = name.startswith('-'); sg = signals(fr, F)[name.lstrip('-')]; x = csmooth(sg, 1) * (-1 if inv else 1)
+    n = len(fr); per = n / bt; beats, st = beat_fit(x, bt, ciclo)
+    if beats is None: return None, 0., 'sem movimento no sinal', None
+    iv = np.diff(beats + [beats[0] + n]); dev = float(np.abs(iv / per - 1).max())
+    ph = float(np.mean([b - j * per for j, b in enumerate(beats)]))             # grade que menos mexe nas batidas
+    rep = f"sinal {name}{'/2' if ciclo == 2 else ''} força {st:.2f} · desvio {dev:.2f} · batidas {[round(b, 1) for b in beats]} (certo de {per:.1f} em {per:.1f})"
+    if not warp or st < fmin or dev > dmax or dev < dmin or min(iv) <= 2:
+        return None, ph % n, rep + (' · já está na grade' if dev < dmin else ' · sem reamostrar'), None
+    ks = np.arange(-bt, 2 * bt + 1); gx = ph + ks * per; by = np.array([beats[k % bt] + n * (k // bt) for k in ks], np.float64)
+    try:
+        from scipy.interpolate import PchipInterpolator
+        src = PchipInterpolator(gx, by)
+    except Exception:
+        src = lambda f: np.interp(f, gx, by)
+    out, pos = [], []
+    for f in range(n):
+        p = float(src(f)) % n; i = int(np.floor(p)); t = p - i; pos.append(p)
+        if t < .15: out.append(np.asarray(fr[i % n], np.float32))
+        elif t > .85: out.append(np.asarray(fr[(i + 1) % n], np.float32))
+        else: out.append(B.morph(np.asarray(fr[i % n], np.float32), np.asarray(fr[(i + 1) % n], np.float32), float(t)))
+    sp = np.diff([float(src(f)) for f in range(n + 1)])
+    return out, ph % n, rep + f' · reamostrado na grade (velocidade de {sp.min():.2f}× a {sp.max():.2f}×)', pos
+
+
+def cut_points(l):
+    """pontos de corte de um loop, iguais aos do site (nxfmPts): as batidas, ou um a cada 8 quadros nos loops livres"""
+    n = len(l['fr'])
+    if l.get('bt'): return [(l['ph'] + j * n / l['bt']) % n for j in range(l['bt'])]
+    return [float(f) for f in range(0, n - 3, 8)]
+
+
+def cut_table(X, Y, mref):
+    """para cada ponto de corte de X: o ponto de Y com a pose (e o movimento em volta) mais parecida, e o custo ×10.
+    Custo = diferença das medidas de pose ÷ movimento normal de um quadro de dança (mref) e dos dois loops."""
+    FX, FY = X['F'].astype(np.float64), Y['F'].astype(np.float64); nx, ny = len(FX), len(FY)
+    px, py = [int(round(p)) % nx for p in cut_points(X)], [int(round(p)) % ny for p in cut_points(Y)]
+    den = .5 * mref + .25 * (X['mv'] + Y['mv']); out = []
+    for a in px:
+        best = None
+        for j, b in enumerate(py):
+            c = sum(w * np.sqrt(((FX[(a + k) % nx] - FY[(b + k) % ny]) ** 2).mean()) for k, w in ((-2, .2), (0, .4), (2, .25), (4, .15))) / den
+            if best is None or c < best[1]: best = (j, c)
+        out += [best[0], int(round(min(best[1], 99) * 10))]
+    return out
+
+
 def build_loops(cat, man_old):
     L = {}
     os.makedirs(CACHE, exist_ok=True)
@@ -116,7 +226,18 @@ def build_loops(cat, man_old):
             assert c['de'] >= m, f"{lid}: o loop precisa começar depois do quadro {m} (a emenda usa os quadros antes do início)"
             fr = save_frames(lid, B.close_loop(src, c['de'], c['ate'], m))
             bpm = None
-        L[lid] = {'fr': fr, 'cfg': c, 'bpm': bpm}
+        L[lid] = {'fr': fr, 'cfg': c, 'bpm': bpm, 'src': np.arange(len(fr), dtype=np.float64)}
+        # batidas na grade (loops com ritmo)
+        bt = c.get('batidas') or ((old.get('bt') or int(round(old['bpm'] * len(fr) / (60 * FPS)))) if c.get('fonte') and not c.get('free') else None)
+        if bt and not c.get('free') and not c.get('vaivem'):
+            B.HEAD.clear(); B.HEAD['b'] = HEADBOX
+            F0 = B.feats(fr) if c.get('sinal', 'top').lstrip('-') == 'mv' else None
+            # (os loops que já estavam no site ficam como estão: reamostrar seria codificar o vídeo pela 2ª vez)
+            wf, ph, rep_, pos = beat_grid(fr, bt, c.get('sinal', 'top'), F0, warp=c.get('grade', 0 if c.get('fonte') else 1), ciclo=c.get('ciclo', 1))
+            if wf is not None: L[lid]['fr'] = save_frames(lid + '_g', wf); L[lid]['src'] = np.array(pos); L[lid]['novo'] = 1
+            ph = (ph + c.get('fase', 0) * len(fr) / bt) % (len(fr) / bt)
+            L[lid].update(bt=bt, ph=float(ph))
+            print(f"batida {lid:10s} {bt} batidas · 1ª no quadro {ph:.1f} · {rep_}", flush=True)
     # medidas de cada loop: pose (para as pontes), mãos, ritmo
     for lid, l in L.items():
         B.HEAD.clear(); B.HEAD['b'] = HEADBOX
@@ -131,6 +252,8 @@ def build_loops(cat, man_old):
                 l['bpm'] = l['cfg'].get('bpm') or (bt['bpm'] if bt else 100)
                 if l['cfg'].get('batidas'):          # batidas do loop (contadas olhando): BPM pelo tamanho do loop
                     l['bpm'] = l['cfg']['batidas'] * 60 * FPS / n
+        if l.get('bt'):                               # o tempo da dança é o das batidas dela
+            l['bpm'] = l['bt'] * 60 * FPS / n
     return L
 
 
@@ -159,24 +282,33 @@ def silhouette(fa, fb):
     return float((np.abs(a - b) > .5).sum() / max(1.0, min((a > .5).sum(), (b > .5).sum())))
 
 
-def clip_edge(X, Y, maxlen=48):
+CLIPMAX = [48]
+def inv(l, k):
+    """quadro do loop que mostra o quadro k do trecho original (loops reamostrados na grade mudam de lugar)"""
+    return int(np.argmin(np.abs(l['src'] - k)))
+
+
+def clip_edge(X, Y, maxlen=None):
     """ligação natural entre dois loops do MESMO clipe: sai do loop X num quadro original do clipe e toca o clipe para frente
-    até o 1º quadro do loop Y (0 quadros quando os trechos se sobrepõem). Movimento de verdade, sem interpolar nada."""
-    cx, cy = X['cfg'], Y['cfg']
-    sx, sy = cx['de'], cy['de']; nx = len(X['fr']) - cx.get('emenda', 10); ny = len(Y['fr']) - cy.get('emenda', 10)
+    até um quadro do loop Y (0 quadros quando os trechos se sobrepõem). Movimento de verdade, sem interpolar nada.
+    Loop reamostrado na grade: a posição de cada quadro no clipe vem de src (fração de quadro: a diferença não se vê)."""
+    cx, cy = X['cfg'], Y['cfg']; maxlen = maxlen or CLIPMAX[0]
+    sx, sy = cx['de'], cy['de']; ux = cx['ate'] - sx - cx.get('emenda', 10); uy = cy['ate'] - sy - cy.get('emenda', 10)
+    PX = [(f, sx + p) for f, p in enumerate(X['src']) if p <= ux - 1]            # (quadro do loop, posição no clipe), fora da emenda
+    PY = [(f, sy + p) for f, p in enumerate(Y['src']) if p <= uy - 1]
     best = None
-    for k in range(nx):                       # quadro k do loop X = quadro sx+k do clipe (fora da emenda)
-        c = sx + k
-        for k2 in range(ny):
-            d = sy + k2 - c - 1               # quadros do clipe entre um e outro
-            if 0 <= d <= maxlen and (best is None or d < best[0]):
-                best = (d, k, k2)
-                if d == 0: break
+    for f, c in PX:
+        for f2, c2 in PY:
+            if c2 - c < .5: continue
+            mid = range(int(np.ceil(c + .5)), int(np.floor(c2 - .5)) + 1)        # quadros do clipe entre um e outro
+            if len(mid) <= maxlen and (best is None or len(mid) < len(best[0])):
+                best = (mid, f, f2)
+                if not len(mid): break
+        if best and not len(best[0]): break
     if not best: return None
-    d, k, k2 = best
-    c0 = sx + k + 1
-    if any(c0 < b and a < c0 + d for a, b in EXCL.get(cx['clipe'], [])): return None     # passaria por quadros proibidos
-    return list(clip(cx['clipe'])[sx + k + 1:sx + k + 1 + d]), k, k2
+    mid, k, k2 = best
+    if len(mid) and any(mid[0] < b and a <= mid[-1] for a, b in EXCL.get(cx['clipe'], [])): return None     # passaria por quadros proibidos
+    return [clip(cx['clipe'])[i] for i in mid], k, k2
 
 
 def bridge_frames(X, Y, i, j, n):
@@ -234,12 +366,12 @@ def hub_frames(X, Y, zx, zy, M=6):
     vídeo de Y do quadro neutro até o loop. Devolve (quadros, saída em X, entrada em Y)."""
     ca, cb = X['cfg'], Y['cfg']; A, Bc = clip(ca['clipe']), clip(cb['clipe'])
     if zx < ca['de']: rev, ea = [A[k] for k in range(ca['de'] - 2, zx - 1, -1)], len(X['fr']) - 1
-    else: rev, ea = [], zx - ca['de']
+    else: rev, ea = [], inv(X, zx - ca['de'])
     mid = []
     for k in range(1, M + 1):
         x = k / (M + 1); mid.append(B.morph(A[zx], Bc[zy], x * x * (3 - 2 * x)))
     if zy < cb['de']: fwd, eb = [Bc[k] for k in range(zy, cb['de'])], 0
-    else: fwd, eb = [], zy - cb['de']
+    else: fwd, eb = [], inv(Y, zy - cb['de'])
     return rev + mid + fwd, ea, eb
 
 
@@ -294,6 +426,7 @@ def main():
     pc = cat.get('ponte', {}); N = pc.get('quadros', 12); CMAX = pc.get('custo_max', 9.0); HMAX = pc.get('maos_max', .45)
     SMAX = pc.get('silhueta_max', .03)
     HUBMAX = pc.get('neutra_max', 60)      # caminho no próprio vídeo até a pose neutra: no máximo 2 s
+    CLIPMAX[0] = pc.get('clipe_max', 48)   # trecho do próprio vídeo entre dois loops: no máximo tantos quadros
     ND, NH, NS = pc.get('neutra_dist', .07), pc.get('neutra_maos', .2), pc.get('neutra_silhueta', .03)
     # caixa da cabeça fixa (todas as animações têm o mesmo enquadramento): medida no 1º quadro do 1º clipe
     first = next(c for c in cat['loops'].values() if 'clipe' in c)
@@ -350,6 +483,17 @@ def main():
         for lid, l in L.items():
             n, m = len(l['fr']), l['cfg'].get('emenda', 10)
             sheet([l['fr'][k % n] for k in range(n - m - 4, n + 6)], os.path.join(A.folhas, f'loop_{lid}.jpg'))
+            if l.get('bt'):                     # o quadro de cada batida (ela tem de estar no mesmo ponto do movimento em todos)
+                sheet([l['fr'][int(round(q)) % n] for q in cut_points(l)], os.path.join(A.folhas, f'batida_{lid}.jpg'))
+    # cortes: para cada par do mesmo grupo, a batida de B que mais parece com cada batida de A
+    rh = [l['mv'] for l in L.values() if l.get('bt')]; mref = float(np.median(rh)) if rh else float(np.median([l['mv'] for l in L.values()]))
+    cuts = {}
+    for a in L:
+        for b in L:
+            if a != b and L[a]['cfg'].get('g', 'base') == L[b]['cfg'].get('g', 'base'):
+                cuts[f'{a}>{b}'] = cut_table(L[a], L[b], mref)
+    cs = np.array([c for t in cuts.values() for c in t[1::2]]) / 10 if cuts else np.zeros(1)
+    print(f'cortes: {len(cuts)} pares · custo do melhor encaixe por batida: mediana {np.median(cs):.1f}, 10% {np.percentile(cs, 10):.1f}, 90% {np.percentile(cs, 90):.1f}', flush=True)
     if A.plano:
         return
     os.makedirs(os.path.join(OUT, 'br'), exist_ok=True)
@@ -376,20 +520,21 @@ def main():
         if fr:
             jobs.append((f'{a}>{b}', fr, os.path.join(OUT, 'br', f'{a}-{b}')))
     # arquivos antigos saem (os nomes têm hash), menos os loops do site reaproveitados como estão (sem codificar de novo)
-    keep = {os.path.abspath(os.path.join(ROOT, man_old['loops'][c['fonte'][5:]][k])) for c in cat['loops'].values()
-            if c.get('fonte', '').startswith('site:') for k in ('av1', 'avc')}
+    keep = {os.path.abspath(os.path.join(ROOT, man_old['loops'][c['fonte'][5:]][k])) for lid, c in cat['loops'].items()
+            if c.get('fonte', '').startswith('site:') and not L[lid].get('novo') for k in ('av1', 'avc')}
     for d in (OUT, os.path.join(OUT, 'br')):
         for f in os.listdir(d):
             if f.endswith('.mp4') and os.path.abspath(os.path.join(d, f)) not in keep: os.remove(os.path.join(d, f))
     loops = {}
     def enc_loop(lid):
         l = L[lid]; c = l['cfg']
-        if c.get('fonte', '').startswith('site:') and os.path.abspath(OUT) == os.path.abspath(os.path.join(ROOT, 'assets', 'fm')):
+        if c.get('fonte', '').startswith('site:') and not l.get('novo') and os.path.abspath(OUT) == os.path.abspath(os.path.join(ROOT, 'assets', 'fm')):
             old = man_old['loops'][c['fonte'][5:]]; files = {'av1': old['av1'], 'avc': old['avc']}
         else:
             files = encode(l['fr'], os.path.join(OUT, lid))
         return lid, {**files, 'bpm': round(l['bpm'], 2), 'd': round(len(l['fr']) / FPS, 3), 'n': len(l['fr']), 'e': c.get('e', 3),
-                     'g': c.get('g', 'base'), **({'free': 1} if c.get('free') else {}), 'desc': c.get('desc', '')}
+                     'g': c.get('g', 'base'), **({'free': 1} if c.get('free') else {}), 'desc': c.get('desc', ''),
+                     **({'bt': l['bt'], 'ph': round(l['ph'], 1)} if l.get('bt') else {}), **({'tags': c['tags']} if c.get('tags') else {})}
     with ThreadPoolExecutor(3) as ex:
         for lid, e in ex.map(enc_loop, L):
             loops[lid] = e; print('loop gravado', lid, flush=True)
@@ -407,7 +552,11 @@ def main():
         Image.fromarray(np.concatenate([np.clip(rgb, 0, 255), a], 2).astype(np.uint8), 'RGBA').save(p, 'WEBP', quality=86, method=6)
         h = hashlib.sha1(open(p, 'rb').read()).hexdigest()[:8]; dst = os.path.join(OUT, f'mandy.{h}.webp'); os.replace(p, dst)
         poster = os.path.relpath(dst, ROOT)
-    json.dump({'crop': man_old['crop'], 'poster': poster, 'loops': loops, 'edges': edges}, open(MAN, 'w'), indent=1, sort_keys=True, ensure_ascii=False)
+    man = {'crop': man_old['crop'], 'poster': poster, 'loops': loops, 'edges': edges, 'cuts': cuts}
+    txt = json.dumps(man, indent=1, sort_keys=True, ensure_ascii=False)
+    import re
+    txt = re.sub(r'\[\s*((?:-?\d+,\s*)+-?\d+)\s*\]', lambda m: '[' + re.sub(r'\s+', '', m.group(1)) + ']', txt)   # listas de números numa linha só
+    open(MAN, 'w').write(txt + '\n')
     tot = sum(os.path.getsize(os.path.join(ROOT, e[k])) for e in list(loops.values()) + list(edges.values()) for k in ('av1',) if k in e)
     print(f'manifesto {os.path.relpath(MAN, ROOT)} · AV1 total {tot / 1024:.0f} KB')
 
