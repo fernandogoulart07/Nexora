@@ -356,9 +356,25 @@ def look(name):
     return out
 
 
-def end(name):
-    """The reading that closes a case (data/research/, made by case_close.py): what the token is worth, and what of the file is still true."""
+def end(name, case=None):
+    """The reading that closes a case (data/research/, made by case_close.py): what the token is worth, and what of the file is still true.
+    A file with several cases (case_shut.py, 26/12/2026) gives the small record of one of them: k its kind, the page writes the last page from it."""
     J = json.loads((Path(__file__).resolve().parents[2] / 'data/research' / name).read_text())
+    if 'cases' in J:
+        d = J['cases'][case]; k = d['kind']
+        if k == 'spread':
+            out = {'k': k, 'at': J['ts'], 'n': d['addresses'], 'sold': d['sold'], 'zero': d['soldToZero'], 'eth': d['soldEth'], 'last': d['lastSale'], 'quiet': d['quietHours'], 'never': [d['neverSold'], d['neverSoldPct']],
+                   'cap': d['market']['capUsd'], 'pool': d['market']['poolLiquidityUsd'], 'v24': d['market']['volume24hUsd']}
+            assert d['devSales'] == 0 and d['devPctNow'] == 0 and d['sold'] + d['neverSold'] == d['addresses'], name
+            return out
+        out = {'k': k, 'at': J['ts'], 'n': d['rows'], 'last': d['last'], 'quiet': d['quietHours'], 'tx24': d['walletTx24h'], 'eth': d['walletEth'], 'tok': [d['traded'], d['tokens'], d['listed'], d['topCapUsd']]}
+        if k == 'hub':
+            out['s60'] = d['soldWithin60s']; assert d['sold'] == d['rows'] == d['devs'], name            # the page says: every bag sold, one dev each
+        if k == 'second':
+            out['role'] = [d['roles'][x] for x in ('paid', 'buy', 'bag')]
+        if k == 'serial':
+            out['all'] = d['soldAll']
+        return out
     ts = lambda s: calendar.timegm(time.strptime(s[:16], '%Y-%m-%d %H:%M'))
     M, B, L, H = J['market'], J['before'], J['ponsLocker'], J['topHolder']
     out = {'at': ts(J['at']), 'cap': M['capUsd'], 'pool': M['poolLiquidityUsd'], 'v24': M['volume24hUsd'], 'ch': M['change24hPct'], 'tr': [M['buys24h'], M['sells24h']], 'top': [B['peakAt'], B['peakUsd']], 'then': [ts(B['secondLookAt']), B['secondLookUsd']],

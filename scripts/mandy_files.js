@@ -52,7 +52,8 @@ function nxMfCaseBtn() {
 }
 
 // ---- what each case says (numbers from the data)
-function nxMfCase(c) {
+function nxMfCase(c) { const x = nxMfCase0(c); return c.end && c.end.k ? nxMfLast(c, x) : x; }       // c.end.k: a case closed with a last reading of its own (26/12/2026: 001, 003, 004, 005). nxMfLast: mandy_files_book.js
+function nxMfCase0(c) {
   if (nxMfKinds[c.kind]) return nxMfKinds[c.kind].say(c);
   const R = c.rows, T = nxV3T;
   if (c.kind === "hub") {

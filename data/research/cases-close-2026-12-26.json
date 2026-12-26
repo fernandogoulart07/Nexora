@@ -1,0 +1,132 @@
+{
+ "note": "The reading that closes cases 001, 003, 004 and 005. On-chain facts and the public quote only: an address is not a person.",
+ "at": "2026-12-26 04:55 UTC",
+ "ts": 1798260943,
+ "block": 146837293,
+ "tradedMinUsd24h": 1000,
+ "cases": {
+  "001": {
+   "kind": "hub",
+   "wallet": "0xe0e22a70c23260421ff87c931fd6258b909eb81b",
+   "rows": 56,
+   "devs": 56,
+   "first": 1797370614,
+   "last": 1798109703,
+   "quietHours": 42.0,
+   "walletEth": 0.0002,
+   "walletNonce": 624,
+   "walletTx24h": 9,
+   "tokens": 56,
+   "listed": 0,
+   "traded": 0,
+   "topCapUsd": 0,
+   "volume24hUsd": 0,
+   "best": [],
+   "money": {
+    "launch": 2.947,
+    "buys": 66,
+    "buyEth": 1.106,
+    "sales": 117,
+    "saleEth": 4.022
+   },
+   "soldWithin60s": 55,
+   "sold": 56,
+   "maxSeconds": 67,
+   "paidByIt": 37,
+   "changeBack": 17
+  },
+  "005": {
+   "kind": "second",
+   "wallet": "0xfa02d07b17e9e6fea8bf116d27645f76b4a412dd",
+   "rows": 23,
+   "devs": 23,
+   "first": 1797384825,
+   "last": 1798103676,
+   "quietHours": 43.7,
+   "walletEth": 0.0002,
+   "walletNonce": 390,
+   "walletTx24h": 2,
+   "tokens": 23,
+   "listed": 0,
+   "traded": 0,
+   "topCapUsd": 0,
+   "volume24hUsd": 0,
+   "best": [],
+   "roles": {
+    "paid": 2,
+    "buy": 19,
+    "bag": 3
+   }
+  },
+  "003": {
+   "kind": "serial",
+   "wallet": "0xdf2237114d595e0bf4d35cbcdebcdf43c55c4669",
+   "rows": 25,
+   "devs": 1,
+   "first": 1797370864,
+   "last": 1797980302,
+   "quietHours": 78.0,
+   "walletEth": 0.6478,
+   "walletNonce": 23739,
+   "walletTx24h": 0,
+   "tokens": 25,
+   "listed": 6,
+   "traded": 0,
+   "topCapUsd": 3060,
+   "volume24hUsd": 834,
+   "best": [
+    [
+     "QQQ",
+     "0xa7b6832fffd6824b3aa0e3d4910935a2ad059e5c",
+     3060,
+     333
+    ],
+    [
+     "TradeBot",
+     "0xecfbf8685c2a9c10341319efa38d6c3704de4d3b",
+     2954,
+     50
+    ],
+    [
+     "up",
+     "0xecb493072489b5f22d1efeae6b0a0335dc632fa9",
+     2856,
+     1
+    ]
+   ],
+   "soldAll": 25,
+   "within60s": 20,
+   "ethSpent": 5.0322
+  },
+  "004": {
+   "kind": "spread",
+   "token": "0x42e4c3f264f6c75c07df2e0cc816eb4feeb69da1",
+   "symbol": "SHAREHOLDER",
+   "dev": "0xaa5ed4a944796aff256b8e1d20dc01a9d3c3c7e0",
+   "launch": 1797913783,
+   "devSales": 0,
+   "devPctNow": 0.0,
+   "devGotPct": 13.0,
+   "addresses": 11,
+   "passedPct": 13.0,
+   "sold": 5,
+   "soldToZero": 3,
+   "soldEth": 6.044,
+   "throughBridge": 5,
+   "lastSale": 1797959007,
+   "quietHours": 83.9,
+   "neverSold": 6,
+   "neverSoldPct": 8.0,
+   "stillHeldPct": 10.3054,
+   "market": {
+    "source": "DEX Screener, main pool 0x9c0024dbfdbe5d3dfcf450fbf4bd7bde0e1e5371d44be56e79d3ec20969e6898",
+    "capUsd": 98670,
+    "poolLiquidityUsd": 29583,
+    "volume24hUsd": 43584,
+    "change24hPct": -17.48,
+    "buys24h": 194,
+    "sells24h": 170
+   }
+  }
+ }
+}
