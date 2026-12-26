@@ -33,7 +33,7 @@ sk=mth('MULTIPLY',mth('SUBTRACT',1.,blue),mth('SUBTRACT',1.,mth('MINIMUM',1.,mth
 Lk(mth('MULTIPLY',blue,.45),b.inputs['Sheen Weight']); b.inputs['Sheen Tint'].default_value=(.10,.14,1,1); b.inputs['Sheen Roughness'].default_value=.45; Lk(mth('MINIMUM',1.,mth('ADD',mth('ADD',eye,wet),mth('MULTIPLY',lips,.45))),b.inputs['Coat Weight']); Lk(lerp(.16,.015,mth('MINIMUM',1.,mth('ADD',eye,wet))),b.inputs['Coat Roughness'])
 nose=mth('SUBTRACT',1.,mth('MINIMUM',1.,mth('ADD',eye,wet)))
 b1=N('ShaderNodeBump'); Lk(mth('MULTIPLY',nose,.20),b1.inputs['Strength']); b1.inputs['Distance'].default_value=.00016; Lk(mth('ADD',no.outputs[0],mth('MULTIPLY',mth('SMOOTH_MIN',vo.outputs[0],.55,.2),.9)),b1.inputs['Height'])
-b2=N('ShaderNodeBump'); Lk(mth('MULTIPLY',nose,.55),b2.inputs['Strength']); b2.inputs['Distance'].default_value=.00045; Lk(det,b2.inputs['Height']); Lk(b1.outputs[0],b2.inputs['Normal']); Lk(b2.outputs[0],b.inputs['Normal']); grid()
+b2=N('ShaderNodeBump'); Lk(mth('MULTIPLY',nose,.55),b2.inputs['Strength']); b2.inputs['Distance'].default_value=.00042; Lk(det,b2.inputs['Height']); Lk(b1.outputs[0],b2.inputs['Normal']); Lk(b2.outputs[0],b.inputs['Normal']); grid()
 
 
 def curves(name,P,r0,taper,mat):

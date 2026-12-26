@@ -71,7 +71,7 @@ class Eyes:
         for (a, i), (b, j) in zip(SW, SW[1:]):
             if a <= max(az, -84) < b: f = (max(az, -84) - a) / (b - a); W[f's{i}'], W[f's{j}'] = (1 - f) * .66 * key, f * .66 * key
         xp = np.array([-.27, -.09, .09, .27]); X_ = (px / w - .5) * (.80 if w > h else .52); pw = np.clip(1 - np.abs(xp - np.clip(X_, -.27, .27)) / .18, 0, 1) * wr * (.55 + .45 * on) * .52 + .07 * sm(t, s.WR[0] + .3, s.WR[1]) * (1 - sm(t, s.WR[1] - .1, O1 + .15))
-        tail = 1 - sm(t, s.WR[1] - .75, O1 - .05); W.update({f'p{i}': v for i, v in enumerate(pw)}, scr=(.06 * hum + .34 * ll * (1 - .72 * sm(t, s.REV + .2, s.REV + 1.2)) * (1 - sm(t, O0, O0 + 1.0))), rr=(.22 * hum + .34 * ll * (1 - rv) + .62 * rv * off(.7, 1.75)), rl=(.05 * hum + .40 * rv * off(.5, 1.5)), hair=.62 * out3(t, s.REV + .35, s.REV + 1.5) * off(.25, 1.35), top=.36 * out3(t, s.REV + .5, s.REV + 1.6) * off(.45, 1.6), soft=.13 * rv * off(.0, 1.0))
+        tail = 1 - sm(t, s.WR[1] - .75, O1 - .05); pw = pw * (1 - .72 * sm(t, s.WR[0] + .35, s.WR[1])); W.update({f'p{i}': v * np.array([.62, 1.10, 1.06], f32) for i, v in enumerate(pw)}, scr=(.06 * hum + .34 * ll * (1 - .72 * sm(t, s.REV + .2, s.REV + 1.2)) * (1 - sm(t, O0, O0 + 1.0))), rr=(.22 * hum + .34 * ll * (1 - rv) + .62 * rv * off(.7, 1.75)), rl=(.05 * hum + .40 * rv * off(.5, 1.5)), hair=.62 * out3(t, s.REV + .35, s.REV + 1.5) * off(.25, 1.35), top=.36 * out3(t, s.REV + .5, s.REV + 1.6) * off(.45, 1.6), soft=.13 * rv * off(.0, 1.0))
         W = {k: v * (tail if k[0] != 'p' else 1) for k, v in W.items()}
         # her eyes: they open, look along the letters, come to us, then follow the pen
         op = .0 + out3(t, s.OPEN, s.OPEN + .42) * (.86 + .14 * sm(t, s.OPEN + .3, s.OPEN + .9)); bl = 1.93

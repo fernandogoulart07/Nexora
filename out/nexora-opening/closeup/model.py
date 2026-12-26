@@ -13,7 +13,7 @@ if SH:
     for e in eyes: a=np.array(e['up']+e['low']); c=(a.min(0)+a.max(0))/2; r=(a.max(0)-a.min(0))/2; w=np.maximum(w,np.clip((1.30-np.hypot((xx-c[0])/(r[0]*1.10+22),(yy-c[1]+16)/(r[1]+58)))/.34,0,1))
     w=(w*w*(3-2*w))[...,None]; lo=lambda a:cv2.GaussianBlur(a,(0,0),60); face=face*(1-w)+s*w
 e_=np.minimum.reduce([X-FX,Y-FY,FX+FW-X,FY+FW-Y]); w=np.clip((e_-3)/16,0,1); w=(w*w*(3-2*w))[...,None]; tex=np.clip(bu()*(1-w)+fp(face)*w,0,1); al=rm(G['a'],X,Y,cv2.INTER_LINEAR)
-hm=np.load('strands_hd.npz')['m'].astype(f); HM=np.clip(cv2.GaussianBlur(rm(hm,X,Y,cv2.INTER_LINEAR),(0,0),5)*1.4-.2,0,1); sm=lambda k:k*k*(3-2*k)
+hm=np.load('strands_hd.npz')['m'].astype(f); HM=np.clip((cv2.GaussianBlur(rm(hm,X,Y,cv2.INTER_LINEAR),(0,0),2.0*TQ)-.5)/.16+.5,0,1); sm=lambda k:k*k*(3-2*k)
 blue=np.clip((tex[...,2]-np.maximum(tex[...,0],tex[...,1])*1.6)/.12,0,1); blue=cv2.GaussianBlur(cv2.morphologyEx(blue,cv2.MORPH_CLOSE,np.ones((9,9))),(0,0),3); neu=np.clip(1-(tex.max(2)-tex.min(2))/.16,0,1)*(Y>285); neu=cv2.GaussianBlur(cv2.morphologyEx(neu,cv2.MORPH_OPEN,np.ones((9,9))),(0,0),3)
 skin=np.clip(1-HM-blue-neu,0,1)*(al>.6)*np.clip((tex[...,0]-tex[...,2]-.05)/.08,0,1); skin=cv2.GaussianBlur(cv2.morphologyEx(skin,cv2.MORPH_CLOSE,np.ones((25,25))),(0,0),3)*(1-HM)
 
@@ -27,7 +27,7 @@ lin=np.where(tex<=.04045,tex/12.92,((tex+.055)/1.055)**2.4).astype(f); lum=lin@n
 def mb(a,s): k=8; q=lambda v:cv2.GaussianBlur(cv2.resize(v,None,fx=1/k,fy=1/k,interpolation=cv2.INTER_AREA),(0,0),s*TQ/k); return cv2.resize(q(a*wk)/q(wk),(a.shape[1],a.shape[0]),interpolation=cv2.INTER_CUBIC)
 l1,l2=mb(L,30),mb(L,9); ref=float((L*wk).sum()/wk.sum()); corr=np.exp(-(.80*(l1-ref)+.42*(l2-l1)))*skin+(1-skin); lin=lin*np.clip(corr,.6,2.4)[...,None]; lm=np.load('../m/f07/raw/open26.npy')*600/1024+[964,247]; lm=lm*.375; bm=np.zeros(X.shape,np.uint8)
 for o in (145,165): cv2.fillPoly(bm,[((lm[o:o+20]-[RX0,RY0]+.5)*TQ).round().astype(np.int32)],255)
-bm=cv2.GaussianBlur(cv2.dilate(bm,np.ones((21,21))).astype(f)/255,(0,0),6); dk=np.clip((.16-lum)/.11,0,1)*bm*(1-HM); lin=lin*(1-dk*.24)[...,None]+np.array([.30,.155,.095],f)*(dk*.24)[...,None]
+bm=cv2.GaussianBlur(cv2.dilate(bm,np.ones((21,21))).astype(f)/255,(0,0),6); dk=np.clip((.16-lum)/.11,0,1)*bm*(1-HM); lin=lin*(1-dk*.10)[...,None]+np.array([.30,.155,.095],f)*(dk*.10)[...,None]
 gr=lin.mean(2,keepdims=True); sk=skin[...,None]; lin=lin*(1-.05*sk)+gr*.05*sk
 if not SH:
     for e in E:
@@ -38,7 +38,8 @@ if not SH:
     for e in E: cx,cy=e['c']; r=np.hypot(X-cx,Y-cy)/e['r']; w=cv2.GaussianBlur(((1-poly(e,X,TQ))*(r<1.16)*(Y>cy+.5*e['r'])).astype(f),(0,0),1.6)[...,None]; w=np.clip(w*1.5,0,1)*(1-ap[...,None]); lin=lin*(1-w)+dn*w
 hue=np.array([.0028,.0036,.34],f); s=np.clip(tex[...,2]/.62,.3,1.25)**.6; b3=blue[...,None]; lin=lin*(1-b3)+hue*s[...,None]*b3; lin=lin*(1-HM[...,None])+np.array([.0030,.0027,.0027],f)*HM[...,None]; bgm=np.clip(1-skin-blue-neu-HM-ap,0,1)*(Y>215)*cv2.GaussianBlur((al<.97).astype(f),(0,0),20); bgm=np.clip(bgm*3,0,1)[...,None]; lin=lin*(1-bgm)+.004*bgm; lum2=lin@np.array([.3,.59,.11],f)
 out=np.clip(np.where(lin<=.0031308,lin*12.92,1.055*np.maximum(lin,1e-6)**(1/2.4)-.055),0,1)
-det=np.clip((cv2.GaussianBlur(lum,(0,0),1.)-cv2.GaussianBlur(lum,(0,0),9))/(cv2.GaussianBlur(lum,(0,0),9)+.02)*1.4+.5,0,1); det=(det-.5)*skin*(1-ap)*(1-bm)+.5
+po_=np.random.default_rng(8).normal(size=X.shape).astype(f); po_=cv2.GaussianBlur(po_,(0,0),1.3)-cv2.GaussianBlur(po_,(0,0),3.2); po_/=po_.std(); fine=(-.045*np.clip(po_-.7,0,3)+.018*po_)*skin*(1-ap)*(1-bm); lin=lin*(1+fine)[...,None]; out=np.clip(np.where(lin<=.0031308,lin*12.92,1.055*np.maximum(lin,1e-6)**(1/2.4)-.055),0,1)      # pores: small, dark, everywhere on the skin
+det=np.clip((cv2.GaussianBlur(lum,(0,0),1.)-cv2.GaussianBlur(lum,(0,0),9))/(cv2.GaussianBlur(lum,(0,0),9)+.02)*1.4+.5,0,1); det=(det-.5+1.5*fine)*skin*(1-ap)*(1-bm)+.5
 lm=np.load('../m/f07/raw/open26.npy')*600/1024+[964,247]; lm=lm*.375; lp=np.zeros(X.shape,np.uint8); cv2.fillPoly(lp,[(((lm[48:84]-[RX0,RY0]+.5)*TQ)).round().astype(np.int32)],255); red=np.clip((tex[...,0]-tex[...,1]*1.35)/.1,0,1); lips=cv2.GaussianBlur(cv2.morphologyEx(cv2.dilate(lp,np.ones((9,9))).astype(f)/255*red,cv2.MORPH_CLOSE,np.ones((31,31))),(0,0),5); det=(det-.5)*(1-.7*lips)+.5
 g=lambda cx,cy,rx,ry:np.exp(-((X-cx)/rx)**2-((Y-cy)/ry)**2); oil=np.clip(g(469,205,9,20)+.8*g(469,150,34,14)+.5*g(469,258,14,9)+.35*g(436,196,14,9)+.35*g(504,196,14,9),0,1)*skin
 wet=np.zeros(X.shape,f)
@@ -57,6 +58,7 @@ for e,a in zip(E,api):
     lid=np.minimum(Z,hull-1.15-1.2*np.exp(-((dist-1.6)/2.2)**2)*0)                              # the lids lie on the ball, 1 mm thick
     if SH: up=cv2.GaussianBlur(np.minimum(Z,hull-1.7),(0,0),.7*Q); Z=np.where(near,up,Z)
     else: Z=np.where(a>.5,np.minimum(ball,cv2.GaussianBlur(Z,(0,0),Q)+2.0),np.where(near,lid,Z)); info.append((cx,cy,zc))
+sl=np.hypot(np.gradient(Z,axis=0),np.gradient(Z,axis=1))*Q; k=cv2.GaussianBlur(cv2.dilate(np.clip((sl-3.5)/3,0,1).astype(f),np.ones((9,9))),(0,0),Q)*(y>225); Z=(Z*(1-k)+cv2.GaussianBlur(Z,(0,0),1.3*Q)*k).astype(f)                    # under the jaw the relief falls away: no torn faces there
 m=(rm(G['a'],x,y,cv2.INTER_LINEAR)>.5); z0=float(np.median(G['z'][130:200,410:470])); u8=lambda a:(np.clip(a,0,1)*255+.5).astype(np.uint8)
 np.savez('model_shut.npz' if SH else 'model.npz',z=Z.astype(f),tex=u8(out),mk=np.dstack([cv2.resize(u8(v),(RW*Q,RH*Q),interpolation=cv2.INTER_AREA) if i not in (3,) else cv2.resize(u8(v),(RW*Q,RH*Q),interpolation=cv2.INTER_AREA) for i,v in enumerate((blue,lips,ap,det,oil,wet,np.maximum(HM,bgm[...,0]),blue*0,blue*0))]),skin=cv2.resize(skin*(1-ap),(RW*Q,RH*Q),interpolation=cv2.INTER_AREA),q=Q,x0=RX0,y0=RY0,m=m,z0=z0)
 

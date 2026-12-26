@@ -30,7 +30,9 @@ def strand(u,lift,seed,back=0.,rb=1.,wig=1.,fly=0.,lock=0.,k=1.,cut=0.,edge=0.):
             e=bad[0]
             if yf[e]<y0+40: return
             inn=398<xf[e]<548 and yf[e]<150; ye2=(FB if inn else yf[e-1])+rng.normal()*(1.2 if inn else 2.)+cut*1.5+(1.5 if inn else 0)-(14*rng.random()**1.5 if rng.random()<.42 else 0)-(4.5*abs(edge)**2 if inn else 0)+(3.5*rng.random() if inn and rng.random()<.06 else 0); y=yt+(ye2-yt)*t**1.35; x=X(y,t)
-        x=part(x+fx*t**2,y,k); z=at(zf,np.clip(x,0,W-1),y)-lift*np.minimum(1,t*5)-1.5*fly*np.abs(rng.normal())*6*t**2-4.6*np.sin(np.pi*np.clip((y-62)/96,0,1))**1.5
+        x=part(x+fx*t**2,y,k)
+        if ((at(mf,np.clip(x,0,W-1),y)<.35)&(y>151)&(t>.2)).any(): return                      # a loose hair across the cheek reads as a scratch
+        z=at(zf,np.clip(x,0,W-1),y)-lift*np.minimum(1,t*5)-1.5*fly*np.abs(rng.normal())*6*t**2-4.6*np.sin(np.pi*np.clip((y-62)/96,0,1))**1.5
     else: x=x+fx*t**2; z=at(zf,np.clip(fc(y)+np.sign(u)*.93*fl(y,np.full(NP,s)),0,W-1),y)+back
     out.append(np.c_[x,y,z]); rad.append(rb); rnd.append(seed)
 def split(n): v=np.cumsum(.35+rng.random(n+1)**1.5); return (v-v[0])/(v[-1]-v[0])             # locks of every width
