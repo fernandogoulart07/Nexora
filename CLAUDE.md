@@ -829,7 +829,10 @@ Pedidos do dono: "Vamos trabalhar em uma intro bem bonita para o Nexora, me dê 
   2. `NEXORA-Intro-2-The-Spotlight.mp4`, O HOLOFOTE: tudo apaga, um refletor acha a Mandy de costas para a luz, o nome acende atrás dela e ela apresenta o site;
   3. `NEXORA-Intro-3-Follow-the-Money.mp4`, SIGA O DINHEIRO: uma luz corre de carteira em carteira; vista de cima, o caminho dela é o nome;
   4. `NEXORA-Intro-4-Inside-the-O.mp4`, DENTRO DO O: o O vira uma gota de vidro com o site dentro e a câmera atravessa.
-- **Depois da escolha, no site:** roda ao vivo no navegador (o desenho é um WebGL só, função do tempo, sem baixar vídeo); botão de pular; som desde o primeiro instante (o clique do START libera); inteira na primeira visita e uma versão de 1 a 2 s para quem volta; versão própria para o celular em pé. A que está no ar continua sendo a do `scripts/intro_beta.py`.
+- **2ª versão da 2 e da 3 (26/12/2026):** o dono: "A intro 2 e 3 estão boas mas parecem estar cruas, aprimore ao máximo elas e eu vejo". `NEXORA-Intro-2-The-Spotlight-v2.mp4` (a lâmpada atrás da cabeça dela como um eclipse,
+  letreiro de aço com o tubo dentro, faíscas, sete refletores, chão molhado, ela abre os olhos quando a luz chega) e `NEXORA-Intro-3-Follow-the-Money-v2.mp4` (a luz sai do nome, cai num chão de vidro preto e acorda uma cidade de
+  carteiras; a luz é dourada, o dinheiro; endereço, lugar e nota de verdade em cada carteira). Mesma ideia e mesmos tempos, tudo redesenhado, som refeito. Esperando o dono escolher.
+- **Depois da escolha, no site:** a 1ª versão roda ao vivo no navegador (o desenho é um WebGL só, função do tempo, sem baixar vídeo); a 2ª versão pesa demais para isso e entraria como filme, como a abertura do MANDY FILES; botão de pular; som desde o primeiro instante (o clique do START libera); inteira na primeira visita e uma versão de 1 a 2 s para quem volta; versão própria para o celular em pé. A que está no ar continua sendo a do `scripts/intro_beta.py`.
 - Como refazer: `out/nexora-intro/README.md`.
 
 ### Tela inicial BETA 1.0 (16/12/2026)
