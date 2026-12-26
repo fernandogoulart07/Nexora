@@ -23,7 +23,7 @@ CH = [[57, 60, 64, 71], [53, 57, 60, 67], [48, 55, 60, 64], [55, 59, 62, 69]]; B
 ARP = [0, 2, 1, 3, 2, 1, 3, 2]
 S = C['s']; bars = int(C['end'] // 4); duck = np.ones(N)
 for bar in range(bars):
-    t0 = bar * 4 * B; b0 = bar * 4; ch = CH[bar % 4]; quiet = S['brk'] <= b0 < S['one']; drums = S['drop'] <= b0 < S['out'] and not quiet; soft = b0 < S['drop'] or quiet; big = S['one'] <= b0 < S['out']; fill = b0 + 4 == S['one']
+    t0 = bar * 4 * B; b0 = bar * 4; ch = CH[bar % 4]; quiet = b0 < S['one'] or S['ten'] <= b0 < S['run']; drums = S['one'] <= b0 < S['out'] and not quiet; soft = quiet; big = S['one'] <= b0 < S['ten']; fill = b0 + 4 == S['one']
     put(pad(ch, 4 * B + .4), t0, .16 if soft else .2)
     if b0 < S['out'] + 4:
         for k in range(8):                                          # eighth-note arpeggio, echoed
@@ -44,12 +44,11 @@ for bar in range(bars):
         for k in range(8): put(clap(), t0 + 3 * B + k * B / 8, .3 + .05 * k)
         put(riser(4 * B), t0, 1.5)
     if quiet and not fill:
-        for q in (0, 2): put(kick(), t0 + q * B, .5)                 # two slow heartbeats under "One of them / did this."
+        for q in (0, 2): put(kick(), t0 + q * B, .5)                 # two slow heartbeats under the quiet bars
     put(tone(ch[3] + 12, 1.6, [1, .5, .25, .1, .05], .5), t0, .13 if drums else .09)        # one bell on every downbeat: the cut of the picture
-put(riser(4 * B), (S['drop'] - 4) * B, 1.0); put(crash(), S['drop'] * B, .8); put(crash(), S['one'] * B, 1.0); [put(crash(), S[k] * B, .55) for k in ('site', 'page', 'chk', 'close')]; put(crash(), S['out'] * B, .7)
+put(crash(), S['one'] * B, 1.0); [put(crash(), S[k] * B, .55) for k in ('site', 'page', 'chk', 'close')]; put(riser(4 * B), S['ten'] * B, 1.0); put(crash(), S['run'] * B, .8); put(crash(), S['out'] * B, .7)
 sub = lambda: (lambda t: np.sin(2 * np.pi * (38 * t + 30 * .12 * (1 - np.exp(-t / .12)))) * np.exp(-t / .55))(ar(1.6))
-put(sub(), S['one'] * B, .9); put(sub(), S['brk'] * B, .5)
-for q in range(4): put(kick(), (S['drop'] - 4 + q) * B, .25 + .12 * q) if q else None                    # heartbeat into the drop
+put(sub(), S['one'] * B, .9); put(sub(), S['ten'] * B, .5)
 mus = np.stack([L, R]); mus[:, :] *= .5 + .5 * duck; mus += K * .9                                             # everything breathes with the kick
 t = np.arange(N) / SR; mus *= np.minimum(1, t / .4) * np.clip((END + 1.2 - t) / 2.2, 0, 1)
 mus = np.tanh(mus * 1.5) / 1.5; mus *= .89 / np.abs(mus).max()

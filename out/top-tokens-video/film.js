@@ -27,19 +27,12 @@
   let cur = -1, capk = '';
   const cap = (id, a, b2, k) => { if (capk !== k) { capk = k; $(id + 'a').innerHTML = a; $(id + 'b').textContent = b2; } };
   window.__frame = t => {
-    const b = t / BT, ph = b - Math.floor(b), orb = $('#orb'), kickOn = (b >= S.drop && b < S.brk) || (b >= S.one && b < S.out), pulse = kickOn ? Math.exp(-ph * BT / .16) : 0, hit = x => b >= x ? Math.exp(-(b - x) * BT / .6) : 0, big = Math.max(hit(S.drop), 1.4 * hit(S.one));
-    const green = b >= S.brk + 4 && b < S.out; orb.className = green ? 'g' : '';
-    orb.style.transform = `scale(${.78 + .1 * pulse + .25 * big + (b < S.drop ? .1 * b / S.drop : 0) + (b >= S.brk + 4 && b < S.one ? .5 * seg(b, S.brk + 4, S.one) ** 2 - .3 : 0)})`; orb.style.opacity = cl(.35 + .35 * pulse + .5 * big + (b >= S.brk && b < S.brk + 4 ? -.2 : 0)) * cl(t / .8) * cl((END - t) / 1.2) * (b >= S.site && b < S.close ? (b >= S.chk ? .5 : 0) : 1);
-    $('#fl').style.opacity = Math.max(.5 * hit(S.one) ** 4, ...[S.site, S.page, S.chk, S.close].map(x => .22 * hit(x) ** 5));
+    const b = t / BT, ph = b - Math.floor(b), orb = $('#orb'), kickOn = (b >= S.one && b < S.ten) || (b >= S.run && b < S.out), pulse = kickOn ? Math.exp(-ph * BT / .16) : 0, hit = x => b >= x ? Math.exp(-(b - x) * BT / .6) : 0, big = Math.max(hit(S.run), 1.4 * hit(S.one));
+    const green = b >= S.brk + 4 && b < S.ten; orb.className = green ? 'g' : '';
+    orb.style.transform = `scale(${.78 + .1 * pulse + .25 * big + (b >= S.brk + 4 && b < S.one ? .5 * seg(b, S.brk + 4, S.one) ** 2 - .3 : 0)})`; orb.style.opacity = cl(.35 + .35 * pulse + .5 * big + (b >= S.brk && b < S.brk + 4 ? -.2 : 0)) * cl(t / .8) * cl((END - t) / 1.2) * (b >= S.site && b < S.close ? (b >= S.chk ? .5 : 0) : 1);
+    $('#fl').style.opacity = Math.max(.5 * hit(S.one) ** 4, ...[S.site, S.page, S.chk, S.close, S.run].map(x => .22 * hit(x) ** 5));
     $('#foot').style.opacity = b >= S.out + 4 ? cl((b - S.out - 4) * BT / .5) * cl((END - t) / 1) : 0;
-    if (b < S.drop) { show('in'); pop($('#in1'), b, 0, 30, .03); pop($('#in2'), b, 4, 30, .03); sc.in.style.transform = `scale(${1 + .04 * b / S.drop})`; sc.in.style.opacity = cl((S.drop - b) * BT / .1); }
-    else if (b < S.brk) {                                                    // the ten, two beats each, #10 → #1
-      show('rn'); const i = Math.min(order.length - 1, Math.floor((b - S.drop) / 2)), b0 = S.drop + i * 2, tk = order[i], hero = tk === HERO;
-      if (cur !== i) { cur = i; $('#rn .big').textContent = pad2(tk.n); const sy = $('#rn .sym'); sy.textContent = tk.s; sy.className = 'sym ' + (hero ? 'ggrad' : 'grad'); sy.style.fontSize = Math.min(hero ? 300 : 240, 960 / (tk.s.length * .62)) + 'px'; $('#rn .ln').innerHTML = `${usd(tk.fdv)}<i>·</i><span class="${pc(tk.chg)}">${pct(tk.chg)}</span><i>·</i><span class="dim" style="font-weight:500">${tk.net}</span>`; $('#rn .big').style.color = hero ? '#0d2a14' : '#131316'; }
-      pop($('#rn .sym'), b, b0, 0, hero ? .2 : .1, .4); pop($('#rn .ln'), b, b0 + .5, 30, 0, .4); const bg = $('#rn .big'); bg.style.opacity = cl((b - b0) * BT / .08); bg.style.transform = `translateY(-50%) translateX(${-40 * (b - b0) / 2}px)`;
-      sc.rn.style.opacity = cl((b0 + 2 - b) * BT / .07); sc.rn.style.transform = `scale(${1 + .03 * (b - b0) / 2})`; bars.forEach((e, j) => e.style.transform = `scaleX(${j < i ? 1 : j > i ? 0 : cl((b - b0) / 2)})`);
-    }
-    else if (b < S.one) {                                                    // the break: two lines, then the number climbs with the roll
+    if (b < S.one) {                                                    // the break: two lines, then the number climbs with the roll
       show('bk'); const cnt = b >= S.brk + 4, n1 = $('#bkn'); $('#bk1').style.display = $('#bk2').style.display = cnt ? 'none' : ''; n1.style.display = cnt ? '' : 'none'; sc.bk.style.opacity = 1; sc.bk.style.transform = '';
       if (!cnt) { pop($('#bk1'), b, S.brk, 30, .03); pop($('#bk2'), b, S.brk + 2, 30, .03); sc.bk.style.transform = `scale(${1 + .03 * (b - S.brk) / 4})`; sc.bk.style.opacity = cl((S.brk + 4 - b) * BT / .08); }
       else { const k = seg(b, S.brk + 4, S.one - .12), v = HERO.chg * k ** 2.2, sh = k ** 3 * 7; n1.textContent = '+' + Math.round(v) + '%'; n1.style.transform = `translate(${Math.sin(t * 91) * sh}px,${Math.cos(t * 77) * sh}px) scale(${.55 + .5 * k ** 1.5})`; n1.style.opacity = cl((b - S.brk - 4) * BT / .1); }
@@ -65,7 +58,14 @@
       show('ckst', 'ck'); const k = seg(b, S.chk, S.close), zc = 2.25, card = $('#card'), y0 = UL0 - 30, y1 = Math.min(PAN[3] - 1080 / zc, UL0 + 300); card.style.transform = `translate(0px,${-mix(y0, y1, io(k)) * zc}px) rotateY(-14deg) scale(${zc})`; card.style.transformOrigin = '0 0'; sc.ckst.style.opacity = cl((b - S.chk) * BT / .1) * cl((S.close - b) * BT / .07);
       cks.forEach((e, j) => { const b0 = S.chk + j * (8 / cks.length), a = pop(e, b, b0, 30, .03), x = (b - b0) * BT; e.querySelector('.c').style.strokeDashoffset = 1 - out5(x / .45); e.querySelector('.t').style.strokeDashoffset = 1 - out5((x - .12) / .35); e.style.opacity = a * (b >= b0 + 8 / cks.length && j < cks.length - 1 ? .42 : 1); }); sc.ck.style.opacity = cl((S.close - b) * BT / .07);
     }
-    else if (b < S.out) { show('cl'); pop($('#c0'), b, S.close, 0, .2, .6); pop($('#c1'), b, S.close + 1, 30, .03); pop($('#c2'), b, S.close + 4, 20, 0); sc.cl.style.opacity = cl((S.out - b) * BT / .1); sc.cl.style.transform = `scale(${1 + .03 * (b - S.close) / 8 + .01 * pulse})`; }
+    else if (b < S.ten) { show('cl'); pop($('#c0'), b, S.close, 0, .2, .6); pop($('#c1'), b, S.close + 1, 30, .03); pop($('#c2'), b, S.close + 4, 20, 0); sc.cl.style.opacity = cl((S.ten - b) * BT / .1); sc.cl.style.transform = `scale(${1 + .03 * (b - S.close) / 8 + .01 * pulse})`; }
+    else if (b < S.run) { show('in'); pop($('#in1'), b, S.ten, 30, .03); pop($('#in2'), b, S.ten + 2, 30, .03); sc.in.style.transform = `scale(${1 + .04 * (b - S.ten) / 4})`; sc.in.style.opacity = cl((S.run - b) * BT / .1); }                                   // the others: a quiet bar, then the ten
+    else if (b < S.out) {                                                    // the ten, two beats each, #10 → #1
+      show('rn'); const i = Math.min(order.length - 1, Math.floor((b - S.run) / 2)), b0 = S.run + i * 2, tk = order[i], hero = tk === HERO;
+      if (cur !== i) { cur = i; $('#rn .big').textContent = pad2(tk.n); const sy = $('#rn .sym'); sy.textContent = tk.s; sy.className = 'sym ' + (hero ? 'ggrad' : 'grad'); sy.style.fontSize = Math.min(hero ? 300 : 240, 960 / (tk.s.length * .62)) + 'px'; $('#rn .ln').innerHTML = `${usd(tk.fdv)}<i>·</i><span class="${pc(tk.chg)}">${pct(tk.chg)}</span><i>·</i><span class="dim" style="font-weight:500">${tk.net}</span>`; $('#rn .big').style.color = hero ? '#0d2a14' : '#131316'; }
+      pop($('#rn .sym'), b, b0, 0, hero ? .2 : .1, .4); pop($('#rn .ln'), b, b0 + .5, 30, 0, .4); const bg = $('#rn .big'); bg.style.opacity = cl((b - b0) * BT / .08); bg.style.transform = `translateY(-50%) translateX(${-40 * (b - b0) / 2}px)`;
+      sc.rn.style.opacity = cl((b0 + 2 - b) * BT / .07); sc.rn.style.transform = `scale(${1 + .03 * (b - b0) / 2})`; bars.forEach((e, j) => e.style.transform = `scaleX(${j < i ? 1 : j > i ? 0 : cl((b - b0) / 2)})`);
+    }
     else { show('out'); pop($('#o0'), b, S.out, 0, .1); pop($('#o1'), b, S.out + 2, 20, 0); sc.out.style.opacity = cl((END - t) / 1.2); sc.out.style.transform = `scale(${1 + .03 * (b - S.out) / 12})`; }
   };
   await Promise.all(['map', 'token', 'panel'].map(n => new Promise(r => { const i = new Image(); i.onload = i.onerror = r; i.src = `img/${n}.png`; }))); await document.fonts.load('800 100px Inter'); await document.fonts.ready; window.__frame(0); window.__ready = 1;

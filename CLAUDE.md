@@ -2669,8 +2669,8 @@ com o top 10 de outro dia: as fotos do site, os preços e a leitura do X e do si
 
 ### Vídeo "Top tokens. Right now." com o $WETO em destaque (25/12/2026)
 Pedidos do dono: "um vídeo simples estilo Apple mostrando os top tokens, música e batidas sincronizadas"; depois "refaz dando destaque ao token que fez 400% mostrando ele no site mesclando motion com o site".
-`out/top-tokens-video/` (`NEXORA-Top-Tokens-en.mp4`, 44 s, inglês, sem voz, 120 BPM): os dez do site em contagem rápida, pausa, o número subindo até +393%, a linha de preço de 24 h, e a câmera
-entrando no mapa TOP TOKENS e na página do token (fotos do site em 3×). Música feita em código (`score.py`). O `README.md` de lá diz como refazer com outro token (`"hero"` no `cues.json`).
+`out/top-tokens-video/` (`NEXORA-Top-Tokens-en.mp4`, 42 s, inglês, sem voz, 120 BPM). Ordem pedida pelo dono em 26/12 ("comece mostrando o token dos 400% e no final mostre os outros 10"): o número subindo até +393%, a linha de preço de 24 h,
+a câmera entrando no mapa TOP TOKENS e na página do token (fotos do site em 3×) e, no fim, os dez do site em contagem rápida. Música feita em código (`score.py`). O `README.md` de lá diz como refazer com outro token (`"hero"` no `cues.json`).
 - **Cuidado ao escrever o texto de um vídeo assim:** conferir quando o token entrou na lista (`in` no `/api/activity`) contra as velas. O $WETO entrou já no meio da alta; o vídeo não diz que a NEXORA achou antes.
 
 ### Rodada de 12 horas nas mini TVs e site de testes ao vivo (24/12/2026)
