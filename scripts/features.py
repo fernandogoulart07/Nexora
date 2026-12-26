@@ -92,9 +92,14 @@ FEATURES = {
     'abertura_files': True,   # 25/12/2026: a abertura do MANDY FILES (uma de três, por sorteio, na 1ª vez depois de carregar o site); desligada, só o carregamento rápido (scripts/mandy_files_open.js)
     'banda': True,            # 25/12/2026: a banda dos filmes (instrumentos gravados) na estação JAZZ LOUNGE e no MANDY FILES; desligada, volta a música gerada no navegador (scripts/band.py)
     'pagina_nova': True,      # 24/12/2026: a aba com o site antigo percebe a versão nova e se atualiza (scripts/fresh.js)
+    # 26/12/2026, o dono: "Otimização do mapa de bolhas, eles tem que ter um esquema de só ser renderizado quando são vistos pois
+    # estão travando muito, ou então renderizar uma vez ao abrir o site e ficarem pré renderizados": o mapa de bolhas da página
+    # pintado num canvas, com as bolhas e os nomes desenhados uma vez e só o que está à vista copiado em cada quadro; o SVG fica
+    # invisível recebendo o mouse (scripts/map_canvas.py). Desligada, volta o SVG pintando, como antes.
+    'mapa_canvas': True,
 }
 
-NEEDS = {'sintonizador': 'radio_fm', 'perguntas_radio': 'radio_fm', 'danca_pagina': 'radio_fm', 'fm_visuais': 'radio_fm', 'fomo_mandy': 'fomo', 'carteiras_v3': 'wallets_retrospectiva', 'mapa_dev': 'carteiras_v3', 'mandy_files': 'mapa_dev', 'caso_008': 'mandy_files', 'abertura_files': 'mandy_files', 'top10_vivo': 'carteiras_v3', 'rotacao_carteiras': 'carteiras_v3', 'tokens_rejeitados': 'carteiras_v3', 'premium': 'wallet_icon', 'fila_tvs': 'scan_real', 'fila_terminal': 'fila_tvs', 'fase2': 'scan_real'}
+NEEDS = {'sintonizador': 'radio_fm', 'perguntas_radio': 'radio_fm', 'danca_pagina': 'radio_fm', 'fm_visuais': 'radio_fm', 'fomo_mandy': 'fomo', 'carteiras_v3': 'wallets_retrospectiva', 'mapa_dev': 'carteiras_v3', 'mandy_files': 'mapa_dev', 'caso_008': 'mandy_files', 'abertura_files': 'mandy_files', 'top10_vivo': 'carteiras_v3', 'rotacao_carteiras': 'carteiras_v3', 'tokens_rejeitados': 'carteiras_v3', 'premium': 'wallet_icon', 'fila_tvs': 'scan_real', 'fila_terminal': 'fila_tvs', 'fase2': 'scan_real', 'mapa_canvas': 'bolhas_novas'}
 # 'bolhas_vidro' troca a mesma parte que a 'bolhas_novas': só funciona com a 'bolhas_novas' desligada (o build avisa).
 
 _OFF = {x.strip() for x in os.environ.get('NEXORA_OFF', '').split(',') if x.strip()}

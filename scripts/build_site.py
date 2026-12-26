@@ -317,6 +317,9 @@ if research:
     s = research_snapshot.apply(s, research, v3_meta)
 import galaxy_physics
 if features.on('fisica_bolhas'): s=galaxy_physics.apply(s)  # física e espaçamento das bolhas, roda do mouse dá zoom (19/12/2026)
+import map_canvas
+# o mapa de bolhas pintado num canvas: bolhas e nomes desenhados uma vez, só o que está à vista em cada quadro (26/12/2026)
+if features.on('mapa_canvas') and not features.on('identidade_wallets'): s=map_canvas.apply(s)
 import intro_beta
 if features.on('intro_beta'): s=intro_beta.apply(s)  # tela inicial: só o nome NEXORA e um START pequeno (16 e 26/12/2026)
 import opening

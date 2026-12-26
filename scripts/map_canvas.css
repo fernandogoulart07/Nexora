@@ -1,0 +1,19 @@
+/* nx-cv: the bubble map of the page painted on a canvas (scripts/map_canvas.js). The SVG stays for the mouse, unpainted. */
+#nxcv { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; display: none; }
+.fig.nxcv #nxcv { display: block; }
+/* the bubbles of the SVG are not painted, but they still feel the mouse (their pointer-events is "all", set in the script) */
+.fig.nxcv #g .node { visibility: hidden; }
+/* ...and nothing in them moves or fades by itself any more (the site grew and recoloured the body under the mouse over .25 s:
+   on a drawing that nobody sees, that was style and layout work at every frame of every hover) */
+.fig.nxcv #g .node .body, .fig.nxcv #g .node .ring1 { transition: none !important; transform: none !important; stroke: none !important; stroke-width: 0 !important; }
+/* while the map is being dragged the bubbles do not answer the mouse: no card and no highlight flashing under a drag */
+.fig.nxcv #g.nxdrag .node { pointer-events: none !important; }
+/* what the SVG only had for the eyes is not laid out any more: texts, rings, arcs, lines, labels */
+.fig.nxcv #g text, .fig.nxcv #g .sel, .fig.nxcv #g .spin, .fig.nxcv #g .ring1, .fig.nxcv #g .spin + circle,
+.fig.nxcv #edges, .fig.nxcv #elabs, .fig.nxcv #nxrg, .fig.nxcv #nxhov { display: none !important; }
+/* the little map of the corner: dots and frame on a small canvas of their own */
+.nxcv-mm { position: absolute; z-index: 6; pointer-events: none; }
+.fig.nxcv #nxnav .mm .d, .fig.nxcv #nxnav .mm .vr { display: none; }
+/* the card that follows the mouse sits over a drawing that changes at every frame: no blur of what is behind it (it was
+   94% opaque, the blur did not show) and its own layer, so moving it paints nothing */
+html.nxcv-on #tip { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(6, 9, 24, .96); will-change: transform, opacity; }
