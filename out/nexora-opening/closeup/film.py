@@ -2,93 +2,85 @@
 name lights up in them letter by letter, a light goes round her and there she is; then the lights go down one by one while a line of neon writes NEXORA, and her eyes follow it. The camera never leaves her face.
 Run by ../films.py (eyes, and eyesv for telephones, 900 × 1800). HD = the folder with hero.npz, hero_shut.npz, model.npz (hero.sh)"""
 import sys, os, json, numpy as np, cv2
-HERE = os.path.dirname(os.path.abspath(__file__)); H_ = os.environ.get('HD', '.'); sys.path[:0] = [HERE, HERE + '/..']; from comp import *; from ink import Name
+HERE = os.path.dirname(os.path.abspath(__file__)); H_ = os.environ.get('HD', '.'); sys.path[:0] = [HERE, HERE + '/..']; from comp import *; from ink import Name; import alive as A; lin = A.lin
 from PIL import Image, ImageDraw, ImageFont
-GX, GY, KG = 296., 17.5, 6.                                                                     # hero.npz: the corner of it, and px of it for one geo px
 SW = [(-84, 0), (-60, 1), (-38, 2), (-12, 3), (24, 4), (58, 5)]
 def rmp(I, X, Y, fl, borderMode=cv2.BORDER_CONSTANT): return cv2.remap(I, X.astype(f32), Y.astype(f32), fl, borderMode=borderMode)
-hump = lambda t, a, b, c, d: sm(t, a, b) * (1 - sm(t, c, d))
+sm_ = lambda k: k * k * (3 - 2 * k); hump = lambda t, a, b, c, d: sm(t, a, b) * (1 - sm(t, c, d))
 
 
-class Hero:
+class Alive:
+    """Her frames (alive.py) under the lamps of the film. `lit` gives the picture of one moment at the size of the frame: every point of it looks for its place in her frame and, bent along, in the maps of the lamps."""
+    HAIR = .42
     def __init__(s):
-        global KG
-        Z, N = np.load(H_ + '/hero.npz'), np.load(H_ + '/hero_shut.npz'); ks = [k for k in Z.files if k not in 'za']; s.g = {k: Z[k] for k in ks}; s.a, s.z = Z['a'].astype(f32), Z['z'].astype(f32); s.h, s.w = s.z.shape; KG = s.w / 344.; s.b = (int(round(92 * s.w / 344)), int(round(120 * s.w / 344))); s.n = {k: N[k] for k in ks}; s.nh, s.nw = N['a'].shape
-        M = np.load(H_ + '/model.npz'); q, x0, y0 = int(M['q']), float(M['x0']), float(M['y0']); T = np.array([[q / KG, 0, (GX - x0) * q], [0, q / KG, (GY - y0) * q]], f32); s.rel = cv2.GaussianBlur(cv2.warpAffine(float(M['z0']) - M['z'], T, (s.w, s.h), flags=cv2.INTER_LINEAR | cv2.WARP_INVERSE_MAP, borderMode=cv2.BORDER_REPLICATE), (0, 0), 14.)                          # how near every part is, geo px, soft
-        E = json.load(open(HERE + '/eyes.json')); G = lambda p: ((np.asarray(p, float) * 255 / 2048 - .5 + [346.5, 112.5]) - [GX, GY] + .5) * KG - .5; s.E = [dict(up=G(e['up']), low=G(e['low']), shut=G(e['shut']), c=G(e['c']), r=e['r'] * 255 / 2048 * KG) for e in E]
-        r = lambda n: np.load(f'{D}/../m/f07/raw/{n}.npy') * 600 / 1024 * .375 + [964 * .375, 247 * .375]; A, B = r('open26'), r('smile48'); d = (B - A)[48:108]; p = (A[48:108] - [GX, GY]) * KG; k = 8; y, x = np.mgrid[0:s.h // k, 0:s.w // k].astype(f32) * k; W = [np.exp(-((x - q[0]) ** 2 + (y - q[1]) ** 2) / 2 / (7.5 * KG) ** 2) for q in p]; tot = sum(W); fall = np.clip(tot / (tot.max() * .30), 0, 1); fall = fall * fall * (3 - 2 * fall)
-        s.sm = [cv2.resize((sum(w * v[i] for w, v in zip(W, d)) / (tot + 1e-3) * fall * KG).astype(f32), (s.w, s.h), interpolation=cv2.INTER_CUBIC) for i in (0, 1)]
+        Z = np.load(A.W + '/lights.npz'); s.g = {k: Z[k] for k in Z.files if k[1] == '_'}; s.rel, s.hair, s.rest = Z['rel'].astype(f32), Z['hair'].astype(f32) / 255, Z['rest'].astype(f32); s.ks = [k[2:] for k in s.g if k[0] == 's']; s.F = sorted(int(n[:4]) for n in os.listdir(A.W + '/fr') if n.endswith('.npy') and n[0] != 'r')
+        P = np.stack([np.load(f'{A.W}/fr/{n:04d}.npy') for n in s.F]); s.P = P if len(P) < 300 else np.stack([sum(P[np.clip(i + j, 0, len(P) - 1)] * w for j, w in ((-2, .1), (-1, .24), (0, .32), (1, .24), (2, .1))) for i in range(len(P))]); s.dis = cv2.DISOpticalFlow_create(cv2.DISOPTICAL_FLOW_PRESET_MEDIUM); s.dis.setFinestScale(0); s.dis.setVariationalRefinementIterations(8); s.g0 = s.grey(s.rest)
+        f = lin(cv2.imread(H_ + '/f2.png')[..., ::-1].astype(f32) / 255) + .004; s.det = np.clip(f / cv2.GaussianBlur(f, (0, 0), 2.1), .35, 2.2); e = json.load(open(HERE + '/eyes.json')); s.r = [q['r'] * 255 / 2048 for q in e]
     @staticmethod
-    def add(g, W, box=None):
-        o = None
-        for k, v in W.items():
-            if np.max(v) <= 1e-4: continue
-            c = (g[k] if box is None else g[k][box]).astype(f32) * np.asarray(v, f32); o = c if o is None else o + c
-        return o
-    def lids(s, e, op):                                                                     # the edges of the lids when they are `op` open, over the columns of the box round this eye
-        a, b = e['up'][0, 0], e['up'][-1, 0]; x0, x1 = int(min(a, e['shut'][0, 0]) - 9 * KG), int(max(b, e['shut'][-1, 0]) + 9 * KG); x = np.arange(x0, x1, dtype=f32); f = lambda p: np.interp(x, p[:, 0], p[:, 1]).astype(f32); U, L, S = f(e['up']), f(e['low']), f(e['shut']); w = np.clip(np.minimum(x - x0, x1 - x) / 9. / KG, 0, 1); w = w * w * (3 - 2 * w); return x0, x1, U, L, S, S + (U - S) * op, S + (L - S) * op, w
-    def lit(s, W, op=1., look=0.):
-        """her, by these lights, her eyes `op` open and turned by `look` (geo px, to the right of the picture)"""
-        o = s.add(s.g, W)
-        if o is None: return np.zeros((s.h, s.w, 3), f32)
-        if op < .995 or abs(look) > .02:
-            bx, by = s.b; box = (slice(by, by + s.nh), slice(bx, bx + s.nw)); O = o[box].copy(); N = s.add(s.n, W) if op < .995 else None
-            for e in s.E:
-                x0, x1, U, L, S, Mu, Ml, w = s.lids(e, op); y0, y1 = by + 6, by + s.nh - 6; y, x = np.mgrid[y0:y1, x0:x1].astype(f32); u = lambda v: v[None] ; ap = (y > u(Mu)) & (y < u(Ml)); cx, cy = e['c']; r = np.hypot(x - cx, y - cy) / e['r']
-                sx = x - look * KG * np.clip((2.2 - r) / .9, 0, 1) if abs(look) > .02 else x; g = lambda I, X, Y: rmp(I, X - bx, Y - by, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE); inn = g(O, sx, y)
-                if op < .995:
-                    hu, hl = 17 * KG, 13 * KG; f = np.where(y <= u((Mu + Ml) / 2), np.clip(1 - (u(Mu) - y) / hu, 0, 1), np.clip(1 - (y - u(Ml)) / hl, 0, 1)); f = f * f * (3 - 2 * f) * u(w); up = y <= u((Mu + Ml) / 2)
-                    yo, ys = y + np.where(up, u(U - Mu), u(L - Ml)) * f, y + np.where(up, u(S - Mu), u(S - Ml)) * f; lid = g(O, x, yo) * op + g(N, x, ys) * (1 - op)
-                else: lid = O[y0 - by:y1 - by, x0 - bx:x1 - bx]
-                m = np.clip(np.minimum(y - u(Mu), u(Ml) - y) / 1.6 + .5, 0, 1)[..., None]; sh = 1 - .55 * (1 - op) * np.exp(-np.maximum(y - u(Mu), 0) / (3.2 * KG))[..., None]; o[y0:y1, x0:x1] = inn * sh * m + lid * (1 - m)
-        return o
+    def grey(c): g = cv2.resize(c, (512, 512), interpolation=cv2.INTER_AREA) if c.shape[0] > 512 else c; g = np.maximum(g, 0).mean(2) ** .4; m = cv2.GaussianBlur(g, (0, 0), 18); d = np.sqrt(cv2.GaussianBlur((g - m) ** 2, (0, 0), 18) + .0009); return ((g - m) / d * 42 + 128).clip(0, 255).astype(np.uint8)
+    def at(s, t):
+        """the frame of this moment, her points in it, and for each of its px (at 512) how far to go to find the same spot of her at rest"""
+        i = int(np.argmin([abs(n - t * A.FPS) for n in s.F])); c = lin(cv2.imread(f'{A.W}/fr/{s.F[i]:04d}.png')[..., ::-1].astype(f32) / 255); v = s.dis.calc(s.grey(c), s.g0, None); v = cv2.GaussianBlur(cv2.medianBlur(v, 5), (0, 0), 2.2); return c, s.P[i], v
+    def lit(s, t, W, X, Y, op):
+        """X, Y: px of her frame for every px of the picture → light, matte, nearness"""
+        c, p, v = s.at(t); fx = rmp(v, X / 2, Y / 2, cv2.INTER_LINEAR, cv2.BORDER_REPLICATE) * 2; Xr, Yr = X + fx[..., 0], Y + fx[..., 1]; h, w = X.shape; S = np.zeros((512, 512, 3), f32); H = np.zeros((1024, 1024, 3), f32)
+        for k, q in W.items():
+            if np.max(q) > 1e-4: S += s.g['s_' + k].astype(f32) * np.asarray(q, f32); H += s.g['h_' + k].astype(f32) * np.asarray(q, f32)
+        f = np.maximum(rmp(c, X, Y, cv2.INTER_CUBIC, cv2.BORDER_REPLICATE), 0); gr = np.clip((f[..., 1] - np.maximum(f[..., 0], f[..., 2])) / .10, 0, 1); a = 1 - gr; f[..., 1] = np.minimum(f[..., 1], np.maximum(f[..., 0], f[..., 2]))
+        gx, gy = Xr / A.PPG + A.O[0], Yr / A.PPG + A.O[1]; d = rmp(s.det, (gx - 346.) * 1024 / 255 - .5, (gy - 112.) * 1024 / 255 - .5, cv2.INTER_LINEAR, cv2.BORDER_REPLICATE); y = np.zeros((h, w), f32)
+        for o in (0, 24): q = p[o:o + 24]; c0, r0 = (q.min(0) + q.max(0)) / 2, (q.max(0) - q.min(0)) / 2; y = np.maximum(y, np.clip(1.6 - np.hypot((X - c0[0]) / (r0[0] + 8), (Y - c0[1]) / 26.), 0, .6) / .6)
+        d = 1 + (d - 1) * (1 - y * (1 - .45 * op))[..., None]; hm = rmp(s.hair, Xr, Yr, cv2.INTER_LINEAR, cv2.BORDER_REPLICATE); hm = np.clip(cv2.GaussianBlur(hm, (0, 0), 2.) * 1.5, 0, 1) * (1 - np.clip((f.mean(2) - .035) / .07, 0, 1)); hm = cv2.GaussianBlur(hm, (0, 0), 1.2)[..., None]
+        sk = f * d * rmp(S, (Xr - .5) / 2, (Yr - .5) / 2, cv2.INTER_LINEAR, cv2.BORDER_REPLICATE); hr = np.maximum(rmp(H, Xr, Yr, cv2.INTER_LINEAR), 0) * s.HAIR; return sk * (1 - hm) * a[..., None] + hr * hm, np.maximum(a, hm[..., 0]), rmp(s.rel, Xr, Yr, cv2.INTER_LINEAR, cv2.BORDER_REPLICATE), p
 
 
 class Eyes:
-    dur = 6.6; size = (1920, 1080); K0, HY, GC = 6.02, .5, (468., 213.); EM, YB, YE = 228., .925, .585; OPEN, LET, REV, WR, OUT = .72, 1.10, 2.02, (3.62, 5.22), (3.50, 5.55); SMILE = 2.5
+    dur = 6.6; size = (1920, 1080); K0, HY, GC = 6.02, .5, (468., 213.); EM, YB, YE = 228., .925, .585; OPEN, LET, REV, WR, OUT = .72, 1.10, 2.02, (3.62, 5.22), (3.50, 5.55); SOFT = 1.
     def __init__(s):
-        s.w, s.h = s.size; s.u = max(s.size) / 1920; s.M = Hero(); s.N = Name(s.w / 2, s.YB * s.h, s.EM); s.d = Dust(120 if s.w > s.h else 90); F = ImageFont.truetype(HERE + '/../bc600.ttf', round(s.EM * 4)); s.L = []
+        s.w, s.h = s.size; s.u = max(s.size) / 1920; s.M = Alive(); s.N = Name(s.w / 2, s.YB * s.h, s.EM); s.d = Dust(120 if s.w > s.h else 90); F = ImageFont.truetype(HERE + '/../bc600.ttf', round(s.EM * 4)); s.L = []
         for c, x in zip('NEXORA', s.N.X):                                                    # the real letters, that fill with light once they are written
             i = Image.new('L', (s.w * 2, int(s.EM * 2.4)), 0); q = ImageFont.truetype(F.path, s.EM * 2); ImageDraw.Draw(i).text((x * 2, s.EM * 1.9), c, 255, font=q, anchor='ls'); a = np.array(i).astype(f32) / 255; a = cv2.resize(a, (s.w, a.shape[0] // 2), interpolation=cv2.INTER_AREA); f = np.zeros((s.h, s.w), f32); y = int(round(s.N.y - s.EM * .95)); f[y:y + a.shape[0]] = a[:max(0, s.h - y)]; s.L.append(f)
         F2 = ImageFont.truetype(F.path, 150); X = 30; s.T = []; W_ = sum(F2.getlength(c) + 34 for c in 'NEXORA') + 26
         for c in 'NEXORA': i = Image.new('L', (int(W_), 190)); ImageDraw.Draw(i).text((X, 0), c, 255, font=F2); X += F2.getlength(c) + 34; s.T.append(np.array(i).astype(f32) / 255)
         r = np.random.default_rng(9); s.sp = r.random((150, 5))
     def pen(s, t): return cl((t - s.WR[0]) / (s.WR[1] - s.WR[0]))
-    def glint(s, n, k, X, Y, op, look, c, dim):
-        """the name on the wet of each eye: bent round the ball, cut by the lids. X, Y: from px of hero.npz to px of the frame"""
+    def glint(s, n, p, X, Y, k, c, dim):
+        """the name on the wet of each eye: bent round the ball, cut by the lids. p: the points of her face; X, Y: from px of her frame to px of the picture"""
         T = sum(a * v for a, v in zip(s.T, n)); h_, w_ = T.shape; w, h = s.size
-        for e in s.M.E:
-            x0_, x1_, U, L, S, Mu, Ml, _ = s.M.lids(e, op); R = e['r'] * k; cx, cy = X(e['c'][0] + look * KG * .55), Y(e['c'][1]); x0, x1, y0, y1 = [int(v) for v in (max(0, cx - 1.8 * R), min(w, cx + 1.8 * R), max(0, cy - 1.8 * R), min(h, cy + 1.8 * R))]
+        for o, r0, pu in ((0, s.M.r[0], 197), (24, s.M.r[1], 198)):
+            q = p[o:o + 24]; up, lo = q[:13], np.vstack([q[12:], q[:1]])[::-1]; R = r0 * k; m0 = (q.min(0) + q.max(0)) / 2; c0 = p[pu] * .8 + m0 * .2; cx, cy = X(c0[0]), Y(c0[1]); x0, x1, y0, y1 = [int(v) for v in (max(0, cx - 1.8 * R), min(w, cx + 1.8 * R), max(0, cy - 1.8 * R), min(h, cy + 1.8 * R))]
             if x1 <= x0 or y1 <= y0: continue
-            y, x = np.mgrid[y0:y1, x0:x1].astype(f32); q = X(np.arange(x0_, x1_)); a, b = np.interp(x[0], q, Y(Mu)), np.interp(x[0], q, Y(Ml)); m = np.clip(np.minimum(y - a[None], b[None] - y) / 1.8, 0, 1); u, v = (x - cx) / R, (y - cy) / R; r2 = u * u + v * v
+            y, x = np.mgrid[y0:y1, x0:x1].astype(f32); a, b = [np.interp(x[0], X(l[:, 0]), Y(l[:, 1])) for l in (up, lo)]; m = np.clip((np.minimum(y - a[None], b[None] - y) - .4) / 2.4, 0, 1); u, v = (x - cx) / R, (y - cy) / R; r2 = u * u + v * v
             z = 1 + .42 * r2; g = rmp(T, ((u * z / 1.62 + .5) * w_).astype(f32), ((v + .10 - .10 * u * u) * z / 1.62 * w_ + h_ / 2).astype(f32), cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT); g = cv2.GaussianBlur(g, (0, 0), max(.5, R * .012)); gl = cv2.GaussianBlur(g, (0, 0), R * .16); fl = np.exp(-((v + .10) / .5) ** 2 - (u / .95) ** 2) * sum(n) / 6
             c[y0:y1, x0:x1] += (g[..., None] * np.array([2.4, 2.9, 4.0], f32) + gl[..., None] * np.array([.30, .52, 1.5], f32) + fl[..., None] * np.array([.012, .022, .07], f32)) * m[..., None] * dim
     def __call__(s, t):
         w, h = s.size; O0, O1 = s.OUT; let = [strike(t, s.LET + .145 * i, i) for i in range(6)]; ll = sum(let) / 6; u = s.pen(t); (px, py), on = s.N.head(u); wr = hump(t, s.WR[0], s.WR[0] + .12, s.WR[1], s.WR[1] + .5); done = [sm(t, s.WR[0] + (s.WR[1] - s.WR[0]) * max(b for (a, b), q in zip(s.N.T, s.N.S) if q[0] == i) - .02, s.WR[0] + (s.WR[1] - s.WR[0]) * max(b for (a, b), q in zip(s.N.T, s.N.S) if q[0] == i) + .30) for i in range(6)]
         rv = io(t, s.REV, s.REV + 1.35); hum = sm(t, .12, .75) * (.93 + .07 * np.sin(t * 47)) * (1 - .55 * sm(t, s.REV, s.REV + .6)); off = lambda a, b: 1 - sm(t, O0 + a, O0 + b)
         # the light that goes round her: one softbox between the six places it was rendered from
-        az = mix(-86, -33, rv) + 5 * sm(t, s.REV + 1.35, O0 + .5); key = sm(t, s.REV, s.REV + .55) * off(.10, 1.25) * mix(.85, 1., rv); W = {f's{i}': 0. for i in range(6)}
+        az = mix(-86, -47, rv) + 5 * sm(t, s.REV + 1.35, O0 + .5); key = sm(t, s.REV, s.REV + .55) * off(.10, 1.25) * mix(.85, 1., rv); W = {f's{i}': 0. for i in range(6)}
         for (a, i), (b, j) in zip(SW, SW[1:]):
-            if a <= max(az, -84) < b: f = (max(az, -84) - a) / (b - a); W[f's{i}'], W[f's{j}'] = (1 - f) * .66 * key, f * .66 * key
+            if a <= max(az, -84) < b: f = (max(az, -84) - a) / (b - a); W[f's{i}'], W[f's{j}'] = (1 - f) * .62 * key, f * .62 * key
         xp = np.array([-.27, -.09, .09, .27]); X_ = (px / w - .5) * (.80 if w > h else .52); pw = np.clip(1 - np.abs(xp - np.clip(X_, -.27, .27)) / .18, 0, 1) * wr * (.55 + .45 * on) * .52 + .07 * sm(t, s.WR[0] + .3, s.WR[1]) * (1 - sm(t, s.WR[1] - .1, O1 + .15))
-        tail = 1 - sm(t, s.WR[1] - .75, O1 - .05); pw = pw * (1 - .72 * sm(t, s.WR[0] + .35, s.WR[1])); W.update({f'p{i}': v * np.array([.62, 1.10, 1.06], f32) for i, v in enumerate(pw)}, scr=(.06 * hum + .34 * ll * (1 - .72 * sm(t, s.REV + .2, s.REV + 1.2)) * (1 - sm(t, O0, O0 + 1.0))), rr=(.22 * hum + .34 * ll * (1 - rv) + .62 * rv * off(.7, 1.75)), rl=(.05 * hum + .40 * rv * off(.5, 1.5)), hair=.62 * out3(t, s.REV + .35, s.REV + 1.5) * off(.25, 1.35), top=.36 * out3(t, s.REV + .5, s.REV + 1.6) * off(.45, 1.6), soft=.13 * rv * off(.0, 1.0))
+        tail = 1 - sm(t, s.WR[1] - .75, O1 - .05); pw = pw * (1 - .72 * sm(t, s.WR[0] + .35, s.WR[1])); W.update({f'p{i}': v * np.array([.62, .90, 1.16], f32) for i, v in enumerate(pw)}, scr=(.05 * hum + .34 * ll * (1 - .72 * sm(t, s.REV + .2, s.REV + 1.2)) * (1 - sm(t, O0, O0 + 1.0))), rr=(.22 * hum + .34 * ll * (1 - rv) + .62 * rv * off(.7, 1.75)), rl=(.05 * hum + .40 * rv * off(.5, 1.5)), hair=.62 * out3(t, s.REV + .35, s.REV + 1.5) * off(.25, 1.35), top=.36 * out3(t, s.REV + .5, s.REV + 1.6) * off(.45, 1.6), soft=.07 * rv * off(.0, 1.0))
         W = {k: v * (tail if k[0] != 'p' else 1) for k, v in W.items()}
-        # her eyes: they open, look along the letters, come to us, then follow the pen
-        op = .0 + out3(t, s.OPEN, s.OPEN + .42) * (.86 + .14 * sm(t, s.OPEN + .3, s.OPEN + .9)); bl = 1.93
-        if 0 <= t - bl < .30: k = (t - bl) / .30; op *= 1 - (cl(k / .32) if k < .32 else 1 - out3(k, .38, 1.))
-        lk = mix(-1.1, 1.1, sm(t, s.LET, s.LET + .95)) * hump(t, s.LET - .15, s.LET + .05, bl + .06, bl + .16) + np.clip((px / w - .5) * 4.2, -1.25, 1.25) * hump(t, s.WR[0] + .12, s.WR[0] + .42, 9, 10)
-        L = s.M.lit(W, op, lk); br = 1 + .0014 * np.sin(t * 1.9); K = s.K0 * (.965 + .055 * (t / s.dur)) / KG; turn = np.radians(-1.5 + 2.4 * io(t, -.5, 5.2)); gx, gy = (s.GC[0] - GX) * KG, (s.GC[1] - GY) * KG
-        y, x = np.mgrid[0:h, 0:w].astype(f32); mx, my = (x - w / 2) / K + gx, (y - h * s.HY) / (K * br) + gy; rel = rmp(s.M.rel, mx, my, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE); mx = (mx - (rel + 6) * KG * np.tan(turn)).astype(f32); sk = .55 * io(t, s.SMILE, s.SMILE + 1.1)
-        if sk > .01: ax, ay = [rmp(q, mx, my, cv2.INTER_LINEAR) for q in s.M.sm]; mx, my = mx - ax * sk, my - ay * sk
-        fl = cv2.INTER_CUBIC if K > .9 else cv2.INTER_AREA; L = np.maximum(rmp(L, mx, my, fl, borderMode=cv2.BORDER_CONSTANT), 0); a = np.clip(rmp(s.M.a, mx, my, fl, borderMode=cv2.BORDER_CONSTANT), 0, 1)[..., None]; cool = np.array([.77, .95, 1.18], f32) ** (1 - rv * .92); L = L * cool * np.array([.97, 1., 1.07], f32) * (1 - (lambda k: k * k * (3 - 2 * k))(np.clip((my / KG + GY - 250) / 98, 0, 1)) ** .8)[..., None]                # below her jaw the light is held back
-        e0 = s.M.E[0]['c']; re = float(s.M.rel[int(e0[1]), int(e0[0])]); X = lambda q: (q - gx + (re + 6) * KG * np.tan(turn)) * K + w / 2; Y = lambda q: (q - gy) * K * br + h * s.HY
-        gd = mix(1., .34, rv) + .10 * sm(t, s.WR[0], s.WR[1]); gd *= 1 - sm(t, s.WR[1] + .05, O1 + .35); s.glint(let, K, X, Y, op, lk, L, gd)
+        # the camera: by hand, close, never still, a little nearer all the time. Her frame is K px of the picture for one of its own
+        op = 1 - A.act(t)['kl']; K = s.K0 * (.985 + .06 * (t / s.dur)) / A.PPG; hx, hy = 1.3 * np.sin(t * 1.3 + 1) + .7 * np.sin(t * 2.9), 1.1 * np.sin(t * 1.1) + .6 * np.sin(t * 2.3 + 2); gx, gy = (s.GC[0] + hx - A.O[0]) * A.PPG, (s.GC[1] + hy - A.O[1]) * A.PPG; ro = np.radians(.35 * np.sin(t * .9 + .5)); y, x = np.mgrid[0:h, 0:w].astype(f32); u_, v_ = (x - w / 2) / K, (y - h * s.HY) / K
+        L, a, rel, p = s.M.lit(t, W, (u_ * np.cos(ro) - v_ * np.sin(ro) + gx).astype(f32), (u_ * np.sin(ro) + v_ * np.cos(ro) + gy).astype(f32), op); X = lambda q: (q - gx) * K + w / 2; Y = lambda q: (q - gy) * K + h * s.HY; a = a[..., None]
+        cool = np.array([.77, .95, 1.18], f32) ** (1 - rv * .92); L = L * cool * np.array([.97, 1., 1.07], f32); m = (p[:24].mean(0) + p[24:48].mean(0)) / 2; ex, ey = X(m[0]), Y(m[1]); fall = sm_(np.clip((y - ey - 62 * s.K0) / (95 * s.K0), 0, 1)); L *= (1 - fall ** .8)[..., None]                # below her jaw the light is held back
+        gd = mix(1., .34, rv) + .10 * sm(t, s.WR[0], s.WR[1]); gd *= 1 - sm(t, s.WR[1] + .05, O1 + .35); s.glint(let, p, X, Y, K * A.PPG, L, gd)
+        # the lens is wide open: only her eyes are sharp; what is nearer, farther or away from them melts
+        near = np.median([rel[int(cl(Y(q[1]) / h) * (h - 1)), int(cl(X(q[0]) / w) * (w - 1))] for q in (p[:24].mean(0), p[24:48].mean(0))]); d = np.hypot((x - ex) / 1.55, y - ey) / (s.K0 * 100); z = np.clip(np.abs(rel - near) / 26., 0, 1.3) * 7. + np.clip(d - .30, 0, 1.4) ** 1.25 * 17.; L = s.melt(L, z * s.K0 / 6.02 * s.SOFT); a = cv2.GaussianBlur(a, (0, 0), 6.)[..., None]
         fog = smoke(w, h, t + 5)[..., None]; c = L; nn = ll * (1 - rv); c = c + fog * np.array([.05, .07, .16], f32) * (.012 * nn + .03 * wr) + (1 - a) * fog * np.array([.9, .85, .8], f32) * .012 * key; s.d.add(c, t, s.air(c, 3.) * .7 + .003, .9)
         if t > s.WR[0]:                                                                    # written under her chin; when she has gone the name rises to the middle
             up = (s.YB - s.YE) * h * io(t, s.WR[1] - .10, s.dur - .22)
             if up < .01: s.write(c, t, u, px, py, on, done)
             else: q = np.zeros_like(c); s.write(q, t, u, px, py, on, done); c = c + cv2.warpAffine(q, np.array([[1, 0, 0], [0, 1, -up]], f32), (w, h), flags=cv2.INTER_LINEAR)
         return lens(c, sm(t, 0, .3), 1., .006 * wr + .004 * sum(done) / 6, seed=int(t * 60))
+    def melt(s, c, z):
+        R = (0., 1.6, 3.6, 7.5, 14., 24.); z = cv2.GaussianBlur(z.astype(f32), (0, 0), 5.); o = np.zeros_like(c); top = float(z.max())
+        for i, r_ in enumerate(R):
+            if i and R[i - 1] > top: break
+            lo = R[i - 1] if i else -1.; hi = R[i + 1] if i + 1 < len(R) else 1e9; k = np.clip(np.minimum((z - lo) / (r_ - lo), (hi - z) / (hi - r_)), 0, 1); o += (defocus(c, r_) if r_ else c) * k[..., None]
+        return o
     def air(s, c, k=5., z=12): w, h = s.size; q = cv2.GaussianBlur(cv2.resize(np.minimum(c, k), (w // 8, h // 8), interpolation=cv2.INTER_AREA), (0, 0), z); return cv2.resize(q, (w, h), interpolation=cv2.INTER_LINEAR)
     def write(s, c, t, u, px, py, on, done):
         w, h = s.size; em = s.EM; y0, y1 = max(0, int(s.N.y - 1.25 * em)), min(h, int(s.N.y + .55 * em)); m, hot = s.N.draw(u, w, h); m, hot = m[y0:y1], hot[y0:y1]; gl = lambda q, z: cv2.GaussianBlur(q, (0, 0), z * em)[..., None]; blue, ice = np.array([.10, .26, 1.], f32), np.array([.72, .86, 1.], f32)
