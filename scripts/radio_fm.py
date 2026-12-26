@@ -51,42 +51,90 @@ TH = {
 }
 
 # animações de cada estação (pedido do dono, 13/12/2026: "várias animações fluidas, nada de uma só por rádio; nunca uma suave
-# numa rádio de metal"). Cada loop de data/fm_loops.json tem energia (e: 1 = calma … 5 = agitada) e grupo (g: base = de fones,
-# oculos = de óculos escuros, mascara = com a máscara do AKU, metal = bate-cabeça). Loops de grupos diferentes não se ligam
-# (óculos e máscara não podem aparecer ou sumir no meio de uma ponte), então cada estação usa um grupo só.
-# estação → (grupo, energia quando ela só curte [mín, máx], energia quando ela dança [mín, máx])
+# numa rádio de metal"; 26/12/2026: "mais variações encaixadas nas músicas, as danças têm que ser condizentes com a música").
+# Cada loop de data/fm_loops.json tem grupo (g: base = de fones, oculos = de óculos escuros, mascara = com a máscara do AKU,
+# metal = chifres) e, quando tem ritmo, as batidas (bt) e o quadro da 1ª (ph). Loops de grupos diferentes não se misturam
+# (óculos e máscara não podem aparecer ou sumir no meio de uma troca), então cada estação usa um grupo só.
+# Por estação, listas em ordem de preferência: b = as de sempre, d = botão DANÇA!, r = música parada (ela descansa) e, nas
+# estações com forma (FORMS), uma lista por parte da música. De cada lista entram as que tocam perto da velocidade natural
+# (RATE; a dança trava na batida da música em tempo normal, dobrado ou meio tempo); sobrando poucas, voltam as mais próximas.
 POOLS = {
-    'fm': ('base', (1, 3), (3, 5)), 'lofi': ('base', (1, 2), (2, 3)), 'ambient': ('base', (1, 1), (1, 2)),
-    'chillhop': ('base', (1, 3), (3, 4)), 'jazz': ('base', (1, 3), (3, 4)), 'downtempo': ('base', (1, 2), (2, 3)),
-    'space': ('base', (1, 1), (1, 2)), 'orch': ('base', (1, 2), (2, 4)), 'house': ('base', (3, 4), (3, 5)),
-    'dnb': ('base', (3, 5), (4, 5)), 'chip': ('base', (3, 4), (4, 5)),
-    'synth': ('oculos', (2, 3), (3, 4)), 'citypop': ('oculos', (2, 3), (3, 4)), 'trap': ('oculos', (2, 3), (3, 4)),
-    'boombap': ('oculos', (2, 3), (3, 4)), 'ny': ('oculos', (2, 4), (3, 4)), 'techno': ('oculos', (3, 4), (3, 4)),
-    'metal': ('metal', (1, 5), (1, 5)), 'aku': ('mascara', (1, 5), (1, 5)),
+    # de fones, estações calmas
+    'fm': dict(b=['chill', 'sway', 'groove'], d=['groove', 'wave', 'fists', 'fists2', 'claps'], r=['chill']),
+    'lofi': dict(b=['chill', 'sway', 'groove'], d=['groove', 'fists2', 'fists', 'claps'], r=['chill']),
+    'ambient': dict(b=['chill', 'sway'], d=['groove', 'wave', 'claps'], r=['chill']),
+    'space': dict(b=['chill', 'sway'], d=['groove', 'wave', 'claps'], r=['chill']),
+    'downtempo': dict(b=['chill', 'sway', 'groove', 'wave'], d=['groove', 'fists', 'fists2', 'wave', 'claps'], r=['chill']),
+    # de fones, tempo médio
+    'chillhop': dict(b=['chill', 'groove', 'fists', 'fists2', 'wave'], d=['fists2', 'hip', 'house', 'claps', 'pump'], r=['chill']),
+    'jazz': dict(b=['chill', 'groove', 'wave', 'fists', 'claps'], d=['fists', 'fists2', 'hip', 'claps', 'house'], r=['chill']),
+    'orch': dict(b=['chill', 'groove', 'fists2'], d=['pump', 'hip', 'house', 'party'], r=['chill'],
+                 c=['chill', 'sway'], o=['groove', 'chill'], m=['fists2', 'fists', 'wave', 'claps'], x=['pump', 'hip', 'house', 'party']),
+    # de fones, agitadas
+    'house': dict(b=['house', 'hip', 'fists', 'fists2', 'wave', 'claps'], d=['pump', 'pump2', 'party', 'house'], r=['chill']),
+    'dnb': dict(b=['hip', 'house', 'pump', 'fists2', 'wave'], d=['pump', 'pump2', 'party', 'house'], r=['chill']),
+    'chip': dict(b=['house', 'hip', 'fists', 'fists2', 'wave', 'claps'], d=['pump', 'pump2', 'party', 'house'], r=['chill']),
+    # de óculos escuros
+    'synth': dict(b=['shades', 'sing', 'robot3', 'robot2'], d=['robot', 'robot2', 'robot3', 'sing2', 'dj'], r=['shades']),
+    'citypop': dict(b=['sing', 'shades', 'dj', 'robot3', 'sing2'], d=['dj', 'sing2', 'robot', 'robot2'], r=['shades']),
+    'trap': dict(b=['robot', 'robot2', 'robot3', 'shades'], d=['dj', 'sing2', 'sing', 'robot3'], r=['shades']),
+    'boombap': dict(b=['shades', 'sing', 'robot3', 'dj'], d=['dj', 'robot3', 'robot2', 'sing2'], r=['shades']),
+    'ny': dict(b=['shades', 'sing', 'robot3'], d=['dj', 'robot3', 'sing2'], r=['shades'],
+               a=['shades', 'sing', 'robot3'], x=['dj', 'robot2', 'robot3', 'sing2', 'robot']),
+    'techno': dict(b=['robot', 'robot2', 'robot3', 'sing2', 'dj'], d=['dj', 'sing2', 'robot', 'sing'], r=['shades']),
+    # chifres e máscara: a dança segue as partes da música
+    'metal': dict(b=['bang', 'horns'], d=['bang'], r=['mrest'], i=['horns', 'grin'], f=['bang']),
+    'aku': dict(b=['aku'], d=['aku'], r=['mhold'], m=['aku'], p=['peek']),
 }
+# estações em que a música tem partes (scripts/radio.py: ph = compasso % volta): [compassos da volta, [[do compasso, lista de POOLS], …]]
+# METAL: intro abafada (0–3: chifres para cima) → riff e refrão (4–19: bate cabeça) → arpejos (20–23) → solo (24–29) → quebra (30–31).
+# AKU AKU: 6 compassos de máscara no rosto, 2 mostrando o rosto. ORQUESTRAL: sem baixo (0–5) → ostinato (6–7) → melodia
+# (8–11) → tudo com a percussão (12–15). NY: 4 compassos mais vazios, 4 mais cheios.
+FORMS = {
+    'metal': [32, [[0, 'i'], [4, 'f'], [20, 'i'], [24, 'f'], [30, 'i']]],
+    'aku': [8, [[0, 'm'], [6, 'p']]],
+    'orch': [16, [[0, 'c'], [6, 'o'], [8, 'm'], [12, 'x']]],
+    'ny': [8, [[0, 'a'], [4, 'x']]],
+}
+# BPM de cada estação (o mesmo do scripts/radio.py; JAZZ LOUNGE com a banda gravada toca a 76)
+BPM = dict(fm=66, lofi=78, synth=100, ambient=56, boombap=90, chillhop=85, jazz=96, house=122, techno=128, dnb=172, trap=140,
+           citypop=108, downtempo=92, chip=120, space=64, metal=150, aku=116, orch=84, ny=90)
+RATE = (.74, 1.34)
 
 
-def pools(V, E):
-    """conjuntos por estação: os loops do grupo na faixa de energia que se ligam a outro do conjunto (senão ela ficaria presa
-    nele ou só sairia com o glitch). Sem nenhum loop na faixa, abre a faixa até achar."""
+def rate(lp, bpm):
+    """velocidade em que o loop toca numa estação (igual ao nxfmRate do site)"""
+    if lp.get('free'):
+        return 1.0
+    r = bpm / lp['bpm']
+    while r > 1.42: r /= 2
+    while r < .71: r *= 2
+    return r
+
+
+def pools(V, bpms):
+    """listas de animações por estação: só os loops que existem, de preferência os que tocam perto da velocidade natural"""
+    import math
     S, warn = {}, []
-    for k, (g, rb, rd) in POOLS.items():
-        grp = [i for i, e in V.items() if e.get('g', 'base') == g]
+    for k, cfg in POOLS.items():
         out = {}
-        for tag, (lo, hi) in (('b', rb), ('d', rd)):
-            pick = []
-            for wid in range(0, 5):
-                pick = [i for i in grp if lo - wid <= V[i].get('e', 3) <= hi + wid]
-                if pick: break
-            if len(pick) > 1:   # só os que têm ponte para algum outro do conjunto e recebem ponte de algum
-                lk = [i for i in pick if any(f'{i}>{j}' in E for j in pick) and any(f'{j}>{i}' in E for j in pick)]
-                pick = lk or pick[:1]
-            out[tag] = pick
-        if not out['b']:
-            warn.append(k); out = {'b': [next(iter(V))], 'd': [next(iter(V))]}
+        for tag, ids in cfg.items():
+            have = [i for i in ids if i in V]
+            near = [i for i in have if RATE[0] <= rate(V[i], bpms[k]) <= RATE[1]]
+            need = min(len(have), 3 if tag in 'bd' else 1 if tag == 'r' else 2)
+            for i in sorted(have, key=lambda i: abs(math.log(rate(V[i], bpms[k])))):
+                if len(near) >= need: break
+                if i not in near: near.append(i)
+            out[tag] = [i for i in have if i in near]
+        if not out.get('b'):
+            warn.append(k); out['b'] = [next(iter(V))]
+        out.setdefault('d', out['b']); out.setdefault('r', out['b'])
+        gs = {V[i].get('g', 'base') for ids in out.values() for i in ids}
+        if len(gs) > 1:
+            raise SystemExit(f'radio_fm: a estação {k} mistura grupos de animação {sorted(gs)} (óculos, máscara e chifres não podem aparecer no meio de uma troca)')
         S[k] = out
     if warn:
-        print('radio_fm: estações sem animação do grupo certo:', warn)
+        print('radio_fm: estações sem as animações pedidas em POOLS:', warn)
     return S
 
 
@@ -365,6 +413,18 @@ CSS_PAGE = r'''
 @media (prefers-reduced-motion:reduce){#mandy.rd-bob .m-in,#plinth .face.rd-bob .fb{animation:none}}
 '''
 
+# visualizações desligadas (chave fm_visuais): a tela de antes, sem o canvas atrás da Mandy, o disco-botão e o volume
+VIS_OFF_JS = r'''
+const NXFV = {on: 0};
+function nxfvMount() {} function nxfvLabels() {} function nxfvRender() {} function nxfvTheme() {} function nxfvAct() {}
+function nxfvEsc() { return !1 } function nxfvKey() { return !1 } function nxfvFrame() {} function nxfvSize() {} function nxfvOpen() {} function nxfvClose() {}
+'''
+
+# widget do topo (equalizador que só se mexe com a música tocando) e menu de estações (cada linha com a cor da estação)
+WIDGET_JS = ('function nxRPl(p){if(NXR.pl!==p){NXR.pl=p;const w=document.getElementById("nxradio");w&&w.classList.toggle("play",!!p)}}'
+             'function nxfvMenu(m){if(m.nxc)return;m.nxc=1;const C=__COLORS__;m.classList.add("v2");'
+             'm.querySelectorAll("li").forEach(li=>{const c=C[+li.dataset.i];c&&li.style.setProperty("--c",c)})}')
+
 TUNER_OFF_JS = r'''
 const NXTU = {ui: {}};
 function nxtuStep() { return 0 } function nxtuSeek() { return 0 } function nxtuTick() {} function nxtuMount() {} function nxtuLabels() {}
@@ -414,15 +474,28 @@ def build_pack():
     for lid, e in loops['loops'].items():
         if all(os.path.exists(os.path.join(ROOT, e[c])) for c in ('av1', 'avc')):
             V[lid] = {'av1': e['av1'], 'avc': e['avc'], 'bpm': e['bpm'], 'd': e['d'], 'n': e.get('n', round(e['d'] * 30)),
-                      'e': e.get('e', 3), 'g': e.get('g', 'base'), **({'free': 1} if e.get('free') else {})}
+                      'e': e.get('e', 3), 'g': e.get('g', 'base'), **({'free': 1} if e.get('free') else {}),
+                      **({'bt': e['bt'], 'ph': e.get('ph', 0)} if e.get('bt') and not e.get('free') else {})}
     if not V:
         raise SystemExit('radio_fm: nenhum loop da Mandy em data/fm_loops.json (rode scripts/fm_dances.py)')
+    bpms = dict(BPM, **({'jazz': 76} if features.on('banda') else {}))
+    S = pools(V, bpms)
+    used = {i for o in S.values() for ids in o.values() for i in ids}
+    V = {i: v for i, v in V.items() if i in used}                      # loop que nenhuma estação usa não vai no pacote
     E = {}
     for k, e in loops.get('edges', {}).items():
         a, b = k.split('>')
         if a in V and b in V and (e['n'] == 0 or all(os.path.exists(os.path.join(ROOT, e[c])) for c in ('av1', 'avc'))):
             E[k] = {'a': e['a'], 'b': e['b'], 'n': e['n'], **({'av1': e['av1'], 'avc': e['avc']} if e['n'] else {})}
-    S = pools(V, E)
+    # X: cortes casados (fm_dances.py), só dos pares que podem se encontrar numa mesma estação
+    X = {}
+    for o in S.values():
+        ids = sorted({i for v in o.values() for i in v})
+        for a in ids:
+            for b in ids:
+                if a != b and f'{a}>{b}' in loops.get('cuts', {}): X[f'{a}>{b}'] = loops['cuts'][f'{a}>{b}']
+    # F: forma da música, só das estações em que cada parte tem a sua lista
+    F = {k: f for k, f in FORMS.items() if all(S[k].get(t) for _, t in f[1])}
     # M: a dupla antiga (parada, dança) de cada estação, para quem ainda lê (dança da página, radio_page.js)
     M = {k: [S[k]['b'][0], S[k]['d'][0]] for k in S}
     assert list(TH) == LN.KEYS and set(POOLS) == set(LN.KEYS)
@@ -430,7 +503,7 @@ def build_pack():
     if qa_on:   # estação de cada resposta (índice em NXR.st) e o "o que ouvir depois" de cada estação
         QA = {'QA': {q: ({'to': [LN.KEYS.index(t) for t in e['to']]} if 'to' in e else {}) for q, e in LN.QA.items()},
               'NX': [LN.KEYS.index(LN.NEXT_TO[k]) for k in LN.KEYS]}
-    return {'K': LN.KEYS, 'TH': TH, 'M': M, 'V': V, 'E': E, 'S': S, 'P': loops['poster'], 'L': L, **QA}
+    return {'K': LN.KEYS, 'TH': TH, 'M': M, 'V': V, 'E': E, 'X': X, 'F': F, 'S': S, 'P': loops['poster'], 'L': L, **QA}
 
 
 def apply(html: str) -> str:
@@ -453,15 +526,22 @@ def apply(html: str) -> str:
 
     # chaves (scripts/features.py): desligada, a parte some e entra um substituto mínimo com os mesmos nomes
     tuner = features.on('sintonizador')
+    vis = features.on('fm_visuais')                          # visualizações atrás da Mandy + acabamento novo (radio_fm_vis.js + .css)
     js = src('radio_fm.js')
     js += src('radio_tuner.js') if tuner else TUNER_OFF_JS   # sintonizador: frequências, botão, chiado e mistura
+    js += src('radio_fm_vis.js') + WIDGET_JS.replace('__COLORS__', json.dumps([TH[k]['a'] for k in LN.KEYS], separators=(',', ':'))) if vis else VIS_OFF_JS
     page = features.on('danca_pagina')
     if page:   # a Mandy dança na página a cada troca; comentário curto só de vez em quando (radio_page.js)
         js += src('radio_page.js').replace('__PAGE__', json.dumps([e for e, _ in LN.PAGE])).replace('__BACK__', json.dumps([e for e, _ in LN.PAGE_BACK]))
-    once('</style>', CSS + (CSS_TUNER if tuner else '') + (CSS_PAGE if page else '') + '</style>')
+    once('</style>', CSS + (CSS_TUNER if tuner else '') + (src('radio_fm_vis.css') if vis else '') + (CSS_PAGE if page else '') + '</style>')
+    if vis:   # widget do topo: equalizador pequeno ao lado de RADIO, aceso enquanto a música toca
+        once('aria-expanded="false" title="All stations"><small>RADIO</small>', 'aria-expanded="false" title="All stations"><span class="nxr-q" aria-hidden="true"><i></i><i></i><i></i></span><small>RADIO</small>')
+        once('function c(){const e=we.ctx,S=', 'function c(){nxRPl(1);const e=we.ctx,S=')
+        once('function u(){if(xe.run){xe.run=!1,', 'function u(){if(xe.run){nxRPl(0),xe.run=!1,')
     once('</head>', '<script>var NXFM={on:!1}</script></head>')
     # botão no menu de estações (com o texto no idioma atual) e aviso de troca de estação para a NEXORA FM
-    once('function nxRList(){const m=X("#nxrm");if(!m||m.hidden)return;', 'function nxRList(){const m=X("#nxrm");if(!m||m.hidden)return;nxfmMenuBtn(m);')
+    once('function nxRList(){const m=X("#nxrm");if(!m||m.hidden)return;',
+         'function nxRList(){const m=X("#nxrm");if(!m||m.hidden)return;nxfmMenuBtn(m);' + ('nxfvMenu(m);' if vis else ''))
     # com a FM aberta, trocar de estação = o ponteiro varre o dial até ela (chiado no caminho); o sintonizador trava e anuncia
     if tuner:
         once('function nxRSet(i){try{n()}catch(e){}', 'function nxRSet(i){if(NXFM.on&&!NXFM.mute&&nxtuSeek(i))return;try{n()}catch(e){}')
