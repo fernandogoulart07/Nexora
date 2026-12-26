@@ -9,7 +9,7 @@ Uma ideia só, o holofote, contada de quatro jeitos. Todos terminam com o nome a
 |---|---|---|
 | `lamp` A LÂMPADA | a luz acende atrás da cabeça dela; as letras pegam fora de foco, de duas em duas, a lente acha o nome e ela abre os olhos | 6,3 s |
 | `search` O HOLOFOTE PROCURA | um canhão de luz corre pelas letras apagadas, passa por ela, para e volta; o nome acende inteiro | 6,2 s |
-| `eyes` OS OLHOS | só o rosto dela no escuro; o nome acende letra por letra no reflexo dos olhos e a câmera voa para trás | 6,4 s |
+| `eyes` OS OLHOS | só o rosto dela no escuro; o nome acende letra por letra no reflexo dos olhos, uma luz dá a volta e a revela; as luzes caem uma por uma enquanto uma linha de neon escreve NEXORA | 6,6 s |
 | `puddle` A POÇA | o nome acende de cabeça para baixo na água do chão; a câmera sobe e ela está embaixo dele | 6,6 s |
 
 Cada um existe deitado (1920×1080) e em pé (900×1800, celular), com o som dentro do próprio vídeo.
@@ -18,6 +18,15 @@ Cada um existe deitado (1920×1080) e em pé (900×1800, celular), com o som den
 Nada é desenhado. O letreiro é um objeto de verdade no Blender (caixas de aço, um tubo de luz em cada letra, parede de concreto, chão molhado). A Mandy é a **foto dela do site** (`assets/mt`), ampliada 4×, com o
 relevo medido na imagem, 79 mil fios de cabelo e a lã do moletom em fibras, para a luz bater nela como numa pessoa. Cada lâmpada é calculada sozinha, então o filme acende uma por uma e o rosto reage a cada letra.
 Os olhos abrindo e o sorriso são quadros do rosto dela (o mesmo caminho do `out/mandy-kit`) postos embaixo dessa luz. Por cima: desfoque de lente, névoa, poeira, brilho de filme e grão.
+
+## OS OLHOS, 2ª versão, com a Mandy refeita (26/12/2026, `closeup/`)
+O dono: "Quero o vídeo 3, mas sem a câmera se afastar e mostrar Nexora no painel. Coloque ela se revelando e Nexora sendo escrito enquanto a tela escurece. Aprimore o modelo 3D dela."
+- **O modelo de perto:** o mesmo rosto, com detalhe que a foto pequena não tinha (poros, cílios, fios da sobrancelha: `paint.py`); relevo 16× mais denso (`relief.py`, `model.py`); **globos oculares de verdade** atrás das pálpebras,
+  com córnea, linha de lágrima e íris; cílios e sobrancelhas fio a fio; 97 mil fios de cabelo em mechas dentro de mechas (`hair.py`). A luz é calculada com 16 lâmpadas separadas (`hero.py`).
+- **O filme** (`film.py`): ela pisca, segue as letras e depois a caneta com o olhar, e sorri. A câmera nunca sai do rosto.
+- **Refazer:** na pasta `S/hd` (ao lado de `S/m`, do `prep.sh`): `paint.py` → `relief.py` → `hair.py` → `model.py` e `model.py shut` → `hero.sh 2064 64`. Depois os passos 3 a 5 abaixo, com `HD=S/hd`.
+- `paint.py` e `relief.py` usam 9 a 11 GB de memória: nunca junto com o Blender.
+- **Relevo e borda:** antes de alisar ou ampliar o relevo, continuar ele para fora da figura. Com o vazio (zero) entrando na conta, a borda do cabelo sai serrilhada.
 
 ## Refazer
 Precisa de `NXO` (pasta de trabalho), `pip install bpy numpy scipy opencv-python pillow OpenEXR oidn pyamg` e os modelos do rosto (`out/mandy-kit/setup.sh`).

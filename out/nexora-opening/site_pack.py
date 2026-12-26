@@ -16,13 +16,13 @@ elif sys.argv[1] == 'show':
     f = sys.argv[2]; t = dict(lamp='1-The-Lamp', search='2-The-Search', eyes='3-The-Eyes', puddle='4-The-Puddle')[f]; p = Path(__file__).with_name(f'NEXORA-Opening-{t}.mp4')
     run('-framerate', 60, '-i', f'{D}/v/{f}/%04d.png', '-i', f'{D}/snd/{f}.wav', '-vf', 'scale=out_color_matrix=bt709:out_range=tv,format=yuv420p', '-c:v', 'libx264', '-preset', 'slow', '-crf', 18, '-maxrate', '14M', '-bufsize', '20M', *COL, '-c:a', 'aac', '-b:a', '224k', '-shortest', '-movflags', '+faststart', p); print(p.name, os.path.getsize(p) // 1024, 'KB')
 else:
-    N = json.load(open(Path(__file__).with_name('names.json'))); A = ROOT / 'assets/open'; A.mkdir(exist_ok=True); keep = set(); o = {}; FACE = dict(lamp=(.36, .64), search=(.6, .87), eyes=(.15, .42), puddle=(.4, .6))
+    N = json.load(open(Path(__file__).with_name('names.json'))); A = ROOT / 'assets/open'; A.mkdir(exist_ok=True); keep = set(); o = {}; FACE = dict(lamp=(.36, .64), search=(.6, .87), eyes=(.36, .64), puddle=(.4, .6)); TALL = dict(eyes=((.06, .89), (.10, .75)))                 # top and height of what is never cut; in THE EYES the name is written low and rises
     for f in FILMS:
         if not all(os.path.exists(f'{E}/{f}{v}.{c}.mp4') for v in ('', 'v') for c in ('av1', 'avc')): print('missing', f); continue
         o[f] = {'L': {}}
         for v, u in (('', 'w'), ('v', 't')):
             o[f][u] = {}; L = N[f + v]; r = L['em'] * (1080 / 1920 if u == 'w' else 1800 / 900); a, b = L['x'][0] + .1055 * r - .016, L['x'][5] + .391 * r + .010; a, b = min(a, FACE[f][0] if u == 'w' else .1), max(b, FACE[f][1] if u == 'w' else .9)
-            o[f]['L'][u] = dict(L, s=[round(a, 4), .05 if u == 'w' else .10, round(min(1, b) - a, 4), .64 if u == 'w' else .62])          # s: what is never cut, the whole name and her face
+            o[f]['L'][u] = dict(L, s=[round(a, 4), (q := TALL.get(f, ((.05, .64), (.10, .62)))[u == 't'])[0], round(min(1, b) - a, 4), q[1]])          # s: what is never cut, the whole name and her face
             for c in ('av1', 'avc'): b = open(f'{E}/{f}{v}.{c}.mp4', 'rb').read(); p = A / f'{f}-{u}-{c}.{hashlib.sha1(b).hexdigest()[:8]}.mp4'; p.write_bytes(b); keep.add(p.name); o[f][u][c] = f'assets/open/{p.name}'
     for p in A.iterdir(): p.name in keep or p.unlink()
     (ROOT / 'data/site_open.json').write_text(json.dumps(dict(o=o), indent=1) + '\n'); print({k: sum(os.path.getsize(ROOT / o[k][u][c]) for u in 'wt' for c in ('av1', 'avc')) // 1024 for k in o})
