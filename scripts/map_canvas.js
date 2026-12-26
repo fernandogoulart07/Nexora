@@ -54,7 +54,7 @@ const NXCVK = {
 const NXCV = {on: 0, cv: null, c: null, mc: null, fig: null, g: null, W: 0, H: 0, dpr: 1, gx: 0, gy: 0, gw: 0, gh: 0, k: 1, ox: 0, oy: 0,
   dirty: 1, want: 0, last: -1, lt: -1e9, until: 0, kq: 0, tt0: null, spr: new Map(), glw: new Map(), tx: new Map(), mw: new Map(), gen: 0, gr: {}, f1: "sans-serif", f2: "monospace", f0: "sans-serif", ls: 0,
   hl: null, hlE: null, hid: null, hov: null, hlAt: 0, hlOff: -1e9, fo: 0, lbl: 0, lbQ: 1, lbP: 0, lbT: 0, lf: 11, lf2: 8.58, ga: 0, vbT: 0, vw: 0, zm: 0, gap: 0,
-  pin: 0, ppx: 0, ppy: 0, cr: null, crT: 0, tip: null, off: 0, ui: [], uiT: -1e9, ro: null, bar: null, gs: 0, gH: 0, nar: null, zt: null, zTick: -1e9, fl: {q: [], multi: 0, run: 0, to: 0}, mm: null, mmD: 0, wq: null, wi: 0, n: 0, ms: 0, mx: 0, vis: 0, wr: 0, err: ""};
+  pin: 0, ppx: 0, ppy: 0, cr: null, crT: 0, tip: null, off: 0, ui: [], uiT: -1e9, ro: null, bar: null, gs: 0, gH: 0, nar: null, sq: 0, zt: null, zTick: -1e9, fl: {q: [], multi: 0, run: 0, to: 0}, mm: null, mmD: 0, wq: null, wi: 0, n: 0, ms: 0, mx: 0, vis: 0, wr: 0, err: ""};
 
 function nxCvLite() { return document.documentElement.classList.contains("lite") }
 function nxCvAmb(ms) { return self.nxAmb ? nxAmb(ms) : ms }
@@ -194,7 +194,7 @@ function nxCvInit() {
     // no graphics card (the site's own check, perf_pc.js): the processor paints the canvas, so 30 pictures per second
     try { S.gap = self.nxPcDbg && nxPcDbg().gpu.soft ? 30 : 0; } catch (e) {}
     nxCvGrads(); nxCvSize();
-    if (typeof ResizeObserver !== "undefined") { const ro = S.ro = new ResizeObserver(nxCvSize); ro.observe(fig); ro.observe(g); }
+    if (typeof ResizeObserver !== "undefined") { const ro = S.ro = new ResizeObserver(() => nxCvSize(1)); ro.observe(fig); ro.observe(g); }
     addEventListener("resize", nxCvSize);
     // a class or a text of a bubble changed outside the loop (rejected, observation, a wallet swapped in): read it again
     new MutationObserver(rs => {
@@ -262,10 +262,12 @@ function nxCvStrip() {
   const H = Math.round(.56 * f.clientWidth) + h;
   if (h !== S.gs || H !== S.gH) { S.gs = h; S.gH = H; f.style.setProperty("--nxgs", h + "px"); f.style.height = H + "px"; f.classList.add("nxgs"); }
 }
-function nxCvSize() {
+// ro = 1: called by a ResizeObserver. The frame is never resized inside an observer's own delivery (the browser would
+// leave a notification undelivered and report it): there the strip waits for the next frame.
+function nxCvSize(ro) {
   const S = NXCV;
   if (!S.on) return;
-  nxCvStrip();
+  ro === 1 ? S.sq || (S.sq = requestAnimationFrame(() => { S.sq = 0; S.on && nxCvStrip(); })) : nxCvStrip();
   const gr = nxCvRel(S.g), W = S.fig.clientWidth, H = S.fig.clientHeight;
   if (!W || !H || !gr.w || !gr.h) return;
   // as sharp as the screen (up to 3×); painted by the processor, up to 2× (9 times the pixels of 1× would be too many)
@@ -563,7 +565,11 @@ function nxCvUi(t) {
 // computer that paints with its processor it moves at the pace of the map (S.gap), not at every step of the mouse: each
 // step was one more picture of the whole page to put together.
 function nxCvTip(t, x, y) {
-  const S = NXCV, T = S.tip || (S.tip = {x: 0, y: 0, at: -1e9, q: 0, el: t}), put = () => { T.q = 0; T.at = performance.now(); T.el.style.translate = T.x + "px " + T.y + "px"; };
+  const S = NXCV;
+  // (a browser without the CSS property `translate`, before 2022: left and top, as the site always did)
+  if (S.noTr == null) S.noTr = !(self.CSS && CSS.supports && CSS.supports("translate", "1px 1px"));
+  if (S.noTr) { t.style.left = x + "px"; t.style.top = y + "px"; return; }
+  const T = S.tip || (S.tip = {x: 0, y: 0, at: -1e9, q: 0, el: t}), put = () => { T.q = 0; T.at = performance.now(); T.el.style.translate = T.x + "px " + T.y + "px"; };
   T.el = t; t.style.left === "0px" || (t.style.left = t.style.top = "0");
   const far = Math.abs(x - T.x) + Math.abs(y - T.y) > 80;
   T.x = x; T.y = y;
