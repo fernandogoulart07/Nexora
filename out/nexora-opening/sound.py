@@ -1,7 +1,7 @@
 """The sound of the four opening films, made with the instruments of ../nexora-intro/mix.py (synthesis, and the effects of the site) in the key of NEXORA FM, which the page starts when the film leaves.
 NXV_WORK=folder with sfx/ python3 sound.py lamp OUT.wav   (−15 LUFS, true peak ≤ −1 dB)"""
 import ast, os, re, subprocess, sys
-D_ = os.path.dirname(os.path.abspath(__file__)); K, OUT = sys.argv[1:3]; LEN = dict(lamp=6.3, search=6.2, eyes=6.4, puddle=6.6)[K]
+D_ = os.path.dirname(os.path.abspath(__file__)); K, OUT = sys.argv[1:3]; LEN = dict(lamp=6.3, search=6.2, eyes=6.6, puddle=6.6)[K]
 src = open(D_ + '/../nexora-intro/mix.py').read(); tree = ast.parse(src); keep = []
 for n in tree.body:                                                                             # the instruments only, not the scores
     if isinstance(n, (ast.Import, ast.ImportFrom, ast.FunctionDef, ast.Try)): keep.append(n)
@@ -36,15 +36,20 @@ if K == 'search':
     for i, m in enumerate([79, 83, 86, 91]): put(glass(m, 1.8), NAME + .72 + i * .12, -11, 1., (-.6, .6, -.3, .3)[i])
     CURVE = [(0, 0), (1.6, -2), (2.1, -3), (2.86, -2.5), (3.58, -10), (3.62, 2), (5, 0), (7, -2)]
 if K == 'eyes':
-    OPEN, LET, FLY, END, KEY = .78, 1.12, 2.52, 3.42, 3.30; die(.0); put(neon(2.0), .16, -8, .5, .5)
-    for i in range(2): put(boom(48, .28, .8, .05), .30 + i * .24, -5, .15); put(boom(48, .28, .8, .05), 1.05 + i * .24, -5, .15); put(boom(50, .26, .8, .05), 1.72 + i * .22, -4, .15)                                                        # a heart, close
-    put(sweep(R.standard_normal(int(.5 * SR)), np.linspace(1200, 4200, int(.5 * SR)), 1.6) * np.sin(np.pi * tt(.5) / .5) ** 2 * .3, OPEN - .06, -10, .6); put(glass(81, 2.2), OPEN + .12, -9, 1.); put(voices([57, 60, 64], 2.0, .6, .5), OPEN, -1, 1.); put(pad([33, 45, 52], 2.2, .8, .4, 160, 900), .3, 0, .4)
-    for i in range(6): h = LET + .215 * i; p = -.6 + .24 * i; put(zap(.22, 100), h - .01, -9, .5, p); put(strike([98, 98, 110, 110, 131, 131][i], .9), h, -6, .6, p); put(piano([69, 72, 76, 77, 79, 83][i], 1.6), h, -2, 1., p); put(glass([81, 84, 88, 89, 91, 95][i], 1.4), h, -12, 1., p)
-    put(rise(.9, 45, 6200), FLY, -4, .4); put(air(1.3, 220, 6200, .66, .8, 0, 0, 2.4), FLY - .06, 1, .6); put(suck(slam(), .5), KEY - .5, 3, .3)
-    for i in range(6): put(strike([98, 98, 110, 110, 131, 131][i], 1.0), FLY + .34 + .07 * i, -7, .6, .1 + .14 * i)
-    put(lamp(), KEY, 1, .8); big(KEY, CM9)
-    for i, m in enumerate([72, 76, 79, 84, 88]): put(glass(m, 1.8), KEY + .16 + i * .12, -10, 1., (-.6, .6, -.3, .3, 0)[i]); put(piano(m, 1.8), KEY + .86 + i * .20, -5, .9)
-    CURVE = [(0, 0), (1.1, -2), (2.5, -3), (3.26, -9), (3.30, 2), (4.6, 0), (7, -2)]
+    OPEN, LET, REV, KEY, W0, W1 = .72, 1.10, 2.02, 2.56, 3.62, 5.22; die(.0); put(neon(1.8), .16, -8, .5, .5)
+    for i in range(2): put(boom(48, .28, .8, .05), .28 + i * .24, -5, .15); put(boom(48, .28, .8, .05), 1.02 + i * .24, -5, .15)                                                        # a heart, close
+    put(sweep(R.standard_normal(int(.5 * SR)), np.linspace(1200, 4200, int(.5 * SR)), 1.6) * np.sin(np.pi * tt(.5) / .5) ** 2 * .3, OPEN - .06, -10, .6); put(glass(81, 2.2), OPEN + .10, -9, 1.); put(voices([57, 60, 64], 1.6, .5, .4), OPEN, -1, 1.); put(pad([33, 45, 52], 1.9, .7, .4, 160, 900), .3, 0, .4)
+    for i in range(6): h = LET + .145 * i; p = -.6 + .24 * i; put(zap(.20, 100), h - .01, -9, .5, p); put(strike([98, 98, 110, 110, 131, 131][i], .8), h, -6, .6, p); put(piano([69, 72, 76, 77, 79, 83][i], 1.5), h, -2, 1., p); put(glass([81, 84, 88, 89, 91, 95][i], 1.3), h, -12, 1., p)
+    put(rise(.60, 45, 5600), KEY - .62, -5, .4); put(air(1.5, 220, 5200, .45, .8, -.9, .3, 2.0), REV - .04, -1, .6); put(suck(slam(), .36), KEY - .36, 2, .3); put(lamp(), KEY, 1, .8, -.3); big(KEY, [33, 40, 45, 52, 57, 60, 64, 67, 71], -1.)                 # the light goes round her: there she is
+    for i, m in enumerate([72, 76, 79, 83]): put(piano(m, 1.6), KEY + .34 + i * .16, -5, .9)
+    for i, (h, p) in enumerate(((3.92, -.5), (4.32, .4), (4.72, -.2), (5.12, .5))): put(lamp(False), h, -1 - i * .5, .9, p); put(slam([55, 49, 44, 41.2][i], .9, .5), h, -8, .5)                                                               # the lights go down, one by one
+    put(pad([29, 41, 48, 53, 57, 64], 2.0, .5, .5, 1200, 260), W0 - .10, 1, .5); T_ = [0, .197, .349, .504, .668, .85, 1.]                                                                                               # the pen: when each letter begins
+    for i in range(6):
+        a, b = W0 + (W1 - W0) * T_[i], W0 + (W1 - W0) * T_[i + 1]; p = -.65 + .26 * i; d = b - a; t = tt(d); hiss = sweep(R.standard_normal(len(t)), 2600 + 2600 * t / d, 2.2) * (.55 + .45 * np.sign(np.sin(2 * np.pi * 100 * t))) * np.clip(t / .02, 0, 1) * np.clip((d - t) / .05, 0, 1) * .34
+        put(hiss, a, -8, .5, p); put(zap(min(.24, d), 100), a - .01, -8, .5, p); put(strike([98, 98, 110, 110, 131, 131][i], 1.0), b, -5, .6, p); put(piano([72, 74, 76, 79, 81, 83][i], 1.8), b, -2, 1., p); put(glass([84, 86, 88, 91, 93, 95][i], 1.5), b, -11, 1., p); tinks(a + d * .5, 5, -22, .8, p)
+    put(suck(slam(), .34), W1 - .34, -1, .3); big(W1, CM9, -2.5)
+    for i, m in enumerate([79, 83, 86, 91]): put(glass(m, 1.6), W1 + .16 + i * .12, -11, 1., (-.6, .6, -.3, .3)[i])
+    CURVE = [(0, 0), (1.0, -2), (1.95, -3), (2.52, -8), (2.56, 1), (3.5, -2), (5.18, -5), (5.22, 1.5), (7, -1)]
 if K == 'puddle':
     LET, TILT, KEY = .62, (1.75, 3.45), 3.40; die(.0)
     for t0, g, p in ((.50, 0, 0), (1.02, -3, -.4), (1.62, -3, .4), (2.2, -7, -.5), (2.62, -9, .3), (4.4, -9, -.4)):                                                       # drops
