@@ -10,7 +10,7 @@ if P7:
     for e in 'lr': lids.EYE[e] = [tuple(p) for p in P7['eye'][e]]; eyes.IR[e] = tuple(P7['iris'][e])
 sys.argv, av = sys.argv[:1], sys.argv
 _s = importlib.util.spec_from_file_location('kitface', KIT + '/face.py'); K = importlib.util.module_from_spec(_s); _s.loader.exec_module(K); sys.argv = av
-RG = (704, 604, 600); K.f18.RIG['M'] = RG; K.RIG['M'] = RG
+RG = eval(os.environ.get('RG', '(704, 604, 600)')); K.f18.RIG['M'] = RG; K.RIG['M'] = RG
 if P7: K.PT = np.array(P7['pt'], np.float32)
 class F7(K.Face):
     def paint(s, im, p): return im                                                                    # her own lips

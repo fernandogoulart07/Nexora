@@ -72,43 +72,7 @@ class SearchV(Search):
     PATH = [(.34, -.10, .40), (.80, .16, .27), (1.55, .86, .245), (1.95, .60, .52), (2.24, .40, .66), (2.32, .40, .66), (2.90, .515, .49), (3.12, .50, .495), (9, .50, .495)]
 
 
-class Eyes(Film):
-    """THE EYES: so close that there is only her face in the dark. The name lights up in her eyes, letter by letter; then the camera flies back, and it is there, behind her"""
-    dur = 6.4; OPEN, LET, FLY, KEY, SMILE = .78, 1.12, (2.52, 3.42), 3.30, 4.1; setn, K, HX, HY, near, MG = 'C', 1080 / 836, .285, .40, ('m_C0', (474, 172, 216)), ('m_A', (445, 300, 930)); K0 = 1920 / 170; EY = .47; pool = False
-    def __init__(s):
-        super().__init__(); s.S = Layer('set_' + s.setn); s.M = Mandy(*s.MG); s.N = Mandy(*s.near); from PIL import Image, ImageDraw, ImageFont
-        F = ImageFont.truetype(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'bc600.ttf'), 150); X = 30; s.T = []; W_ = sum(F.getlength(c) + 34 for c in 'NEXORA') + 26
-        for c in 'NEXORA': i = Image.new('L', (int(W_), 190)); ImageDraw.Draw(i).text((X, 0), c, 255, font=F); X += F.getlength(c) + 34; s.T.append(np.array(i).astype(f32) / 255)
-    def last(s): return 1 + .010 * (s.dur - s.FLY[1])
-    def glint(s, fc, n, k, x, y, gx, gy, c):
-        """the name on the wet of each eye: bent round the ball, cut by the lids"""
-        P = np.load(f'{D}/../m/f07/raw/{fc}.npy') * 600 / 1024; to = lambda p: ((p[..., 0] + 964) * .375 - gx) * k + x; ty = lambda p: ((p[..., 1] + 247) * .375 - gy) * k + y; T = sum(a * v for a, v in zip(s.T, n)); h_, w_ = T.shape; w, h = s.size; R = 7.4 * k
-        for o, pu in ((0, 197), (24, 198)):
-            e = np.stack([to(P[o:o + 24]), ty(P[o:o + 24])], -1); op = (e[13:24, 1].mean() - e[1:12, 1].mean()) / R
-            if op < .25: continue
-            cx, cy = to(P[pu]), ty(P[pu]); x0, x1, y0, y1 = [int(v) for v in (max(0, cx - 1.7 * R), min(w, cx + 1.7 * R), max(0, cy - 1.7 * R), min(h, cy + 1.7 * R))]
-            if x1 <= x0 or y1 <= y0: continue
-            Y, X = np.mgrid[y0:y1, x0:x1].astype(f32); u, v = (X - cx) / R, (Y - cy) / R; m = np.zeros((y1 - y0, x1 - x0), np.uint8); cv2.fillPoly(m, [((e - [x0, y0]) * 8).astype(np.int32)], 255, cv2.LINE_AA, 3); m = cv2.GaussianBlur(m.astype(f32) / 255, (0, 0), max(.6, R * .03)); r2 = u * u + v * v
-            b = 1 + .42 * r2; tx = (u * b / 1.62 + .5) * w_; t_ = ((v + .16 - .10 * u * u) * b / 1.62 * w_ + h_ / 2); g = cv2.remap(T, tx.astype(f32), t_.astype(f32), cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT); g = cv2.GaussianBlur(g, (0, 0), max(.5, R * .012)); gl = cv2.GaussianBlur(g, (0, 0), R * .16); fl = np.exp(-((v + .16) / .5) ** 2 - (u / .95) ** 2) * sum(n) / 6
-            c[y0:y1, x0:x1] += (g[..., None] * np.array([2.6, 3.1, 4.2], f32) + gl[..., None] * np.array([.35, .60, 1.7], f32) + fl[..., None] * np.array([.015, .025, .075], f32)) * m[..., None]
-    def __call__(s, t):
-        w, h = s.size; f = io(t, *s.FLY); K = s.K * (s.K0 * (1 + .035 * (s.FLY[0] - min(t, s.FLY[0]))) / s.K) ** (1 - f); hx, hy = mix(.5, s.HX, f) * w, mix(s.EY, s.HY, f) * h; let = [strike(t, s.LET + .215 * i, i) for i in range(6)]; ll = sum(let) / 6; key = out3(t, s.KEY, s.KEY + .5)
-        n = [.55 * sm(t, s.FLY[0], s.FLY[0] + .06) + .45 * strike(t, s.FLY[0] + .34 + .07 * i, i + 9) for i in range(6)]; nn = sum(n) / 6; fc = face_at(t, s.OPEN, s.SMILE); hum = .42 * sm(t, .10, .7) * (.9 + .1 * np.sin(t * 50)) * (1 - .6 * sm(t, 1.1, 2.0)); gy = mix(172, 165, f)
-        W = dict(soft=.95 * hum + .95 * ll * (1 - .60 * f) + .10 * nn, k2=.26 * ll * (1 - f), rl=.10 * hum + .50 * nn * f, rr=1.5 * hum + .55 * ll * .35 + .75 * nn * f, high=.35 * key, k3=1.15 * key, floor=.10 * nn, back=.05 * nn)
-        def shot(K, hx, hy, f):
-            near = sm(K / s.K, 1.7, 3.0); L = a = 0
-            if K < s.K0 * .999: L, a = s.put(s.M, W, fc, K, hx, hy, 474, gy, 1.0 * np.sin((t - 4) * .5) * f, t)
-            if near > 0: L1, a1 = s.put(s.N, W, fc, K, hx, hy, 474, gy, 0, t); gx, gy_, gw = s.near[1]; q = s.N; e = lambda n, c, g, o: np.clip((q.w / q.k / 16 * (1 if n == w else q.h / q.w) - np.abs((np.arange(n, dtype=f32) - o) / K + g - c) * 1) / (.10 * gw), 0, 1); m = (e(w, gx, 474, hx)[None] * e(h, gy_, gy, hy)[:, None])[..., None] if K < s.K0 * .999 else 1.; m = m * m * (3 - 2 * m) * near; L, a = L * (1 - m) + L1 * m, a * (1 - m) + a1 * m
-            if s.pool and near > 0:                                                           # so near, only her face comes out of the dark
-                y, x = np.ogrid[0:h, 0:w]; d = np.hypot(((x - hx) / K / 85).astype(f32), (((y - hy) / K + gy - 185) / 120).astype(f32)); q = np.clip((d - .74) / .31, 0, 1); L = L * (1 - near * q * q * (3 - 2 * q))[..., None]
-            L = L * np.array([.74, .88, 1.30], f32) ** (1 - key) if key < 1 else L; s.glint(fc, [v * mix(1., .16, sm(f, .15, .75)) for v in let], K, hx, hy, 474, gy, L); return L, a
-        if s.FLY[0] < t < s.FLY[1]:                                                            # the shutter is open while the camera flies: eight moments of it in one frame
-            q = [shot(s.K * (s.K0 / s.K) ** (1 - g), mix(.5, s.HX, g) * w, mix(s.EY, s.HY, g) * h, g) for g in (io(t + (j - 3.5) / 480, *s.FLY) for j in range(8))]; L, a = sum(v[0] for v in q) / 8, sum(v[1] for v in q) / 8
-        else: L, a = shot(K, hx, hy, f)
-        c = np.zeros((h, w, 3), f32)
-        if f > 0: B = {f'n{i}': v for i, v in enumerate(n)}; B.update(top=.5 * f, fill=.3 * f, warm=.15 * key); bg = defocus(view(s.S.lit(B), w, h, 1 + .34 * (1 - f) + .010 * max(0, t - s.FLY[1]), over=s.over), mix(26, .8, sm(t, s.FLY[0] + .3, s.FLY[1] + .15)) * s.u); c = bg * (1 - a)
-        fog = smoke(w, h, t + 5)[..., None]; c = c + L + fog * np.array([.05, .07, .16], f32) * (.10 * nn * f + .012 * ll); s.d.add(c, t, s.air(c, 3.) * .8 + .003, 1.); return lens(c, sm(t, 0, .3), 1., .006 * nn, seed=int(t * 60))
-class EyesV(Eyes): size = (900, 1800); setn, K, HX, HY, near, MG = 'Cv', 1800 / (1.12 / MM), .5, .485, ('m_Cv0', (474, 200, 186)), ('m_Av', (468, 380, 930)); K0 = 900 / 160; EY = .46; pool = True
+from closeup.film import Eyes, EyesV                                                         # THE EYES is a film of its own: closer, with her face made again (closeup/)
 
 
 class Puddle(Film):
@@ -148,7 +112,7 @@ def names(f):                                                                   
 SETS = sets(); FILMS = dict(lamp=Lamp, lampv=LampV, search=Search, searchv=SearchV, eyes=Eyes, eyesv=EyesV, puddle=Puddle, puddlev=PuddleV)
 if __name__ == '__main__' and sys.argv[1] == 'names':
     o = {}
-    for k, C in FILMS.items(): F = C.__new__(C); Film.__init__(F); o[k] = dict(names(F), dur=C.dur)
+    for k, C in FILMS.items(): F = C.__new__(C); Film.__init__(F) if not hasattr(C, 'name') else 0; o[k] = C.name() if hasattr(C, 'name') else dict(names(F), dur=C.dur)
     json.dump(o, open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'names.json'), 'w'), indent=0); print(o)
 elif __name__ == '__main__':
     m, f = sys.argv[1:3]; F = FILMS[f]()

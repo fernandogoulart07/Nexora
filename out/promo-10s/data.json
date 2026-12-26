@@ -1,0 +1,19 @@
+{
+ "tg": {
+  "url": "https://t.me/nexoraaipons",
+  "show": "t.me/nexoraaipons"
+ },
+ "alt": {
+  "url": "https://t.me/altcoinist_trenchbot?start=ref-u_8a4c1106844a0b3116bb"
+ },
+ "fomo": {
+  "url": "https://fomo.family/profile/nexora_pons?source=share_link&r=nexora_pons&t=1797520939",
+  "handle": "@nexora_pons"
+ },
+ "img": {
+  "mandy": "/assets/mandy.8eff16a6.webp",
+  "alt": "/scripts/promo/logo/altcoinist.png",
+  "fomo": "/scripts/brand/fomo_symbol.png",
+  "fomow": "/scripts/brand/fomo_wordmark.svg"
+ }
+}
