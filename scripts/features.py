@@ -43,6 +43,7 @@ FEATURES = {
     'identidade_wallets': False,
     'intro_beta': True,       # 16/12/2026: tela inicial; desde 26/12/2026 só o nome NEXORA e um START pequeno
     'abertura_site': False,   # 26/12/2026: quatro filmes de abertura; DESLIGADA no mesmo dia pelo dono ("muito bizarro, cancele do site essa intro")
+    'abertura_minima': True,  # 26/12/2026: a entrada minimalista: uma linha de luz e o nome vai para o lugar dele (precisa da intro_beta; não vale com a abertura_site ligada)
     'wallet_icon': True,      # conexão RainbowKit (o saldo de $NEXORA libera o PREMIUM, chave 'premium')
     'wallets_retrospectiva': True,  # recorte histórico Robinhood/Base e Top Tokens sem sinais pendentes de validação
     # 18/12/2026: carteiras da Robinhood pontuadas (30 dias on-chain, Score V3) + radar de tokens de baixo valor de mercado

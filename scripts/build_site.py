@@ -321,6 +321,8 @@ import intro_beta
 if features.on('intro_beta'): s=intro_beta.apply(s)  # tela inicial: só o nome NEXORA e um START pequeno (16 e 26/12/2026)
 import opening
 if features.on('intro_beta') and features.on('abertura_site'): s=opening.apply(s)  # quatro filmes de abertura, um por visita (26/12/2026)
+import intro_min
+if features.on('intro_beta') and features.on('abertura_minima') and not features.on('abertura_site'): s=intro_min.apply(s)  # a entrada minimalista (26/12/2026)
 import wallet_icon
 if features.on('wallet_icon'): s=wallet_icon.apply(s)  # conexão RainbowKit (o PREMIUM lê o saldo da carteira conectada)
 import mandy_backend

@@ -1,5 +1,7 @@
 # A abertura do site: quatro filmes, um por visita (26/12/2026)
 
+**Fora do site desde 26/12/2026**, a pedido do dono ("muito bizarro"). No lugar entrou a entrada minimalista (`scripts/intro_min.py`; vídeo em `NEXORA-Minimal-Intro-PC.mp4`). O trabalho da Mandy de perto parou em `closeup/alive.py`.
+
 O dono: "Quero a intro dois, tire o Beta e deixe só o nome Nexora e o start pequeno. Porém quero que faça mais 3 versões com essa ideia para gerar aleatoriedades e quero que aprimore o vídeo, ele parece ter
 ficado muito amador. Faça os 3 aprimorados e suba no site."
 
