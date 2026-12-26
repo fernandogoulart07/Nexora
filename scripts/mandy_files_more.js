@@ -26,7 +26,7 @@ function nxMfGo(id) {
 const nxMfPeekN = n => Math.max(3, Math.min(6, Math.round(n / 5)));
 const nxMfBars = (...w) => `<span class="nxmf-hid" aria-hidden="true">${w.map(x => `<i style="width:${x}%"></i>`).join("")}</span>`;
 function nxMfPeek(c) {
-  const x = nxMfCase(c), T = nxV3T, L = "ABCDEFG", list = nxMf.d.cases, nx = list[(list.indexOf(c) + 1) % list.length], n = nxMfAll(c).length, k = nxMfPeekN(c.rows.length), ad = (nxV3.mf.b || []).find(b => b.id === c.id), min = `${nxMfN(NXPRC.min)} $${_(NXPRC.sym)}`;
+  const x = nxMfCase(c), T = nxV3T, L = "ABCDEFGHIJ", list = nxMf.d.cases, nx = list[(list.indexOf(c) + 1) % list.length], n = nxMfAll(c).length, k = nxMfPeekN(c.rows.length), ad = (nxV3.mf.b || []).find(b => b.id === c.id), min = `${nxMfN(NXPRC.min)} $${_(NXPRC.sym)}`;
   const go = `<button class="go" data-mfunl type="button">${self.nxPrLock ? nxPrLock() : ""}${T("OPEN THE WHOLE CASE", "ABRIR O CASO COMPLETO")} · ${min}</button>`;
   return `<article class="nxmf-case peek k-${c.kind}">
     <div class="nxmf-hd${ad && ad.c ? " art" : ""}">${ad && ad.c ? `<img class="ar" src="${ad.c}" alt="" decoding="async">` : ""}<div class="tt"><small>${T("CASE", "CASO")} ${c.id} · ${nxMfDay(c.day)}${nxMfSeal(c)}</small><h2 id="nxmf-h">${_(x.name)}</h2><p class="st">${_(x.title)}</p></div>
