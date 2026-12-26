@@ -1,25 +1,44 @@
 <!doctype html><meta charset="utf-8"><title>NEXORA · Top tokens</title>
 <style>@font-face{font-family:Inter;src:url(/out/top10-video/fonts/InterVariable.woff2);font-weight:100 900}
 *{margin:0;box-sizing:border-box}html,body{width:1920px;height:1080px;background:#000;overflow:hidden;font-family:Inter,sans-serif;color:#f5f5f7;-webkit-font-smoothing:antialiased;font-feature-settings:"tnum","ss01"}
-#orb{position:absolute;left:50%;top:50%;width:1500px;height:1500px;margin:-750px;border-radius:50%;background:radial-gradient(closest-side,rgba(60,120,255,.34),rgba(60,120,255,.08) 55%,transparent 72%);will-change:transform,opacity}
-.sc{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
-.h{font-weight:700;letter-spacing:-.045em;line-height:1}.dim{color:#86868b}
-#tk .rank{position:absolute;left:120px;top:96px;font-size:44px;font-weight:600;color:#86868b;letter-spacing:-.01em}
-#tk .net{position:absolute;right:120px;top:100px;font-size:30px;font-weight:500;color:#86868b;letter-spacing:.14em;text-transform:uppercase}
-#tk .sym{font-size:300px;font-weight:800;letter-spacing:-.055em;line-height:1;background:linear-gradient(180deg,#fff 30%,#9db8ff);-webkit-background-clip:text;color:transparent;padding:0 .08em .06em}
-#tk .st{display:flex;gap:110px;margin-top:70px}#tk .st div{min-width:300px}
-.k{font-size:26px;font-weight:500;color:#86868b;letter-spacing:.16em;text-transform:uppercase;margin-bottom:14px}.v{font-size:76px;font-weight:700;letter-spacing:-.035em}
-.up{color:#30d158}.dn{color:#ff453a}
-#bar{position:absolute;left:120px;right:120px;bottom:84px;height:4px;display:flex;gap:10px}#bar i{flex:1;background:#2a2a2e;border-radius:2px;overflow:hidden}#bar b{display:block;height:100%;background:#f5f5f7;transform-origin:left}
-#ls{align-items:stretch;padding:70px 250px;justify-content:center}#ls .r{display:grid;grid-template-columns:110px 1fr 260px 260px 200px;align-items:baseline;padding:13px 0;border-bottom:1px solid #1d1d1f;font-size:44px;font-weight:600;letter-spacing:-.02em;text-align:left}
-#ls .r span:nth-child(1){color:#86868b;font-weight:500}#ls .r span:nth-child(n+3){text-align:right;font-size:36px;font-weight:500}#ls .hd{font-size:22px!important;color:#86868b;letter-spacing:.16em;border:0}#ls .hd span{font-size:22px!important;font-weight:500!important}
-#foot{position:absolute;left:0;right:0;bottom:70px;text-align:center;font-size:26px;color:#6e6e73;font-weight:500;letter-spacing:.02em}
+#orb{position:absolute;left:50%;top:50%;width:1500px;height:1500px;margin:-750px;border-radius:50%;background:radial-gradient(closest-side,rgba(60,120,255,.34),rgba(60,120,255,.08) 55%,transparent 72%)}
+#orb.g{background:radial-gradient(closest-side,rgba(48,209,88,.3),rgba(48,209,88,.07) 55%,transparent 72%)}
+.sc{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;visibility:hidden}
+.h{font-weight:700;letter-spacing:-.045em;line-height:1}.dim{color:#86868b}.up{color:#30d158}.dn{color:#ff453a}
+.grad{background:linear-gradient(180deg,#fff 30%,#9db8ff);-webkit-background-clip:text;color:transparent}.ggrad{background:linear-gradient(180deg,#b9ffcb,#30d158 60%);-webkit-background-clip:text;color:transparent}
+#rn{align-items:flex-start;padding-left:800px;text-align:left}#rn .big{position:absolute;left:70px;top:50%;font-size:600px;font-weight:800;letter-spacing:-.06em;color:#131316;line-height:1;transform:translateY(-50%)}
+#rn .sym{font-size:250px;font-weight:800;letter-spacing:-.055em;line-height:1;padding:0 .08em .06em 0;position:relative;transform-origin:0 50%}
+#rn .ln{font-size:64px;font-weight:600;letter-spacing:-.03em;margin-top:34px;position:relative}#rn .ln i{font-style:normal;color:#86868b;font-weight:500;margin:0 .35em}
+#bar{position:absolute;left:120px;right:120px;bottom:84px;height:4px;display:flex;gap:10px}#bar i{flex:1;background:#2a2a2e;border-radius:2px;overflow:hidden}#bar b{display:block;height:100%;background:#f5f5f7;transform-origin:left}#bar i.hero b{background:#30d158}
+#bk .n{font-size:420px;font-weight:800;letter-spacing:-.06em;line-height:1;padding:0 .1em}
+#hr{justify-content:flex-start;padding-top:70px}#hr .sym{font-size:250px;font-weight:800;letter-spacing:-.055em;line-height:1;padding:0 .08em .04em}#hr .p{font-size:104px;font-weight:700;letter-spacing:-.04em;margin-top:6px}#hr .p span{color:#f5f5f7;font-weight:600}
+#hr svg{position:absolute;left:120px;top:520px;width:1680px;height:440px;overflow:visible}#hr .src{position:absolute;left:0;right:0;bottom:44px;font-size:24px;color:#6e6e73;font-weight:500}
+#hr .tag{position:absolute;font-size:30px;font-weight:600;color:#86868b;letter-spacing:.02em}
+.stage{position:absolute;inset:0;perspective:2200px;perspective-origin:50% 50%;visibility:hidden;overflow:hidden}
+.shot{position:absolute;left:0;top:0;width:1440px;height:900px;transform-origin:0 0;background-size:100% 100%;border-radius:14px;box-shadow:0 60px 160px rgba(40,90,255,.28),0 0 0 1px rgba(255,255,255,.08);will-change:transform}
+.shot .spot{position:absolute;inset:0;border-radius:14px}.ring{position:absolute;border-radius:50%;border:2px solid #30d158;box-shadow:0 0 18px rgba(48,209,88,.8),inset 0 0 12px rgba(48,209,88,.5)}
+.cur{position:absolute;width:26px;height:26px;transform-origin:0 0}.cur svg{display:block;filter:drop-shadow(0 2px 4px rgba(0,0,0,.8))}
+.vig{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,transparent 45%,rgba(0,0,0,.72) 100%),linear-gradient(0deg,rgba(0,0,0,.92),rgba(0,0,0,0) 34%);pointer-events:none}
+.cap{position:absolute;left:110px;bottom:92px;text-align:left}.cap .a{font-size:112px;font-weight:700;letter-spacing:-.045em;line-height:1.02;text-shadow:0 4px 40px #000}.cap .b{font-size:40px;font-weight:500;color:#a1a1a6;margin-top:16px;letter-spacing:-.01em;text-shadow:0 2px 20px #000}
+.pill{position:absolute;right:110px;bottom:104px;font-size:30px;font-weight:600;padding:16px 28px;border-radius:999px;background:rgba(48,209,88,.14);color:#30d158;border:1px solid rgba(48,209,88,.5);backdrop-filter:blur(8px)}
+#ck{align-items:flex-start;padding-left:150px}#ck .l{display:flex;align-items:center;gap:36px;font-size:118px;font-weight:700;letter-spacing:-.045em;margin:13px 0}#ck .l svg{width:104px;height:104px;flex:none}
+#ckst{perspective:2200px}#card{position:absolute;left:1180px;top:0;width:274px;height:1793px;transform-origin:0 0;background-size:100% 100%;border-radius:8px;box-shadow:0 40px 140px rgba(40,90,255,.35),0 0 0 1px rgba(255,255,255,.1)}
+#fl{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
+#foot{position:absolute;left:0;right:0;bottom:70px;text-align:center;font-size:26px;color:#6e6e73;font-weight:500;letter-spacing:.02em;opacity:0}
 </style>
 <div id="orb"></div>
 <div class="sc" id="in"><div class="h" id="in1" style="font-size:230px">Top tokens.</div><div class="h dim" id="in2" style="font-size:230px;margin-top:10px">Right now.</div></div>
-<div class="sc" id="tk"><div class="rank"></div><div class="net"></div><div class="sym"></div><div class="st"><div><div class="k">Valuation</div><div class="v" id="v0"></div></div><div><div class="k">Liquidity</div><div class="v" id="v1"></div></div><div><div class="k">24h volume</div><div class="v" id="v2"></div></div><div><div class="k">24h</div><div class="v" id="v3"></div></div></div><div id="bar"></div></div>
-<div class="sc" id="ls"></div>
-<div class="sc" id="cl"><div class="h" style="font-size:150px" id="c0">Dev never sold.</div><div class="h" style="font-size:150px;margin-top:22px" id="c1">Real liquidity.</div><div class="h dim" style="font-size:150px;margin-top:22px" id="c2">Rescanned live.</div></div>
+<div class="sc" id="rn"><div class="big"></div><div class="sym"></div><div class="ln"></div><div id="bar"></div></div>
+<div class="sc" id="bk"><div class="h" id="bk1" style="font-size:190px">One of them</div><div class="h dim" id="bk2" style="font-size:190px;margin-top:10px">did this.</div><div class="n ggrad" id="bkn"></div></div>
+<div class="sc" id="hr"><div class="sym grad"></div><div class="p"><b class="ggrad" id="hrp"></b> <span>in 24 hours</span></div>
+ <svg viewBox="0 0 1680 440"><defs><linearGradient id="ag" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#30d158" stop-opacity=".42"/><stop offset="1" stop-color="#30d158" stop-opacity="0"/></linearGradient><clipPath id="cp"><rect id="cpr" x="0" y="-40" width="0" height="520"/></clipPath><filter id="gl" x="-10%" y="-40%" width="120%" height="180%"><feGaussianBlur stdDeviation="7"/></filter></defs>
+ <g clip-path="url(#cp)"><path id="ar" fill="url(#ag)"/><path id="lg" fill="none" stroke="#30d158" stroke-width="9" filter="url(#gl)" opacity=".8"/><path id="li" fill="none" stroke="#7dffa0" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/></g><circle id="hd" r="11" fill="#fff"/><circle id="hd2" r="26" fill="none" stroke="#30d158" stroke-width="3"/></svg>
+ <div class="tag" id="tg0">24h ago</div><div class="tag" id="tg1">now</div><div class="src"></div></div>
+<div class="stage" id="st1"><div class="shot" id="sh1" style="background-image:url(img/map.png)"><div class="spot"></div><div class="ring" id="r1"></div><div class="ring" id="r2"></div><div class="cur" id="cu"><svg width="26" height="26" viewBox="0 0 24 24"><path d="M3 2l7 19 2.6-7.4L20 11z" fill="#fff" stroke="#000" stroke-width="1.2"/></svg></div></div><div class="vig"></div><div class="cap"><div class="a" id="s1a"></div><div class="b" id="s1b"></div></div><div class="pill" id="s1p"></div></div>
+<div class="stage" id="st2"><div class="shot" id="sh2" style="background-image:url(img/token.png)"><div class="spot"></div><div class="ring" id="r3"></div></div><div class="vig"></div><div class="cap"><div class="a" id="s2a"></div><div class="b" id="s2b"></div></div><div class="pill" id="s2p"></div></div>
+<div class="stage" id="ckst"><div id="card" style="background-image:url(img/panel.png)"></div><div class="vig" style="background:linear-gradient(0deg,#000,rgba(0,0,0,0) 22%,rgba(0,0,0,0) 78%,#000)"></div></div>
+<div class="sc" id="ck"></div>
+<div class="sc" id="cl"><div class="h grad" style="font-size:270px;font-weight:800;padding:0 .08em .04em" id="c0"></div><div class="h" style="font-size:120px;margin-top:8px" id="c1"></div><div class="h dim" style="font-size:66px;margin-top:70px;letter-spacing:-.02em" id="c2">A watchlist. Not a recommendation.</div></div>
 <div class="sc" id="out"><div class="h" style="font-size:210px;letter-spacing:.02em;font-weight:800" id="o0">NEXORA</div><div style="font-size:54px;font-weight:500;margin-top:38px;color:#a1a1a6" id="o1">nexorapons.app</div></div>
-<div id="foot"></div>
+<div id="foot"></div><div id="fl"></div>
 <script src="film.js"></script>

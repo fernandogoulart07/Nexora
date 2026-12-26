@@ -1,25 +1,32 @@
-# NEXORA, Top tokens. Right now. (25/12/2026)
+# NEXORA, Top tokens. Right now. — com o $WETO em destaque (25/12/2026)
 
-`NEXORA-Top-Tokens-en.mp4`: 40 s, 1920×1080, 60 qps, em inglês, sem voz. Estilo Apple: fundo preto, letras grandes, uma luz azul que pulsa com o bumbo.
-Música original feita no `score.py` (120 BPM, Lá menor, bumbo em todo tempo), na mesma grade da imagem (`cues.json`, batida = 0,5 s).
+`NEXORA-Top-Tokens-en.mp4`: 44 s, 1920×1080, 60 qps, em inglês, sem voz. Estilo Apple (preto, letras grandes) misturado com o site de verdade.
+Música original feita no `score.py` (120 BPM, Lá menor), na mesma grade da imagem (`cues.json`, batida = 0,5 s).
 
 | Batidas | O que aparece |
 |---|---|
-| 0–8 | Top tokens. Right now. (sem bateria; a música sobe) |
-| 8–44 | do #10 ao #2, um token por compasso: o nome cai no 1º tempo, um número a cada meio tempo (valor, liquidez, volume 24 h, variação 24 h) |
-| 44–52 | o #1, dois compassos (antes dele o bumbo para e entra uma virada) |
-| 52–60 | a lista inteira, uma linha a cada meio tempo |
-| 60–68 | Dev never sold. Real liquidity. Rescanned live. |
-| 68–80 | NEXORA, nexorapons.app, data e hora da lista, "Not financial advice" |
+| 0–8 | Top tokens. Right now. |
+| 8–28 | os dez do site, do #10 ao #1, dois tempos cada; o token em destaque passa em verde |
+| 28–36 | a bateria para: "One of them / did this." e o número sobe de 0 a +393% com a virada |
+| 36–44 | a queda: $WETO, +393% in 24 hours, e a linha de preço das últimas 24 h se desenha |
+| 44–52 | o site: o mapa TOP TOKENS inclinado, a câmera mergulha na bolha do $WETO, o cursor clica nela no corte |
+| 52–60 | a página dele no site: da bolha para as carteiras em volta, depois o painel (PASSED THE FILTER, HIGH VOLUME) |
+| 60–68 | a lista de checagens do próprio site rolando à direita; à esquerda, um ✓ a cada dois tempos |
+| 68–76 | $WETO +393% in 24 hours. A watchlist. Not a recommendation. |
+| 76–88 | NEXORA, nexorapons.app, data e hora |
 
-- **Dados de verdade:** `data.js` abre o site deste repositório com as respostas ao vivo do nexorapons.app e lê as linhas numeradas do TOP TOKENS (a ordem é a do site); a variação de 24 h vem da mesma lista ao vivo. Lido às 9:38 PM ET de 25/12/2026.
+- **Dados de verdade (9:44 PM ET de 25/12/2026):** `data.js` lê a lista numerada do TOP TOKENS no site (com as respostas ao vivo do nexorapons.app); `shots.js` fotografa o mapa, a página do token e o painel (3×) e grava onde cada coisa está; `chart.py` baixa as velas de 15 min do pool (GeckoTerminal).
+- **O que o vídeo não diz:** que a NEXORA achou o token antes da alta. Ele entrou na lista às 17:31 UTC de 25/12, já no meio da subida; do preço de entrada até a gravação estava −26%. O "+393%" é a variação de 24 h da DEX Screener na hora da leitura (o pico do dia foi bem maior, e o número muda a cada minuto).
+- Cada ✓ da cena das checagens só aparece se a linha correspondente está marcada na lista do site (`data/site.json` → `checks`).
 
-## Refazer com a lista de outro dia
+## Refazer com outro token ou outro dia
 ```
 export NXV_WORK=/tmp/work; mkdir -p $NXV_WORK
-node data.js; python3 score.py                 # a lista de agora; a música (só precisa do numpy)
-node rec.js preview 5,9.8,50,56,65,78          # quadros por batida → prev/
-JOBS=4 node rec.js all $NXV_WORK/raw.mp4       # ~1 min
+node data.js; node shots.js '$WETO'; python3 chart.py '$WETO'    # lista, fotos do site (img/, fora do git), velas
+# cues.json → "hero": o token em destaque
+python3 score.py                                                  # a música (só precisa do numpy)
+node rec.js preview 15,21,34,40,47,55,61,70                       # quadros por batida → prev/
+JOBS=4 node rec.js all $NXV_WORK/raw.mp4                          # ~1,5 min
 ffmpeg -y -i $NXV_WORK/raw.mp4 -c:v copy -af loudnorm=I=-14:TP=-1:LRA=11 -ar 48000 -c:a aac -b:a 320k -movflags +faststart NEXORA-Top-Tokens-en.mp4
 ```
 A fonte (Inter) é a de `out/top10-video/fonts/`.

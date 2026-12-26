@@ -1,0 +1,118 @@
+{
+ "sym": "$WETO",
+ "fig": [
+  361,
+  155,
+  631,
+  511
+ ],
+ "node": [
+  730,
+  432,
+  22
+ ],
+ "row": [
+  381,
+  430,
+  1529,
+  40
+ ],
+ "tfig": [
+  361,
+  199,
+  631,
+  690
+ ],
+ "dump": [
+  [
+   "SECTION",
+   "frame",
+   360,
+   70,
+   907,
+   1978,
+   "TOKEN CONVICTION MAPTOP TOKENS / TOKEN / $WETO‹ BACKON-CHAIN · 30DTOP TOKENS/TOKEN/$WETOSN"
+  ],
+  [
+   "UL",
+   "nx-v3-checks anim",
+   1008,
+   770,
+   242,
+   664,
+   "✓ Liquidity $11.1K (minimum $2,000) ✓ High volume: $132.5K in 24h ✓ Last trade 10min ago ·"
+  ],
+  [
+   "SECTION",
+   "sec in ",
+   360,
+   2078,
+   907,
+   406,
+   "WATCHED WALLETS IN THIS TOKENSNAPSHOT DATABUY TOKEN ▾0x52ebc3753efd91476102fbb261cc4c9a92d"
+  ],
+  [
+   "SECTION",
+   "sec in ",
+   360,
+   2511,
+   907,
+   406,
+   "LIVE · WATCHED WALLETS TRADING ITON-CHAIN · AUTOWHENWALLETSIDETOKENUS$FDVTX6h ago#37 · 0x8"
+  ]
+ ],
+ "center": [
+  677,
+  543
+ ],
+ "status": [
+  361,
+  199,
+  905,
+  1793
+ ],
+ "checks": [
+  [
+   "✓ Liquidity $11.1K (minimum $2,000)",
+   1
+  ],
+  [
+   "✓ High volume: $132.5K in 24h",
+   1
+  ],
+  [
+   "✓ Last trade 10min ago · buys in the last 24 hours",
+   1
+  ],
+  [
+   "✓ Dev never sold SEE THE DEV MAP ›PREMIUM",
+   1
+  ],
+  [
+   "✓ Side wallets of the dev: he funded no wallet from 3 h before to 1 h after the launch · he holds 0% of the supply",
+   1
+  ],
+  [
+   "✓ Contract checked: no honeypot, tax or owner trap (GoPlus)",
+   1
+  ],
+  [
+   "✓ Project online: X account and website, checked 9 h ago (every 24 hours)",
+   1
+  ],
+  [
+   "✓ Full scan 9 min ago: filter, dev, side wallets and dev map, done again every ~10 min while it is in the top 10",
+   1
+  ],
+  [
+   "✓ 67 real sellers and 110 different traders in 24h (selling works, not a volume bot)",
+   1
+  ]
+ ],
+ "panel": [
+  992,
+  199,
+  274,
+  1793
+ ]
+}
