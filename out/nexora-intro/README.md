@@ -1,6 +1,6 @@
 # The opening of nexorapons.app: four demonstrations (25/12/2026)
 
-The owner asked for ideas for "uma intro bem bonita para o Nexora (com a identidade do site)" and then for a film of each one, to choose: "Você vai me dar vídeos demonstrativo de todas e vou escolher a melhor". **Nothing here is on the site yet**: the opening on the air is still `scripts/intro_beta.py`.
+The owner asked for ideas for "uma intro bem bonita para o Nexora (com a identidade do site)" and then for a film of each one, to choose: "Você vai me dar vídeos demonstrativo de todas e vou escolher a melhor". **He chose the second one, the spotlight (26/12/2026)**, and asked for more versions of it, much better made: those are the ones on the site, made in `../nexora-opening/`. The films of this folder are not on the site.
 
 | File | Idea |
 |---|---|

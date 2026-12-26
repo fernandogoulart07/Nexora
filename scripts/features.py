@@ -40,7 +40,8 @@ FEATURES = {
     # 13/12/2026: identidade global das carteiras (SMART MONEY / WHALE / INFLUENCER + FOMO) em todas as telas.
     # DESLIGADA até o dono aprovar a prévia e o FOMO autorizar por escrito o uso da marca (risk-intelligence/identity-config.json).
     'identidade_wallets': False,
-    'intro_beta': True,       # 16/12/2026: tela inicial com a logo NEXORA e BETA 1.1 grande; o clique entra no site
+    'intro_beta': True,       # 16/12/2026: tela inicial; desde 26/12/2026 só o nome NEXORA e um START pequeno
+    'abertura_site': True,    # 26/12/2026: quatro filmes de abertura, um por visita, sorteados (precisa da intro_beta)
     'wallet_icon': True,      # conexão RainbowKit (o saldo de $NEXORA libera o PREMIUM, chave 'premium')
     'wallets_retrospectiva': True,  # recorte histórico Robinhood/Base e Top Tokens sem sinais pendentes de validação
     # 18/12/2026: carteiras da Robinhood pontuadas (30 dias on-chain, Score V3) + radar de tokens de baixo valor de mercado
