@@ -14,7 +14,7 @@ The owner asked for ideas for "uma intro bem bonita para o Nexora (com a identid
 | File | What is new |
 |---|---|
 | `NEXORA-Intro-2-The-Spotlight-v2.mp4` (`spot.js`) | the lamp starts right behind her head, like an eclipse; the letters are a steel sign with the tube inside, each pair catches with an arc, sparks fall and bounce; seven lamps on a truss; smoke, a wet floor that mirrors all of it; light falls on her folds (`normals.py`) and she opens her eyes when it arrives |
-| `NEXORA-Intro-3-Follow-the-Money-v2.mp4` (`money.js`) | the light leaves the letters, falls on a floor of black glass and its wave wakes a city of wallets up to the horizon; the light is gold (the money), writes a groove of light behind it, and each wallet it wakes shows its real address, place and score |
+| `NEXORA-Intro-3-Follow-the-Money-v2.mp4` (`money.js`) | the light leaves the letters, falls on a floor of black glass and its wave wakes a city of wallets up to the horizon; the light is gold (the money), writes a groove of light behind it, each wallet it wakes shows its real address, place and score, and from above the name is a constellation of wallets that the gold lights letter by letter |
 
 All begin on the start screen of the site (BETA 1.1, CLICK TO START, the click) and end on the real page: every bubble lands where the map has it, the name goes to the logo, and the panels come in one by one.
 

@@ -173,7 +173,7 @@ if K == 'money':
     put(air(1.7, 180, 6200, .74, .8, .6, -.2), UP - .06, 1, .6); put(rise(TOP - UP, 41, 6000), UP, -3, .4); put(voices([53, 60, 65, 69], TOP - UP + .3, 1.1, .3), UP, 0, .9); put(suck(slam(), .8), TOP - .8, 3, .3)
     for i in range(18): put(boom(49 + i, .3, 1.8, .4), UP + .30 + (TOP - UP - .34) * (1 - (1 - i / 18) ** 1.7), -13 + 7 * i / 18, .2)
     put(slam(43.65, 3., 1.), TOP, 5, .8); put(brass([41, 48, 53, 60], 2.2, .04, 3600), TOP, 2, .7); put(voices([65, 69, 72, 76, 79], 2.2, .08, 1.2), TOP, 4, 1.); put(site('chime'), TOP, 4, .6); put(site('pulse'), TOP, -4, .3); put(pad([41, 53, 57, 60, 64, 67, 72, 76], 2.3, .05, 1.3, 1600, 3600), TOP, 4, .5); put(air(1.5, 5200, 400, .05, .7, 0, 0, .6), TOP, -5, .6)
-    for i, m in enumerate([72, 76, 79, 84, 88, 91]): put(glass(m, 1.8), TOP - .20 + i * .06, -8, .9, -.8 + i * .32); put(piano(m - 12, 1.8), TOP - .20 + i * .06, -8, .7, -.6 + i * .24)
+    for i, m in enumerate([72, 76, 79, 84, 88, 91]): put(glass(m, 1.8), TOP - .004 + i * .081, -8, .9, -.8 + i * .32); put(piano(m - 12, 1.8), TOP - .004 + i * .081, -8, .7, -.6 + i * .24)
     put(air(1.4, 300, 4800, .5, .8, .6, -.6), GO, -2, .5); put(slam(48, 1., .4), GO + .02, -6, .2)
     for t0, pn in T['one']['go']: put(tick(R.choice([60, 64, 67, 69, 72, 76]) + 12, .4), t0 - 6.5 + GO, -21 + 3 * R.random(), .45, pn * .9)
     put(site('wallet'), LAND - .08, 3, .3); put(boom(41, 1.2, 1.2, .1), LAND - .06, -7, .3); music(LAND - .10, 22)
