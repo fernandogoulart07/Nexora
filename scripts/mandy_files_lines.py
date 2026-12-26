@@ -291,7 +291,7 @@ CASES = {
         'how': [{'p': [[0, 8], [.5, 5]], 'en': "The bread was cut before the guests sat down. Look at who was already at the table.", 'pt': "O pão foi cortado antes de os convidados sentarem. Veja quem já estava na mesa."}],
         'proof': [{'p': [[0, 5], [.5, 2]], 'en': "They came in together and they left together, in seconds. After that, the token went on without them.", 'pt': "Entraram juntas e saíram juntas, em segundos. Depois disso, o token seguiu sem elas."}],
         'dont': [{'p': [[0, 4], [.5, 8]], 'en': "I found no link between the launcher and the biggest holders of today. No link found is not the same as no link.", 'pt': "Não achei ligação entre quem lançou e os maiores donos de hoje. Não achar não é o mesmo que não existir."}],
-        'end': [{'p': [[0, 4], [.55, 7]], 'en': "The launch is a red flag. The token of today is not a closed case. No panic, eyes open.", 'pt': "O lançamento é um red flag. O token de hoje não é um caso fechado. Sem pânico, de olhos abertos."}]}}
+        'end': [{'p': [[0, 4], [.55, 7]], 'en': "The launch was a red flag, and I said so. It was not a proven scam, and I said that too. Case closed.", 'pt': "O lançamento era um red flag, e eu avisei. Não era um golpe provado, e isso eu também disse. Caso fechado."}]}}
 
 
 def groups():

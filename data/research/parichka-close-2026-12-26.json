@@ -1,0 +1,50 @@
+{
+ "note": "PARICHKA: the reading that closes case 012. On-chain facts and the public quote only: an address is not a person.",
+ "token": "0x402c2a9d5a97b89381c5159006113735c9b7e9b3",
+ "at": "2026-12-26 02:29 UTC",
+ "block": 146770852,
+ "market": {
+  "source": "DEX Screener, main pool 0x6564040df39f75daea3dbdf293c4bfcf2360866d94afa0f52d55e2dea3ea9ae3",
+  "capUsd": 12739,
+  "poolLiquidityUsd": 8668,
+  "volume24hUsd": 127987,
+  "change24hPct": -73.51,
+  "buys24h": 1327,
+  "sells24h": 1163
+ },
+ "before": {
+  "peakUsd": 472606,
+  "peakAt": 1798137840,
+  "secondLookUsd": 215533,
+  "secondLookAt": "2026-12-24 22:06 UTC"
+ },
+ "launchWallets": {
+  "wallets": 30,
+  "pctNow": 0.0
+ },
+ "ponsLocker": {
+  "address": "0x267444d099b10fb5ed7c3cc7b7c767adca574952",
+  "nft": 4578075,
+  "nftOwnerNow": "0x267444d099b10fb5ed7c3cc7b7c767adca574952",
+  "stillThere": true,
+  "pctThen": 8.16,
+  "pctNow": 8.1633,
+  "tokenTransfersOutSince": 0
+ },
+ "topHolder": {
+  "wallet": "0xb7b0b498182fcf520d4c3c1c6b444b3f58f758b9",
+  "second": "0x0a6ebed0155edb4b21d92ad02897a626cd90119e",
+  "pctThen": [
+   4.65,
+   1.17
+  ],
+  "pctNow": [
+   0.0,
+   1.1682
+  ]
+ },
+ "fall": {
+  "fromPeakPct": 97.3,
+  "fromSecondLookPct": 94.1
+ }
+}

@@ -354,3 +354,14 @@ def look(name):
     assert len(crew) == out['n'] == 30 and sum(bool(r[3]) for r in crew) == out['thrown'][0] and all(re.fullmatch('0x[0-9a-f]{64}', h) for r in crew for h in r[4:]), name
     assert J['sharesNow']['pct']['operation'] == 0 and J['holders']['linked_to_the_launcher_found'] == 0 and curve[max(curve)] == 0 and out['last'] - ts(J['operationCurve']['launch']) == max(curve), name      # the page says: they hold nothing, no link found
     return out
+
+
+def end(name):
+    """The reading that closes a case (data/research/, made by case_close.py): what the token is worth, and what of the file is still true."""
+    J = json.loads((Path(__file__).resolve().parents[2] / 'data/research' / name).read_text())
+    ts = lambda s: calendar.timegm(time.strptime(s[:16], '%Y-%m-%d %H:%M'))
+    M, B, L, H = J['market'], J['before'], J['ponsLocker'], J['topHolder']
+    out = {'at': ts(J['at']), 'cap': M['capUsd'], 'pool': M['poolLiquidityUsd'], 'v24': M['volume24hUsd'], 'ch': M['change24hPct'], 'tr': [M['buys24h'], M['sells24h']], 'top': [B['peakAt'], B['peakUsd']], 'then': [ts(B['secondLookAt']), B['secondLookUsd']],
+           'fall': [J['fall']['fromPeakPct'], J['fall']['fromSecondLookPct']], 'crew': J['launchWallets']['pctNow'], 'lock': [int(L['stillThere']), L['tokenTransfersOutSince'], L['pctNow']], 'big': [*H['pctThen'], *H['pctNow']]}
+    assert out['crew'] == 0 and out['lock'][:2] == [1, 0] and abs((1 - out['cap'] / out['top'][1]) * 100 - out['fall'][0]) < .06 and abs((1 - out['cap'] / out['then'][1]) * 100 - out['fall'][1]) < .06, name      # the page says: they hold nothing, the liquidity never left
+    return out
