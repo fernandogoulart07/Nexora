@@ -32,9 +32,10 @@
 //     amber and dashed, rejected red). A colour never means anything else.
 //  2. Size says how much (score of the wallet, wallets in the token). Never smaller than NXCVR.min px on screen.
 //  3. Names keep the same size on screen at any zoom (the site's nxLbF: 11 px, 9.5 on a narrow frame), always with a dark
-//     halo, never over another name or over a bubble, and never under a control of the map (zoom buttons, little map,
-//     arrows: a name that slides under one fades out). A name with no free place waits for the mouse. The first three of
-//     the ranking always show.
+//     halo, placed where they cover no other name and no bubble, and never under a control of the map (zoom buttons,
+//     little map, arrows: a name that slides under one fades out). A name with no free place waits for the mouse. The
+//     first three of the ranking always show. (The bubbles float, each at its own pace: the tip of a name still touches a
+//     neighbour for a moment now and then, as it always did. Keeping the names further away takes 1 in 4 off the screen.)
 //  4. Light comes from the top left on every sphere. A highlight is a white rim and 8% more size, at once. When the mouse
 //     RESTS on a bubble (NXCVR.hold ms) the rest of the map steps back: inside a galaxy, where the highlight shows the links
 //     of one bubble, the other bubbles dim to 40% and the other links to 20%; in the overviews, where there are no links to
@@ -490,6 +491,8 @@ function nxCvNode(e) {
 // Where each bubble is drawn (n.dx, n.dy, map units): its place with the sway, except next to the mouse, where the sway
 // fades out with the distance (nothing left inside the bubble's glow, all of it NXCVR.calm px further), so the bubble under
 // the mouse is exactly where the SVG has it. Also: is it in view (n.vz), and its eased highlight values when it is not.
+// "Is this name under a control of the map?" is always asked at the bubble's place of REST: asked where the sway has it,
+// a name at the edge of a button went in and out of it with the sway, and blinked by itself.
 function nxCvPos(k, ox, oy, x0, y0, x1, y1, hl, ctr, dim) {
   const S = NXCV, pin = S.pin && !j, px = S.ppx, py = S.ppy;
   for (const n of et) {
@@ -503,6 +506,8 @@ function nxCvPos(k, ox, oy, x0, y0, x1, y1, hl, ctr, dim) {
       f = f * f * (3 - 2 * f);
     }
     n.dx = bx + (n.rx - bx) * f; n.dy = by + (n.ry - by) * f;
+    // (how far the sway has taken it from its place of rest: what must not depend on the sway uses n.dx - n.jx)
+    n.jx = n.dx - bx; n.jy = n.dy - by;
     const rr = n.r * n.s * 2.4 + 2;
     if (n.o < .02 || n.dx + rr < x0 || n.dx - rr > x1 || n.dy + rr < y0 || n.dy - rr > y1) {
       const isHl = hl && hl.has(n.id);
@@ -699,7 +704,7 @@ function nxCvDraw(t) {
         // text inside the sphere (wallet and token views): the centre always, the others under the mouse or with zoom
         let tg = !ov && (isC || n.id === hid || det) ? 1 : 0;
         // (zoomed in, a bubble may slide under the buttons of the map: its words fade there, unless the mouse is on it)
-        if (tg && !isC && !isHl) for (const u of S.ui) if (x - R < u[2] && x + R > u[0] && y - .6 * R < u[3] && y + .6 * R > u[1]) { tg = 0; break; }
+        if (tg && !isC && !isHl) { const x0 = x - n.jx * k, y0 = y - n.jy * k; for (const u of S.ui) if (x0 - R < u[2] && x0 + R > u[0] && y0 - .6 * R < u[3] && y0 + .6 * R > u[1]) { tg = 0; break; } }
         n.ct += (tg - n.ct) * qf;
         if (Math.abs(tg - n.ct) > .01) busy = 1; else n.ct = tg;
         if (n.ct > .02 && o.t1) {
@@ -731,14 +736,12 @@ function nxCvDraw(t) {
           e.tw = Math.max(nxCvMeas(e.t1, 1, 500, .05) * 16, nxCvMeas(e.t2, 2, 400, .1) * 11);
         }
         const ca = Math.cos(e.a), sa = Math.sin(e.a), l = n.r * n.s + 12, side = ca < -.2 ? 1 : Math.abs(ca) <= .2 ? .5 : 0, W = e.tw;
-        let ux = n.dx + ca * l, uy = n.dy + sa * l * .9;
-        side === .5 && (uy += 10 * sa);
-        let L = side === 0 ? ux + 7 : side === 1 ? ux - 7 - W : ux - W / 2;
-        L = Math.max(8, Math.min(992 - W, L)); uy = Math.max(14, Math.min(548, uy));
-        const x = ox + (L + W * side) * k, y = oy + uy * k, lit = hl && hl.has(n.id);
+        // the left edge and the middle line of the label of a bubble that is at px, py (map units)
+        const at = (px, py) => { const ux = px + ca * l, vy = py + sa * l * .9 + (side === .5 ? 10 * sa : 0), l0 = side === 0 ? ux + 7 : side === 1 ? ux - 7 - W : ux - W / 2; return [Math.max(8, Math.min(992 - W, l0)), Math.max(14, Math.min(548, vy))]; };
+        const [L, uy] = at(n.dx, n.dy), x = ox + (L + W * side) * k, y = oy + uy * k, lit = hl && hl.has(n.id);
         // zoomed in, the ring may slide under the buttons of the map: a label under one fades out (not the one the mouse asked for)
         let tu = 1;
-        if (!lit) { const bx = x - W * k * side, by = y - 16 * k; for (const u of S.ui) if (bx < u[2] && bx + W * k > u[0] && by < u[3] && by + 32 * k > u[1]) { tu = 0; break; } }
+        if (!lit && S.ui.length) { const [L0, u0] = at(n.dx - n.jx, n.dy - n.jy), bx = ox + L0 * k, by = oy + (u0 - 16) * k; for (const u of S.ui) if (bx < u[2] && bx + W * k > u[0] && by < u[3] && by + 32 * k > u[1]) { tu = 0; break; } }
         e.cu == null && (e.cu = tu);
         if (e.cu !== tu) { e.cu += (tu - e.cu) * qf; Math.abs(tu - e.cu) > .02 ? busy = 1 : e.cu = tu; }
         if (e.cu < .03) continue;
@@ -769,10 +772,11 @@ function nxCvDraw(t) {
           tp = y + (s === "b" ? R + gp : s === "t" ? -R - gp - h : s === "br" || s === "bl" ? D : s === "tr" || s === "tl" ? -D - h : -h / 2),
           an = s === "c" || s === "b" || s === "t" ? .5 : X1 === "r" ? 0 : 1, bx = an === .5 ? ax - cl.w / 2 : an ? ax - cl.w : ax;
         // under a control of the map (and not the name the mouse asked for): it fades out
-        let tu = 1; if (!up) for (const u of S.ui) if (bx < u[2] && bx + cl.w > u[0] && tp < u[3] && tp + h > u[1]) { tu = 0; break; }
+        let tu = 1; if (!up) { const b0 = bx - n.jx * k, q0 = tp - n.jy * k; for (const u of S.ui) if (b0 < u[2] && b0 + cl.w > u[0] && q0 < u[3] && q0 + h > u[1]) { tu = 0; break; } }
         cl.u == null && (cl.u = tu);
         if (cl.u !== tu) { cl.u += (tu - cl.u) * qf; Math.abs(tu - cl.u) > .02 ? busy = 1 : cl.u = tu; }
         if (cl.u < .03) continue;
+        cl.bx = bx; cl.by = tp; cl.fr = S.n;
         nxCvPut(c, cl.p1, ax, tp + .6 * f, an, 1, al * cl.u, 1);
         cl.p2 && nxCvPut(c, cl.p2, ax, tp + 1.12 * f + .68 * f2, an, 1, al * cl.u, 1);
       }
@@ -787,8 +791,12 @@ function nxCvDraw(t) {
 }
 self.nxCvDbg = () => { const S = NXCV; return {on: S.on, err: S.err, W: S.W, H: S.H, dpr: S.dpr, k: +S.k.toFixed(3), g: [S.gx, S.gy, S.gw, S.gh].map(v => +v.toFixed(1)), gap: S.gap, draws: S.n, ms: S.n ? +(S.ms / S.n).toFixed(2) : 0, max: +S.mx.toFixed(1), vis: S.vis, spr: S.spr.size, tx: S.tx.size, wr: S.wr, lbl: S.lbl, hl: S.hl ? [...S.hl] : null, hov: S.hov, fo: +S.fo.toFixed(2), fling: S.fl.run ? 1 : 0, view: ut.view, vb: NXvb.map(x => +x.toFixed(1)), attr: S.g && S.g.getAttribute("viewBox"), warm: S.wq ? S.wi + "/" + S.wq.length : ""} };
 self.nxCvReset = () => { NXCV.n = 0; NXCV.ms = 0; NXCV.mx = 0; NXCV.wr = 0 };
-// tests: where a bubble was painted in the last frame (screen px), how big, and the words and the colour it was read with
-self.nxCvAt = id => { const S = NXCV, n = je[id], r = S.cv.getBoundingClientRect(), q = r.width / S.W || 1; return n && n.dx != null ? {x: r.left + (S.ox + n.dx * S.k) * q, y: r.top + (S.oy + n.dy * S.k) * q, r: n.r * n.s * S.k * q, vz: n.vz, o: +n.o.toFixed(2), t: n.cv ? [n.cv.t1, n.cv.t2, n.cv.fill] : null} : null };
+// tests: where a bubble was painted in the last frame (screen px), how big, the words and the colour it was read with,
+// its name in the overview (nm: how much of it shows, is it under a control, has it no place, which side; nb: its box)
+// and how much of the words inside it show (ct)
+self.nxCvAt = id => { const S = NXCV, n = je[id], r = S.cv.getBoundingClientRect(), q = r.width / S.W || 1; return n && n.dx != null ? {x: r.left + (S.ox + n.dx * S.k) * q, y: r.top + (S.oy + n.dy * S.k) * q, r: n.r * n.s * S.k * q, vz: n.vz, o: +n.o.toFixed(2), t: n.cv ? [n.cv.t1, n.cv.t2, n.cv.fill] : null, nm: n.cl ? [+n.cl.a.toFixed(2), n.cl.u == null ? null : +n.cl.u.toFixed(2), n.cl.hide, n.cl.s] : null, nb: n.cl && n.cl.fr === S.n - 1 ? [r.left + n.cl.bx * q, r.top + n.cl.by * q, n.cl.w * q, n.cl.h * q] : null, ct: +(n.ct || 0).toFixed(2)} : null };
+// tests: the labels of the links of the open galaxy, with how much of each is showing (0 = under a control of the map)
+self.nxCvLab = () => Qe.map(e => [e.t1 || "", e.cu == null ? 1 : +e.cu.toFixed(2)]);
 // tests: time of n whole frames (the drawing forced to finish each time), and a way to try another number of NXCVR or NXCV
 self.nxCvBench = n => { const S = NXCV, t0 = performance.now(); for (let i = 0; i < n; i++) { S.dirty = 1; nxCvDraw(performance.now() + i * 16); S.c.getImageData(0, 0, 1, 1); } return +((performance.now() - t0) / n).toFixed(3); };
 self.nxCvSet = (k, v) => { (k in NXCVR ? NXCVR : NXCV)[k] = v; NXCV.dirty = 1; nxCvKick(); return v; };

@@ -2255,8 +2255,11 @@ renderizar uma vez ao abrir o site e ficarem pré renderizados, aprimore isso e 
   1. **Cor = o que a bolha é.** Carteira: a cor da rede (Base azul, Robinhood verde). Token: esfera escura com aro dourado; aceito = verde, em
      observação = âmbar tracejado, rejeitado = vermelho. Uma cor nunca significa outra coisa.
   2. **Tamanho = quanto** (nota da carteira, carteiras no token). Raio nunca menor que 2,2 px na tela.
-  3. **Nomes** do mesmo tamanho na tela em qualquer zoom (11 px; 9,5 no quadro estreito), sempre com halo escuro, nunca em cima de outro nome nem
-     de uma bolha, nunca embaixo de um botão do mapa (somem aos poucos ali). Nome sem lugar espera o mouse. Os três primeiros sempre aparecem.
+  3. **Nomes** do mesmo tamanho na tela em qualquer zoom (11 px; 9,5 no quadro estreito), sempre com halo escuro, postos onde não cobrem outro
+     nome nem uma bolha, nunca embaixo de um botão do mapa (somem aos poucos ali). Nome sem lugar espera o mouse. Os três primeiros sempre
+     aparecem. Se um nome está embaixo de um botão é decidido no lugar de descanso da bolha (decidido onde o balanço a põe, o nome na beira
+     de um botão acendia e apagava sozinho). Com o balanço (3 unidades para cada lado, cada bolha no seu ritmo), a ponta de um nome ainda
+     encosta por instantes na bolha vizinha, como sempre foi: afastar mais os nomes tira 1 em cada 4 da tela.
   4. **Luz** de cima, à esquerda, em toda esfera. Destaque = aro branco e 8% a mais de tamanho, na hora. Com o mouse PARADO numa bolha (90 ms) o
      resto do mapa recua: nas galáxias as outras bolhas vão a 40% e as outras ligações a 20%; nas visões gerais, a 62%. Mouse só de passagem não
      apaga nada (sem pisca-pisca).
@@ -2265,7 +2268,9 @@ renderizar uma vez ao abrir o site e ficarem pré renderizados, aprimore isso e 
   6. **Ligações:** dourada e cheia = segura agora (com pontos correndo para o token); azul e tracejada = só negociou. Largura = quanto (1,2 a 4,6).
 - **O que mudou para quem usa** (relatado ao dono em 26/12/2026; cada item se desfaz num número do `NXCVR` ou numa linha):
   - o resto do mapa recua quando o mouse para numa bolha (a regra já existia no CSS do site e nunca valia);
-  - mais nomes na visão geral, nenhum por cima de bolha, de outro nome ou embaixo de botão;
+  - na visão geral das carteiras nenhum nome é mais posto em cima de uma bolha, de outro nome ou embaixo de um botão. Medido com o balanço
+    parado e os mesmos dados: em 1440×900, antes 4, 2 e 6 dos 26 nomes; depois 0 de 25. Em 1280×720, antes 4 em cima de bolha e 5 embaixo de
+    botão, de 16; depois 0 de 20. No celular e no TOP TOKENS os nomes são os mesmos de antes;
   - a roda do mouse desliza; soltar o mapa em movimento dá uma inércia curta; durante o arrasto a dica do mouse não pisca mais;
   - a dica do mouse perdeu o desfoque do fundo (fundo escuro liso) e anda numa camada própria;
   - **telas estreitas (até 860 px), com uma carteira ou um token aberto:** os botões do mapa (zoom, MOSTRAR MAIS, DeBank, comprar) ganharam uma
@@ -2297,7 +2302,10 @@ renderizar uma vez ao abrir o site e ficarem pré renderizados, aprimore isso e 
   verificações de interação (hover, foco, roda, arrasto, teclado, duplo clique, minimapa, linha da tabela, clique em bolha e em token, estados do
   token), 22 (física, "reduzir movimento", pinça, arrasto e toque no celular, destaque do ROADMAP), 15 (roda que desliza, inércia), 10 por
   aparelho (faixa dos botões), 10 (telas por cima = nenhum quadro), 10 (mapa do terminal); com os dados ao vivo do site (14 tokens que
-  entraram depois do build, observação, rejeitados) e uma troca de carteira simulada; a página minificada do deploy; builds sem
+  entraram depois do build, observação, rejeitados) e uma troca de carteira simulada; a página antiga e a nova lado a lado, com as mesmas
+  respostas ao vivo: as mesmas bolhas em cada vista, todas pintadas; cada vista parada por 12 s, com e sem zoom, no computador e em dois
+  celulares: nenhum nome, rótulo ou palavra de dentro de bolha acende e apaga sozinho; girar o celular e mudar a largura da janela com uma
+  galáxia aberta; a página minificada do deploy; builds sem
   `fisica_bolhas`, `computador_leve`, `carteiras_v3`, `wallets_retrospectiva`, `mapa_terminal`, `tokens_rejeitados`, `top10_vivo`, `trade,fomo`,
   `roadmap_mandy`, `mapa_dev`, `premium` e `bolhas_novas`; `node --test` (181): sem erros de página. **No motor do Safari** (WebKitGTK 2.52
   pelo `WebKitWebDriver`: `apt-get update && apt-get install -y webkit2gtk-driver`): canvas ligado, a bolha invisível recebe o ponteiro, hover,
@@ -2308,8 +2316,10 @@ renderizar uma vez ao abrir o site e ficarem pré renderizados, aprimore isso e 
   - estado novo de token = uma entrada em `NXCVK`, o gradiente no `<defs>` do SVG e a classe no `nxCvInfo`;
   - botão ou painel novo por cima do mapa entra na lista do `nxCvUi`, para os nomes não ficarem embaixo dele;
   - nada que seja só para os olhos é escrito no SVG com a chave ligada (ele não é pintado).
-  - Na página: `nxCvDbg()` (estado), `nxCvAt(id)` (onde, de que tamanho e com que palavras a bolha foi pintada), `nxCvBench(n)` (custo de um
-    quadro) e `nxCvSet(k, v)` (experimentar outro número do `NXCVR`).
+  - Na página: `nxCvDbg()` (estado), `nxCvAt(id)` (onde, de que tamanho e com que palavras a bolha foi pintada, e o nome dela na visão geral),
+    `nxCvLab()` (os rótulos da galáxia aberta), `nxCvBench(n)` (custo de um quadro) e `nxCvSet(k, v)` (experimentar outro número do `NXCVR`).
+  - **Ao comparar antes e depois com dados ao vivo, as duas páginas têm de receber as mesmas respostas** (uma cópia guardada): a lista de tokens
+    muda de um minuto para o outro, e a lista do servidor com mais de 45 min faz o site voltar para a do build.
 - **Corrigido junto (vinha de antes):** a chave `fisica_bolhas` não podia mais ser desligada sozinha desde a Fase AL (o `perf_pc.py` só aceitava o
   laço com a física); e ela passou a depender da `bolhas_novas` (`NEEDS`), porque o build com a `bolhas_novas` desligada parava na física.
 - **Achado (não mexido):** a prévia da identidade (`NEXORA_ON=identidade_wallets`) não monta mais; ver a Fase T.
