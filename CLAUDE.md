@@ -868,7 +868,9 @@ O dono escolheu o RainbowKit após remover o AppKit antigo. O Project ID públic
   (21/12/2026: o dono pediu a trava de saldo do PREMIUM, Fase AI: 250 mil $NEXORA; assinatura, pagamento e transação continuam fora.)
 - Testes locais Chromium: modal em desktop e viewport iPhone 13; carteira injetada simulada conectou/desconectou, mostrou endereço e não solicitou assinatura ou transferência. A validação do redirecionamento e autorização no iPhone real é necessária. Não confundir emulação de navegador com conexão real.
 
-### A abertura do site: quatro filmes do holofote, um por visita (26/12/2026; no `main` a pedido do dono)
+### A abertura do site: quatro filmes do holofote (26/12/2026; DESLIGADA no mesmo dia, a pedido do dono)
+**Fora do site (chave `abertura_site` = `False`).** O dono: "Isso está ficando muito bizarro, cancele do site essa intro e crie uma muito minimalista, depois a gente aprimora o modelo da Mandy". Sem ela vale a entrada de antes
+(o nome, START e as letras se formando). **Regra: abertura do site sem a Mandy e muito minimalista**, até ele pedir de novo. O que segue é como os filmes eram.
 Pedido do dono, depois de ver as demonstrações: "Quero a intro dois, tire o Beta e deixe só o nome Nexora e o start pequeno. Porém quero que faça mais 3 versões com essa ideia para gerar aleatoriedades e quero que aprimore o vídeo, ele parece ter ficado muito amador. Faça os 3 aprimorados e suba no site".
 - **Tela inicial:** só o nome NEXORA e um START pequeno, igual nas duas línguas (`scripts/intro_beta.py`). Nada de BETA nela (o rodapé da página continua com BETA 1.1). Quem não toca em 7 s entra sozinho, com o filme sem som (o navegador só dá som depois de um toque).
 - **Os quatro** (6,2 a 6,6 s, deitados e em pé para celular, som dentro do vídeo): `lamp` A LÂMPADA, `search` O HOLOFOTE PROCURA, `eyes` OS OLHOS (o nome acende no reflexo dos olhos dela) e `puddle` A POÇA (o nome acende de cabeça para baixo na água). Todos terminam com o nome aceso; cada letra voa dali para o nome no alto da página.
