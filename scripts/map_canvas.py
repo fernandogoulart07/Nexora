@@ -75,6 +75,10 @@ def apply(html: str) -> str:
     # então isso custa pouco, e o mouse sempre acerta o que está desenhado)
     once('g.setAttribute("viewBox",NXvb.map(v=>+v.toFixed(1)).join(" "));',
          'NXCV.on&&nxCvVB();g.setAttribute("viewBox",NXvb.map(v=>+v.toFixed(1)).join(" "));')
+    # a roda do mouse desliza até o zoom novo, em vez de pular (só existe com a física das bolhas, que criou o nxWheel)
+    if 'nxZoom(Math.exp(Math.max(-90,Math.min(90,e.deltaY*k))*.0035),e.clientX,e.clientY);return 1}' in html:
+        once('nxZoom(Math.exp(Math.max(-90,Math.min(90,e.deltaY*k))*.0035),e.clientX,e.clientY);return 1}',
+             '(NXCV.on?nxCvWheel:nxZoom)(Math.exp(Math.max(-90,Math.min(90,e.deltaY*k))*.0035),e.clientX,e.clientY);return 1}')
     # o número do zoom ("2.3×") só é escrito quando muda (antes, a cada passo)
     once('zl&&(zl.textContent=(1e3/NXvb[2]).toFixed(1)+"×");',
          'if(zl){const s=(1e3/NXvb[2]).toFixed(1)+"×";zl.textContent!==s&&(zl.textContent=s)}')
@@ -96,4 +100,19 @@ def apply(html: str) -> str:
     # arrastar uma bolha (física): a posição do mouse sai do zoom de agora, sem pedir a matriz do SVG (que força um layout)
     if 'const pt=e=>{const m=g.getScreenCTM();' in html:
         once('const pt=e=>{const m=g.getScreenCTM();', 'const pt=e=>{if(NXCV.on)return nxCvPt(e.clientX,e.clientY);const m=g.getScreenCTM();')
+
+    # O MAPA DO TERMINAL DA MANDY (mandy_map.js) segue a mesma regra de ritmo. Parado, o laço dele pedia um quadro a cada
+    # atualização da tela (60 por segundo) para desenhar 30: cada pedido é um quadro da página inteira montado de novo.
+    # Agora, parado, ele desenha e dorme (~28 quadros por segundo; ~14 no modo leve) e qualquer toque, mouse, roda ou tecla
+    # no mapa acorda o laço na hora; em movimento, o ritmo de antes (cheio; metade no modo leve).
+    tm = ('if (!((S.lite || !busy && !S.mob) && (S.fr = (S.fr | 0) + 1) % 2)) { nxTMstep(S, S.acc, now); S.acc = 0; nxTMdraw(S, now); }\n'
+          'S.raf = requestAnimationFrame(nxTMloop);')
+    kick = 'function nxTMkick() { const S = nxTMS; if (S && !S.raf) { S.lt = 0; S.raf = requestAnimationFrame(nxTMloop); } }'
+    if tm in html and kick in html:
+        once(tm, 'if (!busy) { nxTMstep(S, S.acc, now); S.acc = 0; nxTMdraw(S, now);\n'
+                 'S.wk || (S.wk = 1, ["pointermove", "pointerdown", "wheel", "keydown"].forEach(t => S.cv.addEventListener(t, nxTMkick, {capture: true, passive: true})));\n'
+                 'clearTimeout(S.tmr); S.tmr = setTimeout(nxTMkick, S.lite ? 62 : 30); return; }\n'
+                 'if (!(S.lite && (S.fr = (S.fr | 0) + 1) % 2)) { nxTMstep(S, S.acc, now); S.acc = 0; nxTMdraw(S, now); }\n'
+                 'S.raf = requestAnimationFrame(nxTMloop);')
+        once(kick, 'function nxTMkick() { const S = nxTMS; if (S && !S.raf) { clearTimeout(S.tmr); S.lt = 0; S.raf = requestAnimationFrame(nxTMloop); } }')
     return html

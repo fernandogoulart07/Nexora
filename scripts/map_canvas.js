@@ -32,17 +32,19 @@
 //     amber and dashed, rejected red). A colour never means anything else.
 //  2. Size says how much (score of the wallet, wallets in the token). Never smaller than NXCVR.min px on screen.
 //  3. Names keep the same size on screen at any zoom (the site's nxLbF: 11 px, 9.5 on a narrow frame), always with a dark
-//     halo, never over another name or over a bubble. A name with no free place waits for the mouse. The first three of the
-//     ranking always show.
+//     halo, never over another name or over a bubble, and never under a control of the map (zoom buttons, little map,
+//     arrows: a name that slides under one fades out). A name with no free place waits for the mouse. The first three of
+//     the ranking always show.
 //  4. Light comes from the top left on every sphere. A highlight is a white rim and 8% more size, at once. When the mouse
 //     RESTS on a bubble (NXCVR.hold ms) the rest of the map steps back: inside a galaxy, where the highlight shows the links
 //     of one bubble, the other bubbles dim to 40% and the other links to 20%; in the overviews, where there are no links to
 //     follow, only to 62%. A mouse that only passes over the map dims nothing (no flashing).
-//  5. Movement eases in and out (NXCVR.ease / fade ms), nothing pops. The sway never moves a bubble more than 3 units.
-//     "Reduce motion" stops every loop.
+//  5. Movement eases in and out (NXCVR.ease / fade ms), nothing pops and nothing jumps: a notch of the wheel glides to the
+//     new zoom (NXCVR.glide ms) and a drag keeps its speed for a moment after it is let go (NXCVR.slide). The sway never
+//     moves a bubble more than 3 units. "Reduce motion" stops every loop, the glide and the slide.
 //  6. Links: gold and solid = holds now (with dots running towards the token), blue and dashed = only traded. Width says
 //     how much, from 1.2 to 4.6 units.
-const NXCVR = {min: 2.2, ease: 90, fade: 140, hl: 1.08, dim: .4, dimE: .2, dimO: .62, hold: 90, focus: 260, calm: 70};
+const NXCVR = {min: 2.2, ease: 90, fade: 140, hl: 1.08, dim: .4, dimE: .2, dimO: .62, hold: 90, focus: 260, calm: 70, glide: 170, slide: 280};
 const NXCVK = {
   tok: {ring: "rgba(255,214,166,.85)", ringH: "#ffe2bf", rw: 1.3, spin: "rgba(143,163,255,.55)", out: "rgba(143,163,255,.16)", tx: "#eef2ff", lb: "#f6e9da", lb2: "rgba(170,186,230,.95)", pop: "#ffe8cc"},
   rej: {fill: "gRj", gf: "gRjG", ga: .55, ring: "#ff4d5e", ringH: "#ff8a95", rw: 2, spin: "rgba(255,77,94,.7)", out: "rgba(255,77,94,.25)", tx: "#ffd2d6", lb: "#ffd2d6", lb2: "#ff8a95", pop: "#ffd2d6"},
@@ -52,7 +54,7 @@ const NXCVK = {
 const NXCV = {on: 0, cv: null, c: null, mc: null, fig: null, g: null, W: 0, H: 0, dpr: 1, gx: 0, gy: 0, gw: 0, gh: 0, k: 1, ox: 0, oy: 0,
   dirty: 1, want: 0, last: -1, lt: -1e9, until: 0, kq: 0, tt0: null, spr: new Map(), glw: new Map(), tx: new Map(), mw: new Map(), gen: 0, gr: {}, f1: "sans-serif", f2: "monospace", f0: "sans-serif", ls: 0,
   hl: null, hlE: null, hid: null, hov: null, hlAt: 0, hlOff: -1e9, fo: 0, lbl: 0, lbQ: 1, lbP: 0, lbT: 0, lf: 11, lf2: 8.58, ga: 0, vbT: 0, vw: 0, zm: 0, gap: 0,
-  pin: 0, ppx: 0, ppy: 0, cr: null, crT: 0, tip: null, off: 0, mm: null, mmD: 0, wq: null, wi: 0, n: 0, ms: 0, mx: 0, vis: 0, wr: 0, err: ""};
+  pin: 0, ppx: 0, ppy: 0, cr: null, crT: 0, tip: null, off: 0, ui: [], uiT: -1e9, zt: null, zTick: -1e9, fl: {q: [], multi: 0, run: 0, to: 0}, mm: null, mmD: 0, wq: null, wi: 0, n: 0, ms: 0, mx: 0, vis: 0, wr: 0, err: ""};
 
 function nxCvLite() { return document.documentElement.classList.contains("lite") }
 function nxCvAmb(ms) { return self.nxAmb ? nxAmb(ms) : ms }
@@ -204,7 +206,7 @@ function nxCvInit() {
     }).observe(X("#nodes"), {subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ["class", "fill"]});
     // the words of the link labels (TRADED, ALLOC...) are read from the page, where the site translates them
     new MutationObserver(() => { for (const e of Qe) e.t1 = null; S.dirty = 1; nxCvKick(); }).observe(X("#elabs"), {subtree: true, childList: true, characterData: true});
-    // light mode on or off: the sharpness and the cadence change
+    // light mode on or off: the cadence changes
     new MutationObserver(nxCvSize).observe(document.documentElement, {attributes: true, attributeFilter: ["class"]});
     const fonts = () => { nxCvWipe(); S.lbQ = 1; S.dirty = 1; nxCvKick(); };
     if (document.fonts) { document.fonts.ready.then(fonts); document.fonts.addEventListener && document.fonts.addEventListener("loadingdone", fonts); }
@@ -218,6 +220,7 @@ function nxCvInit() {
     fig.addEventListener("pointerleave", () => { S.pin = 0; }, {passive: true});
     fig.addEventListener("pointerenter", () => { S.cr = null; }, {passive: true});
     addEventListener("scroll", () => { S.pin = 0; S.cr = null; }, {passive: true, capture: true});
+    nxCvGest(g);
     // the bubbles are not painted in the SVG any more (visibility:hidden), so they have to say that they still feel the mouse
     for (const n of et) n.g.style.pointerEvents = n.to > 0 ? "all" : "none";
     fig.classList.add("nxcv"); document.documentElement.classList.add("nxcv-on");
@@ -230,7 +233,7 @@ function nxCvFail(e) {
   const S = NXCV;
   S.err = String(e && e.message || e); S.on = 0;
   try {
-    clearTimeout(S.vbT); S.fig && S.fig.classList.remove("nxcv"); document.documentElement.classList.remove("nxcv-on"); S.cv && S.cv.remove(); S.mm && S.mm.cv.remove();
+    clearTimeout(S.vbT); nxCvFlingEnd(); S.fig && S.fig.classList.remove("nxcv"); document.documentElement.classList.remove("nxcv-on"); S.cv && S.cv.remove(); S.mm && S.mm.cv.remove();
     const tip = X("#tip"); tip && (tip.style.translate = "");
     for (const n of et) { n.lo = null; n.wx = null; n.g.style.pointerEvents = n.to > 0 ? "auto" : "none"; }
     for (const x of Xe) x.lo = null;
@@ -250,7 +253,8 @@ function nxCvSize() {
   if (!S.on) return;
   const gr = nxCvRel(S.g), W = S.fig.clientWidth, H = S.fig.clientHeight;
   if (!W || !H || !gr.w || !gr.h) return;
-  const dpr = Math.min(window.devicePixelRatio || 1, nxCvLite() ? 2 : 3);
+  // as sharp as the screen (up to 3×); painted by the processor, up to 2× (9 times the pixels of 1× would be too many)
+  const dpr = Math.min(window.devicePixelRatio || 1, S.gap ? 2 : 3);
   S.gx = gr.x; S.gy = gr.y; S.gw = gr.w; S.gh = gr.h;
   if (W !== S.W || H !== S.H || dpr !== S.dpr) {
     if (dpr !== S.dpr) { nxCvWipe(); S.spr.clear(); }
@@ -272,6 +276,70 @@ function nxCvVB() {
   S.dirty = 1; S.mmD = 1; nxCvKick();
 }
 function nxCvSettle() { const S = NXCV; if (S.zm) { S.zm = 0; S.dirty = 1; nxCvKick(); } }
+// THE WHEEL GLIDES. Each notch says where the zoom is going and the map glides there (NXCVR.glide ms for a whole notch,
+// less for the small steps of a trackpad, which are already smooth); notches that come while it glides add up. The
+// point under the mouse stays under the mouse all the way. Called by the site's nxWheel in place of nxZoom.
+function nxCvWheel(f, cx, cy) {
+  const S = NXCV, now = performance.now(), ms = j ? 0 : Math.min(NXCVR.glide, NXCVR.glide * Math.abs(Math.log(f)) / .3);
+  nxCvFlingEnd();
+  const cur = NXvb, going = S.zt && now - S.zTick < 60;
+  going && (NXvb = S.zt);
+  const v = nxZoomV(f, cx, cy);
+  NXvb = cur;
+  cancelAnimationFrame(NXanim);
+  if (ms < 34) { S.zt = null; NXvb = v; return nxSetVB(); }
+  const a = cur.slice();
+  S.zt = v; S.zTick = now;
+  const step = t => {
+    const k = Math.min(1, Math.max(0, (t - now) / ms)), e = 1 - Math.pow(1 - k, 3);
+    S.zTick = performance.now(); NXvb = a.map((x, i) => x + (v[i] - x) * e); nxSetVB();
+    k < 1 ? NXanim = requestAnimationFrame(step) : S.zt = null;
+  };
+  NXanim = requestAnimationFrame(step);
+}
+// A DRAG KEEPS ITS SPEED for a moment after the finger or the mouse lets go, and slows down by itself (it loses 63% of
+// the speed every NXCVR.slide ms). Only a drag of one finger; any new touch, click or wheel stops it at once. While it
+// slides the bubbles do not answer the mouse (class nxglide), as during the drag.
+function nxCvGest(g) {
+  const S = NXCV, F = S.fl, ids = new Set();
+  g.addEventListener("pointerdown", e => { nxCvFlingEnd(); ids.add(e.pointerId); F.q.length = 0; ids.size > 1 && (F.multi = 1); }, true);
+  g.addEventListener("pointermove", e => { g.classList.contains("nxdrag") && (F.q.push([e.timeStamp, NXvb[0], NXvb[1]]), F.q.length > 8 && F.q.shift()); });
+  // (the end of the touch is heard on the window: a mouse can be let go outside the map)
+  const up = e => {
+    if (!ids.delete(e.pointerId) || ids.size) return;
+    const q = F.q, multi = F.multi, n = q.length;
+    F.multi = 0;
+    if (j || multi || n < 3 || e.type !== "pointerup" || !g.contains(e.target) || e.timeStamp - q[n - 1][0] > 70 || NXvb[2] >= 999) return void (q.length = 0);
+    // the speed over the last 100 ms of the drag, in map units per ms
+    let i = n - 2; while (i > 0 && q[n - 1][0] - q[i][0] < 60) i--;
+    const dt = q[n - 1][0] - q[i][0]; if (dt < 16) return void (q.length = 0);
+    let vx = (q[n - 1][1] - q[i][1]) / dt, vy = (q[n - 1][2] - q[i][2]) / dt;
+    q.length = 0;
+    if (Math.hypot(vx, vy) * S.k < .25) return;
+    const cap = 3 / (Math.hypot(vx, vy) * S.k); cap < 1 && (vx *= cap, vy *= cap);
+    let last = performance.now(); const t0 = last, id = F.run = (F.run || 0) + 1;
+    g.classList.add("nxglide"); clearTimeout(F.to); F.to = setTimeout(nxCvFlingEnd, 1600);
+    cancelAnimationFrame(NXanim);
+    const step = t => {
+      if (F.run !== id) return;
+      const now = Math.max(t, last), d = Math.min(50, now - last), c = Math.exp(-d / NXCVR.slide); last = now;
+      // the distance of this frame is the integral of the speed while it decays
+      const mv = NXCVR.slide * (1 - c), w = [NXvb[0] + vx * mv, NXvb[1] + vy * mv, NXvb[2], NXvb[3]], v = nxClampV(w);
+      Math.abs(v[0] - w[0]) > .01 && (vx = 0); Math.abs(v[1] - w[1]) > .01 && (vy = 0);
+      vx *= c; vy *= c; NXvb = v; nxSetVB();
+      Math.hypot(vx, vy) * S.k > .02 && now - t0 < 1500 ? NXanim = requestAnimationFrame(step) : nxCvFlingEnd();
+    };
+    NXanim = requestAnimationFrame(step);
+  };
+  addEventListener("pointerup", up, true); addEventListener("pointercancel", up, true);
+  addEventListener("wheel", nxCvFlingEnd, {passive: true, capture: true});
+  addEventListener("keydown", nxCvFlingEnd, true);
+}
+function nxCvFlingEnd() {
+  const S = NXCV, F = S.fl;
+  if (!F.run) return;
+  F.run = 0; clearTimeout(F.to); S.g && S.g.classList.remove("nxglide");
+}
 // names on or off for this zoom (the site's nxLbZ); a new arrangement once the zoom rests
 function nxCvZoom() {
   const S = NXCV, g = S.g, v = ut.view;
@@ -465,6 +533,17 @@ function nxCvMini() {
   c.globalAlpha = 1; c.fillStyle = "rgba(143,163,255,.16)"; c.fillRect(NXvb[0], NXvb[1], NXvb[2], NXvb[3]);
   c.strokeStyle = "#e4eaff"; c.lineWidth = 1.3 * M.d / q; c.strokeRect(NXvb[0], NXvb[1], NXvb[2], NXvb[3]);
 }
+// The controls that sit over the map (zoom bar, little map, arrows, the hint), in the canvas' px: no name is painted under
+// one of them. Asked for a few times per second at most.
+function nxCvUi(t) {
+  const S = NXCV, out = [];
+  for (const el of [X("#nxgal"), S.mm && S.mm.el, X("#nxnav .pad"), X("#nxhint.on")]) {
+    if (!el) continue;
+    const r = nxCvRel(el);
+    r.w > 4 && r.h > 4 && out.push([r.x - 3, r.y - 3, r.x + r.w + 3, r.y + r.h + 3]);
+  }
+  S.ui = out; S.uiT = t;
+}
 // The card that follows the mouse (the site's D) moves without making the browser lay the page out and paint again. On a
 // computer that paints with its processor it moves at the pace of the map (S.gap), not at every step of the mouse: each
 // step was one more picture of the whole page to put together.
@@ -641,6 +720,7 @@ function nxCvDraw(t) {
     //    (the ones under the mouse last, on top)
     if (ov) {
       const f = S.lf, f2 = S.lf2, gp = 3, kind = v === "wallets" ? "w" : "t", hov = S.hov;
+      (t - S.uiT > 400 || t < S.uiT) && nxCvUi(t);
       for (let pass = 0; pass < 2; pass++) for (const n of et) {
         const cl = n.cl;
         if (!cl || n.k !== kind || !cl.t1) continue;
@@ -657,9 +737,14 @@ function nxCvDraw(t) {
         (cl.gen !== S.gen || cl.hi !== hi || cl.inn !== inn) && nxCvName(n, hi, inn);
         const ax = x + (s === "r" ? R + gp : s === "l" ? -R - gp : s === "br" || s === "tr" ? D + gp : s === "bl" || s === "tl" ? -D - gp : 0),
           tp = y + (s === "b" ? R + gp : s === "t" ? -R - gp - h : s === "br" || s === "bl" ? D : s === "tr" || s === "tl" ? -D - h : -h / 2),
-          an = s === "c" || s === "b" || s === "t" ? .5 : X1 === "r" ? 0 : 1;
-        nxCvPut(c, cl.p1, ax, tp + .6 * f, an, 1, al, 1);
-        cl.p2 && nxCvPut(c, cl.p2, ax, tp + 1.12 * f + .68 * f2, an, 1, al, 1);
+          an = s === "c" || s === "b" || s === "t" ? .5 : X1 === "r" ? 0 : 1, bx = an === .5 ? ax - cl.w / 2 : an ? ax - cl.w : ax;
+        // under a control of the map (and not the name the mouse asked for): it fades out
+        let tu = 1; if (!up) for (const u of S.ui) if (bx < u[2] && bx + cl.w > u[0] && tp < u[3] && tp + h > u[1]) { tu = 0; break; }
+        cl.u == null && (cl.u = tu);
+        if (cl.u !== tu) { cl.u += (tu - cl.u) * qf; Math.abs(tu - cl.u) > .02 ? busy = 1 : cl.u = tu; }
+        if (cl.u < .03) continue;
+        nxCvPut(c, cl.p1, ax, tp + .6 * f, an, 1, al * cl.u, 1);
+        cl.p2 && nxCvPut(c, cl.p2, ax, tp + 1.12 * f + .68 * f2, an, 1, al * cl.u, 1);
       }
     }
     c.globalAlpha = 1;
@@ -670,7 +755,7 @@ function nxCvDraw(t) {
   const ms = performance.now() - t0;
   S.n++; S.ms += ms; ms > S.mx && (S.mx = ms);
 }
-self.nxCvDbg = () => { const S = NXCV; return {on: S.on, err: S.err, W: S.W, H: S.H, dpr: S.dpr, k: +S.k.toFixed(3), g: [S.gx, S.gy, S.gw, S.gh].map(v => +v.toFixed(1)), gap: S.gap, draws: S.n, ms: S.n ? +(S.ms / S.n).toFixed(2) : 0, max: +S.mx.toFixed(1), vis: S.vis, spr: S.spr.size, tx: S.tx.size, wr: S.wr, lbl: S.lbl, hl: S.hl ? [...S.hl] : null, hov: S.hov, fo: +S.fo.toFixed(2), view: ut.view, vb: NXvb.map(x => +x.toFixed(1)), attr: S.g && S.g.getAttribute("viewBox"), warm: S.wq ? S.wi + "/" + S.wq.length : ""} };
+self.nxCvDbg = () => { const S = NXCV; return {on: S.on, err: S.err, W: S.W, H: S.H, dpr: S.dpr, k: +S.k.toFixed(3), g: [S.gx, S.gy, S.gw, S.gh].map(v => +v.toFixed(1)), gap: S.gap, draws: S.n, ms: S.n ? +(S.ms / S.n).toFixed(2) : 0, max: +S.mx.toFixed(1), vis: S.vis, spr: S.spr.size, tx: S.tx.size, wr: S.wr, lbl: S.lbl, hl: S.hl ? [...S.hl] : null, hov: S.hov, fo: +S.fo.toFixed(2), fling: S.fl.run ? 1 : 0, view: ut.view, vb: NXvb.map(x => +x.toFixed(1)), attr: S.g && S.g.getAttribute("viewBox"), warm: S.wq ? S.wi + "/" + S.wq.length : ""} };
 self.nxCvReset = () => { NXCV.n = 0; NXCV.ms = 0; NXCV.mx = 0; NXCV.wr = 0 };
 // tests: where a bubble was painted in the last frame (screen px) and how big
 self.nxCvAt = id => { const S = NXCV, n = je[id], r = S.cv.getBoundingClientRect(), q = r.width / S.W || 1; return n && n.dx != null ? {x: r.left + (S.ox + n.dx * S.k) * q, y: r.top + (S.oy + n.dy * S.k) * q, r: n.r * n.s * S.k * q, vz: n.vz, o: +n.o.toFixed(2)} : null };
