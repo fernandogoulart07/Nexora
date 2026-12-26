@@ -12,6 +12,10 @@
 /* a click on a bubble used to give the focus to the bubble (no outline); a bubble that is not painted cannot take it, so
    it goes to the map itself: no frame around the whole map for that (the keyboard's focus ring stays) */
 .fig.nxcv #g:focus:not(:focus-visible) { outline: 0; }
+/* narrow screens, one wallet or one token open: the buttons get a strip of their own under the drawing (nxCvStrip sets the
+   height of the frame and --nxgs, the height of the strip) */
+.fig.nxcv.nxgs { aspect-ratio: auto; }
+.fig.nxcv.nxgs #g { height: calc(100% - var(--nxgs, 0px)); }
 /* what the SVG only had for the eyes is not laid out any more: texts, rings, arcs, lines, labels */
 .fig.nxcv #g text, .fig.nxcv #g .sel, .fig.nxcv #g .spin, .fig.nxcv #g .ring1, .fig.nxcv #g .spin + circle,
 .fig.nxcv #edges, .fig.nxcv #elabs, .fig.nxcv #nxrg, .fig.nxcv #nxhov { display: none !important; }

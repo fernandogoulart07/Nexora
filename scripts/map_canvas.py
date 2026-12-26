@@ -71,6 +71,10 @@ def apply(html: str) -> str:
     any_of(('tt=o<.3&&!nt&&!NXPH.on,', 'nxCvFrame(t,i,o<.3&&!nt&&!NXPH.on),tt=o<.3&&!nt&&!NXPH.on,'),
            ('tt=o<.3&&!nt,', 'nxCvFrame(t,i,o<.3&&!nt),tt=o<.3&&!nt,'))
 
+    # BARRA DE BOTÕES do mapa (nxCtl a refaz a cada vista): nas telas estreitas, com uma carteira ou um token aberto, ela ganha
+    # uma faixa própria embaixo do desenho (nxCvStrip), em vez de ficar por cima do anel de baixo
+    once('c.innerHTML=h;c.classList.add("on")}', 'c.innerHTML=h;c.classList.add("on");NXCV.on&&nxCvSize()}')
+
     # ZOOM E ARRASTO: o canvas pinta no próximo quadro. O SVG continua recebendo o zoom a cada passo (ele não é mais pintado,
     # então isso custa pouco, e o mouse sempre acerta o que está desenhado)
     once('g.setAttribute("viewBox",NXvb.map(v=>+v.toFixed(1)).join(" "));',

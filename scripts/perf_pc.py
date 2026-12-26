@@ -118,7 +118,10 @@ def apply(html: str) -> str:
                      ('nxFr("g",132)', 'nxFr("g",nxAmb(132))'),
                      # nxSt: 1 = overview with nothing moving (or the map off screen): the loops may wait for the next window
                      ('if(Ze=t,!Je||document.hidden', 'if(Ze=t,self.nxSt=1,!Je||document.hidden'),
-                     ('tt=o<.3&&!nt&&!NXPH.on,requestAnimationFrame(e)', 'tt=o<.3&&!nt&&!NXPH.on,self.nxSt=tt&&s?1:0,requestAnimationFrame(e)'),
+                     # (without the bubbles' physics, chave fisica_bolhas, the loop has no NXPH.on)
+                     ('tt=o<.3&&!nt&&!NXPH.on,requestAnimationFrame(e)', 'tt=o<.3&&!nt&&!NXPH.on,self.nxSt=tt&&s?1:0,requestAnimationFrame(e)')
+                     if 'tt=o<.3&&!nt&&!NXPH.on,requestAnimationFrame(e)' in html else
+                     ('tt=o<.3&&!nt,requestAnimationFrame(e)', 'tt=o<.3&&!nt,self.nxSt=tt&&s?1:0,requestAnimationFrame(e)'),
                      # phone cap (perf.py): one of the page's loops alone may wait longer than the 28 ms of the cap
                      ('let q=new Map,id=0,tm=null;const flush=ts=>{', 'let q=new Map,id=0,tm=null,ta=0;const go=at=>{if(tm){if(ta<=at)return;clearTimeout(tm)}ta=at;tm=setTimeout(()=>{tm=null;raf(flush)},Math.max(0,at-performance.now()))};self.nxCapNow=()=>{q.size&&go(performance.now()+1)};const flush=ts=>{'),
                      ('q.set(i,cb);tm||(tm=setTimeout(()=>{tm=null;raf(flush)},28));return i', 'q.set(i,cb);const n=performance.now(),w=self.nxWin?nxWin(cb):0;go(w?n+w-n%w+1:n+28);return i'),

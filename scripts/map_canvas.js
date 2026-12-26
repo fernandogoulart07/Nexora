@@ -54,7 +54,7 @@ const NXCVK = {
 const NXCV = {on: 0, cv: null, c: null, mc: null, fig: null, g: null, W: 0, H: 0, dpr: 1, gx: 0, gy: 0, gw: 0, gh: 0, k: 1, ox: 0, oy: 0,
   dirty: 1, want: 0, last: -1, lt: -1e9, until: 0, kq: 0, tt0: null, spr: new Map(), glw: new Map(), tx: new Map(), mw: new Map(), gen: 0, gr: {}, f1: "sans-serif", f2: "monospace", f0: "sans-serif", ls: 0,
   hl: null, hlE: null, hid: null, hov: null, hlAt: 0, hlOff: -1e9, fo: 0, lbl: 0, lbQ: 1, lbP: 0, lbT: 0, lf: 11, lf2: 8.58, ga: 0, vbT: 0, vw: 0, zm: 0, gap: 0,
-  pin: 0, ppx: 0, ppy: 0, cr: null, crT: 0, tip: null, off: 0, ui: [], uiT: -1e9, zt: null, zTick: -1e9, fl: {q: [], multi: 0, run: 0, to: 0}, mm: null, mmD: 0, wq: null, wi: 0, n: 0, ms: 0, mx: 0, vis: 0, wr: 0, err: ""};
+  pin: 0, ppx: 0, ppy: 0, cr: null, crT: 0, tip: null, off: 0, ui: [], uiT: -1e9, ro: null, bar: null, gs: 0, gH: 0, nar: null, zt: null, zTick: -1e9, fl: {q: [], multi: 0, run: 0, to: 0}, mm: null, mmD: 0, wq: null, wi: 0, n: 0, ms: 0, mx: 0, vis: 0, wr: 0, err: ""};
 
 function nxCvLite() { return document.documentElement.classList.contains("lite") }
 function nxCvAmb(ms) { return self.nxAmb ? nxAmb(ms) : ms }
@@ -194,7 +194,7 @@ function nxCvInit() {
     // no graphics card (the site's own check, perf_pc.js): the processor paints the canvas, so 30 pictures per second
     try { S.gap = self.nxPcDbg && nxPcDbg().gpu.soft ? 30 : 0; } catch (e) {}
     nxCvGrads(); nxCvSize();
-    if (typeof ResizeObserver !== "undefined") { const ro = new ResizeObserver(nxCvSize); ro.observe(fig); ro.observe(g); }
+    if (typeof ResizeObserver !== "undefined") { const ro = S.ro = new ResizeObserver(nxCvSize); ro.observe(fig); ro.observe(g); }
     addEventListener("resize", nxCvSize);
     // a class or a text of a bubble changed outside the loop (rejected, observation, a wallet swapped in): read it again
     new MutationObserver(rs => {
@@ -234,6 +234,7 @@ function nxCvFail(e) {
   S.err = String(e && e.message || e); S.on = 0;
   try {
     clearTimeout(S.vbT); nxCvFlingEnd(); S.fig && S.fig.classList.remove("nxcv"); document.documentElement.classList.remove("nxcv-on"); S.cv && S.cv.remove(); S.mm && S.mm.cv.remove();
+    S.fig && S.gs && (S.gs = S.gH = 0, S.fig.classList.remove("nxgs"), S.fig.style.height = "", S.fig.style.removeProperty("--nxgs"));
     const tip = X("#tip"); tip && (tip.style.translate = "");
     for (const n of et) { n.lo = null; n.wx = null; n.g.style.pointerEvents = n.to > 0 ? "auto" : "none"; }
     for (const x of Xe) x.lo = null;
@@ -248,9 +249,23 @@ function nxCvRel(el) {
   const f = NXCV.fig, a = f.getBoundingClientRect(), r = el.getBoundingClientRect(), sx = a.width / (f.offsetWidth || a.width) || 1, sy = a.height / (f.offsetHeight || a.height) || 1;
   return {x: (r.left - a.left) / sx - f.clientLeft, y: (r.top - a.top) / sy - f.clientTop, w: r.width / sx, h: r.height / sy, sx, sy};
 }
+// NARROW SCREENS, one wallet or one token open: the buttons of the map (zoom, SHOW MORE, DeBank, buy) sat over the lower
+// ring and its names (the frame there is exactly as tall as the drawing). They get a strip of their own under the
+// drawing: the frame grows by the height of the buttons and the drawing keeps its whole area (rule 3: nothing of the map
+// under a control). Wider screens already have that room, and the tokens overview has its own strip (wallets_v3.css).
+function nxCvStrip() {
+  const S = NXCV, f = S.fig, bar = X("#nxgal");
+  if (!f || !bar) return;
+  if (S.bar !== bar) { S.bar = bar; S.ro && S.ro.observe(bar); }
+  const nar = S.nar || (S.nar = matchMedia("(max-width:860px)")), on = S.on && nar.matches && (ut.view === "wallet" || ut.view === "token"), h = on ? Math.ceil(bar.offsetHeight) + 14 : 0;
+  if (!h) { S.gs && (S.gs = S.gH = 0, f.classList.remove("nxgs"), f.style.height = "", f.style.removeProperty("--nxgs")); return; }
+  const H = Math.round(.56 * f.clientWidth) + h;
+  if (h !== S.gs || H !== S.gH) { S.gs = h; S.gH = H; f.style.setProperty("--nxgs", h + "px"); f.style.height = H + "px"; f.classList.add("nxgs"); }
+}
 function nxCvSize() {
   const S = NXCV;
   if (!S.on) return;
+  nxCvStrip();
   const gr = nxCvRel(S.g), W = S.fig.clientWidth, H = S.fig.clientHeight;
   if (!W || !H || !gr.w || !gr.h) return;
   // as sharp as the screen (up to 3×); painted by the processor, up to 2× (9 times the pixels of 1× would be too many)
@@ -260,7 +275,7 @@ function nxCvSize() {
     if (dpr !== S.dpr) { nxCvWipe(); S.spr.clear(); }
     S.W = W; S.H = H; S.dpr = dpr; S.cv.width = Math.round(W * dpr); S.cv.height = Math.round(H * dpr);
   }
-  S.lbQ = 1; S.dirty = 1; S.cr = null; nxCvNavSize(); nxCvKick();
+  S.lbQ = 1; S.dirty = 1; S.cr = null; S.uiT = -1e9; nxCvNavSize(); nxCvKick();
 }
 // page px -> map units, from the zoom of now (the SVG's own matrix is stale while a gesture runs)
 function nxCvPt(x, y) {
@@ -566,6 +581,8 @@ function nxCvDraw(t) {
     const vb = NXvb, k = Math.min(S.gw / vb[2], S.gh / vb[3]) || 1, ox = S.gx + (S.gw - vb[2] * k) / 2 - vb[0] * k, oy = S.gy + (S.gh - vb[3] * k) / 2 - vb[1] * k;
     S.k = k; S.ox = ox; S.oy = oy;
     if (S.lbQ) nxCvLayout();
+    // where the controls of the map are now (no name is painted under one): read again a few times per second at most
+    (t - S.uiT > 400 || t < S.uiT) && nxCvUi(t);
     const v = ut.view, ov = v === "wallets" || v === "tokens", lite = nxCvLite(), d = S.dpr, T = j ? 0 : t, still = !S.zm,
       q = j ? 1 : 1 - Math.exp(-el / NXCVR.ease), qf = j ? 1 : 1 - Math.exp(-el / NXCVR.fade), det = vb[2] <= 560, hl = S.hl, hid = S.hid, ctr = ov ? null : ut.id;
     let busy = 0, vis = 0;
@@ -674,7 +691,9 @@ function nxCvDraw(t) {
           }
         }
         // text inside the sphere (wallet and token views): the centre always, the others under the mouse or with zoom
-        const tg = !ov && (isC || n.id === hid || det) ? 1 : 0;
+        let tg = !ov && (isC || n.id === hid || det) ? 1 : 0;
+        // (zoomed in, a bubble may slide under the buttons of the map: its words fade there, unless the mouse is on it)
+        if (tg && !isC && !isHl) for (const u of S.ui) if (x - R < u[2] && x + R > u[0] && y - .6 * R < u[3] && y + .6 * R > u[1]) { tg = 0; break; }
         n.ct += (tg - n.ct) * qf;
         if (Math.abs(tg - n.ct) > .01) busy = 1; else n.ct = tg;
         if (n.ct > .02 && o.t1) {
@@ -710,9 +729,15 @@ function nxCvDraw(t) {
         side === .5 && (uy += 10 * sa);
         let L = side === 0 ? ux + 7 : side === 1 ? ux - 7 - W : ux - W / 2;
         L = Math.max(8, Math.min(992 - W, L)); uy = Math.max(14, Math.min(548, uy));
-        const x = ox + (L + W * side) * k, y = oy + uy * k;
-        nxCvSay(c, e.t1, 1, 500, p1, .05, hl && hl.has(n.id) ? "#fff" : "#eef2ff", hc, hw, x, y - 3 * k, side, al, still);
-        nxCvSay(c, e.t2, 2, 400, p2, .1, e.al ? "#ffd8ac" : "rgba(170,186,230,.95)", hc, hw, x, y + 12 * k, side, al, still);
+        const x = ox + (L + W * side) * k, y = oy + uy * k, lit = hl && hl.has(n.id);
+        // zoomed in, the ring may slide under the buttons of the map: a label under one fades out (not the one the mouse asked for)
+        let tu = 1;
+        if (!lit) { const bx = x - W * k * side, by = y - 16 * k; for (const u of S.ui) if (bx < u[2] && bx + W * k > u[0] && by < u[3] && by + 32 * k > u[1]) { tu = 0; break; } }
+        e.cu == null && (e.cu = tu);
+        if (e.cu !== tu) { e.cu += (tu - e.cu) * qf; Math.abs(tu - e.cu) > .02 ? busy = 1 : e.cu = tu; }
+        if (e.cu < .03) continue;
+        nxCvSay(c, e.t1, 1, 500, p1, .05, lit ? "#fff" : "#eef2ff", hc, hw, x, y - 3 * k, side, al * e.cu, still);
+        nxCvSay(c, e.t2, 2, 400, p2, .1, e.al ? "#ffd8ac" : "rgba(170,186,230,.95)", hc, hw, x, y + 12 * k, side, al * e.cu, still);
       }
     }
 
@@ -720,7 +745,6 @@ function nxCvDraw(t) {
     //    (the ones under the mouse last, on top)
     if (ov) {
       const f = S.lf, f2 = S.lf2, gp = 3, kind = v === "wallets" ? "w" : "t", hov = S.hov;
-      (t - S.uiT > 400 || t < S.uiT) && nxCvUi(t);
       for (let pass = 0; pass < 2; pass++) for (const n of et) {
         const cl = n.cl;
         if (!cl || n.k !== kind || !cl.t1) continue;
@@ -757,8 +781,8 @@ function nxCvDraw(t) {
 }
 self.nxCvDbg = () => { const S = NXCV; return {on: S.on, err: S.err, W: S.W, H: S.H, dpr: S.dpr, k: +S.k.toFixed(3), g: [S.gx, S.gy, S.gw, S.gh].map(v => +v.toFixed(1)), gap: S.gap, draws: S.n, ms: S.n ? +(S.ms / S.n).toFixed(2) : 0, max: +S.mx.toFixed(1), vis: S.vis, spr: S.spr.size, tx: S.tx.size, wr: S.wr, lbl: S.lbl, hl: S.hl ? [...S.hl] : null, hov: S.hov, fo: +S.fo.toFixed(2), fling: S.fl.run ? 1 : 0, view: ut.view, vb: NXvb.map(x => +x.toFixed(1)), attr: S.g && S.g.getAttribute("viewBox"), warm: S.wq ? S.wi + "/" + S.wq.length : ""} };
 self.nxCvReset = () => { NXCV.n = 0; NXCV.ms = 0; NXCV.mx = 0; NXCV.wr = 0 };
-// tests: where a bubble was painted in the last frame (screen px) and how big
-self.nxCvAt = id => { const S = NXCV, n = je[id], r = S.cv.getBoundingClientRect(), q = r.width / S.W || 1; return n && n.dx != null ? {x: r.left + (S.ox + n.dx * S.k) * q, y: r.top + (S.oy + n.dy * S.k) * q, r: n.r * n.s * S.k * q, vz: n.vz, o: +n.o.toFixed(2)} : null };
+// tests: where a bubble was painted in the last frame (screen px), how big, and the words and the colour it was read with
+self.nxCvAt = id => { const S = NXCV, n = je[id], r = S.cv.getBoundingClientRect(), q = r.width / S.W || 1; return n && n.dx != null ? {x: r.left + (S.ox + n.dx * S.k) * q, y: r.top + (S.oy + n.dy * S.k) * q, r: n.r * n.s * S.k * q, vz: n.vz, o: +n.o.toFixed(2), t: n.cv ? [n.cv.t1, n.cv.t2, n.cv.fill] : null} : null };
 // tests: time of n whole frames (the drawing forced to finish each time), and a way to try another number of NXCVR or NXCV
 self.nxCvBench = n => { const S = NXCV, t0 = performance.now(); for (let i = 0; i < n; i++) { S.dirty = 1; nxCvDraw(performance.now() + i * 16); S.c.getImageData(0, 0, 1, 1); } return +((performance.now() - t0) / n).toFixed(3); };
 self.nxCvSet = (k, v) => { (k in NXCVR ? NXCVR : NXCV)[k] = v; NXCV.dirty = 1; nxCvKick(); return v; };
